@@ -44,9 +44,11 @@ variable {α : Type u} {β : Type u'} {R : Type v} [CommRing R] {M N : Matroid �
 private lemma map_finsum_mem_of_finite {γ A B F : Type*} [AddCommMonoid A] [AddCommMonoid B]
     [FunLike F A B] [AddMonoidHomClass F A B] (g : F) {s : Set γ} (hs : s.Finite) (f : γ → A) :
     g (∑ᶠ x ∈ s, f x) = ∑ᶠ x ∈ s, g (f x) := (AddMonoidHom.ofClass g).map_finsum_mem f hs
+
 private lemma mul_finsum_mem_of_finite {γ A : Type*} [NonUnitalNonAssocSemiring A]
     {s : Set γ} (hs : s.Finite) (c : A) (f : γ → A) : c * ∑ᶠ x ∈ s, f x = ∑ᶠ x ∈ s, c * f x :=
   map_finsum_mem_of_finite (AddMonoidHom.mulLeft c) hs f
+
 private lemma induction_ncard_ground (P : ∀ M : Matroid α, [M.Finite] → Prop)
     (hbase : ∀ M : Matroid α, [M.Finite] → M.E = ∅ → P M)
     (hstep : ∀ M : Matroid α, [M.Finite] → M.E.Nonempty →
@@ -60,14 +62,18 @@ private lemma induction_ncard_ground (P : ∀ M : Matroid α, [M.Finite] → Pro
     rcases eq_or_lt_of_le hle with _ | hlt
     · exact hstep M (nonempty_of_ncard_ne_zero (by omega)) fun N _ _ ↦ ih N (by omega)
     · exact ih M (Nat.lt_succ_iff.mp hlt)
+
 private lemma deleteElem_ncard_lt [M.Finite] (he : e ∈ M.E) : (M ＼ {e}).E.ncard < M.E.ncard := by
   have := ncard_sdiff_singleton_add_one he M.ground_finite; rw [delete_ground]; omega
+
 private lemma contractElem_ncard_lt [M.Finite] (he : e ∈ M.E) : (M ／ {e}).E.ncard < M.E.ncard := by
   have := ncard_sdiff_singleton_add_one he M.ground_finite; rw [contract_ground]; omega
+
 private lemma rk_add_nullity_of_subset [M.Finite] {A : Set α} (hA : A ⊆ M.E) :
     M.rk A + M.nullity A = A.ncard := by
   simpa [inter_eq_self_of_subset_left hA] using
     M.rk_add_nullity (X := A) ((inter_eq_self_of_subset_left hA).symm ▸ M.set_finite A hA)
+
 private lemma rk_insert_coloop_eq (he : M.IsColoop e) {A : Set α} (heA : e ∉ A) [RankFinite M] :
     M.rk (insert e A) = M.rk A + 1 := by
   obtain ⟨I, hI⟩ := M.exists_isBasis' A
@@ -76,29 +82,35 @@ private lemma rk_insert_coloop_eq (he : M.IsColoop e) {A : Set α} (heA : e ∉ 
     exact hI.isBasis_inter_ground.insert_isBasis_insert (he.insert_indep_of_indep hI.indep)
   rw [hb.rk_eq_ncard, hI.rk_eq_ncard,
     ncard_insert_of_notMem (fun h ↦ heA (hI.subset h)) hI.indep.finite]
+
 private lemma corank_deleteElem_of_not_isColoop (hc : ¬ M.IsColoop e) {A : Set α}
     (hA : A ⊆ M.E \ {e}) : (M ＼ {e}).corank A = M.corank A := by
   rw [corank_def, corank_def, deleteElem_rank_eq_of_not_isColoop hc, delete_rk_eq,
     sdiff_singleton_eq_self fun h ↦ (hA h).2 rfl]
+
 private lemma nullity_deleteElem {A : Set α} (hA : A ⊆ M.E \ {e}) :
     (M ＼ {e}).nullity A = M.nullity A := by
   rw [nullity_def, nullity_def, delete_ground, inter_eq_self_of_subset_left hA,
     inter_eq_self_of_subset_left (hA.trans sdiff_subset), delete_rk_eq,
     sdiff_singleton_eq_self fun h ↦ (hA h).2 rfl]
+
 private lemma rk_insert_eq_contractElem_rk [RankFinite M] (hl : M.IsNonloop e) (A : Set α) :
     M.rk (insert e A) = (M ／ {e}).rk A + 1 := by
   have h1 := M.contract_rk_add_rk_eq {e} A
   rw [union_singleton, hl.indep.rk_eq_ncard, ncard_singleton] at h1; omega
+
 private lemma corank_insert_eq_contractElem_corank [RankFinite M] (hl : M.IsNonloop e) (A : Set α) :
     (M ／ {e}).corank A = M.corank (insert e A) := by
   have := rk_insert_eq_contractElem_rk hl A; have := hl.contractElem_rank_add_one_eq
   have := (M ／ {e}).rk_add_corank A; have := M.rk_add_corank (insert e A); omega
+
 private lemma nullity_insert_eq_contractElem_nullity [M.Finite] (hl : M.IsNonloop e) {A : Set α}
     (hA : A ⊆ M.E \ {e}) : (M ／ {e}).nullity A = M.nullity (insert e A) := by
   have := rk_insert_eq_contractElem_rk hl A; have := (M ／ {e}).rk_add_nullity_of_subset hA
   have h3 := M.rk_add_nullity_of_subset (insert_subset hl.mem_ground (hA.trans sdiff_subset))
   rw [ncard_insert_of_notMem (fun h ↦ (hA h).2 rfl) (M.set_finite A (hA.trans sdiff_subset))] at h3
   omega
+
 private lemma nullity_deleteElem_ground_add_one [M.Finite] (he : e ∈ M.E) (hc : ¬ M.IsColoop e) :
     (M ＼ {e}).nullity (M ＼ {e}).E + 1 = M.nullity M.E := by
   have h1 := (M ＼ {e}).rk_add_nullity_of_subset (A := (M ＼ {e}).E) Subset.rfl
@@ -106,6 +118,7 @@ private lemma nullity_deleteElem_ground_add_one [M.Finite] (he : e ∈ M.E) (hc 
   have := ncard_sdiff_singleton_add_one he M.ground_finite
   rw [← delete_ground (M := M) (D := {e})] at this
   rw [rk_ground, deleteElem_rank_eq_of_not_isColoop hc] at h1; rw [rk_ground] at h2; omega
+
 private lemma nullity_contractElem_ground [M.Finite] (hl : M.IsNonloop e) :
     (M ／ {e}).nullity (M ／ {e}).E = M.nullity M.E := by
   have h1 := (M ／ {e}).rk_add_nullity_of_subset (A := (M ／ {e}).E) Subset.rfl
@@ -122,11 +135,13 @@ noncomputable def genTutteEval (a b x₀ y₀ : R) (M : Matroid α) : R :=
   ∑ᶠ A : {A : Set α // A ⊆ M.E}, b ^ M.rk (A : Set α) *
     a ^ (M.nullity M.E - M.nullity (A : Set α)) * (x₀ - b) ^ M.corank (A : Set α) *
     (y₀ - a) ^ M.nullity (A : Set α)
+
 /-- Unfolded definition of `Matroid.genTutteEval`. -/
 lemma genTutteEval_def (a b x₀ y₀ : R) (M : Matroid α) :
     M.genTutteEval a b x₀ y₀ = ∑ᶠ A : {A : Set α // A ⊆ M.E}, b ^ M.rk (A : Set α) *
       a ^ (M.nullity M.E - M.nullity (A : Set α)) * (x₀ - b) ^ M.corank (A : Set α) *
       (y₀ - a) ^ M.nullity (A : Set α) := by rw [genTutteEval]
+
 private lemma genTutteEval_eq_finsum_powerset (a b x₀ y₀ : R) (M : Matroid α) :
     M.genTutteEval a b x₀ y₀ = ∑ᶠ A ∈ 𝒫 M.E, b ^ M.rk A *
       a ^ (M.nullity M.E - M.nullity A) * (x₀ - b) ^ M.corank A * (y₀ - a) ^ M.nullity A :=
@@ -731,16 +746,21 @@ variable {α : Type u} {β : Type u'} {R : Type v} [CommRing R] {M : Matroid α}
 
 /-- The number of bases of a matroid `M`. -/
 noncomputable def baseCount (M : Matroid α) : ℕ := {B : Set α | M.IsBase B}.ncard
+
 /-- Unfolded definition of `Matroid.baseCount`. -/
 lemma baseCount_def (M : Matroid α) : M.baseCount = {B : Set α | M.IsBase B}.ncard := by
   rw [baseCount]
+
 /-- The total number of independent sets of a matroid `M`. -/
 noncomputable def totalIndepCount (M : Matroid α) : ℕ := {I : Set α | M.Indep I}.ncard
+
 /-- Unfolded definition of `Matroid.totalIndepCount`. -/
 lemma totalIndepCount_def (M : Matroid α) : M.totalIndepCount = {I : Set α | M.Indep I}.ncard := by
   rw [totalIndepCount]
+
 /-- The number of spanning sets of a matroid `M`. -/
 noncomputable def spanningCount (M : Matroid α) : ℕ := {S : Set α | M.Spanning S}.ncard
+
 /-- Unfolded definition of `Matroid.spanningCount`. -/
 lemma spanningCount_def (M : Matroid α) : M.spanningCount = {S : Set α | M.Spanning S}.ncard := by
   rw [spanningCount]
@@ -759,10 +779,12 @@ private lemma ncard_setOf_iso {P : Set α → Prop} {Q : Set β → Prop} (f : M
 theorem Iso.baseCount_eq (f : M.Iso N) : M.baseCount = N.baseCount :=
   ncard_setOf_iso f (fun _ h ↦ h.subset_ground) (fun _ h ↦ h.subset_ground)
     fun _ hA ↦ (f.isBase_image_iff hA).symm
+
 /-- Isomorphic matroids have the same number of independent sets. -/
 theorem Iso.totalIndepCount_eq (f : M.Iso N) : M.totalIndepCount = N.totalIndepCount :=
   ncard_setOf_iso f (fun _ h ↦ h.subset_ground) (fun _ h ↦ h.subset_ground)
     fun _ hA ↦ (f.indep_image_iff hA).symm
+
 /-- Isomorphic matroids have the same number of spanning sets. -/
 theorem Iso.spanningCount_eq (f : M.Iso N) : M.spanningCount = N.spanningCount := by
   refine ncard_setOf_iso f (fun _ h ↦ h.subset_ground) (fun _ h ↦ h.subset_ground) fun S hS ↦ ?_
@@ -777,10 +799,12 @@ theorem Iso.spanningCount_eq (f : M.Iso N) : M.spanningCount = N.spanningCount :
 @[simp, grind =] theorem emptyOn_baseCount : (emptyOn α).baseCount = 1 := by
   rw [baseCount_def, show {B : Set α | (emptyOn α).IsBase B} = {∅} by
     ext B; simp [emptyOn_isBase_iff], ncard_singleton]
+
 /-- The empty matroid has `1` independent set. -/
 @[simp, grind =] theorem emptyOn_totalIndepCount : (emptyOn α).totalIndepCount = 1 := by
   rw [totalIndepCount_def, show {I : Set α | (emptyOn α).Indep I} = {∅} by ext I; simp,
     ncard_singleton]
+
 /-- The empty matroid has `1` spanning set. -/
 @[simp, grind =] theorem emptyOn_spanningCount : (emptyOn α).spanningCount = 1 := by
   rw [spanningCount_def, show {S : Set α | (emptyOn α).Spanning S} = {∅} by
@@ -803,34 +827,41 @@ private lemma cast_aeval_pair_of_eval_eq (a b v : ℤ)
 theorem baseCount_eq_eval_one_one_tuttePoly [M.Finite] :
     (M.baseCount : ℤ) = MvPolynomial.eval ![1, 1] M.tuttePoly := by
   rw [baseCount_def, eval_one_one_tuttePoly]
+
 /-- Ring-polymorphic evaluation: `(M.baseCount : R) = MvPolynomial.aeval ![1, 1] M.tuttePoly`. -/
 theorem baseCount_eq_aeval_one_one_tuttePoly [M.Finite] :
     (M.baseCount : R) = MvPolynomial.aeval ![1, 1] M.tuttePoly := by
   simpa using
     cast_aeval_pair_of_eval_eq (R := R) 1 1 M.baseCount baseCount_eq_eval_one_one_tuttePoly
+
 /-- `M.totalIndepCount` equals `MvPolynomial.eval ![2, 1] M.tuttePoly`. -/
 theorem totalIndepCount_eq_eval_two_one_tuttePoly [M.Finite] :
     (M.totalIndepCount : ℤ) = MvPolynomial.eval ![2, 1] M.tuttePoly := by
   rw [totalIndepCount_def, eval_two_one_tuttePoly]
+
 /-- Ring-polymorphic evaluation:
 `(M.totalIndepCount : R) = MvPolynomial.aeval ![2, 1] M.tuttePoly`. -/
 theorem totalIndepCount_eq_aeval_two_one_tuttePoly [M.Finite] :
     (M.totalIndepCount : R) = MvPolynomial.aeval ![2, 1] M.tuttePoly := by
   simpa using cast_aeval_pair_of_eval_eq (R := R) 2 1 M.totalIndepCount
     totalIndepCount_eq_eval_two_one_tuttePoly
+
 /-- `M.spanningCount` equals `MvPolynomial.eval ![1, 2] M.tuttePoly`. -/
 theorem spanningCount_eq_eval_one_two_tuttePoly [M.Finite] :
     (M.spanningCount : ℤ) = MvPolynomial.eval ![1, 2] M.tuttePoly := by
   rw [spanningCount_def, eval_one_two_tuttePoly]
+
 /-- Ring-polymorphic evaluation:
 `(M.spanningCount : R) = MvPolynomial.aeval ![1, 2] M.tuttePoly`. -/
 theorem spanningCount_eq_aeval_one_two_tuttePoly [M.Finite] :
     (M.spanningCount : R) = MvPolynomial.aeval ![1, 2] M.tuttePoly := by
   simpa using cast_aeval_pair_of_eval_eq (R := R) 1 2 M.spanningCount
     spanningCount_eq_eval_one_two_tuttePoly
+
 /-- `(2 : ℤ) ^ M.E.ncard` equals `MvPolynomial.eval ![2, 2] M.tuttePoly`. -/
 theorem ground_pow_eq_eval_two_two_tuttePoly [M.Finite] :
     (2 : ℤ) ^ M.E.ncard = MvPolynomial.eval ![2, 2] M.tuttePoly := eval_two_two_tuttePoly.symm
+
 /-- Ring-polymorphic evaluation: `(2 : R) ^ M.E.ncard = MvPolynomial.aeval ![2, 2] M.tuttePoly`. -/
 theorem ground_pow_eq_aeval_two_two_tuttePoly [M.Finite] :
     (2 : R) ^ M.E.ncard = MvPolynomial.aeval ![2, 2] M.tuttePoly := by
@@ -847,11 +878,13 @@ theorem dual_baseCount_eq [M.Finite] : M✶.baseCount = M.baseCount :=
   Nat.cast_injective (R := ℤ) <| by
     rw [baseCount_eq_eval_one_one_tuttePoly, baseCount_eq_eval_one_one_tuttePoly,
       dual_eval_tuttePoly]
+
 /-- Whitney duality interchanges `M✶.totalIndepCount` and `M.spanningCount`. -/
 theorem dual_totalIndepCount_eq_spanningCount [M.Finite] : M✶.totalIndepCount = M.spanningCount :=
   Nat.cast_injective (R := ℤ) <| by
     rw [totalIndepCount_eq_eval_two_one_tuttePoly, spanningCount_eq_eval_one_two_tuttePoly,
       dual_eval_tuttePoly]
+
 /-- Whitney duality interchanges `M✶.spanningCount` and `M.totalIndepCount`. -/
 theorem dual_spanningCount_eq_totalIndepCount [M.Finite] :
     M✶.spanningCount = M.totalIndepCount := by
@@ -871,14 +904,17 @@ private lemma isTutteGrothendieckInvariant_of_eq_aeval {x y : R}
 theorem baseCount_isTutteGrothendieckInvariant :
     IsTutteGrothendieckInvariant (α := α) (1 : R) 1 (fun M _ ↦ (M.baseCount : R)) :=
   isTutteGrothendieckInvariant_of_eq_aeval _ fun _ _ ↦ baseCount_eq_aeval_one_one_tuttePoly
+
 /-- `M.totalIndepCount` is a `(2, 1)`-Tutte--Grothendieck invariant. -/
 theorem totalIndepCount_isTutteGrothendieckInvariant :
     IsTutteGrothendieckInvariant (α := α) (2 : R) 1 (fun M _ ↦ (M.totalIndepCount : R)) :=
   isTutteGrothendieckInvariant_of_eq_aeval _ fun _ _ ↦ totalIndepCount_eq_aeval_two_one_tuttePoly
+
 /-- `M.spanningCount` is a `(1, 2)`-Tutte--Grothendieck invariant. -/
 theorem spanningCount_isTutteGrothendieckInvariant :
     IsTutteGrothendieckInvariant (α := α) (1 : R) 2 (fun M _ ↦ (M.spanningCount : R)) :=
   isTutteGrothendieckInvariant_of_eq_aeval _ fun _ _ ↦ spanningCount_eq_aeval_one_two_tuttePoly
+
 /-- `2 ^ M.E.ncard` is a `(2, 2)`-Tutte--Grothendieck invariant. -/
 theorem ground_pow_isTutteGrothendieckInvariant :
     IsTutteGrothendieckInvariant (α := α) (2 : R) 2 (fun M _ ↦ (2 : R) ^ M.E.ncard) :=

@@ -71,6 +71,7 @@ private def chartInnerNormal (hn : 0 < n)
   ‖∇ (fun w ↦ Φ w ⟨0, hn⟩) z‖⁻¹ • ∇ (fun w ↦ Φ w ⟨0, hn⟩) z
 
 private lemma e0Vec_apply_zero (hn : 0 < n) : e0Vec hn ⟨0, hn⟩ = 1 := by simp [e0Vec]
+
 private lemma norm_e0Vec (hn : 0 < n) : ‖e0Vec hn‖ = 1 := by simp [e0Vec, PiLp.norm_single]
 
 private lemma hyperplaneProjCLM_apply_zero (hn : 0 < n) (v : EuclideanSpace ℝ (Fin n)) :

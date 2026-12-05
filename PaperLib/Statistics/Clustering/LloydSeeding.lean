@@ -47,24 +47,33 @@ variable {V G : Type*}
 def IsDirectedQuasiMetric (d : V → V → ℝ) (σ : ℝ) : Prop :=
   1 ≤ σ ∧ (∀ x, d x x = 0) ∧ (∀ x y, 0 ≤ d x y) ∧ (∀ x y z, d x z ≤ d x y + d y z) ∧
     (∀ x y, d x y ≤ σ * d y x)
+
 lemma isDirectedQuasiMetric_def (d : V → V → ℝ) (σ : ℝ) : IsDirectedQuasiMetric d σ =
     (1 ≤ σ ∧ (∀ x, d x x = 0) ∧ (∀ x y, 0 ≤ d x y) ∧ (∀ x y z, d x z ≤ d x y + d y z) ∧
       (∀ x y, d x y ≤ σ * d y x)) := rfl
+
 @[simp, grind =] lemma isDirectedQuasiMetric_iff (d : V → V → ℝ) (σ : ℝ) :
     IsDirectedQuasiMetric d σ ↔ 1 ≤ σ ∧ (∀ x, d x x = 0) ∧ (∀ x y, 0 ≤ d x y) ∧
       (∀ x y z, d x z ≤ d x y + d y z) ∧ (∀ x y, d x y ≤ σ * d y x) := Iff.rfl
+
 lemma IsDirectedQuasiMetric.one_le {d : V → V → ℝ} {σ : ℝ} (h : IsDirectedQuasiMetric d σ) :
     1 ≤ σ := h.1
+
 lemma IsDirectedQuasiMetric.pos {d : V → V → ℝ} {σ : ℝ} (h : IsDirectedQuasiMetric d σ) :
     0 < σ := lt_of_lt_of_le zero_lt_one h.one_le
+
 lemma IsDirectedQuasiMetric.self {d : V → V → ℝ} {σ : ℝ} (h : IsDirectedQuasiMetric d σ)
     (x : V) : d x x = 0 := h.2.1 x
+
 lemma IsDirectedQuasiMetric.nonneg {d : V → V → ℝ} {σ : ℝ} (h : IsDirectedQuasiMetric d σ)
     (x y : V) : 0 ≤ d x y := h.2.2.1 x y
+
 lemma IsDirectedQuasiMetric.triangle {d : V → V → ℝ} {σ : ℝ} (h : IsDirectedQuasiMetric d σ)
     (x y z : V) : d x z ≤ d x y + d y z := h.2.2.2.1 x y z
+
 lemma IsDirectedQuasiMetric.skew {d : V → V → ℝ} {σ : ℝ} (h : IsDirectedQuasiMetric d σ)
     (x y : V) : d x y ≤ σ * d y x := h.2.2.2.2 x y
+
 lemma IsDirectedQuasiMetric.dist_le_add_skew {d : V → V → ℝ} {σ : ℝ}
     (h : IsDirectedQuasiMetric d σ) (x y a : V) : d x y ≤ d x a + σ * d y a :=
   (h.triangle x a y).trans (add_le_add le_rfl (h.skew a y))
@@ -77,17 +86,22 @@ theorem isDirectedQuasiMetric_dist_one [PseudoMetricSpace V] :
 /-- Multi-center clustering objective $\sum_{s \in S} \min_i d(s, c_i)$ over `S : Finset V`. -/
 def multiCenterLoss (S : Finset V) (d : V → G → ℝ) {k : ℕ} (c : Fin k → G) [NeZero k] : ℝ :=
   ∑ s ∈ S, Finset.univ.inf' Finset.univ_nonempty (fun i ↦ d s (c i))
+
 lemma multiCenterLoss_def (S : Finset V) (d : V → G → ℝ) {k : ℕ} (c : Fin k → G) [NeZero k] :
     multiCenterLoss S d c = ∑ s ∈ S, Finset.univ.inf' Finset.univ_nonempty (fun i ↦ d s (c i)) :=
   rfl
+
 @[simp, grind =] lemma multiCenterLoss_apply (S : Finset V) (d : V → G → ℝ) {k : ℕ}
     (c : Fin k → G) [NeZero k] : multiCenterLoss S d c =
       ∑ s ∈ S, Finset.univ.inf' Finset.univ_nonempty (fun i ↦ d s (c i)) := rfl
+
 lemma multiCenterLoss_empty (d : V → G → ℝ) {k : ℕ} (c : Fin k → G) [NeZero k] :
     multiCenterLoss (∅ : Finset V) d c = 0 := by simp [multiCenterLoss_apply]
+
 lemma multiCenterLoss_nonneg {S : Finset V} {d : V → G → ℝ} {k : ℕ} {c : Fin k → G} [NeZero k]
     (hnn : ∀ s ∈ S, ∀ i, 0 ≤ d s (c i)) : 0 ≤ multiCenterLoss S d c :=
   Finset.sum_nonneg fun s hs ↦ Finset.le_inf' Finset.univ_nonempty _ fun i _ ↦ hnn s hs i
+
 lemma multiCenterLoss_comp_equiv (S : Finset V) (d : V → G → ℝ) {k k' : ℕ} [NeZero k] [NeZero k']
     (c : Fin k → G) (e : Fin k' ≃ Fin k) : multiCenterLoss S d (c ∘ e) = multiCenterLoss S d c :=
   Finset.sum_congr rfl fun s _ ↦ le_antisymm
@@ -121,19 +135,24 @@ variable {V G : Type*}
 /-- Subset of `S` assigned to cluster `j : Fin k` under `assign : {s // s ∈ S} → Fin k`. -/
 def lloydCluster (S : Finset V) {k : ℕ} (assign : {s // s ∈ S} → Fin k) (j : Fin k) : Finset V :=
   (S.attach.filter fun s ↦ assign s = j).map ⟨Subtype.val, Subtype.val_injective⟩
+
 lemma lloydCluster_def (S : Finset V) {k : ℕ} (assign : {s // s ∈ S} → Fin k) :
     lloydCluster S assign = fun j ↦
       (S.attach.filter fun s ↦ assign s = j).map ⟨Subtype.val, Subtype.val_injective⟩ := rfl
+
 @[simp, grind =] lemma lloydCluster_apply (S : Finset V) {k : ℕ}
     (assign : {s // s ∈ S} → Fin k) (j : Fin k) : lloydCluster S assign j =
       (S.attach.filter fun s ↦ assign s = j).map ⟨Subtype.val, Subtype.val_injective⟩ := rfl
+
 lemma mem_lloydCluster_iff (S : Finset V) {k : ℕ} (assign : {s // s ∈ S} → Fin k) (j : Fin k)
     (x : V) : x ∈ lloydCluster S assign j ↔ ∃ hx : x ∈ S, assign ⟨x, hx⟩ = j := by
   simp only [lloydCluster_apply, Finset.mem_map, Finset.mem_filter, Finset.mem_attach, true_and,
     Function.Embedding.coeFn_mk]
   exact ⟨fun ⟨s, hs, hval⟩ ↦ hval ▸ ⟨s.2, hs⟩, fun ⟨hx, ha⟩ ↦ ⟨⟨x, hx⟩, ha, rfl⟩⟩
+
 lemma lloydCluster_subset (S : Finset V) {k : ℕ} (assign : {s // s ∈ S} → Fin k) (j : Fin k) :
     lloydCluster S assign j ⊆ S := fun x hx ↦ ((mem_lloydCluster_iff S assign j x).mp hx).1
+
 lemma sum_lloydCluster {M : Type*} [AddCommMonoid M] (S : Finset V) {k : ℕ}
     (assign : {s // s ∈ S} → Fin k) (f : Fin k → V → M) :
     ∑ j : Fin k, ∑ x ∈ lloydCluster S assign j, f j x = ∑ s ∈ S.attach, f (assign s) s.1 := calc
@@ -149,8 +168,10 @@ lemma sum_lloydCluster {M : Type*} [AddCommMonoid M] (S : Finset V) {k : ℕ}
 /-- M-step cluster centroids selected by `φ : Finset V → G` on each cluster of `assign`. -/
 def lloydCentroids (S : Finset V) (φ : Finset V → G) {k : ℕ}
     (assign : {s // s ∈ S} → Fin k) (j : Fin k) : G := φ (lloydCluster S assign j)
+
 lemma lloydCentroids_def (S : Finset V) (φ : Finset V → G) {k : ℕ} (assign : {s // s ∈ S} → Fin k) :
     lloydCentroids S φ assign = fun j ↦ φ (lloydCluster S assign j) := rfl
+
 @[simp, grind =] lemma lloydCentroids_apply (S : Finset V) (φ : Finset V → G) {k : ℕ}
     (assign : {s // s ∈ S} → Fin k) (j : Fin k) :
     lloydCentroids S φ assign j = φ (lloydCluster S assign j) := rfl
@@ -160,11 +181,13 @@ noncomputable def lloydClusterStep (d : V → G → ℝ) (S : Finset V) (φ : Fi
     [NeZero k] (assign : {s // s ∈ S} → Fin k) (s : {s // s ∈ S}) : Fin k := by
   classical let c : Fin k → G := lloydCentroids S φ assign
   exact if (∀ j, d s.1 (c (assign s)) ≤ d s.1 (c j)) then assign s else genVoronoiAssign d c s.1
+
 lemma lloydClusterStep_def (d : V → G → ℝ) (S : Finset V) (φ : Finset V → G) {k : ℕ} [NeZero k]
     (assign : {s // s ∈ S} → Fin k) : lloydClusterStep d S φ assign = fun s ↦ by
       classical exact if (∀ j, d s.1 (lloydCentroids S φ assign (assign s)) ≤
           d s.1 (lloydCentroids S φ assign j))
         then assign s else genVoronoiAssign d (lloydCentroids S φ assign) s.1 := rfl
+
 @[simp, grind =] lemma lloydClusterStep_apply (d : V → G → ℝ) (S : Finset V) (φ : Finset V → G)
     {k : ℕ} [NeZero k] (assign : {s // s ∈ S} → Fin k) (s : {s // s ∈ S}) :
     lloydClusterStep d S φ assign s = by
@@ -176,12 +199,15 @@ lemma lloydClusterStep_def (d : V → G → ℝ) (S : Finset V) (φ : Finset V �
 def lloydClusterLoss (S : Finset V) (d : V → G → ℝ) (φ : Finset V → G) {k : ℕ}
     (assign : {s // s ∈ S} → Fin k) : ℝ :=
   ∑ s ∈ S.attach, d s.1 (lloydCentroids S φ assign (assign s))
+
 lemma lloydClusterLoss_def (S : Finset V) (d : V → G → ℝ) (φ : Finset V → G) {k : ℕ}
     (assign : {s // s ∈ S} → Fin k) : lloydClusterLoss S d φ assign =
       ∑ s ∈ S.attach, d s.1 (lloydCentroids S φ assign (assign s)) := rfl
+
 @[simp, grind =] lemma lloydClusterLoss_apply (S : Finset V) (d : V → G → ℝ) (φ : Finset V → G)
     {k : ℕ} (assign : {s // s ∈ S} → Fin k) : lloydClusterLoss S d φ assign =
       ∑ s ∈ S.attach, d s.1 (lloydCentroids S φ assign (assign s)) := rfl
+
 lemma lloydClusterLoss_eq_sum_clusters (S : Finset V) (d : V → G → ℝ) (φ : Finset V → G)
     {k : ℕ} (assign : {s // s ∈ S} → Fin k) : lloydClusterLoss S d φ assign =
       ∑ j : Fin k, genClusterLoss d (lloydCluster S assign j) (lloydCentroids S φ assign j) := by
@@ -262,8 +288,10 @@ noncomputable def lloydRun (d : V → G → ℝ) (S : Finset V) (φ : Finset V �
   | n + 1, assign => by
     classical let next := lloydClusterStep d S φ assign
     exact if next = assign then assign else lloydRun d S φ n next
+
 @[simp] lemma lloydRun_zero (d : V → G → ℝ) (S : Finset V) (φ : Finset V → G) {k : ℕ} [NeZero k]
     (assign : {s // s ∈ S} → Fin k) : lloydRun d S φ 0 assign = assign := rfl
+
 lemma lloydRun_succ (d : V → G → ℝ) (S : Finset V) (φ : Finset V → G) {k : ℕ} [NeZero k]
     (n : ℕ) (assign : {s // s ∈ S} → Fin k) : lloydRun d S φ (n + 1) assign = by
       classical exact if lloydClusterStep d S φ assign = assign then assign
@@ -374,20 +402,26 @@ noncomputable def uniformFinsetPMF (S : Finset V) (hS : S.Nonempty) : PMF V := b
     rw [hs, Finset.sum_const, nsmul_eq_mul]
     exact ENNReal.mul_inv_cancel (Nat.cast_ne_zero.mpr hS.card_ne_zero) (ENNReal.natCast_ne_top _)
   · exact fun v hv ↦ by simp [hv]
+
 lemma uniformFinsetPMF_apply_of_mem {S : Finset V} (hS : S.Nonempty) {v : V} (hv : v ∈ S) :
     uniformFinsetPMF S hS v = (S.card : ℝ≥0∞)⁻¹ := by classical simp [uniformFinsetPMF, hv]
+
 lemma uniformFinsetPMF_apply_of_notMem {S : Finset V} (hS : S.Nonempty) {v : V} (hv : v ∉ S) :
     uniformFinsetPMF S hS v = 0 := by classical simp [uniformFinsetPMF, hv]
+
 lemma uniformFinsetPMF_toReal_of_mem {S : Finset V} (hS : S.Nonempty) {v : V} (hv : v ∈ S) :
     (uniformFinsetPMF S hS v).toReal = (S.card : ℝ)⁻¹ := by
   rw [uniformFinsetPMF_apply_of_mem hS hv, ENNReal.toReal_inv, ENNReal.toReal_natCast]
+
 @[simp] lemma support_uniformFinsetPMF (S : Finset V) (hS : S.Nonempty) :
     (uniformFinsetPMF S hS).support = (S : Set V) := by
   ext v; rw [PMF.mem_support_iff, Finset.mem_coe]; by_cases hv : v ∈ S
   · simp [uniformFinsetPMF_apply_of_mem hS hv, ENNReal.natCast_ne_top, hv]
   · simp [uniformFinsetPMF_apply_of_notMem hS hv, hv]
+
 lemma mem_support_uniformFinsetPMF_iff (S : Finset V) (hS : S.Nonempty) (v : V) :
     v ∈ (uniformFinsetPMF S hS).support ↔ v ∈ S := by rw [support_uniformFinsetPMF, Finset.mem_coe]
+
 lemma sum_uniformFinsetPMF_mul (S : Finset V) (hS : S.Nonempty) (f : V → ℝ) :
     ∑ v ∈ S, (uniformFinsetPMF S hS v).toReal * f v = (∑ v ∈ S, f v) / (S.card : ℝ) := by
   rw [Finset.sum_congr rfl fun v hv ↦ by rw [uniformFinsetPMF_toReal_of_mem hS hv],
@@ -407,18 +441,22 @@ noncomputable def dSamplePMF (S : Finset V) (hS : S.Nonempty) (w : V → ℝ)
           ← Finset.sum_div, div_self hpos.ne', ENNReal.ofReal_one])
       (fun v hv ↦ by simp [hv])
   else uniformFinsetPMF S hS
+
 lemma dSamplePMF_apply_of_pos {S : Finset V} (hS : S.Nonempty) {w : V → ℝ}
     (hw : ∀ s ∈ S, 0 ≤ w s) (hpos : 0 < ∑ s ∈ S, w s) {v : V} (hv : v ∈ S) :
     dSamplePMF S hS w hw v = ENNReal.ofReal (w v / ∑ t ∈ S, w t) := by
   classical simp [dSamplePMF, hpos, hv]
+
 lemma dSamplePMF_toReal_of_pos {S : Finset V} (hS : S.Nonempty) {w : V → ℝ}
     (hw : ∀ s ∈ S, 0 ≤ w s) (hpos : 0 < ∑ s ∈ S, w s) {v : V} (hv : v ∈ S) :
     (dSamplePMF S hS w hw v).toReal = w v / ∑ t ∈ S, w t := by
   rw [dSamplePMF_apply_of_pos hS hw hpos hv, ENNReal.toReal_ofReal (div_nonneg (hw v hv) hpos.le)]
+
 lemma dSamplePMF_of_nonpos {S : Finset V} (hS : S.Nonempty) {w : V → ℝ}
     (hw : ∀ s ∈ S, 0 ≤ w s) (hnp : ∑ s ∈ S, w s ≤ 0) :
     dSamplePMF S hS w hw = uniformFinsetPMF S hS := by
   classical simp [dSamplePMF, not_lt_of_ge hnp]
+
 lemma support_dSamplePMF_subset (S : Finset V) (hS : S.Nonempty) (w : V → ℝ)
     (hw : ∀ s ∈ S, 0 ≤ w s) : (dSamplePMF S hS w hw).support ⊆ (S : Set V) := fun v hv ↦ by
   by_contra hvS; have h0 : dSamplePMF S hS w hw v = 0 := by
@@ -427,6 +465,7 @@ lemma support_dSamplePMF_subset (S : Finset V) (hS : S.Nonempty) (w : V → ℝ)
     · rw [PMF.ofFinset_apply]; exact ite_eq_right_iff.2 fun h ↦ absurd h hvS
     · exact uniformFinsetPMF_apply_of_notMem hS hvS
   exact (PMF.mem_support_iff _ _).mp hv h0
+
 lemma dSamplePMF_congr {S : Finset V} (hS : S.Nonempty) {w₁ w₂ : V → ℝ}
     {hw₁ : ∀ s ∈ S, 0 ≤ w₁ s} {hw₂ : ∀ s ∈ S, 0 ≤ w₂ s} (heq : ∀ s ∈ S, w₁ s = w₂ s) :
     dSamplePMF S hS w₁ hw₁ = dSamplePMF S hS w₂ hw₂ := by
@@ -439,6 +478,7 @@ lemma dSamplePMF_congr {S : Finset V} (hS : S.Nonempty) {w₁ w₂ : V → ℝ}
         dSamplePMF_of_nonpos hS hw₂ (hsum ▸ not_lt.mp hpos)]
   · rw [(PMF.apply_eq_zero_iff _ _).mpr fun hm ↦ hv (support_dSamplePMF_subset S hS w₁ hw₁ hm),
       (PMF.apply_eq_zero_iff _ _).mpr fun hm ↦ hv (support_dSamplePMF_subset S hS w₂ hw₂ hm)]
+
 lemma sum_dSamplePMF_mul_of_pos {S : Finset V} (hS : S.Nonempty) {w : V → ℝ}
     (hw : ∀ s ∈ S, 0 ≤ w s) (hpos : 0 < ∑ s ∈ S, w s) (f : V → ℝ) :
     ∑ v ∈ S, (dSamplePMF S hS w hw v).toReal * f v = (∑ v ∈ S, w v * f v) / ∑ t ∈ S, w t := by
@@ -453,8 +493,10 @@ noncomputable def kmeansPPCentersPMF (S : Finset V) (hS : S.Nonempty) (d : V →
       (dSamplePMF S hS
         (fun s ↦ max 0 (Finset.univ.inf' Finset.univ_nonempty (fun i ↦ d s (prev i))))
         (fun _ _ ↦ le_max_left 0 _)).bind fun v ↦ pure (Fin.snoc prev v)
+
 lemma kmeansPPCentersPMF_zero (S : Finset V) (hS : S.Nonempty) (d : V → V → ℝ) :
     kmeansPPCentersPMF S hS d 0 = (uniformFinsetPMF S hS).bind fun v ↦ pure (fun _ ↦ v) := rfl
+
 lemma kmeansPPCentersPMF_succ (S : Finset V) (hS : S.Nonempty) (d : V → V → ℝ) (m : ℕ) :
     kmeansPPCentersPMF S hS d (m + 1) = (kmeansPPCentersPMF S hS d m).bind fun prev ↦
       (dSamplePMF S hS
@@ -496,29 +538,37 @@ variable {α β : Type*}
 /-- Finite-support expectation $\sum_{a \in F} \mu(a) f(a)$ of `f : α → ℝ` under `μ : PMF α`. -/
 def pmfFinsetExpectation (μ : PMF α) (F : Finset α) (f : α → ℝ) : ℝ :=
   ∑ a ∈ F, (μ a).toReal * f a
+
 lemma pmfFinsetExpectation_def (μ : PMF α) (F : Finset α) (f : α → ℝ) :
     pmfFinsetExpectation μ F f = ∑ a ∈ F, (μ a).toReal * f a := rfl
+
 @[simp, grind =] lemma pmfFinsetExpectation_apply (μ : PMF α) (F : Finset α) (f : α → ℝ) :
     pmfFinsetExpectation μ F f = ∑ a ∈ F, (μ a).toReal * f a := rfl
 
 /-- Total expectation $\sum'_a \mu(a) f(a)$ of `f : α → ℝ` under `μ : PMF α`. -/
 noncomputable def pmfExpectation (μ : PMF α) (f : α → ℝ) : ℝ := ∑' a, (μ a).toReal * f a
+
 lemma pmfExpectation_def (μ : PMF α) (f : α → ℝ) :
     pmfExpectation μ f = ∑' a, (μ a).toReal * f a := rfl
+
 @[simp, grind =] lemma pmfExpectation_apply (μ : PMF α) (f : α → ℝ) :
     pmfExpectation μ f = ∑' a, (μ a).toReal * f a := rfl
+
 lemma pmfFinsetExpectation_sum_toReal_eq_one {μ : PMF α} {F : Finset α}
     (hsupp : μ.support ⊆ (F : Set α)) : ∑ a ∈ F, (μ a).toReal = 1 := by
   have hsum : ∑ a ∈ F, μ a = 1 := (tsum_eq_sum fun a ha ↦
     (μ.apply_eq_zero_iff a).mpr fun hm ↦ ha (hsupp hm)).symm.trans μ.tsum_coe
   rw [← ENNReal.toReal_sum fun a _ ↦ μ.apply_ne_top a, hsum, ENNReal.toReal_one]
+
 lemma pmfExpectation_eq_pmfFinsetExpectation {μ : PMF α} {F : Finset α}
     (hsupp : μ.support ⊆ (F : Set α)) (f : α → ℝ) :
     pmfExpectation μ f = pmfFinsetExpectation μ F f :=
   tsum_eq_sum fun a ha ↦ by simp [(μ.apply_eq_zero_iff a).mpr fun hm ↦ ha (hsupp hm)]
+
 lemma pmfFinsetExpectation_mono {μ : PMF α} {F : Finset α} {f g : α → ℝ}
     (hle : ∀ a ∈ F, f a ≤ g a) : pmfFinsetExpectation μ F f ≤ pmfFinsetExpectation μ F g :=
   Finset.sum_le_sum fun a ha ↦ mul_le_mul_of_nonneg_left (hle a ha) ENNReal.toReal_nonneg
+
 lemma pmfFinsetExpectation_le_of_le (μ : PMF α) (F : Finset α) {f : α → ℝ} {M : ℝ}
     (hM : 0 ≤ M) (hf : ∀ a ∈ F, f a ≤ M) : pmfFinsetExpectation μ F f ≤ M :=
   PMF.sum_toReal_mul_le μ F hM hf

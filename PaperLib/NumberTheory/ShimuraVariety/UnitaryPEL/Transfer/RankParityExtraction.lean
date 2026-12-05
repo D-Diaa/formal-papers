@@ -11,35 +11,27 @@ import Mathlib.LinearAlgebra.Matrix.Block
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 
 /-!
-# Polarized Unitary Seed Bundles & Rank-1 Direct-Sum Cancellation
+# Matrix Pairing Primitives & Rank-1 Block Pairing Extraction
 
-This module introduces the all-rank polarized unitary Galois seed bundle `PolarizedUnitarySeed`
-and establishes exact rank-1 direct-sum cancellation (`n + 1 ↦ n`) preserving Frobenius
-characteristic polynomials, traces, determinants, crystalline Hodge--Tate weights, and exact
-polarization sign `ε ∈ {±1}` under standard Lean axioms (`propext`, `Classical.choice`,
-`Quot.sound`):
+This module provides rank-1 polynomial and Hecke-parameter padding definitions, matrix
+representation and conjugate-self-dual pairing transport primitives, and exact `(2, 2)`-block
+pairing and polarization sign extraction for direct sums `charMatRep χ ⊕ r`.
 
-1. **Polarized Unitary Seed Bundles & Rank-1 Padding (`PolarizedSeedCore`)**: defines
-   `PolarizedUnitarySeed`, packaging `HeckeNeighbours.LocalGlobalSeedCompat` (continuity,
-   unramifiedness away from `ℓ`, crystallinity above `ℓ`, exact Hodge--Tate weights `W`, and
-   Eichler--Shimura killing polynomials), `GaloisRep.Attached`,
-   `GaloisLatticeReduction.IsConjugateSelfDual τ μ r J_pol`, and explicit `ε`-symmetry
-   `J_polᵀ = ε • J_pol`. Defines exact rank-1 Eichler--Shimura parameter padding
-   `padHeckeCoeff q n α t` with exact factorization
-   `eichlerShimuraHeckePoly q (n + 1) (padHeckeCoeff q n α t) = (X - C α) * P_n`, together with
-   representation and pairing transport primitives (`charMatRep`, `permGL`, `permGLRep`,
-   `congruentPairing`, `blockDiagGL`, `finSuccSumEquiv`).
-2. **Exact Rank-1 Direct-Sum Cancellation (`RankOneCancellation`)**: proves closure of
-   `IsTraceNondeg` under binary direct sums, Brauer--Nesbitt splitting `ρ_pad ≅ χ ⊕ r`, exact
-   `(2, 2)`-block pairing and polarization sign extraction from a single simple-root witness
-   `¬ (X - C (ψ 0 h₀)) ^ 2 ∣ (ρ_pad 0 h₀).val.charpoly`, crystalline weight and coprime
-   killing-polynomial descent, and `cancel_rankOne_polarizedUnitarySeed`.
+1. **Rank-1 Padding & Matrix Pairing Primitives (`PolarizedSeedCore`)**: defines linear polynomial
+   padding `rankOnePadPoly α P = (X - C α) * P` and Hecke-parameter padding `padHeckeCoeff`,
+   together with representation and pairing transport primitives (`charMatRep`, `permGL`,
+   `permGLRep`, `congruentPairing`, `blockDiagGL`, `finSuccSumEquiv`) and proves that they
+   preserve `GaloisLatticeReduction.IsConjugateSelfDual` and `ε`-symmetry `Jᵀ = ε • J`.
+2. **Block Pairing & Polarization Sign Extraction (`RankOneCancellation`)**: proves
+   `extract_polarized_pairing_of_directSum_not_isRoot`, showing that for a conjugate-self-dual
+   pairing `J` on `directSumRep (charMatRep χ) r` with `∀ g, χ g * χ (τ g) = μ g`, if `χ h₀` is
+   not a root of `(r h₀).val.charpoly` at some `h₀`, then `J` is block-diagonal, its `(2, 2)`
+   block `J₂ : GL n K` is a conjugate-self-dual pairing for `r`, and `Jᵀ = ε • J → J₂ᵀ = ε • J₂`.
 
 ## Main definitions
 
-* `PaperLib.Transfer.AllRankSeed.PolarizedUnitarySeed`: canonical all-rank polarized seed bundle.
-* `PaperLib.Transfer.AllRankSeed.padHeckeCoeff`, `PaperLib.Transfer.AllRankSeed.rankOnePadPoly`:
-  rank-1 Eichler--Shimura parameter and polynomial padding.
+* `PaperLib.Transfer.AllRankSeed.rankOnePadPoly`, `PaperLib.Transfer.AllRankSeed.padHeckeCoeff`:
+  rank-1 linear polynomial and Hecke-parameter padding.
 * `PaperLib.Transfer.AllRankSeed.charMatRep`, `PaperLib.Transfer.AllRankSeed.permGL`,
   `PaperLib.Transfer.AllRankSeed.permGLRep`, `PaperLib.Transfer.AllRankSeed.congruentPairing`,
   `PaperLib.Transfer.AllRankSeed.blockDiagGL`, `PaperLib.Transfer.AllRankSeed.finSuccSumEquiv`:
@@ -47,19 +39,18 @@ polarization sign `ε ∈ {±1}` under standard Lean axioms (`propext`, `Classic
 
 ## Main results
 
-* `PaperLib.Transfer.AllRankSeed.PolarizedUnitarySeed.eps_eq_one_or_neg_one`: `ε = 1 ∨ ε = -1`
-  from invertibility of an `ε`-symmetric pairing.
-* `PaperLib.Transfer.AllRankSeed.eichlerShimuraHeckePoly_padHeckeCoeff`: exact degree-`(n + 1)`
-  Eichler--Shimura factorization of `padHeckeCoeff`.
-* `PaperLib.Transfer.AllRankSeed.isTraceNondeg_directSumRep_of`: trace non-degeneracy of binary
-  direct sums over algebraically closed fields of characteristic zero.
-* `PaperLib.Transfer.AllRankSeed.brauer_nesbitt_rankOne_split`: Brauer--Nesbitt conjugacy
-  `ρ_pad ≅ charMatRep χ ⊕ r` with exact charpoly and determinant factorization.
-* `PaperLib.Transfer.AllRankSeed.extract_polarized_pairing_of_directSum_not_isRoot` and
-  `PaperLib.Transfer.AllRankSeed.cancel_polarized_sign_of_simple_root`: exact block pairing and
-  polarization sign descent.
-* `PaperLib.Transfer.AllRankSeed.cancel_rankOne_polarizedUnitarySeed`: full rank-1 cancellation
-  for `PolarizedUnitarySeed`.
+* `PaperLib.Transfer.AllRankSeed.isConjugateSelfDual_charMatRep_iff`: characterization of
+  conjugate-self-duality for 1-dimensional representations `charMatRep χ`.
+* `PaperLib.Transfer.AllRankSeed.isConjugateSelfDual_permGLRep`,
+  `PaperLib.Transfer.AllRankSeed.isConjugateSelfDual_conjGLRep_congruent`,
+  `PaperLib.Transfer.AllRankSeed.isConjugateSelfDual_directSumRep_blockDiag`: preservation of
+  conjugate-self-duality under coordinate reindexing, congruence, and block-diagonal direct sums.
+* `PaperLib.Transfer.AllRankSeed.transpose_permGL_eq_smul`,
+  `PaperLib.Transfer.AllRankSeed.transpose_congruentPairing_eq_smul`,
+  `PaperLib.Transfer.AllRankSeed.transpose_blockDiagGL_eq_smul`: preservation of `ε`-symmetry
+  under coordinate reindexing, congruence, and block-diagonal direct sums.
+* `PaperLib.Transfer.AllRankSeed.extract_polarized_pairing_of_directSum_not_isRoot`: exact
+  `(2, 2)`-block pairing and polarization sign extraction on `directSumRep (charMatRep χ) r`.
 
 ## References
 
@@ -87,7 +78,7 @@ open Matrix Filter Topology Submodule
 open PaperLib PaperLib.GaloisLatticeReduction
 open scoped _root_.Polynomial
 
-/-! ## Section 1: Polarized Unitary Seed Bundles & Rank-1 Padding Primitives -/
+/-! ## Section 1: Rank-1 Padding & Matrix Pairing Primitives -/
 
 section PolarizedSeedCore
 
@@ -311,7 +302,7 @@ def finSuccSumEquiv (n : ℕ) : Fin (n + 1) ≃ Fin 1 ⊕ Fin n where
 
 end PolarizedSeedCore
 
-/-! ## Section 2: Exact Rank-1 Direct-Sum Cancellation (Charpoly, Weights & Polarization Sign) -/
+/-! ## Section 2: Block Pairing & Polarization Sign Extraction -/
 
 section RankOneCancellation
 

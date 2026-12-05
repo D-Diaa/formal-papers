@@ -121,9 +121,13 @@ end LocalCombinators
 
 
 private abbrev poly_numVars_ug := @computableInPolyTime_ugNumVars
+
 private abbrev poly_numConstraints_ug := @computableInPolyTime_ugNumConstraints
+
 private abbrev poly_ugConstraintSrc := @computableInPolyTime_ugConstraintSrc
+
 private abbrev poly_ugConstraintDst := @computableInPolyTime_ugConstraintDst
+
 private abbrev poly_ugConstraintInvPermAt := @computableInPolyTime_ugConstraintInvPermAt
 
 private lemma of_encode_eq {α β αΓ βΓ : Type} {ea : α → List αΓ} {eb : β → List βΓ}

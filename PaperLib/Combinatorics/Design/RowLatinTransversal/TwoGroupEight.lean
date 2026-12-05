@@ -698,6 +698,7 @@ private def d4ParityHom1 : DihedralGroup 4 →* Multiplicative (ZMod 2) where
   map_mul' a b := by revert a b; decide
 
 private lemma d4ParityHom0_surj : Function.Surjective d4ParityHom0 := by decide
+
 private lemma d4ParityHom1_surj : Function.Surjective d4ParityHom1 := by decide
 
 private lemma mem_ker_d4ParityHom0 (g : DihedralGroup 4) :

@@ -60,34 +60,42 @@ theorem supIndep_image_preimage : (P.parts.image fun A ↦ f ⁻¹' A).SupIndep 
   obtain ⟨A, hA, rfl⟩ := Finset.mem_image.mp (mem_coe.mp hs)
   obtain ⟨B, hB, rfl⟩ := Finset.mem_image.mp (mem_coe.mp ht)
   exact (P.disjoint hA hB fun hAB ↦ hst (by rw [hAB])).preimage f
+
 /-- Pullback of a finite partition of `Set.univ` along `f : X → Y`. -/
 noncomputable def preimage : Finpartition (Set.univ : Set X) := ofErase (P.parts.image (f ⁻¹' ·))
   (P.supIndep_image_preimage f) ((sup_image _ _ _).trans (P.sup_parts_apply (fun _ _ ↦ rfl) rfl))
+
 /-- Definitional equality unfolding `Finpartition.preimage`. -/
 lemma preimage_def : P.preimage f = ofErase (P.parts.image (f ⁻¹' ·)) (P.supIndep_image_preimage f)
     ((sup_image _ _ _).trans (P.sup_parts_apply (fun _ _ ↦ rfl) rfl)) := rfl
+
 /-- The parts of `P.preimage f` are the nonempty preimages of the parts of `P`. -/
 @[simp, grind =]
 lemma parts_preimage : (P.preimage f).parts = (P.parts.image fun A ↦ f ⁻¹' A).erase ∅ := rfl
+
 /-- Membership characterization for parts of `P.preimage f`. -/
 lemma mem_parts_preimage_iff {P : Finpartition (Set.univ : Set Y)} {f : X → Y} {B : Set X} :
     B ∈ (P.preimage f).parts ↔ B ≠ ∅ ∧ ∃ A ∈ P.parts, f ⁻¹' A = B := by
   rw [parts_preimage, mem_erase, Finset.mem_image]
+
 /-- Every part of the pullback of a measurable partition along a measurable map is measurable. -/
 theorem measurableSet_of_mem_preimage [MeasurableSpace X] [MeasurableSpace Y]
     {P : Finpartition (Set.univ : Set Y)} (hP : ∀ A ∈ P.parts, MeasurableSet A) {f : X → Y}
     (hf : Measurable f) {B : Set X} (hB : B ∈ (P.preimage f).parts) : MeasurableSet B :=
   let ⟨_, A, hA, hAB⟩ := mem_parts_preimage_iff.mp hB; hAB ▸ hf (hP A hA)
+
 /-- Pulling back a finite partition along the identity map leaves it unchanged. -/
 @[simp] lemma preimage_id (P : Finpartition (Set.univ : Set X)) : P.preimage id = P := by
   ext A; simp only [mem_parts_preimage_iff, Set.preimage_id_eq, id_eq, exists_eq_right]
   exact ⟨And.right, fun hA ↦ ⟨P.ne_bot hA, hA⟩⟩
+
 /-- Contravariant composition law `(g ∘ f)⁻¹ P = f⁻¹ (g⁻¹ P)` for partition pullbacks. -/
 theorem preimage_comp (P : Finpartition (Set.univ : Set Z)) (g : Y → Z) (f : X → Y) :
     P.preimage (g ∘ f) = (P.preimage g).preimage f := by
   ext C; simp only [mem_parts_preimage_iff, Set.preimage_comp]
   exact ⟨fun ⟨hC, A, hA, h⟩ ↦ ⟨hC, g ⁻¹' A, ⟨fun he ↦ hC (by simp [← h, he]), A, hA, rfl⟩, h⟩,
     fun ⟨hC, _, ⟨_, A, hA, rfl⟩, h⟩ ↦ ⟨hC, A, hA, h⟩⟩
+
 /-- Pulling back the indiscrete top partition along any map yields the indiscrete top partition. -/
 @[simp] lemma preimage_top : (⊤ : Finpartition (Set.univ : Set Y)).preimage f = ⊤ := by
   rcases isEmpty_or_nonempty X with hX | hX
@@ -98,6 +106,7 @@ theorem preimage_comp (P : Finpartition (Set.univ : Set Z)) (g : Y → Z) (f : X
     have hX' : (Set.univ : Set X) ≠ ⊥ := Set.nonempty_iff_ne_empty.mp ⟨x₀, Set.mem_univ _⟩
     ext B; rw [parts_preimage, parts_top hY, parts_top hX', Finset.image_singleton,
       Set.preimage_univ, erase_eq_of_notMem (notMem_singleton.mpr (by simpa using hX'.symm))]
+
 /-- Partition pullback commutes with common refinement `⊓`. -/
 theorem preimage_inf : (P ⊓ Q).preimage f = P.preimage f ⊓ Q.preimage f := by
   ext C; simp only [mem_parts_preimage_iff, parts_inf, mem_erase, Set.bot_eq_empty,
@@ -108,6 +117,7 @@ theorem preimage_inf : (P ⊓ Q).preimage f = P.preimage f ⊓ Q.preimage f := b
     fun ⟨hC, _, _, ⟨⟨_, A, hA, rfl⟩, ⟨_, B, hB, rfl⟩⟩, h⟩ ↦
       ⟨hC, A ∩ B, ⟨fun he ↦ hC (by simp [← h, ← Set.preimage_inter, he]), A, B, ⟨hA, hB⟩, rfl⟩,
         Set.preimage_inter.trans h⟩⟩
+
 /-- Partition pullback preserves the refinement order. -/
 @[gcongr] theorem preimage_mono {P Q : Finpartition (Set.univ : Set Y)} (hPQ : P ≤ Q) (f : X → Y) :
     P.preimage f ≤ Q.preimage f := fun _ hB ↦ by
@@ -115,10 +125,12 @@ theorem preimage_inf : (P ⊓ Q).preimage f = P.preimage f ⊓ Q.preimage f := b
   exact ⟨f ⁻¹' C, mem_parts_preimage_iff.mpr ⟨Set.nonempty_iff_ne_empty.mp
     ((Set.nonempty_iff_ne_empty.mpr hBne).mono (Set.preimage_mono hAC)), C, hC, rfl⟩,
     Set.preimage_mono hAC⟩
+
 private lemma sum_parts_preimage {M : Type*} [AddCommMonoid M] (g : Set X → M) (hg : g ∅ = 0) :
     ∑ B ∈ (P.preimage f).parts, g B = ∑ A ∈ P.parts, g (f ⁻¹' A) :=
   sum_erase_empty_image P.parts (f ⁻¹' ·)
     (fun _ h₁ _ h₂ hne ↦ (P.disjoint h₁ h₂ hne).preimage f) g hg
+
 private lemma sum_parts_inf {M : Type*} [AddCommMonoid M] (P Q : Finpartition (Set.univ : Set X))
     (g : Set X → M) (hg : g ∅ = 0) : ∑ C ∈ (P ⊓ Q).parts, g C =
       ∑ A ∈ P.parts, ∑ B ∈ Q.parts, g (A ∩ B) := by
@@ -136,30 +148,38 @@ variable {X Y : Type*} (P : Finpartition (Set.univ : Set X)) (T : X → X)
 noncomputable def dynamicalRefinement : ℕ → Finpartition (Set.univ : Set X)
   | 0 => ⊤
   | n + 1 => P ⊓ (dynamicalRefinement n).preimage T
+
 /-- The `0`-step dynamical refinement of any partition is the indiscrete top partition `⊤`. -/
 @[simp, grind =] lemma dynamicalRefinement_zero : P.dynamicalRefinement T 0 = ⊤ := rfl
+
 /-- Recursive step for `Finpartition.dynamicalRefinement`:
 `P_T^{(n + 1)} = P ⊓ (P_T^{(n)}).preimage T`. -/
 @[simp, grind =] lemma dynamicalRefinement_succ (n : ℕ) :
     P.dynamicalRefinement T (n + 1) = P ⊓ (P.dynamicalRefinement T n).preimage T := rfl
+
 /-- The `1`-step dynamical refinement of a partition `P` is `P` itself. -/
 lemma dynamicalRefinement_one : P.dynamicalRefinement T 1 = P := by
   rw [dynamicalRefinement_succ, dynamicalRefinement_zero, preimage_top, inf_top_eq]
+
 /-- Addition identity `P_T^{(m + n)} = P_T^{(m)} ⊓ (P_T^{(n)}).preimage (T^[m])`. -/
 theorem dynamicalRefinement_add (m n : ℕ) : P.dynamicalRefinement T (m + n) =
     P.dynamicalRefinement T m ⊓ (P.dynamicalRefinement T n).preimage (T^[m]) := by induction m with
   | zero => simp
   | succ m ih => rw [Nat.succ_add, dynamicalRefinement_succ, ih, preimage_inf, ← inf_assoc,
       ← dynamicalRefinement_succ, ← preimage_comp, ← Function.iterate_succ]
+
 private lemma dynamicalRefinement_succ' (n : ℕ) :
     P.dynamicalRefinement T (n + 1) = P.dynamicalRefinement T n ⊓ P.preimage (T^[n]) := by
   rw [dynamicalRefinement_add, dynamicalRefinement_one]
+
 private lemma dynamicalRefinement_antitone : Antitone (P.dynamicalRefinement T) :=
   antitone_nat_of_succ_le fun n ↦ by rw [dynamicalRefinement_succ']; exact inf_le_left
+
 private lemma dynamicalRefinement_le_preimage_iterate {j n : ℕ} (hjn : j < n) :
     P.dynamicalRefinement T n ≤ P.preimage (T^[j]) :=
   (P.dynamicalRefinement_antitone T (Nat.succ_le_of_lt hjn)).trans
     (by rw [dynamicalRefinement_succ']; exact inf_le_right)
+
 /-- Every part of `P.dynamicalRefinement T n` is measurable whenever `P` and `T` are measurable. -/
 theorem measurableSet_of_mem_dynamicalRefinement [MeasurableSpace X]
     {P : Finpartition (Set.univ : Set X)} (hP : ∀ A ∈ P.parts, MeasurableSet A) {T : X → X}
@@ -168,12 +188,14 @@ theorem measurableSet_of_mem_dynamicalRefinement [MeasurableSpace X]
   | zero => exact (mem_singleton.mp (parts_top_subset Set.univ hB)) ▸ .univ
   | succ n ih =>
     exact measurableSet_of_mem_inf hP (fun _ ↦ measurableSet_of_mem_preimage (fun _ ↦ ih) hT) hB
+
 /-- Under `id`, every positive-step dynamical refinement of `P` equals `P`. -/
 theorem dynamicalRefinement_id {n : ℕ} (hn : 1 ≤ n) : P.dynamicalRefinement id n = P := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hn; induction k with
   | zero => exact P.dynamicalRefinement_one id
   | succ k ih => rw [Nat.succ_add, dynamicalRefinement_succ, ih (Nat.le_add_left 1 k),
       preimage_id, inf_idem]
+
 private lemma preimage_dynamicalRefinement_of_semiconj {π : X → Y} {T : X → X} {S : Y → Y}
     (hconj : Function.Semiconj π T S) (Q : Finpartition (Set.univ : Set Y)) (n : ℕ) :
     (Q.preimage π).dynamicalRefinement T n = (Q.dynamicalRefinement S n).preimage π := by
@@ -181,6 +203,7 @@ private lemma preimage_dynamicalRefinement_of_semiconj {π : X → Y} {T : X →
   | zero => simp
   | succ n ih => rw [dynamicalRefinement_succ, ih, ← preimage_comp, hconj.comp_eq, preimage_comp,
       ← preimage_inf, dynamicalRefinement_succ]
+
 private lemma dynamicalRefinement_dynamicalRefinement {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n) :
     (P.dynamicalRefinement T m).dynamicalRefinement T n = P.dynamicalRefinement T (m + n - 1) := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hn; induction k with
@@ -191,12 +214,14 @@ private lemma dynamicalRefinement_dynamicalRefinement {m n : ℕ} (hm : 1 ≤ m)
       inf_assoc, inf_of_le_right (preimage_mono (P.dynamicalRefinement_antitone T
         (a := m') (b := m' + 1 + (k + 1) - 1) (by omega)) T), ← dynamicalRefinement_succ]
     exact congrArg (P.dynamicalRefinement T) (by omega)
+
 private lemma dynamicalRefinement_iterate_mul (k n : ℕ) :
     (P.dynamicalRefinement T k).dynamicalRefinement (T^[k]) n =
       P.dynamicalRefinement T (n * k) := by induction n with
   | zero => simp
   | succ n ih => rw [dynamicalRefinement_succ, ih, ← dynamicalRefinement_add, Nat.succ_mul,
       Nat.add_comm]
+
 private lemma dynamicalRefinement_mul_le_iterate {k : ℕ} (hk : 1 ≤ k) (n : ℕ) :
     P.dynamicalRefinement T (n * k) ≤ P.dynamicalRefinement (T^[k]) n := by induction n with
   | zero => simp
@@ -204,12 +229,14 @@ private lemma dynamicalRefinement_mul_le_iterate {k : ℕ} (hk : 1 ≤ k) (n : �
     rw [Nat.succ_mul, Nat.add_comm, dynamicalRefinement_add, dynamicalRefinement_succ]
     exact inf_le_inf ((P.dynamicalRefinement_antitone T hk).trans_eq (P.dynamicalRefinement_one T))
       (preimage_mono ih (T^[k]))
+
 private lemma generateFrom_parts_mono_of_le {P Q : Finpartition (Set.univ : Set X)} (hQP : Q ≤ P) :
     MeasurableSpace.generateFrom (P.parts : Set (Set X)) ≤
       MeasurableSpace.generateFrom (Q.parts : Set (Set X)) :=
   MeasurableSpace.generateFrom_le fun A hA ↦
     @measurableSet_of_mem_of_le X (MeasurableSpace.generateFrom (Q.parts : Set (Set X)))
       Set.univ P Q (fun _ hB ↦ MeasurableSpace.measurableSet_generateFrom hB) hQP A hA
+
 private lemma le_bipartition_of_measurableSet_generateFrom {P : Finpartition (Set.univ : Set X)}
     {A : Set X} (hA : MeasurableSet[MeasurableSpace.generateFrom (P.parts : Set (Set X))] A) :
     P ≤ bipartition A := by
@@ -231,23 +258,30 @@ variable {X : Type*} [MeasurableSpace X] (T : X → X) (μ : Measure X)
   (P Q : Finpartition (Set.univ : Set X))
 /-- Shannon entropy `H_μ(P) = ∑_{A ∈ P} -μ(A) log μ(A)` of a finite partition `P` of `Set.univ`. -/
 noncomputable def partitionEntropy : ℝ := ∑ A ∈ P.parts, Real.negMulLog (μ.real A)
+
 /-- Definitional equality unfolding `MeasureTheory.partitionEntropy`. -/
 lemma partitionEntropy_def : partitionEntropy μ P = ∑ A ∈ P.parts, Real.negMulLog (μ.real A) := rfl
+
 /-- Conditional Shannon partition entropy `H_μ(P | Q) = H_μ(P ⊓ Q) - H_μ(Q)` of `P` given `Q`. -/
 noncomputable def condPartitionEntropy : ℝ := partitionEntropy μ (P ⊓ Q) - partitionEntropy μ Q
+
 /-- Definitional equality unfolding `MeasureTheory.condPartitionEntropy`. -/
 lemma condPartitionEntropy_def :
     condPartitionEntropy μ P Q = partitionEntropy μ (P ⊓ Q) - partitionEntropy μ Q := rfl
+
 /-- Dynamical partition entropy `h_μ(T, P) = inf_{n ≥ 1} H_μ(P_T^{(n)}) / n` of `T` on `P`. -/
 noncomputable def dynamicalPartitionEntropy : ℝ :=
   sInf ((fun n : ℕ ↦ partitionEntropy μ (P.dynamicalRefinement T n) / (n : ℝ)) '' Set.Ici 1)
+
 /-- Definitional equality unfolding `MeasureTheory.dynamicalPartitionEntropy`. -/
 lemma dynamicalPartitionEntropy_def : dynamicalPartitionEntropy T μ P = sInf
     ((fun n : ℕ ↦ partitionEntropy μ (P.dynamicalRefinement T n) / (n : ℝ)) '' Set.Ici 1) := rfl
+
 /-- Kolmogorov–Sinai metric entropy `h_μ(T) ∈ ℝ≥0∞` of `(X, μ, T)`. -/
 noncomputable def kolmogorovSinaiEntropy (T : X → X) (μ : Measure X := by volume_tac) : ℝ≥0∞ :=
   ⨆ (P : Finpartition (Set.univ : Set X)) (_ : ∀ A ∈ P.parts, MeasurableSet A),
     ENNReal.ofReal (dynamicalPartitionEntropy T μ P)
+
 /-- Definitional equality unfolding `MeasureTheory.kolmogorovSinaiEntropy`. -/
 lemma kolmogorovSinaiEntropy_def : kolmogorovSinaiEntropy T μ =
     ⨆ (P : Finpartition (Set.univ : Set X)) (_ : ∀ A ∈ P.parts, MeasurableSet A),
@@ -259,8 +293,10 @@ variable {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y] {μ : Measure X}
 private lemma univ_ne_bot_of_isProbabilityMeasure (μ : Measure X) [IsProbabilityMeasure μ] :
     (Set.univ : Set X) ≠ ⊥ := fun h ↦
   one_ne_zero ((measure_univ (μ := μ)).symm.trans (by rw [h, Set.bot_eq_empty, measure_empty]))
+
 private lemma measureReal_le_one_of_prob [IsProbabilityMeasure μ] (A : Set X) : μ.real A ≤ 1 :=
   (measureReal_mono (μ := μ) (Set.subset_univ A)).trans_eq (by simp [Measure.real])
+
 private lemma sum_measureReal_inter_parts [IsFiniteMeasure μ]
     (hP : ∀ A ∈ P.parts, MeasurableSet A) {B : Set X} (hB : MeasurableSet B) :
     ∑ A ∈ P.parts, μ.real (A ∩ B) = μ.real B := by
@@ -273,9 +309,11 @@ private lemma sum_measureReal_inter_parts [IsFiniteMeasure μ]
   exact (measureReal_biUnion_finset (μ := μ) (f := fun A ↦ A ∩ B)
     (fun _ h₁ _ h₂ hne ↦ (P.disjoint h₁ h₂ hne).mono Set.inter_subset_left Set.inter_subset_left)
     (fun A hA ↦ (hP A hA).inter hB)).symm
+
 private noncomputable def condPartTerm (μ : Measure X) (A : Set X)
     (Q : Finpartition (Set.univ : Set X)) : ℝ :=
   ∑ B ∈ Q.parts, μ.real B * Real.negMulLog (μ.real (A ∩ B) / μ.real B)
+
 private lemma condPartitionEntropy_eq_sum_condPartTerm [IsFiniteMeasure μ]
     (hP : ∀ A ∈ P.parts, MeasurableSet A) (hQ : ∀ B ∈ Q.parts, MeasurableSet B) :
     condPartitionEntropy μ P Q = ∑ A ∈ P.parts, condPartTerm μ A Q := by
@@ -297,6 +335,7 @@ private lemma condPartitionEntropy_eq_sum_condPartTerm [IsFiniteMeasure μ]
       rw [sum_congr rfl hexp, sum_add_distrib, ← sum_mul, ← sum_div,
         sum_measureReal_inter_parts hP (hQ B hB), div_self hB0, one_mul]
   rw [sum_congr rfl hterm, sum_add_distrib, add_sub_cancel_left, sum_comm]; rfl
+
 private lemma condPartTerm_mono [IsFiniteMeasure μ] {A : Set X} (hA : MeasurableSet A)
     (hR : ∀ C ∈ R.parts, MeasurableSet C) (hRQ : R ≤ Q) :
     condPartTerm μ A R ≤ condPartTerm μ A Q := by
@@ -342,10 +381,12 @@ private lemma condPartTerm_mono [IsFiniteMeasure μ] {A : Set X} (hA : Measurabl
     have hmul := mul_le_mul_of_nonneg_left hj (measureReal_nonneg (μ := μ) (s := B))
     rw [mul_sum] at hmul; exact (sum_congr rfl fun C _ ↦ by
       simp only [smul_eq_mul]; rw [← mul_assoc, mul_div_cancel₀ _ hB0]).le.trans hmul
+
 /-- Shannon partition entropy is nonnegative on any probability space. -/
 theorem partitionEntropy_nonneg [IsProbabilityMeasure μ] (P : Finpartition (Set.univ : Set X)) :
     0 ≤ partitionEntropy μ P :=
   sum_nonneg fun A _ ↦ Real.negMulLog_nonneg measureReal_nonneg (measureReal_le_one_of_prob A)
+
 /-- Concavity upper bound `H_μ(P) ≤ log |P|` for a measurable partition on a probability space. -/
 theorem partitionEntropy_le_log_card [IsProbabilityMeasure μ]
     (hP : ∀ A ∈ P.parts, MeasurableSet A) : partitionEntropy μ P ≤ Real.log P.parts.card := by
@@ -359,16 +400,19 @@ theorem partitionEntropy_le_log_card [IsProbabilityMeasure μ]
   simp only [smul_eq_mul, ← mul_sum, hsum1, mul_one] at hj
   rw [← partitionEntropy_def, Real.negMulLog, Real.log_inv, mul_neg, neg_mul, neg_neg] at hj
   exact (mul_le_mul_iff_of_pos_left (inv_pos.mpr hcard_pos)).mp hj
+
 /-- The indiscrete top partition has zero Shannon entropy on any probability space. -/
 @[simp] theorem partitionEntropy_top [IsProbabilityMeasure μ] :
     partitionEntropy μ (⊤ : Finpartition (Set.univ : Set X)) = 0 := by
   simp [partitionEntropy_def, Finpartition.parts_top (univ_ne_bot_of_isProbabilityMeasure μ),
     Measure.real]
+
 /-- Chain rule `H_μ(P ⊓ Q) = H_μ(Q) + H_μ(P | Q)` for joint Shannon partition entropy. -/
 theorem partitionEntropy_inf_eq_add_condPartitionEntropy (μ : Measure X)
     (P Q : Finpartition (Set.univ : Set X)) :
     partitionEntropy μ (P ⊓ Q) = partitionEntropy μ Q + condPartitionEntropy μ P Q := by
   simp [condPartitionEntropy_def]
+
 /-- Conditional Shannon entropy of measurable partitions is nonnegative on finite measure spaces. -/
 theorem condPartitionEntropy_nonneg [IsFiniteMeasure μ] (hP : ∀ A ∈ P.parts, MeasurableSet A)
     (hQ : ∀ B ∈ Q.parts, MeasurableSet B) : 0 ≤ condPartitionEntropy μ P Q :=
@@ -376,15 +420,18 @@ theorem condPartitionEntropy_nonneg [IsFiniteMeasure μ] (hP : ∀ A ∈ P.parts
     sum_nonneg fun _ _ ↦ mul_nonneg measureReal_nonneg (Real.negMulLog_nonneg
       (div_nonneg measureReal_nonneg measureReal_nonneg)
       (div_le_one_of_le₀ (measureReal_mono (μ := μ) Set.inter_subset_right) measureReal_nonneg))
+
 /-- If `Q` refines `P` (`Q ≤ P`), then `H_μ(P | Q) = 0`. -/
 theorem condPartitionEntropy_eq_zero_of_le (μ : Measure X) (hQP : Q ≤ P) :
     condPartitionEntropy μ P Q = 0 := by simp [condPartitionEntropy_def, inf_of_le_right hQP]
+
 /-- Refinement monotonicity on finite measure spaces: measurable `Q ≤ P` gives `H_μ(P) ≤ H_μ(Q)`. -/
 theorem partitionEntropy_anti [IsFiniteMeasure μ] (hQ : ∀ B ∈ Q.parts, MeasurableSet B)
     (hQP : Q ≤ P) : partitionEntropy μ P ≤ partitionEntropy μ Q := by
   have hnn := condPartitionEntropy_nonneg (μ := μ) hQ
     (fun _ hA ↦ Finpartition.measurableSet_of_mem_of_le hQ hQP hA)
   rwa [condPartitionEntropy_def, inf_of_le_left hQP, sub_nonneg] at hnn
+
 /-- Conditioning monotonicity on a finite measure space: `R ≤ Q` gives `H_μ(P | R) ≤ H_μ(P | Q)`. -/
 theorem condPartitionEntropy_mono_right [IsFiniteMeasure μ]
     (hP : ∀ A ∈ P.parts, MeasurableSet A) (hR : ∀ C ∈ R.parts, MeasurableSet C) (hRQ : R ≤ Q) :
@@ -392,17 +439,20 @@ theorem condPartitionEntropy_mono_right [IsFiniteMeasure μ]
   rw [condPartitionEntropy_eq_sum_condPartTerm hP hR, condPartitionEntropy_eq_sum_condPartTerm hP
     (fun _ hB ↦ Finpartition.measurableSet_of_mem_of_le hR hRQ hB)]
   exact sum_le_sum fun A hA ↦ condPartTerm_mono (hP A hA) hR hRQ
+
 /-- Conditioning reduces entropy: `H_μ(P | R) ≤ H_μ(P)` on any probability space. -/
 theorem condPartitionEntropy_le_partitionEntropy [IsProbabilityMeasure μ]
     (hP : ∀ A ∈ P.parts, MeasurableSet A) (hR : ∀ C ∈ R.parts, MeasurableSet C) :
     condPartitionEntropy μ P R ≤ partitionEntropy μ P :=
   (condPartitionEntropy_mono_right hP hR le_top).trans_eq (by simp [condPartitionEntropy_def])
+
 /-- Subadditivity of Shannon partition entropy: `H_μ(P ⊓ R) ≤ H_μ(P) + H_μ(R)`. -/
 theorem partitionEntropy_inf_le_add [IsProbabilityMeasure μ]
     (hP : ∀ A ∈ P.parts, MeasurableSet A) (hR : ∀ C ∈ R.parts, MeasurableSet C) :
     partitionEntropy μ (P ⊓ R) ≤ partitionEntropy μ P + partitionEntropy μ R := by
   rw [partitionEntropy_inf_eq_add_condPartitionEntropy, add_comm (partitionEntropy μ P)]
   exact add_le_add_right (condPartitionEntropy_le_partitionEntropy (μ := μ) hP hR) _
+
 /-- Strong subadditivity on finite measure spaces: `H_μ(P ⊓ Q | R) ≤ H_μ(P | R) + H_μ(Q | R)`. -/
 theorem condPartitionEntropy_inf_le_add [IsFiniteMeasure μ]
     (hP : ∀ A ∈ P.parts, MeasurableSet A) (hQ : ∀ B ∈ Q.parts, MeasurableSet B)
@@ -413,6 +463,7 @@ theorem condPartitionEntropy_inf_le_add [IsFiniteMeasure μ]
     simp only [condPartitionEntropy_def]; rw [show (P ⊓ Q) ⊓ R = Q ⊓ (P ⊓ R) by ac_rfl]; ring
   exact hchain ▸ add_le_add_right (condPartitionEntropy_mono_right (μ := μ) hQ
     (fun _ hD ↦ Finpartition.measurableSet_of_mem_inf hP hR hD) inf_le_right) _
+
 /-- Measure-preserving maps preserve Shannon partition entropy under pullback. -/
 theorem MeasurePreserving.partitionEntropy_preimage {f : X → Y} {ν : Measure Y}
     (hf : MeasurePreserving f μ ν) {P : Finpartition (Set.univ : Set Y)}
@@ -420,6 +471,7 @@ theorem MeasurePreserving.partitionEntropy_preimage {f : X → Y} {ν : Measure 
     partitionEntropy μ (P.preimage f) = partitionEntropy ν P :=
   (Finpartition.sum_parts_preimage P f _ (by simp)).trans <| sum_congr rfl fun A hA ↦ by
     rw [Measure.real, Measure.real, hf.measure_preimage (hP A hA).nullMeasurableSet]
+
 private lemma MeasurePreserving.condPartitionEntropy_preimage {f : X → Y} {ν : Measure Y}
     (hf : MeasurePreserving f μ ν) {P Q : Finpartition (Set.univ : Set Y)}
     (hP : ∀ A ∈ P.parts, MeasurableSet A) (hQ : ∀ B ∈ Q.parts, MeasurableSet B) :
@@ -427,6 +479,7 @@ private lemma MeasurePreserving.condPartitionEntropy_preimage {f : X → Y} {ν 
   rw [condPartitionEntropy_def, condPartitionEntropy_def, ← Finpartition.preimage_inf,
     hf.partitionEntropy_preimage (fun _ hC ↦ Finpartition.measurableSet_of_mem_inf hP hQ hC),
     hf.partitionEntropy_preimage hQ]
+
 /-- Subadditivity of `n ↦ H_μ(P_T^{(n)})` for a measure-preserving probability transformation. -/
 theorem MeasurePreserving.subadditive_partitionEntropy
     {T : X → X} [IsProbabilityMeasure μ] (hT : MeasurePreserving T μ μ)
@@ -439,15 +492,18 @@ theorem MeasurePreserving.subadditive_partitionEntropy
     (fun _ ↦ P.measurableSet_of_mem_dynamicalRefinement hP hT.measurable m)
     fun _ ↦ Finpartition.measurableSet_of_mem_preimage hn (hT.iterate m).measurable).trans_eq
     (by rw [(hT.iterate m).partitionEntropy_preimage hn])
+
 /-- Dynamical partition entropy is nonnegative on any probability space. -/
 theorem dynamicalPartitionEntropy_nonneg [IsProbabilityMeasure μ] (T : X → X)
     (P : Finpartition _) : 0 ≤ dynamicalPartitionEntropy T μ P :=
   le_csInf ⟨_, ⟨1, Set.mem_Ici.mpr le_rfl, rfl⟩⟩ fun _ ⟨n, _, h⟩ ↦
     h ▸ div_nonneg (partitionEntropy_nonneg _) (Nat.cast_nonneg n)
+
 private lemma bddBelow_range_partitionEntropy_div [IsProbabilityMeasure μ] (T : X → X)
     (P : Finpartition (Set.univ : Set X)) :
     BddBelow (Set.range fun n : ℕ ↦ partitionEntropy μ (P.dynamicalRefinement T n) / (n : ℝ)) :=
   ⟨0, by rintro _ ⟨n, rfl⟩; exact div_nonneg (partitionEntropy_nonneg _) (Nat.cast_nonneg n)⟩
+
 /-- Fekete convergence `lim_{n → ∞} H_μ(P_T^{(n)}) / n = h_μ(T, P)`. -/
 theorem MeasurePreserving.tendsto_partitionEntropy_div
     {T : X → X} [IsProbabilityMeasure μ] (hT : MeasurePreserving T μ μ)
@@ -457,6 +513,7 @@ theorem MeasurePreserving.tendsto_partitionEntropy_div
   have ht := (hT.subadditive_partitionEntropy hP).tendsto_lim
     (bddBelow_range_partitionEntropy_div T P)
   rwa [Subadditive.lim, ← dynamicalPartitionEntropy_def] at ht
+
 /-- Single-step Fekete bound `h_μ(T, P) ≤ H_μ(P)`. -/
 theorem MeasurePreserving.dynamicalPartitionEntropy_le_partitionEntropy
     {T : X → X} [IsProbabilityMeasure μ] (hT : MeasurePreserving T μ μ)
@@ -474,6 +531,7 @@ private lemma le_kolmogorovSinaiEntropy (hP : ∀ A ∈ P.parts, MeasurableSet A
     ENNReal.ofReal (dynamicalPartitionEntropy T μ P) ≤ kolmogorovSinaiEntropy T μ :=
   le_iSup₂ (f := fun (P₁ : Finpartition (Set.univ : Set X))
     (_ : ∀ A ∈ P₁.parts, MeasurableSet A) ↦ ENNReal.ofReal (dynamicalPartitionEntropy T μ P₁)) P hP
+
 /-- Under a measure-preserving factor map `π` intertwining `T` and `S`,
 `h_ν(S, Q) = h_μ(T, Q.preimage π)` for every finite measurable partition `Q` of `Y`. -/
 theorem MeasurePreserving.dynamicalPartitionEntropy_semiconj (hS : MeasurePreserving S ν ν)
@@ -484,12 +542,14 @@ theorem MeasurePreserving.dynamicalPartitionEntropy_semiconj (hS : MeasurePreser
   simp only [Set.mem_image]; exact exists_congr fun n ↦ and_congr_right fun _ ↦ by
     rw [Finpartition.preimage_dynamicalRefinement_of_semiconj hconj, hπ.partitionEntropy_preimage
       (fun _ ↦ Q.measurableSet_of_mem_dynamicalRefinement hQ hS.measurable n)]
+
 /-- Factor monotonicity of Kolmogorov–Sinai entropy: `h_ν(S) ≤ h_μ(T)`. -/
 theorem MeasurePreserving.kolmogorovSinaiEntropy_le_of_semiconj (hS : MeasurePreserving S ν ν)
     {π : X → Y} (hπ : MeasurePreserving π μ ν) (hconj : Function.Semiconj π T S) :
     kolmogorovSinaiEntropy S ν ≤ kolmogorovSinaiEntropy T μ :=
   iSup₂_le fun _ hQ ↦ (hS.dynamicalPartitionEntropy_semiconj hπ hconj hQ) ▸
     le_kolmogorovSinaiEntropy fun _ ↦ Finpartition.measurableSet_of_mem_preimage hQ hπ.measurable
+
 /-- Measurable-conjugacy invariance of Kolmogorov–Sinai entropy. -/
 theorem MeasurePreserving.kolmogorovSinaiEntropy_congr_equiv (hT : MeasurePreserving T μ μ)
     (hS : MeasurePreserving S ν ν) {e : X ≃ᵐ Y} (he : MeasurePreserving e μ ν)
@@ -497,6 +557,7 @@ theorem MeasurePreserving.kolmogorovSinaiEntropy_congr_equiv (hT : MeasurePreser
   le_antisymm (hT.kolmogorovSinaiEntropy_le_of_semiconj (he.symm e) fun _ ↦
       e.injective (by rw [e.apply_symm_apply, hconj, e.apply_symm_apply]))
     (hS.kolmogorovSinaiEntropy_le_of_semiconj he hconj)
+
 /-- Every finite partition has zero dynamical partition entropy under the identity map on a
 probability space. -/
 @[simp] lemma dynamicalPartitionEntropy_id [IsProbabilityMeasure μ]
@@ -510,9 +571,11 @@ probability space. -/
     ⟨n, Set.mem_Ici.mpr hn, rfl⟩
   exact (csInf_le ((bddBelow_range_partitionEntropy_div id P).mono (Set.image_subset_range _ _))
     hmem).trans_eq (by rw [P.dynamicalRefinement_id hn])
+
 /-- The identity transformation on a probability space has zero Kolmogorov–Sinai entropy. -/
 @[simp] theorem kolmogorovSinaiEntropy_id [IsProbabilityMeasure μ] :
     kolmogorovSinaiEntropy (id : X → X) μ = 0 := by simp [kolmogorovSinaiEntropy_def]
+
 /-- Abramov's forward power law `h_μ(T^[k]) = k • h_μ(T)` for all `k : ℕ`. -/
 theorem MeasurePreserving.kolmogorovSinaiEntropy_iterate [IsProbabilityMeasure μ]
     (hT : MeasurePreserving T μ μ) (k : ℕ) :
@@ -551,6 +614,7 @@ theorem MeasurePreserving.kolmogorovSinaiEntropy_iterate [IsProbabilityMeasure �
       exact le_kolmogorovSinaiEntropy fun _ ↦
         R.measurableSet_of_mem_dynamicalRefinement hR hT.measurable k
     · simp [hR]
+
 /-- Any periodic measure-preserving transformation (`T^[p] = id`, `p ≥ 1`) has zero entropy. -/
 theorem MeasurePreserving.kolmogorovSinaiEntropy_eq_zero_of_iterate_eq_id [IsProbabilityMeasure μ]
     (hT : MeasurePreserving T μ μ) {p : ℕ} (hp : 1 ≤ p) (hTp : T^[p] = id) :
@@ -558,6 +622,7 @@ theorem MeasurePreserving.kolmogorovSinaiEntropy_eq_zero_of_iterate_eq_id [IsPro
   have h := hT.kolmogorovSinaiEntropy_iterate p
   rw [hTp, kolmogorovSinaiEntropy_id, nsmul_eq_mul, eq_comm, mul_eq_zero] at h
   exact h.resolve_left (Nat.cast_ne_zero.mpr (by omega))
+
 /-- Rokhlin–Sinai conditional refinement inequality `h_μ(T, Q) ≤ h_μ(T, P) + H_μ(Q | P)`. -/
 theorem MeasurePreserving.dynamicalPartitionEntropy_le_add
     [IsProbabilityMeasure μ] (hT : MeasurePreserving T μ μ) (hP : ∀ A ∈ P.parts, MeasurableSet A)
@@ -593,6 +658,7 @@ theorem MeasurePreserving.dynamicalPartitionEntropy_le_add
           (hstep hPn n fun _ hj ↦ P.dynamicalRefinement_le_preimage_iterate T hj) _))
   exact (div_le_div_of_nonneg_right hPQ hn_pos.le).trans_eq
     (by rw [add_div, mul_div_cancel_left₀ _ hn_pos.ne'])
+
 /-- Finite-block invariance `h_μ(T, P_T^{(m)}) = h_μ(T, P)` for every `m ≥ 1`. -/
 theorem MeasurePreserving.dynamicalPartitionEntropy_dynamicalRefinement [IsProbabilityMeasure μ]
     (hT : MeasurePreserving T μ μ) (hP : ∀ A ∈ P.parts, MeasurableSet A) {m : ℕ} (hm : 1 ≤ m) :
@@ -614,22 +680,26 @@ theorem MeasurePreserving.dynamicalPartitionEntropy_dynamicalRefinement [IsProba
     (ht2.congr' ((eventually_ge_atTop 1).mono fun n hn ↦ ?_))
   dsimp only; rw [P.dynamicalRefinement_dynamicalRefinement T (Nat.le_add_left 1 k) hn,
     show k + 1 + n - 1 = n + k by omega, div_mul_div_cancel₀' (Nat.cast_ne_zero.mpr (by omega))]
+
 /-- A finite partition `P` is a one-sided measurable generator for `(X, μ, T)` if every measurable
 set can be approximated in symmetric-difference measure from some `P.dynamicalRefinement T m`. -/
 def IsOneSidedGenerator (T : X → X) (μ : Measure X) (P : Finpartition (Set.univ : Set X)) : Prop :=
   ∀ ⦃B : Set X⦄, MeasurableSet B → ∀ ⦃ε : ℝ≥0∞⦄, 0 < ε → ∃ m ≥ 1, ∃ A : Set X,
     MeasurableSet[MeasurableSpace.generateFrom ((P.dynamicalRefinement T m).parts : Set (Set X))] A
       ∧ μ (B ∆ A) < ε
+
 /-- Definitional equality unfolding `MeasureTheory.IsOneSidedGenerator`. -/
 lemma isOneSidedGenerator_def (T : X → X) (μ : Measure X) (P : Finpartition (Set.univ : Set X)) :
     IsOneSidedGenerator T μ P = (∀ ⦃B : Set X⦄, MeasurableSet B → ∀ ⦃ε : ℝ≥0∞⦄, 0 < ε →
       ∃ m ≥ 1, ∃ A : Set X, MeasurableSet[MeasurableSpace.generateFrom
         ((P.dynamicalRefinement T m).parts : Set (Set X))] A ∧ μ (B ∆ A) < ε) := rfl
+
 /-- Logical characterization of `MeasureTheory.IsOneSidedGenerator`. -/
 @[simp, grind =] lemma isOneSidedGenerator_iff :
     IsOneSidedGenerator T μ P ↔ ∀ ⦃B : Set X⦄, MeasurableSet B → ∀ ⦃ε : ℝ≥0∞⦄, 0 < ε →
       ∃ m ≥ 1, ∃ A : Set X, MeasurableSet[MeasurableSpace.generateFrom
         ((P.dynamicalRefinement T m).parts : Set (Set X))] A ∧ μ (B ∆ A) < ε := Iff.rfl
+
 /-- Carathéodory set-ring approximation: if `⋃ j : ℕ, (T^[j])⁻¹ P` generates the ambient σ-algebra
 on a finite measure space, then `P` is a one-sided measurable generator. -/
 theorem IsOneSidedGenerator.of_generateFrom_eq [IsFiniteMeasure μ] (hmX : ‹MeasurableSpace X› =
@@ -672,6 +742,7 @@ theorem IsOneSidedGenerator.of_generateFrom_eq [IsFiniteMeasure μ] (hmX : ‹Me
     exists_measure_symmDiff_lt_of_generateFrom_isSetRing hC_ring hC_cov hmX_C hB hε
   obtain ⟨m, hm, hAm⟩ := Set.mem_iUnion₂.mp hAC
   exact ⟨m, Set.mem_Ici.mp hm, A, hAm, by rwa [symmDiff_comm]⟩
+
 private lemma condPartTerm_bipartition_le [IsProbabilityMeasure μ] {B A : Set X}
     (hB : MeasurableSet B) : condPartTerm μ B (Finpartition.bipartition A) ≤
       μ.real (B ∆ A) + Real.negMulLog (μ.real (B \ A)) := by
@@ -707,6 +778,7 @@ private lemma condPartTerm_bipartition_le [IsProbabilityMeasure μ] {B A : Set X
         (measureReal_nonneg (μ := μ) (s := Aᶜ))) (Real.negMulLog_nonneg measureReal_nonneg
           (measureReal_le_one_of_prob (μ := μ) Aᶜ))]
   linarith
+
 /-- Kolmogorov–Sinai generator theorem: if `P` is a measurable one-sided generator for `(X, μ, T)`,
 then `h_μ(T) = ENNReal.ofReal (h_μ(T, P))`. -/
 theorem MeasurePreserving.kolmogorovSinaiEntropy_eq_of_isOneSidedGenerator [IsProbabilityMeasure μ]
@@ -746,11 +818,13 @@ theorem MeasurePreserving.kolmogorovSinaiEntropy_eq_of_isOneSidedGenerator [IsPr
     rw [sum_const, card_univ, Fintype.card_coe, nsmul_eq_mul, mul_div_cancel₀ _ hcard_pos.ne']
   linarith [hT.dynamicalPartitionEntropy_le_add hPm hR,
     hT.dynamicalPartitionEntropy_dynamicalRefinement hP (le_sup_right : 1 ≤ m)]
+
 /-- Any system admitting a one-sided finite measurable generator has finite entropy. -/
 theorem MeasurePreserving.kolmogorovSinaiEntropy_lt_top_of_generator
     [IsProbabilityMeasure μ] (hT : MeasurePreserving T μ μ) (hP : ∀ A ∈ P.parts, MeasurableSet A)
     (hgen : IsOneSidedGenerator T μ P) : kolmogorovSinaiEntropy T μ < ⊤ :=
   hT.kolmogorovSinaiEntropy_eq_of_isOneSidedGenerator hP hgen ▸ ENNReal.ofReal_lt_top
+
 /-- Kolmogorov–Sinai generator theorem in σ-algebra form. -/
 theorem MeasurePreserving.kolmogorovSinaiEntropy_eq_of_generateFrom_eq [IsProbabilityMeasure μ]
     (hT : MeasurePreserving T μ μ) (hmX : ‹MeasurableSpace X› =
@@ -759,6 +833,7 @@ theorem MeasurePreserving.kolmogorovSinaiEntropy_eq_of_generateFrom_eq [IsProbab
   hT.kolmogorovSinaiEntropy_eq_of_isOneSidedGenerator (fun _ hA ↦
     hmX ▸ MeasurableSpace.measurableSet_generateFrom (Set.mem_iUnion.2 ⟨0, by simpa⟩))
     (IsOneSidedGenerator.of_generateFrom_eq hmX)
+
 /-- Any system with a σ-algebra-generating finite partition has finite entropy. -/
 theorem MeasurePreserving.kolmogorovSinaiEntropy_lt_top_of_generateFrom_eq [IsProbabilityMeasure μ]
     (hT : MeasurePreserving T μ μ) (hmX : ‹MeasurableSpace X› =

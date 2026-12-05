@@ -64,8 +64,10 @@ theorem coord_def {n : ℕ} (x : Multicomplex R n) (s : Finset (Fin n)) :
 
 @[simp] theorem coord_zero {n : ℕ} (s : Finset (Fin n)) :
     coord (0 : Multicomplex R n) s = 0 := by simp [coord_def]
+
 @[simp] theorem coord_add {n : ℕ} (x y : Multicomplex R n) (s : Finset (Fin n)) :
     coord (x + y) s = coord x s + coord y s := by simp [coord_def]
+
 @[simp] theorem coord_smul {n : ℕ} (r : R) (x : Multicomplex R n) (s : Finset (Fin n)) :
     coord (r • x) s = r * coord x s := by simp [coord_def, smul_eq_mul]
 
@@ -220,8 +222,10 @@ theorem inner_self_nonneg {n : ℕ} (x : Multicomplex ℝ n) : 0 ≤ inner x x :
 
 @[simp] theorem inner_smul_left {n : ℕ} (r : ℝ) (x y : Multicomplex ℝ n) :
     inner (r • x) y = r * inner x y := by simp [inner_def, real_inner_smul_left]
+
 @[simp] theorem inner_smul_right {n : ℕ} (r : ℝ) (x y : Multicomplex ℝ n) :
     inner x (r • y) = r * inner x y := by simp [inner_def, real_inner_smul_right]
+
 theorem inner_self_eq_zero {n : ℕ} {x : Multicomplex ℝ n} : inner x x = 0 ↔ x = 0 := by
   rw [inner_def, _root_.inner_self_eq_zero, (toEuclidean n).map_eq_zero_iff]
 
@@ -263,6 +267,7 @@ theorem euclidNormSq_eq_inner {n : ℕ} (x : Multicomplex ℝ n) : euclidNormSq 
 @[simp] theorem euclidNormSq_smul {n : ℕ} (r : ℝ) (x : Multicomplex ℝ n) :
     euclidNormSq (r • x) = r ^ 2 * euclidNormSq x := by
   rw [euclidNormSq_eq_inner, inner_smul_left, inner_smul_right, ← euclidNormSq_eq_inner]; ring
+
 theorem euclidNormSq_mkSucc {n : ℕ} (a b : Multicomplex ℝ n) :
     euclidNormSq (mkSucc a b) = euclidNormSq a + euclidNormSq b := by
   rw [euclidNormSq_eq_inner, inner_mkSucc, ← euclidNormSq_eq_inner, ← euclidNormSq_eq_inner]
@@ -282,6 +287,7 @@ structure WithL1Norm (n : ℕ) where
 
 @[simp] theorem WithL1Norm.toMulticomplex_ofMulticomplex {n : ℕ} (x : Multicomplex ℝ n) :
     (WithL1Norm.ofMulticomplex x).toMulticomplex = x := rfl
+
 @[simp] theorem WithL1Norm.ofMulticomplex_toMulticomplex {n : ℕ} (x : WithL1Norm n) :
     WithL1Norm.ofMulticomplex x.toMulticomplex = x := rfl
 
@@ -396,13 +402,18 @@ noncomputable instance instNormedAlgebraRat (n : ℕ) : NormedAlgebra ℚ (WithL
   NormedAlgebra.restrictScalars ℚ ℝ (WithL1Norm n)
 
 @[simp] theorem toMulticomplex_zero {n : ℕ} : (0 : WithL1Norm n).toMulticomplex = 0 := rfl
+
 @[simp] theorem toMulticomplex_one {n : ℕ} : (1 : WithL1Norm n).toMulticomplex = 1 := rfl
+
 @[simp] theorem toMulticomplex_add {n : ℕ} (x y : WithL1Norm n) :
     (x + y).toMulticomplex = x.toMulticomplex + y.toMulticomplex := rfl
+
 @[simp] theorem toMulticomplex_mul {n : ℕ} (x y : WithL1Norm n) :
     (x * y).toMulticomplex = x.toMulticomplex * y.toMulticomplex := rfl
+
 @[simp] theorem toMulticomplex_smul {n : ℕ} (r : ℝ) (x : WithL1Norm n) :
     (r • x).toMulticomplex = r • x.toMulticomplex := rfl
+
 @[simp] theorem toMulticomplex_algebraMap {n : ℕ} (r : ℝ) :
     (algebraMap ℝ (WithL1Norm n) r).toMulticomplex = algebraMap ℝ (Multicomplex ℝ n) r := rfl
 
@@ -478,6 +489,7 @@ theorem expUnit_def (n : ℕ) (k : Fin n) (θ : ℝ) :
   rw [expUnit]
 
 @[simp] theorem expUnit_zero (n : ℕ) (k : Fin n) : expUnit n k 0 = 1 := by simp [expUnit_def]
+
 @[simp] theorem expUnit_pi (n : ℕ) (k : Fin n) : expUnit n k Real.pi = -1 := by simp [expUnit_def]
 
 /-- Multiplicative addition law for `expUnit`. -/
@@ -550,9 +562,11 @@ theorem rotProd_succ (n : ℕ) (θ : Fin (n + 1) → ℝ) :
 @[simp] theorem reSucc_rotProd (n : ℕ) (θ : Fin (n + 1) → ℝ) :
     (rotProd (n + 1) θ).reSucc = Real.cos (θ (Fin.last n)) • rotProd n (fun k ↦ θ k.castSucc) :=
   by rw [rotProd_succ, reSucc_mkSucc]
+
 @[simp] theorem imSucc_rotProd (n : ℕ) (θ : Fin (n + 1) → ℝ) :
     (rotProd (n + 1) θ).imSucc = Real.sin (θ (Fin.last n)) • rotProd n (fun k ↦ θ k.castSucc) :=
   by rw [rotProd_succ, imSucc_mkSucc]
+
 @[simp] theorem rotProd_zero (n : ℕ) : rotProd n 0 = 1 := by simp [rotProd_def]
 
 /-- Exponential-of-sum representation of `rotProd n θ` in `WithL1Norm n`. -/

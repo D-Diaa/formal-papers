@@ -127,19 +127,28 @@ noncomputable instance instModule : Module R (FreeClassTwo R α) :=
     FreeClassTwo R α ≃+ (α →₀ R) × ⋀[R]^2 (α →₀ R)).module R
 
 @[simp, grind =] theorem fst_zero : (0 : FreeClassTwo R α).fst = 0 := rfl
+
 @[simp, grind =] theorem snd_zero : (0 : FreeClassTwo R α).snd = 0 := rfl
+
 @[simp, grind =] theorem fst_add (x y : FreeClassTwo R α) :
     (x + y).fst = x.fst + y.fst := rfl
+
 @[simp, grind =] theorem snd_add (x y : FreeClassTwo R α) :
     (x + y).snd = x.snd + y.snd := rfl
+
 @[simp, grind =] theorem fst_neg (x : FreeClassTwo R α) : (-x).fst = -x.fst := rfl
+
 @[simp, grind =] theorem snd_neg (x : FreeClassTwo R α) : (-x).snd = -x.snd := rfl
+
 @[simp, grind =] theorem fst_sub (x y : FreeClassTwo R α) :
     (x - y).fst = x.fst - y.fst := rfl
+
 @[simp, grind =] theorem snd_sub (x y : FreeClassTwo R α) :
     (x - y).snd = x.snd - y.snd := rfl
+
 @[simp, grind =] theorem fst_smul (r : R) (x : FreeClassTwo R α) :
     (r • x).fst = r • x.fst := rfl
+
 @[simp, grind =] theorem snd_smul (r : R) (x : FreeClassTwo R α) :
     (r • x).snd = r • x.snd := rfl
 

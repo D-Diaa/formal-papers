@@ -99,8 +99,10 @@ variable {R : Type*} [CommRing R]
 /-- The split-cubic curve `y² = (x - e₁)(x - e₂)(x - e₃)` over a commutative ring `R`. -/
 @[expose, simps a₂ a₄ a₆] def splitCubic (e₁ e₂ e₃ : R) : WeierstrassCurve R :=
   ⟨0, -(e₁ + e₂ + e₃), 0, e₁ * e₂ + e₂ * e₃ + e₃ * e₁, -(e₁ * e₂ * e₃)⟩
+
 /-- The `a₁` coefficient of `splitCubic e₁ e₂ e₃` vanishes. -/
 @[grind =] lemma splitCubic_a₁ (e₁ e₂ e₃ : R) : (splitCubic e₁ e₂ e₃).a₁ = 0 := rfl
+
 /-- The `a₃` coefficient of `splitCubic e₁ e₂ e₃` vanishes. -/
 @[grind =] lemma splitCubic_a₃ (e₁ e₂ e₃ : R) : (splitCubic e₁ e₂ e₃).a₃ = 0 := rfl
 attribute [grind =] splitCubic_a₂ splitCubic_a₄ splitCubic_a₆
@@ -112,17 +114,21 @@ lemma splitCubic_def (e₁ e₂ e₃ : R) :
 /-- Every split-cubic Weierstrass curve lies in characteristic-`≠ 2` normal form. -/
 instance instIsCharNeTwoNFSplitCubic (e₁ e₂ e₃ : R) : (splitCubic e₁ e₂ e₃).IsCharNeTwoNF :=
   ⟨rfl, rfl⟩
+
 /-- Ring-homomorphism base change commutes with `splitCubic`. -/
 @[simp, grind =] lemma map_splitCubic {S : Type*} [CommRing S] (φ : R →+* S) (e₁ e₂ e₃ : R) :
     (splitCubic e₁ e₂ e₃).map φ = splitCubic (φ e₁) (φ e₂) (φ e₃) := by ext <;> simp
+
 /-- Algebra base change commutes with `splitCubic`. -/
 @[simp, grind =] lemma baseChange_splitCubic {S : Type*} [CommRing S] [Algebra R S] (e₁ e₂ e₃ : R) :
     (splitCubic e₁ e₂ e₃).baseChange S =
       splitCubic (algebraMap R S e₁) (algebraMap R S e₂) (algebraMap R S e₃) :=
   map_splitCubic (algebraMap R S) e₁ e₂ e₃
+
 /-- Swapping the first two roots leaves `splitCubic` unchanged. -/
 lemma splitCubic_comm (e₁ e₂ e₃ : R) : splitCubic e₂ e₁ e₃ = splitCubic e₁ e₂ e₃ := by
   rw [splitCubic_def, splitCubic_def]; congr 1 <;> ring
+
 /-- Cyclically rotating the three roots leaves `splitCubic` unchanged. -/
 lemma splitCubic_rotate (e₁ e₂ e₃ : R) : splitCubic e₂ e₃ e₁ = splitCubic e₁ e₂ e₃ := by
   rw [splitCubic_def, splitCubic_def]; congr 1 <;> ring
@@ -186,8 +192,10 @@ private noncomputable def coordMapAlgHom :
       algebraMap A (W.map (algebraMap A B)).toAffine.CoordinateRing a
     rw [algebraMap_coordinateRing W a, IsScalarTower.algebraMap_apply A B _,
       algebraMap_coordinateRing (W.map (algebraMap A B)) _, Affine.CoordinateRing.map_mk]; simp
+
 private noncomputable def polyToTensor : B[X] →ₐ[B] B ⊗[A] W.toAffine.CoordinateRing :=
   Polynomial.aeval ((1 : B) ⊗ₜ[A] Affine.CoordinateRing.mk W.toAffine (C X))
+
 private lemma eval₂_poly_in_tensor :
     Polynomial.eval₂ (↑(polyToTensor (B := B) W) : B[X] →+* B ⊗[A] W.toAffine.CoordinateRing)
       ((1 : B) ⊗ₜ[A] AdjoinRoot.root W.toAffine.polynomial)
@@ -210,13 +218,16 @@ private lemma eval₂_poly_in_tensor :
   have hroot : ((1 : B) ⊗ₜ[A] AdjoinRoot.root W.toAffine.polynomial) =
       inc (AdjoinRoot.root W.toAffine.polynomial) := rfl
   rw [hcomp, hroot, ← Polynomial.hom_eval₂, AdjoinRoot.eval₂_root, map_zero]
+
 private noncomputable def coordToTensor :
     (W.map (algebraMap A B)).toAffine.CoordinateRing →ₐ[B] B ⊗[A] W.toAffine.CoordinateRing :=
   AdjoinRoot.liftAlgHom _ (polyToTensor (B := B) W)
     ((1 : B) ⊗ₜ[A] AdjoinRoot.root W.toAffine.polynomial) (eval₂_poly_in_tensor (B := B) W)
+
 private noncomputable def tensorToCoord :
     B ⊗[A] W.toAffine.CoordinateRing →ₐ[B] (W.map (algebraMap A B)).toAffine.CoordinateRing :=
   Algebra.TensorProduct.lift (Algebra.ofId B _) (coordMapAlgHom W) fun _ _ ↦ Commute.all _ _
+
 private lemma tensorToCoord_comp_coordToTensor :
     (tensorToCoord (B := B) W).comp (coordToTensor (B := B) W) = AlgHom.id B _ := by
   apply AdjoinRoot.algHom_ext'
@@ -235,6 +246,7 @@ private lemma tensorToCoord_comp_coordToTensor :
       (Affine.CoordinateRing.mk W.toAffine Y) =
       Affine.CoordinateRing.mk (W.map (algebraMap A B)).toAffine Y
     rw [Affine.CoordinateRing.map_mk]; simp
+
 private lemma coordToTensor_comp_tensorToCoord :
     (coordToTensor (B := B) W).comp (tensorToCoord (B := B) W) = AlgHom.id B _ := by
   apply Algebra.TensorProduct.ext (by ext)
@@ -255,6 +267,7 @@ private lemma coordToTensor_comp_tensorToCoord :
     change (coordToTensor (B := B) W) (Affine.CoordinateRing.map W.toAffine (algebraMap A B)
       (Affine.CoordinateRing.mk W.toAffine Y)) = 1 ⊗ₜ[A] AdjoinRoot.root W.toAffine.polynomial
     rw [Affine.CoordinateRing.map_mk, map_X]; exact AdjoinRoot.liftAlgHom_root _ _ _ _
+
 private lemma coordinateRing_isPushout_of_algebra :
     IsPushout (CommRingCat.ofHom (algebraMap A B))
       (CommRingCat.ofHom (algebraMap A W.toAffine.CoordinateRing))
@@ -274,6 +287,7 @@ end CoordinateRingPushout
 /-- The affine Weierstrass scheme `Spec A[W] = Spec (A[X, Y] ⧸ ⟨W(X, Y)⟩)` of `W`. -/
 @[expose] noncomputable def affineScheme (W : WeierstrassCurve A) : Scheme.{u} :=
   Spec (.of W.toAffine.CoordinateRing)
+
 /-- Definitional unfolding of `affineScheme W` as `Spec` of the affine coordinate ring. -/
 lemma affineScheme_def (W : WeierstrassCurve A) :
     affineScheme W = Spec (.of W.toAffine.CoordinateRing) := rfl
@@ -282,6 +296,7 @@ lemma affineScheme_def (W : WeierstrassCurve A) :
 @[expose] noncomputable def affineOver (W : WeierstrassCurve A) :
     affineScheme W ⟶ Spec (.of A) :=
   Spec.map (CommRingCat.ofHom (algebraMap A W.toAffine.CoordinateRing))
+
 /-- Definitional unfolding of the affine structure morphism `affineOver W`. -/
 lemma affineOver_def (W : WeierstrassCurve A) :
     affineOver W = Spec.map (CommRingCat.ofHom (algebraMap A W.toAffine.CoordinateRing)) := rfl
@@ -290,6 +305,7 @@ lemma affineOver_def (W : WeierstrassCurve A) :
 @[expose] noncomputable def affineBaseChange {B : Type u} [CommRing B] (W : WeierstrassCurve A)
     (f : A →+* B) : affineScheme (W.map f) ⟶ affineScheme W :=
   Spec.map (CommRingCat.ofHom (Affine.CoordinateRing.map W.toAffine f))
+
 /-- Definitional unfolding of the affine base-change morphism `affineBaseChange W f`. -/
 lemma affineBaseChange_def {B : Type u} [CommRing B] (W : WeierstrassCurve A) (f : A →+* B) :
     affineBaseChange W f = Spec.map (CommRingCat.ofHom (Affine.CoordinateRing.map W.toAffine f)) :=
@@ -341,6 +357,7 @@ variable {R : Type*} [CommRing R]
 /-- Specializes a polynomial Weierstrass pencil `W : WeierstrassCurve R[X]` at `v : R`. -/
 @[expose] noncomputable def evalPencil (v : R) (W : WeierstrassCurve R[X]) : WeierstrassCurve R :=
   W.map (Polynomial.evalRingHom v)
+
 /-- Definitional unfolding of `evalPencil v W` as `W.map (Polynomial.evalRingHom v)`. -/
 lemma evalPencil_def (v : R) (W : WeierstrassCurve R[X]) :
     evalPencil v W = W.map (Polynomial.evalRingHom v) := rfl
@@ -349,26 +366,37 @@ section EvalSimp
 variable (v : R) (W : WeierstrassCurve R[X])
 /-- The `a₁` coefficient of `evalPencil v W` is `W.a₁.eval v`. -/
 @[simp, grind =] lemma evalPencil_a₁ : (evalPencil v W).a₁ = W.a₁.eval v := rfl
+
 /-- The `a₂` coefficient of `evalPencil v W` is `W.a₂.eval v`. -/
 @[simp, grind =] lemma evalPencil_a₂ : (evalPencil v W).a₂ = W.a₂.eval v := rfl
+
 /-- The `a₃` coefficient of `evalPencil v W` is `W.a₃.eval v`. -/
 @[simp, grind =] lemma evalPencil_a₃ : (evalPencil v W).a₃ = W.a₃.eval v := rfl
+
 /-- The `a₄` coefficient of `evalPencil v W` is `W.a₄.eval v`. -/
 @[simp, grind =] lemma evalPencil_a₄ : (evalPencil v W).a₄ = W.a₄.eval v := rfl
+
 /-- The `a₆` coefficient of `evalPencil v W` is `W.a₆.eval v`. -/
 @[simp, grind =] lemma evalPencil_a₆ : (evalPencil v W).a₆ = W.a₆.eval v := rfl
+
 /-- The `b₂` invariant of `evalPencil v W` is `W.b₂.eval v`. -/
 @[simp, grind =] lemma evalPencil_b₂ : (evalPencil v W).b₂ = W.b₂.eval v := W.map_b₂ _
+
 /-- The `b₄` invariant of `evalPencil v W` is `W.b₄.eval v`. -/
 @[simp, grind =] lemma evalPencil_b₄ : (evalPencil v W).b₄ = W.b₄.eval v := W.map_b₄ _
+
 /-- The `b₆` invariant of `evalPencil v W` is `W.b₆.eval v`. -/
 @[simp, grind =] lemma evalPencil_b₆ : (evalPencil v W).b₆ = W.b₆.eval v := W.map_b₆ _
+
 /-- The `b₈` invariant of `evalPencil v W` is `W.b₈.eval v`. -/
 @[simp, grind =] lemma evalPencil_b₈ : (evalPencil v W).b₈ = W.b₈.eval v := W.map_b₈ _
+
 /-- The `c₄` invariant of `evalPencil v W` is `W.c₄.eval v`. -/
 @[simp, grind =] lemma evalPencil_c₄ : (evalPencil v W).c₄ = W.c₄.eval v := W.map_c₄ _
+
 /-- The `c₆` invariant of `evalPencil v W` is `W.c₆.eval v`. -/
 @[simp, grind =] lemma evalPencil_c₆ : (evalPencil v W).c₆ = W.c₆.eval v := W.map_c₆ _
+
 /-- The discriminant `Δ` of `evalPencil v W` is `W.Δ.eval v`. -/
 @[simp, grind =] lemma evalPencil_Δ : (evalPencil v W).Δ = W.Δ.eval v := W.map_Δ _
 end EvalSimp
@@ -386,6 +414,7 @@ variable {R : Type u} [CommRing R]
 @[expose] noncomputable def pencilStructureMorphism (W : WeierstrassCurve R[X]) :
     affineScheme W ⟶ Spec (.of R) :=
   Spec.map (CommRingCat.ofHom (algebraMap R W.toAffine.CoordinateRing))
+
 /-- Definitional unfolding of `pencilStructureMorphism W`. -/
 lemma pencilStructureMorphism_def (W : WeierstrassCurve R[X]) :
     pencilStructureMorphism W =
@@ -498,24 +527,30 @@ variable {W : WeierstrassCurve R[X]} {m : ℕ}
 /-- Degree bound `W.a₁.natDegree ≤ m` from `HasPencilDegreeBound W m`. -/
 lemma HasPencilDegreeBound.natDegree_a₁_le (h : HasPencilDegreeBound W m) : W.a₁.natDegree ≤ m :=
   h.1
+
 /-- Degree bound `W.a₂.natDegree ≤ 2 * m` from `HasPencilDegreeBound W m`. -/
 lemma HasPencilDegreeBound.natDegree_a₂_le (h : HasPencilDegreeBound W m) :
     W.a₂.natDegree ≤ 2 * m := h.2.1
+
 /-- Degree bound `W.a₃.natDegree ≤ 3 * m` from `HasPencilDegreeBound W m`. -/
 lemma HasPencilDegreeBound.natDegree_a₃_le (h : HasPencilDegreeBound W m) :
     W.a₃.natDegree ≤ 3 * m := h.2.2.1
+
 /-- Degree bound `W.a₄.natDegree ≤ 4 * m` from `HasPencilDegreeBound W m`. -/
 lemma HasPencilDegreeBound.natDegree_a₄_le (h : HasPencilDegreeBound W m) :
     W.a₄.natDegree ≤ 4 * m := h.2.2.2.1
+
 /-- Degree bound `W.a₆.natDegree ≤ 6 * m` from `HasPencilDegreeBound W m`. -/
 lemma HasPencilDegreeBound.natDegree_a₆_le (h : HasPencilDegreeBound W m) :
     W.a₆.natDegree ≤ 6 * m := h.2.2.2.2
+
 /-- Monotonicity of `HasPencilDegreeBound` in the level `m`. -/
 lemma HasPencilDegreeBound.mono {n : ℕ} (h : HasPencilDegreeBound W m) (hmn : m ≤ n) :
     HasPencilDegreeBound W n :=
   ⟨h.1.trans hmn, h.2.1.trans (Nat.mul_le_mul_left 2 hmn),
     h.2.2.1.trans (Nat.mul_le_mul_left 3 hmn), h.2.2.2.1.trans (Nat.mul_le_mul_left 4 hmn),
     h.2.2.2.2.trans (Nat.mul_le_mul_left 6 hmn)⟩
+
 /-- Coefficientwise ring homomorphism preserves `HasPencilDegreeBound m`. -/
 lemma HasPencilDegreeBound.map {S : Type*} [CommRing S] (h : HasPencilDegreeBound W m)
     (φ : R →+* S) : HasPencilDegreeBound (W.map (Polynomial.mapRingHom φ)) m :=
@@ -538,10 +573,12 @@ lemma hasPencilDegreeBound_splitCubic {e₁ e₂ e₃ : R[X]} {m : ℕ}
       (max_le ((natDegree_add_le _ _).trans (max_le h12 h23)) h31)
   · rw [splitCubic_a₆, natDegree_neg]
     exact natDegree_mul_le.trans (Nat.add_le_add natDegree_mul_le h₃ |>.trans (by omega))
+
 private noncomputable def homogenizePencil (W : WeierstrassCurve R[X]) (m : ℕ) :
     WeierstrassCurve (MvPolynomial (Fin 2) R) :=
   ⟨W.a₁.homogenize m, W.a₂.homogenize (2 * m), W.a₃.homogenize (3 * m),
     W.a₄.homogenize (4 * m), W.a₆.homogenize (6 * m)⟩
+
 private lemma map_aeval_X_one_homogenizePencil {W : WeierstrassCurve R[X]} {m : ℕ}
     (h : HasPencilDegreeBound W m) :
     (homogenizePencil W m).map (MvPolynomial.aeval ![(X : R[X]), 1]).toRingHom = W := by
@@ -549,31 +586,38 @@ private lemma map_aeval_X_one_homogenizePencil {W : WeierstrassCurve R[X]} {m : 
   exacts [aeval_homogenize_X_one W.a₁ h.1, aeval_homogenize_X_one W.a₂ h.2.1,
     aeval_homogenize_X_one W.a₃ h.2.2.1, aeval_homogenize_X_one W.a₄ h.2.2.2.1,
     aeval_homogenize_X_one W.a₆ h.2.2.2.2]
+
 private lemma isHomogeneous_ofNat_mul {φ : MvPolynomial (Fin 2) R} {d : ℕ}
     (k : ℕ) [k.AtLeastTwo] (hφ : φ.IsHomogeneous d) : (OfNat.ofNat k * φ).IsHomogeneous d := by
   rw [← map_ofNat MvPolynomial.C k]; exact hφ.C_mul _
+
 private lemma isHomogeneous_mul_eq {φ ψ : MvPolynomial (Fin 2) R} {a b : ℕ}
     (hφ : φ.IsHomogeneous a) (hψ : ψ.IsHomogeneous b) (d : ℕ) (hd : a + b = d) :
     (φ * ψ).IsHomogeneous d := hd ▸ hφ.mul hψ
+
 private lemma isHomogeneous_pow_eq {φ : MvPolynomial (Fin 2) R} {a : ℕ}
     (k : ℕ) (hφ : φ.IsHomogeneous a) (d : ℕ) (hd : a * k = d) :
     (φ ^ k).IsHomogeneous d := hd ▸ hφ.pow k
+
 private lemma isHomogeneous_homogenizePencil_b₂ (W : WeierstrassCurve R[X]) (m : ℕ) :
     (homogenizePencil W m).b₂.IsHomogeneous (2 * m) := by
   rw [b₂]
   exact (isHomogeneous_pow_eq 2 (isHomogeneous_homogenize (n := m) W.a₁) (2 * m) (by omega)).add
     (isHomogeneous_ofNat_mul 4 (isHomogeneous_homogenize (n := 2 * m) W.a₂))
+
 private lemma isHomogeneous_homogenizePencil_b₄ (W : WeierstrassCurve R[X]) (m : ℕ) :
     (homogenizePencil W m).b₄.IsHomogeneous (4 * m) := by
   rw [b₄]
   exact (isHomogeneous_ofNat_mul 2 (isHomogeneous_homogenize (n := 4 * m) W.a₄)).add
     (isHomogeneous_mul_eq (isHomogeneous_homogenize (n := m) W.a₁)
       (isHomogeneous_homogenize (n := 3 * m) W.a₃) (4 * m) (by omega))
+
 private lemma isHomogeneous_homogenizePencil_b₆ (W : WeierstrassCurve R[X]) (m : ℕ) :
     (homogenizePencil W m).b₆.IsHomogeneous (6 * m) := by
   rw [b₆]
   exact (isHomogeneous_pow_eq 2 (isHomogeneous_homogenize (n := 3 * m) W.a₃) (6 * m)
     (by omega)).add (isHomogeneous_ofNat_mul 4 (isHomogeneous_homogenize (n := 6 * m) W.a₆))
+
 private lemma isHomogeneous_homogenizePencil_b₈ (W : WeierstrassCurve R[X]) (m : ℕ) :
     (homogenizePencil W m).b₈.IsHomogeneous (8 * m) := by
   have ha₁ : (homogenizePencil W m).a₁.IsHomogeneous m := isHomogeneous_homogenize W.a₁
@@ -590,11 +634,13 @@ private lemma isHomogeneous_homogenizePencil_b₈ (W : WeierstrassCurve R[X]) (m
   have h4 := isHomogeneous_mul_eq ha₂ (isHomogeneous_pow_eq 2 ha₃ (6 * m) (by omega))
     (8 * m) (by omega)
   exact (((h1.add h2).sub h3).add h4).sub (isHomogeneous_pow_eq 2 ha₄ (8 * m) (by omega))
+
 private lemma isHomogeneous_homogenizePencil_c₄ (W : WeierstrassCurve R[X]) (m : ℕ) :
     (homogenizePencil W m).c₄.IsHomogeneous (4 * m) := by
   rw [c₄]
   exact (isHomogeneous_pow_eq 2 (isHomogeneous_homogenizePencil_b₂ W m) (4 * m) (by omega)).sub
     (isHomogeneous_ofNat_mul 24 (isHomogeneous_homogenizePencil_b₄ W m))
+
 private lemma isHomogeneous_homogenizePencil_c₆ (W : WeierstrassCurve R[X]) (m : ℕ) :
     (homogenizePencil W m).c₆.IsHomogeneous (6 * m) := by
   rw [c₆]
@@ -604,6 +650,7 @@ private lemma isHomogeneous_homogenizePencil_c₆ (W : WeierstrassCurve R[X]) (m
     (isHomogeneous_ofNat_mul 36 (isHomogeneous_homogenizePencil_b₂ W m))
     (isHomogeneous_homogenizePencil_b₄ W m) (6 * m) (by omega)
   exact (h1.add h2).sub (isHomogeneous_ofNat_mul 216 (isHomogeneous_homogenizePencil_b₆ W m))
+
 private lemma isHomogeneous_homogenizePencil_Δ (W : WeierstrassCurve R[X]) (m : ℕ) :
     (homogenizePencil W m).Δ.IsHomogeneous (12 * m) := by
   rw [Δ]
@@ -619,6 +666,7 @@ private lemma isHomogeneous_homogenizePencil_Δ (W : WeierstrassCurve R[X]) (m :
       (isHomogeneous_homogenizePencil_b₄ W m) (6 * m) (by omega))
     (isHomogeneous_homogenizePencil_b₆ W m) (12 * m) (by omega)
   exact ((h1.sub h2).sub h3).add h4
+
 private lemma natDeg_aeval {p : R[X]} {P : MvPolynomial (Fin 2) R} {d : ℕ}
     (hP : P.IsHomogeneous d) (heq : MvPolynomial.aeval ![(X : R[X]), 1] P = p) :
     p.natDegree ≤ d := by
@@ -630,26 +678,32 @@ variable {W : WeierstrassCurve R[X]} {m : ℕ}
 lemma HasPencilDegreeBound.natDegree_b₂_le (h : HasPencilDegreeBound W m) :
     W.b₂.natDegree ≤ 2 * m := natDeg_aeval (isHomogeneous_homogenizePencil_b₂ W m)
   (by simpa using congrArg b₂ (map_aeval_X_one_homogenizePencil h))
+
 /-- If `W` satisfies `HasPencilDegreeBound m`, then `W.b₄.natDegree ≤ 4 * m`. -/
 lemma HasPencilDegreeBound.natDegree_b₄_le (h : HasPencilDegreeBound W m) :
     W.b₄.natDegree ≤ 4 * m := natDeg_aeval (isHomogeneous_homogenizePencil_b₄ W m)
   (by simpa using congrArg b₄ (map_aeval_X_one_homogenizePencil h))
+
 /-- If `W` satisfies `HasPencilDegreeBound m`, then `W.b₆.natDegree ≤ 6 * m`. -/
 lemma HasPencilDegreeBound.natDegree_b₆_le (h : HasPencilDegreeBound W m) :
     W.b₆.natDegree ≤ 6 * m := natDeg_aeval (isHomogeneous_homogenizePencil_b₆ W m)
   (by simpa using congrArg b₆ (map_aeval_X_one_homogenizePencil h))
+
 /-- If `W` satisfies `HasPencilDegreeBound m`, then `W.b₈.natDegree ≤ 8 * m`. -/
 lemma HasPencilDegreeBound.natDegree_b₈_le (h : HasPencilDegreeBound W m) :
     W.b₈.natDegree ≤ 8 * m := natDeg_aeval (isHomogeneous_homogenizePencil_b₈ W m)
   (by simpa using congrArg b₈ (map_aeval_X_one_homogenizePencil h))
+
 /-- If `W` satisfies `HasPencilDegreeBound m`, then `natDegree W.c₄ ≤ 4 * m`. -/
 theorem HasPencilDegreeBound.natDegree_c₄_le (h : HasPencilDegreeBound W m) :
     W.c₄.natDegree ≤ 4 * m := natDeg_aeval (isHomogeneous_homogenizePencil_c₄ W m)
   (by simpa using congrArg c₄ (map_aeval_X_one_homogenizePencil h))
+
 /-- If `W` satisfies `HasPencilDegreeBound m`, then `natDegree W.c₆ ≤ 6 * m`. -/
 theorem HasPencilDegreeBound.natDegree_c₆_le (h : HasPencilDegreeBound W m) :
     W.c₆.natDegree ≤ 6 * m := natDeg_aeval (isHomogeneous_homogenizePencil_c₆ W m)
   (by simpa using congrArg c₆ (map_aeval_X_one_homogenizePencil h))
+
 /-- If `W` satisfies `HasPencilDegreeBound m`, then `natDegree W.Δ ≤ 12 * m`. -/
 theorem HasPencilDegreeBound.natDegree_Δ_le (h : HasPencilDegreeBound W m) :
     W.Δ.natDegree ≤ 12 * m := natDeg_aeval (isHomogeneous_homogenizePencil_Δ W m)
@@ -673,6 +727,7 @@ lemma homBaseChange_def (W : WeierstrassCurve R[X]) (m : ℕ) (u v : R[X]) :
       MvPolynomial.aeval ![u, v] (W.a₃.homogenize (3 * m)),
       MvPolynomial.aeval ![u, v] (W.a₄.homogenize (4 * m)),
       MvPolynomial.aeval ![u, v] (W.a₆.homogenize (6 * m))⟩ := rfl
+
 private lemma homBaseChange_eq_map_homogenizePencil (W : WeierstrassCurve R[X]) (m : ℕ)
     (u v : R[X]) :
     homBaseChange W m u v = (homogenizePencil W m).map (MvPolynomial.aeval ![u, v]).toRingHom := rfl
@@ -687,6 +742,7 @@ lemma hasPencilDegreeBound_homBaseChange (W : WeierstrassCurve R[X]) (m : ℕ) {
     (isHomogeneous_homogenize W.a₃).natDegree_aeval_le huv,
     (isHomogeneous_homogenize W.a₄).natDegree_aeval_le huv,
     (isHomogeneous_homogenize W.a₆).natDegree_aeval_le huv⟩
+
 private lemma aeval_hom_eq {p q : R[X]} {P : MvPolynomial (Fin 2) R} {d : ℕ} {u v : R[X]}
     (hP : P.IsHomogeneous d) (hp : MvPolynomial.aeval ![(X : R[X]), 1] P = p)
     (hq : q = MvPolynomial.aeval ![u, v] P) : q = MvPolynomial.aeval ![u, v] (p.homogenize d) := by
@@ -700,36 +756,42 @@ lemma homBaseChange_b₂ (h : HasPencilDegreeBound W m) (u v : R[X]) :
   aeval_hom_eq (isHomogeneous_homogenizePencil_b₂ W m)
     (by simpa using congrArg b₂ (map_aeval_X_one_homogenizePencil h))
     (by rw [homBaseChange_eq_map_homogenizePencil, map_b₂]; rfl)
+
 /-- Under `HasPencilDegreeBound m`, `b₄` transforms homogeneously of weight `4 * m`. -/
 lemma homBaseChange_b₄ (h : HasPencilDegreeBound W m) (u v : R[X]) :
     (homBaseChange W m u v).b₄ = MvPolynomial.aeval ![u, v] (W.b₄.homogenize (4 * m)) :=
   aeval_hom_eq (isHomogeneous_homogenizePencil_b₄ W m)
     (by simpa using congrArg b₄ (map_aeval_X_one_homogenizePencil h))
     (by rw [homBaseChange_eq_map_homogenizePencil, map_b₄]; rfl)
+
 /-- Under `HasPencilDegreeBound m`, `b₆` transforms homogeneously of weight `6 * m`. -/
 lemma homBaseChange_b₆ (h : HasPencilDegreeBound W m) (u v : R[X]) :
     (homBaseChange W m u v).b₆ = MvPolynomial.aeval ![u, v] (W.b₆.homogenize (6 * m)) :=
   aeval_hom_eq (isHomogeneous_homogenizePencil_b₆ W m)
     (by simpa using congrArg b₆ (map_aeval_X_one_homogenizePencil h))
     (by rw [homBaseChange_eq_map_homogenizePencil, map_b₆]; rfl)
+
 /-- Under `HasPencilDegreeBound m`, `b₈` transforms homogeneously of weight `8 * m`. -/
 lemma homBaseChange_b₈ (h : HasPencilDegreeBound W m) (u v : R[X]) :
     (homBaseChange W m u v).b₈ = MvPolynomial.aeval ![u, v] (W.b₈.homogenize (8 * m)) :=
   aeval_hom_eq (isHomogeneous_homogenizePencil_b₈ W m)
     (by simpa using congrArg b₈ (map_aeval_X_one_homogenizePencil h))
     (by rw [homBaseChange_eq_map_homogenizePencil, map_b₈]; rfl)
+
 /-- Under `HasPencilDegreeBound m`, `c₄` transforms homogeneously of weight `4 * m`. -/
 theorem homBaseChange_c₄ (h : HasPencilDegreeBound W m) (u v : R[X]) :
     (homBaseChange W m u v).c₄ = MvPolynomial.aeval ![u, v] (W.c₄.homogenize (4 * m)) :=
   aeval_hom_eq (isHomogeneous_homogenizePencil_c₄ W m)
     (by simpa using congrArg c₄ (map_aeval_X_one_homogenizePencil h))
     (by rw [homBaseChange_eq_map_homogenizePencil, map_c₄]; rfl)
+
 /-- Under `HasPencilDegreeBound m`, `c₆` transforms homogeneously of weight `6 * m`. -/
 theorem homBaseChange_c₆ (h : HasPencilDegreeBound W m) (u v : R[X]) :
     (homBaseChange W m u v).c₆ = MvPolynomial.aeval ![u, v] (W.c₆.homogenize (6 * m)) :=
   aeval_hom_eq (isHomogeneous_homogenizePencil_c₆ W m)
     (by simpa using congrArg c₆ (map_aeval_X_one_homogenizePencil h))
     (by rw [homBaseChange_eq_map_homogenizePencil, map_c₆]; rfl)
+
 /-- Under `HasPencilDegreeBound m`, `Δ` transforms homogeneously of weight `12 * m`. -/
 theorem homBaseChange_Δ (h : HasPencilDegreeBound W m) (u v : R[X]) :
     (homBaseChange W m u v).Δ = MvPolynomial.aeval ![u, v] (W.Δ.homogenize (12 * m)) :=
@@ -751,17 +813,20 @@ lemma inftyModel_def (W : WeierstrassCurve R[X]) (m : ℕ) :
     inftyModel W m = ⟨Polynomial.reflect m W.a₁, Polynomial.reflect (2 * m) W.a₂,
       Polynomial.reflect (3 * m) W.a₃, Polynomial.reflect (4 * m) W.a₄,
       Polynomial.reflect (6 * m) W.a₆⟩ := rfl
+
 /-- Coefficientwise base change commutes with `inftyModel m`. -/
 @[simp, grind =]
 lemma map_inftyModel {S : Type*} [CommRing S] (φ : R →+* S) (W : WeierstrassCurve R[X]) (m : ℕ) :
     (inftyModel W m).map (Polynomial.mapRingHom φ) =
       inftyModel (W.map (Polynomial.mapRingHom φ)) m := by ext <;> simp [Polynomial.reflect_map]
+
 /-- `inftyModel m` preserves `HasPencilDegreeBound m`. -/
 lemma HasPencilDegreeBound.inftyModel {W : WeierstrassCurve R[X]} {m : ℕ}
     (h : HasPencilDegreeBound W m) : HasPencilDegreeBound (inftyModel W m) m :=
   ⟨natDegree_reflect_le_of_natDegree_le h.1, natDegree_reflect_le_of_natDegree_le h.2.1,
     natDegree_reflect_le_of_natDegree_le h.2.2.1, natDegree_reflect_le_of_natDegree_le h.2.2.2.1,
     natDegree_reflect_le_of_natDegree_le h.2.2.2.2⟩
+
 private lemma aeval_one_X_homogenize {p : R[X]} {N : ℕ} (hp : p.natDegree ≤ N) :
     MvPolynomial.aeval ![(1 : R[X]), X] (p.homogenize N) = Polynomial.reflect N p := by
   rw [← aeval_homogenize_reflect p N X 1,
@@ -776,35 +841,43 @@ lemma homBaseChange_one_X_eq_inftyModel (h : HasPencilDegreeBound W m) :
   exacts [aeval_one_X_homogenize h.1, aeval_one_X_homogenize h.2.1,
     aeval_one_X_homogenize h.2.2.1, aeval_one_X_homogenize h.2.2.2.1,
     aeval_one_X_homogenize h.2.2.2.2]
+
 private lemma inftyModel_inv {F : WeierstrassCurve R[X] → R[X]} {d : ℕ}
     (h : HasPencilDegreeBound W m)
     (hhom : F (homBaseChange W m 1 X) = MvPolynomial.aeval ![1, X] ((F W).homogenize d))
     (hdeg : (F W).natDegree ≤ d) : F (inftyModel W m) = Polynomial.reflect d (F W) := by
   rw [← homBaseChange_one_X_eq_inftyModel h, hhom, aeval_one_X_homogenize hdeg]
+
 /-- Under `HasPencilDegreeBound m`, `(inftyModel W m).b₂` is `Polynomial.reflect (2 * m) W.b₂`. -/
 lemma inftyModel_b₂ (h : HasPencilDegreeBound W m) :
     (inftyModel W m).b₂ = Polynomial.reflect (2 * m) W.b₂ :=
   inftyModel_inv h (homBaseChange_b₂ h 1 X) h.natDegree_b₂_le
+
 /-- Under `HasPencilDegreeBound m`, `(inftyModel W m).b₄` is `Polynomial.reflect (4 * m) W.b₄`. -/
 lemma inftyModel_b₄ (h : HasPencilDegreeBound W m) :
     (inftyModel W m).b₄ = Polynomial.reflect (4 * m) W.b₄ :=
   inftyModel_inv h (homBaseChange_b₄ h 1 X) h.natDegree_b₄_le
+
 /-- Under `HasPencilDegreeBound m`, `(inftyModel W m).b₆` is `Polynomial.reflect (6 * m) W.b₆`. -/
 lemma inftyModel_b₆ (h : HasPencilDegreeBound W m) :
     (inftyModel W m).b₆ = Polynomial.reflect (6 * m) W.b₆ :=
   inftyModel_inv h (homBaseChange_b₆ h 1 X) h.natDegree_b₆_le
+
 /-- Under `HasPencilDegreeBound m`, `(inftyModel W m).b₈` is `Polynomial.reflect (8 * m) W.b₈`. -/
 lemma inftyModel_b₈ (h : HasPencilDegreeBound W m) :
     (inftyModel W m).b₈ = Polynomial.reflect (8 * m) W.b₈ :=
   inftyModel_inv h (homBaseChange_b₈ h 1 X) h.natDegree_b₈_le
+
 /-- Under `HasPencilDegreeBound m`, `(inftyModel W m).c₄` is `Polynomial.reflect (4 * m) W.c₄`. -/
 theorem inftyModel_c₄ (h : HasPencilDegreeBound W m) :
     (inftyModel W m).c₄ = Polynomial.reflect (4 * m) W.c₄ :=
   inftyModel_inv h (homBaseChange_c₄ h 1 X) h.natDegree_c₄_le
+
 /-- Under `HasPencilDegreeBound m`, `(inftyModel W m).c₆` is `Polynomial.reflect (6 * m) W.c₆`. -/
 theorem inftyModel_c₆ (h : HasPencilDegreeBound W m) :
     (inftyModel W m).c₆ = Polynomial.reflect (6 * m) W.c₆ :=
   inftyModel_inv h (homBaseChange_c₆ h 1 X) h.natDegree_c₆_le
+
 /-- Under `HasPencilDegreeBound m`, `(inftyModel W m).Δ` is `Polynomial.reflect (12 * m) W.Δ`. -/
 theorem inftyModel_Δ (h : HasPencilDegreeBound W m) :
     (inftyModel W m).Δ = Polynomial.reflect (12 * m) W.Δ :=
@@ -840,21 +913,26 @@ attribute [grind =] shiftPencil_a₁ shiftPencil_a₂ shiftPencil_a₃ shiftPenc
 lemma shiftPencil_def (W : WeierstrassCurve R[X]) (v : R) :
     shiftPencil W v = ⟨W.a₁.comp (X + C v), W.a₂.comp (X + C v), W.a₃.comp (X + C v),
       W.a₄.comp (X + C v), W.a₆.comp (X + C v)⟩ := rfl
+
 private lemma shiftPencil_eq_map_aeval (W : WeierstrassCurve R[X]) (v : R) :
     shiftPencil W v = W.map (Polynomial.aeval (X + C v : R[X])).toRingHom := by
   ext <;> simp [Polynomial.comp_eq_aeval]
+
 /-- Translating a Weierstrass pencil by `0` leaves it unchanged. -/
 @[simp, grind =] lemma shiftPencil_zero (W : WeierstrassCurve R[X]) : shiftPencil W 0 = W := by
   ext <;> simp
+
 /-- Coefficientwise base change commutes with `shiftPencil`. -/
 @[simp, grind =]
 lemma map_shiftPencil {S : Type*} [CommRing S] (φ : R →+* S) (W : WeierstrassCurve R[X]) (v : R) :
     (shiftPencil W v).map (Polynomial.mapRingHom φ) =
       shiftPencil (W.map (Polynomial.mapRingHom φ)) (φ v) := by ext <;> simp [Polynomial.map_comp]
+
 private lemma aeval_one_right_homogenize {p : R[X]} {N : ℕ} (hp : p.natDegree ≤ N) (u : R[X]) :
     MvPolynomial.aeval ![u, (1 : R[X])] (p.homogenize N) = p.comp u := by
   rw [aeval_homogenize_of_eq_one hp ![u, (1 : R[X])] rfl, Matrix.cons_val_zero,
     Polynomial.comp_eq_aeval]
+
 /-- Under `HasPencilDegreeBound m`, `homBaseChange W m (X + C v) 1` equals `shiftPencil W v`. -/
 lemma homBaseChange_X_add_C_one_eq_shiftPencil {W : WeierstrassCurve R[X]} {m : ℕ}
     (h : HasPencilDegreeBound W m) (v : R) :
@@ -863,6 +941,7 @@ lemma homBaseChange_X_add_C_one_eq_shiftPencil {W : WeierstrassCurve R[X]} {m : 
   exacts [aeval_one_right_homogenize h.1 _, aeval_one_right_homogenize h.2.1 _,
     aeval_one_right_homogenize h.2.2.1 _, aeval_one_right_homogenize h.2.2.2.1 _,
     aeval_one_right_homogenize h.2.2.2.2 _]
+
 /-- `shiftPencil v` preserves `HasPencilDegreeBound m`. -/
 lemma HasPencilDegreeBound.shiftPencil {W : WeierstrassCurve R[X]} {m : ℕ}
     (h : HasPencilDegreeBound W m) (v : R) : HasPencilDegreeBound (shiftPencil W v) m := by
@@ -875,21 +954,27 @@ variable (W : WeierstrassCurve R[X]) (v : R)
 /-- The `b₂` invariant of `shiftPencil W v` is `W.b₂.comp (X + C v)`. -/
 @[simp, grind =] lemma shiftPencil_b₂ : (shiftPencil W v).b₂ = W.b₂.comp (X + C v) := by
   rw [shiftPencil_eq_map_aeval, map_b₂, Polynomial.comp_eq_aeval]; rfl
+
 /-- The `b₄` invariant of `shiftPencil W v` is `W.b₄.comp (X + C v)`. -/
 @[simp, grind =] lemma shiftPencil_b₄ : (shiftPencil W v).b₄ = W.b₄.comp (X + C v) := by
   rw [shiftPencil_eq_map_aeval, map_b₄, Polynomial.comp_eq_aeval]; rfl
+
 /-- The `b₆` invariant of `shiftPencil W v` is `W.b₆.comp (X + C v)`. -/
 @[simp, grind =] lemma shiftPencil_b₆ : (shiftPencil W v).b₆ = W.b₆.comp (X + C v) := by
   rw [shiftPencil_eq_map_aeval, map_b₆, Polynomial.comp_eq_aeval]; rfl
+
 /-- The `b₈` invariant of `shiftPencil W v` is `W.b₈.comp (X + C v)`. -/
 @[simp, grind =] lemma shiftPencil_b₈ : (shiftPencil W v).b₈ = W.b₈.comp (X + C v) := by
   rw [shiftPencil_eq_map_aeval, map_b₈, Polynomial.comp_eq_aeval]; rfl
+
 /-- The `c₄` invariant of `shiftPencil W v` is `W.c₄.comp (X + C v)`. -/
 @[simp, grind =] lemma shiftPencil_c₄ : (shiftPencil W v).c₄ = W.c₄.comp (X + C v) := by
   rw [shiftPencil_eq_map_aeval, map_c₄, Polynomial.comp_eq_aeval]; rfl
+
 /-- The `c₆` invariant of `shiftPencil W v` is `W.c₆.comp (X + C v)`. -/
 @[simp, grind =] lemma shiftPencil_c₆ : (shiftPencil W v).c₆ = W.c₆.comp (X + C v) := by
   rw [shiftPencil_eq_map_aeval, map_c₆, Polynomial.comp_eq_aeval]; rfl
+
 /-- The discriminant `Δ` of `shiftPencil W v` is `W.Δ.comp (X + C v)`. -/
 @[simp, grind =] lemma shiftPencil_Δ : (shiftPencil W v).Δ = W.Δ.comp (X + C v) := by
   rw [shiftPencil_eq_map_aeval, map_Δ, Polynomial.comp_eq_aeval]; rfl
@@ -907,17 +992,21 @@ points `(v : OnePoint R)` to `shiftPencil W v` and `∞` to `inftyModel W m`. -/
     OnePoint R → WeierstrassCurve R[X]
   | .some v => shiftPencil W v
   | .infty => inftyModel W m
+
 /-- Definitional unfolding of `localChartModel W m z`. -/
 lemma localChartModel_def (W : WeierstrassCurve R[X]) (m : ℕ) (z : OnePoint R) :
     localChartModel W m z = match z with
       | .some v => shiftPencil W v
       | .infty => inftyModel W m := rfl
+
 /-- At a finite point `(v : OnePoint R)`, `localChartModel W m` is `shiftPencil W v`. -/
 @[simp, grind =] lemma localChartModel_coe (W : WeierstrassCurve R[X]) (m : ℕ) (v : R) :
     localChartModel W m (v : OnePoint R) = shiftPencil W v := rfl
+
 /-- At `∞`, `localChartModel W m` is `inftyModel W m`. -/
 @[simp, grind =] lemma localChartModel_infty (W : WeierstrassCurve R[X]) (m : ℕ) :
     localChartModel W m ∞ = inftyModel W m := rfl
+
 /-- Coefficientwise base change commutes with `localChartModel m`. -/
 @[simp, grind =]
 lemma map_localChartModel {S : Type*} [CommRing S] (φ : R →+* S) (W : WeierstrassCurve R[X])
@@ -927,6 +1016,7 @@ lemma map_localChartModel {S : Type*} [CommRing S] (φ : R →+* S) (W : Weierst
   induction z using OnePoint.rec with
   | infty => exact map_inftyModel φ W m
   | coe v => exact map_shiftPencil φ W v
+
 /-- `localChartModel m z` preserves `HasPencilDegreeBound m`. -/
 lemma HasPencilDegreeBound.localChartModel {W : WeierstrassCurve R[X]} {m : ℕ}
     (h : HasPencilDegreeBound W m) (z : OnePoint R) :
@@ -944,6 +1034,7 @@ private lemma aeval_ratFunc_X (p : F[X]) :
       IsScalarTower.toAlgHom F F[X] (RatFunc F) :=
     Polynomial.algHom_ext (by simp [RatFunc.algebraMap_X])
   exact DFunLike.congr_fun heq p
+
 private lemma algebraMap_reflect_eq_pow_mul_aeval_inv {p : F[X]} {N : ℕ} (hp : p.natDegree ≤ N) :
     algebraMap F[X] (RatFunc F) (Polynomial.reflect N p) =
       (RatFunc.X : RatFunc F) ^ N * aeval (RatFunc.X⁻¹ : RatFunc F) p := by
@@ -1016,12 +1107,15 @@ variable {F : Type*} [Field F]
 /-- Capped vanishing order of `f : F[X]` at `X = 0`, returning `topVal` when `f = 0`. -/
 @[expose] noncomputable def ordZeroOr (topVal : ℕ) (f : F[X]) : ℕ := by
   classical exact if f = 0 then topVal else f.rootMultiplicity 0
+
 /-- Definitional unfolding of `ordZeroOr topVal f`. -/
 lemma ordZeroOr_def (topVal : ℕ) (f : F[X]) :
     ordZeroOr topVal f = by classical exact if f = 0 then topVal else f.rootMultiplicity 0 := rfl
+
 /-- The capped vanishing order of `0` at `X = 0` is `topVal`. -/
 @[simp, grind =] lemma ordZeroOr_zero (topVal : ℕ) : ordZeroOr topVal (0 : F[X]) = topVal := by
   classical simp [ordZeroOr_def]
+
 /-- For `f ≠ 0`, `ordZeroOr topVal f` equals `f.rootMultiplicity 0`. -/
 @[simp, grind =] lemma ordZeroOr_of_ne_zero (topVal : ℕ) {f : F[X]} (hf : f ≠ 0) :
     ordZeroOr topVal f = f.rootMultiplicity 0 := by classical simp [ordZeroOr_def, hf]
@@ -1030,17 +1124,21 @@ lemma ordZeroOr_def (topVal : ℕ) (f : F[X]) :
 `r = 0` and `(r.num.rootMultiplicity 0 : WithTop ℕ)` otherwise. -/
 @[expose] noncomputable def ratFuncOrdZero (r : RatFunc F) : WithTop ℕ := by
   classical exact if r = 0 then ⊤ else (r.num.rootMultiplicity 0 : WithTop ℕ)
+
 /-- Definitional unfolding of `ratFuncOrdZero r`. -/
 lemma ratFuncOrdZero_def (r : RatFunc F) :
     ratFuncOrdZero r =
       by classical exact if r = 0 then ⊤ else (r.num.rootMultiplicity 0 : WithTop ℕ) := rfl
+
 /-- The numerator vanishing order of `0 : RatFunc F` at `X = 0` is `⊤`. -/
 @[simp, grind =] lemma ratFuncOrdZero_zero : ratFuncOrdZero (0 : RatFunc F) = ⊤ := by
   classical simp [ratFuncOrdZero_def]
+
 /-- For `r ≠ 0`, `ratFuncOrdZero r` equals `(r.num.rootMultiplicity 0 : WithTop ℕ)`. -/
 @[simp, grind =] lemma ratFuncOrdZero_of_ne_zero {r : RatFunc F} (hr : r ≠ 0) :
     ratFuncOrdZero r = (r.num.rootMultiplicity 0 : WithTop ℕ) := by
   classical simp [ratFuncOrdZero_def, hr]
+
 private lemma num_neg_eq (r : RatFunc F) : (-r).num = -r.num := by
   have hmul := RatFunc.num_denom_neg r
   have hd1 : (-r).denom ∣ r.denom :=

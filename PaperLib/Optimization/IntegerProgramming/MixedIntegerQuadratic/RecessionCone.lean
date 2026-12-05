@@ -57,12 +57,16 @@ variable {ι κ : Type*} [Fintype ι]
 
 /-- Coordinate-vector gradient $\nabla q_c(y) = (Q + Q^\top) y + c$ of `mixedIntQuadObj Q c y`. -/
 @[expose] def mixedIntQuadGradVec (Q : Matrix ι ι ℝ) (c y : ι → ℝ) : ι → ℝ := (Q + Qᵀ) *ᵥ y + c
+
 lemma mixedIntQuadGradVec_def (Q : Matrix ι ι ℝ) (c y : ι → ℝ) :
     mixedIntQuadGradVec Q c y = (Q + Qᵀ) *ᵥ y + c := rfl
+
 @[simp, grind =] lemma mixedIntQuadGradVec_apply (Q : Matrix ι ι ℝ) (c y : ι → ℝ) (i : ι) :
     mixedIntQuadGradVec Q c y i = ((Q + Qᵀ) *ᵥ y) i + c i := rfl
+
 @[simp] lemma mixedIntQuadGradVec_zero (Q : Matrix ι ι ℝ) (c : ι → ℝ) :
     mixedIntQuadGradVec Q c 0 = c := by simp [mixedIntQuadGradVec_def]
+
 @[simp] lemma mixedIntQuadGradVec_zero_mat (c y : ι → ℝ) :
     mixedIntQuadGradVec (0 : Matrix ι ι ℝ) c y = c := by simp [mixedIntQuadGradVec_def]
 

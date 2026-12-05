@@ -55,6 +55,7 @@ private lemma sum_mul_char_eq_zero_of_ne_one {G : Type*} [Group G] [Fintype G]
   have hmul : φ g₀ * ∑ g : G, φ g = ∑ g : G, φ g := by
     rw [Finset.mul_sum]; simpa only [map_mul] using hs
   exact (mul_eq_zero.mp (by linear_combination hmul)).resolve_left (sub_ne_zero.mpr hg₀)
+
 private lemma sum_addChar_eq_ite {A : Type*} [AddGroup A] [Fintype A]
     (φ : AddChar A ℂ) [Decidable (∀ a : A, φ a = 1)] :
     ∑ a : A, φ a = if ∀ a : A, φ a = 1 then (Fintype.card A : ℂ) else 0 := by
@@ -65,20 +66,24 @@ private lemma sum_addChar_eq_ite {A : Type*} [AddGroup A] [Fintype A]
     have hmul : φ a₀ * ∑ a : A, φ a = ∑ a : A, φ a := by
       rw [Finset.mul_sum]; simpa only [φ.map_add_eq_mul] using hs
     exact (mul_eq_zero.mp (by linear_combination hmul)).resolve_left (sub_ne_zero.mpr ha₀)
+
 private instance instFiniteUnitQuot (f : ℕ) : Finite (UnitQuot F f) := by
   have : (unitFiltration F f).IsFiniteRelIndex (unitFiltration F 0) :=
     TauCeti.unitFiltration_isFiniteRelIndex_zero f
   exact Subgroup.finite_quotient_of_finiteIndex
+
 private lemma unitFiltration_zero_mem_valBall {u : Fˣ} (hu : u ∈ unitFiltration F 0) :
     (u : F) ∈ valBall F 0 := by
   rw [valBall_zero]; exact (mem_integer_iff_toAdd_normalizedValuation_nonneg u).mpr
     (by rw [(normalizedValuation_eq_one_iff u).mpr ((mem_unitFiltration_zero u).mp hu), toAdd_one])
+
 private lemma uniformizer_zpow_mem_valBall {ϖ : Fˣ} (hϖ : IsUniformizer F ϖ) (e : ℤ) :
     ((ϖ : F) ^ e) ∈ valBall F e := by
   rw [mem_valBall_iff_le_toAdd (zpow_ne_zero e ϖ.ne_zero)]
   have hunit : Units.mk0 ((ϖ : F) ^ e) (zpow_ne_zero e ϖ.ne_zero) = ϖ ^ e := by ext; simp
   rw [hunit, normalizedValuation_zpow_of_eq_ofAdd_one ((isUniformizer_def (K := F) ϖ).mp hϖ) e,
     toAdd_ofAdd]
+
 private lemma sub_one_mem_valBall_of_mem_unitFiltration {f : ℕ} (hf : 1 ≤ f) {v : Fˣ}
     (hv : v ∈ unitFiltration F f) : ((v : F) - 1) ∈ valBall F (f : ℤ) := by
   by_cases hv1 : (v : F) - 1 = 0
@@ -90,6 +95,7 @@ private lemma sub_one_mem_valBall_of_mem_unitFiltration {f : ℕ} (hf : 1 ≤ f)
     exact (TauCeti.le_toAdd_normalizedValuation_iff_valuation_le_zpow
       ((isUniformizer_def (K := F) ϖ).mp hϖ) (f : ℤ) (Units.mk0 ((v : F) - 1) hv1)).mpr
       (by simpa [zpow_natCast] using hle)
+
 private lemma mem_unitFiltration_of_sub_one_mem_valBall {m : ℕ} {u : Fˣ}
     (hu0 : u ∈ unitFiltration F 0) (hsub : ((u : F) - 1) ∈ valBall F (m : ℤ)) :
     u ∈ unitFiltration F m := by
@@ -106,6 +112,7 @@ private lemma mem_unitFiltration_of_sub_one_mem_valBall {m : ℕ} {u : Fˣ}
         ((isUniformizer_def (K := F) ϖ).mp hϖ) ((k + 1 : ℕ) : ℤ)
         (Units.mk0 ((u : F) - 1) h0)).mp hsub
       rw [zpow_natCast] at hle; simpa [map_pow] using hle
+
 private lemma tateGaussSum_summand_congr {ψ : AddChar F ℂ} (hψ : IsSmoothAddChar ψ)
     {χ : PontryaginDual Fˣ} (hf : 1 ≤ charConductor χ) {ϖ : Fˣ} (hϖ : IsUniformizer F ϖ)
     {u u' : unitFiltration F 0}
@@ -595,13 +602,16 @@ theorem tateGaussSum_eq_raw {ψ : AddChar F ℂ} (hψ : IsSmoothAddChar ψ)
     tateGaussSum ψ χ = tateGaussSumRaw ψ χ ϖ :=
   tateGaussSumRaw_eq_of_isUniformizer hψ hf
     (Classical.choose_spec (exists_isUniformizer (K := F))) hϖ
+
 theorem norm_tateGaussSum {ψ : AddChar F ℂ} (hψ : IsSmoothAddChar ψ)
     {χ : PontryaginDual Fˣ} (hf : 1 ≤ charConductor χ) : ‖tateGaussSum ψ χ‖ = 1 :=
   norm_tateGaussSumRaw hψ hf (Classical.choose_spec (exists_isUniformizer (K := F)))
+
 theorem tateGaussSum_mul_inv {ψ : AddChar F ℂ} (hψ : IsSmoothAddChar ψ)
     {χ : PontryaginDual Fˣ} (hf : 1 ≤ charConductor χ) :
     tateGaussSum ψ χ * tateGaussSum ψ⁻¹ χ⁻¹ = 1 :=
   tateGaussSumRaw_mul_inv hψ hf (Classical.choose_spec (exists_isUniformizer (K := F)))
+
 theorem tateGaussSum_scaleAddChar {ψ : AddChar F ℂ} (hψ : IsSmoothAddChar ψ)
     {χ : PontryaginDual Fˣ} (hf : 1 ≤ charConductor χ) (a : Fˣ) :
     tateGaussSum (scaleAddChar (a : F) ψ) χ = (χ a : ℂ) * tateGaussSum ψ χ :=
@@ -621,10 +631,12 @@ theorem tateEpsilonFactor_of_isUnramified (ψ : AddChar F ℂ) {χ : PontryaginD
     tateEpsilonFactor ψ χ s = (frobEigenval χ) ^ (-addCharCond ψ) *
         (Nat.card 𝓀[F] : ℂ) ^ ((addCharCond ψ : ℂ) * (s - 1 / 2)) := by
   simp [tateEpsilonFactor, (charConductor_eq_zero_iff χ).mpr hχ]
+
 theorem tateEpsilonFactor_of_isUnramified_cond_zero {ψ : AddChar F ℂ}
     (hcond : addCharCond ψ = 0) {χ : PontryaginDual Fˣ} (hχ : IsUnramifiedChar χ) (s : ℂ) :
     tateEpsilonFactor ψ χ s = 1 := by
   rw [tateEpsilonFactor_of_isUnramified ψ hχ, hcond]; simp
+
 theorem tateEpsilonFactor_of_ramified (ψ : AddChar F ℂ) {χ : PontryaginDual Fˣ}
     (hf : 1 ≤ charConductor χ) (s : ℂ) :
     tateEpsilonFactor ψ χ s =
@@ -751,6 +763,7 @@ noncomputable def tateGammaFactor (ψ : AddChar F ℂ) (χ : PontryaginDual Fˣ)
 theorem tateGammaFactor_def (ψ : AddChar F ℂ) (χ : PontryaginDual Fˣ) (s : ℂ) :
     tateGammaFactor ψ χ s =
       tateEpsilonFactor ψ χ s * tateEulerFactor χ⁻¹ (1 - s) / tateEulerFactor χ s := by rfl
+
 theorem tateGammaFactor_of_isUnramified_cond_zero {ψ : AddChar F ℂ} (hcond : addCharCond ψ = 0)
     {χ : PontryaginDual Fˣ} (hχ : IsUnramifiedChar χ) (s : ℂ) :
     tateGammaFactor ψ χ s = tateEulerFactor χ⁻¹ (1 - s) / tateEulerFactor χ s := by
@@ -788,6 +801,7 @@ section PadicWitnesses
 
 private noncomputable def padicDenomExp (p : ℕ) [Fact p.Prime] (x : ℚ_[p]) : ℕ :=
   (-x.valuation).toNat
+
 private lemma padic_pow_mul_mem_integer (p : ℕ) [Fact p.Prime] (x : ℚ_[p]) {n : ℕ}
     (hn : padicDenomExp p x ≤ n) : ‖(p : ℚ_[p]) ^ n * x‖ ≤ 1 := by
   by_cases hx : x = 0
@@ -801,11 +815,14 @@ private lemma padic_pow_mul_mem_integer (p : ℕ) [Fact p.Prime] (x : ℚ_[p]) {
     have h1 : ((-x.valuation : ℤ) : ℝ) ≤ (n : ℝ) := by exact_mod_cast (by omega : -x.valuation ≤ n)
     exact (Real.rpow_le_rpow_of_exponent_le hp_ge1 (by linarith :
       -(n : ℝ) + ((-x.valuation : ℤ) : ℝ) ≤ 0)).trans (by rw [Real.rpow_zero])
+
 private noncomputable def padicScaledInt (p : ℕ) [Fact p.Prime] (x : ℚ_[p]) {n : ℕ}
     (hn : padicDenomExp p x ≤ n) : ℤ_[p] := ⟨(p : ℚ_[p]) ^ n * x, padic_pow_mul_mem_integer p x hn⟩
+
 private noncomputable def padicFrac (p : ℕ) [Fact p.Prime] (x : ℚ_[p]) : ℝ :=
   (PadicInt.appr (padicScaledInt p x le_rfl) (padicDenomExp p x) : ℝ) /
     ((p : ℝ) ^ padicDenomExp p x)
+
 private lemma padicFracReal_indep (p : ℕ) [Fact p.Prime] (x : ℚ_[p]) {m n : ℕ}
     (hm : padicDenomExp p x ≤ m) (hmn : m ≤ n) :
     (PadicInt.appr (padicScaledInt p x (hm.trans hmn)) n : ℝ) / ((p : ℝ) ^ n) =
@@ -949,18 +966,22 @@ theorem isSmoothAddChar_padicStdAddChar (p : ℕ) [Fact p.Prime] :
 /-- The uniformizer $p \in \mathbb{Q}_p^\times$. -/
 noncomputable def padicPrimeUnit (p : ℕ) [Fact p.Prime] : ℚ_[p]ˣ :=
   Units.mk0 (p : ℚ_[p]) (Nat.cast_ne_zero.mpr (Fact.out : p.Prime).ne_zero)
+
 private lemma isUniformizer_padicPrimeUnit (p : ℕ) [Fact p.Prime] :
     IsUniformizer ℚ_[p] (padicPrimeUnit p) := TauCeti.Padic.isUniformizer_natCast_self p
+
 private noncomputable def padicUnitPart (p : ℕ) [Fact p.Prime] :
     ℚ_[p]ˣ →* unitFiltration ℚ_[p] 0 :=
   (MonoidHom.snd (Multiplicative ℤ) (unitFiltration ℚ_[p] 0)).comp
     (TauCeti.unitsEquivIntProd ℚ_[p] (padicPrimeUnit p)
       ((isUniformizer_def (K := ℚ_[p]) _).mp (isUniformizer_padicPrimeUnit p))).toMonoidHom
+
 private noncomputable def padicUnitToZModUnits (p : ℕ) [Fact p.Prime] :
     unitFiltration ℚ_[p] 0 →* (ZMod p)ˣ :=
   (Units.map (PadicInt.toZMod : ℤ_[p] →+* ZMod p).toMonoidHom).comp
     ((Units.map (Padic.integerRingEquiv p).toMonoidHom).comp
       (TauCeti.unitFiltrationToIntegerUnits 0))
+
 private lemma padicUnitToZModUnits_coe_eq (p : ℕ) [Fact p.Prime] (u : unitFiltration ℚ_[p] 0)
     (z : ℤ_[p]) (h : (u.1 : ℚ_[p]) = (z : ℚ_[p])) :
     (padicUnitToZModUnits p u : ZMod p) = PadicInt.toZMod z := by
@@ -968,6 +989,7 @@ private lemma padicUnitToZModUnits_coe_eq (p : ℕ) [Fact p.Prime] (u : unitFilt
     (TauCeti.unitFiltrationToIntegerUnits 0 u : 𝒪[ℚ_[p]])) = PadicInt.toZMod z
   congr 1; apply Subtype.ext
   rw [Padic.coe_integerRingEquiv_apply, TauCeti.coe_unitFiltrationToIntegerUnits, h]
+
 private lemma padicUnitToZModUnits_eq_one_of_mem_one (p : ℕ) [Fact p.Prime]
     (w : unitFiltration ℚ_[p] 0) (hw : w.1 ∈ unitFiltration ℚ_[p] 1) :
     padicUnitToZModUnits p w = 1 := by
@@ -986,6 +1008,7 @@ private lemma padicUnitToZModUnits_eq_one_of_mem_one (p : ℕ) [Fact p.Prime]
   have hto1 : PadicInt.toZModPow 1 z = 1 := PadicInt.toZModPow_eq_one_of_norm_sub_one_le hw_norm
   have hcast := PadicInt.cast_toZModPow_eq_toZMod (p := p) one_ne_zero z
   rw [hto1, ZMod.cast_one (by simp : p ∣ p ^ 1)] at hcast; exact hcast.symm
+
 private noncomputable def zmodQuadCharToCircle (p : ℕ) [Fact p.Prime] : (ZMod p)ˣ →* Circle where
   toFun u := ⟨(quadraticChar (ZMod p) (u : ZMod p) : ℂ), by
     change (quadraticChar (ZMod p) (u : ZMod p) : ℂ) ∈ Metric.sphere (0 : ℂ) 1
@@ -1030,6 +1053,7 @@ private theorem padicQuadRamChar_apply_of_mem_unitFiltration_zero (p : ℕ) [Fac
     simp [TauCeti.normalizedValuation_coe_unitFiltration_zero (K := ℚ_[p]) ⟨u, hu⟩])
   change ((zmodQuadCharToCircle p (padicUnitToZModUnits p (padicUnitPart p u)) : Circle) : ℂ) = _
   rw [hsnd]; rfl
+
 /-- `padicQuadRamChar p hp` is trivial at the uniformizer $p$. -/
 @[simp] theorem padicQuadRamChar_apply_prime (p : ℕ) [Fact p.Prime] (hp : p ≠ 2) :
     padicQuadRamChar p hp (padicPrimeUnit p) = 1 := by
@@ -1041,6 +1065,7 @@ private theorem padicQuadRamChar_apply_of_mem_unitFiltration_zero (p : ℕ) [Fac
       toAdd_ofAdd, zpow_neg_one, mul_inv_cancel])
   change zmodQuadCharToCircle p (padicUnitToZModUnits p (padicUnitPart p (padicPrimeUnit p))) = 1
   rw [hsnd, map_one, map_one]
+
 /-- `padicQuadRamChar p hp` is quadratic: $\chi_p^2 = 1$. -/
 theorem padicQuadRamChar_sq_eq_one (p : ℕ) [Fact p.Prime] (hp : p ≠ 2) :
     padicQuadRamChar p hp ^ 2 = 1 := by
@@ -1048,10 +1073,12 @@ theorem padicQuadRamChar_sq_eq_one (p : ℕ) [Fact p.Prime] (hp : p ≠ 2) :
   change (quadraticChar (ZMod p) (padicUnitToZModUnits p (padicUnitPart p x) : ZMod p) : ℂ) ^ 2 = 1
   rw [← Int.cast_pow, quadraticChar_sq_one (padicUnitToZModUnits p (padicUnitPart p x)).ne_zero,
     Int.cast_one]
+
 /-- `padicQuadRamChar p hp` is self-dual: $\chi_p^{-1} = \chi_p$. -/
 theorem padicQuadRamChar_inv (p : ℕ) [Fact p.Prime] (hp : p ≠ 2) :
     (padicQuadRamChar p hp)⁻¹ = padicQuadRamChar p hp :=
   inv_eq_of_mul_eq_one_left (by simpa [sq] using padicQuadRamChar_sq_eq_one p hp)
+
 /-- `padicQuadRamChar p hp` has conductor $1$. -/
 theorem charConductor_padicQuadRamChar (p : ℕ) [Fact p.Prime] (hp : p ≠ 2) :
     charConductor (padicQuadRamChar p hp) = 1 := by
@@ -1074,6 +1101,7 @@ theorem charConductor_padicQuadRamChar (p : ℕ) [Fact p.Prime] (hp : p ≠ 2) :
       padicUnitToZModUnits_coe_eq p u0 (k : ℤ_[p]) (by
         simp [u0, TauCeti.coe_unitFiltrationZeroEquivIntegerUnits_symm]),
       map_natCast, ZMod.natCast_zmod_val, ha] at hc; norm_num at hc
+
 /-- Concrete witness for $p = 5$: the ramified Legendre character $\chi_5$ is even. -/
 theorem padicQuadRamChar_five_neg_one :
     let _ : Fact (Nat.Prime 5) := ⟨by decide⟩
@@ -1085,6 +1113,7 @@ theorem padicQuadRamChar_five_neg_one :
     padicUnitToZModUnits_coe_eq 5 ⟨-1, hmem⟩ (-1 : ℤ_[5]) (by simp), map_neg, map_one,
     (quadraticChar_one_iff_isSquare (by decide : (-1 : ZMod 5) ≠ 0)).mpr ⟨2, by decide⟩,
     Int.cast_one]
+
 private lemma padicQuadRamChar_nat (p : ℕ) [Fact p.Prime] (hp : p ≠ 2)
     {k : ℕ} (hk0 : 0 < k) (hkp : k < p) :
     (padicQuadRamChar p hp (Units.mk0 (k : ℚ_[p]) (Nat.cast_ne_zero.mpr hk0.ne')) : ℂ) =
@@ -1097,6 +1126,7 @@ private lemma padicQuadRamChar_nat (p : ℕ) [Fact p.Prime] (hp : p ≠ 2)
       (by simpa using TauCeti.normalizedAbsoluteValue_coe_unit hunit.unit)
   rw [padicQuadRamChar_apply_of_mem_unitFiltration_zero p hp hmem,
     padicUnitToZModUnits_coe_eq p ⟨_, hmem⟩ (k : ℤ_[p]) (by simp), map_natCast]
+
 private lemma quadraticChar_zmod5_two :
     let _ : Fact (Nat.Prime 5) := ⟨by decide⟩
     quadraticChar (ZMod 5) (2 : ZMod 5) = -1 := by

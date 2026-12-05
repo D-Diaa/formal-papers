@@ -79,11 +79,14 @@ theorem orthogonal_involutive : Function.Involutive (fun K : ClosedSubmodule �
 
 @[simp, grind =] theorem orthogonal_eq_bot_iff : Kᗮ = ⊥ ↔ K = ⊤ := by
   rw [← ClosedSubmodule.top_orthogonal_eq_bot, ClosedSubmodule.orthogonal_eq_orthogonal_iff]
+
 @[simp, grind =] theorem orthogonal_le_orthogonal_iff : K₁ᗮ ≤ K₂ᗮ ↔ K₂ ≤ K₁ :=
   ⟨fun h ↦ by simpa only [ClosedSubmodule.orthogonal_orthogonal_eq] using
     ClosedSubmodule.orthogonal_le h, ClosedSubmodule.orthogonal_le⟩
+
 @[simp, grind =] theorem orthogonal_lt_orthogonal_iff : K₁ᗮ < K₂ᗮ ↔ K₂ < K₁ := by
   simp only [lt_iff_le_not_ge, orthogonal_le_orthogonal_iff]
+
 @[simp] theorem sup_orthogonal_eq_top (K : ClosedSubmodule 𝕜 H) : K ⊔ Kᗮ = ⊤ := by
   rw [← orthogonal_eq_bot_iff, ← ClosedSubmodule.inf_orthogonal,
     ClosedSubmodule.orthogonal_orthogonal_eq, inf_comm, ClosedSubmodule.inf_orthogonal_eq_bot]
@@ -136,18 +139,25 @@ theorem isStarProjection_proj (K : ClosedSubmodule 𝕜 H) : IsStarProjection K.
 
 @[simp] lemma proj_idem (K : ClosedSubmodule 𝕜 H) : K.proj * K.proj = K.proj :=
   (isStarProjection_proj K).isIdempotentElem.eq
+
 @[simp, grind =] lemma proj_apply_idem (K : ClosedSubmodule 𝕜 H) (x : H) :
     K.proj (K.proj x) = K.proj x := DFunLike.congr_fun K.proj_idem x
+
 lemma proj_selfAdjoint (K : ClosedSubmodule 𝕜 H) : IsSelfAdjoint K.proj :=
   (isStarProjection_proj K).isSelfAdjoint
+
 @[simp] lemma star_proj (K : ClosedSubmodule 𝕜 H) : star K.proj = K.proj :=
   K.proj_selfAdjoint.star_eq
+
 lemma inner_proj_left_eq_right (K : ClosedSubmodule 𝕜 H) (x y : H) :
     ⟪K.proj x, y⟫_𝕜 = ⟪x, K.proj y⟫_𝕜 := K.toSubmodule.inner_starProjection_left_eq_right x y
+
 @[simp] lemma proj_apply_mem (K : ClosedSubmodule 𝕜 H) (x : H) : K.proj x ∈ K :=
   K.toSubmodule.starProjection_apply_mem x
+
 @[simp] lemma proj_range (K : ClosedSubmodule 𝕜 H) : K.proj.range = K.toSubmodule :=
   K.toSubmodule.range_starProjection
+
 @[simp] lemma proj_ker (K : ClosedSubmodule 𝕜 H) : K.proj.ker = Kᗮ.toSubmodule :=
   K.toSubmodule.ker_starProjection
 
@@ -156,16 +166,23 @@ theorem proj_injective : Function.Injective (ClosedSubmodule.proj (𝕜 := 𝕜)
   fun K₁ K₂ h ↦ ClosedSubmodule.toSubmodule_injective (by rw [← K₁.proj_range, ← K₂.proj_range, h])
 
 @[simp, grind =] lemma proj_eq_iff : K₁.proj = K₂.proj ↔ K₁ = K₂ := proj_injective.eq_iff
+
 @[simp] lemma proj_bot : (⊥ : ClosedSubmodule 𝕜 H).proj = 0 := Submodule.starProjection_bot
+
 @[simp] lemma proj_top : (⊤ : ClosedSubmodule 𝕜 H).proj = 1 := Submodule.starProjection_top'
+
 @[simp] lemma proj_orthogonal (K : ClosedSubmodule 𝕜 H) : Kᗮ.proj = 1 - K.proj :=
   K.toSubmodule.starProjection_orthogonal
+
 @[grind =] lemma proj_orthogonal_apply (K : ClosedSubmodule 𝕜 H) (x : H) :
     Kᗮ.proj x = x - K.proj x := by simp [proj_orthogonal]
+
 @[simp] lemma proj_apply_eq_self_iff (K : ClosedSubmodule 𝕜 H) {x : H} :
     K.proj x = x ↔ x ∈ K := K.toSubmodule.starProjection_eq_self_iff
+
 @[simp] lemma proj_apply_eq_zero_iff (K : ClosedSubmodule 𝕜 H) {x : H} :
     K.proj x = 0 ↔ x ∈ Kᗮ := K.toSubmodule.starProjection_apply_eq_zero_iff
+
 lemma proj_apply_eq_zero_iff_proj_orthogonal_eq_self (K : ClosedSubmodule 𝕜 H) {x : H} :
     K.proj x = 0 ↔ Kᗮ.proj x = x := by rw [proj_apply_eq_zero_iff, proj_apply_eq_self_iff]
 
@@ -180,6 +197,7 @@ theorem proj_le_iff_mul_eq_right : K₁ ≤ K₂ ↔ K₂.proj * K₁.proj = K�
     StarProjection.projLe_iff_mul_eq_right (isStarProjection_proj K₁) (isStarProjection_proj K₂)]
 
 lemma norm_proj_le (K : ClosedSubmodule 𝕜 H) : ‖K.proj‖ ≤ 1 := K.toSubmodule.starProjection_norm_le
+
 lemma norm_proj_apply_le (K : ClosedSubmodule 𝕜 H) (x : H) : ‖K.proj x‖ ≤ ‖x‖ :=
   K.toSubmodule.norm_starProjection_apply_le x
 
@@ -198,6 +216,7 @@ theorem proj_sub_proj_isStarProjection_of_le (h : K₁ ≤ K₂) :
 
 lemma proj_mul_proj_eq_left_of_le (h : K₁ ≤ K₂) : K₁.proj * K₂.proj = K₁.proj :=
   proj_le_iff_mul_eq_left.mp h
+
 lemma proj_mul_proj_eq_right_of_le (h : K₁ ≤ K₂) : K₂.proj * K₁.proj = K₁.proj :=
   proj_le_iff_mul_eq_right.mp h
 
@@ -207,6 +226,7 @@ theorem proj_mul_proj_eq_zero_iff : K₁.proj * K₂.proj = 0 ↔ K₁ ≤ K₂�
 
 lemma proj_orthogonal_mul_proj_eq_zero_of_le (h : K₁ ≤ K₂) : K₂ᗮ.proj * K₁.proj = 0 :=
   proj_mul_proj_eq_zero_iff.mpr (ClosedSubmodule.orthogonal_le h)
+
 lemma proj_mul_proj_orthogonal_eq_zero_of_le (h : K₁ ≤ K₂) : K₁.proj * K₂ᗮ.proj = 0 := by
   rw [proj_mul_proj_eq_zero_iff, ClosedSubmodule.orthogonal_orthogonal_eq]; exact h
 
@@ -229,6 +249,7 @@ def ofStarProjection (p : StarProjection.starProjectionSet (H →L[𝕜] H)) : C
 
 @[simp] lemma toSubmodule_ofStarProjection (p : StarProjection.starProjectionSet (H →L[𝕜] H)) :
     (ofStarProjection p).toSubmodule = p.1.range := rfl
+
 @[simp] lemma proj_ofStarProjection (p : StarProjection.starProjectionSet (H →L[𝕜] H)) :
     (ofStarProjection p).proj = p.1 := by
   obtain ⟨_, hp⟩ := isStarProjection_iff_eq_starProjection_range.mp p.2; exact hp.symm
@@ -248,6 +269,7 @@ noncomputable def projOrderIso :
 
 @[simp, grind =] lemma projOrderIso_apply (K : ClosedSubmodule 𝕜 H) :
     (projOrderIso K : H →L[𝕜] H) = K.proj := rfl
+
 @[simp] lemma projOrderIso_toEquiv_symm_apply
     (p : StarProjection.starProjectionSet (H →L[𝕜] H)) :
     (projOrderIso.toEquiv.symm p) = ofStarProjection p := rfl
@@ -266,6 +288,7 @@ noncomputable def toSOT (K : ClosedSubmodule 𝕜 H) : H →Lₚₜ[𝕜] H :=
 
 lemma toSOT_def (K : ClosedSubmodule 𝕜 H) :
     K.toSOT = ContinuousLinearMap.toPointwiseConvergenceCLM 𝕜 (RingHom.id 𝕜) H H K.proj := rfl
+
 @[simp, grind =] lemma toSOT_apply (K : ClosedSubmodule 𝕜 H) (x : H) : K.toSOT x = K.proj x := rfl
 
 /-- The strong-operator-topology embedding `ClosedSubmodule.toSOT` is injective. -/
@@ -274,8 +297,10 @@ theorem toSOT_injective : Function.Injective (ClosedSubmodule.toSOT (𝕜 := �
 
 @[simp, grind =] lemma toSOT_eq_iff {K₁ K₂ : ClosedSubmodule 𝕜 H} :
     K₁.toSOT = K₂.toSOT ↔ K₁ = K₂ := toSOT_injective.eq_iff
+
 @[simp] lemma toSOT_bot : (⊥ : ClosedSubmodule 𝕜 H).toSOT = 0 := by
   rw [toSOT_def, proj_bot, map_zero]
+
 lemma toSOT_orthogonal (K : ClosedSubmodule 𝕜 H) :
     Kᗮ.toSOT = (⊤ : ClosedSubmodule 𝕜 H).toSOT - K.toSOT := by
   simp only [toSOT_def, proj_orthogonal, map_sub, proj_top]
@@ -319,14 +344,17 @@ theorem tendsto_toSOT_iInf_of_directed {ι : Type*} [Preorder ι]
 theorem tendsto_proj_iSup {P : ℕ → ClosedSubmodule 𝕜 H} (hP : Monotone P) (x : H) :
     Tendsto (fun n ↦ (P n).proj x) atTop (𝓝 ((⨆ n, P n).proj x)) :=
   tendsto_proj_iSup_of_directed hP x
+
 /-- Sequential antitone SOT convergence of orthogonal projections to `(⨅ n, P n).proj`. -/
 theorem tendsto_proj_iInf {P : ℕ → ClosedSubmodule 𝕜 H} (hP : Antitone P) (x : H) :
     Tendsto (fun n ↦ (P n).proj x) atTop (𝓝 ((⨅ n, P n).proj x)) :=
   tendsto_proj_iInf_of_directed hP x
+
 /-- Sequential monotone SOT convergence in `H →Lₚₜ[𝕜] H` to `(⨆ n, P n).toSOT`. -/
 theorem tendsto_toSOT_iSup {P : ℕ → ClosedSubmodule 𝕜 H} (hP : Monotone P) :
     Tendsto (fun n ↦ (P n).toSOT) atTop (𝓝 ((⨆ n, P n).toSOT)) :=
   tendsto_toSOT_iSup_of_directed hP
+
 /-- Sequential antitone SOT convergence in `H →Lₚₜ[𝕜] H` to `(⨅ n, P n).toSOT`. -/
 theorem tendsto_toSOT_iInf {P : ℕ → ClosedSubmodule 𝕜 H} (hP : Antitone P) :
     Tendsto (fun n ↦ (P n).toSOT) atTop (𝓝 ((⨅ n, P n).toSOT)) :=
@@ -354,31 +382,42 @@ def IsSubspaceLattice (L : Set (ClosedSubmodule 𝕜 H)) : Prop :=
 lemma isSubspaceLattice_def (L : Set (ClosedSubmodule 𝕜 H)) :
     IsSubspaceLattice L = (⊥ ∈ L ∧ ⊤ ∈ L ∧ (∀ S ⊆ L, sSup S ∈ L) ∧ (∀ S ⊆ L, sInf S ∈ L) ∧
       IsClosed (ClosedSubmodule.toSOT '' L)) := rfl
+
 @[grind =] lemma isSubspaceLattice_iff :
     IsSubspaceLattice L ↔ ⊥ ∈ L ∧ ⊤ ∈ L ∧ (∀ S ⊆ L, sSup S ∈ L) ∧ (∀ S ⊆ L, sInf S ∈ L) ∧
       IsClosed (ClosedSubmodule.toSOT '' L) := Iff.rfl
 
 lemma IsSubspaceLattice.bot_mem (hL : IsSubspaceLattice L) : ⊥ ∈ L := hL.1
+
 lemma IsSubspaceLattice.top_mem (hL : IsSubspaceLattice L) : ⊤ ∈ L := hL.2.1
+
 lemma IsSubspaceLattice.sSup_mem (hL : IsSubspaceLattice L) (hS : S ⊆ L) : sSup S ∈ L :=
   hL.2.2.1 S hS
+
 lemma IsSubspaceLattice.sInf_mem (hL : IsSubspaceLattice L) (hS : S ⊆ L) : sInf S ∈ L :=
   hL.2.2.2.1 S hS
+
 lemma IsSubspaceLattice.isClosed_toSOT_image (hL : IsSubspaceLattice L) :
     IsClosed (ClosedSubmodule.toSOT '' L) := hL.2.2.2.2
+
 lemma IsSubspaceLattice.sup_mem (hL : IsSubspaceLattice L) (hP : P ∈ L) (hQ : Q ∈ L) :
     P ⊔ Q ∈ L := by simpa only [sSup_pair] using hL.sSup_mem (Set.pair_subset hP hQ)
+
 lemma IsSubspaceLattice.inf_mem (hL : IsSubspaceLattice L) (hP : P ∈ L) (hQ : Q ∈ L) :
     P ⊓ Q ∈ L := by simpa only [sInf_pair] using hL.sInf_mem (Set.pair_subset hP hQ)
+
 lemma IsSubspaceLattice.iSup_mem (hL : IsSubspaceLattice L) {ι : Sort*}
     {f : ι → ClosedSubmodule 𝕜 H} (hf : ∀ i, f i ∈ L) : (⨆ i, f i) ∈ L :=
   hL.sSup_mem (Set.range_subset_iff.mpr hf)
+
 lemma IsSubspaceLattice.iInf_mem (hL : IsSubspaceLattice L) {ι : Sort*}
     {f : ι → ClosedSubmodule 𝕜 H} (hf : ∀ i, f i ∈ L) : (⨅ i, f i) ∈ L :=
   hL.sInf_mem (Set.range_subset_iff.mpr hf)
+
 lemma IsSubspaceLattice.biSup_mem (hL : IsSubspaceLattice L) {ι : Type*} {p : ι → Prop}
     {f : ι → ClosedSubmodule 𝕜 H} (hf : ∀ i, p i → f i ∈ L) : (⨆ i, ⨆ (_ : p i), f i) ∈ L :=
   hL.iSup_mem fun i ↦ hL.iSup_mem fun hi ↦ hf i hi
+
 lemma IsSubspaceLattice.biInf_mem (hL : IsSubspaceLattice L) {ι : Type*} {p : ι → Prop}
     {f : ι → ClosedSubmodule 𝕜 H} (hf : ∀ i, p i → f i ∈ L) : (⨅ i, ⨅ (_ : p i), f i) ∈ L :=
   hL.iInf_mem fun i ↦ hL.iInf_mem fun hi ↦ hf i hi
@@ -564,32 +603,43 @@ variable {L : Set (ClosedSubmodule 𝕜 H)} {P Q : ClosedSubmodule 𝕜 H}
 /-- The orthogonal dual set $\mathcal{L}^\perp = \{P^\perp : P \in \mathcal{L}\}$. -/
 def perpSet (L : Set (ClosedSubmodule 𝕜 H)) : Set (ClosedSubmodule 𝕜 H) :=
   ClosedSubmodule.orthogonal '' L
+
 lemma perpSet_def (L : Set (ClosedSubmodule 𝕜 H)) :
     perpSet L = ClosedSubmodule.orthogonal '' L := rfl
 
 /-- The immediate predecessor projection $P_- = \bigvee \{Q \in \mathcal{L} : Q < P\}$. -/
 noncomputable def predProj (L : Set (ClosedSubmodule 𝕜 H)) (P : ClosedSubmodule 𝕜 H) :
     ClosedSubmodule 𝕜 H := sSup {Q ∈ L | Q < P}
+
 lemma predProj_def (L : Set (ClosedSubmodule 𝕜 H)) (P : ClosedSubmodule 𝕜 H) :
     predProj L P = sSup {Q ∈ L | Q < P} := rfl
 
 /-- The immediate successor projection $P_+ = \bigwedge \{Q \in \mathcal{L} : P < Q\}$. -/
 noncomputable def succProj (L : Set (ClosedSubmodule 𝕜 H)) (P : ClosedSubmodule 𝕜 H) :
     ClosedSubmodule 𝕜 H := sInf {Q ∈ L | P < Q}
+
 lemma succProj_def (L : Set (ClosedSubmodule 𝕜 H)) (P : ClosedSubmodule 𝕜 H) :
     succProj L P = sInf {Q ∈ L | P < Q} := rfl
+
 lemma predProj_le (L : Set (ClosedSubmodule 𝕜 H)) (P : ClosedSubmodule 𝕜 H) :
     predProj L P ≤ P := sSup_le fun _ h ↦ h.2.le
+
 lemma le_succProj (L : Set (ClosedSubmodule 𝕜 H)) (P : ClosedSubmodule 𝕜 H) :
     P ≤ succProj L P := le_sInf fun _ h ↦ h.2.le
+
 lemma le_predProj_of_lt (hQ : Q ∈ L) (hlt : Q < P) : Q ≤ predProj L P := le_sSup ⟨hQ, hlt⟩
+
 lemma succProj_le_of_lt (hQ : Q ∈ L) (hlt : P < Q) : succProj L P ≤ Q := sInf_le ⟨hQ, hlt⟩
+
 @[simp] lemma predProj_bot (L : Set (ClosedSubmodule 𝕜 H)) : predProj L ⊥ = ⊥ :=
   le_bot_iff.mp (predProj_le L ⊥)
+
 @[simp] lemma succProj_top (L : Set (ClosedSubmodule 𝕜 H)) : succProj L ⊤ = ⊤ :=
   top_le_iff.mp (le_succProj L ⊤)
+
 lemma predProj_lt_iff : predProj L P < P ↔ predProj L P ≠ P :=
   ⟨ne_of_lt, fun hne ↦ lt_of_le_of_ne (predProj_le L P) hne⟩
+
 lemma lt_succProj_iff : P < succProj L P ↔ P ≠ succProj L P :=
   ⟨ne_of_lt, fun hne ↦ lt_of_le_of_ne (le_succProj L P) hne⟩
 
@@ -603,8 +653,10 @@ variable {L : Set (ClosedSubmodule 𝕜 H)} {K P Q : ClosedSubmodule 𝕜 H}
 @[simp, grind =] lemma mem_perpSet_iff : K ∈ perpSet L ↔ Kᗮ ∈ L :=
   ⟨fun ⟨_, hQL, hQ⟩ ↦ by rw [← hQ, ClosedSubmodule.orthogonal_orthogonal_eq]; exact hQL,
     fun hK ↦ ⟨Kᗮ, hK, ClosedSubmodule.orthogonal_orthogonal_eq K⟩⟩
+
 @[grind =] lemma orthogonal_mem_perpSet_iff : Kᗮ ∈ perpSet L ↔ K ∈ L := by
   rw [mem_perpSet_iff, ClosedSubmodule.orthogonal_orthogonal_eq]
+
 @[simp] lemma perpSet_perpSet (L : Set (ClosedSubmodule 𝕜 H)) : perpSet (perpSet L) = L := by
   ext K; simp
 
@@ -629,6 +681,7 @@ theorem IsSubspaceLattice.perpSet (hL : IsSubspaceLattice L) :
 
 lemma IsSubspaceLattice.predProj_mem (hL : IsSubspaceLattice L) (P : ClosedSubmodule 𝕜 H) :
     predProj L P ∈ L := hL.sSup_mem fun _ h ↦ h.1
+
 lemma IsSubspaceLattice.succProj_mem (hL : IsSubspaceLattice L) (P : ClosedSubmodule 𝕜 H) :
     succProj L P ∈ L := hL.sInf_mem fun _ h ↦ h.1
 
@@ -652,6 +705,7 @@ theorem succProj_orthogonal_perpSet (L : Set (ClosedSubmodule 𝕜 H)) (P : Clos
 
 lemma predProj_orthogonal_lt_iff : predProj (perpSet L) Pᗮ < Pᗮ ↔ P < succProj L P := by
   rw [predProj_orthogonal_perpSet, ClosedSubmodule.orthogonal_lt_orthogonal_iff]
+
 lemma predProj_orthogonal_eq_iff : predProj (perpSet L) Pᗮ = Pᗮ ↔ succProj L P = P := by
   rw [predProj_orthogonal_perpSet, ClosedSubmodule.orthogonal_eq_orthogonal_iff]
 
@@ -660,16 +714,23 @@ def IsNest (L : Set (ClosedSubmodule 𝕜 H)) : Prop := IsSubspaceLattice L ∧ 
 
 lemma isNest_def (L : Set (ClosedSubmodule 𝕜 H)) :
     IsNest L = (IsSubspaceLattice L ∧ IsChain (· ≤ ·) L) := rfl
+
 @[grind =] lemma isNest_iff : IsNest L ↔ IsSubspaceLattice L ∧ IsChain (· ≤ ·) L := Iff.rfl
+
 lemma IsNest.isSubspaceLattice (hL : IsNest L) : IsSubspaceLattice L := hL.1
+
 lemma IsNest.isChain (hL : IsNest L) : IsChain (· ≤ ·) L := hL.2
+
 lemma IsNest.total (hL : IsNest L) (hP : P ∈ L) (hQ : Q ∈ L) : P ≤ Q ∨ Q ≤ P :=
   hL.isChain.total hP hQ
+
 lemma IsNest.le_or_lt (hL : IsNest L) (hP : P ∈ L) (hQ : Q ∈ L) : P ≤ Q ∨ Q < P :=
   (hL.total hP hQ).elim Or.inl fun h ↦ (eq_or_lt_of_le h).elim (fun h' ↦ h' ▸ Or.inl le_rfl) Or.inr
+
 lemma IsNest.le_of_predProj_lt (hL : IsNest L) (hP : P ∈ L) (hQ : Q ∈ L) (h : predProj L P < Q) :
     P ≤ Q :=
   (hL.le_or_lt hP hQ).elim id fun hlt ↦ absurd (le_predProj_of_lt hQ hlt) (not_le_of_gt h)
+
 lemma IsNest.le_of_lt_succProj (hL : IsNest L) (hP : P ∈ L) (hQ : Q ∈ L) (h : Q < succProj L P) :
     Q ≤ P :=
   (hL.le_or_lt hQ hP).elim id fun hlt ↦ absurd (succProj_le_of_lt hQ hlt) (not_le_of_gt h)
@@ -696,9 +757,12 @@ def IsContinuousNest (L : Set (ClosedSubmodule 𝕜 H)) : Prop := IsNest L ∧ �
 
 lemma isContinuousNest_def (L : Set (ClosedSubmodule 𝕜 H)) :
     IsContinuousNest L = (IsNest L ∧ ∀ P ∈ L, predProj L P = P) := rfl
+
 @[grind =] lemma isContinuousNest_iff :
     IsContinuousNest L ↔ IsNest L ∧ ∀ P ∈ L, predProj L P = P := Iff.rfl
+
 lemma IsContinuousNest.isNest (hL : IsContinuousNest L) : IsNest L := hL.1
+
 lemma IsContinuousNest.predProj_eq (hL : IsContinuousNest L) (hP : P ∈ L) : predProj L P = P :=
   hL.2 P hP
 
@@ -913,6 +977,7 @@ section Fin2Witnesses
 noncomputable def fin2Axis0 (𝕜 : Type*) [RCLike 𝕜] :
     ClosedSubmodule 𝕜 (EuclideanSpace 𝕜 (Fin 2)) :=
   ClosedSubmodule.comap (PiLp.proj (p := 2) (fun _ : Fin 2 ↦ 𝕜) 1) ⊥
+
 @[simp, grind =] lemma mem_fin2Axis0_iff {𝕜 : Type*} [RCLike 𝕜] {x : EuclideanSpace 𝕜 (Fin 2)} :
     x ∈ fin2Axis0 𝕜 ↔ x 1 = 0 := Iff.rfl
 
@@ -920,6 +985,7 @@ noncomputable def fin2Axis0 (𝕜 : Type*) [RCLike 𝕜] :
 noncomputable def fin2Axis1 (𝕜 : Type*) [RCLike 𝕜] :
     ClosedSubmodule 𝕜 (EuclideanSpace 𝕜 (Fin 2)) :=
   ClosedSubmodule.comap (PiLp.proj (p := 2) (fun _ : Fin 2 ↦ 𝕜) 0) ⊥
+
 @[simp, grind =] lemma mem_fin2Axis1_iff {𝕜 : Type*} [RCLike 𝕜] {x : EuclideanSpace 𝕜 (Fin 2)} :
     x ∈ fin2Axis1 𝕜 ↔ x 0 = 0 := Iff.rfl
 
@@ -939,6 +1005,7 @@ private lemma fin2Axis0_sup_fin2Axis1 (𝕜 : Type*) [RCLike 𝕜] :
 
 private lemma not_fin2Axis0_le_fin2Axis1 (𝕜 : Type*) [RCLike 𝕜] : ¬ fin2Axis0 𝕜 ≤ fin2Axis1 𝕜 :=
   fun hle ↦ one_ne_zero (mem_fin2Axis1_iff.mp (hle (rfl : fin2Vec (1 : 𝕜) 0 ∈ fin2Axis0 𝕜)))
+
 private lemma not_fin2Axis1_le_fin2Axis0 (𝕜 : Type*) [RCLike 𝕜] : ¬ fin2Axis1 𝕜 ≤ fin2Axis0 𝕜 :=
   fun hle ↦ one_ne_zero (mem_fin2Axis0_iff.mp (hle (rfl : fin2Vec (0 : 𝕜) 1 ∈ fin2Axis1 𝕜)))
 

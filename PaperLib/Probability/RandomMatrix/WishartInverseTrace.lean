@@ -39,6 +39,7 @@ open scoped ENNReal NNReal RealInnerProductSpace Topology
 namespace TauCeti.Probability
 
 private abbrev Mat (k : ℕ) := Matrix (Fin k) (Fin k) ℝ
+
 private abbrev Sym (k : ℕ) := selfAdjoint.submodule ℝ (Mat k)
 
 section InverseTraceTail

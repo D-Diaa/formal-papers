@@ -57,6 +57,7 @@ variable {A B C : Type*} [NonUnitalCStarAlgebra A] [PartialOrder A] [StarOrdered
 
 /-- Extensionality for completely positive maps: two CP maps agreeing pointwise are equal. -/
 @[ext] theorem ext {φ ψ : A →CP B} (h : ∀ a : A, φ a = ψ a) : φ = ψ := DFunLike.ext φ ψ h
+
 /-- Pointwise evaluation of `CompletelyPositiveMap.id`. -/
 @[simp, grind =] theorem id_apply (a : A) : CompletelyPositiveMap.id A a = a := rfl
 
@@ -64,6 +65,7 @@ variable {A B C : Type*} [NonUnitalCStarAlgebra A] [PartialOrder A] [StarOrdered
 instance instZero : Zero (A →CP B) where
   zero := { toLinearMap := 0
             map_cstarMatrix_nonneg' _ M _ := by rw [show M.map (0 : A →ₗ[ℂ] B) = 0 by ext; simp] }
+
 /-- Pointwise evaluation of the zero completely positive map. -/
 @[simp, grind =] theorem zero_apply (a : A) : (0 : A →CP B) a = 0 := rfl
 
@@ -73,9 +75,11 @@ def comp (ψ : B →CP C) (φ : A →CP B) : A →CP C where
   map_cstarMatrix_nonneg' k M hM :=
     (show M.map (ψ.toLinearMap.comp φ.toLinearMap) = (M.map φ).map ψ by ext; rfl) ▸
       ψ.map_cstarMatrix_nonneg' k (M.map φ) (φ.map_cstarMatrix_nonneg' k M hM)
+
 /-- Definitional unfolding of `CompletelyPositiveMap.comp`. -/
 theorem comp_def (ψ : B →CP C) (φ : A →CP B) :
     (ψ.comp φ).toLinearMap = ψ.toLinearMap.comp φ.toLinearMap := rfl
+
 /-- Pointwise evaluation of `CompletelyPositiveMap.comp`. -/
 @[simp, grind =] theorem comp_apply (ψ : B →CP C) (φ : A →CP B) (a : A) :
     (ψ.comp φ) a = ψ (φ a) := rfl
@@ -83,9 +87,11 @@ theorem comp_def (ψ : B →CP C) (φ : A →CP B) :
 /-- Any non-unital $*$-homomorphism bundled as a completely positive map. -/
 def ofNonUnitalStarAlgHom (π : A →⋆ₙₐ[ℂ] B) : A →CP B :=
   CompletelyPositiveMapClass.toCompletelyPositiveLinearMap π
+
 /-- Definitional unfolding of `CompletelyPositiveMap.ofNonUnitalStarAlgHom`. -/
 theorem ofNonUnitalStarAlgHom_def (π : A →⋆ₙₐ[ℂ] B) :
     ofNonUnitalStarAlgHom π = CompletelyPositiveMapClass.toCompletelyPositiveLinearMap π := rfl
+
 /-- Pointwise evaluation of `CompletelyPositiveMap.ofNonUnitalStarAlgHom`. -/
 @[simp, grind =] theorem ofNonUnitalStarAlgHom_apply (π : A →⋆ₙₐ[ℂ] B) (a : A) :
     ofNonUnitalStarAlgHom π a = π a := rfl
@@ -101,35 +107,45 @@ def conj (x : A) : A →CP A where
       Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by simp [star_mul, mul_assoc]
     change 0 ≤ ∑ i : Fin k, ∑ j : Fin k, star (v i) * (star x * M i j * x) * v j
     exact hsum ▸ hM fun i ↦ x * v i
+
 /-- Definitional unfolding of `CompletelyPositiveMap.conj`. -/
 theorem conj_def (x : A) : ⇑(conj x) = fun a ↦ star x * a * x := rfl
+
 /-- Pointwise evaluation of `CompletelyPositiveMap.conj`. -/
 @[simp, grind =] theorem conj_apply (x a : A) : conj x a = star x * a * x := rfl
 
 /-- A completely positive map `φ : A →CP B` is *contractive* (*c.c.p.*) if `∀ a, ‖φ a‖ ≤ ‖a‖`. -/
 def IsContractive (φ : A →CP B) : Prop := ∀ a : A, ‖φ a‖ ≤ ‖a‖
+
 /-- Definitional unfolding of `CompletelyPositiveMap.IsContractive`. -/
 theorem isContractive_def (φ : A →CP B) : φ.IsContractive = ∀ a : A, ‖φ a‖ ≤ ‖a‖ := rfl
+
 /-- Characterization of `CompletelyPositiveMap.IsContractive` by pointwise norm contraction. -/
 @[grind =] theorem isContractive_iff {φ : A →CP B} : φ.IsContractive ↔ ∀ a : A, ‖φ a‖ ≤ ‖a‖ :=
   Iff.rfl
 
 /-- Pointwise norm bound `‖φ a‖ ≤ ‖a‖` of a contractive completely positive map. -/
 theorem IsContractive.norm_le {φ : A →CP B} (hφ : φ.IsContractive) (a : A) : ‖φ a‖ ≤ ‖a‖ := hφ a
+
 /-- Every contractive completely positive map is `1`-Lipschitz. -/
 theorem IsContractive.lipschitz {φ : A →CP B} (hφ : φ.IsContractive) : LipschitzWith 1 φ := by
   simpa using AddMonoidHomClass.lipschitz_of_bound φ 1 fun a ↦ by simpa using hφ a
+
 /-- Every contractive completely positive map is norm-continuous. -/
 theorem IsContractive.continuous {φ : A →CP B} (hφ : φ.IsContractive) : Continuous φ :=
   hφ.lipschitz.continuous
+
 /-- The identity completely positive map is contractive. -/
 theorem isContractive_id : (CompletelyPositiveMap.id A).IsContractive := fun _ ↦ le_rfl
+
 /-- The zero completely positive map is contractive. -/
 theorem isContractive_zero : (0 : A →CP B).IsContractive := fun _ ↦ by simp
+
 /-- Composition of contractive completely positive maps is contractive. -/
 theorem IsContractive.comp {ψ : B →CP C} {φ : A →CP B}
     (hψ : ψ.IsContractive) (hφ : φ.IsContractive) : (ψ.comp φ).IsContractive :=
   fun a ↦ (hψ (φ a)).trans (hφ a)
+
 /-- Every non-unital $*$-homomorphism between $C^*$-algebras is contractive as a CP map. -/
 theorem isContractive_ofNonUnitalStarAlgHom (π : A →⋆ₙₐ[ℂ] B) :
     (ofNonUnitalStarAlgHom π).IsContractive := fun a ↦ NonUnitalStarAlgHom.norm_apply_le π a
@@ -194,9 +210,11 @@ def prod (φ₁ : A →CP B) (φ₂ : A →CP C) : A →CP (B × C) where
         (φ₁.map_cstarMatrix_nonneg' k M hM) (fun i ↦ (v i).1)
     · simpa [Prod.snd_sum] using CStarMatrix.nonneg_iff_forall_sum_nonneg.mp
         (φ₂.map_cstarMatrix_nonneg' k M hM) (fun i ↦ (v i).2)
+
 /-- Definitional unfolding of `CompletelyPositiveMap.prod`. -/
 theorem prod_def (φ₁ : A →CP B) (φ₂ : A →CP C) :
     (φ₁.prod φ₂).toLinearMap = φ₁.toLinearMap.prod φ₂.toLinearMap := rfl
+
 /-- Pointwise evaluation of `CompletelyPositiveMap.prod`. -/
 @[simp, grind =] theorem prod_apply (φ₁ : A →CP B) (φ₂ : A →CP C) (a : A) :
     (φ₁.prod φ₂) a = (φ₁ a, φ₂ a) := rfl
@@ -210,10 +228,12 @@ theorem IsContractive.prod {φ₁ : A →CP B} {φ₂ : A →CP C}
 def prodMap (φ₁ : A →CP C) (φ₂ : B →CP D) : (A × B) →CP (C × D) :=
   (φ₁.comp (ofNonUnitalStarAlgHom (NonUnitalStarAlgHom.fst ℂ A B))).prod
     (φ₂.comp (ofNonUnitalStarAlgHom (NonUnitalStarAlgHom.snd ℂ A B)))
+
 /-- Definitional unfolding of `CompletelyPositiveMap.prodMap`. -/
 theorem prodMap_def (φ₁ : A →CP C) (φ₂ : B →CP D) : prodMap φ₁ φ₂ =
     (φ₁.comp (ofNonUnitalStarAlgHom (NonUnitalStarAlgHom.fst ℂ A B))).prod
       (φ₂.comp (ofNonUnitalStarAlgHom (NonUnitalStarAlgHom.snd ℂ A B))) := rfl
+
 /-- Pointwise evaluation of `CompletelyPositiveMap.prodMap`. -/
 @[simp, grind =] theorem prodMap_apply (φ₁ : A →CP C) (φ₂ : B →CP D) (x : A × B) :
     prodMap φ₁ φ₂ x = (φ₁ x.1, φ₂ x.2) := rfl
@@ -243,10 +263,12 @@ def blockDiagStarAlgHom (k₁ k₂ : ℕ) :
     (ofMatrix.symm P.2) (ofMatrix.symm Q.1) (ofMatrix.symm Q.2)).symm
   map_star' P := congrArg ofMatrix
     (Matrix.conjTranspose_finBlockDiag (ofMatrix.symm P.1) (ofMatrix.symm P.2)).symm
+
 /-- Definitional unfolding of `CStarMatrix.blockDiagStarAlgHom`. -/
 theorem blockDiagStarAlgHom_def (k₁ k₂ : ℕ) :
     ⇑(blockDiagStarAlgHom k₁ k₂ (A := A)) =
       fun P ↦ ofMatrix (Matrix.finBlockDiag (ofMatrix.symm P.1) (ofMatrix.symm P.2)) := rfl
+
 /-- Pointwise evaluation of `CStarMatrix.blockDiagStarAlgHom`. -/
 @[simp, grind =] theorem blockDiagStarAlgHom_apply (k₁ k₂ : ℕ)
     (P : CStarMatrix (Fin k₁) (Fin k₁) A × CStarMatrix (Fin k₂) (Fin k₂) A) :
@@ -277,18 +299,22 @@ def compressLeftCP (k₁ k₂ : ℕ) :
     · simp
     · simp
     · simp
+
 /-- Definitional unfolding of `CStarMatrix.compressLeftCP`. -/
 theorem compressLeftCP_def (k₁ k₂ : ℕ) :
     ⇑(compressLeftCP k₁ k₂) =
       fun Z ↦ ofMatrix fun i j ↦ Z (Fin.castAdd k₂ i) (Fin.castAdd k₂ j) := rfl
+
 /-- Entrywise evaluation of `CStarMatrix.compressLeftCP`. -/
 @[simp, grind =] theorem compressLeftCP_apply (k₁ k₂ : ℕ)
     (Z : CStarMatrix (Fin (k₁ + k₂)) (Fin (k₁ + k₂)) ℂ) (i j : Fin k₁) :
     compressLeftCP k₁ k₂ Z i j = Z (Fin.castAdd k₂ i) (Fin.castAdd k₂ j) := rfl
+
 /-- Compressing a block-diagonal matrix `finBlockDiag X Y` onto the upper-left block yields `X`. -/
 @[simp, grind =] theorem compressLeftCP_ofMatrix_finBlockDiag (k₁ k₂ : ℕ)
     (X : Matrix (Fin k₁) (Fin k₁) ℂ) (Y : Matrix (Fin k₂) (Fin k₂) ℂ) :
     compressLeftCP k₁ k₂ (ofMatrix (Matrix.finBlockDiag X Y)) = ofMatrix X := by ext; simp
+
 /-- Compressing `blockDiagStarAlgHom k₁ k₂ (X, Y)` onto the upper-left block recovers `X`. -/
 @[grind =] theorem compressLeftCP_blockDiag (k₁ k₂ : ℕ)
     (X : CStarMatrix (Fin k₁) (Fin k₁) ℂ) (Y : CStarMatrix (Fin k₂) (Fin k₂) ℂ) :
@@ -304,19 +330,23 @@ def compressRightCP (k₁ k₂ : ℕ) :
     CStarMatrix (Fin (k₁ + k₂)) (Fin (k₁ + k₂)) ℂ →CP CStarMatrix (Fin k₂) (Fin k₂) ℂ :=
   (compressLeftCP k₂ k₁).comp <| CompletelyPositiveMap.ofNonUnitalStarAlgHom
     (reindexₐ ℂ ℂ finAddFlip.symm).toNonUnitalStarAlgHom
+
 /-- Definitional unfolding of `CStarMatrix.compressRightCP`. -/
 theorem compressRightCP_def (k₁ k₂ : ℕ) : compressRightCP k₁ k₂ =
     ((compressLeftCP k₂ k₁).comp <| CompletelyPositiveMap.ofNonUnitalStarAlgHom
       (reindexₐ ℂ ℂ finAddFlip.symm).toNonUnitalStarAlgHom) := rfl
+
 /-- Entrywise evaluation of `CStarMatrix.compressRightCP`. -/
 @[simp, grind =] theorem compressRightCP_apply (k₁ k₂ : ℕ)
     (Z : CStarMatrix (Fin (k₁ + k₂)) (Fin (k₁ + k₂)) ℂ) (i j : Fin k₂) :
     compressRightCP k₁ k₂ Z i j = Z (Fin.natAdd k₁ i) (Fin.natAdd k₁ j) := by
   change Z (finAddFlip (Fin.castAdd k₁ i)) (finAddFlip (Fin.castAdd k₁ j)) = _; simp
+
 /-- Compressing a block-diagonal matrix `finBlockDiag X Y` onto the lower-right block yields `Y`. -/
 @[simp, grind =] theorem compressRightCP_ofMatrix_finBlockDiag (k₁ k₂ : ℕ)
     (X : Matrix (Fin k₁) (Fin k₁) ℂ) (Y : Matrix (Fin k₂) (Fin k₂) ℂ) :
     compressRightCP k₁ k₂ (ofMatrix (Matrix.finBlockDiag X Y)) = ofMatrix Y := by ext; simp
+
 /-- Compressing `blockDiagStarAlgHom k₁ k₂ (X, Y)` onto the lower-right block recovers `Y`. -/
 @[grind =] theorem compressRightCP_blockDiag (k₁ k₂ : ℕ)
     (X : CStarMatrix (Fin k₁) (Fin k₁) ℂ) (Y : CStarMatrix (Fin k₂) (Fin k₂) ℂ) :
@@ -459,12 +489,15 @@ def cornerSubalgebra (p : A) (hp : IsStarProjection p) : NonUnitalStarSubalgebra
     change p * star x * p = star x
     rw [← hp.isSelfAdjoint.star_eq, show star p * star x * star p = star (p * x * p) by
       simp [star_mul, mul_assoc], hx]
+
 /-- Definitional unfolding of the carrier of `CStarAlgebra.cornerSubalgebra`. -/
 theorem cornerSubalgebra_def (p : A) (hp : IsStarProjection p) :
     (cornerSubalgebra p hp : Set A) = {x : A | p * x * p = x} := rfl
+
 /-- Membership characterization of `CStarAlgebra.cornerSubalgebra`. -/
 @[simp, grind =] theorem mem_cornerSubalgebra_iff {p : A} {hp : IsStarProjection p} {x : A} :
     x ∈ cornerSubalgebra p hp ↔ p * x * p = x := Iff.rfl
+
 /-- `cornerSubalgebra p hp` is norm-closed in `A`. -/
 instance isClosed_cornerSubalgebra (p : A) (hp : IsStarProjection p) :
     IsClosed (cornerSubalgebra p hp : Set A) :=
@@ -494,18 +527,22 @@ def cornerCompressionCP (p : A) (hp : IsStarProjection p) : A →CP cornerSubalg
     rw [← NonUnitalStarAlgHom.map_le_map_iff (CStarMatrix.mapₙₐ ι) hmap_inj, map_zero]
     refine le_of_le_of_eq ((CompletelyPositiveMap.conj p).map_cstarMatrix_nonneg' k M hM) ?_
     ext i j; change star p * M i j * p = p * M i j * p; rw [hp.isSelfAdjoint.star_eq]
+
 /-- Underlying value of `CStarAlgebra.cornerCompressionCP p hp a` in `A`. -/
 @[simp, grind =] theorem coe_cornerCompressionCP_apply (p : A) (hp : IsStarProjection p) (a : A) :
     (cornerCompressionCP p hp a : A) = p * a * p := rfl
+
 /-- Corner compression `cornerCompressionCP p hp` is contractive. -/
 theorem isContractive_cornerCompressionCP (p : A) (hp : IsStarProjection p) :
     (cornerCompressionCP p hp).IsContractive := fun a ↦ by
   have h : ‖cornerCompressionCP p hp a‖ = ‖CompletelyPositiveMap.conj p a‖ := by
     change ‖p * a * p‖ = ‖star p * a * p‖; rw [hp.isSelfAdjoint.star_eq]
   exact h ▸ CompletelyPositiveMap.isContractive_conj_of_isStarProjection hp a
+
 /-- `cornerCompressionCP p hp` acts as the identity on elements of `cornerSubalgebra p hp`. -/
 @[simp, grind =] theorem cornerCompressionCP_subtype (p : A) (hp : IsStarProjection p)
     (x : cornerSubalgebra p hp) : cornerCompressionCP p hp (x : A) = x := Subtype.ext x.2
+
 /-- Every projection corner `p A p` of a nuclear non-unital $C^*$-algebra `A` is nuclear. -/
 instance instIsNuclearCStarAlgebraCornerSubalgebra [IsNuclearCStarAlgebra A] (p : A)
     (hp : IsStarProjection p) : IsNuclearCStarAlgebra (cornerSubalgebra p hp) :=

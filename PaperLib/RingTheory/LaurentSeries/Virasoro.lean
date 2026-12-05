@@ -87,9 +87,11 @@ theorem choose_two_sub_three_int (j : ℤ) :
 /-- The degree-`3` integer binomial coefficient vanishes at `1`. -/
 @[simp, grind =] theorem choose_one_three_int : Ring.choose (1 : ℤ) 3 = 0 := by
   have h := int_choose_three_mul_six 1; omega
+
 /-- The degree-`3` integer binomial coefficient vanishes at `2`. -/
 @[simp, grind =] theorem choose_two_three_int : Ring.choose (2 : ℤ) 3 = 0 := by
   have h := int_choose_three_mul_six 2; omega
+
 /-- The degree-`3` integer binomial coefficient evaluates to `1` at `3`. -/
 @[simp, grind =] theorem choose_three_three_int : Ring.choose (3 : ℤ) 3 = 1 := by
   have h := int_choose_three_mul_six 3; omega
@@ -118,8 +120,10 @@ instance instLieRing : LieRing (TrivialLieModule R L M) :=
   { (inferInstance : AddCommGroup (TrivialLieModule R L M)) with
     bracket _ _ := 0, add_lie _ _ _ := by simp, lie_add _ _ _ := by simp,
     lie_self _ := rfl, leibniz_lie _ _ _ := by simp }
+
 /-- `TrivialLieModule R L M` has trivial self-bracket. -/
 instance instIsLieAbelian : IsLieAbelian (TrivialLieModule R L M) := ⟨fun _ _ ↦ rfl⟩
+
 /-- Abelian `LieAlgebra R` structure on `TrivialLieModule R L M`. -/
 instance instLieAlgebra [CommRing R] [Module R M] : LieAlgebra R (TrivialLieModule R L M) :=
   { (inferInstance : Module R (TrivialLieModule R L M)) with
@@ -147,22 +151,29 @@ def ofLaurent : R⸨X⸩ ≃ FormalWitt R := ⟨mk, toLaurent, fun _ ↦ rfl, fu
 
 /-- Definitional unfolding of `FormalWitt.ofLaurent`. -/
 lemma ofLaurent_def (f : R⸨X⸩) : ofLaurent f = ⟨f⟩ := rfl
+
 /-- Unwrapping `ofLaurent f` recovers `f`. -/
 @[simp, grind =] lemma toLaurent_ofLaurent (f : R⸨X⸩) : (ofLaurent f).toLaurent = f := rfl
+
 /-- The inverse of `ofLaurent` extracts the underlying Laurent series `f.toLaurent`. -/
 @[simp, grind =]
 lemma ofLaurent_symm_apply (f : FormalWitt R) : ofLaurent.symm f = f.toLaurent := rfl
+
 /-- Re-wrapping `f.toLaurent` via `ofLaurent` recovers `f`. -/
 @[simp, grind =] lemma ofLaurent_toLaurent (f : FormalWitt R) : ofLaurent f.toLaurent = f := rfl
 
 /-- Zero element of `FormalWitt R`. -/
 instance instZero : Zero (FormalWitt R) := ofLaurent.symm.zero
+
 /-- The underlying Laurent series of `0 : FormalWitt R` is `0`. -/
 @[simp, grind =] lemma toLaurent_zero : (0 : FormalWitt R).toLaurent = 0 := rfl
+
 /-- `ofLaurent` sends `0 : R⸨X⸩` to `0 : FormalWitt R`. -/
 @[simp, grind =] lemma ofLaurent_zero : ofLaurent (0 : R⸨X⸩) = 0 := rfl
+
 /-- Default zero element on `FormalWitt R`. -/
 instance instInhabited : Inhabited (FormalWitt R) := ⟨0⟩
+
 /-- `FormalWitt R` is a subsingleton over a subsingleton coefficient type. -/
 instance instSubsingleton [Subsingleton R] : Subsingleton (FormalWitt R) :=
   ofLaurent.symm.injective.subsingleton
@@ -175,31 +186,41 @@ variable {R : Type*} [AddCommGroup R]
 
 /-- Coordinatewise additive commutative group structure on `FormalWitt R`. -/
 instance instAddCommGroup : AddCommGroup (FormalWitt R) := ofLaurent.symm.addCommGroup
+
 /-- `toLaurent` commutes with addition. -/
 @[simp, grind =]
 lemma toLaurent_add (f g : FormalWitt R) : (f + g).toLaurent = f.toLaurent + g.toLaurent := rfl
+
 /-- `toLaurent` commutes with negation. -/
 @[simp, grind =] lemma toLaurent_neg (f : FormalWitt R) : (-f).toLaurent = -f.toLaurent := rfl
+
 /-- `toLaurent` commutes with subtraction. -/
 @[simp, grind =]
 lemma toLaurent_sub (f g : FormalWitt R) : (f - g).toLaurent = f.toLaurent - g.toLaurent := rfl
+
 /-- `toLaurent` commutes with natural-number scalar multiplication. -/
 @[simp, grind =]
 lemma toLaurent_nsmul (n : ℕ) (f : FormalWitt R) : (n • f).toLaurent = n • f.toLaurent := rfl
+
 /-- `toLaurent` commutes with integer scalar multiplication. -/
 @[simp, grind =]
 lemma toLaurent_zsmul (n : ℤ) (f : FormalWitt R) : (n • f).toLaurent = n • f.toLaurent := rfl
+
 /-- `ofLaurent` commutes with addition. -/
 @[simp, grind =] lemma ofLaurent_add (f g : R⸨X⸩) : ofLaurent (f + g) = ofLaurent f + ofLaurent g :=
   rfl
+
 /-- `ofLaurent` commutes with negation. -/
 @[simp, grind =] lemma ofLaurent_neg (f : R⸨X⸩) : ofLaurent (-f) = -ofLaurent f := rfl
+
 /-- `ofLaurent` commutes with subtraction. -/
 @[simp, grind =] lemma ofLaurent_sub (f g : R⸨X⸩) : ofLaurent (f - g) = ofLaurent f - ofLaurent g :=
   rfl
+
 /-- `ofLaurent` commutes with natural-number scalar multiplication. -/
 @[simp, grind =] lemma ofLaurent_nsmul (n : ℕ) (f : R⸨X⸩) : ofLaurent (n • f) = n • ofLaurent f :=
   rfl
+
 /-- `ofLaurent` commutes with integer scalar multiplication. -/
 @[simp, grind =] lemma ofLaurent_zsmul (n : ℤ) (f : R⸨X⸩) : ofLaurent (n • f) = n • ofLaurent f :=
   rfl
@@ -211,9 +232,11 @@ def ofLaurentAddEquiv : R⸨X⸩ ≃+ FormalWitt R := { ofLaurent with map_add' 
 variable (R) in
 /-- The underlying equivalence of `ofLaurentAddEquiv R` is `ofLaurent`. -/
 lemma ofLaurentAddEquiv_def : (ofLaurentAddEquiv R : R⸨X⸩ ≃ FormalWitt R) = ofLaurent := rfl
+
 /-- Evaluating `ofLaurentAddEquiv R` agrees with `ofLaurent`. -/
 @[simp, grind =]
 lemma ofLaurentAddEquiv_apply (f : R⸨X⸩) : ofLaurentAddEquiv R f = ofLaurent f := rfl
+
 /-- The inverse of `ofLaurentAddEquiv R` extracts `f.toLaurent`. -/
 @[simp, grind =]
 lemma ofLaurentAddEquiv_symm_apply (f : FormalWitt R) :
@@ -235,6 +258,7 @@ instance instModule : Module R (FormalWitt M) := (ofLaurentAddEquiv M).symm.modu
 /-- `toLaurent` commutes with scalar multiplication. -/
 @[simp, grind =]
 lemma toLaurent_smul (r : R) (f : FormalWitt M) : (r • f).toLaurent = r • f.toLaurent := rfl
+
 /-- `ofLaurent` commutes with scalar multiplication. -/
 @[simp, grind =]
 lemma ofLaurent_smul (r : R) (f : M⸨X⸩) : ofLaurent (r • f) = r • ofLaurent f := rfl
@@ -247,9 +271,11 @@ def ofLaurentLinearEquiv : M⸨X⸩ ≃ₗ[R] FormalWitt M :=
 variable (R M) in
 /-- The underlying additive equivalence of `ofLaurentLinearEquiv R M` is `ofLaurentAddEquiv M`. -/
 lemma ofLaurentLinearEquiv_def : (ofLaurentLinearEquiv R M).toAddEquiv = ofLaurentAddEquiv M := rfl
+
 /-- Evaluating `ofLaurentLinearEquiv R M` agrees with `ofLaurent`. -/
 @[simp, grind =]
 lemma ofLaurentLinearEquiv_apply (f : M⸨X⸩) : ofLaurentLinearEquiv R M f = ofLaurent f := rfl
+
 /-- The inverse of `ofLaurentLinearEquiv R M` extracts `f.toLaurent`. -/
 @[simp, grind =]
 lemma ofLaurentLinearEquiv_symm_apply (f : FormalWitt M) :
@@ -270,11 +296,13 @@ instance instBracket : Bracket (FormalWitt R) (FormalWitt R) :=
 lemma bracket_def (f g : FormalWitt R) :
     ⁅f, g⁆ = ofLaurent (f.toLaurent * LaurentSeries.derivative R g.toLaurent -
       g.toLaurent * LaurentSeries.derivative R f.toLaurent) := rfl
+
 /-- Underlying Laurent series of the Witt Lie bracket `⁅f, g⁆`. -/
 @[simp, grind =]
 lemma toLaurent_lie (f g : FormalWitt R) :
     ⁅f, g⁆.toLaurent = f.toLaurent * LaurentSeries.derivative R g.toLaurent -
       g.toLaurent * LaurentSeries.derivative R f.toLaurent := rfl
+
 /-- Witt Lie bracket on wrapped Laurent series `ofLaurent f` and `ofLaurent g`. -/
 @[simp, grind =]
 lemma ofLaurent_lie (f g : R⸨X⸩) :
@@ -359,10 +387,12 @@ def toDerivation : FormalWitt R →ₗ⁅R⁆ Derivation R R⸨X⸩ R⸨X⸩ whe
 /-- Definitional formula for `FormalWitt.toDerivation R f`. -/
 lemma toDerivation_def (f : FormalWitt R) :
     toDerivation R f = f.toLaurent • TauCeti.laurentSeriesDerivation R := rfl
+
 /-- Evaluating `toDerivation R f` at `g` yields `f.toLaurent * derivative R g`. -/
 @[simp, grind =]
 lemma toDerivation_apply (f : FormalWitt R) (g : R⸨X⸩) :
     toDerivation R f g = f.toLaurent * LaurentSeries.derivative R g := by simp [toDerivation]
+
 /-- Evaluating `toDerivation R f` on the coordinate `X` recovers `f.toLaurent`. -/
 @[grind =]
 lemma toDerivation_apply_single_one (f : FormalWitt R) :
@@ -399,9 +429,11 @@ theorem lie_gen (m n : ℤ) :
 
 /-- Specializing `lie_gen` at `(1, -1)`: `⁅ℓ_1, ℓ_{-1}⁆ = 2 • ℓ_0`. -/
 theorem lie_gen_one_neg_one : ⁅gen R 1, gen R (-1)⁆ = (2 : ℤ) • gen R 0 := by rw [lie_gen]; norm_num
+
 /-- Specializing `lie_gen` at `(0, 1)`: `⁅ℓ_0, ℓ_1⁆ = - ℓ_1`. -/
 theorem lie_gen_zero_one : ⁅gen R 0, gen R 1⁆ = -gen R 1 := by
   rw [lie_gen, zero_sub, zero_add, neg_one_smul]
+
 /-- Specializing `lie_gen` at `(0, -1)`: `⁅ℓ_0, ℓ_{-1}⁆ = ℓ_{-1}`. -/
 theorem lie_gen_zero_neg_one : ⁅gen R 0, gen R (-1)⁆ = gen R (-1) := by
   rw [lie_gen, sub_neg_eq_add, zero_add, zero_add, one_smul]
@@ -443,6 +475,7 @@ def continuousDerivationsLieEquiv :
 @[simp, grind =]
 lemma coe_continuousDerivationsLieEquiv_apply (f : FormalWitt K) :
     (continuousDerivationsLieEquiv K f : Derivation K K⸨X⸩ K⸨X⸩) = toDerivation K f := rfl
+
 /-- The inverse of `continuousDerivationsLieEquiv K` evaluates a continuous derivation at `X`. -/
 @[simp, grind =]
 lemma continuousDerivationsLieEquiv_symm_apply (δ : TauCeti.continuousDerivationsLieSubalgebra K) :
@@ -494,15 +527,19 @@ def sl2Subalgebra : LieSubalgebra R (FormalWitt R) where
 /-- The underlying `R`-submodule of `sl2Subalgebra R` is the span of `{ℓ_{-1}, ℓ_0, ℓ_1}`. -/
 lemma sl2Subalgebra_toSubmodule : (sl2Subalgebra R).toSubmodule =
     Submodule.span R ({gen R (-1), gen R 0, gen R 1} : Set (FormalWitt R)) := rfl
+
 /-- Membership in `sl2Subalgebra R` holds iff `x` lies in the `R`-span of `{ℓ_{-1}, ℓ_0, ℓ_1}`. -/
 @[simp, grind =]
 lemma mem_sl2Subalgebra_iff {x : FormalWitt R} : x ∈ sl2Subalgebra R ↔
     x ∈ Submodule.span R ({gen R (-1), gen R 0, gen R 1} : Set (FormalWitt R)) := Iff.rfl
+
 /-- The Witt generator `ℓ_{-1}` belongs to `sl2Subalgebra R`. -/
 lemma gen_neg_one_mem_sl2Subalgebra : gen R (-1) ∈ sl2Subalgebra R :=
   Submodule.subset_span (by simp)
+
 /-- The Witt generator `ℓ_0` belongs to `sl2Subalgebra R`. -/
 lemma gen_zero_mem_sl2Subalgebra : gen R 0 ∈ sl2Subalgebra R := Submodule.subset_span (by simp)
+
 /-- The Witt generator `ℓ_1` belongs to `sl2Subalgebra R`. -/
 lemma gen_one_mem_sl2Subalgebra : gen R 1 ∈ sl2Subalgebra R := Submodule.subset_span (by simp)
 
@@ -836,6 +873,7 @@ def gelfandFuksTwoCochain :
 /-- Underlying bilinear map of `gelfandFuksTwoCochain R`. -/
 lemma gelfandFuksTwoCochain_def : (gelfandFuksTwoCochain R).val =
     (gelfandFuksForm R).compr₂ (TrivialLieModule.equiv R (FormalWitt R) R).symm.toLinearMap := rfl
+
 /-- Evaluating `gelfandFuksTwoCochain R` on `(f, g)` embeds `gelfandFuksForm R f g` into
 `TrivialLieModule R (FormalWitt R) R`. -/
 @[simp, grind =]
@@ -862,6 +900,7 @@ def gelfandFuksTwoCocycle :
 @[simp, grind =]
 lemma coe_gelfandFuksTwoCocycle :
     (gelfandFuksTwoCocycle R).val = gelfandFuksTwoCochain R := rfl
+
 /-- Evaluating `(gelfandFuksTwoCocycle R).val` on `(f, g)` embeds `gelfandFuksForm R f g` into
 `TrivialLieModule R (FormalWitt R) R`. -/
 @[grind =]

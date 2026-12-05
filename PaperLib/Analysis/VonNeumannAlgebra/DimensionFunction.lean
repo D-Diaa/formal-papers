@@ -42,37 +42,62 @@ theorem IsFactor.isProjectionCentral [Nontrivial H] {M : VonNeumannAlgebra H} (h
     (fun h0 ↦ by rw [hz_eq, h0, map_zero]) fun h1 ↦ by rw [hz_eq, sub_eq_zero.mp h1, map_one]
 variable {M : VonNeumannAlgebra H}
 private abbrev IP (p : M) := IsStarProjection p
+
 private abbrev IF (p : M) := IsFiniteProjection p
+
 private abbrev ME (p q : M) := MurrayVonNeumannEquiv p q
+
 private abbrev MS (p q : M) := MurrayVonNeumannSubequiv p q
+
 private abbrev IC (N : VonNeumannAlgebra H) := IsProjectionCentral N
+
 private abbrev ID (N : VonNeumannAlgebra H) := IsDiffuse N
+
 private alias oSym := mul_eq_zero_symm_of_isStarProjection
+
 private alias subOr := murrayVonNeumannSubequiv_or_of_isProjectionCentral
+
 private alias eqCj := murrayVonNeumannEquiv_conj_of_projLe
+
 private alias pCj := isStarProjection_conj_of_projLe
+
 private alias pR := projLe_refl
+
 private alias eqR := murrayVonNeumannEquiv_refl
+
 private alias cP := isStarProjection_coe
+
 private alias sLe := projSupFamily_projLe
+
 private alias leS := projLe_projSupFamily
+
 private alias s0r := murrayVonNeumannSubequiv_zero_right_iff
+
 private alias pS := isStarProjection_projSupFamily
+
 private alias nTop := ENNReal.ofNat_ne_top
+
 private lemma toS {p q : M} (h : ME p q) (hq : IP q) : MS p q := h.murrayVonNeumannSubequiv hq
+
 private lemma subP {p q : M} (hpq : ProjLe p q) (hp : IP p) (hq : IP q) : IP (q - p) :=
   hpq.isStarProjection_sub hp hq
+
 private lemma lAl {p q : M} (hp : IP p) (hpq : p * q = 0) : ProjLe p (p + q) :=
   projLe_iff.mpr <| by rw [mul_add, hp.isIdempotentElem.eq, hpq, add_zero]
+
 private lemma lAr {p q : M} (hp : IP p) (hq : IP q) (hpq : p * q = 0) : ProjLe q (p + q) :=
   projLe_iff.mpr <| by rw [mul_add, oSym hp hq hpq, hq.isIdempotentElem.eq, zero_add]
+
 private lemma sLeS {p q : M} (hq : IP q) (hpq : ProjLe p q) : ProjLe (q - p) q :=
   projLe_iff.mpr <| by rw [sub_mul, hq.isIdempotentElem.eq, hpq.mul_eq]
+
 private lemma addL {p q r : M} (hp : ProjLe p r) (hq : ProjLe q r) : ProjLe (p + q) r :=
   projLe_iff.mpr <| by rw [add_mul, hp.mul_eq, hq.mul_eq]
+
 private lemma oLe {p q r s : M} (hq : IP q) (hs : IP s) (hpr : ProjLe p r) (hqs : ProjLe q s)
     (hrs : r * s = 0) : p * q = 0 := by
   rw [← hpr.mul_eq, ← hqs.mul_eq_right hq hs, mul_assoc p r, ← mul_assoc r, hrs]; simp
+
 private lemma eqW {p q : M} (hp : IP p) (hq : IP q) (h : ME p q) :
     ∃ v : M, IsPartialIsometry v ∧ star v * v = p ∧ v * star v = q ∧ v * p = v :=
   ⟨h.normalizedWitness, h.isPartialIsometry_normalizedWitness hp hq,
@@ -101,6 +126,7 @@ theorem isFiniteProjection_of_projLe {p q : M} (hq : IsFiniteProjection q)
   have heq := (eqR hsub).add hsub hp hsub hr (hpq.sub_mul hp hq.1) hor hpr
   rw [sub_add_cancel] at heq; exact add_left_cancel ((hq.eq_of_projLe_of_equiv (hsub.add hr hor)
     (addL (sLeS hq.1 hpq) (hrp.trans hpq)) heq).trans (sub_add_cancel q p).symm)
+
 private lemma eq_sub_sub {p p₁ a a₁ : M} (hp₁ : IF p₁) (hp : IP p) (ha : IP a) (ha₁ : IP a₁)
     (hap : ProjLe a p) (ha₁p₁ : ProjLe a₁ p₁) (hpp₁ : ME p p₁) (haa₁ : ME a a₁)
     (hsub : MS (p - a) (p₁ - a₁)) : ME (p - a) (p₁ - a₁) := by
@@ -121,10 +147,12 @@ theorem murrayVonNeumannEquiv_sub_of_isFiniteProjection (hM : IsProjectionCentra
   (subOr hM (subP hap ha hp.1) (subP ha₁p₁ ha₁ hp₁)).elim (eq_sub_sub
     (isFiniteProjection_of_murrayVonNeumannEquiv hp hp₁ hpp₁) hp.1 ha ha₁ hap ha₁p₁ hpp₁ haa₁)
     fun hge ↦ (eq_sub_sub hp hp₁ ha₁ ha ha₁p₁ hap hpp₁.symm haa₁.symm hge).symm
+
 omit [CompleteSpace H] in
 private lemma starProj_congr {U V : Submodule ℂ H} [hU : U.HasOrthogonalProjection]
     [hV : V.HasOrthogonalProjection] (h : U = V) : U.starProjection = V.starProjection := by
   subst h; exact congrArg (@Submodule.starProjection ℂ H _ _ _ U) (Subsingleton.elim hU hV)
+
 private lemma projLattice_props {p q e : M} (hp : IP p) (hq : IP q) (he : IP e)
     (hpe : ProjLe p e) (hqe : ProjLe q e) : ProjLe (projMeet p q) p ∧ ProjLe (projMeet p q) q ∧
     ProjLe p (projJoin p q) ∧ ProjLe q (projJoin p q) ∧ ProjLe (projJoin p q) e ∧
@@ -257,24 +285,31 @@ theorem exists_orth_equiv_add_eq_of_isDiffuse (hM : IsProjectionCentral M) (hdif
     h), fun v hv w hw hne' ↦ hv.elim (fun hv0 ↦ hw.elim (fun hw0 ↦ absurd (hv0.trans hw0.symm)
     hne') fun hwS ↦ hv0 ▸ (hu_orth_S w hwS).1) (fun hvS ↦ hw.elim (fun hw0 ↦ hw0 ▸
     (hu_orth_S v hvS).2) fun hwS ↦ hSP.2 hvS hwS hne')⟩
+
 private alias fin_of_eq := isFiniteProjection_of_murrayVonNeumannEquiv
+
 private alias fin_of_le := isFiniteProjection_of_projLe
+
 private alias fin_add := isFiniteProjection_add_of_isProjectionCentral
+
 private inductive IsProjDiv (q : M) : M → ℕ → M → Prop
   | zero {p : M} (hp : IP p) (hnot : ¬ MS q p) : IsProjDiv q p 0 p
   | succ (c r : M) {p rem : M} {k : ℕ} (hc : IP c) (hr : IP r) (hcr : c * r = 0)
       (hsum : c + r = p) (heq : ME q c) (hd : IsProjDiv q r k rem) : IsProjDiv q p (k + 1) rem
+
 private lemma div_props {q p rem : M} {k : ℕ} : IsProjDiv q p k rem →
     IP p ∧ IP rem ∧ ProjLe rem p ∧ ¬ MS q rem
   | .zero hp hnot => ⟨hp, hp, pR hp, hnot⟩
   | .succ _ _ hc hr hcr hsum _ hd =>
     let ih := div_props hd
     ⟨hsum ▸ hc.add hr hcr, ih.2.1, ih.2.2.1.trans (hsum ▸ lAr hc hr hcr), ih.2.2.2⟩
+
 private lemma div_fin (hM : IC M) {q p rem : M} {k : ℕ} (hq : IF q) (hrem : IF rem) :
     IsProjDiv q p k rem → IF p
   | .zero _ _ => hrem
   | .succ _ _ hc _ hcr hsum heq hd =>
     hsum ▸ fin_add hM (fin_of_eq hq hc heq) (div_fin hM hq hrem hd) hcr
+
 private lemma div_le (hM : IC M) {q : M} (hq : IP q) : ∀ {k₂ k₁ : ℕ} {p p' rem₁ rem₂ : M},
     IF p → IP p' → ME p p' → IsProjDiv q p k₁ rem₁ → IsProjDiv q p' k₂ rem₂ → k₁ ≤ k₂
   | _, 0, _, _, _, _, _, _, _, _, _ => Nat.zero_le _
@@ -288,10 +323,12 @@ private lemma div_le (hM : IC M) {q : M} (hq : IP q) : ∀ {k₂ k₁ : ℕ} {p 
       rw [← hsum₂, add_sub_cancel_left]) ▸ murrayVonNeumannEquiv_sub_of_isFiniteProjection hM hp
       hp' hc₁ hc₂ (hsum₁ ▸ lAl hc₁ hcr₁) (hsum₂ ▸ lAl hc₂ hcr₂) hpp'
       (heq₁.symm.trans hc₁ hq hc₂ heq₂)) hd₁ hd₂
+
 private lemma div_eq (hM : IC M) {q p p' rem₁ rem₂ : M} {k₁ k₂ : ℕ} (hq : IP q) (hp : IF p)
     (hp' : IP p') (hpp' : ME p p') (hd₁ : IsProjDiv q p k₁ rem₁) (hd₂ : IsProjDiv q p' k₂ rem₂) :
     k₁ = k₂ := le_antisymm (div_le hM hq hp hp' hpp' hd₁ hd₂)
   (div_le hM hq (fin_of_eq hp hp' hpp') hp.1 hpp'.symm hd₂ hd₁)
+
 private lemma orth_seq {q p : M} (hp : IP p) (hnot_div : ¬ ∃ k rem, IsProjDiv q p k rem) :
     ∃ d : ℕ → M, (∀ n, IP (d n) ∧ ProjLe (d n) p ∧ ME q (d n)) ∧
       ∀ i j, i ≠ j → d i * d j = 0 := by classical
@@ -316,8 +353,10 @@ private lemma orth_seq {q p : M} (hp : IP p) (hnot_div : ¬ ∃ k rem, IsProjDiv
     (hs n).murrayVonNeumannEquiv_subproj⟩, fun i j hij ↦ (lt_trichotomy i j).elim hlt fun h ↦
     h.elim (fun he ↦ absurd he hij) fun hgt ↦ oSym (hs j).isStarProjection_subproj
     (hs i).isStarProjection_subproj (hlt hgt)⟩
+
 private noncomputable def projMult (q p : M) : ℕ :=
   let _ := Classical.propDecidable; if h : ∃ k rem, IsProjDiv q p k rem then h.choose else 0
+
 private lemma remMult {q p : M} (hp : IF p) (hq : IP q) (hq0 : q ≠ 0) :
     ∃ rem, IsProjDiv q p (projMult q p) rem := by
   have hex : ∃ k rem, IsProjDiv q p k rem := by
@@ -333,9 +372,11 @@ private lemma remMult {q p : M} (hp : IF p) (hq : IP q) (hq0 : q ≠ 0) :
     exact hq0 ((murrayVonNeumannEquiv_zero_right_iff hq).mp (hd0 ▸ (hd 0).2.2))
   exact ⟨_, (congrArg (fun k ↦ IsProjDiv q p k hex.choose_spec.choose) (dite_eq_left_of_eq_true
     (eq_true hex) : projMult q p = hex.choose)).mpr hex.choose_spec.choose_spec⟩
+
 private lemma mult_eq_div (hM : IC M) {q p rem : M} {k : ℕ} (hp : IF p) (hq : IP q) (hq0 : q ≠ 0)
     (hd : IsProjDiv q p k rem) : projMult q p = k :=
   div_eq hM hq hp hp.1 (eqR hp.1) (remMult hp hq hq0).choose_spec hd
+
 private lemma div_prepend {q p₁ p₂ r₁ rem : M} {k₁ m : ℕ} (hp₂ : IP p₂)
     (hd₁ : IsProjDiv q p₁ k₁ r₁) (hp₁₂ : p₁ * p₂ = 0) (hd : IsProjDiv q (r₁ + p₂) m rem) :
     IsProjDiv q (p₁ + p₂) (k₁ + m) rem := by induction hd₁ with
@@ -345,6 +386,7 @@ private lemma div_prepend {q p₁ p₂ r₁ rem : M} {k₁ m : ℕ} (hp₂ : IP 
     simpa [Nat.succ_add] using IsProjDiv.succ c (r + p₂) hc (hr.add hp₂ hrp₂) (by
       rw [mul_add, hcr, oLe hp₂ hp₂ (hsum ▸ lAl hc hcr) (pR hp₂) hp₁₂, add_zero])
       (by rw [← add_assoc, hsum]) heq (ih hrp₂ hd)
+
 private lemma two_copies {q x rem : M} {m : ℕ} (hdm : IsProjDiv q x m rem) (hm2 : ¬ m ≤ 1) :
     ∃ c₀ c₁ : M, IP c₀ ∧ IP c₁ ∧ c₀ * c₁ = 0 ∧ ProjLe c₀ x ∧ ProjLe c₁ x ∧ ME q c₀ ∧
     ME q c₁ := let ⟨n, hn⟩ : ∃ n, m = n + 2 := ⟨m - 2, by omega⟩; match hn ▸ hdm with
@@ -352,6 +394,7 @@ private lemma two_copies {q x rem : M} {m : ℕ} (hdm : IsProjDiv q x m rem) (hm
     ⟨c₀, c₁, hc₀, hc₁, oLe hc₁ hmid (pR hc₀) (hs₁ ▸ lAl hc₁ hc₁t) hc₀_mid,
       hs₀ ▸ lAl hc₀ hc₀_mid, (hs₁ ▸ lAl hc₁ hc₁t).trans (hs₀ ▸ lAr hc₀ hmid hc₀_mid),
       hqc₀, hqc₁⟩
+
 private lemma mult_add_bds (hM : IC M) {q p₁ p₂ : M} (hp₁ : IF p₁) (hp₂ : IF p₂)
     (hp₁₂ : p₁ * p₂ = 0) (hq : IP q) (hq0 : q ≠ 0) : projMult q p₁ + projMult q p₂ ≤ projMult q
     (p₁ + p₂) ∧ projMult q (p₁ + p₂) ≤ projMult q p₁ + projMult q p₂ + 1 := by
@@ -374,6 +417,7 @@ private lemma mult_add_bds (hM : IC M) {q p₁ p₂ : M} (hp₁ : IF p₁) (hp�
       hr_fin.1] at hm
     exact hnot₁ (toS (hqc₀.trans hq hc₀ hr₁ (hd₀_eq ▸ hr₁_d₀).symm) hr₁)
   omega
+
 private lemma div_double {a b p r rem : M} {k m : ℕ} (ha : IP a) (hb : IP b) (hab : a * b = 0)
     (heq_ab : ME a b) (hd : IsProjDiv (a + b) p k r) (hdr : IsProjDiv a r m rem) :
     IsProjDiv a p (2 * k + m) rem := by induction hd with
@@ -392,25 +436,30 @@ private lemma div_double {a b p r rem : M} {k m : ℕ} (ha : IP a) (hb : IP b) (
       IsProjDiv.succ c₀ (c₁ + r') hc₀ (hc₁.add hr' hc₁r') hc₀_rest (by
       rw [← add_assoc, hc_sum, hsum]) (eqCj ha ha_w) (IsProjDiv.succ c₁ r' hc₁ hr' hc₁r' rfl
       (heq_ab.trans ha hb hc₁ (eqCj hb hb_w)) (ih hdr))
+
 private noncomputable def dSeq (hM : IC M) (hdiff : ID M) {e₀ : M} (he₀ : IF e₀) :
     ℕ → {q : M // IP q}
   | 0 => ⟨e₀, he₀.1⟩
   | n + 1 => let s := exists_orth_equiv_add_eq_of_isDiffuse hM hdiff (dSeq hM hdiff he₀ n).2
     ⟨s.choose, s.choose_spec.choose_spec.1⟩
+
 private noncomputable abbrev dElt (hM : IC M) (hdiff : ID M) {e₀ : M} (he₀ : IF e₀) (n : ℕ) :=
   (dSeq hM hdiff he₀ n).1
+
 private lemma dSeq_step (hM : IC M) (hdiff : ID M) {e₀ : M} (he₀ : IF e₀) n : ∃ b : M, IP b ∧
     dElt hM hdiff he₀ (n + 1) * b = 0 ∧ dElt hM hdiff he₀ (n + 1) + b = dElt hM hdiff he₀ n ∧
     ME (dElt hM hdiff he₀ (n + 1)) b :=
   let s := exists_orth_equiv_add_eq_of_isDiffuse hM hdiff (dSeq hM hdiff he₀ n).2
   let t := s.choose_spec.choose_spec
   ⟨s.choose_spec.choose, t.2.1, t.2.2.1, t.2.2.2.1, t.2.2.2.2⟩
+
 private lemma dSeq_ne (hM : IC M) (hdiff : ID M) {e₀ : M} (he₀ : IF e₀) (he₀0 : e₀ ≠ 0) :
     ∀ n, dElt hM hdiff he₀ n ≠ 0
   | 0 => he₀0
   | n + 1 => fun h0 ↦ dSeq_ne hM hdiff he₀ he₀0 n <|
     let ⟨b, hb, _, hsum, heq⟩ := dSeq_step hM hdiff he₀ n
     by simpa [h0, (murrayVonNeumannEquiv_zero_left_iff hb).mp (h0 ▸ heq)] using hsum.symm
+
 private lemma dSeq_anchor (hM : IC M) (hdiff : ID M) {e₀ : M} (he₀ : IF e₀) (he₀0 : e₀ ≠ 0) :
     ∀ n, IsProjDiv (dElt hM hdiff he₀ n) e₀ (2 ^ n) 0
   | 0 => .succ e₀ 0 he₀.1 (.zero M) (mul_zero e₀) (add_zero e₀) (eqR he₀.1)
@@ -420,6 +469,7 @@ private lemma dSeq_anchor (hM : IC M) (hdiff : ID M) {e₀ : M} (he₀ : IF e₀
     have he1_p := (dSeq hM hdiff he₀ (n + 1)).2
     by simpa [pow_succ'] using div_double he1_p hb hob heqb (hsumb ▸ dSeq_anchor hM hdiff he₀
       he₀0 n) (.zero (.zero M) fun h ↦ dSeq_ne hM hdiff he₀ he₀0 (n + 1) ((s0r he1_p).mp h))
+
 private lemma dMult_bds (hM : IC M) (hdiff : ID M) {e₀ : M} (he₀ : IF e₀) (he₀0 : e₀ ≠ 0)
     {p : M} (hp : IF p) n : 2 * projMult (dElt hM hdiff he₀ n) p ≤ projMult (dElt hM hdiff he₀
     (n + 1)) p ∧ projMult (dElt hM hdiff he₀ (n + 1)) p ≤ 2 * projMult (dElt hM hdiff he₀ n) p +
@@ -457,12 +507,14 @@ theorem dyadicDimension_of_isInfiniteProjection (hM : IsProjectionCentral M) (hd
     {e₀ : M} (he₀ : IsFiniteProjection e₀) {p : M} (hp : IsInfiniteProjection p) :
     dyadicDimension hM hdiff he₀ p = ⊤ :=
   by simp [dyadicDimension, hp.isStarProjection, hp.not_isFiniteProjection]
+
 private lemma dApprox_mono (hM : IC M) (hdiff : ID M) {e₀ : M} (he₀ : IF e₀) (he₀0 : e₀ ≠ 0)
     {p : M} (hp : IF p) : Monotone fun n ↦ (projMult (dElt hM hdiff he₀ n) p : ℝ≥0∞) / 2 ^ n :=
   monotone_nat_of_le_succ fun n ↦ by
     rw [pow_succ', ← ENNReal.mul_div_mul_left _ _ (by norm_num : (2 : ℝ≥0∞) ≠ 0) nTop,
       ← Nat.cast_ofNat, ← Nat.cast_mul]
     exact ENNReal.div_le_div_right (Nat.cast_le.mpr (dMult_bds hM hdiff he₀ he₀0 hp n).1) _
+
 private lemma tendsto_inv2 : Filter.Tendsto (fun n : ℕ ↦ ((2 : ℝ≥0∞)⁻¹) ^ n) Filter.atTop (𝓝 0) :=
   ENNReal.tendsto_pow_atTop_nhds_zero_of_lt_one (ENNReal.inv_lt_one.mpr (by norm_num))
 
@@ -490,6 +542,7 @@ theorem dyadicDimension_anchor (hM : IsProjectionCentral M) (hdiff : IsDiffuse M
     rw [mult_eq_div hM he₀ (dSeq hM hdiff he₀ n).2 (dSeq_ne hM hdiff he₀ he₀0 n)
       (dSeq_anchor hM hdiff he₀ he₀0 n), Nat.cast_pow, Nat.cast_ofNat,
       ENNReal.div_self (pow_ne_zero n (by norm_num)) (ENNReal.pow_ne_top nTop)], iSup_const]
+
 private lemma le_mult_div (hM : IC M) {q p x rem : M} {k : ℕ} (hp : IP p) (hp0 : p ≠ 0)
     (hq : IP q) (hpq : MS p q) (hx : IF x) : IsProjDiv q x k rem → k ≤ projMult p x
   | .zero _ _ => Nat.zero_le _
@@ -664,6 +717,7 @@ theorem isProjectionFinite_of_isTracialState_isFaithful {τ : M →ₚ[ℂ] ℂ}
   (sub_eq_zero.mp (hfaith (1 - q) (by rw [(subP hq1 hq (.one M)).isSelfAdjoint.star_eq,
     (subP hq1 hq (.one M)).isIdempotentElem.eq, map_sub, ← hv1, ← hv2,
     hτ.map_mul_comm (star v) v, sub_self]))).symm⟩
+
 private lemma mem_span_one {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K]
     [CompleteSpace K] {N : VonNeumannAlgebra K} (htriv : ∀ Q : N, IsStarProjection Q → Q = 0 ∨
     Q = 1) (X : N) : X ∈ Submodule.span ℂ {(1 : N)} := by
@@ -694,6 +748,7 @@ private lemma mem_span_one {K : Type*} [NormedAddCommGroup K] [InnerProductSpace
       rwa [add_sub_cancel_right] at h
     exact (realPart_add_I_smul_imaginaryPart X) ▸ Submodule.add_mem _ (hsa (realPart X))
       (Submodule.smul_mem _ _ (hsa (imaginaryPart X)))
+
 private lemma corner_smul {p : M} (hp_min : IsMinimalProjection p) (x : M) :
     ∃ c : ℂ, p * x * p = c • p := by
   obtain ⟨_, hp, hmin⟩ := isMinimalProjection_iff.mp hp_min
@@ -749,6 +804,7 @@ theorem isDiffuse_of_not_finiteDimensional (hM : IsProjectionCentral M)
   rw [show LinearMap.range (cMap 1 1) = ⊤ from top_unique fun x _ ↦ ⟨x, by simp [cMap]⟩]
     at htop_fd
   exact hinf (Module.Finite.equiv Submodule.topEquiv)
+
 private lemma nontriv_lp_F2 : Nontrivial (lp (fun _ : FreeGroup (Fin 2) ↦ ℂ) 2) := by classical
   exact ⟨⟨0, groupDelta (1 : FreeGroup (Fin 2)), fun h ↦ zero_ne_one (α := ℂ) <| by
     simpa [groupDelta_eq_single] using (congrArg (fun ξ : lp _ 2 ↦ ξ 1) h).symm⟩⟩

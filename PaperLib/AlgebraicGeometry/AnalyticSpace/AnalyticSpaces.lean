@@ -46,22 +46,26 @@ private def specHomEquiv (X : LocallyRingedSpace.{0}) (R : CommRingCat.{0}) :
   left_inv φ := congrArg Quiver.Hom.unop
     ((ΓSpec.locallyRingedSpaceAdjunction.homEquiv X (op R)).left_inv (op φ))
   right_inv := (ΓSpec.locallyRingedSpaceAdjunction.homEquiv X (op R)).right_inv
+
 private lemma specHomEquiv_naturality_left_symm {X' X : LocallyRingedSpace.{0}}
     {R : CommRingCat.{0}} (α : X' ⟶ X) (ψ : X ⟶ (Spec R).toLocallyRingedSpace) :
     (specHomEquiv X' R).symm (α ≫ ψ) =
       (specHomEquiv X R).symm ψ ≫ LocallyRingedSpace.Γ.map α.op :=
   congrArg Quiver.Hom.unop (ΓSpec.locallyRingedSpaceAdjunction.homEquiv_naturality_left_symm α
     (ψ : X ⟶ Spec.toLocallyRingedSpace.obj (op R)))
+
 private lemma specHomEquiv_naturality_right_symm {X : LocallyRingedSpace.{0}}
     {R' R : CommRingCat.{0}} (ψ : X ⟶ (Spec R).toLocallyRingedSpace) (f : R' ⟶ R) :
     (specHomEquiv X R').symm (ψ ≫ (Spec.map f).toLRSHom) = f ≫ (specHomEquiv X R).symm ψ :=
   congrArg Quiver.Hom.unop (ΓSpec.locallyRingedSpaceAdjunction.homEquiv_naturality_right_symm
     (ψ : X ⟶ Spec.toLocallyRingedSpace.obj (op R)) f.op)
+
 private lemma lrs_stalkMap_comp_apply {A B C : LocallyRingedSpace.{0}}
     (f : A ⟶ B) (g : B ⟶ C) (a : A) (s : C.presheaf.stalk (g.base (f.base a))) :
     (f ≫ g).stalkMap a s = f.stalkMap a (g.stalkMap (f.base a) s) :=
   congrArg (fun φ : C.presheaf.stalk ((f ≫ g).base a) ⟶ A.presheaf.stalk a ↦ φ s)
     (LocallyRingedSpace.stalkMap_comp f g a)
+
 private def lrsIsoOfRangeEq {X Y Z : LocallyRingedSpace.{0}} (f : X ⟶ Z) (g : Y ⟶ Z)
     [LocallyRingedSpace.IsOpenImmersion f] [LocallyRingedSpace.IsOpenImmersion g]
     (h : Set.range f.base = Set.range g.base) : X ≅ Y where
@@ -69,10 +73,12 @@ private def lrsIsoOfRangeEq {X Y Z : LocallyRingedSpace.{0}} (f : X ⟶ Z) (g : 
   inv := LocallyRingedSpace.IsOpenImmersion.lift f g h.symm.le
   hom_inv_id := by rw [← cancel_mono f]; simp
   inv_hom_id := by rw [← cancel_mono g]; simp
+
 private lemma lrsIsoOfRangeEq_hom {X Y Z : LocallyRingedSpace.{0}} (f : X ⟶ Z) (g : Y ⟶ Z)
     [LocallyRingedSpace.IsOpenImmersion f] [LocallyRingedSpace.IsOpenImmersion g]
     (h : Set.range f.base = Set.range g.base) : (lrsIsoOfRangeEq f g h).hom ≫ g = f :=
   LocallyRingedSpace.IsOpenImmersion.lift_fac g f h.le
+
 private def lrsRestrictIso {X Y : LocallyRingedSpace.{0}} (e : X ≅ Y)
     {U : Opens X.carrier} {V : Opens Y.carrier}
     (hUV : (U : Set X.carrier) = e.hom.base ⁻¹' (V : Set Y.carrier)) :
@@ -84,11 +90,13 @@ private def lrsRestrictIso {X Y : LocallyRingedSpace.{0}} (e : X ≅ Y)
     · refine hv ▸ ⟨⟨e.inv.base v.1, ?_⟩, LocallyRingedSpace.iso_inv_base_hom_base_apply e v.1⟩
       change e.inv.base v.1 ∈ (U : Set X.carrier)
       rw [hUV, Set.mem_preimage, LocallyRingedSpace.iso_inv_base_hom_base_apply]; exact v.2
+
 private lemma lrsRestrictIso_hom_ofRestrict {X Y : LocallyRingedSpace.{0}} (e : X ≅ Y)
     {U : Opens X.carrier} {V : Opens Y.carrier}
     (hUV : (U : Set X.carrier) = e.hom.base ⁻¹' (V : Set Y.carrier)) :
     (lrsRestrictIso e hUV).hom ≫ Y.ofRestrict V.isOpenEmbedding =
       X.ofRestrict U.isOpenEmbedding ≫ e.hom := lrsIsoOfRangeEq_hom _ _ _
+
 private def lrsRestrictNestedIso {X : LocallyRingedSpace.{0}} {W U : Opens X.carrier}
     (hWU : W ≤ U) : (X.restrict U.isOpenEmbedding).restrict
       ((Opens.map (X.ofRestrict U.isOpenEmbedding).base).obj W).isOpenEmbedding ≅
@@ -98,20 +106,24 @@ private def lrsRestrictNestedIso {X : LocallyRingedSpace.{0}} {W U : Opens X.car
       X.ofRestrict U.isOpenEmbedding) (X.ofRestrict W.isOpenEmbedding) <| by
     ext x; exact ⟨fun ⟨y, hy⟩ ↦ hy ▸ ⟨⟨y.1.1, y.2⟩, rfl⟩,
       fun ⟨y, hy⟩ ↦ hy ▸ ⟨⟨⟨y.1, hWU y.2⟩, y.2⟩, rfl⟩⟩
+
 private lemma lrsRestrictNestedIso_hom_ofRestrict {X : LocallyRingedSpace.{0}}
     {W U : Opens X.carrier} (hWU : W ≤ U) :
     (lrsRestrictNestedIso hWU).hom ≫ X.ofRestrict W.isOpenEmbedding =
       (X.restrict U.isOpenEmbedding).ofRestrict
         ((Opens.map (X.ofRestrict U.isOpenEmbedding).base).obj W).isOpenEmbedding ≫
         X.ofRestrict U.isOpenEmbedding := lrsIsoOfRangeEq_hom _ _ _
+
 private lemma lrsRestrictNestedIso_inv_ofRestrict {X : LocallyRingedSpace.{0}}
     {W U : Opens X.carrier} (hWU : W ≤ U) : (lrsRestrictNestedIso hWU).inv ≫
       (X.restrict U.isOpenEmbedding).ofRestrict
         ((Opens.map (X.ofRestrict U.isOpenEmbedding).base).obj W).isOpenEmbedding ≫
       X.ofRestrict U.isOpenEmbedding = X.ofRestrict W.isOpenEmbedding := by
   rw [← lrsRestrictNestedIso_hom_ofRestrict hWU, Iso.inv_hom_id_assoc]
+
 private lemma lrs_iso_hom_inv_base_apply {X Y : LocallyRingedSpace.{0}} (e : X ≅ Y) (x : X) :
     e.inv.base (e.hom.base x) = x := congrArg (fun φ : X ⟶ X ↦ φ.base x) e.hom_inv_id
+
 private lemma lrs_stalkMap_comp_congr_germ {A B C : LocallyRingedSpace.{0}}
     {f₁ : A ⟶ B} {g₁ : B ⟶ C} {f₂ : A ⟶ C} (h : f₁ ≫ g₁ = f₂)
     (a : A) {V : Opens C.carrier} (ha : f₂.base a ∈ V) (s : C.presheaf.obj (op V)) :
@@ -133,16 +145,19 @@ def IsComplexAnalytic (X : LocallyRingedSpace.{0})
   ∀ x : X, ∃ (U : Opens X.carrier) (_ : x ∈ U) (n : ℕ) (M : LocalModelSpace n)
     (e : X.restrict U.isOpenEmbedding ≅ M.toLocallyRingedSpace),
     e.hom ≫ M.toSpecComplex = X.ofRestrict U.isOpenEmbedding ≫ π
+
 theorem isComplexAnalytic_def (X : LocallyRingedSpace.{0})
     (π : X ⟶ (Spec (.of ℂ)).toLocallyRingedSpace) : X.IsComplexAnalytic π ↔
       ∀ x : X, ∃ (U : Opens X.carrier) (_ : x ∈ U) (n : ℕ) (M : LocalModelSpace n)
         (e : X.restrict U.isOpenEmbedding ≅ M.toLocallyRingedSpace),
         e.hom ≫ M.toSpecComplex = X.ofRestrict U.isOpenEmbedding ≫ π := Iff.rfl
+
 @[simp, grind =] theorem isComplexAnalytic_iff (X : LocallyRingedSpace.{0})
     (π : X ⟶ (Spec (.of ℂ)).toLocallyRingedSpace) : X.IsComplexAnalytic π ↔
       ∀ x : X, ∃ (U : Opens X.carrier) (_ : x ∈ U) (n : ℕ) (M : LocalModelSpace n)
         (e : X.restrict U.isOpenEmbedding ≅ M.toLocallyRingedSpace),
         e.hom ≫ M.toSpecComplex = X.ofRestrict U.isOpenEmbedding ≫ π := Iff.rfl
+
 theorem IsComplexAnalytic.of_iso {X Y : LocallyRingedSpace.{0}}
     {πX : X ⟶ (Spec (.of ℂ)).toLocallyRingedSpace} {πY : Y ⟶ (Spec (.of ℂ)).toLocallyRingedSpace}
     (hY : Y.IsComplexAnalytic πY) (e : X ≅ Y) (he : e.hom ≫ πY = πX) : X.IsComplexAnalytic πX := by
@@ -160,12 +175,14 @@ def IsLocallyFinitelyGenerated {X : LocallyRingedSpace.{u}} (I : IdealSheaf X) :
   ∀ x : X, ∃ (U : Opens X.carrier) (_ : x ∈ U) (k : ℕ) (g : Fin k → X.presheaf.obj (op U)),
     ∀ (y : X) (hy : y ∈ U),
       I.stalkIdeal y = Ideal.span (Set.range fun j ↦ X.presheaf.germ U y hy (g j))
+
 /-- Definitional unfolding of `IdealSheaf.IsLocallyFinitelyGenerated`. -/
 theorem isLocallyFinitelyGenerated_def {X : LocallyRingedSpace.{u}} (I : IdealSheaf X) :
     I.IsLocallyFinitelyGenerated =
       (∀ x : X, ∃ (U : Opens X.carrier) (_ : x ∈ U) (k : ℕ) (g : Fin k → X.presheaf.obj (op U)),
         ∀ (y : X) (hy : y ∈ U),
           I.stalkIdeal y = Ideal.span (Set.range fun j ↦ X.presheaf.germ U y hy (g j))) := by rfl
+
 /-- Characterization of `IdealSheaf.IsLocallyFinitelyGenerated`. -/
 @[simp, grind =] theorem isLocallyFinitelyGenerated_iff {X : LocallyRingedSpace.{u}}
     (I : IdealSheaf X) :
@@ -174,6 +191,7 @@ theorem isLocallyFinitelyGenerated_def {X : LocallyRingedSpace.{u}} (I : IdealSh
         ∀ (y : X) (hy : y ∈ U),
           I.stalkIdeal y = Ideal.span (Set.range fun j ↦ X.presheaf.germ U y hy (g j)) :=
   Iff.rfl
+
 theorem isLocallyFinitelyGenerated_ofSections {X : LocallyRingedSpace.{u}} {k : ℕ}
     (g : Fin k → X.presheaf.obj (op ⊤)) : (ofSections g).IsLocallyFinitelyGenerated :=
   fun x ↦ ⟨⊤, Opens.mem_top x, k, g, fun y _ ↦ stalkIdeal_ofSections g y⟩
@@ -206,17 +224,23 @@ end LocalModelSpace
 namespace ComplexAnalyticSpace
 /-- The underlying topological space of a complex analytic space. -/
 abbrev carrier (X : ComplexAnalyticSpace) : TopCat.{0} := X.toLocallyRingedSpace.carrier
+
 instance : CoeSort ComplexAnalyticSpace Type := ⟨fun X ↦ X.toLocallyRingedSpace.carrier⟩
+
 /-- The structure sheaf presheaf of a complex analytic space. -/
 abbrev presheaf (X : ComplexAnalyticSpace) : (X.carrier).Presheaf CommRingCat.{0} :=
   X.toLocallyRingedSpace.presheaf
+
 /-- The empty complex analytic space. -/
 def empty : ComplexAnalyticSpace := ⟨∅, LocallyRingedSpace.emptyTo _, fun x ↦ PEmpty.elim x⟩
+
 /-- Underlying locally ringed space of `ComplexAnalyticSpace.empty`. -/
 theorem empty_toLocallyRingedSpace : empty.toLocallyRingedSpace = (∅ : LocallyRingedSpace.{0}) := by
   rfl
+
 /-- The empty complex analytic space has empty underlying carrier. -/
 instance instIsEmptyEmpty : IsEmpty empty := inferInstanceAs (IsEmpty PEmpty)
+
 instance : EmptyCollection ComplexAnalyticSpace := ⟨empty⟩
 
 /-- A **holomorphic morphism** between complex analytic spaces is a morphism of locally ringed
@@ -237,10 +261,13 @@ instance instCategory : Category ComplexAnalyticSpace where
 
 @[simp] theorem id_toLRSHom (X : ComplexAnalyticSpace) :
     (𝟙 X : X ⟶ X).toLRSHom = 𝟙 X.toLocallyRingedSpace := rfl
+
 @[simp] theorem comp_toLRSHom {X Y Z : ComplexAnalyticSpace} (f : X ⟶ Y) (g : Y ⟶ Z) :
     (f ≫ g).toLRSHom = f.toLRSHom ≫ g.toLRSHom := rfl
+
 @[simp] theorem id_base (X : ComplexAnalyticSpace) (x : X) :
     (𝟙 X : X ⟶ X).toLRSHom.base x = x := rfl
+
 @[simp] theorem comp_base {X Y Z : ComplexAnalyticSpace} (f : X ⟶ Y) (g : Y ⟶ Z) (x : X) :
     (f ≫ g).toLRSHom.base x = g.toLRSHom.base (f.toLRSHom.base x) := rfl
 
@@ -250,12 +277,14 @@ def emptyTo (X : ComplexAnalyticSpace) : empty ⟶ X :=
     have : Unique (empty.toLocallyRingedSpace ⟶ (Spec (.of ℂ)).toLocallyRingedSpace) :=
       inferInstanceAs (Unique ((∅ : LocallyRingedSpace.{0}) ⟶ _))
     exact Subsingleton.elim _ _⟩
+
 instance {X : ComplexAnalyticSpace} : Unique (empty ⟶ X) where
   default := emptyTo X
   uniq _ := Hom.ext <| by
     have : Unique (empty.toLocallyRingedSpace ⟶ X.toLocallyRingedSpace) :=
       inferInstanceAs (Unique ((∅ : LocallyRingedSpace.{0}) ⟶ _))
     exact Subsingleton.elim _ _
+
 /-- The empty complex analytic space is initial in `ComplexAnalyticSpace`. -/
 def emptyIsInitial : Limits.IsInitial empty := Limits.IsInitial.ofUnique _
 
@@ -267,11 +296,13 @@ def isoOfLRSIso {X Y : ComplexAnalyticSpace} (e : X.toLocallyRingedSpace ≅ Y.t
   inv := ⟨e.inv, by rw [← he, Iso.inv_hom_id_assoc]⟩
   hom_inv_id := Hom.ext e.hom_inv_id
   inv_hom_id := Hom.ext e.inv_hom_id
+
 /-- Forward underlying LRS morphism of `isoOfLRSIso`. -/
 @[simp] theorem isoOfLRSIso_hom_toLRSHom {X Y : ComplexAnalyticSpace}
     (e : X.toLocallyRingedSpace ≅ Y.toLocallyRingedSpace)
     (he : e.hom ≫ Y.toSpecComplex = X.toSpecComplex) :
     (isoOfLRSIso e he).hom.toLRSHom = e.hom := by rfl
+
 /-- Inverse underlying LRS morphism of `isoOfLRSIso`. -/
 @[simp] theorem isoOfLRSIso_inv_toLRSHom {X Y : ComplexAnalyticSpace}
     (e : X.toLocallyRingedSpace ≅ Y.toLocallyRingedSpace)
@@ -282,13 +313,17 @@ def isoOfLRSIso {X Y : ComplexAnalyticSpace} (e : X.toLocallyRingedSpace ≅ Y.t
 @[expose] def forgetToLocallyRingedSpace : ComplexAnalyticSpace ⥤ LocallyRingedSpace.{0} where
   obj X := X.toLocallyRingedSpace
   map f := f.toLRSHom
+
 /-- Object action of `forgetToLocallyRingedSpace`. -/
 @[simp] theorem forgetToLocallyRingedSpace_obj (X : ComplexAnalyticSpace) :
     forgetToLocallyRingedSpace.obj X = X.toLocallyRingedSpace := rfl
+
 /-- Morphism action of `forgetToLocallyRingedSpace`. -/
 @[simp] theorem forgetToLocallyRingedSpace_map {X Y : ComplexAnalyticSpace} (f : X ⟶ Y) :
     forgetToLocallyRingedSpace.map f = f.toLRSHom := rfl
+
 instance : forgetToLocallyRingedSpace.Faithful := ⟨fun h ↦ Hom.ext h⟩
+
 instance : forgetToLocallyRingedSpace.ReflectsIsomorphisms where
   reflects f hf :=
     have : IsIso f.toLRSHom := hf
@@ -299,39 +334,48 @@ section ComplexAlgebraAndEvaluation
 def constSectionHom (X : ComplexAnalyticSpace) :
     CommRingCat.of ℂ ⟶ X.toLocallyRingedSpace.presheaf.obj (op ⊤) :=
   (Scheme.ΓSpecIso (.of ℂ)).inv ≫ X.toSpecComplex.c.app (op ⊤)
+
 /-- Definitional unfolding of `constSectionHom`. -/
 theorem constSectionHom_def (X : ComplexAnalyticSpace) :
     X.constSectionHom = (Scheme.ΓSpecIso (.of ℂ)).inv ≫ X.toSpecComplex.c.app (op ⊤) := by rfl
+
 /-- The canonical `ℂ`-algebra map into sections `𝒪_X(U)` for every open `U ⊆ X`. -/
 def sectionComplexHom (X : ComplexAnalyticSpace) (U : Opens X.carrier) :
     CommRingCat.of ℂ ⟶ X.presheaf.obj (op U) :=
   X.constSectionHom ≫ X.presheaf.map (homOfLE le_top).op
+
 /-- Definitional unfolding of `sectionComplexHom`. -/
 theorem sectionComplexHom_def (X : ComplexAnalyticSpace) (U : Opens X.carrier) :
     X.sectionComplexHom U = X.constSectionHom ≫ X.presheaf.map (homOfLE le_top).op := by rfl
+
 /-- The canonical `ℂ`-algebra map into the stalk `𝒪_{X, x}` for every point `x : X`. -/
 def stalkComplexHom (X : ComplexAnalyticSpace) (x : X) :
     CommRingCat.of ℂ ⟶ X.presheaf.stalk x :=
   X.constSectionHom ≫ X.presheaf.germ ⊤ x (Opens.mem_top x)
+
 /-- Definitional unfolding of `stalkComplexHom`. -/
 theorem stalkComplexHom_def (X : ComplexAnalyticSpace) (x : X) :
     X.stalkComplexHom x = X.constSectionHom ≫ X.presheaf.germ ⊤ x (Opens.mem_top x) := by rfl
+
 @[simp] theorem sectionComplexHom_germ (X : ComplexAnalyticSpace) (U : Opens X.carrier) (x : X)
     (hx : x ∈ U) (c : ℂ) :
     X.presheaf.germ U x hx (X.sectionComplexHom U c) = X.stalkComplexHom x c :=
   X.presheaf.germ_res_apply (homOfLE le_top) x hx (X.constSectionHom c)
+
 theorem constSectionHom_naturality {X Y : ComplexAnalyticSpace} (f : X ⟶ Y) :
     Y.constSectionHom ≫ f.toLRSHom.c.app (op ⊤) = X.constSectionHom := by
   apply CommRingCat.hom_ext; ext c : 1
   have hf := f.over_spec ▸ LocallyRingedSpace.comp_c_app f.toLRSHom Y.toSpecComplex (op ⊤)
   exact (congrArg (fun φ : (Spec (.of ℂ)).toLocallyRingedSpace.presheaf.obj (op ⊤) ⟶
     X.presheaf.obj (op ⊤) ↦ φ ((Scheme.ΓSpecIso (.of ℂ)).inv c)) hf).symm
+
 theorem sectionComplexHom_naturality {X Y : ComplexAnalyticSpace} (f : X ⟶ Y)
     (V : Opens Y.carrier) : Y.sectionComplexHom V ≫ f.toLRSHom.c.app (op V) =
       X.sectionComplexHom ((Opens.map f.toLRSHom.base).obj V) := by
   dsimp only [sectionComplexHom]
   rw [Category.assoc, f.toLRSHom.c.naturality (homOfLE le_top).op, ← Category.assoc,
     constSectionHom_naturality]; rfl
+
 theorem stalkComplexHom_naturality {X Y : ComplexAnalyticSpace} (f : X ⟶ Y) (x : X) :
     Y.stalkComplexHom (f.toLRSHom.base x) ≫ f.toLRSHom.stalkMap x = X.stalkComplexHom x := by
   dsimp only [stalkComplexHom]
@@ -342,26 +386,31 @@ theorem stalkComplexHom_naturality {X Y : ComplexAnalyticSpace} (f : X ⟶ Y) (x
 def complexToResidueField (X : ComplexAnalyticSpace) (x : X) :
     ℂ →+* X.toLocallyRingedSpace.residueField x :=
   (X.stalkComplexHom x ≫ X.toLocallyRingedSpace.residue x).hom
+
 /-- Definitional unfolding of `complexToResidueField`. -/
 theorem complexToResidueField_def (X : ComplexAnalyticSpace) (x : X) :
     X.complexToResidueField x = (X.stalkComplexHom x ≫ X.toLocallyRingedSpace.residue x).hom := by
   rfl
+
 private lemma residueFieldMap_residue_apply {X Y : LocallyRingedSpace.{0}} (φ : X ⟶ Y) (x : X)
     (s : Y.presheaf.stalk (φ.base x)) :
     LocallyRingedSpace.residueFieldMap φ x (Y.residue (φ.base x) s) =
       X.residue x (φ.stalkMap x s) :=
   congrArg (fun ψ : Y.presheaf.stalk (φ.base x) ⟶ X.residueField x ↦ ψ s)
     (LocallyRingedSpace.residue_comp_residueFieldMap_eq_stalkMap_comp_residue φ x)
+
 private lemma surjective_residueFieldMap_of_stalkMap {X Y : LocallyRingedSpace.{0}} (φ : X ⟶ Y)
     (x : X) (h : Function.Surjective (φ.stalkMap x).hom) :
     Function.Surjective (LocallyRingedSpace.residueFieldMap φ x).hom := fun r ↦ by
   obtain ⟨s, rfl⟩ := X.residue_surjective x r; obtain ⟨t, rfl⟩ := h s
   exact ⟨Y.residue (φ.base x) t, residueFieldMap_residue_apply φ x t⟩
+
 theorem complexToResidueField_naturality {X Y : ComplexAnalyticSpace} (f : X ⟶ Y) (x : X) :
     (LocallyRingedSpace.residueFieldMap f.toLRSHom x).hom.comp
         (Y.complexToResidueField (f.toLRSHom.base x)) = X.complexToResidueField x := by
   ext c; exact (residueFieldMap_residue_apply f.toLRSHom x _).trans
     (congrArg (X.toLocallyRingedSpace.residue x) (congrArg (· c) (stalkComplexHom_naturality f x)))
+
 private lemma constSectionHom_holomorphic (E M : Type) [NormedAddCommGroup E]
     [NormedSpace ℂ E] [TopologicalSpace M] [ChartedSpace E M] :
     (Scheme.ΓSpecIso (.of ℂ)).inv ≫ (holomorphicToSpecComplex E M).c.app (op ⊤) =
@@ -373,6 +422,7 @@ private lemma constSectionHom_holomorphic (E M : Type) [NormedAddCommGroup E]
     ).trans ?_
   change holomorphicConstSectionHom E M (((Scheme.ΓSpecIso (.of ℂ)).inv ≫
     (Scheme.ΓSpecIso (.of ℂ)).hom) c) = _; rw [Iso.inv_hom_id]; rfl
+
 private lemma eval_holomorphic_const_germ (E M : Type) [NormedAddCommGroup E] [NormedSpace ℂ E]
     [TopologicalSpace M] [ChartedSpace E M] (p : (holomorphicLocallyRingedSpace E M).carrier)
     (c : ℂ) : smoothSheafCommRing.eval 𝓘(ℂ, E) 𝓘(ℂ) M ℂ p
@@ -384,6 +434,7 @@ private lemma eval_holomorphic_const_germ (E M : Type) [NormedAddCommGroup E] [N
   rw [constSectionHom_holomorphic]
   exact (smoothSheafCommRing.eval_germ (⊤ : Opens M) p (Opens.mem_top p) _).trans
     (holomorphicConstSectionHom_apply c ⟨p, Opens.mem_top p⟩)
+
 private lemma complexToResidueField_surjective_holomorphic (n : ℕ) (D : Opens (Fin n → ℂ))
     (p : (holomorphicLocallyRingedSpace (Fin n → ℂ) D).carrier) :
     Function.Surjective (((holomorphicLocallyRingedSpace (Fin n → ℂ) D).residue p).hom.comp
@@ -395,6 +446,7 @@ private lemma complexToResidueField_surjective_holomorphic (n : ℕ) (D : Opens 
   rw [RingHom.comp_apply, ← sub_eq_zero, ← map_sub]; change IsLocalRing.residue _ _ = 0
   rw [IsLocalRing.residue_eq_zero_iff, maximalIdeal_holomorphicLocallyRingedSpace_eq_ker_eval,
     RingHom.mem_ker, map_sub, eval_holomorphic_const_germ, sub_self]
+
 private lemma lrs_specComplex_const_comm {X Y : LocallyRingedSpace.{0}} (φ : X ⟶ Y)
     {πX : X ⟶ (Spec (.of ℂ)).toLocallyRingedSpace}
     {πY : Y ⟶ (Spec (.of ℂ)).toLocallyRingedSpace} (hφ : φ ≫ πY = πX) (x : X) (c : ℂ) :
@@ -437,29 +489,36 @@ theorem bijective_complexToResidueField (X : ComplexAnalyticSpace) (x : X) :
 def residueFieldEquivComplex (X : ComplexAnalyticSpace) (x : X) :
     X.toLocallyRingedSpace.residueField x ≃+* ℂ :=
   (RingEquiv.ofBijective (X.complexToResidueField x) (X.bijective_complexToResidueField x)).symm
+
 /-- The inverse of `residueFieldEquivComplex X x` is `complexToResidueField X x`. -/
 @[simp] theorem residueFieldEquivComplex_symm_apply (X : ComplexAnalyticSpace) (x : X) (c : ℂ) :
     (X.residueFieldEquivComplex x).symm c = X.complexToResidueField x c := by rfl
+
 @[simp] theorem residueFieldEquivComplex_complexToResidueField (X : ComplexAnalyticSpace) (x : X)
     (c : ℂ) : X.residueFieldEquivComplex x (X.complexToResidueField x c) = c :=
   (RingEquiv.ofBijective (X.complexToResidueField x)
     (X.bijective_complexToResidueField x)).left_inv c
+
 /-- The intrinsic stalk evaluation homomorphism `𝒪_{X, x} →+* ℂ`. -/
 def stalkEval (X : ComplexAnalyticSpace) (x : X) : X.presheaf.stalk x →+* ℂ :=
   (X.residueFieldEquivComplex x).toRingHom.comp (X.toLocallyRingedSpace.residue x).hom
+
 /-- Definitional unfolding of `stalkEval`. -/
 theorem stalkEval_def (X : ComplexAnalyticSpace) (x : X) :
     X.stalkEval x =
       (X.residueFieldEquivComplex x).toRingHom.comp (X.toLocallyRingedSpace.residue x).hom := by
   rfl
+
 @[simp] theorem stalkEval_stalkComplexHom (X : ComplexAnalyticSpace) (x : X) (c : ℂ) :
     X.stalkEval x (X.stalkComplexHom x c) = c :=
   X.residueFieldEquivComplex_complexToResidueField x c
+
 @[simp] theorem ker_stalkEval (X : ComplexAnalyticSpace) (x : X) :
     RingHom.ker (X.stalkEval x) = IsLocalRing.maximalIdeal (X.presheaf.stalk x) := by
   ext s; rw [RingHom.mem_ker, stalkEval, RingHom.comp_apply, RingEquiv.toRingHom_eq_coe,
     RingEquiv.coe_toRingHom, map_eq_zero_iff _ (X.residueFieldEquivComplex x).injective]
   exact IsLocalRing.residue_eq_zero_iff (R := X.presheaf.stalk x) s
+
 @[simp] theorem stalkEval_stalkMap {X Y : ComplexAnalyticSpace} (f : X ⟶ Y) (x : X)
     (s : Y.presheaf.stalk (f.toLRSHom.base x)) :
     X.stalkEval x (f.toLRSHom.stalkMap x s) = Y.stalkEval (f.toLRSHom.base x) s := by
@@ -471,16 +530,20 @@ theorem stalkEval_def (X : ComplexAnalyticSpace) (x : X) :
     exact congrArg (· c) (complexToResidueField_naturality f x)
   simp only [stalkEval, RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom,
     h1, ← hc, residueFieldEquivComplex_complexToResidueField]
+
 /-- Intrinsic evaluation `𝒪_X(U) →+* ℂ` of a section `s` over `U` at a point `x ∈ U`. -/
 def evalAt (X : ComplexAnalyticSpace) (U : Opens X.carrier) (x : X) (hx : x ∈ U) :
     X.presheaf.obj (op U) →+* ℂ := (X.stalkEval x).comp (X.presheaf.germ U x hx).hom
+
 theorem evalAt_apply (X : ComplexAnalyticSpace) (U : Opens X.carrier) (x : X)
     (hx : x ∈ U) (s : X.presheaf.obj (op U)) :
     X.evalAt U x hx s = X.stalkEval x (X.presheaf.germ U x hx s) := by rfl
+
 @[simp] theorem evalAt_const (X : ComplexAnalyticSpace) (U : Opens X.carrier) (x : X) (hx : x ∈ U)
     (c : ℂ) : X.evalAt U x hx (X.sectionComplexHom U c) = c := by
   change X.stalkEval x (X.presheaf.germ U x hx (X.sectionComplexHom U c)) = c
   rw [sectionComplexHom_germ, stalkEval_stalkComplexHom]
+
 theorem evalAt_c_app {X Y : ComplexAnalyticSpace} (f : X ⟶ Y) (V : Opens Y.carrier) (x : X)
     (hx : f.toLRSHom.base x ∈ V) (s : Y.presheaf.obj (op V)) :
     X.evalAt ((Opens.map f.toLRSHom.base).obj V) x hx (f.toLRSHom.c.app (op V) s) =
@@ -488,6 +551,7 @@ theorem evalAt_c_app {X Y : ComplexAnalyticSpace} (f : X ⟶ Y) (V : Opens Y.car
   change X.stalkEval x (X.presheaf.germ ((Opens.map f.toLRSHom.base).obj V) x hx
     (f.toLRSHom.c.app (op V) s)) = _
   rw [← LocallyRingedSpace.stalkMap_germ_apply, stalkEval_stalkMap]; rfl
+
 @[simp] theorem evalAt_res (X : ComplexAnalyticSpace) {U V : Opens X.carrier} (i : V ⟶ U) (x : X)
     (hx : x ∈ V) (s : X.presheaf.obj (op U)) :
     X.evalAt V x hx (X.presheaf.map i.op s) = X.evalAt U x (i.le hx) s := by
@@ -501,6 +565,7 @@ private lemma locallyRingedSpaceMap_eq_id {E M : Type} [NormedAddCommGroup E] [N
     (h : f = id) :
     ChartedSpace.locallyRingedSpaceMap f hf = 𝟙 (holomorphicLocallyRingedSpace E M) := by
   subst h; exact ChartedSpace.locallyRingedSpace_id 𝓘(ℂ, E) M
+
 private def holomorphicLRSIsoOfInv {E F M N : Type} [NormedAddCommGroup E] [NormedSpace ℂ E]
     [NormedAddCommGroup F] [NormedSpace ℂ F] [TopologicalSpace M] [ChartedSpace E M]
     [TopologicalSpace N] [ChartedSpace F N] (f : M → N) (g : N → M)
@@ -513,14 +578,17 @@ private def holomorphicLRSIsoOfInv {E F M N : Type} [NormedAddCommGroup E] [Norm
     (locallyRingedSpaceMap_eq_id _ (funext hfg))
   inv_hom_id := (ChartedSpace.locallyRingedSpace_comp 𝓘(ℂ, F) hg hf).symm.trans
     (locallyRingedSpaceMap_eq_id _ (funext hgf))
+
 private def holomorphicOpenInclusion {E M : Type} [NormedAddCommGroup E] [NormedSpace ℂ E]
     [TopologicalSpace M] [ChartedSpace E M] {U V : Opens M} (hUV : U ≤ V) :
     holomorphicLocallyRingedSpace E U ⟶ holomorphicLocallyRingedSpace E V :=
   ChartedSpace.locallyRingedSpaceMap (fun x : U ↦ (⟨x.1, hUV x.2⟩ : V)) (contMDiff_inclusion hUV)
+
 private lemma holomorphicOpenInclusion_comp_toSpecComplex {E M : Type} [NormedAddCommGroup E]
     [NormedSpace ℂ E] [TopologicalSpace M] [ChartedSpace E M] {U V : Opens M} (hUV : U ≤ V) :
     holomorphicOpenInclusion (E := E) hUV ≫ holomorphicToSpecComplex E V =
       holomorphicToSpecComplex E U := locallyRingedSpaceMap_comp_holomorphicToSpecComplex _ _
+
 private def holomorphicRestrictOpenIso {E M : Type} [NormedAddCommGroup E] [NormedSpace ℂ E]
     [TopologicalSpace M] [ChartedSpace E M] {V U : Opens M} (hUV : U ≤ V) :
     (holomorphicLocallyRingedSpace E V).restrict
@@ -534,6 +602,7 @@ private def holomorphicRestrictOpenIso {E M : Type} [NormedAddCommGroup E] [Norm
         (U := V)).comp (contMDiff_subtype_val (I := 𝓘(ℂ, E)) (n := ∞) (U := W))))
       ((ContMDiff.subtypeVal_comp_iff W _).mp ((ContMDiff.subtypeVal_comp_iff V _).mp
         (contMDiff_subtype_val (I := 𝓘(ℂ, E)) (n := ∞) (U := U)))) (fun _ ↦ rfl) (fun _ ↦ rfl)
+
 private lemma holomorphicRestrictOpenIso_hom_comp {E M : Type} [NormedAddCommGroup E]
     [NormedSpace ℂ E] [TopologicalSpace M] [ChartedSpace E M] {V U : Opens M} (hUV : U ≤ V) :
     (holomorphicRestrictOpenIso (E := E) hUV).hom ≫ holomorphicOpenInclusion (E := E) hUV =
@@ -787,25 +856,30 @@ def restrictOpen (X : ComplexAnalyticSpace) (U : Opens X.carrier) : ComplexAnaly
 /-- The canonical open immersion `X|_U ⟶ X` in `ComplexAnalyticSpace`. -/
 def ofRestrictOpen (X : ComplexAnalyticSpace) (U : Opens X.carrier) : X.restrictOpen U ⟶ X :=
   ⟨X.toLocallyRingedSpace.ofRestrict U.isOpenEmbedding, rfl⟩
+
 /-- Underlying locally ringed space of `X.restrictOpen U`. -/
 theorem restrictOpen_toLocallyRingedSpace (X : ComplexAnalyticSpace) (U : Opens X.carrier) :
     (X.restrictOpen U).toLocallyRingedSpace =
       X.toLocallyRingedSpace.restrict U.isOpenEmbedding := by rfl
+
 /-- Structure morphism to `Spec ℂ` of `X.restrictOpen U`. -/
 theorem restrictOpen_toSpecComplex (X : ComplexAnalyticSpace) (U : Opens X.carrier) :
     (X.restrictOpen U).toSpecComplex = (X.ofRestrictOpen U).toLRSHom ≫ X.toSpecComplex := by rfl
+
 /-- Canonical isomorphism identifying `(X.restrictOpen U).toLocallyRingedSpace` with
 `X.toLocallyRingedSpace.restrict U.isOpenEmbedding`. -/
 def restrictOpenLrsIso (X : ComplexAnalyticSpace) (U : Opens X.carrier) :
     (X.restrictOpen U).toLocallyRingedSpace ≅
       X.toLocallyRingedSpace.restrict U.isOpenEmbedding :=
   Iso.refl _
+
 /-- Compatibility of `restrictOpenLrsIso` with `X.ofRestrictOpen U`. -/
 @[simp] theorem restrictOpenLrsIso_hom_ofRestrict (X : ComplexAnalyticSpace)
     (U : Opens X.carrier) :
     (X.restrictOpenLrsIso U).hom ≫ X.toLocallyRingedSpace.ofRestrict U.isOpenEmbedding =
       (X.ofRestrictOpen U).toLRSHom :=
   Category.id_comp _
+
 /-- The underlying locally ringed space morphism of `X.ofRestrictOpen U` is an open immersion. -/
 instance instIsOpenImmersionOfRestrictOpen (X : ComplexAnalyticSpace) (U : Opens X.carrier) :
     LocallyRingedSpace.IsOpenImmersion (X.ofRestrictOpen U).toLRSHom :=
@@ -939,11 +1013,13 @@ def closedSubspaceι (X : ComplexAnalyticSpace)
     (I : LocallyRingedSpace.IdealSheaf X.toLocallyRingedSpace)
     (hI : I.IsLocallyFinitelyGenerated) : X.closedSubspace I hI ⟶ X :=
   ⟨I.subspaceι, rfl⟩
+
 /-- Underlying locally ringed space of `X.closedSubspace I hI`. -/
 theorem closedSubspace_toLocallyRingedSpace (X : ComplexAnalyticSpace)
     (I : LocallyRingedSpace.IdealSheaf X.toLocallyRingedSpace)
     (hI : I.IsLocallyFinitelyGenerated) :
     (X.closedSubspace I hI).toLocallyRingedSpace = I.subspace := by rfl
+
 /-- Structure morphism to `Spec ℂ` of `X.closedSubspace I hI`. -/
 theorem closedSubspace_toSpecComplex (X : ComplexAnalyticSpace)
     (I : LocallyRingedSpace.IdealSheaf X.toLocallyRingedSpace)
@@ -951,6 +1027,7 @@ theorem closedSubspace_toSpecComplex (X : ComplexAnalyticSpace)
     (X.closedSubspace I hI).toSpecComplex =
       (X.closedSubspaceι I hI).toLRSHom ≫ X.toSpecComplex := by
   rfl
+
 /-- Canonical isomorphism identifying `(X.closedSubspace I hI).toLocallyRingedSpace` with
 `I.subspace`. -/
 def closedSubspaceLrsIso (X : ComplexAnalyticSpace)
@@ -958,6 +1035,7 @@ def closedSubspaceLrsIso (X : ComplexAnalyticSpace)
     (hI : I.IsLocallyFinitelyGenerated) :
     (X.closedSubspace I hI).toLocallyRingedSpace ≅ I.subspace :=
   Iso.refl _
+
 /-- Compatibility of `closedSubspaceLrsIso` with `X.closedSubspaceι I hI`. -/
 @[simp] theorem closedSubspaceLrsIso_hom_subspaceι (X : ComplexAnalyticSpace)
     (I : LocallyRingedSpace.IdealSheaf X.toLocallyRingedSpace)
@@ -1078,6 +1156,7 @@ def ofManifoldHomEquiv {E M F N : Type} [NormedAddCommGroup E] [NormedSpace ℂ 
     (ofManifold E M ⟶ ofManifold F N) ≃ { h : M → N // MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ, F) h } :=
   (Equiv.mk (fun φ ↦ ⟨φ.toLRSHom, φ.over_spec⟩) (fun α ↦ ⟨α.1, α.2⟩)
     (fun _ ↦ rfl) (fun _ ↦ rfl)).trans holomorphicLocallyRingedSpaceHomEquiv
+
 /-- The forward direction of `ofManifoldHomEquiv` extracts the underlying continuous map. -/
 @[simp] theorem ofManifoldHomEquiv_apply_coe {E M F N : Type} [NormedAddCommGroup E]
     [NormedSpace ℂ E] [FiniteDimensional ℂ E] [TopologicalSpace M] [ChartedSpace E M]
@@ -1086,6 +1165,7 @@ def ofManifoldHomEquiv {E M F N : Type} [NormedAddCommGroup E] [NormedSpace ℂ 
     (φ : ofManifold E M ⟶ ofManifold F N) :
     (ofManifoldHomEquiv φ : M → N) = φ.toLRSHom.base :=
   holomorphicLocallyRingedSpaceHomEquiv_apply_coe ⟨φ.toLRSHom, φ.over_spec⟩
+
 /-- The inverse of `ofManifoldHomEquiv` has underlying continuous map equal to the given
 function. -/
 @[simp] theorem ofManifoldHomEquiv_symm_apply_base {E M F N : Type} [NormedAddCommGroup E]
@@ -1341,6 +1421,7 @@ def affineSpaceHomEquivSections (X : ComplexAnalyticSpace) (n : ℕ) :
   invFun s := (exists_affineSpaceHom_of_sections X n s).choose
   left_inv _ := affineSpace_hom_ext (exists_affineSpaceHom_of_sections X n _).choose_spec
   right_inv s := funext (exists_affineSpaceHom_of_sections X n s).choose_spec
+
 /-- Evaluation of `affineSpaceHomEquivSections` on a morphism and coordinate index. -/
 @[simp] theorem affineSpaceHomEquivSections_apply (X : ComplexAnalyticSpace) (n : ℕ)
     (φ : X ⟶ ofManifold (Fin n → ℂ) (Fin n → ℂ)) (i : Fin n) :

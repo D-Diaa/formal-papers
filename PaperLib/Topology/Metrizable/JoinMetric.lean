@@ -189,7 +189,9 @@ def coord : MetrizableJoin M N → ℝ
   | right _ => -1
 
 @[simp, grind =] lemma coord_left (m : M) : (left m : MetrizableJoin M N).coord = 1 := by rfl
+
 @[simp, grind =] lemma coord_right (n : N) : (right n : MetrizableJoin M N).coord = -1 := by rfl
+
 @[simp, grind =] lemma coord_mid (m : M) (s : Ioo (-1 : ℝ) 1) (n : N) :
     (mid m s n : MetrizableJoin M N).coord = s.1 := by rfl
 
@@ -219,15 +221,19 @@ def rightProj (n₀ : N) : MetrizableJoin M N → N
 
 @[simp, grind =] lemma leftProj_left (m₀ m : M) :
     (left m : MetrizableJoin M N).leftProj m₀ = m := by rfl
+
 @[simp, grind =] lemma leftProj_mid (m₀ m : M) (s : Ioo (-1 : ℝ) 1)
     (n : N) : (mid m s n : MetrizableJoin M N).leftProj m₀ = m := by rfl
+
 @[simp, grind =] lemma leftProj_right (m₀ : M) (n : N) :
     (right n : MetrizableJoin M N).leftProj m₀ = m₀ := by rfl
 
 @[simp, grind =] lemma rightProj_right (n₀ n : N) :
     (right n : MetrizableJoin M N).rightProj n₀ = n := by rfl
+
 @[simp, grind =] lemma rightProj_mid (n₀ : N) (m : M)
     (s : Ioo (-1 : ℝ) 1) (n : N) : (mid m s n : MetrizableJoin M N).rightProj n₀ = n := by rfl
+
 @[simp, grind =] lemma rightProj_left (n₀ : N) (m : M) :
     (left m : MetrizableJoin M N).rightProj n₀ = n₀ := by rfl
 

@@ -258,8 +258,8 @@ lemma avgMomScale_ge_summands {N : ℕ} {η M0 B0 I0 Cz : ℝ} (hη : 0 < η) (h
     mul_le_mul_of_nonneg_left (by linarith) (sq_nonneg M0),
     mul_le_mul_of_nonneg_left (by linarith) (sq_nonneg M0)⟩
 
-/-- Unified scale inequality covering all higher-order cumulant terms (`ℓ ≥ 2` diagonal and
-`ℓ ≥ 3` off-diagonal): `M0^2 * b^m * a^j ≤ Ψ_avg^{j + 1}` whenever `2 ≤ m` and `j ≤ m + 1`. -/
+/-- Algebraic scale inequality `M0^2 * b^m * a^j ≤ Ψ_avg^{j + 1}` for `2 ≤ m` and `j ≤ m + 1`,
+used in higher-order cumulant bounds (`ℓ ≥ 2` diagonal and `ℓ ≥ 3` off-diagonal). -/
 lemma scale_b_pow_a_pow_le {N : ℕ} (hN : 1 ≤ N) {η M0 B0 I0 Cz : ℝ} (hη : 0 < η)
     (hM0 : 1 ≤ M0) (hB0 : 0 ≤ B0) (hCz : 1 ≤ Cz) (hM0_sq : M0 ≤ Real.sqrt N)
     (ha_le : (B0 + M0 / ((N : ℝ) * η)) / ((N : ℝ) * η) ≤ 1)

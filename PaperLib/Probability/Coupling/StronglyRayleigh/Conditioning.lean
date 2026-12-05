@@ -102,18 +102,25 @@ theorem liftComplFinset_injective (C : Finset ι) : Function.Injective (liftComp
 /-- Embedding of `Finset {j : ι // j ≠ i}` into `Finset ι`. -/
 def liftNeFinset (i : ι) (T : Finset {j : ι // j ≠ i}) : Finset ι :=
   T.map (Function.Embedding.subtype fun j ↦ j ≠ i)
+
 theorem liftNeFinset_def (i : ι) (T : Finset {j : ι // j ≠ i}) :
     liftNeFinset i T = T.map (Function.Embedding.subtype fun j ↦ j ≠ i) := by rfl
+
 @[simp, grind =] theorem mem_liftNeFinset {i : ι} {T : Finset {j : ι // j ≠ i}} {x : ι} :
     x ∈ liftNeFinset i T ↔ ∃ hx : x ≠ i, ⟨x, hx⟩ ∈ T := by simp [liftNeFinset]
+
 theorem notMem_liftNeFinset_self (i : ι) (T : Finset {j : ι // j ≠ i}) :
     i ∉ liftNeFinset i T := by simp
+
 @[simp, grind =] theorem card_liftNeFinset (i : ι) (T : Finset {j : ι // j ≠ i}) :
     (liftNeFinset i T).card = T.card := Finset.card_map _
+
 theorem liftNeFinset_injective (i : ι) : Function.Injective (liftNeFinset i) :=
   Finset.map_injective _
+
 @[simp, grind =] theorem liftNeFinset_empty (i : ι) :
     liftNeFinset i (∅ : Finset {j : ι // j ≠ i}) = ∅ := by simp [liftNeFinset]
+
 @[simp, grind =] theorem liftNeFinset_subset_iff {i : ι} {T₁ T₂ : Finset {j : ι // j ≠ i}} :
     liftNeFinset i T₁ ⊆ liftNeFinset i T₂ ↔ T₁ ⊆ T₂ := by simp [liftNeFinset]
 
@@ -162,18 +169,23 @@ def condSetEquiv {A B : Finset ι} (hAB : Disjoint A B) :
 @[simp, grind =] theorem coe_condSetEquiv_apply {A B : Finset ι} (hAB : Disjoint A B)
     (T : Finset {j : ι // j ∉ A ∪ B}) :
     (condSetEquiv hAB T : Finset ι) = A ∪ liftComplFinset (A ∪ B) T := by rfl
+
 @[simp, grind =] theorem condSetEquiv_symm_apply {A B : Finset ι} (hAB : Disjoint A B)
     (S : {S : Finset ι // A ⊆ S ∧ Disjoint B S}) :
     (condSetEquiv hAB).symm S = (S.1 \ A).subtype fun j ↦ j ∉ A ∪ B := by rfl
+
 @[grind =] theorem erase_insert_liftNeFinset (i : ι) (T : Finset {j : ι // j ≠ i}) :
     (insert i (liftNeFinset i T)).erase i = liftNeFinset i T :=
   Finset.erase_insert (notMem_liftNeFinset_self i T)
+
 @[simp, grind =] theorem subtype_liftNeFinset (i : ι) (T : Finset {j : ι // j ≠ i}) :
     (liftNeFinset i T).subtype (fun j ↦ j ≠ i) = T := by
   ext ⟨x, hx⟩; simp [Finset.mem_subtype, hx]
+
 @[simp, grind =] theorem subtype_insert_liftNeFinset (i : ι) (T : Finset {j : ι // j ≠ i}) :
     (insert i (liftNeFinset i T)).subtype (fun j ↦ j ≠ i) = T := by
   ext ⟨x, hx⟩; simp [Finset.mem_subtype, hx]
+
 @[simp, grind =] theorem liftNeFinset_insert (i : ι) (j : {j : ι // j ≠ i})
     (T : Finset {j : ι // j ≠ i}) :
     liftNeFinset i (insert j T) = insert j.1 (liftNeFinset i T) := by
@@ -185,10 +197,12 @@ theorem liftNeFinset_subtype_erase (i : ι) (S : Finset ι) :
     liftNeFinset i ((S.erase i).subtype fun j ↦ j ≠ i) = S.erase i := by
   ext x; simp only [mem_liftNeFinset, Finset.mem_subtype, Finset.mem_erase]
   exact ⟨fun ⟨_, h⟩ ↦ h, fun ⟨hne, hxS⟩ ↦ ⟨hne, hne, hxS⟩⟩
+
 theorem liftNeFinset_subtype_eq_erase (i : ι) (S : Finset ι) :
     liftNeFinset i (S.subtype fun j ↦ j ≠ i) = S.erase i := by
   ext x; simp only [mem_liftNeFinset, Finset.mem_subtype, Finset.mem_erase]
   exact ⟨fun ⟨hne, hxS⟩ ↦ ⟨hne, hxS⟩, fun ⟨hne, hxS⟩ ↦ ⟨hne, hxS⟩⟩
+
 theorem liftNeFinset_subtype_of_notMem {i : ι} {S : Finset ι} (hi : i ∉ S) :
     liftNeFinset i (S.subtype fun j ↦ j ≠ i) = S := by
   rw [liftNeFinset_subtype_eq_erase, Finset.erase_eq_of_notMem hi]
@@ -201,8 +215,10 @@ def finsetMemEquiv (i : ι) : Finset {j : ι // j ≠ i} ≃ {S : Finset ι // i
   right_inv := by
     rintro ⟨S, hiS⟩; apply Subtype.ext; dsimp
     rw [liftNeFinset_subtype_erase, Finset.insert_erase hiS]
+
 @[simp, grind =] theorem coe_finsetMemEquiv_apply (i : ι) (T : Finset {j : ι // j ≠ i}) :
     (finsetMemEquiv i T : Finset ι) = insert i (liftNeFinset i T) := by rfl
+
 @[simp, grind =] theorem finsetMemEquiv_symm_apply (i : ι) (S : {S : Finset ι // i ∈ S}) :
     (finsetMemEquiv i).symm S = (S.1.erase i).subtype fun j ↦ j ≠ i := by rfl
 
@@ -212,8 +228,10 @@ def finsetNotMemEquiv (i : ι) : Finset {j : ι // j ≠ i} ≃ {S : Finset ι /
   invFun S := S.1.subtype fun j ↦ j ≠ i
   left_inv T := subtype_liftNeFinset i T
   right_inv := by rintro ⟨S, hiS⟩; apply Subtype.ext; exact liftNeFinset_subtype_of_notMem hiS
+
 @[simp, grind =] theorem coe_finsetNotMemEquiv_apply (i : ι) (T : Finset {j : ι // j ≠ i}) :
     (finsetNotMemEquiv i T : Finset ι) = liftNeFinset i T := by rfl
+
 @[simp, grind =] theorem finsetNotMemEquiv_symm_apply (i : ι) (S : {S : Finset ι // i ∉ S}) :
     (finsetNotMemEquiv i).symm S = S.1.subtype fun j ↦ j ≠ i := by rfl
 
@@ -229,6 +247,7 @@ variable {ι : Type*} [DecidableEq ι]
 noncomputable def restrictComplPMF (μ : PMF (Finset ι)) (C : Finset ι) :
     PMF (Finset {j : ι // j ∉ C}) :=
   μ.map fun S ↦ S.subtype fun j ↦ j ∉ C
+
 theorem restrictComplPMF_def (μ : PMF (Finset ι)) (C : Finset ι) :
     restrictComplPMF μ C = μ.map fun S ↦ S.subtype fun j ↦ j ∉ C := by rfl
 
@@ -237,6 +256,7 @@ theorem restrictComplPMF_def (μ : PMF (Finset ι)) (C : Finset ι) :
 noncomputable def restrictNePMF (μ : PMF (Finset ι)) (i : ι) :
     PMF (Finset {j : ι // j ≠ i}) :=
   μ.map fun S ↦ S.subtype fun j ↦ j ≠ i
+
 theorem restrictNePMF_def (μ : PMF (Finset ι)) (i : ι) :
     restrictNePMF μ i = μ.map fun S ↦ S.subtype fun j ↦ j ≠ i := by rfl
 
@@ -382,19 +402,23 @@ noncomputable def condIn (μ : PMF (Finset ι)) (i : ι) (hi : 0 < coordMarginal
   PMF.ofFintype
     (fun T ↦ ENNReal.ofReal ((μ (insert i (liftNeFinset i T))).toReal / coordMarginal μ i))
     (condIn_sum_eq_one μ i hi)
+
 theorem condIn_def (μ : PMF (Finset ι)) (i : ι) (hi : 0 < coordMarginal μ i) :
     condIn μ i hi = PMF.ofFintype
       (fun T ↦ ENNReal.ofReal ((μ (insert i (liftNeFinset i T))).toReal / coordMarginal μ i))
       (condIn_sum_eq_one μ i hi) := by rfl
+
 @[simp, grind =] theorem condIn_apply (μ : PMF (Finset ι)) (i : ι) (hi : 0 < coordMarginal μ i)
     (T : Finset {j : ι // j ≠ i}) :
     condIn μ i hi T =
       ENNReal.ofReal ((μ (insert i (liftNeFinset i T))).toReal / coordMarginal μ i) := by
   rw [condIn_def, PMF.ofFintype_apply]
+
 @[grind =] theorem toReal_condIn_apply (μ : PMF (Finset ι)) (i : ι) (hi : 0 < coordMarginal μ i)
     (T : Finset {j : ι // j ≠ i}) :
     (condIn μ i hi T).toReal = (μ (insert i (liftNeFinset i T))).toReal / coordMarginal μ i := by
   rw [condIn_apply, ENNReal.toReal_ofReal (div_nonneg ENNReal.toReal_nonneg hi.le)]
+
 theorem condIn_apply_ne_zero_iff (μ : PMF (Finset ι)) (i : ι) (hi : 0 < coordMarginal μ i)
     (T : Finset {j : ι // j ≠ i}) :
     condIn μ i hi T ≠ 0 ↔ μ (insert i (liftNeFinset i T)) ≠ 0 := by
@@ -456,19 +480,23 @@ noncomputable def condOut (μ : PMF (Finset ι)) (i : ι) (hi : coordMarginal μ
     PMF (Finset {j : ι // j ≠ i}) :=
   PMF.ofFintype (fun T ↦ ENNReal.ofReal ((μ (liftNeFinset i T)).toReal / (1 - coordMarginal μ i)))
     (condOut_sum_eq_one μ i hi)
+
 theorem condOut_def (μ : PMF (Finset ι)) (i : ι) (hi : coordMarginal μ i < 1) :
     condOut μ i hi = PMF.ofFintype
       (fun T ↦ ENNReal.ofReal ((μ (liftNeFinset i T)).toReal / (1 - coordMarginal μ i)))
       (condOut_sum_eq_one μ i hi) := by rfl
+
 @[simp, grind =] theorem condOut_apply (μ : PMF (Finset ι)) (i : ι) (hi : coordMarginal μ i < 1)
     (T : Finset {j : ι // j ≠ i}) :
     condOut μ i hi T =
       ENNReal.ofReal ((μ (liftNeFinset i T)).toReal / (1 - coordMarginal μ i)) := by
   rw [condOut_def, PMF.ofFintype_apply]
+
 @[grind =] theorem toReal_condOut_apply (μ : PMF (Finset ι)) (i : ι) (hi : coordMarginal μ i < 1)
     (T : Finset {j : ι // j ≠ i}) :
     (condOut μ i hi T).toReal = (μ (liftNeFinset i T)).toReal / (1 - coordMarginal μ i) := by
   rw [condOut_apply, ENNReal.toReal_ofReal (div_nonneg ENNReal.toReal_nonneg (sub_pos.mpr hi).le)]
+
 theorem condOut_apply_ne_zero_iff (μ : PMF (Finset ι)) (i : ι) (hi : coordMarginal μ i < 1)
     (T : Finset {j : ι // j ≠ i}) :
     condOut μ i hi T ≠ 0 ↔ μ (liftNeFinset i T) ≠ 0 := by
@@ -607,20 +635,24 @@ noncomputable def condSet (μ : PMF (Finset ι)) (A B : Finset ι) (hpos : 0 < e
   PMF.ofFintype
     (fun T ↦ ENNReal.ofReal ((μ (A ∪ liftComplFinset (A ∪ B) T)).toReal / eventProb μ A B))
     (condSet_sum_eq_one μ A B hpos)
+
 theorem condSet_def (μ : PMF (Finset ι)) (A B : Finset ι) (hpos : 0 < eventProb μ A B) :
     condSet μ A B hpos = PMF.ofFintype
       (fun T ↦ ENNReal.ofReal ((μ (A ∪ liftComplFinset (A ∪ B) T)).toReal / eventProb μ A B))
       (condSet_sum_eq_one μ A B hpos) := by rfl
+
 @[simp, grind =] theorem condSet_apply (μ : PMF (Finset ι)) (A B : Finset ι)
     (hpos : 0 < eventProb μ A B) (T : Finset {j : ι // j ∉ A ∪ B}) :
     condSet μ A B hpos T =
       ENNReal.ofReal ((μ (A ∪ liftComplFinset (A ∪ B) T)).toReal / eventProb μ A B) := by
   rw [condSet_def, PMF.ofFintype_apply]
+
 @[grind =] theorem toReal_condSet_apply (μ : PMF (Finset ι)) (A B : Finset ι)
     (hpos : 0 < eventProb μ A B) (T : Finset {j : ι // j ∉ A ∪ B}) :
     (condSet μ A B hpos T).toReal =
       (μ (A ∪ liftComplFinset (A ∪ B) T)).toReal / eventProb μ A B := by
   rw [condSet_apply, ENNReal.toReal_ofReal (div_nonneg ENNReal.toReal_nonneg hpos.le)]
+
 theorem condSet_apply_ne_zero_iff (μ : PMF (Finset ι)) (A B : Finset ι)
     (hpos : 0 < eventProb μ A B) (T : Finset {j : ι // j ∉ A ∪ B}) :
     condSet μ A B hpos T ≠ 0 ↔ μ (A ∪ liftComplFinset (A ∪ B) T) ≠ 0 := by
@@ -652,8 +684,10 @@ private lemma toReal_map_liftNeFinset {α : Type*} [Finite α] [DecidableEq α] 
 /-- Full-ground-set pushforward of `condIn μ i hi` on `Finset ι`. -/
 noncomputable def condInFull (μ : PMF (Finset ι)) (i : ι) (hi : 0 < coordMarginal μ i) :
     PMF (Finset ι) := (condIn μ i hi).map (liftNeFinset i)
+
 theorem condInFull_def (μ : PMF (Finset ι)) (i : ι) (hi : 0 < coordMarginal μ i) :
     condInFull μ i hi = (condIn μ i hi).map (liftNeFinset i) := by rfl
+
 @[simp, grind =] theorem toReal_condInFull_apply (μ : PMF (Finset ι)) (i : ι)
     (hi : 0 < coordMarginal μ i) (S : Finset ι) :
     (condInFull μ i hi S).toReal =
@@ -678,8 +712,10 @@ theorem notMem_of_condInFull_ne_zero {μ : PMF (Finset ι)} {i : ι} {hi : 0 < c
 /-- Full-ground-set pushforward of `condOut μ i hi` on `Finset ι`. -/
 noncomputable def condOutFull (μ : PMF (Finset ι)) (i : ι) (hi : coordMarginal μ i < 1) :
     PMF (Finset ι) := (condOut μ i hi).map (liftNeFinset i)
+
 theorem condOutFull_def (μ : PMF (Finset ι)) (i : ι) (hi : coordMarginal μ i < 1) :
     condOutFull μ i hi = (condOut μ i hi).map (liftNeFinset i) := by rfl
+
 @[simp, grind =] theorem toReal_condOutFull_apply (μ : PMF (Finset ι)) (i : ι)
     (hi : coordMarginal μ i < 1) (S : Finset ι) :
     (condOutFull μ i hi S).toReal =
@@ -688,6 +724,7 @@ theorem condOutFull_def (μ : PMF (Finset ι)) (i : ι) (hi : coordMarginal μ i
   by_cases hiS : i ∉ S
   · rw [ite_eq_left hiS, ite_eq_left hiS, toReal_condOut_apply, liftNeFinset_subtype_of_notMem hiS]
   · rw [ite_eq_right hiS, ite_eq_right hiS]
+
 @[simp, grind =] theorem map_subtype_condOutFull (μ : PMF (Finset ι)) (i : ι)
     (hi : coordMarginal μ i < 1) :
     (condOutFull μ i hi).map (fun S ↦ S.subtype fun j ↦ j ≠ i) = condOut μ i hi := by
@@ -697,8 +734,10 @@ theorem condOutFull_def (μ : PMF (Finset ι)) (i : ι) (hi : coordMarginal μ i
 /-- Full-ground-set pushforward of `condSet μ A B hpos` on `Finset ι`. -/
 noncomputable def condSetFull (μ : PMF (Finset ι)) (A B : Finset ι) (hpos : 0 < eventProb μ A B) :
     PMF (Finset ι) := (condSet μ A B hpos).map (liftComplFinset (A ∪ B))
+
 theorem condSetFull_def (μ : PMF (Finset ι)) (A B : Finset ι) (hpos : 0 < eventProb μ A B) :
     condSetFull μ A B hpos = (condSet μ A B hpos).map (liftComplFinset (A ∪ B)) := by rfl
+
 @[simp, grind =] theorem map_subtype_condSetFull (μ : PMF (Finset ι)) (A B : Finset ι)
     (hpos : 0 < eventProb μ A B) :
     (condSetFull μ A B hpos).map (fun S ↦ S.subtype fun j ↦ j ∉ A ∪ B) = condSet μ A B hpos := by
@@ -1344,10 +1383,12 @@ theorem unifSingletonFinTwo_sum :
 /-- Uniform distribution on the two singletons `{{0}, {1}}` of `Fin 2`. -/
 noncomputable def unifSingletonFinTwoPMF : PMF (Finset (Fin 2)) :=
   PMF.ofFintype (fun S ↦ if S = {0} ∨ S = {1} then (2⁻¹ : ℝ≥0∞) else 0) unifSingletonFinTwo_sum
+
 theorem unifSingletonFinTwoPMF_def :
     unifSingletonFinTwoPMF = PMF.ofFintype
       (fun S : Finset (Fin 2) ↦ if S = {0} ∨ S = {1} then (2⁻¹ : ℝ≥0∞) else 0)
       unifSingletonFinTwo_sum := by rfl
+
 @[simp, grind =] theorem unifSingletonFinTwoPMF_apply (S : Finset (Fin 2)) :
     unifSingletonFinTwoPMF S = if S = {0} ∨ S = {1} then (2⁻¹ : ℝ≥0∞) else 0 := by
   rw [unifSingletonFinTwoPMF_def, PMF.ofFintype_apply]
@@ -1421,10 +1462,12 @@ theorem correlatedPairFinTwo_sum :
 `{0, 1}`. -/
 noncomputable def correlatedPairFinTwoPMF : PMF (Finset (Fin 2)) :=
   PMF.ofFintype (fun S ↦ if S = ∅ ∨ S = {0, 1} then (2⁻¹ : ℝ≥0∞) else 0) correlatedPairFinTwo_sum
+
 theorem correlatedPairFinTwoPMF_def :
     correlatedPairFinTwoPMF = PMF.ofFintype
       (fun S : Finset (Fin 2) ↦ if S = ∅ ∨ S = {0, 1} then (2⁻¹ : ℝ≥0∞) else 0)
       correlatedPairFinTwo_sum := by rfl
+
 @[simp, grind =] theorem correlatedPairFinTwoPMF_apply (S : Finset (Fin 2)) :
     correlatedPairFinTwoPMF S = if S = ∅ ∨ S = {0, 1} then (2⁻¹ : ℝ≥0∞) else 0 := by
   rw [correlatedPairFinTwoPMF_def, PMF.ofFintype_apply]

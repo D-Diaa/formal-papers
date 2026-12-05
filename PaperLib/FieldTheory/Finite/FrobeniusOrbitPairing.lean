@@ -53,8 +53,11 @@ variable {M : Type*} [CommMonoid M]
 
 /-- The `q`-power Frobenius endomorphism `x ↦ x ^ q` on a commutative monoid `M`. -/
 def frobeniusPow (q : ℕ) : M →* M := powMonoidHom q
+
 theorem frobeniusPow_def (q : ℕ) : (frobeniusPow q : M →* M) = powMonoidHom q := by rfl
+
 @[simp, grind =] theorem frobeniusPow_apply (q : ℕ) (x : M) : frobeniusPow q x = x ^ q := by rfl
+
 @[simp] theorem frobeniusPow_iterate (q k : ℕ) (x : M) : (frobeniusPow q)^[k] x = x ^ (q ^ k) := by
   induction k with
   | zero => simp
@@ -65,18 +68,23 @@ def dualFrobeniusPow (q : ℕ) : (M →* ℂ) →* (M →* ℂ) where
   toFun ξ := ξ.comp (frobeniusPow q)
   map_one' := by ext x; simp
   map_mul' _ _ := by ext x; simp
+
 theorem dualFrobeniusPow_def (q : ℕ) (ξ : M →* ℂ) :
     dualFrobeniusPow q ξ = ξ.comp (frobeniusPow q) := by rfl
+
 @[simp, grind =] theorem dualFrobeniusPow_apply (q : ℕ) (ξ : M →* ℂ) (x : M) :
     dualFrobeniusPow q ξ x = ξ (x ^ q) := by rfl
+
 /-- On complex characters `M →* ℂ`, `dualFrobeniusPow q` agrees with the pointwise `q`-th power. -/
 theorem dualFrobeniusPow_eq_pow (q : ℕ) (ξ : M →* ℂ) : dualFrobeniusPow q ξ = ξ ^ q := by
   ext x; simp [MonoidHom.pow_apply, map_pow]
+
 @[simp] theorem dualFrobeniusPow_iterate (q k : ℕ) (ξ : M →* ℂ) :
     (dualFrobeniusPow q)^[k] ξ = ξ ^ (q ^ k) := by
   induction k with
   | zero => simp
   | succ k ih => rw [Function.iterate_succ_apply', ih, dualFrobeniusPow_eq_pow, ← pow_mul, pow_succ]
+
 theorem dualFrobeniusPow_iterate_apply (q k : ℕ) (ξ : M →* ℂ) (x : M) :
     (dualFrobeniusPow q)^[k] ξ x = ξ (x ^ (q ^ k)) := by
   rw [dualFrobeniusPow_iterate, MonoidHom.pow_apply, map_pow]
@@ -102,8 +110,10 @@ theorem bijective_dualFrobeniusPow_of_pow_eq_self {q n : ℕ} (hn : 0 < n)
 
 /-- Relative Frobenius norm `x ↦ x ^ ((q ^ n - 1) / (q ^ m - 1))` on a commutative monoid `M`. -/
 def frobeniusNorm (q n m : ℕ) : M →* M := powMonoidHom ((q ^ n - 1) / (q ^ m - 1))
+
 theorem frobeniusNorm_def (q n m : ℕ) :
     (frobeniusNorm q n m : M →* M) = powMonoidHom ((q ^ n - 1) / (q ^ m - 1)) := by rfl
+
 @[simp, grind =] theorem frobeniusNorm_apply (q n m : ℕ) (x : M) :
     frobeniusNorm q n m x = x ^ ((q ^ n - 1) / (q ^ m - 1)) := by rfl
 
@@ -112,8 +122,10 @@ def dualFrobeniusNorm (q n m : ℕ) : (M →* ℂ) →* (M →* ℂ) where
   toFun ξ := ξ.comp (frobeniusNorm q n m)
   map_one' := by ext x; simp
   map_mul' _ _ := by ext x; simp
+
 theorem dualFrobeniusNorm_def (q n m : ℕ) (ξ : M →* ℂ) :
     dualFrobeniusNorm q n m ξ = ξ.comp (frobeniusNorm q n m) := by rfl
+
 @[simp, grind =] theorem dualFrobeniusNorm_apply (q n m : ℕ) (ξ : M →* ℂ) (x : M) :
     dualFrobeniusNorm q n m ξ x = ξ (frobeniusNorm q n m x) := by rfl
 
@@ -179,18 +191,23 @@ variable {M : Type*} [CommMonoid M]
 /-- The level-`n` Frobenius orbit `{x ^ (q ^ k) | 0 ≤ k < n}` of `x` in a commutative monoid `M`. -/
 noncomputable def frobeniusOrbit (q n : ℕ) (x : M) : Finset M :=
   let _ := Classical.decEq M; (Finset.range n).image (fun k ↦ x ^ (q ^ k))
+
 theorem frobeniusOrbit_def (q n : ℕ) (x : M) :
     frobeniusOrbit q n x = let _ := Classical.decEq M
       (Finset.range n).image (fun k ↦ x ^ (q ^ k)) := by rfl
+
 @[simp, grind =] theorem mem_frobeniusOrbit {q n : ℕ} {x y : M} :
     y ∈ frobeniusOrbit q n x ↔ ∃ k < n, x ^ (q ^ k) = y := by classical simp [frobeniusOrbit]
+
 theorem self_mem_frobeniusOrbit {q n : ℕ} (hn : 0 < n) (x : M) : x ∈ frobeniusOrbit q n x :=
   mem_frobeniusOrbit.mpr ⟨0, hn, by simp⟩
 
 /-- The cardinality `|(frobeniusOrbit q n x)|`, called the Frobenius orbit degree of `x`. -/
 noncomputable def frobeniusOrbitDeg (q n : ℕ) (x : M) : ℕ := (frobeniusOrbit q n x).card
+
 theorem frobeniusOrbitDeg_def (q n : ℕ) (x : M) :
     frobeniusOrbitDeg q n x = (frobeniusOrbit q n x).card := by rfl
+
 /-- For `0 < n`, every element has positive Frobenius orbit degree. -/
 theorem frobeniusOrbitDeg_pos {q n : ℕ} (hn : 0 < n) (x : M) : 0 < frobeniusOrbitDeg q n x :=
   Finset.card_pos.mpr ⟨x, self_mem_frobeniusOrbit hn x⟩
@@ -243,10 +260,12 @@ private lemma frobenius_period_spec {q n : ℕ} (hn : 0 < n) {x : M} (hx : x ^ (
 /-- If `0 < n` and `x ^ (q ^ n) = x`, then `frobeniusOrbitDeg q n x ∣ n`. -/
 theorem frobeniusOrbitDeg_dvd {q n : ℕ} (hn : 0 < n) {x : M} (hx : x ^ (q ^ n) = x) :
     frobeniusOrbitDeg q n x ∣ n := (frobenius_period_spec hn hx).2.1
+
 /-- Periodicity characterization: `x ^ (q ^ k) = x ↔ frobeniusOrbitDeg q n x ∣ k`. -/
 theorem pow_pow_eq_self_iff_frobeniusOrbitDeg_dvd {q n : ℕ} (hn : 0 < n) {x : M}
     (hx : x ^ (q ^ n) = x) (k : ℕ) : x ^ (q ^ k) = x ↔ frobeniusOrbitDeg q n x ∣ k :=
   (frobenius_period_spec hn hx).2.2.1 k
+
 /-- Every element in the level-`n` Frobenius orbit of a `q ^ n`-fixed element is `q ^ n`-fixed. -/
 theorem pow_pow_eq_self_of_mem_frobeniusOrbit {q n : ℕ} {x y : M}
     (hx : x ^ (q ^ n) = x) (hy : y ∈ frobeniusOrbit q n x) : y ^ (q ^ n) = y := by
@@ -304,15 +323,19 @@ theorem sum_range_pow_pow_eq_nsmul_sum_frobeniusOrbit {A : Type*} [AddCommMonoid
 /-- Level-`n` dual Frobenius orbit `{(dualFrobeniusPow q)^[k] ξ | 0 ≤ k < n}` of `ξ : M →* ℂ`. -/
 noncomputable def dualFrobeniusOrbit (q n : ℕ) (ξ : M →* ℂ) : Finset (M →* ℂ) :=
   let _ := Classical.decEq (M →* ℂ); (Finset.range n).image (fun k ↦ (dualFrobeniusPow q)^[k] ξ)
+
 theorem dualFrobeniusOrbit_def (q n : ℕ) (ξ : M →* ℂ) :
     dualFrobeniusOrbit q n ξ = let _ := Classical.decEq (M →* ℂ)
       (Finset.range n).image (fun k ↦ (dualFrobeniusPow q)^[k] ξ) := by rfl
+
 theorem dualFrobeniusOrbit_eq_frobeniusOrbit (q n : ℕ) (ξ : M →* ℂ) :
     dualFrobeniusOrbit q n ξ = frobeniusOrbit q n ξ := by
   classical ext η; simp [dualFrobeniusOrbit, frobeniusOrbit, dualFrobeniusPow_iterate]
+
 @[simp, grind =] theorem mem_dualFrobeniusOrbit {q n : ℕ} {ξ η : M →* ℂ} :
     η ∈ dualFrobeniusOrbit q n ξ ↔ ∃ k < n, (dualFrobeniusPow q)^[k] ξ = η := by
   classical simp [dualFrobeniusOrbit]
+
 theorem self_mem_dualFrobeniusOrbit {q n : ℕ} (hn : 0 < n) (ξ : M →* ℂ) :
     ξ ∈ dualFrobeniusOrbit q n ξ :=
   dualFrobeniusOrbit_eq_frobeniusOrbit q n ξ ▸ self_mem_frobeniusOrbit hn ξ
@@ -320,18 +343,23 @@ theorem self_mem_dualFrobeniusOrbit {q n : ℕ} (hn : 0 < n) (ξ : M →* ℂ) :
 /-- The cardinality `|(dualFrobeniusOrbit q n ξ)|`, called the dual Frobenius orbit degree. -/
 noncomputable def dualFrobeniusOrbitDeg (q n : ℕ) (ξ : M →* ℂ) : ℕ :=
   (dualFrobeniusOrbit q n ξ).card
+
 theorem dualFrobeniusOrbitDeg_def (q n : ℕ) (ξ : M →* ℂ) :
     dualFrobeniusOrbitDeg q n ξ = (dualFrobeniusOrbit q n ξ).card := by rfl
+
 theorem dualFrobeniusOrbitDeg_eq_frobeniusOrbitDeg (q n : ℕ) (ξ : M →* ℂ) :
     dualFrobeniusOrbitDeg q n ξ = frobeniusOrbitDeg q n ξ := by
   rw [dualFrobeniusOrbitDeg_def, frobeniusOrbitDeg_def, dualFrobeniusOrbit_eq_frobeniusOrbit]
+
 theorem dualFrobeniusOrbitDeg_pos {q n : ℕ} (hn : 0 < n) (ξ : M →* ℂ) :
     0 < dualFrobeniusOrbitDeg q n ξ :=
   dualFrobeniusOrbitDeg_eq_frobeniusOrbitDeg q n ξ ▸ frobeniusOrbitDeg_pos hn ξ
+
 theorem dualFrobeniusOrbitDeg_dvd {q n : ℕ} (hn : 0 < n) {ξ : M →* ℂ}
     (hξ : (dualFrobeniusPow q)^[n] ξ = ξ) : dualFrobeniusOrbitDeg q n ξ ∣ n :=
   dualFrobeniusOrbitDeg_eq_frobeniusOrbitDeg q n ξ ▸
     frobeniusOrbitDeg_dvd hn (dualFrobeniusPow_iterate q n ξ ▸ hξ)
+
 theorem dualFrobeniusOrbit_eq_of_mem {q n : ℕ} (hn : 0 < n) {ξ η : M →* ℂ}
     (hξ : (dualFrobeniusPow q)^[n] ξ = ξ) (hη : η ∈ dualFrobeniusOrbit q n ξ) :
     dualFrobeniusOrbit q n η = dualFrobeniusOrbit q n ξ := by
@@ -394,8 +422,10 @@ theorem frobeniusOrbitDeg_units_eq_natDegree_minpoly {K E : Type*} [Field K] [Fi
 distinct from `X`. -/
 def IsFrobeniusOrbitPoly (K : Type*) [Field K] (f : K[X]) : Prop :=
   f.Monic ∧ Irreducible f ∧ f ≠ X
+
 @[simp, grind =] theorem isFrobeniusOrbitPoly_iff {K : Type*} [Field K] {f : K[X]} :
     IsFrobeniusOrbitPoly K f ↔ f.Monic ∧ Irreducible f ∧ f ≠ X := Iff.rfl
+
 theorem IsFrobeniusOrbitPoly.natDegree_pos {K : Type*} [Field K] {f : K[X]}
     (hf : IsFrobeniusOrbitPoly K f) : 0 < f.natDegree := hf.2.1.natDegree_pos
 
@@ -413,10 +443,12 @@ theorem isFrobeniusOrbitPoly_iff_eval_zero_ne_zero {K : Type*} [Field K] {f : K[
 theorem IsFrobeniusOrbitPoly.eval_zero_ne_zero {K : Type*} [Field K] {f : K[X]}
     (hf : IsFrobeniusOrbitPoly K f) : f.eval 0 ≠ 0 :=
   (isFrobeniusOrbitPoly_iff_eval_zero_ne_zero.mp hf).2.2
+
 /-- Non-vacuity witness: `X - 1` is a Frobenius orbit polynomial over every field `K`. -/
 theorem isFrobeniusOrbitPoly_X_sub_one (K : Type*) [Field K] : IsFrobeniusOrbitPoly K (X - 1) := by
   refine ⟨monic_X_sub_C 1, by simpa using irreducible_X_sub_C (1 : K), fun h ↦ ?_⟩
   have h0 := congrArg (eval (1 : K)) h; simp at h0
+
 /-- Non-tautology witness: `X` is not a Frobenius orbit polynomial. -/
 theorem not_isFrobeniusOrbitPoly_X (K : Type*) [Field K] : ¬ IsFrobeniusOrbitPoly K X := by
   simp [IsFrobeniusOrbitPoly]
@@ -436,16 +468,19 @@ noncomputable def frobeniusOrbitPairing (q n : ℕ) (ξ : M →* ℂ) (x : M) : 
   if 0 < n ∧ (dualFrobeniusPow q)^[n] ξ = ξ ∧ x ^ (q ^ n) = x then
     (dualFrobeniusOrbitDeg q n ξ : ℂ)⁻¹ * ∑ η ∈ dualFrobeniusOrbit q n ξ, η x
   else 0
+
 theorem frobeniusOrbitPairing_def (q n : ℕ) (ξ : M →* ℂ) (x : M) :
     frobeniusOrbitPairing q n ξ x = let _ := Classical.propDecidable
       if 0 < n ∧ (dualFrobeniusPow q)^[n] ξ = ξ ∧ x ^ (q ^ n) = x then
         (dualFrobeniusOrbitDeg q n ξ : ℂ)⁻¹ * ∑ η ∈ dualFrobeniusOrbit q n ξ, η x
       else 0 := by rfl
+
 theorem frobeniusOrbitPairing_of_valid {q n : ℕ} (hn : 0 < n) {ξ : M →* ℂ}
     (hξ : (dualFrobeniusPow q)^[n] ξ = ξ) {x : M} (hx : x ^ (q ^ n) = x) :
     frobeniusOrbitPairing q n ξ x =
       (dualFrobeniusOrbitDeg q n ξ : ℂ)⁻¹ * ∑ η ∈ dualFrobeniusOrbit q n ξ, η x := by
   rw [frobeniusOrbitPairing_def, ite_eq_left ⟨hn, hξ, hx⟩]
+
 theorem frobeniusOrbitPairing_of_not_valid {q n : ℕ} {ξ : M →* ℂ} {x : M}
     (h : ¬ (0 < n ∧ (dualFrobeniusPow q)^[n] ξ = ξ ∧ x ^ (q ^ n) = x)) :
     frobeniusOrbitPairing q n ξ x = 0 := by
@@ -549,8 +584,10 @@ def mulCharEquivAddChar (M : Type*) [CommMonoid M] : (M →* ℂ) ≃* AddChar (
   left_inv _ := by ext; rfl
   right_inv _ := by ext; rfl
   map_mul' _ _ := by ext; rfl
+
 @[simp, grind =] theorem mulCharEquivAddChar_apply {M : Type*} [CommMonoid M] (ξ : M →* ℂ)
     (a : Additive M) : mulCharEquivAddChar M ξ a = ξ (Additive.toMul a) := by rfl
+
 @[simp, grind =] theorem mulCharEquivAddChar_symm_apply {M : Type*} [CommMonoid M]
     (ψ : AddChar (Additive M) ℂ) (x : M) :
     (mulCharEquivAddChar M).symm ψ x = ψ (Additive.ofMul x) := by rfl
@@ -559,6 +596,7 @@ def mulCharEquivAddChar (M : Type*) [CommMonoid M] : (M →* ℂ) ≃* AddChar (
 noncomputable instance instFintypeMonoidHomComplex (M : Type*) [CommGroup M] [Finite M] :
     Fintype (M →* ℂ) :=
   Fintype.ofEquiv (AddChar (Additive M) ℂ) (mulCharEquivAddChar M).symm.toEquiv
+
 @[simp] theorem card_monoidHom_complex (M : Type*) [CommGroup M] [Fintype M] :
     Fintype.card (M →* ℂ) = Fintype.card M := by
   rw [Fintype.card_congr (mulCharEquivAddChar M).toEquiv, AddChar.card_eq, Fintype.card_additive]
@@ -614,9 +652,11 @@ variable {M V : Type*} [CommGroup M] [Fintype M] [AddCommMonoid V] [Module ℂ V
 in a complex module `V`. -/
 noncomputable def frobeniusFourier (N : ℕ) (pHat : (M →* ℂ) → V) (x : M) : V :=
   (((-1 : ℂ) ^ (N - 1)) / (Fintype.card M : ℂ)) • ∑ ξ : M →* ℂ, star (ξ x) • pHat ξ
+
 theorem frobeniusFourier_def (N : ℕ) (pHat : (M →* ℂ) → V) :
     frobeniusFourier N pHat = fun x : M ↦
       (((-1 : ℂ) ^ (N - 1)) / (Fintype.card M : ℂ)) • ∑ ξ : M →* ℂ, star (ξ x) • pHat ξ := by rfl
+
 @[simp, grind =] theorem frobeniusFourier_apply (N : ℕ) (pHat : (M →* ℂ) → V) (x : M) :
     frobeniusFourier N pHat x =
       (((-1 : ℂ) ^ (N - 1)) / (Fintype.card M : ℂ)) • ∑ ξ : M →* ℂ, star (ξ x) • pHat ξ := by rfl
@@ -808,9 +848,11 @@ noncomputable def frobeniusOrbitEquivDual {M : Type*} [CommMonoid M] (e : M ≃*
     exact ⟨e.symm ξ, by rw [ht, ← h1]; ext x; simp⟩⟩
   left_inv s := by ext x; simp
   right_inv t := by ext ξ; simp
+
 @[simp] theorem frobeniusOrbitEquivDual_apply {M : Type*} [CommMonoid M] (e : M ≃* (M →* ℂ))
     (q n : ℕ) (s : {s : Finset M // ∃ x, s = frobeniusOrbit q n x}) :
     (frobeniusOrbitEquivDual e q n s).1 = s.1.map e.toEquiv.toEmbedding := by rfl
+
 theorem card_frobeniusOrbitEquivDual {M : Type*} [CommMonoid M] (e : M ≃* (M →* ℂ))
     (q n : ℕ) (s : {s : Finset M // ∃ x, s = frobeniusOrbit q n x}) :
     (frobeniusOrbitEquivDual e q n s).1.card = s.1.card := by simp [frobeniusOrbitEquivDual]

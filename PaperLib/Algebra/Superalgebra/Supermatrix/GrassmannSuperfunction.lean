@@ -61,27 +61,38 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {K : ℕ}
 namespace SchwartzSuperfunction
 
 noncomputable instance : Zero (SchwartzSuperfunction E K) := ⟨⟨0⟩⟩
+
 noncomputable instance : Inhabited (SchwartzSuperfunction E K) := ⟨0⟩
+
 noncomputable instance : Add (SchwartzSuperfunction E K) :=
   ⟨fun F G ↦ ⟨fun S ↦ F.coeff S + G.coeff S⟩⟩
+
 noncomputable instance : Neg (SchwartzSuperfunction E K) := ⟨fun F ↦ ⟨fun S ↦ -F.coeff S⟩⟩
+
 noncomputable instance : Sub (SchwartzSuperfunction E K) :=
   ⟨fun F G ↦ ⟨fun S ↦ F.coeff S - G.coeff S⟩⟩
+
 noncomputable instance : SMul ℕ (SchwartzSuperfunction E K) :=
   ⟨fun n F ↦ ⟨fun S ↦ n • F.coeff S⟩⟩
+
 noncomputable instance : SMul ℤ (SchwartzSuperfunction E K) :=
   ⟨fun z F ↦ ⟨fun S ↦ z • F.coeff S⟩⟩
+
 noncomputable instance : SMul ℂ (SchwartzSuperfunction E K) :=
   ⟨fun c F ↦ ⟨fun S ↦ c • F.coeff S⟩⟩
 
 @[simp] theorem zero_coeff (S : Finset (Fin (2 * K))) :
     (0 : SchwartzSuperfunction E K).coeff S = 0 := rfl
+
 @[simp] theorem add_coeff (F G : SchwartzSuperfunction E K) (S : Finset (Fin (2 * K))) :
     (F + G).coeff S = F.coeff S + G.coeff S := rfl
+
 @[simp] theorem neg_coeff (F : SchwartzSuperfunction E K) (S : Finset (Fin (2 * K))) :
     (-F).coeff S = -F.coeff S := rfl
+
 @[simp] theorem sub_coeff (F G : SchwartzSuperfunction E K) (S : Finset (Fin (2 * K))) :
     (F - G).coeff S = F.coeff S - G.coeff S := rfl
+
 @[simp] theorem smul_coeff (c : ℂ) (F : SchwartzSuperfunction E K) (S : Finset (Fin (2 * K))) :
     (c • F).coeff S = c • F.coeff S := rfl
 
@@ -145,12 +156,16 @@ theorem ext_eval {F G : SchwartzSuperfunction E K} (h : ∀ x : E, F.eval x = G.
     F = G := eval_injective (funext h)
 
 @[simp] theorem eval_zero (x : E) : (0 : SchwartzSuperfunction E K).eval x = 0 := by simp [eval_def]
+
 @[simp] theorem eval_add (F G : SchwartzSuperfunction E K) (x : E) :
     (F + G).eval x = F.eval x + G.eval x := by simp [eval_def, add_smul, Finset.sum_add_distrib]
+
 @[simp] theorem eval_neg (F : SchwartzSuperfunction E K) (x : E) :
     (-F).eval x = -F.eval x := by simp [eval_def]
+
 @[simp] theorem eval_sub (F G : SchwartzSuperfunction E K) (x : E) :
     (F - G).eval x = F.eval x - G.eval x := by simp [eval_def, sub_smul, Finset.sum_sub_distrib]
+
 @[simp] theorem eval_smul (c : ℂ) (F : SchwartzSuperfunction E K) (x : E) :
     (c • F).eval x = c • F.eval x := by simp [eval_def, mul_smul, Finset.smul_sum]
 
@@ -223,19 +238,25 @@ theorem eval_mulGrassmannRight (F : SchwartzSuperfunction E K)
 
 @[simp] theorem zero_mulGrassmannRight (ω : ComplexGrassmannAlgebra K) :
     (0 : SchwartzSuperfunction E K).mulGrassmannRight ω = 0 := ext_eval fun _ ↦ by simp
+
 @[simp] theorem mulGrassmannRight_zero (F : SchwartzSuperfunction E K) :
     F.mulGrassmannRight 0 = 0 := ext_eval fun _ ↦ by simp
+
 @[simp] theorem mulGrassmannRight_one (F : SchwartzSuperfunction E K) :
     F.mulGrassmannRight 1 = F := ext_eval fun _ ↦ by simp
+
 theorem mulGrassmannRight_add (F G : SchwartzSuperfunction E K) (ω : ComplexGrassmannAlgebra K) :
     (F + G).mulGrassmannRight ω = F.mulGrassmannRight ω + G.mulGrassmannRight ω :=
   ext_eval fun _ ↦ by simp [_root_.add_mul]
+
 theorem smul_mulGrassmannRight (c : ℂ) (F : SchwartzSuperfunction E K)
     (ω : ComplexGrassmannAlgebra K) :
     (c • F).mulGrassmannRight ω = c • F.mulGrassmannRight ω := ext_eval fun _ ↦ by simp
+
 theorem mulGrassmannRight_mul (F : SchwartzSuperfunction E K) (ω₁ ω₂ : ComplexGrassmannAlgebra K) :
     (F.mulGrassmannRight ω₁).mulGrassmannRight ω₂ = F.mulGrassmannRight (ω₁ * ω₂) :=
   ext_eval fun _ ↦ by simp [_root_.mul_assoc]
+
 theorem sum_mulGrassmannRight {ι : Type*} (s : Finset ι)
     (F : ι → SchwartzSuperfunction E K) (ω : ComplexGrassmannAlgebra K) :
     (∑ i ∈ s, F i).mulGrassmannRight ω = ∑ i ∈ s, (F i).mulGrassmannRight ω :=
@@ -267,24 +288,33 @@ theorem eval_mul (F G : SchwartzSuperfunction E K) (x : E) :
 
 theorem mul_assoc (F G H : SchwartzSuperfunction E K) :
     (F.mul G).mul H = F.mul (G.mul H) := ext_eval fun _ ↦ by simp [_root_.mul_assoc]
+
 @[simp] theorem zero_mul (F : SchwartzSuperfunction E K) :
     (0 : SchwartzSuperfunction E K).mul F = 0 := ext_eval fun _ ↦ by simp
+
 @[simp] theorem mul_zero (F : SchwartzSuperfunction E K) :
     F.mul 0 = 0 := ext_eval fun _ ↦ by simp
+
 theorem add_mul (F₁ F₂ G : SchwartzSuperfunction E K) :
     (F₁ + F₂).mul G = F₁.mul G + F₂.mul G := ext_eval fun _ ↦ by simp [_root_.add_mul]
+
 theorem mul_add (F G₁ G₂ : SchwartzSuperfunction E K) :
     F.mul (G₁ + G₂) = F.mul G₁ + F.mul G₂ := ext_eval fun _ ↦ by simp [_root_.mul_add]
+
 theorem smul_mul_assoc (c : ℂ) (F G : SchwartzSuperfunction E K) :
     (c • F).mul G = c • (F.mul G) := ext_eval fun _ ↦ by simp
+
 theorem mul_smul_comm (c : ℂ) (F G : SchwartzSuperfunction E K) :
     F.mul (c • G) = c • (F.mul G) := ext_eval fun _ ↦ by simp
+
 theorem sum_mul {ι : Type*} (s : Finset ι) (F : ι → SchwartzSuperfunction E K)
     (G : SchwartzSuperfunction E K) :
     (∑ i ∈ s, F i).mul G = ∑ i ∈ s, (F i).mul G := ext_eval fun _ ↦ by simp [Finset.sum_mul]
+
 theorem mul_sum {ι : Type*} (F : SchwartzSuperfunction E K) (s : Finset ι)
     (G : ι → SchwartzSuperfunction E K) :
     F.mul (∑ i ∈ s, G i) = ∑ i ∈ s, F.mul (G i) := ext_eval fun _ ↦ by simp [Finset.mul_sum]
+
 theorem mul_mulGrassmannRight (F G : SchwartzSuperfunction E K) (ω : ComplexGrassmannAlgebra K) :
     F.mul (G.mulGrassmannRight ω) = (F.mul G).mulGrassmannRight ω :=
   ext_eval fun _ ↦ by simp [_root_.mul_assoc]
@@ -321,11 +351,14 @@ noncomputable def lineDerivOp (v : E) (F : SchwartzSuperfunction E K) :
 @[simp] theorem lineDerivOp_coeff (v : E) (F : SchwartzSuperfunction E K)
     (S : Finset (Fin (2 * K))) :
     (F.lineDerivOp v).coeff S = ∂_{v} (F.coeff S) := by rw [lineDerivOp]
+
 @[simp] theorem lineDerivOp_zero (v : E) :
     (0 : SchwartzSuperfunction E K).lineDerivOp v = 0 := by ext S : 2; simp
+
 theorem lineDerivOp_add (v : E) (F G : SchwartzSuperfunction E K) :
     (F + G).lineDerivOp v = F.lineDerivOp v + G.lineDerivOp v := by
   ext S : 2; simp [LineDeriv.lineDerivOp_add]
+
 theorem lineDerivOp_smul (v : E) (c : ℂ) (F : SchwartzSuperfunction E K) :
     (c • F).lineDerivOp v = c • F.lineDerivOp v := by
   ext S : 2; simp [LineDeriv.lineDerivOp_smul]
@@ -458,8 +491,10 @@ noncomputable def compSubConst (a : E) (F : SchwartzSuperfunction E K) :
     (S : Finset (Fin (2 * K))) :
     (F.compSubConst a).coeff S = SchwartzMap.compSubConstCLM ℂ a (F.coeff S) := by
   rw [compSubConst]
+
 @[simp] theorem eval_compSubConst (a : E) (F : SchwartzSuperfunction E K) (x : E) :
     (F.compSubConst a).eval x = F.eval (x - a) := by simp [eval_def]
+
 @[simp] theorem compSubConst_zero (F : SchwartzSuperfunction E K) :
     F.compSubConst 0 = F := by ext S : 2; simp
 
@@ -574,17 +609,22 @@ theorem isOdd_iff_eval_mem_one (F : SchwartzSuperfunction E K) :
     coeff_eq_zero_of_eval_mem_grading F 1 hodd (by rw [even_natCast_zmod_two hS]; decide)⟩
 
 theorem isEven_zero : (0 : SchwartzSuperfunction E K).IsEven := fun _ _ ↦ rfl
+
 theorem isEven_add {F G : SchwartzSuperfunction E K} (hF : F.IsEven) (hG : G.IsEven) :
     (F + G).IsEven := fun S hS ↦ by simp [hF S hS, hG S hS]
+
 theorem isEven_smul (c : ℂ) {F : SchwartzSuperfunction E K} (hF : F.IsEven) :
     (c • F).IsEven := fun S hS ↦ by simp [hF S hS]
+
 theorem isEven_mul {F G : SchwartzSuperfunction E K} (hF : F.IsEven) (hG : G.IsEven) :
     (F.mul G).IsEven := (isEven_iff_eval_mem_zero _).mpr fun x ↦ by
   rw [eval_mul]; simpa using SetLike.mul_mem_graded (eval_mem_zero_of_isEven hF x)
     (eval_mem_zero_of_isEven hG x)
+
 theorem isEven_pure (f : 𝓢(E, ℂ)) {ω : ComplexGrassmannAlgebra K}
     (hω : ω ∈ grassmannGrading K 0) : (pure f ω).IsEven := (isEven_iff_eval_mem_zero _).mpr
   fun x ↦ by rw [eval_pure]; exact Submodule.smul_mem _ _ hω
+
 theorem isEven_lineDerivOp (v : E) {F : SchwartzSuperfunction E K} (hF : F.IsEven) :
     (F.lineDerivOp v).IsEven := fun S hS ↦ by rw [lineDerivOp_coeff, hF S hS]; simp
 
@@ -630,12 +670,15 @@ theorem berezinLebesgueIntegral_eq_topCoordIntegral (μ : Measure E)
 @[simp] theorem berezinLebesgueIntegral_zero (μ : Measure E) :
     berezinLebesgueIntegral μ (0 : SchwartzSuperfunction E K) = 0 := by
   simp [berezinLebesgueIntegral_def]
+
 theorem berezinLebesgueIntegral_neg (μ : Measure E) (F : SchwartzSuperfunction E K) :
     berezinLebesgueIntegral μ (-F) = -berezinLebesgueIntegral μ F := by
   simp [berezinLebesgueIntegral_def, integral_neg]
+
 theorem berezinLebesgueIntegral_smul (μ : Measure E) (c : ℂ) (F : SchwartzSuperfunction E K) :
     berezinLebesgueIntegral μ (c • F) = c * berezinLebesgueIntegral μ F := by
   simp [berezinLebesgueIntegral_def, integral_const_mul]
+
 theorem berezinLebesgueIntegral_pure (μ : Measure E) (f : 𝓢(E, ℂ))
     (ω : ComplexGrassmannAlgebra K) :
     berezinLebesgueIntegral μ (SchwartzSuperfunction.pure f ω) =

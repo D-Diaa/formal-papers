@@ -57,16 +57,19 @@ variable {n : ℕ} {K : Type*} [Field K]
 
 /-- The single-root Gindikin–Karpelevich `c`-factor `(1 - q⁻¹ x / y) / (1 - x / y)`. -/
 @[expose] def gkRootFactor (qInv x y : K) : K := (1 - qInv * x / y) / (1 - x / y)
+
 theorem gkRootFactor_eq_div_sub (qInv : K) {x y : K} (hxy : x ≠ y) (hy : y ≠ 0) :
     gkRootFactor qInv x y = (y - qInv * x) / (y - x) := by
   unfold gkRootFactor
   have hyx : y - x ≠ 0 := sub_ne_zero.mpr (Ne.symm hxy)
   have h1 : 1 - x / y ≠ 0 := fun h0 => hxy ((div_eq_one_iff_eq hy).mp (sub_eq_zero.mp h0).symm)
   field_simp [hy, hyx, h1]
+
 theorem gkRootFactor_mul_symm (qInv : K) {x y : K} (_hx : x ≠ 0) (_hy : y ≠ 0) (_hxy : x ≠ y) :
     gkRootFactor qInv x y * gkRootFactor qInv y x =
       ((1 - qInv * x / y) * (1 - qInv * y / x)) / ((1 - x / y) * (1 - y / x)) :=
   div_mul_div_comm _ _ _ _
+
 theorem gkRootFactor_mul_symm_regular (qInv : K) {x y : K} (hx : x ≠ 0) (hy : y ≠ 0)
     (hxy : x ≠ y) : gkRootFactor qInv x y * gkRootFactor qInv y x =
       ((y - qInv * x) * (x - qInv * y)) / ((y - x) * (x - y)) := by
@@ -76,8 +79,10 @@ theorem gkRootFactor_mul_symm_regular (qInv : K) {x y : K} (hx : x ≠ 0) (hy : 
 /-- The inversion set `{(i, j) | i < j ∧ w j < w i}` of `w ∈ Perm (Fin n)`. -/
 @[expose] def permInversions (w : Equiv.Perm (Fin n)) : Finset (Fin n × Fin n) :=
   Finset.univ.filter fun p => p.1 < p.2 ∧ w p.2 < w p.1
+
 @[simp] theorem mem_permInversions {w : Equiv.Perm (Fin n)} {p : Fin n × Fin n} :
     p ∈ permInversions w ↔ p.1 < p.2 ∧ w p.2 < w p.1 := by simp [permInversions]
+
 @[simp] theorem permInversions_one (n : ℕ) : permInversions (1 : Equiv.Perm (Fin n)) = ∅ := by
   ext ⟨a, b⟩
   simp only [mem_permInversions, Equiv.Perm.coe_one, id_eq, Finset.notMem_empty, iff_false, not_and]
@@ -85,22 +90,28 @@ theorem gkRootFactor_mul_symm_regular (qInv : K) {x y : K} (hx : x ≠ 0) (hy : 
 
 /-- The `i`-th adjacent simple reflection `s_i = swap i.castSucc i.succ` in `Perm (Fin (n + 1))`. -/
 @[expose] def simpleSwap (i : Fin n) : Equiv.Perm (Fin (n + 1)) := Equiv.swap i.castSucc i.succ
+
 @[simp] theorem simpleSwap_mul_self (i : Fin n) : simpleSwap i * simpleSwap i = 1 := by
   ext x
   simp [simpleSwap]
+
 @[simp] theorem symm_simpleSwap (i : Fin n) : (simpleSwap i).symm = simpleSwap i :=
   Equiv.symm_swap _ _
 
 /-- Left Weyl group action `(w • v) j = v (w⁻¹ j)` on `Fin n`-tuples. -/
 @[expose] def weylAct {α : Type*} (w : Equiv.Perm (Fin n)) (v : Fin n → α) : Fin n → α :=
   fun j => v (w.symm j)
+
 @[simp] theorem weylAct_apply {α : Type*} (w : Equiv.Perm (Fin n)) (v : Fin n → α) (j : Fin n) :
     weylAct w v j = v (w.symm j) := rfl
+
 @[simp] theorem weylAct_one {α : Type*} (v : Fin n → α) :
     weylAct (1 : Equiv.Perm (Fin n)) v = v := rfl
+
 theorem weylAct_mul {α : Type*} (u w : Equiv.Perm (Fin n)) (v : Fin n → α) :
     weylAct (u * w) v = weylAct u (weylAct w v) :=
   funext fun _ => by simp [weylAct, Equiv.Perm.mul_def]
+
 /-- Scoped `MulAction` instance for the left Weyl action on `Fin n → α`. -/
 scoped instance instMulActionWeylAct {α : Type*} :
     MulAction (Equiv.Perm (Fin n)) (Fin n → α) where
@@ -111,9 +122,11 @@ scoped instance instMulActionWeylAct {α : Type*} :
 /-- Gindikin–Karpelevich intertwining factor `∏_{(i, j) ∈ Inv(w)} gkRootFactor qInv (α i) (α j)`. -/
 @[expose] def gkIntertwiningFactor (qInv : K) (alpha : Fin n → K) (w : Equiv.Perm (Fin n)) : K :=
   ∏ p ∈ permInversions w, gkRootFactor qInv (alpha p.1) (alpha p.2)
+
 @[simp] theorem gkIntertwiningFactor_one (qInv : K) (alpha : Fin n → K) :
     gkIntertwiningFactor qInv alpha 1 = 1 := by
   rw [gkIntertwiningFactor, permInversions_one, Finset.prod_empty]
+
 private theorem simpleSwap_lt_of_ne (i : Fin n) {a b : Fin (n + 1)} (hab : a < b)
     (hne : (a, b) ≠ (i.castSucc, i.succ)) : simpleSwap i a < simpleSwap i b := by
   unfold simpleSwap
@@ -139,6 +152,7 @@ private theorem simpleSwap_lt_of_ne (i : Fin n) {a b : Fin (n + 1)} (hab : a < b
           rw [Equiv.swap_apply_right, Fin.lt_def]
           omega
         · rwa [Equiv.swap_apply_of_ne_of_ne hb0 hb1]
+
 @[simp] theorem permInversions_simpleSwap (i : Fin n) :
     permInversions (simpleSwap i) = {(i.castSucc, i.succ)} := by
   ext ⟨a, b⟩
@@ -148,14 +162,17 @@ private theorem simpleSwap_lt_of_ne (i : Fin n) {a b : Fin (n + 1)} (hab : a < b
     exact lt_asymm hinv (simpleSwap_lt_of_ne i hab hne)
   · cases hpair
     simp [simpleSwap]
+
 @[simp] theorem gkIntertwiningFactor_simpleSwap (qInv : K) (alpha : Fin (n + 1) → K) (i : Fin n) :
     gkIntertwiningFactor qInv alpha (simpleSwap i) =
       gkRootFactor qInv (alpha i.castSucc) (alpha i.succ) := by
   rw [gkIntertwiningFactor, permInversions_simpleSwap, Finset.prod_singleton]
+
 theorem permInversions_revPerm (n : ℕ) : permInversions (Fin.revPerm : Equiv.Perm (Fin n)) =
     Finset.univ.filter fun p : Fin n × Fin n => p.1 < p.2 := by
   ext ⟨a, b⟩
   simp [permInversions]
+
 theorem gkIntertwiningFactor_revPerm (qInv : K) (alpha : Fin n → K) :
     gkIntertwiningFactor qInv alpha Fin.revPerm =
       ∏ p ∈ Finset.univ.filter (fun p : Fin n × Fin n => p.1 < p.2),
@@ -186,6 +203,7 @@ theorem permInversions_mul_simpleSwap (w : Equiv.Perm (Fin (n + 1))) (i : Fin n)
         exact lt_asymm hw hcd.2
       exact ⟨simpleSwap_lt_of_ne i hcd.1 hne,
         by simpa [simpleSwap, Equiv.Perm.mul_apply] using hcd.2⟩
+
 private theorem pair_notMem_map_permInversions_simpleSwap (w : Equiv.Perm (Fin (n + 1)))
     (i : Fin n) : (i.castSucc, i.succ) ∉ (permInversions w).map
       (Equiv.prodCongr (simpleSwap i) (simpleSwap i)).toEmbedding := by
@@ -199,6 +217,7 @@ private theorem pair_notMem_map_permInversions_simpleSwap (w : Equiv.Perm (Fin (
   have hlt : c < d := (mem_permInversions.mp hcd).1
   rw [hc, hd] at hlt
   exact lt_asymm Fin.castSucc_lt_succ hlt
+
 theorem card_permInversions_mul_simpleSwap (w : Equiv.Perm (Fin (n + 1))) (i : Fin n)
     (hw : w i.castSucc < w i.succ) :
     (permInversions (w * simpleSwap i)).card = (permInversions w).card + 1 := by
@@ -216,6 +235,7 @@ theorem gkIntertwiningFactor_mul_simpleSwap (qInv : K) (alpha : Fin (n + 1) → 
     Finset.prod_insert (pair_notMem_map_permInversions_simpleSwap w i), Finset.prod_map,
     gkIntertwiningFactor_simpleSwap, gkIntertwiningFactor, mul_comm]
   congr 1
+
 theorem gkIntertwiningFactor_simpleSwap_descent (qInv : K) (alpha : Fin (n + 1) → K)
     (w : Equiv.Perm (Fin (n + 1))) (i : Fin n) (hw : w i.succ < w i.castSucc) :
     gkIntertwiningFactor qInv (weylAct (simpleSwap i) alpha) (simpleSwap i) *
@@ -229,6 +249,7 @@ theorem gkIntertwiningFactor_simpleSwap_descent (qInv : K) (alpha : Fin (n + 1) 
   rw [show (w * simpleSwap i) * simpleSwap i = w by simp [mul_assoc]] at hdesc
   rw [hdesc]
   ring
+
 theorem gkIntertwiningFactor_concrete_rat :
     gkIntertwiningFactor (1 / 3 : ℚ) ![2, 4, 8] (simpleSwap (0 : Fin 2)) = 5 / 3 ∧
       gkIntertwiningFactor (1 / 3 : ℚ) ![2, 4, 8] (simpleSwap (1 : Fin 2)) = 5 / 3 ∧
@@ -249,6 +270,7 @@ theorem gkIntertwiningFactor_concrete_rat :
   simp only [weylAct_apply, symm_simpleSwap]
   change ((1 - 1 / 3 * (2 : ℚ) / 8) / (1 - 2 / 8)) * (5 / 3) = 55 / 27
   norm_num
+
 theorem gkIntertwiningFactor_concrete_complex :
     gkIntertwiningFactor (1 / 5 : ℂ) ![Complex.I, -Complex.I] (simpleSwap (0 : Fin 1)) = 3 / 5 ∧
       gkRootFactor (1 / 5 : ℂ) Complex.I (-Complex.I) *
@@ -267,6 +289,7 @@ theorem gkIntertwiningFactor_concrete_complex :
     exact hroot, by
     rw [hroot, hroot2]
     norm_num⟩
+
 theorem gkIntertwiningFactor_cocycle_sharpness_rat :
     let s := simpleSwap (0 : Fin 1)
     gkIntertwiningFactor (1 / 3 : ℚ) (weylAct s ![1, 2]) s ≠ 0 ∧
@@ -306,18 +329,22 @@ theorem normalizedTorusSchur_eq_eval (alpha : Fin n → R) (μ : YoungDiagram) :
   split_ifs with h
   · rfl
   · rw [TauCeti.diagramSchurPoly_eq_zero_of_lt_colLen (Nat.lt_of_not_le h), map_zero]
+
 @[simp] theorem normalizedTorusSchur_bot (alpha : Fin n → R) :
     normalizedTorusSchur alpha (⊥ : YoungDiagram) = 1 := by
   rw [normalizedTorusSchur_eq_eval, TauCeti.diagramSchurPoly_bot, map_one]
+
 theorem normalizedTorusSchur_of_lt_colLen (alpha : Fin n → R) {μ : YoungDiagram}
     (hμ : n < μ.colLen 0) : normalizedTorusSchur alpha μ = 0 := by
   rw [normalizedTorusSchur_eq_eval, TauCeti.diagramSchurPoly_eq_zero_of_lt_colLen hμ, map_zero]
+
 @[simp] theorem normalizedTorusSchur_weylAct (w : Equiv.Perm (Fin n)) (alpha : Fin n → R)
     (μ : YoungDiagram) :
     normalizedTorusSchur (weylAct w alpha) μ = normalizedTorusSchur alpha μ := by
   rw [normalizedTorusSchur_eq_eval, normalizedTorusSchur_eq_eval]
   exact (MvPolynomial.eval_rename w.symm alpha _).symm.trans
     (by rw [TauCeti.isSymmetric_diagramSchurPoly n R μ w.symm])
+
 theorem normalizedTorusSchur_fullColumns {c : ℕ} (alpha : Fin n → R) {μ ν : YoungDiagram}
     (hμ : μ.colLen 0 ≤ n) (hν : ν.colLen 0 ≤ n) (hrow : ∀ j < n, ν.rowLen j = μ.rowLen j + c) :
     normalizedTorusSchur alpha ν = (∏ i : Fin n, alpha i) ^ c * normalizedTorusSchur alpha μ := by
@@ -330,11 +357,13 @@ theorem normalizedTorusSchur_fullColumns {c : ℕ} (alpha : Fin n → R) {μ ν 
   ∑ μ ∈ @Finset.filter ((ν.card + r).Partition)
       (fun μ => (YoungDiagram.ofPartition μ).IsVerticalStrip ν)
       (Classical.decPred _) Finset.univ, F (YoungDiagram.ofPartition μ)
+
 /-- Complete-homogeneous spherical Hecke–Pieri operator summing over horizontal `r`-strips. -/
 @[expose] noncomputable def horizHeckeOp (r : ℕ) (F : YoungDiagram → R) (ν : YoungDiagram) : R :=
   ∑ μ ∈ @Finset.filter ((ν.card + r).Partition)
       (fun μ => (YoungDiagram.ofPartition μ).InterlacedBy ν)
       (Classical.decPred _) Finset.univ, F (YoungDiagram.ofPartition μ)
+
 @[simp] theorem pieriHeckeOp_zero (F : YoungDiagram → R) (ν : YoungDiagram) :
     pieriHeckeOp 0 F ν = F ν := by
   classical
@@ -359,9 +388,11 @@ theorem normalizedTorusSchur_fullColumns {c : ℕ} (alpha : Fin n → R) {μ ν 
       rw [YoungDiagram.ofPartition_toPartition, YoungDiagram.isVerticalStrip_iff]
       exact fun _ => ⟨le_rfl, Nat.le_succ _⟩
   rw [huniq, Finset.sum_singleton, YoungDiagram.ofPartition_toPartition]
+
 theorem pieriHeckeOp_add (r : ℕ) (F G : YoungDiagram → R) (ν : YoungDiagram) :
     pieriHeckeOp r (fun μ => F μ + G μ) ν = pieriHeckeOp r F ν + pieriHeckeOp r G ν :=
   Finset.sum_add_distrib
+
 theorem pieriHeckeOp_smul (r : ℕ) (c : R) (F : YoungDiagram → R) (ν : YoungDiagram) :
     pieriHeckeOp r (fun μ => c * F μ) ν = c * pieriHeckeOp r F ν := (Finset.mul_sum _ _ _).symm
 
@@ -397,11 +428,13 @@ theorem isMinusculeHeckeEigen_normalizedTorusSchur (alpha : Fin n → R) :
     IsMinusculeHeckeEigen n alpha (normalizedTorusSchur alpha) :=
   ⟨fun _ hμ => normalizedTorusSchur_of_lt_colLen alpha hμ,
     fun r _ _ ν => pieriHeckeOp_normalizedTorusSchur alpha r ν⟩
+
 theorem isMinusculeHeckeEigen_zero (alpha : Fin n → R) :
     IsMinusculeHeckeEigen n alpha (fun _ => 0) := by
   refine ⟨fun _ _ => rfl, fun r _ _ ν => ?_⟩
   unfold pieriHeckeOp
   simp
+
 theorem isMinusculeHeckeEigen_smul (alpha : Fin n → R) (c : R) {F : YoungDiagram → R}
     (hF : IsMinusculeHeckeEigen n alpha F) :
     IsMinusculeHeckeEigen n alpha (fun μ => c * F μ) :=
@@ -419,6 +452,7 @@ private theorem eq_bot_of_card_eq_zero {μ : YoungDiagram} (h : μ.card = 0) :
     (YoungDiagram.mem_cells _).mpr (YoungDiagram.mem_iff_lt_rowLen.mpr (Nat.pos_of_ne_zero hne))
   rw [Finset.card_eq_zero.mp h] at hmem
   exact Finset.notMem_empty _ hmem
+
 private theorem colLen_zero_pos_of_card_pos {μ : YoungDiagram} (h : 0 < μ.card) :
     1 ≤ μ.colLen 0 := by
   by_contra hle
@@ -440,20 +474,24 @@ theorem rowLen_dropFirstCol {μ : YoungDiagram} (hμ : μ.colLen 0 ≤ n) (i : �
   · exact YoungDiagram.rowLen_ofRowLensFin _ _ ⟨i, hi⟩
   · rw [YoungDiagram.rowLen_ofRowLensFin_eq_zero_of_le _ _ (Nat.not_lt.mp hi),
       YoungDiagram.rowLen_eq_zero_of_colLen_le (hμ.trans (Nat.not_lt.mp hi))]
+
 theorem isVerticalStrip_dropFirstCol {μ : YoungDiagram} (hμ : μ.colLen 0 ≤ n) :
     μ.IsVerticalStrip (dropFirstCol n μ) := by
   rw [YoungDiagram.isVerticalStrip_iff]
   intro i
   rw [rowLen_dropFirstCol hμ i]
   omega
+
 theorem colLen_dropFirstCol_le {μ : YoungDiagram} (hμ : μ.colLen 0 ≤ n) :
     (dropFirstCol n μ).colLen 0 ≤ μ.colLen 0 :=
   YoungDiagram.colLen_le_of_le (isVerticalStrip_dropFirstCol hμ).le 0
+
 private theorem rowLen_eq_dropFirstCol_add_one {μ : YoungDiagram} (hμ : μ.colLen 0 ≤ n)
     {i : ℕ} (hi : i < μ.colLen 0) : μ.rowLen i = (dropFirstCol n μ).rowLen i + 1 := by
   have hpos := YoungDiagram.mem_iff_lt_rowLen.mp (YoungDiagram.mem_iff_lt_colLen.mpr hi)
   rw [rowLen_dropFirstCol hμ i]
   omega
+
 theorem card_dropFirstCol_add_colLen {μ : YoungDiagram} (hμ : μ.colLen 0 ≤ n) :
     (dropFirstCol n μ).card + μ.colLen 0 = μ.card := by
   rw [YoungDiagram.card_eq_sum_range_rowLen μ le_rfl,
@@ -462,11 +500,13 @@ theorem card_dropFirstCol_add_colLen {μ : YoungDiagram} (hμ : μ.colLen 0 ≤ 
       ∑ i ∈ Finset.range (μ.colLen 0), ((dropFirstCol n μ).rowLen i + 1) :=
     Finset.sum_congr rfl fun _ hi => rowLen_eq_dropFirstCol_add_one hμ (Finset.mem_range.mp hi)
   rw [hcongr, Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, smul_eq_mul, mul_one]
+
 theorem card_dropFirstCol_lt {μ : YoungDiagram} (hμ : μ.colLen 0 ≤ n) (hpos : 0 < μ.card) :
     (dropFirstCol n μ).card < μ.card := by
   have h1 := colLen_zero_pos_of_card_pos hpos
   have hcard := card_dropFirstCol_add_colLen hμ
   omega
+
 theorem eq_of_isVerticalStrip_dropFirstCol_of_colLen_le {μ μ' : YoungDiagram}
     (hμ : μ.colLen 0 ≤ n) (hstrip : μ'.IsVerticalStrip (dropFirstCol n μ))
     (hcard : μ'.card = (dropFirstCol n μ).card + μ.colLen 0)
@@ -483,6 +523,7 @@ theorem eq_of_isVerticalStrip_dropFirstCol_of_colLen_le {μ μ' : YoungDiagram}
   · rw [heq_lt i (Finset.mem_range.mpr hi), rowLen_eq_dropFirstCol_add_one hμ hi]
   · rw [YoungDiagram.rowLen_eq_zero_of_colLen_le (hcol.trans (Nat.not_lt.mp hi)),
       YoungDiagram.rowLen_eq_zero_of_colLen_le (Nat.not_lt.mp hi)]
+
 theorem colLen_lt_of_isVerticalStrip_dropFirstCol_ne {μ μ' : YoungDiagram}
     (hμ : μ.colLen 0 ≤ n) (hstrip : μ'.IsVerticalStrip (dropFirstCol n μ))
     (hcard : μ'.card = (dropFirstCol n μ).card + μ.colLen 0) (hne : μ' ≠ μ) :
@@ -558,6 +599,7 @@ theorem eq_normalizedTorusSchur_of_isMinusculeHeckeEigen {alpha : Fin n → R}
     (hF : IsMinusculeHeckeEigen n alpha F) (μ : YoungDiagram) :
     F μ = normalizedTorusSchur alpha μ := by
   rw [eq_mul_normalizedTorusSchur_of_isMinusculeHeckeEigen hF μ, hbot, one_mul]
+
 theorem eq_normalizedTorusSchur_of_pieriHeckeOp {alpha : Fin n → R} {F : YoungDiagram → R}
     (hbot : F (⊥ : YoungDiagram) = 1) (hsupp : ∀ μ : YoungDiagram, n < μ.colLen 0 → F μ = 0)
     (heigen : ∀ r : ℕ, 1 ≤ r → r ≤ n → ∀ ν : YoungDiagram,
@@ -578,12 +620,14 @@ variable {n : ℕ} {R : Type*} [CommRing R]
 
 @[simp] theorem weylTwoRhoExponent_zero (n : ℕ) : weylTwoRhoExponent (0 : Fin n → ℤ) = 0 := by
   simp [weylTwoRhoExponent]
+
 theorem weylTwoRhoExponent_add (lam₁ lam₂ : Fin n → ℤ) :
     weylTwoRhoExponent (fun i => lam₁ i + lam₂ i) =
       weylTwoRhoExponent lam₁ + weylTwoRhoExponent lam₂ := by
   unfold weylTwoRhoExponent
   rw [← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun _ _ => by ring
+
 theorem weylTwoRhoExponent_eq_sum_lt (lam : Fin n → ℤ) :
     weylTwoRhoExponent lam =
       ∑ p ∈ Finset.univ.filter (fun p : Fin n × Fin n => p.1 < p.2), (lam p.1 - lam p.2) := by
@@ -606,10 +650,12 @@ theorem weylTwoRhoExponent_eq_sum_lt (lam : Fin n → ℤ) :
     have := i.isLt
     omega]
   ring
+
 @[simp] theorem weylTwoRhoExponent_const (c : ℤ) :
     weylTwoRhoExponent (fun _ : Fin n => c) = 0 := by
   rw [weylTwoRhoExponent_eq_sum_lt]
   simp
+
 theorem weylTwoRhoExponent_nonneg_of_antitone {lam : Fin n → ℤ} (hlam : Antitone lam) :
     0 ≤ weylTwoRhoExponent lam := by
   rw [weylTwoRhoExponent_eq_sum_lt]
@@ -618,11 +664,13 @@ theorem weylTwoRhoExponent_nonneg_of_antitone {lam : Fin n → ℤ} (hlam : Anti
 /-- Minimum entry `lam_{n-1}` of a dominant coweight `lam : Fin n → ℤ` (`0` when `n = 0`). -/
 @[expose] def minCoweightEntry (lam : Fin n → ℤ) : ℤ :=
   if hn : 0 < n then lam ⟨n - 1, Nat.sub_lt hn Nat.one_pos⟩ else 0
+
 theorem minCoweightEntry_le_of_antitone {lam : Fin n → ℤ} (hlam : Antitone lam) (i : Fin n) :
     minCoweightEntry lam ≤ lam i := by
   have hn : 0 < n := Nat.lt_of_le_of_lt (Nat.zero_le _) i.isLt
   simp only [minCoweightEntry, hn, ↓reduceDIte]
   exact hlam (Fin.le_def.mpr (Nat.le_sub_one_of_lt i.isLt))
+
 theorem antitone_natAbs_sub {lam : Fin n → ℤ} (hlam : Antitone lam) (m : ℤ)
     (hm : ∀ i : Fin n, m ≤ lam i) :
     Antitone (fun i : Fin n => (lam i - m).natAbs) := fun i j hij => by
@@ -630,25 +678,32 @@ theorem antitone_natAbs_sub {lam : Fin n → ℤ} (hlam : Antitone lam) (m : ℤ
   have hj : 0 ≤ lam j - m := sub_nonneg.mpr (hm j)
   have hle : lam j - m ≤ lam i - m := sub_le_sub_right (hlam hij) m
   exact Int.ofNat_le.mp (by rwa [Int.natAbs_of_nonneg hj, Int.natAbs_of_nonneg hi])
+
 private theorem antitone_add_const_iff (lam : Fin n → ℤ) (k : ℤ) :
     Antitone (fun i => lam i + k) ↔ Antitone lam :=
   ⟨fun h _ _ hij => le_of_add_le_add_right (h hij), fun h _ _ hij => add_le_add_left (h hij) k⟩
+
 /-- Young diagram of shifted row lengths `lam i - minCoweightEntry lam` for dominant `lam`. -/
 @[expose] def coweightDiagram (lam : Fin n → ℤ) (hlam : Antitone lam) : YoungDiagram :=
   YoungDiagram.ofRowLensFin (fun i : Fin n => (lam i - minCoweightEntry lam).natAbs)
     (antitone_natAbs_sub hlam (minCoweightEntry lam) (minCoweightEntry_le_of_antitone hlam))
+
 @[simp] theorem coe_rowLen_coweightDiagram {lam : Fin n → ℤ} (hlam : Antitone lam) (i : Fin n) :
     (((coweightDiagram lam hlam).rowLen i : ℕ) : ℤ) = lam i - minCoweightEntry lam := by
   rw [coweightDiagram, YoungDiagram.rowLen_ofRowLensFin]
   exact Int.natAbs_of_nonneg (sub_nonneg.mpr (minCoweightEntry_le_of_antitone hlam i))
+
 theorem colLen_coweightDiagram_le {lam : Fin n → ℤ} (hlam : Antitone lam) :
     (coweightDiagram lam hlam).colLen 0 ≤ n := YoungDiagram.colLen_zero_ofRowLensFin_le _ _
+
 private theorem val_prod_units {ι : Type*} (s : Finset ι) (f : ι → Rˣ) :
     (((∏ i ∈ s, f i : Rˣ)) : R) = ∏ i ∈ s, (f i : R) := by simp
+
 private theorem val_zpow_mul_neg (u : Rˣ) (e : ℤ) :
     ((u ^ e : Rˣ) : R) * ((u ^ (-e) : Rˣ) : R) = 1 := by
   rw [zpow_neg]
   exact Units.mul_inv (u ^ e)
+
 private theorem ofRowLensFin_coe_rowLen {μ : YoungDiagram} (hμ : μ.colLen 0 ≤ n)
     (hanti : Antitone (fun i : Fin n => (μ.rowLen i : ℤ))) :
     YoungDiagram.ofRowLensFin (fun i : Fin n => ((μ.rowLen i : ℤ) - 0).natAbs)
@@ -660,12 +715,14 @@ private theorem ofRowLensFin_coe_rowLen {μ : YoungDiagram} (hμ : μ.colLen 0 �
       (antitone_natAbs_sub hanti 0 (fun _ => Nat.cast_nonneg _)) ⟨j, hj⟩
   · rw [YoungDiagram.rowLen_ofRowLensFin_eq_zero_of_le _ _ (Nat.not_lt.mp hj),
       YoungDiagram.rowLen_eq_zero_of_colLen_le (hμ.trans (Nat.not_lt.mp hj))]
+
 /-- Laurent Schur character `s_λ(α)` on `lam : Fin n → ℤ` for invertible Satake parameters. -/
 @[expose] noncomputable def laurentSchur (alpha : Fin n → Rˣ) (lam : Fin n → ℤ) : R :=
   if hlam : Antitone lam then
     (((∏ i : Fin n, alpha i) ^ minCoweightEntry lam : Rˣ) : R) *
       normalizedTorusSchur (fun i => (alpha i : R)) (coweightDiagram lam hlam)
   else 0
+
 /-- **Shift invariance of `laurentSchur`** across arbitrary lower bounds `m ≤ lam i`. -/
 theorem laurentSchur_eq_zpow_mul_of_le (alpha : Fin n → Rˣ) {lam : Fin n → ℤ} (hlam : Antitone lam)
     (m : ℤ) (hm : ∀ i : Fin n, m ≤ lam i) : laurentSchur alpha lam =
@@ -705,6 +762,7 @@ theorem laurentSchur_eq_zpow_mul_of_le (alpha : Fin n → Rˣ) {lam : Fin n → 
       rw [zpow_natCast, Units.val_pow_eq_pow_val, val_prod_units], ← Units.val_mul, ← zpow_add]
     congr 2
     omega
+
 theorem laurentSchur_coe_rowLen (alpha : Fin n → Rˣ) {μ : YoungDiagram} (hμ : μ.colLen 0 ≤ n) :
     laurentSchur alpha (fun i : Fin n => (μ.rowLen i : ℤ)) =
       normalizedTorusSchur (fun i => (alpha i : R)) μ := by
@@ -712,11 +770,13 @@ theorem laurentSchur_coe_rowLen (alpha : Fin n → Rˣ) {μ : YoungDiagram} (hμ
     Int.ofNat_le.mpr (μ.rowLen_anti i j hij)
   rw [laurentSchur_eq_zpow_mul_of_le alpha hanti 0 (fun _ => Nat.cast_nonneg _),
     zpow_zero, Units.val_one, one_mul, ofRowLensFin_coe_rowLen hμ hanti]
+
 @[simp] theorem laurentSchur_zero (alpha : Fin n → Rˣ) : laurentSchur alpha 0 = 1 := by
   have h0 : (0 : Fin n → ℤ) = fun i : Fin n => (((⊥ : YoungDiagram).rowLen i : ℕ) : ℤ) :=
     funext fun _ => by simp
   have hle : (⊥ : YoungDiagram).colLen 0 ≤ n := by simp
   rw [h0, laurentSchur_coe_rowLen alpha hle, normalizedTorusSchur_bot]
+
 theorem laurentSchur_add_const (alpha : Fin n → Rˣ) (lam : Fin n → ℤ) (k : ℤ) :
     laurentSchur alpha (fun i => lam i + k) =
       (((∏ i : Fin n, alpha i) ^ k : Rˣ) : R) * laurentSchur alpha lam := by
@@ -734,6 +794,7 @@ theorem laurentSchur_add_const (alpha : Fin n → Rˣ) (lam : Fin n → ℤ) (k 
   · have hlamk : ¬ Antitone (fun i => lam i + k) :=
       fun hk => hlam ((antitone_add_const_iff lam k).mp hk)
     simp [laurentSchur, hlam, hlamk]
+
 @[simp] theorem laurentSchur_weylAct (w : Equiv.Perm (Fin n)) (alpha : Fin n → Rˣ)
     (lam : Fin n → ℤ) : laurentSchur (weylAct w alpha) lam = laurentSchur alpha lam := by
   unfold laurentSchur
@@ -751,12 +812,15 @@ noncomputable def whittakerTorusProfile (q_half : Rˣ) (alpha : Fin n → Rˣ) (
   if Antitone lam then
     (((q_half ^ (-weylTwoRhoExponent lam) : Rˣ) : R) * laurentSchur alpha lam)
   else 0
+
 @[simp] theorem whittakerTorusProfile_zero (q_half : Rˣ) (alpha : Fin n → Rˣ) :
     whittakerTorusProfile q_half alpha 0 = 1 := by
   simp [whittakerTorusProfile, show Antitone (0 : Fin n → ℤ) from fun _ _ _ => le_rfl]
+
 theorem whittakerTorusProfile_of_not_antitone (q_half : Rˣ) (alpha : Fin n → Rˣ) {lam : Fin n → ℤ}
     (h : ¬ Antitone lam) : whittakerTorusProfile q_half alpha lam = 0 := by
   simp [whittakerTorusProfile, h]
+
 theorem whittakerTorusProfile_add_const (q_half : Rˣ) (alpha : Fin n → Rˣ) (lam : Fin n → ℤ)
     (k : ℤ) : whittakerTorusProfile q_half alpha (fun i => lam i + k) =
       (((∏ i : Fin n, alpha i) ^ k : Rˣ) : R) * whittakerTorusProfile q_half alpha lam := by
@@ -768,6 +832,7 @@ theorem whittakerTorusProfile_add_const (q_half : Rˣ) (alpha : Fin n → Rˣ) (
   · have hlamk : ¬ Antitone (fun i => lam i + k) :=
       fun hk => hlam ((antitone_add_const_iff lam k).mp hk)
     simp [whittakerTorusProfile, hlam, hlamk]
+
 @[simp] theorem whittakerTorusProfile_weylAct (w : Equiv.Perm (Fin n)) (q_half : Rˣ)
     (alpha : Fin n → Rˣ) (lam : Fin n → ℤ) :
     whittakerTorusProfile q_half (weylAct w alpha) lam =
@@ -776,21 +841,26 @@ theorem whittakerTorusProfile_add_const (q_half : Rˣ) (alpha : Fin n → Rˣ) (
   split_ifs
   · rw [laurentSchur_weylAct]
   · rfl
+
 /-- Minuscule indicator coweight `1_I : Fin n → ℤ` associated to `I : Finset (Fin n)`. -/
 @[expose] def indicatorCoweight (I : Finset (Fin n)) (i : Fin n) : ℤ := if i ∈ I then 1 else 0
+
 @[simp] theorem indicatorCoweight_apply (I : Finset (Fin n)) (i : Fin n) :
     indicatorCoweight I i = if i ∈ I then 1 else 0 := rfl
+
 private theorem coe_ite_mem_eq_indicator (I : Finset (Fin n)) (k : Fin n) :
     (((if k ∈ I then 1 else 0 : ℕ) : ℤ)) = indicatorCoweight I k := by
   by_cases hk : k ∈ I
   · simp [indicatorCoweight, hk]
   · simp [indicatorCoweight, hk]
+
 /-- Normalized `r`-th spherical Hecke operator on torus functions `W : (Fin n → ℤ) → R`. -/
 @[expose] noncomputable def torusHeckeOp (q_half : Rˣ) (r : ℕ) (W : (Fin n → ℤ) → R)
     (lam : Fin n → ℤ) : R :=
   ∑ I ∈ Finset.powersetCard r (Finset.univ : Finset (Fin n)),
     (((q_half ^ weylTwoRhoExponent (indicatorCoweight I) : Rˣ) : R) *
       W (fun i => lam i + indicatorCoweight I i))
+
 theorem torusHeckeOp_top (q_half : Rˣ) (W : (Fin n → ℤ) → R) (lam : Fin n → ℤ) :
     torusHeckeOp q_half n W lam = W (fun i => lam i + 1) := by
   unfold torusHeckeOp
@@ -799,6 +869,7 @@ theorem torusHeckeOp_top (q_half : Rˣ) (W : (Fin n → ℤ) → R) (lam : Fin n
   rw [hpow, Finset.sum_singleton, show indicatorCoweight (Finset.univ : Finset (Fin n)) =
     fun _ => 1 from funext fun _ => by simp [indicatorCoweight], weylTwoRhoExponent_const,
     zpow_zero, Units.val_one, one_mul]
+
 private noncomputable def strippedYoungFn (q_half : Rˣ) (W : (Fin n → ℤ) → R) (m : ℤ)
     (τ : YoungDiagram) : R :=
   if τ.colLen 0 ≤ n then
@@ -928,6 +999,7 @@ theorem torusHeckeOp_whittakerTorusProfile (q_half : Rˣ) (alpha : Fin n → Rˣ
   linear_combination -MvPolynomial.eval (fun i => (alpha i : R)) (MvPolynomial.esymm (Fin n) R r) *
     (((∏ i : Fin n, alpha i) ^ m : Rˣ) : R) *
     normalizedTorusSchur (fun i => (alpha i : R)) ν * hu
+
 private theorem eval_esymm_top (alpha : Fin n → R) :
     MvPolynomial.eval alpha (MvPolynomial.esymm (Fin n) R n) = ∏ i : Fin n, alpha i := by
   rw [MvPolynomial.esymm]
@@ -935,6 +1007,7 @@ private theorem eval_esymm_top (alpha : Fin n → R) :
     simpa using Finset.powersetCard_self (Finset.univ : Finset (Fin n))
   rw [hpow, Finset.sum_singleton, map_prod]
   simp
+
 private theorem shift_nat_of_torusHeckeOp_top (q_half : Rˣ) (alpha : Fin n → Rˣ)
     {W : (Fin n → ℤ) → R} (htop : ∀ lam : Fin n → ℤ, Antitone lam →
       torusHeckeOp q_half n W lam =
@@ -1050,28 +1123,34 @@ theorem antitone_fin2 {α : Type*} [Preorder α] {a b : α} (hab : b ≤ a) :
 @[expose] def singleRowDiagram (a : ℕ) : YoungDiagram :=
   YoungDiagram.ofRowLensFin (![a] : Fin 1 → ℕ)
     (show Antitone (![a] : Fin 1 → ℕ) from fun i j _ => by rw [Subsingleton.elim i j])
+
 /-- Two-row Young diagram `(a, b)` (`b ≤ a`) constructed via `YoungDiagram.ofRowLensFin`. -/
 @[expose] def twoRowDiagram (a b : ℕ) (hab : b ≤ a) : YoungDiagram :=
   YoungDiagram.ofRowLensFin (![a, b] : Fin 2 → ℕ) (antitone_fin2 hab)
 
 private theorem rowLen_singleRow_zero (a : ℕ) : (singleRowDiagram a).rowLen 0 = a :=
   YoungDiagram.rowLen_ofRowLensFin (![a] : Fin 1 → ℕ) _ (0 : Fin 1)
+
 private theorem singleRowDiagram_props (a : ℕ) :
     (singleRowDiagram a).colLen 0 ≤ 1 ∧ (singleRowDiagram a).card = a := by
   refine ⟨YoungDiagram.colLen_zero_ofRowLensFin_le _ _, ?_⟩
   rw [singleRowDiagram, YoungDiagram.card_ofRowLensFin]
   simp
+
 private theorem rowLen_twoRow_zero (a b : ℕ) (hab : b ≤ a) :
     (twoRowDiagram a b hab).rowLen 0 = a :=
   YoungDiagram.rowLen_ofRowLensFin (![a, b] : Fin 2 → ℕ) _ (0 : Fin 2)
+
 private theorem rowLen_twoRow_one (a b : ℕ) (hab : b ≤ a) :
     (twoRowDiagram a b hab).rowLen 1 = b :=
   YoungDiagram.rowLen_ofRowLensFin (![a, b] : Fin 2 → ℕ) _ (1 : Fin 2)
+
 private theorem colTwoDiagram_props :
     (twoRowDiagram 1 1 le_rfl).rowLen 0 ≤ 1 ∧ (twoRowDiagram 1 1 le_rfl).card = 2 := by
   refine ⟨le_of_eq (rowLen_twoRow_zero 1 1 le_rfl), ?_⟩
   rw [twoRowDiagram, YoungDiagram.card_ofRowLensFin]
   simp
+
 private theorem det_esymmInt_two_cols {N : ℕ} {μ : YoungDiagram} (hr : μ.rowLen 0 ≤ 2)
     (hc1 : μ.colLen 1 = 1) : TauCeti.diagramSchurPoly N R μ =
       MvPolynomial.esymm (Fin N) R (μ.colLen 0) * MvPolynomial.esymm (Fin N) R 1 -
@@ -1084,6 +1163,7 @@ private theorem det_esymmInt_two_cols {N : ℕ} {μ : YoungDiagram} (hr : μ.row
     show ((μ.colLen 1 : ℤ) - (1 : ℕ) + (1 : ℕ)) = ((1 : ℕ) : ℤ) by omega,
     TauCeti.esymmInt_natCast, TauCeti.esymmInt_natCast, TauCeti.esymmInt_zero,
     TauCeti.esymmInt_natCast, mul_one]
+
 private theorem eval_symm_fin2 (x y : R) :
     MvPolynomial.eval ![x, y] (MvPolynomial.esymm (Fin 2) R 1) = x + y ∧
       MvPolynomial.eval ![x, y] (MvPolynomial.esymm (Fin 2) R 2) = x * y ∧
@@ -1110,12 +1190,14 @@ private theorem eval_symm_fin2 (x y : R) :
     (singleRowDiagram_props 2).2, hc0, map_sub, map_mul, he1, he2] at hjt
   rw [hjt]
   ring
+
 private theorem coe_units_fin2 (x y : Rˣ) :
     (fun i : Fin 2 => ((![x, y] i : Rˣ) : R)) = ![(x : R), (y : R)] := by
   funext i
   fin_cases i
   · rfl
   · rfl
+
 private theorem whittakerTorusProfile_fin2_apply (q_half x y : Rˣ) {a b : ℤ} (hab : b ≤ a) :
     whittakerTorusProfile q_half ![x, y] ![a, b] =
       ((q_half ^ (-(a - b)) : Rˣ) : R) * (((x * y) ^ b : Rˣ) : R) *
@@ -1144,6 +1226,7 @@ private theorem whittakerTorusProfile_fin2_apply (q_half x y : Rˣ) {a b : ℤ} 
     normalizedTorusSchur_eq_eval,
     TauCeti.diagramSchurPoly_eq_hsymm_of_colLen_le_one (singleRowDiagram_props _).1,
     (singleRowDiagram_props _).2, mul_assoc]
+
 theorem normalizedTorusSchur_gl2_int_values :
     normalizedTorusSchur (![2, 3] : Fin 2 → ℤ) (⊥ : YoungDiagram) = 1 ∧
       normalizedTorusSchur (![2, 3] : Fin 2 → ℤ) (singleRowDiagram 1) = 5 ∧
@@ -1163,6 +1246,7 @@ theorem normalizedTorusSchur_gl2_int_values :
       TauCeti.diagramSchurPoly_eq_hsymm_of_colLen_le_one (singleRowDiagram_props 2).1,
       (singleRowDiagram_props 2).2, hh2]
     norm_num
+
 theorem whittakerTorusProfile_gl2_rat_values :
     let q_half : ℚˣ := Units.mk0 2 (by norm_num)
     let alpha : Fin 2 → ℚˣ := ![Units.mk0 2 (by norm_num), Units.mk0 3 (by norm_num)]
@@ -1179,6 +1263,7 @@ theorem whittakerTorusProfile_gl2_rat_values :
     MvPolynomial.eval ![2, 3] (MvPolynomial.hsymm (Fin 2) ℚ 2) = 19 / 24
   rw [hh2]
   norm_num
+
 theorem whittakerTorusProfile_gl2_complex_values :
     let q_half : ℂˣ := Units.mk0 3 (by norm_num)
     let alpha : Fin 2 → ℂˣ := ![Units.mk0 Complex.I Complex.I_ne_zero,
@@ -1199,6 +1284,7 @@ theorem whittakerTorusProfile_gl2_complex_values :
       show Complex.I ^ 2 + Complex.I * -Complex.I + (-Complex.I) ^ 2 = (-1 : ℂ) by
         linear_combination Complex.I_sq]
     norm_num
+
 theorem sharpness_drop_top_esymm_gl2 :
     let F₁ := normalizedTorusSchur (![2, 2] : Fin 2 → ℤ)
     let F₂ := normalizedTorusSchur (![1, 3] : Fin 2 → ℤ)
@@ -1220,6 +1306,7 @@ theorem sharpness_drop_top_esymm_gl2 :
       TauCeti.diagramSchurPoly_eq_esymm_of_rowLen_le_one colTwoDiagram_props.1,
       colTwoDiagram_props.2, he2_1, he2_2]
     norm_num
+
 theorem sharpness_drop_top_torusHeckeOp_gl2 :
     let q_half : ℚˣ := Units.mk0 2 (by norm_num)
     let W₁ := whittakerTorusProfile q_half ![Units.mk0 2 (by norm_num), Units.mk0 2 (by norm_num)]
@@ -1243,6 +1330,7 @@ theorem sharpness_drop_top_torusHeckeOp_gl2 :
     simp only [sub_self, neg_zero, zpow_zero, Units.val_one, one_mul, Int.natAbs_zero,
       MvPolynomial.hsymm_zero, map_one, mul_one]
     norm_num
+
 theorem sharpness_drop_colLen_support_gl2 :
     let F := normalizedTorusSchur (![3, 8] : Fin 2 → ℤ)
     let G := normalizedTorusSchur (![6, 6, -1] : Fin 3 → ℤ)

@@ -58,10 +58,12 @@ section StandardParabolics
 /-- Monotone block index `blockOf S i` counting cuts `k ∉ S` strictly below `i`. -/
 @[expose] def blockOf {n : ℕ} (S : Finset (Fin (n - 1))) (i : Fin n) : ℕ :=
   (Finset.univ.filter fun k : Fin (n - 1) ↦ k.1 < i.1 ∧ k ∉ S).card
+
 private lemma blockOf_lt {n : ℕ} (S : Finset (Fin (n - 1))) (i : Fin n) : blockOf S i < n :=
   (Finset.card_le_card (Finset.filter_subset _ _)).trans_lt <| by
     rw [Finset.card_fin]
     exact Nat.sub_lt (Nat.pos_of_ne_zero fun h ↦ by subst h; exact i.elim0) one_pos
+
 private lemma blockOf_mono {n : ℕ} (S : Finset (Fin (n - 1))) : Monotone (blockOf S) :=
   fun _ _ hij ↦ Finset.card_le_card fun _ hk ↦ by
     obtain ⟨_, h1, h2⟩ := Finset.mem_filter.mp hk
@@ -72,6 +74,7 @@ variable (F : Type*) [Field F]
 
 private def blockDiagMat {n : ℕ} (S : Finset (Fin (n - 1))) (M : Matrix (Fin n) (Fin n) F) :
     Matrix (Fin n) (Fin n) F := Matrix.of fun i j ↦ if blockOf S i = blockOf S j then M i j else 0
+
 private lemma blockDiagMat_mul {n : ℕ} (S : Finset (Fin (n - 1))) {A B : Matrix (Fin n) (Fin n) F}
     (hA : A.BlockTriangular (blockOf S)) (hB : B.BlockTriangular (blockOf S)) :
     blockDiagMat F S (A * B) = blockDiagMat F S A * blockDiagMat F S B := by
@@ -82,6 +85,7 @@ private lemma blockDiagMat_mul {n : ℕ} (S : Finset (Fin (n - 1))) {A B : Matri
       · simp [h, h.symm.trans hij]
       · simp [h.ne', hA h]
   · exact (Finset.sum_eq_zero fun k _ ↦ by split_ifs <;> grind).symm
+
 private lemma blockDiagMat_one {n : ℕ} (S : Finset (Fin (n - 1))) :
     blockDiagMat F S (1 : Matrix (Fin n) (Fin n) F) = 1 := by
   ext i j; simp only [blockDiagMat, Matrix.of_apply, Matrix.one_apply]; split_ifs <;> grind
@@ -96,10 +100,13 @@ private lemma isClosed_entryPred {n : ℕ} (P : Fin n → Fin n → Prop)
       ⋂ (i : Fin n) (j : Fin n) (_ : P i j), {g | g.val i j = c i j} by ext; simp) ▸
     isClosed_iInter fun i ↦ isClosed_iInter fun j ↦ isClosed_iInter fun _ ↦
       isClosed_eq (Units.continuous_val.matrix_elem i j) continuous_const
+
 private noncomputable def unif : Fˣ := (TauCeti.exists_isUniformizer (K := F)).choose
+
 private lemma unif_mem_integer : (unif F : F) ∈ 𝒪[F] :=
   let ⟨ϖ, _, hϖ⟩ := (TauCeti.isUniformizer_iff_exists_irreducible F (unif F)).mp
     (TauCeti.exists_isUniformizer (K := F)).choose_spec; hϖ ▸ ϖ.2
+
 private noncomputable def blockShiftDiag (n : ℕ) (S : Finset (Fin (n - 1))) (m : ℕ) :
     GL (Fin n) F := TauCeti.diagGL fun i : Fin n ↦ (unif F) ^ ((blockOf S i * m : ℕ) : ℤ)
 
@@ -114,18 +121,23 @@ private lemma blockShiftDiag_conj_apply {n : ℕ} (S : Finset (Fin (n - 1))) (m 
     Matrix.mul_diagonal, Matrix.diagonal_mul]
   simp only [Units.val_inv_eq_inv_val, Units.val_zpow_eq_zpow_val, Nat.cast_mul]
   rw [zpow_sub₀ (unif F).ne_zero, div_eq_inv_mul]; ring
+
 private lemma locallyCompactSpace_gl (n : ℕ) : LocallyCompactSpace (GL (Fin n) F) :=
   have _ : LocallyCompactSpace (Matrix (Fin n) (Fin n) F) :=
     inferInstanceAs (LocallyCompactSpace (Fin n → Fin n → F))
   IsOpenUnits.isOpenEmbedding_unitsVal.locallyCompactSpace
+
 private lemma secondCountable_gl (n : ℕ) : SecondCountableTopology (GL (Fin n) F) :=
   IsOpenUnits.isOpenEmbedding_unitsVal.isInducing.secondCountableTopology
+
 /-- Canonical compact open subgroup `H ∩ GL_n(𝒪_F)` of a subgroup `H ≤ GL_n(F)`. -/
 @[expose] noncomputable def stdCompactOpen {n : ℕ} (H : Subgroup (GL (Fin n) F)) :
     OpenSubgroup H := (integralOpenSubgroup F n).comap H.subtype continuous_subtype_val
+
 private lemma mem_stdCompactOpen_iff {n : ℕ} {H : Subgroup (GL (Fin n) F)} {x : H} :
     x ∈ stdCompactOpen F H ↔ x.1 ∈ integralSubgroup (Fin n) 𝒪[F] :=
   mem_integralOpenSubgroup_iff n x.1
+
 private lemma algModularChar_pos {H : Type*} [Group H] [TopologicalSpace H] [IsTopologicalGroup H]
     (K : OpenSubgroup H) (hK : K.IsProOrderInvertible ℚ) (g : H) :
     (0 : ℚ) < (OpenSubgroup.algModularChar K hK g : ℚ) := by
@@ -153,21 +165,25 @@ section BruhatStratification
     (w : Equiv.Perm (Fin n)) : Prop :=
   (∀ a b : Fin n, blockOf J a = blockOf J b → a < b → w a < w b) ∧
     (∀ a b : Fin n, blockOf I a = blockOf I b → a < b → w.symm a < w.symm b)
+
 /-- Finite set `W^{I, J}` of minimal `(I, J)`-double-coset representatives in `S_n`. -/
 @[expose] def stdDoubleCosetReps (n : ℕ) (I J : Finset (Fin (n - 1))) :
     Finset (Equiv.Perm (Fin n)) :=
   let _ : DecidablePred (IsMinimalDoubleCosetRep I J) :=
     fun _ ↦ inferInstanceAs (Decidable (_ ∧ _))
   Finset.univ.filter (IsMinimalDoubleCosetRep I J)
+
 /-- Membership in `stdDoubleCosetReps n I J` is equivalent to `IsMinimalDoubleCosetRep I J`. -/
 @[simp] theorem mem_stdDoubleCosetReps {n : ℕ} {I J : Finset (Fin (n - 1))}
     {w : Equiv.Perm (Fin n)} :
     w ∈ stdDoubleCosetReps n I J ↔ IsMinimalDoubleCosetRep I J w := by
   simp [stdDoubleCosetReps]
+
 private def weylSub {n : ℕ} (S : Finset (Fin (n - 1))) : Subgroup (Equiv.Perm (Fin n)) where
   carrier := {u | ∀ i, blockOf S (u i) = blockOf S i}
   one_mem' _ := rfl; mul_mem' {a b} ha hb i := (ha (b i)).trans (hb i)
   inv_mem' {a} ha i := by simpa using (ha (a.symm i)).symm
+
 private lemma eq_of_mono_card_le {α β : Type*} [LinearOrder α] [LinearOrder β] (A : Finset α)
     {f g : α → β} (hf : ∀ x ∈ A, ∀ y ∈ A, x ≤ y → f x ≤ f y)
     (hg : ∀ x ∈ A, ∀ y ∈ A, x ≤ y → g x ≤ g y)
@@ -182,6 +198,7 @@ private lemma eq_of_mono_card_le {α β : Type*} [LinearOrder α] [LinearOrder �
       not_le.mpr (LE.le.trans_lt hgx hlt) (hg a ha x hxA (not_lt.mp h)))⟩) |>.mpr
     ⟨a, Finset.mem_filter.mpr ⟨ha, le_rfl⟩,
       fun h ↦ not_le.mpr hlt (Finset.mem_filter.mp h).2⟩) (hc (f a)).symm
+
 private lemma exists_weylSub_strictMono {n : ℕ} (S : Finset (Fin (n - 1)))
     (f : Equiv.Perm (Fin n)) :
     ∃ u ∈ weylSub S, ∀ a b : Fin n, blockOf S a = blockOf S b → a < b →
@@ -204,6 +221,7 @@ private lemma exists_weylSub_strictMono {n : ℕ} (S : Finset (Fin (n - 1)))
   have hst : key (u a) < key (u b) :=
     lt_of_le_of_ne (hmono hlt.le) fun h ↦ hlt.ne (u.injective (hinj h))
   simp only [key, (huW a).trans (hab.trans (huW b).symm), Nat.add_lt_add_iff_left] at hst; exact hst
+
 private lemma exists_minimalDoubleCosetRep {n : ℕ} (I J : Finset (Fin (n - 1)))
     (v : Equiv.Perm (Fin n)) :
     ∃ w ∈ stdDoubleCosetReps n I J, ∃ u₁ ∈ weylSub I, ∃ u₂ ∈ weylSub J,
@@ -225,10 +243,12 @@ private lemma exists_minimalDoubleCosetRep {n : ℕ} (I J : Finset (Fin (n - 1))
         (lt_of_le_of_ne (not_lt.mp hge) fun h ↦ hlt.ne (w.injective h.symm))
       rwa [← hws, ← hws, Equiv.symm_apply_apply, Equiv.symm_apply_apply] at this
   · exact by_contra fun hge ↦ not_lt.mpr (blockOf_mono I (not_lt.mp hge)) hltI
+
 private noncomputable def lowerLeftRank {F : Type*} [Field F] {n : ℕ}
     (I J : Finset (Fin (n - 1))) (a b : ℕ) (g : GL (Fin n) F) : ℕ :=
   (g.val.submatrix (Subtype.val : {i : Fin n // a ≤ blockOf I i} → Fin n)
     (Subtype.val : {j : Fin n // blockOf J j ≤ b} → Fin n)).rank
+
 private lemma eq_of_lowerLeftRank_eq {n : ℕ} {I J : Finset (Fin (n - 1))}
     {w₁ w₂ : Equiv.Perm (Fin n)} (h1 : IsMinimalDoubleCosetRep I J w₁)
     (h2 : IsMinimalDoubleCosetRep I J w₂)
@@ -333,6 +353,7 @@ private lemma t2Space_rightQuot_of_isClosed {G : Type*} [Group G] [TopologicalSp
     Set.disjoint_left.mpr fun _ ⟨x, hx, hxEq⟩ ⟨y, hy, hxy⟩ ↦ hU₁₂
       (Set.mk_mem_prod (hV₁U hx) (hV₂U hy))
       (QuotientGroup.rightRel_apply.mp (Quotient.exact (hxy.trans hxEq.symm)))⟩
+
 private lemma isInducing_orbitQuotientMap_of_locallyClosed {G : Type*} [Group G]
     [TopologicalSpace G] [IsTopologicalGroup G] [LocallyCompactSpace G] [SecondCountableTopology G]
     (P H : Subgroup G) (u : G) (hP : IsClosed (P : Set G)) (hH : IsClosed (H : Set G))
@@ -471,6 +492,7 @@ private lemma jacquet_step_surj_ker {M A B C T : Type*} [Group M]
   change rBC (eB.symm x) = 0 ↔ x.1 ∈ jA.range; rw [hex]
   exact ⟨fun ⟨q, hq⟩ ↦ ⟨q, (hcomm q).symm.trans ((congrArg jB hq).trans hx)⟩,
     fun ⟨q, hq⟩ ↦ ⟨q, hjB ((hcomm q).trans (hq.trans hx.symm))⟩⟩
+
 private lemma jacquet_openPrefix_filtration {G M W T : Type*} [Group G] [TopologicalSpace G]
     [NonarchimedeanGroup G] [Group M]
     [AddCommGroup W] [Module ℂ W] [AddCommGroup T] [Module ℂ T] (P H : Subgroup G)
@@ -575,6 +597,7 @@ end GeometricOrbitFiltration
 section GroundAndSharpness
 /-- For `GL_2`, the Borel–Borel Bruhat decomposition has exactly `2` double cosets. -/
 theorem stdDoubleCosetReps_card_gl2_borel : (stdDoubleCosetReps 2 ∅ ∅).card = 2 := by decide
+
 /-- Explicit Bruhat double-coset counts for `GL_3`: `2`, `3`, and `6`. -/
 theorem stdDoubleCosetReps_card_gl3 :
     (stdDoubleCosetReps 3 {0} {0}).card = 2 ∧ (stdDoubleCosetReps 3 {0} ∅).card = 3 ∧

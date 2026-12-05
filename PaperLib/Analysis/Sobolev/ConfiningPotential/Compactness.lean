@@ -606,6 +606,7 @@ theorem value_posPart_ae (u : ConfinedH1 μ V) :
 
 /-- Negative part `u⁻ = (-u)⁺` in `ConfinedH1 μ V`. -/
 def negPart (u : ConfinedH1 μ V) : ConfinedH1 μ V := posPart (-u)
+
 /-- Definitional formula for `ConfinedH1.negPart`. -/
 theorem negPart_def (u : ConfinedH1 μ V) : negPart u = posPart (-u) := (rfl)
 
@@ -621,6 +622,7 @@ theorem posPart_sub_negPart (u : ConfinedH1 μ V) : posPart u - negPart u = u :=
 
 /-- Modulus `|u| = u⁺ + u⁻` in `ConfinedH1 μ V`. -/
 def abs (u : ConfinedH1 μ V) : ConfinedH1 μ V := posPart u + negPart u
+
 /-- Definitional formula for `ConfinedH1.abs`. -/
 theorem abs_def (u : ConfinedH1 μ V) : abs u = posPart u + negPart u := (rfl)
 
@@ -681,29 +683,37 @@ section RadialCutoff
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
 private def radialBump : ContDiffBump (0 : E) := ⟨1, 2, one_pos, one_lt_two⟩
+
 private def radialCutoff (n : ℕ) (x : E) : ℝ := radialBump (E := E) (((n : ℝ) + 1)⁻¹ • x)
+
 private theorem contDiff_radialCutoff (n : ℕ) : ContDiff ℝ (⊤ : ℕ∞) (radialCutoff (E := E) n) :=
   (radialBump (E := E)).contDiff.comp (contDiff_const_smul _)
+
 private theorem radialCutoff_nonneg (n : ℕ) (x : E) : 0 ≤ radialCutoff n x :=
   (radialBump (E := E)).nonneg
+
 private theorem radialCutoff_le_one (n : ℕ) (x : E) : radialCutoff n x ≤ 1 :=
   (radialBump (E := E)).le_one
+
 private theorem radialCutoff_eq_one_of_norm_le {n : ℕ} {x : E} (hx : ‖x‖ ≤ (n : ℝ) + 1) :
     radialCutoff n x = 1 := by
   have hn : (0 : ℝ) < (n : ℝ) + 1 := by positivity
   refine (radialBump (E := E)).one_of_mem_closedBall ?_
   rw [mem_closedBall, dist_zero_right, norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.2 hn)]
   change ((n : ℝ) + 1)⁻¹ * ‖x‖ ≤ 1; rwa [inv_mul_le_iff₀ hn, mul_one]
+
 private theorem radialCutoff_eq_zero_of_le_norm {n : ℕ} {x : E} (hx : 2 * ((n : ℝ) + 1) ≤ ‖x‖) :
     radialCutoff n x = 0 := by
   have hn : (0 : ℝ) < (n : ℝ) + 1 := by positivity
   refine (radialBump (E := E)).zero_of_le_dist ?_
   rw [dist_zero_right, norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.2 hn)]
   change 2 ≤ ((n : ℝ) + 1)⁻¹ * ‖x‖; rw [le_inv_mul_iff₀ hn]; linarith
+
 private theorem radialCutoff_eventuallyEq_one {n : ℕ} {x : E} (hx : ‖x‖ < (n : ℝ) + 1) :
     radialCutoff n =ᶠ[𝓝 x] fun _ ↦ 1 := by
   filter_upwards [isOpen_ball.mem_nhds (mem_ball_zero_iff.2 hx)] with _ hy
   exact radialCutoff_eq_one_of_norm_le (mem_ball_zero_iff.1 hy).le
+
 private theorem exists_norm_gradient_radialCutoff_le :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ n (x : E), ‖∇ (radialCutoff n) x‖ ≤ C := by
   obtain ⟨C, hC⟩ := (((radialBump (E := E)).contDiff (n := 1)).continuous_fderiv
@@ -729,10 +739,12 @@ omit [MeasurableSpace E] [BorelSpace E] in
 private theorem radialCutoff_abs_le {C : ℝ} (hC : 0 ≤ C) (n : ℕ) (x : E) :
     |radialCutoff n x| ≤ 1 + C := by
   rw [abs_of_nonneg (radialCutoff_nonneg n x)]; linarith [radialCutoff_le_one n x]
+
 private def radialCutoffL {C : ℝ} (hC : 0 ≤ C) (hgrad : ∀ n (x : E), ‖∇ (radialCutoff n) x‖ ≤ C)
     (n : ℕ) : W1p μ ⊤ 2 →L[ℝ] W1p μ ⊤ 2 :=
   W1p.contDiffSMulL (radialCutoff n) (contDiff_radialCutoff n) (M := 1 + C) (by linarith)
     (fun x _ ↦ radialCutoff_abs_le hC n x) (fun x _ ↦ by linarith [hgrad n x])
+
 private theorem value_radialCutoffL_ae {C : ℝ} (hC : 0 ≤ C)
     (hgrad : ∀ n (x : E), ‖∇ (radialCutoff n) x‖ ≤ C) (n : ℕ) (w : W1p μ ⊤ 2) :
     ∀ᵐ x ∂μ, W1p.value (radialCutoffL (μ := μ) hC hgrad n w) x =
@@ -741,6 +753,7 @@ private theorem value_radialCutoffL_ae {C : ℝ} (hC : 0 ≤ C)
     (by linarith) (fun x _ ↦ radialCutoff_abs_le hC n x)
     (fun x _ ↦ by linarith [hgrad n x]) w)).mono fun _ hx ↦ by
       simpa only [radialCutoffL, W1p.contDiffSMulL_apply, smul_eq_mul] using hx
+
 private theorem gradient_radialCutoffL_ae {C : ℝ} (hC : 0 ≤ C)
     (hgrad : ∀ n (x : E), ‖∇ (radialCutoff n) x‖ ≤ C) (n : ℕ) (w : W1p μ ⊤ 2) :
     ∀ᵐ x ∂μ, W1p.gradient (radialCutoffL (μ := μ) hC hgrad n w) x =
@@ -767,9 +780,11 @@ private def truncateConfined {C : ℝ} (hC : 0 ≤ C) (hgrad : ∀ n (x : E), �
       abs_of_nonneg (sq_nonneg (W1p.value (toW1p u) x))]
     exact mul_le_mul_of_nonneg_left (mul_le_of_le_one_left (sq_nonneg _)
       (by nlinarith [radialCutoff_nonneg n x, radialCutoff_le_one n x])) hVx)
+
 private theorem toW1p_truncateConfined {C : ℝ} (hC : 0 ≤ C)
     (hgrad : ∀ n (x : E), ‖∇ (radialCutoff n) x‖ ≤ C) (n : ℕ) (u : ConfinedH1 μ V) :
     toW1p (truncateConfined hC hgrad n u) = radialCutoffL hC hgrad n (toW1p u) := toW1p_ofW1p _ _
+
 private theorem tendsto_truncateConfined {C : ℝ} (hC : 0 ≤ C)
     (hgrad : ∀ n (x : E), ‖∇ (radialCutoff n) x‖ ≤ C) (u : ConfinedH1 μ V) :
     Tendsto (fun n ↦ truncateConfined hC hgrad n u) atTop (𝓝 u) := by

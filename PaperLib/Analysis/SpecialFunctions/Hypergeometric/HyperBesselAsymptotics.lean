@@ -237,6 +237,7 @@ theorem isLittleO_hyperBessel_sub_hyperBesselAsympLeading_finOne {ν : ℝ} (hν
 /-! ### 3. Upper-Ray Factorization and Uniform Stirling Error Bounds -/
 
 private lemma add_I_re (a b : ℝ) : ((a : ℂ) + (b : ℂ) * Complex.I).re = a := by simp
+
 private lemma add_I_im (a b : ℝ) : ((a : ℂ) + (b : ℂ) * Complex.I).im = b := by simp
 
 private lemma norm_le_two_of_sub_one_le_one {z : ℂ} (hz : ‖z - 1‖ ≤ 1) : ‖z‖ ≤ 2 := by
@@ -627,7 +628,9 @@ private lemma hbKappa3 {m : ℕ} (hm : 2 ≤ m) : 3 ≤ (m : ℝ) + 1 := by
   exact_mod_cast (by omega : 3 ≤ m + 1)
 
 private def hbPt (κ ξ : ℝ) : ℂ := (ξ : ℂ) + (Real.sin (Real.pi / κ) : ℂ) * Complex.I
+
 private lemma hbPt_re (κ ξ : ℝ) : (hbPt κ ξ).re = ξ := by rw [hbPt, add_I_re]
+
 private lemma hbPt_im (κ ξ : ℝ) : (hbPt κ ξ).im = Real.sin (Real.pi / κ) := by rw [hbPt, add_I_im]
 
 private lemma hbPt_norm_bounds {κ ξ : ℝ} (hs₀ : 0 < Real.sin (Real.pi / κ)) :

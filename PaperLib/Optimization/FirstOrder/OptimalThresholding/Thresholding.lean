@@ -309,26 +309,32 @@ private theorem goldenRatio_bestSparseApprox_witness_fin2 :
 $\{w \in \{0, 1\}^n : \sum_{i \in n} w_i = k\}$ of indicator vectors selecting $k$ coordinates. -/
 def binarySelectionSet (n : Type*) [Fintype n] (k : ℕ) : Set (n → ℝ) :=
   {w | (∀ i, w i = 0 ∨ w i = 1) ∧ ∑ i, w i = (k : ℝ)}
+
 /-- Definitional unfolding of `PaperLib.Optimization.binarySelectionSet`. -/
 lemma binarySelectionSet_def (n : Type*) [Fintype n] (k : ℕ) :
     binarySelectionSet n k = {w | (∀ i, w i = 0 ∨ w i = 1) ∧ ∑ i, w i = (k : ℝ)} := by rfl
+
 /-- The hypersimplex $\Delta_k^n = \{w \in [0, 1]^n : \sum_{i \in n} w_i = k\}$, forming the
 convex relaxation of `PaperLib.Optimization.binarySelectionSet`. -/
 def hypersimplex (n : Type*) [Fintype n] (k : ℕ) : Set (n → ℝ) :=
   {w | (∀ i, 0 ≤ w i ∧ w i ≤ 1) ∧ ∑ i, w i = (k : ℝ)}
+
 /-- Definitional unfolding of `PaperLib.Optimization.hypersimplex`. -/
 lemma hypersimplex_def (n : Type*) [Fintype n] (k : ℕ) :
     hypersimplex n k = {w | (∀ i, 0 ≤ w i ∧ w i ≤ 1) ∧ ∑ i, w i = (k : ℝ)} := by rfl
+
 /-- The binary $k$-selection set is finite on any finite index type. -/
 theorem finite_binarySelectionSet (n : Type*) [Fintype n] (k : ℕ) :
     (binarySelectionSet n k).Finite :=
   (Set.Finite.pi fun _ : n ↦ ((Set.finite_singleton (1 : ℝ)).insert 0)).subset
     fun _ hw i _ ↦ by simpa using hw.1 i
+
 /-- Every binary $k$-selection vector lies in the hypersimplex $\Delta_k^n$. -/
 theorem binarySelectionSet_subset_hypersimplex (n : Type*) [Fintype n] (k : ℕ) :
     binarySelectionSet n k ⊆ hypersimplex n k := by
   rintro w ⟨hw01, hwsum⟩
   exact ⟨fun i ↦ by rcases hw01 i with h | h <;> simp [h], hwsum⟩
+
 /-- The hypersimplex $\Delta_k^n$ is convex. -/
 theorem convex_hypersimplex (n : Type*) [Fintype n] (k : ℕ) :
     Convex ℝ (hypersimplex n k) := by
@@ -339,6 +345,7 @@ theorem convex_hypersimplex (n : Type*) [Fintype n] (k : ℕ) :
   · simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_add_distrib,
       ← Finset.mul_sum, hs₁, hs₂]
     linear_combination (k : ℝ) * hab
+
 /-- The hypersimplex $\Delta_k^n$ is compact in $\mathbb{R}^n$. -/
 theorem isCompact_hypersimplex (n : Type*) [Fintype n] (k : ℕ) :
     IsCompact (hypersimplex n k) := by
@@ -358,6 +365,7 @@ variable {n : Type*} [Fintype n]
 @[grind =]
 lemma mem_binarySelectionSet_iff {k : ℕ} {w : n → ℝ} :
     w ∈ binarySelectionSet n k ↔ (∀ i, w i = 0 ∨ w i = 1) ∧ ∑ i, w i = (k : ℝ) := Iff.rfl
+
 @[grind =]
 lemma mem_hypersimplex_iff {k : ℕ} {w : n → ℝ} :
     w ∈ hypersimplex n k ↔ (∀ i, 0 ≤ w i ∧ w i ≤ 1) ∧ ∑ i, w i = (k : ℝ) := Iff.rfl

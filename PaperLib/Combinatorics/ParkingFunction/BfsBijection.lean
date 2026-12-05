@@ -226,6 +226,7 @@ theorem bfsPerm_def (k : Fin (n + 1)) :
 theorem bfsRank_def : bfsRank T hT = (bfsPerm T hT).symm := by rfl
 
 @[simp, grind =] theorem bfsPerm_symm : (bfsPerm T hT).symm = bfsRank T hT := by rfl
+
 @[simp, grind =] theorem bfsRank_symm : (bfsRank T hT).symm = bfsPerm T hT := by rfl
 
 /-- Evaluation of `SimpleGraph.bfsPerm` at rank `0`: the root `0` is visited first. -/
@@ -399,6 +400,7 @@ private def permConsZero {n : ℕ} (σ : Equiv.Perm (Fin n)) : Equiv.Perm (Fin (
   right_inv := Fin.cases rfl (fun k ↦ by simp)
 
 private lemma permConsZero_zero {n : ℕ} (σ : Equiv.Perm (Fin n)) : permConsZero σ 0 = 0 := rfl
+
 private lemma permConsZero_succ {n : ℕ} (σ : Equiv.Perm (Fin n)) (k : Fin n) :
     permConsZero σ k.succ = (σ k).succ := rfl
 

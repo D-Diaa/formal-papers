@@ -50,90 +50,126 @@ open scoped ENNReal Topology
 
 /-- Extended-nonnegative half-line Hardy operator `(Hf)(t) = ∫⁻ s in (0, t), f s`. -/
 noncomputable def eHardyOp (f : ℝ → ℝ≥0∞) (t : ℝ) : ℝ≥0∞ := ∫⁻ s in Ioo 0 t, f s
+
 /-- Extended-nonnegative half-line conjugate Hardy operator `(H* f)(t) = ∫⁻ s in (t, ∞), f s`. -/
 noncomputable def eConjHardyOp (f : ℝ → ℝ≥0∞) (t : ℝ) : ℝ≥0∞ := ∫⁻ s in Ioi t, f s
+
 /-- Real-valued half-line Hardy operator `(Hf)(t) = ∫ s in (0, t), f s`. -/
 noncomputable def hardyOp (f : ℝ → ℝ) (t : ℝ) : ℝ := ∫ s in Ioo 0 t, f s
+
 /-- Real-valued half-line conjugate Hardy operator `(H* f)(t) = ∫ s in (t, ∞), f s`. -/
 noncomputable def conjHardyOp (f : ℝ → ℝ) (t : ℝ) : ℝ := ∫ s in Ioi t, f s
+
 /-- Dual power weight `ω(t)^(-1/(p - 1))` appearing in two-weight Hardy inequalities. -/
 noncomputable def dualPowerWeightENNReal (p : ℝ) (ω : ℝ → ℝ≥0∞) (t : ℝ) : ℝ≥0∞ :=
   (ω t) ^ (-(1 / (p - 1)))
+
 /-- Bradley's two-weight constant for the forward Hardy operator on `(0, ∞)`. -/
 noncomputable def hardyBradleyConst (p q : ℝ) (h ω : ℝ → ℝ≥0∞) : ℝ≥0∞ :=
   ⨆ t : Ioi (0 : ℝ), (∫⁻ s in Ioi (t : ℝ), h s) ^ (1 / q) *
     (∫⁻ s in Ioo 0 (t : ℝ), (ω s) ^ (-(1 / (p - 1)))) ^ (1 - 1 / p)
+
 /-- Bradley's two-weight constant for the conjugate Hardy operator on `(0, ∞)`. -/
 noncomputable def conjHardyBradleyConst (p q : ℝ) (h ω : ℝ → ℝ≥0∞) : ℝ≥0∞ :=
   ⨆ t : Ioi (0 : ℝ), (∫⁻ s in Ioo 0 (t : ℝ), h s) ^ (1 / q) *
     (∫⁻ s in Ioi (t : ℝ), (ω s) ^ (-(1 / (p - 1)))) ^ (1 - 1 / p)
 
 theorem eHardyOp_def (f : ℝ → ℝ≥0∞) (t : ℝ) : eHardyOp f t = ∫⁻ s in Ioo 0 t, f s := by rfl
+
 theorem eConjHardyOp_def (f : ℝ → ℝ≥0∞) (t : ℝ) : eConjHardyOp f t = ∫⁻ s in Ioi t, f s := by rfl
+
 theorem hardyOp_def (f : ℝ → ℝ) (t : ℝ) : hardyOp f t = ∫ s in Ioo 0 t, f s := by rfl
+
 theorem conjHardyOp_def (f : ℝ → ℝ) (t : ℝ) : conjHardyOp f t = ∫ s in Ioi t, f s := by rfl
+
 theorem dualPowerWeightENNReal_def (p : ℝ) (ω : ℝ → ℝ≥0∞) (t : ℝ) :
     dualPowerWeightENNReal p ω t = (ω t) ^ (-(1 / (p - 1))) := by rfl
+
 theorem hardyBradleyConst_def (p q : ℝ) (h ω : ℝ → ℝ≥0∞) :
     hardyBradleyConst p q h ω = ⨆ t : Ioi (0 : ℝ), (∫⁻ s in Ioi (t : ℝ), h s) ^ (1 / q) *
       (∫⁻ s in Ioo 0 (t : ℝ), (ω s) ^ (-(1 / (p - 1)))) ^ (1 - 1 / p) := by rfl
+
 theorem conjHardyBradleyConst_def (p q : ℝ) (h ω : ℝ → ℝ≥0∞) :
     conjHardyBradleyConst p q h ω = ⨆ t : Ioi (0 : ℝ), (∫⁻ s in Ioo 0 (t : ℝ), h s) ^ (1 / q) *
       (∫⁻ s in Ioi (t : ℝ), (ω s) ^ (-(1 / (p - 1)))) ^ (1 - 1 / p) := by rfl
+
 @[simp] theorem eHardyOp_of_nonpos (f : ℝ → ℝ≥0∞) {t : ℝ} (ht : t ≤ 0) :
     eHardyOp f t = 0 := by simp [eHardyOp_def, Ioo_eq_empty_of_le ht]
+
 @[simp] theorem eHardyOp_zero (t : ℝ) : eHardyOp 0 t = 0 := by simp [eHardyOp_def]
+
 @[simp] theorem eConjHardyOp_zero (t : ℝ) : eConjHardyOp 0 t = 0 := by simp [eConjHardyOp_def]
+
 @[simp] theorem hardyOp_of_nonpos (f : ℝ → ℝ) {t : ℝ} (ht : t ≤ 0) :
     hardyOp f t = 0 := by simp [hardyOp_def, Ioo_eq_empty_of_le ht]
+
 @[simp] theorem hardyOp_zero (t : ℝ) : hardyOp 0 t = 0 := by simp [hardyOp_def]
+
 @[simp] theorem conjHardyOp_zero (t : ℝ) : conjHardyOp 0 t = 0 := by simp [conjHardyOp_def]
 
 section OperatorAPI
 variable {f g : ℝ → ℝ≥0∞}
 theorem eHardyOp_mono (hfg : f ≤ g) (t : ℝ) : eHardyOp f t ≤ eHardyOp g t := lintegral_mono hfg
+
 theorem eConjHardyOp_mono (hfg : f ≤ g) (t : ℝ) : eConjHardyOp f t ≤ eConjHardyOp g t :=
   lintegral_mono hfg
+
 theorem eHardyOp_mono_ae (hfg : ∀ᵐ s ∂volume.restrict (Ioi 0), f s ≤ g s) (t : ℝ) :
     eHardyOp f t ≤ eHardyOp g t :=
   lintegral_mono_ae (ae_restrict_of_ae_restrict_of_subset Ioo_subset_Ioi_self hfg)
+
 theorem eHardyOp_congr_ae (hfg : ∀ᵐ s ∂volume.restrict (Ioi 0), f s = g s) (t : ℝ) :
     eHardyOp f t = eHardyOp g t :=
   lintegral_congr_ae (ae_restrict_of_ae_restrict_of_subset Ioo_subset_Ioi_self hfg)
+
 theorem eConjHardyOp_mono_ae (hfg : ∀ᵐ s ∂volume.restrict (Ioi 0), f s ≤ g s) {t : ℝ} (ht : 0 ≤ t) :
     eConjHardyOp f t ≤ eConjHardyOp g t :=
   lintegral_mono_ae (ae_restrict_of_ae_restrict_of_subset (Ioi_subset_Ioi ht) hfg)
+
 theorem eConjHardyOp_congr_ae (hfg : ∀ᵐ s ∂volume.restrict (Ioi 0), f s = g s) {t : ℝ}
     (ht : 0 ≤ t) : eConjHardyOp f t = eConjHardyOp g t :=
   lintegral_congr_ae (ae_restrict_of_ae_restrict_of_subset (Ioi_subset_Ioi ht) hfg)
+
 theorem monotone_eHardyOp (f : ℝ → ℝ≥0∞) : Monotone (eHardyOp f) :=
   fun _ _ hab ↦ lintegral_mono_set (Ioo_subset_Ioo_right hab)
+
 theorem antitone_eConjHardyOp (f : ℝ → ℝ≥0∞) : Antitone (eConjHardyOp f) :=
   fun _ _ hab ↦ lintegral_mono_set (Ioi_subset_Ioi hab)
+
 theorem measurable_eHardyOp (f : ℝ → ℝ≥0∞) : Measurable (eHardyOp f) :=
   (monotone_eHardyOp f).measurable
+
 theorem measurable_eConjHardyOp (f : ℝ → ℝ≥0∞) : Measurable (eConjHardyOp f) :=
   (antitone_eConjHardyOp f).measurable
+
 theorem eHardyOp_const_mul (c : ℝ≥0∞) (hf : AEMeasurable f (volume.restrict (Ioi 0))) (t : ℝ) :
     eHardyOp (fun s ↦ c * f s) t = c * eHardyOp f t :=
   lintegral_const_mul'' c (hf.mono_measure (Measure.restrict_mono Ioo_subset_Ioi_self le_rfl))
+
 theorem eHardyOp_add (hf : AEMeasurable f (volume.restrict (Ioi 0))) (t : ℝ) :
     eHardyOp (fun s ↦ f s + g s) t = eHardyOp f t + eHardyOp g t :=
   lintegral_add_left' (hf.mono_measure (Measure.restrict_mono Ioo_subset_Ioi_self le_rfl)) g
+
 theorem eConjHardyOp_const_mul (c : ℝ≥0∞) (hf : AEMeasurable f (volume.restrict (Ioi 0))) {t : ℝ}
     (ht : 0 ≤ t) : eConjHardyOp (fun s ↦ c * f s) t = c * eConjHardyOp f t :=
   lintegral_const_mul'' c (hf.mono_measure (Measure.restrict_mono (Ioi_subset_Ioi ht) le_rfl))
+
 theorem eConjHardyOp_add (hf : AEMeasurable f (volume.restrict (Ioi 0))) {t : ℝ} (ht : 0 ≤ t) :
     eConjHardyOp (fun s ↦ f s + g s) t = eConjHardyOp f t + eConjHardyOp g t :=
   lintegral_add_left' (hf.mono_measure (Measure.restrict_mono (Ioi_subset_Ioi ht) le_rfl)) g
+
 theorem hardyOp_const_mul (c : ℝ) (u : ℝ → ℝ) (t : ℝ) :
     hardyOp (fun s ↦ c * u s) t = c * hardyOp u t := integral_const_mul c u
+
 theorem conjHardyOp_const_mul (c : ℝ) (u : ℝ → ℝ) (t : ℝ) :
     conjHardyOp (fun s ↦ c * u s) t = c * conjHardyOp u t := integral_const_mul c u
+
 theorem enorm_hardyOp_le_eHardyOp_enorm (u : ℝ → ℝ) (t : ℝ) :
     ‖hardyOp u t‖ₑ ≤ eHardyOp (fun s ↦ ‖u s‖ₑ) t := eNorm_integral_le_lintegral_eNorm u
+
 theorem enorm_conjHardyOp_le_eConjHardyOp_enorm (u : ℝ → ℝ) (t : ℝ) :
     ‖conjHardyOp u t‖ₑ ≤ eConjHardyOp (fun s ↦ ‖u s‖ₑ) t := eNorm_integral_le_lintegral_eNorm u
+
 theorem aemeasurable_dualPowerWeightENNReal {p : ℝ} {ω : ℝ → ℝ≥0∞} {μ : Measure ℝ}
     (hω : AEMeasurable ω μ) : AEMeasurable (dualPowerWeightENNReal p ω) μ := hω.pow_const _
 end OperatorAPI
@@ -143,14 +179,17 @@ variable {p q : ℝ} {h ω : ℝ → ℝ≥0∞}
 theorem mul_le_hardyBradleyConst {t : ℝ} (ht : 0 < t) :
     (∫⁻ s in Ioi t, h s) ^ (1 / q) * (∫⁻ s in Ioo 0 t, dualPowerWeightENNReal p ω s) ^ (1 - 1 / p) ≤
       hardyBradleyConst p q h ω := by rw [hardyBradleyConst_def]; exact le_iSup_of_le ⟨t, ht⟩ le_rfl
+
 theorem hardyBradleyConst_le_iff {C : ℝ≥0∞} :
     hardyBradleyConst p q h ω ≤ C ↔ ∀ t : ℝ, 0 < t → (∫⁻ s in Ioi t, h s) ^ (1 / q) *
       (∫⁻ s in Ioo 0 t, dualPowerWeightENNReal p ω s) ^ (1 - 1 / p) ≤ C := by
   rw [hardyBradleyConst_def, iSup_le_iff]; exact Subtype.forall
+
 theorem mul_le_conjHardyBradleyConst {t : ℝ} (ht : 0 < t) :
     (∫⁻ s in Ioo 0 t, h s) ^ (1 / q) * (∫⁻ s in Ioi t, dualPowerWeightENNReal p ω s) ^ (1 - 1 / p) ≤
       conjHardyBradleyConst p q h ω := by
   rw [conjHardyBradleyConst_def]; exact le_iSup_of_le ⟨t, ht⟩ le_rfl
+
 theorem conjHardyBradleyConst_le_iff {C : ℝ≥0∞} :
     conjHardyBradleyConst p q h ω ≤ C ↔ ∀ t : ℝ, 0 < t → (∫⁻ s in Ioo 0 t, h s) ^ (1 / q) *
       (∫⁻ s in Ioi t, dualPowerWeightENNReal p ω s) ^ (1 - 1 / p) ≤ C := by
@@ -183,28 +222,34 @@ private lemma ae_restrict_inv_of_ae {s : Set ℝ} (hs : MeasurableSet s)
 
 private lemma inv_image_Ioi_zero : (fun t : ℝ ↦ t⁻¹) '' Ioi (0 : ℝ) = Ioi (0 : ℝ) :=
   Set.ext fun u ↦ ⟨fun ⟨_, ht, h⟩ ↦ h ▸ inv_pos.mpr ht, fun hu ↦ ⟨u⁻¹, inv_pos.mpr hu, inv_inv u⟩⟩
+
 private lemma inv_image_Ioo {t : ℝ} (ht : 0 < t) : (fun s : ℝ ↦ s⁻¹) '' Ioo (0 : ℝ) t = Ioi t⁻¹ :=
   Set.ext fun u ↦ ⟨fun ⟨_, ⟨h0, h1⟩, h⟩ ↦ h ▸ (inv_lt_inv₀ ht h0).mpr h1,
     fun hu ↦ ⟨u⁻¹, ⟨inv_pos.mpr ((inv_pos.mpr ht).trans hu), inv_lt_of_inv_lt₀ ht hu⟩, inv_inv u⟩⟩
+
 private lemma inv_image_Ioi {t : ℝ} (ht : 0 < t) : (fun s : ℝ ↦ s⁻¹) '' Ioi t = Ioo (0 : ℝ) t⁻¹ :=
   Set.ext fun u ↦ ⟨fun ⟨_, h1, h⟩ ↦ h ▸ ⟨inv_pos.mpr (ht.trans h1),
     (inv_lt_inv₀ (ht.trans h1) ht).mpr h1⟩,
     fun ⟨h0, h1⟩ ↦ ⟨u⁻¹, lt_inv_of_lt_inv₀ h0 h1, inv_inv u⟩⟩
+
 private lemma ae_inv_Ioi_of_ae {P : ℝ → Prop} (hP : ∀ᵐ u ∂volume.restrict (Ioi 0), P u) :
     ∀ᵐ t ∂volume.restrict (Ioi 0), P t⁻¹ :=
   ae_restrict_inv_of_ae measurableSet_Ioi (by rw [inv_image_Ioi_zero]; exact measurableSet_Ioi)
     Subset.rfl (by rwa [inv_image_Ioi_zero])
+
 private lemma aemeasurable_comp_inv {s : Set ℝ} (hs : MeasurableSet s)
     (hs_img : MeasurableSet ((·⁻¹) '' s)) (hs0 : s ⊆ Ioi (0 : ℝ)) {f : ℝ → ℝ≥0∞}
     (hf : AEMeasurable f (volume.restrict ((·⁻¹) '' s))) :
     AEMeasurable (fun t ↦ f t⁻¹) (volume.restrict s) :=
   (hf.measurable_mk.comp measurable_inv).aemeasurable.congr
     (ae_restrict_inv_of_ae hs hs_img hs0 hf.ae_eq_mk.symm)
+
 /-- Reciprocal involution preserves a.e. measurability on `(0, ∞)`. -/
 theorem aemeasurable_comp_inv_Ioi {f : ℝ → ℝ≥0∞}
     (hf : AEMeasurable f (volume.restrict (Ioi 0))) :
     AEMeasurable (fun t ↦ f t⁻¹) (volume.restrict (Ioi 0)) :=
   (hf.measurable_mk.comp measurable_inv).aemeasurable.congr (ae_inv_Ioi_of_ae hf.ae_eq_mk.symm)
+
 private lemma aemeasurable_inv_mul_sq {f : ℝ → ℝ≥0∞}
     (hf : AEMeasurable f (volume.restrict (Ioi 0))) :
     AEMeasurable (fun s ↦ f s⁻¹ * ENNReal.ofReal (s⁻¹ ^ 2)) (volume.restrict (Ioi 0)) :=
@@ -216,24 +261,29 @@ theorem lintegral_Ioi_zero_inv_comp (g : ℝ → ℝ≥0∞) :
     ∫⁻ t in Ioi (0 : ℝ), g t⁻¹ * ENNReal.ofReal (t⁻¹ ^ 2) = ∫⁻ s in Ioi (0 : ℝ), g s := by
   simpa only [inv_image_Ioi_zero] using
     (lintegral_image_inv_eq (s := Ioi (0 : ℝ)) measurableSet_Ioi Subset.rfl g).symm
+
 /-- Reciprocal change of variables exchanging `(0, t)` and `(t⁻¹, ∞)` for `t > 0`. -/
 theorem lintegral_Ioo_inv_comp {t : ℝ} (ht : 0 < t) (g : ℝ → ℝ≥0∞) :
     ∫⁻ s in Ioo 0 t, g s⁻¹ * ENNReal.ofReal (s⁻¹ ^ 2) = ∫⁻ u in Ioi t⁻¹, g u := by
   simpa only [inv_image_Ioo ht] using
     (lintegral_image_inv_eq (s := Ioo 0 t) measurableSet_Ioo Ioo_subset_Ioi_self g).symm
+
 /-- Reciprocal change of variables exchanging `(t, ∞)` and `(0, t⁻¹)` for `t > 0`. -/
 theorem lintegral_Ioi_inv_comp {t : ℝ} (ht : 0 < t) (g : ℝ → ℝ≥0∞) :
     ∫⁻ s in Ioi t, g s⁻¹ * ENNReal.ofReal (s⁻¹ ^ 2) = ∫⁻ u in Ioo 0 t⁻¹, g u := by
   simpa only [inv_image_Ioi ht] using
     (lintegral_image_inv_eq (s := Ioi t) measurableSet_Ioi (Ioi_subset_Ioi ht.le) g).symm
+
 /-- The reciprocal involution intertwines `eHardyOp` and `eConjHardyOp`. -/
 theorem eHardyOp_inv_mul_sq (f : ℝ → ℝ≥0∞) {t : ℝ} (ht : 0 < t) :
     eHardyOp (fun s ↦ f s⁻¹ * ENNReal.ofReal (s⁻¹ ^ 2)) t = eConjHardyOp f t⁻¹ :=
   lintegral_Ioo_inv_comp ht f
+
 /-- The reciprocal involution intertwines `eConjHardyOp` and `eHardyOp`. -/
 theorem eConjHardyOp_inv_mul_sq (f : ℝ → ℝ≥0∞) {t : ℝ} (ht : 0 < t) :
     eConjHardyOp (fun s ↦ f s⁻¹ * ENNReal.ofReal (s⁻¹ ^ 2)) t = eHardyOp f t⁻¹ :=
   lintegral_Ioi_inv_comp ht f
+
 /-- The reciprocal involution preserves the weighted `L^p` integral. -/
 theorem lintegral_Ioi_rpow_mul_inv_weight {p : ℝ} (hp : 1 < p) (f ω : ℝ → ℝ≥0∞) :
     ∫⁻ s in Ioi (0 : ℝ), (f s⁻¹ * ENNReal.ofReal (s⁻¹ ^ 2)) ^ p *
@@ -245,6 +295,7 @@ theorem lintegral_Ioi_rpow_mul_inv_weight {p : ℝ} (hp : 1 < p) (f ω : ℝ →
     ← ENNReal.ofReal_mul (Real.rpow_nonneg (sq_nonneg _) _), inv_pow, ← Real.rpow_two s,
     ← Real.rpow_neg hs0.le, ← Real.rpow_mul hs0.le, ← Real.rpow_add hs0,
     show -(2 : ℝ) * p + 2 * (p - 1) = -(2 : ℝ) by ring, Real.rpow_neg hs0.le, Real.rpow_two]
+
 /-- Transforming `(h, ω)` under `s ↦ s⁻¹` maps `hardyBradleyConst` to `conjHardyBradleyConst`. -/
 theorem hardyBradleyConst_inv_weights {p q : ℝ} (hp : 1 < p) (h ω : ℝ → ℝ≥0∞) :
     hardyBradleyConst p q (fun t ↦ h t⁻¹ * ENNReal.ofReal (t⁻¹ ^ 2))
@@ -424,18 +475,21 @@ private lemma lt_top_of_rpow_mul_rpow_lt_top {a b C : ℝ≥0∞} {r s : ℝ}
   by_contra hb; rw [not_lt_top_iff] at hb
   exact hC.ne (top_unique ((by rw [hb, ENNReal.top_rpow_of_pos hs, ENNReal.mul_top
     ((ENNReal.rpow_eq_zero_iff_of_pos hr).not.mpr ha.ne')] : a ^ r * b ^ s = ⊤) ▸ hle))
+
 private lemma setLIntegral_pos_of_ae_pos {s : Set ℝ} (hs : 0 < volume s) {g : ℝ → ℝ≥0∞}
     (hg : AEMeasurable g (volume.restrict s)) (hpos : ∀ᵐ x ∂volume.restrict s, 0 < g x) :
     0 < ∫⁻ x in s, g x := pos_iff_ne_zero.mpr fun h0 ↦ hs.ne' <| by
   have hbot : ∀ᵐ x ∂volume.restrict s, False :=
     (hpos.and ((lintegral_eq_zero_iff' hg).mp h0)).mono fun _ ⟨h1, h2⟩ ↦ h1.ne' h2
   simpa [ae_iff] using hbot
+
 private lemma Ioi_eq_iUnion_add (a : ℝ) : Ioi a = ⋃ n : ℕ, Ioi (a + (n + 1 : ℝ)⁻¹) :=
   Set.ext fun x ↦ by
     simp only [mem_Ioi, mem_iUnion]
     exact ⟨fun hx ↦ let ⟨n, hn⟩ := exists_nat_one_div_lt (sub_pos.mpr hx)
       ⟨n, by simp only [one_div] at hn; linarith⟩,
       fun ⟨_, hn⟩ ↦ lt_trans (lt_add_of_pos_right a (by positivity)) hn⟩
+
 private lemma exists_setLIntegral_Ioi_pos {h : ℝ → ℝ≥0∞}
     (hh_pos : 0 < ∫⁻ t in Ioi (0 : ℝ), h t) : ∃ t > 0, 0 < ∫⁻ s in Ioi t, h s := by
   by_contra hnone; push Not at hnone
@@ -453,18 +507,21 @@ theorem setLIntegral_Ioo_dualPowerWeight_lt_top_of_hardyBradleyConst_lt_top (hp 
   lt_top_of_rpow_mul_rpow_lt_top (one_div_pos.mpr hq)
     (sub_pos.mpr ((div_lt_one (zero_lt_one.trans hp)).mpr hp)) hh_pos hB
     (mul_le_hardyBradleyConst ht)
+
 /-- Integrability of `h` on `(t, ∞)` when `hardyBradleyConst < ⊤` & `∫_(0,t) ω^(-1/(p-1)) > 0`. -/
 theorem setLIntegral_Ioi_lt_top_of_hardyBradleyConst_lt_top (hp : 1 < p) (hq : 0 < q)
     (hB : hardyBradleyConst p q h ω < ⊤) {t : ℝ} (ht : 0 < t)
     (hW_pos : 0 < ∫⁻ s in Ioo 0 t, dualPowerWeightENNReal p ω s) : ∫⁻ s in Ioi t, h s < ⊤ :=
   lt_top_of_rpow_mul_rpow_lt_top (sub_pos.mpr ((div_lt_one (zero_lt_one.trans hp)).mpr hp))
     (one_div_pos.mpr hq) hW_pos hB (by rw [mul_comm]; exact mul_le_hardyBradleyConst ht)
+
 /-- Existence of `t > 0` with `∫_(0,t) ω^(-1/(p-1)) < ⊤` when `hardyBradleyConst < ⊤`. -/
 theorem exists_setLIntegral_Ioo_dualPowerWeight_lt_top_of_hardyBradleyConst_lt_top (hp : 1 < p)
     (hq : 0 < q) (hB : hardyBradleyConst p q h ω < ⊤) (hh_pos : 0 < ∫⁻ t in Ioi (0 : ℝ), h t) :
     ∃ t > 0, ∫⁻ s in Ioo 0 t, dualPowerWeightENNReal p ω s < ⊤ :=
   let ⟨t, ht, hp'⟩ := exists_setLIntegral_Ioi_pos hh_pos
   ⟨t, ht, setLIntegral_Ioo_dualPowerWeight_lt_top_of_hardyBradleyConst_lt_top hp hq hB ht hp'⟩
+
 /-- If `hardyBradleyConst < ⊤` and `h > 0` a.e., then `ω^(-1/(p-1))` is integrable on `(0, t)`. -/
 theorem setLIntegral_Ioo_dualPowerWeight_lt_top_forall_of_ae_pos (hp : 1 < p) (hq : 0 < q)
     (hh : AEMeasurable h (volume.restrict (Ioi 0)))
@@ -475,6 +532,7 @@ theorem setLIntegral_Ioo_dualPowerWeight_lt_top_forall_of_ae_pos (hp : 1 < p) (h
     (setLIntegral_pos_of_ae_pos (by simp)
       (hh.mono_measure (Measure.restrict_mono (Ioi_subset_Ioi ht.le) le_rfl))
       (ae_restrict_of_ae_restrict_of_subset (Ioi_subset_Ioi ht.le) hh_pos))
+
 /-- If `hardyBradleyConst < ⊤` and `ω < ⊤` a.e., then `h` is integrable on `(t, ∞)`. -/
 theorem setLIntegral_Ioi_lt_top_forall_of_ae_lt_top (hp : 1 < p) (hq : 0 < q)
     (hω : AEMeasurable ω (volume.restrict (Ioi 0)))
@@ -488,6 +546,7 @@ theorem setLIntegral_Ioi_lt_top_forall_of_ae_lt_top (hp : 1 < p) (hq : 0 < q)
         rw [dualPowerWeightENNReal_def, ENNReal.rpow_neg]
         exact ENNReal.inv_pos.mpr
           (ENNReal.rpow_lt_top_of_nonneg (one_div_pos.mpr (sub_pos.mpr hp)).le hlt.ne).ne))
+
 /-- Tail integrability of `ω^(-1/(p-1))` on `(t, ∞)` when `conjHardyBradleyConst < ⊤`. -/
 theorem setLIntegral_Ioi_dualPowerWeight_lt_top_of_conjHardyBradleyConst_lt_top (hp : 1 < p)
     (hq : 0 < q) (hB : conjHardyBradleyConst p q h ω < ⊤) {t : ℝ} (ht : 0 < t)
@@ -495,12 +554,14 @@ theorem setLIntegral_Ioi_dualPowerWeight_lt_top_of_conjHardyBradleyConst_lt_top 
   lt_top_of_rpow_mul_rpow_lt_top (one_div_pos.mpr hq)
     (sub_pos.mpr ((div_lt_one (zero_lt_one.trans hp)).mpr hp)) hh_pos hB
     (mul_le_conjHardyBradleyConst ht)
+
 /-- Local integrability of `h` on `(0, t)` when `conjHardyBradleyConst < ⊤`. -/
 theorem setLIntegral_Ioo_lt_top_of_conjHardyBradleyConst_lt_top (hp : 1 < p) (hq : 0 < q)
     (hB : conjHardyBradleyConst p q h ω < ⊤) {t : ℝ} (ht : 0 < t)
     (hW_pos : 0 < ∫⁻ s in Ioi t, dualPowerWeightENNReal p ω s) : ∫⁻ s in Ioo 0 t, h s < ⊤ :=
   lt_top_of_rpow_mul_rpow_lt_top (sub_pos.mpr ((div_lt_one (zero_lt_one.trans hp)).mpr hp))
     (one_div_pos.mpr hq) hW_pos hB (by rw [mul_comm]; exact mul_le_conjHardyBradleyConst ht)
+
 /-- Existence of `t > 0` with `∫_(t,∞) ω^(-1/(p-1)) < ⊤` when `conjHardyBradleyConst < ⊤`. -/
 theorem exists_setLIntegral_Ioi_dualPowerWeight_lt_top_of_conjHardyBradleyConst_lt_top (hp : 1 < p)
     (hq : 0 < q) (hB : conjHardyBradleyConst p q h ω < ⊤) (hh_pos : 0 < ∫⁻ t in Ioi (0 : ℝ), h t) :
@@ -1063,6 +1124,7 @@ theorem lintegral_eConjHardyOp_rpow_mul_le (hp : 1 < p) (hpq : p ≤ q) {f : ℝ
     (aemeasurable_inv_mul_sq hf)
     (by rwa [hardyBradleyConst_inv_weights hp h ω])
     (by rwa [lintegral_Ioi_rpow_mul_inv_weight hp f ω])
+
 /-- **Conjugate Bradley Theorem (1978), necessity (`eConjHardyOp`)**. -/
 theorem conjHardyBradleyConst_le_of_eConjHardyOp_bound (hp : 1 < p) (hq : 0 < q)
     (hω : AEMeasurable ω (volume.restrict (Ioi 0))) {C : ℝ≥0∞}
@@ -1092,6 +1154,7 @@ theorem conjHardyBradleyConst_le_of_eConjHardyOp_bound (hp : 1 < p) (hq : 0 < q)
     exact setLIntegral_congr_fun measurableSet_Ioi fun s hs ↦ by rw [hf_inv s hs]]
   exact hC f ((hg.comp measurable_inv).mul
     (ENNReal.measurable_ofReal.comp (measurable_inv.pow_const 2)))
+
 /-- **Conjugate Bradley Theorem (1978), exact characterization (`eConjHardyOp`)** for arbitrary a.e.
 measurable weights `h, ω : ℝ → ℝ≥0∞` and `1 < p ≤ q < ∞`. -/
 theorem exists_eConjHardyOp_bound_iff_conjHardyBradleyConst_lt_top (hp : 1 < p) (hpq : p ≤ q)
@@ -1130,6 +1193,7 @@ theorem lintegral_enorm_hardyOp_rpow_mul_le (hp : 1 < p) (hpq : p ≤ q) {h ω :
   refine le_trans ?_ (lintegral_eHardyOp_rpow_mul_le hp hpq hh hω hf.eNorm hB hf_fin)
   have hq0 := zero_lt_one.trans (hp.trans_le hpq); gcongr with t
   exact enorm_hardyOp_le_eHardyOp_enorm f t
+
 /-- Extended-norm Bradley inequality for the real-valued conjugate Hardy operator `conjHardyOp`. -/
 theorem lintegral_enorm_conjHardyOp_rpow_mul_le (hp : 1 < p) (hpq : p ≤ q) {h ω : ℝ → ℝ≥0∞}
     {f : ℝ → ℝ} (hh : AEMeasurable h (volume.restrict (Ioi 0)))
@@ -1216,6 +1280,7 @@ theorem integral_abs_hardyOp_rpow_mul_le (hp : 1 < p) (hpq : p ≤ q) {h ω f : 
     (lintegral_enorm_hardyOp_rpow_mul_le hp hpq hh.ennreal_ofReal hω.ennreal_ofReal hf hB
       ((lintegral_enorm_rpow_mul_ofReal_eq (zero_lt_one.trans hp) hω0 hfin_f).symm ▸
         ENNReal.ofReal_lt_top))
+
 /-- Real-valued Bochner Bradley inequality for `conjHardyOp` under nonnegative weights `h, ω`. -/
 theorem integral_abs_conjHardyOp_rpow_mul_le (hp : 1 < p) (hpq : p ≤ q) {h ω f : ℝ → ℝ}
     (hh : AEMeasurable h (volume.restrict (Ioi 0))) (hh0 : ∀ᵐ t ∂volume.restrict (Ioi 0), 0 ≤ h t)
@@ -1253,6 +1318,7 @@ theorem conjHardyBradleyConst_two_two_one_sq_apply {t : ℝ} (ht : 0 < t) :
   rw [show ∫⁻ _ in Ioo 0 t, (1 : ℝ≥0∞) = ENNReal.ofReal t by simp [Real.volume_Ioo], h2,
     ← ENNReal.mul_rpow_of_nonneg _ _ (by norm_num : (0 : ℝ) ≤ 1 / 2),
     ← ENNReal.ofReal_mul ht.le, mul_inv_cancel₀ ht.ne', ENNReal.ofReal_one, ENNReal.one_rpow]
+
 /-- Concrete witness: `conjHardyBradleyConst 2 2 1 (fun t ↦ ENNReal.ofReal (t ^ 2)) = 1`. -/
 theorem conjHardyBradleyConst_two_two_one_sq :
     conjHardyBradleyConst 2 2 1 (fun t ↦ ENNReal.ofReal (t ^ 2)) = 1 := by
@@ -1264,6 +1330,7 @@ theorem conjHardyBradleyConst_two_two_one_sq :
           show (1 - 1 / 2 : ℝ) = 1 / 2 by norm_num]
         exact conjHardyBradleyConst_two_two_one_sq_apply ht]
   exact ciSup_const
+
 /-- Forward witness: `hardyBradleyConst 2 2 (fun t ↦ ENNReal.ofReal (t⁻¹ ^ 2)) 1 = 1`. -/
 theorem hardyBradleyConst_two_two_inv_sq_one :
     hardyBradleyConst 2 2 (fun t ↦ ENNReal.ofReal (t⁻¹ ^ 2)) 1 = 1 := by

@@ -96,25 +96,34 @@ theorem hurwitzEllipticSum_def (n : ℕ) :
 
 /-- The full Kronecker--Hurwitz trace sum at `0` equals `-1 / 12`. -/
 @[simp, grind =] theorem hurwitzTraceSum_zero : hurwitzTraceSum 0 = -1 / 12 := by decide +kernel
+
 /-- The full Kronecker--Hurwitz trace sum at `1` equals `1`. -/
 @[simp, grind =] theorem hurwitzTraceSum_one : hurwitzTraceSum 1 = 1 := by decide +kernel
+
 /-- The full Kronecker--Hurwitz trace sum at `2` equals `4`. -/
 @[simp, grind =] theorem hurwitzTraceSum_two : hurwitzTraceSum 2 = 4 := by decide +kernel
+
 /-- The full Kronecker--Hurwitz trace sum at `3` equals `6`. -/
 @[simp, grind =] theorem hurwitzTraceSum_three : hurwitzTraceSum 3 = 6 := by decide +kernel
+
 /-- The full Kronecker--Hurwitz trace sum at `4` equals `10`. -/
 @[simp, grind =] theorem hurwitzTraceSum_four : hurwitzTraceSum 4 = 10 := by decide +kernel
+
 /-- The full Kronecker--Hurwitz trace sum at `5` equals `10`. -/
 @[simp, grind =] theorem hurwitzTraceSum_five : hurwitzTraceSum 5 = 10 := by decide +kernel
 
 /-- The strict elliptic Hurwitz sum at `0` equals `0`. -/
 @[simp, grind =] theorem hurwitzEllipticSum_zero : hurwitzEllipticSum 0 = 0 := by decide +kernel
+
 /-- The strict elliptic Hurwitz sum at `1` equals `7 / 6`. -/
 @[simp, grind =] theorem hurwitzEllipticSum_one : hurwitzEllipticSum 1 = 7 / 6 := by decide +kernel
+
 /-- The strict elliptic Hurwitz sum at `2` equals `4`. -/
 @[simp, grind =] theorem hurwitzEllipticSum_two : hurwitzEllipticSum 2 = 4 := by decide +kernel
+
 /-- The strict elliptic Hurwitz sum at `3` equals `6`. -/
 @[simp, grind =] theorem hurwitzEllipticSum_three : hurwitzEllipticSum 3 = 6 := by decide +kernel
+
 /-- The strict elliptic Hurwitz sum at `4` equals `61 / 6`. -/
 @[simp, grind =] theorem hurwitzEllipticSum_four : hurwitzEllipticSum 4 = 61 / 6 := by
   decide +kernel

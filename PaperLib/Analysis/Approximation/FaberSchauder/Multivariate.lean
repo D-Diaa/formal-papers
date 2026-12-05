@@ -153,10 +153,13 @@ def stencilSet1D (j : ℤ) : Finset ℕ := if j < 0 then {0} else {0, 1, 2}
 
 theorem stencilSet1D_def (j : ℤ) :
     stencilSet1D j = if j < 0 then {0} else {0, 1, 2} := by rw [stencilSet1D]
+
 theorem stencilSet1D_of_neg {j : ℤ} (hj : j < 0) : stencilSet1D j = {0} := by
   simp [stencilSet1D, hj]
+
 theorem stencilSet1D_of_nonneg {j : ℤ} (hj : 0 ≤ j) : stencilSet1D j = {0, 1, 2} := by
   simp [stencilSet1D, not_lt.mpr hj]
+
 theorem card_stencilSet1D (j : ℤ) : (stencilSet1D j).card = if j < 0 then 1 else 3 := by
   rw [stencilSet1D]; split_ifs <;> decide
 

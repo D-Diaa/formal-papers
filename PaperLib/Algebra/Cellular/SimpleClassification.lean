@@ -143,13 +143,16 @@ noncomputable def baseChange (S : Type*) [CommRing S] [Algebra R S] :
 /-- Underlying `S`-basis of `c.baseChange S`. -/
 theorem baseChange_basis (S : Type*) [CommRing S] [Algebra R S] :
     (c.baseChange S).basis = c.basis.baseChange S := (rfl)
+
 @[simp, grind =] theorem baseChange_basis_apply (S : Type*) [CommRing S] [Algebra R S] (μ : Λ)
     (s t : M μ) : (c.baseChange S).basis ⟨μ, s, t⟩ = 1 ⊗ₜ[R] c.basis ⟨μ, s, t⟩ := by
   rw [baseChange_basis, Basis.baseChange_apply]
+
 @[simp, grind =] theorem baseChange_basis_repr_tmul (S : Type*) [CommRing S] [Algebra R S] (x : S)
     (a : A) (i : Σ μ, M μ × M μ) :
     (c.baseChange S).basis.repr (x ⊗ₜ[R] a) i = x * algebraMap R S (c.basis.repr a i) := by
   rw [baseChange_basis, Basis.baseChange_repr_tmul, Algebra.smul_def, mul_comm]
+
 @[simp, grind =] theorem unop_antiInvolution_baseChange_tmul (S : Type*) [CommRing S] [Algebra R S]
     (x : S) (a : A) :
     ((c.baseChange S).antiInvolution (x ⊗ₜ[R] a)).unop = x ⊗ₜ[R] (c.antiInvolution a).unop :=
@@ -349,28 +352,33 @@ variable {R A Λ : Type*} [CommRing R] [Ring A] [Algebra R A] [Preorder Λ]
 theorem smul_cellModule_eq_zero_of_mem_lowerSpan {μ : Λ} {a : A} (ha : a ∈ c.lowerSpan μ)
     (x : c.CellModule μ) : a • x = 0 :=
   (c.cellModuleEquiv μ).injective (by simp [c.cellRep_eq_zero_of_mem_lowerSpan ha])
+
 /-- The open cell ideal `c.lowerSpan μ` annihilates `c.CellModule μ ⧸ c.cellRadical μ`. -/
 theorem smul_quotient_cellRadical_eq_zero_of_mem_lowerSpan {μ : Λ} {a : A}
     (ha : a ∈ c.lowerSpan μ) (z : c.CellModule μ ⧸ c.cellRadical μ) : a • z = 0 :=
   Submodule.Quotient.induction_on _ z fun x ↦ by
     rw [← Submodule.Quotient.mk_smul, c.smul_cellModule_eq_zero_of_mem_lowerSpan ha,
       Submodule.Quotient.mk_zero]
+
 /-- Whenever `¬ μ ≤ ν`, `c.upperSpan ν` lies in the kernel of `c.cellRep μ`. -/
 theorem cellRep_eq_zero_of_mem_upperSpan_of_not_le {ν μ : Λ} (h : ¬ μ ≤ ν) {a : A}
     (ha : a ∈ c.upperSpan ν) : c.cellRep μ a = 0 :=
   Matrix.ext fun u s ↦ by
     rw [c.cellRep_apply, Matrix.zero_apply]
     exact c.mem_upperSpan_iff.mp (c.mem_upperSpan_mul _ ha) ⟨μ, u, s⟩ h
+
 /-- Whenever `¬ μ ≤ ν`, `c.upperSpan ν` annihilates `c.CellModule μ`. -/
 theorem smul_cellModule_eq_zero_of_mem_upperSpan_of_not_le {ν μ : Λ} (h : ¬ μ ≤ ν) {a : A}
     (ha : a ∈ c.upperSpan ν) (x : c.CellModule μ) : a • x = 0 :=
   (c.cellModuleEquiv μ).injective (by simp [c.cellRep_eq_zero_of_mem_upperSpan_of_not_le h ha])
+
 /-- Whenever `¬ μ ≤ ν`, `c.upperSpan ν` annihilates `c.CellModule μ ⧸ c.cellRadical μ`. -/
 theorem smul_quotient_cellRadical_eq_zero_of_mem_upperSpan_of_not_le {ν μ : Λ} (h : ¬ μ ≤ ν)
     {a : A} (ha : a ∈ c.upperSpan ν) (z : c.CellModule μ ⧸ c.cellRadical μ) : a • z = 0 :=
   Submodule.Quotient.induction_on _ z fun x ↦ by
     rw [← Submodule.Quotient.mk_smul, c.smul_cellModule_eq_zero_of_mem_upperSpan_of_not_le h ha,
       Submodule.Quotient.mk_zero]
+
 /-- Nontrivial action of `c.upperSpan ν` on `c.CellModule μ ⧸ c.cellRadical μ` forces `μ ≤ ν`. -/
 theorem le_of_exists_mem_upperSpan_smul_quotient_ne_zero {ν μ : Λ}
     (h : ∃ a ∈ c.upperSpan ν, ∃ z : c.CellModule μ ⧸ c.cellRadical μ, a • z ≠ 0) : μ ≤ ν := by
@@ -621,11 +629,13 @@ theorem cellRadical_eq_bot_iff_nondegenerate (μ : Λ) :
   rw [LinearMap.BilinForm.nondegenerate_iff_ker_eq_bot, ← c.restrictScalars_cellRadical μ]
   exact ⟨fun h ↦ by rw [h, Submodule.restrictScalars_bot],
     fun h ↦ Submodule.restrictScalars_injective K _ _ (by rw [h, Submodule.restrictScalars_bot])⟩
+
 /-- Over a field `K`, `c.cellForm μ` is nondegenerate if and only if `(c.gramMatrix μ).det ≠ 0`. -/
 theorem nondegenerate_cellForm_iff_det_gramMatrix_ne_zero_simple_classification (μ : Λ) :
     (c.cellForm μ).Nondegenerate ↔ (c.gramMatrix μ).det ≠ 0 := by
   rw [LinearMap.BilinForm.nondegenerate_iff_det_ne_zero (c.cellBasis μ),
     c.toMatrix_cellBasis_cellForm μ]
+
 /-- Over a field `K`, `c.cellRadical μ = ⊥` if and only if `(c.gramMatrix μ).det ≠ 0`. -/
 theorem cellRadical_eq_bot_iff_det_gramMatrix_ne_zero_simple_classification (μ : Λ) :
     c.cellRadical μ = ⊥ ↔ (c.gramMatrix μ).det ≠ 0 :=
@@ -813,6 +823,7 @@ theorem isSemisimpleRing_tfae :
 /-- Over a field `K` and a finite poset `Λ`, `A` is semisimple iff every cell radical is `⊥`. -/
 theorem isSemisimpleRing_iff_forall_cellRadical_eq_bot :
     IsSemisimpleRing A ↔ ∀ μ : Λ, c.cellRadical μ = ⊥ := c.isSemisimpleRing_tfae.out 1 2
+
 /-- Over a field `K` and a finite poset `Λ`, `A` is semisimple iff every `det(Φ_μ) ≠ 0`. -/
 theorem isSemisimpleRing_iff_forall_det_gramMatrix_ne_zero :
     IsSemisimpleRing A ↔ ∀ μ : Λ, (c.gramMatrix μ).det ≠ 0 := c.isSemisimpleRing_tfae.out 1 4
@@ -841,6 +852,7 @@ theorem cellForm_ne_zero_of_isSemisimpleRing (μ : Λ) : c.cellForm μ ≠ 0 := 
   have : Nontrivial (c.CellModule μ) := ⟨c.cellBasis μ s₀, 0, (c.cellBasis μ).ne_zero s₀⟩
   exact mt (c.cellRadical_eq_top_iff μ).mpr
     (by rw [c.cellRadical_eq_bot_of_isSemisimpleRing μ]; exact bot_ne_top)
+
 /-- Over a semisimple cellular algebra with finite poset `Λ` and nonempty index sets, `W(μ)` is
 simple. -/
 theorem isSimpleModule_cellModule_of_isSemisimpleRing (μ : Λ) :
@@ -849,12 +861,14 @@ theorem isSimpleModule_cellModule_of_isSemisimpleRing (μ : Λ) :
     (c.isSimpleModule_cellModule_quotient_iff μ).mpr (c.cellForm_ne_zero_of_isSemisimpleRing μ)
   exact IsSimpleModule.congr
     (Submodule.quotEquivOfEqBot (c.cellRadical μ) (c.cellRadical_eq_bot_of_isSemisimpleRing μ)).symm
+
 /-- Over a semisimple cellular algebra with finite poset `Λ` and nonempty index sets, `W(μ)` is
 Schur-split over `K`. -/
 theorem isSchurSplit_cellModule_of_isSemisimpleRing (μ : Λ) :
     Module.IsSchurSplit K A (c.CellModule μ) :=
   (c.isSchurSplit_quotient_cellRadical (c.cellForm_ne_zero_of_isSemisimpleRing μ)).congr
     (Submodule.quotEquivOfEqBot (c.cellRadical μ) (c.cellRadical_eq_bot_of_isSemisimpleRing μ))
+
 /-- Over a semisimple cellular algebra with finite poset `Λ` and nonempty index sets,
 `W(ν) ≃ₗ[A] W(μ) ↔ ν = μ`. -/
 theorem nonempty_cellModule_linearEquiv_iff_of_isSemisimpleRing {ν μ : Λ} :

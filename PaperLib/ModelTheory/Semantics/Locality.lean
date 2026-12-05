@@ -58,8 +58,10 @@ def varSet : L.Term α → Set α
 /-- Recursive characterization of `Term.varSet`. -/
 theorem varSet_def (t : L.Term α) :
     t.varSet = match t with | var a => {a} | func _ ts => ⋃ i, (ts i).varSet := by cases t <;> rfl
+
 /-- The variable support of `Term.var a` is `{a}`. -/
 @[simp, grind =] theorem varSet_var (a : α) : (var a : L.Term α).varSet = {a} := rfl
+
 /-- The variable support of `Term.func f ts` is the union of `(ts i).varSet`. -/
 @[simp, grind =] theorem varSet_func {k : ℕ} (f : L.Functions k) (ts : Fin k → L.Term α) :
     (func f ts).varSet = ⋃ i, (ts i).varSet := rfl
@@ -84,12 +86,15 @@ theorem varSetLeft_def (t : L.Term (α ⊕ β)) :
     t.varSetLeft = match t with
       | var (.inl a) => {a} | var (.inr _) => ∅ | func _ ts => ⋃ i, (ts i).varSetLeft := by
   rcases t with (_ | _) | _ <;> rfl
+
 /-- The left variable support of `Term.var (Sum.inl a)` is `{a}`. -/
 @[simp, grind =] theorem varSetLeft_var_inl (a : α) :
     (var (Sum.inl a) : L.Term (α ⊕ β)).varSetLeft = {a} := rfl
+
 /-- The left variable support of `Term.var (Sum.inr b)` is `∅`. -/
 @[simp, grind =] theorem varSetLeft_var_inr (b : β) :
     (var (Sum.inr b) : L.Term (α ⊕ β)).varSetLeft = ∅ := rfl
+
 /-- The left variable support of `Term.func f ts` is the union of `(ts i).varSetLeft`. -/
 @[simp, grind =] theorem varSetLeft_func {k : ℕ} (f : L.Functions k)
     (ts : Fin k → L.Term (α ⊕ β)) : (func f ts).varSetLeft = ⋃ i, (ts i).varSetLeft := rfl
@@ -113,10 +118,12 @@ theorem finite_varSetLeft (t : L.Term (α ⊕ β)) : t.varSetLeft.Finite := by
   induction t with
   | var x => cases x with | inl a => exact Set.finite_singleton a | inr _ => exact Set.finite_empty
   | func _ _ ih => exact Set.finite_iUnion ih
+
 /-- Relabeling a term maps `varSet` by image. -/
 @[simp, grind =] theorem varSet_relabel (g : α → β) (t : L.Term α) :
     (t.relabel g).varSet = g '' t.varSet := by
   induction t with | var _ => simp | func _ _ ih => simp [ih, Set.image_iUnion]
+
 /-- `varSetLeft` of a relabeled term is the preimage under `Sum.inl` of the image of `varSet`. -/
 @[simp, grind =] theorem varSetLeft_relabel (g : α → β ⊕ γ) (t : L.Term α) :
     (t.relabel g).varSetLeft = Sum.inl ⁻¹' (g '' t.varSet) := by
@@ -128,23 +135,28 @@ theorem varSetLeft_relabel_sumMap (f : α → γ) (g : β → δ) (t : L.Term (�
   ext c; simp only [varSetLeft_relabel, Set.mem_preimage, Set.mem_image, mem_varSetLeft_iff]
   refine ⟨?_, fun ⟨a, ha, h⟩ ↦ ⟨Sum.inl a, ha, congrArg Sum.inl h⟩⟩
   rintro ⟨a | _, hx, h⟩ <;> cases h; exact ⟨a, hx, rfl⟩
+
 /-- Lifting bound indices leaves `Term.varSetLeft` unchanged. -/
 @[simp, grind =] theorem varSetLeft_liftAt {n : ℕ} (n' m : ℕ) (t : L.Term (α ⊕ Fin n)) :
     (t.liftAt n' m).varSetLeft = t.varSetLeft := by
   simpa [Term.liftAt] using varSetLeft_relabel_sumMap id _ t
+
 /-- Substituting variables in a term maps `varSet` to the union of `(σ a).varSet`. -/
 @[simp, grind =] theorem varSet_subst (t : L.Term α) (σ : α → L.Term β) :
     (t.subst σ).varSet = ⋃ a ∈ t.varSet, (σ a).varSet := by
   induction t with
   | var _ => simp | func _ _ ih => simp only [subst, varSet_func, ih, ← Set.biUnion_iUnion]
+
 /-- Substituting variables into `α ⊕ γ` maps `varSetLeft` to the union of `(σ a).varSetLeft`. -/
 @[simp, grind =] theorem varSetLeft_subst (t : L.Term α) (σ : α → L.Term (β ⊕ γ)) :
     (t.subst σ).varSetLeft = ⋃ a ∈ t.varSet, (σ a).varSetLeft := by
   rw [varSetLeft_eq_preimage, varSet_subst, Set.preimage_iUnion₂]
   simp_rw [← varSetLeft_eq_preimage]
+
 /-- Bound-index lifting `Term.liftAt` preserves the occurring function symbols of a term. -/
 @[simp, grind =] theorem functionsIn_liftAt {n : ℕ} (n' m : ℕ) (t : L.Term (α ⊕ Fin n)) :
     (t.liftAt n' m).functionsIn = t.functionsIn := t.functionsIn_relabel _
+
 /-- Occurring function symbols of a substituted term `t.subst σ`. -/
 @[simp, grind =] theorem functionsIn_subst (t : L.Term α) (σ : α → L.Term β) :
     (t.subst σ).functionsIn = t.functionsIn ∪ ⋃ a ∈ t.varSet, (σ a).functionsIn := by
@@ -223,63 +235,81 @@ theorem relationsIn_def (φ : L.BoundedFormula α n) :
       | falsum => ∅ | equal _ _ => ∅ | rel R _ => {⟨_, R⟩}
       | imp φ₁ φ₂ => φ₁.relationsIn ∪ φ₂.relationsIn | all θ => θ.relationsIn := by
   cases φ <;> rfl
+
 /-- The free-variable support of `falsum` is `∅`. -/
 @[simp, grind =] theorem freeVarSet_falsum : (falsum : L.BoundedFormula α n).freeVarSet = ∅ := rfl
+
 /-- The free-variable support of `⊥` is `∅`. -/
 @[simp, grind =] theorem freeVarSet_bot : (⊥ : L.BoundedFormula α n).freeVarSet = ∅ := rfl
+
 /-- The free-variable support of `equal t₁ t₂` is `t₁.varSetLeft ∪ t₂.varSetLeft`. -/
 @[simp, grind =] theorem freeVarSet_equal (t₁ t₂ : L.Term (α ⊕ Fin n)) :
     (equal t₁ t₂ : L.BoundedFormula α n).freeVarSet = t₁.varSetLeft ∪ t₂.varSetLeft := rfl
+
 /-- The free-variable support of `t₁.bdEqual t₂` is `t₁.varSetLeft ∪ t₂.varSetLeft`. -/
 @[simp, grind =] theorem freeVarSet_bdEqual (t₁ t₂ : L.Term (α ⊕ Fin n)) :
     (t₁.bdEqual t₂).freeVarSet = t₁.varSetLeft ∪ t₂.varSetLeft := rfl
+
 /-- The free-variable support of `t₁.equal t₂` is `t₁.varSet ∪ t₂.varSet`. -/
 @[simp, grind =] theorem freeVarSet_termEqual (t₁ t₂ : L.Term α) :
     (t₁.equal t₂).freeVarSet = t₁.varSet ∪ t₂.varSet := by
   simp [Term.equal, Function.Injective.preimage_image Sum.inl_injective]
+
 /-- The free-variable support of `rel R ts` is the union of `(ts i).varSetLeft`. -/
 @[simp, grind =] theorem freeVarSet_rel {k : ℕ} (R : L.Relations k)
     (ts : Fin k → L.Term (α ⊕ Fin n)) :
     (rel R ts : L.BoundedFormula α n).freeVarSet = ⋃ i, (ts i).varSetLeft := rfl
+
 /-- The free-variable support of `R.boundedFormula ts` is the union of `(ts i).varSetLeft`. -/
 @[simp, grind =] theorem freeVarSet_boundedFormula {k : ℕ} (R : L.Relations k)
     (ts : Fin k → L.Term (α ⊕ Fin n)) :
     (R.boundedFormula ts).freeVarSet = ⋃ i, (ts i).varSetLeft := rfl
+
 /-- The free-variable support of `R.formula ts` is the union of `(ts i).varSet`. -/
 @[simp, grind =] theorem freeVarSet_formula {k : ℕ} (R : L.Relations k) (ts : Fin k → L.Term α) :
     (R.formula ts).freeVarSet = ⋃ i, (ts i).varSet := by
   simp [Relations.formula, Function.Injective.preimage_image Sum.inl_injective]
+
 /-- The free-variable support of `φ.imp ψ` is `φ.freeVarSet ∪ ψ.freeVarSet`. -/
 @[simp, grind =] theorem freeVarSet_imp (φ ψ : L.BoundedFormula α n) :
     (φ.imp ψ).freeVarSet = φ.freeVarSet ∪ ψ.freeVarSet := rfl
+
 /-- Universal quantification `all` preserves `freeVarSet`. -/
 @[simp, grind =] theorem freeVarSet_all (φ : L.BoundedFormula α (n + 1)) :
     φ.all.freeVarSet = φ.freeVarSet := rfl
+
 /-- Negation `not` preserves `freeVarSet`. -/
 @[simp, grind =] theorem freeVarSet_not (φ : L.BoundedFormula α n) :
     φ.not.freeVarSet = φ.freeVarSet := by simp [BoundedFormula.not]
+
 /-- The free-variable support of `⊤` is `∅`. -/
 @[simp, grind =] theorem freeVarSet_top : (⊤ : L.BoundedFormula α n).freeVarSet = ∅ := by
   change (⊥ : L.BoundedFormula α n).not.freeVarSet = ∅; simp
+
 /-- The free-variable support of `φ ⊓ ψ` is `φ.freeVarSet ∪ ψ.freeVarSet`. -/
 @[simp, grind =] theorem freeVarSet_inf (φ ψ : L.BoundedFormula α n) :
     (φ ⊓ ψ).freeVarSet = φ.freeVarSet ∪ ψ.freeVarSet := by
   change (φ.imp ψ.not).not.freeVarSet = φ.freeVarSet ∪ ψ.freeVarSet; simp
+
 /-- The free-variable support of `φ ⊔ ψ` is `φ.freeVarSet ∪ ψ.freeVarSet`. -/
 @[simp, grind =] theorem freeVarSet_sup (φ ψ : L.BoundedFormula α n) :
     (φ ⊔ ψ).freeVarSet = φ.freeVarSet ∪ ψ.freeVarSet := by
   change (φ.not.imp ψ).freeVarSet = φ.freeVarSet ∪ ψ.freeVarSet; simp
+
 /-- The free-variable support of `φ.iff ψ` is `φ.freeVarSet ∪ ψ.freeVarSet`. -/
 @[simp, grind =] theorem freeVarSet_iff (φ ψ : L.BoundedFormula α n) :
     (φ.iff ψ).freeVarSet = φ.freeVarSet ∪ ψ.freeVarSet := by
   simp [BoundedFormula.iff, Set.union_comm ψ.freeVarSet]
+
 /-- Existential quantification `ex` preserves `freeVarSet`. -/
 @[simp, grind =] theorem freeVarSet_ex (φ : L.BoundedFormula α (n + 1)) :
     φ.ex.freeVarSet = φ.freeVarSet := by simp [BoundedFormula.ex]
+
 /-- Iterated universal quantification `alls` preserves `freeVarSet`. -/
 @[simp, grind =] theorem freeVarSet_alls (φ : L.BoundedFormula α n) :
     φ.alls.freeVarSet = φ.freeVarSet := by
   induction n with | zero => rfl | succ _ ih => rw [alls, ih, freeVarSet_all]
+
 /-- Iterated existential quantification `exs` preserves `freeVarSet`. -/
 @[simp, grind =] theorem freeVarSet_exs (φ : L.BoundedFormula α n) :
     φ.exs.freeVarSet = φ.freeVarSet := by
@@ -298,61 +328,79 @@ theorem finite_freeVarSet (φ : L.BoundedFormula α n) : φ.freeVarSet.Finite :=
   | equal t₁ t₂ => exact t₁.finite_varSetLeft.union t₂.finite_varSetLeft
   | rel _ ts => exact Set.finite_iUnion fun i ↦ (ts i).finite_varSetLeft
   | imp _ _ ihφ ihψ => exact ihφ.union ihψ | all _ ih => exact ih
+
 /-- No function symbols occur in `falsum`. -/
 @[simp, grind =] theorem functionsIn_falsum : (falsum : L.BoundedFormula α n).functionsIn = ∅ := rfl
+
 /-- No function symbols occur in `⊥`. -/
 @[simp, grind =] theorem functionsIn_bot : (⊥ : L.BoundedFormula α n).functionsIn = ∅ := rfl
+
 /-- Function symbols occurring in `equal t₁ t₂` are `t₁.functionsIn ∪ t₂.functionsIn`. -/
 @[simp, grind =] theorem functionsIn_equal (t₁ t₂ : L.Term (α ⊕ Fin n)) :
     (equal t₁ t₂ : L.BoundedFormula α n).functionsIn = t₁.functionsIn ∪ t₂.functionsIn := rfl
+
 /-- Function symbols occurring in `t₁.bdEqual t₂` are `t₁.functionsIn ∪ t₂.functionsIn`. -/
 @[simp, grind =] theorem functionsIn_bdEqual (t₁ t₂ : L.Term (α ⊕ Fin n)) :
     (t₁.bdEqual t₂).functionsIn = t₁.functionsIn ∪ t₂.functionsIn := rfl
+
 /-- Function symbols occurring in `t₁.equal t₂` are `t₁.functionsIn ∪ t₂.functionsIn`. -/
 @[simp, grind =] theorem functionsIn_termEqual (t₁ t₂ : L.Term α) :
     (t₁.equal t₂).functionsIn = t₁.functionsIn ∪ t₂.functionsIn := by simp [Term.equal]
+
 /-- Function symbols occurring in `rel R ts` are the union of `(ts i).functionsIn`. -/
 @[simp, grind =] theorem functionsIn_rel {k : ℕ} (R : L.Relations k)
     (ts : Fin k → L.Term (α ⊕ Fin n)) :
     (rel R ts : L.BoundedFormula α n).functionsIn = ⋃ i, (ts i).functionsIn := rfl
+
 /-- Function symbols occurring in `R.boundedFormula ts` are the union of `(ts i).functionsIn`. -/
 @[simp, grind =] theorem functionsIn_boundedFormula {k : ℕ} (R : L.Relations k)
     (ts : Fin k → L.Term (α ⊕ Fin n)) :
     (R.boundedFormula ts).functionsIn = ⋃ i, (ts i).functionsIn := rfl
+
 /-- Function symbols occurring in `R.formula ts` are the union of `(ts i).functionsIn`. -/
 @[simp, grind =] theorem functionsIn_formula {k : ℕ} (R : L.Relations k) (ts : Fin k → L.Term α) :
     (R.formula ts).functionsIn = ⋃ i, (ts i).functionsIn := by simp [Relations.formula]
+
 /-- Function symbols occurring in `φ.imp ψ` are `φ.functionsIn ∪ ψ.functionsIn`. -/
 @[simp, grind =] theorem functionsIn_imp (φ ψ : L.BoundedFormula α n) :
     (φ.imp ψ).functionsIn = φ.functionsIn ∪ ψ.functionsIn := rfl
+
 /-- Universal quantification `all` preserves `functionsIn`. -/
 @[simp, grind =] theorem functionsIn_all (φ : L.BoundedFormula α (n + 1)) :
     φ.all.functionsIn = φ.functionsIn := rfl
+
 /-- Negation `not` preserves `functionsIn`. -/
 @[simp, grind =] theorem functionsIn_not (φ : L.BoundedFormula α n) :
     φ.not.functionsIn = φ.functionsIn := by simp [BoundedFormula.not]
+
 /-- No function symbols occur in `⊤`. -/
 @[simp, grind =] theorem functionsIn_top : (⊤ : L.BoundedFormula α n).functionsIn = ∅ := by
   change (⊥ : L.BoundedFormula α n).not.functionsIn = ∅; simp
+
 /-- Function symbols occurring in `φ ⊓ ψ` are `φ.functionsIn ∪ ψ.functionsIn`. -/
 @[simp, grind =] theorem functionsIn_inf (φ ψ : L.BoundedFormula α n) :
     (φ ⊓ ψ).functionsIn = φ.functionsIn ∪ ψ.functionsIn := by
   change (φ.imp ψ.not).not.functionsIn = φ.functionsIn ∪ ψ.functionsIn; simp
+
 /-- Function symbols occurring in `φ ⊔ ψ` are `φ.functionsIn ∪ ψ.functionsIn`. -/
 @[simp, grind =] theorem functionsIn_sup (φ ψ : L.BoundedFormula α n) :
     (φ ⊔ ψ).functionsIn = φ.functionsIn ∪ ψ.functionsIn := by
   change (φ.not.imp ψ).functionsIn = φ.functionsIn ∪ ψ.functionsIn; simp
+
 /-- Function symbols occurring in `φ.iff ψ` are `φ.functionsIn ∪ ψ.functionsIn`. -/
 @[simp, grind =] theorem functionsIn_iff (φ ψ : L.BoundedFormula α n) :
     (φ.iff ψ).functionsIn = φ.functionsIn ∪ ψ.functionsIn := by
   simp [BoundedFormula.iff, Set.union_comm ψ.functionsIn]
+
 /-- Existential quantification `ex` preserves `functionsIn`. -/
 @[simp, grind =] theorem functionsIn_ex (φ : L.BoundedFormula α (n + 1)) :
     φ.ex.functionsIn = φ.functionsIn := by simp [BoundedFormula.ex]
+
 /-- Iterated universal quantification `alls` preserves `functionsIn`. -/
 @[simp, grind =] theorem functionsIn_alls (φ : L.BoundedFormula α n) :
     φ.alls.functionsIn = φ.functionsIn := by
   induction n with | zero => rfl | succ _ ih => rw [alls, ih, functionsIn_all]
+
 /-- Iterated existential quantification `exs` preserves `functionsIn`. -/
 @[simp, grind =] theorem functionsIn_exs (φ : L.BoundedFormula α n) :
     φ.exs.functionsIn = φ.functionsIn := by
@@ -365,61 +413,79 @@ theorem finite_functionsIn (φ : L.BoundedFormula α n) : φ.functionsIn.Finite 
   | equal t₁ t₂ => exact t₁.functionsIn_finite.union t₂.functionsIn_finite
   | rel _ ts => exact Set.finite_iUnion fun i ↦ (ts i).functionsIn_finite
   | imp _ _ ihφ ihψ => exact ihφ.union ihψ | all _ ih => exact ih
+
 /-- No relation symbols occur in `falsum`. -/
 @[simp, grind =] theorem relationsIn_falsum : (falsum : L.BoundedFormula α n).relationsIn = ∅ := rfl
+
 /-- No relation symbols occur in `⊥`. -/
 @[simp, grind =] theorem relationsIn_bot : (⊥ : L.BoundedFormula α n).relationsIn = ∅ := rfl
+
 /-- No relation symbols occur in `equal t₁ t₂`. -/
 @[simp, grind =] theorem relationsIn_equal (t₁ t₂ : L.Term (α ⊕ Fin n)) :
     (equal t₁ t₂ : L.BoundedFormula α n).relationsIn = ∅ := rfl
+
 /-- No relation symbols occur in `t₁.bdEqual t₂`. -/
 @[simp, grind =] theorem relationsIn_bdEqual (t₁ t₂ : L.Term (α ⊕ Fin n)) :
     (t₁.bdEqual t₂).relationsIn = ∅ := rfl
+
 /-- No relation symbols occur in `t₁.equal t₂`. -/
 @[simp, grind =] theorem relationsIn_termEqual (t₁ t₂ : L.Term α) :
     (t₁.equal t₂).relationsIn = ∅ := rfl
+
 /-- The only relation symbol occurring in `rel R ts` is `⟨k, R⟩`. -/
 @[simp, grind =] theorem relationsIn_rel {k : ℕ} (R : L.Relations k)
     (ts : Fin k → L.Term (α ⊕ Fin n)) :
     (rel R ts : L.BoundedFormula α n).relationsIn = {⟨k, R⟩} := rfl
+
 /-- The only relation symbol occurring in `R.boundedFormula ts` is `⟨k, R⟩`. -/
 @[simp, grind =] theorem relationsIn_boundedFormula {k : ℕ} (R : L.Relations k)
     (ts : Fin k → L.Term (α ⊕ Fin n)) :
     (R.boundedFormula ts).relationsIn = {⟨k, R⟩} := rfl
+
 /-- The only relation symbol occurring in `R.formula ts` is `⟨k, R⟩`. -/
 @[simp, grind =] theorem relationsIn_formula {k : ℕ} (R : L.Relations k) (ts : Fin k → L.Term α) :
     (R.formula ts).relationsIn = {⟨k, R⟩} := rfl
+
 /-- Relation symbols occurring in `φ.imp ψ` are `φ.relationsIn ∪ ψ.relationsIn`. -/
 @[simp, grind =] theorem relationsIn_imp (φ ψ : L.BoundedFormula α n) :
     (φ.imp ψ).relationsIn = φ.relationsIn ∪ ψ.relationsIn := rfl
+
 /-- Universal quantification `all` preserves `relationsIn`. -/
 @[simp, grind =] theorem relationsIn_all (φ : L.BoundedFormula α (n + 1)) :
     φ.all.relationsIn = φ.relationsIn := rfl
+
 /-- Negation `not` preserves `relationsIn`. -/
 @[simp, grind =] theorem relationsIn_not (φ : L.BoundedFormula α n) :
     φ.not.relationsIn = φ.relationsIn := by simp [BoundedFormula.not]
+
 /-- No relation symbols occur in `⊤`. -/
 @[simp, grind =] theorem relationsIn_top : (⊤ : L.BoundedFormula α n).relationsIn = ∅ := by
   change (⊥ : L.BoundedFormula α n).not.relationsIn = ∅; simp
+
 /-- Relation symbols occurring in `φ ⊓ ψ` are `φ.relationsIn ∪ ψ.relationsIn`. -/
 @[simp, grind =] theorem relationsIn_inf (φ ψ : L.BoundedFormula α n) :
     (φ ⊓ ψ).relationsIn = φ.relationsIn ∪ ψ.relationsIn := by
   change (φ.imp ψ.not).not.relationsIn = φ.relationsIn ∪ ψ.relationsIn; simp
+
 /-- Relation symbols occurring in `φ ⊔ ψ` are `φ.relationsIn ∪ ψ.relationsIn`. -/
 @[simp, grind =] theorem relationsIn_sup (φ ψ : L.BoundedFormula α n) :
     (φ ⊔ ψ).relationsIn = φ.relationsIn ∪ ψ.relationsIn := by
   change (φ.not.imp ψ).relationsIn = φ.relationsIn ∪ ψ.relationsIn; simp
+
 /-- Relation symbols occurring in `φ.iff ψ` are `φ.relationsIn ∪ ψ.relationsIn`. -/
 @[simp, grind =] theorem relationsIn_iff (φ ψ : L.BoundedFormula α n) :
     (φ.iff ψ).relationsIn = φ.relationsIn ∪ ψ.relationsIn := by
   simp [BoundedFormula.iff, Set.union_comm ψ.relationsIn]
+
 /-- Existential quantification `ex` preserves `relationsIn`. -/
 @[simp, grind =] theorem relationsIn_ex (φ : L.BoundedFormula α (n + 1)) :
     φ.ex.relationsIn = φ.relationsIn := by simp [BoundedFormula.ex]
+
 /-- Iterated universal quantification `alls` preserves `relationsIn`. -/
 @[simp, grind =] theorem relationsIn_alls (φ : L.BoundedFormula α n) :
     φ.alls.relationsIn = φ.relationsIn := by
   induction n with | zero => rfl | succ _ ih => rw [alls, ih, relationsIn_all]
+
 /-- Iterated existential quantification `exs` preserves `relationsIn`. -/
 @[simp, grind =] theorem relationsIn_exs (φ : L.BoundedFormula α n) :
     φ.exs.relationsIn = φ.relationsIn := by
@@ -732,18 +798,26 @@ def relationsIn (T : L.Theory) : Set (Σ k, L.Relations k) := ⋃ φ ∈ T, φ.r
 
 /-- Explicit definition of `Theory.relationsIn` as an indexed union over sentences of `T`. -/
 theorem relationsIn_def (T : L.Theory) : T.relationsIn = ⋃ φ ∈ T, φ.relationsIn := rfl
+
 @[simp, grind =] theorem mem_functionsIn {T : L.Theory} {s : Σ k, L.Functions k} :
     s ∈ T.functionsIn ↔ ∃ φ ∈ T, s ∈ φ.functionsIn := by simp [functionsIn]
+
 @[simp, grind =] theorem mem_relationsIn {T : L.Theory} {s : Σ k, L.Relations k} :
     s ∈ T.relationsIn ↔ ∃ φ ∈ T, s ∈ φ.relationsIn := by simp [relationsIn]
+
 @[simp, grind =] theorem functionsIn_empty : (∅ : L.Theory).functionsIn = ∅ := by simp [functionsIn]
+
 @[simp, grind =] theorem relationsIn_empty : (∅ : L.Theory).relationsIn = ∅ := by simp [relationsIn]
+
 @[simp, grind =] theorem functionsIn_singleton (φ : L.Sentence) :
     ({φ} : L.Theory).functionsIn = φ.functionsIn := by simp [functionsIn]
+
 @[simp, grind =] theorem relationsIn_singleton (φ : L.Sentence) :
     ({φ} : L.Theory).relationsIn = φ.relationsIn := by simp [relationsIn]
+
 @[simp, grind =] theorem functionsIn_union (T₁ T₂ : L.Theory) :
     (T₁ ∪ T₂).functionsIn = T₁.functionsIn ∪ T₂.functionsIn := Set.biUnion_union _ _ _
+
 /-- Relation symbols occurring in `T₁ ∪ T₂` are `T₁.relationsIn ∪ T₂.relationsIn`. -/
 @[simp, grind =] theorem relationsIn_union (T₁ T₂ : L.Theory) :
     (T₁ ∪ T₂).relationsIn = T₁.relationsIn ∪ T₂.relationsIn := Set.biUnion_union _ _ _
@@ -771,6 +845,7 @@ variable {L : Language.{u, v}} {L' : Language.{u', v'}} {α : Type uα} {β : Ty
 @[simp, grind =] theorem varSet_onTerm (g : L →ᴸ L') (t : L.Term α) :
     (g.onTerm t).varSet = t.varSet := by
   induction t with | var _ => rfl | func _ _ ih => simp [ih]
+
 /-- Language homomorphisms preserve `Term.varSetLeft`. -/
 @[simp, grind =] theorem varSetLeft_onTerm (g : L →ᴸ L') (t : L.Term (α ⊕ β)) :
     (g.onTerm t).varSetLeft = t.varSetLeft := by
@@ -855,10 +930,12 @@ theorem restrictSymbols_def (φ : L.BoundedFormula α n) (hF : φ.functionsIn �
           (φ₁.restrictSymbols (Set.subset_union_left.trans hF) (Set.subset_union_left.trans hR)).imp
             (φ₂.restrictSymbols (Set.subset_union_right.trans hF) (Set.subset_union_right.trans hR))
       | all θ, hF, hR => (θ.restrictSymbols hF hR).all := by cases φ <;> rfl
+
 /-- `restrictSymbols` sends `falsum` to `falsum`. -/
 @[simp] theorem restrictSymbols_falsum (hF : (falsum : L.BoundedFormula α n).functionsIn ⊆ F)
     (hR : (falsum : L.BoundedFormula α n).relationsIn ⊆ R) :
     (falsum.restrictSymbols hF hR : (symbSublang F R).BoundedFormula α n) = falsum := rfl
+
 /-- `restrictSymbols` commutes with `equal`. -/
 @[simp] theorem restrictSymbols_equal (t₁ t₂ : L.Term (α ⊕ Fin n))
     (hF : (equal t₁ t₂ : L.BoundedFormula α n).functionsIn ⊆ F)
@@ -866,6 +943,7 @@ theorem restrictSymbols_def (φ : L.BoundedFormula α n) (hF : φ.functionsIn �
     ((equal t₁ t₂).restrictSymbols hF hR : (symbSublang F R).BoundedFormula α n) =
       equal (t₁.restrictSymbols (Set.subset_union_left.trans hF))
         (t₂.restrictSymbols (Set.subset_union_right.trans hF)) := rfl
+
 /-- `restrictSymbols` commutes with `rel` by restricting `r` to `R`. -/
 @[simp] theorem restrictSymbols_rel {k : ℕ} (r : L.Relations k)
     (ts : Fin k → L.Term (α ⊕ Fin n)) (hF : (rel r ts : L.BoundedFormula α n).functionsIn ⊆ F)
@@ -874,6 +952,7 @@ theorem restrictSymbols_def (φ : L.BoundedFormula α n) (hF : φ.functionsIn �
       rel (⟨r, hR (Set.mem_singleton (⟨k, r⟩ : Σ m, L.Relations m))⟩ :
           (symbSublang F R).Relations k) fun i ↦
         (ts i).restrictSymbols ((Set.subset_iUnion (fun j ↦ (ts j).functionsIn) i).trans hF) := rfl
+
 /-- `restrictSymbols` commutes with `imp`. -/
 @[simp] theorem restrictSymbols_imp (φ ψ : L.BoundedFormula α n)
     (hF : (φ.imp ψ).functionsIn ⊆ F) (hR : (φ.imp ψ).relationsIn ⊆ R) :
@@ -881,6 +960,7 @@ theorem restrictSymbols_def (φ : L.BoundedFormula α n) (hF : φ.functionsIn �
       (φ.restrictSymbols (Set.subset_union_left.trans hF) (Set.subset_union_left.trans hR)).imp
         (ψ.restrictSymbols (Set.subset_union_right.trans hF)
           (Set.subset_union_right.trans hR)) := rfl
+
 /-- `restrictSymbols` commutes with `all`. -/
 @[simp] theorem restrictSymbols_all (φ : L.BoundedFormula α (n + 1))
     (hF : φ.all.functionsIn ⊆ F) (hR : φ.all.relationsIn ⊆ R) :
@@ -1036,10 +1116,12 @@ theorem existsFirstUnarySentence_def :
     existsFirstUnarySentence =
       (BoundedFormula.rel (L := twoUnaryPredLanguage) (α := Empty) (n := 1) (l := 1) false
         ![Term.var (Sum.inr 0)]).ex := rfl
+
 /-- No function symbols occur in `existsFirstUnarySentence`. -/
 @[simp, grind =] theorem functionsIn_existsFirstUnarySentence :
     existsFirstUnarySentence.functionsIn = ∅ :=
   Set.eq_empty_of_forall_notMem fun ⟨_, f⟩ ↦ Empty.elim f
+
 /-- The only relation symbol in `existsFirstUnarySentence` is `false`. -/
 @[simp, grind =] theorem relationsIn_existsFirstUnarySentence :
     existsFirstUnarySentence.relationsIn = {⟨1, (false : twoUnaryPredLanguage.Relations 1)⟩} := by
@@ -1055,10 +1137,12 @@ theorem forallSecondUnarySentence_def :
     forallSecondUnarySentence =
       (BoundedFormula.rel (L := twoUnaryPredLanguage) (α := Empty) (n := 1) (l := 1) true
         ![Term.var (Sum.inr 0)]).all := rfl
+
 /-- No function symbols occur in `forallSecondUnarySentence`. -/
 @[simp, grind =] theorem functionsIn_forallSecondUnarySentence :
     forallSecondUnarySentence.functionsIn = ∅ :=
   Set.eq_empty_of_forall_notMem fun ⟨_, f⟩ ↦ Empty.elim f
+
 /-- The only relation symbol in `forallSecondUnarySentence` is `true`. -/
 @[simp, grind =] theorem relationsIn_forallSecondUnarySentence :
     forallSecondUnarySentence.relationsIn = {⟨1, (true : twoUnaryPredLanguage.Relations 1)⟩} := by
@@ -1070,9 +1154,11 @@ $\{0\}$ and `true` ($Q$) as $\{0, 1\} = \mathrm{univ}$. -/
   funMap f := Empty.elim f
   RelMap {n} r x := match n, r with
     | 1, false => x 0 = 0 | 1, true => True | 0, r => Empty.elim r | _ + 2, r => Empty.elim r
+
 /-- In `twoUnaryPredUnivStructure`, predicate `false` holds at `x` iff `x 0 = 0`. -/
 @[simp, grind =] theorem twoUnaryPredUnivStructure_relMap_false (x : Fin 1 → Fin 2) :
     @Structure.RelMap _ _ twoUnaryPredUnivStructure 1 false x ↔ x 0 = 0 := Iff.rfl
+
 /-- In `twoUnaryPredUnivStructure`, predicate `true` holds identically. -/
 @[simp, grind =] theorem twoUnaryPredUnivStructure_relMap_true (x : Fin 1 → Fin 2) :
     @Structure.RelMap _ _ twoUnaryPredUnivStructure 1 true x ↔ True := Iff.rfl
@@ -1083,9 +1169,11 @@ $\{0\}$ and `true` ($Q$) as $\emptyset$. -/
   funMap f := Empty.elim f
   RelMap {n} r x := match n, r with
     | 1, false => x 0 = 0 | 1, true => False | 0, r => Empty.elim r | _ + 2, r => Empty.elim r
+
 /-- In `twoUnaryPredEmptyStructure`, predicate `false` holds at `x` iff `x 0 = 0`. -/
 @[simp, grind =] theorem twoUnaryPredEmptyStructure_relMap_false (x : Fin 1 → Fin 2) :
     @Structure.RelMap _ _ twoUnaryPredEmptyStructure 1 false x ↔ x 0 = 0 := Iff.rfl
+
 /-- In `twoUnaryPredEmptyStructure`, predicate `true` never holds. -/
 @[simp, grind =] theorem twoUnaryPredEmptyStructure_relMap_true (x : Fin 1 → Fin 2) :
     @Structure.RelMap _ _ twoUnaryPredEmptyStructure 1 true x ↔ False := Iff.rfl

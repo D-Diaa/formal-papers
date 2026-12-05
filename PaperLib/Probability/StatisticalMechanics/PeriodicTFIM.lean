@@ -1030,9 +1030,13 @@ private noncomputable def twoSiteState (g : ℝ) : QubitSpace 2 :=
     (Real.sin (twoSiteAngle g) : ℂ) • ket (fun _ : Fin 2 ↦ true)
 
 private lemma fin2_01_ne_false : (![false, true] : Fin 2 → Bool) ≠ fun _ ↦ false := by decide
+
 private lemma fin2_01_ne_true : (![false, true] : Fin 2 → Bool) ≠ fun _ ↦ true := by decide
+
 private lemma fin2_10_ne_false : (![true, false] : Fin 2 → Bool) ≠ fun _ ↦ false := by decide
+
 private lemma fin2_10_ne_true : (![true, false] : Fin 2 → Bool) ≠ fun _ ↦ true := by decide
+
 private lemma fin2_false_ne_true : (fun _ : Fin 2 ↦ false) ≠ fun _ ↦ true := by decide
 
 private lemma twoSiteState_apply_false (g : ℝ) :

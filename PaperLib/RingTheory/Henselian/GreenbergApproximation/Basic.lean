@@ -474,7 +474,9 @@ theorem not_hasGreenbergApproximation_localization_three :
 section CharTwoSeparabilitySharpness
 
 private abbrev PS2 : Type := PowerSeries (ZMod 2)
+
 private abbrev FracPS2 : Type := FractionRing PS2
+
 private abbrev Poly2 : Type := Polynomial (ZMod 2)
 
 private noncomputable def poly2ToFracPS2 : Poly2 →+* FracPS2 :=

@@ -75,8 +75,10 @@ public theorem uliftSchemeModFullyFaithful_preimage_val_app_apply.{u} (X₀ : Sc
 
 private def modValS.{w} {X : Scheme.{w}} (M : X.Modules) :
     PresheafOfModules.{w} X.ringCatSheaf.obj := M.val
+
 private def modValMapS.{w} {X : Scheme.{w}} {M N : X.Modules} (f : M ⟶ N) :
     modValS M ⟶ modValS N := f.val
+
 private def idealSheafι.{w} {X : Scheme.{w}} (I : X.IdealSheafData) : I.sheaf ⟶ 𝟙_ X.Modules :=
   I.sheafι
 

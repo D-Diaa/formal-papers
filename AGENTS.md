@@ -45,7 +45,7 @@ When reading upstream `Mathlib`/`TauCeti`/`cslib`/`cslib-frontier`/`PaperLib` fi
 ## 6. Editing Limits & Verification
 
 - **Formatting & protected paths**: Keep non-`import` lines `≤ 100` columns and modules within `style.longFile = 1500`. Do not edit `.source/`, `lean-toolchain`, `lakefile.toml`, `lake-manifest.json`, `.lake/packages/**`, `PaperLib.lean`, `PaperLib/Meta/**`, or `scripts/*.py` during paper runs.
-- **Pre-commit gates**: Run `python3 scripts/pre_commit.py` (or scoped `lake build`, `runLinter`, `module-system`, `check_source_options.py`, `check_annotations.py`, and `reverse_cone_ci.py`).
+- **Pre-commit gates**: Run `python3 scripts/pre_commit.py` (or scoped `lake build`, `runLinter`, `module-system`, `check_source_options.py`, `check_annotations.py`, and `reverse_cone_ci.py`; inside a standalone work package where `PaperLib` is linked at `.lake/packages/PaperLib`, invoke hub scripts as `python3 .lake/packages/PaperLib/scripts/<script>.py`).
 
 ## Skills
 

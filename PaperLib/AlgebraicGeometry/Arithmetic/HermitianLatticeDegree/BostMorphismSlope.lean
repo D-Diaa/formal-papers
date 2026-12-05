@@ -63,17 +63,20 @@ private lemma innerProductCore_ext {𝕜 F : Type*} [RCLike 𝕜] [AddCommGroup 
     c₁ = c₂ := by
   rcases c₁ with ⟨⟨⟨f₁⟩, _⟩, _⟩; rcases c₂ with ⟨⟨⟨f₂⟩, _⟩, _⟩
   obtain rfl : f₁ = f₂ := funext fun x ↦ funext (h x); rfl
+
 private lemma placeFiberMap_comp_apply {𝕜 A B C : Type*} [RCLike 𝕜] (φ : K →+* 𝕜)
     [AddCommGroup A] [Module K A] [AddCommGroup B] [Module K B] [AddCommGroup C] [Module K C]
     (f : B →ₗ[K] C) (g : A →ₗ[K] B) (x : PlaceFiber φ A) :
     placeFiberMap φ f (placeFiberMap φ g x) = placeFiberMap φ (f.comp g) x := by
   rw [← LinearMap.comp_apply, ← placeFiberMap_comp]
+
 private lemma placeFiberEquiv_apply_eq_map {𝕜 A B : Type*} [RCLike 𝕜] (φ : K →+* 𝕜)
     [AddCommGroup A] [Module K A] [AddCommGroup B] [Module K B] (e : A ≃ₗ[K] B)
     (x : PlaceFiber φ A) : placeFiberEquiv φ e x = placeFiberMap φ e.toLinearMap x := by
   induction x using TensorProduct.inductionOn with
   | tmul _ _ => rw [placeFiberEquiv_tmul, placeFiberMap_tmul]; rfl
   | add _ _ hx hy => rw [map_add, map_add, hx, hy]
+
 private lemma quotientRealEquiv_mkQ (M : HermitianMetric K V) (S : Submodule K V)
     (w : {w : InfinitePlace K // w.IsReal}) (x : PlaceFiber (w.1.embedding_of_isReal w.2) V) :
     M.quotientRealEquiv S w (placeFiberMap (w.1.embedding_of_isReal w.2) S.mkQ x) =
@@ -81,6 +84,7 @@ private lemma quotientRealEquiv_mkQ (M : HermitianMetric K V) (S : Submodule K V
   induction x using TensorProduct.inductionOn with
   | tmul _ _ => rw [placeFiberMap_tmul, M.quotientRealEquiv_tmul_mk]
   | add _ _ hx hy => rw [map_add, map_add, hx, hy]; rfl
+
 private lemma quotientComplexEquiv_mkQ (M : HermitianMetric K V) (S : Submodule K V)
     (w : {w : InfinitePlace K // w.IsComplex}) (x : PlaceFiber w.1.embedding V) :
     M.quotientComplexEquiv S w (placeFiberMap w.1.embedding S.mkQ x) =
@@ -88,18 +92,21 @@ private lemma quotientComplexEquiv_mkQ (M : HermitianMetric K V) (S : Submodule 
   induction x using TensorProduct.inductionOn with
   | tmul _ _ => rw [placeFiberMap_tmul, M.quotientComplexEquiv_tmul_mk]
   | add _ _ hx hy => rw [map_add, map_add, hx, hy]; rfl
+
 /-- Membership characterization for `HermitianMetric.quotientRealSub`. -/
 lemma HermitianMetric.mem_quotientRealSub_iff (M : HermitianMetric K V) (S : Submodule K V)
     (w : {w : InfinitePlace K // w.IsReal}) (x : ArchRealFiber M w) :
     x ∈ M.quotientRealSub S w ↔ placeFiberMap (w.1.embedding_of_isReal w.2) S.mkQ x.val = 0 := by
   rw [← Submodule.Quotient.mk_eq_zero, ← quotientRealEquiv_mkQ M S w x.val]
   exact (M.quotientRealEquiv S w).map_eq_zero_iff
+
 /-- Membership characterization for `HermitianMetric.quotientComplexSub`. -/
 lemma HermitianMetric.mem_quotientComplexSub_iff (M : HermitianMetric K V) (S : Submodule K V)
     (w : {w : InfinitePlace K // w.IsComplex}) (x : ArchComplexFiber M w) :
     x ∈ M.quotientComplexSub S w ↔ placeFiberMap w.1.embedding S.mkQ x.val = 0 := by
   rw [← Submodule.Quotient.mk_eq_zero, ← quotientComplexEquiv_mkQ M S w x.val]
   exact (M.quotientComplexEquiv S w).map_eq_zero_iff
+
 /-- Real fiber rank of `HermitianMetric.quotientRealSub`. -/
 lemma HermitianMetric.finrank_quotientRealSub (M : HermitianMetric K V) [FiniteDimensional K V]
     (S : Submodule K V) (w : {w : InfinitePlace K // w.IsReal}) :
@@ -108,6 +115,7 @@ lemma HermitianMetric.finrank_quotientRealSub (M : HermitianMetric K V) [FiniteD
   have _ := finrank_quotient_add_finrank S
   rw [← (M.quotientRealEquiv S w).finrank_eq, finrank_placeFiber,
     (ArchRealFiber.linearEquiv M w).finrank_eq, finrank_placeFiber] at h1; omega
+
 /-- Complex fiber rank of `HermitianMetric.quotientComplexSub`. -/
 lemma HermitianMetric.finrank_quotientComplexSub (M : HermitianMetric K V) [FiniteDimensional K V]
     (S : Submodule K V) (w : {w : InfinitePlace K // w.IsComplex}) :
@@ -116,6 +124,7 @@ lemma HermitianMetric.finrank_quotientComplexSub (M : HermitianMetric K V) [Fini
   have _ := finrank_quotient_add_finrank S
   rw [← (M.quotientComplexEquiv S w).finrank_eq, finrank_placeFiber,
     (ArchComplexFiber.linearEquiv M w).finrank_eq, finrank_placeFiber] at h1; omega
+
 private lemma inv_sq_mul_quotient_inner_le {𝕜 H₁ H₂ : Type*} [RCLike 𝕜] [NormedAddCommGroup H₁]
     [InnerProductSpace 𝕜 H₁] [NormedAddCommGroup H₂] [InnerProductSpace 𝕜 H₂]
     (S₁ : Submodule 𝕜 H₁) (S₂ : Submodule 𝕜 H₂) [CompleteSpace S₂]
@@ -133,6 +142,7 @@ private lemma inv_sq_mul_quotient_inner_le {𝕜 H₁ H₂ : Type*} [RCLike 𝕜
         mul_le_mul_of_nonneg_left (h1.trans (by nlinarith [norm_nonneg y, norm_nonneg (v : H₁)]))
           (sq_nonneg _)
     _ = ‖(v : H₁)‖ ^ 2 := by rw [← mul_assoc, ← mul_pow, inv_mul_cancel₀ hC.ne', one_pow, one_mul]
+
 private lemma inner_quotientEquivOrthogonal_mk {𝕜 H : Type*} [RCLike 𝕜] [NormedAddCommGroup H]
     [InnerProductSpace 𝕜 H] (S : Submodule 𝕜 H) [CompleteSpace S] (u : H) (q : H ⧸ S) :
     inner 𝕜 u (S.quotientEquivOrthogonal q : H) = inner 𝕜
@@ -141,6 +151,7 @@ private lemma inner_quotientEquivOrthogonal_mk {𝕜 H : Type*} [RCLike 𝕜] [N
     S.quotientEquivOrthogonal_mk _ (S.sub_starProjection_mem_orthogonal u), Submodule.coe_inner,
     inner_sub_left, (Submodule.mem_orthogonal S _).mp (S.quotientEquivOrthogonal q).2 _
       (S.starProjection_apply_mem u), sub_zero]
+
 private lemma inner_quotientEquivOrthogonal_isometry {𝕜 H₁ H₂ : Type*} [RCLike 𝕜]
     [NormedAddCommGroup H₁] [InnerProductSpace 𝕜 H₁] [NormedAddCommGroup H₂]
     [InnerProductSpace 𝕜 H₂] (ι : H₁ →ₗᵢ[𝕜] H₂) (S₁ : Submodule 𝕜 H₁) [CompleteSpace S₁]
@@ -164,12 +175,14 @@ private lemma inner_quotientEquivOrthogonal_isometry {𝕜 H₁ H₂ : Type*} [R
     (Submodule.Quotient.eq S₁).mpr (by simp : y - (y - S₁.starProjection y) ∈ S₁),
     S₁.quotientEquivOrthogonal_mk _ (S₁.sub_starProjection_mem_orthogonal x),
     S₁.quotientEquivOrthogonal_mk _ (S₁.sub_starProjection_mem_orthogonal y)]; rfl
+
 private def quotRealLift (M : HermitianMetric K V) [FiniteDimensional K V] (S : Submodule K V)
     (w : {w : InfinitePlace K // w.IsReal}) :
     PlaceFiber (w.1.embedding_of_isReal w.2) (V ⧸ S) →ₗ[ℝ] ArchRealFiber M w :=
   have _ : CompleteSpace (M.quotientRealSub S w) := FiniteDimensional.completeSpace ℝ _
   ((M.quotientRealSub S w)ᗮ.subtype.comp (M.quotientRealSub S w).quotientEquivOrthogonal.toLinearMap
     ).comp (M.quotientRealEquiv S w).toLinearMap
+
 private def quotComplexLift (M : HermitianMetric K V) [FiniteDimensional K V] (S : Submodule K V)
     (w : {w : InfinitePlace K // w.IsComplex}) :
     PlaceFiber w.1.embedding (V ⧸ S) →ₗ[ℂ] ArchComplexFiber M w :=
@@ -177,6 +190,7 @@ private def quotComplexLift (M : HermitianMetric K V) [FiniteDimensional K V] (S
   ((M.quotientComplexSub S w)ᗮ.subtype.comp
     (M.quotientComplexSub S w).quotientEquivOrthogonal.toLinearMap).comp
       (M.quotientComplexEquiv S w).toLinearMap
+
 private def quotientArchIsometry (M : HermitianMetric K V) [FiniteDimensional K V]
     (S : Submodule K V) : ambientArchSpace (M.quotient S) →ₗᵢ[ℝ] ambientArchSpace M where
   toFun z := ⟨fun w ↦ quotRealLift M S w (z.realPart w).val,
@@ -215,12 +229,15 @@ private def quotientArchIsometry (M : HermitianMetric K V) [FiniteDimensional K 
           ArchComplexFiber.inner_of_eq]
       exact h1.trans ((congrArg (fun c ↦ 2 * RCLike.re c)
         (quotient_complexCore_inner M S w _ _).symm).trans h2.symm)
+
 private def castArchIsometry {M₁ M₂ : HermitianMetric K V} (h : M₁ = M₂) :
     ambientArchSpace M₁ ≃ₗᵢ[ℝ] ambientArchSpace M₂ :=
   { LinearEquiv.cast (R := ℝ) (M := ambientArchSpace) h with norm_map' := fun _ ↦ by subst h; rfl }
+
 private lemma castArchIsometry_eq_cast {M₁ M₂ : HermitianMetric K V} (h : M₁ = M₂)
     (z : ambientArchSpace M₁) : castArchIsometry h z = cast (congrArg ambientArchSpace h) z := by
   subst h; rfl
+
 private lemma norm_subspace_realFiber [Module (𝓞 K) V] [IsScalarTower (𝓞 K) K V]
     (E : HermitianLattice K V) (U : Submodule K V) (w : {w : InfinitePlace K // w.IsReal})
     (x : ArchRealFiber (E.subspace U).metric w) :
@@ -229,6 +246,7 @@ private lemma norm_subspace_realFiber [Module (𝓞 K) V] [IsScalarTower (𝓞 K
   rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), norm_sq_eq_re_inner (𝕜 := ℝ),
     norm_sq_eq_re_inner (𝕜 := ℝ), RCLike.re_to_real, RCLike.re_to_real, ArchRealFiber.inner_of_eq,
     ArchRealFiber.inner_of_eq, E.subspace_metric U, subspace_realCore_inner]
+
 private lemma norm_subspace_complexFiber [Module (𝓞 K) V] [IsScalarTower (𝓞 K) K V]
     (E : HermitianLattice K V) (U : Submodule K V) (w : {w : InfinitePlace K // w.IsComplex})
     (x : ArchComplexFiber (E.subspace U).metric w) :
@@ -269,6 +287,7 @@ private lemma mem_smul_subspace_iff (I : (FractionalIdeal (𝓞 K)⁰ K)ˣ) (Λ 
   exact Submodule.mul_induction_on h1
     (fun _ ha _ hb ↦ by rw [mul_smul]; exact Submodule.smul_mem_smul ha (hinv _ hb))
     fun _ _ h₁ h₂ ↦ by rw [add_smul]; exact Submodule.add_mem _ h₁ h₂
+
 private lemma smul_mkQ_mem (F : HermitianLattice K W) (I : (FractionalIdeal (𝓞 K)⁰ K)ˣ)
     (S : Submodule K W) {x : W}
     (hx : x ∈ (I : FractionalIdeal (𝓞 K)⁰ K).coeToSubmodule • F.lattice) :
@@ -276,6 +295,7 @@ private lemma smul_mkQ_mem (F : HermitianLattice K W) (I : (FractionalIdeal (�
   Submodule.smul_induction_on hx (fun _ ha z hz ↦ by
     rw [map_smul]; exact Submodule.smul_mem_smul ha ((F.mem_quotient_lattice S _).mpr ⟨z, hz, rfl⟩))
     (fun _ _ h₁ h₂ ↦ by rw [map_add]; exact Submodule.add_mem _ h₁ h₂)
+
 private lemma smulFractionalIdeal_subspace_eq (E : HermitianLattice K V)
     (I : (FractionalIdeal (𝓞 K)⁰ K)ˣ) (U : Submodule K V) :
     (E.smulFractionalIdeal I).subspace U = (E.subspace U).smulFractionalIdeal I := by
@@ -296,10 +316,12 @@ def realFiberCLM (w : {w : InfinitePlace K // w.IsReal}) :
     { toFun := fun x ↦ ArchRealFiber.of (placeFiberMap (w.1.embedding_of_isReal w.2) φ x.val)
       map_add' := fun x y ↦ ArchRealFiber.ext (map_add _ x.val y.val)
       map_smul' := fun r x ↦ ArchRealFiber.ext (map_smul _ r x.val) }
+
 /-- Pointwise evaluation of `realFiberCLM`. -/
 lemma realFiberCLM_apply (w : {w : InfinitePlace K // w.IsReal}) (x : ArchRealFiber E.metric w) :
     realFiberCLM E F φ w x =
       ArchRealFiber.of (placeFiberMap (w.1.embedding_of_isReal w.2) φ x.val) := by rfl
+
 /-- Continuous base-changed complex archimedean fiber map attached to `φ : V →ₗ[K] W`. -/
 def complexFiberCLM (w : {w : InfinitePlace K // w.IsComplex}) :
     ArchComplexFiber E.metric w →L[ℂ] ArchComplexFiber F.metric w :=
@@ -308,26 +330,32 @@ def complexFiberCLM (w : {w : InfinitePlace K // w.IsComplex}) :
     { toFun := fun x ↦ ArchComplexFiber.of (placeFiberMap w.1.embedding φ x.val)
       map_add' := fun x y ↦ ArchComplexFiber.ext (map_add _ x.val y.val)
       map_smul' := fun c x ↦ ArchComplexFiber.ext (map_smul _ c x.val) }
+
 /-- Pointwise evaluation of `complexFiberCLM`. -/
 lemma complexFiberCLM_apply (w : {w : InfinitePlace K // w.IsComplex})
     (x : ArchComplexFiber E.metric w) :
     complexFiberCLM E F φ w x = ArchComplexFiber.of (placeFiberMap w.1.embedding φ x.val) := by rfl
+
 /-- Archimedean operator norm $\lVert \varphi_w \rVert_{\mathrm{op}}$ at `w : InfinitePlace K`. -/
 def opNormAt (w : InfinitePlace K) : ℝ := by
   classical exact if hw : w.IsReal then ‖realFiberCLM E F φ ⟨w, hw⟩‖
     else ‖complexFiberCLM E F φ ⟨w, not_isReal_iff_isComplex.mp hw⟩‖
+
 /-- Evaluation of `opNormAt` at a real infinite place. -/
 lemma opNormAt_of_isReal {w : InfinitePlace K} (hw : w.IsReal) :
     opNormAt E F φ w = ‖realFiberCLM E F φ ⟨w, hw⟩‖ := by classical simp [opNormAt, hw]
+
 /-- Evaluation of `opNormAt` at a complex infinite place. -/
 lemma opNormAt_of_isComplex {w : InfinitePlace K} (hw : w.IsComplex) :
     opNormAt E F φ w = ‖complexFiberCLM E F φ ⟨w, hw⟩‖ := by
   classical simp [opNormAt, not_isReal_iff_isComplex.mpr hw]
+
 /-- Nonnegativity of `opNormAt`. -/
 lemma opNormAt_nonneg (w : InfinitePlace K) : 0 ≤ opNormAt E F φ w := by
   by_cases hw : w.IsReal
   · rw [opNormAt_of_isReal E F φ hw]; exact norm_nonneg _
   · rw [opNormAt_of_isComplex E F φ (not_isReal_iff_isComplex.mp hw)]; exact norm_nonneg _
+
 /-- Operator-norm upper bound criterion at an infinite place. -/
 lemma opNormAt_le_of_bound {c : InfinitePlace K → ℝ} (hc : ∀ w, 0 ≤ c w)
     (hr : ∀ w x, ‖realFiberCLM E F φ w x‖ ≤ c w.1 * ‖x‖)
@@ -338,6 +366,7 @@ lemma opNormAt_le_of_bound {c : InfinitePlace K → ℝ} (hc : ∀ w, 0 ≤ c w)
     exact ContinuousLinearMap.opNorm_le_bound _ (hc w) (hr ⟨w, hw⟩)
   · rw [opNormAt_of_isComplex _ _ _ (not_isReal_iff_isComplex.mp hw)]
     exact ContinuousLinearMap.opNorm_le_bound _ (hc w) (hcx ⟨w, not_isReal_iff_isComplex.mp hw⟩)
+
 /-- Placewise norm inequality `F.placeNorm w (φ v) ≤ opNormAt E F φ w * E.placeNorm w v`. -/
 theorem placeNorm_map_le_opNormAt (w : InfinitePlace K) (v : V) :
     F.placeNorm w (φ v) ≤ opNormAt E F φ w * E.placeNorm w v := by
@@ -349,6 +378,7 @@ theorem placeNorm_map_le_opNormAt (w : InfinitePlace K) (v : V) :
     rw [F.placeNorm_of_isComplex hc, E.placeNorm_of_isComplex hc, opNormAt_of_isComplex E F φ hc]
     simpa [complexFiberCLM, placeFiberMap_tmul] using
       (complexFiberCLM E F φ ⟨w, hc⟩).le_opNorm (ArchComplexFiber.of ((1 : _) ⊗ₜ[K] v))
+
 /-- Every nonzero `K`-linear map has strictly positive operator norm at every infinite place. -/
 theorem opNormAt_pos_of_ne_zero {φ : V →ₗ[K] W} (hφ : φ ≠ 0) (w : InfinitePlace K) :
     0 < opNormAt E F φ w := by
@@ -357,34 +387,46 @@ theorem opNormAt_pos_of_ne_zero {φ : V →ₗ[K] W} (hφ : φ ≠ 0) (w : Infin
     (Ne.symm ((F.placeNorm_eq_zero_iff w _).ne.mpr hv))
   have hle := placeNorm_map_le_opNormAt E F φ w v; by_contra hle0
   rw [le_antisymm (not_lt.mp hle0) (opNormAt_nonneg E F φ w), zero_mul] at hle; linarith
+
 /-- Unnormalized Arakelov morphism height
 $\sum_{w \mid \infty} n_w \log \lVert \varphi_w \rVert_{\mathrm{op}} - \log d_{\mathrm{fin}}$. -/
 def arakelovHeight (d_fin : ℝ) : ℝ :=
   (∑ w : InfinitePlace K, (w.mult : ℝ) * log (opNormAt E F φ w)) - log d_fin
+
 /-- Definitional equation for `arakelovHeight`. -/
 lemma arakelovHeight_def (d_fin : ℝ) : arakelovHeight E F φ d_fin =
     (∑ w : InfinitePlace K, (w.mult : ℝ) * log (opNormAt E F φ w)) - log d_fin := by rfl
+
 /-- Field-normalized Arakelov morphism height $[K:\mathbb{Q}]^{-1} h(\varphi; d_{\mathrm{fin}})$. -/
 def htMap (d_fin : ℝ) : ℝ := (1 / (finrank ℚ K : ℝ)) * arakelovHeight E F φ d_fin
+
 /-- Definitional equation for `htMap`. -/
 lemma htMap_def (d_fin : ℝ) :
     htMap E F φ d_fin = (1 / (finrank ℚ K : ℝ)) * arakelovHeight E F φ d_fin := by rfl
+
 /-- Exact scaling relation between `arakelovHeight` and `htMap`. -/
 lemma arakelovHeight_eq_finrank_mul_htMap (d_fin : ℝ) :
     arakelovHeight E F φ d_fin = (finrank ℚ K : ℝ) * htMap E F φ d_fin := by
   rw [htMap, one_div, ← mul_assoc, mul_inv_cancel₀ (Nat.cast_ne_zero.mpr finrank_pos.ne'), one_mul]
+
 /-- Field-normalized subspace degree $\widehat{\deg}_K := [K:\mathbb{Q}]^{-1}\widehat{\deg}$. -/
 def normSubspaceDegree (U : Submodule K V) : ℝ := (1 / (finrank ℚ K : ℝ)) * E.subspaceDegree U
+
 /-- Field-normalized slope $\widehat{\mu}_K := [K:\mathbb{Q}]^{-1}\widehat{\mu}$. -/
 def normMuHat : ℝ := (1 / (finrank ℚ K : ℝ)) * E.muHat
+
 /-- Definitional equation for `normMuHat`. -/
 lemma normMuHat_def : E.normMuHat = (1 / (finrank ℚ K : ℝ)) * E.muHat := by rfl
+
 /-- Field-normalized maximal slope $\widehat{\mu}_{K,\max}$. -/
 def normMuMax : ℝ := (1 / (finrank ℚ K : ℝ)) * E.muMax
+
 /-- Definitional equation for `normMuMax`. -/
 lemma normMuMax_def : E.normMuMax = (1 / (finrank ℚ K : ℝ)) * E.muMax := by rfl
+
 /-- Field-normalized minimal slope $\widehat{\mu}_{K,\min}$. -/
 def normMuMin : ℝ := (1 / (finrank ℚ K : ℝ)) * E.muMin
+
 /-- Definitional equation for `normMuMin`. -/
 lemma normMuMin_def : E.normMuMin = (1 / (finrank ℚ K : ℝ)) * E.muMin := by rfl
 
@@ -408,6 +450,7 @@ private lemma subspace_comap_arakelovDeg_eq {U₁ U₂ : Submodule K V} (h : U�
           placeFiberMap_comp_apply, placeFiberMap_comp_apply, placeFiberMap_comp_apply,
           placeFiberMap_comp_apply]; rfl
   rw [← arakelovDeg_comapEquiv _ e, heq]
+
 /-- **Subspace-of-Quotient Degree Compatibility**: `(F.quotient M).subspaceDegree Q` equals
 `quotientArakelovDegree F.subspaceDegree M Q`. -/
 theorem subspaceDegree_quotient_eq_quotientArakelovDegree (M : Submodule K W)
@@ -492,6 +535,7 @@ theorem subspaceDegree_quotient_eq_quotientArakelovDegree (M : Submodule K W)
   rw [subspace_comap_arakelovDeg_eq F (Submodule.le_comap_mkQ M Q)] at hadd
   rw [subspaceDegree_def, quotientArakelovDegree_def, subspaceDegree_def, subspaceDegree_def,
     hdeg]; linarith
+
 /-- **Single-Morphism Bost Quotient-Degree Inequality** (unnormalized `HermitianLattice` form). -/
 theorem bost_subspaceDegree_quotient_le (I : (FractionalIdeal (𝓞 K)⁰ K)ˣ)
     (hint : ∀ v ∈ E.lattice, φ v ∈ (I : FractionalIdeal (𝓞 K)⁰ K).coeToSubmodule • F.lattice)
@@ -603,6 +647,7 @@ theorem bost_subspaceDegree_quotient_le (I : (FractionalIdeal (𝓞 K)⁰ K)ˣ)
         show Ltgt0.rank = finrank K M by rw [rank_def, e.finrank_eq], arakelovDeg_comapEquiv,
         ← subspaceDegree_def, arakelovHeight]; simp_rw [log_inv, mul_neg, sum_neg_distrib]; ring
     linarith
+
 /-- **Field-Normalized Single-Morphism Bost Quotient-Degree Inequality**. -/
 theorem bost_normSubspaceDegree_quotient_le (I : (FractionalIdeal (𝓞 K)⁰ K)ˣ)
     (hint : ∀ v ∈ E.lattice, φ v ∈ (I : FractionalIdeal (𝓞 K)⁰ K).coeToSubmodule • F.lattice)
@@ -614,6 +659,7 @@ theorem bost_normSubspaceDegree_quotient_le (I : (FractionalIdeal (𝓞 K)⁰ K)
   have hmul := mul_le_mul_of_nonneg_left (bost_subspaceDegree_quotient_le E F φ I hint U S)
     (inv_nonneg.mpr (Nat.cast_pos.mpr (finrank_pos (R := ℚ) (M := K))).le)
   simp only [normSubspaceDegree, htMap, one_div] at hmul ⊢; linarith
+
 private lemma arakelovHeight_le_of_fiber {V' W' : Type*} [AddCommGroup V'] [Module K V']
     [Module (𝓞 K) V'] [IsScalarTower (𝓞 K) K V'] [AddCommGroup W'] [Module K W']
     [Module (𝓞 K) W'] [IsScalarTower (𝓞 K) K W'] {E' : HermitianLattice K V'}
@@ -675,6 +721,7 @@ theorem muMin_sub_arakelovHeight_le_muMin_range {φ : V →ₗ[K] W} (hφ : φ �
     rw [muHat_def, muHat_def, hrk_eq, sub_le_iff_le_add, div_le_iff₀ hrkR, add_mul,
       div_mul_cancel₀ _ hrkR.ne']; nlinarith
   linarith [E.muMin_le_quotient_muHat hKker_lt, hS_eq]
+
 /-- **Bost Extremal Slope Inequality**: $\widehat{\mu}_{\min}(\overline{E}) - h(\varphi) \le
 \widehat{\mu}_{\min}(\varphi(\overline{E})) \le \widehat{\mu}_{\max}(\overline{F})$ (and normalized
 form with `htMap`). -/
@@ -694,6 +741,7 @@ theorem muMin_sub_arakelovHeight_le_muMax {φ : V →ₗ[K] W} (hφ : φ ≠ 0)
   have hd : 0 ≤ (1 / (finrank ℚ K : ℝ)) := div_nonneg zero_le_one (Nat.cast_nonneg _)
   refine ⟨hbase, ?_, mul_le_mul_of_nonneg_left hbase.2 hd⟩
   have := mul_le_mul_of_nonneg_left hbase.1 hd; simp only [normMuMin, htMap] at *; linarith
+
 /-- **Injective Bost Maximal-Slope Inequality**: for injective `φ`,
 $\widehat{\mu}_{\max}(\overline{E}) \le \widehat{\mu}_{\max}(\overline{F}) + h(\varphi)$
 (both unnormalized and normalized with `htMap`). -/
@@ -750,6 +798,7 @@ theorem muMax_le_muMax_add_arakelovHeight_of_injective {φ : V →ₗ[K] W}
   have := mul_le_mul_of_nonneg_left hbase
     (div_nonneg (zero_le_one (α := ℝ)) (Nat.cast_nonneg (finrank ℚ K)))
   exact ⟨hbase, by simp only [normMuMax, htMap, one_div] at *; linarith⟩
+
 private lemma inner_archEmbed_quotientArchIsometry (S : Submodule K V) (v : V)
     (y : ambientArchSpace (E.quotient S).metric) :
     let _ : FiniteDimensional K V := Module.Finite.of_isFullLattice E.lattice
@@ -790,11 +839,13 @@ private lemma inner_archEmbed_quotientArchIsometry (S : Submodule K V) (v : V)
             (E.metric.quotientComplexEquiv S w yv)) by
         rw [E.quotient_metric S, quotient_complexCore_inner], E.metric.quotientComplexEquiv_tmul_mk]
     exact congrArg (fun c ↦ 2 * RCLike.re c) (inner_quotientEquivOrthogonal_mk Sc _ _)
+
 private lemma mem_submodule_of_archEmbed (P : Submodule ℝ (ambientArchSpace E.metric))
     (hP : ∀ v ∈ E.lattice, E.archEmbed v ∈ P) (x : ambientArchSpace E.metric) : x ∈ P :=
   (Submodule.span_le.mpr fun _ hz ↦ by
     obtain ⟨v, hv, rfl⟩ := (mem_realLattice E _).mp hz; exact hP v hv)
       (by rw [(instIsZLatticeRealLattice E).span_top]; exact Submodule.mem_top)
+
 /-- Exact Arakelov degree duality for annihilator sublattices:
 $\widehat{\deg}(\overline{E}^\vee \cap S^\perp) = -\widehat{\deg}(\overline{E}/S)$. -/
 theorem arakelovDeg_dual_subspace_dualAnnihilator (S : Submodule K V) :
@@ -872,6 +923,7 @@ theorem arakelovDeg_dual_subspace_dualAnnihilator (S : Submodule K V) :
   rw [show EA.arakelovDeg = Q.dual.arakelovDeg by rw [arakelovDeg_def, arakelovDeg_def, chiHat_def,
     chiHat_def, hcov, show EA.rank = Q.dual.rank by rw [rank_def, rank_def, e.symm.finrank_eq]],
     arakelovDeg_dual]
+
 /-- Exact slope negation for annihilator sublattices of `E.dual`. -/
 theorem muHat_dual_subspace_dualAnnihilator (S : Submodule K V) :
     (E.dual.subspace S.dualAnnihilator).muHat = -(E.quotient S).muHat := by
@@ -880,6 +932,7 @@ theorem muHat_dual_subspace_dualAnnihilator (S : Submodule K V) :
     show (E.dual.subspace S.dualAnnihilator).rank = (E.quotient S).rank by
       rw [rank_def, rank_def, (Submodule.dualQuotEquivDualAnnihilator S).symm.finrank_eq,
         Subspace.dual_finrank_eq], neg_div]
+
 /-- Exact slope negation for quotients of `E.dual` modulo annihilators. -/
 theorem muHat_dual_quotient_dualAnnihilator (S : Submodule K V) :
     (E.dual.quotient S.dualAnnihilator).muHat = -(E.subspace S).muHat := by
@@ -893,18 +946,21 @@ theorem muHat_dual_quotient_dualAnnihilator (S : Submodule K V) :
   rw [muHat_def, muHat_def, show (E.dual.quotient S.dualAnnihilator).arakelovDeg =
     -(E.subspace S).arakelovDeg by linarith, show (E.dual.quotient S.dualAnnihilator).rank =
     (E.subspace S).rank by rw [rank_def, rank_def]; omega, neg_div]
+
 /-- Exact ambient slope negation under duality:
 $\widehat{\mu}(\overline{E}^\vee) = -\widehat{\mu}(\overline{E})$. -/
 @[simp] theorem muHat_dual : E.dual.muHat = -E.muHat := by
   have _ : FiniteDimensional K V := Module.Finite.of_isFullLattice E.lattice
   rw [muHat_def, muHat_def, arakelovDeg_dual,
     show E.dual.rank = E.rank by rw [rank_def, rank_def, Subspace.dual_finrank_eq], neg_div]
+
 private lemma muMax_of_rank_zero (h0 : E.rank = 0) : E.muMax = 0 := by
   have _ : FiniteDimensional K V := Module.Finite.of_isFullLattice E.lattice
   have hbot : (⊤ : Submodule K V) = ⊥ :=
     Submodule.finrank_eq_zero.mp (by rw [finrank_top, ← E.rank_def, h0])
   rw [muMax_def, maximalArakelovSlope_def, show {U : Submodule K V | U ≠ ⊥ ∧ U ≤ ⊤} = ∅
     by ext U; simp [le_bot_iff.mp (hbot ▸ (le_top : U ≤ ⊤))], Set.image_empty, sSup_empty]
+
 /-- Exact maximal/minimal slope duality:
 $\widehat{\mu}_{\max}(\overline{E}^\vee) = -\widehat{\mu}_{\min}(\overline{E})$. -/
 theorem muMax_dual : E.dual.muMax = -E.muMin := by
@@ -925,6 +981,7 @@ theorem muMax_dual : E.dual.muMax = -E.muMin := by
           Submodule.dualCoannihilator_bot])
       linarith [hS_eq, E.muHat_dual_subspace_dualAnnihilator S,
         E.dual.subspace_muHat_le_muMax hU_ne]
+
 /-- Exact minimal/maximal slope duality:
 $\widehat{\mu}_{\min}(\overline{E}^\vee) = -\widehat{\mu}_{\max}(\overline{E})$. -/
 theorem muMin_dual : E.dual.muMin = -E.muMax := by
@@ -945,6 +1002,7 @@ theorem muMin_dual : E.dual.muMin = -E.muMax := by
         rw [← hSU, hbot, Submodule.dualAnnihilator_bot])
       rw [← hU_eq, ← hSU, muHat_dual_quotient_dualAnnihilator]
       linarith [E.subspace_muHat_le_muMax hS_ne]
+
 /-- Subspace degree of `E.serreDual` as `Submodule.rankShiftDegree` of `E.dual.subspaceDegree`. -/
 theorem subspaceDegree_serreDual_eq_rankShiftDegree :
     E.serreDual.subspaceDegree = rankShiftDegree E.dual.subspaceDegree (log |(discr K : ℝ)|) := by
@@ -958,6 +1016,7 @@ theorem subspaceDegree_serreDual_eq_rankShiftDegree :
     linarith
   ext U; rw [subspaceDegree_def, rankShiftDegree_def, subspaceDegree_def, serreDual_def,
     smulFractionalIdeal_subspace_eq, arakelovDeg_smulFractionalIdeal, rank_def, ← hdiff]; ring
+
 /-- Ambient slope of the Serre dual lattice in positive rank. -/
 theorem muHat_serreDual (hrk : 0 < E.rank) :
     E.serreDual.muHat = -E.muHat + log |(discr K : ℝ)| := by
@@ -965,6 +1024,7 @@ theorem muHat_serreDual (hrk : 0 < E.rank) :
   rw [muHat_def, muHat_def, arakelovDeg_serreDual,
     show E.serreDual.rank = E.rank by rw [rank_def, rank_def, Subspace.dual_finrank_eq],
     add_div, neg_div, mul_div_cancel_left₀ _ (Nat.cast_ne_zero.mpr hrk.ne')]
+
 /-- Maximal slope of the Serre dual lattice in positive rank. -/
 theorem muMax_serreDual (hrk : 0 < E.rank) :
     E.serreDual.muMax = -E.muMin + log |(discr K : ℝ)| := by
@@ -988,14 +1048,17 @@ variable (deg : Submodule K W → ℝ) [IsArakelovDegree deg]
 def minimalArakelovSlope : ℝ :=
   let F := harderNarasimhanFiltration deg
   if h : 0 < F.length then F.slope ⟨F.length - 1, Nat.sub_lt h zero_lt_one⟩ else 0
+
 /-- Index of the Harder–Narasimhan slope-threshold piece at level `s - τ`. -/
 def hnSlopeThresholdIndex (s τ : ℝ) : ℕ :=
   (univ.filter fun i : Fin (harderNarasimhanFiltration deg).length ↦
     s - τ ≤ (harderNarasimhanFiltration deg).slope i).card
+
 /-- Upper bound `hnSlopeThresholdIndex deg s τ ≤ (harderNarasimhanFiltration deg).length`. -/
 lemma hnSlopeThresholdIndex_le (s τ : ℝ) :
     hnSlopeThresholdIndex deg s τ ≤ (harderNarasimhanFiltration deg).length :=
   (card_filter_le _ _).trans_eq (by simp)
+
 /-- Initial-segment characterization of `hnSlopeThresholdIndex`: `i < k(s, τ) ↔ s - τ ≤ slope i`. -/
 theorem lt_hnSlopeThresholdIndex_iff (s τ : ℝ) (i : Fin (harderNarasimhanFiltration deg).length) :
     i.1 < hnSlopeThresholdIndex deg s τ ↔ s - τ ≤ (harderNarasimhanFiltration deg).slope i := by
@@ -1012,14 +1075,17 @@ theorem lt_hnSlopeThresholdIndex_iff (s τ : ℝ) (i : Fin (harderNarasimhanFilt
         by_contra h; exact hnot (hdown i a (not_lt.mp h) ha)))
       rw [Fin.card_Iio] at this; omega⟩
   exact hmem.symm.trans (by simp [A, F])
+
 /-- **Harder–Narasimhan slope-threshold subspace** $W(\tau)$. -/
 def hnSlopeSubspace (s τ : ℝ) : Submodule K W :=
   (harderNarasimhanFiltration deg).step
     ⟨hnSlopeThresholdIndex deg s τ, Nat.lt_succ_of_le (hnSlopeThresholdIndex_le deg s τ)⟩
+
 /-- Monotonicity of `hnSlopeSubspace` in `τ`. -/
 theorem hnSlopeSubspace_mono (s : ℝ) : Monotone (hnSlopeSubspace deg s) := fun _ _ hτ ↦
   (harderNarasimhanFiltration deg).strictMono.monotone (Fin.mk_le_mk.mpr (card_le_card
     fun _ hi ↦ by simp only [mem_filter, mem_univ, true_and] at hi ⊢; linarith))
+
 private lemma sum_fin_lt_succ_sub_castSucc {n : ℕ} (g : Fin (n + 1) → ℝ) :
     ∀ k : Fin (n + 1), ∑ i : Fin n, (if i.1 < k.1 then g i.succ - g i.castSucc else 0) = g k - g 0
   | ⟨0, _⟩ => by simp
@@ -1036,9 +1102,11 @@ private lemma sum_fin_lt_succ_sub_castSucc {n : ℕ} (g : Fin (n + 1) → ℝ) :
     simp_rw [hsplit, sum_add_distrib, sum_ite_eq', mem_univ, ite_true,
       sum_fin_lt_succ_sub_castSucc g ⟨m, Nat.lt_of_succ_lt hk⟩]
     change g ⟨m, _⟩ - g 0 + (g ⟨m + 1, hk⟩ - g ⟨m, _⟩) = g ⟨m + 1, hk⟩ - g 0; ring
+
 private lemma sum_fin_succ_sub_castSucc {n : ℕ} (g : Fin (n + 1) → ℝ) :
     ∑ i : Fin n, (g i.succ - g i.castSucc) = g (Fin.last n) - g 0 := by
   simpa only [Fin.val_last, Fin.is_lt, ite_true] using sum_fin_lt_succ_sub_castSucc g (Fin.last n)
+
 private lemma hnStep_slope_mul_rank (i : Fin (harderNarasimhanFiltration deg).length) :
     ((finrank K ((harderNarasimhanFiltration deg).step i.succ) : ℝ) -
         (finrank K ((harderNarasimhanFiltration deg).step i.castSucc) : ℝ)) *
@@ -1048,6 +1116,7 @@ private lemma hnStep_slope_mul_rank (i : Fin (harderNarasimhanFiltration deg).le
   let F := harderNarasimhanFiltration deg
   rw [F.slope_def, quotientArakelovSlope_def, mul_div_cancel₀ _ (sub_pos.mpr (Nat.cast_lt.mpr
     (Submodule.finrank_lt_finrank_of_lt (F.strictMono i.castSucc_lt_succ)))).ne']
+
 /-- Exact step-function formula for the corank $\mathrm{rk}(W) - \mathrm{rk}(W(\tau))$. -/
 theorem finrank_sub_hnSlopeSubspace_eq (s τ : ℝ) :
     (finrank K W : ℝ) - (finrank K (hnSlopeSubspace deg s τ) : ℝ) =
@@ -1067,6 +1136,7 @@ theorem finrank_sub_hnSlopeSubspace_eq (s τ : ℝ) :
       ite_eq_left hlt, sub_zero]
   · rw [ite_eq_left ((lt_hnSlopeThresholdIndex_iff deg s τ i).mpr (not_lt.mp hlt)),
       ite_eq_right hlt, sub_self]
+
 /-- Every nonzero subspace of `W ⧸ hnSlopeSubspace deg s τ` has quotient slope `< s - τ`. -/
 theorem maximalArakelovSlope_quotient_hnSlopeSubspace_lt (s τ : ℝ)
     (hproper : hnSlopeSubspace deg s τ < ⊤) :
@@ -1117,6 +1187,7 @@ theorem maximalArakelovSlope_quotient_hnSlopeSubspace_lt (s τ : ℝ)
   rw [div_lt_iff₀ hrk]; exact (sub_le_iff_le_add'.mpr hsum).trans_lt ((mul_lt_mul_of_pos_left
     (not_le.mp fun hge ↦ (lt_irrefl k) ((lt_hnSlopeThresholdIndex_iff deg s τ jk).mpr hge))
     hrk).trans_eq (mul_comm _ _))
+
 private lemma intervalIntegral_step_lt (a H d : ℝ) (hH : 0 ≤ H) :
     ∫ τ in (0 : ℝ)..H, Set.indicator (Set.Iio a) (fun _ ↦ d) τ = d * min H (max 0 a) := by
   rw [intervalIntegral.integral_of_le hH, setIntegral_indicator measurableSet_Iio,
@@ -1132,6 +1203,7 @@ private lemma intervalIntegral_step_lt (a H d : ℝ) (hH : 0 ≤ H) :
         ext τ; exact ⟨fun h ↦ h.1, fun h ↦ ⟨h, h.2.trans_lt (lt_of_not_ge ha)⟩⟩,
       Measure.real_def, volume_Ioc, sub_zero, ENNReal.toReal_ofReal hH,
       max_eq_right (hH.trans (le_of_not_ge ha)), min_eq_left (le_of_not_ge ha)]
+
 private lemma intervalIntegral_sum_aux {ι : Type*} (s : Finset ι) (f : ι → ℝ → ℝ) (a b : ℝ)
     (hf : ∀ i ∈ s, IntervalIntegrable (f i) volume a b) :
     ∫ τ in a..b, ∑ i ∈ s, f i τ = ∑ i ∈ s, ∫ τ in a..b, f i τ := by
@@ -1143,6 +1215,7 @@ private lemma intervalIntegral_sum_aux {ι : Type*} (s : Finset ι) (f : ι → 
       simpa [Finset.sum_fn] using IntervalIntegrable.sum t fun i hi ↦ hf i (mem_insert_of_mem hi)
     rw [intervalIntegral.integral_add (hf x (mem_insert_self x t)) ht,
       ih fun i hi ↦ hf i (mem_insert_of_mem hi)]
+
 private lemma hnCorank_eq_sum_indicator (s : ℝ) :
     (fun τ : ℝ ↦ (finrank K W : ℝ) - (finrank K (hnSlopeSubspace deg s τ) : ℝ)) =
       fun τ ↦ ∑ i : Fin (harderNarasimhanFiltration deg).length,
@@ -1154,6 +1227,7 @@ private lemma hnCorank_eq_sum_indicator (s : ℝ) :
   by_cases h : (harderNarasimhanFiltration deg).slope i < s - τ
   · rw [ite_eq_left h, ite_eq_left (by linarith)]
   · rw [ite_eq_right h, ite_eq_right (by linarith)]
+
 private lemma intervalIntegrable_hn_ind (s H : ℝ)
     (i : Fin (harderNarasimhanFiltration deg).length) :
     IntervalIntegrable (Set.indicator (Set.Iio (s - (harderNarasimhanFiltration deg).slope i))
@@ -1161,6 +1235,7 @@ private lemma intervalIntegrable_hn_ind (s H : ℝ)
         (finrank K ((harderNarasimhanFiltration deg).step i.castSucc) : ℝ))) volume 0 H :=
   ⟨(integrableOn_const (hs := measure_Ioc_lt_top.ne)).indicator measurableSet_Iio,
    (integrableOn_const (hs := measure_Ioc_lt_top.ne)).indicator measurableSet_Iio⟩
+
 /-- Interval integrability of the Harder–Narasimhan threshold corank `τ ↦ rk W - rk W(τ)`. -/
 lemma intervalIntegrable_hnCorank (s H : ℝ) :
     IntervalIntegrable (fun τ : ℝ ↦ (finrank K W : ℝ) - (finrank K (hnSlopeSubspace deg s τ) : ℝ))
@@ -1168,6 +1243,7 @@ lemma intervalIntegrable_hnCorank (s H : ℝ) :
   rw [hnCorank_eq_sum_indicator]
   simpa [Finset.sum_fn] using IntervalIntegrable.sum univ fun i _ ↦
     intervalIntegrable_hn_ind deg s H i
+
 /-- **Exact Harder–Narasimhan Layer-Cake Identity**. -/
 theorem hnLayerCake_integral_eq (s : ℝ) {H : ℝ} (hH : 0 ≤ H) :
     ∫ τ in (0 : ℝ)..H, ((finrank K W : ℝ) - (finrank K (hnSlopeSubspace deg s τ) : ℝ)) =
@@ -1178,6 +1254,7 @@ theorem hnLayerCake_integral_eq (s : ℝ) {H : ℝ} (hH : 0 ≤ H) :
   rw [hnCorank_eq_sum_indicator, intervalIntegral_sum_aux _ _ _ _ fun i _ ↦
     intervalIntegrable_hn_ind deg s H i]
   exact sum_congr rfl fun i _ ↦ intervalIntegral_step_lt _ H _ hH
+
 /-- **Harder–Narasimhan Layer-Cake Inequality**: for $H \ge \max(0, s - \widehat{\mu}_{\min})$,
 $\mathrm{rk}(W)(s - \widehat{\mu}(W)) \le
 \int_0^H (\mathrm{rk}(W) - \mathrm{rk}(W(\tau)))\,d\tau$. -/
@@ -1236,6 +1313,7 @@ theorem minimalArakelovSlope_subspaceDegree {K₀ V₀ : Type*} [Field K₀] [Nu
         Nat.sub_lt h zero_lt_one⟩ else 0) = F₂.slope ⟨F₂.length - 1, Nat.sub_lt h2 zero_lt_one⟩
       by rintro _ F₂ rfl h2; exact dite_eq_left h2) _ _ (E.hnFiltration_unique _)
         (E.hnFiltration_length_pos hrk)
+
 /-- Minimal slope of the Serre dual lattice in positive rank. -/
 theorem HermitianLattice.muMin_serreDual {K₀ V₀ : Type*} [Field K₀] [NumberField K₀]
     [AddCommGroup V₀] [Module K₀ V₀] [Module (𝓞 K₀) V₀] [IsScalarTower (𝓞 K₀) K₀ V₀]
@@ -1258,6 +1336,7 @@ theorem HermitianLattice.muMin_serreDual {K₀ V₀ : Type*} [Field K₀] [Numbe
   rw [minimalArakelovSlope, minimalArakelovSlope, dite_eq_left h2, dite_eq_left h1]
   simpa using rankShiftDegree_harderNarasimhanFiltration_slope
     (deg := E.dual.subspaceDegree) (log |(discr K₀ : ℝ)|) ⟨_, Nat.sub_lt h1 zero_lt_one⟩
+
 /-- Over `ℚ`, Serre-duality slope negation is exact. -/
 theorem HermitianLattice.muHat_and_muMin_serreDual_rat {W₀ : Type*} [AddCommGroup W₀] [Module ℚ W₀]
     [Module (𝓞 ℚ) W₀] [IsScalarTower (𝓞 ℚ) ℚ W₀] (E : HermitianLattice ℚ W₀) (hrk : 0 < E.rank) :
@@ -1265,6 +1344,7 @@ theorem HermitianLattice.muHat_and_muMin_serreDual_rat {W₀ : Type*} [AddCommGr
   have hlog : log |(discr ℚ : ℝ)| = 0 := by rw [discr_rat]; simp
   exact ⟨by rw [E.muHat_serreDual hrk, hlog, add_zero],
     by rw [E.muMin_serreDual hrk, hlog, add_zero]⟩
+
 /-- **Hermitian-Lattice Layer-Cake Inequality**. -/
 theorem HermitianLattice.hnLayerCake_le_integral {K₀ V₀ : Type*} [Field K₀] [NumberField K₀]
     [AddCommGroup V₀] [Module K₀ V₀] [Module (𝓞 K₀) V₀] [IsScalarTower (𝓞 K₀) K₀ V₀]
@@ -1283,6 +1363,7 @@ variable (deg : ∀ i, Submodule K (V i) → ℝ) [∀ i, IsArakelovDegree (deg 
 private lemma finrank_quotient_top_zero (A : Type*) [AddCommGroup A] [Module K A]
     [FiniteDimensional K A] : finrank K (A ⧸ (⊤ : Submodule K A)) = 0 := by
   have := finrank_quotient_add_finrank (⊤ : Submodule K A); rw [finrank_top] at this; omega
+
 /-- **Rank-Weighted Markov Slope-Excess Corank Inequality** (general quotient-rank form). -/
 theorem markov_quotientRank_share_le (h : ι → ℝ) (Ksub : ∀ i, Submodule K (V i)) (s u τ : ℝ)
     (hR : 0 < ∑ i : ι, (finrank K (V i) : ℝ))
@@ -1326,6 +1407,7 @@ theorem markov_quotientRank_share_le (h : ι → ℝ) (Ksub : ∀ i, Submodule K
     rw [mul_sum]; refine (sum_le_sum fun i _ ↦ hpoint i).trans_eq ?_
     rw [mul_sum, ← sum_sub_distrib]; exact sum_congr rfl fun _ _ ↦ by ring
   have hmean' := (le_div_iff₀ hR).mp hmean; rw [div_le_div_iff₀ hR (by linarith)]; linarith
+
 /-- **Rank-Weighted Markov Slope-Excess Bound for Semistable Sources**. -/
 theorem markov_semistable_bad_source_share_le (h : ι → ℝ) (s u τ : ℝ)
     (hss : ∀ i : ι, IsSlopeSemistable (deg i) ⊤) (hR : 0 < ∑ i : ι, (finrank K (V i) : ℝ))

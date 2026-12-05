@@ -102,18 +102,23 @@ the forward maps. -/
 
 private def modVal.{w} {X : TopCat.{w}} {S : TopCat.Sheaf RingCat.{w} X}
     (M : SheafOfModules.{w} S) : PresheafOfModules.{w} S.obj := M.val
+
 private def modValMap.{w} {X : TopCat.{w}} {S : TopCat.Sheaf RingCat.{w} X}
     {M N : SheafOfModules.{w} S} (f : M ⟶ N) : modVal M ⟶ modVal N := f.val
+
 private def modSh.{w} {X : TopCat.{w}} (S : TopCat.Sheaf RingCat.{w} X) :
     PresheafOfModules.{w} S.obj ⥤ SheafOfModules.{w} S :=
   PresheafOfModules.sheafification (R := S) (𝟙 S.obj)
+
 private def modTensorUnderlyingIso.{w} {X : TopCat.{w}} {S : TopCat.Sheaf CommRingCat.{w} X}
     (M N : SheafOfModules.{w} (TauCeti.SheafOfModules.ringCatSheaf S)) :
     M ⊗ N ≅ (modSh (TauCeti.SheafOfModules.ringCatSheaf S)).obj (modVal M ⊗ modVal N) :=
   M.tensorUnderlyingIso N
+
 private def modSheafificationIso.{w} {X : TopCat.{w}} (S : TopCat.Sheaf RingCat.{w} X)
     (M : SheafOfModules.{w} S) : (modSh S).obj (modVal M) ≅ M :=
   TauCeti.SheafOfModules.sheafificationIso S M
+
 private def modTensorUnitUnderlyingIso.{w} {X : TopCat.{w}} {S : TopCat.Sheaf CommRingCat.{w} X}
     (M : SheafOfModules.{w} (TauCeti.SheafOfModules.ringCatSheaf S)) :
     M ⊗ 𝟙_ (SheafOfModules.{w} (TauCeti.SheafOfModules.ringCatSheaf S)) ≅
@@ -147,18 +152,22 @@ private lemma isIso_of_isIso_app.{w} {X : TopCat.{w}} {S : TopCat.Sheaf RingCat.
 private def resMod.{w} {X : TopCat.{w}} {S : TopCat.Sheaf RingCat.{w} X}
     (M : SheafOfModules.{w} S) {U V : Opens X} (i : V ⟶ U) (x : (modVal M).obj (op U)) :
     (modVal M).obj (op V) := (modVal M).map i.op x
+
 private lemma resMod_add.{w} {X : TopCat.{w}} {S : TopCat.Sheaf RingCat.{w} X}
     (M : SheafOfModules.{w} S) {U V : Opens X} (i : V ⟶ U) (x y : (modVal M).obj (op U)) :
     resMod M i (x + y) = resMod M i x + resMod M i y :=
   map_add ((modVal M).map i.op).hom x y
+
 private lemma resMod_smul.{w} {X : TopCat.{w}} {S : TopCat.Sheaf RingCat.{w} X}
     (M : SheafOfModules.{w} S) {U V : Opens X} (i : V ⟶ U) (r : S.obj.obj (op U))
     (x : (modVal M).obj (op U)) : resMod M i (r • x) = S.obj.map i.op r • resMod M i x :=
   (modVal M).map_smul i.op r x
+
 private lemma resMod_comp.{w} {X : TopCat.{w}} {S : TopCat.Sheaf RingCat.{w} X}
     (M : SheafOfModules.{w} S) {U V W : Opens X} (i : V ⟶ U) (j : W ⟶ V)
     (x : (modVal M).obj (op U)) : resMod M j (resMod M i x) = resMod M (j ≫ i) x :=
   (PresheafOfModules.map_comp_apply (modVal M) i.op j.op x).symm
+
 private lemma resMod_id.{w} {X : TopCat.{w}} {S : TopCat.Sheaf RingCat.{w} X}
     (M : SheafOfModules.{w} S) {U : Opens X} (x : (modVal M).obj (op U)) :
     resMod M (𝟙 U) x = x :=

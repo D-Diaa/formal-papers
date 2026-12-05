@@ -291,6 +291,7 @@ theorem seqObsFiltration_le {Ω : Type*} {mΩ : MeasurableSpace Ω} {m₀ : Meas
   | n + 1 =>
     krigingStepMean (seqCondMean μ₀ K₀ obsIdx obsSite obsVal n)
       (seqCondCov K₀ obsIdx obsSite n) (obsIdx n) (obsSite n) (obsVal n)
+
 /-- Base step of `ProbabilityTheory.seqCondMean`. -/
 @[simp, grind =]
 theorem seqCondMean_zero {α Ω : Type*} [DecidableEq α] {T : α → Type*}

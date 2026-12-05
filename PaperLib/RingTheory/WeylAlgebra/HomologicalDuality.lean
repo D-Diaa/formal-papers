@@ -77,21 +77,32 @@ variable {R σ : Type*} [CommRing R]
 /-- Bernstein transposition anti-involution `(transposeAlgEquiv R σ w).unop` on
 `WeylAlgebra R σ`, fixing `X R i`, negating `D R i`, and reversing multiplication. -/
 @[expose] def twist (w : WeylAlgebra R σ) : WeylAlgebra R σ := (transposeAlgEquiv R σ w).unop
+
 @[simp, grind =] theorem twist_zero : twist (0 : WeylAlgebra R σ) = 0 := by simp [twist]
+
 @[simp, grind =] theorem twist_one : twist (1 : WeylAlgebra R σ) = 1 := by simp [twist]
+
 @[simp, grind =] theorem twist_add (u v : WeylAlgebra R σ) :
     twist (u + v) = twist u + twist v := by simp [twist]
+
 @[simp, grind =] theorem twist_neg (w : WeylAlgebra R σ) : twist (-w) = -twist w := by simp [twist]
+
 @[simp, grind =] theorem twist_sub (u v : WeylAlgebra R σ) :
     twist (u - v) = twist u - twist v := by simp [twist]
+
 @[simp, grind =] theorem twist_mul (u v : WeylAlgebra R σ) :
     twist (u * v) = twist v * twist u := by simp [twist]
+
 @[simp, grind =] theorem twist_smul (r : R) (w : WeylAlgebra R σ) :
     twist (r • w) = r • twist w := by simp [twist]
+
 @[simp, grind =] theorem twist_algebraMap (r : R) :
     twist (algebraMap R (WeylAlgebra R σ) r) = algebraMap R (WeylAlgebra R σ) r := by simp [twist]
+
 @[simp, grind =] theorem twist_X (i : σ) : twist (X R i) = X R i := by simp [twist]
+
 @[simp, grind =] theorem twist_D (i : σ) : twist (D R i) = -D R i := by simp [twist]
+
 /-- `twist` is an involution on `WeylAlgebra R σ`. -/
 @[simp, grind =] theorem twist_twist (w : WeylAlgebra R σ) : twist (twist w) = w := by
   induction w using induction_on with
@@ -147,39 +158,58 @@ variable (R σ P : Type*) [CommRing R] [AddCommGroup P] [Module (WeylAlgebra R �
   { toFun := toLinearMap, invFun := mk, left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl }
 variable {R σ P}
 @[simp] theorem valEquiv_apply (φ : WeylDualHom R σ P) : valEquiv R σ P φ = φ.toLinearMap := rfl
+
 @[simp] theorem valEquiv_symm_apply (f : P →ₗ[WeylAlgebra R σ] WeylAlgebra R σ) :
     (valEquiv R σ P).symm f = ⟨f⟩ := rfl
+
 instance instZero : Zero (WeylDualHom R σ P) := ⟨⟨0⟩⟩
+
 instance instAdd : Add (WeylDualHom R σ P) := ⟨fun φ ψ ↦ ⟨φ.toLinearMap + ψ.toLinearMap⟩⟩
+
 instance instNeg : Neg (WeylDualHom R σ P) := ⟨fun φ ↦ ⟨-φ.toLinearMap⟩⟩
+
 instance instSub : Sub (WeylDualHom R σ P) := ⟨fun φ ψ ↦ ⟨φ.toLinearMap - ψ.toLinearMap⟩⟩
+
 instance instNSMul : SMul ℕ (WeylDualHom R σ P) := ⟨fun n φ ↦ ⟨n • φ.toLinearMap⟩⟩
+
 instance instZSMul : SMul ℤ (WeylDualHom R σ P) := ⟨fun z φ ↦ ⟨z • φ.toLinearMap⟩⟩
+
 @[simp] theorem zero_toLinearMap : (0 : WeylDualHom R σ P).toLinearMap = 0 := rfl
+
 @[simp] theorem add_toLinearMap (φ ψ : WeylDualHom R σ P) :
     (φ + ψ).toLinearMap = φ.toLinearMap + ψ.toLinearMap := rfl
+
 @[simp] theorem neg_toLinearMap (φ : WeylDualHom R σ P) : (-φ).toLinearMap = -φ.toLinearMap := rfl
+
 @[simp] theorem sub_toLinearMap (φ ψ : WeylDualHom R σ P) :
     (φ - ψ).toLinearMap = φ.toLinearMap - ψ.toLinearMap := rfl
+
 instance instAddCommGroup : AddCommGroup (WeylDualHom R σ P) := Function.Injective.addCommGroup
   toLinearMap (fun _ _ h ↦ WeylDualHom.ext h) rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl)
   (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 instance instSMulWeylAlgebra : SMul (WeylAlgebra R σ) (WeylDualHom R σ P) := ⟨fun w φ ↦
   ⟨{ toFun := fun p ↦ φ.toLinearMap p * twist w, map_add' := fun _ _ ↦ by simp [add_mul],
      map_smul' := fun _ _ ↦ by simp [mul_assoc] }⟩⟩
+
 @[simp] theorem smul_toLinearMap_apply (w : WeylAlgebra R σ) (φ : WeylDualHom R σ P) (p : P) :
     (w • φ).toLinearMap p = φ.toLinearMap p * twist w := rfl
+
 instance instModuleWeylAlgebra : Module (WeylAlgebra R σ) (WeylDualHom R σ P) :=
   { one_smul := fun _ ↦ by ext p; simp, mul_smul := fun _ _ _ ↦ by ext p; simp [mul_assoc],
     smul_zero := fun _ ↦ by ext p; simp, smul_add := fun _ _ _ ↦ by ext p; simp [add_mul],
     add_smul := fun _ _ _ ↦ by ext p; simp [mul_add], zero_smul := fun _ ↦ by ext p; simp }
+
 instance instSMulR : SMul R (WeylDualHom R σ P) := ⟨fun r φ ↦
   ⟨{ toFun := fun p ↦ r • φ.toLinearMap p, map_add' := fun _ _ ↦ by simp [smul_add],
      map_smul' := fun _ _ ↦ by simp [Algebra.mul_smul_comm] }⟩⟩
+
 @[simp] theorem smulR_toLinearMap_apply (r : R) (φ : WeylDualHom R σ P) (p : P) :
     (r • φ).toLinearMap p = r • φ.toLinearMap p := rfl
+
 instance instModuleR : Module R (WeylDualHom R σ P) := Function.Injective.module R
   ⟨⟨toLinearMap, rfl⟩, fun _ _ ↦ rfl⟩ (fun _ _ h ↦ WeylDualHom.ext h) (fun _ _ ↦ rfl)
+
 instance instIsScalarTowerR : IsScalarTower R (WeylAlgebra R σ) (WeylDualHom R σ P) :=
   ⟨fun _ _ _ ↦ by ext p; simp [Algebra.mul_smul_comm]⟩
 end Instances
@@ -192,10 +222,13 @@ variable {R σ P Q S : Type*} [CommRing R] [AddCommGroup P] [Module (WeylAlgebra
     WeylDualHom R σ Q →ₗ[WeylAlgebra R σ] WeylDualHom R σ P :=
   { toFun := fun φ ↦ ⟨φ.toLinearMap.comp f⟩, map_add' := fun _ _ ↦ by ext p; simp,
     map_smul' := fun _ _ ↦ by ext p; simp }
+
 @[simp] theorem precomp_apply (f : P →ₗ[WeylAlgebra R σ] Q) (φ : WeylDualHom R σ Q) (p : P) :
     (precomp f φ).toLinearMap p = φ.toLinearMap (f p) := rfl
+
 @[simp] theorem precomp_id :
     precomp (LinearMap.id : P →ₗ[WeylAlgebra R σ] P) = LinearMap.id := by ext φ p; rfl
+
 /-- Contravariant functoriality of `precomp` with respect to linear map composition. -/
 theorem precomp_comp (g : Q →ₗ[WeylAlgebra R σ] S) (f : P →ₗ[WeylAlgebra R σ] Q) :
     precomp (g.comp f) = (precomp f).comp (precomp g) := by ext φ p; rfl
@@ -206,6 +239,7 @@ theorem precomp_comp (g : Q →ₗ[WeylAlgebra R σ] S) (f : P →ₗ[WeylAlgebr
   toLinearMap := precomp e.toLinearMap; invFun := precomp e.symm.toLinearMap
   left_inv _ := by ext p; simp
   right_inv _ := by ext q; simp
+
 @[simp] theorem precompEquiv_apply (e : P ≃ₗ[WeylAlgebra R σ] Q) (φ : WeylDualHom R σ Q) :
     precompEquiv e φ = precomp e.toLinearMap φ := rfl
 
@@ -216,8 +250,10 @@ variable (R σ P) in
                 map_add' := fun _ _ ↦ by simp, map_smul' := fun _ _ ↦ by simp }⟩
   map_add' _ _ := by ext φ; simp
   map_smul' _ _ := by ext φ; simp
+
 @[simp] theorem bidualEval_apply (p : P) (φ : WeylDualHom R σ P) :
     (bidualEval R σ P p).toLinearMap φ = twist (φ.toLinearMap p) := rfl
+
 /-- Naturality of `bidualEval` with respect to `WeylAlgebra R σ`-linear maps `f : P →ₗ Q`. -/
 theorem precomp_precomp_bidualEval (f : P →ₗ[WeylAlgebra R σ] Q) (p : P) :
     precomp (precomp f) (bidualEval R σ P p) = bidualEval R σ Q (f p) := rfl
@@ -299,6 +335,7 @@ noncomputable def bidualEvalEquiv (P : Type*) [AddCommGroup P] [Module (WeylAlge
     [Module.Finite (WeylAlgebra R σ) P] [Module.Projective (WeylAlgebra R σ) P] :
     P ≃ₗ[WeylAlgebra R σ] WeylDualHom R σ (WeylDualHom R σ P) :=
   LinearEquiv.ofBijective (bidualEval R σ P) (bidualEval_bijective_of_finite_projective P)
+
 @[simp] theorem bidualEvalEquiv_apply (P : Type*) [AddCommGroup P] [Module (WeylAlgebra R σ) P]
     [Module.Finite (WeylAlgebra R σ) P] [Module.Projective (WeylAlgebra R σ) P] (p : P) :
     bidualEvalEquiv P p = bidualEval R σ P p := by simp [bidualEvalEquiv]
@@ -317,6 +354,7 @@ open CategoryTheory Limits CochainComplex
       ModuleCat.of (WeylAlgebra R σ) (WeylAlgebra R σ) := ModuleCat.ofHom
   { toFun := fun x ↦ x * (transposeAlgEquiv R σ w).unop, map_add' := fun _ _ ↦ add_mul _ _ _,
     map_smul' := fun _ _ ↦ by simp only [smul_eq_mul, RingHom.id_apply, mul_assoc] }
+
 @[simp] theorem rightTransposeEndHom_apply (R σ : Type u) [CommRing R] (w x : WeylAlgebra R σ) :
     rightTransposeEndHom R σ w x = x * twist w := rfl
 
@@ -415,10 +453,12 @@ private theorem toComplex_zero {A : Type u} [Ring A] {M : Type v} [AddCommGroup 
     {n : ℕ} (P : FiniteProjResolution A M n) (k : ℕ) :
     ModuleCat.ofHom (P.diff (k + 1)) ≫ ModuleCat.ofHom (P.diff k) = 0 :=
   ModuleCat.hom_ext (LinearMap.ext fun x ↦ by simp [(P.exact_succ k).apply_apply_eq_zero x])
+
 private noncomputable def toComplex {A : Type u} [Ring A] {M : Type v} [AddCommGroup M]
     [Module A M] {n : ℕ} (P : FiniteProjResolution A M n) : ChainComplex (ModuleCat.{v} A) ℕ :=
   ChainComplex.of (fun k ↦ ModuleCat.of A (P.obj k)) (fun k ↦ ModuleCat.ofHom (P.diff k))
     (toComplex_zero P)
+
 private theorem toComplex_d {A : Type u} [Ring A] {M : Type v} [AddCommGroup M] [Module A M]
     {n : ℕ} (P : FiniteProjResolution A M n) (k : ℕ) :
     (toComplex P).d (k + 1) k = ModuleCat.ofHom (P.diff k) :=
@@ -451,17 +491,21 @@ variable {R σ : Type u} [CommRing R] {M : Type u} [AddCommGroup M]
 @[expose] def dualProjDiff (P : FiniteProjResolution (WeylAlgebra R σ) M n) (j : ℕ) :
     WeylDualHom R σ (P.obj j) →ₗ[WeylAlgebra R σ] WeylDualHom R σ (P.obj (j + 1)) :=
   WeylDualHom.precomp (P.diff j)
+
 @[simp] theorem dualProjDiff_apply (P : FiniteProjResolution (WeylAlgebra R σ) M n) (j : ℕ)
     (φ : WeylDualHom R σ (P.obj j)) (x : P.obj (j + 1)) :
     (dualProjDiff P j φ).toLinearMap x = φ.toLinearMap (P.diff j x) := rfl
+
 /-- Ambient coboundary submodule in `WeylDualHom R σ (P.obj j)`. -/
 @[expose] def dualProjCoboundarySubmodule (P : FiniteProjResolution (WeylAlgebra R σ) M n) :
     (j : ℕ) → Submodule (WeylAlgebra R σ) (WeylDualHom R σ (P.obj j))
   | 0 => ⊥ | j + 1 => LinearMap.range (dualProjDiff P j)
+
 /-- Coboundaries as a submodule of `LinearMap.ker (dualProjDiff P j)`. -/
 @[expose] def dualProjCoboundaries (P : FiniteProjResolution (WeylAlgebra R σ) M n) (j : ℕ) :
     Submodule (WeylAlgebra R σ) (LinearMap.ker (dualProjDiff P j)) :=
   (dualProjCoboundarySubmodule P j).comap (LinearMap.ker (dualProjDiff P j)).subtype
+
 /-- Degree-`j` cohomology module `ker (dualProjDiff P j) ⧸ coboundaries` of the dual complex. -/
 abbrev dualProjCochainH (P : FiniteProjResolution (WeylAlgebra R σ) M n) (j : ℕ) : Type u :=
   LinearMap.ker (dualProjDiff P j) ⧸ dualProjCoboundaries P j
@@ -482,16 +526,19 @@ private theorem extMk_zero_eq_zero_iff {C : Type*} [Category C] [Abelian C] [Has
 private abbrev dualToComplexMor (P : FiniteProjResolution (WeylAlgebra R σ) M n) (j : ℕ)
     (φ : WeylDualHom R σ (P.obj j)) : P.toProjectiveResolution.complex.X j ⟶
       ModuleCat.of (WeylAlgebra R σ) (WeylAlgebra R σ) := ModuleCat.ofHom φ.toLinearMap
+
 private theorem dualProjDiff_eq_comp (P : FiniteProjResolution (WeylAlgebra R σ) M n) (j : ℕ)
     (g : P.toProjectiveResolution.complex.X j ⟶ ModuleCat.of (WeylAlgebra R σ) (WeylAlgebra R σ)) :
     dualProjDiff P j ⟨g.hom⟩ = ⟨(P.toProjectiveResolution.complex.d (j + 1) j ≫ g).hom⟩ := by
   change dualProjDiff P j ⟨g.hom⟩ = ⟨((FiniteProjResolution.toComplex P).d (j + 1) j ≫ g).hom⟩
   rw [FiniteProjResolution.toComplex_d]; rfl
+
 private theorem dualProjToExtCycle_cond (P : FiniteProjResolution (WeylAlgebra R σ) M n)
     (j : ℕ) (φ : LinearMap.ker (dualProjDiff P j)) :
     P.toProjectiveResolution.complex.d (j + 1) j ≫ dualToComplexMor P j φ.1 = 0 :=
   ModuleCat.hom_ext (congrArg WeylDualHom.toLinearMap
     ((dualProjDiff_eq_comp P j (dualToComplexMor P j φ.1)).symm.trans (LinearMap.mem_ker.mp φ.2)))
+
 private noncomputable def dualProjToExtCycle (P : FiniteProjResolution (WeylAlgebra R σ) M n)
     (j : ℕ) : LinearMap.ker (dualProjDiff P j) →+ CategoryTheory.Abelian.Ext.{u}
       (ModuleCat.of (WeylAlgebra R σ) M) (ModuleCat.of (WeylAlgebra R σ) (WeylAlgebra R σ)) j where
@@ -500,6 +547,7 @@ private noncomputable def dualProjToExtCycle (P : FiniteProjResolution (WeylAlge
   map_zero' := by change P.toProjectiveResolution.extMk (dualToComplexMor P j 0) (j + 1) rfl _ = 0
                   simp [show dualToComplexMor P j 0 = 0 from rfl]
   map_add' _ _ := by rw [ProjectiveResolution.add_extMk]; rfl
+
 private theorem dualProjToExtCycle_smul (P : FiniteProjResolution (WeylAlgebra R σ) M n) (j : ℕ)
     (w : WeylAlgebra R σ) (φ : LinearMap.ker (dualProjDiff P j)) :
     dualProjToExtCycle P j (w • φ) = (dualProjToExtCycle P j φ).comp
@@ -507,11 +555,13 @@ private theorem dualProjToExtCycle_smul (P : FiniteProjResolution (WeylAlgebra R
   change _ = (P.toProjectiveResolution.extMk (dualToComplexMor P j φ.1) (j + 1) rfl
     (dualProjToExtCycle_cond P j φ)).comp (CategoryTheory.Abelian.Ext.mk₀ (rightTransposeEndHom
       R σ w)) (add_zero j); rw [ProjectiveResolution.extMk_comp_mk₀]; rfl
+
 private theorem dualProjToExtCycle_surjective (P : FiniteProjResolution (WeylAlgebra R σ) M n)
     (j : ℕ) : Function.Surjective (dualProjToExtCycle P j) := by
   intro α; obtain ⟨f, hf, hα⟩ := P.toProjectiveResolution.extMk_surjective α (j + 1) rfl
   exact ⟨⟨⟨f.hom⟩, by rw [LinearMap.mem_ker, dualProjDiff_eq_comp P j f, hf]; rfl⟩,
     by simpa [dualProjToExtCycle, show dualToComplexMor P j ⟨f.hom⟩ = f from rfl] using hα⟩
+
 private theorem dualProjToExtCycle_eq_zero_iff (P : FiniteProjResolution (WeylAlgebra R σ) M n)
     (j : ℕ) (φ : LinearMap.ker (dualProjDiff P j)) :
     dualProjToExtCycle P j φ = 0 ↔ φ ∈ dualProjCoboundaries P j := by
@@ -552,37 +602,46 @@ theorem dualProjCochainHEquivExt_smul (P : FiniteProjResolution (WeylAlgebra R �
 private def dualHomCast (P : FiniteProjResolution (WeylAlgebra R σ) M n) {a b : ℕ} (h : a = b) :
     WeylDualHom R σ (P.obj a) ≃ₗ[WeylAlgebra R σ] WeylDualHom R σ (P.obj b) := by
   subst h; exact .refl _ _
+
 private theorem dualHomCast_trans (P : FiniteProjResolution (WeylAlgebra R σ) M n)
     {a b c : ℕ} (h₁ : a = b) (h₂ : b = c) (x : WeylDualHom R σ (P.obj a)) :
     dualHomCast P h₂ (dualHomCast P h₁ x) = dualHomCast P (h₁.trans h₂) x := by subst h₁ h₂; rfl
+
 private abbrev dualResObj (P : FiniteProjResolution (WeylAlgebra R σ) M n) (k : ℕ) : Type u :=
   ↥(if k ≤ n then (⊤ : Submodule (WeylAlgebra R σ) (WeylDualHom R σ (P.obj (n - k)))) else ⊥)
+
 private noncomputable def dualResObjEquiv (P : FiniteProjResolution (WeylAlgebra R σ) M n)
     {k : ℕ} (hk : k ≤ n) : dualResObj P k ≃ₗ[WeylAlgebra R σ] WeylDualHom R σ (P.obj (n - k)) :=
   (LinearEquiv.ofEq _ _ (ite_eq_left_iff.mpr fun h ↦ absurd hk h)).trans Submodule.topEquiv
+
 private noncomputable def dualResObjBotEquiv (P : FiniteProjResolution (WeylAlgebra R σ) M n)
     {k : ℕ} (hk : n < k) : dualResObj P k ≃ₗ[WeylAlgebra R σ] (Fin 0 → WeylAlgebra R σ) :=
   have : Subsingleton (dualResObj P k) := (LinearEquiv.ofEq _ _
     (ite_eq_right_iff.mpr fun h ↦ absurd h (Nat.not_le_of_lt hk))).subsingleton
   { toFun := 0, invFun := 0, map_add' := fun _ _ ↦ by simp, map_smul' := fun _ _ ↦ by simp
     left_inv := fun _ ↦ Subsingleton.elim _ _, right_inv := fun _ ↦ Subsingleton.elim _ _ }
+
 private theorem dualProjDiff_top_eq_zero (P : FiniteProjResolution (WeylAlgebra R σ) M n)
     (φ : WeylDualHom R σ (P.obj n)) : dualProjDiff P n φ = 0 := by
   have := P.subsingleton_of_gt (n + 1) (Nat.lt_succ_self n)
   ext x; rw [Subsingleton.elim x 0, map_zero, map_zero]
+
 private noncomputable def dualResAug (P : FiniteProjResolution (WeylAlgebra R σ) M n) :
     dualResObj P 0 →ₗ[WeylAlgebra R σ] dualProjCochainH P n :=
   (dualProjCoboundaries P n).mkQ.comp ((LinearMap.id.codRestrict _ fun φ ↦
     LinearMap.mem_ker.mpr (dualProjDiff_top_eq_zero P φ)).comp ((dualHomCast P
       (Nat.sub_zero n)).toLinearMap.comp (dualResObjEquiv P (Nat.zero_le n)).toLinearMap))
+
 private noncomputable def dualResDiff (P : FiniteProjResolution (WeylAlgebra R σ) M n) (k : ℕ) :
     dualResObj P (k + 1) →ₗ[WeylAlgebra R σ] dualResObj P k :=
   if hk : k + 1 ≤ n then (dualResObjEquiv P (Nat.le_of_succ_le hk)).symm.toLinearMap.comp
     ((dualHomCast P (by omega : n - (k + 1) + 1 = n - k)).toLinearMap.comp
       ((dualProjDiff P (n - (k + 1))).comp (dualResObjEquiv P hk).toLinearMap)) else 0
+
 private theorem dualResDiff_eq_zero (P : FiniteProjResolution (WeylAlgebra R σ) M n)
     {k : ℕ} (hk : ¬k + 1 ≤ n) : dualResDiff P k = 0 :=
   by rw [dualResDiff, dite_eq_right_of_eq_false (eq_false hk)]
+
 private theorem dualHomCast_dualResDiff (P : FiniteProjResolution (WeylAlgebra R σ) M n)
     {k j : ℕ} (hk : k + 1 ≤ n) (hj : n - (k + 1) = j) (y : dualResObj P (k + 1)) :
     dualHomCast P (by omega : n - k = j + 1) (dualResObjEquiv P (Nat.le_of_succ_le hk)
@@ -590,6 +649,7 @@ private theorem dualHomCast_dualResDiff (P : FiniteProjResolution (WeylAlgebra R
   rw [dualResDiff, dite_eq_left_of_eq_true (eq_true hk), LinearMap.comp_apply, LinearEquiv.coe_coe,
     (dualResObjEquiv P _).apply_symm_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
     dualHomCast_trans]; subst hj; rfl
+
 private theorem dualResDiff_eq_zero_ker (P : FiniteProjResolution (WeylAlgebra R σ) M n)
     {k j : ℕ} (hk : k + 1 ≤ n) (hj : n - (k + 1) = j) {y : dualResObj P (k + 1)}
     (hy : dualResDiff P k y = 0) :
@@ -677,6 +737,7 @@ private noncomputable def bidualTopEquiv (P : FiniteProjResolution (WeylAlgebra 
     P.obj 0 ≃ₗ[WeylAlgebra R σ] WeylDualHom R σ ((dualResRaw P hvan).obj n) :=
   (WeylDualHom.bidualEvalEquiv (P.obj 0)).trans (WeylDualHom.precompEquiv
     ((dualResObjEquiv P (le_refl n)).trans (dualHomCast P (Nat.sub_self n))))
+
 private noncomputable def bidualTopQmap (P : FiniteProjResolution (WeylAlgebra R σ) M n)
     (hvan : ∀ j < n, Subsingleton (dualProjCochainH P j)) :
     P.obj 0 →ₗ[WeylAlgebra R σ] dualProjCochainH (dualResRaw P hvan) n :=
@@ -775,12 +836,14 @@ private theorem pbwLinearMap_mul_D {K σ : Type*} [CommRing K]
       pbwLinearMap_monomial, pbwLinearMap_monomial, mul_assoc, ← DMonomial_single_one,
       ← DMonomial_add]
   | add _ _ hc₁ hc₂ => rw [add_mul, map_add, add_mul, map_add, hc₁, hc₂]
+
 private theorem mul_D_injective_rat (i : Fin 1) :
     Function.Injective fun w : WeylAlgebra ℚ (Fin 1) ↦ w * D ℚ i := by
   intro w₁ w₂ h; obtain ⟨c₁, rfl⟩ := pbwLinearMap_surjective ℚ (Fin 1) w₁
   obtain ⟨c₂, rfl⟩ := pbwLinearMap_surjective ℚ (Fin 1) w₂
   exact congrArg (pbwLinearMap ℚ (Fin 1)) (mul_right_cancel₀ (MvPolynomial.X_ne_zero i)
     (pbwLinearMap_injective ℚ (Fin 1) (by simpa only [pbwLinearMap_mul_D] using h)))
+
 private theorem one_notMem_span_D_rat : (1 : WeylAlgebra ℚ (Fin 1)) ∉
     Submodule.span (WeylAlgebra ℚ (Fin 1)) ({D ℚ 0} : Set (WeylAlgebra ℚ (Fin 1))) := by
   intro hm; obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp hm
@@ -788,6 +851,7 @@ private theorem one_notMem_span_D_rat : (1 : WeylAlgebra ℚ (Fin 1)) ∉
   simp only [smul_eq_mul, map_mul, toPolynomialEndAlgHom_D, mul_apply_eq_comp,
     MvPolynomial.weylPderiv_apply, map_one] at hev
   exact (by simpa using congrArg MvPolynomial.constantCoeff hev : False)
+
 private theorem mulD_dual_twist (χ : WeylDualHom ℚ (Fin 1) (WeylAlgebra ℚ (Fin 1))) :
     twist (χ.toLinearMap (LinearMap.mulRight (WeylAlgebra ℚ (Fin 1)) (D ℚ 0) 1)) =
       -(twist (χ.toLinearMap 1) * D ℚ 0) := by

@@ -225,21 +225,28 @@ theorem vec3_def (x : n → α) (y : m → α) (z : l → α) :
 
 @[simp, grind =] theorem vec3_inl_inl (x : n → α) (y : m → α) (z : l → α) (i : n) :
     vec3 x y z (Sum.inl (Sum.inl i)) = x i := by rfl
+
 @[simp, grind =] theorem vec3_inl_inr (x : n → α) (y : m → α) (z : l → α) (j : m) :
     vec3 x y z (Sum.inl (Sum.inr j)) = y j := by rfl
+
 @[simp, grind =] theorem vec3_inr (x : n → α) (y : m → α) (z : l → α) (k : l) :
     vec3 x y z (Sum.inr k) = z k := by rfl
+
 @[simp, grind =] theorem vec3_zero [Zero α] : vec3 (0 : n → α) (0 : m → α) (0 : l → α) = 0 := by
   ext ((i | j) | k) <;> rfl
+
 @[simp, grind =] theorem vec3_add_vec3 [Add α] (x₁ x₂ : n → α) (y₁ y₂ : m → α) (z₁ z₂ : l → α) :
     vec3 x₁ y₁ z₁ + vec3 x₂ y₂ z₂ = vec3 (x₁ + x₂) (y₁ + y₂) (z₁ + z₂) := by
   ext ((i | j) | k) <;> rfl
+
 @[simp, grind =] theorem vec3_sub [Sub α] (x₁ x₂ : n → α) (y₁ y₂ : m → α) (z₁ z₂ : l → α) :
     vec3 x₁ y₁ z₁ - vec3 x₂ y₂ z₂ = vec3 (x₁ - x₂) (y₁ - y₂) (z₁ - z₂) := by
   ext ((i | j) | k) <;> rfl
+
 @[simp, grind =] theorem vec3_neg [Neg α] (x : n → α) (y : m → α) (z : l → α) :
     -vec3 x y z = vec3 (-x) (-y) (-z) := by
   ext ((i | j) | k) <;> rfl
+
 @[simp, grind =] theorem vec3_smul {R : Type*} [SMul R α] (c : R) (x : n → α) (y : m → α)
     (z : l → α) : c • vec3 x y z = vec3 (c • x) (c • y) (c • z) := by
   ext ((i | j) | k) <;> rfl
@@ -305,27 +312,35 @@ theorem fromBlocks3_def :
 @[simp, grind =] theorem fromBlocks3_apply₁₁ (i : n₁) (j : n₂) :
     fromBlocks3 A₁₁ A₁₂ A₁₃ A₂₁ A₂₂ A₂₃ A₃₁ A₃₂ A₃₃
       (Sum.inl (Sum.inl i)) (Sum.inl (Sum.inl j)) = A₁₁ i j := by rfl
+
 @[simp, grind =] theorem fromBlocks3_apply₁₂ (i : n₁) (j : m₂) :
     fromBlocks3 A₁₁ A₁₂ A₁₃ A₂₁ A₂₂ A₂₃ A₃₁ A₃₂ A₃₃
       (Sum.inl (Sum.inl i)) (Sum.inl (Sum.inr j)) = A₁₂ i j := by rfl
+
 @[simp, grind =] theorem fromBlocks3_apply₁₃ (i : n₁) (j : l₂) :
     fromBlocks3 A₁₁ A₁₂ A₁₃ A₂₁ A₂₂ A₂₃ A₃₁ A₃₂ A₃₃
       (Sum.inl (Sum.inl i)) (Sum.inr j) = A₁₃ i j := by rfl
+
 @[simp, grind =] theorem fromBlocks3_apply₂₁ (i : m₁) (j : n₂) :
     fromBlocks3 A₁₁ A₁₂ A₁₃ A₂₁ A₂₂ A₂₃ A₃₁ A₃₂ A₃₃
       (Sum.inl (Sum.inr i)) (Sum.inl (Sum.inl j)) = A₂₁ i j := by rfl
+
 @[simp, grind =] theorem fromBlocks3_apply₂₂ (i : m₁) (j : m₂) :
     fromBlocks3 A₁₁ A₁₂ A₁₃ A₂₁ A₂₂ A₂₃ A₃₁ A₃₂ A₃₃
       (Sum.inl (Sum.inr i)) (Sum.inl (Sum.inr j)) = A₂₂ i j := by rfl
+
 @[simp, grind =] theorem fromBlocks3_apply₂₃ (i : m₁) (j : l₂) :
     fromBlocks3 A₁₁ A₁₂ A₁₃ A₂₁ A₂₂ A₂₃ A₃₁ A₃₂ A₃₃
       (Sum.inl (Sum.inr i)) (Sum.inr j) = A₂₃ i j := by rfl
+
 @[simp, grind =] theorem fromBlocks3_apply₃₁ (i : l₁) (j : n₂) :
     fromBlocks3 A₁₁ A₁₂ A₁₃ A₂₁ A₂₂ A₂₃ A₃₁ A₃₂ A₃₃
       (Sum.inr i) (Sum.inl (Sum.inl j)) = A₃₁ i j := by rfl
+
 @[simp, grind =] theorem fromBlocks3_apply₃₂ (i : l₁) (j : m₂) :
     fromBlocks3 A₁₁ A₁₂ A₁₃ A₂₁ A₂₂ A₂₃ A₃₁ A₃₂ A₃₃
       (Sum.inr i) (Sum.inl (Sum.inr j)) = A₃₂ i j := by rfl
+
 @[simp, grind =] theorem fromBlocks3_apply₃₃ (i : l₁) (j : l₂) :
     fromBlocks3 A₁₁ A₁₂ A₁₃ A₂₁ A₂₂ A₂₃ A₃₁ A₃₂ A₃₃
       (Sum.inr i) (Sum.inr j) = A₃₃ i j := by rfl

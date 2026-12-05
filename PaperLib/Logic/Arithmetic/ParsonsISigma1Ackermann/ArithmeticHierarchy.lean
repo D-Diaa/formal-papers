@@ -47,9 +47,12 @@ namespace Logic.ParsonsGLDialectica
 open FirstOrder Language Structure BoundedFormula FirstOrder.Arithmetic
 
 private abbrev ATerm (k : ℕ) := Language.arithmetic.Term (Empty ⊕ Fin k)
+
 private abbrev AForm (k : ℕ) := Language.arithmetic.BoundedFormula Empty k
+
 private abbrev bf {M : Type*} [Language.arithmetic.Structure M] (c i r : M) : Prop :=
   betaFormula.Realize Empty.elim ![c, i, r]
+
 private abbrev pf {M : Type*} [Language.arithmetic.Structure M] (a b c : M) : Prop :=
   pairFormula.Realize Empty.elim ![a, b, c]
 
@@ -60,27 +63,34 @@ private lemma rsub {M : Type*} [Language.arithmetic.Structure M] {k m : ℕ} (φ
     (h : ∀ i, (σ i).realize (Sum.elim Empty.elim xs) = ys i) :
     (φ.substBound σ).Realize Empty.elim xs ↔ φ.Realize Empty.elim ys := by
   rw [realize_substBound]; exact iff_of_eq (congrArg _ (funext h))
+
 private lemma rvar {M : Type*} [Language.arithmetic.Structure M] {n : ℕ} (xs : Fin n → M)
     (i : Fin n) : Term.realize (Sum.elim Empty.elim xs) (&i : ATerm n) = xs i := rfl
+
 private lemma rsub2 {M : Type*} [Language.arithmetic.Structure M] {n : ℕ} (φ : AForm 2)
     (t₀ t₁ : ATerm n) (xs : Fin n → M) : (φ.substBound ![t₀, t₁]).Realize Empty.elim xs ↔
       φ.Realize Empty.elim ![t₀.realize (Sum.elim Empty.elim xs),
         t₁.realize (Sum.elim Empty.elim xs)] := rsub φ _ (fun k ↦ by fin_cases k <;> rfl)
+
 private lemma rsub3 {M : Type*} [Language.arithmetic.Structure M] {n : ℕ} (φ : AForm 3)
     (t₀ t₁ t₂ : ATerm n) (xs : Fin n → M) :
     (φ.substBound ![t₀, t₁, t₂]).Realize Empty.elim xs ↔ φ.Realize Empty.elim
       ![t₀.realize (Sum.elim Empty.elim xs), t₁.realize (Sum.elim Empty.elim xs),
         t₂.realize (Sum.elim Empty.elim xs)] := rsub φ _ (fun k ↦ by fin_cases k <;> rfl)
+
 private lemma rsub5 {M : Type*} [Language.arithmetic.Structure M] {n : ℕ} (φ : AForm 5)
     (t₀ t₁ t₂ t₃ t₄ : ATerm n) (xs : Fin n → M) :
     (φ.substBound ![t₀, t₁, t₂, t₃, t₄]).Realize Empty.elim xs ↔ φ.Realize Empty.elim
       ![t₀.realize (Sum.elim Empty.elim xs), t₁.realize (Sum.elim Empty.elim xs),
         t₂.realize (Sum.elim Empty.elim xs), t₃.realize (Sum.elim Empty.elim xs),
         t₄.realize (Sum.elim Empty.elim xs)] := rsub φ _ (fun k ↦ by fin_cases k <;> rfl)
+
 private lemma d0_eq {k : ℕ} (a b : ATerm k) : (a =' b).IsOrderDelta0 :=
   (BoundedFormula.IsAtomic.equal a b).isOrderDelta0
+
 private lemma d0_le {k : ℕ} (a b : ATerm k) : (a.le b).IsOrderDelta0 :=
   (BoundedFormula.IsAtomic.rel leSymb ![a, b]).isOrderDelta0
+
 private lemma d0_lt {k : ℕ} (a b : ATerm k) : (a.lt b).IsOrderDelta0 :=
   (d0_le a b).inf (d0_le b a).not
 
@@ -118,19 +128,23 @@ private lemma bdExLe_sigma {m l : ℕ} (t : ATerm l) {ψ : AForm (l + 1)} (hψ :
   cases m with
   | zero => rw [isArithSigma_zero_iff] at hψ ⊢; exact .bdExLe t hψ
   | succ m => exact IsArithSigma.bdExLe (Nat.succ_pos m) t hψ
+
 private lemma bdAllLe_pi {m l : ℕ} (t : ATerm l) {ψ : AForm (l + 1)} (hψ : ψ.IsArithPi m) :
     (bdAllLe t ψ).IsArithPi m := by
   cases m with
   | zero => rw [isArithPi_zero_iff] at hψ ⊢; exact .bdAllLe t hψ
   | succ m => exact IsArithPi.bdAllLe (Nat.succ_pos m) t hψ
+
 private lemma one_le_pos {M : Type*} [CommSemiring M] [LinearOrder M] [CompatibleArithmetic M]
     [M ⊨ paMinusTheory] {x : M} (hx : 0 < x) : (1 : M) ≤ x := by
   obtain ⟨_, _, ⟨_⟩⟩ := models_paMinusTheory_iff.mp (inferInstance : M ⊨ paMinusTheory)
   simpa only [zero_add] using Order.add_one_le_iff.mpr hx
+
 private lemma pos_nz {M : Type*} [CommSemiring M] [LinearOrder M] [CompatibleArithmetic M]
     [M ⊨ paMinusTheory] {x : M} (hx : x ≠ 0) : (0 : M) < x := by
   obtain ⟨_, _, ⟨_⟩⟩ := models_paMinusTheory_iff.mp (inferInstance : M ⊨ paMinusTheory)
   exact lt_of_le_of_ne zero_le hx.symm
+
 private lemma le_mul_one {M : Type*} [CommSemiring M] [LinearOrder M] [CompatibleArithmetic M]
     [M ⊨ paMinusTheory] {a b : M} (hb : 1 ≤ b) : a ≤ a * b := by
   obtain ⟨_, _, ⟨_⟩⟩ := models_paMinusTheory_iff.mp (inferInstance : M ⊨ paMinusTheory)
@@ -140,9 +154,11 @@ private lemma le_mul_one {M : Type*} [CommSemiring M] [LinearOrder M] [Compatibl
 def sigmaInductionSchema (n : ℕ) : Language.arithmetic.Theory :=
   {σ | ∃ (k : ℕ) (φ : Language.arithmetic.BoundedFormula Empty (k + 1)),
     φ.IsArithSigma n ∧ σ = inductionSentence φ}
+
 theorem sigmaInductionSchema_def (n : ℕ) : sigmaInductionSchema n =
     {σ | ∃ (k : ℕ) (φ : Language.arithmetic.BoundedFormula Empty (k + 1)),
       φ.IsArithSigma n ∧ σ = inductionSentence φ} := by rfl
+
 @[simp, grind =] theorem mem_sigmaInductionSchema_iff {n : ℕ} {σ : Language.arithmetic.Sentence} :
     σ ∈ sigmaInductionSchema n ↔ ∃ (k : ℕ) (φ : Language.arithmetic.BoundedFormula Empty (k + 1)),
       φ.IsArithSigma n ∧ σ = inductionSentence φ := Iff.rfl
@@ -151,47 +167,62 @@ theorem sigmaInductionSchema_def (n : ℕ) : sigmaInductionSchema n =
 def piInductionSchema (n : ℕ) : Language.arithmetic.Theory :=
   {σ | ∃ (k : ℕ) (φ : Language.arithmetic.BoundedFormula Empty (k + 1)),
     φ.IsArithPi n ∧ σ = inductionSentence φ}
+
 theorem piInductionSchema_def (n : ℕ) : piInductionSchema n =
     {σ | ∃ (k : ℕ) (φ : Language.arithmetic.BoundedFormula Empty (k + 1)),
       φ.IsArithPi n ∧ σ = inductionSentence φ} := by rfl
+
 @[simp, grind =] theorem mem_piInductionSchema_iff {n : ℕ} {σ : Language.arithmetic.Sentence} :
     σ ∈ piInductionSchema n ↔ ∃ (k : ℕ) (φ : Language.arithmetic.BoundedFormula Empty (k + 1)),
       φ.IsArithPi n ∧ σ = inductionSentence φ := Iff.rfl
 
 /-- Arithmetical induction fragment $\mathrm{I}\Sigma_n$. -/
 def iSigmaTheory (n : ℕ) : Language.arithmetic.Theory := paMinusTheory ∪ sigmaInductionSchema n
+
 theorem iSigmaTheory_def (n : ℕ) :
     iSigmaTheory n = paMinusTheory ∪ sigmaInductionSchema n := by rfl
+
 @[simp, grind =] theorem mem_iSigmaTheory_iff {n : ℕ} {σ : Language.arithmetic.Sentence} :
     σ ∈ iSigmaTheory n ↔ σ ∈ paMinusTheory ∨ σ ∈ sigmaInductionSchema n := Iff.rfl
+
 theorem models_iSigmaTheory_iff {M : Type*} [Language.arithmetic.Structure M] {n : ℕ} :
     M ⊨ iSigmaTheory n ↔ M ⊨ paMinusTheory ∧ M ⊨ sigmaInductionSchema n :=
   Language.Theory.model_union_iff
 
 /-- Dual induction fragment $\mathrm{I}\Pi_n$. -/
 def iPiTheory (n : ℕ) : Language.arithmetic.Theory := paMinusTheory ∪ piInductionSchema n
+
 theorem iPiTheory_def (n : ℕ) : iPiTheory n = paMinusTheory ∪ piInductionSchema n := by rfl
+
 @[simp, grind =] theorem mem_iPiTheory_iff {n : ℕ} {σ : Language.arithmetic.Sentence} :
     σ ∈ iPiTheory n ↔ σ ∈ paMinusTheory ∨ σ ∈ piInductionSchema n := Iff.rfl
+
 theorem models_iPiTheory_iff {M : Type*} [Language.arithmetic.Structure M] {n : ℕ} :
     M ⊨ iPiTheory n ↔ M ⊨ paMinusTheory ∧ M ⊨ piInductionSchema n :=
   Language.Theory.model_union_iff
 
 @[simp] theorem sigmaInductionSchema_zero : sigmaInductionSchema 0 = delta0InductionSchema := by
   ext; simp
+
 @[simp] theorem sigmaInductionSchema_one : sigmaInductionSchema 1 = sigma1InductionSchema := by
   ext; simp
+
 @[simp] theorem iSigmaTheory_zero : iSigmaTheory 0 = iDelta0Theory := by
   simp [iSigmaTheory_def, iDelta0Theory_def]
+
 @[simp] theorem iSigmaTheory_one : iSigmaTheory 1 = iSigma1Theory := by
   simp [iSigmaTheory_def, iSigma1Theory_def]
+
 theorem sigmaInductionSchema_mono {m n : ℕ} (hmn : m ≤ n) :
     sigmaInductionSchema m ⊆ sigmaInductionSchema n := fun _ ⟨k, φ, hφ, h⟩ ↦ ⟨k, φ, hφ.mono hmn, h⟩
+
 theorem iSigmaTheory_mono {m n : ℕ} (hmn : m ≤ n) : iSigmaTheory m ⊆ iSigmaTheory n :=
   Set.union_subset_union_right _ (sigmaInductionSchema_mono hmn)
+
 theorem iSigmaTheory_subset_peanoTheory (n : ℕ) : iSigmaTheory n ⊆ peanoTheory :=
   Set.union_subset paMinusTheory_subset_peanoTheory fun _ ⟨_, φ, _, h⟩ ↦
     h ▸ peanoInductionSchema_subset_peanoTheory (inductionSentence_mem_peanoInductionSchema φ)
+
 theorem nat_models_iSigmaTheory (n : ℕ) : ℕ ⊨ iSigmaTheory n :=
   (inferInstance : ℕ ⊨ peanoTheory).mono (iSigmaTheory_subset_peanoTheory n)
 
@@ -199,6 +230,7 @@ private def colPrem {k : ℕ} (φ : AForm (k + 2)) : AForm (k + 1) :=
   bdAllLe (&(Fin.last k)) (φ.substBound (Fin.snoc (Fin.snoc
     (fun i : Fin k ↦ &(i.castSucc.castSucc.castSucc)) (&(Fin.castSucc (Fin.last (k + 1)))))
     (&(Fin.last (k + 2))))).ex
+
 private def colConc {k : ℕ} (φ : AForm (k + 2)) : AForm (k + 1) :=
   (bdAllLe (&(Fin.castSucc (Fin.last k))) (bdExLe (&(Fin.castSucc (Fin.last (k + 1))))
     (φ.substBound (Fin.snoc (Fin.snoc (fun i : Fin k ↦ &(i.castSucc.castSucc.castSucc.castSucc))
@@ -207,6 +239,7 @@ private def colConc {k : ℕ} (φ : AForm (k + 2)) : AForm (k + 1) :=
 /-- Bounded collection sentence for `φ : Language.arithmetic.BoundedFormula Empty (k + 2)`. -/
 def collectionSentence {k : ℕ} (φ : Language.arithmetic.BoundedFormula Empty (k + 2)) :
     Language.arithmetic.Sentence := (colPrem φ ⟹ colConc φ).alls
+
 theorem collectionSentence_def {k : ℕ} (φ : Language.arithmetic.BoundedFormula Empty (k + 2)) :
     collectionSentence φ = ((bdAllLe (&(Fin.last k)) (φ.substBound (Fin.snoc (Fin.snoc
       (fun i : Fin k ↦ &(i.castSucc.castSucc.castSucc))
@@ -250,27 +283,35 @@ private lemma realize_alls_iff {L : Language} {M : Type*} [L.Structure M] :
 def sigmaCollectionSchema (n : ℕ) : Language.arithmetic.Theory :=
   {σ | ∃ (k : ℕ) (φ : Language.arithmetic.BoundedFormula Empty (k + 2)),
     φ.IsArithSigma n ∧ σ = collectionSentence φ}
+
 theorem sigmaCollectionSchema_def (n : ℕ) : sigmaCollectionSchema n =
     {σ | ∃ (k : ℕ) (φ : Language.arithmetic.BoundedFormula Empty (k + 2)),
       φ.IsArithSigma n ∧ σ = collectionSentence φ} := by rfl
+
 @[simp, grind =] theorem mem_sigmaCollectionSchema_iff {n : ℕ} {σ : Language.arithmetic.Sentence} :
     σ ∈ sigmaCollectionSchema n ↔ ∃ (k : ℕ) (φ : Language.arithmetic.BoundedFormula Empty (k + 2)),
       φ.IsArithSigma n ∧ σ = collectionSentence φ := Iff.rfl
 
 /-- Bounded collection fragment $\mathrm{B}\Sigma_n$. -/
 def bSigmaTheory (n : ℕ) : Language.arithmetic.Theory := iDelta0Theory ∪ sigmaCollectionSchema n
+
 theorem bSigmaTheory_def (n : ℕ) : bSigmaTheory n = iDelta0Theory ∪ sigmaCollectionSchema n := by
   rfl
+
 @[simp, grind =] theorem mem_bSigmaTheory_iff {n : ℕ} {σ : Language.arithmetic.Sentence} :
     σ ∈ bSigmaTheory n ↔ σ ∈ iDelta0Theory ∨ σ ∈ sigmaCollectionSchema n := Iff.rfl
+
 theorem models_bSigmaTheory_iff {M : Type*} [Language.arithmetic.Structure M] {n : ℕ} :
     M ⊨ bSigmaTheory n ↔ M ⊨ iDelta0Theory ∧ M ⊨ sigmaCollectionSchema n :=
   Language.Theory.model_union_iff
+
 theorem iDelta0Theory_subset_bSigmaTheory (n : ℕ) : iDelta0Theory ⊆ bSigmaTheory n :=
   Set.subset_union_left
+
 theorem sigmaCollectionSchema_mono {m n : ℕ} (hmn : m ≤ n) :
     sigmaCollectionSchema m ⊆ sigmaCollectionSchema n :=
   fun _ ⟨k, φ, hφ, h⟩ ↦ ⟨k, φ, hφ.mono hmn, h⟩
+
 theorem bSigmaTheory_mono {m n : ℕ} (hmn : m ≤ n) : bSigmaTheory m ⊆ bSigmaTheory n :=
   Set.union_subset_union_right _ (sigmaCollectionSchema_mono hmn)
 
@@ -296,6 +337,7 @@ private lemma collectionSentence_bot_notMem_iSigmaTheory (n : ℕ) :
 theorem iDelta0Theory_ne_bSigmaTheory_one : iDelta0Theory ≠ bSigmaTheory 1 := fun heq ↦
   collectionSentence_bot_notMem_iSigmaTheory 0 <| by
     rw [iSigmaTheory_zero, heq]; exact Or.inr ⟨0, ⊥, IsOrderDelta0.falsum.isArithSigma 1, rfl⟩
+
 theorem iSigma1Theory_ne_bSigmaTheory_two : iSigma1Theory ≠ bSigmaTheory 2 := fun heq ↦
   collectionSentence_bot_notMem_iSigmaTheory 1 <| by
     rw [iSigmaTheory_one, heq]; exact Or.inr ⟨0, ⊥, IsOrderDelta0.falsum.isArithSigma 2, rfl⟩
@@ -955,8 +997,11 @@ end HierarchySchemas
 section AckermannISigma2
 
 private abbrev p2t {k : ℕ} (a b : ATerm k) : ATerm k := (a + b) * (a + b) + a
+
 private abbrev p3t {k : ℕ} (a b v : ATerm k) : ATerm k := p2t a (p2t b v)
+
 private abbrev p2m {M : Type*} [Add M] [Mul M] (a b : M) : M := (a + b) * (a + b) + a
+
 private abbrev p3m {M : Type*} [Add M] [Mul M] (a b v : M) : M := p2m a (p2m b v)
 
 private lemma p3m_le {M : Type*} [CommSemiring M] [LinearOrder M] [CompatibleArithmetic M]
@@ -1003,15 +1048,19 @@ private lemma isOrderDelta0_ackStepFormula : ackStepFormula.IsOrderDelta0 :=
     (.bdExLe _ (.bdExLe _ (((d0_eq _ _).inf (d0_eq _ _)).inf (.bdExLe _
       ((IsOrderDelta0.bdExLe _ ((d0_lt _ _).inf (isOrderDelta0_betaFormula.substBound _))).inf
         (IsOrderDelta0.bdExLe _ ((d0_lt _ _).inf (isOrderDelta0_betaFormula.substBound _))))))))
+
 private lemma isOrderDelta0_ackValidFormula : ackValidFormula.IsOrderDelta0 :=
   .bdAllLe _ (.bdExLe _ (.bdExLe _ (.bdExLe _ ((isOrderDelta0_betaFormula.substBound _).inf
     (isOrderDelta0_ackStepFormula.substBound _)))))
+
 theorem isOrderDelta0_ackTraceFormula : ackTraceFormula.IsOrderDelta0 :=
   (isOrderDelta0_ackValidFormula.substBound _).inf (isOrderDelta0_betaFormula.substBound _)
 
 /-- $\Sigma_1$-graph formula `ackGraphFormula` of the Ackermann–Péter function. -/
 def ackGraphFormula : Language.arithmetic.BoundedFormula Empty 3 := ∃' ∃' ackTraceFormula
+
 theorem ackGraphFormula_def : ackGraphFormula = ∃' ∃' ackTraceFormula := by rfl
+
 theorem isOrderSigma1_ackGraphFormula : ackGraphFormula.IsOrderSigma1 :=
   (isOrderDelta0_ackTraceFormula.isOrderSigma1.ex).ex
 
@@ -1024,12 +1073,14 @@ private lemma realize_ackStep_iff {M : Type*} [CommSemiring M] [LinearOrder M]
   simp only [ackStepFormula, bf, BoundedFormula.realize_sup, BoundedFormula.realize_inf,
     BoundedFormula.realize_bdEqual, realize_bdExLe, Term.realize_lt, rsub3,
     realize_zero, realize_one, realize_add, realize_mul, rvar]; rfl
+
 private lemma realize_ackValid_iff {M : Type*} [CommSemiring M] [LinearOrder M]
     [CompatibleArithmetic M] (c L : M) : ackValidFormula.Realize Empty.elim ![c, L] ↔
       ∀ i ≤ L, ∃ a ≤ c, ∃ b ≤ c, ∃ v ≤ c, bf c i (p3m a b v) ∧
         ackStepFormula.Realize Empty.elim ![c, i, a, b, v] := by
   simp only [ackValidFormula, bf, realize_bdAllLe, realize_bdExLe, BoundedFormula.realize_inf,
     rsub3, rsub5, realize_add, realize_mul, rvar]; rfl
+
 private lemma realize_ackGraph_iff {M : Type*} [CommSemiring M] [LinearOrder M]
     [CompatibleArithmetic M] (m n y : M) : ackGraphFormula.Realize Empty.elim ![m, n, y] ↔
       ∃ c L : M, ackValidFormula.Realize Empty.elim ![c, L] ∧ bf c L (p3m m n y) := by
@@ -1272,10 +1323,13 @@ theorem ackGraphFormula_nat_iff (m n y : ℕ) : ackGraphFormula.Realize Empty.el
 
 /-- Sentence asserting totality of the two-argument Ackermann–Péter function. -/
 def ackTotalSentence : Language.arithmetic.Sentence := ∀' ∀' ∃' ackGraphFormula
+
 theorem ackTotalSentence_def : ackTotalSentence = ∀' ∀' ∃' ackGraphFormula := by rfl
+
 /-- Sentence asserting totality of the diagonal Ackermann–Péter function $n \mapsto A(n, n)$. -/
 def ackDiagTotalSentence : Language.arithmetic.Sentence :=
     ∀' ∃' (ackGraphFormula.substBound ![&0, &0, &1])
+
 theorem ackDiagTotalSentence_def : ackDiagTotalSentence =
     ∀' ∃' (ackGraphFormula.substBound ![&0, &0, &1]) := by rfl
 

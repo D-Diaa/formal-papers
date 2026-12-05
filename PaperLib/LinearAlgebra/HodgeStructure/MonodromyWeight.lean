@@ -48,6 +48,7 @@ variable {R : Type u} {V : Type v} [Ring R] [AddCommGroup V] [Module R V]
 
 private theorem pow_succ_apply' (N : V →ₗ[R] V) (r : ℕ) (x : V) :
     (N ^ (r + 1)) x = N ((N ^ r) x) := by rw [pow_succ', mul_apply_eq_comp]
+
 private theorem pow_succ_apply (N : V →ₗ[R] V) (r : ℕ) (x : V) :
     (N ^ (r + 1)) x = (N ^ r) (N x) := by rw [pow_succ, mul_apply_eq_comp]
 
@@ -78,11 +79,13 @@ variable (W : ℤ → Submodule R V) (N : V →ₗ[R] V) (hN : ∀ k : ℤ, ∀ 
 def filtrationGradedStepMap (k : ℤ) : filtrationGraded W k →ₗ[R] filtrationGraded W (k - 2) :=
   Submodule.mapQ _ _ (N.restrict fun x hx ↦ hN k x hx) fun x hx ↦ by
     change N x.1 ∈ W (k - 2 - 1); rw [show k - 2 - 1 = k - 1 - 2 by omega]; exact hN (k - 1) x.1 hx
+
 theorem filtrationGradedStepMap_def (k : ℤ) :
     filtrationGradedStepMap W N hN k =
       Submodule.mapQ _ _ (N.restrict fun x hx ↦ hN k x hx) (fun x hx ↦ by
         change N x.1 ∈ W (k - 2 - 1); rw [show k - 2 - 1 = k - 1 - 2 by omega]
         exact hN (k - 1) x.1 hx) := (rfl)
+
 @[simp, grind =] theorem filtrationGradedStepMap_mk (k : ℤ) (x : W k) :
     filtrationGradedStepMap W N hN k (Submodule.Quotient.mk x) =
       Submodule.Quotient.mk ⟨N x, hN k x x.2⟩ := (rfl)
@@ -95,6 +98,7 @@ def monodromyGradedMap (w : ℤ) (r : ℕ) :
       have h := pow_apply_mem_filtration hN r (w + (r : ℤ) - 1) hx
       change (N ^ r) x.1 ∈ W (w - (r : ℤ) - 1)
       rwa [show w + (r : ℤ) - 1 - 2 * (r : ℤ) = w - (r : ℤ) - 1 by omega] at h
+
 theorem monodromyGradedMap_def (w : ℤ) (r : ℕ) :
     monodromyGradedMap W N hN w r =
       Submodule.mapQ _ _ ((N ^ r).restrict fun _ hx ↦ pow_apply_mem_filtration_sub hN w r hx)
@@ -102,9 +106,11 @@ theorem monodromyGradedMap_def (w : ℤ) (r : ℕ) :
           have h := pow_apply_mem_filtration hN r (w + (r : ℤ) - 1) hx
           change (N ^ r) x.1 ∈ W (w - (r : ℤ) - 1)
           rwa [show w + (r : ℤ) - 1 - 2 * (r : ℤ) = w - (r : ℤ) - 1 by omega] at h) := (rfl)
+
 @[simp, grind =] theorem monodromyGradedMap_mk (w : ℤ) (r : ℕ) (x : W (w + (r : ℤ))) :
     monodromyGradedMap W N hN w r (Submodule.Quotient.mk x) =
       Submodule.Quotient.mk ⟨(N ^ r) x, pow_apply_mem_filtration_sub hN w r x.2⟩ := (rfl)
+
 @[simp, grind =] theorem monodromyGradedMap_zero (w : ℤ) :
     monodromyGradedMap W N hN w 0 = LinearMap.id := by ext x; rfl
 
@@ -112,9 +118,11 @@ theorem monodromyGradedMap_def (w : ℤ) (r : ℕ) :
 def monodromyPrimitiveMap (w : ℤ) (r : ℕ) :
     filtrationGraded W (w + (r : ℤ)) →ₗ[R] filtrationGraded W (w - (r : ℤ) - 2) :=
   filtrationGradedStepMap W N hN (w - (r : ℤ)) ∘ₗ monodromyGradedMap W N hN w r
+
 theorem monodromyPrimitiveMap_def (w : ℤ) (r : ℕ) :
     monodromyPrimitiveMap W N hN w r =
       filtrationGradedStepMap W N hN (w - (r : ℤ)) ∘ₗ monodromyGradedMap W N hN w r := (rfl)
+
 @[simp, grind =] theorem monodromyPrimitiveMap_mk (w : ℤ) (r : ℕ) (x : W (w + (r : ℤ))) :
     monodromyPrimitiveMap W N hN w r (Submodule.Quotient.mk x) =
       Submodule.Quotient.mk ⟨(N ^ (r + 1)) x, by
@@ -193,15 +201,18 @@ noncomputable def IsMonodromyWeightFiltration.monodromyGradedEquiv {N : V →ₗ
     {W : ℤ → Submodule R V} (hW : IsMonodromyWeightFiltration N w W) (r : ℕ) :
     filtrationGraded W (w + (r : ℤ)) ≃ₗ[R] filtrationGraded W (w - (r : ℤ)) :=
   LinearEquiv.ofBijective (monodromyGradedMap W N hW.map_mem w r) (hW.bijective_graded r)
+
 theorem IsMonodromyWeightFiltration.monodromyGradedEquiv_def {N : V →ₗ[R] V} {w : ℤ}
     {W : ℤ → Submodule R V} (hW : IsMonodromyWeightFiltration N w W) (r : ℕ) :
     hW.monodromyGradedEquiv r =
       LinearEquiv.ofBijective (monodromyGradedMap W N hW.map_mem w r) (hW.bijective_graded r) :=
   (rfl)
+
 @[simp, grind =] theorem IsMonodromyWeightFiltration.monodromyGradedEquiv_toLinearMap
     {N : V →ₗ[R] V} {w : ℤ} {W : ℤ → Submodule R V} (hW : IsMonodromyWeightFiltration N w W)
     (r : ℕ) : (hW.monodromyGradedEquiv r).toLinearMap = monodromyGradedMap W N hW.map_mem w r := by
   ext x; rfl
+
 @[simp, grind =] theorem IsMonodromyWeightFiltration.monodromyGradedEquiv_apply {N : V →ₗ[R] V}
     {w : ℤ} {W : ℤ → Submodule R V} (hW : IsMonodromyWeightFiltration N w W) (r : ℕ)
     (q : filtrationGraded W (w + (r : ℤ))) :
@@ -327,22 +338,28 @@ private theorem IsMonodromyWeightFiltration.zero_sub_two_eq_ker {N : V →ₗ[R]
 
 private abbrev rangeInKer (N : V →ₗ[R] V) (m : ℕ) : Submodule R (ker (N ^ (m + 1))) :=
   (range (N ^ (m + 1))).submoduleOf (ker (N ^ (m + 1)))
+
 private abbrev subquotientCarrier (N : V →ₗ[R] V) (m : ℕ) : Type v :=
   ker (N ^ (m + 1)) ⧸ rangeInKer N m
+
 private theorem apply_eq_zero_of_mem_range_pow {N : V →ₗ[R] V} {m : ℕ} (hd : N ^ (m + 2) = 0)
     {y : V} (hy : y ∈ range (N ^ (m + 1))) : N y = 0 := by
   obtain ⟨x, rfl⟩ := hy; rw [← pow_succ_apply', hd, LinearMap.zero_apply]
+
 private theorem apply_mem_ker_pow {N : V →ₗ[R] V} {m : ℕ} (hd : N ^ (m + 2) = 0) (x : V) :
     N x ∈ ker (N ^ (m + 1)) := by rw [mem_ker, ← pow_succ_apply, hd, LinearMap.zero_apply]
+
 private theorem pow_apply_mem_ker_pow {N : V →ₗ[R] V} {m : ℕ} (hd : N ^ (m + 2) = 0) :
     ∀ (r : ℕ) {x : V}, x ∈ ker (N ^ (m + 1)) → (N ^ r) x ∈ ker (N ^ (m + 1))
   | 0, _, hx => by simpa only [pow_zero, one_apply_eq_self] using hx
   | r + 1, x, _ => by rw [pow_succ_apply']; exact apply_mem_ker_pow hd ((N ^ r) x)
+
 private def subquotientEndo {N : V →ₗ[R] V} {m : ℕ} (hd : N ^ (m + 2) = 0) :
     subquotientCarrier N m →ₗ[R] subquotientCarrier N m :=
   Submodule.mapQ _ _ (N.restrict fun x _ ↦ apply_mem_ker_pow hd x) fun x hx ↦ by
     have h0 : N x.1 = 0 := apply_eq_zero_of_mem_range_pow hd hx
     change N x.1 ∈ range (N ^ (m + 1)); rw [h0]; exact Submodule.zero_mem _
+
 private theorem subquotientEndo_pow_mk {N : V →ₗ[R] V} {m : ℕ} (hd : N ^ (m + 2) = 0) :
     ∀ (r : ℕ) (x : ker (N ^ (m + 1))), ((subquotientEndo hd) ^ r) (Submodule.Quotient.mk x) =
       Submodule.Quotient.mk ⟨(N ^ r) x.1, pow_apply_mem_ker_pow hd r x.2⟩
@@ -350,25 +367,31 @@ private theorem subquotientEndo_pow_mk {N : V →ₗ[R] V} {m : ℕ} (hd : N ^ (
   | r + 1, x => by
     rw [pow_succ_apply', subquotientEndo_pow_mk hd r x, subquotientEndo, Submodule.mapQ_apply]
     exact congrArg Submodule.Quotient.mk (Subtype.ext (pow_succ_apply' N r x.1).symm)
+
 private theorem subquotientEndo_pow_eq_zero {N : V →ₗ[R] V} {m : ℕ} (hd : N ^ (m + 2) = 0) :
     (subquotientEndo hd) ^ (m + 1) = 0 := by
   ext x; change ((subquotientEndo hd) ^ (m + 1)) (Submodule.Quotient.mk x) = 0
   rw [subquotientEndo_pow_mk hd (m + 1) x, Submodule.Quotient.mk_eq_zero]; exact ⟨x.1, rfl⟩
+
 private def liftSubquotientStep {N : V →ₗ[R] V} {m : ℕ}
     (S : Submodule R (subquotientCarrier N m)) : Submodule R V :=
   (S.comap (rangeInKer N m).mkQ).map (ker (N ^ (m + 1))).subtype
+
 private theorem mem_liftSubquotientStep_iff {N : V →ₗ[R] V} {m : ℕ}
     (S : Submodule R (subquotientCarrier N m)) (x : V) :
     x ∈ liftSubquotientStep S ↔
       ∃ hx : x ∈ ker (N ^ (m + 1)), Submodule.Quotient.mk ⟨x, hx⟩ ∈ S :=
   ⟨fun ⟨⟨_, hy⟩, hmem, rfl⟩ ↦ ⟨hy, hmem⟩, fun ⟨hx, hmem⟩ ↦ ⟨⟨x, hx⟩, hmem, rfl⟩⟩
+
 private def projSubquotientStep {N : V →ₗ[R] V} {m : ℕ} (U : Submodule R V) :
     Submodule R (subquotientCarrier N m) :=
   (U.submoduleOf (ker (N ^ (m + 1)))).map (rangeInKer N m).mkQ
+
 private theorem projSubquotientStep_mono {N : V →ₗ[R] V} {m : ℕ} {U₁ U₂ : Submodule R V}
     (h : U₁ ≤ U₂) :
     projSubquotientStep (N := N) (m := m) U₁ ≤ projSubquotientStep (N := N) (m := m) U₂ :=
   Submodule.map_mono (Submodule.comap_mono h)
+
 private theorem lift_projSubquotientStep {N : V →ₗ[R] V} {m : ℕ} {U : Submodule R V}
     (hA : range (N ^ (m + 1)) ≤ U) (hB : U ≤ ker (N ^ (m + 1))) :
     liftSubquotientStep (projSubquotientStep (N := N) (m := m) U) = U := by
@@ -376,17 +399,21 @@ private theorem lift_projSubquotientStep {N : V →ₗ[R] V} {m : ℕ} {U : Subm
   refine ⟨fun ⟨_, ⟨u, hu, hmk⟩⟩ ↦ ?_, fun hx ↦ ⟨hB hx, ⟨⟨x, hB hx⟩, hx, rfl⟩⟩⟩
   rw [Submodule.mkQ_apply, Submodule.Quotient.eq] at hmk
   exact (show u.1 - (u.1 - x) = x by abel) ▸ U.sub_mem hu (hA hmk)
+
 private def liftSubquotientFiltration {N : V →ₗ[R] V} {m : ℕ}
     (W' : ℤ → Submodule R (subquotientCarrier N m)) (k : ℤ) : Submodule R V :=
   if k ≤ -((m + 2 : ℕ) : ℤ) then ⊥
   else if ((m + 2 : ℕ) : ℤ) - 1 ≤ k then ⊤ else liftSubquotientStep (W' k)
+
 private theorem liftSubquotientFiltration_of_le_neg {N : V →ₗ[R] V} {m : ℕ}
     {W' : ℤ → Submodule R (subquotientCarrier N m)} {k : ℤ} (hk : k ≤ -((m + 2 : ℕ) : ℤ)) :
     liftSubquotientFiltration W' k = ⊥ := by rw [liftSubquotientFiltration]; split_ifs; rfl
+
 private theorem liftSubquotientFiltration_of_ge_top {N : V →ₗ[R] V} {m : ℕ}
     {W' : ℤ → Submodule R (subquotientCarrier N m)} {k : ℤ} (hk : ((m + 2 : ℕ) : ℤ) - 1 ≤ k) :
     liftSubquotientFiltration W' k = ⊤ := by
   rw [liftSubquotientFiltration]; split_ifs <;> first | rfl | omega
+
 private theorem liftSubquotientFiltration_of_mid {N : V →ₗ[R] V} {m : ℕ}
     {W' : ℤ → Submodule R (subquotientCarrier N m)} {k : ℤ}
     (hk₁ : 1 - ((m + 2 : ℕ) : ℤ) ≤ k) (hk₂ : k ≤ ((m + 2 : ℕ) : ℤ) - 2) :
@@ -593,6 +620,7 @@ theorem existsUnique_isMonodromyWeightFiltration (N : V →ₗ[R] V) (hN : IsNil
 /-- **Deligne's monodromy weight filtration** $W(N, w)$ of a nilpotent `N : V →ₗ[R] V` at `w`. -/
 noncomputable def monodromyWeightFiltration (N : V →ₗ[R] V) (hN : IsNilpotent N) (w : ℤ) :
     ℤ → Submodule R V := (existsUnique_isMonodromyWeightFiltration N hN w).choose
+
 theorem monodromyWeightFiltration_def (N : V →ₗ[R] V) (hN : IsNilpotent N) (w : ℤ) :
     monodromyWeightFiltration N hN w =
       (existsUnique_isMonodromyWeightFiltration N hN w).choose := (rfl)
@@ -627,14 +655,17 @@ theorem IsMonodromyWeightFiltration.unique {N : V →ₗ[R] V} {w : ℤ} {W₁ W
 theorem monodromyWeightFiltration_monotone (N : V →ₗ[R] V) (hN : IsNilpotent N) (w : ℤ) :
     Monotone (monodromyWeightFiltration N hN w) :=
   (isMonodromyWeightFiltration_monodromyWeightFiltration N hN w).monotone
+
 /-- Deligne's monodromy weight filtration `monodromyWeightFiltration N hN w` is exhaustive. -/
 theorem monodromyWeightFiltration_exists_top (N : V →ₗ[R] V) (hN : IsNilpotent N) (w : ℤ) :
     ∃ b : ℤ, monodromyWeightFiltration N hN w b = ⊤ :=
   (isMonodromyWeightFiltration_monodromyWeightFiltration N hN w).exists_top
+
 /-- Deligne's monodromy weight filtration `monodromyWeightFiltration N hN w` is separated. -/
 theorem monodromyWeightFiltration_exists_bot (N : V →ₗ[R] V) (hN : IsNilpotent N) (w : ℤ) :
     ∃ a : ℤ, monodromyWeightFiltration N hN w a = ⊥ :=
   (isMonodromyWeightFiltration_monodromyWeightFiltration N hN w).exists_bot
+
 /-- `N` maps every step `monodromyWeightFiltration N hN w k` into step `k - 2`. -/
 theorem monodromyWeightFiltration_map_mem (N : V →ₗ[R] V) (hN : IsNilpotent N) (w k : ℤ) {x : V}
     (hx : x ∈ monodromyWeightFiltration N hN w k) :
@@ -650,6 +681,7 @@ theorem monodromyWeightFiltration_apply_eq_zero_sub (N : V →ₗ[R] V) (hN : Is
       (by simpa only [add_sub_cancel_right] using
         isMonodromyWeightFiltration_monodromyWeightFiltration N hN 0)
   exact (congrFun (hshift.eq_monodromyWeightFiltration hN) k).symm
+
 /-- Simultaneous center-and-index shift invariance of `monodromyWeightFiltration`. -/
 @[simp, grind =] theorem monodromyWeightFiltration_add_apply_add (N : V →ₗ[R] V)
     (hN : IsNilpotent N) (w s k : ℤ) :
@@ -673,25 +705,30 @@ theorem monodromyWeightFiltration_eq_bot_of_pow_eq_zero {d : ℕ} (hd : N ^ d = 
   rw [monodromyWeightFiltration_apply_eq_zero_sub]
   exact (isMonodromyWeightFiltration_monodromyWeightFiltration N hN 0).zero_eq_bot_of_pow_eq_zero
     hd (by omega)
+
 /-- Lower boundary identity: when `N ^ d = 0`, $W(N, w)_{w - d} = \bot$. -/
 theorem monodromyWeightFiltration_sub_eq_bot {d : ℕ} (hd : N ^ d = 0) (w : ℤ) :
     monodromyWeightFiltration N hN w (w - (d : ℤ)) = ⊥ :=
   monodromyWeightFiltration_eq_bot_of_pow_eq_zero hN hd w le_rfl
+
 /-- When `N ^ d = 0`, `monodromyWeightFiltration N hN w k = ⊤` for all `w + d - 1 ≤ k`. -/
 theorem monodromyWeightFiltration_eq_top_of_pow_eq_zero {d : ℕ} (hd : N ^ d = 0) (w : ℤ) {k : ℤ}
     (hk : w + (d : ℤ) - 1 ≤ k) : monodromyWeightFiltration N hN w k = ⊤ := by
   rw [monodromyWeightFiltration_apply_eq_zero_sub]
   exact (isMonodromyWeightFiltration_monodromyWeightFiltration N hN 0).zero_eq_top_of_pow_eq_zero
     hd (by omega)
+
 /-- Upper boundary identity: when `N ^ d = 0`, $W(N, w)_{w + d - 1} = \top$. -/
 theorem monodromyWeightFiltration_add_sub_one_eq_top {d : ℕ} (hd : N ^ d = 0) (w : ℤ) :
     monodromyWeightFiltration N hN w (w + (d : ℤ) - 1) = ⊤ :=
   monodromyWeightFiltration_eq_top_of_pow_eq_zero hN hd w le_rfl
+
 /-- First nontrivial step: for `1 ≤ d` and `N ^ d = 0`, $W_{w + 1 - d} = \mathrm{im}(N^{d - 1})$. -/
 theorem monodromyWeightFiltration_add_one_sub_eq_range {d : ℕ} (hd1 : 1 ≤ d) (hd : N ^ d = 0)
     (w : ℤ) : monodromyWeightFiltration N hN w (w + 1 - (d : ℤ)) = range (N ^ (d - 1)) := by
   rw [monodromyWeightFiltration_apply_eq_zero_sub, show w + 1 - (d : ℤ) - w = 1 - (d : ℤ) by omega]
   exact (isMonodromyWeightFiltration_monodromyWeightFiltration N hN 0).zero_one_sub_eq_range hd1 hd
+
 /-- Last nontrivial step: for `1 ≤ d` and `N ^ d = 0`, $W_{w + d - 2} = \ker(N^{d - 1})$. -/
 theorem monodromyWeightFiltration_add_sub_two_eq_ker {d : ℕ} (hd1 : 1 ≤ d) (hd : N ^ d = 0)
     (w : ℤ) : monodromyWeightFiltration N hN w (w + (d : ℤ) - 2) = ker (N ^ (d - 1)) := by

@@ -524,6 +524,7 @@ theorem finiteFieldTateGaloisSymbolEquiv_apply (F : Type u) [Field F] [Finite F]
   rfl
 
 local instance instFactPrimeFive : Fact (Nat.Prime 5) := ⟨by decide⟩
+
 local instance instFactPrimeSeven : Fact (Nat.Prime 7) := ⟨by decide⟩
 
 /-- Concrete finite-field witness over $\mathbb{F}_5$ at $n = 2$:

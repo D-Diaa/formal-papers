@@ -67,44 +67,56 @@ variable {L : MSLanguage.{u, v, w} S} {α : S → Type z₁}
 private lemma term_relabel_func {β γ : S → Type*} (g : ∀ ⦃s⦄, β s → γ s) {n : ℕ}
     {σ : Fin n → S} {s : S} (f : L.Functions n σ s) (ts : ∀ i, L.MSTerm β (σ i)) :
     (MSTerm.func f ts).relabel g = .func f (fun i ↦ (ts i).relabel g) := rfl
+
 private lemma term_subst_func {β γ : S → Type*} (tf : ∀ ⦃s⦄, β s → L.MSTerm γ s) {n : ℕ}
     {σ : Fin n → S} {s : S} (f : L.Functions n σ s) (ts : ∀ i, L.MSTerm β (σ i)) :
     (MSTerm.func f ts).subst tf = .func f (fun i ↦ (ts i).subst tf) := rfl
+
 private lemma term_subst_var {β : S → Type*} {s : S} (t : L.MSTerm β s) :
     t.subst (fun ⦃_⦄ a ↦ .var a) = t := by
   induction t with | var => rfl | func _ _ ih => simp only [term_subst_func, ih]
+
 private lemma term_subst_subst {β γ δ : S → Type*} {s : S} (t : L.MSTerm β s)
     (σ : ∀ ⦃r⦄, β r → L.MSTerm γ r) (τ : ∀ ⦃r⦄, γ r → L.MSTerm δ r) :
     (t.subst σ).subst τ = t.subst (fun ⦃_⦄ x ↦ (σ x).subst τ) := by
   induction t with | var => rfl | func _ _ ih => simp only [term_subst_func, ih]
+
 private lemma term_relabel_eq_subst {β γ : S → Type*} {s : S} (t : L.MSTerm β s)
     (g : ∀ ⦃r⦄, β r → γ r) : t.relabel g = t.subst (fun ⦃_⦄ a ↦ .var (g a)) := by
   induction t with | var => rfl | func _ _ ih => simp only [term_relabel_func, term_subst_func, ih]
+
 private lemma term_relabel_subst {β γ δ : S → Type*} {s : S} (t : L.MSTerm β s)
     (g : ∀ ⦃r⦄, β r → γ r) (σ : ∀ ⦃r⦄, γ r → L.MSTerm δ r) :
     (t.relabel g).subst σ = t.subst (fun ⦃_⦄ a ↦ σ (g a)) := by
   rw [term_relabel_eq_subst, term_subst_subst]; rfl
+
 private lemma term_subst_relabel {β γ δ : S → Type*} {s : S} (t : L.MSTerm β s)
     (σ : ∀ ⦃r⦄, β r → L.MSTerm γ r) (g : ∀ ⦃r⦄, γ r → δ r) :
     (t.subst σ).relabel g = t.subst (fun ⦃_⦄ a ↦ (σ a).relabel g) := by
   simp only [term_relabel_eq_subst, term_subst_subst]
+
 private lemma mapVars_falsum {β : S → Type*} {Γ Δ : List S}
     (g : ∀ ⦃s⦄, α s ⊕ BVar Γ s → β s ⊕ BVar Δ s) :
     (MSBoundedFormula.falsum : L.MSBoundedFormula α Γ).mapVars g = .falsum := rfl
+
 private lemma mapVars_equal {β : S → Type*} {Γ Δ : List S}
     (g : ∀ ⦃s⦄, α s ⊕ BVar Γ s → β s ⊕ BVar Δ s) {s : S}
     (t₁ t₂ : L.MSTerm (fun r ↦ α r ⊕ BVar Γ r) s) :
     (MSBoundedFormula.equal t₁ t₂).mapVars g = .equal (t₁.relabel g) (t₂.relabel g) := rfl
+
 private lemma mapVars_rel {β : S → Type*} {Γ Δ : List S}
     (g : ∀ ⦃s⦄, α s ⊕ BVar Γ s → β s ⊕ BVar Δ s) {n : ℕ} {σ : Fin n → S} (R : L.Relations n σ)
     (ts : ∀ i, L.MSTerm (fun r ↦ α r ⊕ BVar Γ r) (σ i)) :
     (MSBoundedFormula.rel R ts).mapVars g = .rel R (fun i ↦ (ts i).relabel g) := rfl
+
 private lemma mapVars_all {β : S → Type*} {Γ Δ : List S}
     (g : ∀ ⦃s⦄, α s ⊕ BVar Γ s → β s ⊕ BVar Δ s) (s₀ : S) (φ : L.MSBoundedFormula α (s₀ :: Γ)) :
     (φ.all s₀).mapVars g = (φ.mapVars (BVar.liftVarMap g)).all s₀ := rfl
+
 private lemma renameBound_eq_mapVars {Γ Δ : List S} (ρ : ∀ ⦃s⦄, BVar Γ s → BVar Δ s)
     (φ : L.MSBoundedFormula α Γ) :
     φ.renameBound ρ = φ.mapVars (fun _ ↦ Sum.map id fun v ↦ ρ v) := rfl
+
 private lemma realize_bdEqual {M : S → Type w₁} [L.MSStructure M] {Γ : List S} {s : S}
     (t₁ t₂ : L.MSTerm (fun r ↦ α r ⊕ BVar Γ r) s) (v : ∀ r, α r → M r)
     (xs : ∀ ⦃r⦄, BVar Γ r → M r) :
@@ -364,24 +376,30 @@ private lemma onTerm_relabel {β γ : S → Type*} (g : L →ᴸ L') {s : S} (t 
   induction t with
   | var => rfl
   | func _ _ ih => simp only [MSBoundedFormula.term_relabel_func, onTerm_func, ih]
+
 private lemma onTerm_subst {β γ : S → Type*} (g : L →ᴸ L') {s : S} (t : L.MSTerm β s)
     (σ : ∀ ⦃r⦄, β r → L.MSTerm γ r) :
     g.onTerm (t.subst σ) = (g.onTerm t).subst (fun ⦃_⦄ x ↦ g.onTerm (σ x)) := by
   induction t with
   | var => rfl
   | func _ _ ih => simp only [MSBoundedFormula.term_subst_func, onTerm_func, ih]
+
 private lemma onBoundedFormula_equal (g : L →ᴸ L') {Γ : List S} {s : S}
     (t₁ t₂ : L.MSTerm (fun r ↦ α r ⊕ BVar Γ r) s) :
     g.onBoundedFormula (MSBoundedFormula.equal t₁ t₂) = .equal (g.onTerm t₁) (g.onTerm t₂) := rfl
+
 private lemma onBoundedFormula_bdEqual (g : L →ᴸ L') {Γ : List S} {s : S}
     (t₁ t₂ : L.MSTerm (fun r ↦ α r ⊕ BVar Γ r) s) :
     g.onBoundedFormula (t₁ =' t₂) = g.onTerm t₁ =' g.onTerm t₂ := rfl
+
 private lemma onBoundedFormula_rel (g : L →ᴸ L') {Γ : List S} {n : ℕ} {σ : Fin n → S}
     (R : L.Relations n σ) (ts : ∀ i, L.MSTerm (fun r ↦ α r ⊕ BVar Γ r) (σ i)) :
     g.onBoundedFormula (MSBoundedFormula.rel R ts) =
       .rel (g.onRelation R) (fun i ↦ g.onTerm (ts i)) := rfl
+
 private lemma onBoundedFormula_imp (g : L →ᴸ L') {Γ : List S} (φ₁ φ₂ : L.MSBoundedFormula α Γ) :
     g.onBoundedFormula (φ₁ ⟹ φ₂) = g.onBoundedFormula φ₁ ⟹ g.onBoundedFormula φ₂ := rfl
+
 private lemma onBoundedFormula_all (g : L →ᴸ L') {Γ : List S} (s₀ : S)
     (φ : L.MSBoundedFormula α (s₀ :: Γ)) :
     g.onBoundedFormula (φ.all s₀) = (g.onBoundedFormula φ).all s₀ := rfl
@@ -541,8 +559,10 @@ inductive HilbertProves {L : MSLanguage.{u, v, w} S} (T : L.MSTheory) :
 /-- A multi-sorted theory `T` is *syntactically consistent* if it does not prove `⊥`. -/
 def IsSyntacticallyConsistent {L : MSLanguage.{u, v, w} S} (T : L.MSTheory) : Prop :=
   ¬ T.HilbertProves (⊥ : L.MSSentence)
+
 theorem isSyntacticallyConsistent_def {L : MSLanguage.{u, v, w} S} (T : L.MSTheory) :
     T.IsSyntacticallyConsistent = ¬ T.HilbertProves (⊥ : L.MSSentence) := rfl
+
 @[simp, grind =]
 theorem isSyntacticallyConsistent_iff {L : MSLanguage.{u, v, w} S} {T : L.MSTheory} :
     T.IsSyntacticallyConsistent ↔ ¬ T.HilbertProves (⊥ : L.MSSentence) := Iff.rfl
@@ -552,10 +572,12 @@ theorem isSyntacticallyConsistent_iff {L : MSLanguage.{u, v, w} S} {T : L.MSTheo
 def ModelsNonempty {L : MSLanguage.{u, v, w} S} (T : L.MSTheory) (σ : L.MSSentence) : Prop :=
   ∀ (M₀ : S → Type (max u v w)) [L.MSStructure M₀] [∀ s, Nonempty (M₀ s)],
     M₀ ⊨ T → M₀ ⊨ σ
+
 theorem modelsNonempty_def {L : MSLanguage.{u, v, w} S} (T : L.MSTheory) (σ : L.MSSentence) :
     T.ModelsNonempty σ =
       ∀ (M₀ : S → Type (max u v w)) [L.MSStructure M₀] [∀ s, Nonempty (M₀ s)],
         M₀ ⊨ T → M₀ ⊨ σ := rfl
+
 @[grind =]
 theorem modelsNonempty_iff {L : MSLanguage.{u, v, w} S} {T : L.MSTheory} {σ : L.MSSentence} :
     T.ModelsNonempty σ ↔
@@ -566,10 +588,12 @@ theorem modelsNonempty_iff {L : MSLanguage.{u, v, w} S} {T : L.MSTheory} {σ : L
 `Type (max u v w)` in which every sort carrier `M₀ s` is nonempty. -/
 def IsSatisfiableNonempty {L : MSLanguage.{u, v, w} S} (T : L.MSTheory) : Prop :=
   ∃ (M₀ : S → Type (max u v w)) (_ : L.MSStructure M₀) (_ : ∀ s, Nonempty (M₀ s)), M₀ ⊨ T
+
 theorem isSatisfiableNonempty_def {L : MSLanguage.{u, v, w} S} (T : L.MSTheory) :
     T.IsSatisfiableNonempty =
       ∃ (M₀ : S → Type (max u v w)) (_ : L.MSStructure M₀) (_ : ∀ s, Nonempty (M₀ s)),
         M₀ ⊨ T := rfl
+
 @[grind =]
 theorem isSatisfiableNonempty_iff {L : MSLanguage.{u, v, w} S} {T : L.MSTheory} :
     T.IsSatisfiableNonempty ↔
@@ -583,11 +607,13 @@ def ModelsFormulaNonempty {L : MSLanguage.{u, v, w} S} (T : L.MSTheory) {Γ : Li
     (φ : L.MSBoundedFormula (fun _ ↦ Empty) Γ) : Prop :=
   ∀ (M₀ : S → Type (max u v w)) [L.MSStructure M₀] [∀ s, Nonempty (M₀ s)],
     M₀ ⊨ T → ∀ xs : (∀ ⦃s⦄, BVar Γ s → M₀ s), φ.Realize (fun _ ↦ Empty.elim) xs
+
 theorem modelsFormulaNonempty_def {L : MSLanguage.{u, v, w} S} (T : L.MSTheory) {Γ : List S}
     (φ : L.MSBoundedFormula (fun _ ↦ Empty) Γ) :
     T.ModelsFormulaNonempty φ =
       ∀ (M₀ : S → Type (max u v w)) [L.MSStructure M₀] [∀ s, Nonempty (M₀ s)],
         M₀ ⊨ T → ∀ xs : (∀ ⦃s⦄, BVar Γ s → M₀ s), φ.Realize (fun _ ↦ Empty.elim) xs := rfl
+
 @[grind =]
 theorem modelsFormulaNonempty_iff {L : MSLanguage.{u, v, w} S} {T : L.MSTheory} {Γ : List S}
     {φ : L.MSBoundedFormula (fun _ ↦ Empty) Γ} :
@@ -604,6 +630,7 @@ section DerivedRules
 variable {L : MSLanguage.{u, v, w} S} {T T' : L.MSTheory} {Γ : List S}
 
 private lemma alls_nil (φ : L.MSBoundedFormula (fun _ ↦ Empty) ([] ++ Γ)) : φ.alls [] = φ := rfl
+
 private lemma alls_cons (s : S) (Δ : List S)
     (φ : L.MSBoundedFormula (fun _ ↦ Empty) ((s :: Δ) ++ Γ)) :
     φ.alls (s :: Δ) = (φ.all s).alls Δ := rfl
@@ -643,10 +670,12 @@ theorem imp_trans {φ ψ χ : L.MSBoundedFormula (fun _ ↦ Empty) Γ}
 private theorem syllogism (φ ψ χ : L.MSBoundedFormula (fun _ ↦ Empty) Γ) :
     T.HilbertProves ((ψ ⟹ χ) ⟹ (φ ⟹ ψ) ⟹ φ ⟹ χ) :=
   imp_trans (.logicAx (.propK (ψ ⟹ χ) φ)) (.logicAx (.propS φ ψ χ))
+
 private theorem imp_mp_right {φ ψ χ : L.MSBoundedFormula (fun _ ↦ Empty) Γ}
     (h₁ : T.HilbertProves (φ ⟹ ψ ⟹ χ)) (h₂ : T.HilbertProves ψ) :
     T.HilbertProves (φ ⟹ χ) :=
   .mp (.mp (.logicAx (.propS φ ψ χ)) h₁) (.mp (.logicAx (.propK ψ φ)) h₂)
+
 private theorem imp_swap (φ ψ χ : L.MSBoundedFormula (fun _ ↦ Empty) Γ) :
     T.HilbertProves ((φ ⟹ ψ ⟹ χ) ⟹ ψ ⟹ φ ⟹ χ) :=
   imp_mp_right (imp_trans (.logicAx (.propS φ ψ χ)) (syllogism ψ (φ ⟹ ψ) (φ ⟹ χ)))
@@ -655,49 +684,62 @@ private theorem imp_swap (φ ψ χ : L.MSBoundedFormula (fun _ ↦ Empty) Γ) :
 /-- Ex falso quodlibet: `⊥ ⟹ φ`. -/
 theorem efq (φ : L.MSBoundedFormula (fun _ ↦ Empty) Γ) : T.HilbertProves (⊥ ⟹ φ) :=
   imp_trans (.logicAx (.propK ⊥ (∼φ))) (.logicAx (.propDN φ))
+
 /-- Double-negation elimination: `T ⊢ ∼∼φ` implies `T ⊢ φ`. -/
 theorem not_not_elim {φ : L.MSBoundedFormula (fun _ ↦ Empty) Γ} (h : T.HilbertProves (∼∼φ)) :
     T.HilbertProves φ := .mp (.logicAx (.propDN φ)) h
+
 /-- Proof by contradiction: `T ⊢ ∼φ ⟹ ⊥` implies `T ⊢ φ`. -/
 theorem by_contra {φ : L.MSBoundedFormula (fun _ ↦ Empty) Γ} (h : T.HilbertProves (∼φ ⟹ ⊥)) :
     T.HilbertProves φ := not_not_elim h
+
 /-- Double-negation introduction: `T ⊢ φ` implies `T ⊢ ∼∼φ`. -/
 theorem not_not_intro {φ : L.MSBoundedFormula (fun _ ↦ Empty) Γ} (h : T.HilbertProves φ) :
     T.HilbertProves (∼∼φ) := .mp (.mp (imp_swap (∼φ) φ ⊥) (id (∼φ))) h
+
 /-- Contraposition: `T ⊢ φ ⟹ ψ` implies `T ⊢ ∼ψ ⟹ ∼φ`. -/
 theorem contrapose {φ ψ : L.MSBoundedFormula (fun _ ↦ Empty) Γ} (h : T.HilbertProves (φ ⟹ ψ)) :
     T.HilbertProves (∼ψ ⟹ ∼φ) :=
   .mp (.mp (imp_swap (ψ ⟹ ⊥) (φ ⟹ ψ) (φ ⟹ ⊥)) (syllogism φ ψ ⊥)) h
+
 /-- Conjunction introduction: `T ⊢ φ` and `T ⊢ ψ` imply `T ⊢ φ ⊓ ψ`. -/
 theorem and_intro {φ ψ : L.MSBoundedFormula (fun _ ↦ Empty) Γ}
     (hφ : T.HilbertProves φ) (hψ : T.HilbertProves ψ) : T.HilbertProves (φ ⊓ ψ) :=
   .mp (.mp (imp_swap (φ ⟹ ∼ψ) ψ ⊥)
     (.mp (.mp (imp_swap (φ ⟹ ∼ψ) φ (∼ψ)) (id (φ ⟹ ∼ψ))) hφ)) hψ
+
 /-- Left conjunction elimination: `T ⊢ φ ⊓ ψ` implies `T ⊢ φ`. -/
 theorem and_left {φ ψ : L.MSBoundedFormula (fun _ ↦ Empty) Γ} (h : T.HilbertProves (φ ⊓ ψ)) :
     T.HilbertProves φ := not_not_elim (imp_trans (.mp (syllogism φ ⊥ (∼ψ)) (efq (∼ψ))) h)
+
 /-- Right conjunction elimination: `T ⊢ φ ⊓ ψ` implies `T ⊢ ψ`. -/
 theorem and_right {φ ψ : L.MSBoundedFormula (fun _ ↦ Empty) Γ} (h : T.HilbertProves (φ ⊓ ψ)) :
     T.HilbertProves ψ := not_not_elim (imp_trans (.logicAx (.propK (∼ψ) φ)) h)
+
 /-- Left disjunction introduction: `T ⊢ φ` implies `T ⊢ φ ⊔ ψ`. -/
 theorem or_inl {φ ψ : L.MSBoundedFormula (fun _ ↦ Empty) Γ} (hφ : T.HilbertProves φ) :
     T.HilbertProves (φ ⊔ ψ) :=
   .mp (.mp (imp_swap (∼φ) φ ψ) (.mp (syllogism φ ⊥ ψ) (efq ψ))) hφ
+
 /-- Right disjunction introduction: `T ⊢ ψ` implies `T ⊢ φ ⊔ ψ`. -/
 theorem or_inr {φ ψ : L.MSBoundedFormula (fun _ ↦ Empty) Γ} (hψ : T.HilbertProves ψ) :
     T.HilbertProves (φ ⊔ ψ) := .mp (.logicAx (.propK ψ (∼φ))) hψ
+
 /-- Disjunction elimination: `T ⊢ φ ⊔ ψ`, `T ⊢ φ ⟹ χ`, and `T ⊢ ψ ⟹ χ` imply `T ⊢ χ`. -/
 theorem or_elim {φ ψ χ : L.MSBoundedFormula (fun _ ↦ Empty) Γ} (h : T.HilbertProves (φ ⊔ ψ))
     (hφ : T.HilbertProves (φ ⟹ χ)) (hψ : T.HilbertProves (ψ ⟹ χ)) : T.HilbertProves χ :=
   not_not_elim (.mp (.mp (.logicAx (.propS (∼χ) χ ⊥)) (id (∼χ)))
     (imp_trans (contrapose hφ) (imp_trans h hψ)))
+
 /-- Biconditional introduction: `T ⊢ φ ⟹ ψ` and `T ⊢ ψ ⟹ φ` imply `T ⊢ φ ⇔ ψ`. -/
 theorem iff_intro {φ ψ : L.MSBoundedFormula (fun _ ↦ Empty) Γ}
     (h₁ : T.HilbertProves (φ ⟹ ψ)) (h₂ : T.HilbertProves (ψ ⟹ φ)) : T.HilbertProves (φ ⇔ ψ) :=
   and_intro h₁ h₂
+
 /-- Forward elimination for biconditionals. -/
 theorem iff_mp {φ ψ : L.MSBoundedFormula (fun _ ↦ Empty) Γ} (h : T.HilbertProves (φ ⇔ ψ)) :
     T.HilbertProves (φ ⟹ ψ) := and_left h
+
 /-- Backward elimination for biconditionals. -/
 theorem iff_mpr {φ ψ : L.MSBoundedFormula (fun _ ↦ Empty) Γ} (h : T.HilbertProves (φ ⇔ ψ)) :
     T.HilbertProves (ψ ⟹ φ) := and_right h
@@ -874,15 +916,18 @@ entailed by `T` over nonempty-sort structures in `Type (max u v w)`. -/
 theorem HilbertProves.modelsFormulaNonempty {L : MSLanguage.{u, v, w} S} {T : L.MSTheory}
     {Γ : List S} {φ : L.MSBoundedFormula (fun _ ↦ Empty) Γ} (h : T.HilbertProves φ) :
     T.ModelsFormulaNonempty φ := fun M₀ _ _ hM₀ xs ↦ h.sound M₀ hM₀ xs
+
 /-- **Soundness for Sentences**: every sentence provable from `T` is semantically entailed by `T`
 over nonempty-sort structures in `Type (max u v w)`. -/
 theorem HilbertProves.modelsNonempty {L : MSLanguage.{u, v, w} S} {T : L.MSTheory}
     {σ : L.MSSentence} (h : T.HilbertProves σ) : T.ModelsNonempty σ :=
   fun M₀ _ _ hM₀ ↦ h.sound M₀ hM₀ BVar.elimNil
+
 /-- Every nonempty-satisfiable multi-sorted theory is satisfiable. -/
 theorem IsSatisfiableNonempty.isSatisfiable {L : MSLanguage.{u, v, w} S} {T : L.MSTheory}
     (h : T.IsSatisfiableNonempty) : T.IsSatisfiable :=
   let ⟨M₀, inst, _, hM₀⟩ := h; ⟨M₀, inst, hM₀⟩
+
 /-- Every nonempty-satisfiable multi-sorted theory is syntactically consistent. -/
 theorem IsSatisfiableNonempty.isSyntacticallyConsistent {L : MSLanguage.{u, v, w} S}
     {T : L.MSTheory} (h : T.IsSatisfiableNonempty) : T.IsSyntacticallyConsistent := fun hbot ↦ by
@@ -899,6 +944,7 @@ theorem hilbertProves_empty_top_twoSorted :
     (∅ : (binaryRelLang.{u, v, w} (ULift.{w} Bool)).MSTheory).HilbertProves
       (⊤ : (binaryRelLang.{u, v, w} (ULift.{w} Bool)).MSSentence) :=
   MSTheory.HilbertProves.id ⊥
+
 /-- Negative provability witness: the empty theory in `binaryRelLang (ULift Bool)` does not prove
 `⊥`. -/
 theorem not_hilbertProves_empty_bot_twoSorted :
@@ -908,6 +954,7 @@ theorem not_hilbertProves_empty_bot_twoSorted :
     ⟨fun _ ↦ ULift.{max u v w} Bool, ⟨fun f ↦ f.elim, fun _ ↦ ∅⟩,
       fun _ ↦ ⟨ULift.up false⟩, fun _ h ↦ False.elim h⟩
   hne.isSyntacticallyConsistent
+
 /-- Positive nonempty-satisfiability and syntactic-consistency witness: a cross-sort `∀ ∃`
 sentence `∀ x : false, ∃ y : true, R(x, y)` in `binaryRelLang (ULift Bool)` has a nonempty
 two-sorted model and is hence syntactically consistent. -/
@@ -935,6 +982,7 @@ theorem exists_isSatisfiableNonempty_twoSorted :
     rw [MSBoundedFormula.realize_ex]
     refine ⟨ULift.up false, by rw [MSBoundedFormula.realize_rel]; trivial⟩
   exact ⟨L₀, {σ₀}, hsat, hsat.isSyntacticallyConsistent⟩
+
 /-- Negative syntactic-consistency witness: `{⊥}` in `binaryRelLang (ULift Bool)` is
 inconsistent. -/
 theorem not_isSyntacticallyConsistent_singleton_bot_twoSorted :
@@ -942,11 +990,13 @@ theorem not_isSyntacticallyConsistent_singleton_bot_twoSorted :
         ({(⊥ : (binaryRelLang.{u, v, w} (ULift.{w} Bool)).MSSentence)} :
           (binaryRelLang.{u, v, w} (ULift.{w} Bool)).MSTheory) :=
   fun h ↦ h (.ax (Set.mem_singleton _))
+
 /-- Positive witness for `IsMSLogicalAxiom`: `⊥ ⟹ ⊥ ⟹ ⊥` is a `propK` logical axiom in
 `binaryRelLang (ULift Bool)`. -/
 theorem isMSLogicalAxiom_propK_bot_twoSorted :
     IsMSLogicalAxiom
       ((⊥ : (binaryRelLang.{u, v, w} (ULift.{w} Bool)).MSSentence) ⟹ ⊥ ⟹ ⊥) := .propK ⊥ ⊥
+
 /-- Negative witness for `IsMSLogicalAxiom`: `⊥` is not a logical axiom in
 `binaryRelLang (ULift Bool)`. -/
 theorem not_isMSLogicalAxiom_bot_twoSorted :
@@ -957,6 +1007,7 @@ theorem not_isMSLogicalAxiom_bot_twoSorted :
   intro h
   exact @IsMSLogicalAxiom.realize (ULift.{w} Bool) (binaryRelLang.{u, v, w} (ULift.{w} Bool)) M₀
     str₀ (fun _ ↦ ⟨false⟩) [] ⊥ h BVar.elimNil
+
 /-- Empty-sort sharpness counterexample: on `binaryRelLang (ULift Bool)`, the logical axiom
 `allNonempty` at `⊥` (`((⊥).weakenHead (ULift.up false)).all (ULift.up false) ⟹ ⊥`) fails in
 the structure assigning `PEmpty` to `ULift.up false` and `PUnit` to `ULift.up true`, showing that

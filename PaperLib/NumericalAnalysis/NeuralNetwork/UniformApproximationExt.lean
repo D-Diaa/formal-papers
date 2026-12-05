@@ -68,8 +68,10 @@ def multiHatRelu (z N : ℕ) (m : Fin z → Fin (N + 1)) : ANN :=
 
 @[simp, grind =] lemma inDim_multiHatRelu (z N : ℕ) (m : Fin z → Fin (N + 1)) :
     (multiHatRelu z N m).inDim = z := rfl
+
 @[simp, grind =] lemma outDim_multiHatRelu (z N : ℕ) (m : Fin z → Fin (N + 1)) :
     (multiHatRelu z N m).outDim = z := rfl
+
 @[simp, grind =] lemma length_multiHatRelu (z N : ℕ) (m : Fin z → Fin (N + 1)) :
     (multiHatRelu z N m).length = 2 := rfl
 
@@ -129,6 +131,7 @@ noncomputable def localScaledTaylorRelu (z s r : ℕ) (B₀ : ℝ)
 @[simp, grind =] lemma inDim_localScaledTaylorRelu (z s r : ℕ) (B₀ : ℝ)
     (a : Fin (taylorTermCount z s) → ℝ) (c : Fin z → ℝ) :
     (localScaledTaylorRelu z s r B₀ a c).inDim = z := rfl
+
 @[simp, grind =] lemma outDim_localScaledTaylorRelu (z s r : ℕ) (B₀ : ℝ)
     (a : Fin (taylorTermCount z s) → ℝ) (c : Fin z → ℝ) :
     (localScaledTaylorRelu z s r B₀ a c).outDim = 1 :=
@@ -278,6 +281,7 @@ noncomputable def localPairBranchRelu (z s N r : ℕ) (B₀ : ℝ)
 @[simp, grind =] lemma inDim_localPairBranchRelu (z s N r : ℕ) (B₀ : ℝ)
     (a : Fin (taylorTermCount z s) → ℝ) (m : Fin z → Fin (N + 1)) :
     (localPairBranchRelu z s N r B₀ a m).inDim = z := rfl
+
 @[simp, grind =] lemma outDim_localPairBranchRelu (z s N r : ℕ) (B₀ : ℝ)
     (a : Fin (taylorTermCount z s) → ℝ) (m : Fin z → Fin (N + 1)) :
     (localPairBranchRelu z s N r B₀ a m).outDim = z + 1 := by

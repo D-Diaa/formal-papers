@@ -49,6 +49,7 @@ namespace Matrix.GeneralLinearGroup
 commutative ring $R$ of exponential characteristic $p$. -/
 def frobeniusEnd (ι R : Type*) [Fintype ι] [DecidableEq ι] [CommRing R]
     (p : ℕ) [ExpChar R p] (n : ℕ) : GL ι R →* GL ι R := map (iterateFrobenius R p n)
+
 lemma frobeniusEnd_def (ι R : Type*) [Fintype ι] [DecidableEq ι] [CommRing R]
     (p : ℕ) [ExpChar R p] (n : ℕ) : frobeniusEnd ι R p n = map (iterateFrobenius R p n) := rfl
 
@@ -98,6 +99,7 @@ variable (ι R : Type*) [Fintype ι] [DecidableEq ι] [CommRing R] (p : ℕ) [Ex
 /-- `frobeniusEnd` packaged as a `ContinuousMonoidHom` under the discrete topology. -/
 def continuousFrobeniusEnd : ContinuousMonoidHom (GL ι R) (GL ι R) :=
   ⟨frobeniusEnd ι R p n, continuous_of_discreteTopology⟩
+
 lemma continuousFrobeniusEnd_def :
     continuousFrobeniusEnd ι R p n = ⟨frobeniusEnd ι R p n, continuous_of_discreteTopology⟩ := rfl
 
@@ -117,6 +119,7 @@ variable {ι R S : Type*} [Fintype ι] [DecidableEq ι] [CommRing R] [CommRing S
 /-- Entrywise application of $f : R \to S$ as a `ContinuousMonoidHom` from a discrete `GL`. -/
 def continuousMap (f : R →+* S) : ContinuousMonoidHom (GL ι R) (GL ι S) :=
   ⟨map f, continuous_of_discreteTopology⟩
+
 lemma continuousMap_def (f : R →+* S) : continuousMap (ι := ι) f =
     ⟨map f, continuous_of_discreteTopology⟩ := rfl
 
@@ -136,6 +139,7 @@ variable {G ι R : Type*} [Monoid G] [Fintype ι] [DecidableEq ι] [CommRing R] 
 of exponential characteristic $p$. -/
 def MonoidHom.frobeniusTwist (n : ℕ) (ρ : G →* GL ι R) : G →* GL ι R :=
   (Matrix.GeneralLinearGroup.frobeniusEnd ι R p n).comp ρ
+
 lemma MonoidHom.frobeniusTwist_def (n : ℕ) (ρ : G →* GL ι R) :
     ρ.frobeniusTwist p n = (Matrix.GeneralLinearGroup.frobeniusEnd ι R p n).comp ρ := rfl
 
@@ -161,6 +165,7 @@ $\rho : G \to \mathrm{GL}_\iota(R)$ in exponential characteristic $p$ into a dis
 def ContinuousMonoidHom.frobeniusTwist (n : ℕ) (ρ : ContinuousMonoidHom G (GL ι R)) :
     ContinuousMonoidHom G (GL ι R) :=
   (Matrix.GeneralLinearGroup.continuousFrobeniusEnd ι R p n).comp ρ
+
 lemma ContinuousMonoidHom.frobeniusTwist_def (n : ℕ) (ρ : ContinuousMonoidHom G (GL ι R)) :
     ρ.frobeniusTwist p n = (Matrix.GeneralLinearGroup.continuousFrobeniusEnd ι R p n).comp ρ := rfl
 
@@ -197,6 +202,7 @@ variable (ι R : Type*) [Fintype ι] [DecidableEq ι] [CommRing R] (p : ℕ) [Ex
 `frobeniusEnd`, defined via `TauCeti.fixedSubgroup`. -/
 def frobeniusFixedSubgroup (n : ℕ) : Subgroup (GL ι R) :=
   TauCeti.fixedSubgroup (frobeniusEnd ι R p n)
+
 lemma frobeniusFixedSubgroup_def (n : ℕ) :
     frobeniusFixedSubgroup ι R p n = TauCeti.fixedSubgroup (frobeniusEnd ι R p n) := rfl
 
@@ -358,6 +364,7 @@ section LangMapProps
 variable {ι R : Type*} [Fintype ι] [DecidableEq ι] [CommRing R] (p : ℕ) [ExpChar R p] (n : ℕ)
 
 lemma langMap_def (B : GL ι R) : langMap ι R p n B = B⁻¹ * frobeniusEnd ι R p n B := rfl
+
 /-- At the identity matrix, `Matrix.GeneralLinearGroup.langMap` equals $1$. -/
 @[simp, grind =] lemma langMap_one : langMap ι R p n 1 = 1 := by simp [langMap]
 
@@ -406,9 +413,11 @@ lemma exists_pow_sub_self_eq {k : Type*} [Field k] [IsAlgClosed k] {q : ℕ} (hq
 private noncomputable def frobeniusRecQuotPoly {k : Type*} [Semiring k] (q : ℕ) {s : ℕ}
     (c : Fin (s + 1) → k) : Fin (s + 1) → Polynomial k :=
   Fin.induction (C (c 0) * X ^ (q - 1)) fun j S ↦ C (c j.succ) * X ^ (q - 1) + X ^ (q - 1) * S ^ q
+
 private lemma frobeniusRecQuotPoly_zero {k : Type*} [Semiring k] (q : ℕ) {s : ℕ}
     (c : Fin (s + 1) → k) : frobeniusRecQuotPoly q c 0 = C (c 0) * X ^ (q - 1) :=
   Fin.induction_zero _ _
+
 private lemma frobeniusRecQuotPoly_succ {k : Type*} [Semiring k] (q : ℕ) {s : ℕ}
     (c : Fin (s + 1) → k) (j : Fin s) : frobeniusRecQuotPoly q c j.succ =
       C (c j.succ) * X ^ (q - 1) + X ^ (q - 1) * (frobeniusRecQuotPoly q c j.castSucc) ^ q :=
@@ -591,6 +600,7 @@ private lemma val_firstColGL_zero {r : ℕ} {k : Type*} [Field k] {w : Fin (r + 
   simp only [firstColGL, coe_mul, Matrix.mul_apply, Matrix.of_apply, Matrix.one_apply,
     Fin.cases_zero, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ite_true,
     Function.comp_apply, Equiv.swap_apply_self]
+
 private def lowerRightBlockGL {r : ℕ} {R : Type*} [CommRing R] (A : GL (Fin (r + 1)) R)
     (hA : ∀ i : Fin r, A.val i.succ 0 = 0) : GL (Fin r) R := by
   have hM : (Matrix.of fun i j : Fin r ↦ A.val i.succ j.succ) *
@@ -599,6 +609,7 @@ private def lowerRightBlockGL {r : ℕ} {R : Type*} [CommRing R] (A : GL (Fin (r
     rw [Matrix.mul_apply, Fin.sum_univ_succ, hA i, zero_mul, zero_add, Matrix.one_apply] at h
     simpa [Matrix.mul_apply, Matrix.one_apply, Fin.succ_inj] using h
   exact ⟨_, _, hM, mul_eq_one_comm.1 hM⟩
+
 private lemma val_lowerRightBlockGL_apply {r : ℕ} {R : Type*} [CommRing R] (A : GL (Fin (r + 1)) R)
     (hA : ∀ i : Fin r, A.val i.succ 0 = 0) (i j : Fin r) :
     (lowerRightBlockGL A hA : Matrix (Fin r) (Fin r) R) i j = A.val i.succ j.succ := rfl
@@ -831,9 +842,11 @@ private lemma exists_sq_add_self_add_one_eq_zero_algebraicClosure_zmod2 :
 
 private noncomputable def frobLangWitnessOmega : AlgebraicClosure (ZMod 2) :=
   Classical.choose exists_sq_add_self_add_one_eq_zero_algebraicClosure_zmod2
+
 private lemma frobLangWitnessOmega_sq_add_self_add_one :
     frobLangWitnessOmega ^ 2 + frobLangWitnessOmega + 1 = 0 :=
   Classical.choose_spec exists_sq_add_self_add_one_eq_zero_algebraicClosure_zmod2
+
 private lemma frobLangWitnessOmega_ne_zero : frobLangWitnessOmega ≠ 0 := fun h0 ↦ by
   have h := frobLangWitnessOmega_sq_add_self_add_one; rw [h0] at h; norm_num at h
 
@@ -850,11 +863,13 @@ private def swapGLFinTwo (R : Type*) [CommRing R] : GL (Fin 2) R :=
       (Matrix.of fun i j : Fin 2 ↦ if i = j then (0 : R) else 1) = 1 := by
     ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
   ⟨_, _, h, h⟩
+
 private noncomputable def omegaDiagGLFinTwo : GL (Fin 2) (AlgebraicClosure (ZMod 2)) :=
   have h : (Matrix.diagonal fun i : Fin 2 ↦ if i = 0 then frobLangWitnessOmega else 1) *
       (Matrix.diagonal fun i : Fin 2 ↦ if i = 0 then frobLangWitnessOmega⁻¹ else 1) = 1 := by
     ext i j; fin_cases i <;> fin_cases j <;> simp [mul_inv_cancel₀ frobLangWitnessOmega_ne_zero]
   ⟨_, _, h, mul_eq_one_comm.1 h⟩
+
 private noncomputable def twistedGL2ZMod2Rep :
     GL (Fin 2) (ZMod 2) →* GL (Fin 2) (AlgebraicClosure (ZMod 2)) :=
   (MulAut.conj omegaDiagGLFinTwo⁻¹).toMonoidHom.comp

@@ -19,10 +19,13 @@ private lemma add_coe_le_add_coe_iff {a b : EReal} (ha0 : a ≠ ⊥) (ha1 : a �
     a + (c : EReal) ≤ b + (d : EReal) ↔ a + ((c - d : ℝ) : EReal) ≤ b := by
   rw [← EReal.coe_toReal ha1 ha0]; induction b using EReal.rec <;>
     simp [-EReal.coe_sub, ← EReal.coe_add, ← add_sub_assoc]
+
 private lemma add_coe_ne_bot {a : EReal} {c : ℝ} : a + (c : EReal) ≠ ⊥ ↔ a ≠ ⊥ :=
   EReal.add_ne_bot_iff.trans (and_iff_left (EReal.coe_ne_bot _))
+
 private lemma add_coe_ne_top {a : EReal} {c : ℝ} : a + (c : EReal) ≠ ⊤ ↔ a ≠ ⊤ :=
   EReal.add_ne_top_iff_ne_top_left (EReal.coe_ne_bot _) (EReal.coe_ne_top _)
+
 private lemma eq_zero_of_quad_le_real {a c : ℝ} (h : ∀ t : ℝ, 0 ≤ t * a + t ^ 2 * c) : a = 0 := by
   by_contra ha; have ht := mul_nonneg (sq_nonneg (|c| + 1)) (h (-a / (|c| + 1)))
   field_simp at ht; nlinarith [sq_pos_iff.2 ha, le_abs_self c]
@@ -34,22 +37,31 @@ section ExplicitLags
 variable (Φ : H₂ → EReal) (Λ : H₁ →L[ℝ] H₂) (ℓ : StrongDual ℝ H₁)
 /-- Primal Lagrangian $\Phi(u) - (\langle u, \Lambda p \rangle - \ell(p))$. -/
 def primalLag (u : H₂) (p : H₁) : EReal := Φ u - ((⟪u, Λ p⟫_ℝ - ℓ p : ℝ) : EReal)
+
 theorem primalLag_def u p : primalLag Φ Λ ℓ u p = Φ u - ((⟪u, Λ p⟫_ℝ - ℓ p : ℝ) : EReal) := rfl
+
 @[simp, grind =] theorem primalLag_zero u : primalLag Φ Λ ℓ u 0 = Φ u := by simp [primalLag_def]
+
 /-- Dual-split Lagrangian $\Phi^*(u^*) + (\langle u, \Lambda p - u^* \rangle - \ell(p))$. -/
 def dualSplitLag (u : H₂) (p : H₁) (uStar : H₂) : EReal :=
   fc Φ uStar + ((⟪u, Λ p - uStar⟫_ℝ - ℓ p : ℝ) : EReal)
+
 theorem dualSplitLag_def u p uStar : dualSplitLag Φ Λ ℓ u p uStar =
     fc Φ uStar + ((⟪u, Λ p - uStar⟫_ℝ - ℓ p : ℝ) : EReal) := rfl
+
 @[simp, grind =] theorem dualSplitLag_apply_map u p :
     dualSplitLag Φ Λ ℓ u p (Λ p) = fc Φ (Λ p) + ((-ℓ p : ℝ) : EReal) := by simp [dualSplitLag_def]
+
 /-- Augmented split Lagrangian with quadratic penalty $\frac{r}{2}\|\Lambda p - u^*\|^2$. -/
 def augSplitLag (r : ℝ) (u : H₂) (p : H₁) (uStar : H₂) : EReal :=
   dualSplitLag Φ Λ ℓ u p uStar + (((r / 2) * ‖Λ p - uStar‖ ^ 2 : ℝ) : EReal)
+
 theorem augSplitLag_def r u p uStar : augSplitLag Φ Λ ℓ r u p uStar =
     dualSplitLag Φ Λ ℓ u p uStar + (((r / 2) * ‖Λ p - uStar‖ ^ 2 : ℝ) : EReal) := rfl
+
 @[simp, grind =] theorem augSplitLag_zero u p uStar :
     augSplitLag Φ Λ ℓ 0 u p uStar = dualSplitLag Φ Λ ℓ u p uStar := by simp [augSplitLag_def]
+
 @[simp, grind =] theorem augSplitLag_apply_map r u p :
     augSplitLag Φ Λ ℓ r u p (Λ p) = fc Φ (Λ p) + ((-ℓ p : ℝ) : EReal) := by simp [augSplitLag_def]
 local notation "Lₚ" => primalLag Φ Λ ℓ
@@ -58,18 +70,23 @@ local notation "Lᵣ" => augSplitLag Φ Λ ℓ
 /-- Saddle-point predicate for `primalLag`. -/
 def IsPrimalSaddle (u : H₂) (p : H₁) : Prop :=
   Lₚ u p ≠ ⊥ ∧ Lₚ u p ≠ ⊤ ∧ (∀ u', Lₚ u p ≤ Lₚ u' p) ∧ (∀ p', Lₚ u p' ≤ Lₚ u p)
+
 theorem isPrimalSaddle_def u p : IsPrimalSaddle Φ Λ ℓ u p ↔
     Lₚ u p ≠ ⊥ ∧ Lₚ u p ≠ ⊤ ∧ (∀ u', Lₚ u p ≤ Lₚ u' p) ∧ (∀ p', Lₚ u p' ≤ Lₚ u p) := Iff.rfl
+
 /-- Saddle-point predicate for `dualSplitLag`. -/
 def IsDualSplitSaddle (u : H₂) (p : H₁) (uStar : H₂) : Prop := Lₛ u p uStar ≠ ⊥ ∧
   Lₛ u p uStar ≠ ⊤ ∧ (∀ u', Lₛ u' p uStar ≤ Lₛ u p uStar) ∧ ∀ p' z, Lₛ u p uStar ≤ Lₛ u p' z
+
 theorem isDualSplitSaddle_def u p uStar : IsDualSplitSaddle Φ Λ ℓ u p uStar ↔
     Lₛ u p uStar ≠ ⊥ ∧ Lₛ u p uStar ≠ ⊤ ∧ (∀ u', Lₛ u' p uStar ≤ Lₛ u p uStar) ∧
     (∀ p' uStar', Lₛ u p uStar ≤ Lₛ u p' uStar') := Iff.rfl
+
 /-- Saddle-point predicate for `augSplitLag`. -/
 def IsAugSplitSaddle (r : ℝ) (u : H₂) (p : H₁) (uStar : H₂) : Prop := Lᵣ r u p uStar ≠ ⊥ ∧
   Lᵣ r u p uStar ≠ ⊤ ∧ (∀ u', Lᵣ r u' p uStar ≤ Lᵣ r u p uStar) ∧
   ∀ p' uStar', Lᵣ r u p uStar ≤ Lᵣ r u p' uStar'
+
 theorem isAugSplitSaddle_def r u p uStar : IsAugSplitSaddle Φ Λ ℓ r u p uStar ↔
     Lᵣ r u p uStar ≠ ⊥ ∧ Lᵣ r u p uStar ≠ ⊤ ∧ (∀ u', Lᵣ r u' p uStar ≤ Lᵣ r u p uStar) ∧
     (∀ p' uStar', Lᵣ r u p uStar ≤ Lᵣ r u p' uStar') := Iff.rfl
@@ -78,49 +95,67 @@ section ImplicitLags
 variable {Φ : H₂ → EReal} {Λ : H₁ →L[ℝ] H₂} {ℓ : StrongDual ℝ H₁} {r : ℝ} {u uStar : H₂} {p : H₁}
 @[simp, grind =] theorem primalLag_ne_bot_iff : primalLag Φ Λ ℓ u p ≠ ⊥ ↔ Φ u ≠ ⊥ := by
   rw [primalLag_def, sub_eq_add_neg, ← EReal.coe_neg, add_coe_ne_bot]
+
 @[simp, grind =] theorem primalLag_ne_top_iff : primalLag Φ Λ ℓ u p ≠ ⊤ ↔ Φ u ≠ ⊤ := by
   rw [primalLag_def, sub_eq_add_neg, ← EReal.coe_neg, add_coe_ne_top]
+
 @[simp, grind =] theorem dualSplitLag_ne_bot_iff :
     dualSplitLag Φ Λ ℓ u p uStar ≠ ⊥ ↔ fc Φ uStar ≠ ⊥ := by rw [dualSplitLag_def, add_coe_ne_bot]
+
 @[simp, grind =] theorem dualSplitLag_ne_top_iff :
     dualSplitLag Φ Λ ℓ u p uStar ≠ ⊤ ↔ fc Φ uStar ≠ ⊤ := by rw [dualSplitLag_def, add_coe_ne_top]
+
 @[simp, grind =] theorem augSplitLag_ne_bot_iff : augSplitLag Φ Λ ℓ r u p uStar ≠ ⊥ ↔
     fc Φ uStar ≠ ⊥ := by rw [augSplitLag_def, add_coe_ne_bot]; simp
+
 @[simp, grind =] theorem augSplitLag_ne_top_iff : augSplitLag Φ Λ ℓ r u p uStar ≠ ⊤ ↔
     fc Φ uStar ≠ ⊤ := by rw [augSplitLag_def, add_coe_ne_top]; simp
+
 @[simp, grind =] theorem isPrimalSaddle_iff : IsPrimalSaddle Φ Λ ℓ u p ↔ Φ u ≠ ⊥ ∧ Φ u ≠ ⊤ ∧
     (∀ u', primalLag Φ Λ ℓ u p ≤ primalLag Φ Λ ℓ u' p) ∧
     (∀ p', primalLag Φ Λ ℓ u p' ≤ primalLag Φ Λ ℓ u p) := by simp [isPrimalSaddle_def]
+
 @[simp, grind =] theorem isDualSplitSaddle_iff : IsDualSplitSaddle Φ Λ ℓ u p uStar ↔
     fc Φ uStar ≠ ⊥ ∧ fc Φ uStar ≠ ⊤ ∧ (∀ u', dualSplitLag Φ Λ ℓ u' p uStar ≤
     dualSplitLag Φ Λ ℓ u p uStar) ∧ ∀ p' uStar', dualSplitLag Φ Λ ℓ u p uStar ≤
     dualSplitLag Φ Λ ℓ u p' uStar' := by simp [isDualSplitSaddle_def]
+
 @[simp, grind =] theorem isAugSplitSaddle_iff : IsAugSplitSaddle Φ Λ ℓ r u p uStar ↔
     fc Φ uStar ≠ ⊥ ∧ fc Φ uStar ≠ ⊤ ∧ (∀ u', augSplitLag Φ Λ ℓ r u' p uStar ≤
     augSplitLag Φ Λ ℓ r u p uStar) ∧ ∀ p' uStar', augSplitLag Φ Λ ℓ r u p uStar ≤
     augSplitLag Φ Λ ℓ r u p' uStar' := by simp [isAugSplitSaddle_def]
+
 private lemma augSplitLag_coe (h0 : fc Φ uStar ≠ ⊥) (h1 : fc Φ uStar ≠ ⊤) :
     augSplitLag Φ Λ ℓ r u p uStar = (((fc Φ uStar).toReal + (⟪u, Λ p - uStar⟫_ℝ - ℓ p) +
       (r / 2) * ‖Λ p - uStar‖ ^ 2 : ℝ) : EReal) := by
   rw [augSplitLag_def, dualSplitLag_def]
   nth_rw 1 [← EReal.coe_toReal h1 h0]; simp only [← EReal.coe_add]
+
 theorem primalLag_ne_bot (hΦ : IsProper Φ) (Λ : H₁ →L[ℝ] H₂) (ℓ : StrongDual ℝ H₁) (u : H₂)
     (p : H₁) : primalLag Φ Λ ℓ u p ≠ ⊥ := primalLag_ne_bot_iff.2 (hΦ.ne_bot u)
+
 theorem primalLag_ne_top {u : H₂} (hu : Φ u ≠ ⊤) (Λ : H₁ →L[ℝ] H₂) (ℓ : StrongDual ℝ H₁) (p : H₁) :
     primalLag Φ Λ ℓ u p ≠ ⊤ := primalLag_ne_top_iff.2 hu
+
 theorem dualSplitLag_ne_bot (hΦ : IsProper Φ) (Λ : H₁ →L[ℝ] H₂) (ℓ : StrongDual ℝ H₁) (u : H₂)
     (p : H₁) (uStar : H₂) : dualSplitLag Φ Λ ℓ u p uStar ≠ ⊥ := dualSplitLag_ne_bot_iff.2
   (hΦ.exists_ne_top.elim fun _ hz ↦ fenchelConjugate_ne_bot (innerₗ H₂) hz uStar)
+
 theorem dualSplitLag_ne_top {uStar : H₂} (hu : fc Φ uStar ≠ ⊤) (Λ : H₁ →L[ℝ] H₂)
     (ℓ : StrongDual ℝ H₁) u p : dualSplitLag Φ Λ ℓ u p uStar ≠ ⊤ := dualSplitLag_ne_top_iff.2 hu
+
 theorem augSplitLag_ne_bot (hΦ : IsProper Φ) (Λ : H₁ →L[ℝ] H₂) (ℓ : StrongDual ℝ H₁) (r : ℝ)
     (u : H₂) (p : H₁) (uStar : H₂) : augSplitLag Φ Λ ℓ r u p uStar ≠ ⊥ :=
   augSplitLag_ne_bot_iff.2 (dualSplitLag_ne_bot_iff.1 (dualSplitLag_ne_bot hΦ Λ ℓ u p uStar))
+
 theorem augSplitLag_ne_top {uStar : H₂} (hu : fc Φ uStar ≠ ⊤) (Λ : H₁ →L[ℝ] H₂)
     (ℓ : StrongDual ℝ H₁) r u p : augSplitLag Φ Λ ℓ r u p uStar ≠ ⊤ := augSplitLag_ne_top_iff.2 hu
+
 theorem augSplitLag_of_eq_map (r : ℝ) (u : H₂) {p : H₁} {uStar : H₂} (h : uStar = Λ p) :
     augSplitLag Φ Λ ℓ r u p uStar = dualSplitLag Φ Λ ℓ u p uStar := by subst h; simp
+
 /-! ### 2. Fenchel–Moreau dualization, KKT equivalence, and saddle-point transfer -/
+
 theorem isPrimalSaddle_iff_kkt {u : H₂} {p : H₁} : IsPrimalSaddle Φ Λ ℓ u p ↔
     Λ p ∈ subdifferential (innerₗ H₂) Φ u ∧ (∀ ψ : H₁, ⟪u, Λ ψ⟫_ℝ = ℓ ψ) := by
   rw [isPrimalSaddle_iff, mem_subdifferential_iff, and_assoc, and_assoc]
@@ -133,6 +168,7 @@ theorem isPrimalSaddle_iff_kkt {u : H₂} {p : H₁} : IsPrimalSaddle Φ Λ ℓ 
   exact ⟨fun h ψ ↦ by have hp := h (p + ψ); have hm := h (p - ψ); simp only [map_add,
     inner_add_right, map_sub, inner_sub_right] at hp hm; linarith, fun h p' ↦ by
     have hψ := h (p' - p); simp only [map_sub, inner_sub_right] at hψ; linarith⟩
+
 private lemma isAugSplitSaddle_iff_kkt {r : ℝ} (hr : 0 ≤ r) {u : H₂} {p : H₁} {uStar : H₂} :
     IsAugSplitSaddle Φ Λ ℓ r u p uStar ↔
       u ∈ subdifferential (innerₗ H₂) (fc Φ) uStar ∧ uStar = Λ p ∧ ∀ ψ, ⟪u, Λ ψ⟫_ℝ = ℓ ψ := by
@@ -170,15 +206,19 @@ private lemma isAugSplitSaddle_iff_kkt {r : ℝ} (hr : 0 ≤ r) {u : H₂} {p : 
     have hψ := hlin (p' - p); simp only [map_sub, inner_sub_right] at hψ
     convert hs uStar' using 3; rw [innerₗ_apply_apply, inner_sub_right, inner_sub_left]
     linarith [real_inner_comm u uStar', real_inner_comm u (Λ p)]
+
 theorem isDualSplitSaddle_iff_kkt {u : H₂} {p : H₁} {uStar : H₂} : IsDualSplitSaddle Φ Λ ℓ u p
     uStar ↔ u ∈ subdifferential (innerₗ H₂) (fc Φ) uStar ∧ uStar = Λ p ∧
     ∀ ψ : H₁, ⟪u, Λ ψ⟫_ℝ = ℓ ψ := by
   simpa using (isAugSplitSaddle_iff_kkt le_rfl : IsAugSplitSaddle Φ Λ ℓ 0 u p uStar ↔ _)
+
 theorem IsDualSplitSaddle.eq_map {u : H₂} {p : H₁} {uStar : H₂}
     (h : IsDualSplitSaddle Φ Λ ℓ u p uStar) : uStar = Λ p := (isDualSplitSaddle_iff_kkt.1 h).2.1
+
 theorem isDualSplitSaddle_iff_isAugSplitSaddle {r : ℝ} (hr : 0 ≤ r) (u : H₂) (p : H₁)
     (uStar : H₂) : IsDualSplitSaddle Φ Λ ℓ u p uStar ↔ IsAugSplitSaddle Φ Λ ℓ r u p uStar := by
   rw [isDualSplitSaddle_iff_kkt, isAugSplitSaddle_iff_kkt hr]
+
 theorem IsAugSplitSaddle.eq_map {r : ℝ} (hr : 0 ≤ r) {u : H₂} {p : H₁} {uStar : H₂}
     (h : IsAugSplitSaddle Φ Λ ℓ r u p uStar) : uStar = Λ p :=
   ((isDualSplitSaddle_iff_isAugSplitSaddle hr u p uStar).2 h).eq_map
@@ -199,6 +239,7 @@ theorem primalLag_eq_neg_iInf_dualSplitLag (u : H₂) (p : H₁) :
       ← EReal.coe_neg, ← EReal.coe_sub, inner_sub_right, real_inner_comm u z]; ring
   rw [hneg]; simp_rw [hterm, EReal.iSup_sub_coe]; rw [← fenchelConjugate_apply, congrFun
     (fenchelConjugate_innerₗ_fenchelConjugate_innerₗ hconv hlsc hΦ.ne_bot) u, primalLag_def]
+
 theorem isPrimalSaddle_and_eq_iff_isDualSplitSaddle (u : H₂) (p : H₁) (uStar : H₂) :
     (IsPrimalSaddle Φ Λ ℓ u p ∧ uStar = Λ p) ↔ IsDualSplitSaddle Φ Λ ℓ u p uStar := by
   have hrec := mem_subdifferential_fenchelConjugate_iff (innerₗ H₂) (f := Φ) (y := Λ p) (by
@@ -207,6 +248,7 @@ theorem isPrimalSaddle_and_eq_iff_isDualSplitSaddle (u : H₂) (p : H₁) (uStar
   rw [flip_innerₗ] at hrec; rw [isPrimalSaddle_iff_kkt, isDualSplitSaddle_iff_kkt]
   exact ⟨by rintro ⟨⟨hs, hl⟩, rfl⟩; exact ⟨hrec.2 hs, rfl, hl⟩,
     by rintro ⟨hs, rfl, hl⟩; exact ⟨⟨hrec.1 hs, hl⟩, rfl⟩⟩
+
 theorem isPrimalSaddle_tfae {r : ℝ} (hr : 0 ≤ r) (u : H₂) (p : H₁) (uStar : H₂) :
     List.TFAE [IsPrimalSaddle Φ Λ ℓ u p ∧ uStar = Λ p,
       IsDualSplitSaddle Φ Λ ℓ u p uStar, IsAugSplitSaddle Φ Λ ℓ r u p uStar] := by
@@ -217,12 +259,15 @@ end BiconjugateDuality
 /-- Variational equation defining ALG2 Step A. -/
 def IsAlg2StepA (Λ : H₁ →L[ℝ] H₂) (ℓ : StrongDual ℝ H₁) (r : ℝ) (u uStar : H₂) (pNext : H₁) :
     Prop := ∀ ψ : H₁, r * ⟪Λ pNext, Λ ψ⟫_ℝ = r * ⟪uStar - r⁻¹ • u, Λ ψ⟫_ℝ + ℓ ψ
+
 theorem isAlg2StepA_def (Λ : H₁ →L[ℝ] H₂) (ℓ : StrongDual ℝ H₁) (r : ℝ) (u uStar : H₂)
     (pNext : H₁) : IsAlg2StepA Λ ℓ r u uStar pNext ↔
       ∀ ψ : H₁, r * ⟪Λ pNext, Λ ψ⟫_ℝ = r * ⟪uStar - r⁻¹ • u, Λ ψ⟫_ℝ + ℓ ψ := Iff.rfl
+
 @[simp, grind =] theorem isAlg2StepA_iff {Λ : H₁ →L[ℝ] H₂} {ℓ : StrongDual ℝ H₁} {r : ℝ}
     {u uStar : H₂} {pNext : H₁} : IsAlg2StepA Λ ℓ r u uStar pNext ↔
       ∀ ψ : H₁, r * ⟪Λ pNext, Λ ψ⟫_ℝ = r * ⟪uStar - r⁻¹ • u, Λ ψ⟫_ℝ + ℓ ψ := Iff.rfl
+
 theorem isAlg2StepA_iff_isMinOn {Λ : H₁ →L[ℝ] H₂} {ℓ : StrongDual ℝ H₁} {r : ℝ} (hr : 0 < r)
     (u uStar : H₂) (pNext : H₁) : IsAlg2StepA Λ ℓ r u uStar pNext ↔ IsMinOn
       (fun p' : H₁ ↦ ⟪u, Λ p' - uStar⟫_ℝ - ℓ p' + (r / 2) * ‖Λ p' - uStar‖ ^ 2) univ pNext := by
@@ -239,16 +284,19 @@ theorem isAlg2StepA_iff_isMinOn {Λ : H₁ →L[ℝ] H₂} {ℓ : StrongDual ℝ
   fun hm ψ ↦ sub_eq_zero.1 (eq_zero_of_quad_le_real (c := (r / 2) * ‖Λ ψ‖ ^ 2) fun t ↦ by
     have h2 := hd (t • ψ); simp only [map_smul, inner_smul_right, smul_eq_mul, norm_smul,
       Real.norm_eq_abs, mul_pow, sq_abs] at h2; linarith [hm (pNext + t • ψ)])⟩
+
 theorem isAlg2StepA_iff_forall_augSplitLag_le {Φ : H₂ → EReal} {Λ : H₁ →L[ℝ] H₂}
     {ℓ : StrongDual ℝ H₁} {r : ℝ} (hr : 0 < r) {uStar : H₂} (h0 : fc Φ uStar ≠ ⊥)
     (h1 : fc Φ uStar ≠ ⊤) (u : H₂) (pNext : H₁) : IsAlg2StepA Λ ℓ r u uStar pNext ↔
       ∀ p' : H₁, augSplitLag Φ Λ ℓ r u pNext uStar ≤ augSplitLag Φ Λ ℓ r u p' uStar := by
   rw [isAlg2StepA_iff_isMinOn hr, isMinOn_univ_iff]; exact forall_congr' fun p' ↦ by
     simp only [augSplitLag_coe h0 h1, EReal.coe_le_coe_iff, add_assoc, add_le_add_iff_left]
+
 /-- Unique Step A solution chosen via `∃!` (`0` outside the unique-solvability locus). -/
 def alg2StepA (Λ : H₁ →L[ℝ] H₂) (ℓ : StrongDual ℝ H₁) (r : ℝ) (u uStar : H₂) : H₁ :=
   @dite H₁ (∃! pNext : H₁, IsAlg2StepA Λ ℓ r u uStar pNext)
     (Classical.propDecidable _) (fun h ↦ h.exists.choose) (fun _ ↦ 0)
+
 theorem alg2StepA_def (Λ : H₁ →L[ℝ] H₂) (ℓ : StrongDual ℝ H₁) (r : ℝ) (u uStar : H₂) :
     alg2StepA Λ ℓ r u uStar = @dite H₁ (∃! pNext : H₁, IsAlg2StepA Λ ℓ r u uStar pNext)
       (Classical.propDecidable _) (fun h ↦ h.exists.choose) (fun _ ↦ 0) := rfl
@@ -257,41 +305,60 @@ section Alg2Defs
 variable (Φ : H₂ → EReal) (Λ : H₁ →L[ℝ] H₂) (ℓ : StrongDual ℝ H₁) (r : ℝ)
 /-- Auxiliary ALG2 residual center `Λ pNext + r⁻¹ • u`. -/
 def alg2Bar (u : H₂) (pNext : H₁) : H₂ := Λ pNext + r⁻¹ • u
+
 theorem alg2Bar_def (u : H₂) (pNext : H₁) : alg2Bar Λ r u pNext = Λ pNext + r⁻¹ • u := rfl
+
 @[simp, grind =] theorem alg2Bar_zero_u p : alg2Bar Λ r 0 p = Λ p := by simp [alg2Bar_def]
+
 @[simp, grind =] theorem alg2Bar_zero_p u : alg2Bar Λ r u 0 = r⁻¹ • u := by simp [alg2Bar_def]
+
 /-- Standard ALG2 Step B update `prox_{r⁻¹ Φ*}(uBar)`. -/
 def alg2StepB (uBar : H₂) : H₂ := proximalMap (fc Φ) (Real.toNNReal r⁻¹) uBar
+
 theorem alg2StepB_def uBar : alg2StepB Φ r uBar = proximalMap (fc Φ) (Real.toNNReal r⁻¹) uBar := rfl
+
 /-- Standard ALG2 Step C dual update `u + r • (Λ pNext - uStarNext)`. -/
 def alg2StepC (u : H₂) (pNext : H₁) (uStarNext : H₂) : H₂ := u + r • (Λ pNext - uStarNext)
+
 theorem alg2StepC_def (u : H₂) (pNext : H₁) (uStarNext : H₂) :
     alg2StepC Λ r u pNext uStarNext = u + r • (Λ pNext - uStarNext) := rfl
+
 @[simp, grind =] theorem alg2StepC_map u p : alg2StepC Λ r u p (Λ p) = u := by simp [alg2StepC_def]
+
 /-- Modified ALG2 Step B update `prox_{r Φ}(r • uBar)`. -/
 def modifiedAlg2StepB (uBar : H₂) : H₂ := proximalMap Φ (Real.toNNReal r) (r • uBar)
+
 theorem modifiedAlg2StepB_def (uBar : H₂) :
     modifiedAlg2StepB Φ r uBar = proximalMap Φ (Real.toNNReal r) (r • uBar) := rfl
+
 /-- Modified ALG2 Step C update `uBar - r⁻¹ • uNext`. -/
 def modifiedAlg2StepC (uBar uNext : H₂) : H₂ := uBar - r⁻¹ • uNext
+
 theorem modifiedAlg2StepC_def (b v : H₂) : modifiedAlg2StepC r b v = b - r⁻¹ • v := rfl
+
 @[simp, grind =] theorem modifiedAlg2StepC_zero (uBar : H₂) :
     modifiedAlg2StepC r uBar 0 = uBar := by simp [modifiedAlg2StepC_def]
+
 /-- Full single iteration of standard ALG2 on `(u, p, uStar) : H₂ × H₁ × H₂`. -/
 def alg2Step (s : H₂ × H₁ × H₂) : H₂ × H₁ × H₂ := let p := alg2StepA Λ ℓ r s.1 s.2.2
   let uStar := alg2StepB Φ r (alg2Bar Λ r s.1 p); (alg2StepC Λ r s.1 p uStar, p, uStar)
+
 theorem alg2Step_def (s : H₂ × H₁ × H₂) : alg2Step Φ Λ ℓ r s = (alg2StepC Λ r s.1
     (alg2StepA Λ ℓ r s.1 s.2.2) (alg2StepB Φ r (alg2Bar Λ r s.1 (alg2StepA Λ ℓ r s.1 s.2.2))),
     alg2StepA Λ ℓ r s.1 s.2.2, alg2StepB Φ r (alg2Bar Λ r s.1 (alg2StepA Λ ℓ r s.1 s.2.2))) := rfl
+
 @[simp, grind =] theorem alg2Step_snd_fst (s : H₂ × H₁ × H₂) :
     (alg2Step Φ Λ ℓ r s).2.1 = alg2StepA Λ ℓ r s.1 s.2.2 := rfl
+
 /-- Full single iteration of modified ALG2 on `(u, p, uStar) : H₂ × H₁ × H₂`. -/
 def modifiedAlg2Step (s : H₂ × H₁ × H₂) : H₂ × H₁ × H₂ := let p := alg2StepA Λ ℓ r s.1 s.2.2
   let b := alg2Bar Λ r s.1 p; let v := modifiedAlg2StepB Φ r b; (v, p, modifiedAlg2StepC r b v)
+
 theorem modifiedAlg2Step_def (s : H₂ × H₁ × H₂) : modifiedAlg2Step Φ Λ ℓ r s =
     (modifiedAlg2StepB Φ r (alg2Bar Λ r s.1 (alg2StepA Λ ℓ r s.1 s.2.2)),
     alg2StepA Λ ℓ r s.1 s.2.2, modifiedAlg2StepC r (alg2Bar Λ r s.1 (alg2StepA Λ ℓ r s.1 s.2.2))
       (modifiedAlg2StepB Φ r (alg2Bar Λ r s.1 (alg2StepA Λ ℓ r s.1 s.2.2)))) := rfl
+
 @[simp, grind =] theorem modifiedAlg2Step_snd_fst (s : H₂ × H₁ × H₂) :
     (modifiedAlg2Step Φ Λ ℓ r s).2.1 = alg2StepA Λ ℓ r s.1 s.2.2 := rfl
 end Alg2Defs
@@ -309,10 +376,12 @@ theorem modifiedAlg2_eq_alg2 (Λ : H₁ →L[ℝ] H₂) {r : ℝ} (hr : 0 < r) (
     ← modifiedAlg2StepB_def, ← alg2StepB_def] at hdec; have hsub := eq_sub_of_add_eq hdec.symm
   exact ⟨by rw [alg2StepC_def, hsub, alg2Bar_def, smul_add, smul_inv_smul₀ hr.ne']; module,
     by simp only [modifiedAlg2StepC_def, hsub, smul_sub, inv_smul_smul₀ hr.ne', sub_sub_cancel]⟩
+
 theorem modifiedAlg2Step_eq_alg2Step (Λ : H₁ →L[ℝ] H₂) (ℓ : StrongDual ℝ H₁) {r : ℝ}
     (hr : 0 < r) (s : H₂ × H₁ × H₂) : modifiedAlg2Step Φ Λ ℓ r s = alg2Step Φ Λ ℓ r s := by
   obtain ⟨hu, huStar⟩ := modifiedAlg2_eq_alg2 hΦ hconv hlsc Λ hr s.1 (alg2StepA Λ ℓ r s.1 s.2.2)
   rw [modifiedAlg2Step_def, alg2Step_def]; exact Prod.ext hu (Prod.ext rfl (by rw [← hu, huStar]))
+
 theorem eq_modifiedAlg2StepB_iff_isMin {r : ℝ} (hr : 0 < r) (uBar v : H₂) :
     v = modifiedAlg2StepB Φ r uBar ↔ ∀ z : H₂, Φ v + ((‖v - r • uBar‖ ^ 2 / (2 * r) : ℝ) :
       EReal) ≤ Φ z + ((‖z - r • uBar‖ ^ 2 / (2 * r) : ℝ) : EReal) := by
@@ -321,9 +390,11 @@ theorem eq_modifiedAlg2StepB_iff_isMin {r : ℝ} (hr : 0 < r) (uBar v : H₂) :
     mem_moreauYosidaResolvent_iff_isMinOn, isMinOn_univ_iff]
   simp only [coe_edist_sq_div_eq_coe_dist_sq_div hτ, dist_eq_norm, Real.coe_toNNReal r hr.le,
     norm_sub_rev (r • uBar)]
+
 theorem isMin_modifiedAlg2StepB {r : ℝ} (hr : 0 < r) (uBar : H₂) : IsMinOn (fun z : H₂ ↦ Φ z +
     ((‖z - r • uBar‖ ^ 2 / (2 * r) : ℝ) : EReal)) univ (modifiedAlg2StepB Φ r uBar) :=
   isMinOn_univ_iff.2 ((eq_modifiedAlg2StepB_iff_isMin hΦ hconv hlsc hr uBar _).1 rfl)
+
 theorem eq_modifiedAlg2StepB_iff_isMin_scaled {r : ℝ} (hr : 0 < r) (uBar v : H₂) :
     v = modifiedAlg2StepB Φ r uBar ↔ IsMinOn
       (fun z : H₂ ↦ (2 : EReal) * Φ z + ((r⁻¹ * ‖z - r • uBar‖ ^ 2 : ℝ) : EReal)) univ v := by
@@ -333,6 +404,7 @@ theorem eq_modifiedAlg2StepB_iff_isMin_scaled {r : ℝ} (hr : 0 < r) (uBar v : H
       EReal.coe_mul_top_of_pos two_pos, ← EReal.coe_add, ← EReal.coe_mul]; field_simp [hr.ne']
   rw [eq_modifiedAlg2StepB_iff_isMin hΦ hconv hlsc hr uBar v, isMinOn_univ_iff]
   exact forall_congr' fun z ↦ by rw [← EReal.coe_mul_le_coe_mul_iff two_pos, h2, h2]; rfl
+
 theorem alg2_fixed_iff_isAugSplitSaddle (Λ : H₁ →L[ℝ] H₂) (ℓ : StrongDual ℝ H₁) {r : ℝ}
     (hr : 0 < r) (u : H₂) (p : H₁) (uStar : H₂) : (IsAlg2StepA Λ ℓ r u uStar p ∧
       uStar = alg2StepB Φ r (alg2Bar Λ r u p) ∧ u = alg2StepC Λ r u p uStar) ↔
@@ -355,6 +427,7 @@ theorem alg2_fixed_iff_isAugSplitSaddle (Λ : H₁ →L[ℝ] H₂) (ℓ : Strong
   have hu : uStar = Λ p := (sub_eq_zero.1 ((smul_eq_zero.1 (left_eq_add.1 hC)).resolve_left
     hr.ne')).symm; exact ⟨(hprox hu).1 hB, hu, fun ψ ↦ by
     have hp := hA ψ; rw [hu, hid] at hp; linarith⟩
+
 theorem modifiedAlg2_fixed_iff_isAugSplitSaddle (Λ : H₁ →L[ℝ] H₂) (ℓ : StrongDual ℝ H₁) {r : ℝ}
     (hr : 0 < r) (u : H₂) (p : H₁) (uStar : H₂) : (IsAlg2StepA Λ ℓ r u uStar p ∧
       u = modifiedAlg2StepB Φ r (alg2Bar Λ r u p) ∧
@@ -399,9 +472,11 @@ theorem existsUnique_isAlg2StepA (u uStar : H₂) :
     ((congrArg (⟪·, ψ⟫_ℝ) (e.apply_symm_apply rhs)).trans (hrhs ψ)), fun p hp ↦ e.injective (by
       rw [e.apply_symm_apply]; exact ext_inner_right ℝ fun ψ ↦
         (hcoerc.continuousLinearEquivOfBilin_apply p ψ).trans ((hp ψ).trans (hrhs ψ).symm))⟩
+
 theorem isAlg2StepA_alg2StepA u uStar : IsAlg2StepA Λ ℓ r u uStar (alg2StepA Λ ℓ r u uStar) := by
   have hex := existsUnique_isAlg2StepA ℓ hr hc u uStar
   rw [alg2StepA_def]; simp only [hex, ↓reduceDIte]; exact hex.exists.choose_spec
+
 theorem eq_alg2StepA_iff u uStar pNext : pNext = alg2StepA Λ ℓ r u uStar ↔
     IsAlg2StepA Λ ℓ r u uStar pNext := have hA := isAlg2StepA_alg2StepA ℓ hr hc u uStar
   ⟨fun h ↦ h ▸ hA, fun h ↦ (existsUnique_isAlg2StepA ℓ hr hc u uStar).unique h hA⟩
@@ -418,6 +493,7 @@ theorem alg2Step_eq_self_iff_isAugSplitSaddle (s : H₂ × H₁ × H₂) :
   · dsimp only at hC hA hB; rw [hA] at hB hC; rw [hB] at hC
     exact ⟨(eq_alg2StepA_iff ℓ hr hc _ _ _).1 hA.symm, hB.symm, hC.symm⟩
   · rw [← (eq_alg2StepA_iff ℓ hr hc _ _ _).2 hA, ← hB, ← hC]; exact ⟨rfl, rfl, rfl⟩
+
 theorem modifiedAlg2Step_eq_self_iff_isAugSplitSaddle (s : H₂ × H₁ × H₂) :
     modifiedAlg2Step Φ Λ ℓ r s = s ↔ IsAugSplitSaddle Φ Λ ℓ r s.1 s.2.1 s.2.2 := by
   rw [modifiedAlg2Step_eq_alg2Step hΦ hconv hlsc Λ ℓ hr s,

@@ -95,14 +95,21 @@ def writhe : ∀ {a b : List Bool}, OrientedTangle a b → ℤ
   | _, _, .cross s₁ s₂ leftOver => crossSign s₁ s₂ leftOver
 
 @[simp] theorem writhe_id (l : List Bool) : writhe (.id l) = 0 := by rfl
+
 @[simp] theorem writhe_comp {a b c : List Bool} (f : OrientedTangle a b)
     (g : OrientedTangle b c) : writhe (f ∘ₜ g) = writhe f + writhe g := by rfl
+
 @[simp] theorem writhe_tensor {a b c d : List Bool} (f : OrientedTangle a b)
     (g : OrientedTangle c d) : writhe (f ⊗ₜ g) = writhe f + writhe g := by rfl
+
 @[simp] theorem writhe_cupR : writhe .cupR = 0 := by rfl
+
 @[simp] theorem writhe_cupL : writhe .cupL = 0 := by rfl
+
 @[simp] theorem writhe_capR : writhe .capR = 0 := by rfl
+
 @[simp] theorem writhe_capL : writhe .capL = 0 := by rfl
+
 @[simp] theorem writhe_cross (s₁ s₂ leftOver : Bool) :
     writhe (.cross s₁ s₂ leftOver) = crossSign s₁ s₂ leftOver := by rfl
 
@@ -117,14 +124,21 @@ def twiceRotNum : ∀ {a b : List Bool}, OrientedTangle a b → ℤ
   | _, _, .cupL | _, _, .capR => 1
 
 @[simp] theorem twiceRotNum_id (l : List Bool) : twiceRotNum (.id l) = 0 := by rfl
+
 @[simp] theorem twiceRotNum_comp {a b c : List Bool} (f : OrientedTangle a b)
     (g : OrientedTangle b c) : twiceRotNum (f ∘ₜ g) = twiceRotNum f + twiceRotNum g := by rfl
+
 @[simp] theorem twiceRotNum_tensor {a b c d : List Bool} (f : OrientedTangle a b)
     (g : OrientedTangle c d) : twiceRotNum (f ⊗ₜ g) = twiceRotNum f + twiceRotNum g := by rfl
+
 @[simp] theorem twiceRotNum_cupR : twiceRotNum .cupR = -1 := by rfl
+
 @[simp] theorem twiceRotNum_cupL : twiceRotNum .cupL = 1 := by rfl
+
 @[simp] theorem twiceRotNum_capR : twiceRotNum .capR = 1 := by rfl
+
 @[simp] theorem twiceRotNum_capL : twiceRotNum .capL = -1 := by rfl
+
 @[simp] theorem twiceRotNum_cross (s₁ s₂ leftOver : Bool) :
     twiceRotNum (.cross s₁ s₂ leftOver) = 0 := by rfl
 
@@ -142,14 +156,21 @@ def crossingCount : ∀ {a b : List Bool}, OrientedTangle a b → ℕ
   | _, _, .cross _ _ _ => 1
 
 @[simp] theorem crossingCount_id (l : List Bool) : crossingCount (.id l) = 0 := by rfl
+
 @[simp] theorem crossingCount_comp {a b c : List Bool} (f : OrientedTangle a b)
     (g : OrientedTangle b c) : crossingCount (f ∘ₜ g) = crossingCount f + crossingCount g := by rfl
+
 @[simp] theorem crossingCount_tensor {a b c d : List Bool} (f : OrientedTangle a b)
     (g : OrientedTangle c d) : crossingCount (f ⊗ₜ g) = crossingCount f + crossingCount g := by rfl
+
 @[simp] theorem crossingCount_cupR : crossingCount .cupR = 0 := by rfl
+
 @[simp] theorem crossingCount_cupL : crossingCount .cupL = 0 := by rfl
+
 @[simp] theorem crossingCount_capR : crossingCount .capR = 0 := by rfl
+
 @[simp] theorem crossingCount_capL : crossingCount .capL = 0 := by rfl
+
 @[simp] theorem crossingCount_cross (s₁ s₂ leftOver : Bool) :
     crossingCount (.cross s₁ s₂ leftOver) = 1 := by rfl
 
@@ -159,11 +180,14 @@ def tangleCast {a a' b b' : List Bool} (ha : a = a') (hb : b = b')
 
 @[simp] theorem tangleCast_rfl {a b : List Bool} (T : OrientedTangle a b) :
     tangleCast rfl rfl T = T := by rfl
+
 @[simp] theorem writhe_tangleCast {a a' b b' : List Bool} (ha : a = a') (hb : b = b')
     (T : OrientedTangle a b) : writhe (tangleCast ha hb T) = writhe T := by subst ha; subst hb; rfl
+
 @[simp] theorem twiceRotNum_tangleCast {a a' b b' : List Bool} (ha : a = a') (hb : b = b')
     (T : OrientedTangle a b) : twiceRotNum (tangleCast ha hb T) = twiceRotNum T := by
   subst ha; subst hb; rfl
+
 @[simp] theorem crossingCount_tangleCast {a a' b b' : List Bool} (ha : a = a') (hb : b = b')
     (T : OrientedTangle a b) : crossingCount (tangleCast ha hb T) = crossingCount T := by
   subst ha; subst hb; rfl
@@ -264,13 +288,17 @@ variable {M : ∀ {a b : List Bool}, OrientedTangle a b → OrientedTangle a b �
 
 theorem TangleCongr.refl {a b : List Bool} (f : OrientedTangle a b) : TangleCongr M f f :=
   Relation.EqvGen.refl f
+
 theorem TangleCongr.symm {a b : List Bool} {f g : OrientedTangle a b}
     (h : TangleCongr M f g) : TangleCongr M g f := Relation.EqvGen.symm _ _ h
+
 theorem TangleCongr.trans {a b : List Bool} {f g h : OrientedTangle a b}
     (h₁ : TangleCongr M f g) (h₂ : TangleCongr M g h) : TangleCongr M f h :=
   Relation.EqvGen.trans _ _ _ h₁ h₂
+
 theorem TangleCongr.iso {a b : List Bool} {f g : OrientedTangle a b}
     (h : PlanarIsotopyStep f g) : TangleCongr M f g := Relation.EqvGen.rel _ _ (.iso h)
+
 theorem TangleCongr.gen {a b : List Bool} {f g : OrientedTangle a b}
     (h : M f g) : TangleCongr M f g := Relation.EqvGen.rel _ _ (.gen h)
 
@@ -427,8 +455,10 @@ theorem curlCCW_def (leftOver : Bool) :
 @[simp] theorem writhe_curlCCW (leftOver : Bool) :
     writhe (curlCCW leftOver) = if leftOver then -1 else 1 := by
   rw [curlCCW_def]; cases leftOver <;> simp [crossSign]
+
 @[simp] theorem twiceRotNum_curlCCW (leftOver : Bool) : twiceRotNum (curlCCW leftOver) = 2 := by
   rw [curlCCW_def]; simp
+
 @[simp] theorem crossingCount_curlCCW (leftOver : Bool) :
     crossingCount (curlCCW leftOver) = 1 := by rw [curlCCW_def]; simp
 
@@ -449,8 +479,10 @@ theorem curlCW_def (leftOver : Bool) :
 @[simp] theorem writhe_curlCW (leftOver : Bool) :
     writhe (curlCW leftOver) = if leftOver then -1 else 1 := by
   rw [curlCW_def]; cases leftOver <;> simp [crossSign]
+
 @[simp] theorem twiceRotNum_curlCW (leftOver : Bool) : twiceRotNum (curlCW leftOver) = -2 := by
   rw [curlCW_def]; simp
+
 @[simp] theorem crossingCount_curlCW (leftOver : Bool) :
     crossingCount (curlCW leftOver) = 1 := by rw [curlCW_def]; simp
 
@@ -460,11 +492,14 @@ def omega2Bigon (s₁ s₂ leftOver : Bool) : OrientedTangle [s₁, s₂] [s₁,
 
 theorem omega2Bigon_def (s₁ s₂ leftOver : Bool) :
     omega2Bigon s₁ s₂ leftOver = .cross s₁ s₂ leftOver ∘ₜ .cross s₂ s₁ (!leftOver) := by rfl
+
 @[simp] theorem writhe_omega2Bigon (s₁ s₂ leftOver : Bool) :
     writhe (omega2Bigon s₁ s₂ leftOver) = 0 := by
   rw [omega2Bigon_def]; cases s₁ <;> cases s₂ <;> cases leftOver <;> simp [crossSign]
+
 @[simp] theorem twiceRotNum_omega2Bigon (s₁ s₂ leftOver : Bool) :
     twiceRotNum (omega2Bigon s₁ s₂ leftOver) = 0 := by rw [omega2Bigon_def]; simp
+
 @[simp] theorem crossingCount_omega2Bigon (s₁ s₂ leftOver : Bool) :
     crossingCount (omega2Bigon s₁ s₂ leftOver) = 2 := by rw [omega2Bigon_def]; simp
 
@@ -497,12 +532,16 @@ theorem omega3RHS_def (s₁ s₂ s₃ leftOver : Bool) :
 @[simp] theorem writhe_omega3LHS_eq_rhs (s₁ s₂ s₃ leftOver : Bool) :
     writhe (omega3LHS s₁ s₂ s₃ leftOver) = writhe (omega3RHS s₁ s₂ s₃ leftOver) := by
   rw [omega3LHS_def, omega3RHS_def]; simp; ring
+
 @[simp] theorem twiceRotNum_omega3LHS (s₁ s₂ s₃ leftOver : Bool) :
     twiceRotNum (omega3LHS s₁ s₂ s₃ leftOver) = 0 := by rw [omega3LHS_def]; simp
+
 @[simp] theorem twiceRotNum_omega3RHS (s₁ s₂ s₃ leftOver : Bool) :
     twiceRotNum (omega3RHS s₁ s₂ s₃ leftOver) = 0 := by rw [omega3RHS_def]; simp
+
 @[simp] theorem crossingCount_omega3LHS (s₁ s₂ s₃ leftOver : Bool) :
     crossingCount (omega3LHS s₁ s₂ s₃ leftOver) = 3 := by rw [omega3LHS_def]; simp
+
 @[simp] theorem crossingCount_omega3RHS (s₁ s₂ s₃ leftOver : Bool) :
     crossingCount (omega3RHS s₁ s₂ s₃ leftOver) = 3 := by rw [omega3RHS_def]; simp
 

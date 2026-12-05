@@ -66,19 +66,24 @@ namespace PaperLib.AlgebraicGeometry.Cohomology.Etale.BaseChange
 private lemma subsingleton_of_inj {α β : Sort*} {f : α → β} (hf : Function.Injective f)
     (h : Subsingleton β) : Subsingleton α :=
   ⟨fun x y ↦ hf (h.elim (f x) (f y))⟩
+
 private lemma nontrivial_of_inj {α β : Type*} (f : α → β) (hf : Function.Injective f)
     (a b : α) (hab : a ≠ b) : Nontrivial β :=
   ⟨⟨f a, f b, fun h ↦ hab (hf h)⟩⟩
+
 private lemma isSepClosed_res_of_field (k : Type u) [Field k] [IsSepClosed k] :
     IsSepClosed (IsLocalRing.ResidueField k) :=
   IsSepClosed.of_ringEquiv <| RingEquiv.ofBijective (IsLocalRing.residue k)
     ⟨(IsLocalRing.residue k).injective, IsLocalRing.residue_surjective⟩
+
 private lemma isUnit_nat_map_hom {R S : Type u} [CommRing R] [CommRing S] (φ : R →+* S)
     {n : ℕ} (hn : IsUnit (n : R)) : IsUnit (n : S) := by
   simpa only [map_natCast] using hn.map φ
+
 private lemma neZero_of_isUnit_nat {R : Type u} [CommRing R] [Nontrivial R] {n : ℕ}
     (hn : IsUnit (n : R)) : NeZero n :=
   ⟨by rintro rfl; simp at hn⟩
+
 private def zmodAddEquivRootsOfUnity {A : Type u} [CommRing A] [Nontrivial A] {n : ℕ}
     (hn : IsUnit (n : A)) (ζ : rootsOfUnity n A)
     (hsep : ∀ i j : Fin n, i ≠ j → IsUnit (((ζ : Aˣ) : A) ^ i.val - ((ζ : Aˣ) : A) ^ j.val))
@@ -240,6 +245,7 @@ private def sheafHAddEquiv_e {X : Scheme.{u}}
     {F G : Sheaf X.smallEtaleTopology AddCommGrpCat.{u}} (e : F ≅ G) (q : ℕ) :
     F.H q ≃+ G.H q :=
   ((Sheaf.functorH X.smallEtaleTopology q).mapIso e).addCommGroupIsoToAddEquiv
+
 private def smallEtaleMuTensorOneIsoConst {A : Type u} [CommRing A] [HenselianLocalRing A]
     [IsSepClosed (IsLocalRing.ResidueField A)] {X : Scheme.{u}} (π : X ⟶ Spec (.of A))
     {n : ℕ} (hn : IsUnit (n : A)) :
@@ -252,13 +258,16 @@ private def smallEtaleMuTensorOneIsoConst {A : Type u} [CommRing A] [HenselianLo
       (zmodAddEquivRootsOfUnity hn hζ.choose hζ.choose_spec.1 hζ.choose_spec.2)).symm
   (asIso (smallEtaleMuTensorConstHom π n 1)).symm ≪≫
     (constantSheaf X.smallEtaleTopology AddCommGrpCat.{u}).mapIso e1.toAddCommGrpIso
+
 private def zmodMulHom (a b : ℕ) : ZMod a →+ ZMod (a * b) :=
   ZMod.lift a ⟨zmultiplesHom (ZMod (a * b)) (b : ZMod (a * b)), by
     change (a : ℤ) • (b : ZMod (a * b)) = 0
     rw [natCast_zsmul, nsmul_eq_mul, ← Nat.cast_mul]; exact ZMod.natCast_self (a * b)⟩
+
 private lemma zmodMulHom_intCast (a b : ℕ) (m : ℤ) :
     zmodMulHom a b (m : ZMod a) = m • (b : ZMod (a * b)) :=
   ZMod.lift_coe a _ m
+
 private def zmodMulExactShortComplex (a b : ℕ) : ShortComplex AddCommGrpCat.{u} :=
   let ι : ULift.{u} (ZMod a) →+ ULift.{u} (ZMod (a * b)) :=
     { toFun x := ULift.up (zmodMulHom a b x.down)
@@ -273,6 +282,7 @@ private def zmodMulExactShortComplex (a b : ℕ) : ShortComplex AddCommGrpCat.{u
     obtain ⟨m, hm⟩ := ZMod.intCast_surjective x.down
     apply ULift.ext; change ZMod.castHom (dvd_mul_left b a) (ZMod b) (zmodMulHom a b x.down) = 0
     rw [← hm, zmodMulHom_intCast, map_zsmul, map_natCast, ZMod.natCast_self, smul_zero]
+
 private lemma shortExact_zmodMulExactShortComplex (a b : ℕ) [NeZero b] :
     (zmodMulExactShortComplex.{u} a b).ShortExact := by
   have hb0 : (b : ℤ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne b)
@@ -306,6 +316,7 @@ private lemma shortExact_zmodMulExactShortComplex (a b : ℕ) [NeZero b] :
   exact ⟨ULift.up (k : ZMod a), ULift.ext (by
     change zmodMulHom a b (k : ZMod a) = y.down
     rw [zmodMulHom_intCast, zsmul_eq_mul, ← hm, hk, Int.cast_mul, Int.cast_natCast]; ring)⟩
+
 private lemma gmH2_mu_of_prime_dvd {A : Type u} [CommRing A] [HenselianLocalRing A]
     [IsSepClosed (IsLocalRing.ResidueField A)] (X : Scheme.{u}) (π : X ⟶ Spec (.of A))
     {G : Type u} [AddCommGroup G] {n : ℕ} (hn : IsUnit (n : A))
@@ -407,12 +418,14 @@ private def sheafHAddEquiv {X : Scheme.{u}}
     {F G : Sheaf X.smallEtaleTopology AddCommGrpCat.{u}} (e : F ≅ G) (q : ℕ) :
     F.H q ≃+ G.H q :=
   ((Sheaf.functorH X.smallEtaleTopology q).mapIso e).addCommGroupIsoToAddEquiv
+
 private lemma sheafH_iso_bijective {X : Scheme.{u}}
     [HasSheafify X.smallEtaleTopology AddCommGrpCat.{u}]
     [@HasExt.{u} (Sheaf X.smallEtaleTopology AddCommGrpCat.{u}) _ CategoryTheory.sheafIsAbelian]
     {F G : Sheaf X.smallEtaleTopology AddCommGrpCat.{u}} (e : F ≅ G) (q : ℕ) :
     Function.Bijective (Sheaf.H.map e.hom q) :=
   (sheafHAddEquiv e q).bijective
+
 private lemma surj_of_comp_inj_finite {A B C D : Type*} [Finite D]
     (eA : A ≃ D) (f : A → B) (g : B → C) (eC : C ≃ D)
     (hf : Function.Injective f) (hg : Function.Injective g) :
@@ -423,9 +436,11 @@ private lemma surj_of_comp_inj_finite {A B C D : Type*} [Finite D]
   intro y
   obtain ⟨w, hw⟩ := hbij.2 (eC (g y))
   exact ⟨eA.symm w, hg (eC.injective hw)⟩
+
 private lemma isNTorsionSheaf_smallEtaleMu (X : Scheme.{u}) (n : ℕ) :
     IsNTorsionSheaf n (X.smallEtaleMu n) :=
   fun _ s ↦ TauCeti.nsmul_additive_rootsOfUnity_eq_zero n s
+
 private def smallEtaleMuTensorOneIsoConst_ne {A : Type u} [CommRing A] [HenselianLocalRing A]
     [IsSepClosed (IsLocalRing.ResidueField A)] {X : Scheme.{u}} (π : X ⟶ Spec (.of A))
     {n : ℕ} (hn : IsUnit (n : A)) :
@@ -438,6 +453,7 @@ private def smallEtaleMuTensorOneIsoConst_ne {A : Type u} [CommRing A] [Henselia
       (zmodAddEquivRootsOfUnity hn hζ.choose hζ.choose_spec.1 hζ.choose_spec.2)).symm
   (asIso (smallEtaleMuTensorConstHom π n 1)).symm ≪≫
     (constantSheaf X.smallEtaleTopology AddCommGrpCat.{u}).mapIso e1.toAddCommGrpIso
+
 private def smallEtalePullbackMuIso (A : Type u) [CommRing A] [HenselianLocalRing A]
     [IsSepClosed (IsLocalRing.ResidueField A)] {n : ℕ} (hn : IsUnit (n : A)) :
     ((projectiveLineClosedFiber A).smallEtalePullback AddCommGrpCat.{u}).obj
@@ -462,6 +478,7 @@ private def smallEtalePullbackMuIso (A : Type u) [CommRing A] [HenselianLocalRin
       smallEtaleMuTensorOneIsoConst_ne
         (projectiveLine (IsLocalRing.ResidueField A) ↘ Spec (.of (IsLocalRing.ResidueField A)))
         hnk).symm
+
 private lemma chernTwist_bijective_zero_of_const_pullback_two_injective (A : Type u) [CommRing A]
     [HenselianLocalRing A] [IsSepClosed (IsLocalRing.ResidueField A)] {n : ℕ}
     (hn : IsUnit (n : A))

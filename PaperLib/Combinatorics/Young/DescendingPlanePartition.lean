@@ -938,6 +938,7 @@ def empty : SetValuedRSSPP :=
 instance instInhabited : Inhabited SetValuedRSSPP := ⟨empty⟩
 
 @[simp] theorem empty_shape : empty.shape = ⊥ := (rfl)
+
 @[simp] theorem empty_entry (i j : ℕ) : empty.entry i j = ∅ := (rfl)
 
 theorem entry_nonempty (L : SetValuedRSSPP) {i j : ℕ} (h : (i, j) ∈ L.shape) :

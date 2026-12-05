@@ -225,10 +225,14 @@ theorem exists_ne_of_ne_signedDigitStream {d₁ d₂ : SignedDigitStream} (h : d
   by_contra hall; push Not at hall; exact h (Stream'.ext hall)
 
 private lemma inv_two_pos : (0 : ℝ) < (2 : ℝ)⁻¹ := by norm_num
+
 private lemma inv_two_lt_one : (2 : ℝ)⁻¹ < (1 : ℝ) := by norm_num
+
 private lemma inv_two_pow_pos (n : ℕ) : (0 : ℝ) < ((2 : ℝ)⁻¹) ^ n := pow_pos inv_two_pos n
+
 private lemma inv_two_pow_le_iff {m n : ℕ} : ((2 : ℝ)⁻¹) ^ m ≤ ((2 : ℝ)⁻¹) ^ n ↔ n ≤ m :=
   pow_le_pow_iff_right_of_lt_one₀ inv_two_pos inv_two_lt_one
+
 private lemma inv_two_pow_lt_iff {m n : ℕ} : ((2 : ℝ)⁻¹) ^ m < ((2 : ℝ)⁻¹) ^ n ↔ n < m :=
   pow_lt_pow_iff_right_of_lt_one₀ inv_two_pos inv_two_lt_one
 

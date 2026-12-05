@@ -876,10 +876,13 @@ section Witnesses
 
 private noncomputable def qPt100 : ℙ ℚ (Fin 3 → ℚ) :=
   mk ℚ ![1, 0, 0] (by intro h; simpa using congr_fun h 0)
+
 private noncomputable def qPt010 : ℙ ℚ (Fin 3 → ℚ) :=
   mk ℚ ![0, 1, 0] (by intro h; simpa using congr_fun h 1)
+
 private noncomputable def qPt001 : ℙ ℚ (Fin 3 → ℚ) :=
   mk ℚ ![0, 0, 1] (by intro h; simpa using congr_fun h 2)
+
 private noncomputable def qPt111 : ℙ ℚ (Fin 3 → ℚ) :=
   mk ℚ ![1, 1, 1] (by intro h; simpa using congr_fun h 0)
 

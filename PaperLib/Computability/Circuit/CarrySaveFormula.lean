@@ -148,6 +148,7 @@ lemma depth_balancedTree_le (op : Formula α → Formula α → Formula α) (idF
 
 /-- Balanced conjunction formula $\bigwedge_{\varphi \in fs} \varphi$. -/
 def conjFormula (fs : List (Formula α)) : Formula α := balancedTree .inf .top fs
+
 /-- Evaluating `conjFormula fs` gives `fs.all (fun φ ↦ φ.eval v)`. -/
 @[simp, grind =] lemma eval_conjFormula (fs : List (Formula α)) (v : α → Bool) :
     (conjFormula fs).eval v = fs.all (fun φ ↦ φ.eval v) := by
@@ -155,6 +156,7 @@ def conjFormula (fs : List (Formula α)) : Formula α := balancedTree .inf .top 
     induction bs <;> simp [*]
   rw [conjFormula, eval_balancedTree .inf .top (· && ·) true Bool.and_assoc Bool.and_true v
     (by simp) (fun _ _ ↦ by simp), hf, List.all_map]; rfl
+
 /-- Depth of `conjFormula fs` is bounded by
 `(fs.map depth).foldr max 0 + Nat.clog 2 fs.length`. -/
 lemma depth_conjFormula_le (fs : List (Formula α)) :
@@ -163,6 +165,7 @@ lemma depth_conjFormula_le (fs : List (Formula α)) :
 
 /-- Balanced disjunction formula $\bigvee_{\varphi \in fs} \varphi$. -/
 def disjFormula (fs : List (Formula α)) : Formula α := balancedTree .sup .bot fs
+
 /-- Evaluating `disjFormula fs` gives `fs.any (fun φ ↦ φ.eval v)`. -/
 @[simp, grind =] lemma eval_disjFormula (fs : List (Formula α)) (v : α → Bool) :
     (disjFormula fs).eval v = fs.any (fun φ ↦ φ.eval v) := by
@@ -170,6 +173,7 @@ def disjFormula (fs : List (Formula α)) : Formula α := balancedTree .sup .bot 
     induction bs <;> simp [*]
   rw [disjFormula, eval_balancedTree .sup .bot (· || ·) false Bool.or_assoc Bool.or_false v
     (by simp) (fun _ _ ↦ by simp), hf, List.any_map]; rfl
+
 /-- Depth of `disjFormula fs` is bounded by
 `(fs.map depth).foldr max 0 + Nat.clog 2 fs.length`. -/
 lemma depth_disjFormula_le (fs : List (Formula α)) :
@@ -178,48 +182,62 @@ lemma depth_disjFormula_le (fs : List (Formula α)) :
 
 /-- Two-input De Morgan exclusive-OR formula. -/
 def xor2Formula (φ ψ : Formula α) : Formula α := (φ.inf ψ.compl).sup (φ.compl.inf ψ)
+
 /-- Evaluating `xor2Formula φ ψ` computes `xor (φ.eval v) (ψ.eval v)`. -/
 @[simp, grind =] lemma eval_xor2Formula (φ ψ : Formula α) (v : α → Bool) :
     (xor2Formula φ ψ).eval v = xor (φ.eval v) (ψ.eval v) := by
   simp only [xor2Formula, eval_sup, eval_inf, eval_compl]
   cases φ.eval v <;> cases ψ.eval v <;> rfl
+
 /-- Depth of `xor2Formula φ ψ` is at most `max φ.depth ψ.depth + 3`. -/
 lemma depth_xor2Formula_le (φ ψ : Formula α) :
     (xor2Formula φ ψ).depth ≤ max φ.depth ψ.depth + 3 := by
   simp only [xor2Formula, depth_sup, depth_inf, depth_compl]; omega
 
 private def xor3Formula (a b c : Formula α) : Formula α := xor2Formula (xor2Formula a b) c
+
 private def maj3Formula (a b c : Formula α) : Formula α := ((a.inf b).sup (a.inf c)).sup (b.inf c)
+
 private lemma eval_xor3Formula (a b c : Formula α) (v : α → Bool) :
     (xor3Formula a b c).eval v = xor (xor (a.eval v) (b.eval v)) (c.eval v) := by
   simp [xor3Formula]
+
 private lemma eval_maj3Formula (a b c : Formula α) (v : α → Bool) :
     (maj3Formula a b c).eval v =
       decide (2 ≤ (a.eval v).toNat + (b.eval v).toNat + (c.eval v).toNat) := by
   simp only [maj3Formula, eval_sup, eval_inf]
   cases a.eval v <;> cases b.eval v <;> cases c.eval v <;> rfl
+
 private lemma depth_xor3Formula_le (a b c : Formula α) :
     (xor3Formula a b c).depth ≤ max (max a.depth b.depth) c.depth + 6 := by
   have := depth_xor2Formula_le a b; have := depth_xor2Formula_le (xor2Formula a b) c
   dsimp only [xor3Formula] at *; omega
+
 private lemma depth_maj3Formula_le (a b c : Formula α) :
     (maj3Formula a b c).depth ≤ max (max a.depth b.depth) c.depth + 3 := by
   simp only [maj3Formula, depth_sup, depth_inf]; omega
+
 private lemma xor3_add_two_mul_maj3 (a b c : Bool) :
     (xor (xor a b) c).toNat + 2 * (decide (2 ≤ a.toNat + b.toNat + c.toNat)).toNat =
       a.toNat + b.toNat + c.toNat := by cases a <;> cases b <;> cases c <;> decide
 
 private def bitListVal (v : α → Bool) : List (Formula α) → ℕ
   | [] => 0 | b :: bs => (b.eval v).toNat + 2 * bitListVal v bs
+
 private lemma bitListVal_eq_headD_tail (v : α → Bool) (bs : List (Formula α)) :
     bitListVal v bs = ((bs.headD .bot).eval v).toNat + 2 * bitListVal v bs.tail := by
   cases bs <;> simp [bitListVal]
+
 private def vecDepth (bs : List (Formula α)) : ℕ := (bs.map depth).foldr max 0
+
 private lemma vecDepth_nil : vecDepth ([] : List (Formula α)) = 0 := rfl
+
 private lemma vecDepth_cons (x : Formula α) (xs : List (Formula α)) :
     vecDepth (x :: xs) = max x.depth (vecDepth xs) := rfl
+
 private lemma depth_headD_le_vecDepth (bs : List (Formula α)) :
     (bs.headD .bot).depth ≤ vecDepth bs := by cases bs <;> simp [vecDepth_nil, vecDepth_cons]
+
 private lemma vecDepth_tail_le (bs : List (Formula α)) : vecDepth bs.tail ≤ vecDepth bs := by
   cases bs <;> simp [vecDepth_cons]
 
@@ -277,9 +295,12 @@ private lemma faPair_spec (a b c : List (Formula α)) :
   simp only [faPair]; rw [vecDepth_cons, depth_bot]; omega
 
 private def vecsDepth (vs : List (List (Formula α))) : ℕ := (vs.map vecDepth).foldr max 0
+
 private def vecsMaxLen (vs : List (List (Formula α))) : ℕ := (vs.map List.length).foldr max 0
+
 private def vecsVal (v : α → Bool) (vs : List (List (Formula α))) : ℕ :=
   (vs.map (bitListVal v)).sum
+
 private def csaRound : List (List (Formula α)) → List (List (Formula α))
   | a :: b :: c :: rest => let p := faPair a b c; p.1 :: p.2 :: csaRound rest | xs => xs
 
@@ -498,6 +519,7 @@ variable {α : Type*}
 def unfoldGate (C : ThresholdCircuit α) (k : Fin C.size) : Formula α :=
   (C.gates k).toFormula (fun j : Fin k.val ↦ C.unfoldGate ⟨j.val, Nat.lt_trans j.isLt k.isLt⟩)
 termination_by k.val
+
 /-- Explicit unfolding equation for `ThresholdCircuit.unfoldGate`. -/
 lemma unfoldGate_eq (C : ThresholdCircuit α) (k : Fin C.size) : C.unfoldGate k =
     (C.gates k).toFormula
@@ -506,6 +528,7 @@ lemma unfoldGate_eq (C : ThresholdCircuit α) (k : Fin C.size) : C.unfoldGate k 
 /-- Unfolds a stage-$k$ wire $w$ in $C$ into a De Morgan formula. -/
 def unfoldWire (C : ThresholdCircuit α) {k : ℕ} (hk : k ≤ C.size) (w : Wire α k) : Formula α :=
   w.unfoldVal (fun j : Fin k ↦ C.unfoldGate ⟨j.val, Nat.lt_of_lt_of_le j.isLt hk⟩)
+
 /-- Compiles $C$ into an equivalent formula of depth
 $O(C.\mathrm{depth} \cdot \log C.\mathrm{totalSize})$. -/
 def toFormula (C : ThresholdCircuit α) : Formula α := C.unfoldWire le_rfl C.output

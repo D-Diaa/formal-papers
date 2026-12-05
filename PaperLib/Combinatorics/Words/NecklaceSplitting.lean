@@ -54,6 +54,7 @@ def IsEvenWord (w : List α) : Prop := ∀ a : α, Even (w.count a)
 
 /-- Defining equation for `List.IsEvenWord`. -/
 theorem isEvenWord_def (w : List α) : w.IsEvenWord = ∀ a : α, Even (w.count a) := rfl
+
 /-- Unfolding characterization of `List.IsEvenWord`. -/
 theorem isEvenWord_iff {w : List α} : w.IsEvenWord ↔ ∀ a : α, Even (w.count a) := Iff.rfl
 
@@ -70,24 +71,31 @@ instance instDecidableIsEvenWord (w : List α) : Decidable w.IsEvenWord :=
 
 /-- The empty word is an even word. -/
 @[simp] theorem isEvenWord_nil : ([] : List α).IsEvenWord := fun _ ↦ Even.zero
+
 /-- Concatenating two even words produces an even word. -/
 theorem IsEvenWord.append {u v : List α} (hu : u.IsEvenWord) (hv : v.IsEvenWord) :
     (u ++ v).IsEvenWord := fun a ↦ by rw [List.count_append]; exact (hu a).add (hv a)
+
 /-- Concatenating any word `w` with itself produces an even word `w ++ w`. -/
 theorem isEvenWord_self_append (w : List α) : (w ++ w).IsEvenWord :=
   fun a ↦ by rw [List.count_append]; exact ⟨w.count a, rfl⟩
+
 /-- Evenness of words is invariant under coordinate permutations (`List.Perm`). -/
 theorem IsEvenWord.of_perm {u v : List α} (h : u.Perm v) (hu : u.IsEvenWord) :
     v.IsEvenWord := fun a ↦ h.count_eq a ▸ hu a
+
 /-- Reversing an even word produces an even word. -/
 theorem IsEvenWord.reverse {w : List α} (hw : w.IsEvenWord) : w.reverse.IsEvenWord :=
   hw.of_perm w.reverse_perm.symm
+
 /-- `w.reverse` is an even word iff `w` is an even word. -/
 @[simp] theorem isEvenWord_reverse_iff {w : List α} : w.reverse.IsEvenWord ↔ w.IsEvenWord :=
   ⟨fun h ↦ by simpa using h.reverse, IsEvenWord.reverse⟩
+
 /-- Cyclically rotating an even word by `n` positions produces an even word. -/
 theorem IsEvenWord.rotate {w : List α} (hw : w.IsEvenWord) (n : ℕ) : (w.rotate n).IsEvenWord :=
   hw.of_perm (List.rotate_perm w n).symm
+
 /-- `w.rotate n` is an even word iff `w` is an even word. -/
 @[simp] theorem isEvenWord_rotate_iff {w : List α} {n : ℕ} :
     (w.rotate n).IsEvenWord ↔ w.IsEvenWord :=

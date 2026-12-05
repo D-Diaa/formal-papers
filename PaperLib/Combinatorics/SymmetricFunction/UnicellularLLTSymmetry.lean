@@ -105,6 +105,7 @@ end Helpers
 section RatFuncSymmetry
 
 private abbrev QRat : Type := RatFunc ℚ
+
 private noncomputable def qX : QRat := RatFunc.X
 
 private theorem qX_eq : qX = algebraMap (Polynomial ℚ) QRat Polynomial.X :=

@@ -66,10 +66,12 @@ lemma ext {x y : BiStuffleAlgebra} (h : x.toFinsupp = y.toFinsupp) : x = y := by
 
 @[simp] lemma toFinsupp_ofFinsupp (f : List (ℕ+ × ℕ) →₀ ℚ) :
     (ofFinsupp f).toFinsupp = f := rfl
+
 @[simp] lemma ofFinsupp_toFinsupp (x : BiStuffleAlgebra) : ofFinsupp x.toFinsupp = x := rfl
 
 /-- The coefficient of a bi-index word `w : List (ℕ+ × ℕ)` in `x : BiStuffleAlgebra`. -/
 def coeff (x : BiStuffleAlgebra) (w : List (ℕ+ × ℕ)) : ℚ := x.toFinsupp w
+
 lemma coeff_def (x : BiStuffleAlgebra) (w : List (ℕ+ × ℕ)) : x.coeff w = x.toFinsupp w := rfl
 
 /-- Two elements of `BiStuffleAlgebra` are equal iff all their word coefficients agree. -/
@@ -78,13 +80,17 @@ lemma ext_coeff {x y : BiStuffleAlgebra} (h : ∀ w : List (ℕ+ × ℕ), x.coef
 
 /-- The finite support of an element of `BiStuffleAlgebra`. -/
 def support (x : BiStuffleAlgebra) : Finset (List (ℕ+ × ℕ)) := x.toFinsupp.support
+
 lemma support_def (x : BiStuffleAlgebra) : x.support = x.toFinsupp.support := rfl
+
 @[simp] lemma mem_support_iff (x : BiStuffleAlgebra) (w : List (ℕ+ × ℕ)) :
     w ∈ x.support ↔ x.coeff w ≠ 0 := Finsupp.mem_support_iff
 
 /-- Zero element of `BiStuffleAlgebra`. -/
 instance instZero : Zero BiStuffleAlgebra := ⟨ofFinsupp 0⟩
+
 @[simp] lemma toFinsupp_zero : (0 : BiStuffleAlgebra).toFinsupp = 0 := rfl
+
 @[simp] lemma coeff_zero (w : List (ℕ+ × ℕ)) : (0 : BiStuffleAlgebra).coeff w = 0 := rfl
 
 /-- Pointwise scalar multiplication on `BiStuffleAlgebra` for any `SMulZeroClass S ℚ`. -/
@@ -92,8 +98,10 @@ noncomputable instance instSMulZeroClass {S : Type*} [SMulZeroClass S ℚ] :
     SMulZeroClass S BiStuffleAlgebra where
   smul c x := ofFinsupp (c • x.toFinsupp)
   smul_zero c := ext (smul_zero c)
+
 @[simp] lemma toFinsupp_smul {S : Type*} [SMulZeroClass S ℚ] (c : S) (x : BiStuffleAlgebra) :
     (c • x).toFinsupp = c • x.toFinsupp := rfl
+
 @[simp] lemma coeff_smul {S : Type*} [SMulZeroClass S ℚ] (c : S) (x : BiStuffleAlgebra)
     (w : List (ℕ+ × ℕ)) : (c • x).coeff w = c • x.coeff w := rfl
 
@@ -118,13 +126,18 @@ noncomputable instance instAddCommGroup : AddCommGroup BiStuffleAlgebra where
 
 @[simp] lemma toFinsupp_add (x y : BiStuffleAlgebra) :
     (x + y).toFinsupp = x.toFinsupp + y.toFinsupp := rfl
+
 @[simp] lemma toFinsupp_neg (x : BiStuffleAlgebra) : (-x).toFinsupp = -x.toFinsupp := rfl
+
 @[simp] lemma toFinsupp_sub (x y : BiStuffleAlgebra) :
     (x - y).toFinsupp = x.toFinsupp - y.toFinsupp := rfl
+
 @[simp] lemma coeff_add (x y : BiStuffleAlgebra) (w : List (ℕ+ × ℕ)) :
     (x + y).coeff w = x.coeff w + y.coeff w := rfl
+
 @[simp] lemma coeff_neg (x : BiStuffleAlgebra) (w : List (ℕ+ × ℕ)) :
     (-x).coeff w = -x.coeff w := rfl
+
 @[simp] lemma coeff_sub (x y : BiStuffleAlgebra) (w : List (ℕ+ × ℕ)) :
     (x - y).coeff w = x.coeff w - y.coeff w := rfl
 
@@ -145,8 +158,10 @@ noncomputable def toFinsuppLinearEquiv : BiStuffleAlgebra ≃ₗ[ℚ] (List (ℕ
   right_inv _ := rfl
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
+
 @[simp] lemma toFinsuppLinearEquiv_apply (x : BiStuffleAlgebra) :
     toFinsuppLinearEquiv x = x.toFinsupp := rfl
+
 @[simp] lemma toFinsuppLinearEquiv_symm_apply (f : List (ℕ+ × ℕ) →₀ ℚ) :
     toFinsuppLinearEquiv.symm f = ofFinsupp f := rfl
 
@@ -157,17 +172,24 @@ noncomputable def ofBiWord (w : List (ℕ+ × ℕ)) : BiStuffleAlgebra :=
 
 /-- Multiplicative identity in `BiStuffleAlgebra`, given by the empty word `[]`. -/
 noncomputable instance instOne : One BiStuffleAlgebra := ⟨ofBiWord []⟩
+
 @[simp] lemma ofBiWord_nil : ofBiWord [] = 1 := rfl
+
 @[simp] lemma toFinsupp_ofBiWord (w : List (ℕ+ × ℕ)) :
     (ofBiWord w).toFinsupp = Finsupp.single w 1 := rfl
+
 @[simp] lemma toFinsupp_one : (1 : BiStuffleAlgebra).toFinsupp = Finsupp.single [] 1 := rfl
+
 @[simp] lemma coeff_ofBiWord (u w : List (ℕ+ × ℕ)) :
     (ofBiWord u).coeff w = if u = w then 1 else 0 := by
   change Finsupp.single u (1 : ℚ) w = _; rw [Finsupp.single_apply]
+
 lemma coeff_ofBiWord_self (w : List (ℕ+ × ℕ)) : (ofBiWord w).coeff w = 1 :=
   Finsupp.single_eq_same
+
 lemma coeff_ofBiWord_of_ne {u w : List (ℕ+ × ℕ)} (h : u ≠ w) : (ofBiWord u).coeff w = 0 :=
   Finsupp.single_eq_of_ne h.symm
+
 @[simp] lemma coeff_one (w : List (ℕ+ × ℕ)) :
     (1 : BiStuffleAlgebra).coeff w = if w = [] then 1 else 0 := by
   rcases w with _ | ⟨a, u⟩ <;> simp [← ofBiWord_nil]
@@ -208,6 +230,7 @@ lemma induction_linear {motive : BiStuffleAlgebra → Prop}
 noncomputable def biLiftLinear {M : Type*} [AddCommMonoid M] [Module ℚ M]
     (f : List (ℕ+ × ℕ) → M) : BiStuffleAlgebra →ₗ[ℚ] M :=
   (Finsupp.lift M ℚ (List (ℕ+ × ℕ)) f).comp toFinsuppLinearEquiv.toLinearMap
+
 @[simp] lemma biLiftLinear_ofBiWord {M : Type*} [AddCommMonoid M] [Module ℚ M]
     (f : List (ℕ+ × ℕ) → M) (w : List (ℕ+ × ℕ)) :
     biLiftLinear f (ofBiWord w) = f w := by
@@ -226,6 +249,7 @@ lemma linearMap_ext {M : Type*} [AddCommMonoid M] [Module ℚ M]
 bi-index word. -/
 noncomputable def biConsLinear (a : ℕ+ × ℕ) : BiStuffleAlgebra →ₗ[ℚ] BiStuffleAlgebra :=
   biLiftLinear fun w ↦ ofBiWord (a :: w)
+
 @[simp] lemma biConsLinear_ofBiWord (a : ℕ+ × ℕ) (w : List (ℕ+ × ℕ)) :
     biConsLinear a (ofBiWord w) = ofBiWord (a :: w) :=
   biLiftLinear_ofBiWord (fun w ↦ ofBiWord (a :: w)) w
@@ -240,14 +264,17 @@ private noncomputable def mulBiWord : List (ℕ+ × ℕ) → List (ℕ+ × ℕ) 
   | a :: u, b :: v =>
     biConsLinear a (mulBiWord u (b :: v)) + biConsLinear b (mulBiWord (a :: u) v) +
       biConsLinear (a.1 + b.1, a.2 + b.2) (mulBiWord u v)
+
 private lemma mulBiWord_nil (u : List (ℕ+ × ℕ)) : mulBiWord u [] = ofBiWord u := by
   cases u <;> rw [mulBiWord]
+
 private lemma mulBiWord_comm (u v : List (ℕ+ × ℕ)) : mulBiWord u v = mulBiWord v u := by
   induction u, v using mulBiWord.induct with
   | case1 v => rw [mulBiWord, mulBiWord_nil]
   | case2 a u => rw [mulBiWord_nil, mulBiWord]
   | case3 a u b v ih1 ih2 ih3 =>
     rw [mulBiWord, mulBiWord, ih1, ih2, ih3, add_comm a.1 b.1, add_comm a.2 b.2]; abel
+
 private noncomputable def mulBiLinear :
     BiStuffleAlgebra →ₗ[ℚ] BiStuffleAlgebra →ₗ[ℚ] BiStuffleAlgebra :=
   biLiftLinear fun u ↦ biLiftLinear fun v ↦ mulBiWord u v
@@ -255,26 +282,35 @@ private noncomputable def mulBiLinear :
 /-- Bi-stuffle multiplication on `BiStuffleAlgebra`. -/
 @[no_expose] noncomputable instance instMul : Mul BiStuffleAlgebra :=
   ⟨fun x y ↦ mulBiLinear x y⟩
+
 private lemma ofBiWord_mul_ofBiWord (u v : List (ℕ+ × ℕ)) :
     ofBiWord u * ofBiWord v = mulBiWord u v := by
   change mulBiLinear (ofBiWord u) (ofBiWord v) = mulBiWord u v
   rw [mulBiLinear, biLiftLinear_ofBiWord, biLiftLinear_ofBiWord]
+
 private lemma mul_add' (x y z : BiStuffleAlgebra) : x * (y + z) = x * y + x * z :=
   map_add (mulBiLinear x) y z
+
 private lemma add_mul' (x y z : BiStuffleAlgebra) : (x + y) * z = x * z + y * z :=
   LinearMap.add_apply (mulBiLinear x) (mulBiLinear y) z ▸
     congrArg (fun f ↦ f z) (map_add mulBiLinear x y)
+
 private lemma zero_mul' (x : BiStuffleAlgebra) : 0 * x = 0 :=
   congrArg (fun f ↦ f x) (map_zero mulBiLinear)
+
 private lemma mul_zero' (x : BiStuffleAlgebra) : x * 0 = 0 := map_zero (mulBiLinear x)
+
 private lemma smul_mul' (c : ℚ) (x y : BiStuffleAlgebra) : (c • x) * y = c • (x * y) :=
   congrArg (fun f ↦ f y) (map_smul mulBiLinear c x)
+
 private lemma mul_smul' (c : ℚ) (x y : BiStuffleAlgebra) : x * (c • y) = c • (x * y) :=
   map_smul (mulBiLinear x) c y
+
 private lemma one_mul' (x : BiStuffleAlgebra) : 1 * x = x :=
   LinearMap.congr_fun
     (linearMap_ext (f := mulBiLinear 1) (g := LinearMap.id) fun v ↦ by
       change ofBiWord [] * ofBiWord v = ofBiWord v; rw [ofBiWord_mul_ofBiWord, mulBiWord]) x
+
 private lemma mul_one' (x : BiStuffleAlgebra) : x * 1 = x :=
   LinearMap.congr_fun
     (linearMap_ext (f := mulBiLinear.flip 1) (g := LinearMap.id) fun u ↦ by
@@ -389,12 +425,15 @@ theorem ofBiWord_singleton_mul_singleton (a b : ℕ+ × ℕ) :
 `0`. -/
 noncomputable def biCounitLinear : BiStuffleAlgebra →ₗ[ℚ] ℚ :=
   biLiftLinear fun w ↦ if w = [] then 1 else 0
+
 @[simp] lemma biCounitLinear_ofBiWord (w : List (ℕ+ × ℕ)) :
     biCounitLinear (ofBiWord w) = if w = [] then 1 else 0 := biLiftLinear_ofBiWord _ w
+
 @[simp] lemma biCounitLinear_biConsLinear (a : ℕ+ × ℕ) (x : BiStuffleAlgebra) :
     biCounitLinear (biConsLinear a x) = 0 :=
   LinearMap.congr_fun
     (linearMap_ext (f := biCounitLinear.comp (biConsLinear a)) (g := 0) fun _ ↦ by simp) x
+
 @[simp] lemma biCounitLinear_one : biCounitLinear 1 = 1 := by
   rw [← ofBiWord_nil, biCounitLinear_ofBiWord]; rfl
 
@@ -417,6 +456,7 @@ theorem biCounitLinear_mul (x y : BiStuffleAlgebra) :
 /-- The empty-word counit bundled as a `ℚ`-algebra homomorphism `BiStuffleAlgebra →ₐ[ℚ] ℚ`. -/
 noncomputable def biCounitAlgHom : BiStuffleAlgebra →ₐ[ℚ] ℚ :=
   AlgHom.ofLinearMap biCounitLinear biCounitLinear_one biCounitLinear_mul
+
 @[simp] lemma biCounitAlgHom_ofBiWord (w : List (ℕ+ × ℕ)) :
     biCounitAlgHom (ofBiWord w) = if w = [] then 1 else 0 := biCounitLinear_ofBiWord w
 
@@ -433,13 +473,18 @@ open PowerSeries
 /-- Weight $\sum_{(k, m) \in u} (k + m)$ of a bi-index word $u \in (\mathbb{N}_+ \times
 \mathbb{N})^*$. -/
 def biWordWeight (u : List (ℕ+ × ℕ)) : ℕ := (u.map fun km ↦ (km.1 : ℕ) + km.2).sum
+
 lemma biWordWeight_def (u : List (ℕ+ × ℕ)) :
     biWordWeight u = (u.map fun km ↦ (km.1 : ℕ) + km.2).sum := rfl
+
 @[simp] lemma biWordWeight_nil : biWordWeight [] = 0 := rfl
+
 @[simp] lemma biWordWeight_cons (km : ℕ+ × ℕ) (u : List (ℕ+ × ℕ)) :
     biWordWeight (km :: u) = (km.1 : ℕ) + km.2 + biWordWeight u := rfl
+
 @[simp] lemma biWordWeight_append (u v : List (ℕ+ × ℕ)) :
     biWordWeight (u ++ v) = biWordWeight u + biWordWeight v := by simp [biWordWeight]
+
 @[simp] lemma biWordWeight_eq_zero_iff (u : List (ℕ+ × ℕ)) : biWordWeight u = 0 ↔ u = [] := by
   rcases u with _ | ⟨km, u⟩
   · simp
@@ -447,16 +492,22 @@ lemma biWordWeight_def (u : List (ℕ+ × ℕ)) :
 
 /-- Weight $\sum_{k \in w} k$ of a positive integer word $w \in \mathbb{N}_+^*$. -/
 def posWordWeight (w : List ℕ+) : ℕ := (w.map PNat.val).sum
+
 lemma posWordWeight_def (w : List ℕ+) : posWordWeight w = (w.map PNat.val).sum := rfl
+
 @[simp] lemma posWordWeight_nil : posWordWeight [] = 0 := rfl
+
 @[simp] lemma posWordWeight_cons (k : ℕ+) (w : List ℕ+) :
     posWordWeight (k :: w) = (k : ℕ) + posWordWeight w := rfl
+
 @[simp] lemma posWordWeight_append (u v : List ℕ+) :
     posWordWeight (u ++ v) = posWordWeight u + posWordWeight v := by simp [posWordWeight]
+
 @[simp] lemma posWordWeight_eq_zero_iff (w : List ℕ+) : posWordWeight w = 0 ↔ w = [] := by
   rcases w with _ | ⟨k, w⟩
   · simp
   · simp only [posWordWeight_cons, List.cons_ne_nil, iff_false]; have := k.pos; omega
+
 @[simp] lemma biWordWeight_map_zero (w : List ℕ+) :
     biWordWeight (w.map (·, 0)) = posWordWeight w := by
   induction w with | nil => rfl | cons k w ih => simp [ih]
@@ -553,7 +604,9 @@ $$g(k_1, \dots, k_d) = \sum_{\substack{u_1 > \dots > u_d > 0 \\ v_1, \dots, v_d 
 \frac{v_1^{k_1 - 1}}{(k_1 - 1)!} \cdots \frac{v_d^{k_d - 1}}{(k_d - 1)!}
 q^{u_1 v_1 + \dots + u_d v_d}.$$ -/
 noncomputable def bracket (w : List ℕ+) : PowerSeries ℚ := biBracket (w.map (·, 0))
+
 lemma bracket_def (w : List ℕ+) : bracket w = biBracket (w.map (·, 0)) := rfl
+
 @[simp] lemma bracket_nil : bracket [] = 1 := by simp [bracket]
 
 @[simp] lemma coeff_bracket (w : List ℕ+) (N : ℕ) :
@@ -582,14 +635,18 @@ lemma bracket_def (w : List ℕ+) : bracket w = biBracket (w.map (·, 0)) := rfl
 /-- The $\mathbb{Q}$-subspace of $\mathbb{Q}\llbracket q\rrbracket$ spanned by all bi-brackets. -/
 noncomputable def biBracketSpan : Submodule ℚ (PowerSeries ℚ) :=
   Submodule.span ℚ (Set.range biBracket)
+
 lemma biBracketSpan_def : biBracketSpan = Submodule.span ℚ (Set.range biBracket) := rfl
+
 lemma biBracket_mem_biBracketSpan (w : List (ℕ+ × ℕ)) : biBracket w ∈ biBracketSpan :=
   Submodule.subset_span ⟨w, rfl⟩
 
 /-- The $\mathbb{Q}$-subspace of $\mathbb{Q}\llbracket q\rrbracket$ spanned by all brackets. -/
 noncomputable def bracketSpan : Submodule ℚ (PowerSeries ℚ) :=
   Submodule.span ℚ (Set.range bracket)
+
 lemma bracketSpan_def : bracketSpan = Submodule.span ℚ (Set.range bracket) := rfl
+
 lemma bracket_mem_bracketSpan (w : List ℕ+) : bracket w ∈ bracketSpan :=
   Submodule.subset_span ⟨w, rfl⟩
 
@@ -602,15 +659,19 @@ bi-weight at most $k$. -/
 noncomputable def biBracketWeightFiltration (k : ℕ) : Submodule ℚ (PowerSeries ℚ) :=
   Submodule.span ℚ
     { f : PowerSeries ℚ | ∃ u : List (ℕ+ × ℕ), biWordWeight u ≤ k ∧ biBracket u = f }
+
 lemma biBracketWeightFiltration_def (k : ℕ) :
     biBracketWeightFiltration k = Submodule.span ℚ
       { f : PowerSeries ℚ | ∃ u : List (ℕ+ × ℕ), biWordWeight u ≤ k ∧ biBracket u = f } := rfl
+
 lemma biBracket_mem_biBracketWeightFiltration {u : List (ℕ+ × ℕ)} {k : ℕ}
     (hk : biWordWeight u ≤ k) : biBracket u ∈ biBracketWeightFiltration k :=
   Submodule.subset_span ⟨u, hk, rfl⟩
+
 lemma biBracketWeightFiltration_mono {k₁ k₂ : ℕ} (h : k₁ ≤ k₂) :
     biBracketWeightFiltration k₁ ≤ biBracketWeightFiltration k₂ :=
   Submodule.span_mono fun _ ⟨u, hu, hf⟩ ↦ ⟨u, hu.trans h, hf⟩
+
 lemma biBracketWeightFiltration_le_biBracketSpan (k : ℕ) :
     biBracketWeightFiltration k ≤ biBracketSpan :=
   Submodule.span_mono fun _ ⟨u, _, hf⟩ ↦ ⟨u, hf⟩
@@ -620,18 +681,23 @@ at most $k$. -/
 noncomputable def bracketWeightFiltration (k : ℕ) : Submodule ℚ (PowerSeries ℚ) :=
   Submodule.span ℚ
     { f : PowerSeries ℚ | ∃ w : List ℕ+, posWordWeight w ≤ k ∧ bracket w = f }
+
 lemma bracketWeightFiltration_def (k : ℕ) :
     bracketWeightFiltration k = Submodule.span ℚ
       { f : PowerSeries ℚ | ∃ w : List ℕ+, posWordWeight w ≤ k ∧ bracket w = f } := rfl
+
 lemma bracket_mem_bracketWeightFiltration {w : List ℕ+} {k : ℕ}
     (hk : posWordWeight w ≤ k) : bracket w ∈ bracketWeightFiltration k :=
   Submodule.subset_span ⟨w, hk, rfl⟩
+
 lemma bracketWeightFiltration_mono {k₁ k₂ : ℕ} (h : k₁ ≤ k₂) :
     bracketWeightFiltration k₁ ≤ bracketWeightFiltration k₂ :=
   Submodule.span_mono fun _ ⟨w, hw, hf⟩ ↦ ⟨w, hw.trans h, hf⟩
+
 lemma bracketWeightFiltration_le_bracketSpan (k : ℕ) :
     bracketWeightFiltration k ≤ bracketSpan :=
   Submodule.span_mono fun _ ⟨w, _, hf⟩ ↦ ⟨w, hf⟩
+
 lemma bracketWeightFiltration_le_biBracketWeightFiltration (k : ℕ) :
     bracketWeightFiltration k ≤ biBracketWeightFiltration k :=
   Submodule.span_mono fun _ ⟨w, hw, hf⟩ ↦ ⟨w.map (·, 0), by simpa using hw, hf⟩
@@ -649,6 +715,7 @@ of the depth-1 combinatorial bi-multiple Eisenstein series $G\binom{k}{m}$. -/
 noncomputable def cmesDepthOneConst (k : ℕ+) (m : ℕ) : ℚ :=
   -(if m = 0 then bernoulli (k : ℕ) / (2 * ((k : ℕ).factorial : ℚ)) else 0) -
     (if (k : ℕ) = 1 then bernoulli (m + 1) / (2 * ((m + 1 : ℕ) : ℚ)) else 0)
+
 lemma cmesDepthOneConst_def (k : ℕ+) (m : ℕ) :
     cmesDepthOneConst k m =
       -(if m = 0 then bernoulli (k : ℕ) / (2 * ((k : ℕ).factorial : ℚ)) else 0) -
@@ -660,12 +727,15 @@ $$G\binom{k}{m} = -\delta_{m, 0}\frac{B_k}{2 \cdot k!} - \delta_{k, 1}\frac{B_{m
 \frac{1}{(k - 1)!} \sum_{u, v \ge 1} u^m v^{k - 1} q^{uv}.$$ -/
 noncomputable def cmesDepthOne (k : ℕ+) (m : ℕ) : PowerSeries ℚ :=
   PowerSeries.C (cmesDepthOneConst k m) + biBracket [(k, m)]
+
 lemma cmesDepthOne_def (k : ℕ+) (m : ℕ) :
     cmesDepthOne k m = PowerSeries.C (cmesDepthOneConst k m) + biBracket [(k, m)] := rfl
+
 @[simp] lemma constantCoeff_cmesDepthOne (k : ℕ+) (m : ℕ) :
     PowerSeries.constantCoeff (cmesDepthOne k m) = cmesDepthOneConst k m := by
   rw [← coeff_zero_eq_constantCoeff_apply, cmesDepthOne, map_add, coeff_zero_C,
     coeff_zero_biBracket_cons, add_zero]
+
 lemma coeff_zero_cmesDepthOne (k : ℕ+) (m : ℕ) :
     PowerSeries.coeff 0 (cmesDepthOne k m) = cmesDepthOneConst k m := by
   rw [coeff_zero_eq_constantCoeff_apply, constantCoeff_cmesDepthOne]
@@ -693,6 +763,7 @@ noncomputable def cmesDiffMvPoly (d : ℕ) (i : Fin d) : MvPolynomial (Fin d) �
 def cmesTupleSumFinset (d S : ℕ) : Finset (Fin d → ℕ) :=
   (Finset.univ.image fun (f : Fin d → Fin (S + 1)) (i : Fin d) ↦ (f i).1).filter
     fun t ↦ ∑ i : Fin d, t i = S
+
 @[simp] lemma mem_cmesTupleSumFinset (d S : ℕ) (t : Fin d → ℕ) :
     t ∈ cmesTupleSumFinset d S ↔ ∑ i : Fin d, t i = S := by
   simp only [cmesTupleSumFinset, Finset.mem_filter, Finset.mem_image, Finset.mem_univ, true_and,
@@ -700,8 +771,10 @@ def cmesTupleSumFinset (d S : ℕ) : Finset (Fin d → ℕ) :=
   intro hsum
   exact ⟨fun i ↦ ⟨t i, Nat.lt_succ_of_le (hsum ▸
     Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ i))⟩, rfl⟩
+
 @[simp] lemma cmesTupleSumFinset_zero (d : ℕ) : cmesTupleSumFinset d 0 = {fun _ ↦ 0} := by
   ext t; simp [funext_iff]
+
 @[simp] lemma cmesTupleSumFinset_one (S : ℕ) : cmesTupleSumFinset 1 S = {fun _ ↦ S} := by
   ext t; simp [funext_iff, Fin.forall_fin_one]
 
@@ -714,6 +787,7 @@ noncomputable def cmesAccumProdMvPoly (d : ℕ) (a' : Fin d → ℕ) : MvPolynom
 \mathbb{Q}[X_0, \dots, X_{d-1}]$ appearing in the swap-invariance generating series. -/
 noncomputable def cmesDiffProdMvPoly (d : ℕ) (b' : Fin d → ℕ) : MvPolynomial (Fin d) ℚ :=
   ∏ i : Fin d, ((b' i).factorial : ℚ)⁻¹ • (cmesDiffMvPoly d i ^ b' i)
+
 @[simp] lemma cmesDiffProdMvPoly_zero (d : ℕ) : cmesDiffProdMvPoly d (fun _ ↦ 0) = 1 := by
   simp [cmesDiffProdMvPoly]
 
@@ -721,8 +795,10 @@ noncomputable def cmesDiffProdMvPoly (d : ℕ) (b' : Fin d → ℕ) : MvPolynomi
 `a b : Fin d → ℕ`. -/
 def cmesWordOfTuples (d : ℕ) (a b : Fin d → ℕ) : List (ℕ+ × ℕ) :=
   List.ofFn fun i : Fin d ↦ (Nat.toPNat' (a i + 1), b i)
+
 @[simp] lemma cmesWordOfTuples_one (a b : Fin 1 → ℕ) :
     cmesWordOfTuples 1 a b = [(Nat.toPNat' (a 0 + 1), b 0)] := rfl
+
 @[simp] lemma cmesWordOfTuples_two (a b : Fin 2 → ℕ) :
     cmesWordOfTuples 2 a b = [(Nat.toPNat' (a 0 + 1), b 0), (Nat.toPNat' (a 1 + 1), b 1)] := rfl
 
@@ -732,6 +808,7 @@ $$\left(\prod_{i=1}^d \frac{1}{b_i!}\right) G\binom{a_1 + 1, \dots, a_d + 1}{b_1
 noncomputable def cmesGenCoeff (G : BiStuffleAlgebra →ₐ[ℚ] PowerSeries ℚ)
     (d : ℕ) (a b : Fin d → ℕ) : PowerSeries ℚ :=
   (∏ i : Fin d, ((b i).factorial : ℚ)⁻¹) • G (ofBiWord (cmesWordOfTuples d a b))
+
 lemma cmesGenCoeff_def (G : BiStuffleAlgebra →ₐ[ℚ] PowerSeries ℚ)
     (d : ℕ) (a b : Fin d → ℕ) :
     cmesGenCoeff G d a b =
@@ -747,6 +824,7 @@ noncomputable def cmesSwapGenCoeff (G : BiStuffleAlgebra →ₐ[ℚ] PowerSeries
       (MvPolynomial.lcoeff ℚ (Finsupp.equivFunOnFinite.symm b) (cmesAccumProdMvPoly d a') *
         MvPolynomial.lcoeff ℚ (Finsupp.equivFunOnFinite.symm a) (cmesDiffProdMvPoly d b')) •
         G (ofBiWord (cmesWordOfTuples d a' b'))
+
 lemma cmesSwapGenCoeff_def (G : BiStuffleAlgebra →ₐ[ℚ] PowerSeries ℚ)
     (d : ℕ) (a b : Fin d → ℕ) :
     cmesSwapGenCoeff G d a b =

@@ -98,12 +98,16 @@ private lemma inner_chartIso_eq (p : M) (v w : E) :
 attribute [irreducible] chartIso
 
 variable (I) in private def eucChart (p x : M) : EucModel E := chartIso I p (extChartAt I p x)
+
 variable (I) in
 private def eucChartInv (p : M) (y : EucModel E) : M :=
   (extChartAt I p).symm ((chartIso I p).symm y)
+
 variable (I) in
 private def eucTarget (p : M) : Set (EucModel E) := (chartIso I p).symm ⁻¹' (extChartAt I p).target
+
 variable (I) in private def eucCenter (p : M) : EucModel E := eucChart I p p
+
 variable (I) in
 private def eucDensity (p : M) (y : EucModel E) : ℝ :=
   (chartVolumeDensity (I := I) p p)⁻¹ * chartVolumeDensity (I := I) p (eucChartInv I p y)

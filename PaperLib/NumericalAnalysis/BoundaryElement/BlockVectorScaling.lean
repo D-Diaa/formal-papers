@@ -145,10 +145,13 @@ theorem block2_def {μ ν : Type*} (M : Matrix (μ ⊕ μ) (ν ⊕ ν) ℂ) (r c
 
 @[simp, grind =] theorem block2_zero_zero {μ ν : Type*} (M : Matrix (μ ⊕ μ) (ν ⊕ ν) ℂ) :
     block2 M 0 0 = M.submatrix Sum.inl Sum.inl := by rfl
+
 @[simp, grind =] theorem block2_zero_one {μ ν : Type*} (M : Matrix (μ ⊕ μ) (ν ⊕ ν) ℂ) :
     block2 M 0 1 = M.submatrix Sum.inl Sum.inr := by rfl
+
 @[simp, grind =] theorem block2_one_zero {μ ν : Type*} (M : Matrix (μ ⊕ μ) (ν ⊕ ν) ℂ) :
     block2 M 1 0 = M.submatrix Sum.inr Sum.inl := by rfl
+
 @[simp, grind =] theorem block2_one_one {μ ν : Type*} (M : Matrix (μ ⊕ μ) (ν ⊕ ν) ℂ) :
     block2 M 1 1 = M.submatrix Sum.inr Sum.inr := by rfl
 
@@ -342,15 +345,19 @@ variable {α₁ α₂ α₃ β₁ β₂ β₃ : Type*}
 
 /-- Block $0$ slice of a $3$-block vector. -/
 def vecBlock30 (v : α₁ ⊕ α₂ ⊕ α₃ → ℂ) : α₁ → ℂ := v ∘ Sum.inl
+
 /-- Block $1$ slice of a $3$-block vector. -/
 def vecBlock31 (v : α₁ ⊕ α₂ ⊕ α₃ → ℂ) : α₂ → ℂ := v ∘ Sum.inr ∘ Sum.inl
+
 /-- Block $2$ slice of a $3$-block vector. -/
 def vecBlock32 (v : α₁ ⊕ α₂ ⊕ α₃ → ℂ) : α₃ → ℂ := v ∘ Sum.inr ∘ Sum.inr
 
 @[simp, grind =] theorem vecBlock30_apply (v : α₁ ⊕ α₂ ⊕ α₃ → ℂ) (i : α₁) :
     vecBlock30 v i = v (Sum.inl i) := by rfl
+
 @[simp, grind =] theorem vecBlock31_apply (v : α₁ ⊕ α₂ ⊕ α₃ → ℂ) (i : α₂) :
     vecBlock31 v i = v (Sum.inr (Sum.inl i)) := by rfl
+
 @[simp, grind =] theorem vecBlock32_apply (v : α₁ ⊕ α₂ ⊕ α₃ → ℂ) (i : α₃) :
     vecBlock32 v i = v (Sum.inr (Sum.inr i)) := by rfl
 
@@ -620,6 +627,7 @@ theorem vecBlock2_def {μ : Type*} (v : μ ⊕ μ → ℂ) (r : Fin 2) :
 
 @[simp, grind =] theorem vecBlock2_zero {μ : Type*} (v : μ ⊕ μ → ℂ) :
     vecBlock2 v 0 = v ∘ Sum.inl := by rfl
+
 @[simp, grind =] theorem vecBlock2_one {μ : Type*} (v : μ ⊕ μ → ℂ) :
     vecBlock2 v 1 = v ∘ Sum.inr := by rfl
 

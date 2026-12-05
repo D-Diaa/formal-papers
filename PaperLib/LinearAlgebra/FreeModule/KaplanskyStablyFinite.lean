@@ -217,8 +217,11 @@ section PolycyclicInstances
 variable {k : Type u} {n : ℕ}
 
 instance [Zero k] : Zero (PolycyclicAlgebra k n) := ⟨⟨0⟩⟩
+
 instance [AddCommMonoid k] : Add (PolycyclicAlgebra k n) := ⟨fun a b ↦ ⟨a.toFinsupp + b.toFinsupp⟩⟩
+
 instance [AddCommMonoid k] : SMul ℕ (PolycyclicAlgebra k n) := ⟨fun m a ↦ ⟨m • a.toFinsupp⟩⟩
+
 instance [AddCommMonoid k] : AddCommMonoid (PolycyclicAlgebra k n) where
   add_assoc _ _ _ := by ext q; exact add_assoc _ _ _
   zero_add _ := by ext q; exact zero_add _
@@ -237,11 +240,14 @@ instance [AddCommMonoid k] : AddCommMonoid (PolycyclicAlgebra k n) where
   rw [Finsupp.single_add]
 
 instance [Semiring k] : One (PolycyclicAlgebra k n) := ⟨polySingle ([], []) 1⟩
+
 instance [Semiring k] : Mul (PolycyclicAlgebra k n) where
   mul a b := ⟨a.toFinsupp.sum fun p₁ c₁ ↦ b.toFinsupp.sum fun p₂ c₂ ↦
     (mulWord p₁ p₂).elim 0 fun p ↦ Finsupp.single p (c₁ * c₂)⟩
+
 instance [Semiring k] : NatCast (PolycyclicAlgebra k n) :=
   ⟨fun m ↦ ⟨Finsupp.single ([], []) (m : k)⟩⟩
+
 instance [Semiring k] : Pow (PolycyclicAlgebra k n) ℕ := ⟨fun a m ↦ npowRec m a⟩
 
 private lemma poly_induction [AddCommMonoid k] {P : PolycyclicAlgebra k n → Prop}
@@ -354,6 +360,7 @@ end PolycyclicInstances
 /-- Right-shift generator `x_i` of `PolycyclicAlgebra k n`. -/
 def polyX {k : Type u} [Semiring k] {n : ℕ} (i : Fin n) : PolycyclicAlgebra k n :=
   polySingle ([i], []) 1
+
 /-- Left-inverse generator `y_i` of `PolycyclicAlgebra k n` satisfying `y_i x_j = δ_{ij}`. -/
 def polyY {k : Type u} [Semiring k] {n : ℕ} (i : Fin n) : PolycyclicAlgebra k n :=
   polySingle ([], [i]) 1
@@ -787,17 +794,23 @@ def kaplanskyTrace {G : Type u} [Group G] (x : MonoidAlgebra ℂ G) : ℂ := x.c
 
 theorem kaplanskyTrace_def {G : Type u} [Group G] (x : MonoidAlgebra ℂ G) :
     kaplanskyTrace x = x.coeff 1 := by rfl
+
 theorem kaplanskyTrace_apply {G : Type u} [Group G] (x : MonoidAlgebra ℂ G) :
     kaplanskyTrace x = x.coeff 1 := by rfl
+
 @[simp] theorem kaplanskyTrace_zero {G : Type u} [Group G] :
     kaplanskyTrace (0 : MonoidAlgebra ℂ G) = 0 := by simp [kaplanskyTrace_apply]
+
 @[simp] theorem kaplanskyTrace_one {G : Type u} [Group G] :
     kaplanskyTrace (1 : MonoidAlgebra ℂ G) = 1 := by simp [kaplanskyTrace_apply]
+
 @[simp] theorem kaplanskyTrace_single {G : Type u} [Group G] [DecidableEq G] (g : G) (c : ℂ) :
     kaplanskyTrace (MonoidAlgebra.single g c) = if g = 1 then c else 0 := by
   change (Finsupp.single g c) 1 = _; simp [Finsupp.single_apply]
+
 theorem kaplanskyTrace_add {G : Type u} [Group G] (x y : MonoidAlgebra ℂ G) :
     kaplanskyTrace (x + y) = kaplanskyTrace x + kaplanskyTrace y := by simp [kaplanskyTrace_apply]
+
 theorem kaplanskyTrace_smul {G : Type u} [Group G] (c : ℂ) (x : MonoidAlgebra ℂ G) :
     kaplanskyTrace (c • x) = c * kaplanskyTrace x := by simp [kaplanskyTrace_apply]
 
@@ -808,9 +821,11 @@ def groupStar {G : Type u} [Group G] (x : MonoidAlgebra ℂ G) : MonoidAlgebra �
 
 theorem groupStar_def {G : Type u} [Group G] (x : MonoidAlgebra ℂ G) :
     groupStar x = x.coeff.sum fun g c ↦ MonoidAlgebra.single g⁻¹ (star c) := by rfl
+
 @[simp] theorem groupStar_single {G : Type u} [Group G] (g : G) (c : ℂ) :
     groupStar (MonoidAlgebra.single g c) = MonoidAlgebra.single g⁻¹ (star c) := by
   simp [groupStar_def]
+
 @[simp] theorem groupStar_apply {G : Type u} [Group G] (x : MonoidAlgebra ℂ G) (g : G) :
     (groupStar x).coeff g = star (x.coeff g⁻¹) := by
   classical
@@ -823,12 +838,16 @@ theorem groupStar_def {G : Type u} [Group G] (x : MonoidAlgebra ℂ G) :
 
 @[simp] theorem groupStar_zero {G : Type u} [Group G] :
     groupStar (0 : MonoidAlgebra ℂ G) = 0 := by ext g; simp
+
 @[simp] theorem groupStar_one {G : Type u} [Group G] :
     groupStar (1 : MonoidAlgebra ℂ G) = 1 := by ext g; simp [MonoidAlgebra.one_def]
+
 theorem groupStar_add {G : Type u} [Group G] (x y : MonoidAlgebra ℂ G) :
     groupStar (x + y) = groupStar x + groupStar y := by ext g; simp
+
 theorem groupStar_smul {G : Type u} [Group G] (c : ℂ) (x : MonoidAlgebra ℂ G) :
     groupStar (c • x) = star c • groupStar x := by ext g; simp
+
 @[simp] theorem groupStar_groupStar {G : Type u} [Group G] (x : MonoidAlgebra ℂ G) :
     groupStar (groupStar x) = x := by ext g; simp
 
@@ -896,8 +915,10 @@ theorem kaplanskyTrace_groupStar_mul_self_nonneg {G : Type u} [Group G]
 
 /-- Residually finite group predicate wrapping Mathlib's `Group.ResiduallyFinite`. -/
 def IsResiduallyFiniteGroup (G : Type u) [Group G] : Prop := Group.ResiduallyFinite G
+
 theorem isResiduallyFiniteGroup_def (G : Type u) [Group G] :
     IsResiduallyFiniteGroup G = Group.ResiduallyFinite G := by rfl
+
 @[simp] theorem isResiduallyFiniteGroup_iff (G : Type u) [Group G] :
     IsResiduallyFiniteGroup G ↔ Group.ResiduallyFinite G := by rfl
 

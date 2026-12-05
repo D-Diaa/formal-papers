@@ -185,8 +185,11 @@ namespace AdditiveHeap
 variable {G : Type*}
 /-- Canonical bijection between `AdditiveHeap` $G$ and the underlying type $G$. -/
 @[expose] def equiv (G : Type*) : AdditiveHeap G ≃ G := ⟨val, ofAdd, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 @[simp, grind =] theorem equiv_apply (x : AdditiveHeap G) : equiv G x = x.val := rfl
+
 @[simp, grind =] theorem equiv_symm_apply (g : G) : (equiv G).symm g = ofAdd g := rfl
+
 /-- Canonical abelian heap instance on `AdditiveHeap` $G$ for any abelian group $G$. -/
 instance instAbelianHeap [AddCommGroup G] : AbelianHeap (AdditiveHeap G) where
   heapOp a b c := ofAdd (a.val - b.val + c.val)
@@ -194,25 +197,34 @@ instance instAbelianHeap [AddCommGroup G] : AbelianHeap (AdditiveHeap G) where
   heapOp_self_left _ _ := AdditiveHeap.ext (by dsimp; abel)
   heapOp_self_right _ _ := AdditiveHeap.ext (by dsimp; abel)
   heapOp_comm _ _ _ := AdditiveHeap.ext (by dsimp; abel)
+
 @[simp, grind =] theorem val_bracket [AddCommGroup G] (a b c : AdditiveHeap G) :
     (⦃a, b, c⦄).val = a.val - b.val + c.val := rfl
+
 @[simp, grind =] theorem ofAdd_bracket [AddCommGroup G] (a b c : G) :
     ⦃ofAdd a, ofAdd b, ofAdd c⦄ = ofAdd (a - b + c) := rfl
+
 /-- `AdditiveHeap` $G$ is nonempty whenever $G$ is nonempty. -/
 @[expose] instance instNonempty [h : Nonempty G] : Nonempty (AdditiveHeap G) := h.map ofAdd
+
 /-- `AdditiveHeap` $G$ is inhabited whenever $G$ is inhabited. -/
 instance instInhabited [Inhabited G] : Inhabited (AdditiveHeap G) := ⟨ofAdd default⟩
+
 /-- `AdditiveHeap` $G$ is a subsingleton whenever $G$ is a subsingleton. -/
 @[expose] instance instSubsingleton [Subsingleton G] : Subsingleton (AdditiveHeap G) :=
   (equiv G).injective.subsingleton
+
 /-- `AdditiveHeap` $G$ is nontrivial whenever $G$ is nontrivial. -/
 @[expose] instance instNontrivial [Nontrivial G] : Nontrivial (AdditiveHeap G) :=
   (equiv G).symm.injective.nontrivial
+
 /-- `AdditiveHeap` $G$ carries a `Fintype` instance whenever $G$ does. -/
 instance instFintype [Fintype G] : Fintype (AdditiveHeap G) := Fintype.ofEquiv G (equiv G).symm
+
 /-- `AdditiveHeap` $G$ is finite whenever $G$ is finite. -/
 @[expose] instance instFinite [Finite G] : Finite (AdditiveHeap G) :=
   Finite.of_equiv G (equiv G).symm
+
 /-- `AdditiveHeap` $G$ has decidable equality whenever $G$ does. -/
 instance instDecidableEq [DecidableEq G] : DecidableEq (AdditiveHeap G) := (equiv G).decidableEq
 
@@ -225,9 +237,11 @@ and $G$, sending $x \mapsto x - e$. -/
   left_inv x := AbelianHeap.Retract.ext (AdditiveHeap.ext (sub_add_cancel _ e.val))
   right_inv g := add_sub_cancel_right g e.val
   map_add' x y := by simp only [AbelianHeap.ofRetract_add, val_bracket]; abel
+
 @[simp, grind =] theorem retractAddEquiv_apply (G : Type*) [AddCommGroup G] (e : AdditiveHeap G)
     (x : AbelianHeap.Retract e) :
     retractAddEquiv G e x = (AbelianHeap.ofRetract e x).val - e.val := rfl
+
 @[simp, grind =] theorem retractAddEquiv_symm_apply (G : Type*) [AddCommGroup G]
     (e : AdditiveHeap G) (g : G) :
     (retractAddEquiv G e).symm g = AbelianHeap.toRetract e (ofAdd (g + e.val)) := rfl
@@ -242,19 +256,24 @@ $f(\llbracket a, b, c \rrbracket) = \llbracket f(a), f(b), f(c) \rrbracket$ for 
 $a, b, c \in H_1$. -/
 @[expose] def IsHeapHom {H₁ H₂ : Type*} [AbelianHeap H₁] [AbelianHeap H₂] (f : H₁ → H₂) : Prop :=
   ∀ a b c : H₁, f ⦃a, b, c⦄ = ⦃f a, f b, f c⦄
+
 /-- Definitional equality for `IsHeapHom`. -/
 theorem isHeapHom_def {H₁ H₂ : Type*} [AbelianHeap H₁] [AbelianHeap H₂] (f : H₁ → H₂) :
     IsHeapHom f = ∀ a b c : H₁, f ⦃a, b, c⦄ = ⦃f a, f b, f c⦄ := rfl
+
 /-- Characterization of `IsHeapHom` as preservation of the ternary heap bracket. -/
 @[grind =] theorem isHeapHom_iff {H₁ H₂ : Type*} [AbelianHeap H₁] [AbelianHeap H₂]
     (f : H₁ → H₂) : IsHeapHom f ↔ ∀ a b c : H₁, f ⦃a, b, c⦄ = ⦃f a, f b, f c⦄ := Iff.rfl
+
 /-- The identity map on any abelian heap satisfies `IsHeapHom`. -/
 theorem isHeapHom_id (H : Type*) [AbelianHeap H] : IsHeapHom (_root_.id : H → H) :=
   fun _ _ _ ↦ rfl
+
 /-- Composition of maps satisfying `IsHeapHom` satisfies `IsHeapHom`. -/
 theorem IsHeapHom.comp {H₁ H₂ H₃ : Type*} [AbelianHeap H₁] [AbelianHeap H₂] [AbelianHeap H₃]
     {g : H₂ → H₃} {f : H₁ → H₂} (hg : IsHeapHom g) (hf : IsHeapHom f) : IsHeapHom (g ∘ f) :=
   fun a b c ↦ by simp only [Function.comp_apply, hf a b c, hg (f a) (f b) (f c)]
+
 /-- Every constant map between abelian heaps satisfies `IsHeapHom`. -/
 theorem isHeapHom_const {H₁ H₂ : Type*} [AbelianHeap H₁] [AbelianHeap H₂] (y : H₂) :
     IsHeapHom (fun _ : H₁ ↦ y) := fun _ _ _ ↦ (AbelianHeap.heapOp_idem y).symm
@@ -272,35 +291,51 @@ variable {H₁ H₂ H₃ H₄ : Type*} [AbelianHeap H₁] [AbelianHeap H₂] [Ab
 /-- `FunLike` instance for bundled heap homomorphisms `HeapHom` $H_1$ $H_2$. -/
 instance instFunLike : FunLike (HeapHom H₁ H₂) H₁ H₂ where
   coe f := f.toFun; coe_injective f g h := by cases f; cases g; congr
+
 /-- Two heap homomorphisms are equal iff they agree pointwise. -/
 @[ext] theorem ext {f g : HeapHom H₁ H₂} (h : ∀ x : H₁, f x = g x) : f = g := DFunLike.ext f g h
+
 @[simp, grind =] theorem toFun_eq_coe (f : HeapHom H₁ H₂) : f.toFun = f := rfl
+
 @[simp, grind =] theorem coe_mk (f : H₁ → H₂) (hf) : ⇑(HeapHom.mk f hf) = f := rfl
+
 @[simp, grind =] theorem map_bracket (f : HeapHom H₁ H₂) (a b c : H₁) :
     f ⦃a, b, c⦄ = ⦃f a, f b, f c⦄ := f.map_bracket' a b c
+
 /-- Every `HeapHom` satisfies `IsHeapHom`. -/
 theorem isHeapHom (f : HeapHom H₁ H₂) : IsHeapHom f := f.map_bracket'
+
 variable (H₁) in
 /-- The identity homomorphism of an abelian heap $H_1$. -/
 @[expose] def id : HeapHom H₁ H₁ where toFun a := a; map_bracket' _ _ _ := rfl
+
 @[simp, grind =] theorem id_apply (a : H₁) : id H₁ a = a := rfl
+
 /-- Composition of heap homomorphisms $g : H_2 \to H_3$ and $f : H_1 \to H_2$. -/
 @[expose] def comp (g : HeapHom H₂ H₃) (f : HeapHom H₁ H₂) : HeapHom H₁ H₃ where
   toFun a := g (f a); map_bracket' a b c := by rw [f.map_bracket, g.map_bracket]
+
 @[simp, grind =] theorem comp_apply (g : HeapHom H₂ H₃) (f : HeapHom H₁ H₂) (a : H₁) :
     (g.comp f) a = g (f a) := rfl
+
 @[simp, grind =] theorem comp_id (f : HeapHom H₁ H₂) : f.comp (id H₁) = f := ext fun _ ↦ rfl
+
 @[simp, grind =] theorem id_comp (f : HeapHom H₁ H₂) : (id H₂).comp f = f := ext fun _ ↦ rfl
+
 /-- Associativity of composition of heap homomorphisms. -/
 theorem comp_assoc (h : HeapHom H₃ H₄) (g : HeapHom H₂ H₃) (f : HeapHom H₁ H₂) :
     (h.comp g).comp f = h.comp (g.comp f) := rfl
+
 variable (H₁) in
 /-- Constant heap homomorphism $H_1 \to H_2$ taking every element to $y \in H_2$. -/
 @[expose] def const (y : H₂) : HeapHom H₁ H₂ where
   toFun _ := y; map_bracket' _ _ _ := (AbelianHeap.heapOp_idem y).symm
+
 @[simp, grind =] theorem const_apply (y : H₂) (a : H₁) : const H₁ y a = y := rfl
+
 @[simp, grind =] theorem comp_const (g : HeapHom H₂ H₃) (y : H₂) :
     g.comp (const H₁ y) = const H₁ (g y) := rfl
+
 @[simp, grind =] theorem const_comp (y : H₃) (f : HeapHom H₁ H₂) :
     (const H₂ y).comp f = const H₁ y := rfl
 end HeapHom
@@ -308,6 +343,7 @@ end HeapHom
 /-- Bundle a map satisfying `IsHeapHom` into a `HeapHom`. -/
 @[expose] def IsHeapHom.toHeapHom {H₁ H₂ : Type*} [AbelianHeap H₁] [AbelianHeap H₂] {f : H₁ → H₂}
     (hf : IsHeapHom f) : HeapHom H₁ H₂ := ⟨f, hf⟩
+
 @[simp, grind =] theorem IsHeapHom.toHeapHom_apply {H₁ H₂ : Type*} [AbelianHeap H₁]
     [AbelianHeap H₂] {f : H₁ → H₂} (hf : IsHeapHom f) (x : H₁) : hf.toHeapHom x = f x := rfl
 
@@ -326,31 +362,45 @@ variable {H₁ H₂ H₃ H₄ : Type*} [AbelianHeap H₁] [AbelianHeap H₂] [Ab
 instance instEquivLike : EquivLike (HeapEquiv H₁ H₂) H₁ H₂ where
   coe e := e.toFun; inv e := e.invFun; left_inv e := e.left_inv; right_inv e := e.right_inv
   coe_injective' e₁ e₂ h₁ _ := by cases e₁; cases e₂; congr; exact Equiv.coe_fn_injective h₁
+
 /-- Two heap isomorphisms are equal iff they agree pointwise. -/
 @[ext] theorem ext {e₁ e₂ : HeapEquiv H₁ H₂} (h : ∀ x : H₁, e₁ x = e₂ x) : e₁ = e₂ :=
   DFunLike.ext e₁ e₂ h
+
 @[simp, grind =] theorem coe_toEquiv (e : HeapEquiv H₁ H₂) : ⇑e.toEquiv = e := rfl
+
 @[simp, grind =] theorem coe_toHeapHom (e : HeapEquiv H₁ H₂) : ⇑e.toHeapHom = e := rfl
+
 @[simp, grind =] theorem toFun_eq_coe (e : HeapEquiv H₁ H₂) : e.toFun = e := rfl
+
 @[simp, grind =] theorem map_bracket (e : HeapEquiv H₁ H₂) (a b c : H₁) :
     e ⦃a, b, c⦄ = ⦃e a, e b, e c⦄ := e.map_bracket' a b c
+
 /-- Every `HeapEquiv` satisfies `IsHeapHom`. -/
 theorem isHeapHom (e : HeapEquiv H₁ H₂) : IsHeapHom e := e.map_bracket'
+
 /-- Every `HeapEquiv` is bijective. -/
 protected theorem bijective (e : HeapEquiv H₁ H₂) : Function.Bijective e := EquivLike.bijective e
+
 /-- Every `HeapEquiv` is injective. -/
 protected theorem injective (e : HeapEquiv H₁ H₂) : Function.Injective e := EquivLike.injective e
+
 /-- Every `HeapEquiv` is surjective. -/
 protected theorem surjective (e : HeapEquiv H₁ H₂) : Function.Surjective e :=
   EquivLike.surjective e
+
 variable (H₁) in
 /-- Identity heap isomorphism on $H_1$. -/
 @[expose, refl] def refl : HeapEquiv H₁ H₁ where
   toEquiv := Equiv.refl H₁; map_bracket' _ _ _ := rfl
+
 /-- `HeapEquiv` $H_1$ $H_1$ is inhabited by `HeapEquiv.refl` $H_1$. -/
 instance instInhabited : Inhabited (HeapEquiv H₁ H₁) := ⟨refl H₁⟩
+
 @[simp, grind =] theorem refl_apply (a : H₁) : refl H₁ a = a := rfl
+
 @[simp] theorem toHeapHom_refl : (refl H₁).toHeapHom = HeapHom.id H₁ := rfl
+
 /-- Inverse of a heap isomorphism $e : H_1 \simeq H_2$. -/
 @[expose, symm] def symm (e : HeapEquiv H₁ H₂) : HeapEquiv H₂ H₁ where
   toEquiv := e.toEquiv.symm
@@ -359,41 +409,58 @@ instance instInhabited : Inhabited (HeapEquiv H₁ H₁) := ⟨refl H₁⟩
     have h2 : e ⦃e.toEquiv.symm a, e.toEquiv.symm b, e.toEquiv.symm c⦄ = ⦃a, b, c⦄ := by
       rw [e.map_bracket]; simp only [← coe_toEquiv, Equiv.apply_symm_apply]
     exact h1.trans h2.symm
+
 @[simp, grind =] theorem coe_toEquiv_symm (e : HeapEquiv H₁ H₂) : ⇑e.toEquiv.symm = e.symm := rfl
+
 @[simp, grind =] theorem apply_symm_apply (e : HeapEquiv H₁ H₂) (b : H₂) : e (e.symm b) = b :=
   e.toEquiv.apply_symm_apply b
+
 @[simp, grind =] theorem symm_apply_apply (e : HeapEquiv H₁ H₂) (a : H₁) : e.symm (e a) = a :=
   e.toEquiv.symm_apply_apply a
+
 @[simp, grind =] theorem symm_symm (e : HeapEquiv H₁ H₂) : e.symm.symm = e := ext fun _ ↦ rfl
+
 @[simp] theorem refl_symm : (refl H₁).symm = refl H₁ := rfl
+
 /-- Composition of heap isomorphisms $e_1 : H_1 \simeq H_2$ and $e_2 : H_2 \simeq H_3$. -/
 @[expose, trans] def trans (e₁ : HeapEquiv H₁ H₂) (e₂ : HeapEquiv H₂ H₃) : HeapEquiv H₁ H₃ where
   toEquiv := e₁.toEquiv.trans e₂.toEquiv
   map_bracket' a b c := by
     change e₂ (e₁ ⦃a, b, c⦄) = ⦃e₂ (e₁ a), e₂ (e₁ b), e₂ (e₁ c)⦄
     rw [e₁.map_bracket, e₂.map_bracket]
+
 @[simp, grind =] theorem trans_apply (e₁ : HeapEquiv H₁ H₂) (e₂ : HeapEquiv H₂ H₃) (a : H₁) :
     (e₁.trans e₂) a = e₂ (e₁ a) := rfl
+
 @[simp] theorem toHeapHom_trans (e₁ : HeapEquiv H₁ H₂) (e₂ : HeapEquiv H₂ H₃) :
     (e₁.trans e₂).toHeapHom = e₂.toHeapHom.comp e₁.toHeapHom := rfl
+
 @[simp, grind =] theorem trans_symm_apply (e₁ : HeapEquiv H₁ H₂) (e₂ : HeapEquiv H₂ H₃)
     (c : H₃) : (e₁.trans e₂).symm c = e₁.symm (e₂.symm c) := rfl
+
 @[simp, grind =] theorem trans_refl (e : HeapEquiv H₁ H₂) : e.trans (refl H₂) = e :=
   ext fun _ ↦ rfl
+
 @[simp, grind =] theorem refl_trans (e : HeapEquiv H₁ H₂) : (refl H₁).trans e = e :=
   ext fun _ ↦ rfl
+
 /-- Associativity of `HeapEquiv.trans`. -/
 theorem trans_assoc (e₁ : HeapEquiv H₁ H₂) (e₂ : HeapEquiv H₂ H₃) (e₃ : HeapEquiv H₃ H₄) :
     (e₁.trans e₂).trans e₃ = e₁.trans (e₂.trans e₃) := rfl
+
 @[simp, grind =] theorem symm_trans_self (e : HeapEquiv H₁ H₂) : e.symm.trans e = refl H₂ :=
   ext fun _ ↦ e.apply_symm_apply _
+
 @[simp, grind =] theorem self_trans_symm (e : HeapEquiv H₁ H₂) : e.trans e.symm = refl H₁ :=
   ext fun _ ↦ e.symm_apply_apply _
+
 /-- Promote a bijective heap homomorphism to a `HeapEquiv`. -/
 @[expose] noncomputable def ofBijective (f : HeapHom H₁ H₂) (hf : Function.Bijective f) :
     HeapEquiv H₁ H₂ where toEquiv := Equiv.ofBijective f hf; map_bracket' := f.map_bracket'
+
 @[simp, grind =] theorem ofBijective_apply (f : HeapHom H₁ H₂) (hf : Function.Bijective f)
     (a : H₁) : ofBijective f hf a = f a := rfl
+
 @[simp] theorem toHeapHom_ofBijective (f : HeapHom H₁ H₂) (hf : Function.Bijective f) :
     (ofBijective f hf).toHeapHom = f := rfl
 end HeapEquiv
@@ -405,11 +472,14 @@ namespace AddMonoidHom
     HeapHom (AdditiveHeap G₁) (AdditiveHeap G₂) where
   toFun x := AdditiveHeap.ofAdd (f x.val)
   map_bracket' a b c := AdditiveHeap.ext (by simp only [AdditiveHeap.val_bracket, map_add, map_sub])
+
 @[simp, grind =] theorem toHeapHom_apply {G₁ G₂ : Type*} [AddCommGroup G₁] [AddCommGroup G₂]
     (f : G₁ →+ G₂) (x : AdditiveHeap G₁) :
     toHeapHom f x = AdditiveHeap.ofAdd (f x.val) := rfl
+
 @[simp] theorem toHeapHom_id (G : Type*) [AddCommGroup G] :
     toHeapHom (_root_.AddMonoidHom.id G) = HeapHom.id (AdditiveHeap G) := rfl
+
 /-- `AddMonoidHom.toHeapHom` respects composition. -/
 theorem toHeapHom_comp {G₁ G₂ G₃ : Type*} [AddCommGroup G₁] [AddCommGroup G₂] [AddCommGroup G₃]
     (g : G₂ →+ G₃) (f : G₁ →+ G₂) :
@@ -425,20 +495,26 @@ namespace AddEquiv
   left_inv x := AdditiveHeap.ext (e.symm_apply_apply x.val)
   right_inv y := AdditiveHeap.ext (e.apply_symm_apply y.val)
   map_bracket' a b c := AdditiveHeap.ext (by simp only [AdditiveHeap.val_bracket, map_add, map_sub])
+
 @[simp, grind =] theorem toHeapEquiv_apply {G₁ G₂ : Type*} [AddCommGroup G₁] [AddCommGroup G₂]
     (e : G₁ ≃+ G₂) (x : AdditiveHeap G₁) :
     toHeapEquiv e x = AdditiveHeap.ofAdd (e x.val) := rfl
+
 @[grind =] theorem toHeapEquiv_symm_apply {G₁ G₂ : Type*} [AddCommGroup G₁] [AddCommGroup G₂]
     (e : G₁ ≃+ G₂) (y : AdditiveHeap G₂) :
     (toHeapEquiv e).symm y = AdditiveHeap.ofAdd (e.symm y.val) := rfl
+
 @[simp] theorem toHeapEquiv_refl (G : Type*) [AddCommGroup G] :
     toHeapEquiv (_root_.AddEquiv.refl G) = HeapEquiv.refl (AdditiveHeap G) := rfl
+
 @[simp] theorem toHeapEquiv_symm {G₁ G₂ : Type*} [AddCommGroup G₁] [AddCommGroup G₂]
     (e : G₁ ≃+ G₂) : (toHeapEquiv e).symm = toHeapEquiv e.symm := rfl
+
 /-- `AddEquiv.toHeapEquiv` preserves transitive composition. -/
 theorem toHeapEquiv_trans {G₁ G₂ G₃ : Type*} [AddCommGroup G₁] [AddCommGroup G₂]
     [AddCommGroup G₃] (e₁ : G₁ ≃+ G₂) (e₂ : G₂ ≃+ G₃) :
     toHeapEquiv (e₁.trans e₂) = (toHeapEquiv e₁).trans (toHeapEquiv e₂) := rfl
+
 @[simp] theorem toHeapEquiv_toHeapHom {G₁ G₂ : Type*} [AddCommGroup G₁] [AddCommGroup G₂]
     (e : G₁ ≃+ G₂) : (toHeapEquiv e).toHeapHom = AddMonoidHom.toHeapHom (e : G₁ →+ G₂) := rfl
 end AddEquiv
@@ -453,11 +529,14 @@ homomorphism `AbelianHeap.Retract` $e \to_+ \mathrm{AbelianHeap.Retract}\;(f(e))
   map_zero' := rfl
   map_add' x y := AbelianHeap.Retract.ext (by
     simp only [AbelianHeap.ofRetract_toRetract, AbelianHeap.ofRetract_add, f.map_bracket])
+
 @[simp, grind =] theorem toAddMonoidHom_apply (f : HeapHom H₁ H₂) (e : H₁)
     (x : AbelianHeap.Retract e) :
     f.toAddMonoidHom e x = AbelianHeap.toRetract (f e) (f (AbelianHeap.ofRetract e x)) := rfl
+
 @[simp] theorem toAddMonoidHom_id (e : H₁) :
     (HeapHom.id H₁).toAddMonoidHom e = _root_.AddMonoidHom.id (AbelianHeap.Retract e) := rfl
+
 /-- `HeapHom.toAddMonoidHom` respects composition of heap homomorphisms. -/
 theorem toAddMonoidHom_comp (g : HeapHom H₂ H₃) (f : HeapHom H₁ H₂) (e : H₁) :
     (g.comp f).toAddMonoidHom e = (g.toAddMonoidHom (f e)).comp (f.toAddMonoidHom e) := rfl
@@ -477,15 +556,19 @@ group isomorphism `AbelianHeap.Retract` $e \simeq_+ \mathrm{AbelianHeap.Retract}
     simp only [AbelianHeap.ofRetract_toRetract, φ.apply_symm_apply])
   map_add' x y := AbelianHeap.Retract.ext (by
     simp only [AbelianHeap.ofRetract_toRetract, AbelianHeap.ofRetract_add, φ.map_bracket])
+
 @[simp, grind =] theorem toAddEquiv_apply (φ : HeapEquiv H₁ H₂) (e : H₁)
     (x : AbelianHeap.Retract e) :
     φ.toAddEquiv e x = AbelianHeap.toRetract (φ e) (φ (AbelianHeap.ofRetract e x)) := rfl
+
 @[simp, grind =] theorem toAddEquiv_symm_apply (φ : HeapEquiv H₁ H₂) (e : H₁)
     (y : AbelianHeap.Retract (φ e)) :
     (φ.toAddEquiv e).symm y = AbelianHeap.toRetract e (φ.symm (AbelianHeap.ofRetract (φ e) y)) :=
   rfl
+
 @[simp] theorem toAddEquiv_refl (e : H₁) :
     (HeapEquiv.refl H₁).toAddEquiv e = _root_.AddEquiv.refl (AbelianHeap.Retract e) := rfl
+
 @[simp] theorem toAddEquiv_toAddMonoidHom (φ : HeapEquiv H₁ H₂) (e : H₁) :
     (φ.toAddEquiv e : AbelianHeap.Retract e →+ AbelianHeap.Retract (φ e)) =
       φ.toHeapHom.toAddMonoidHom e := rfl
@@ -508,8 +591,10 @@ namespace HeapHom
 /-- The unique heap homomorphism from any abelian heap $H$ to `PUnit` (`PUnit` is terminal). -/
 @[expose] def toPUnit (H : Type u) [AbelianHeap H] : HeapHom H _root_.PUnit.{v + 1} where
   toFun _ := _root_.PUnit.unit; map_bracket' _ _ _ := rfl
+
 @[simp, grind =] theorem toPUnit_apply (H : Type u) [AbelianHeap H] (x : H) :
     (toPUnit H : HeapHom H _root_.PUnit.{v + 1}) x = _root_.PUnit.unit := rfl
+
 /-- Uniqueness of the heap homomorphism $H \to \mathrm{PUnit}$. -/
 theorem toPUnit_unique {H : Type u} [AbelianHeap H] (f : HeapHom H _root_.PUnit.{v + 1}) :
     f = toPUnit H := ext fun _ ↦ Subsingleton.elim _ _
@@ -532,7 +617,9 @@ instance Prod.instAbelianHeap {H₁ H₂ : Type*} [AbelianHeap H₁] [AbelianHea
 namespace Prod
 variable {H₁ H₂ : Type*} [AbelianHeap H₁] [AbelianHeap H₂]
 @[simp, grind =] theorem fst_bracket (a b c : H₁ × H₂) : (⦃a, b, c⦄).1 = ⦃a.1, b.1, c.1⦄ := rfl
+
 @[simp, grind =] theorem snd_bracket (a b c : H₁ × H₂) : (⦃a, b, c⦄).2 = ⦃a.2, b.2, c.2⦄ := rfl
+
 @[simp, grind =] theorem mk_bracket_mk (a₁ b₁ c₁ : H₁) (a₂ b₂ c₂ : H₂) :
     ⦃(a₁, a₂), (b₁, b₂), (c₁, c₂)⦄ = (⦃a₁, b₁, c₁⦄, ⦃a₂, b₂, c₂⦄) := rfl
 end Prod
@@ -556,9 +643,12 @@ namespace HeapHom
 variable {H₁ H₂ : Type*} [AbelianHeap H₁] [AbelianHeap H₂]
 /-- First coordinate projection $H_1 \times H_2 \to H_1$ as a `HeapHom`. -/
 @[expose] def fst : HeapHom (H₁ × H₂) H₁ where toFun := _root_.Prod.fst; map_bracket' _ _ _ := rfl
+
 /-- Second coordinate projection $H_1 \times H_2 \to H_2$ as a `HeapHom`. -/
 @[expose] def snd : HeapHom (H₁ × H₂) H₂ where toFun := _root_.Prod.snd; map_bracket' _ _ _ := rfl
+
 @[simp, grind =] theorem fst_apply (p : H₁ × H₂) : (fst : HeapHom (H₁ × H₂) H₁) p = p.1 := rfl
+
 @[simp, grind =] theorem snd_apply (p : H₁ × H₂) : (snd : HeapHom (H₁ × H₂) H₂) p = p.2 := rfl
 end HeapHom
 
@@ -574,19 +664,27 @@ alternating ternary bracket $\llbracket 2n+1, 2m+1, 2p+1 \rrbracket = 2(n - m + 
 namespace OddInt
 /-- Construct the odd integer $2m + 1$ from $m \in \mathbb{Z}$. -/
 @[expose] def of (m : ℤ) : OddInt := ⟨2 * m + 1, ⟨m, rfl⟩⟩
+
 @[simp, grind =] theorem val_of (m : ℤ) : (of m).val = 2 * m + 1 := rfl
+
 /-- The distinguished odd integer $1 \in 2\mathbb{Z} + 1$. -/
 @[expose] def one : OddInt := ⟨1, ⟨0, rfl⟩⟩
+
 @[simp, grind =] theorem val_one : one.val = 1 := rfl
+
 @[simp] theorem of_zero : of 0 = one := OddInt.ext (by decide)
+
 /-- `OddInt` is inhabited by `OddInt.one`. -/
 instance instInhabited : Inhabited OddInt := ⟨one⟩
+
 /-- `OddInt` has decidable equality inherited from $\mathbb{Z}$. -/
 instance instDecidableEq : DecidableEq OddInt :=
   fun a b ↦ decidable_of_iff (a.val = b.val) ⟨OddInt.ext, congrArg val⟩
+
 /-- `OddInt` is nontrivial (for instance, $1 \ne 3$). -/
 @[expose] instance instNontrivial : Nontrivial OddInt :=
   ⟨⟨one, of 1, fun h ↦ by have hv := congrArg val h; revert hv; decide⟩⟩
+
 /-- Abelian heap structure on `AbelianHeap.OddInt` with
 $\llbracket a, b, c \rrbracket = a - b + c$. -/
 instance instAbelianHeap : AbelianHeap OddInt where
@@ -597,18 +695,24 @@ instance instAbelianHeap : AbelianHeap OddInt where
   heapOp_self_left a b := OddInt.ext (by dsimp; abel)
   heapOp_self_right a b := OddInt.ext (by dsimp; abel)
   heapOp_comm a b c := OddInt.ext (by dsimp; abel)
+
 @[simp, grind =] theorem val_bracket (a b c : OddInt) :
     (⦃a, b, c⦄).val = a.val - b.val + c.val := rfl
+
 @[simp, grind =] theorem of_bracket (n m p : ℤ) : ⦃of n, of m, of p⦄ = of (n - m + p) :=
   OddInt.ext (by simp only [val_bracket, val_of]; omega)
+
 /-- Canonical heap embedding `OddInt` $\hookrightarrow \mathrm{AdditiveHeap}\;\mathbb{Z}$. -/
 @[expose] def toAdditiveHeap : HeapHom OddInt (AdditiveHeap ℤ) where
   toFun x := AdditiveHeap.ofAdd x.val; map_bracket' _ _ _ := AdditiveHeap.ext rfl
+
 @[simp, grind =] theorem toAdditiveHeap_apply (x : OddInt) :
     toAdditiveHeap x = AdditiveHeap.ofAdd x.val := rfl
+
 /-- `OddInt.toAdditiveHeap` is injective. -/
 theorem toAdditiveHeap_injective : Function.Injective toAdditiveHeap :=
   fun _ _ h ↦ OddInt.ext (congrArg AdditiveHeap.val h)
+
 /-- Canonical additive group isomorphism `AbelianHeap.Retract` `OddInt.one` $\simeq_+ \mathbb{Z}$,
 sending $2m + 1 \mapsto m$. -/
 @[expose] def retractOneAddEquiv : Retract one ≃+ ℤ where
@@ -622,11 +726,14 @@ sending $2m + 1 \mapsto m$. -/
     rcases (ofRetract one x).odd with ⟨n, hn⟩
     rcases (ofRetract one y).odd with ⟨p, hp⟩
     omega
+
 @[simp, grind =] theorem retractOneAddEquiv_apply (x : Retract one) :
     retractOneAddEquiv x = ((ofRetract one x).val - 1) / 2 := rfl
+
 /-- `OddInt.retractOneAddEquiv` maps $2m + 1$ to $m$. -/
 @[grind =] theorem retractOneAddEquiv_of (m : ℤ) :
     retractOneAddEquiv (toRetract one (of m)) = m := by dsimp; omega
+
 @[simp, grind =] theorem retractOneAddEquiv_symm_apply (m : ℤ) :
     retractOneAddEquiv.symm m = toRetract one (of m) := rfl
 end OddInt
@@ -659,16 +766,22 @@ variable {H H₁ H₂ : Type*} [AbelianHeap H] [AbelianHeap H₁] [AbelianHeap H
 /-- `SetLike` coercion identifying a `Subheap` $H$ with its underlying `Set` $H$. -/
 instance instSetLike : SetLike (Subheap H) H where
   coe S := S.carrier; coe_injective S₁ S₂ h := by cases S₁; cases S₂; congr
+
 /-- Partial order on `Subheap` $H$ by set inclusion. -/
 instance instPartialOrder : PartialOrder (Subheap H) := .ofSetLike (Subheap H)
+
 @[simp, grind =] theorem mem_carrier {S : Subheap H} {x : H} : x ∈ S.carrier ↔ x ∈ S := Iff.rfl
+
 @[simp, grind =] theorem mem_mk {s : Set H} {h} {x : H} :
     x ∈ (⟨s, h⟩ : Subheap H) ↔ x ∈ s := Iff.rfl
+
 /-- Two subheaps are equal iff they contain the same elements. -/
 @[ext] theorem ext {S₁ S₂ : Subheap H} (h : ∀ x : H, x ∈ S₁ ↔ x ∈ S₂) : S₁ = S₂ := SetLike.ext h
+
 /-- Closure of a subheap under the ternary heap bracket. -/
 theorem bracket_mem (S : Subheap H) {a b c : H} (ha : a ∈ S) (hb : b ∈ S) (hc : c ∈ S) :
     ⦃a, b, c⦄ ∈ S := S.bracket_mem' ha hb hc
+
 /-- Canonical abelian heap instance on the carrier subtype `↥S` of a subheap $S$. -/
 instance instAbelianHeap (S : Subheap H) : AbelianHeap S where
   heapOp a b c := ⟨⦃a.1, b.1, c.1⦄, S.bracket_mem a.2 b.2 c.2⟩
@@ -676,23 +789,31 @@ instance instAbelianHeap (S : Subheap H) : AbelianHeap S where
   heapOp_self_left a b := Subtype.ext (AbelianHeap.heapOp_self_left a.1 b.1)
   heapOp_self_right a b := Subtype.ext (AbelianHeap.heapOp_self_right a.1 b.1)
   heapOp_comm a b c := Subtype.ext (AbelianHeap.heapOp_comm a.1 b.1 c.1)
+
 @[simp, grind =] theorem coe_bracket (S : Subheap H) (a b c : S) :
     ((⦃a, b, c⦄ : S) : H) = ⦃(a : H), (b : H), (c : H)⦄ := rfl
+
 /-- Canonical inclusion heap homomorphism $S \hookrightarrow H$. -/
 @[expose] def subtype (S : Subheap H) : HeapHom S H where
   toFun := Subtype.val; map_bracket' _ _ _ := rfl
+
 @[simp, grind =] theorem subtype_apply (S : Subheap H) (x : S) : S.subtype x = x.1 := rfl
+
 /-- Top subheap $\top = \mathrm{Set.univ}$. -/
 instance instTop : Top (Subheap H) where top := ⟨Set.univ, fun _ _ _ ↦ trivial⟩
+
 /-- Bottom (empty) subheap $\bot = \emptyset$. -/
 instance instBot : Bot (Subheap H) where bot := ⟨∅, fun ha _ _ ↦ False.elim ha⟩
+
 /-- `Subheap` $H$ is inhabited by $\bot$. -/
 instance instInhabited : Inhabited (Subheap H) := ⟨⊥⟩
+
 /-- Binary intersection $S_1 \sqcap S_2$ of subheaps. -/
 instance instMin : Min (Subheap H) where
   min S₁ S₂ :=
     ⟨(S₁ : Set H) ∩ S₂,
       fun ha hb hc ↦ ⟨S₁.bracket_mem ha.1 hb.1 hc.1, S₂.bracket_mem ha.2 hb.2 hc.2⟩⟩
+
 /-- Arbitrary intersection `sInf` of a family of subheaps. -/
 instance instInfSet : InfSet (Subheap H) where
   sInf 𝒜 :=
@@ -700,20 +821,30 @@ instance instInfSet : InfSet (Subheap H) where
       fun ha hb hc ↦ Set.mem_iInter₂.2 fun S hS ↦
         S.bracket_mem (Set.mem_iInter₂.1 ha S hS) (Set.mem_iInter₂.1 hb S hS)
           (Set.mem_iInter₂.1 hc S hS)⟩
+
 @[simp] theorem mem_top (x : H) : x ∈ (⊤ : Subheap H) := trivial
+
 @[simp] theorem coe_top : ((⊤ : Subheap H) : Set H) = Set.univ := rfl
+
 @[simp] theorem notMem_bot (x : H) : x ∉ (⊥ : Subheap H) := id
+
 @[simp] theorem coe_bot : ((⊥ : Subheap H) : Set H) = ∅ := rfl
+
 @[simp, grind =] theorem mem_inf {S₁ S₂ : Subheap H} {x : H} :
     x ∈ S₁ ⊓ S₂ ↔ x ∈ S₁ ∧ x ∈ S₂ := Iff.rfl
+
 @[simp] theorem coe_inf (S₁ S₂ : Subheap H) :
     ((S₁ ⊓ S₂ : Subheap H) : Set H) = (S₁ : Set H) ∩ S₂ := rfl
+
 @[simp, grind =] theorem mem_sInf {𝒜 : Set (Subheap H)} {x : H} :
     x ∈ sInf 𝒜 ↔ ∀ S ∈ 𝒜, x ∈ S := Set.mem_iInter₂
+
 @[simp] theorem coe_sInf (𝒜 : Set (Subheap H)) :
     ((sInf 𝒜 : Subheap H) : Set H) = ⋂ S ∈ 𝒜, (S : Set H) := rfl
+
 @[simp, grind =] theorem mem_iInf {ι : Sort*} {S : ι → Subheap H} {x : H} :
     x ∈ ⨅ i, S i ↔ ∀ i, x ∈ S i := by simp only [iInf, mem_sInf, Set.forall_mem_range]
+
 /-- Complete lattice structure on `Subheap` $H$ ordered by inclusion. -/
 instance instCompleteLattice : CompleteLattice (Subheap H) :=
   { completeLatticeOfInf (Subheap H) fun _ ↦
@@ -722,43 +853,59 @@ instance instCompleteLattice : CompleteLattice (Subheap H) :=
     top := ⊤, le_top := fun _ _ _ ↦ trivial, inf := (· ⊓ ·), sInf := InfSet.sInf,
     le_inf := fun _ _ _ h₁ h₂ _ hx ↦ ⟨h₁ hx, h₂ hx⟩,
     inf_le_left := fun _ _ _ ↦ And.left, inf_le_right := fun _ _ _ ↦ And.right }
+
 /-- Smallest subheap of $H$ containing a subset $s \subseteq H$. -/
 @[expose] def closure (s : Set H) : Subheap H := sInf {S : Subheap H | s ⊆ S}
+
 /-- Definitional unfolding of `Subheap.closure`. -/
 theorem closure_def (s : Set H) : closure s = sInf {S : Subheap H | s ⊆ S} := rfl
+
 /-- Membership in `Subheap.closure` $s$ via quantification over subheaps containing $s$. -/
 theorem mem_closure_iff {s : Set H} {x : H} :
     x ∈ closure s ↔ ∀ S : Subheap H, s ⊆ S → x ∈ S := mem_sInf
+
 @[simp] theorem subset_closure {s : Set H} : s ⊆ (closure s : Set H) :=
   fun _ hx ↦ mem_closure_iff.2 fun _ hS ↦ hS hx
+
 @[simp, grind =] theorem closure_le {s : Set H} {S : Subheap H} :
     closure s ≤ S ↔ s ⊆ S := ⟨Set.Subset.trans subset_closure, fun h ↦ sInf_le h⟩
+
 /-- Monotonicity of `Subheap.closure`. -/
 @[gcongr] theorem closure_mono {s t : Set H} (h : s ⊆ t) : closure s ≤ closure t :=
   closure_le.2 (h.trans subset_closure)
+
 variable (H) in
 /-- Galois insertion between `Subheap.closure` and coercion `Subheap` $H \to \mathrm{Set}\;H$. -/
 @[expose] def gi : GaloisInsertion (@closure H _) SetLike.coe :=
   ⟨fun s _ ↦ closure s, fun _ _ ↦ closure_le, fun _ ↦ subset_closure, fun _ _ ↦ rfl⟩
+
 @[simp] theorem closure_eq (S : Subheap H) : closure (S : Set H) = S := (gi H).l_u_eq S
+
 @[simp] theorem closure_empty : closure (∅ : Set H) = ⊥ := (gi H).gc.l_bot
+
 @[simp] theorem closure_univ : closure (Set.univ : Set H) = ⊤ := eq_top_iff.2 subset_closure
+
 /-- Preimage of a subheap along a heap homomorphism $f : H_1 \to H_2$. -/
 @[expose] def comap (f : HeapHom H₁ H₂) (S : Subheap H₂) : Subheap H₁ where
   carrier := f ⁻¹' S
   bracket_mem' ha hb hc := by rw [Set.mem_preimage, f.map_bracket]; exact S.bracket_mem ha hb hc
+
 @[simp, grind =] theorem mem_comap {f : HeapHom H₁ H₂} {S : Subheap H₂} {x : H₁} :
     x ∈ S.comap f ↔ f x ∈ S := Iff.rfl
+
 @[simp] theorem coe_comap (f : HeapHom H₁ H₂) (S : Subheap H₂) :
     ((S.comap f : Subheap H₁) : Set H₁) = f ⁻¹' S := rfl
+
 /-- Image of a subheap along a heap homomorphism $f : H_1 \to H_2$. -/
 @[expose] def map (f : HeapHom H₁ H₂) (S : Subheap H₁) : Subheap H₂ where
   carrier := f '' S
   bracket_mem' := by
     rintro _ _ _ ⟨a, ha, rfl⟩ ⟨b, hb, rfl⟩ ⟨c, hc, rfl⟩
     exact ⟨⦃a, b, c⦄, S.bracket_mem ha hb hc, f.map_bracket a b c⟩
+
 @[simp, grind =] theorem mem_map {f : HeapHom H₁ H₂} {S : Subheap H₁} {y : H₂} :
     y ∈ S.map f ↔ ∃ x ∈ S, f x = y := Iff.rfl
+
 @[simp] theorem coe_map (f : HeapHom H₁ H₂) (S : Subheap H₁) :
     ((S.map f : Subheap H₂) : Set H₂) = f '' S := rfl
 end Subheap
@@ -770,27 +917,35 @@ variable {H₁ H₂ : Type*} [AbelianHeap H₁] [AbelianHeap H₂]
   carrier := Set.range f
   bracket_mem' := by
     rintro _ _ _ ⟨a, rfl⟩ ⟨b, rfl⟩ ⟨c, rfl⟩; exact ⟨⦃a, b, c⦄, f.map_bracket a b c⟩
+
 @[simp, grind =] theorem mem_range {f : HeapHom H₁ H₂} {y : H₂} :
     y ∈ f.range ↔ ∃ x : H₁, f x = y := Iff.rfl
+
 @[simp] theorem coe_range (f : HeapHom H₁ H₂) : (f.range : Set H₂) = Set.range f := rfl
+
 /-- The **graph subheap** of a heap homomorphism $f : H_1 \to H_2$ inside the product abelian
 heap $H_2 \times H_1$, consisting of pairs $(f(x), x)$ for $x \in H_1$. -/
 @[expose] def graph (f : HeapHom H₁ H₂) : Subheap (H₂ × H₁) where
   carrier := {p : H₂ × H₁ | p.1 = f p.2}
   bracket_mem' {a b c} ha hb hc := by
     change ⦃a.1, b.1, c.1⦄ = f ⦃a.2, b.2, c.2⦄; rw [f.map_bracket, ha, hb, hc]
+
 @[simp, grind =] theorem mem_graph {f : HeapHom H₁ H₂} {p : H₂ × H₁} :
     p ∈ f.graph ↔ p.1 = f p.2 := Iff.rfl
+
 /-- Every pair $(f(x), x)$ belongs to `HeapHom.graph` $f$. -/
 theorem apply_pair_mem_graph (f : HeapHom H₁ H₂) (x : H₁) : (f x, x) ∈ f.graph := rfl
+
 /-- Canonical heap isomorphism between the graph subheap `f.graph` $\le H_2 \times H_1$ and the
 domain abelian heap $H_1$. -/
 @[expose] def graphEquiv (f : HeapHom H₁ H₂) : HeapEquiv f.graph H₁ where
   toFun p := p.1.2; invFun x := ⟨(f x, x), rfl⟩
   left_inv p := Subtype.ext (_root_.Prod.ext p.2.symm rfl)
   right_inv _ := rfl; map_bracket' _ _ _ := rfl
+
 @[simp, grind =] theorem graphEquiv_apply (f : HeapHom H₁ H₂) (p : f.graph) :
     f.graphEquiv p = p.1.2 := rfl
+
 @[simp, grind =] theorem graphEquiv_symm_apply (f : HeapHom H₁ H₂) (x : H₁) :
     f.graphEquiv.symm x = ⟨(f x, x), rfl⟩ := rfl
 end HeapHom

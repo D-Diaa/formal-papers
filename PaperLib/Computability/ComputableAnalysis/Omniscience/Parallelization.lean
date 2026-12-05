@@ -155,16 +155,20 @@ noncomputable def lpoProblem : Problem (ℕ → ℕ) Bool where
 /-- Definitional equality for `lpoProblem`. -/
 theorem lpoProblem_def : lpoProblem = ⟨Representation.idBaire, Representation.bool,
     ⟨fun p ↦ by classical exact {decide (∃ n : ℕ, p n ≠ 0)}⟩⟩ := by rfl
+
 /-- The input representation of `lpoProblem` is the identity Baire representation. -/
 @[simp, grind =] theorem lpoProblem_ρX : lpoProblem.ρX = Representation.idBaire := by rfl
+
 /-- The output representation of `lpoProblem` is `Representation.bool`. -/
 @[simp, grind =] theorem lpoProblem_ρY : lpoProblem.ρY = Representation.bool := by rfl
+
 /-- A Boolean `b` is a valid `lpoProblem` output on `p` iff `b = true` coincides with the existence
 of a nonzero coordinate of `p`. -/
 @[simp, grind =] theorem mem_lpoProblem_toMultifunction_iff {p : ℕ → ℕ} {b : Bool} :
     b ∈ lpoProblem.toMultifunction p ↔ (b = true ↔ ∃ n : ℕ, p n ≠ 0) := by
   classical rw [lpoProblem_def]; simp only [Set.mem_singleton_iff]
   cases b <;> simp
+
 /-- `lpoProblem` is total on Baire space. -/
 theorem lpoProblem_dom : lpoProblem.dom = Set.univ := by
   ext p; rw [Problem.dom_eq, Multifunction.mem_dom_iff]; simp only [Set.mem_univ, iff_true]
@@ -177,6 +181,7 @@ def IsAtMostOneNonzero (p : ℕ → ℕ) : Prop := {n : ℕ | p n ≠ 0}.encard 
 /-- Definitional equality for `IsAtMostOneNonzero`. -/
 theorem isAtMostOneNonzero_def (p : ℕ → ℕ) :
     IsAtMostOneNonzero p = ({n : ℕ | p n ≠ 0}.encard ≤ 1) := by rfl
+
 /-- A stream satisfies `IsAtMostOneNonzero` iff any two nonzero coordinates have the same index. -/
 @[simp, grind =] theorem isAtMostOneNonzero_iff {p : ℕ → ℕ} :
     IsAtMostOneNonzero p ↔ ∀ ⦃m n : ℕ⦄, p m ≠ 0 → p n ≠ 0 → m = n := by
@@ -205,24 +210,30 @@ def llpoProblem : Problem (ℕ → ℕ) Bool where
 theorem llpoProblem_def : llpoProblem = ⟨Representation.idBaire, Representation.bool,
     ⟨fun p ↦ {b : Bool | IsAtMostOneNonzero p ∧
       (if b then ∀ k : ℕ, p (2 * k + 1) = 0 else ∀ k : ℕ, p (2 * k) = 0)}⟩⟩ := by rfl
+
 /-- The input representation of `llpoProblem` is the identity Baire representation. -/
 @[simp, grind =] theorem llpoProblem_ρX : llpoProblem.ρX = Representation.idBaire := by rfl
+
 /-- The output representation of `llpoProblem` is `Representation.bool`. -/
 @[simp, grind =] theorem llpoProblem_ρY : llpoProblem.ρY = Representation.bool := by rfl
+
 /-- `false` is a valid `llpoProblem` output on `p` iff `p` has at most one nonzero entry and
 vanishes at all even indices. -/
 @[simp, grind =] theorem false_mem_llpoProblem_toMultifunction_iff {p : ℕ → ℕ} :
     false ∈ llpoProblem.toMultifunction p ↔ IsAtMostOneNonzero p ∧ ∀ k : ℕ, p (2 * k) = 0 := by
   simp [llpoProblem_def]
+
 /-- `true` is a valid `llpoProblem` output on `p` iff `p` has at most one nonzero entry and
 vanishes at all odd indices. -/
 @[simp, grind =] theorem true_mem_llpoProblem_toMultifunction_iff {p : ℕ → ℕ} :
     true ∈ llpoProblem.toMultifunction p ↔ IsAtMostOneNonzero p ∧ ∀ k : ℕ, p (2 * k + 1) = 0 := by
   simp [llpoProblem_def]
+
 /-- On the all-zero stream, both `false` and `true` are valid outputs of `llpoProblem`. -/
 @[simp] theorem llpoProblem_toMultifunction_zero :
     llpoProblem.toMultifunction (fun _ ↦ 0) = {false, true} := by
   ext b; cases b <;> simp
+
 /-- The domain of `llpoProblem` is the set of streams with at most one nonzero coordinate. -/
 theorem llpoProblem_dom : llpoProblem.dom = {p : ℕ → ℕ | IsAtMostOneNonzero p} := by
   ext p; rw [Problem.dom_eq, Multifunction.mem_dom_iff]
@@ -243,6 +254,7 @@ def treeOfCantor (c : ℕ → Bool) : Set (List Bool) :=
 /-- Definitional equality for `treeOfCantor`. -/
 theorem treeOfCantor_def (c : ℕ → Bool) :
     treeOfCantor c = {w : List Bool | c (binaryWordEquiv.symm w) = true} := by rfl
+
 /-- A finite binary word `w` belongs to `treeOfCantor c` iff `c` takes the value `true` at the
 dyadic code `binaryWordEquiv.symm w`. -/
 @[simp, grind =] theorem mem_treeOfCantor_iff {c : ℕ → Bool} {w : List Bool} :
@@ -265,10 +277,13 @@ theorem wklProblem_def : wklProblem = ⟨Representation.cantor, Representation.c
     classical
     exact if IsBinaryTree (treeOfCantor c) ∧ (treeOfCantor c).Infinite
       then infinitePaths (treeOfCantor c) else ∅⟩⟩ := by rfl
+
 /-- The input representation of `wklProblem` is `Representation.cantor`. -/
 @[simp, grind =] theorem wklProblem_ρX : wklProblem.ρX = Representation.cantor := by rfl
+
 /-- The output representation of `wklProblem` is `Representation.cantor`. -/
 @[simp, grind =] theorem wklProblem_ρY : wklProblem.ρY = Representation.cantor := by rfl
+
 /-- An infinite binary sequence `X` is a valid `wklProblem` output on `c` iff `treeOfCantor c` is
 an infinite binary tree and `X` is an infinite path through it. -/
 @[simp, grind =] theorem mem_wklProblem_toMultifunction_iff {c X : ℕ → Bool} :
@@ -278,6 +293,7 @@ an infinite binary tree and `X` is an infinite path through it. -/
   classical rw [wklProblem_def]; dsimp only; split_ifs with h
   · exact ⟨fun hX ↦ ⟨h.1, h.2, hX⟩, fun ⟨_, _, hX⟩ ↦ hX⟩
   · exact ⟨fun hX ↦ False.elim hX, fun ⟨h1, h2, _⟩ ↦ False.elim (h ⟨h1, h2⟩)⟩
+
 /-- The domain of `wklProblem` consists of all Cantor codes of infinite binary trees. -/
 theorem wklProblem_dom :
     wklProblem.dom =
@@ -299,11 +315,14 @@ def limProblem : Problem (ℕ → ℕ → ℕ) (ℕ → ℕ) where
 /-- Definitional equality for `limProblem`. -/
 theorem limProblem_def : limProblem = ⟨Representation.idBaire.seqRep, Representation.idBaire,
     ⟨fun ps ↦ {q : ℕ → ℕ | Filter.Tendsto ps Filter.atTop (𝓝 q)}⟩⟩ := by rfl
+
 /-- The input representation of `limProblem` is `Representation.idBaire.seqRep`. -/
 @[simp, grind =] theorem limProblem_ρX :
     limProblem.ρX = Representation.idBaire.seqRep := by rfl
+
 /-- The output representation of `limProblem` is `Representation.idBaire`. -/
 @[simp, grind =] theorem limProblem_ρY : limProblem.ρY = Representation.idBaire := by rfl
+
 /-- A stream `q` is a valid `limProblem` output on `ps` iff `ps` converges to `q` in Baire
 space. -/
 @[simp, grind =] theorem mem_limProblem_toMultifunction_iff {ps : ℕ → ℕ → ℕ} {q : ℕ → ℕ} :
@@ -315,6 +334,7 @@ theorem mem_limProblem_toMultifunction_iff_forall_exists {ps : ℕ → ℕ → �
     q ∈ limProblem.toMultifunction ps ↔ ∀ n : ℕ, ∃ N : ℕ, ∀ k ≥ N, ps k n = q n := by
   rw [mem_limProblem_toMultifunction_iff, tendsto_pi_nhds]
   exact forall_congr' fun _ ↦ by rw [nhds_discrete, Filter.tendsto_pure, Filter.eventually_atTop]
+
 /-- The domain of `limProblem` consists of all convergent sequences of Baire-space streams. -/
 theorem limProblem_dom :
     limProblem.dom = {ps : ℕ → ℕ → ℕ | ∃ q : ℕ → ℕ, Filter.Tendsto ps Filter.atTop (𝓝 q)} := by
@@ -329,18 +349,22 @@ section ParallelizeLlpoWkl
 private def llpoTreeBound (i : ℕ) : ℕ :=
   let L := (binaryWordEquiv i).length
   Nat.pair L (2 * L + 1) + 1
+
 private def llpoTreeCell (w : List ℕ) (τ : List Bool) (k m : ℕ) : Bool :=
   match τ[k]? with
   | some false => decide (w[Nat.pair k (2 * m)]? = some 0)
   | some true => decide (w[Nat.pair k (2 * m + 1)]? = some 0)
   | none => true
+
 private def llpoTreeVal (w : List ℕ) (i : ℕ) : ℕ :=
   let τ := binaryWordEquiv i
   ((List.range τ.length).all fun k ↦
     (List.range τ.length).all fun m ↦ llpoTreeCell w τ k m).toNat
+
 private lemma primrec_llpoTreeBound : Primrec llpoTreeBound := by
   have hL := Primrec.list_length.comp primrec_binaryWordEquiv
   exact Primrec.succ.comp (Primrec₂.natPair.comp hL (Primrec.nat_double_succ.comp hL))
+
 private lemma primrec_llpoTreeVal : Primrec₂ llpoTreeVal := by
   have hL : Primrec fun wi : List ℕ × ℕ ↦ (binaryWordEquiv wi.2).length :=
     Primrec.list_length.comp (primrec_binaryWordEquiv.comp Primrec.snd)
@@ -364,6 +388,7 @@ private lemma primrec_llpoTreeVal : Primrec₂ llpoTreeVal := by
   have hinner := primrec_list_all (α := (List ℕ × ℕ) × ℕ)
     (Primrec.list_range.comp (hL.comp Primrec.fst)) hcell.to₂
   exact (primrec_bool_toNat.comp (primrec_list_all (Primrec.list_range.comp hL) hinner.to₂)).to₂
+
 private lemma llpoTreeVal_prefixWord_eq (p : ℕ → ℕ) (i : ℕ) :
     llpoTreeVal (prefixWord p (llpoTreeBound i)) i =
       (decide (∀ (k : ℕ) (hk : k < (binaryWordEquiv i).length) (m : ℕ),
@@ -458,14 +483,17 @@ theorem strongWeihrauchReducible_parallelize_llpo_wkl :
 
 private def hasExtAtDepth (w : List ℕ) (σ : List Bool) (b : Bool) (d : ℕ) : Bool :=
   (allBinaryWords d).any fun u ↦ decide (w[binaryWordEquiv.symm (σ ++ [b] ++ u)]? = some 1)
+
 private def wklToLlpoBound (idx : ℕ) : ℕ :=
   powTwo ((binaryWordEquiv idx.unpair.1).length + idx.unpair.2.div2 + 2)
+
 private def wklToLlpoVal (w : List ℕ) (idx : ℕ) : ℕ :=
   let σ := binaryWordEquiv idx.unpair.1
   let d := idx.unpair.2.div2
   (((List.range d).all fun j ↦ hasExtAtDepth w σ false j && hasExtAtDepth w σ true j) &&
     (bif idx.unpair.2.bodd then hasExtAtDepth w σ false d && !hasExtAtDepth w σ true d
      else !hasExtAtDepth w σ false d)).toNat
+
 private lemma primrec_hasExtAtDepth :
     Primrec fun p : ((List ℕ × List Bool) × Bool) × ℕ ↦
       hasExtAtDepth p.1.1.1 p.1.1.2 p.1.2 p.2 := by
@@ -479,10 +507,12 @@ private lemma primrec_hasExtAtDepth :
     (Primrec.list_append.comp (Primrec.list_concat.comp hσ hb) Primrec.snd)
   exact primrec_list_any (primrec_allBinaryWords.comp Primrec.snd)
     (Primrec.eq.decide.comp (Primrec.list_getElem?.comp hw hcode) (Primrec.const (some 1))).to₂
+
 private lemma primrec_wklToLlpoBound : Primrec wklToLlpoBound :=
   primrec_powTwo.comp (Primrec.succ.comp (Primrec.succ.comp (Primrec.nat_add.comp
     (Primrec.list_length.comp (primrec_binaryWordEquiv.comp (Primrec.fst.comp Primrec.unpair)))
     (Primrec.nat_div2.comp (Primrec.snd.comp Primrec.unpair)))))
+
 private lemma primrec_wklToLlpoVal : Primrec₂ wklToLlpoVal := by
   have hσ : Primrec fun p : List ℕ × ℕ ↦ binaryWordEquiv p.2.unpair.1 :=
     primrec_binaryWordEquiv.comp (Primrec.fst.comp (Primrec.unpair.comp Primrec.snd))
@@ -502,8 +532,10 @@ private lemma primrec_wklToLlpoVal : Primrec₂ wklToLlpoVal := by
   have hcond := Primrec.cond hb
     (Primrec.and.comp hcurF (Primrec.not.comp hcurT)) (Primrec.not.comp hcurF)
   exact ((primrec_bool_toNat.comp (Primrec.and.comp hprev hcond)).of_eq fun _ ↦ rfl).to₂
+
 private def treeExtBool (c : ℕ → Bool) (b : Bool) (k d : ℕ) : Bool :=
   (allBinaryWords d).any fun u ↦ c (binaryWordEquiv.symm (binaryWordEquiv k ++ [b] ++ u))
+
 private lemma hasExtAtDepth_prefixWord_eq {p : ℕ → ℕ} {c : ℕ → Bool}
     (hc : c = fun i ↦ decide (p i = 1)) (k : ℕ) (b : Bool) (d N : ℕ)
     (hN : powTwo ((binaryWordEquiv k).length + d + 2) ≤ N) :
@@ -518,13 +550,17 @@ private lemma hasExtAtDepth_prefixWord_eq {p : ℕ → ℕ} {c : ℕ → Bool}
   have hlt_pw : binaryWordEquiv.symm (binaryWordEquiv k ++ [b] ++ u) <
       (prefixWord p N).length := by rwa [length_prefixWord]
   rw [List.getElem?_eq_getElem hlt_pw, getElem_prefixWord, hc]; simp
+
 private def pathPrefixStep (u : List ℕ) : List Bool → Option (List Bool) :=
   fun acc ↦ (u[Nat.pair (binaryWordEquiv.symm acc) 0]?).map fun v ↦ acc ++ [decide (v = 1)]
+
 private def pathPrefixWord (u : List ℕ) : ℕ → Option (List Bool)
   | 0 => some []
   | n + 1 => (pathPrefixWord u n).bind (pathPrefixStep u)
+
 private def wklPostStep (u : List ℕ) (n : ℕ) : Option ℕ :=
   (pathPrefixWord u n).bind fun acc ↦ u[Nat.pair (binaryWordEquiv.symm acc) 0]?
+
 private lemma primrec_wklPostStep : Primrec₂ wklPostStep := by
   have hidx : Primrec fun p : List ℕ × List Bool ↦ Nat.pair (binaryWordEquiv.symm p.2) 0 :=
     Primrec₂.natPair.comp (primrec_binaryWordEquiv_symm.comp Primrec.snd) (Primrec.const 0)
@@ -543,6 +579,7 @@ private lemma primrec_wklPostStep : Primrec₂ wklPostStep := by
     Primrec₂.natPair.comp (primrec_binaryWordEquiv_symm.comp Primrec.snd) (Primrec.const 0)
   exact (Primrec.option_bind hpath
     (Primrec.list_getElem?.comp (Primrec.fst.comp Primrec.fst) hidx2).to₂).to₂
+
 private lemma pathPrefixWord_mono {u v : List ℕ} (huv : u <+: v) :
     ∀ {n : ℕ} {acc : List Bool}, pathPrefixWord u n = some acc → pathPrefixWord v n = some acc
   | 0, _, h => h
@@ -553,14 +590,17 @@ private lemma pathPrefixWord_mono {u v : List ℕ} (huv : u <+: v) :
     dsimp only [Option.bind, pathPrefixStep] at hstep ⊢
     obtain ⟨_, hval, rfl⟩ := Option.map_eq_some_iff.mp hstep
     exact Option.map_eq_some_iff.mpr ⟨_, IsPrefixMonotone.id.getElem?_eq_some huv hval, rfl⟩
+
 private lemma isPrefixConsistent_wklPostStep : IsPrefixConsistent wklPostStep :=
   isPrefixConsistent_iff.mpr fun _ _ huv _ _ hb ↦ by
     dsimp only [wklPostStep] at hb ⊢
     obtain ⟨acc, hacc, hval⟩ := Option.bind_eq_some_iff.mp hb
     rw [pathPrefixWord_mono huv hacc]; exact IsPrefixMonotone.id.getElem?_eq_some huv hval
+
 private def buildTreePrefix (y : ℕ → Bool) : ℕ → List Bool
   | 0 => []
   | n + 1 => buildTreePrefix y n ++ [y (binaryWordEquiv.symm (buildTreePrefix y n))]
+
 private lemma buildTreePrefix_ofFn (y : ℕ → Bool) :
     ∀ n : ℕ, List.ofFn (fun i : Fin n ↦ y (binaryWordEquiv.symm (buildTreePrefix y i))) =
       buildTreePrefix y n
@@ -568,6 +608,7 @@ private lemma buildTreePrefix_ofFn (y : ℕ → Bool) :
   | n + 1 => by
     simp only [List.ofFn_succ', Fin.val_castSucc, Fin.val_last, List.concat_eq_append,
       buildTreePrefix_ofFn y n, buildTreePrefix]
+
 private lemma exists_prefixWord_pathPrefixWord (r : ℕ → ℕ)
     (y : ℕ → Bool) (hy : ∀ k, y k = decide (r (Nat.pair k 0) = 1)) :
     ∀ n : ℕ, ∃ N : ℕ, pathPrefixWord (prefixWord r N) n = some (buildTreePrefix y n)
@@ -583,10 +624,12 @@ private lemma exists_prefixWord_pathPrefixWord (r : ℕ → ℕ)
       rw [length_prefixWord]; exact Nat.lt_of_lt_of_le (Nat.lt_succ_self idx) (le_max_right _ _)
     rw [List.getElem?_eq_getElem hlt, getElem_prefixWord]; dsimp only [idx]
     simp [buildTreePrefix, hy]
+
 private def treeFireBool (c : ℕ → Bool) (k m : ℕ) : Bool :=
   ((List.range m.div2).all fun j ↦ treeExtBool c false k j && treeExtBool c true k j) &&
     (bif m.bodd then treeExtBool c false k m.div2 && !treeExtBool c true k m.div2
      else !treeExtBool c false k m.div2)
+
 private lemma wklToLlpo_fire_atMostOne (c : ℕ → Bool) (k : ℕ) :
     IsAtMostOneNonzero fun m ↦ (treeFireBool c k m).toNat := by
   have to_true : ∀ m, (treeFireBool c k m).toNat ≠ 0 → treeFireBool c k m = true := fun m ↦ by

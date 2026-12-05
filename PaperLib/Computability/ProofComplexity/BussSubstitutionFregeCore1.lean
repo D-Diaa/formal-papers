@@ -8,7 +8,7 @@ public import Mathlib.Data.List.Dedup
 namespace PaperLib.Computability.ProofComplexity.BussSubstitutionFrege
 
 /-!
-# Equivalence of Substitution Frege and 0/1-Substitution Frege
+# Substitution Frege and 0/1-Substitution Frege: Core Infrastructure
 
 This module formalizes classical propositional formulas over `ℕ` variables with connectives
 `⊥`, `→`, `¬`, `∧`, `∨`, together with three Hilbert-style propositional proof systems:
@@ -18,10 +18,11 @@ This module formalizes classical propositional formulas over `ℕ` variables wit
 3. `SFProof`: Substitution Frege, extending Frege with arbitrary simultaneous formula
    substitution.
 
-We prove soundness for all three systems, the trivial linear embedding of `SF01Proof` into
-`SFProof`, and the polynomial simulation of `SFProof` by `SF01Proof`: every Substitution Frege
-proof of size `s` can be transformed into a `0/1`-Substitution Frege proof of the same formula
-with `O(s²)` lines and `O(s³)` total symbol size.
+We prove soundness for all three systems and the line- and size-preserving embeddings
+`FregeProof.toSF01` and `SF01Proof.toSF`. We also develop tree-structured Hilbert derivations
+(`HilbertDeriv`), the Deduction Theorem (`HilbertDeriv.deduct`) with node-count and formula-size
+bounds, flattening to linear Frege derivations (`HilbertDeriv.toLines`), and congruence and
+case-split derivations (`substCongDeriv`, `caseSplitDeriv`) together with explicit size bounds.
 -/
 
 /-! ## Section 1: Propositional Formulas, Semantics, Size, Variables, and Substitution -/

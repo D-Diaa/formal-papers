@@ -738,33 +738,43 @@ section Algebra
 variable [AddCommGroup E₁] [AddCommGroup E₂] [AddCommGroup E₃]
 
 @[simp] theorem block₁_zero : block₁ (0 : BlockState E₁ E₂ E₃) = 0 := rfl
+
 @[simp] theorem block₂_zero : block₂ (0 : BlockState E₁ E₂ E₃) = 0 := rfl
+
 @[simp] theorem block₃_zero : block₃ (0 : BlockState E₁ E₂ E₃) = 0 := rfl
 
 @[simp] theorem block₁_add (x y : BlockState E₁ E₂ E₃) :
     block₁ (x + y) = block₁ x + block₁ y := rfl
+
 @[simp] theorem block₂_add (x y : BlockState E₁ E₂ E₃) :
     block₂ (x + y) = block₂ x + block₂ y := rfl
+
 @[simp] theorem block₃_add (x y : BlockState E₁ E₂ E₃) :
     block₃ (x + y) = block₃ x + block₃ y := rfl
 
 @[simp] theorem block₁_sub (x y : BlockState E₁ E₂ E₃) :
     block₁ (x - y) = block₁ x - block₁ y := rfl
+
 @[simp] theorem block₂_sub (x y : BlockState E₁ E₂ E₃) :
     block₂ (x - y) = block₂ x - block₂ y := rfl
+
 @[simp] theorem block₃_sub (x y : BlockState E₁ E₂ E₃) :
     block₃ (x - y) = block₃ x - block₃ y := rfl
 
 @[simp] theorem block₁_neg (x : BlockState E₁ E₂ E₃) : block₁ (-x) = -block₁ x := rfl
+
 @[simp] theorem block₂_neg (x : BlockState E₁ E₂ E₃) : block₂ (-x) = -block₂ x := rfl
+
 @[simp] theorem block₃_neg (x : BlockState E₁ E₂ E₃) : block₃ (-x) = -block₃ x := rfl
 
 variable [Module ℝ E₁] [Module ℝ E₂] [Module ℝ E₃]
 
 @[simp] theorem block₁_smul (c : ℝ) (x : BlockState E₁ E₂ E₃) :
     block₁ (c • x) = c • block₁ x := rfl
+
 @[simp] theorem block₂_smul (c : ℝ) (x : BlockState E₁ E₂ E₃) :
     block₂ (c • x) = c • block₂ x := rfl
+
 @[simp] theorem block₃_smul (c : ℝ) (x : BlockState E₁ E₂ E₃) :
     block₃ (c • x) = c • block₃ x := rfl
 

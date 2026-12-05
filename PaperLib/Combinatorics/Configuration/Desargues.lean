@@ -49,18 +49,22 @@ variable (L : Type*) {P : Type*} [Membership P L]
 /-- Three points `p₁, p₂, p₃` in a configuration `(P, L)` are *collinear* if they lie on a common
 line `l : L`. -/
 def CollinearTriple (p₁ p₂ p₃ : P) : Prop := ∃ l : L, p₁ ∈ l ∧ p₂ ∈ l ∧ p₃ ∈ l
+
 /-- Definitional unfolding of `Configuration.CollinearTriple`. -/
 lemma collinearTriple_def (p₁ p₂ p₃ : P) :
     CollinearTriple L p₁ p₂ p₃ = ∃ l : L, p₁ ∈ l ∧ p₂ ∈ l ∧ p₃ ∈ l := rfl
+
 /-- Explicit characterization of `Configuration.CollinearTriple`. -/
 @[simp, grind =] lemma collinearTriple_iff {p₁ p₂ p₃ : P} :
     CollinearTriple L p₁ p₂ p₃ ↔ ∃ l : L, p₁ ∈ l ∧ p₂ ∈ l ∧ p₃ ∈ l := Iff.rfl
 
 /-- Three points in a configuration `(P, L)` form a *triangle* if they are not collinear. -/
 def IsTriangle (p₁ p₂ p₃ : P) : Prop := ¬ CollinearTriple L p₁ p₂ p₃
+
 /-- Definitional unfolding of `Configuration.IsTriangle`. -/
 lemma isTriangle_def (p₁ p₂ p₃ : P) :
     IsTriangle L p₁ p₂ p₃ = ¬ CollinearTriple L p₁ p₂ p₃ := rfl
+
 /-- Explicit characterization of `Configuration.IsTriangle`. -/
 @[simp, grind =] lemma isTriangle_iff {p₁ p₂ p₃ : P} :
     IsTriangle L p₁ p₂ p₃ ↔ ¬ CollinearTriple L p₁ p₂ p₃ := Iff.rfl
@@ -69,10 +73,12 @@ lemma isTriangle_def (p₁ p₂ p₃ : P) :
 point* `c` if each corresponding pair `(pᵢ, sᵢ)` is collinear with `c`. -/
 def InPerspectiveFromPoint (p₁ p₂ p₃ s₁ s₂ s₃ c : P) : Prop :=
   CollinearTriple L p₁ s₁ c ∧ CollinearTriple L p₂ s₂ c ∧ CollinearTriple L p₃ s₃ c
+
 /-- Definitional unfolding of `Configuration.InPerspectiveFromPoint`. -/
 lemma inPerspectiveFromPoint_def (p₁ p₂ p₃ s₁ s₂ s₃ c : P) :
     InPerspectiveFromPoint L p₁ p₂ p₃ s₁ s₂ s₃ c =
       (CollinearTriple L p₁ s₁ c ∧ CollinearTriple L p₂ s₂ c ∧ CollinearTriple L p₃ s₃ c) := rfl
+
 /-- Explicit characterization of `Configuration.InPerspectiveFromPoint`. -/
 @[simp, grind =] lemma inPerspectiveFromPoint_iff {p₁ p₂ p₃ s₁ s₂ s₃ c : P} :
     InPerspectiveFromPoint L p₁ p₂ p₃ s₁ s₂ s₃ c ↔
@@ -82,10 +88,12 @@ lemma inPerspectiveFromPoint_def (p₁ p₂ p₃ s₁ s₂ s₃ c : P) :
 there exists a center of perspectivity `c : P`. -/
 def InPerspective (p₁ p₂ p₃ s₁ s₂ s₃ : P) : Prop :=
   ∃ c : P, InPerspectiveFromPoint L p₁ p₂ p₃ s₁ s₂ s₃ c
+
 /-- Definitional unfolding of `Configuration.InPerspective`. -/
 lemma inPerspective_def (p₁ p₂ p₃ s₁ s₂ s₃ : P) :
     InPerspective L p₁ p₂ p₃ s₁ s₂ s₃ =
       ∃ c : P, InPerspectiveFromPoint L p₁ p₂ p₃ s₁ s₂ s₃ c := rfl
+
 /-- Explicit characterization of `Configuration.InPerspective`. -/
 @[simp, grind =] lemma inPerspective_iff {p₁ p₂ p₃ s₁ s₂ s₃ : P} :
     InPerspective L p₁ p₂ p₃ s₁ s₂ s₃ ↔
@@ -96,36 +104,47 @@ variable {L}
 lemma CollinearTriple.swap₁₂ {p₁ p₂ p₃ : P} (h : CollinearTriple L p₁ p₂ p₃) :
     CollinearTriple L p₂ p₁ p₃ :=
   let ⟨l, h₁, h₂, h₃⟩ := h; ⟨l, h₂, h₁, h₃⟩
+
 lemma CollinearTriple.swap₂₃ {p₁ p₂ p₃ : P} (h : CollinearTriple L p₁ p₂ p₃) :
     CollinearTriple L p₁ p₃ p₂ :=
   let ⟨l, h₁, h₂, h₃⟩ := h; ⟨l, h₁, h₃, h₂⟩
+
 lemma CollinearTriple.swap₁₃ {p₁ p₂ p₃ : P} (h : CollinearTriple L p₁ p₂ p₃) :
     CollinearTriple L p₃ p₂ p₁ :=
   let ⟨l, h₁, h₂, h₃⟩ := h; ⟨l, h₃, h₂, h₁⟩
+
 lemma CollinearTriple.rotateLeft {p₁ p₂ p₃ : P} (h : CollinearTriple L p₁ p₂ p₃) :
     CollinearTriple L p₂ p₃ p₁ :=
   let ⟨l, h₁, h₂, h₃⟩ := h; ⟨l, h₂, h₃, h₁⟩
+
 lemma CollinearTriple.rotateRight {p₁ p₂ p₃ : P} (h : CollinearTriple L p₁ p₂ p₃) :
     CollinearTriple L p₃ p₁ p₂ :=
   let ⟨l, h₁, h₂, h₃⟩ := h; ⟨l, h₃, h₁, h₂⟩
+
 lemma collinearTriple_comm₁₂ {p₁ p₂ p₃ : P} :
     CollinearTriple L p₁ p₂ p₃ ↔ CollinearTriple L p₂ p₁ p₃ :=
   ⟨CollinearTriple.swap₁₂, CollinearTriple.swap₁₂⟩
+
 lemma collinearTriple_comm₂₃ {p₁ p₂ p₃ : P} :
     CollinearTriple L p₁ p₂ p₃ ↔ CollinearTriple L p₁ p₃ p₂ :=
   ⟨CollinearTriple.swap₂₃, CollinearTriple.swap₂₃⟩
+
 lemma collinearTriple_comm₁₃ {p₁ p₂ p₃ : P} :
     CollinearTriple L p₁ p₂ p₃ ↔ CollinearTriple L p₃ p₂ p₁ :=
   ⟨CollinearTriple.swap₁₃, CollinearTriple.swap₁₃⟩
 
 lemma IsTriangle.swap₁₂ {p₁ p₂ p₃ : P} (h : IsTriangle L p₁ p₂ p₃) : IsTriangle L p₂ p₁ p₃ :=
   mt CollinearTriple.swap₁₂ h
+
 lemma IsTriangle.swap₂₃ {p₁ p₂ p₃ : P} (h : IsTriangle L p₁ p₂ p₃) : IsTriangle L p₁ p₃ p₂ :=
   mt CollinearTriple.swap₂₃ h
+
 lemma IsTriangle.swap₁₃ {p₁ p₂ p₃ : P} (h : IsTriangle L p₁ p₂ p₃) : IsTriangle L p₃ p₂ p₁ :=
   mt CollinearTriple.swap₁₃ h
+
 lemma IsTriangle.rotateLeft {p₁ p₂ p₃ : P} (h : IsTriangle L p₁ p₂ p₃) : IsTriangle L p₂ p₃ p₁ :=
   mt CollinearTriple.rotateRight h
+
 lemma IsTriangle.rotateRight {p₁ p₂ p₃ : P} (h : IsTriangle L p₁ p₂ p₃) : IsTriangle L p₃ p₁ p₂ :=
   mt CollinearTriple.rotateLeft h
 
@@ -133,6 +152,7 @@ lemma InPerspectiveFromPoint.symm {p₁ p₂ p₃ s₁ s₂ s₃ c : P}
     (h : InPerspectiveFromPoint L p₁ p₂ p₃ s₁ s₂ s₃ c) :
     InPerspectiveFromPoint L s₁ s₂ s₃ p₁ p₂ p₃ c :=
   ⟨h.1.swap₁₂, h.2.1.swap₁₂, h.2.2.swap₁₂⟩
+
 lemma InPerspective.symm {p₁ p₂ p₃ s₁ s₂ s₃ : P} (h : InPerspective L p₁ p₂ p₃ s₁ s₂ s₃) :
     InPerspective L s₁ s₂ s₃ p₁ p₂ p₃ :=
   let ⟨c, hc⟩ := h; ⟨c, hc.symm⟩
@@ -154,9 +174,11 @@ lemma exists_line_mem_pair [HasLines P L] [Nontrivial P] (p q : P) : ∃ l : L, 
 lemma collinearTriple_of_eq_left [HasLines P L] [Nontrivial P] {p₁ p₂ p₃ : P} (h : p₁ = p₂) :
     CollinearTriple L p₁ p₂ p₃ := by
   subst h; obtain ⟨l, h₁, h₃⟩ := exists_line_mem_pair (L := L) p₁ p₃; exact ⟨l, h₁, h₁, h₃⟩
+
 /-- In a `HasLines` configuration with `[Nontrivial P]`, a triple with `p₂ = p₃` is collinear. -/
 lemma collinearTriple_of_eq_right [HasLines P L] [Nontrivial P] {p₁ p₂ p₃ : P} (h : p₂ = p₃) :
     CollinearTriple L p₁ p₂ p₃ := (collinearTriple_of_eq_left h).rotateRight
+
 /-- In a `HasLines` configuration with `[Nontrivial P]`, a triple with `p₁ = p₃` is collinear. -/
 lemma collinearTriple_of_eq_mid [HasLines P L] [Nontrivial P] {p₁ p₂ p₃ : P} (h : p₁ = p₃) :
     CollinearTriple L p₁ p₂ p₃ := (collinearTriple_of_eq_left h).swap₂₃
@@ -164,20 +186,25 @@ lemma collinearTriple_of_eq_mid [HasLines P L] [Nontrivial P] {p₁ p₂ p₃ : 
 /-- The first two vertices of a triangle in a nontrivial `HasLines` configuration are distinct. -/
 lemma IsTriangle.ne₁₂ [HasLines P L] [Nontrivial P] {p₁ p₂ p₃ : P} (h : IsTriangle L p₁ p₂ p₃) :
     p₁ ≠ p₂ := fun heq ↦ h (collinearTriple_of_eq_left heq)
+
 /-- The first and third vertices of a triangle in a nontrivial `HasLines` configuration are
 distinct. -/
 lemma IsTriangle.ne₁₃ [HasLines P L] [Nontrivial P] {p₁ p₂ p₃ : P} (h : IsTriangle L p₁ p₂ p₃) :
     p₁ ≠ p₃ := fun heq ↦ h (collinearTriple_of_eq_mid heq)
+
 /-- The second and third vertices of a triangle in a nontrivial `HasLines` configuration are
 distinct. -/
 lemma IsTriangle.ne₂₃ [HasLines P L] [Nontrivial P] {p₁ p₂ p₃ : P} (h : IsTriangle L p₁ p₂ p₃) :
     p₂ ≠ p₃ := fun heq ↦ h (collinearTriple_of_eq_right heq)
+
 /-- If `p₁, p₂, p₃` form a triangle and `l` passes through `p₁` and `p₂`, then `p₃ ∉ l`. -/
 lemma IsTriangle.not_mem_side₁₂ {p₁ p₂ p₃ : P} (h : IsTriangle L p₁ p₂ p₃) {l : L}
     (h₁ : p₁ ∈ l) (h₂ : p₂ ∈ l) : p₃ ∉ l := fun h₃ ↦ h ⟨l, h₁, h₂, h₃⟩
+
 /-- If `p₁, p₂, p₃` form a triangle and `l` passes through `p₁` and `p₃`, then `p₂ ∉ l`. -/
 lemma IsTriangle.not_mem_side₁₃ {p₁ p₂ p₃ : P} (h : IsTriangle L p₁ p₂ p₃) {l : L}
     (h₁ : p₁ ∈ l) (h₃ : p₃ ∈ l) : p₂ ∉ l := fun h₂ ↦ h ⟨l, h₁, h₂, h₃⟩
+
 /-- If `p₁, p₂, p₃` form a triangle and `l` passes through `p₂` and `p₃`, then `p₁ ∉ l`. -/
 lemma IsTriangle.not_mem_side₂₃ {p₁ p₂ p₃ : P} (h : IsTriangle L p₁ p₂ p₃) {l : L}
     (h₂ : p₂ ∈ l) (h₃ : p₃ ∈ l) : p₁ ∉ l := fun h₁ ↦ h ⟨l, h₁, h₂, h₃⟩
@@ -466,18 +493,27 @@ section Desargues
 variable {K : Type*} [Field K]
 
 private def e₀Vec : Fin 3 → K := ![1, 0, 0]
+
 private def e₁Vec : Fin 3 → K := ![0, 1, 0]
+
 private def e₂Vec : Fin 3 → K := ![0, 0, 1]
+
 private def onesVec : Fin 3 → K := ![1, 1, 1]
 
 private lemma e₀Vec_ne : (e₀Vec (K := K)) ≠ 0 := by intro h; simpa [e₀Vec] using congr_fun h 0
+
 private lemma e₁Vec_ne : (e₁Vec (K := K)) ≠ 0 := by intro h; simpa [e₁Vec] using congr_fun h 1
+
 private lemma e₂Vec_ne : (e₂Vec (K := K)) ≠ 0 := by intro h; simpa [e₂Vec] using congr_fun h 2
+
 private lemma onesVec_ne : (onesVec (K := K)) ≠ 0 := by intro h; simpa [onesVec] using congr_fun h 0
 
 private def e₀Pt : ℙ K (Fin 3 → K) := Projectivization.mk K e₀Vec e₀Vec_ne
+
 private def e₁Pt : ℙ K (Fin 3 → K) := Projectivization.mk K e₁Vec e₁Vec_ne
+
 private def e₂Pt : ℙ K (Fin 3 → K) := Projectivization.mk K e₂Vec e₂Vec_ne
+
 private def onesPt : ℙ K (Fin 3 → K) := Projectivization.mk K onesVec onesVec_ne
 
 private lemma dotProduct_fin3 (v w : Fin 3 → K) :

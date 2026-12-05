@@ -75,6 +75,7 @@ variable (R : Type*) (H A : Type u) [CommSemiring R] [CommRing H] [Bialgebra R H
 
 /-- The intrinsic **affine coinvariant quotient** `Spec (A^{co H})` of `Spec A`. -/
 noncomputable abbrev coinvariantQuotient : Scheme.{u} := Spec (.of (coinvariants R H A))
+
 /-- Unfolding lemma for `coinvariantQuotient`. -/
 theorem coinvariantQuotient_def : coinvariantQuotient R H A = Spec (.of (coinvariants R H A)) :=
   (rfl)
@@ -82,6 +83,7 @@ theorem coinvariantQuotient_def : coinvariantQuotient R H A = Spec (.of (coinvar
 /-- The canonical **coinvariant projection** `Spec A ⟶ coinvariantQuotient R H A`. -/
 noncomputable def coinvariantProjection : Spec (.of A) ⟶ coinvariantQuotient R H A :=
   Spec.algebraMap (coinvariants R H A) A
+
 /-- Unfolding lemma for `coinvariantProjection`. -/
 theorem coinvariantProjection_def :
     coinvariantProjection R H A = Spec.algebraMap (coinvariants R H A) A := (rfl)
@@ -114,6 +116,7 @@ variable {R : Type*} {H A A' A'' : Type u} [CommSemiring R] [CommRing H] [Bialge
 noncomputable def coinvariantQuotientMap (φ : Hom R H A A') :
     coinvariantQuotient R H A' ⟶ coinvariantQuotient R H A :=
   Spec.map (CommRingCat.ofHom φ.coinvariantsMap.toRingHom)
+
 /-- Unfolding lemma for `coinvariantQuotientMap`. -/
 theorem coinvariantQuotientMap_def (φ : Hom R H A A') :
     coinvariantQuotientMap φ = Spec.map (CommRingCat.ofHom φ.coinvariantsMap.toRingHom) := (rfl)
@@ -148,9 +151,11 @@ noncomputable def coinvariantQuotientCongr (e : Equiv R H A A') :
     rw [← coinvariantQuotientMap_comp, e.toHom_comp_symm_toHom, coinvariantQuotientMap_id]
   inv_hom_id := by
     rw [← coinvariantQuotientMap_comp, e.symm_toHom_comp_toHom, coinvariantQuotientMap_id]
+
 /-- Forward morphism of `coinvariantQuotientCongr e` is `coinvariantQuotientMap e.toHom`. -/
 @[simp, grind =] theorem coinvariantQuotientCongr_hom (e : Equiv R H A A') :
     (coinvariantQuotientCongr e).hom = coinvariantQuotientMap e.toHom := (rfl)
+
 /-- Inverse morphism of `coinvariantQuotientCongr e` is `coinvariantQuotientMap e.symm.toHom`. -/
 @[simp, grind =] theorem coinvariantQuotientCongr_inv (e : Equiv R H A A') :
     (coinvariantQuotientCongr e).inv = coinvariantQuotientMap e.symm.toHom := (rfl)
@@ -161,11 +166,13 @@ noncomputable def coinvariantQuotientCongr (e : Equiv R H A A') :
       Spec.map (CommRingCat.ofHom e.toAlgEquiv.toAlgHom.toRingHom) ≫
         coinvariantProjection R H A := by
   rw [coinvariantQuotientCongr_hom, coinvariantProjection_map, Equiv.toAlgHom_toHom]
+
 /-- `coinvariantQuotientCongr` sends the identity equivalence to `Iso.refl`. -/
 @[simp] theorem coinvariantQuotientCongr_refl :
     coinvariantQuotientCongr (TauCeti.ComoduleAlgebra.Equiv.refl R H A) =
       Iso.refl (coinvariantQuotient R H A) := by
   ext1; simp
+
 /-- `coinvariantQuotientCongr` commutes with inverting equivalences. -/
 @[simp] theorem coinvariantQuotientCongr_symm (e : Equiv R H A A') :
     coinvariantQuotientCongr e.symm = (coinvariantQuotientCongr e).symm := by ext1; rfl
@@ -251,11 +258,13 @@ noncomputable def coinvariantAffineHomEquiv (Y : Scheme.{u}) [IsAffine Y] :
   invFun f := coinvariantDesc f.1 f.2
   left_inv g := coinvariantDesc_projection g
   right_inv f := Subtype.ext (coinvariantProjection_desc f.1 f.2)
+
 /-- Underlying morphism of `coinvariantAffineHomEquiv R H A Y g`. -/
 @[simp, grind =] theorem coinvariantAffineHomEquiv_apply_coe {Y : Scheme.{u}} [IsAffine Y]
     (g : coinvariantQuotient R H A ⟶ Y) :
     ((coinvariantAffineHomEquiv R H A Y g) : Spec (.of A) ⟶ Y) =
       coinvariantProjection R H A ≫ g := (rfl)
+
 /-- Inverse of `coinvariantAffineHomEquiv` is given by `coinvariantDesc`. -/
 @[simp, grind =] theorem coinvariantAffineHomEquiv_symm_apply {Y : Scheme.{u}} [IsAffine Y]
     (f : {f : Spec (.of A) ⟶ Y //
@@ -280,6 +289,7 @@ noncomputable def coinvariantQuotientIso [Module.FaithfullyFlat B A]
     rw [← Spec.map_comp]; exact (congrArg Spec.map (by ext x; simp)).trans (Spec.map_id _)
   inv_hom_id := by
     rw [← Spec.map_comp]; exact (congrArg Spec.map (by ext b; simp)).trans (Spec.map_id _)
+
 /-- Forward morphism of `coinvariantQuotientIso` is induced by `coinvariantsEquiv`. -/
 theorem coinvariantQuotientIso_hom [Module.FaithfullyFlat B A]
     (hB : ∀ b : B, algebraMap B A b ∈ coinvariants R H A)
@@ -304,6 +314,7 @@ noncomputable def IsHopfGaloisOver.coinvariantQuotientIso
     coinvariantQuotient R H A ≅ Spec (.of B) :=
   PaperLib.ComoduleAlgebra.coinvariantQuotientIso
     h.algebraMap_mem_coinvariants h.bijective_galoisMap.injective
+
 /-- Compatibility of `IsHopfGaloisOver.coinvariantQuotientIso` with `coinvariantProjection`. -/
 @[reassoc (attr := simp)] theorem IsHopfGaloisOver.coinvariantProjection_coinvariantQuotientIso_hom
     [h : PaperLib.ComoduleAlgebra.IsHopfGaloisOver R H B A] :
@@ -389,12 +400,14 @@ noncomputable def hopfGaloisHomEquiv [PaperLib.ComoduleAlgebra.IsHopfGaloisOver 
   invFun f := hopfGaloisDesc (R := R) (H := H) (B := B) f.1 f.2
   left_inv g := hopfGaloisDesc_specMap (R := R) (H := H) g
   right_inv f := Subtype.ext (specMap_hopfGaloisDesc (R := R) (H := H) f.1 f.2)
+
 /-- Underlying morphism of `hopfGaloisHomEquiv R H B A Z g`. -/
 @[simp, grind =] theorem hopfGaloisHomEquiv_apply_coe
     [PaperLib.ComoduleAlgebra.IsHopfGaloisOver R H B A] {Z : Scheme.{u}}
     (g : Spec (.of B) ⟶ Z) :
     ((hopfGaloisHomEquiv R H B A Z g) : Spec (.of A) ⟶ Z) =
       Spec.map (CommRingCat.ofHom (algebraMap B A)) ≫ g := (rfl)
+
 /-- Inverse of `hopfGaloisHomEquiv` is given by `hopfGaloisDesc`. -/
 @[simp, grind =] theorem hopfGaloisHomEquiv_symm_apply
     [PaperLib.ComoduleAlgebra.IsHopfGaloisOver R H B A] {Z : Scheme.{u}}
@@ -551,6 +564,7 @@ noncomputable def baseChangeIncludeRightHom (B' : Type u) [CommRing B'] [Algebra
       induction TauCeti.Comodule.coact (R := R) (C := H) a using TensorProduct.inductionOn with
       | tmul x y => simp
       | add u v hu hv => simp only [TensorProduct.tmul_add, map_add, hu, hv] }
+
 /-- Evaluation of `baseChangeIncludeRightHom B' hB` on `a : A` is `1 ⊗ₜ a`. -/
 @[simp]
 theorem baseChangeIncludeRightHom_apply (B' : Type u) [CommRing B'] [Algebra R B'] [Algebra B B']
@@ -581,6 +595,7 @@ noncomputable def coinvariantsBaseChangeEquiv :
   let _ := TauCeti.ComoduleAlgebra.baseChange B' h.algebraMap_mem_coinvariants
   have hbc := IsHopfGaloisOver.baseChange (h := h) B'
   coinvariantsEquiv hbc.algebraMap_mem_coinvariants hbc.bijective_galoisMap.injective
+
 /-- Underlying tensor of `coinvariantsBaseChangeEquiv B' b'` is `b' ⊗ₜ 1`. -/
 @[simp] theorem coe_coinvariantsBaseChangeEquiv_apply (b' : B') :
     let _ := TauCeti.ComoduleAlgebra.baseChange B' h.algebraMap_mem_coinvariants
@@ -589,6 +604,7 @@ noncomputable def coinvariantsBaseChangeEquiv :
   let _ := TauCeti.ComoduleAlgebra.baseChange B' h.algebraMap_mem_coinvariants
   have hbc := IsHopfGaloisOver.baseChange (h := h) B'
   coe_coinvariantsEquiv_apply hbc.algebraMap_mem_coinvariants hbc.bijective_galoisMap.injective b'
+
 /-- Applying `algebraMap B' _` to `(coinvariantsBaseChangeEquiv B').symm x` recovers `x`. -/
 theorem algebraMap_coinvariantsBaseChangeEquiv_symm_apply
     (x : let _ := TauCeti.ComoduleAlgebra.baseChange B' h.algebraMap_mem_coinvariants
@@ -616,6 +632,7 @@ noncomputable def coinvariantQuotientBaseChangeIso :
   let _ := TauCeti.ComoduleAlgebra.baseChange B' h.algebraMap_mem_coinvariants
   have _ := IsHopfGaloisOver.baseChange (h := h) B'
   IsHopfGaloisOver.coinvariantQuotientIso (R := R) (H := H) (B := B') (A := B' ⊗[B] A)
+
 /-- Compatibility of `coinvariantQuotientBaseChangeIso` with `coinvariantProjection`. -/
 @[reassoc] theorem coinvariantProjection_coinvariantQuotientBaseChangeIso_hom :
     let _ := TauCeti.ComoduleAlgebra.baseChange B' h.algebraMap_mem_coinvariants

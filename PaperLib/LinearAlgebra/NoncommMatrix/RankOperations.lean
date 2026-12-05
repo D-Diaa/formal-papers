@@ -843,7 +843,9 @@ end HermitianPrincipal
 section QuaternionWitnesses
 
 private abbrev qI : ℍ[ℚ] := ⟨0, 1, 0, 0⟩
+
 private abbrev qJ : ℍ[ℚ] := ⟨0, 0, 1, 0⟩
+
 private abbrev qK : ℍ[ℚ] := ⟨0, 0, 0, 1⟩
 
 /-- Over `ℍ[ℚ]`, the Hermitian matrix `[[1, i], [-i, 1]]` has all four ranks

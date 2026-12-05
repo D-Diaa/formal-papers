@@ -141,13 +141,19 @@ theorem secondDerivLogOscSin_def (r : ℝ) :
       else 0 := (rfl)
 
 @[simp] theorem logOscCos_zero : logOscCos 0 = 0 := by simp [logOscCos]
+
 @[simp] theorem logOscSin_zero : logOscSin 0 = 0 := by simp [logOscSin]
+
 @[simp] theorem derivLogOscCos_zero : derivLogOscCos 0 = 0 := by simp [derivLogOscCos]
+
 @[simp] theorem derivLogOscSin_zero : derivLogOscSin 0 = 0 := by simp [derivLogOscSin]
 
 @[simp] theorem logOscCos_one : logOscCos 1 = 1 := by simp [logOscCos]
+
 @[simp] theorem logOscSin_one : logOscSin 1 = 0 := by simp [logOscSin]
+
 @[simp] theorem derivLogOscCos_one : derivLogOscCos 1 = 3 / 2 := by simp [derivLogOscCos]
+
 @[simp] theorem derivLogOscSin_one : derivLogOscSin 1 = 1 := by simp [derivLogOscSin]
 
 /-- Pointwise growth bound $|g_1(r)| \le r^{3/2}$ for $r \ge 0$. -/
@@ -447,8 +453,11 @@ theorem mat2_def (a b c d : ℝ) :
         if i = 0 then (if j = 0 then a else b) else (if j = 0 then c else d) := (rfl)
 
 @[simp] theorem mat2_00 (a b c d : ℝ) : mat2 a b c d 0 0 = a := (rfl)
+
 @[simp] theorem mat2_01 (a b c d : ℝ) : mat2 a b c d 0 1 = b := (rfl)
+
 @[simp] theorem mat2_10 (a b c d : ℝ) : mat2 a b c d 1 0 = c := (rfl)
+
 @[simp] theorem mat2_11 (a b c d : ℝ) : mat2 a b c d 1 1 = d := (rfl)
 
 @[simp] theorem mat2_one : mat2 1 0 0 1 = 1 := by

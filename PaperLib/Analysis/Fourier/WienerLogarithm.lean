@@ -516,9 +516,11 @@ section TorusFourierUniqueness
 /-- Normalized Haar probability measure on `UnitAddCircle` for torus Fourier coefficients. -/
 local instance instMeasureSpaceUnitAddCircle : MeasureSpace UnitAddCircle :=
   ⟨AddCircle.haarAddCircle⟩
+
 local instance instIsAddHaarMeasureUnitAddCircle :
     Measure.IsAddHaarMeasure (volume : Measure UnitAddCircle) :=
   inferInstanceAs (Measure.IsAddHaarMeasure AddCircle.haarAddCircle)
+
 local instance instIsProbabilityMeasureUnitAddCircle :
     IsProbabilityMeasure (volume : Measure UnitAddCircle) :=
   inferInstanceAs (IsProbabilityMeasure AddCircle.haarAddCircle)

@@ -47,7 +47,9 @@ open scoped BoundedContinuousFunction ComplexConjugate ContDiff Distributions EN
 open TauCeti TopologicalSpace
 
 private abbrev E2 := EuclideanSpace ℝ (Fin 2)
+
 private abbrev e0 : E2 := EuclideanSpace.single 0 1
+
 private abbrev e1 : E2 := EuclideanSpace.single 1 1
 
 /-! ### Nonpositive Distributional Divergences Are Order-Zero -/

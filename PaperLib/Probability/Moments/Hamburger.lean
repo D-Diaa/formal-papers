@@ -466,10 +466,13 @@ lemma oneTwoOneSeq_def (n : ℕ) :
 
 /-- The zeroth term of `oneTwoOneSeq` equals $1$. -/
 @[simp, grind =] theorem oneTwoOneSeq_zero : oneTwoOneSeq 0 = 1 := rfl
+
 /-- The first term of `oneTwoOneSeq` equals $2$. -/
 @[simp, grind =] theorem oneTwoOneSeq_one : oneTwoOneSeq 1 = 2 := rfl
+
 /-- The second term of `oneTwoOneSeq` equals $1$. -/
 @[simp, grind =] theorem oneTwoOneSeq_two : oneTwoOneSeq 2 = 1 := rfl
+
 /-- Every term of `oneTwoOneSeq` at index $n + 3$ vanishes. -/
 @[simp, grind =] theorem oneTwoOneSeq_add_three (n : ℕ) : oneTwoOneSeq (n + 3) = 0 := rfl
 

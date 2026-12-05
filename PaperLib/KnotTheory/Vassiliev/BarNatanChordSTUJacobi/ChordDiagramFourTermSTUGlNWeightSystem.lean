@@ -383,15 +383,18 @@ theorem hasIsolatedChord_connectedSum_left {m n : ℕ} (p : PerfectMatching (Fin
   have h1 : (1 : Fin (2 * (m + n))).1 = 1 := Nat.mod_eq_of_lt hpos
   change (p.val i).1 = (i.1 + (1 : Fin (2 * (m + n))).1) % (2 * (m + n))
   rw [hp, h1, Nat.mod_eq_of_lt (by omega)]
+
 /-- The finite set of left endpoints `{i | i < p.val i}` indexing the `k` chords of `p`. -/
 def chordLeftEndpoints {k : ℕ} (p : PerfectMatching (Fin (2 * k))) : Finset (Fin (2 * k)) :=
   Finset.univ.filter fun i ↦ i < p.val i
+
 private theorem disjoint_chordLeftEndpoints_image {k : ℕ} (p : PerfectMatching (Fin (2 * k)))
     {S : Finset (Fin (2 * k))} (hS : S ⊆ chordLeftEndpoints p) : Disjoint S (S.image p.val) :=
   Finset.disjoint_left.mpr fun _ hx hpx ↦ by
     rcases Finset.mem_image.mp hpx with ⟨y, hy, rfl⟩
     exact lt_asymm (by simpa [p.apply_apply] using (Finset.mem_filter.mp (hS hx)).2)
       (Finset.mem_filter.mp (hS hy)).2
+
 /-- Exact cardinality `|chordLeftEndpoints p| = k`. -/
 theorem card_chordLeftEndpoints {k : ℕ} (p : PerfectMatching (Fin (2 * k))) :
     (chordLeftEndpoints p).card = k := by
@@ -405,6 +408,7 @@ theorem card_chordLeftEndpoints {k : ℕ} (p : PerfectMatching (Fin (2 * k))) :
   rw [Finset.card_union_of_disjoint (disjoint_chordLeftEndpoints_image p Subset.rfl),
     Finset.card_image_of_injective _ p.val.injective, Finset.card_univ, Fintype.card_fin] at hc
   omega
+
 /-- The **chord-subset submatching** extracted from `S ⊆ chordLeftEndpoints p`. -/
 noncomputable def subMatching {k : ℕ} (p : PerfectMatching (Fin (2 * k)))
     (S : Finset (Fin (2 * k))) (hS : S ⊆ chordLeftEndpoints p) :
@@ -421,6 +425,7 @@ noncomputable def subMatching {k : ℕ} (p : PerfectMatching (Fin (2 * k)))
   exact PerfectMatching.congr (D.orderIsoOfFin hcard).toEquiv.symm (mkPM (fun x : D ↦
     ⟨p.val x.1, hcl x⟩) (fun x ↦ Subtype.ext (p.apply_apply x.1))
     fun x h ↦ p.apply_ne x.1 (congrArg Subtype.val h))
+
 /-- The empty subset of chords extracts the unique degree-`0` matching. -/
 theorem subMatching_empty {k : ℕ} (p : PerfectMatching (Fin (2 * k)))
     (e : PerfectMatching (Fin (2 * 0))) :
@@ -642,33 +647,40 @@ noncomputable def toDualEquiv (M : MetrizedLieAlgebra K L) : L ≃ₗ[K] Module.
     LinearMap.ker_eq_bot.mp (LinearMap.BilinForm.Nondegenerate.ker_eq_bot M.nondegenerate)
   LinearEquiv.ofBijective M.form ⟨hi, (LinearMap.injective_iff_surjective_of_finrank_eq_finrank
     Subspace.dual_finrank_eq.symm).mp hi⟩
+
 /-- Evaluation of `M.toDualEquiv` on `x, y : L`. -/
 @[simp] theorem toDualEquiv_apply (M : MetrizedLieAlgebra K L) (x y : L) :
     M.toDualEquiv x y = M.form x y := by unfold toDualEquiv; rfl
+
 /-- The `B`-dual basis `b^*` of a finite basis `b` of `L`. -/
 noncomputable def dualBasis (M : MetrizedLieAlgebra K L) (b : Module.Basis ι K L) :
     Module.Basis ι K L := b.dualBasis.map M.toDualEquiv.symm
+
 /-- Orthogonality of a basis `b` and its `B`-dual basis `M.dualBasis b`. -/
 @[simp] theorem form_basis_dualBasis (M : MetrizedLieAlgebra K L) (b : Module.Basis ι K L)
     (i j : ι) : M.form (b i) (M.dualBasis b j) = if i = j then 1 else 0 := by
   rw [M.form_comm, dualBasis, Module.Basis.map_apply, ← toDualEquiv_apply,
     LinearEquiv.apply_symm_apply, Module.Basis.dualBasis_apply_self]
+
 /-- Symmetry of the orthogonality pairing between `M.dualBasis b` and `b`. -/
 @[simp] theorem form_dualBasis_basis (M : MetrizedLieAlgebra K L) (b : Module.Basis ι K L)
     (i j : ι) : M.form (M.dualBasis b i) (b j) = if i = j then 1 else 0 := by
   rw [M.form_comm, M.form_basis_dualBasis]; by_cases h : i = j <;> simp [h, eq_comm]
+
 /-- Basis expansion in terms of pairings with `M.dualBasis b`. -/
 theorem expand_basis (M : MetrizedLieAlgebra K L) (b : Module.Basis ι K L) (x : L) :
     ∑ i : ι, M.form x (M.dualBasis b i) • b i = x := by
   simp_rw [show ∀ i, M.form x (M.dualBasis b i) = b.repr x i from fun i ↦ by
     conv_lhs => rw [← b.sum_repr x]
     rw [map_sum, LinearMap.sum_apply]; simp [M.form_basis_dualBasis]]; exact b.sum_repr x
+
 /-- Dual-basis expansion in terms of pairings with `b`. -/
 theorem expand_dualBasis (M : MetrizedLieAlgebra K L) (b : Module.Basis ι K L) (x : L) :
     ∑ i : ι, M.form (b i) x • M.dualBasis b i = x := by
   simp_rw [show ∀ i, M.form (b i) x = (M.dualBasis b).repr x i from fun i ↦ by
     conv_lhs => rw [← (M.dualBasis b).sum_repr x]
     rw [map_sum]; simp [M.form_basis_dualBasis]]; exact (M.dualBasis b).sum_repr x
+
 /-- **Basis independence of the quadratic Casimir contraction** for any bilinear map `Φ`. -/
 theorem casimir_bilin_basis_indep (M : MetrizedLieAlgebra K L) (b₁ : Module.Basis ι₁ K L)
     (b₂ : Module.Basis ι₂ K L) (Φ : L →ₗ[K] L →ₗ[K] W) :
@@ -681,6 +693,7 @@ theorem casimir_bilin_basis_indep (M : MetrizedLieAlgebra K L) (b₁ : Module.Ba
         exact Finset.sum_comm
     _ = ∑ j : ι₂, Φ (b₂ j) (M.dualBasis b₂ j) :=
         Finset.sum_congr rfl fun j _ ↦ by rw [M.expand_dualBasis b₁ (M.dualBasis b₂ j)]
+
 /-- Symmetric inverse-metric contraction equals the primal-dual Casimir contraction. -/
 theorem casimir_bilin_symGInv (M : MetrizedLieAlgebra K L) (b : Module.Basis ι K L)
     (Φ : L →ₗ[K] L →ₗ[K] W) :
@@ -688,6 +701,7 @@ theorem casimir_bilin_symGInv (M : MetrizedLieAlgebra K L) (b : Module.Basis ι 
       ∑ i : ι, Φ (b i) (M.dualBasis b i) := Finset.sum_congr rfl fun i _ ↦ by
   conv_rhs => rw [← M.expand_basis b (M.dualBasis b i), map_sum]
   simp_rw [map_smul]
+
 /-- **`ad`-invariance of the quadratic Casimir** for every bilinear map `Φ`. -/
 theorem casimir_bilin_adInvariant (M : MetrizedLieAlgebra K L) (b : Module.Basis ι K L)
     (Φ : L →ₗ[K] L →ₗ[K] W) (x : L) :
@@ -706,6 +720,7 @@ theorem casimir_bilin_adInvariant (M : MetrizedLieAlgebra K L) (b : Module.Basis
   refine Finset.sum_eq_zero fun j _ ↦ ?_
   rw [← Finset.sum_add_distrib]
   exact Finset.sum_eq_zero fun i _ ↦ by rw [← add_smul, M.adInvariant, zero_smul]
+
 /-- **`ad`-invariance of the quadratic Casimir tensor** in `L ⊗[K] L`. -/
 theorem casimirTensor_adInvariant (M : MetrizedLieAlgebra K L) (b : Module.Basis ι K L)
     (x : L) : ∑ i : ι, (⁅x, b i⁆ ⊗ₜ[K] M.dualBasis b i + b i ⊗ₜ[K] ⁅x, M.dualBasis b i⁆) = 0 :=
@@ -720,10 +735,12 @@ variable {K L V α β ι : Type*} [Field K] [LieRing L] [LieAlgebra K L] [Finite
 private noncomputable def symGInv (M : MetrizedLieAlgebra K L) (b : Module.Basis ι K L) :
     Sym2 ι → K :=
   Sym2.lift ⟨fun i j ↦ M.form (M.dualBasis b i) (M.dualBasis b j), fun _ _ ↦ M.form_comm _ _⟩
+
 private noncomputable def lieWeightList (M : MetrizedLieAlgebra K L) (b : Module.Basis ι K L)
     (ρ : L →ₗ⁅K⁆ Module.End K V) (p : PerfectMatching α) (l : List α) : K := ∑ f : α → ι,
   (∏ e ∈ (Finset.univ : Finset α).image (fun a ↦ s(a, p.val a)), symGInv M b (Sym2.map f e)) *
     LinearMap.trace K V (l.map fun a ↦ ρ (b (f a))).prod
+
 private theorem lieWeightList_congr (M : MetrizedLieAlgebra K L) (b : Module.Basis ι K L)
     (ρ : L →ₗ⁅K⁆ Module.End K V) (e : α ≃ β) (p : PerfectMatching α) (l : List α) :
     lieWeightList M b ρ (PerfectMatching.congr e p) (l.map e) = lieWeightList M b ρ p l := by
@@ -737,6 +754,7 @@ private theorem lieWeightList_congr (M : MetrizedLieAlgebra K L) (b : Module.Bas
   rw [hch, Finset.prod_image (fun _ _ _ _ h ↦ (Sym2.map.injective e.injective) h)]
   exact congrArg₂ (· * ·) (Finset.prod_congr rfl fun _ _ ↦ by rw [Sym2.map_map]; rfl)
     (by rw [List.map_map]; rfl)
+
 private theorem lieWeightList_cyclicShift (M : MetrizedLieAlgebra K L)
     (b : Module.Basis ι K L) (ρ : L →ₗ⁅K⁆ Module.End K V) {k : ℕ}
     (p : PerfectMatching (Fin (2 * k))) :
@@ -767,6 +785,7 @@ private theorem lieWeightList_cyclicShift (M : MetrizedLieAlgebra K L)
     List.ext_getElem (by simp; omega) fun i _ _ ↦ by cases i <;> simp]
   simp only [List.map_append, List.prod_append, List.map_cons, List.map_nil, List.prod_cons,
     List.prod_nil, mul_one]; exact LinearMap.trace_mul_comm _ _ _
+
 /-- The **Lie algebra Casimir weight system** `W_{L, B, ρ} : ChordDiagram k → K`. -/
 noncomputable def lieWeightSystem (M : MetrizedLieAlgebra K L)
     (ρ : L →ₗ⁅K⁆ Module.End K V) {k : ℕ} : ChordDiagram k → K :=
@@ -774,6 +793,7 @@ noncomputable def lieWeightSystem (M : MetrizedLieAlgebra K L)
     fun p q h ↦ by obtain ⟨m, rfl⟩ := (p.cyclicEquiv_iff k q).mp h; clear h
                    induction m with | zero => rfl | succ m ih =>
                      rw [Function.iterate_succ_apply', lieWeightList_cyclicShift]; exact ih
+
 private noncomputable def traceBilin (ρ : L →ₗ⁅K⁆ Module.End K V) (X Y Z : Module.End K V) :
     L →ₗ[K] L →ₗ[K] K :=
   LinearMap.mk₂ K (fun u v ↦ LinearMap.trace K V (X * ρ u * Y * ρ v * Z))
@@ -790,6 +810,7 @@ private def ftSplitEquiv (n : ℕ) (ι : Type*) : (ModelDart n → ι) ≃
      else if h2 : x = some (.inl 2) then j else g ⟨x, h1, h2⟩,
    fun f ↦ funext fun x ↦ by dsimp only; split_ifs with h1 h2 <;> simp_all,
    fun ⟨_, _, _⟩ ↦ Prod.ext (funext fun ⟨_, h1, h2⟩ ↦ by simp [h1, h2]) (by simp)⟩
+
 private theorem lieWeightList_fourTerm (M : MetrizedLieAlgebra K L) (b : Module.Basis ι K L)
     (ρ : L →ₗ⁅K⁆ Module.End K V) {n : ℕ} (cfg : Combinatorics.FourTermConfig n) :
     lieWeightList M b ρ (cfg.diagram 0) (List.finRange (2 * (n + 2))) -
@@ -874,10 +895,12 @@ theorem quadraticCasimir_lieWeightSystem_wellDefined
   rintro c₁ c₂ c₃ c₄ ⟨n, rfl, cfg, rfl, rfl, rfl, rfl⟩
   simp only [Combinatorics.FourTermConfig.chordDiagram_def]
   exact lieWeightList_fourTerm M (Module.finBasis K L) ρ cfg
+
 /-- Packaging `lieWeightSystem M ρ` as a `Combinatorics.WeightSystem k K`. -/
 noncomputable def lieWeightSystemObj (M : MetrizedLieAlgebra K L)
     (ρ : L →ₗ⁅K⁆ Module.End K V) (k : ℕ) : Combinatorics.WeightSystem k K :=
   ⟨lieWeightSystem M ρ, quadraticCasimir_lieWeightSystem_wellDefined M ρ k⟩
+
 private theorem casimir_traceBilin (M : MetrizedLieAlgebra K L) (b : Module.Basis ι K L)
     (ρ : L →ₗ⁅K⁆ Module.End K V) (X Y Z : Module.End K V) : let bf := Module.finBasis K L
     ∑ u, ∑ v, M.form (M.dualBasis bf u) (M.dualBasis bf v) * LinearMap.trace K V
@@ -885,6 +908,7 @@ private theorem casimir_traceBilin (M : MetrizedLieAlgebra K L) (b : Module.Basi
       ∑ u : ι, LinearMap.trace K V (X * ρ (b u) * Y * ρ (M.dualBasis b u) * Z) :=
   (M.casimir_bilin_symGInv (Module.finBasis K L) (traceBilin ρ X Y Z)).trans
     (M.casimir_bilin_basis_indep (Module.finBasis K L) b (traceBilin ρ X Y Z))
+
 private theorem lieWeightSystem_deg2_aux (M : MetrizedLieAlgebra K L)
     (ρ : L →ₗ⁅K⁆ Module.End K V) (p : PerfectMatching (Fin 4)) (π : Equiv.Perm (Fin 4))
     (hp0 : p.val (π 0) = π 1) (hp2 : p.val (π 2) = π 3) : let bf := Module.finBasis K L
@@ -921,6 +945,7 @@ private theorem lieWeightSystem_deg2_aux (M : MetrizedLieAlgebra K L)
       List.finRange_zero, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one,
       mul_assoc]; rfl), Fintype.sum_prod_type, Fintype.sum_prod_type]
   simp_rw [Fintype.sum_prod_type]; rfl
+
 /-- Low-degree evaluation formulas for `lieWeightSystem M ρ` in any finite basis `b` of `L`. -/
 theorem lieWeightSystem_low_degree [FiniteDimensional K V] (M : MetrizedLieAlgebra K L)
     (b : Module.Basis ι K L) (ρ : L →ₗ⁅K⁆ Module.End K V) :
@@ -1008,26 +1033,31 @@ def glNMetrizedLieAlgebra (N : ℕ) (R : Type*) [CommRing R] :
     change Matrix.trace ((X * Y - Y * X) * Z) + Matrix.trace (Y * (X * Z - Z * X)) = 0
     simp only [sub_mul, mul_sub, Matrix.trace_sub, mul_assoc]
     rw [← mul_assoc Y Z X, Matrix.trace_mul_comm (Y * Z) X]; ring
+
 /-- The fundamental `N`-dimensional Lie representation `gl_N(K) →ₗ⁅K⁆ End_K(K^N)`. -/
 def glNFundRep (N : ℕ) (K : Type*) [Field K] :
     Matrix (Fin N) (Fin N) K →ₗ⁅K⁆ Module.End K (Fin N → K) :=
   (Matrix.toLinAlgEquiv' (n := Fin N) (R := K)).toAlgHom.toLieHom
+
 private theorem trace_toLinAlgEquiv' {N : ℕ} {K : Type*} [Field K]
     (A : Matrix (Fin N) (Fin N) K) :
     LinearMap.trace K (Fin N → K) (Matrix.toLinAlgEquiv' A) = Matrix.trace A :=
   (LinearMap.trace_eq_matrix_trace K (Pi.basisFun K (Fin N)) _).trans
     (congrArg Matrix.trace (LinearMap.toMatrixAlgEquiv'_toLinAlgEquiv' A))
+
 private theorem matrixSingleMul {N : ℕ} {K : Type*} [CommRing K] (a c d e : Fin N) :
     Matrix.single a c (1 : K) * Matrix.single d e (1 : K) =
       if c = d then Matrix.single a e (1 : K) else 0 := by
   split_ifs with h <;> [subst h; exact Matrix.single_mul_single_of_ne 1 a c d h 1]
   simp [Matrix.single_mul_single_same]
+
 private theorem matrixSingleTrace {N : ℕ} {K : Type*} [CommRing K] (a b : Fin N) :
     Matrix.trace (Matrix.single a b (1 : K)) = if a = b then 1 else 0 := by
   split_ifs with h; · exact h ▸ Matrix.trace_single_eq_same a 1
   exact Finset.sum_eq_zero fun _ _ ↦ by
     simp only [Matrix.diag_apply, Matrix.single, Matrix.of_apply]
     split_ifs with h' <;> [exact (h (h'.1.trans h'.2.symm)).elim; rfl]
+
 /-- Exact `gl_N` weight system evaluations on `k = 0, 1, 2` (`N`, `N^2`, `N^3`, `N`). -/
 theorem glN_weightSystem_evaluations (N : ℕ) (K : Type*) [Field K] :
     lieWeightSystem (glNMetrizedLieAlgebra N K) (glNFundRep N K) emptyChordDiagram = (N : K) ∧
@@ -1088,9 +1118,11 @@ def sl2MetrizedLieAlgebra : MetrizedLieAlgebra ℚ (sl (Fin 2) ℚ) where
       norm_num at h0 h1 h2 h3; ext i j; fin_cases i <;> fin_cases j <;> simp <;> linarith
     exact ⟨hsep, fun Y hY ↦ hsep Y fun X ↦ by rw [Matrix.trace_mul_comm]; exact hY X⟩
   adInvariant := fun X Y Z ↦ (glNMetrizedLieAlgebra 2 ℚ).adInvariant X.val Y.val Z.val
+
 /-- The fundamental `2`-dimensional representation of `sl_2(ℚ)` on `ℚ^2`. -/
 def sl2FundRep : sl (Fin 2) ℚ →ₗ⁅ℚ⁆ Module.End ℚ (Fin 2 → ℚ) :=
   (glNFundRep 2 ℚ).comp (sl (Fin 2) ℚ).incl
+
 /-- Standard Chevalley basis `(H, E, F)` of `sl_2(ℚ)`. -/
 noncomputable def sl2Basis : Module.Basis (Fin 3) ℚ (sl (Fin 2) ℚ) :=
   Module.Basis.mk (v := ![singleSubSingle (0 : Fin 2) 1 1, single (0 : Fin 2) 1 (by decide) 1,
@@ -1111,6 +1143,7 @@ noncomputable def sl2Basis : Module.Basis (Fin 3) ℚ (sl (Fin 2) ℚ) :=
         (Submodule.smul_mem _ _ (Submodule.subset_span ⟨0, rfl⟩))
         (Submodule.smul_mem _ _ (Submodule.subset_span ⟨1, rfl⟩)))
         (Submodule.smul_mem _ _ (Submodule.subset_span ⟨2, rfl⟩)))
+
 /-- Explicit `sl_2(ℚ)` Casimir eigenvalue (`3/2`) and evaluations on `k = 0, 1, 2`. -/
 theorem sl2_casimir_and_evaluations :
     (∑ i : Fin 3,
@@ -1175,13 +1208,16 @@ end MatrixLie
 /-- The normalized degree-`2` framing-independent weight system corresponding to `c_2`. -/
 def conwayDegreeTwoWeight (R : Type*) [CommRing R] (c : ChordDiagram 2) : R :=
   if c = crossedTwoChordDiagram then 1 else 0
+
 /-- Evaluation of `conwayDegreeTwoWeight` on `D_×`. -/
 @[simp] theorem conwayDegreeTwoWeight_crossed (R : Type*) [CommRing R] :
     conwayDegreeTwoWeight R crossedTwoChordDiagram = 1 := by simp [conwayDegreeTwoWeight]
+
 /-- Evaluation of `conwayDegreeTwoWeight` on `D_∥`. -/
 @[simp] theorem conwayDegreeTwoWeight_parallel (R : Type*) [CommRing R] :
     conwayDegreeTwoWeight R parallelTwoChordDiagram = 0 := by
   simp [conwayDegreeTwoWeight, parallelTwoChordDiagram_ne_crossedTwoChordDiagram]
+
 open Combinatorics.FourTermConfig in
 /-- Every function on degree-`2` chord diagrams automatically satisfies `4T`. -/
 theorem satisfiesFourTerm_degree_two {R : Type*} [AddCommGroup R] (w : ChordDiagram 2 → R) :
@@ -1214,14 +1250,17 @@ theorem satisfiesFourTerm_degree_two {R : Type*} [AddCommGroup R] (w : ChordDiag
           | exact modelMatching_inl_one _ | exact modelMatching_inl_two _)).symm
   simp only [chordDiagram_def]
   rw [h12, ← h03, Combinatorics.ChordDiagram.mk_cyclicShift]; abel
+
 /-- `conwayDegreeTwoWeight R` satisfies `4T`. -/
 theorem conwayDegreeTwoWeight_satisfiesFourTerm (R : Type*) [CommRing R] :
     Combinatorics.SatisfiesFourTerm (conwayDegreeTwoWeight R) := satisfiesFourTerm_degree_two _
+
 /-- `conwayDegreeTwoWeight R` satisfies `1T` (framing independence). -/
 theorem conwayDegreeTwoWeight_satisfiesOneTerm (R : Type*) [CommRing R] :
     SatisfiesOneTerm (conwayDegreeTwoWeight R) := fun c hc ↦
   (eq_parallel_or_crossed c).elim (fun h ↦ h ▸ conwayDegreeTwoWeight_parallel R)
     fun h ↦ (not_hasIsolatedChord_crossedTwo (h ▸ hc)).elim
+
 private theorem finrank_unframedChordAlgebra_eq_one {k : ℕ} (K : Type*) [Field K]
     (c₀ : ChordDiagram k)
     (w : {w : ChordDiagram k → K // Combinatorics.SatisfiesFourTerm w ∧ SatisfiesOneTerm w})
@@ -1230,6 +1269,7 @@ private theorem finrank_unframedChordAlgebra_eq_one {k : ℕ} (K : Type*) [Field
   (LinearEquiv.ofLinearMap (UnframedChordAlgebra.liftEquiv k K w)
     (LinearMap.id.smulRight (UnframedChordAlgebra.of k K c₀)) (LinearMap.ext fun _ ↦ by simp [hw])
     (unframedChordAlgebra_ext fun c ↦ by simp [hspan c])).finrank_eq.trans (Module.finrank_self K)
+
 /-- The unframed degree-`0` chord algebra is `1`-dimensional over any field `K`. -/
 theorem finrank_unframedChordAlgebra_zero (K : Type*) [Field K] :
     Module.finrank K (UnframedChordAlgebra 0 K) = 1 :=
@@ -1237,6 +1277,7 @@ theorem finrank_unframedChordAlgebra_zero (K : Type*) [Field K] :
     ⟨fun _ _ _ _ ⟨_, hk, _⟩ ↦ by omega,
       fun c hc ↦ (not_hasIsolatedChord_empty (eq_emptyChordDiagram c ▸ hc)).elim⟩⟩
     rfl fun c ↦ by rw [eq_emptyChordDiagram c, one_smul]
+
 /-- The unframed degree-`1` chord algebra is `0`-dimensional over any field `K`. -/
 theorem finrank_unframedChordAlgebra_one (K : Type*) [Field K] :
     Module.finrank K (UnframedChordAlgebra 1 K) = 0 :=
@@ -1245,6 +1286,7 @@ theorem finrank_unframedChordAlgebra_one (K : Type*) [Field K] :
   have : Subsingleton (UnframedChordAlgebra 1 K) :=
     ⟨fun x y ↦ (LinearMap.congr_fun h0 x).trans (LinearMap.congr_fun h0 y).symm⟩
   Module.finrank_zero_of_subsingleton
+
 /-- The unframed degree-`2` chord algebra is `1`-dimensional over any field `K`. -/
 theorem finrank_unframedChordAlgebra_two (K : Type*) [Field K] :
     Module.finrank K (UnframedChordAlgebra 2 K) = 1 :=
@@ -1252,6 +1294,7 @@ theorem finrank_unframedChordAlgebra_two (K : Type*) [Field K] :
     ⟨conwayDegreeTwoWeight_satisfiesFourTerm K, conwayDegreeTwoWeight_satisfiesOneTerm K⟩⟩
     (conwayDegreeTwoWeight_crossed K) fun c ↦ by
       rcases eq_parallel_or_crossed c with rfl | rfl <;> simp
+
 /-- Uniqueness of the Conway degree-`2` weight system and `dim A_0 = 1, A_1 = 0, A_2 = 1`. -/
 theorem conwaySecondCoeff_uniqueDegreeTwoVassiliev (K : Type*) [Field K] :
     Module.finrank K (UnframedChordAlgebra 0 K) = 1 ∧

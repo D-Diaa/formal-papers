@@ -65,8 +65,10 @@ variable {X : Type*} [Preorder X]
 /-- The upper-set interior $\mathrm{Int}_\le(U) = \{x \in X \mid \forall y,\, x \le y \to y \in U\}$
 of a subset $U$ of a preordered set $(X, \le)$. -/
 def upsetInt (U : Set X) : Set X := {x : X | ∀ y : X, x ≤ y → y ∈ U}
+
 /-- Definitional expansion of `Order.upsetInt`. -/
 lemma upsetInt_def (U : Set X) : upsetInt U = {x : X | ∀ y : X, x ≤ y → y ∈ U} := rfl
+
 /-- Membership in `Order.upsetInt U` holds iff every $y \ge x$ lies in $U$. -/
 @[grind =]
 lemma mem_upsetInt_iff {U : Set X} {x : X} : x ∈ upsetInt U ↔ ∀ y : X, x ≤ y → y ∈ U := Iff.rfl
@@ -75,8 +77,10 @@ lemma mem_upsetInt_iff {U : Set X} {x : X} : x ∈ upsetInt U ↔ ∀ y : X, x �
 $\mathrm{Cl}_\le(U) = \{x \in X \mid \exists y,\, x \le y \wedge y \in U\}$ of a subset $U$ of a
 preordered set $(X, \le)$. -/
 def upsetCl (U : Set X) : Set X := {x : X | ∃ y : X, x ≤ y ∧ y ∈ U}
+
 /-- Definitional expansion of `Order.upsetCl`. -/
 lemma upsetCl_def (U : Set X) : upsetCl U = {x : X | ∃ y : X, x ≤ y ∧ y ∈ U} := rfl
+
 /-- Membership in `Order.upsetCl U` holds iff some $y \in U$ satisfies $x \le y$. -/
 @[grind =]
 lemma mem_upsetCl_iff {U : Set X} {x : X} : x ∈ upsetCl U ↔ ∃ y : X, x ≤ y ∧ y ∈ U := Iff.rfl
@@ -84,9 +88,11 @@ lemma mem_upsetCl_iff {U : Set X} {x : X} : x ∈ upsetCl U ↔ ∃ y : X, x ≤
 /-- The upper-set pseudocomplement $U^* = \{x \in X \mid \forall y,\, x \le y \to y \notin U\}$ of
 a subset $U$ of a preordered set $(X, \le)$. -/
 def upsetPseudocompl (U : Set X) : Set X := {x : X | ∀ y : X, x ≤ y → y ∉ U}
+
 /-- Definitional expansion of `Order.upsetPseudocompl`. -/
 lemma upsetPseudocompl_def (U : Set X) :
     upsetPseudocompl U = {x : X | ∀ y : X, x ≤ y → y ∉ U} := rfl
+
 /-- Membership in `Order.upsetPseudocompl U` holds iff no $y \ge x$ lies in $U$. -/
 @[grind =]
 lemma mem_upsetPseudocompl_iff {U : Set X} {x : X} :
@@ -95,6 +101,7 @@ lemma mem_upsetPseudocompl_iff {U : Set X} {x : X} :
 /-- A subset $U \subseteq X$ of a preordered set $(X, \le)$ is upper-set regular open if
 $U^{**} = U$. -/
 def IsUpsetRegularOpen (U : Set X) : Prop := upsetPseudocompl (upsetPseudocompl U) = U
+
 /-- Unfolding characterization of `Order.IsUpsetRegularOpen`. -/
 @[simp, grind =]
 lemma isUpsetRegularOpen_iff {U : Set X} :
@@ -102,11 +109,14 @@ lemma isUpsetRegularOpen_iff {U : Set X} :
 
 /-- On any preorder $(X, \le)$, $\mathrm{Int}_\le(U) \subseteq U$. -/
 theorem upsetInt_subset (U : Set X) : upsetInt U ⊆ U := fun _ hx ↦ hx _ le_rfl
+
 /-- On any preorder $(X, \le)$, $U \subseteq \mathrm{Cl}_\le(U)$. -/
 theorem subset_upsetCl (U : Set X) : U ⊆ upsetCl U := fun x hx ↦ ⟨x, le_rfl, hx⟩
+
 /-- Monotonicity of `Order.upsetInt` under subset inclusion. -/
 theorem upsetInt_mono {U V : Set X} (hUV : U ⊆ V) : upsetInt U ⊆ upsetInt V :=
   fun _ hx y hxy ↦ hUV (hx y hxy)
+
 /-- Monotonicity of `Order.upsetCl` under subset inclusion. -/
 theorem upsetCl_mono {U V : Set X} (hUV : U ⊆ V) : upsetCl U ⊆ upsetCl V :=
   fun _ ⟨y, hxy, hy⟩ ↦ ⟨y, hxy, hUV hy⟩
@@ -114,11 +124,14 @@ theorem upsetCl_mono {U V : Set X} (hUV : U ⊆ V) : upsetCl U ⊆ upsetCl V :=
 /-- The upper-set interior of $\emptyset$ is $\emptyset$. -/
 @[simp] lemma upsetInt_empty : upsetInt (∅ : Set X) = ∅ :=
   Set.eq_empty_of_subset (upsetInt_subset ∅) rfl
+
 /-- The upper-set interior of `Set.univ` is `Set.univ`. -/
 @[simp] lemma upsetInt_univ : upsetInt (Set.univ : Set X) = Set.univ :=
   Set.eq_univ_of_forall fun _ _ _ ↦ trivial
+
 /-- The upper-set closure of $\emptyset$ is $\emptyset$. -/
 @[simp] lemma upsetCl_empty : upsetCl (∅ : Set X) = ∅ := by ext x; simp [mem_upsetCl_iff]
+
 /-- The upper-set closure of `Set.univ` is `Set.univ`. -/
 @[simp] lemma upsetCl_univ : upsetCl (Set.univ : Set X) = Set.univ :=
   Set.eq_univ_of_subset (subset_upsetCl Set.univ) rfl
@@ -170,12 +183,15 @@ theorem upsetPseudocompl_union (U V : Set X) :
 /-- For every subset $U \subseteq X$, `Order.upsetInt U` is an upper set. -/
 theorem isUpperSet_upsetInt (U : Set X) : IsUpperSet (upsetInt U) :=
   fun _ _ hxy hx z hyz ↦ hx z (le_trans hxy hyz)
+
 /-- For every subset $U \subseteq X$, `Order.upsetCl U` is a lower set. -/
 theorem isLowerSet_upsetCl (U : Set X) : IsLowerSet (upsetCl U) :=
   fun _ _ hxy ⟨z, hyz, hz⟩ ↦ ⟨z, le_trans hxy hyz, hz⟩
+
 /-- Every upper set equals its `Order.upsetInt`. -/
 theorem _root_.IsUpperSet.upsetInt_eq {U : Set X} (hU : IsUpperSet U) : Order.upsetInt U = U :=
   Set.Subset.antisymm (upsetInt_subset U) fun _ hx _ hxy ↦ hU hxy hx
+
 /-- A subset $U \subseteq X$ satisfies $\mathrm{Int}_\le(U) = U$ if and only if $U$ is an upper
 set. -/
 theorem upsetInt_eq_self_iff {U : Set X} : upsetInt U = U ↔ IsUpperSet U :=
@@ -184,6 +200,7 @@ theorem upsetInt_eq_self_iff {U : Set X} : upsetInt U = U ↔ IsUpperSet U :=
 /-- Idempotence of `Order.upsetInt`. -/
 @[simp] lemma upsetInt_upsetInt (U : Set X) : upsetInt (upsetInt U) = upsetInt U :=
   (isUpperSet_upsetInt U).upsetInt_eq
+
 /-- Idempotence of `Order.upsetCl`. -/
 @[simp] lemma upsetCl_upsetCl (U : Set X) : upsetCl (upsetCl U) = upsetCl U :=
   Set.Subset.antisymm (fun _ ⟨_, hxy, z, hyz, hz⟩ ↦ ⟨z, le_trans hxy hyz, hz⟩)
@@ -192,13 +209,16 @@ theorem upsetInt_eq_self_iff {U : Set X} : upsetInt U = U ↔ IsUpperSet U :=
 /-- For every subset $U \subseteq X$, `Order.upsetPseudocompl U` is an upper set. -/
 theorem isUpperSet_upsetPseudocompl (U : Set X) : IsUpperSet (upsetPseudocompl U) :=
   isUpperSet_upsetInt Uᶜ
+
 /-- Every upper-set regular open subset of $(X, \le)$ is an upper set. -/
 theorem IsUpsetRegularOpen.isUpperSet {U : Set X} (hU : IsUpsetRegularOpen U) : IsUpperSet U :=
   hU ▸ isUpperSet_upsetPseudocompl (upsetPseudocompl U)
+
 /-- Antitonicity of `Order.upsetPseudocompl` under subset inclusion. -/
 theorem upsetPseudocompl_anti {U V : Set X} (hUV : U ⊆ V) :
     upsetPseudocompl V ⊆ upsetPseudocompl U :=
   fun _ hx y hxy hyU ↦ hx y hxy (hUV hyU)
+
 /-- Every upper set $U \subseteq X$ satisfies $U \subseteq U^{**}$. -/
 theorem _root_.IsUpperSet.subset_upsetPseudocompl_upsetPseudocompl {U : Set X}
     (hU : IsUpperSet U) : U ⊆ Order.upsetPseudocompl (Order.upsetPseudocompl U) :=
@@ -214,12 +234,14 @@ theorem _root_.IsUpperSet.isUpsetRegularOpen_upsetPseudocompl {U : Set X}
 /-- The upper-set pseudocomplement of $\emptyset$ is `Set.univ`. -/
 @[simp] lemma upsetPseudocompl_empty : upsetPseudocompl (∅ : Set X) = Set.univ := by
   ext x; simp [mem_upsetPseudocompl_iff]
+
 /-- The upper-set pseudocomplement of `Set.univ` is $\emptyset$. -/
 @[simp] lemma upsetPseudocompl_univ : upsetPseudocompl (Set.univ : Set X) = ∅ :=
   Set.eq_empty_iff_forall_notMem.mpr fun x hx ↦ hx x le_rfl trivial
 
 /-- The empty set $\emptyset$ is upper-set regular open on any preorder $(X, \le)$. -/
 theorem isUpsetRegularOpen_empty : IsUpsetRegularOpen (∅ : Set X) := by simp
+
 /-- The ambient set $X$ is upper-set regular open on any preorder $(X, \le)$. -/
 theorem isUpsetRegularOpen_univ : IsUpsetRegularOpen (Set.univ : Set X) := by simp
 
@@ -305,18 +327,23 @@ variable {X : Type*} [Preorder X] {P : Set (Set X)}
 
 /-- Every possibility frame contains the ambient set $X$. -/
 theorem IsPossibilityFrame.univ_mem (hP : IsPossibilityFrame P) : (Set.univ : Set X) ∈ P := hP.1
+
 /-- Every possibility frame contains the empty set $\emptyset = X^*$. -/
 theorem IsPossibilityFrame.empty_mem (hP : IsPossibilityFrame P) : (∅ : Set X) ∈ P :=
   Order.upsetPseudocompl_univ (X := X) ▸ hP.2.2.2 hP.1
+
 /-- Every admissible proposition of a possibility frame is upper-set regular open. -/
 theorem IsPossibilityFrame.isUpsetRegularOpen (hP : IsPossibilityFrame P) {U : Set X}
     (hU : U ∈ P) : Order.IsUpsetRegularOpen U := hP.2.1 hU
+
 /-- Every admissible proposition of a possibility frame is an upper set. -/
 theorem IsPossibilityFrame.isUpperSet (hP : IsPossibilityFrame P) {U : Set X} (hU : U ∈ P) :
     IsUpperSet U := (hP.isUpsetRegularOpen hU).isUpperSet
+
 /-- Admissible propositions of a possibility frame are closed under binary intersections. -/
 theorem IsPossibilityFrame.inter_mem (hP : IsPossibilityFrame P) {U V : Set X}
     (hU : U ∈ P) (hV : V ∈ P) : U ∩ V ∈ P := hP.2.2.1 hU hV
+
 /-- Admissible propositions of a possibility frame are closed under `Order.upsetPseudocompl`. -/
 theorem IsPossibilityFrame.upsetPseudocompl_mem (hP : IsPossibilityFrame P) {U : Set X}
     (hU : U ∈ P) : Order.upsetPseudocompl U ∈ P := hP.2.2.2 hU
@@ -364,6 +391,7 @@ instance instSetLike : SetLike (PossibilityFrame X) (Set X) where
 
 /-- The field `PossibilityFrame.admissible` coincides with the `SetLike` coercion. -/
 @[simp] lemma admissible_eq_coe (F : PossibilityFrame X) : F.admissible = (F : Set (Set X)) := rfl
+
 /-- Two possibility frames on $(X, \le)$ are equal if and only if they have the same admissible
 propositions. -/
 @[ext]
@@ -391,10 +419,12 @@ def _root_.IsPossibilityFrame.toPossibilityFrame {P : Set (Set X)} (hP : IsPossi
 lemma _root_.IsPossibilityFrame.toPossibilityFrame_def {P : Set (Set X)}
     (hP : IsPossibilityFrame P) :
     hP.toPossibilityFrame = ⟨P, hP.1, hP.2.1, hP.2.2.1, hP.2.2.2⟩ := rfl
+
 /-- Coercing `hP.toPossibilityFrame` to `Set (Set X)` returns `P`. -/
 @[simp]
 lemma coe_toPossibilityFrame {P : Set (Set X)} (hP : IsPossibilityFrame P) :
     (hP.toPossibilityFrame : Set (Set X)) = P := rfl
+
 /-- Membership in `hP.toPossibilityFrame` coincides with membership in `P`. -/
 @[simp, grind =]
 lemma mem_toPossibilityFrame_iff {P : Set (Set X)} (hP : IsPossibilityFrame P) {U : Set X} :
@@ -407,21 +437,27 @@ theorem isPossibilityFrame (F : PossibilityFrame X) : IsPossibilityFrame (F : Se
 
 /-- Every possibility frame contains the ambient set $X$. -/
 @[simp] theorem univ_mem (F : PossibilityFrame X) : (Set.univ : Set X) ∈ F := F.univ_mem'
+
 /-- Every possibility frame contains the empty set $\emptyset = X^*$. -/
 @[simp] theorem empty_mem (F : PossibilityFrame X) : (∅ : Set X) ∈ F :=
   F.isPossibilityFrame.empty_mem
+
 /-- Every admissible proposition of a possibility frame is upper-set regular open. -/
 theorem isUpsetRegularOpen (F : PossibilityFrame X) {U : Set X} (hU : U ∈ F) :
     Order.IsUpsetRegularOpen U := F.isUpsetRegularOpen' hU
+
 /-- Every admissible proposition of a possibility frame is an upper set. -/
 theorem isUpperSet (F : PossibilityFrame X) {U : Set X} (hU : U ∈ F) : IsUpperSet U :=
   (F.isUpsetRegularOpen hU).isUpperSet
+
 /-- Admissible propositions of a possibility frame are closed under binary intersections. -/
 theorem inter_mem (F : PossibilityFrame X) {U V : Set X} (hU : U ∈ F) (hV : V ∈ F) :
     U ∩ V ∈ F := F.inter_mem' hU hV
+
 /-- Admissible propositions of a possibility frame are closed under `Order.upsetPseudocompl`. -/
 theorem upsetPseudocompl_mem (F : PossibilityFrame X) {U : Set X} (hU : U ∈ F) :
     Order.upsetPseudocompl U ∈ F := F.upsetPseudocompl_mem' hU
+
 /-- Admissible propositions of a possibility frame are closed under the regularized join
 $\mathrm{Int}_\le(\mathrm{Cl}_\le(U \cup V))$. -/
 theorem upsetInt_upsetCl_union_mem (F : PossibilityFrame X) {U V : Set X}
@@ -436,18 +472,22 @@ def full : PossibilityFrame X :=
 
 /-- Definitional expansion of `PossibilityFrame.full`. -/
 lemma full_def : full X = (isPossibilityFrame_setOf_isUpsetRegularOpen X).toPossibilityFrame := rfl
+
 /-- Coercing `PossibilityFrame.full X` to `Set (Set X)` gives all upper-set regular opens. -/
 @[simp] lemma coe_full : (full X : Set (Set X)) = {U : Set X | Order.IsUpsetRegularOpen U} := rfl
+
 /-- A subset belongs to `PossibilityFrame.full X` iff it is upper-set regular open. -/
 @[simp, grind =] lemma mem_full_iff {U : Set X} : U ∈ full X ↔ Order.IsUpsetRegularOpen U := Iff.rfl
 
 /-- Inclusion partial order on possibility frames on $(X, \le)$. -/
 instance instPartialOrder : PartialOrder (PossibilityFrame X) :=
   PartialOrder.ofSetLike (PossibilityFrame X)
+
 /-- `PossibilityFrame.full X` is the top possibility frame under inclusion on $(X, \le)$. -/
 instance instOrderTop : OrderTop (PossibilityFrame X) where
   top := full X
   le_top F _ hU := F.isUpsetRegularOpen hU
+
 /-- The top element `⊤ : PossibilityFrame X` equals `PossibilityFrame.full X`. -/
 @[simp] lemma top_eq_full : (⊤ : PossibilityFrame X) = full X := rfl
 
@@ -461,6 +501,7 @@ def imp {F : PossibilityFrame X} (U V : F) : F :=
 lemma imp_def {F : PossibilityFrame X} (U V : F) :
     imp U V = ⟨Order.upsetPseudocompl ((U : Set X) ∩ Order.upsetPseudocompl (V : Set X)),
       F.upsetPseudocompl_mem (F.inter_mem U.2 (F.upsetPseudocompl_mem V.2))⟩ := rfl
+
 /-- Coercing `PossibilityFrame.imp U V` to `Set X` yields `(U ∩ V^*)^*`. -/
 @[simp, grind =]
 lemma coe_imp {F : PossibilityFrame X} (U V : F) :
@@ -558,26 +599,33 @@ instance instBooleanAlgebra (F : PossibilityFrame X) : BooleanAlgebra F where
 
 /-- Coercing `⊥ : F` to `Set X` yields `∅`. -/
 @[simp] lemma coe_bot (F : PossibilityFrame X) : ((⊥ : F) : Set X) = ∅ := rfl
+
 /-- Coercing `⊤ : F` to `Set X` yields `Set.univ`. -/
 @[simp] lemma coe_top (F : PossibilityFrame X) : ((⊤ : F) : Set X) = Set.univ := rfl
+
 /-- Coercing `U ⊓ V` in `F` to `Set X` yields `U ∩ V`. -/
 @[simp] lemma coe_inf {F : PossibilityFrame X} (U V : F) :
     ((U ⊓ V : F) : Set X) = (U : Set X) ∩ (V : Set X) := rfl
+
 /-- Coercing `U ⊔ V` in `F` to `Set X` yields `Order.upsetInt (Order.upsetCl (U ∪ V))`. -/
 @[simp] lemma coe_sup {F : PossibilityFrame X} (U V : F) :
     ((U ⊔ V : F) : Set X) = Order.upsetInt (Order.upsetCl ((U : Set X) ∪ (V : Set X))) := rfl
+
 /-- The Boolean join $U \sqcup V$ in a possibility frame $F$ also equals the double upper-set
 pseudocomplement $(U \cup V)^{**}$. -/
 theorem coe_sup_eq_upsetPseudocompl {F : PossibilityFrame X} (U V : F) :
     ((U ⊔ V : F) : Set X) =
       Order.upsetPseudocompl (Order.upsetPseudocompl ((U : Set X) ∪ (V : Set X))) :=
   (Order.upsetPseudocompl_upsetPseudocompl_eq_upsetInt_upsetCl ((U : Set X) ∪ (V : Set X))).symm
+
 /-- Coercing `Uᶜ` in `F` to `Set X` yields `Order.upsetPseudocompl U`. -/
 @[simp] lemma coe_compl {F : PossibilityFrame X} (U : F) :
     ((Uᶜ : F) : Set X) = Order.upsetPseudocompl (U : Set X) := rfl
+
 /-- Coercing `U \ V` in `F` to `Set X` yields `U ∩ Order.upsetPseudocompl V`. -/
 @[simp] lemma coe_sdiff {F : PossibilityFrame X} (U V : F) :
     ((U \ V : F) : Set X) = (U : Set X) ∩ Order.upsetPseudocompl (V : Set X) := rfl
+
 /-- Coercing `U ⇨ V` in `F` to `Set X` yields `Order.upsetPseudocompl (U ∩ V^*)`. -/
 @[simp] lemma coe_himp {F : PossibilityFrame X} (U V : F) :
     ((U ⇨ V : F) : Set X) =
@@ -692,12 +740,14 @@ lemma toPossibilityFrame_def :
         fun _ _ hU hV ↦ UVSpace.inter_isCoReg hU hV,
         fun V hV ↦ Set.mem_ofPred.mpr
           ((toEquiv_preimage_upsetPseudocompl V).symm ▸ UVSpace.specCompl_isCoReg hV)⟩ := rfl
+
 /-- Coercing `UVSpace.toPossibilityFrame X` to `Set (Set (Specialization X))` yields the subsets
 whose preimages on $X$ satisfy `TopologicalSpace.IsCoReg`. -/
 @[simp]
 lemma coe_toPossibilityFrame :
     (toPossibilityFrame X : Set (Set (Specialization X))) =
       {V : Set (Specialization X) | IsCoReg (Specialization.toEquiv ⁻¹' V)} := rfl
+
 variable {X} in
 /-- A subset of `Specialization X` belongs to `UVSpace.toPossibilityFrame X` iff its preimage on
 $X$ satisfies `TopologicalSpace.IsCoReg`. -/
@@ -745,12 +795,14 @@ def coRegOrderIsoPossibilityFrame : CoReg X ≃o toPossibilityFrame X where
 lemma coe_coRegOrderIsoPossibilityFrame_apply (U : CoReg X) :
     ((coRegOrderIsoPossibilityFrame X U : toPossibilityFrame X) : Set (Specialization X)) =
       Specialization.ofEquiv ⁻¹' (U : Set X) := rfl
+
 /-- Coercing `(coRegOrderIsoPossibilityFrame X).symm V` to `Set X` yields the preimage of `V`
 under `Specialization.toEquiv`. -/
 @[simp]
 lemma coe_coRegOrderIsoPossibilityFrame_symm_apply (V : toPossibilityFrame X) :
     ((coRegOrderIsoPossibilityFrame X).symm V : Set X) =
       Specialization.toEquiv ⁻¹' (V : Set (Specialization X)) := rfl
+
 /-- Membership in `(coRegOrderIsoPossibilityFrame X).symm V` holds iff `Specialization.toEquiv x`
 belongs to `V`. -/
 @[simp, grind =]

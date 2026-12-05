@@ -50,6 +50,7 @@ variable {P : RootDatum ι X Y} [Finite ι] [P.IsReduced] {b : P.Base} {lam : X}
 @[instance_reducible] private noncomputable def fintypeLSPath
     (hlam : lam ∈ P.dominantChamber b) : Fintype (LSPath P b lam) :=
   @Fintype.ofFinite _ (by have := P.flip_isReduced; exact LSPath.finite hlam)
+
 /-- Intrinsic formal character $\sum_{\pi \in S} e^{\mathrm{wt}(\pi)}$ of `S : Set (LSPath P b lam)`
 in `AddMonoidAlgebra ℤ X`, constructed directly from finiteness of `LSPath P b lam`. -/
 noncomputable def crystalSetCharacter (hlam : lam ∈ P.dominantChamber b)
@@ -57,26 +58,31 @@ noncomputable def crystalSetCharacter (hlam : lam ∈ P.dominantChamber b)
   let _ : Fintype (LSPath P b lam) :=
     @Fintype.ofFinite _ (by have := P.flip_isReduced; exact LSPath.finite hlam)
   (crystal hlam).setCharacter S
+
 theorem crystalSetCharacter_def (hlam : lam ∈ P.dominantChamber b) (S : Set (LSPath P b lam)) :
     crystalSetCharacter hlam S =
       (let _ : Fintype (LSPath P b lam) :=
         @Fintype.ofFinite _ (by have := P.flip_isReduced; exact LSPath.finite hlam)
       (crystal hlam).setCharacter S) := (rfl)
+
 @[simp, grind =] theorem crystalSetCharacter_eq_setCharacter (hlam : lam ∈ P.dominantChamber b)
     [Fintype (LSPath P b lam)] (S : Set (LSPath P b lam)) :
     crystalSetCharacter hlam S = (crystal hlam).setCharacter S := by
   rw [crystalSetCharacter_def]
   exact congrArg (fun inst ↦ @NormalCrystal.setCharacter _ _ _ _ _ _ _ _ (crystal hlam) inst S)
     (Subsingleton.elim _ _)
+
 @[simp, grind =] theorem crystalSetCharacter_empty (hlam : lam ∈ P.dominantChamber b) :
     crystalSetCharacter hlam ∅ = 0 := by
   let _ := fintypeLSPath hlam
   rw [crystalSetCharacter_eq_setCharacter, NormalCrystal.setCharacter_empty]
+
 @[simp, grind =] theorem crystalSetCharacter_singleton (hlam : lam ∈ P.dominantChamber b)
     (π : LSPath P b lam) :
     crystalSetCharacter hlam {π} = AddMonoidAlgebra.single ((crystal hlam).wt π) 1 := by
   let _ := fintypeLSPath hlam
   rw [crystalSetCharacter_eq_setCharacter, NormalCrystal.setCharacter_singleton]
+
 /-- Additivity of `crystalSetCharacter` across disjoint subsets of `LSPath P b lam`. -/
 theorem crystalSetCharacter_union_disjoint (hlam : lam ∈ P.dominantChamber b)
     {S T : Set (LSPath P b lam)} (hST : Disjoint S T) :
@@ -84,6 +90,7 @@ theorem crystalSetCharacter_union_disjoint (hlam : lam ∈ P.dominantChamber b)
   let _ := fintypeLSPath hlam
   rw [crystalSetCharacter_eq_setCharacter, crystalSetCharacter_eq_setCharacter,
     crystalSetCharacter_eq_setCharacter, (crystal hlam).setCharacter_union_disjoint hST]
+
 /-- Finite pairwise-disjoint indexed-union additivity of `crystalSetCharacter`. -/
 theorem crystalSetCharacter_biUnion_disjoint {α : Type*} (hlam : lam ∈ P.dominantChamber b)
     (s : Finset α) (f : α → Set (LSPath P b lam)) (hs : (s : Set α).PairwiseDisjoint f) :
@@ -98,12 +105,14 @@ theorem crystalSetCharacter_biUnion_disjoint {α : Type*} (hlam : lam ∈ P.domi
         (Finset.mem_coe.mpr (Finset.mem_insert_of_mem hb)) (fun h ↦ ha (h ▸ hb))
     rw [Finset.set_biUnion_insert, crystalSetCharacter_union_disjoint hlam hdisj,
       ih (hs.subset (Finset.coe_subset.mpr (Finset.subset_insert a s))), Finset.sum_insert ha]
+
 @[simp, grind =] theorem coeff_crystalSetCharacter (hlam : lam ∈ P.dominantChamber b)
     (S : Set (LSPath P b lam)) (μ : X) :
     (crystalSetCharacter hlam S).coeff μ =
       (Nat.card {π : LSPath P b lam // π ∈ S ∧ (crystal hlam).wt π = μ} : ℤ) := by
   let _ := fintypeLSPath hlam
   rw [crystalSetCharacter_eq_setCharacter, NormalCrystal.coeff_setCharacter]
+
 /-- Subset rigidity: if `S ⊆ T` have equal `crystalSetCharacter`, then `S = T`. -/
 theorem eq_of_subset_of_crystalSetCharacter_eq (hlam : lam ∈ P.dominantChamber b)
     {S T : Set (LSPath P b lam)} (hST : S ⊆ T)
@@ -121,6 +130,7 @@ theorem eq_of_subset_of_crystalSetCharacter_eq (hlam : lam ∈ P.dominantChamber
     have hc0 : (crystalSetCharacter hlam (T \ S)).coeff ((crystal hlam).wt π) = 0 := by
       rw [hdiff]; simp
     omega
+
 /-- Downward `i`-string saturation acts on `crystalSetCharacter hlam S` by `P.demazureOperator i`
 whenever `(crystal hlam).HasDemazureStringProp i S` holds. -/
 theorem crystalSetCharacter_stringSaturate (hlam : lam ∈ P.dominantChamber b) (i : b.support)
@@ -130,6 +140,7 @@ theorem crystalSetCharacter_stringSaturate (hlam : lam ∈ P.dominantChamber b) 
   let _ := fintypeLSPath hlam
   rw [crystalSetCharacter_eq_setCharacter, crystalSetCharacter_eq_setCharacter,
     (crystal hlam).setCharacter_stringSaturate i hS]
+
 /-- Intrinsic reduced-word **Demazure character formula** for `crystalDemazureSet lam w`. -/
 theorem crystalSetCharacter_demazureSet_of_isReduced (hlam : lam ∈ P.dominantChamber b)
     {w : P.weylGroup} {ω : List b.support} (hω : (weylCoxeterSystem P b).IsReduced ω)
@@ -170,21 +181,26 @@ theorem extremalPath_def (lam : X) (w : P.weylGroup) :
         strictMono_time := Fin.strictMono_iff_lt_succ.mpr fun j ↦ by fin_cases j; simp
         dir_succ_ne := fun j ↦ j.elim0
         exists_isAChain := fun j ↦ j.elim0 } := (rfl)
+
 @[simp, grind =] theorem length_extremalPath (lam : X) (w : P.weylGroup) :
     (extremalPath (P := P) (b := b) lam w).length = 0 := (rfl)
+
 @[simp, grind =] theorem dir_zero_extremalPath (lam : X) (w : P.weylGroup) :
     ((extremalPath (P := P) (b := b) lam w).dir 0).1 =
       (weylCoxeterSystem P b).minimalCosetRep (P.wallIndices b lam) w := (rfl)
+
 @[simp, grind =] theorem extremalPath_one (lam : X) :
     extremalPath (P := P) (b := b) lam 1 = straight lam :=
   ((extremalPath lam 1).eq_straight_iff_dir_zero_eq_one).mpr
     (((weylCoxeterSystem P b).isMinimalCosetRep_one _).minimalCosetRep_eq _)
+
 private theorem minimalCosetRep_wallIndices_smul (hlam : lam ∈ P.dominantChamber b)
     (w : P.weylGroup) :
     (weylCoxeterSystem P b).minimalCosetRep (P.wallIndices b lam) w • lam = w • lam := by
   have := P.flip_isReduced
   exact (inv_mul_mem_parabolic_wallIndices_iff hlam).mp
     ((weylCoxeterSystem P b).inv_mul_minimalCosetRep_mem (P.wallIndices b lam) w)
+
 /-- Two Weyl-group elements acting identically on dominant `lam` define the same `extremalPath`. -/
 theorem extremalPath_eq_of_smul_eq (hlam : lam ∈ P.dominantChamber b) {w w' : P.weylGroup}
     (h : w • lam = w' • lam) :
@@ -195,12 +211,14 @@ theorem extremalPath_eq_of_smul_eq (hlam : lam ∈ P.dominantChamber b) {w w' : 
     (weylCoxeterSystem P b).minimalCosetRep_eq_minimalCosetRep_iff.mpr
       ((inv_mul_mem_parabolic_wallIndices_iff hlam).mpr h.symm)
   exact LSPath.ext (by simp [extremalPath, List.ofFn_succ, hm]) rfl
+
 @[simp, grind =] theorem toPLPath_extremalPath (hlam : lam ∈ P.dominantChamber b) (w : P.weylGroup)
     (𝕜 : Type*) {V : Type*} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
     [AddCommGroup V] [Module 𝕜 V] (f : X →+ V) :
     (extremalPath (P := P) (b := b) lam w).toPLPath 𝕜 f = PLPath.straight 𝕜 (f (w • lam)) := by
   simp [toPLPath_def, timed_def, duration_def, extremalPath, PLPath.straight_def, List.ofFn_succ,
     minimalCosetRep_wallIndices_smul hlam w]
+
 /-- The crystal weight of `extremalPath lam w` in `crystal hlam` equals `w • lam`. -/
 @[simp, grind =] theorem crystal_wt_extremalPath (hlam : lam ∈ P.dominantChamber b)
     (w : P.weylGroup) : (crystal hlam).wt (extremalPath lam w) = w • lam :=
@@ -234,6 +252,7 @@ theorem crystal_wt_eq_self_iff (hlam : lam ∈ P.dominantChamber b) (π : LSPath
     have h2 := toLinearMap_sum_map_root_twoWeylVector (P := P) (b := b) ω
     rw [hsum, map_zero, LinearMap.zero_apply] at h2; omega
   rw [hlen0, NormalCrystal.fWord_nil, Option.some.injEq] at hω; exact hω.symm
+
 /-- Every extremal weight `w • lam` occurs with multiplicity `1` in `crystal hlam`. -/
 theorem card_crystal_wt_eq_smul (hlam : lam ∈ P.dominantChamber b) (w : P.weylGroup) :
     Nat.card {π : LSPath P b lam // (crystal hlam).wt π = w • lam} = 1 := by
@@ -246,6 +265,7 @@ theorem card_crystal_wt_eq_smul (hlam : lam ∈ P.dominantChamber b) (w : P.weyl
         uniq := fun x ↦ Subtype.ext ((crystal_wt_eq_self_iff hlam x.1).mp x.2) }
     exact Nat.card_unique
   rw [h1] at hinv; exact_mod_cast hinv
+
 /-- **Multiplicity-one uniqueness of extremal LS paths**: `(crystal hlam).wt π = w • lam` holds if
 and only if `π = extremalPath lam w`. -/
 @[simp, grind =] theorem crystal_wt_eq_smul_iff (hlam : lam ∈ P.dominantChamber b)
@@ -257,6 +277,7 @@ and only if `π = extremalPath lam w`. -/
   have h2 : (⟨extremalPath lam w, crystal_wt_extremalPath hlam w⟩ :
       {η : LSPath P b lam // (crystal hlam).wt η = w • lam}) = x := hx _
   exact congrArg Subtype.val (h1.trans h2.symm)
+
 /-- Kashiwara's `i`-string reflection permutes extremal LS paths via left multiplication by `sᵢ`. -/
 @[simp, grind =] theorem stringReflection_extremalPath (hlam : lam ∈ P.dominantChamber b)
     (i : b.support) (w : P.weylGroup) :
@@ -271,12 +292,14 @@ private theorem crystal_ε_cast_extremalPath (hlam : lam ∈ P.dominantChamber b
     ((crystal hlam).ε i (extremalPath lam w) : ℚ) = -min 0 (P.coroot' i (w • lam) : ℚ) := by
   rw [crystal_ε_cast, toPLPath_extremalPath hlam, PLPath.minHeight_straight,
     ratCorootForm_apply_ratWeightMap]
+
 private theorem crystal_φ_cast_extremalPath (hlam : lam ∈ P.dominantChamber b) (i : b.support)
     (w : P.weylGroup) :
     ((crystal hlam).φ i (extremalPath lam w) : ℚ) =
       (P.coroot' i (w • lam) : ℚ) - min 0 (P.coroot' i (w • lam) : ℚ) := by
   rw [crystal_φ_cast, toPLPath_extremalPath hlam, PLPath.endpoint_straight,
     PLPath.minHeight_straight, ratCorootForm_apply_ratWeightMap]
+
 /-- Raising `e i` vanishes at `extremalPath lam w` if and only if `0 ≤ P.coroot' i (w • lam)`. -/
 theorem crystal_e_extremalPath_eq_none_iff (hlam : lam ∈ P.dominantChamber b) (i : b.support)
     (w : P.weylGroup) :
@@ -286,6 +309,7 @@ theorem crystal_e_extremalPath_eq_none_iff (hlam : lam ∈ P.dominantChamber b) 
   · rw [h0, Nat.cast_zero] at hε; exact_mod_cast min_eq_left_iff.mp (neg_eq_zero.mp hε.symm)
   · have hge' : (0 : ℚ) ≤ (P.coroot' i (w • lam) : ℚ) := by exact_mod_cast hge
     rw [min_eq_left hge', neg_zero] at hε; exact_mod_cast hε
+
 /-- `1 ≤ (crystal hlam).φ i (extremalPath lam w)` holds iff `0 < P.coroot' i (w • lam)`. -/
 theorem one_le_crystal_φ_extremalPath_iff (hlam : lam ∈ P.dominantChamber b) (i : b.support)
     (w : P.weylGroup) :
@@ -302,11 +326,13 @@ theorem one_le_crystal_φ_extremalPath_iff (hlam : lam ∈ P.dominantChamber b) 
     have h1' : (1 : ℚ) ≤ ((crystal hlam).φ i (extremalPath lam w) : ℚ) := by
       rw [hφ]; exact_mod_cast hpos
     exact_mod_cast h1'
+
 /-- Whenever `0 ≤ P.coroot' i (w • lam)`, `extremalPath lam w` satisfies `e i = none`. -/
 theorem crystal_e_extremalPath_of_coroot'_nonneg (hlam : lam ∈ P.dominantChamber b) {i : b.support}
     {w : P.weylGroup} (hw : 0 ≤ P.coroot' i (w • lam)) :
     (crystal hlam).e i (extremalPath lam w) = none :=
   (crystal_e_extremalPath_eq_none_iff hlam i w).mpr hw
+
 /-- Whenever `0 ≤ P.coroot' i (w • lam)`, lowering `extremalPath lam w` to the end of its
 `i`-string yields `extremalPath lam (sᵢ * w)`. -/
 theorem crystal_fIter_φ_extremalPath_of_coroot'_nonneg (hlam : lam ∈ P.dominantChamber b)
@@ -317,6 +343,7 @@ theorem crystal_fIter_φ_extremalPath_of_coroot'_nonneg (hlam : lam ∈ P.domina
     (crystal hlam).ε_eq_zero_iff.mpr (crystal_e_extremalPath_of_coroot'_nonneg hlam hw)
   have hf := (crystal hlam).fIter_eq_some_stringReflection i (x := extremalPath lam w) (by omega)
   rwa [hε, Nat.sub_zero, stringReflection_extremalPath] at hf
+
 /-- Whenever `1 ≤ (crystal hlam).φ i (extremalPath lam w)`, `extremalPath lam w` has `e i = none`
 and lowers in `φ i` steps to `extremalPath lam (sᵢ * w)`. -/
 theorem crystal_e_and_fIter_φ_extremalPath_of_one_le_φ (hlam : lam ∈ P.dominantChamber b)
@@ -337,19 +364,25 @@ variable {P : RootDatum ι X Y} [Finite ι] [P.IsReduced] {b : P.Base} {lam : X}
 
 /-- The **right key** `τ₀(π) = (π.dir 0).1 ∈ P.weylGroup` of `π : LSPath P b lam`. -/
 def rightKey (π : LSPath P b lam) : P.weylGroup := (π.dir 0).1
+
 theorem rightKey_def (π : LSPath P b lam) : rightKey π = (π.dir 0).1 := (rfl)
+
 /-- For every LS path `π`, `rightKey π` is a minimal coset representative modulo `wallIndices`. -/
 theorem isMinimalCosetRep_rightKey (π : LSPath P b lam) :
     (weylCoxeterSystem P b).IsMinimalCosetRep (P.wallIndices b lam) (rightKey π) := (π.dir 0).2
+
 @[simp, grind =] theorem rightKey_straight (lam : X) :
     rightKey (straight lam : LSPath P b lam) = 1 := dir_straight 0
+
 @[simp, grind =] theorem rightKey_extremalPath (lam : X) (w : P.weylGroup) :
     rightKey (extremalPath (P := P) (b := b) lam w) =
       (weylCoxeterSystem P b).minimalCosetRep (P.wallIndices b lam) w := (rfl)
+
 /-- Membership in `crystalDemazureSet lam w` characterized via `rightKey π ≤ w` in Bruhat order. -/
 theorem mem_crystalDemazureSet_iff_rightKey {w : P.weylGroup} {π : LSPath P b lam} :
     π ∈ crystalDemazureSet (P := P) (b := b) lam w ↔
       (weylCoxeterSystem P b).BruhatLE (rightKey π) w := mem_crystalDemazureSet_iff
+
 /-- **Bruhat containment equivalence for Demazure LS subsets**: for any minimal coset representative
 `v` modulo `P.wallIndices b lam`, `crystalDemazureSet lam v ⊆ crystalDemazureSet lam w ↔ v ≤ w`. -/
 theorem crystalDemazureSet_subset_iff_bruhatLE {v w : P.weylGroup}
@@ -369,11 +402,13 @@ def crystalDemazureAtom (lam : X) (w : P.weylGroup) : Set (LSPath P b lam) :=
   crystalDemazureSet (P := P) (b := b) lam w \
     ⋃ (v : P.weylGroup) (_ : (weylCoxeterSystem P b).BruhatLT v w),
       crystalDemazureSet (P := P) (b := b) lam v
+
 theorem crystalDemazureAtom_def (lam : X) (w : P.weylGroup) :
     crystalDemazureAtom (P := P) (b := b) lam w =
       crystalDemazureSet (P := P) (b := b) lam w \
         ⋃ (v : P.weylGroup) (_ : (weylCoxeterSystem P b).BruhatLT v w),
           crystalDemazureSet (P := P) (b := b) lam v := (rfl)
+
 /-- **Right-key characterization**: `π ∈ crystalDemazureAtom lam w ↔ rightKey π = w`. -/
 @[simp, grind =] theorem mem_crystalDemazureAtom_iff_rightKey {w : P.weylGroup}
     {π : LSPath P b lam} :
@@ -386,22 +421,26 @@ theorem crystalDemazureAtom_def (lam : X) (w : P.weylGroup) :
       (mem_crystalDemazureSet_iff_rightKey.mpr ((weylCoxeterSystem P b).bruhatLE_refl _))
   · intro v hlt hv
     exact hlt.ne (hlt.bruhatLE.antisymm (hkey ▸ mem_crystalDemazureSet_iff_rightKey.mp hv))
+
 /-- For minimal coset `w`, `extremalPath lam w` belongs to `crystalDemazureAtom lam w`. -/
 theorem extremalPath_mem_crystalDemazureAtom {w : P.weylGroup}
     (hw : (weylCoxeterSystem P b).IsMinimalCosetRep (P.wallIndices b lam) w) :
     extremalPath (P := P) (b := b) lam w ∈ crystalDemazureAtom (P := P) (b := b) lam w := by
   rw [mem_crystalDemazureAtom_iff_rightKey, rightKey_extremalPath, hw.minimalCosetRep_eq _]
+
 /-- Every crystal Demazure atom at a minimal coset representative `w` is nonempty. -/
 theorem nonempty_crystalDemazureAtom {w : P.weylGroup}
     (hw : (weylCoxeterSystem P b).IsMinimalCosetRep (P.wallIndices b lam) w) :
     (crystalDemazureAtom (P := P) (b := b) lam w).Nonempty :=
   ⟨extremalPath lam w, extremalPath_mem_crystalDemazureAtom hw⟩
+
 /-- When `w` is not a minimal coset representative, `crystalDemazureAtom lam w` is empty. -/
 theorem crystalDemazureAtom_eq_empty_of_not_isMinimalCosetRep {w : P.weylGroup}
     (hw : ¬(weylCoxeterSystem P b).IsMinimalCosetRep (P.wallIndices b lam) w) :
     crystalDemazureAtom (P := P) (b := b) lam w = ∅ := by
   ext π; simp only [mem_crystalDemazureAtom_iff_rightKey, Set.mem_empty_iff_false, iff_false]
   rintro rfl; exact hw (isMinimalCosetRep_rightKey π)
+
 /-- Distinct Weyl-group elements have disjoint crystal Demazure atoms. -/
 theorem disjoint_crystalDemazureAtom {v w : P.weylGroup} (hne : v ≠ w) :
     Disjoint (crystalDemazureAtom (P := P) (b := b) lam v)
@@ -410,6 +449,7 @@ theorem disjoint_crystalDemazureAtom {v w : P.weylGroup} (hne : v ≠ w) :
   simp only [Set.mem_inter_iff, mem_crystalDemazureAtom_iff_rightKey, Set.mem_empty_iff_false,
     iff_false, not_and]
   rintro rfl; exact hne
+
 /-- **Atom partition**: `crystalDemazureSet lam w` is the disjoint union of `crystalDemazureAtom`
 over minimal coset representatives `v ≤ w` in Bruhat order. -/
 theorem crystalDemazureSet_eq_biUnion_crystalDemazureAtom (lam : X) (w : P.weylGroup) :
@@ -423,6 +463,7 @@ theorem crystalDemazureSet_eq_biUnion_crystalDemazureAtom (lam : X) (w : P.weylG
     mem_crystalDemazureAtom_iff_rightKey]
   exact ⟨fun h ↦ ⟨rightKey π, ⟨isMinimalCosetRep_rightKey π, h⟩, rfl⟩,
     fun ⟨_, ⟨_, hle⟩, hkey⟩ ↦ hkey ▸ hle⟩
+
 @[simp, grind =] theorem crystalDemazureAtom_one (lam : X) :
     crystalDemazureAtom (P := P) (b := b) lam 1 = {straight lam} := by
   ext π; rw [mem_crystalDemazureAtom_iff_rightKey, Set.mem_singleton_iff, rightKey_def,
@@ -438,27 +479,35 @@ variable (P : RootDatum ι X Y) [Finite ι] [P.IsReduced] (b : P.Base)
 /-- A subset `I : Set P.weylGroup` is a **lower Bruhat ideal** when `w ∈ I` and `v ≤ w → v ∈ I`. -/
 def IsLowerBruhatIdeal (I : Set P.weylGroup) : Prop :=
   ∀ ⦃v w : P.weylGroup⦄, w ∈ I → (weylCoxeterSystem P b).BruhatLE v w → v ∈ I
+
 theorem isLowerBruhatIdeal_def (I : Set P.weylGroup) :
     IsLowerBruhatIdeal P b I =
       (∀ ⦃v w : P.weylGroup⦄, w ∈ I → (weylCoxeterSystem P b).BruhatLE v w → v ∈ I) := (rfl)
+
 @[simp, grind =] theorem isLowerBruhatIdeal_iff {I : Set P.weylGroup} :
     IsLowerBruhatIdeal P b I ↔
       ∀ ⦃v w : P.weylGroup⦄, w ∈ I → (weylCoxeterSystem P b).BruhatLE v w → v ∈ I := Iff.rfl
+
 /-- `{1}` is a lower Bruhat ideal in `P.weylGroup`. -/
 theorem isLowerBruhatIdeal_singleton_one : IsLowerBruhatIdeal P b ({1} : Set P.weylGroup) := by
   intro v w hw hvw; rw [Set.mem_singleton_iff] at hw ⊢
   exact (weylCoxeterSystem P b).bruhatLE_one_iff.mp (hw ▸ hvw)
+
 /-- The **lower Bruhat closure** `{u | ∃ w ∈ gens, u ≤ w}` of `gens : Set P.weylGroup`. -/
 def lowerBruhatClosure (gens : Set P.weylGroup) : Set P.weylGroup :=
   {u | ∃ w ∈ gens, (weylCoxeterSystem P b).BruhatLE u w}
+
 theorem lowerBruhatClosure_def (gens : Set P.weylGroup) :
     lowerBruhatClosure P b gens = {u | ∃ w ∈ gens, (weylCoxeterSystem P b).BruhatLE u w} := (rfl)
+
 @[simp, grind =] theorem mem_lowerBruhatClosure_iff {gens : Set P.weylGroup} {u : P.weylGroup} :
     u ∈ lowerBruhatClosure P b gens ↔ ∃ w ∈ gens, (weylCoxeterSystem P b).BruhatLE u w := Iff.rfl
+
 /-- Every generating set `gens` is contained in `lowerBruhatClosure P b gens`. -/
 theorem subset_lowerBruhatClosure (gens : Set P.weylGroup) :
     gens ⊆ lowerBruhatClosure P b gens :=
   fun w hw ↦ ⟨w, hw, (weylCoxeterSystem P b).bruhatLE_refl w⟩
+
 /-- `lowerBruhatClosure P b gens` is a lower Bruhat ideal for every `gens : Set P.weylGroup`. -/
 theorem isLowerBruhatIdeal_lowerBruhatClosure (gens : Set P.weylGroup) :
     IsLowerBruhatIdeal P b (lowerBruhatClosure P b gens) :=
@@ -484,20 +533,25 @@ variable {P : RootDatum ι X Y} [Finite ι] [P.IsReduced] {b : P.Base} {lam mu :
 `LSPath P b lam` generated by `gens : Set P.weylGroup`. -/
 def schubertCrystalSet (lam : X) (gens : Set P.weylGroup) : Set (LSPath P b lam) :=
   ⋃ w ∈ gens, crystalDemazureSet (P := P) (b := b) lam w
+
 theorem schubertCrystalSet_def (lam : X) (gens : Set P.weylGroup) :
     schubertCrystalSet (P := P) (b := b) lam gens =
       ⋃ w ∈ gens, crystalDemazureSet (P := P) (b := b) lam w := (rfl)
+
 @[simp, grind =] theorem mem_schubertCrystalSet_iff {gens : Set P.weylGroup}
     {π : LSPath P b lam} :
     π ∈ schubertCrystalSet (P := P) (b := b) lam gens ↔
       ∃ w ∈ gens, π ∈ crystalDemazureSet (P := P) (b := b) lam w := by
   simp only [schubertCrystalSet, Set.mem_iUnion, exists_prop]
+
 @[simp, grind =] theorem schubertCrystalSet_empty (lam : X) :
     schubertCrystalSet (P := P) (b := b) lam ∅ = ∅ := by
   simp only [schubertCrystalSet, Set.mem_empty_iff_false, Set.iUnion_of_empty, Set.iUnion_empty]
+
 @[simp, grind =] theorem schubertCrystalSet_singleton (lam : X) (w : P.weylGroup) :
     schubertCrystalSet (P := P) (b := b) lam {w} = crystalDemazureSet (P := P) (b := b) lam w := by
   simp only [schubertCrystalSet, Set.mem_singleton_iff, Set.iUnion_iUnion_eq_left]
+
 /-- Replacing `gens` by its `lowerBruhatClosure` leaves `schubertCrystalSet` unchanged. -/
 theorem schubertCrystalSet_eq_lowerBruhatClosure (lam : X) (gens : Set P.weylGroup) :
     schubertCrystalSet (P := P) (b := b) lam gens =
@@ -506,6 +560,7 @@ theorem schubertCrystalSet_eq_lowerBruhatClosure (lam : X) (gens : Set P.weylGro
     (Set.biUnion_mono (subset_lowerBruhatClosure P b gens) fun _ _ ↦ le_rfl) fun π hπ ↦ ?_
   obtain ⟨u, ⟨w, hw, huw⟩, hπu⟩ := mem_schubertCrystalSet_iff.mp hπ
   exact mem_schubertCrystalSet_iff.mpr ⟨w, hw, crystalDemazureSet_mono huw hπu⟩
+
 /-- Every `schubertCrystalSet lam gens` satisfies Kashiwara's Demazure `i`-string property. -/
 theorem hasDemazureStringProp_schubertCrystalSet (hlam : lam ∈ P.dominantChamber b)
     (i : b.support) (gens : Set P.weylGroup) :
@@ -518,6 +573,7 @@ theorem hasDemazureStringProp_schubertCrystalSet (hlam : lam ∈ P.dominantChamb
   · obtain ⟨w, hw, hxw⟩ := mem_schubertCrystalSet_iff.mp hx
     exact mem_schubertCrystalSet_iff.mpr ⟨w, hw, ((crystal hlam).hasDemazureStringProp_iff.mp
       (hasDemazureStringProp_demazureSet hlam i w)).2 hxw hne hf⟩
+
 /-- **Demazure atom decomposition of Schubert crystal subsets** over minimal coset reps `u ≤ w`. -/
 theorem schubertCrystalSet_eq_biUnion_crystalDemazureAtom (lam : X) (gens : Set P.weylGroup) :
     schubertCrystalSet (P := P) (b := b) lam gens =
@@ -536,17 +592,21 @@ at dominant weight `lam`. -/
 noncomputable def schubertCharacter (hlam : lam ∈ P.dominantChamber b)
     (gens : Set P.weylGroup) : AddMonoidAlgebra ℤ X :=
   crystalSetCharacter hlam (schubertCrystalSet (P := P) (b := b) lam gens)
+
 theorem schubertCharacter_def (hlam : lam ∈ P.dominantChamber b) (gens : Set P.weylGroup) :
     schubertCharacter hlam gens =
       crystalSetCharacter hlam (schubertCrystalSet (P := P) (b := b) lam gens) := (rfl)
+
 @[simp, grind =] theorem schubertCharacter_empty (hlam : lam ∈ P.dominantChamber b) :
     schubertCharacter hlam ∅ = 0 := by
   rw [schubertCharacter_def, schubertCrystalSet_empty, crystalSetCharacter_empty]
+
 @[simp, grind =] theorem schubertCharacter_singleton (hlam : lam ∈ P.dominantChamber b)
     (w : P.weylGroup) :
     schubertCharacter hlam {w} =
       crystalSetCharacter hlam (crystalDemazureSet (P := P) (b := b) lam w) := by
   rw [schubertCharacter_def, schubertCrystalSet_singleton]
+
 /-- Every `schubertCharacter hlam gens` decomposes into minimal-coset Demazure atom characters. -/
 theorem schubertCharacter_eq_sum_crystalDemazureAtom (hlam : lam ∈ P.dominantChamber b)
     (gens : Set P.weylGroup) :
@@ -585,6 +645,7 @@ def PoloCharacterConjecture : Prop :=
         crystalSetCharacter hlam (crystalDemazureSet (P := P) (b := b) lam v) *
           crystalSetCharacter hmu (crystalDemazureSet (P := P) (b := b) mu w) =
         ∑ j : Fin k, (c j : ℤ) • schubertCharacter (hν j) (I j)
+
 variable (P b) in
 theorem poloCharacterConjecture_def :
     PoloCharacterConjecture P b =
@@ -596,6 +657,7 @@ theorem poloCharacterConjecture_def :
             crystalSetCharacter hlam (crystalDemazureSet (P := P) (b := b) lam v) *
               crystalSetCharacter hmu (crystalDemazureSet (P := P) (b := b) mu w) =
             ∑ j : Fin k, (c j : ℤ) • schubertCharacter (hν j) (I j) := (rfl)
+
 theorem poloCharacterConjecture_iff :
     PoloCharacterConjecture P b ↔
       ∀ (lam mu : X) (hlam : lam ∈ P.dominantChamber b) (hmu : mu ∈ P.dominantChamber b)
@@ -606,6 +668,7 @@ theorem poloCharacterConjecture_iff :
             crystalSetCharacter hlam (crystalDemazureSet (P := P) (b := b) lam v) *
               crystalSetCharacter hmu (crystalDemazureSet (P := P) (b := b) mu w) =
             ∑ j : Fin k, (c j : ℤ) • schubertCharacter (hν j) (I j) := Iff.rfl
+
 /-- Unconditional `(v = 1, w = 1)` base case of `PoloCharacterConjecture`: the product of the
 identity Demazure characters of `lam` and `mu` equals the Schubert character of `{1}` at
 `lam + mu`. -/
@@ -620,6 +683,7 @@ theorem demazureCharacter_mul_one_one (hlam : lam ∈ P.dominantChamber b)
     crystalDemazureSet_one, crystalSetCharacter_singleton, crystalSetCharacter_singleton,
     crystalSetCharacter_singleton, crystal_wt_straight, crystal_wt_straight, crystal_wt_straight,
     AddMonoidAlgebra.single_mul_single, mul_one]
+
 /-- **Demazure-atom positivity consequence of Polo's Conjecture**: assuming
 `PoloCharacterConjecture P b`, every product of two Demazure formal characters expands as a finite
 sum of minimal-coset crystal Demazure atom characters. -/
@@ -706,6 +770,7 @@ theorem crystalDemazureAtom_witness_typeA1 :
     exact (weylCoxeterSystem P₁ b₁).simple_ne_one NormalCrystal.typeA1SimpleRoot <|
       eq_of_isMinimalCosetRep_of_smul_eq h0dom hmin0
         ((weylCoxeterSystem P₁ b₁).isMinimalCosetRep_one _) (by simp)
+
 /-- Positive and negative lower-Bruhat-ideal witnesses in simply connected type `A₁`: `{1}` and
 `lowerBruhatClosure P₁ b₁ {s₀}` are lower Bruhat ideals, whereas `{s₀}` is not. -/
 theorem isLowerBruhatIdeal_witness_typeA1 :

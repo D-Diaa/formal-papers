@@ -85,7 +85,9 @@ namespace Matrix
 section FourierCoeffMat
 
 private lemma neg_pi_lt_pi : -Real.pi < Real.pi := neg_lt_self Real.pi_pos
+
 private lemma neg_pi_le_pi : -Real.pi ≤ Real.pi := neg_pi_lt_pi.le
+
 private lemma two_pi_ne_zero_C : ((2 * Real.pi : ℝ) : ℂ) ≠ 0 :=
   Complex.ofReal_ne_zero.mpr (mul_ne_zero two_ne_zero Real.pi_ne_zero)
 

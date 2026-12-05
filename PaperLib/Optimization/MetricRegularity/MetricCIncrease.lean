@@ -56,10 +56,12 @@ with `closedEnlargement (G u) (α * r) ⊆ closedEnlargement (G x₀ + C) r`. -/
 def IsMetricallyCIncreasingAtWith (G : X → Set Y) (C : Set Y) (x₀ : X) (α : ℝ) : Prop :=
   1 < α ∧ ∃ δ > 0, ∀ r ∈ Set.Ioc 0 δ,
     ∃ u ∈ closedBall x₀ r, closedEnlargement (G u) (α * r) ⊆ closedEnlargement (G x₀ + C) r
+
 lemma isMetricallyCIncreasingAtWith_def (G : X → Set Y) (C : Set Y) (x₀ : X) (α : ℝ) :
     IsMetricallyCIncreasingAtWith G C x₀ α = (1 < α ∧ ∃ δ > 0, ∀ r ∈ Set.Ioc 0 δ,
       ∃ u ∈ closedBall x₀ r,
         closedEnlargement (G u) (α * r) ⊆ closedEnlargement (G x₀ + C) r) := by rfl
+
 @[simp, grind =] lemma isMetricallyCIncreasingAtWith_iff {G : X → Set Y} {C : Set Y} {x₀ : X}
     {α : ℝ} : IsMetricallyCIncreasingAtWith G C x₀ α ↔
       1 < α ∧ ∃ δ > 0, ∀ r : ℝ, 0 < r → r ≤ δ → ∃ u ∈ closedBall x₀ r,
@@ -85,14 +87,17 @@ theorem IsMetricallyCIncreasingAtWith.mono {G : X → Set Y} {C : Set Y} {x₀ :
 for some `α : ℝ`. -/
 def IsMetricallyCIncreasingAt (G : X → Set Y) (C : Set Y) (x₀ : X) : Prop :=
   ∃ α : ℝ, IsMetricallyCIncreasingAtWith G C x₀ α
+
 lemma isMetricallyCIncreasingAt_def (G : X → Set Y) (C : Set Y) (x₀ : X) :
     IsMetricallyCIncreasingAt G C x₀ = ∃ α : ℝ, IsMetricallyCIncreasingAtWith G C x₀ α := by rfl
+
 @[simp, grind =] lemma isMetricallyCIncreasingAt_iff {G : X → Set Y} {C : Set Y} {x₀ : X} :
     IsMetricallyCIncreasingAt G C x₀ ↔ ∃ α : ℝ, IsMetricallyCIncreasingAtWith G C x₀ α := by rfl
 
 /-- Exact modulus of metric $C$-increase of `G` at `x₀`. -/
 noncomputable def exactCIncreaseBound (G : X → Set Y) (C : Set Y) (x₀ : X) : ℝ≥0∞ :=
   sSup {q : ℝ≥0∞ | ∃ α : ℝ, IsMetricallyCIncreasingAtWith G C x₀ α ∧ q = ENNReal.ofReal α}
+
 lemma exactCIncreaseBound_def (G : X → Set Y) (C : Set Y) (x₀ : X) :
     exactCIncreaseBound G C x₀ = sSup {q : ℝ≥0∞ |
       ∃ α : ℝ, IsMetricallyCIncreasingAtWith G C x₀ α ∧ q = ENNReal.ofReal α} := by rfl
@@ -161,6 +166,7 @@ lemma le_mapCIncreaseInf_iff {G : X → Set Y} {C : Set Y} {r : ℝ≥0∞} :
 `¬ F p x ⊆ C`. -/
 noncomputable def problemCIncreaseInf {P : Type*} (F : P → X → Set Y) (C : Set Y) : ℝ≥0∞ :=
   ⨅ q ∈ {q : P × X | ¬ F q.1 q.2 ⊆ C}, exactCIncreaseBound (F q.1) C q.2
+
 lemma problemCIncreaseInf_def {P : Type*} (F : P → X → Set Y) (C : Set Y) :
     problemCIncreaseInf F C =
       ⨅ q ∈ {q : P × X | ¬ F q.1 q.2 ⊆ C}, exactCIncreaseBound (F q.1) C q.2 := by rfl
@@ -380,6 +386,7 @@ noncomputable def exactSurjectionBound [SeminormedAddCommGroup X] [NormedSpace �
     [SeminormedAddCommGroup Y] [NormedSpace ℝ Y] (Λ : X →L[ℝ] Y) : ℝ≥0∞ :=
   sSup {q : ℝ≥0∞ |
     ∃ η : ℝ, 0 < η ∧ closedBall (0 : Y) η ⊆ Λ '' closedBall (0 : X) 1 ∧ q = ENNReal.ofReal η}
+
 lemma exactSurjectionBound_def [SeminormedAddCommGroup X] [NormedSpace ℝ X]
     [SeminormedAddCommGroup Y] [NormedSpace ℝ Y] (Λ : X →L[ℝ] Y) :
     exactSurjectionBound Λ = sSup {q : ℝ≥0∞ |

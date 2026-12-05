@@ -405,9 +405,13 @@ variable {H_K : Type*} [NormedAddCommGroup H_K] [InnerProductSpace ℝ H_K] [Com
   [RKHS ℝ H_K X ℝ] {ν : Measure X} {M : MercerExpansion H_K ν ι} {α : ℝ}
 
 instance instZero : Zero (MercerPowerSpace M α) := ⟨⟨0⟩⟩
+
 instance instAdd : Add (MercerPowerSpace M α) := ⟨fun f g ↦ ⟨f.toLp + g.toLp⟩⟩
+
 instance instNeg : Neg (MercerPowerSpace M α) := ⟨fun f ↦ ⟨-f.toLp⟩⟩
+
 instance instSub : Sub (MercerPowerSpace M α) := ⟨fun f g ↦ ⟨f.toLp - g.toLp⟩⟩
+
 instance instSMul {R : Type*} [SMul R (lp (fun _ : ι ↦ ℝ) 2)] :
     SMul R (MercerPowerSpace M α) :=
   ⟨fun c f ↦ ⟨c • f.toLp⟩⟩

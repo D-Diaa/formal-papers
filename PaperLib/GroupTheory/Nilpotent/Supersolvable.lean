@@ -90,15 +90,19 @@ theorem isSupersolvableSeries_def (H : Fin (n + 1) → Subgroup G) :
 /-- The initial term `H 0` of a supersolvable series is `⊥`. -/
 theorem IsSupersolvableSeries.bot_eq {H : Fin (n + 1) → Subgroup G}
     (hH : IsSupersolvableSeries H) : H 0 = ⊥ := hH.1
+
 /-- The terminal term `H (Fin.last n)` of a supersolvable series is `⊤`. -/
 theorem IsSupersolvableSeries.last_eq {H : Fin (n + 1) → Subgroup G}
     (hH : IsSupersolvableSeries H) : H (Fin.last n) = ⊤ := hH.2.1
+
 /-- Successive terms of a supersolvable series satisfy `H i.castSucc ≤ H i.succ`. -/
 theorem IsSupersolvableSeries.castSucc_le_succ {H : Fin (n + 1) → Subgroup G}
     (hH : IsSupersolvableSeries H) (i : Fin n) : H i.castSucc ≤ H i.succ := hH.2.2.1 i
+
 /-- Every supersolvable series is monotone on `Fin (n + 1)`. -/
 theorem IsSupersolvableSeries.monotone {H : Fin (n + 1) → Subgroup G}
     (hH : IsSupersolvableSeries H) : Monotone H := Fin.monotone_iff_le_succ.mpr hH.castSucc_le_succ
+
 /-- Every term `H k` of a supersolvable series is normal in the ambient group `G`. -/
 theorem IsSupersolvableSeries.normal {H : Fin (n + 1) → Subgroup G}
     (hH : IsSupersolvableSeries H) (k : Fin (n + 1)) : (H k).Normal := hH.2.2.2.1 k

@@ -56,18 +56,27 @@ namespace CanonExtDual
 
 /-- The underlying element of `C` for a point in `CanonExtDual e`. -/
 @[expose] def val (m : CanonExtDual e) : C := m.1
+
 theorem completeInfIrred (m : CanonExtDual e) : CompleteInfIrred m.val := m.2
+
 /-- Construct a point of `CanonExtDual e` from a completely meet-irreducible element of `C`. -/
 @[expose] def mk (m : C) (hm : CompleteInfIrred m) : CanonExtDual e := ⟨m, hm⟩
+
 @[simp, grind =] lemma val_mk (m : C) (hm : CompleteInfIrred m) :
     (mk (e := e) m hm).val = m := rfl
+
 @[ext] theorem ext {m₁ m₂ : CanonExtDual e} (h : m₁.val = m₂.val) : m₁ = m₂ := Subtype.ext h
+
 instance instPartialOrder : PartialOrder (CanonExtDual e) :=
   inferInstanceAs (PartialOrder {m : C // CompleteInfIrred m})
+
 @[simp, grind =] lemma le_iff {m₁ m₂ : CanonExtDual e} : m₁ ≤ m₂ ↔ m₁.val ≤ m₂.val := Iff.rfl
+
 /-- Order isomorphism identifying `CanonExtDual e` with `{m : C // CompleteInfIrred m}`. -/
 @[expose] def toSubtype : CanonExtDual e ≃o {m : C // CompleteInfIrred m} := OrderIso.refl _
+
 @[simp, grind =] lemma coe_toSubtype_apply (m : CanonExtDual e) : (toSubtype m).1 = m.val := rfl
+
 @[simp, grind =] lemma val_toSubtype_symm (e : BoundedLatticeHom A C)
     (m : {m : C // CompleteInfIrred m}) : ((toSubtype (e := e)).symm m).val = m.1 := rfl
 
@@ -76,22 +85,29 @@ end CanonExtDual
 /-- Subbasic open down-set `{m : CanonExtDual e | ¬ e a ≤ m.val}` for `a : A`. -/
 @[expose] def hatSet (e : BoundedLatticeHom A C) (a : A) : Set (CanonExtDual e) :=
   {m | ¬ e a ≤ m.val}
+
 lemma hatSet_def (e : BoundedLatticeHom A C) (a : A) :
     hatSet e a = {m : CanonExtDual e | ¬ e a ≤ m.val} := rfl
+
 @[simp, grind =] lemma mem_hatSet_iff {a : A} {m : CanonExtDual e} :
     m ∈ hatSet e a ↔ ¬ e a ≤ m.val := Iff.rfl
+
 @[simp, grind =] lemma hatSet_bot (e : BoundedLatticeHom A C) : hatSet e ⊥ = ∅ := by
   ext m; rw [hatSet_def]
   simp only [Set.mem_ofPred_eq, map_bot e, bot_le, not_true_eq_false, Set.mem_empty_iff_false]
+
 @[simp, grind =] lemma hatSet_top (e : BoundedLatticeHom A C) : hatSet e ⊤ = Set.univ := by
   ext m; rw [hatSet_def]
   simp only [Set.mem_ofPred_eq, map_top e, Set.mem_univ, iff_true]
   exact fun h ↦ m.completeInfIrred.ne_top (top_unique h)
+
 @[simp, grind =] lemma hatSet_sup (e : BoundedLatticeHom A C) (a b : A) :
     hatSet e (a ⊔ b) = hatSet e a ∪ hatSet e b := by
   ext m; simp only [mem_hatSet_iff, map_sup, sup_le_iff, Set.mem_union]; tauto
+
 lemma isLowerSet_hatSet (e : BoundedLatticeHom A C) (a : A) : IsLowerSet (hatSet e a) :=
   fun _ _ hle hm h ↦ hm (h.trans hle)
+
 lemma isUpperSet_compl_hatSet (e : BoundedLatticeHom A C) (a : A) :
     IsUpperSet (hatSet e a)ᶜ := (isLowerSet_hatSet e a).compl
 
@@ -103,14 +119,19 @@ end CanonExtDual
 
 theorem isOpen_hatSet (e : BoundedLatticeHom A C) (a : A) : IsOpen (hatSet e a) :=
   TopologicalSpace.isOpen_generateFrom_of_mem (Or.inl ⟨a, rfl⟩)
+
 theorem isOpen_compl_hatSet (e : BoundedLatticeHom A C) (a : A) : IsOpen (hatSet e a)ᶜ :=
   TopologicalSpace.isOpen_generateFrom_of_mem (Or.inr ⟨a, rfl⟩)
+
 theorem isClosed_hatSet (e : BoundedLatticeHom A C) (a : A) : IsClosed (hatSet e a) := by
   rw [← isOpen_compl_iff]; exact isOpen_compl_hatSet e a
+
 theorem isClosed_compl_hatSet (e : BoundedLatticeHom A C) (a : A) : IsClosed (hatSet e a)ᶜ :=
   (isOpen_hatSet e a).isClosed_compl
+
 theorem isClopen_hatSet (e : BoundedLatticeHom A C) (a : A) : IsClopen (hatSet e a) :=
   ⟨isClosed_hatSet e a, isOpen_hatSet e a⟩
+
 theorem isClopen_compl_hatSet (e : BoundedLatticeHom A C) (a : A) : IsClopen (hatSet e a)ᶜ :=
   (isClopen_hatSet e a).compl
 
@@ -128,8 +149,10 @@ lemma hatSet_inf (e : BoundedLatticeHom A C) [IsCanonicalExtension e] (a b : A) 
 
 private noncomputable def dualIndicator (e : BoundedLatticeHom A C) (m : CanonExtDual e)
     (a : A) : Bool := by classical exact decide (e a ≤ m.val)
+
 private lemma dualIndicator_eq_true_iff {e : BoundedLatticeHom A C} {m : CanonExtDual e} {a : A} :
     dualIndicator e m a = true ↔ e a ≤ m.val := by classical simp [dualIndicator]
+
 private lemma dualIndicator_eq_false_iff {e : BoundedLatticeHom A C} {m : CanonExtDual e} {a : A} :
     dualIndicator e m a = false ↔ ¬ e a ≤ m.val := by classical simp [dualIndicator]
 
@@ -296,6 +319,7 @@ theorem CanonExtDual.exists_compl_hatSet_subset_of_isOpen_isUpperSet {e : Bounde
 
 @[simp, grind =] lemma kappaDual_apply (e : BoundedLatticeHom A C) [IsCanonicalExtension e]
     (j : {j : C // CompleteSupIrred j}) : (kappaDual e j).val = (kappaIso e j).1 := rfl
+
 @[simp, grind =] lemma kappaDual_symm_apply (e : BoundedLatticeHom A C) [IsCanonicalExtension e]
     (m : CanonExtDual e) : ((kappaDual e).symm m).1 = ((kappaIso e).symm m.toSubtype).1 := rfl
 

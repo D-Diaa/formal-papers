@@ -77,45 +77,61 @@ variable {A B : Type*} [One A]
 
 /-- Lower-summand constructor embedding `x : A` with `hx : x ≠ 1` into `OrdinalSum A B`. -/
 @[expose] def inl (x : A) (hx : x ≠ 1) : OrdinalSum A B := Sum.inl ⟨x, hx⟩
+
 /-- Lower-summand subtype constructor embedding `u : {x : A // x ≠ 1}` into `OrdinalSum A B`. -/
 @[expose] def inlSub (u : {x : A // x ≠ 1}) : OrdinalSum A B := Sum.inl u
+
 /-- Upper-summand constructor embedding `y : B` into `OrdinalSum A B`. -/
 @[expose] def inr (y : B) : OrdinalSum A B := Sum.inr y
+
 /-- Canonical bijection between `OrdinalSum A B` and `{x : A // x ≠ 1} ⊕ B`. -/
 @[expose] def equivSum : OrdinalSum A B ≃ {x : A // x ≠ 1} ⊕ B := Equiv.refl _
 
 /-- Definitional expansion of `OrdinalSum.inlSub` in terms of `OrdinalSum.inl`. -/
 theorem inlSub_def (u : {x : A // x ≠ 1}) : (inlSub u : OrdinalSum A B) = inl u.1 u.2 := rfl
+
 @[simp, grind =] theorem inlSub_mk (x : A) (hx : x ≠ 1) :
     (inlSub ⟨x, hx⟩ : OrdinalSum A B) = inl x hx := rfl
+
 /-- Definitional expansion of `OrdinalSum.equivSum`. -/
 theorem equivSum_def : (equivSum : OrdinalSum A B ≃ {x : A // x ≠ 1} ⊕ B) = Equiv.refl _ := rfl
+
 @[simp, grind =] theorem equivSum_inl (x : A) (hx : x ≠ 1) :
     equivSum (inl x hx : OrdinalSum A B) = Sum.inl ⟨x, hx⟩ := rfl
+
 @[simp, grind =] theorem equivSum_inlSub (u : {x : A // x ≠ 1}) :
     equivSum (inlSub u : OrdinalSum A B) = Sum.inl u := rfl
+
 @[simp, grind =] theorem equivSum_inr (y : B) :
     equivSum (inr y : OrdinalSum A B) = Sum.inr y := rfl
+
 @[simp, grind =] theorem equivSum_symm_inl (u : {x : A // x ≠ 1}) :
     (equivSum : OrdinalSum A B ≃ _).symm (Sum.inl u) = inl u.1 u.2 := rfl
+
 @[simp, grind =] theorem equivSum_symm_inr (y : B) :
     (equivSum : OrdinalSum A B ≃ _).symm (Sum.inr y) = inr y := rfl
 
 /-- `OrdinalSum.inlSub` is injective. -/
 theorem inlSub_injective : Function.Injective (inlSub : {x : A // x ≠ 1} → OrdinalSum A B) :=
   Sum.inl_injective
+
 /-- `OrdinalSum.inr` is injective. -/
 theorem inr_injective : Function.Injective (inr : B → OrdinalSum A B) := Sum.inr_injective
+
 @[simp, grind =] theorem inl_inj {x y : A} {hx : x ≠ 1} {hy : y ≠ 1} :
     (inl x hx : OrdinalSum A B) = inl y hy ↔ x = y := by
   change (Sum.inl ⟨x, hx⟩ : {a : A // a ≠ 1} ⊕ B) = Sum.inl ⟨y, hy⟩ ↔ x = y
   rw [Sum.inl.injEq, Subtype.mk.injEq]
+
 @[simp, grind =] theorem inlSub_inj {u v : {x : A // x ≠ 1}} :
     (inlSub u : OrdinalSum A B) = inlSub v ↔ u = v := Sum.inl_injective.eq_iff
+
 @[simp, grind =] theorem inr_inj {x y : B} : (inr x : OrdinalSum A B) = inr y ↔ x = y :=
   Sum.inr_injective.eq_iff
+
 @[simp] theorem inl_ne_inr {x : A} {hx : x ≠ 1} {y : B} :
     (inl x hx : OrdinalSum A B) ≠ inr y := Sum.inl_ne_inr
+
 @[simp] theorem inr_ne_inl {y : B} {x : A} {hx : x ≠ 1} :
     (inr y : OrdinalSum A B) ≠ inl x hx := Sum.inr_ne_inl
 
@@ -128,27 +144,34 @@ def casesOn {motive : OrdinalSum A B → Sort*} (u : OrdinalSum A B)
   match u with
   | Sum.inl ⟨x, hx⟩ => inl x hx
   | Sum.inr y => inr y
+
 @[simp, grind =] theorem casesOn_inl {motive : OrdinalSum A B → Sort*} (x : A) (hx : x ≠ 1)
     (h₁ : ∀ (a : A) (ha : a ≠ 1), motive (inl a ha)) (h₂ : ∀ y : B, motive (inr y)) :
     casesOn (inl x hx) h₁ h₂ = h₁ x hx := rfl
+
 @[simp, grind =] theorem casesOn_inr {motive : OrdinalSum A B → Sort*} (y : B)
     (h₁ : ∀ (a : A) (ha : a ≠ 1), motive (inl a ha)) (h₂ : ∀ b : B, motive (inr b)) :
     casesOn (inr y) h₁ h₂ = h₂ y := rfl
 
 /-- `OrdinalSum A B` is inhabited by `inr 1`. -/
 instance instInhabited [One B] : Inhabited (OrdinalSum A B) := ⟨inr 1⟩
+
 /-- Finiteness of `OrdinalSum A B` when both `A` and `B` are finite. -/
 instance instFinite [Finite A] [Finite B] : Finite (OrdinalSum A B) :=
   Finite.of_equiv _ equivSum.symm
+
 /-- Decidable equality on `OrdinalSum A B` when both `A` and `B` have decidable equality. -/
 instance instDecidableEq [DecidableEq A] [DecidableEq B] : DecidableEq (OrdinalSum A B) :=
   equivSum.decidableEq
+
 /-- `OrdinalSum A B` is nontrivial whenever `A` is nontrivial and `B` has `1`. -/
 instance instNontrivialLeft [Nontrivial A] [One B] : Nontrivial (OrdinalSum A B) :=
   let ⟨x, hx⟩ := exists_ne (1 : A); ⟨inl x hx, inr 1, inl_ne_inr⟩
+
 /-- `OrdinalSum A B` is nontrivial whenever the upper hoop `B` is nontrivial. -/
 instance instNontrivialRight [Nontrivial B] : Nontrivial (OrdinalSum A B) :=
   inr_injective.nontrivial
+
 /-- `OrdinalSum A B` is infinite whenever the upper hoop `B` is infinite. -/
 instance instInfiniteRight [Infinite B] : Infinite (OrdinalSum A B) :=
   Infinite.of_injective inr inr_injective
@@ -281,53 +304,74 @@ noncomputable instance instHoop : Hoop (OrdinalSum A B) :=
         | inr _ => exact mul_le_iff_le_imp
 
 @[simp, grind =] theorem inr_one : (inr 1 : OrdinalSum A B) = 1 := rfl
+
 @[simp] theorem inl_ne_one (x : A) (hx : x ≠ 1) : (inl x hx : OrdinalSum A B) ≠ 1 := inl_ne_inr
+
 @[simp, grind =] theorem inr_eq_one_iff {y : B} : (inr y : OrdinalSum A B) = 1 ↔ y = 1 := inr_inj
+
 @[simp, grind =] theorem inl_mul_inl (x y : A) (hx : x ≠ 1) (hy : y ≠ 1) :
     (inl x hx : OrdinalSum A B) * inl y hy = inl (x * y) (mul_ne_one_of_ne_one hx hy) := rfl
+
 @[simp, grind =] theorem inr_mul_inr (x y : B) :
     (inr x : OrdinalSum A B) * inr y = inr (x * y) := rfl
+
 @[simp, grind =] theorem inl_mul_inr (x : A) (hx : x ≠ 1) (y : B) :
     (inl x hx : OrdinalSum A B) * inr y = inl x hx := rfl
+
 @[simp, grind =] theorem inr_mul_inl (x : B) (y : A) (hy : y ≠ 1) :
     (inr x : OrdinalSum A B) * inl y hy = inl y hy := rfl
+
 @[simp, grind =] theorem inl_imp_inl_of_le {x y : A} {hx : x ≠ 1} {hy : y ≠ 1} (h : x ≤ y) :
     (inl x hx : OrdinalSum A B) ⇝ inl y hy = 1 := dite_eq_left_of_eq_true (eq_true h)
+
 @[simp, grind =] theorem inl_imp_inl_of_not_le {x y : A} {hx : x ≠ 1} {hy : y ≠ 1} (h : ¬ x ≤ y) :
     (inl x hx : OrdinalSum A B) ⇝ inl y hy = inl (x ⇝ y) (imp_ne_one_of_not_le h) :=
   dite_eq_right_of_eq_false (eq_false h)
+
 @[simp, grind =] theorem inr_imp_inr (x y : B) :
     (inr x : OrdinalSum A B) ⇝ inr y = inr (x ⇝ y) := rfl
+
 @[simp, grind =] theorem inl_imp_inr (x : A) (hx : x ≠ 1) (y : B) :
     (inl x hx : OrdinalSum A B) ⇝ inr y = 1 := rfl
+
 @[simp, grind =] theorem inr_imp_inl (x : B) (y : A) (hy : y ≠ 1) :
     (inr x : OrdinalSum A B) ⇝ inl y hy = inl y hy := rfl
+
 @[simp, grind =] theorem inl_le_inl_iff {x y : A} {hx : x ≠ 1} {hy : y ≠ 1} :
     (inl x hx : OrdinalSum A B) ≤ inl y hy ↔ x ≤ y := Iff.rfl
+
 @[simp, grind =] theorem inr_le_inr_iff {x y : B} :
     (inr x : OrdinalSum A B) ≤ inr y ↔ x ≤ y := Iff.rfl
+
 @[simp, grind ←] theorem inl_le_inr (x : A) (hx : x ≠ 1) (y : B) :
     (inl x hx : OrdinalSum A B) ≤ inr y := trivial
+
 /-- No upper-summand element `inr x` lies below any lower-summand element `inl y hy`. -/
 theorem not_inr_le_inl (x : B) (y : A) (hy : y ≠ 1) :
     ¬ ((inr x : OrdinalSum A B) ≤ inl y hy) := id
+
 @[simp, grind =] theorem inr_le_inl_iff {x : B} {y : A} {hy : y ≠ 1} :
     (inr x : OrdinalSum A B) ≤ inl y hy ↔ False := Iff.rfl
+
 @[simp, grind ←] theorem inl_lt_inr (x : A) (hx : x ≠ 1) (y : B) :
     (inl x hx : OrdinalSum A B) < inr y :=
   lt_of_le_not_ge (inl_le_inr x hx y) (not_inr_le_inl y x hx)
+
 @[simp, grind =] theorem inl_inf_inl (x y : A) (hx : x ≠ 1) (hy : y ≠ 1) :
     (inl x hx : OrdinalSum A B) ⊓ inl y hy =
       inl (x ⊓ y) (fun h ↦ hx (one_le_iff.mp (h ▸ inf_le_left))) := by
   rw [inf_eq_mul_imp]; by_cases h : x ≤ y
   · rw [inl_imp_inl_of_le h, mul_one]; exact inl_inj.mpr (inf_eq_left.mpr h).symm
   · rw [inl_imp_inl_of_not_le h, inl_mul_inl]; exact inl_inj.mpr (inf_eq_mul_imp x y).symm
+
 @[simp, grind =] theorem inr_inf_inr (x y : B) :
     (inr x : OrdinalSum A B) ⊓ inr y = inr (x ⊓ y) := by
   rw [inf_eq_mul_imp, inr_imp_inr, inr_mul_inr, ← inf_eq_mul_imp]
+
 /-- Meet of a lower-summand element `inl x hx` with an upper-summand element `inr y`. -/
 @[grind =] theorem inl_inf_inr (x : A) (hx : x ≠ 1) (y : B) :
     (inl x hx : OrdinalSum A B) ⊓ inr y = inl x hx := inf_eq_left.mpr (inl_le_inr x hx y)
+
 /-- Meet of an upper-summand element `inr x` with a lower-summand element `inl y hy`. -/
 @[grind =] theorem inr_inf_inl (x : B) (y : A) (hy : y ≠ 1) :
     (inr x : OrdinalSum A B) ⊓ inl y hy = inl y hy := inf_eq_right.mpr (inl_le_inr y hy x)
@@ -342,11 +386,15 @@ variable (A B) in
 /-- Upper-summand inclusion `B →ₕ OrdinalSum A B` sending `y ↦ inr y`. -/
 @[expose] noncomputable def inrHom : B →ₕ OrdinalSum A B where
   toFun := inr; map_mul' := inr_mul_inr; map_imp' := inr_imp_inr; map_one' := inr_one
+
 /-- Definitional coercion of `OrdinalSum.inrHom`. -/
 theorem inrHom_def : ⇑(inrHom A B) = inr := rfl
+
 @[simp, grind =] theorem inrHom_apply (y : B) : inrHom A B y = inr y := rfl
+
 /-- The upper inclusion `inrHom A B : B →ₕ OrdinalSum A B` is injective. -/
 theorem inrHom_injective : Function.Injective (inrHom A B) := inr_injective
+
 /-- The upper inclusion `inrHom A B : B →ₕ OrdinalSum A B` is a filter homomorphism. -/
 theorem isFilterHom_inrHom : (inrHom A B).IsFilterHom :=
   HoopHom.isFilterHom_iff.mpr fun _ v ⟨y, hy⟩ huv ↦ by
@@ -359,12 +407,16 @@ variable (A B) in
 `OrdinalSum A B`. -/
 @[expose] noncomputable def inrFilter : Filter (OrdinalSum A B) :=
   (isFilterHom_inrHom (A := A) (B := B)).filter
+
 /-- Definitional carrier of `OrdinalSum.inrFilter`. -/
 theorem inrFilter_def : (inrFilter A B : Set (OrdinalSum A B)) = Set.range (inrHom A B) := rfl
+
 /-- Membership characterization for `OrdinalSum.inrFilter A B`. -/
 theorem mem_inrFilter_iff {u : OrdinalSum A B} : u ∈ inrFilter A B ↔ ∃ y : B, inr y = u := Iff.rfl
+
 @[simp, grind ←] theorem inr_mem_inrFilter (y : B) :
     (inr y : OrdinalSum A B) ∈ inrFilter A B := ⟨y, rfl⟩
+
 @[simp] theorem not_inl_mem_inrFilter (x : A) (hx : x ≠ 1) :
     (inl x hx : OrdinalSum A B) ∉ inrFilter A B := fun ⟨_, hy⟩ ↦ inr_ne_inl hy
 
@@ -381,8 +433,10 @@ variable (A B) in
     | inr _ => rfl
   map_mul' x y := Subtype.ext (inr_mul_inr x y)
   map_imp' x y := Subtype.ext (inr_imp_inr x y)
+
 @[simp, grind =] theorem coe_inrFilterEquiv_apply (y : B) :
     ((inrFilterEquiv A B y : inrFilter A B) : OrdinalSum A B) = inr y := rfl
+
 @[simp, grind =] theorem inrFilterEquiv_symm_mk_inr (y : B)
     (hy : (inr y : OrdinalSum A B) ∈ inrFilter A B) :
     (inrFilterEquiv A B).symm ⟨inr y, hy⟩ = y := rfl
@@ -409,8 +463,11 @@ variable (A B) in
       | inl y _ => exact (one_imp y).symm
       | inr _ => exact (imp_self (1 : A)).symm
   map_one' := rfl
+
 @[simp, grind =] theorem quotHom_inl (x : A) (hx : x ≠ 1) : quotHom A B (inl x hx) = x := rfl
+
 @[simp, grind =] theorem quotHom_inr (y : B) : quotHom A B (inr y) = 1 := rfl
+
 /-- The collapsing homomorphism `quotHom A B : OrdinalSum A B →ₕ A` is surjective. -/
 theorem quotHom_surjective : Function.Surjective (quotHom A B) := fun x ↦ by
   by_cases hx : x = 1; exacts [⟨1, hx ▸ (quotHom A B).map_one⟩, ⟨inl x hx, rfl⟩]
@@ -440,8 +497,10 @@ with `A`. -/
      fun x ↦ by
       obtain ⟨u, rfl⟩ := quotHom_surjective (A := A) (B := B) x
       exact ⟨(inrFilter A B).mkQuot u, rfl⟩⟩
+
 @[simp, grind =] theorem quotientInrFilterEquiv_mkQuot (u : OrdinalSum A B) :
     quotientInrFilterEquiv A B ((inrFilter A B).mkQuot u) = quotHom A B u := rfl
+
 @[simp, grind =] theorem quotientInrFilterEquiv_symm_of_ne_one {x : A} (hx : x ≠ 1) :
     (quotientInrFilterEquiv A B).symm x = (inrFilter A B).mkQuot (inl x hx) :=
   EquivLike.injective (quotientInrFilterEquiv A B) <| by

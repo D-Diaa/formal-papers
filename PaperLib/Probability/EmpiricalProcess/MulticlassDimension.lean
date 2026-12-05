@@ -59,22 +59,27 @@ variable {α : Type*}
 \mathrm{Bool})$. -/
 def VcShatters (ℋ : Set (α → Bool)) (S : Finset α) : Prop :=
   ∀ g : S → Bool, ∃ h ∈ ℋ, ∀ s : S, h s.1 = g s
+
 /-- Definitional expansion of `VcShatters`. -/
 theorem vcShatters_def (ℋ : Set (α → Bool)) (S : Finset α) :
     VcShatters ℋ S = (∀ g : S → Bool, ∃ h ∈ ℋ, ∀ s : S, h s.1 = g s) := by rfl
+
 /-- Boolean-labeling characterization of `VcShatters`. -/
 @[simp, grind =] theorem vcShatters_iff {ℋ : Set (α → Bool)} {S : Finset α} :
     VcShatters ℋ S ↔ ∀ g : S → Bool, ∃ h ∈ ℋ, ∀ s : S, h s.1 = g s := by rfl
+
 /-- Enlarging $\mathcal{H} \subseteq \mathcal{H}'$ preserves `VcShatters`. -/
 theorem VcShatters.mono_left {ℋ ℋ' : Set (α → Bool)} (hsub : ℋ ⊆ ℋ') {S : Finset α}
     (h : VcShatters ℋ S) : VcShatters ℋ' S :=
   fun g ↦ let ⟨f, hf, hEq⟩ := h g; ⟨f, hsub hf, hEq⟩
+
 /-- Passing to a subset $T \subseteq S$ preserves `VcShatters`. -/
 theorem VcShatters.subset {ℋ : Set (α → Bool)} {T S : Finset α} (hTS : T ⊆ S)
     (h : VcShatters ℋ S) : VcShatters ℋ T := fun g ↦ by
   classical
   obtain ⟨f, hf, hEq⟩ := h fun s ↦ if hs : s.1 ∈ T then g ⟨s.1, hs⟩ else false
   exact ⟨f, hf, fun t ↦ by simpa [t.2] using hEq ⟨t.1, hTS t.2⟩⟩
+
 /-- A binary hypothesis class shatters $\emptyset$ if and only if it is nonempty. -/
 theorem vcShatters_empty_iff {ℋ : Set (α → Bool)} : VcShatters ℋ ∅ ↔ ℋ.Nonempty :=
   ⟨fun h ↦ let ⟨f, hf, _⟩ := h fun s ↦ (Finset.notMem_empty s.1 s.2).elim; ⟨f, hf⟩,
@@ -130,11 +135,13 @@ theorem vcShatters_finset_iff_shatters [DecidableEq α] (𝒜 : Finset (Finset �
 classifier class. -/
 noncomputable def boolVcDim (ℋ : Set (α → Bool)) : ℕ∞ :=
   sSup ((fun S : Finset α ↦ (S.card : ℕ∞)) '' {S : Finset α | VcShatters ℋ S})
+
 /-- Definitional expansion of `boolVcDim`. -/
 theorem boolVcDim_def (ℋ : Set (α → Bool)) :
     boolVcDim ℋ =
       sSup ((fun S : Finset α ↦ (S.card : ℕ∞)) '' {S : Finset α | VcShatters ℋ S}) := by
   rfl
+
 /-- Every shattered finite set $S$ satisfies $|S| \le \mathrm{VCdim}(\mathcal{H})$. -/
 theorem le_boolVcDim_of_vcShatters {ℋ : Set (α → Bool)} {S : Finset α} (h : VcShatters ℋ S) :
     (S.card : ℕ∞) ≤ boolVcDim ℋ := le_sSup ⟨S, h, rfl⟩
@@ -158,16 +165,19 @@ theorem boolVcDim_le_iff_hasVCDimLe {ℋ : Set (α → Bool)} {d : ℕ} :
 theorem boolVcDim_mono {ℋ ℋ' : Set (α → Bool)} (hsub : ℋ ⊆ ℋ') :
     boolVcDim ℋ ≤ boolVcDim ℋ' :=
   sSup_le_sSup fun _ ⟨S, hS, hEq⟩ ↦ ⟨S, hS.mono_left hsub, hEq⟩
+
 /-- The empty binary class has VC dimension $0$. -/
 @[simp, grind =] theorem boolVcDim_empty : boolVcDim (∅ : Set (α → Bool)) = 0 :=
   le_antisymm
     (boolVcDim_le_iff_hasVCDimLe.mpr (by simpa using hasVCDimLe_empty (α := α) 0)) bot_le
+
 /-- Every singleton binary class $\{h\}$ has VC dimension $0$. -/
 @[simp, grind =] theorem boolVcDim_singleton (h : α → Bool) :
     boolVcDim ({h} : Set (α → Bool)) = 0 :=
   le_antisymm
     (boolVcDim_le_iff_hasVCDimLe.mpr (by simpa using hasVCDimLe_singleton {x : α | h x = true} 0))
     bot_le
+
 /-- Domain-cardinality bound $\mathrm{VCdim}(\mathcal{H}) \le |\alpha|$ on a finite type. -/
 theorem boolVcDim_le_card [Fintype α] (ℋ : Set (α → Bool)) :
     boolVcDim ℋ ≤ Fintype.card α := by
@@ -205,19 +215,23 @@ pointwise distinct labelings $f_0, f_1 : S \to \beta$. -/
 def NatarajanShatters (ℋ : Set (α → β)) (S : Finset α) : Prop :=
   ∃ f₀ f₁ : S → β, (∀ s : S, f₀ s ≠ f₁ s) ∧
     ∀ b : S → Bool, ∃ h ∈ ℋ, ∀ s : S, h s.1 = if b s then f₁ s else f₀ s
+
 /-- Definitional expansion of `NatarajanShatters`. -/
 theorem natarajanShatters_def (ℋ : Set (α → β)) (S : Finset α) :
     NatarajanShatters ℋ S = (∃ f₀ f₁ : S → β, (∀ s : S, f₀ s ≠ f₁ s) ∧
       ∀ b : S → Bool, ∃ h ∈ ℋ, ∀ s : S, h s.1 = if b s then f₁ s else f₀ s) := by rfl
+
 /-- Explicit witness characterization of `NatarajanShatters`. -/
 @[simp, grind =] theorem natarajanShatters_iff {ℋ : Set (α → β)} {S : Finset α} :
     NatarajanShatters ℋ S ↔ ∃ f₀ f₁ : S → β, (∀ s : S, f₀ s ≠ f₁ s) ∧
       ∀ b : S → Bool, ∃ h ∈ ℋ, ∀ s : S, h s.1 = if b s then f₁ s else f₀ s := by rfl
+
 /-- Enlarging $\mathcal{H} \subseteq \mathcal{H}'$ preserves `NatarajanShatters`. -/
 theorem NatarajanShatters.mono_left {ℋ ℋ' : Set (α → β)} (hsub : ℋ ⊆ ℋ') {S : Finset α}
     (h : NatarajanShatters ℋ S) : NatarajanShatters ℋ' S :=
   let ⟨f₀, f₁, hne, hb⟩ := h
   ⟨f₀, f₁, hne, fun b ↦ let ⟨f, hf, hEq⟩ := hb b; ⟨f, hsub hf, hEq⟩⟩
+
 /-- Passing to a subset $T \subseteq S$ preserves `NatarajanShatters`. -/
 theorem NatarajanShatters.subset {ℋ : Set (α → β)} {T S : Finset α} (hTS : T ⊆ S)
     (h : NatarajanShatters ℋ S) : NatarajanShatters ℋ T := by
@@ -227,6 +241,7 @@ theorem NatarajanShatters.subset {ℋ : Set (α → β)} {T S : Finset α} (hTS 
     fun b ↦ ?_⟩
   obtain ⟨f, hf, hEq⟩ := hb fun s ↦ if hs : s.1 ∈ T then b ⟨s.1, hs⟩ else false
   exact ⟨f, hf, fun t ↦ by simpa [t.2] using hEq ⟨t.1, hTS t.2⟩⟩
+
 /-- A multiclass family Natarajan-shatters $\emptyset$ if and only if it is nonempty. -/
 theorem natarajanShatters_empty_iff {ℋ : Set (α → β)} :
     NatarajanShatters ℋ ∅ ↔ ℋ.Nonempty :=
@@ -240,30 +255,37 @@ theorem natarajanShatters_empty_iff {ℋ : Set (α → β)} :
 /-- Bounded Natarajan dimension: no $(d + 1)$-element subset is Natarajan-shattered. -/
 def HasNatarajanDimLe (ℋ : Set (α → β)) (d : ℕ) : Prop :=
   ∀ S : Finset α, S.card = d + 1 → ¬ NatarajanShatters ℋ S
+
 /-- Definitional expansion of `HasNatarajanDimLe`. -/
 theorem hasNatarajanDimLe_def (ℋ : Set (α → β)) (d : ℕ) :
     HasNatarajanDimLe ℋ d = (∀ S : Finset α, S.card = d + 1 → ¬ NatarajanShatters ℋ S) := by rfl
+
 /-- Characterization of `HasNatarajanDimLe`. -/
 @[simp, grind =] theorem hasNatarajanDimLe_iff {ℋ : Set (α → β)} {d : ℕ} :
     HasNatarajanDimLe ℋ d ↔ ∀ S : Finset α, S.card = d + 1 → ¬ NatarajanShatters ℋ S := by rfl
+
 /-- `HasNatarajanDimLe ℋ d` holds iff no finite subset of size $> d$ is Natarajan-shattered. -/
 theorem hasNatarajanDimLe_iff_forall_card_gt {ℋ : Set (α → β)} {d : ℕ} :
     HasNatarajanDimLe ℋ d ↔ ∀ S : Finset α, d < S.card → ¬ NatarajanShatters ℋ S := by
   refine ⟨fun h S hgt hshat ↦ ?_, fun h S hcard ↦ h S (by omega)⟩
   obtain ⟨T, hTS, hcard⟩ := Finset.exists_subset_card_eq (Nat.succ_le_of_lt hgt)
   exact h T hcard (hshat.subset hTS)
+
 /-- Restricting to $\mathcal{H} \subseteq \mathcal{H}'$ preserves `HasNatarajanDimLe`. -/
 theorem HasNatarajanDimLe.mono_left {ℋ ℋ' : Set (α → β)} (hsub : ℋ ⊆ ℋ') {d : ℕ}
     (h : HasNatarajanDimLe ℋ' d) : HasNatarajanDimLe ℋ d :=
   fun S hS hshat ↦ h S hS (hshat.mono_left hsub)
+
 /-- Increasing $d_1 \le d_2$ preserves `HasNatarajanDimLe`. -/
 theorem HasNatarajanDimLe.mono_dim {ℋ : Set (α → β)} {d₁ d₂ : ℕ} (hd : d₁ ≤ d₂)
     (h : HasNatarajanDimLe ℋ d₁) : HasNatarajanDimLe ℋ d₂ :=
   hasNatarajanDimLe_iff_forall_card_gt.mpr fun S hgt ↦
     hasNatarajanDimLe_iff_forall_card_gt.mp h S (lt_of_le_of_lt hd hgt)
+
 /-- The empty class has Natarajan dimension at most $d$ for every $d \in \mathbb{N}$. -/
 theorem hasNatarajanDimLe_empty (d : ℕ) : HasNatarajanDimLe (∅ : Set (α → β)) d :=
   fun _ _ ⟨_, _, _, hb⟩ ↦ let ⟨_, hh, _⟩ := hb fun _ ↦ false; notMem_empty _ hh
+
 /-- Every singleton class $\{h\}$ has Natarajan dimension at most $d \in \mathbb{N}$. -/
 theorem hasNatarajanDimLe_singleton (h : α → β) (d : ℕ) :
     HasNatarajanDimLe ({h} : Set (α → β)) d := by
@@ -278,11 +300,13 @@ theorem hasNatarajanDimLe_singleton (h : α → β) (d : ℕ) :
 /-- Natarajan dimension $\mathrm{Ndim}(\mathcal{H}) \in \mathbb{N}_\infty$ of $\mathcal{H}$. -/
 noncomputable def natarajanDim (ℋ : Set (α → β)) : ℕ∞ :=
   sSup ((fun S : Finset α ↦ (S.card : ℕ∞)) '' {S : Finset α | NatarajanShatters ℋ S})
+
 /-- Definitional expansion of `natarajanDim`. -/
 theorem natarajanDim_def (ℋ : Set (α → β)) :
     natarajanDim ℋ =
       sSup ((fun S : Finset α ↦ (S.card : ℕ∞)) '' {S : Finset α | NatarajanShatters ℋ S}) := by
   rfl
+
 /-- Every Natarajan-shattered finite set $S$ satisfies $|S| \le \mathrm{Ndim}(\mathcal{H})$. -/
 theorem le_natarajanDim_of_natarajanShatters {ℋ : Set (α → β)} {S : Finset α}
     (h : NatarajanShatters ℋ S) : (S.card : ℕ∞) ≤ natarajanDim ℋ := le_sSup ⟨S, h, rfl⟩
@@ -305,13 +329,16 @@ theorem natarajanDim_le_iff_hasNatarajanDimLe {ℋ : Set (α → β)} {d : ℕ} 
 theorem natarajanDim_mono {ℋ ℋ' : Set (α → β)} (hsub : ℋ ⊆ ℋ') :
     natarajanDim ℋ ≤ natarajanDim ℋ' :=
   sSup_le_sSup fun _ ⟨S, hS, hEq⟩ ↦ ⟨S, hS.mono_left hsub, hEq⟩
+
 /-- The empty multiclass family has Natarajan dimension $0$. -/
 @[simp, grind =] theorem natarajanDim_empty : natarajanDim (∅ : Set (α → β)) = 0 :=
   le_antisymm (natarajanDim_le_iff_hasNatarajanDimLe.mpr (hasNatarajanDimLe_empty 0)) bot_le
+
 /-- Every singleton multiclass family $\{h\}$ has Natarajan dimension $0$. -/
 @[simp, grind =] theorem natarajanDim_singleton (h : α → β) :
     natarajanDim ({h} : Set (α → β)) = 0 :=
   le_antisymm (natarajanDim_le_iff_hasNatarajanDimLe.mpr (hasNatarajanDimLe_singleton h 0)) bot_le
+
 /-- Domain-cardinality bound $\mathrm{Ndim}(\mathcal{H}) \le |\alpha|$ on a finite type. -/
 theorem natarajanDim_le_card [Fintype α] (ℋ : Set (α → β)) : natarajanDim ℋ ≤ Fintype.card α := by
   rw [natarajanDim_def]
@@ -344,14 +371,17 @@ variable {α β : Type*}
 closed under coordinatewise single-coordinate flips. -/
 def IsPseudoCube {ι β : Type*} (F : Finset (ι → β)) : Prop :=
   F.Nonempty ∧ ∀ f ∈ F, ∀ i : ι, ∃ g ∈ F, g i ≠ f i ∧ ∀ j : ι, j ≠ i → g j = f j
+
 /-- Definitional expansion of `IsPseudoCube`. -/
 theorem isPseudoCube_def {ι β : Type*} (F : Finset (ι → β)) :
     IsPseudoCube F =
       (F.Nonempty ∧ ∀ f ∈ F, ∀ i : ι, ∃ g ∈ F, g i ≠ f i ∧ ∀ j : ι, j ≠ i → g j = f j) := by rfl
+
 /-- Neighbor-flip characterization of `IsPseudoCube`. -/
 @[simp, grind =] theorem isPseudoCube_iff {ι β : Type*} {F : Finset (ι → β)} :
     IsPseudoCube F ↔
       F.Nonempty ∧ ∀ f ∈ F, ∀ i : ι, ∃ g ∈ F, g i ≠ f i ∧ ∀ j : ι, j ≠ i → g j = f j := by rfl
+
 /-- Every pseudo-cube is nonempty. -/
 theorem IsPseudoCube.nonempty {ι β : Type*} {F : Finset (ι → β)} (hF : IsPseudoCube F) :
     F.Nonempty := hF.1
@@ -399,14 +429,17 @@ theorem IsPseudoCube.eq_univ_bool {ι : Type*} [Fintype ι] [DecidableEq ι] {F 
 def DSShatters (ℋ : Set (α → β)) (S : Finset α) : Prop :=
   ∃ F : Finset (S → β), IsPseudoCube F ∧
     (↑F : Set (S → β)) ⊆ (fun (h : α → β) (s : S) ↦ h s.1) '' ℋ
+
 /-- Definitional expansion of `DSShatters`. -/
 theorem dsShatters_def (ℋ : Set (α → β)) (S : Finset α) :
     DSShatters ℋ S = (∃ F : Finset (S → β), IsPseudoCube F ∧
       (↑F : Set (S → β)) ⊆ (fun (h : α → β) (s : S) ↦ h s.1) '' ℋ) := by rfl
+
 /-- Pseudo-cube containment characterization of `DSShatters`. -/
 @[simp, grind =] theorem dsShatters_iff {ℋ : Set (α → β)} {S : Finset α} :
     DSShatters ℋ S ↔ ∃ F : Finset (S → β), IsPseudoCube F ∧
       (↑F : Set (S → β)) ⊆ (fun (h : α → β) (s : S) ↦ h s.1) '' ℋ := by rfl
+
 /-- Enlarging $\mathcal{H} \subseteq \mathcal{H}'$ preserves `DSShatters`. -/
 theorem DSShatters.mono_left {ℋ ℋ' : Set (α → β)} (hsub : ℋ ⊆ ℋ') {S : Finset α}
     (h : DSShatters ℋ S) : DSShatters ℋ' S :=
@@ -439,31 +472,38 @@ theorem dsShatters_empty_iff {ℋ : Set (α → β)} : DSShatters ℋ ∅ ↔ �
 /-- Bounded Daniely–Shalev-Shwartz dimension: no $(d + 1)$-element subset is DS-shattered. -/
 def HasDSDimLe (ℋ : Set (α → β)) (d : ℕ) : Prop :=
   ∀ S : Finset α, S.card = d + 1 → ¬ DSShatters ℋ S
+
 /-- Definitional expansion of `HasDSDimLe`. -/
 theorem hasDSDimLe_def (ℋ : Set (α → β)) (d : ℕ) :
     HasDSDimLe ℋ d = (∀ S : Finset α, S.card = d + 1 → ¬ DSShatters ℋ S) := by rfl
+
 /-- Characterization of `HasDSDimLe`. -/
 @[simp, grind =] theorem hasDSDimLe_iff {ℋ : Set (α → β)} {d : ℕ} :
     HasDSDimLe ℋ d ↔ ∀ S : Finset α, S.card = d + 1 → ¬ DSShatters ℋ S := by rfl
+
 /-- `HasDSDimLe ℋ d` holds iff no finite subset of size $> d$ is DS-shattered. -/
 theorem hasDSDimLe_iff_forall_card_gt {ℋ : Set (α → β)} {d : ℕ} :
     HasDSDimLe ℋ d ↔ ∀ S : Finset α, d < S.card → ¬ DSShatters ℋ S := by
   refine ⟨fun h S hgt hshat ↦ ?_, fun h S hcard ↦ h S (by omega)⟩
   obtain ⟨T, hTS, hcard⟩ := Finset.exists_subset_card_eq (Nat.succ_le_of_lt hgt)
   exact h T hcard (hshat.subset hTS)
+
 /-- Restricting to $\mathcal{H} \subseteq \mathcal{H}'$ preserves `HasDSDimLe`. -/
 theorem HasDSDimLe.mono_left {ℋ ℋ' : Set (α → β)} (hsub : ℋ ⊆ ℋ') {d : ℕ}
     (h : HasDSDimLe ℋ' d) : HasDSDimLe ℋ d :=
   fun S hS hshat ↦ h S hS (hshat.mono_left hsub)
+
 /-- Increasing $d_1 \le d_2$ preserves `HasDSDimLe`. -/
 theorem HasDSDimLe.mono_dim {ℋ : Set (α → β)} {d₁ d₂ : ℕ} (hd : d₁ ≤ d₂) (h : HasDSDimLe ℋ d₁) :
     HasDSDimLe ℋ d₂ :=
   hasDSDimLe_iff_forall_card_gt.mpr fun S hgt ↦
     hasDSDimLe_iff_forall_card_gt.mp h S (lt_of_le_of_lt hd hgt)
+
 /-- The empty class has DS dimension at most $d$ for every $d \in \mathbb{N}$. -/
 theorem hasDSDimLe_empty (d : ℕ) : HasDSDimLe (∅ : Set (α → β)) d :=
   fun _ _ ⟨_, ⟨⟨_, hf⟩, _⟩, hFsub⟩ ↦
     let ⟨_, hh, _⟩ := hFsub (Finset.mem_coe.mpr hf); notMem_empty _ hh
+
 /-- Every singleton class $\{h\}$ has DS dimension at most $d$ for all $d \in \mathbb{N}$. -/
 theorem hasDSDimLe_singleton (h : α → β) (d : ℕ) : HasDSDimLe ({h} : Set (α → β)) d := by
   refine HasDSDimLe.mono_dim (Nat.zero_le d) fun S hS ⟨F, ⟨⟨f, hf⟩, hcube⟩, hFsub⟩ ↦ ?_
@@ -478,10 +518,12 @@ theorem hasDSDimLe_singleton (h : α → β) (d : ℕ) : HasDSDimLe ({h} : Set (
 /-- Daniely–Shalev-Shwartz dimension $\mathrm{DSdim}(\mathcal{H}) \in \mathbb{N}_\infty$. -/
 noncomputable def dsDim (ℋ : Set (α → β)) : ℕ∞ :=
   sSup ((fun S : Finset α ↦ (S.card : ℕ∞)) '' {S : Finset α | DSShatters ℋ S})
+
 /-- Definitional expansion of `dsDim`. -/
 theorem dsDim_def (ℋ : Set (α → β)) :
     dsDim ℋ = sSup ((fun S : Finset α ↦ (S.card : ℕ∞)) '' {S : Finset α | DSShatters ℋ S}) := by
   rfl
+
 /-- Every DS-shattered finite set $S$ satisfies $|S| \le \mathrm{DSdim}(\mathcal{H})$. -/
 theorem le_dsDim_of_dsShatters {ℋ : Set (α → β)} {S : Finset α} (h : DSShatters ℋ S) :
     (S.card : ℕ∞) ≤ dsDim ℋ := le_sSup ⟨S, h, rfl⟩
@@ -502,12 +544,15 @@ theorem dsDim_le_iff_hasDSDimLe {ℋ : Set (α → β)} {d : ℕ} :
 /-- Monotonicity of `dsDim` under $\mathcal{H} \subseteq \mathcal{H}'$. -/
 theorem dsDim_mono {ℋ ℋ' : Set (α → β)} (hsub : ℋ ⊆ ℋ') : dsDim ℋ ≤ dsDim ℋ' :=
   sSup_le_sSup fun _ ⟨S, hS, hEq⟩ ↦ ⟨S, hS.mono_left hsub, hEq⟩
+
 /-- The empty multiclass family has DS dimension $0$. -/
 @[simp, grind =] theorem dsDim_empty : dsDim (∅ : Set (α → β)) = 0 :=
   le_antisymm (dsDim_le_iff_hasDSDimLe.mpr (hasDSDimLe_empty 0)) bot_le
+
 /-- Every singleton multiclass family $\{h\}$ has DS dimension $0$. -/
 @[simp, grind =] theorem dsDim_singleton (h : α → β) : dsDim ({h} : Set (α → β)) = 0 :=
   le_antisymm (dsDim_le_iff_hasDSDimLe.mpr (hasDSDimLe_singleton h 0)) bot_le
+
 /-- Domain-cardinality bound $\mathrm{DSdim}(\mathcal{H}) \le |\alpha|$ on a finite type. -/
 theorem dsDim_le_card [Fintype α] (ℋ : Set (α → β)) : dsDim ℋ ≤ Fintype.card α := by
   rw [dsDim_def]
@@ -553,6 +598,7 @@ theorem NatarajanShatters.dsShatters {ℋ : Set (α → β)} {S : Finset α}
 theorem HasDSDimLe.hasNatarajanDimLe {ℋ : Set (α → β)} {d : ℕ} (h : HasDSDimLe ℋ d) :
     HasNatarajanDimLe ℋ d :=
   fun S hS hshat ↦ h S hS hshat.dsShatters
+
 /-- Universal dominance $\mathrm{Ndim}(\mathcal{H}) \le \mathrm{DSdim}(\mathcal{H})$. -/
 theorem natarajanDim_le_dsDim (ℋ : Set (α → β)) : natarajanDim ℋ ≤ dsDim ℋ :=
   sSup_le_sSup fun _ ⟨S, hS, hEq⟩ ↦ ⟨S, hS.dsShatters, hEq⟩
@@ -579,26 +625,33 @@ section HexagonSeparation
 $\mathrm{Fin}\,2 \to \mathrm{Fin}\,3$. -/
 def hexagonPseudoCube : Finset (Fin 2 → Fin 3) :=
   {![0, 0], ![1, 0], ![1, 1], ![2, 1], ![2, 2], ![0, 2]}
+
 /-- Definitional expansion of `hexagonPseudoCube`. -/
 theorem hexagonPseudoCube_def :
     hexagonPseudoCube = {![0, 0], ![1, 0], ![1, 1], ![2, 1], ![2, 2], ![0, 2]} := by rfl
+
 /-- `hexagonPseudoCube` has exact cardinality $6$. -/
 theorem card_hexagonPseudoCube : hexagonPseudoCube.card = 6 := by decide
+
 /-- `hexagonPseudoCube` is a $2$-dimensional pseudo-cube over $\mathrm{Fin}\,3$. -/
 theorem isPseudoCube_hexagonPseudoCube : IsPseudoCube hexagonPseudoCube := by
   rw [isPseudoCube_iff]; decide
 
 /-- Hypothesis class underlying `hexagonPseudoCube` on $\mathrm{Fin}\,2 \to \mathrm{Fin}\,3$. -/
 def hexagonClass : Set (Fin 2 → Fin 3) := (hexagonPseudoCube : Set (Fin 2 → Fin 3))
+
 /-- Definitional expansion of `hexagonClass`. -/
 theorem hexagonClass_def : hexagonClass = (hexagonPseudoCube : Set (Fin 2 → Fin 3)) := by rfl
+
 /-- Membership in `hexagonClass` reduces to membership in `hexagonPseudoCube`. -/
 @[simp, grind =] theorem mem_hexagonClass_iff {f : Fin 2 → Fin 3} :
     f ∈ hexagonClass ↔ f ∈ hexagonPseudoCube := Finset.mem_coe
+
 /-- `hexagonClass` DS-shatters the full $2$-point domain `Finset.univ`. -/
 theorem dsShatters_hexagonClass_univ :
     DSShatters hexagonClass (Finset.univ : Finset (Fin 2)) :=
   isPseudoCube_hexagonPseudoCube.dsShatters_univ
+
 /-- Exact DS dimension $\mathrm{DSdim}(\mathrm{hexagonClass}) = 2$. -/
 theorem dsDim_hexagonClass : dsDim hexagonClass = 2 := by
   simpa [hexagonClass_def] using isPseudoCube_hexagonPseudoCube.dsDim_eq_card

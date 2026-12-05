@@ -196,10 +196,12 @@ undirected graph `G` if `I A B C` holds for all pairwise disjoint subsets `A, B,
 `C` separates `A` from `B` in `G`. -/
 def IsGlobalMarkov (G : SimpleGraph V) (I : Set V → Set V → Set V → Prop) : Prop :=
   ∀ ⦃A B C : Set V⦄, Disjoint A B → Disjoint A C → Disjoint B C → G.SetSeparates A B C → I A B C
+
 /-- Definitional equality for `ProbabilityTheory.IsGlobalMarkov`. -/
 lemma isGlobalMarkov_def (G : SimpleGraph V) (I : Set V → Set V → Set V → Prop) :
     IsGlobalMarkov G I = (∀ ⦃A B C : Set V⦄,
       Disjoint A B → Disjoint A C → Disjoint B C → G.SetSeparates A B C → I A B C) := rfl
+
 /-- Separation characterization of `ProbabilityTheory.IsGlobalMarkov`. -/
 @[simp, grind =]
 lemma isGlobalMarkov_iff {G : SimpleGraph V} {I : Set V → Set V → Set V → Prop} :
@@ -211,10 +213,12 @@ undirected graph `G` if every vertex `v` is conditionally independent of its non
 `Set.univ \ ({v} ∪ G.neighborSet v)` given its open neighborhood `G.neighborSet v`. -/
 def IsLocalMarkov (G : SimpleGraph V) (I : Set V → Set V → Set V → Prop) : Prop :=
   ∀ v : V, I {v} (Set.univ \ ({v} ∪ G.neighborSet v)) (G.neighborSet v)
+
 /-- Definitional equality for `ProbabilityTheory.IsLocalMarkov`. -/
 lemma isLocalMarkov_def (G : SimpleGraph V) (I : Set V → Set V → Set V → Prop) :
     IsLocalMarkov G I =
       ∀ v : V, I {v} (Set.univ \ ({v} ∪ G.neighborSet v)) (G.neighborSet v) := rfl
+
 /-- Neighborhood characterization of `ProbabilityTheory.IsLocalMarkov`. -/
 @[simp, grind =]
 lemma isLocalMarkov_iff {G : SimpleGraph V} {I : Set V → Set V → Set V → Prop} :
@@ -226,6 +230,7 @@ lemma isLocalMarkov_iff {G : SimpleGraph V} {I : Set V → Set V → Set V → P
 lemma isLocalMarkov_iff_compl {G : SimpleGraph V} {I : Set V → Set V → Set V → Prop} :
     IsLocalMarkov G I ↔ ∀ v : V, I {v} ({v} ∪ G.neighborSet v)ᶜ (G.neighborSet v) := by
   simp_rw [isLocalMarkov_iff, Set.compl_eq_univ_sdiff]
+
 /-- Evaluates `IsLocalMarkov G I` at a vertex `v` in complement form `({v} ∪ G.neighborSet v)ᶜ`. -/
 lemma IsLocalMarkov.apply_compl {G : SimpleGraph V} {I : Set V → Set V → Set V → Prop}
     (h : IsLocalMarkov G I) (v : V) :
@@ -237,10 +242,12 @@ undirected graph `G` if `I {u} {v} (Set.univ \ {u, v})` holds for all distinct n
 vertices `u, v : V`. -/
 def IsPairwiseMarkov (G : SimpleGraph V) (I : Set V → Set V → Set V → Prop) : Prop :=
   ∀ ⦃u v : V⦄, u ≠ v → ¬ G.Adj u v → I {u} {v} (Set.univ \ {u, v})
+
 /-- Definitional equality for `ProbabilityTheory.IsPairwiseMarkov`. -/
 lemma isPairwiseMarkov_def (G : SimpleGraph V) (I : Set V → Set V → Set V → Prop) :
     IsPairwiseMarkov G I =
       ∀ ⦃u v : V⦄, u ≠ v → ¬ G.Adj u v → I {u} {v} (Set.univ \ {u, v}) := rfl
+
 /-- Non-adjacency characterization of `ProbabilityTheory.IsPairwiseMarkov`. -/
 @[simp, grind =]
 lemma isPairwiseMarkov_iff {G : SimpleGraph V} {I : Set V → Set V → Set V → Prop} :
@@ -252,6 +259,7 @@ lemma isPairwiseMarkov_iff {G : SimpleGraph V} {I : Set V → Set V → Set V �
 lemma isPairwiseMarkov_iff_compl {G : SimpleGraph V} {I : Set V → Set V → Set V → Prop} :
     IsPairwiseMarkov G I ↔ ∀ ⦃u v : V⦄, u ≠ v → ¬ G.Adj u v → I {u} {v} ({u, v} : Set V)ᶜ := by
   simp_rw [isPairwiseMarkov_iff, Set.compl_eq_univ_sdiff]
+
 /-- Evaluates `IsPairwiseMarkov G I` on distinct non-adjacent `u, v` in complement form. -/
 lemma IsPairwiseMarkov.apply_compl {G : SimpleGraph V} {I : Set V → Set V → Set V → Prop}
     (h : IsPairwiseMarkov G I) {u v : V} (hne : u ≠ v) (hnadj : ¬ G.Adj u v) :
@@ -783,15 +791,18 @@ section SharpnessAndWitnesses
 /-- Simple undirected graph on `Fin 3` with the single edge `{1, 2}` and isolated vertex `0`. -/
 def diagTripleGraph : SimpleGraph (Fin 3) :=
   SimpleGraph.fromEdgeSet {s((1 : Fin 3), 2)}
+
 /-- Definitional equality for `ProbabilityTheory.diagTripleGraph`. -/
 lemma diagTripleGraph_def :
     diagTripleGraph = SimpleGraph.fromEdgeSet {s((1 : Fin 3), 2)} := rfl
+
 /-- Adjacency characterization of `ProbabilityTheory.diagTripleGraph`. -/
 @[simp, grind =]
 lemma diagTripleGraph_adj {u v : Fin 3} :
     diagTripleGraph.Adj u v ↔ (u = 1 ∧ v = 2) ∨ (u = 2 ∧ v = 1) := by
   rw [diagTripleGraph_def, SimpleGraph.fromEdgeSet_adj, Set.mem_singleton_iff, Sym2.eq_iff]
   fin_cases u <;> fin_cases v <;> simp
+
 /-- Vertex `0` is isolated in `diagTripleGraph`, so its open neighborhood is empty. -/
 @[simp]
 lemma neighborSet_diagTripleGraph_zero : diagTripleGraph.neighborSet 0 = ∅ := by

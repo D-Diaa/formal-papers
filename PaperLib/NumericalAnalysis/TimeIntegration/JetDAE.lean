@@ -105,10 +105,13 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {ι : Type*}
 to variable `j : ι` and derivative order `d : ℕ` the `d`-th iterated derivative of `s ↦ x s j`. -/
 @[expose] noncomputable def jetProlong (x : 𝕜 → ι → 𝕜) (t : 𝕜) (j : ι) (d : ℕ) : 𝕜 :=
   iteratedDeriv d (fun s ↦ x s j) t
+
 theorem jetProlong_def (x : 𝕜 → ι → 𝕜) (t : 𝕜) (j : ι) (d : ℕ) :
     jetProlong x t j d = iteratedDeriv d (fun s ↦ x s j) t := rfl
+
 @[simp, grind =] theorem jetProlong_zero (x : 𝕜 → ι → 𝕜) (t : 𝕜) (j : ι) :
     jetProlong x t j 0 = x t j := by simp [jetProlong]
+
 theorem jetProlong_succ (x : 𝕜 → ι → 𝕜) (t : 𝕜) (j : ι) (d : ℕ) :
     jetProlong x t j (d + 1) = deriv (fun s ↦ jetProlong x s j d) t := by
   simp [jetProlong, iteratedDeriv_succ]
@@ -118,8 +121,10 @@ for all `t ∈ U` and `i : ι`. -/
 @[expose] def IsJetDAESolutionOn (F : ι → 𝕜 → (ι → ℕ → 𝕜) → 𝕜) (x : 𝕜 → ι → 𝕜) (U : Set 𝕜) :
     Prop :=
   ∀ t ∈ U, ∀ i, F i t (jetProlong x t) = 0
+
 theorem isJetDAESolutionOn_def (F : ι → 𝕜 → (ι → ℕ → 𝕜) → 𝕜) (x : 𝕜 → ι → 𝕜) (U : Set 𝕜) :
     IsJetDAESolutionOn F x U = ∀ t ∈ U, ∀ i, F i t (jetProlong x t) = 0 := rfl
+
 theorem isJetDAESolutionOn_iff {F : ι → 𝕜 → (ι → ℕ → 𝕜) → 𝕜}
     {x : 𝕜 → ι → 𝕜} {U : Set 𝕜} :
     IsJetDAESolutionOn F x U ↔ ∀ t ∈ U, ∀ i, F i t (jetProlong x t) = 0 := Iff.rfl
@@ -129,11 +134,14 @@ theorem isJetDAESolutionOn_iff {F : ι → 𝕜 → (ι → ℕ → 𝕜) → �
 @[expose] def IsJetDAESolutionNear (F : ι → 𝕜 → (ι → ℕ → 𝕜) → 𝕜) (x : 𝕜 → ι → 𝕜) (t₀ : 𝕜) :
     Prop :=
   ∀ᶠ t in 𝓝 t₀, ∀ i, F i t (jetProlong x t) = 0
+
 theorem isJetDAESolutionNear_def (F : ι → 𝕜 → (ι → ℕ → 𝕜) → 𝕜) (x : 𝕜 → ι → 𝕜) (t₀ : 𝕜) :
     IsJetDAESolutionNear F x t₀ = ∀ᶠ t in 𝓝 t₀, ∀ i, F i t (jetProlong x t) = 0 := rfl
+
 theorem isJetDAESolutionNear_iff {F : ι → 𝕜 → (ι → ℕ → 𝕜) → 𝕜}
     {x : 𝕜 → ι → 𝕜} {t₀ : 𝕜} :
     IsJetDAESolutionNear F x t₀ ↔ ∀ᶠ t in 𝓝 t₀, ∀ i, F i t (jetProlong x t) = 0 := Iff.rfl
+
 theorem IsJetDAESolutionOn.isJetDAESolutionNear
     {F : ι → 𝕜 → (ι → ℕ → 𝕜) → 𝕜} {x : 𝕜 → ι → 𝕜} {U : Set 𝕜} {t₀ : 𝕜}
     (hsol : IsJetDAESolutionOn F x U) (hU : U ∈ 𝓝 t₀) : IsJetDAESolutionNear F x t₀ :=
@@ -151,16 +159,22 @@ variable {𝕜 ι : Type*} [DecidableEq ι]
 unchanged. -/
 @[expose] def updateJet (X : ι → ℕ → 𝕜) (j : ι) (d : ℕ) (w : 𝕜) : ι → ℕ → 𝕜 :=
   Function.update X j (Function.update (X j) d w)
+
 theorem updateJet_def (X : ι → ℕ → 𝕜) (j : ι) (d : ℕ) (w : 𝕜) :
     updateJet X j d w = Function.update X j (Function.update (X j) d w) := rfl
+
 @[simp, grind =] theorem updateJet_self (X : ι → ℕ → 𝕜) (j : ι) (d : ℕ) :
     updateJet X j d (X j d) = X := by simp [updateJet]
+
 @[simp, grind =] theorem updateJet_apply_self (X : ι → ℕ → 𝕜) (j : ι) (d : ℕ) (w : 𝕜) :
     updateJet X j d w j d = w := by simp [updateJet]
+
 @[simp, grind =] theorem updateJet_ne_var {j j' : ι} (h : j' ≠ j) (X : ι → ℕ → 𝕜)
     (d d' : ℕ) (w : 𝕜) : updateJet X j d w j' d' = X j' d' := by simp [updateJet, h]
+
 @[simp, grind =] theorem updateJet_ne_ord {d d' : ℕ} (h : d' ≠ d) (X : ι → ℕ → 𝕜)
     (j : ι) (w : 𝕜) : updateJet X j d w j d' = X j d' := by simp [updateJet, h]
+
 @[simp, grind =] theorem updateJet_idem (X : ι → ℕ → 𝕜) (j : ι) (d : ℕ) (w₁ w₂ : 𝕜) :
     updateJet (updateJet X j d w₁) j d w₂ = updateJet X j d w₂ := by
   ext j' d'; by_cases hj : j' = j
@@ -186,10 +200,13 @@ theorem updateJet_comm {j₁ j₂ : ι} {d₁ d₂ : ℕ} (h : j₁ ≠ j₂ ∨
 /-- `g` has order bound `M : ℕ` if it is independent of all coordinates `(j, d)` with `M < d`. -/
 @[expose] def HasOrderBound (g : 𝕜 → (ι → ℕ → 𝕜) → 𝕜) (M : ℕ) : Prop :=
   ∀ j d, M < d → ∀ t X w, g t (updateJet X j d w) = g t X
+
 theorem hasOrderBound_def (g : 𝕜 → (ι → ℕ → 𝕜) → 𝕜) (M : ℕ) :
     HasOrderBound g M = ∀ j d, M < d → ∀ t X w, g t (updateJet X j d w) = g t X := rfl
+
 theorem hasOrderBound_iff {g : 𝕜 → (ι → ℕ → 𝕜) → 𝕜} {M : ℕ} :
     HasOrderBound g M ↔ ∀ j d, M < d → ∀ t X w, g t (updateJet X j d w) = g t X := Iff.rfl
+
 theorem HasOrderBound.mono {g : 𝕜 → (ι → ℕ → 𝕜) → 𝕜} {M N : ℕ}
     (hg : HasOrderBound g M) (hMN : M ≤ N) : HasOrderBound g N :=
   fun j d hd ↦ hg j d (hMN.trans_lt hd)
@@ -200,14 +217,17 @@ nonnegative finite entries and `F i` is independent of `(j, d)` whenever `S i j 
     Prop :=
   IsNonnegSignature S ∧
     ∀ i j (d : ℕ), S i j < ((d : ℤ) : WithBot ℤ) → ∀ t X w, F i t (updateJet X j d w) = F i t X
+
 theorem hasSignatureBound_def (F : ι → 𝕜 → (ι → ℕ → 𝕜) → 𝕜) (S : Matrix ι ι (WithBot ℤ)) :
     HasSignatureBound F S =
       (IsNonnegSignature S ∧ ∀ i j (d : ℕ), S i j < ((d : ℤ) : WithBot ℤ) →
         ∀ t X w, F i t (updateJet X j d w) = F i t X) := rfl
+
 theorem hasSignatureBound_iff {F : ι → 𝕜 → (ι → ℕ → 𝕜) → 𝕜}
     {S : Matrix ι ι (WithBot ℤ)} : HasSignatureBound F S ↔
       IsNonnegSignature S ∧ ∀ i j (d : ℕ), S i j < ((d : ℤ) : WithBot ℤ) →
         ∀ t X w, F i t (updateJet X j d w) = F i t X := Iff.rfl
+
 theorem HasSignatureBound.isNonnegSignature
     {F : ι → 𝕜 → (ι → ℕ → 𝕜) → 𝕜} {S : Matrix ι ι (WithBot ℤ)}
     (hF : HasSignatureBound F S) : IsNonnegSignature S := hF.1
@@ -240,6 +260,7 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {ι : Type*} [DecidableEq
 `(t, X)`. -/
 @[expose] noncomputable def partialJet (g : 𝕜 → (ι → ℕ → 𝕜) → 𝕜) (j : ι) (d : ℕ)
     (t : 𝕜) (X : ι → ℕ → 𝕜) : 𝕜 := deriv (fun w ↦ g t (updateJet X j d w)) (X j d)
+
 theorem partialJet_def (g : 𝕜 → (ι → ℕ → 𝕜) → 𝕜) (j : ι) (d : ℕ) (t : 𝕜) (X : ι → ℕ → 𝕜) :
     partialJet g j d t X = deriv (fun w ↦ g t (updateJet X j d w)) (X j d) := rfl
 
@@ -252,21 +273,26 @@ theorem partialJet_eq_zero_of_indep {g : 𝕜 → (ι → ℕ → 𝕜) → 𝕜
 
 @[simp] theorem partialJet_const (c : 𝕜) (j : ι) (d : ℕ) (t : 𝕜) (X : ι → ℕ → 𝕜) :
     partialJet (fun _ _ ↦ c) j d t X = 0 := deriv_const (X j d) c
+
 @[simp] theorem partialJet_const_mul (c : 𝕜) (g : 𝕜 → (ι → ℕ → 𝕜) → 𝕜)
     (j : ι) (d : ℕ) (t : 𝕜) (X : ι → ℕ → 𝕜) :
     partialJet (fun s Y ↦ c * g s Y) j d t X = c * partialJet g j d t X := deriv_const_mul_field c
+
 @[simp] theorem partialJet_neg (g : 𝕜 → (ι → ℕ → 𝕜) → 𝕜) (j : ι) (d : ℕ) (t : 𝕜) (X : ι → ℕ → 𝕜) :
     partialJet (fun s Y ↦ -g s Y) j d t X = -partialJet g j d t X := deriv.neg
+
 theorem partialJet_add {g₁ g₂ : 𝕜 → (ι → ℕ → 𝕜) → 𝕜} {j : ι} {d : ℕ} {t : 𝕜} {X : ι → ℕ → 𝕜}
     (h₁ : DifferentiableAt 𝕜 (fun w ↦ g₁ t (updateJet X j d w)) (X j d))
     (h₂ : DifferentiableAt 𝕜 (fun w ↦ g₂ t (updateJet X j d w)) (X j d)) :
     partialJet (fun s Y ↦ g₁ s Y + g₂ s Y) j d t X =
       partialJet g₁ j d t X + partialJet g₂ j d t X := deriv_add h₁ h₂
+
 theorem partialJet_sub {g₁ g₂ : 𝕜 → (ι → ℕ → 𝕜) → 𝕜} {j : ι} {d : ℕ} {t : 𝕜} {X : ι → ℕ → 𝕜}
     (h₁ : DifferentiableAt 𝕜 (fun w ↦ g₁ t (updateJet X j d w)) (X j d))
     (h₂ : DifferentiableAt 𝕜 (fun w ↦ g₂ t (updateJet X j d w)) (X j d)) :
     partialJet (fun s Y ↦ g₁ s Y - g₂ s Y) j d t X =
       partialJet g₁ j d t X - partialJet g₂ j d t X := deriv_sub h₁ h₂
+
 @[simp] theorem partialJet_coord_self (j : ι) (d : ℕ) (t : 𝕜) (X : ι → ℕ → 𝕜) :
     partialJet (fun _ Y ↦ Y j d) j d t X = 1 := by simp [partialJet]
 
@@ -319,6 +345,7 @@ private lemma partialJet_updateJet_eq_of_indep_gt {g : 𝕜 → (ι → ℕ → 
     (t : 𝕜) (X : ι → ℕ → 𝕜) : Matrix ι ι 𝕜 :=
   Matrix.of fun i j ↦
     if 0 ≤ d j - c i then partialJet (F i) j (d j - c i).toNat t X else 0
+
 theorem systemJacobian_def (F : ι → 𝕜 → (ι → ℕ → 𝕜) → 𝕜) (c d : ι → ℤ) (t : 𝕜) (X : ι → ℕ → 𝕜) :
     systemJacobian F c d t X = Matrix.of fun i j ↦
       if 0 ≤ d j - c i then partialJet (F i) j (d j - c i).toNat t X else 0 := rfl
@@ -427,6 +454,7 @@ theorem isTightOffsets_of_det_systemJacobian_ne_zero
 time partial derivative with `∑ j, ∑ᶠ d, partialJet g j d t X * X j (d + 1)`. -/
 @[expose] noncomputable def totalJetDeriv (g : 𝕜 → (ι → ℕ → 𝕜) → 𝕜) (t : 𝕜) (X : ι → ℕ → 𝕜) : 𝕜 :=
   deriv (fun s ↦ g s X) t + ∑ j, ∑ᶠ d : ℕ, partialJet g j d t X * X j (d + 1)
+
 theorem totalJetDeriv_def (g : 𝕜 → (ι → ℕ → 𝕜) → 𝕜) (t : 𝕜) (X : ι → ℕ → 𝕜) :
     totalJetDeriv g t X =
       deriv (fun s ↦ g s X) t + ∑ j, ∑ᶠ d : ℕ, partialJet g j d t X * X j (d + 1) := rfl
@@ -618,6 +646,7 @@ private lemma partialJet_iterate_totalJetDeriv_add {g : 𝕜 → (ι → ℕ →
 /-- Replace equation `r : ι` of a jet DAE `F` by `totalJetDeriv (F r)`. -/
 @[expose] noncomputable def diffRowDAE (r : ι) (F : ι → 𝕜 → (ι → ℕ → 𝕜) → 𝕜) :
     ι → 𝕜 → (ι → ℕ → 𝕜) → 𝕜 := Function.update F r (totalJetDeriv (F r))
+
 theorem diffRowDAE_def (r : ι) (F : ι → 𝕜 → (ι → ℕ → 𝕜) → 𝕜) :
     diffRowDAE r F = Function.update F r (totalJetDeriv (F r)) := rfl
 
@@ -666,6 +695,7 @@ theorem HasSignatureBound.diffRowDAE {F : ι → 𝕜 → (ι → ℕ → 𝕜) 
 /-- Differentiate each equation `i : ι` of `F` `(k i)` times via `totalJetDeriv^[k i]`. -/
 @[expose] noncomputable def diffMultiDAE (k : ι → ℕ) (F : ι → 𝕜 → (ι → ℕ → 𝕜) → 𝕜) :
     ι → 𝕜 → (ι → ℕ → 𝕜) → 𝕜 := fun i ↦ (totalJetDeriv^[k i]) (F i)
+
 theorem diffMultiDAE_def (k : ι → ℕ) (F : ι → 𝕜 → (ι → ℕ → 𝕜) → 𝕜) :
     diffMultiDAE k F = fun i ↦ (totalJetDeriv^[k i]) (F i) := rfl
 
@@ -795,12 +825,15 @@ theorem systemJacobian_diffMultiDAE_toNat
 @[expose] noncomputable def sssStageEquation (F : ι → 𝕜 → (ι → ℕ → 𝕜) → 𝕜) (c : ι → ℤ)
     (k : ℤ) (i : ι) : 𝕜 → (ι → ℕ → 𝕜) → 𝕜 :=
   if 0 ≤ k + c i then (totalJetDeriv^[(k + c i).toNat]) (F i) else fun _ _ ↦ 0
+
 theorem sssStageEquation_def (F : ι → 𝕜 → (ι → ℕ → 𝕜) → 𝕜) (c : ι → ℤ) (k : ℤ) (i : ι) :
     sssStageEquation F c k i =
       if 0 ≤ k + c i then (totalJetDeriv^[(k + c i).toNat]) (F i) else fun _ _ ↦ 0 := rfl
+
 theorem sssStageEquation_of_nonneg {F : ι → 𝕜 → (ι → ℕ → 𝕜) → 𝕜} {c : ι → ℤ} {k : ℤ} {i : ι}
     (hci : 0 ≤ k + c i) : sssStageEquation F c k i = (totalJetDeriv^[(k + c i).toNat]) (F i) := by
   simp [sssStageEquation, hci]
+
 theorem sssStageEquation_of_neg {F : ι → 𝕜 → (ι → ℕ → 𝕜) → 𝕜} {c : ι → ℤ} {k : ℤ} {i : ι}
     (hci : k + c i < 0) : sssStageEquation F c k i = fun _ _ ↦ 0 := by
   simp [sssStageEquation, not_le.mpr hci]
@@ -825,9 +858,11 @@ theorem partialJet_sssStageEquation {F : ι → 𝕜 → (ι → ℕ → 𝕜) �
 @[expose] def IsSAmenableWith (F : ι → 𝕜 → (ι → ℕ → 𝕜) → 𝕜) (S : Matrix ι ι (WithBot ℤ))
     (c d : ι → ℤ) (t₀ : 𝕜) (X₀ : ι → ℕ → 𝕜) : Prop :=
   HasSignatureBound F S ∧ IsTightOffsets S c d ∧ (systemJacobian F c d t₀ X₀).det ≠ 0
+
 theorem isSAmenableWith_def (F : ι → 𝕜 → (ι → ℕ → 𝕜) → 𝕜) (S : Matrix ι ι (WithBot ℤ))
     (c d : ι → ℤ) (t₀ : 𝕜) (X₀ : ι → ℕ → 𝕜) : IsSAmenableWith F S c d t₀ X₀ =
       (HasSignatureBound F S ∧ IsTightOffsets S c d ∧ (systemJacobian F c d t₀ X₀).det ≠ 0) := rfl
+
 @[simp, grind =] theorem isSAmenableWith_iff {F : ι → 𝕜 → (ι → ℕ → 𝕜) → 𝕜}
     {S : Matrix ι ι (WithBot ℤ)} {c d : ι → ℤ} {t₀ : 𝕜} {X₀ : ι → ℕ → 𝕜} :
     IsSAmenableWith F S c d t₀ X₀ ↔
@@ -846,9 +881,11 @@ theorem isSAmenableWith_iff_isFeasibleOffsets
 `(c, d)` with `IsSAmenableWith F S c d t₀ X₀`. -/
 @[expose] def IsSAmenableAt (F : ι → 𝕜 → (ι → ℕ → 𝕜) → 𝕜) (S : Matrix ι ι (WithBot ℤ))
     (t₀ : 𝕜) (X₀ : ι → ℕ → 𝕜) : Prop := ∃ c d, IsSAmenableWith F S c d t₀ X₀
+
 theorem isSAmenableAt_def (F : ι → 𝕜 → (ι → ℕ → 𝕜) → 𝕜) (S : Matrix ι ι (WithBot ℤ))
     (t₀ : 𝕜) (X₀ : ι → ℕ → 𝕜) :
     IsSAmenableAt F S t₀ X₀ = ∃ c d, IsSAmenableWith F S c d t₀ X₀ := rfl
+
 theorem isSAmenableAt_iff {F : ι → 𝕜 → (ι → ℕ → 𝕜) → 𝕜}
     {S : Matrix ι ι (WithBot ℤ)} {t₀ : 𝕜} {X₀ : ι → ℕ → 𝕜} :
     IsSAmenableAt F S t₀ X₀ ↔ ∃ c d, IsSAmenableWith F S c d t₀ X₀ := Iff.rfl

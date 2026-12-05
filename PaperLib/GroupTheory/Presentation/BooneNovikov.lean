@@ -254,11 +254,15 @@ private lemma coprod_inl_injective {G₁ G₂ : Type*} [Group G₁] [Group G₂]
 private abbrev BigGen : Type := ℕ ⊕ Fin 2 ⊕ Unit
 
 private def bigGenN (n : ℕ) : FreeGroup BigGen := FreeGroup.of (Sum.inl n)
+
 private def bigGenA : FreeGroup BigGen := FreeGroup.of (Sum.inr (Sum.inl 0))
+
 private def bigGenB : FreeGroup BigGen := FreeGroup.of (Sum.inr (Sum.inl 1))
+
 private def bigGenT : FreeGroup BigGen := FreeGroup.of (Sum.inr (Sum.inr ()))
 
 private def bigInclN : FreeGroup ℕ →* FreeGroup BigGen := FreeGroup.map Sum.inl
+
 private def bigInclF₂ : FreeGroup (Fin 2) →* FreeGroup BigGen :=
   FreeGroup.map (Sum.inr ∘ Sum.inl)
 

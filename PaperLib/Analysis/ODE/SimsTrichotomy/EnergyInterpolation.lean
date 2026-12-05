@@ -451,8 +451,10 @@ theorem norm_snd_le_of_length_mul_integral_le_half {a α β : ℝ} {Q v v₁ : �
 
 /-- Subdivision count `N(M) := ⌊2 (M + 1)⌋ + 1` so that `L = 1 / N(M)` gives `L * M ≤ 1 / 2`. -/
 noncomputable def bstSubdivision (M : ℝ) : ℕ := Nat.floor (2 * (M + 1)) + 1
+
 /-- Definitional unfolding of `ODE.bstSubdivision`. -/
 theorem bstSubdivision_def (M : ℝ) : bstSubdivision M = Nat.floor (2 * (M + 1)) + 1 := by rfl
+
 /-- At `M = 0`, `ODE.bstSubdivision 0 = 3`. -/
 @[simp] theorem bstSubdivision_zero : bstSubdivision 0 = 3 := by
   have hfl : Nat.floor (2 * ((0 : ℝ) + 1)) = 2 :=
@@ -462,15 +464,18 @@ theorem bstSubdivision_def (M : ℝ) : bstSubdivision M = Nat.floor (2 * (M + 1)
 /-- Explicit `H¹`-gradient energy interpolation constant `C₁(M)` depending only on `M`. -/
 noncomputable def bstDerivConst (M : ℝ) : ℝ :=
   (6 * Real.sqrt 3 * (bstSubdivision M : ℝ) + 2 * (1 + 6 * Real.sqrt 3) * M) ^ 2
+
 /-- Definitional unfolding of `ODE.bstDerivConst`. -/
 theorem bstDerivConst_def (M : ℝ) : bstDerivConst M =
     (6 * Real.sqrt 3 * (bstSubdivision M : ℝ) + 2 * (1 + 6 * Real.sqrt 3) * M) ^ 2 := by rfl
+
 /-- At `M = 0`, `ODE.bstDerivConst 0 = 972`. -/
 @[simp] theorem bstDerivConst_zero : bstDerivConst 0 = 972 := by
   rw [bstDerivConst_def, bstSubdivision_zero]
   calc (6 * Real.sqrt 3 * (3 : ℝ) + 2 * (1 + 6 * Real.sqrt 3) * 0) ^ 2
     _ = 324 * Real.sqrt 3 ^ 2 := by ring
     _ = 972 := by rw [Real.sq_sqrt (by norm_num)]; norm_num
+
 /-- Positivity of `ODE.bstDerivConst M` for `0 ≤ M`. -/
 theorem bstDerivConst_pos {M : ℝ} (hM : 0 ≤ M) : 0 < bstDerivConst M := by
   rw [bstDerivConst_def]
@@ -482,15 +487,19 @@ theorem bstDerivConst_pos {M : ℝ} (hM : 0 ≤ M) : 0 < bstDerivConst M := by
 /-- Explicit potential-energy interpolation constant `C₂(M)` depending only on `M`. -/
 noncomputable def bstPotentialConst (M : ℝ) : ℝ :=
   4 * (1 + 6 * Real.sqrt 3) ^ 2 * M * (bstSubdivision M : ℝ)
+
 /-- Definitional unfolding of `ODE.bstPotentialConst`. -/
 theorem bstPotentialConst_def (M : ℝ) : bstPotentialConst M =
     4 * (1 + 6 * Real.sqrt 3) ^ 2 * M * (bstSubdivision M : ℝ) := by rfl
+
 /-- At `M = 0`, `ODE.bstPotentialConst 0 = 0`. -/
 @[simp] theorem bstPotentialConst_zero : bstPotentialConst 0 = 0 := by
   rw [bstPotentialConst_def]; ring
+
 /-- Nonnegativity of `ODE.bstPotentialConst M` for `0 ≤ M`. -/
 theorem bstPotentialConst_nonneg {M : ℝ} (hM : 0 ≤ M) : 0 ≤ bstPotentialConst M := by
   rw [bstPotentialConst_def]; positivity
+
 /-- Positivity of `ODE.bstPotentialConst M` for `0 < M`. -/
 theorem bstPotentialConst_pos {M : ℝ} (hM : 0 < M) : 0 < bstPotentialConst M := by
   rw [bstPotentialConst_def]

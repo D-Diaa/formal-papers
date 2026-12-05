@@ -760,6 +760,7 @@ instance instNontrivialNonAssocHomAssocWitness : Nontrivial nonAssocHomAssocWitn
   inferInstanceAs (Nontrivial (ℚ × ℚ))
 
 private def haFst (a : nonAssocHomAssocWitness) : ℚ := (a : ℚ × ℚ).1
+
 private def haSnd (a : nonAssocHomAssocWitness) : ℚ := (a : ℚ × ℚ).2
 
 private theorem haExt {a b : nonAssocHomAssocWitness}
@@ -835,6 +836,7 @@ instance instNontrivialAssocNonHomAssocWitness : Nontrivial assocNonHomAssocWitn
   inferInstanceAs (Nontrivial (ℚ × ℚ))
 
 private def swFst (a : assocNonHomAssocWitness) : ℚ := (a : ℚ × ℚ).1
+
 private def swSnd (a : assocNonHomAssocWitness) : ℚ := (a : ℚ × ℚ).2
 
 private theorem swFst_mul (a b : assocNonHomAssocWitness) :

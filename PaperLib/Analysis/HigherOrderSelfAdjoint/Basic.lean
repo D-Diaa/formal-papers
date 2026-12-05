@@ -65,14 +65,17 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 def mSelfAdjointDefect (m : ℕ) (T : H →L[ℂ] H) : H →L[ℂ] H :=
   ∑ k ∈ Finset.range (m + 1),
     ((-1 : ℤ) ^ (m - k) * (m.choose k : ℤ)) • ((star T) ^ k * T ^ (m - k))
+
 theorem mSelfAdjointDefect_def (m : ℕ) (T : H →L[ℂ] H) :
     T.mSelfAdjointDefect m = ∑ k ∈ Finset.range (m + 1),
       ((-1 : ℤ) ^ (m - k) * (m.choose k : ℤ)) • ((star T) ^ k * T ^ (m - k)) := rfl
 
 /-- A bounded operator `T : H →L[ℂ] H` is `m`-self-adjoint if `T.mSelfAdjointDefect m = 0`. -/
 def IsMSelfAdjoint (m : ℕ) (T : H →L[ℂ] H) : Prop := T.mSelfAdjointDefect m = 0
+
 theorem isMSelfAdjoint_def (m : ℕ) (T : H →L[ℂ] H) :
     T.IsMSelfAdjoint m = (T.mSelfAdjointDefect m = 0) := rfl
+
 @[simp, grind =] theorem isMSelfAdjoint_iff {m : ℕ} {T : H →L[ℂ] H} :
     T.IsMSelfAdjoint m ↔ T.mSelfAdjointDefect m = 0 := Iff.rfl
 
@@ -80,6 +83,7 @@ theorem isMSelfAdjoint_def (m : ℕ) (T : H →L[ℂ] H) :
 `∑ k ∈ Finset.range (m + 1), (m.choose k) • ((star T)^k * T^(m - k))`. -/
 def mSkewSelfAdjointDefect (m : ℕ) (T : H →L[ℂ] H) : H →L[ℂ] H :=
   ∑ k ∈ Finset.range (m + 1), (m.choose k : ℤ) • ((star T) ^ k * T ^ (m - k))
+
 theorem mSkewSelfAdjointDefect_def (m : ℕ) (T : H →L[ℂ] H) :
     T.mSkewSelfAdjointDefect m =
       ∑ k ∈ Finset.range (m + 1), (m.choose k : ℤ) • ((star T) ^ k * T ^ (m - k)) := rfl
@@ -87,8 +91,10 @@ theorem mSkewSelfAdjointDefect_def (m : ℕ) (T : H →L[ℂ] H) :
 /-- A bounded operator `T : H →L[ℂ] H` is skew `m`-self-adjoint if `Complex.I • T` is
 `m`-self-adjoint. -/
 def IsSkewMSelfAdjoint (m : ℕ) (T : H →L[ℂ] H) : Prop := (Complex.I • T).IsMSelfAdjoint m
+
 theorem isSkewMSelfAdjoint_def (m : ℕ) (T : H →L[ℂ] H) :
     T.IsSkewMSelfAdjoint m = (Complex.I • T).IsMSelfAdjoint m := rfl
+
 theorem isSkewMSelfAdjoint_iff {m : ℕ} {T : H →L[ℂ] H} :
     T.IsSkewMSelfAdjoint m ↔ (Complex.I • T).IsMSelfAdjoint m := Iff.rfl
 
@@ -121,6 +127,7 @@ theorem mSelfAdjointDefect_I_smul (m : ℕ) (T : H →L[ℂ] H) :
 `∑ k ∈ Finset.range (m + 1), ((-1)^(m - k) * m.choose k) • ((star T)^k * T^k)`. -/
 def mIsometryDefect (m : ℕ) (T : H →L[ℂ] H) : H →L[ℂ] H :=
   ∑ k ∈ Finset.range (m + 1), ((-1 : ℤ) ^ (m - k) * (m.choose k : ℤ)) • ((star T) ^ k * T ^ k)
+
 theorem mIsometryDefect_def (m : ℕ) (T : H →L[ℂ] H) :
     T.mIsometryDefect m = ∑ k ∈ Finset.range (m + 1),
       ((-1 : ℤ) ^ (m - k) * (m.choose k : ℤ)) • ((star T) ^ k * T ^ k) := rfl
@@ -209,6 +216,7 @@ theorem mIsometryDefect_eq_elementaryMul_sub_one_pow (m : ℕ) (T : H →L[ℂ] 
 
 @[simp, grind =] theorem mSelfAdjointDefect_zero (T : H →L[ℂ] H) : T.mSelfAdjointDefect 0 = 1 := by
   rw [mSelfAdjointDefect_eq_genDerivation_pow, pow_zero]; rfl
+
 @[simp, grind =] theorem mSelfAdjointDefect_one (T : H →L[ℂ] H) :
     T.mSelfAdjointDefect 1 = star T - T := by
   rw [mSelfAdjointDefect_eq_genDerivation_pow, pow_one, genDerivation_apply_eq_mul_sub, mul_one,
@@ -224,6 +232,7 @@ theorem mSelfAdjointDefect_succ (m : ℕ) (T : H →L[ℂ] H) :
 @[simp, grind =] theorem mSkewSelfAdjointDefect_zero (T : H →L[ℂ] H) :
     T.mSkewSelfAdjointDefect 0 = 1 := by
   rw [mSkewSelfAdjointDefect_eq_genDerivation_pow, pow_zero]; rfl
+
 @[simp, grind =] theorem mSkewSelfAdjointDefect_one (T : H →L[ℂ] H) :
     T.mSkewSelfAdjointDefect 1 = star T + T := by
   rw [mSkewSelfAdjointDefect_eq_genDerivation_pow, pow_one, genDerivation_apply_eq_mul_sub,
@@ -239,6 +248,7 @@ theorem mSkewSelfAdjointDefect_succ (m : ℕ) (T : H →L[ℂ] H) :
 
 @[simp, grind =] theorem mIsometryDefect_zero (T : H →L[ℂ] H) : T.mIsometryDefect 0 = 1 := by
   rw [mIsometryDefect_eq_elementaryMul_sub_one_pow, pow_zero]; rfl
+
 @[simp, grind =] theorem mIsometryDefect_one (T : H →L[ℂ] H) :
     T.mIsometryDefect 1 = star T * T - 1 := by
   rw [mIsometryDefect_eq_elementaryMul_sub_one_pow, pow_one, sub_apply, elementaryMul_apply_eq_mul,
@@ -253,17 +263,23 @@ theorem mIsometryDefect_succ (m : ℕ) (T : H →L[ℂ] H) :
 
 theorem isMSelfAdjoint_zero_iff {T : H →L[ℂ] H} : T.IsMSelfAdjoint 0 ↔ Subsingleton H := by
   rw [isMSelfAdjoint_iff, mSelfAdjointDefect_zero, one_eq_zero_iff_subsingleton]
+
 theorem isSkewMSelfAdjoint_zero_iff {T : H →L[ℂ] H} :
     T.IsSkewMSelfAdjoint 0 ↔ Subsingleton H := by
   rw [isSkewMSelfAdjoint_iff_defect, mSkewSelfAdjointDefect_zero, one_eq_zero_iff_subsingleton]
+
 theorem isMIsometry_zero_iff {T : H →L[ℂ] H} : T.IsMIsometry 0 ↔ Subsingleton H := by
   rw [isMIsometry_iff_mIsometryDefect, mIsometryDefect_zero, one_eq_zero_iff_subsingleton]
+
 theorem isMSelfAdjoint_one_iff_star_eq {T : H →L[ℂ] H} : T.IsMSelfAdjoint 1 ↔ star T = T := by
   rw [isMSelfAdjoint_iff, mSelfAdjointDefect_one, sub_eq_zero]
+
 theorem isMSelfAdjoint_one_iff {T : H →L[ℂ] H} : T.IsMSelfAdjoint 1 ↔ IsSelfAdjoint T := by
   rw [isMSelfAdjoint_one_iff_star_eq, isSelfAdjoint_iff]
+
 theorem isSkewMSelfAdjoint_one_iff {T : H →L[ℂ] H} : T.IsSkewMSelfAdjoint 1 ↔ star T = -T := by
   rw [isSkewMSelfAdjoint_iff_defect, mSkewSelfAdjointDefect_one, add_eq_zero_iff_eq_neg]
+
 theorem isMIsometry_one_iff {T : H →L[ℂ] H} : T.IsMIsometry 1 ↔ star T * T = 1 := by
   rw [isMIsometry_iff_mIsometryDefect, mIsometryDefect_one, sub_eq_zero]
 
@@ -274,6 +290,7 @@ theorem IsMSelfAdjoint.mono {m n : ℕ} {T : H →L[ℂ] H} (hT : T.IsMSelfAdjoi
   induction n, hmn using Nat.le_induction with
   | base => exact hT
   | succ k _ ih => rw [mSelfAdjointDefect_succ, ih, mul_zero, zero_mul, sub_zero]
+
 /-- Order monotonicity for skew `m`-self-adjoint operators (`m ≤ n`). -/
 theorem IsSkewMSelfAdjoint.mono {m n : ℕ} {T : H →L[ℂ] H} (hT : T.IsSkewMSelfAdjoint m)
     (hmn : m ≤ n) : T.IsSkewMSelfAdjoint n := IsMSelfAdjoint.mono hT hmn
@@ -297,12 +314,15 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 /-- For `1 ≤ m`, the zero operator is `m`-self-adjoint. -/
 theorem isMSelfAdjoint_zero {m : ℕ} (hm : 1 ≤ m) : (0 : H →L[ℂ] H).IsMSelfAdjoint m :=
   (isMSelfAdjoint_one_iff.mpr (IsSelfAdjoint.zero (H →L[ℂ] H))).mono hm
+
 /-- For `1 ≤ m`, the identity operator `1` is `m`-self-adjoint. -/
 theorem isMSelfAdjoint_one {m : ℕ} (hm : 1 ≤ m) : (1 : H →L[ℂ] H).IsMSelfAdjoint m :=
   (isMSelfAdjoint_one_iff.mpr (IsSelfAdjoint.one (H →L[ℂ] H))).mono hm
+
 /-- For `1 ≤ m`, the zero operator is skew `m`-self-adjoint. -/
 theorem isSkewMSelfAdjoint_zero {m : ℕ} (hm : 1 ≤ m) : (0 : H →L[ℂ] H).IsSkewMSelfAdjoint m := by
   rw [isSkewMSelfAdjoint_def, smul_zero]; exact isMSelfAdjoint_zero hm
+
 /-- For `1 ≤ m`, the identity operator `1` is an `m`-isometry. -/
 theorem isMIsometry_one {m : ℕ} (hm : 1 ≤ m) : (1 : H →L[ℂ] H).IsMIsometry m :=
   (isMIsometry_one_iff.mpr (by simp)).mono hm
@@ -344,9 +364,11 @@ theorem mSelfAdjointDefect_star (m : ℕ) (T : H →L[ℂ] H) [IsStarNormal T] :
   rw [star_star, Nat.sub_sub_self hkm, Nat.choose_symm hkm,
     ((IsStarNormal.star_comm_self (x := T)).symm.pow_pow (m - k) k).eq, smul_smul, ← mul_assoc,
     neg_one_pow_mul_sub hkm]
+
 theorem isMSelfAdjoint_star_iff (m : ℕ) (T : H →L[ℂ] H) [IsStarNormal T] :
     (star T).IsMSelfAdjoint m ↔ T.IsMSelfAdjoint m := by
   rw [isMSelfAdjoint_iff, isMSelfAdjoint_iff, mSelfAdjointDefect_star, star_eq_zero]
+
 theorem isSkewMSelfAdjoint_star_iff (m : ℕ) (T : H →L[ℂ] H) [IsStarNormal T] :
     (star T).IsSkewMSelfAdjoint m ↔ T.IsSkewMSelfAdjoint m := by
   have hskew : (star T).mSkewSelfAdjointDefect m = star (T.mSkewSelfAdjointDefect m) := by
@@ -378,6 +400,7 @@ theorem mSelfAdjointDefect_neg (m : ℕ) (T : H →L[ℂ] H) :
 theorem IsMSelfAdjoint.neg {m : ℕ} {T : H →L[ℂ] H} (hT : T.IsMSelfAdjoint m) :
     (-T).IsMSelfAdjoint m := by
   rw [isMSelfAdjoint_iff] at hT ⊢; rw [mSelfAdjointDefect_neg, hT, smul_zero]
+
 theorem isMSelfAdjoint_neg_iff {m : ℕ} {T : H →L[ℂ] H} :
     (-T).IsMSelfAdjoint m ↔ T.IsMSelfAdjoint m :=
   ⟨fun h ↦ neg_neg T ▸ h.neg, IsMSelfAdjoint.neg⟩
@@ -398,6 +421,7 @@ theorem mSkewSelfAdjointDefect_neg (m : ℕ) (T : H →L[ℂ] H) :
 theorem IsSkewMSelfAdjoint.neg {m : ℕ} {T : H →L[ℂ] H} (hT : T.IsSkewMSelfAdjoint m) :
     (-T).IsSkewMSelfAdjoint m := by
   rw [isSkewMSelfAdjoint_iff_defect] at hT ⊢; rw [mSkewSelfAdjointDefect_neg, hT, smul_zero]
+
 theorem isSkewMSelfAdjoint_neg_iff {m : ℕ} {T : H →L[ℂ] H} :
     (-T).IsSkewMSelfAdjoint m ↔ T.IsSkewMSelfAdjoint m :=
   ⟨fun h ↦ neg_neg T ▸ h.neg, IsSkewMSelfAdjoint.neg⟩
@@ -415,6 +439,7 @@ theorem mIsometryDefect_smul_of_norm_eq_one (m : ℕ) (T : H →L[ℂ] H) {c : �
 theorem mIsometryDefect_neg (m : ℕ) (T : H →L[ℂ] H) :
     (-T).mIsometryDefect m = T.mIsometryDefect m := by
   rw [← neg_one_smul ℂ T]; exact mIsometryDefect_smul_of_norm_eq_one m T (by simp)
+
 theorem isMIsometry_neg_iff {m : ℕ} {T : H →L[ℂ] H} :
     (-T).IsMIsometry m ↔ T.IsMIsometry m := by
   simp only [isMIsometry_iff_mIsometryDefect, mIsometryDefect_neg]
@@ -424,12 +449,15 @@ theorem IsMIsometry.smul_of_norm_eq_one {m : ℕ} {T : H →L[ℂ] H} (hT : T.Is
     {c : ℂ} (hc : ‖c‖ = 1) : (c • T).IsMIsometry m := by
   simp only [isMIsometry_iff_mIsometryDefect] at hT ⊢
   rw [mIsometryDefect_smul_of_norm_eq_one m T hc, hT]
+
 theorem isMIsometry_smul_iff_of_norm_eq_one {m : ℕ} {T : H →L[ℂ] H} {c : ℂ} (hc : ‖c‖ = 1) :
     (c • T).IsMIsometry m ↔ T.IsMIsometry m := by
   simp only [isMIsometry_iff_mIsometryDefect, mIsometryDefect_smul_of_norm_eq_one m T hc]
+
 theorem isMIsometry_I_smul_iff {m : ℕ} {T : H →L[ℂ] H} :
     (Complex.I • T).IsMIsometry m ↔ T.IsMIsometry m :=
   isMIsometry_smul_iff_of_norm_eq_one Complex.norm_I
+
 theorem isMIsometry_neg_I_smul_iff {m : ℕ} {T : H →L[ℂ] H} :
     ((-Complex.I) • T).IsMIsometry m ↔ T.IsMIsometry m :=
   isMIsometry_smul_iff_of_norm_eq_one (by simp)
@@ -438,13 +466,16 @@ theorem isMIsometry_neg_I_smul_iff {m : ℕ} {T : H →L[ℂ] H} :
 theorem IsMSelfAdjoint.ofReal_smul {m : ℕ} {T : H →L[ℂ] H} (hT : T.IsMSelfAdjoint m) (r : ℝ) :
     ((r : ℂ) • T).IsMSelfAdjoint m := by
   rw [isMSelfAdjoint_iff] at hT ⊢; rw [mSelfAdjointDefect_ofReal_smul, hT, smul_zero]
+
 /-- Real scalar multiplication preserves `m`-self-adjointness. -/
 theorem IsMSelfAdjoint.real_smul {m : ℕ} {T : H →L[ℂ] H} (hT : T.IsMSelfAdjoint m) (r : ℝ) :
     (r • T).IsMSelfAdjoint m := by rw [← algebraMap_smul ℂ r T]; exact hT.ofReal_smul r
+
 /-- Real-coerced complex scalar multiplication preserves skew `m`-self-adjointness. -/
 theorem IsSkewMSelfAdjoint.ofReal_smul {m : ℕ} {T : H →L[ℂ] H}
     (hT : T.IsSkewMSelfAdjoint m) (r : ℝ) : ((r : ℂ) • T).IsSkewMSelfAdjoint m := by
   rw [isSkewMSelfAdjoint_def, smul_comm]; exact IsMSelfAdjoint.ofReal_smul hT r
+
 /-- Real scalar multiplication preserves skew `m`-self-adjointness. -/
 theorem IsSkewMSelfAdjoint.real_smul {m : ℕ} {T : H →L[ℂ] H}
     (hT : T.IsSkewMSelfAdjoint m) (r : ℝ) : (r • T).IsSkewMSelfAdjoint m := by
@@ -471,9 +502,11 @@ theorem mSkewSelfAdjointDefect_I_smul (m : ℕ) (T : H →L[ℂ] H) :
 theorem isSkewMSelfAdjoint_I_smul_iff {m : ℕ} {T : H →L[ℂ] H} :
     (Complex.I • T).IsSkewMSelfAdjoint m ↔ T.IsMSelfAdjoint m := by
   rw [isSkewMSelfAdjoint_def, smul_smul, Complex.I_mul_I, neg_one_smul, isMSelfAdjoint_neg_iff]
+
 theorem isMSelfAdjoint_neg_I_smul_iff {m : ℕ} {T : H →L[ℂ] H} :
     ((-Complex.I) • T).IsMSelfAdjoint m ↔ T.IsSkewMSelfAdjoint m := by
   rw [neg_smul, isMSelfAdjoint_neg_iff, isSkewMSelfAdjoint_def]
+
 theorem isSkewMSelfAdjoint_neg_I_smul_iff {m : ℕ} {T : H →L[ℂ] H} :
     ((-Complex.I) • T).IsSkewMSelfAdjoint m ↔ T.IsMSelfAdjoint m := by
   rw [neg_smul, isSkewMSelfAdjoint_neg_iff, isSkewMSelfAdjoint_I_smul_iff]
@@ -489,16 +522,20 @@ theorem mSelfAdjointDefect_add_real_smul_one (m : ℕ) (T : H →L[ℂ] H) (r : 
     rw [neg_smul, sub_neg_eq_add, one_def]
   rw [mSelfAdjointDefect_eq_genDerivation_pow, mSelfAdjointDefect_eq_genDerivation_pow, hstar, hT,
     genDerivation_sub_smul_id]
+
 /-- Subtracting a real multiple of `1` leaves `mSelfAdjointDefect m` invariant. -/
 theorem mSelfAdjointDefect_sub_real_smul_one (m : ℕ) (T : H →L[ℂ] H) (r : ℝ) :
     (T - (r : ℂ) • 1).mSelfAdjointDefect m = T.mSelfAdjointDefect m := by
   simpa [sub_eq_add_neg] using mSelfAdjointDefect_add_real_smul_one m T (-r)
+
 theorem isMSelfAdjoint_add_real_smul_one_iff {m : ℕ} {T : H →L[ℂ] H} (r : ℝ) :
     (T + (r : ℂ) • 1).IsMSelfAdjoint m ↔ T.IsMSelfAdjoint m := by
   rw [isMSelfAdjoint_iff, isMSelfAdjoint_iff, mSelfAdjointDefect_add_real_smul_one]
+
 theorem isMSelfAdjoint_sub_real_smul_one_iff {m : ℕ} {T : H →L[ℂ] H} (r : ℝ) :
     (T - (r : ℂ) • 1).IsMSelfAdjoint m ↔ T.IsMSelfAdjoint m := by
   rw [isMSelfAdjoint_iff, isMSelfAdjoint_iff, mSelfAdjointDefect_sub_real_smul_one]
+
 theorem isSkewMSelfAdjoint_add_I_smul_real_iff {m : ℕ} {T : H →L[ℂ] H} (r : ℝ) :
     (T + (Complex.I * (r : ℂ)) • 1).IsSkewMSelfAdjoint m ↔ T.IsSkewMSelfAdjoint m := by
   have hshift : Complex.I • (T + (Complex.I * (r : ℂ)) • (1 : H →L[ℂ] H)) =
@@ -539,25 +576,30 @@ theorem isMSelfAdjoint_conjStarAlgEquiv_iff (U : H ≃ₗᵢ[ℂ] H') (m : ℕ) 
     (U.conjStarAlgEquiv T).IsMSelfAdjoint m ↔ T.IsMSelfAdjoint m := by
   rw [isMSelfAdjoint_iff, isMSelfAdjoint_iff, mSelfAdjointDefect_conjStarAlgEquiv,
     map_eq_zero_iff U.conjStarAlgEquiv U.conjStarAlgEquiv.injective]
+
 theorem isSkewMSelfAdjoint_conjStarAlgEquiv_iff (U : H ≃ₗᵢ[ℂ] H') (m : ℕ) (T : H →L[ℂ] H) :
     (U.conjStarAlgEquiv T).IsSkewMSelfAdjoint m ↔ T.IsSkewMSelfAdjoint m := by
   rw [isSkewMSelfAdjoint_iff_defect, isSkewMSelfAdjoint_iff_defect,
     mSkewSelfAdjointDefect_conjStarAlgEquiv,
     map_eq_zero_iff U.conjStarAlgEquiv U.conjStarAlgEquiv.injective]
+
 theorem isMIsometry_conjStarAlgEquiv_iff (U : H ≃ₗᵢ[ℂ] H') (m : ℕ) (T : H →L[ℂ] H) :
     (U.conjStarAlgEquiv T).IsMIsometry m ↔ T.IsMIsometry m := by
   rw [isMIsometry_iff_mIsometryDefect, isMIsometry_iff_mIsometryDefect,
     mIsometryDefect_conjStarAlgEquiv,
     map_eq_zero_iff U.conjStarAlgEquiv U.conjStarAlgEquiv.injective]
+
 theorem isMSelfAdjoint_conj_linearIsometryEquiv_iff (U : H ≃ₗᵢ[ℂ] H') (m : ℕ) (T : H →L[ℂ] H) :
     (U.toContinuousLinearEquiv.toContinuousLinearMap ∘L T ∘L
       U.symm.toContinuousLinearEquiv.toContinuousLinearMap).IsMSelfAdjoint m ↔
       T.IsMSelfAdjoint m := isMSelfAdjoint_conjStarAlgEquiv_iff U m T
+
 theorem isSkewMSelfAdjoint_conj_linearIsometryEquiv_iff (U : H ≃ₗᵢ[ℂ] H') (m : ℕ)
     (T : H →L[ℂ] H) :
     (U.toContinuousLinearEquiv.toContinuousLinearMap ∘L T ∘L
       U.symm.toContinuousLinearEquiv.toContinuousLinearMap).IsSkewMSelfAdjoint m ↔
       T.IsSkewMSelfAdjoint m := isSkewMSelfAdjoint_conjStarAlgEquiv_iff U m T
+
 theorem isMIsometry_conj_linearIsometryEquiv_iff (U : H ≃ₗᵢ[ℂ] H') (m : ℕ) (T : H →L[ℂ] H) :
     (U.toContinuousLinearEquiv.toContinuousLinearMap ∘L T ∘L
       U.symm.toContinuousLinearEquiv.toContinuousLinearMap).IsMIsometry m ↔
@@ -827,11 +869,13 @@ theorem continuous_mSelfAdjointDefect (m : ℕ) :
     Continuous (fun T : H →L[ℂ] H ↦ T.mSelfAdjointDefect m) := by
   simp only [mSelfAdjointDefect_def]; exact continuous_sum_range (m + 1) _ fun k ↦
     continuous_const.smul ((continuous_star_clm.pow k).mul (continuous_id.pow (m - k)))
+
 /-- For each `m : ℕ`, `mSkewSelfAdjointDefect m` is continuous in the operator norm topology. -/
 theorem continuous_mSkewSelfAdjointDefect (m : ℕ) :
     Continuous (fun T : H →L[ℂ] H ↦ T.mSkewSelfAdjointDefect m) := by
   simp only [mSkewSelfAdjointDefect_def]; exact continuous_sum_range (m + 1) _ fun k ↦
     continuous_const.smul ((continuous_star_clm.pow k).mul (continuous_id.pow (m - k)))
+
 /-- For each `m : ℕ`, `mIsometryDefect m` is continuous in the operator norm topology. -/
 theorem continuous_mIsometryDefect (m : ℕ) :
     Continuous (fun T : H →L[ℂ] H ↦ T.mIsometryDefect m) := by
@@ -841,12 +885,14 @@ theorem continuous_mIsometryDefect (m : ℕ) :
 /-- The set of `m`-self-adjoint operators on `H` is closed in the operator norm topology. -/
 theorem isClosed_setOf_isMSelfAdjoint (m : ℕ) : IsClosed {T : H →L[ℂ] H | T.IsMSelfAdjoint m} :=
   isClosed_singleton.preimage (continuous_mSelfAdjointDefect m)
+
 /-- The set of skew `m`-self-adjoint operators on `H` is closed in the operator norm topology. -/
 theorem isClosed_setOf_isSkewMSelfAdjoint (m : ℕ) :
     IsClosed {T : H →L[ℂ] H | T.IsSkewMSelfAdjoint m} := by
   have heq : {T : H →L[ℂ] H | T.IsSkewMSelfAdjoint m} =
       (fun T : H →L[ℂ] H ↦ T.mSkewSelfAdjointDefect m) ⁻¹' {0} := by ext T; simp
   rw [heq]; exact isClosed_singleton.preimage (continuous_mSkewSelfAdjointDefect m)
+
 /-- The set of `m`-isometries on `H` is closed in the operator norm topology. -/
 theorem isClosed_setOf_isMIsometry (m : ℕ) : IsClosed {T : H →L[ℂ] H | T.IsMIsometry m} := by
   have heq : {T : H →L[ℂ] H | T.IsMIsometry m} =
@@ -860,11 +906,13 @@ theorem IsMSelfAdjoint.of_tendsto {α : Type*} {l : Filter α} [l.NeBot] {F : α
     {T : H →L[ℂ] H} {m : ℕ} (hlim : Filter.Tendsto F l (nhds T))
     (hF : ∀ᶠ i in l, (F i).IsMSelfAdjoint m) : T.IsMSelfAdjoint m :=
   (isClosed_setOf_isMSelfAdjoint m).mem_of_tendsto hlim hF
+
 /-- Operator-norm limit of skew `m`-self-adjoint operators is skew `m`-self-adjoint. -/
 theorem IsSkewMSelfAdjoint.of_tendsto {α : Type*} {l : Filter α} [l.NeBot] {F : α → H →L[ℂ] H}
     {T : H →L[ℂ] H} {m : ℕ} (hlim : Filter.Tendsto F l (nhds T))
     (hF : ∀ᶠ i in l, (F i).IsSkewMSelfAdjoint m) : T.IsSkewMSelfAdjoint m :=
   (isClosed_setOf_isSkewMSelfAdjoint m).mem_of_tendsto hlim hF
+
 /-- Operator-norm limit of `m`-isometries is an `m`-isometry. -/
 theorem IsMIsometry.of_tendsto {α : Type*} {l : Filter α} [l.NeBot] {F : α → H →L[ℂ] H}
     {T : H →L[ℂ] H} {m : ℕ} (hlim : Filter.Tendsto F l (nhds T))
@@ -882,6 +930,7 @@ section BenchmarkWitness
 def jordanNilpotentTwo : EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2) :=
   (innerSL ℂ (EuclideanSpace.single (1 : Fin 2) (1 : ℂ))).smulRight
     (EuclideanSpace.single (0 : Fin 2) (1 : ℂ))
+
 theorem jordanNilpotentTwo_apply (x : EuclideanSpace ℂ (Fin 2)) :
     jordanNilpotentTwo x = WithLp.toLp 2 ![x 1, 0] := by
   ext i; fin_cases i <;>
@@ -892,6 +941,7 @@ theorem jordanNilpotentTwo_apply (x : EuclideanSpace ℂ (Fin 2)) :
 theorem jordanNilpotentTwo_sq : jordanNilpotentTwo ^ 2 = 0 := by
   ext x i; rw [pow_two, mul_def, comp_apply, jordanNilpotentTwo_apply, jordanNilpotentTwo_apply]
   fin_cases i <;> simp
+
 /-- `jordanNilpotentTwo` is `3`-self-adjoint. -/
 theorem isMSelfAdjoint_three_jordanNilpotentTwo : jordanNilpotentTwo.IsMSelfAdjoint 3 :=
   IsMSelfAdjoint.of_pow_eq_zero (q := 2) (by decide) jordanNilpotentTwo_sq
@@ -915,6 +965,7 @@ theorem not_isMSelfAdjoint_two_jordanNilpotentTwo : ¬ jordanNilpotentTwo.IsMSel
     simp only [e₀, EuclideanSpace.inner_single_left, PiLp.single_apply, ↓reduceIte, map_one,
       mul_one, map_neg, map_ofNat]
   rw [h2, zero_apply, inner_zero_left] at hinner; norm_num at hinner
+
 /-- `jordanNilpotentTwo` is not `1`-self-adjoint. -/
 theorem not_isMSelfAdjoint_one_jordanNilpotentTwo : ¬ jordanNilpotentTwo.IsMSelfAdjoint 1 :=
   fun h1 ↦ not_isMSelfAdjoint_two_jordanNilpotentTwo (h1.mono (by decide))

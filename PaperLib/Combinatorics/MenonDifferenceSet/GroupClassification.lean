@@ -106,9 +106,13 @@ section SemidirectTransport
 open Multiplicative (ofAdd toAdd)
 
 private abbrev V4 : Type := Multiplicative (ZMod 2 × ZMod 2)
+
 private abbrev C4 : Type := Multiplicative (ZMod 4)
+
 private abbrev Plane (p : ℕ) : Type := ZMod p × ZMod p
+
 private abbrev MPlane (p : ℕ) : Type := Multiplicative (ZMod p × ZMod p)
+
 private abbrev MCyc (p : ℕ) : Type := Multiplicative (ZMod (p ^ 2))
 
 private lemma bij_of_inj_card {α β : Type*} [Finite α] [Finite β] {f : α → β}
@@ -476,8 +480,11 @@ private def mkKleinAut (f g : ZMod 2 × ZMod 2 → ZMod 2 × ZMod 2)
   AddEquiv.toMultiplicative ⟨⟨f, g, hl, hr⟩, hadd⟩
 
 private def kleinSwap := mkKleinAut (fun v ↦ (v.2, v.1)) (fun v ↦ (v.2, v.1))
+
 private def kleinShear := mkKleinAut (fun v ↦ (v.1, v.1 + v.2)) (fun v ↦ (v.1, v.1 + v.2))
+
 private def kleinMix := mkKleinAut (fun v ↦ (v.1 + v.2, v.1)) (fun v ↦ (v.2, v.1 + v.2))
+
 private def kleinMix2 := mkKleinAut (fun v ↦ (v.2, v.1 + v.2)) (fun v ↦ (v.1 + v.2, v.1))
 
 private lemma classify_cyclic_v4 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)

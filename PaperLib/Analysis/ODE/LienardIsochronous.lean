@@ -68,10 +68,14 @@ namespace ODE
 section SabatiniJet
 
 private noncomputable def sabatiniPhi (f : ℝ → ℝ) (y : ℝ) : ℝ := ∫ s in (0 : ℝ)..y, s * f s
+
 private noncomputable def sabatiniA (f : ℝ → ℝ) : ℝ → ℝ := dslope (sabatiniPhi f) 0
+
 private noncomputable def sabatiniPsi (f : ℝ → ℝ) : ℝ → ℝ := dslope (dslope (sabatiniA f) 0) 0
+
 private noncomputable def sabatiniGamma (g : ℝ → ℝ) : ℝ → ℝ :=
   dslope (dslope (dslope (fun y ↦ g y - deriv g 0 * y) 0) 0) 0
+
 private noncomputable def sabatiniSigma (f g : ℝ → ℝ) (y : ℝ) : ℝ :=
   sabatiniPsi f y ^ 2 - sabatiniGamma g y
 

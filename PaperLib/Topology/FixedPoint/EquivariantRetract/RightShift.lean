@@ -99,6 +99,7 @@ instance instSMul : SMul G (FixedBasepoint X) where
     | of x => of (g • x)
 
 @[simp, grind =] theorem smul_base (g : G) : g • (base : FixedBasepoint X) = base := rfl
+
 @[simp, grind =] theorem smul_of (g : G) (x : X) : g • (of x) = of (g • x) := rfl
 
 instance instMulAction : MulAction G (FixedBasepoint X) where
@@ -120,10 +121,13 @@ def baseDist (dθ : X → ℝ) : FixedBasepoint X → FixedBasepoint X → ℝ
   | of x, of y => dist x y
 
 @[simp, grind =] theorem baseDist_base_base (dθ : X → ℝ) : baseDist dθ base base = 0 := rfl
+
 @[simp, grind =] theorem baseDist_base_of (dθ : X → ℝ) (y : X) :
     baseDist dθ base (of y) = dθ y := rfl
+
 @[simp, grind =] theorem baseDist_of_base (dθ : X → ℝ) (x : X) :
     baseDist dθ (of x) base = dθ x := rfl
+
 @[simp, grind =] theorem baseDist_of_of (dθ : X → ℝ) (x y : X) :
     baseDist dθ (of x) (of y) = dist x y := rfl
 
@@ -412,6 +416,7 @@ def map (p : X → Y) : FixedBasepoint X → FixedBasepoint Y
   | of x => of (p x)
 
 @[simp, grind =] theorem map_base (p : X → Y) : map p base = base := rfl
+
 @[simp, grind =] theorem map_of (p : X → Y) (x : X) : map p (of x) = of (p x) := rfl
 
 @[simp, grind =]
@@ -540,9 +545,12 @@ instance instNeg : Neg (RightShiftSpace G E) := ⟨fun φ ↦ ⟨-φ.1⟩⟩
 instance instSub : Sub (RightShiftSpace G E) := ⟨fun φ ψ ↦ ⟨φ.1 - ψ.1⟩⟩
 
 @[simp, grind =] theorem toContinuousMap_zero : (0 : RightShiftSpace G E).1 = 0 := rfl
+
 @[simp, grind =] theorem toContinuousMap_add (φ ψ : RightShiftSpace G E) :
     (φ + ψ).1 = φ.1 + ψ.1 := rfl
+
 @[simp, grind =] theorem toContinuousMap_neg (φ : RightShiftSpace G E) : (-φ).1 = -φ.1 := rfl
+
 @[simp, grind =] theorem toContinuousMap_sub (φ ψ : RightShiftSpace G E) :
     (φ - ψ).1 = φ.1 - ψ.1 := rfl
 

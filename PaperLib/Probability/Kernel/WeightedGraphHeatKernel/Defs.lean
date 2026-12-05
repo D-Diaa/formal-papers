@@ -87,6 +87,7 @@ private lemma tsum_eq_toFinset_sum {f : V → ℝ} (hf : {x : V | f x ≠ 0}.Fin
 
 /-- Vertex weight $\mu(x) = \sum_{y \in V} \mu(x, y)$ of an edge-weight kernel. -/
 noncomputable def vertexWeight (μ : V → V → ℝ) (x : V) : ℝ := ∑' y : V, μ x y
+
 lemma vertexWeight_def (μ : V → V → ℝ) (x : V) : vertexWeight μ x = ∑' y : V, μ x y := by rfl
 
 /-- The vertex weight $\mu(x)$ is nonnegative whenever all edge weights are nonnegative. -/
@@ -97,9 +98,11 @@ theorem vertexWeight_nonneg {μ : V → V → ℝ} (hμ : ∀ x y, 0 ≤ μ x y)
 @[expose] def IsWeightedGraph (μ : V → V → ℝ) : Prop :=
   (∀ x y, 0 ≤ μ x y) ∧ (∀ x y, μ x y = μ y x) ∧
     (∀ x, Summable (μ x)) ∧ (∀ x, 0 < vertexWeight μ x)
+
 lemma isWeightedGraph_def (μ : V → V → ℝ) :
     IsWeightedGraph μ = ((∀ x y, 0 ≤ μ x y) ∧ (∀ x y, μ x y = μ y x) ∧
       (∀ x, Summable (μ x)) ∧ (∀ x, 0 < vertexWeight μ x)) := rfl
+
 lemma isWeightedGraph_iff (μ : V → V → ℝ) :
     IsWeightedGraph μ ↔ (∀ x y, 0 ≤ μ x y) ∧ (∀ x y, μ x y = μ y x) ∧
       (∀ x, Summable (μ x)) ∧ (∀ x, 0 < vertexWeight μ x) := Iff.rfl
@@ -107,18 +110,23 @@ lemma isWeightedGraph_iff (μ : V → V → ℝ) :
 /-- Edge weights of a weighted graph are nonnegative. -/
 theorem IsWeightedGraph.nonneg {μ : V → V → ℝ} (hμ : IsWeightedGraph μ) (x y : V) :
     0 ≤ μ x y := hμ.1 x y
+
 /-- Edge weights of a weighted graph are symmetric. -/
 theorem IsWeightedGraph.symm {μ : V → V → ℝ} (hμ : IsWeightedGraph μ) (x y : V) :
     μ x y = μ y x := hμ.2.1 x y
+
 /-- Each row of a weighted graph is summable. -/
 theorem IsWeightedGraph.summable {μ : V → V → ℝ} (hμ : IsWeightedGraph μ) (x : V) :
     Summable (μ x) := hμ.2.2.1 x
+
 /-- Every vertex weight of a weighted graph is strictly positive. -/
 theorem IsWeightedGraph.vertexWeight_pos {μ : V → V → ℝ} (hμ : IsWeightedGraph μ) (x : V) :
     0 < vertexWeight μ x := hμ.2.2.2 x
+
 /-- Every vertex weight of a weighted graph is nonzero. -/
 theorem IsWeightedGraph.vertexWeight_ne_zero {μ : V → V → ℝ} (hμ : IsWeightedGraph μ)
     (x : V) : vertexWeight μ x ≠ 0 := (hμ.vertexWeight_pos x).ne'
+
 /-- Each individual edge weight is bounded above by its source vertex weight. -/
 theorem IsWeightedGraph.le_vertexWeight {μ : V → V → ℝ} (hμ : IsWeightedGraph μ) (x y : V) :
     μ x y ≤ vertexWeight μ x := (hμ.summable x).le_tsum y fun z _ ↦ hμ.nonneg x z
@@ -129,6 +137,7 @@ def graphAdj (μ : V → V → ℝ) : SimpleGraph V where
   Adj x y := x ≠ y ∧ 0 < μ x y ∧ 0 < μ y x
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, h.2.2, h.2.1⟩⟩
   loopless := ⟨fun _ h ↦ h.1 rfl⟩
+
 lemma graphAdj_adj_iff (μ : V → V → ℝ) (x y : V) :
     (graphAdj μ).Adj x y ↔ x ≠ y ∧ 0 < μ x y ∧ 0 < μ y x := by rfl
 
@@ -144,23 +153,29 @@ theorem IsWeightedGraph.graphAdj_adj_iff {μ : V → V → ℝ} (hμ : IsWeighte
 
 /-- Combinatorial shortest-path graph distance $d_\mu(x, y)$ on `graphAdj μ`. -/
 noncomputable def graphDist (μ : V → V → ℝ) (x y : V) : ℕ := (graphAdj μ).dist x y
+
 lemma graphDist_def (μ : V → V → ℝ) (x y : V) :
     graphDist μ x y = (graphAdj μ).dist x y := by rfl
+
 @[simp, grind =] lemma graphDist_self (μ : V → V → ℝ) (x : V) :
     graphDist μ x x = 0 := SimpleGraph.dist_self
 
 /-- Combinatorial graph distance is symmetric. -/
 theorem graphDist_comm (μ : V → V → ℝ) (x y : V) : graphDist μ x y = graphDist μ y x :=
   SimpleGraph.dist_comm
+
 /-- Triangle inequality for combinatorial graph distance on a connected graph. -/
 theorem graphDist_triangle {μ : V → V → ℝ} (hconn : (graphAdj μ).Connected) (x y z : V) :
     graphDist μ x z ≤ graphDist μ x y + graphDist μ y z := hconn.dist_triangle
+
 /-- Two vertices lie at graph distance $1$ if and only if they are adjacent in `graphAdj μ`. -/
 @[simp] theorem graphDist_eq_one_iff (μ : V → V → ℝ) (x y : V) :
     graphDist μ x y = 1 ↔ (graphAdj μ).Adj x y := SimpleGraph.dist_eq_one_iff_adj
+
 /-- On a connected graph, distinct vertices have strictly positive graph distance. -/
 theorem graphDist_pos_of_ne {μ : V → V → ℝ} (hconn : (graphAdj μ).Connected) {x y : V}
     (hne : x ≠ y) : 0 < graphDist μ x y := hconn.pos_dist_of_ne hne
+
 /-- On a connected graph, graph distance vanishes if and only if the two vertices coincide. -/
 theorem graphDist_eq_zero_iff {μ : V → V → ℝ} (hconn : (graphAdj μ).Connected) {x y : V} :
     graphDist μ x y = 0 ↔ x = y := hconn.dist_eq_zero_iff
@@ -168,14 +183,17 @@ theorem graphDist_eq_zero_iff {μ : V → V → ℝ} (hconn : (graphAdj μ).Conn
 /-- Closed metric ball $B_\mu(x, r) = \{y \in V : d_\mu(x, y) \le r\}$. -/
 def closedBall (μ : V → V → ℝ) (x : V) (r : ℝ) : Set V :=
   {y : V | (graphDist μ x y : ℝ) ≤ r}
+
 lemma closedBall_def (μ : V → V → ℝ) (x : V) (r : ℝ) :
     closedBall μ x r = {y : V | (graphDist μ x y : ℝ) ≤ r} := by rfl
+
 @[simp, grind =] lemma mem_closedBall_iff (μ : V → V → ℝ) (x y : V) (r : ℝ) :
     y ∈ closedBall μ x r ↔ (graphDist μ x y : ℝ) ≤ r := by rfl
 
 /-- The center $x$ belongs to $B_\mu(x, r)$ whenever $r \ge 0$. -/
 theorem self_mem_closedBall (μ : V → V → ℝ) (x : V) {r : ℝ} (hr : 0 ≤ r) :
     x ∈ closedBall μ x r := by simpa [closedBall] using hr
+
 /-- Closed metric balls are monotone with respect to radius. -/
 theorem closedBall_mono (μ : V → V → ℝ) (x : V) {r₁ r₂ : ℝ} (hr : r₁ ≤ r₂) :
     closedBall μ x r₁ ⊆ closedBall μ x r₂ := fun _ hy ↦ le_trans hy hr
@@ -184,8 +202,10 @@ theorem closedBall_mono (μ : V → V → ℝ) (x : V) {r₁ r₂ : ℝ} (hr : r
 \{x \notin \Omega : \exists y \in \Omega, x \sim_\mu y\}$. -/
 def extBoundary (μ : V → V → ℝ) (Ω : Set V) : Set V :=
   {x : V | x ∉ Ω ∧ ∃ y ∈ Ω, (graphAdj μ).Adj x y}
+
 lemma extBoundary_def (μ : V → V → ℝ) (Ω : Set V) :
     extBoundary μ Ω = {x : V | x ∉ Ω ∧ ∃ y ∈ Ω, (graphAdj μ).Adj x y} := by rfl
+
 @[grind =] lemma mem_extBoundary_iff (μ : V → V → ℝ) (Ω : Set V) (x : V) :
     x ∈ extBoundary μ Ω ↔ x ∉ Ω ∧ ∃ y ∈ Ω, (graphAdj μ).Adj x y := by rfl
 
@@ -193,9 +213,11 @@ lemma extBoundary_def (μ : V → V → ℝ) (Ω : Set V) :
 simple-graph walk whose support stays inside $\Omega$. -/
 @[expose] def IsConnectedSubset (μ : V → V → ℝ) (Ω : Set V) : Prop :=
   ∀ x ∈ Ω, ∀ y ∈ Ω, ∃ p : (graphAdj μ).Walk x y, ∀ v ∈ p.support, v ∈ Ω
+
 lemma isConnectedSubset_def (μ : V → V → ℝ) (Ω : Set V) :
     IsConnectedSubset μ Ω =
       (∀ x ∈ Ω, ∀ y ∈ Ω, ∃ p : (graphAdj μ).Walk x y, ∀ v ∈ p.support, v ∈ Ω) := rfl
+
 lemma isConnectedSubset_iff (μ : V → V → ℝ) (Ω : Set V) :
     IsConnectedSubset μ Ω ↔
       ∀ x ∈ Ω, ∀ y ∈ Ω, ∃ p : (graphAdj μ).Walk x y, ∀ v ∈ p.support, v ∈ Ω := Iff.rfl
@@ -204,6 +226,7 @@ lemma isConnectedSubset_iff (μ : V → V → ℝ) (Ω : Set V) :
 $B_\mu(x, r)$. -/
 noncomputable def volumeBall (μ : V → V → ℝ) (x : V) (r : ℝ) : ℝ :=
   ∑' y : V, Set.indicator (closedBall μ x r) (vertexWeight μ) y
+
 lemma volumeBall_def (μ : V → V → ℝ) (x : V) (r : ℝ) :
     volumeBall μ x r = ∑' y : V, Set.indicator (closedBall μ x r) (vertexWeight μ) y := by rfl
 
@@ -243,9 +266,11 @@ theorem volumeBall_pos_of_finite {μ : V → V → ℝ} (hμ : IsWeightedGraph �
 /-- Comparability $\mu \asymp \nu$ of edge weights via a positive two-sided constant $C > 0$. -/
 @[expose] def HasComparableWeights (μ ν : V → V → ℝ) : Prop :=
   ∃ C : ℝ, 0 < C ∧ ∀ x y, C⁻¹ * μ x y ≤ ν x y ∧ ν x y ≤ C * μ x y
+
 lemma hasComparableWeights_def (μ ν : V → V → ℝ) :
     HasComparableWeights μ ν =
       ∃ C : ℝ, 0 < C ∧ ∀ x y, C⁻¹ * μ x y ≤ ν x y ∧ ν x y ≤ C * μ x y := rfl
+
 lemma hasComparableWeights_iff (μ ν : V → V → ℝ) :
     HasComparableWeights μ ν ↔
       ∃ C : ℝ, 0 < C ∧ ∀ x y, C⁻¹ * μ x y ≤ ν x y ∧ ν x y ≤ C * μ x y := Iff.rfl
@@ -323,14 +348,17 @@ theorem HasComparableWeights.volumeBall_le {μ ν : V → V → ℝ} (hμ : IsWe
 /-- Uniform two-sided positive boundedness ($h \asymp 1$) of $h : V \to \mathbb{R}$. -/
 @[expose] def HasBoundedRatio (h : V → ℝ) : Prop :=
   ∃ c₁ c₂ : ℝ, 0 < c₁ ∧ 0 < c₂ ∧ ∀ x, c₁ ≤ h x ∧ h x ≤ c₂
+
 lemma hasBoundedRatio_def (h : V → ℝ) :
     HasBoundedRatio h = (∃ c₁ c₂ : ℝ, 0 < c₁ ∧ 0 < c₂ ∧ ∀ x, c₁ ≤ h x ∧ h x ≤ c₂) := rfl
+
 lemma hasBoundedRatio_iff (h : V → ℝ) :
     HasBoundedRatio h ↔ ∃ c₁ c₂ : ℝ, 0 < c₁ ∧ 0 < c₂ ∧ ∀ x, c₁ ≤ h x ∧ h x ≤ c₂ := Iff.rfl
 
 /-- Every positive constant function satisfies `HasBoundedRatio`. -/
 theorem hasBoundedRatio_const {c : ℝ} (hc : 0 < c) : HasBoundedRatio (fun _ : V ↦ c) :=
   ⟨c, c, hc, hc, fun _ ↦ ⟨le_rfl, le_rfl⟩⟩
+
 /-- Every function satisfying `HasBoundedRatio` is everywhere strictly positive. -/
 theorem HasBoundedRatio.pos {h : V → ℝ} (hh : HasBoundedRatio h) (x : V) : 0 < h x := by
   rcases hh with ⟨c₁, _, hc₁, _, hle⟩; exact lt_of_lt_of_le hc₁ (hle x).1
@@ -361,14 +389,17 @@ theorem HasBoundedRatio.sq {h : V → ℝ} (hh : HasBoundedRatio h) :
 /-- Japanese bracket $\langle x \rangle_o = 1 + d_\mu(o, x)$ relative to a basepoint $o \in V$. -/
 noncomputable def japaneseBracket (μ : V → V → ℝ) (o x : V) : ℝ :=
   1 + (graphDist μ o x : ℝ)
+
 lemma japaneseBracket_def (μ : V → V → ℝ) (o x : V) :
     japaneseBracket μ o x = 1 + (graphDist μ o x : ℝ) := by rfl
+
 @[simp, grind =] lemma japaneseBracket_self (μ : V → V → ℝ) (o : V) :
     japaneseBracket μ o o = 1 := by simp [japaneseBracket_def]
 
 /-- Lower bound $1 \le \langle x \rangle_o$ for the Japanese bracket. -/
 theorem one_le_japaneseBracket (μ : V → V → ℝ) (o x : V) : 1 ≤ japaneseBracket μ o x := by
   rw [japaneseBracket_def]; linarith [Nat.cast_nonneg (α := ℝ) (graphDist μ o x)]
+
 /-- Strict positivity $0 < \langle x \rangle_o$ of the Japanese bracket. -/
 theorem japaneseBracket_pos (μ : V → V → ℝ) (o x : V) : 0 < japaneseBracket μ o x :=
   lt_of_lt_of_le zero_lt_one (one_le_japaneseBracket μ o x)
@@ -382,18 +413,21 @@ variable {V : Type*}
 
 /-- One-step reversible Markov transition kernel $P_\mu(x, y) = \mu(x, y) / \mu(x)$. -/
 noncomputable def markovKernel (μ : V → V → ℝ) (x y : V) : ℝ := μ x y / vertexWeight μ x
+
 lemma markovKernel_def (μ : V → V → ℝ) (x y : V) :
     markovKernel μ x y = μ x y / vertexWeight μ x := by rfl
 
 /-- Markov averaging operator $(P_\mu f)(x) = \sum_{y \in V} P_\mu(x, y) f(y)$. -/
 noncomputable def markovOp (μ : V → V → ℝ) (f : V → ℝ) (x : V) : ℝ :=
   ∑' y : V, markovKernel μ x y * f y
+
 lemma markovOp_def (μ : V → V → ℝ) (f : V → ℝ) (x : V) :
     markovOp μ f x = ∑' y : V, markovKernel μ x y * f y := by rfl
 
 /-- Nonnegativity of $P_\mu(x, y)$ on any weighted graph. -/
 theorem markovKernel_nonneg {μ : V → V → ℝ} (hμ : IsWeightedGraph μ) (x y : V) :
     0 ≤ markovKernel μ x y := div_nonneg (hμ.nonneg x y) (hμ.vertexWeight_pos x).le
+
 /-- Upper bound $P_\mu(x, y) \le 1$ on any weighted graph. -/
 theorem markovKernel_le_one {μ : V → V → ℝ} (hμ : IsWeightedGraph μ) (x y : V) :
     markovKernel μ x y ≤ 1 := (div_le_one (hμ.vertexWeight_pos x)).mpr (hμ.le_vertexWeight x y)
@@ -425,9 +459,11 @@ theorem markovOp_const {μ : V → V → ℝ} (hμ : IsWeightedGraph μ) (c : �
 $P_\mu(x, y) \ge 1 / C$ for all adjacent vertices $x \sim_\mu y$. -/
 @[expose] def HasControlledWeights (μ : V → V → ℝ) : Prop :=
   ∃ C : ℝ, 1 < C ∧ ∀ x y, (graphAdj μ).Adj x y → (1 / C) ≤ markovKernel μ x y
+
 lemma hasControlledWeights_def (μ : V → V → ℝ) :
     HasControlledWeights μ =
       (∃ C : ℝ, 1 < C ∧ ∀ x y, (graphAdj μ).Adj x y → (1 / C) ≤ markovKernel μ x y) := rfl
+
 lemma hasControlledWeights_iff (μ : V → V → ℝ) :
     HasControlledWeights μ ↔
       ∃ C : ℝ, 1 < C ∧ ∀ x y, (graphAdj μ).Adj x y → (1 / C) ≤ markovKernel μ x y := Iff.rfl
@@ -533,8 +569,10 @@ theorem countable_of_connected_hasControlledWeights {μ : V → V → ℝ}
 /-- Uniform laziness: there exists $c > 0$ such that $P_\mu(x, x) \ge c$ for all $x \in V$. -/
 @[expose] def IsUniformlyLazy (μ : V → V → ℝ) : Prop :=
   ∃ c : ℝ, 0 < c ∧ ∀ x, c ≤ markovKernel μ x x
+
 lemma isUniformlyLazy_def (μ : V → V → ℝ) :
     IsUniformlyLazy μ = ∃ c : ℝ, 0 < c ∧ ∀ x, c ≤ markovKernel μ x x := rfl
+
 lemma isUniformlyLazy_iff (μ : V → V → ℝ) :
     IsUniformlyLazy μ ↔ ∃ c : ℝ, 0 < c ∧ ∀ x, c ≤ markovKernel μ x x := Iff.rfl
 
@@ -543,9 +581,11 @@ graph is connected and whose kernel has controlled weights and uniform laziness.
 @[expose] def IsStandardWeightedGraph (μ : V → V → ℝ) : Prop :=
   IsWeightedGraph μ ∧ Infinite V ∧ (graphAdj μ).Connected ∧
     HasControlledWeights μ ∧ IsUniformlyLazy μ
+
 lemma isStandardWeightedGraph_def (μ : V → V → ℝ) :
     IsStandardWeightedGraph μ = (IsWeightedGraph μ ∧ Infinite V ∧
       (graphAdj μ).Connected ∧ HasControlledWeights μ ∧ IsUniformlyLazy μ) := rfl
+
 lemma isStandardWeightedGraph_iff (μ : V → V → ℝ) :
     IsStandardWeightedGraph μ ↔ IsWeightedGraph μ ∧ Infinite V ∧
       (graphAdj μ).Connected ∧ HasControlledWeights μ ∧ IsUniformlyLazy μ := Iff.rfl
@@ -553,37 +593,47 @@ lemma isStandardWeightedGraph_iff (μ : V → V → ℝ) :
 /-- Projection from `IsStandardWeightedGraph` to `IsWeightedGraph`. -/
 theorem IsStandardWeightedGraph.isWeightedGraph {μ : V → V → ℝ}
     (h : IsStandardWeightedGraph μ) : IsWeightedGraph μ := h.1
+
 /-- Projection from `IsStandardWeightedGraph` to `Infinite V`. -/
 theorem IsStandardWeightedGraph.infinite {μ : V → V → ℝ}
     (h : IsStandardWeightedGraph μ) : Infinite V := h.2.1
+
 /-- Projection from `IsStandardWeightedGraph` to `(graphAdj μ).Connected`. -/
 theorem IsStandardWeightedGraph.connected {μ : V → V → ℝ}
     (h : IsStandardWeightedGraph μ) : (graphAdj μ).Connected := h.2.2.1
+
 /-- Projection from `IsStandardWeightedGraph` to `HasControlledWeights`. -/
 theorem IsStandardWeightedGraph.hasControlledWeights {μ : V → V → ℝ}
     (h : IsStandardWeightedGraph μ) : HasControlledWeights μ := h.2.2.2.1
+
 /-- Projection from `IsStandardWeightedGraph` to `IsUniformlyLazy`. -/
 theorem IsStandardWeightedGraph.isUniformlyLazy {μ : V → V → ℝ}
     (h : IsStandardWeightedGraph μ) : IsUniformlyLazy μ := h.2.2.2.2
+
 /-- Nonemptiness of the vertex type on a standard weighted graph. -/
 theorem IsStandardWeightedGraph.nonempty {μ : V → V → ℝ}
     (h : IsStandardWeightedGraph μ) : Nonempty V := h.connected.nonempty
+
 /-- Countability of the vertex type on a standard weighted graph. -/
 theorem IsStandardWeightedGraph.countable {μ : V → V → ℝ}
     (h : IsStandardWeightedGraph μ) : Countable V :=
   countable_of_connected_hasControlledWeights h.isWeightedGraph h.hasControlledWeights h.connected
+
 /-- Finiteness of closed metric balls on a standard weighted graph. -/
 theorem IsStandardWeightedGraph.finite_closedBall {μ : V → V → ℝ}
     (h : IsStandardWeightedGraph μ) (x : V) (r : ℝ) : (closedBall μ x r).Finite :=
   WeightedGraphWalk.finite_closedBall h.isWeightedGraph h.hasControlledWeights h.connected x r
+
 /-- Finite row support on a standard weighted graph. -/
 theorem IsStandardWeightedGraph.finite_support_row {μ : V → V → ℝ}
     (h : IsStandardWeightedGraph μ) (x : V) : {y : V | μ x y ≠ 0}.Finite :=
   finite_support_row_of_hasControlledWeights h.isWeightedGraph h.hasControlledWeights x
+
 /-- Markov kernel rows sum to $1$ on a standard weighted graph. -/
 theorem IsStandardWeightedGraph.tsum_markovKernel_eq_one {μ : V → V → ℝ}
     (h : IsStandardWeightedGraph μ) (x : V) : ∑' y : V, markovKernel μ x y = 1 :=
   WeightedGraphWalk.tsum_markovKernel_eq_one h.isWeightedGraph x
+
 /-- On any standard weighted graph, $V_\mu(x, r) > 0$ for all $r \ge 0$. -/
 theorem IsStandardWeightedGraph.volumeBall_pos {μ : V → V → ℝ}
     (h : IsStandardWeightedGraph μ) (x : V) {r : ℝ} (hr : 0 ≤ r) : 0 < volumeBall μ x r :=
@@ -645,11 +695,14 @@ $P_\mu^{n+1}(x, y) = \sum_{z \in V} P_\mu^n(x, z) P_\mu(z, y)$. -/
 noncomputable def markovKernelPow (μ : V → V → ℝ) : ℕ → V → V → ℝ
   | 0, x, y => by classical exact if x = y then 1 else 0
   | n + 1, x, y => ∑' z : V, markovKernelPow μ n x z * markovKernel μ z y
+
 lemma markovKernelPow_zero (μ : V → V → ℝ) (x y : V) :
     markovKernelPow μ 0 x y = (by classical exact if x = y then 1 else 0) := by rfl
+
 lemma markovKernelPow_succ (μ : V → V → ℝ) (n : ℕ) (x y : V) :
     markovKernelPow μ (n + 1) x y =
       ∑' z : V, markovKernelPow μ n x z * markovKernel μ z y := by rfl
+
 @[simp, grind =] lemma markovKernelPow_zero_self (μ : V → V → ℝ) (x : V) :
     markovKernelPow μ 0 x x = 1 := by classical simp [markovKernelPow_zero]
 
@@ -867,6 +920,7 @@ theorem markovKernelPow_eq_zero_of_lt_graphDist {μ : V → V → ℝ} (hμ : Is
 /-- Reversible discrete-time heat kernel $p_\mu(x, y, n) = P_\mu^n(x, y) / \mu(y)$. -/
 noncomputable def heatKernel (μ : V → V → ℝ) (x y : V) (n : ℕ) : ℝ :=
   markovKernelPow μ n x y / vertexWeight μ y
+
 lemma heatKernel_def (μ : V → V → ℝ) (x y : V) (n : ℕ) :
     heatKernel μ x y n = markovKernelPow μ n x y / vertexWeight μ y := by rfl
 
@@ -886,6 +940,7 @@ theorem heatKernel_symm {μ : V → V → ℝ} (hμ : IsWeightedGraph μ)
 
 @[simp, grind =] lemma heatKernel_zero_self (μ : V → V → ℝ) (x : V) :
     heatKernel μ x x 0 = (vertexWeight μ x)⁻¹ := by simp [heatKernel_def, one_div]
+
 /-- Off-diagonal initial heat kernel $p_\mu(x, y, 0) = 0$ for $x \neq y$. -/
 theorem heatKernel_zero_of_ne (μ : V → V → ℝ) {x y : V} (h : x ≠ y) :
     heatKernel μ x y 0 = 0 := by simp [heatKernel_def, markovKernelPow_zero_of_ne μ h]
@@ -909,6 +964,7 @@ theorem heatKernel_eq_zero_of_lt_graphDist {μ : V → V → ℝ} (hμ : IsWeigh
 convention $I - P_\mu$). -/
 noncomputable def laplacian (μ : V → V → ℝ) (f : V → ℝ) (x : V) : ℝ :=
   f x - markovOp μ f x
+
 lemma laplacian_def (μ : V → V → ℝ) (f : V → ℝ) (x : V) :
     laplacian μ f x = f x - markovOp μ f x := by rfl
 
@@ -967,6 +1023,7 @@ variable {V : Type*}
 walk. -/
 noncomputable def greenFunction (μ : V → V → ℝ) (x y : V) : ℝ :=
   ∑' n : ℕ, heatKernel μ x y n
+
 lemma greenFunction_def (μ : V → V → ℝ) (x y : V) :
     greenFunction μ x y = ∑' n : ℕ, heatKernel μ x y n := by rfl
 
@@ -974,8 +1031,10 @@ lemma greenFunction_def (μ : V → V → ℝ) (x y : V) :
 summable for all pairs of vertices $x, y \in V$. -/
 @[expose] def IsTransient (μ : V → V → ℝ) : Prop :=
   ∀ x y : V, Summable (fun n : ℕ ↦ heatKernel μ x y n)
+
 lemma isTransient_def (μ : V → V → ℝ) :
     IsTransient μ = ∀ x y : V, Summable (fun n : ℕ ↦ heatKernel μ x y n) := rfl
+
 lemma isTransient_iff (μ : V → V → ℝ) :
     IsTransient μ ↔ ∀ x y : V, Summable (fun n : ℕ ↦ heatKernel μ x y n) := Iff.rfl
 
@@ -1017,6 +1076,7 @@ theorem isTransient_iff_exists {μ : V → V → ℝ} (hstd : IsStandardWeighted
 /-- Nonnegativity of the Green function $G_\mu(x, y)$ on any weighted graph. -/
 theorem greenFunction_nonneg {μ : V → V → ℝ} (hμ : IsWeightedGraph μ) (x y : V) :
     0 ≤ greenFunction μ x y := tsum_nonneg fun n ↦ heatKernel_nonneg hμ x y n
+
 /-- Symmetry of the Green function: $G_\mu(x, y) = G_\mu(y, x)$. -/
 theorem greenFunction_symm {μ : V → V → ℝ} (hμ : IsWeightedGraph μ)
     (hcw : HasControlledWeights μ) (x y : V) :

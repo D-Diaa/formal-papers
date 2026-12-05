@@ -48,10 +48,13 @@ open scoped ContDiff ENNReal Gradient InnerProductSpace Real
 section C1SobolevHelpers
 
 private abbrev H1 (d : ℕ) := TauCeti.W1p volume (SpectralBarron.unitOpenCubeOpens d) 2
+
 private abbrev μCube (d : ℕ) : Measure (EuclideanSpace ℝ (Fin d)) :=
   volume.restrict (SpectralBarron.unitOpenCubeOpens d : Set (EuclideanSpace ℝ (Fin d)))
+
 private instance instIsProbμCube (d : ℕ) : IsProbabilityMeasure (μCube d) :=
   SpectralBarron.instIsProbabilityMeasureUnitOpenCube d
+
 private def constH1 (d : ℕ) (c : ℝ) : H1 d :=
   TauCeti.W1p.const (mu := volume) (Omega := SpectralBarron.unitOpenCubeOpens d) (p := 2) c
 
@@ -341,8 +344,10 @@ private lemma contDiff_one_ridgeAtom {d : ℕ} (τ : ℝ) (w : EuclideanSpace �
     ContDiff ℝ 1 (fun y : EuclideanSpace ℝ (Fin d) ↦ Real.rescaledSoftplus τ (⟪w, y⟫_ℝ - t)) :=
   contDiff_one_comp_inner (φ := fun z ↦ Real.rescaledSoftplus τ (z - t))
     ((Real.contDiff_rescaledSoftplus τ).comp (contDiff_id.sub contDiff_const)) w
+
 private def ridgeAtomW1p {d : ℕ} (τ : ℝ) (w : EuclideanSpace ℝ (Fin d)) (t : ℝ) : H1 d :=
   c1ToW1p (contDiff_one_ridgeAtom τ w t)
+
 private lemma value_ridgeAtomW1p_ae {d : ℕ} (τ : ℝ) (w : EuclideanSpace ℝ (Fin d)) (t : ℝ) :
     ⇑(TauCeti.W1p.value (ridgeAtomW1p τ w t)) =ᵐ[μCube d]
       fun x ↦ Real.rescaledSoftplus τ (⟪w, x⟫_ℝ - t) :=
@@ -372,8 +377,10 @@ private lemma norm_ridgeAtomW1p_le {d : ℕ} {τ : ℝ} (hτ : 1 ≤ τ)
 private def cosWaveW1p {d : ℕ} (ξ : ℝ) (w : EuclideanSpace ℝ (Fin d)) : H1 d :=
   c1ToW1p (contDiff_one_comp_inner (φ := fun z ↦ Real.cos (ξ * z))
     (Real.contDiff_cos.comp (contDiff_const.mul contDiff_id)) w)
+
 private def cosSoftplusWaveW1p {d : ℕ} (ξ τ : ℝ) (w : EuclideanSpace ℝ (Fin d)) : H1 d :=
   c1ToW1p (contDiff_one_comp_inner (contDiff_one_cosSoftplusApprox ξ τ) w)
+
 private def cosSoftplusIntegralW1p {d : ℕ} {ξ : ℝ} (hξ : ξ ≠ 0) (τ : ℝ)
     (w : EuclideanSpace ℝ (Fin d)) : H1 d :=
   c1ToW1p (contDiff_one_comp_inner (contDiff_one_cosSoftplusIntegral hξ τ) w)
@@ -653,6 +660,7 @@ private def modeSmoothResidW1p {d : ℕ} (τ : ℝ) (k : Fin d → ℕ) : H1 d :
   if hk : k = 0 then 0
   else -((2 : ℝ)⁻¹ ^ d * (π * freqSum k) ^ 2) • ∑ σ : Fin d → Bool,
     cosSoftplusIntegralW1p (mul_pos Real.pi_pos (freqSum_pos_of_ne_zero hk)).ne' τ (dirOfFreq k σ)
+
 private def modeSmoothW1p {d : ℕ} (τ : ℝ) (k : Fin d → ℕ) : H1 d :=
   constH1 d 1 + modeSmoothResidW1p τ k
 

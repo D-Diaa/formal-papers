@@ -53,16 +53,22 @@ variable {p q p' q' : Type*}
 
 @[simp, grind =] lemma rowComplement_apply [DecidableEq p] (U : Matrix p q ℤ) (i₀ i : p) (j : q) :
     rowComplement U i₀ i j = if i = i₀ then U i₀ j else (U i j - U i₀ j) ^ 2 := rfl
+
 @[simp, grind =] lemma colComplement_apply [DecidableEq q] (U : Matrix p q ℤ) (j₀ : q) (i : p)
     (j : q) : colComplement U j₀ i j = if j = j₀ then U i j₀ else (U i j - U i j₀) ^ 2 := rfl
+
 lemma rowComplement_transpose [DecidableEq p] (U : Matrix p q ℤ) (i₀ : p) :
     (rowComplement U i₀)ᵀ = colComplement Uᵀ i₀ := by ext j i; rfl
+
 lemma colComplement_transpose [DecidableEq q] (U : Matrix p q ℤ) (j₀ : q) :
     (colComplement U j₀)ᵀ = rowComplement Uᵀ j₀ := by ext j i; rfl
+
 lemma IsBinaryMatrix.transpose {U : Matrix p q ℤ} (hU : U.IsBinaryMatrix) : Uᵀ.IsBinaryMatrix :=
   fun i j ↦ hU j i
+
 lemma IsBinaryMatrix.submatrix {U : Matrix p q ℤ} (hU : U.IsBinaryMatrix) (f : p' → p)
     (g : q' → q) : (U.submatrix f g).IsBinaryMatrix := fun i j ↦ hU (f i) (g j)
+
 lemma IsBinaryMatrix.isSignMatrix {U : Matrix p q ℤ} (hU : U.IsBinaryMatrix) : U.IsSignMatrix :=
   isSignMatrix_iff.mpr fun i j ↦ (hU i j).imp id Or.inl
 
@@ -106,6 +112,7 @@ theorem IsBinaryMatrix.colComplement_involutive [DecidableEq q] {U : Matrix p q 
 /-- Reflexivity of `Matrix.IsComplementEquiv`. -/
 theorem IsComplementEquiv.refl [DecidableEq p] [DecidableEq q] (U : Matrix p q ℤ) :
     U.IsComplementEquiv U := Relation.ReflTransGen.refl
+
 /-- Transitivity of `Matrix.IsComplementEquiv`. -/
 theorem IsComplementEquiv.trans [DecidableEq p] [DecidableEq q] {U₁ U₂ U₃ : Matrix p q ℤ}
     (h₁₂ : U₁.IsComplementEquiv U₂) (h₂₃ : U₂.IsComplementEquiv U₃) : U₁.IsComplementEquiv U₃ :=
@@ -176,41 +183,52 @@ def IsComplementTU [DecidableEq p] [DecidableEq q] (U : Matrix p q ℤ) : Prop :
 lemma isComplementTU_def [DecidableEq p] [DecidableEq q] (U : Matrix p q ℤ) :
     U.IsComplementTU = (U.IsBinaryMatrix ∧ ∀ U', U.IsComplementEquiv U' → U'.IsTotallyUnimodular) :=
   rfl
+
 @[simp, grind =] lemma isComplementTU_iff [DecidableEq p] [DecidableEq q] (U : Matrix p q ℤ) :
     U.IsComplementTU ↔ U.IsBinaryMatrix ∧ ∀ U', U.IsComplementEquiv U' → U'.IsTotallyUnimodular :=
   Iff.rfl
+
 lemma IsComplementTU.isBinaryMatrix [DecidableEq p] [DecidableEq q] {U : Matrix p q ℤ}
     (hU : U.IsComplementTU) : U.IsBinaryMatrix := hU.1
+
 /-- Every complement totally unimodular matrix is totally unimodular. -/
 theorem IsComplementTU.isTotallyUnimodular [DecidableEq p] [DecidableEq q] {U : Matrix p q ℤ}
     (hU : U.IsComplementTU) : U.IsTotallyUnimodular := hU.2 U (IsComplementEquiv.refl U)
+
 /-- Complement total unimodularity is invariant across a complement orbit. -/
 theorem IsComplementTU.of_isComplementEquiv [DecidableEq p] [DecidableEq q] {U U' : Matrix p q ℤ}
     (hU : U.IsComplementTU) (heq : U.IsComplementEquiv U') : U'.IsComplementTU :=
   ⟨hU.1.of_isComplementEquiv heq, fun U'' h' ↦ hU.2 U'' (heq.trans h')⟩
+
 lemma IsComplementTU.rowComplement [DecidableEq p] [DecidableEq q] {U : Matrix p q ℤ}
     (hU : U.IsComplementTU) (i₀ : p) : (Matrix.rowComplement U i₀).IsComplementTU :=
   hU.of_isComplementEquiv (Relation.ReflTransGen.single (.row U i₀))
+
 lemma IsComplementTU.colComplement [DecidableEq p] [DecidableEq q] {U : Matrix p q ℤ}
     (hU : U.IsComplementTU) (j₀ : q) : (Matrix.colComplement U j₀).IsComplementTU :=
   hU.of_isComplementEquiv (Relation.ReflTransGen.single (.col U j₀))
+
 /-- Transposition preserves `Matrix.IsComplementTU`. -/
 theorem IsComplementTU.transpose [DecidableEq p] [DecidableEq q] {U : Matrix p q ℤ}
     (hU : U.IsComplementTU) : Uᵀ.IsComplementTU :=
   ⟨hU.1.transpose, fun W hW ↦ by simpa using (hU.2 Wᵀ hW.transpose).transpose⟩
+
 @[grind =] theorem isComplementTU_transpose_iff [DecidableEq p] [DecidableEq q]
     (U : Matrix p q ℤ) : Uᵀ.IsComplementTU ↔ U.IsComplementTU :=
   ⟨fun h ↦ h.transpose, IsComplementTU.transpose⟩
+
 /-- Every injective submatrix of a complement TU matrix is complement TU. -/
 theorem IsComplementTU.submatrix [DecidableEq p] [DecidableEq q] [DecidableEq p'] [DecidableEq q']
     {U : Matrix p q ℤ} (hU : U.IsComplementTU) {f : p' → p} {g : q' → q} (hf : Injective f)
     (hg : Injective g) : (U.submatrix f g).IsComplementTU :=
   ⟨hU.1.submatrix f g, fun _ hW ↦ let ⟨U', hUU', hEq⟩ := hW.exists_submatrix hf hg
     hEq ▸ (hU.2 U' hUU').submatrix f g⟩
+
 /-- Reindexing rows and columns by equivalences preserves `Matrix.IsComplementTU`. -/
 theorem IsComplementTU.submatrix_equiv [DecidableEq p] [DecidableEq q] [DecidableEq p']
     [DecidableEq q'] {U : Matrix p q ℤ} (hU : U.IsComplementTU) (er : p' ≃ p) (ec : q' ≃ q) :
     (U.submatrix er ec).IsComplementTU := hU.submatrix er.injective ec.injective
+
 @[grind =] theorem isComplementTU_submatrix_equiv_iff [DecidableEq p] [DecidableEq q]
     [DecidableEq p'] [DecidableEq q'] (U : Matrix p q ℤ) (er : p' ≃ p) (ec : q' ≃ q) :
     (U.submatrix er ec).IsComplementTU ↔ U.IsComplementTU :=
@@ -251,12 +269,16 @@ lemma truemperD2Ext_def (U : Matrix p q ℤ) :
     truemperD2Ext U = Matrix.of fun r c ↦ match r, c with
       | Sum.inl (), Sum.inl () => 0 | Sum.inl (), Sum.inr _ => 1
       | Sum.inr _, Sum.inl () => 1 | Sum.inr i, Sum.inr j => (U i j : ZMod 2) := rfl
+
 @[simp, grind =] lemma truemperD2Ext_inl_inl (U : Matrix p q ℤ) :
     truemperD2Ext U (Sum.inl ()) (Sum.inl ()) = 0 := rfl
+
 @[simp, grind =] lemma truemperD2Ext_inl_inr (U : Matrix p q ℤ) (j : q) :
     truemperD2Ext U (Sum.inl ()) (Sum.inr j) = 1 := rfl
+
 @[simp, grind =] lemma truemperD2Ext_inr_inl (U : Matrix p q ℤ) (i : p) :
     truemperD2Ext U (Sum.inr i) (Sum.inl ()) = 1 := rfl
+
 @[simp, grind =] lemma truemperD2Ext_inr_inr (U : Matrix p q ℤ) (i : p) (j : q) :
     truemperD2Ext U (Sum.inr i) (Sum.inr j) = (U i j : ZMod 2) := rfl
 
@@ -272,22 +294,29 @@ lemma truemperD3Ext_def (U : Matrix p q ℤ) :
     truemperD3Ext U = Matrix.of fun r c ↦ match r, c with
       | Sum.inl (), Sum.inl () => -1 | Sum.inl (), Sum.inr _ => 1
       | Sum.inr _, Sum.inl () => 1 | Sum.inr i, Sum.inr j => (U i j : ZMod 3) := rfl
+
 @[simp, grind =] lemma truemperD3Ext_inl_inl (U : Matrix p q ℤ) :
     truemperD3Ext U (Sum.inl ()) (Sum.inl ()) = -1 := rfl
+
 @[simp, grind =] lemma truemperD3Ext_inl_inr (U : Matrix p q ℤ) (j : q) :
     truemperD3Ext U (Sum.inl ()) (Sum.inr j) = 1 := rfl
+
 @[simp, grind =] lemma truemperD3Ext_inr_inl (U : Matrix p q ℤ) (i : p) :
     truemperD3Ext U (Sum.inr i) (Sum.inl ()) = 1 := rfl
+
 @[simp, grind =] lemma truemperD3Ext_inr_inr (U : Matrix p q ℤ) (i : p) (j : q) :
     truemperD3Ext U (Sum.inr i) (Sum.inr j) = (U i j : ZMod 3) := rfl
 
 lemma truemperD2Ext_transpose (U : Matrix p q ℤ) : (truemperD2Ext U)ᵀ = truemperD2Ext Uᵀ := by
   ext (⟨⟩ | i) (⟨⟩ | j) <;> rfl
+
 lemma truemperD3Ext_transpose (U : Matrix p q ℤ) : (truemperD3Ext U)ᵀ = truemperD3Ext Uᵀ := by
   ext (⟨⟩ | i) (⟨⟩ | j) <;> rfl
+
 lemma truemperD2Ext_submatrix (U : Matrix p q ℤ) (f : p' → p) (g : q' → q) :
     (truemperD2Ext U).submatrix (Sum.map id f) (Sum.map id g) =
       truemperD2Ext (U.submatrix f g) := by ext (⟨⟩ | i) (⟨⟩ | j) <;> rfl
+
 lemma truemperD3Ext_submatrix (U : Matrix p q ℤ) (f : p' → p) (g : q' → q) :
     (truemperD3Ext U).submatrix (Sum.map id f) (Sum.map id g) =
       truemperD3Ext (U.submatrix f g) := by ext (⟨⟩ | i) (⟨⟩ | j) <;> rfl
@@ -318,11 +347,15 @@ def finZeroSumEquiv (n : ℕ) : Fin (n + 1) ≃ Unit ⊕ Fin n where
 /-- Unfolded definition of `Matrix.finZeroSumEquiv`. -/
 lemma finZeroSumEquiv_def (n : ℕ) (x : Fin (n + 1)) :
     finZeroSumEquiv n x = Fin.cases (Sum.inl ()) Sum.inr x := rfl
+
 @[simp, grind =] lemma finZeroSumEquiv_zero (n : ℕ) : finZeroSumEquiv n 0 = Sum.inl () := rfl
+
 @[simp, grind =] lemma finZeroSumEquiv_succ (n : ℕ) (i : Fin n) :
     finZeroSumEquiv n i.succ = Sum.inr i := rfl
+
 @[simp, grind =] lemma finZeroSumEquiv_symm_inl (n : ℕ) :
     (finZeroSumEquiv n).symm (Sum.inl ()) = 0 := rfl
+
 @[simp, grind =] lemma finZeroSumEquiv_symm_inr (n : ℕ) (i : Fin n) :
     (finZeroSumEquiv n).symm (Sum.inr i) = i.succ := rfl
 
@@ -336,12 +369,16 @@ def truemperD2Fin {p q : ℕ} (U : Matrix (Fin p) (Fin q) ℤ) :
 lemma truemperD2Fin_def {p q : ℕ} (U : Matrix (Fin p) (Fin q) ℤ) :
     truemperD2Fin U = Matrix.of fun r c ↦ Fin.cases (Fin.cases 0 (fun _ ↦ 1) c)
       (fun i ↦ Fin.cases 1 (fun j ↦ (U i j : ZMod 2)) c) r := rfl
+
 @[simp, grind =] lemma truemperD2Fin_zero_zero {p q : ℕ} (U : Matrix (Fin p) (Fin q) ℤ) :
     truemperD2Fin U 0 0 = 0 := rfl
+
 @[simp, grind =] lemma truemperD2Fin_zero_succ {p q : ℕ} (U : Matrix (Fin p) (Fin q) ℤ)
     (j : Fin q) : truemperD2Fin U 0 j.succ = 1 := rfl
+
 @[simp, grind =] lemma truemperD2Fin_succ_zero {p q : ℕ} (U : Matrix (Fin p) (Fin q) ℤ)
     (i : Fin p) : truemperD2Fin U i.succ 0 = 1 := rfl
+
 @[simp, grind =] lemma truemperD2Fin_succ_succ {p q : ℕ} (U : Matrix (Fin p) (Fin q) ℤ)
     (i : Fin p) (j : Fin q) : truemperD2Fin U i.succ j.succ = (U i j : ZMod 2) := rfl
 
@@ -355,18 +392,23 @@ def truemperD3Fin {p q : ℕ} (U : Matrix (Fin p) (Fin q) ℤ) :
 lemma truemperD3Fin_def {p q : ℕ} (U : Matrix (Fin p) (Fin q) ℤ) :
     truemperD3Fin U = Matrix.of fun r c ↦ Fin.cases (Fin.cases (-1) (fun _ ↦ 1) c)
       (fun i ↦ Fin.cases 1 (fun j ↦ (U i j : ZMod 3)) c) r := rfl
+
 @[simp, grind =] lemma truemperD3Fin_zero_zero {p q : ℕ} (U : Matrix (Fin p) (Fin q) ℤ) :
     truemperD3Fin U 0 0 = -1 := rfl
+
 @[simp, grind =] lemma truemperD3Fin_zero_succ {p q : ℕ} (U : Matrix (Fin p) (Fin q) ℤ)
     (j : Fin q) : truemperD3Fin U 0 j.succ = 1 := rfl
+
 @[simp, grind =] lemma truemperD3Fin_succ_zero {p q : ℕ} (U : Matrix (Fin p) (Fin q) ℤ)
     (i : Fin p) : truemperD3Fin U i.succ 0 = 1 := rfl
+
 @[simp, grind =] lemma truemperD3Fin_succ_succ {p q : ℕ} (U : Matrix (Fin p) (Fin q) ℤ)
     (i : Fin p) (j : Fin q) : truemperD3Fin U i.succ j.succ = (U i j : ZMod 3) := rfl
 
 lemma truemperD2Fin_eq_submatrix_truemperD2Ext {p q : ℕ} (U : Matrix (Fin p) (Fin q) ℤ) :
     truemperD2Fin U = (truemperD2Ext U).submatrix (finZeroSumEquiv p) (finZeroSumEquiv q) := by
   ext r c; cases r using Fin.cases <;> cases c using Fin.cases <;> rfl
+
 lemma truemperD3Fin_eq_submatrix_truemperD3Ext {p q : ℕ} (U : Matrix (Fin p) (Fin q) ℤ) :
     truemperD3Fin U = (truemperD3Ext U).submatrix (finZeroSumEquiv p) (finZeroSumEquiv q) := by
   ext r c; cases r using Fin.cases <;> cases c using Fin.cases <;> rfl

@@ -404,6 +404,7 @@ instance instHasLeftDual (A : ℂˣ) (X : SpinTL A) : HasLeftDual X where
 instance instRigidCategory (A : ℂˣ) : RigidCategory (SpinTL A) where
 
 @[simp] lemma rightDual_eq {A : ℂˣ} (X : SpinTL A) : (Xᘁ : SpinTL A) = X := rfl
+
 @[simp] lemma leftDual_eq {A : ℂˣ} (X : SpinTL A) : (ᘁX : SpinTL A) = X := rfl
 
 lemma rightDualTensorIso_eq (A : ℂˣ) (X Y : SpinTL A) :

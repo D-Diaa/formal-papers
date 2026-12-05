@@ -156,12 +156,15 @@ theorem derivative_derivative_shenEvenPoly (k : ℕ) :
 
 /-- Real evaluation of the `k`-th Shen clamped even Legendre polynomial `ẽ_k(y)`. -/
 noncomputable def shenEvenFun (k : ℕ) (y : ℝ) : ℝ := aeval y (shenEvenPoly k)
+
 theorem shenEvenFun_def (k : ℕ) (y : ℝ) : shenEvenFun k y = aeval y (shenEvenPoly k) := rfl
 
 /-- Real evaluation of the first derivative `ẽ_k'(y)`. -/
 noncomputable def shenEvenDeriv (k : ℕ) (y : ℝ) : ℝ := aeval y (derivative (shenEvenPoly k))
+
 theorem shenEvenDeriv_def (k : ℕ) (y : ℝ) :
     shenEvenDeriv k y = aeval y (derivative (shenEvenPoly k)) := rfl
+
 theorem shenEvenDeriv_eq (k : ℕ) (y : ℝ) :
     shenEvenDeriv k y = aeval y (legendre (2 * k + 3)) - aeval y (legendre (2 * k + 1)) := by
   rw [shenEvenDeriv_def, derivative_shenEvenPoly, map_sub]
@@ -169,8 +172,10 @@ theorem shenEvenDeriv_eq (k : ℕ) (y : ℝ) :
 /-- Real evaluation of the second derivative `ẽ_k''(y)`. -/
 noncomputable def shenEvenDeriv2 (k : ℕ) (y : ℝ) : ℝ :=
   aeval y (derivative (derivative (shenEvenPoly k)))
+
 theorem shenEvenDeriv2_def (k : ℕ) (y : ℝ) :
     shenEvenDeriv2 k y = aeval y (derivative (derivative (shenEvenPoly k))) := rfl
+
 theorem shenEvenDeriv2_eq (k : ℕ) (y : ℝ) :
     shenEvenDeriv2 k y = (4 * (k : ℝ) + 5) * aeval y (legendre (2 * k + 2)) := by
   rw [shenEvenDeriv2_def, derivative_derivative_shenEvenPoly, map_mul, aeval_C]; simp
@@ -185,35 +190,48 @@ private lemma hasDerivAt_aeval_rat (p : ℚ[X]) (y : ℝ) :
 
 theorem hasDerivAt_shenEvenFun (k : ℕ) (y : ℝ) :
     HasDerivAt (shenEvenFun k) (shenEvenDeriv k y) y := hasDerivAt_aeval_rat _ y
+
 theorem hasDerivAt_shenEvenDeriv (k : ℕ) (y : ℝ) :
     HasDerivAt (shenEvenDeriv k) (shenEvenDeriv2 k y) y := hasDerivAt_aeval_rat _ y
+
 theorem deriv_shenEvenFun (k : ℕ) : deriv (shenEvenFun k) = shenEvenDeriv k :=
   funext fun y ↦ (hasDerivAt_shenEvenFun k y).deriv
+
 theorem deriv_shenEvenDeriv (k : ℕ) : deriv (shenEvenDeriv k) = shenEvenDeriv2 k :=
   funext fun y ↦ (hasDerivAt_shenEvenDeriv k y).deriv
+
 theorem contDiff_shenEvenFun (k : ℕ) : ContDiff ℝ ⊤ (shenEvenFun k) :=
   (shenEvenPoly k).contDiff_aeval ⊤
+
 theorem contDiff_shenEvenDeriv (k : ℕ) : ContDiff ℝ ⊤ (shenEvenDeriv k) :=
   (derivative (shenEvenPoly k)).contDiff_aeval ⊤
+
 theorem contDiff_shenEvenDeriv2 (k : ℕ) : ContDiff ℝ ⊤ (shenEvenDeriv2 k) :=
   (derivative (derivative (shenEvenPoly k))).contDiff_aeval ⊤
+
 theorem shenEvenFun_neg (k : ℕ) (y : ℝ) : shenEvenFun k (-y) = shenEvenFun k y := by
   simpa [shenEvenFun_def, aeval_comp] using congrArg (aeval y) (shenEvenPoly_comp_neg k)
+
 theorem shenEvenDeriv_neg (k : ℕ) (y : ℝ) : shenEvenDeriv k (-y) = -shenEvenDeriv k y := by
   rw [shenEvenDeriv_eq, shenEvenDeriv_eq, aeval_neg_legendre, aeval_neg_legendre,
     Odd.neg_one_pow (⟨k + 1, by omega⟩ : Odd (2 * k + 3)),
     Odd.neg_one_pow (⟨k, rfl⟩ : Odd (2 * k + 1))]; ring
+
 theorem shenEvenDeriv2_neg (k : ℕ) (y : ℝ) : shenEvenDeriv2 k (-y) = shenEvenDeriv2 k y := by
   rw [shenEvenDeriv2_eq, shenEvenDeriv2_eq, aeval_neg_legendre,
     Even.neg_one_pow (⟨k + 1, by omega⟩ : Even (2 * k + 2)), one_mul]
+
 @[simp] theorem shenEvenFun_one (k : ℕ) : shenEvenFun k 1 = 0 := by
   rw [shenEvenFun_def, ← map_one (algebraMap ℚ ℝ), aeval_algebraMap_apply_eq_algebraMap_eval,
     eval_one_shenEvenPoly, map_zero]
+
 @[simp] theorem shenEvenFun_neg_one (k : ℕ) : shenEvenFun k (-1) = 0 := by
   rw [shenEvenFun_neg, shenEvenFun_one]
+
 @[simp] theorem shenEvenDeriv_one (k : ℕ) : shenEvenDeriv k 1 = 0 := by
   rw [shenEvenDeriv_def, ← map_one (algebraMap ℚ ℝ), aeval_algebraMap_apply_eq_algebraMap_eval,
     eval_one_derivative_shenEvenPoly, map_zero]
+
 @[simp] theorem shenEvenDeriv_neg_one (k : ℕ) : shenEvenDeriv k (-1) = 0 := by
   rw [shenEvenDeriv_neg, shenEvenDeriv_one, neg_zero]
 
@@ -443,17 +461,20 @@ private lemma mem_legendreMulXList_bounds {l : List (ℚ × ℕ)} {q : ℚ × �
 
 /-- Exact rational biharmonic Gram entry `∫_{-1}^1 ẽ_j''(y) ẽ_k''(y) dy = 2 (4k + 5) δ_{jk}`. -/
 def shenBiharmQ (j k : ℕ) : ℚ := if j = k then 2 * (4 * (k : ℚ) + 5) else 0
+
 theorem shenBiharmQ_def (j k : ℕ) :
     shenBiharmQ j k = if j = k then 2 * (4 * (k : ℚ) + 5) else 0 := rfl
 
 /-- Exact rational Dirichlet Gram entry `∫_{-1}^1 ẽ_j'(y) ẽ_k'(y) dy`. -/
 def shenDirichletQ (j k : ℕ) : ℚ :=
   legendreListInner (shenEvenDerivCoeffs j) (shenEvenDerivCoeffs k)
+
 theorem shenDirichletQ_def (j k : ℕ) :
     shenDirichletQ j k = legendreListInner (shenEvenDerivCoeffs j) (shenEvenDerivCoeffs k) := rfl
 
 /-- Exact rational mass Gram entry `∫_{-1}^1 ẽ_j(y) ẽ_k(y) dy`. -/
 def shenMassQ (j k : ℕ) : ℚ := legendreListInner (shenEvenCoeffs j) (shenEvenCoeffs k)
+
 theorem shenMassQ_def (j k : ℕ) :
     shenMassQ j k = legendreListInner (shenEvenCoeffs j) (shenEvenCoeffs k) := rfl
 
@@ -461,6 +482,7 @@ theorem shenMassQ_def (j k : ℕ) :
 def shenWeightedDirichletQ (j k : ℕ) : ℚ :=
   shenDirichletQ j k - legendreListInner (legendreMulXList (shenEvenDerivCoeffs j))
     (legendreMulXList (shenEvenDerivCoeffs k))
+
 theorem shenWeightedDirichletQ_def (j k : ℕ) :
     shenWeightedDirichletQ j k = shenDirichletQ j k -
       legendreListInner (legendreMulXList (shenEvenDerivCoeffs j))
@@ -470,6 +492,7 @@ theorem shenWeightedDirichletQ_def (j k : ℕ) :
 def shenWeightedMassQ (j k : ℕ) : ℚ :=
   shenMassQ j k - legendreListInner (legendreMulXList (shenEvenCoeffs j))
     (legendreMulXList (shenEvenCoeffs k))
+
 theorem shenWeightedMassQ_def (j k : ℕ) :
     shenWeightedMassQ j k = shenMassQ j k -
       legendreListInner (legendreMulXList (shenEvenCoeffs j))
@@ -478,6 +501,7 @@ theorem shenWeightedMassQ_def (j k : ℕ) :
 /-- Exact rational skew advection Gram entry `∫_{-1}^1 y ẽ_j'(y) ẽ_k(y) dy`. -/
 def shenSkewQ (j k : ℕ) : ℚ :=
   legendreListInner (legendreMulXList (shenEvenDerivCoeffs j)) (shenEvenCoeffs k)
+
 theorem shenSkewQ_def (j k : ℕ) :
     shenSkewQ j k =
       legendreListInner (legendreMulXList (shenEvenDerivCoeffs j)) (shenEvenCoeffs k) := rfl
@@ -533,13 +557,17 @@ theorem shenBiharmQ_comm (j k : ℕ) : shenBiharmQ j k = shenBiharmQ k j := by
   by_cases h : j = k
   · subst h; rfl
   · simp [shenBiharmQ_def, h, Ne.symm h]
+
 theorem shenDirichletQ_comm (j k : ℕ) : shenDirichletQ j k = shenDirichletQ k j :=
   legendreListInner_comm _ _
+
 theorem shenMassQ_comm (j k : ℕ) : shenMassQ j k = shenMassQ k j := legendreListInner_comm _ _
+
 theorem shenWeightedDirichletQ_comm (j k : ℕ) :
     shenWeightedDirichletQ j k = shenWeightedDirichletQ k j := by
   rw [shenWeightedDirichletQ_def, shenWeightedDirichletQ_def, shenDirichletQ_comm,
     legendreListInner_comm]
+
 theorem shenWeightedMassQ_comm (j k : ℕ) : shenWeightedMassQ j k = shenWeightedMassQ k j := by
   rw [shenWeightedMassQ_def, shenWeightedMassQ_def, shenMassQ_comm, legendreListInner_comm]
 
@@ -564,14 +592,17 @@ theorem shenSkewQ_add_swap (j k : ℕ) : shenSkewQ j k + shenSkewQ k j = -shenMa
 
 theorem shenBiharmQ_eq_zero_of_ne {j k : ℕ} (h : j ≠ k) : shenBiharmQ j k = 0 := by
   simp [shenBiharmQ_def, h]
+
 theorem shenDirichletQ_eq_zero_of_one_lt_natAbs_sub {j k : ℕ}
     (h : 1 < Int.natAbs ((j : ℤ) - k)) : shenDirichletQ j k = 0 :=
   legendreListInner_eq_zero_of_disjoint fun _ hp _ hq ↦ by
     have := mem_shenEvenDerivCoeffs_bounds hp; have := mem_shenEvenDerivCoeffs_bounds hq; omega
+
 theorem shenMassQ_eq_zero_of_two_lt_natAbs_sub {j k : ℕ}
     (h : 2 < Int.natAbs ((j : ℤ) - k)) : shenMassQ j k = 0 :=
   legendreListInner_eq_zero_of_disjoint fun _ hp _ hq ↦ by
     have := mem_shenEvenCoeffs_bounds hp; have := mem_shenEvenCoeffs_bounds hq; omega
+
 theorem shenWeightedDirichletQ_eq_zero_of_two_lt_natAbs_sub {j k : ℕ}
     (h : 2 < Int.natAbs ((j : ℤ) - k)) : shenWeightedDirichletQ j k = 0 := by
   rw [shenWeightedDirichletQ_def, shenDirichletQ_eq_zero_of_one_lt_natAbs_sub (by omega),
@@ -580,6 +611,7 @@ theorem shenWeightedDirichletQ_eq_zero_of_two_lt_natAbs_sub {j k : ℕ}
   rcases mem_legendreMulXList_bounds hp with ⟨_, hp0, _⟩
   rcases mem_legendreMulXList_bounds hq with ⟨_, hq0, _⟩
   have := mem_shenEvenDerivCoeffs_bounds hp0; have := mem_shenEvenDerivCoeffs_bounds hq0; omega
+
 theorem shenWeightedMassQ_eq_zero_of_three_lt_natAbs_sub {j k : ℕ}
     (h : 3 < Int.natAbs ((j : ℤ) - k)) : shenWeightedMassQ j k = 0 := by
   rw [shenWeightedMassQ_def, shenMassQ_eq_zero_of_two_lt_natAbs_sub (by omega),
@@ -588,11 +620,13 @@ theorem shenWeightedMassQ_eq_zero_of_three_lt_natAbs_sub {j k : ℕ}
   rcases mem_legendreMulXList_bounds hp with ⟨_, hp0, _⟩
   rcases mem_legendreMulXList_bounds hq with ⟨_, hq0, _⟩
   have := mem_shenEvenCoeffs_bounds hp0; have := mem_shenEvenCoeffs_bounds hq0; omega
+
 theorem shenSkewQ_eq_zero_of_two_lt_natAbs_sub {j k : ℕ}
     (h : 2 < Int.natAbs ((j : ℤ) - k)) : shenSkewQ j k = 0 :=
   legendreListInner_eq_zero_of_disjoint fun _ hp _ hq ↦ by
     rcases mem_legendreMulXList_bounds hp with ⟨_, hp0, _⟩
     have := mem_shenEvenDerivCoeffs_bounds hp0; have := mem_shenEvenCoeffs_bounds hq; omega
+
 theorem shenSkewQ_eq_zero_of_three_lt_natAbs_sub {j k : ℕ}
     (h : 3 < Int.natAbs ((j : ℤ) - k)) : shenSkewQ j k = 0 :=
   shenSkewQ_eq_zero_of_two_lt_natAbs_sub (by omega)
@@ -606,6 +640,7 @@ section TailBoundsAndCompleteness
 /-- Spectral tail `H¹`-to-`H²` squared norm decay bound `4 / ((4M + 3)(4M + 5))`. -/
 noncomputable def shenTailH1SqBound (M : ℕ) : ℝ :=
   4 / ((4 * (M : ℝ) + 3) * (4 * (M : ℝ) + 5))
+
 theorem shenTailH1SqBound_def (M : ℕ) :
     shenTailH1SqBound M = 4 / ((4 * (M : ℝ) + 3) * (4 * (M : ℝ) + 5)) := rfl
 
@@ -614,13 +649,16 @@ noncomputable def shenTailL2SqBound (M : ℕ) : ℝ :=
   3 * (2 / ((4 * (M : ℝ) + 1) * (4 * (M : ℝ) + 3) ^ 2) +
     8 * (4 * (M : ℝ) + 5) / ((4 * (M : ℝ) + 3) ^ 2 * (4 * (M : ℝ) + 7) ^ 2) +
     2 / ((4 * (M : ℝ) + 9) * (4 * (M : ℝ) + 7) ^ 2)) / (2 * (4 * (M : ℝ) + 5))
+
 theorem shenTailL2SqBound_def (M : ℕ) :
     shenTailL2SqBound M =
       3 * (2 / ((4 * (M : ℝ) + 1) * (4 * (M : ℝ) + 3) ^ 2) +
         8 * (4 * (M : ℝ) + 5) / ((4 * (M : ℝ) + 3) ^ 2 * (4 * (M : ℝ) + 7) ^ 2) +
         2 / ((4 * (M : ℝ) + 9) * (4 * (M : ℝ) + 7) ^ 2)) / (2 * (4 * (M : ℝ) + 5)) := rfl
+
 theorem shenTailH1SqBound_pos (M : ℕ) : 0 < shenTailH1SqBound M := by
   rw [shenTailH1SqBound_def]; positivity
+
 theorem shenTailL2SqBound_pos (M : ℕ) : 0 < shenTailL2SqBound M := by
   rw [shenTailL2SqBound_def]; positivity
 
@@ -640,6 +678,7 @@ private lemma shenTailL2SqBound_eq_sum (M : ℕ) :
 theorem shenTailH1SqBound_antitone : Antitone shenTailH1SqBound := fun _ _ hmn ↦ by
   have : (_ : ℝ) ≤ _ := Nat.cast_le.mpr hmn
   rw [shenTailH1SqBound_def, shenTailH1SqBound_def]; gcongr
+
 theorem shenTailL2SqBound_antitone : Antitone shenTailL2SqBound := fun _ _ hmn ↦ by
   have : (_ : ℝ) ≤ _ := Nat.cast_le.mpr hmn
   rw [shenTailL2SqBound_eq_sum, shenTailL2SqBound_eq_sum]; gcongr
@@ -1404,11 +1443,14 @@ theorem shenEvenPoly_zero : shenEvenPoly 0 = C (5 / 8 : ℚ) * (1 - X ^ 2) ^ 2 :
 
 /-- Concrete biharmonic diagonal witness `shenBiharmQ 0 0 = 10`. -/
 theorem shenBiharmQ_zero_zero : shenBiharmQ 0 0 = 10 := by norm_num [shenBiharmQ_def]
+
 /-- Concrete biharmonic off-diagonal witness `shenBiharmQ 0 1 = 0`. -/
 theorem shenBiharmQ_zero_one : shenBiharmQ 0 1 = 0 := by norm_num [shenBiharmQ_def]
+
 /-- Concrete Dirichlet diagonal witness `shenDirichletQ 0 0 = 20 / 21`. -/
 theorem shenDirichletQ_zero_zero : shenDirichletQ 0 0 = 20 / 21 := by
   norm_num [shenDirichletQ_def, legendreListInner, shenEvenDerivCoeffs]
+
 /-- Concrete Dirichlet superdiagonal witness `shenDirichletQ 0 1 = -2 / 7`. -/
 theorem shenDirichletQ_zero_one : shenDirichletQ 0 1 = -2 / 7 := by
   norm_num [shenDirichletQ_def, legendreListInner, shenEvenDerivCoeffs]

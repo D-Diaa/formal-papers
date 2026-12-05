@@ -257,6 +257,7 @@ theorem tokenGraphAutHom_apply (G : SimpleGraph V) (k : ℕ) (σ : G ≃g G) :
 
 @[simp] theorem kTokenGraphOneIso_symm_apply (G : SimpleGraph V) (v : V) :
     (G.kTokenGraphOneIso).symm v = ⟨{v}, Finset.card_singleton v⟩ := rfl
+
 @[simp] theorem kTokenGraphOneIso_apply_singleton (G : SimpleGraph V) (v : V) :
     G.kTokenGraphOneIso ⟨{v}, Finset.card_singleton v⟩ = v :=
   G.kTokenGraphOneIso.apply_symm_apply v
@@ -398,6 +399,7 @@ theorem exists_tokenPair_eq (P : {s : Finset V // s.card = 2}) :
 @[simp] theorem offDiagSym2EquivTokenTwo_apply_mk {x y : V} (hxy : x ≠ y) :
     offDiagSym2EquivTokenTwo V ⟨s(x, y), Sym2.mk_isDiag_iff.not.mpr hxy⟩ = tokenPair hxy :=
   Subtype.ext (Finset.eq_of_veq rfl)
+
 @[simp] theorem offDiagSym2EquivTokenTwo_symm_apply_tokenPair {x y : V} (hxy : x ≠ y) :
     (offDiagSym2EquivTokenTwo V).symm (tokenPair hxy) =
       ⟨s(x, y), Sym2.mk_isDiag_iff.not.mpr hxy⟩ :=

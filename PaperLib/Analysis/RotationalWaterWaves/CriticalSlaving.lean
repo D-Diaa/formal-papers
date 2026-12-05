@@ -48,11 +48,13 @@ section DivergencePDEAndSlaving
 def centerAmp (Ω : ℝ → ℝ) (s : ℝ) (u : ℝ → ℝ → ℝ) (q : ℝ) : ℝ :=
   (criticalModeNorm Ω s)⁻¹ *
     ∫ p in (0 : ℝ)..1, u q p * criticalMode Ω s p / laminarDerivProfile Ω s p
+
 /-- Definitional function formula for `centerAmp`. -/
 lemma centerAmp_def (Ω : ℝ → ℝ) (s : ℝ) (u : ℝ → ℝ → ℝ) :
     centerAmp Ω s u = fun q ↦
       (criticalModeNorm Ω s)⁻¹ *
         ∫ p in (0 : ℝ)..1, u q p * criticalMode Ω s p / laminarDerivProfile Ω s p := rfl
+
 /-- Pointwise evaluation of `centerAmp`. -/
 @[simp, grind =] lemma centerAmp_apply (Ω : ℝ → ℝ) (s : ℝ) (u : ℝ → ℝ → ℝ) (q : ℝ) :
     centerAmp Ω s u q =
@@ -63,9 +65,11 @@ lemma centerAmp_def (Ω : ℝ → ℝ) (s : ℝ) (u : ℝ → ℝ → ℝ) :
 strip perturbation $u$. -/
 def transversePart (Ω : ℝ → ℝ) (s : ℝ) (u : ℝ → ℝ → ℝ) (q p : ℝ) : ℝ :=
   u q p - centerAmp Ω s u q * criticalMode Ω s p
+
 /-- Definitional function formula for `transversePart`. -/
 lemma transversePart_def (Ω : ℝ → ℝ) (s : ℝ) (u : ℝ → ℝ → ℝ) :
     transversePart Ω s u = fun q p ↦ u q p - centerAmp Ω s u q * criticalMode Ω s p := rfl
+
 /-- Pointwise evaluation of `transversePart`. -/
 @[simp, grind =] lemma transversePart_apply (Ω : ℝ → ℝ) (s : ℝ) (u : ℝ → ℝ → ℝ) (q p : ℝ) :
     transversePart Ω s u q p = u q p - centerAmp Ω s u q * criticalMode Ω s p := rfl
@@ -74,9 +78,11 @@ lemma transversePart_def (Ω : ℝ → ℝ) (s : ℝ) (u : ℝ → ℝ → ℝ) 
 divergence flux $\Psi$. -/
 def centerMomentum (Ω : ℝ → ℝ) (s : ℝ) (ψFlux : ℝ → ℝ → ℝ) (q : ℝ) : ℝ :=
   ∫ p in (0 : ℝ)..1, criticalMode Ω s p * ψFlux q p
+
 /-- Definitional function formula for `centerMomentum`. -/
 lemma centerMomentum_def (Ω : ℝ → ℝ) (s : ℝ) (ψFlux : ℝ → ℝ → ℝ) :
     centerMomentum Ω s ψFlux = fun q ↦ ∫ p in (0 : ℝ)..1, criticalMode Ω s p * ψFlux q p := rfl
+
 /-- Pointwise evaluation of `centerMomentum`. -/
 @[simp, grind =] lemma centerMomentum_apply (Ω : ℝ → ℝ) (s : ℝ) (ψFlux : ℝ → ℝ → ℝ) (q : ℝ) :
     centerMomentum Ω s ψFlux q = ∫ p in (0 : ℝ)..1, criticalMode Ω s p * ψFlux q p := rfl
@@ -87,12 +93,14 @@ def djQuadFlux (Ω : ℝ → ℝ) (s p wq wp : ℝ) : ℝ :=
   wp ^ 2 * (3 * laminarDerivProfile Ω s p + 2 * wp) /
       (2 * (laminarDerivProfile Ω s p + wp) ^ 2 * (laminarDerivProfile Ω s p) ^ 3) +
     wq ^ 2 / (2 * (laminarDerivProfile Ω s p + wp) ^ 2)
+
 /-- Definitional function formula for `djQuadFlux`. -/
 lemma djQuadFlux_def (Ω : ℝ → ℝ) (s : ℝ) :
     djQuadFlux Ω s = fun p wq wp ↦
       wp ^ 2 * (3 * laminarDerivProfile Ω s p + 2 * wp) /
           (2 * (laminarDerivProfile Ω s p + wp) ^ 2 * (laminarDerivProfile Ω s p) ^ 3) +
         wq ^ 2 / (2 * (laminarDerivProfile Ω s p + wp) ^ 2) := rfl
+
 /-- Pointwise evaluation of `djQuadFlux`. -/
 @[simp, grind =] lemma djQuadFlux_apply (Ω : ℝ → ℝ) (s p wq wp : ℝ) :
     djQuadFlux Ω s p wq wp =

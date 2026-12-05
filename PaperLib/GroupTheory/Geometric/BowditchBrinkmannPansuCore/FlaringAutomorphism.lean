@@ -32,9 +32,8 @@ atoroidality for group automorphisms under standard Lean axioms inside `namespac
 
 ## Main results
 
-* `PaperLib.FreeGroup.conjMinWordLength_range_of_eq`,
-  `PaperLib.Group.exists_conjMinWordLength_le_mul`: cyclic reduction length and generator-change
-  bounds for conjugacy-minimal word length.
+* `PaperLib.Group.exists_conjMinWordLength_le_mul`: generator-change bound for conjugacy-minimal
+  word length.
 * `PaperLib.MulAut.HasWordFlaringWith.iterate`, `PaperLib.MulAut.HasCyclicFlaringWith.iterate`,
   `PaperLib.MulAut.HasWordFlaringWith.exists_pow_ge_mul`,
   `PaperLib.MulAut.HasCyclicFlaringWith.exists_pow_ge_mul`,

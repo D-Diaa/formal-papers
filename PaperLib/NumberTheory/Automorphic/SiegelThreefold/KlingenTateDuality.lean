@@ -1035,7 +1035,7 @@ theorem tateDual_oddChar_eigenspace_matlis_duality {G 𝒪 M : Type*} [Group G] 
 
 end CmSignFlipDuality
 
-/-! ### 4. Global Poitou–Tate / Artin–Verdier Duality and `Sha²_+ ↔ H²_-` Control -/
+/-! ### 4. Abstract Equivariant Matlis Duality and Projective-Limit Control -/
 
 section GlobalPoitouTateControl
 
@@ -1137,11 +1137,11 @@ theorem tateDual_poitouTate_sha2_plus_equiv_matlisDual_h2_minus
     rw [tateDual_dvr_fittingIdeal_zero_eq_pow hlen_Sha,
       tateDual_dvr_fittingIdeal_zero_eq_pow hlen_H2ψ, hlen_eq]
 
-/-- **Projective-limit Poitou–Tate duality and finite-generation control**: if a projective tower
-`(F n, π n)` modeling `H²_{-, ψ}(G_{E,S}, (𝒪/ϖ^n)(2m+2))` has uniformly bounded finite length
-`≤ L`, then the projective limit `H2_lim = varprojlim_n F n` and its Matlis dual
-`Sha2_plus ≃ₗ[𝒪] MatlisDual 𝒪 H2_lim` are both finite, finitely generated, torsion over `𝒪`, with
-equal length `≤ L` and equal zeroth Fitting ideal. -/
+/-- **Projective-limit Matlis duality and finite-generation control**: for any projective tower
+`(F n, π n)` of `𝒪`-modules over a DVR `𝒪` with finite residue field whose levels have uniformly
+bounded length `≤ L`, any `𝒪`-module `Sha2_plus` equipped with an `𝒪`-linear isomorphism
+`eLim : Sha2_plus ≃ₗ[𝒪] tateDualMatlisDual 𝒪 (tateDualProjLim F π)` is finite, finitely generated,
+and torsion over `𝒪`, with the same length `≤ L` as `tateDualProjLim F π`. -/
 theorem tateDual_projLimit_duality_control {𝒪 Sha2_plus : Type*} [CommRing 𝒪] [IsDomain 𝒪]
     [IsDiscreteValuationRing 𝒪] [Finite (ResidueField 𝒪)]
     [AddCommGroup Sha2_plus] [Module 𝒪 Sha2_plus]

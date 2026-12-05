@@ -33,12 +33,16 @@ variable {ι : Type*} {K : AbstractSimplicialComplex ι}
 
 private lemma triple_swap12 [DecidableEq ι] (a b c : ι) :
     ({a, b, c} : Finset ι) = {b, a, c} := by ext; simp [or_left_comm]
+
 private lemma triple_swap23 [DecidableEq ι] (a b c : ι) :
     ({a, b, c} : Finset ι) = {a, c, b} := by ext; simp [or_comm]
+
 private lemma triple_swap13 [DecidableEq ι] (a b c : ι) :
     ({a, b, c} : Finset ι) = {c, b, a} := by ext; simp [or_comm, or_left_comm]
+
 private lemma triple_rot [DecidableEq ι] (a b c : ι) :
     ({a, b, c} : Finset ι) = {b, c, a} := by ext; simp [or_comm, or_left_comm]
+
 private lemma triple_rot2 [DecidableEq ι] (a b c : ι) :
     ({a, b, c} : Finset ι) = {c, a, b} := by ext; simp [or_comm, or_left_comm]
 

@@ -834,6 +834,7 @@ private def triW0 : ℕ := packWords 360 [
   0x75d75d75d71c8dd75d75d75d75d75d75d75d75d75c71caebaebaebaebadd75d75d75d75d8e38e38e3aebaeb76b,
   0x75d71c71caebadd75d75d75d75d75d75d75d8e38ddaeb75d75d75d75d75d75d75d75c8e375dadd75d75d75d75d,
   0x000000000000000000000000000000000000000000aebadd75d75d75d75d72371c75d75d76baebadd75d75d75d]
+
 private def triW1 : ℕ := packWords 360 [
   0x75d75d75d8dc8e3add76baebaebadd75d75d75d75d71c8e376badd76baebadd75d75d75d75d8e371c75dadd76b,
   0x75d75d75d71c75d75d75d75d75d75d75d75d75daebaebaebaebadd75d75d75d75d8e38e3aeb76baebaebadd75d,
@@ -846,6 +847,7 @@ private def triW1 : ℕ := packWords 360 [
   0x75d75d75d75d76badd75d75d75d75d75d75d75d75dadd75d75d75d75d75d75d75d75d75d75d75d75d75d75d75d,
   0x76baebadd75d75d75d75d76b75d76baebadd75d75d75d75d75d75d76baebadd75d75d75d75daebadd75d75d75d,
   0x000000000000000000000000000000000000000000add75d75d75d75d75daebaebaebadd75d75d75d75daeb75d]
+
 private def triW2 : ℕ := packWords 360 [
   0xadd75d75d75d75d75d75d75d75d75d75d75d75d75d75d75d75daebaebaebaebadd75d75d75d75daddaebaebaeb,
   0x75d75d75d75d76baebadd75d75d75d75daebadd75d75d75d75d75d75d75d76badd75d75d75d75d75d75d75d75d,
@@ -858,6 +860,7 @@ private def triW2 : ℕ := packWords 360 [
   0x8e38dc8dc71c71c8e38e371c8e38dc71c71c7238dc8e371c71c71c72371c8dc71c71c71c71c71c71c71c71c8e3,
   0x71c71c71c71c71c8e38e38e38e38e38e37238e38e38e38dc71c8e38e38e38dc7238dc71c8e38e38e372371c723,
   0x0000000000000000000000000000000000000000008e38e38e38dc71c71c7237238dc71c71c71c71c8dc71c71c]
+
 private def triW3 : ℕ := packWords 360 [
   0x71c71c71c8e38e38e38e38e37238e38e38e38dc7238e38e38e37238dc71c8e38e38dc8dc71c8e38e371c71c71c,
   0x8e38e38dc71c8e38e372371c7238e38dc71c71c8e38e38e38dc71c71c71c8e371c71c71c71c8dc71c71c71c71c,
@@ -1252,8 +1255,11 @@ private lemma checkTreeDisj_sound (tbl : ℕ) (tr : CTree) (idx : ℕ)
     · exact ihr (checkTreeDisj tbl l idx).2 hs.1.2 hm.2 p hpR
 
 private lemma triQ0_disj : (checkTreeDisj triW0 triQ0 0).1 = true := by decide
+
 private lemma triQ1_disj : (checkTreeDisj triW1 triQ1 0).1 = true := by decide
+
 private lemma triQ2_disj : (checkTreeDisj triW2 triQ2 0).1 = true := by decide
+
 private lemma triQ3_disj : (checkTreeDisj triW3 triQ3 0).1 = true := by decide
 
 private lemma checkSortedTree_node_left {l r : CTree}

@@ -367,9 +367,13 @@ theorem SobolevHk.toWkp_injective : Function.Injective (SobolevHk.toWkp (Ω := �
   fun _ _ ↦ SobolevHk.ext
 
 instance (Ω : Opens E) (k : ℕ) : Zero (SobolevHk Ω k) := ⟨⟨0⟩⟩
+
 instance (Ω : Opens E) (k : ℕ) : Add (SobolevHk Ω k) := ⟨fun u v ↦ ⟨u.toWkp + v.toWkp⟩⟩
+
 instance (Ω : Opens E) (k : ℕ) : Neg (SobolevHk Ω k) := ⟨fun u ↦ ⟨-u.toWkp⟩⟩
+
 instance (Ω : Opens E) (k : ℕ) : Sub (SobolevHk Ω k) := ⟨fun u v ↦ ⟨u.toWkp - v.toWkp⟩⟩
+
 instance {M : Type*} (Ω : Opens E) (k : ℕ) [SMul M (Wkp (volume : Measure E) Ω 2 k)] :
     SMul M (SobolevHk Ω k) := ⟨fun c u ↦ ⟨c • u.toWkp⟩⟩
 
@@ -383,21 +387,30 @@ instance (Ω : Opens E) (k : ℕ) : Module ℝ (SobolevHk Ω k) :=
   SobolevHk.toWkp_injective.module ℝ ⟨⟨SobolevHk.toWkp, rfl⟩, fun _ _ ↦ rfl⟩ fun _ _ ↦ rfl
 
 @[simp] theorem SobolevHk.toWkp_zero : (0 : SobolevHk Ω k).toWkp = 0 := by rfl
+
 @[simp] theorem SobolevHk.toWkp_add (u v : SobolevHk Ω k) :
     (u + v).toWkp = u.toWkp + v.toWkp := by rfl
+
 @[simp] theorem SobolevHk.toWkp_neg (u : SobolevHk Ω k) : (-u).toWkp = -u.toWkp := by rfl
+
 @[simp] theorem SobolevHk.toWkp_sub (u v : SobolevHk Ω k) :
     (u - v).toWkp = u.toWkp - v.toWkp := by rfl
+
 @[simp] theorem SobolevHk.toWkp_smul (c : ℝ) (u : SobolevHk Ω k) :
     (c • u).toWkp = c • u.toWkp := by rfl
+
 @[simp] theorem SobolevHk.ofWkp_zero :
     SobolevHk.ofWkp (0 : Wkp (volume : Measure E) Ω 2 k) = 0 := by rfl
+
 @[simp] theorem SobolevHk.ofWkp_add (u v : Wkp (volume : Measure E) Ω 2 k) :
     SobolevHk.ofWkp (u + v) = SobolevHk.ofWkp u + SobolevHk.ofWkp v := by rfl
+
 @[simp] theorem SobolevHk.ofWkp_neg (u : Wkp (volume : Measure E) Ω 2 k) :
     SobolevHk.ofWkp (-u) = -SobolevHk.ofWkp u := by rfl
+
 @[simp] theorem SobolevHk.ofWkp_sub (u v : Wkp (volume : Measure E) Ω 2 k) :
     SobolevHk.ofWkp (u - v) = SobolevHk.ofWkp u - SobolevHk.ofWkp v := by rfl
+
 @[simp] theorem SobolevHk.ofWkp_smul (c : ℝ) (u : Wkp (volume : Measure E) Ω 2 k) :
     SobolevHk.ofWkp (c • u) = c • SobolevHk.ofWkp u := by
   apply SobolevHk.ext; rfl

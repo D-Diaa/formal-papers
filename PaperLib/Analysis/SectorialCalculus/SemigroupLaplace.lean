@@ -466,8 +466,10 @@ lemma norm_semigroupAverage_le (S : StronglyContinuousSemigroup X) (hS : S.IsCom
 /-! #### Private Bromwich, Cauchy-contour, and shift helpers for Haase Proposition 3.3.2 -/
 
 private def zLine (c y : ℝ) : ℂ := (c : ℂ) + (y : ℂ) * I
+
 private lemma continuous_zLine (c : ℝ) : Continuous (zLine c) :=
   continuous_const.add (Complex.continuous_ofReal.mul continuous_const)
+
 private lemma continuous_sectorRay (γ : ℝ) : Continuous (sectorRay γ) := by
   rw [show sectorRay γ = fun t : ℝ ↦ (t : ℂ) * exp ((γ : ℂ) * I) from
     funext (Complex.sectorRay_def γ)]

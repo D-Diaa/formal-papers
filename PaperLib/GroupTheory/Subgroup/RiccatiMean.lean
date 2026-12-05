@@ -76,15 +76,20 @@ variable {G : Type*} [Group G]
 @[expose] def coreOp (x y : G) : G := x * y⁻¹ * x
 
 lemma coreOp_def (x y : G) : coreOp x y = x * y⁻¹ * x := rfl
+
 /-- Evaluating `PaperLib.Group.coreOp` at $1$ on the right gives $x^2$. -/
 @[simp, grind =] lemma coreOp_one_right (x : G) : coreOp x 1 = x ^ 2 := by simp [coreOp, sq]
+
 /-- Evaluating `PaperLib.Group.coreOp` at $1$ on the left gives $y^{-1}$. -/
 @[simp, grind =] lemma coreOp_one_left (y : G) : coreOp 1 y = y⁻¹ := by simp [coreOp]
+
 /-- Idempotence of `PaperLib.Group.coreOp`: $x \boxplus x = x$. -/
 @[simp, grind =] lemma coreOp_self (x : G) : coreOp x x = x := by simp [coreOp]
+
 /-- Left involutivity of `PaperLib.Group.coreOp`: $x \boxplus (x \boxplus y) = y$. -/
 @[simp, grind =] lemma coreOp_coreOp_self_left (x y : G) : coreOp x (coreOp x y) = y := by
   simp [coreOp, mul_assoc]
+
 /-- Inversion distributes over `PaperLib.Group.coreOp`:
 $(x \boxplus y)^{-1} = x^{-1} \boxplus y^{-1}$. -/
 theorem coreOp_inv (x y : G) : (coreOp x y)⁻¹ = coreOp x⁻¹ y⁻¹ := by simp [coreOp, mul_assoc]
@@ -123,6 +128,7 @@ variable {G : Type*} [Group G]
 @[simp, norm_cast] lemma coe_ofMulInvMul (s : Set G) (hone : (1 : G) ∈ s)
     (hmul : ∀ ⦃a b : G⦄, a ∈ s → b ∈ s → a * b⁻¹ * a ∈ s) :
     (ofMulInvMul s hone hmul : Set G) = s := rfl
+
 @[simp, grind =] lemma mem_ofMulInvMul {s : Set G} {hone : (1 : G) ∈ s}
     {hmul : ∀ ⦃a b : G⦄, a ∈ s → b ∈ s → a * b⁻¹ * a ∈ s} {x : G} :
     x ∈ ofMulInvMul s hone hmul ↔ x ∈ s := Iff.rfl
@@ -138,8 +144,10 @@ $\alpha : G \to G$, bundled as a twisted subgroup of $G$. -/
     change α (a * b⁻¹ * a) = (a * b⁻¹ * a)⁻¹
     have ha' : α a = a⁻¹ := ha; have hb' : α b = b⁻¹ := hb
     rw [map_mul, map_mul, map_inv, ha', hb', inv_inv]; group
+
 @[simp, norm_cast] lemma coe_antiFixed (α : G →* G) :
     (antiFixed α : Set G) = {g : G | α g = g⁻¹} := rfl
+
 @[simp, grind =] lemma mem_antiFixed {α : G →* G} {g : G} :
     g ∈ antiFixed α ↔ α g = g⁻¹ := Iff.rfl
 
@@ -166,6 +174,7 @@ section StrictPosAPI
 variable {A : Type*} [_root_.CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
 @[simp, norm_cast] lemma coe_strictPosTwistedSubgroup :
     (strictPosTwistedSubgroup A : Set Aˣ) = {u : Aˣ | IsStrictlyPositive (u : A)} := rfl
+
 @[simp, grind =] lemma mem_strictPosTwistedSubgroup {u : Aˣ} :
     u ∈ strictPosTwistedSubgroup A ↔ IsStrictlyPositive (u : A) := Iff.rfl
 end StrictPosAPI
@@ -182,47 +191,64 @@ variable {G : Type*} [Group G] (S : TwistedSubgroup G)
 
 /-- The squaring map $x \mapsto x^2$ on a twisted subgroup $S$. -/
 @[expose] def sqMap (x : S) : S := ⟨(x : G) ^ 2, S.sq_mem x.2⟩
+
 lemma sqMap_def (x : S) : sqMap S x = ⟨(x : G) ^ 2, S.sq_mem x.2⟩ := rfl
+
 @[simp, grind =] lemma coe_sqMap (x : S) : (sqMap S x : G) = (x : G) ^ 2 := rfl
+
 @[simp, grind =] lemma sqMap_one : sqMap S 1 = 1 := Subtype.ext (one_pow 2)
 
 /-- The inversion map $x \mapsto x^{-1}$ on a twisted subgroup $S$. -/
 @[expose] def invElem (x : S) : S := ⟨(x : G)⁻¹, S.inv_mem x.2⟩
+
 lemma invElem_def (x : S) : invElem S x = ⟨(x : G)⁻¹, S.inv_mem x.2⟩ := rfl
+
 @[simp, grind =] lemma coe_invElem (x : S) : (invElem S x : G) = (x : G)⁻¹ := rfl
+
 @[simp, grind =] lemma invElem_invElem (x : S) : invElem S (invElem S x) = x :=
   Subtype.ext (inv_inv (x : G))
+
 @[simp, grind =] lemma invElem_one : invElem S 1 = 1 := Subtype.ext inv_one
 
 /-- A twisted subgroup $S$ has *bijective squaring* (is *$2$-divisible*) if the squaring map
 $x \mapsto x^2$ on $S$ is bijective. -/
 @[expose] def IsSqBijective : Prop := Function.Bijective (sqMap S)
+
 lemma isSqBijective_def : IsSqBijective S = Function.Bijective (sqMap S) := rfl
+
 /-- Explicit unfolding equivalence for `PaperLib.TwistedSubgroup.IsSqBijective`. -/
 lemma isSqBijective_iff : IsSqBijective S ↔ Function.Bijective (sqMap S) := Iff.rfl
 
 /-- Squaring bundled as a self-equivalence of $S$ when $S$ has bijective squaring. -/
 @[expose] noncomputable def sqEquiv (hS : IsSqBijective S) : S ≃ S :=
   Equiv.ofBijective (sqMap S) hS
+
 lemma sqEquiv_def (hS : IsSqBijective S) :
     sqEquiv S hS = Equiv.ofBijective (sqMap S) hS := rfl
+
 @[simp, grind =] lemma sqEquiv_apply (hS : IsSqBijective S) (x : S) :
     sqEquiv S hS x = sqMap S x := rfl
 
 /-- The unique principal square root $x^{1/2} \in S$ of $x \in S$ in a square-bijective twisted
 subgroup. -/
 @[expose] noncomputable def sqrt (hS : IsSqBijective S) (x : S) : S := (sqEquiv S hS).symm x
+
 lemma sqrt_def (hS : IsSqBijective S) (x : S) : sqrt S hS x = (sqEquiv S hS).symm x := rfl
+
 @[simp, grind =] lemma sqMap_sqrt (hS : IsSqBijective S) (x : S) :
     sqMap S (sqrt S hS x) = x := (sqEquiv S hS).apply_symm_apply x
+
 /-- Squaring `PaperLib.TwistedSubgroup.sqrt S hS x` in $G$ recovers $x$. -/
 @[simp, grind =] theorem sq_sqrt (hS : IsSqBijective S) (x : S) : (sqrt S hS x : G) ^ 2 = x :=
   congrArg Subtype.val (sqMap_sqrt S hS x)
+
 /-- Multiplying `PaperLib.TwistedSubgroup.sqrt S hS x` by itself in $G$ recovers $x$. -/
 @[simp, grind =] theorem sqrt_mul_self (hS : IsSqBijective S) (x : S) :
     (sqrt S hS x : G) * (sqrt S hS x : G) = x := by rw [← sq, sq_sqrt S hS x]
+
 @[simp, grind =] lemma sqrt_sqMap (hS : IsSqBijective S) (x : S) :
     sqrt S hS (sqMap S x) = x := (sqEquiv S hS).symm_apply_apply x
+
 /-- The principal square root of $x^2 \in S$ is $x$. -/
 @[simp, grind =] theorem sqrt_sq (hS : IsSqBijective S) (x : S) :
     sqrt S hS ⟨(x : G) ^ 2, S.sq_mem x.2⟩ = x := sqrt_sqMap S hS x
@@ -236,10 +262,12 @@ theorem sqrt_eq_iff (hS : IsSqBijective S) {x y : S} :
 /-- The principal square root of $1 \in S$ is $1$. -/
 @[simp, grind =] theorem sqrt_one (hS : IsSqBijective S) : sqrt S hS 1 = 1 :=
   (sqrt_eq_iff S hS).mpr (one_pow 2)
+
 /-- Principal square roots commute with `PaperLib.TwistedSubgroup.invElem` inside $S$. -/
 theorem sqrt_invElem (hS : IsSqBijective S) (x : S) :
     sqrt S hS (invElem S x) = invElem S (sqrt S hS x) := by
   rw [sqrt_eq_iff S hS, coe_invElem, coe_invElem, sq, ← mul_inv_rev, sqrt_mul_self S hS x]
+
 /-- Coercion form of inversion compatibility for principal square roots:
 $(x^{-1})^{1/2} = (x^{1/2})^{-1}$. -/
 @[simp, grind =] theorem coe_sqrt_invElem (hS : IsSqBijective S) (x : S) :
@@ -250,9 +278,11 @@ $(x^{-1})^{1/2} = (x^{1/2})^{-1}$. -/
 subgroup $S$. -/
 @[expose] noncomputable def quadProd (hS : IsSqBijective S) (x y : S) : S :=
   ⟨(sqrt S hS x : G) * y * (sqrt S hS x : G), S.twisted_mem (sqrt S hS x).2 y.2⟩
+
 lemma quadProd_def (hS : IsSqBijective S) (x y : S) :
     quadProd S hS x y =
       ⟨(sqrt S hS x : G) * y * (sqrt S hS x : G), S.twisted_mem (sqrt S hS x).2 y.2⟩ := rfl
+
 @[simp, grind =] lemma coe_quadProd (hS : IsSqBijective S) (x y : S) :
     (quadProd S hS x y : G) = (sqrt S hS x : G) * y * (sqrt S hS x : G) := rfl
 
@@ -263,10 +293,12 @@ $S$. -/
   ⟨(sqrt S hS a : G) * (sqrt S hS ⟨(sqrt S hS a : G)⁻¹ * b * (sqrt S hS a : G)⁻¹,
     S.twisted_mem (S.inv_mem (sqrt S hS a).2) b.2⟩ : G) * (sqrt S hS a : G),
     S.twisted_mem (sqrt S hS a).2 (sqrt S hS _).2⟩
+
 lemma geomMean_def (hS : IsSqBijective S) (a b : S) :
     geomMean S hS a b = ⟨(sqrt S hS a : G) * (sqrt S hS ⟨(sqrt S hS a : G)⁻¹ * b *
       (sqrt S hS a : G)⁻¹, S.twisted_mem (S.inv_mem (sqrt S hS a).2) b.2⟩ : G) *
       (sqrt S hS a : G), S.twisted_mem (sqrt S hS a).2 (sqrt S hS _).2⟩ := rfl
+
 lemma coe_geomMean (hS : IsSqBijective S) (a b : S) :
     (geomMean S hS a b : G) = (sqrt S hS a : G) * (sqrt S hS ⟨(sqrt S hS a : G)⁻¹ * b *
       (sqrt S hS a : G)⁻¹, S.twisted_mem (S.inv_mem (sqrt S hS a).2) b.2⟩ : G) *
@@ -322,10 +354,12 @@ theorem isSqBijective_iff_forall_existsUnique_riccati :
 /-- Idempotence of the algebraic geometric mean: $a \# a = a$. -/
 @[simp, grind =] theorem geomMean_self (hS : IsSqBijective S) (a : S) :
     geomMean S hS a a = a := ((eq_geomMean_iff_riccati S hS).mpr (by group)).symm
+
 /-- Left unit specialization of the algebraic geometric mean: $1 \# b = b^{1/2}$. -/
 @[simp, grind =] theorem geomMean_one_left (hS : IsSqBijective S) (b : S) :
     geomMean S hS 1 b = sqrt S hS b :=
   ((eq_geomMean_iff_riccati S hS).mpr (by simp [sqrt_mul_self S hS b])).symm
+
 /-- Right unit specialization of the algebraic geometric mean: $a \# 1 = a^{1/2}$. -/
 @[simp, grind =] theorem geomMean_one_right (hS : IsSqBijective S) (a : S) :
     geomMean S hS a 1 = sqrt S hS a := by
@@ -348,15 +382,18 @@ theorem geomMean_invElem (hS : IsSqBijective S) (a b : S) :
   symm
   rw [eq_geomMean_iff_riccati S hS, coe_invElem, coe_invElem, coe_invElem,
     ← geomMean_riccati S hS a b]; group
+
 /-- Coerced inversion equivariance: $((a^{-1}) \# (b^{-1}) : G) = (a \# b : G)^{-1}$. -/
 @[simp, grind =] theorem coe_geomMean_invElem (hS : IsSqBijective S) (a b : S) :
     (geomMean S hS (invElem S a) (invElem S b) : G) = (geomMean S hS a b : G)⁻¹ :=
   congrArg Subtype.val (geomMean_invElem S hS a b)
+
 /-- Swapping the inverted left argument inverts the geometric mean:
 $(y^{-1} \# x : G) = (x^{-1} \# y : G)^{-1}$. -/
 theorem coe_geomMean_invElem_left_swap (hS : IsSqBijective S) (x y : S) :
     (geomMean S hS (invElem S y) x : G) = (geomMean S hS (invElem S x) y : G)⁻¹ := by
   rw [← coe_geomMean_invElem S hS (invElem S x) y, invElem_invElem, geomMean_comm S hS x]
+
 /-- Transport Riccati identity: $(x^{-1} \# y) x (x^{-1} \# y) = y$. -/
 @[simp, grind =] theorem geomMean_invElem_left_riccati (hS : IsSqBijective S) (x y : S) :
     (geomMean S hS (invElem S x) y : G) * (x : G) * (geomMean S hS (invElem S x) y : G) = y := by
@@ -385,10 +422,12 @@ theorem mul_geomMean_invElem_eq (hS : IsSqBijective S) (x y : S) :
     (x : G) * (geomMean S hS (invElem S x) y : G) =
       (geomMean S hS (invElem S y) x : G) * (y : G) := by
   rw [coe_geomMean_invElem_left_swap S hS x y, ← geomMean_invElem_left_riccati S hS x y]; group
+
 /-- Right-multiplied cross-term swap identity: $(x^{-1} \# y) x = y (y^{-1} \# x)$. -/
 theorem geomMean_invElem_mul_eq (hS : IsSqBijective S) (x y : S) :
     (geomMean S hS (invElem S x) y : G) * (x : G) =
       (y : G) * (geomMean S hS (invElem S y) x : G) := (mul_geomMean_invElem_eq S hS y x).symm
+
 /-- Square of $x (x^{-1} \# y)$ in $G$: $(x (x^{-1} \# y))^2 = x y$. -/
 theorem sq_mul_geomMean_invElem (hS : IsSqBijective S) (x y : S) :
     ((x : G) * (geomMean S hS (invElem S x) y : G)) ^ 2 = (x : G) * y := by
@@ -396,6 +435,7 @@ theorem sq_mul_geomMean_invElem (hS : IsSqBijective S) (x y : S) :
       = (x : G) * ((geomMean S hS (invElem S x) y : G) * (x : G) *
           (geomMean S hS (invElem S x) y : G)) := by rw [sq]; group
     _ = (x : G) * y := by rw [geomMean_invElem_left_riccati S hS x y]
+
 /-- Square of $(x^{-1} \# y) x$ in $G$: $((x^{-1} \# y) x)^2 = y x$. -/
 theorem sq_geomMean_invElem_mul (hS : IsSqBijective S) (x y : S) :
     ((geomMean S hS (invElem S x) y : G) * (x : G)) ^ 2 = (y : G) * x := by
@@ -521,6 +561,7 @@ twisted subgroup $S \subseteq R^\times$ of the units of a unital ring $R$. -/
 @[expose] noncomputable def buresSum (hS : IsSqBijective S) (x y : S) : R :=
   ↑(sqrt S hS x : Rˣ)⁻¹ * ((x : Rˣ) + ((sqrt S hS (quadProd S hS x y) : S) : Rˣ) : R) ^ 2 *
     ↑(sqrt S hS x : Rˣ)⁻¹
+
 lemma buresSum_def (hS : IsSqBijective S) (x y : S) :
     buresSum S hS x y = ↑(sqrt S hS x : Rˣ)⁻¹ *
       ((x : Rˣ) + ((sqrt S hS (quadProd S hS x y) : S) : Rˣ) : R) ^ 2 *
@@ -624,6 +665,7 @@ positive real units. -/
     change 0 < ((u * v⁻¹ * u : ℝˣ) : ℝ)
     rw [Units.val_mul, Units.val_mul, Units.val_inv_eq_inv_val]
     have hu' : 0 < (u : ℝ) := hu; have hv' : 0 < (v : ℝ) := hv; positivity
+
 @[simp, grind =] lemma mem_posUnitsTwistedSubgroup {u : ℝˣ} :
     u ∈ posUnitsTwistedSubgroup ↔ 0 < (u : ℝ) := Iff.rfl
 
@@ -643,6 +685,7 @@ theorem isSqBijective_posUnitsTwistedSubgroup :
     let r : ℝˣ := Units.mk0 (_root_.Real.sqrt (v : ℝ)) (ne_of_gt (_root_.Real.sqrt_pos.mpr hv_pos))
     exact ⟨⟨r, _root_.Real.sqrt_pos.mpr hv_pos⟩,
       Subtype.ext (Units.ext (_root_.Real.sq_sqrt (le_of_lt hv_pos)))⟩
+
 @[simp, grind =] lemma coe_sqrt_posUnitsTwistedSubgroup (x : posUnitsTwistedSubgroup) :
     (((TwistedSubgroup.sqrt posUnitsTwistedSubgroup isSqBijective_posUnitsTwistedSubgroup x : ℝˣ) :
       ℝ)) = _root_.Real.sqrt ((x : ℝˣ) : ℝ) := by
@@ -651,6 +694,7 @@ theorem isSqBijective_posUnitsTwistedSubgroup :
     exact_mod_cast TwistedSubgroup.sq_sqrt posUnitsTwistedSubgroup
       isSqBijective_posUnitsTwistedSubgroup x
   rw [← hr_sq, _root_.Real.sqrt_sq (le_of_lt r.2)]
+
 /-- On `PaperLib.Real.posUnitsTwistedSubgroup`, the algebraic Kubo–Ando geometric mean recovers
 $\sqrt{a b}$. -/
 theorem coe_geomMean_posUnitsTwistedSubgroup (a b : posUnitsTwistedSubgroup) :
@@ -667,6 +711,7 @@ theorem coe_geomMean_posUnitsTwistedSubgroup (a b : posUnitsTwistedSubgroup) :
       isSqBijective_posUnitsTwistedSubgroup a b
   rw [hgm, coe_sqrt_posUnitsTwistedSubgroup, coe_sqrt_posUnitsTwistedSubgroup,
     ← _root_.Real.sqrt_mul (le_of_lt a.2)]
+
 /-- On `PaperLib.Real.posUnitsTwistedSubgroup`, the algebraic Bures–Wasserstein sum evaluates to
 $(\sqrt{x} + \sqrt{y})^2$. -/
 theorem buresSum_posUnitsTwistedSubgroup (x y : posUnitsTwistedSubgroup) :

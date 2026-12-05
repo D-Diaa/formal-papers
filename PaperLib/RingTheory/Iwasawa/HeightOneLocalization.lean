@@ -143,14 +143,18 @@ theorem heightOneIdealOrder_le_heightOneOrder_of_mem (P : Ideal A) [P.IsPrime] {
 
 @[simp] theorem heightOneIdealOrder_bot (P : Ideal A) [P.IsPrime] : heightOneIdealOrder P ⊥ = ⊤ :=
   (heightOneIdealOrder_eq_orderAt P ⊥).trans (Ideal.orderAt_bot _)
+
 @[simp] theorem heightOneIdealOrder_top (P : Ideal A) [P.IsPrime] : heightOneIdealOrder P ⊤ = 0 :=
   (heightOneIdealOrder_eq_orderAt P ⊤).trans (Ideal.orderAt_top _)
+
 theorem one_le_heightOneIdealOrder_iff (P : Ideal A) [P.IsPrime] (I : Ideal A) :
     1 ≤ heightOneIdealOrder P I ↔ I ≤ P := by
   rw [heightOneIdealOrder_eq_orderAt, Ideal.one_le_orderAt_iff]
+
 @[simp] theorem heightOneIdealOrder_eq_zero_iff (P : Ideal A) [P.IsPrime] (I : Ideal A) :
     heightOneIdealOrder P I = 0 ↔ ¬ I ≤ P := by
   rw [heightOneIdealOrder_eq_orderAt, Ideal.orderAt_eq_zero_iff]
+
 @[simp] theorem heightOneIdealOrder_sup (P : Ideal A) [P.IsPrime] (I J : Ideal A) :
     heightOneIdealOrder P (I ⊔ J) = min (heightOneIdealOrder P I) (heightOneIdealOrder P J) := by
   rw [heightOneIdealOrder_eq_orderAt, heightOneIdealOrder_eq_orderAt,
@@ -158,11 +162,14 @@ theorem one_le_heightOneIdealOrder_iff (P : Ideal A) [P.IsPrime] (I : Ideal A) :
 
 @[simp] theorem heightOneOrder_zero (P : Ideal A) [P.IsPrime] : heightOneOrder P (0 : A) = ⊤ := by
   rw [heightOneOrder_def, Ideal.span_singleton_zero, heightOneIdealOrder_bot]
+
 @[simp] theorem heightOneOrder_one (P : Ideal A) [P.IsPrime] : heightOneOrder P (1 : A) = 0 := by
   rw [heightOneOrder_def, Ideal.span_singleton_one, heightOneIdealOrder_top]
+
 theorem one_le_heightOneOrder_iff (P : Ideal A) [P.IsPrime] (x : A) :
     1 ≤ heightOneOrder P x ↔ x ∈ P := by
   rw [heightOneOrder_def, one_le_heightOneIdealOrder_iff, Ideal.span_singleton_le_iff_mem]
+
 @[simp] theorem heightOneOrder_eq_zero_iff (P : Ideal A) [P.IsPrime] (x : A) :
     heightOneOrder P x = 0 ↔ x ∉ P := by
   rw [heightOneOrder_def, heightOneIdealOrder_eq_zero_iff, Ideal.span_singleton_le_iff_mem]

@@ -150,10 +150,13 @@ theorem rmsNuclearNorm_def [DecidableEq n] (A : Matrix m n ℝ) :
 
 @[simp] theorem rmsNuclearNorm_nonneg [DecidableEq n] (A : Matrix m n ℝ) :
     0 ≤ rmsNuclearNorm A := mul_nonneg (Real.sqrt_nonneg _) (nuclearNorm_nonneg A)
+
 @[simp, grind =] theorem rmsNuclearNorm_of_isEmpty_left [IsEmpty m] [DecidableEq n]
     (A : Matrix m n ℝ) : rmsNuclearNorm A = 0 := by simp [rmsNuclearNorm_def]
+
 @[simp, grind =] theorem rmsNuclearNorm_of_isEmpty_right [IsEmpty n] [DecidableEq n]
     (A : Matrix m n ℝ) : rmsNuclearNorm A = 0 := by simp [rmsNuclearNorm_def]
+
 @[simp, grind =] theorem rmsNuclearNorm_zero [DecidableEq n] :
     rmsNuclearNorm (0 : Matrix m n ℝ) = 0 := by simp [rmsNuclearNorm_def]
 
@@ -171,6 +174,7 @@ theorem rmsNuclearNorm_eq_zero_iff [DecidableEq n] {A : Matrix m n ℝ} :
 
 @[simp, grind =] theorem rmsNuclearNorm_neg [DecidableEq n] (A : Matrix m n ℝ) :
     rmsNuclearNorm (-A) = rmsNuclearNorm A := by simp [rmsNuclearNorm_def]
+
 @[simp, grind =] theorem rmsNuclearNorm_smul [DecidableEq n] (c : ℝ) (A : Matrix m n ℝ) :
     rmsNuclearNorm (c • A) = |c| * rmsNuclearNorm A := by
   rw [rmsNuclearNorm_def, rmsNuclearNorm_def, nuclearNorm_smul]; ring
@@ -183,11 +187,13 @@ theorem rmsNuclearNorm_add_le [DecidableEq n] (A B : Matrix m n ℝ) :
 
 /-- Sum of column RMS norms $\sum_j \|A_{\cdot j}\|_{\mathrm{RMS}}$. -/
 noncomputable def colRMSL1Norm (A : Matrix m n ℝ) : ℝ := ∑ j : n, A.colRMSNorm j
+
 /-- Definitional expansion of `Matrix.colRMSL1Norm`. -/
 theorem colRMSL1Norm_def (A : Matrix m n ℝ) : A.colRMSL1Norm = ∑ j : n, A.colRMSNorm j := rfl
 
 /-- Sum of row RMS norms $\sum_i \|A_{i \cdot}\|_{\mathrm{RMS}}$. -/
 noncomputable def rowRMSL1Norm (A : Matrix m n ℝ) : ℝ := ∑ i : m, A.rowRMSNorm i
+
 /-- Definitional expansion of `Matrix.rowRMSL1Norm`. -/
 theorem rowRMSL1Norm_def (A : Matrix m n ℝ) : A.rowRMSL1Norm = ∑ i : m, A.rowRMSNorm i := rfl
 
@@ -203,22 +209,31 @@ theorem rowRMSL1Norm_eq_div_sqrt (A : Matrix m n ℝ) :
 
 @[simp, grind =] theorem colRMSL1Norm_transpose (A : Matrix m n ℝ) :
     Aᵀ.colRMSL1Norm = A.rowRMSL1Norm := by simp [colRMSL1Norm_def, rowRMSL1Norm_def]
+
 @[simp, grind =] theorem rowRMSL1Norm_transpose (A : Matrix m n ℝ) :
     Aᵀ.rowRMSL1Norm = A.colRMSL1Norm := by simp [colRMSL1Norm_def, rowRMSL1Norm_def]
+
 @[simp] theorem colRMSL1Norm_nonneg (A : Matrix m n ℝ) : 0 ≤ A.colRMSL1Norm :=
   Finset.sum_nonneg fun j _ ↦ A.colRMSNorm_nonneg j
+
 @[simp] theorem rowRMSL1Norm_nonneg (A : Matrix m n ℝ) : 0 ≤ A.rowRMSL1Norm :=
   Finset.sum_nonneg fun i _ ↦ A.rowRMSNorm_nonneg i
+
 @[simp, grind =] theorem colRMSL1Norm_zero : (0 : Matrix m n ℝ).colRMSL1Norm = 0 := by
   simp [colRMSL1Norm_def]
+
 @[simp, grind =] theorem rowRMSL1Norm_zero : (0 : Matrix m n ℝ).rowRMSL1Norm = 0 := by
   simp [rowRMSL1Norm_def]
+
 @[simp, grind =] theorem colRMSL1Norm_neg (A : Matrix m n ℝ) :
     (-A).colRMSL1Norm = A.colRMSL1Norm := by simp [colRMSL1Norm_def]
+
 @[simp, grind =] theorem rowRMSL1Norm_neg (A : Matrix m n ℝ) :
     (-A).rowRMSL1Norm = A.rowRMSL1Norm := by simp [rowRMSL1Norm_def]
+
 @[simp, grind =] theorem colRMSL1Norm_smul (c : ℝ) (A : Matrix m n ℝ) :
     (c • A).colRMSL1Norm = |c| * A.colRMSL1Norm := by simp [colRMSL1Norm_def, Finset.mul_sum]
+
 @[simp, grind =] theorem rowRMSL1Norm_smul (c : ℝ) (A : Matrix m n ℝ) :
     (c • A).rowRMSL1Norm = |c| * A.rowRMSL1Norm := by simp [rowRMSL1Norm_def, Finset.mul_sum]
 
@@ -236,26 +251,33 @@ theorem rowRMSL1Norm_add_le (A B : Matrix m n ℝ) :
 
 /-- Sum of column `ℓ_∞` norms $\sum_j \|A_{\cdot j}\|_\infty$ (dual to `Matrix.maxColL1Norm`). -/
 noncomputable def colLInfL1Norm (A : Matrix m n ℝ) : ℝ := ∑ j : n, ‖WithLp.toLp ⊤ (A.col j)‖
+
 /-- Definitional expansion of `Matrix.colLInfL1Norm`. -/
 theorem colLInfL1Norm_def (A : Matrix m n ℝ) :
     A.colLInfL1Norm = ∑ j : n, ‖WithLp.toLp ⊤ (A.col j)‖ := rfl
 
 /-- Sum of row `ℓ_∞` norms $\sum_i \|A_{i \cdot}\|_\infty$ (dual to `Matrix.maxRowL1Norm`). -/
 noncomputable def rowLInfL1Norm (A : Matrix m n ℝ) : ℝ := ∑ i : m, ‖WithLp.toLp ⊤ (A i)‖
+
 /-- Definitional expansion of `Matrix.rowLInfL1Norm`. -/
 theorem rowLInfL1Norm_def (A : Matrix m n ℝ) :
     A.rowLInfL1Norm = ∑ i : m, ‖WithLp.toLp ⊤ (A i)‖ := rfl
 
 @[simp, grind =] theorem colLInfL1Norm_transpose (A : Matrix m n ℝ) :
     Aᵀ.colLInfL1Norm = A.rowLInfL1Norm := by simp [colLInfL1Norm_def, rowLInfL1Norm_def]; rfl
+
 @[simp, grind =] theorem rowLInfL1Norm_transpose (A : Matrix m n ℝ) :
     Aᵀ.rowLInfL1Norm = A.colLInfL1Norm := by simp [colLInfL1Norm_def, rowLInfL1Norm_def]; rfl
+
 @[simp] theorem colLInfL1Norm_nonneg (A : Matrix m n ℝ) : 0 ≤ A.colLInfL1Norm :=
   Finset.sum_nonneg fun _ _ ↦ norm_nonneg _
+
 @[simp] theorem rowLInfL1Norm_nonneg (A : Matrix m n ℝ) : 0 ≤ A.rowLInfL1Norm :=
   Finset.sum_nonneg fun _ _ ↦ norm_nonneg _
+
 @[simp, grind =] theorem colLInfL1Norm_zero : (0 : Matrix m n ℝ).colLInfL1Norm = 0 := by
   simp [colLInfL1Norm_def, show ∀ j : n, (0 : Matrix m n ℝ).col j = 0 from fun _ ↦ rfl]
+
 @[simp, grind =] theorem rowLInfL1Norm_zero : (0 : Matrix m n ℝ).rowLInfL1Norm = 0 := by
   simp [← colLInfL1Norm_transpose]
 
@@ -445,11 +467,14 @@ noncomputable def l2Normalize [Fintype n] (v : n → ℝ) : n → ℝ :=
 
 theorem l2Normalize_def [Fintype n] (v : n → ℝ) :
     l2Normalize v = (‖WithLp.toLp 2 v‖)⁻¹ • v := rfl
+
 @[simp, grind =] theorem l2Normalize_apply [Fintype n] (v : n → ℝ) (i : n) :
     l2Normalize v i = v i / ‖WithLp.toLp 2 v‖ := by
   rw [l2Normalize_def, Pi.smul_apply, smul_eq_mul, div_eq_inv_mul]
+
 @[simp, grind =] theorem l2Normalize_zero [Fintype n] : l2Normalize (0 : n → ℝ) = 0 := by
   simp [l2Normalize_def]
+
 @[simp, grind =] theorem l2Normalize_neg [Fintype n] (v : n → ℝ) :
     l2Normalize (-v) = -l2Normalize v := by
   rw [l2Normalize_def, l2Normalize_def, show WithLp.toLp 2 (-v) = -WithLp.toLp 2 v from rfl,
@@ -490,10 +515,13 @@ noncomputable def colL2Normalize [Fintype m] (A : Matrix m n ℝ) : Matrix m n �
 
 theorem colL2Normalize_def [Fintype m] (A : Matrix m n ℝ) :
     A.colL2Normalize = Matrix.of fun i j ↦ A i j / A.colL2Norm j := rfl
+
 @[simp, grind =] theorem colL2Normalize_apply [Fintype m] (A : Matrix m n ℝ) (i : m) (j : n) :
     A.colL2Normalize i j = A i j / A.colL2Norm j := rfl
+
 @[simp, grind =] theorem colL2Normalize_zero [Fintype m] :
     (0 : Matrix m n ℝ).colL2Normalize = 0 := by ext i j; simp
+
 @[simp, grind =] theorem colL2Normalize_neg [Fintype m] (A : Matrix m n ℝ) :
     (-A).colL2Normalize = -A.colL2Normalize := by ext i j; simp [neg_div]
 
@@ -558,14 +586,18 @@ noncomputable def rowL2Normalize [Fintype n] (A : Matrix m n ℝ) : Matrix m n �
 
 theorem rowL2Normalize_def [Fintype n] (A : Matrix m n ℝ) :
     A.rowL2Normalize = Matrix.of fun i j ↦ A i j / A.rowL2Norm i := rfl
+
 @[simp, grind =] theorem rowL2Normalize_apply [Fintype n] (A : Matrix m n ℝ) (i : m) (j : n) :
     A.rowL2Normalize i j = A i j / A.rowL2Norm i := rfl
+
 /-- `A.rowL2Normalize` equals `(Aᵀ.colL2Normalize)ᵀ`. -/
 theorem rowL2Normalize_eq_transpose_colL2Normalize [Fintype n] (A : Matrix m n ℝ) :
     A.rowL2Normalize = (Aᵀ.colL2Normalize)ᵀ := by
   ext i j; simp [rowL2Normalize_apply, colL2Normalize_apply]
+
 @[simp, grind =] theorem rowL2Normalize_zero [Fintype n] :
     (0 : Matrix m n ℝ).rowL2Normalize = 0 := by ext i j; simp
+
 @[simp, grind =] theorem rowL2Normalize_neg [Fintype n] (A : Matrix m n ℝ) :
     (-A).rowL2Normalize = -A.rowL2Normalize := by ext i j; simp [neg_div]
 
@@ -601,12 +633,17 @@ theorem frobeniusBilin_rowL2Normalize [Fintype m] [Fintype n] (A : Matrix m n �
 
 /-- Entrywise sign matrix $(\mathrm{sign}(A_{ij}))$ via `Real.sign` (`0 ↦ 0`). -/
 noncomputable def entrySign (A : Matrix m n ℝ) : Matrix m n ℝ := A.map Real.sign
+
 theorem entrySign_def (A : Matrix m n ℝ) : A.entrySign = A.map Real.sign := rfl
+
 @[simp, grind =] theorem entrySign_apply (A : Matrix m n ℝ) (i : m) (j : n) :
     A.entrySign i j = Real.sign (A i j) := rfl
+
 @[simp, grind =] theorem entrySign_zero : (0 : Matrix m n ℝ).entrySign = 0 := by ext i j; simp
+
 @[simp, grind =] theorem entrySign_neg (A : Matrix m n ℝ) : (-A).entrySign = -A.entrySign := by
   ext i j; simp [Real.sign_neg]
+
 @[simp, grind =] theorem entrySign_transpose (A : Matrix m n ℝ) : Aᵀ.entrySign = A.entrySignᵀ := by
   ext i j; simp
 
@@ -644,9 +681,12 @@ theorem colSignMax_def [Fintype m] (A : Matrix m n ℝ) :
 
 /-- Rowwise $\ell_\infty$-argmax sign selector `((Aᵀ).colSignMax)ᵀ`. -/
 noncomputable def rowSignMax [Fintype n] (A : Matrix m n ℝ) : Matrix m n ℝ := (Aᵀ.colSignMax)ᵀ
+
 theorem rowSignMax_def [Fintype n] (A : Matrix m n ℝ) : A.rowSignMax = (Aᵀ.colSignMax)ᵀ := rfl
+
 @[simp, grind =] theorem colSignMax_transpose [Fintype m] (A : Matrix m n ℝ) :
     Aᵀ.rowSignMax = A.colSignMaxᵀ := by rw [rowSignMax_def, transpose_transpose]
+
 @[simp, grind =] theorem rowSignMax_transpose [Fintype n] (A : Matrix m n ℝ) :
     Aᵀ.colSignMax = A.rowSignMaxᵀ := by rw [rowSignMax_def, transpose_transpose]
 

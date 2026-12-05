@@ -328,25 +328,30 @@ section VerticalCircularSpirals
 private def signDir (z : ℝ) : ℝ := if 0 ≤ z then 1 else -1
 
 private lemma signDir_sq (z : ℝ) : signDir z ^ 2 = 1 := by unfold signDir; split_ifs <;> norm_num
+
 private lemma signDir_mul_abs (z : ℝ) : signDir z * |z| = z := by
   unfold signDir; split_ifs with hz
   · rw [one_mul, abs_of_nonneg hz]
   · rw [abs_of_neg (lt_of_not_ge hz)]; ring
+
 private lemma cos_add_signDir_two_pi (z θ : ℝ) :
     Real.cos (θ + signDir z * (2 * Real.pi)) = Real.cos θ := by
   unfold signDir; split_ifs
   · simp [Real.cos_add_two_pi]
   · rw [show θ + -1 * (2 * Real.pi) = θ - 2 * Real.pi by ring, Real.cos_sub_two_pi]
+
 private lemma sin_add_signDir_two_pi (z θ : ℝ) :
     Real.sin (θ + signDir z * (2 * Real.pi)) = Real.sin θ := by
   unfold signDir; split_ifs
   · simp [Real.sin_add_two_pi]
   · rw [show θ + -1 * (2 * Real.pi) = θ - 2 * Real.pi by ring, Real.sin_sub_two_pi]
+
 private lemma cos_add_signDir_pi (z θ : ℝ) :
     Real.cos (θ + signDir z * Real.pi) = -Real.cos θ := by
   unfold signDir; split_ifs
   · simp [Real.cos_add_pi]
   · rw [show θ + -1 * Real.pi = θ - Real.pi by ring, Real.cos_sub_pi]
+
 private lemma sin_add_signDir_pi (z θ : ℝ) :
     Real.sin (θ + signDir z * Real.pi) = -Real.sin θ := by
   unfold signDir; split_ifs
@@ -381,11 +386,13 @@ lemma verticalSpiralFromOne_def (z θ t : ℝ) :
     (verticalSpiralFromOne z θ t).x =
       √(|z| / Real.pi) * (Real.cos (2 * Real.pi * (if 0 ≤ z then (1 : ℝ) else -1) * t + θ) -
         Real.cos θ) := by simp [verticalSpiralFromOne]
+
 /-- Second coordinate of `Nil.verticalSpiralFromOne`. -/
 @[simp, grind =] lemma y_verticalSpiralFromOne (z θ t : ℝ) :
     (verticalSpiralFromOne z θ t).y =
       √(|z| / Real.pi) * (Real.sin (2 * Real.pi * (if 0 ≤ z then (1 : ℝ) else -1) * t + θ) -
         Real.sin θ) := by simp [verticalSpiralFromOne]
+
 /-- Third coordinate of `Nil.verticalSpiralFromOne`. -/
 @[simp, grind =] lemma z_verticalSpiralFromOne (z θ t : ℝ) :
     (verticalSpiralFromOne z θ t).z =
@@ -395,12 +402,15 @@ lemma verticalSpiralFromOne_def (z θ t : ℝ) :
             Real.sin (2 * θ)) / 4 -
           Real.cos θ * (Real.sin (2 * Real.pi * (if 0 ≤ z then (1 : ℝ) else -1) * t + θ) -
             Real.sin θ)) := by simp [verticalSpiralFromOne]
+
 /-- For `z = 0`, `Nil.verticalSpiralFromOne 0 θ` is the constant curve at `1`. -/
 @[simp] lemma verticalSpiralFromOne_zero_param (θ t : ℝ) : verticalSpiralFromOne 0 θ t = 1 := by
   ext <;> simp
+
 /-- `Nil.verticalSpiralFromOne z θ` starts at `1` at `t = 0`. -/
 @[simp] lemma verticalSpiralFromOne_apply_zero (z θ : ℝ) : verticalSpiralFromOne z θ 0 = 1 := by
   ext <;> simp
+
 /-- `Nil.verticalSpiralFromOne z θ` arrives at `mk 0 0 z` at `t = 1`. -/
 @[simp] lemma verticalSpiralFromOne_apply_one (z θ : ℝ) :
     verticalSpiralFromOne z θ 1 = mk 0 0 z := by
@@ -427,18 +437,21 @@ lemma verticalSpiralFromOne_def (z θ t : ℝ) :
     have hpi : Real.pi ≠ 0 := Real.pi_pos.ne'
     calc |z| / Real.pi * (Real.pi * signDir z) = signDir z * |z| := by field_simp
       _ = z := signDir_mul_abs z
+
 /-- First coordinate of `Nil.verticalSpiralFromOne z θ` at `t = 1 / 2`. -/
 lemma x_verticalSpiralFromOne_half (z θ : ℝ) :
     (verticalSpiralFromOne z θ (1 / 2)).x = -2 * √(|z| / Real.pi) * Real.cos θ := by
   change √(|z| / Real.pi) * (Real.cos (2 * Real.pi * signDir z * (1 / 2) + θ) - Real.cos θ) = _
   rw [show 2 * Real.pi * signDir z * (1 / 2) + θ = θ + signDir z * Real.pi by ring,
     cos_add_signDir_pi]; ring
+
 /-- Second coordinate of `Nil.verticalSpiralFromOne z θ` at `t = 1 / 2`. -/
 lemma y_verticalSpiralFromOne_half (z θ : ℝ) :
     (verticalSpiralFromOne z θ (1 / 2)).y = -2 * √(|z| / Real.pi) * Real.sin θ := by
   change √(|z| / Real.pi) * (Real.sin (2 * Real.pi * signDir z * (1 / 2) + θ) - Real.sin θ) = _
   rw [show 2 * Real.pi * signDir z * (1 / 2) + θ = θ + signDir z * Real.pi by ring,
     sin_add_signDir_pi]; ring
+
 /-- Third coordinate of `Nil.verticalSpiralFromOne z θ` at `t = 1 / 2`. -/
 lemma z_verticalSpiralFromOne_half (z θ : ℝ) :
     (verticalSpiralFromOne z θ (1 / 2)).z =
@@ -628,38 +641,47 @@ section VerticalGeodesicsAndNonUniqueness
 `toSubRiemannian (mk x₀ y₀ z₁)` to `toSubRiemannian (mk x₀ y₀ z₂)` with initial angle `θ : ℝ`. -/
 def verticalSpiral (x₀ y₀ z₁ z₂ θ t : ℝ) : WithSubRiemannianMetric :=
   toSubRiemannian (mk x₀ y₀ z₁ * verticalSpiralFromOne (z₂ - z₁) θ t)
+
 /-- Definitional unfolding of `TauCeti.Nil.verticalSpiral`. -/
 lemma verticalSpiral_def (x₀ y₀ z₁ z₂ θ t : ℝ) :
     verticalSpiral x₀ y₀ z₁ z₂ θ t =
       toSubRiemannian (mk x₀ y₀ z₁ * verticalSpiralFromOne (z₂ - z₁) θ t) := rfl
+
 /-- First coordinate of `ofSubRiemannian (verticalSpiral x₀ y₀ z₁ z₂ θ t)`. -/
 @[simp, grind =] lemma x_ofSubRiemannian_verticalSpiral (x₀ y₀ z₁ z₂ θ t : ℝ) :
     (ofSubRiemannian (verticalSpiral x₀ y₀ z₁ z₂ θ t)).x =
       x₀ + (verticalSpiralFromOne (z₂ - z₁) θ t).x := by simp [verticalSpiral]
+
 /-- Second coordinate of `ofSubRiemannian (verticalSpiral x₀ y₀ z₁ z₂ θ t)`. -/
 @[simp, grind =] lemma y_ofSubRiemannian_verticalSpiral (x₀ y₀ z₁ z₂ θ t : ℝ) :
     (ofSubRiemannian (verticalSpiral x₀ y₀ z₁ z₂ θ t)).y =
       y₀ + (verticalSpiralFromOne (z₂ - z₁) θ t).y := by simp [verticalSpiral]
+
 /-- Third coordinate of `ofSubRiemannian (verticalSpiral x₀ y₀ z₁ z₂ θ t)`. -/
 @[simp, grind =] lemma z_ofSubRiemannian_verticalSpiral (x₀ y₀ z₁ z₂ θ t : ℝ) :
     (ofSubRiemannian (verticalSpiral x₀ y₀ z₁ z₂ θ t)).z =
       z₁ + (verticalSpiralFromOne (z₂ - z₁) θ t).z +
         x₀ * (verticalSpiralFromOne (z₂ - z₁) θ t).y := by simp [verticalSpiral]
+
 /-- Initial endpoint of `Nil.verticalSpiral` at `t = 0`. -/
 @[simp] lemma verticalSpiral_apply_zero (x₀ y₀ z₁ z₂ θ : ℝ) :
     verticalSpiral x₀ y₀ z₁ z₂ θ 0 = toSubRiemannian (mk x₀ y₀ z₁) := by simp [verticalSpiral]
+
 /-- Terminal endpoint of `Nil.verticalSpiral` at `t = 1`. -/
 @[simp] lemma verticalSpiral_apply_one (x₀ y₀ z₁ z₂ θ : ℝ) :
     verticalSpiral x₀ y₀ z₁ z₂ θ 1 = toSubRiemannian (mk x₀ y₀ z₂) := by
   rw [verticalSpiral, verticalSpiralFromOne_apply_one]; congr 1; ext <;> simp
+
 /-- When `z₁ = z₂`, `Nil.verticalSpiral` collapses to the constant curve at `mk x₀ y₀ z`. -/
 lemma verticalSpiral_eq_const_of_eq (x₀ y₀ z θ t : ℝ) :
     verticalSpiral x₀ y₀ z z θ t = toSubRiemannian (mk x₀ y₀ z) := by simp [verticalSpiral]
+
 /-- First coordinate of the midpoint `verticalSpiral x₀ y₀ z₁ z₂ θ (1 / 2)`. -/
 lemma x_ofSubRiemannian_verticalSpiral_half (x₀ y₀ z₁ z₂ θ : ℝ) :
     (ofSubRiemannian (verticalSpiral x₀ y₀ z₁ z₂ θ (1 / 2))).x =
       x₀ - 2 * √(|z₂ - z₁| / Real.pi) * Real.cos θ := by
   rw [x_ofSubRiemannian_verticalSpiral, x_verticalSpiralFromOne_half]; ring
+
 /-- Second coordinate of the midpoint `verticalSpiral x₀ y₀ z₁ z₂ θ (1 / 2)`. -/
 lemma y_ofSubRiemannian_verticalSpiral_half (x₀ y₀ z₁ z₂ θ : ℝ) :
     (ofSubRiemannian (verticalSpiral x₀ y₀ z₁ z₂ θ (1 / 2))).y =

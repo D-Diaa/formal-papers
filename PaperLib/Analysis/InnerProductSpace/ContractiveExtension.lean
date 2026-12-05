@@ -212,6 +212,7 @@ theorem piSingleCLM_def [DecidableEq κ] (j : κ) :
     piSingleCLM (𝕜 := 𝕜) (E := E) j =
       (PiLp.continuousLinearEquiv 2 𝕜 (fun _ : κ ↦ E)).symm.toContinuousLinearMap ∘L
         ContinuousLinearMap.single 𝕜 (fun _ : κ ↦ E) j := rfl
+
 @[simp, grind =] theorem piSingleCLM_apply [DecidableEq κ] (j : κ) (x : E) :
     piSingleCLM (𝕜 := 𝕜) j x = PiLp.single 2 j x := rfl
 
@@ -225,10 +226,13 @@ def piColOp (A : κ → (E →L[𝕜] F)) : E →L[𝕜] PiLp 2 (fun _ : κ ↦ 
 theorem piColOp_def (A : κ → (E →L[𝕜] F)) :
     piColOp A = (PiLp.continuousLinearEquiv 2 𝕜 (fun _ : κ ↦ F)).symm.toContinuousLinearMap ∘L
       ContinuousLinearMap.pi A := rfl
+
 @[simp, grind =] theorem piColOp_apply (A : κ → (E →L[𝕜] F)) (x : E) (i : κ) :
     piColOp A x i = A i x := rfl
+
 @[simp, grind =] theorem proj_comp_piColOp (A : κ → (E →L[𝕜] F)) (i : κ) :
     PiLp.proj 2 (fun _ : κ ↦ F) i ∘L piColOp A = A i := by ext x; rfl
+
 @[simp] theorem piColOp_proj_comp (T : E →L[𝕜] PiLp 2 (fun _ : κ ↦ F)) :
     piColOp (fun i ↦ PiLp.proj 2 (fun _ : κ ↦ F) i ∘L T) = T := by ext x i; rfl
 
@@ -240,9 +244,11 @@ def piRowOp [Fintype κ] (A : κ → (E →L[𝕜] F)) : PiLp 2 (fun _ : κ ↦ 
 /-- Definitional unfolding of `ContinuousLinearMap.piRowOp`. -/
 theorem piRowOp_def [Fintype κ] (A : κ → (E →L[𝕜] F)) :
     piRowOp A = ∑ j : κ, A j ∘L PiLp.proj 2 (fun _ : κ ↦ E) j := rfl
+
 @[simp, grind =] theorem piRowOp_apply [Fintype κ]
     (A : κ → (E →L[𝕜] F)) (x : PiLp 2 (fun _ : κ ↦ E)) :
     piRowOp A x = ∑ j : κ, A j (x j) := by simp [piRowOp]
+
 @[grind =] theorem piRowOp_single [Fintype κ] [DecidableEq κ]
     (A : κ → (E →L[𝕜] F)) (j : κ) (x : E) :
     piRowOp A (PiLp.single 2 j x) = A j x := by
@@ -260,9 +266,11 @@ def piBlockOp [Fintype κ] (A : ι → κ → (E →L[𝕜] F)) :
 /-- Definitional unfolding of `ContinuousLinearMap.piBlockOp`. -/
 theorem piBlockOp_def [Fintype κ] (A : ι → κ → (E →L[𝕜] F)) :
     piBlockOp A = piColOp fun i ↦ piRowOp (A i) := rfl
+
 @[simp, grind =] theorem piBlockOp_apply [Fintype κ]
     (A : ι → κ → (E →L[𝕜] F)) (x : PiLp 2 (fun _ : κ ↦ E)) (i : ι) :
     piBlockOp A x i = ∑ j : κ, A i j (x j) := by simp [piBlockOp]
+
 @[grind =] theorem piBlockOp_single [Fintype κ] [DecidableEq κ]
     (A : ι → κ → (E →L[𝕜] F)) (j : κ) (x : E) (i : ι) :
     piBlockOp A (PiLp.single 2 j x) i = A i j x := by
@@ -282,9 +290,11 @@ def piBlockEntry [DecidableEq κ]
 theorem piBlockEntry_def [DecidableEq κ]
     (T : PiLp 2 (fun _ : κ ↦ E) →L[𝕜] PiLp 2 (fun _ : ι ↦ F)) (i : ι) (j : κ) :
     piBlockEntry T i j = PiLp.proj 2 (fun _ : ι ↦ F) i ∘L T ∘L piSingleCLM (𝕜 := 𝕜) j := rfl
+
 @[simp, grind =] theorem piBlockEntry_apply [DecidableEq κ]
     (T : PiLp 2 (fun _ : κ ↦ E) →L[𝕜] PiLp 2 (fun _ : ι ↦ F)) (i : ι) (j : κ) (x : E) :
     piBlockEntry T i j x = T (PiLp.single 2 j x) i := rfl
+
 @[simp, grind =] theorem piBlockEntry_piBlockOp [Fintype κ] [DecidableEq κ]
     (A : ι → κ → (E →L[𝕜] F)) (i : ι) (j : κ) :
     piBlockEntry (piBlockOp A) i j = A i j := by

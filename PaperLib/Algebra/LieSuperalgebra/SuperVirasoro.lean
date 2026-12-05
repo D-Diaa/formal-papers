@@ -71,39 +71,60 @@ inductive Sector | ramond | neveuSchwarz deriving DecidableEq, Repr, Inhabited
 namespace Sector
 /-- Rational mode shift: `0` for Ramond and `1 / 2` for Neveu-Schwarz. -/
 def shift : Sector → ℚ | ramond => 0 | neveuSchwarz => 1 / 2
+
 theorem shift_def (s : Sector) :
     s.shift = match s with | ramond => 0 | neveuSchwarz => 1 / 2 := by rfl
+
 @[simp, grind =] theorem shift_ramond : ramond.shift = 0 := by rfl
+
 @[simp, grind =] theorem shift_neveuSchwarz : neveuSchwarz.shift = 1 / 2 := by rfl
+
 /-- Twice the rational mode shift: `0` for Ramond and `1` for Neveu-Schwarz. -/
 def twiceShift : Sector → ℤ | ramond => 0 | neveuSchwarz => 1
+
 theorem twiceShift_def (s : Sector) :
     s.twiceShift = match s with | ramond => 0 | neveuSchwarz => 1 := by rfl
+
 @[simp, grind =] theorem twiceShift_ramond : ramond.twiceShift = 0 := by rfl
+
 @[simp, grind =] theorem twiceShift_neveuSchwarz : neveuSchwarz.twiceShift = 1 := by rfl
+
 /-- Rational fermionic mode index `i + s.shift` attached to `i : ℤ`. -/
 def oddIndex (s : Sector) (i : ℤ) : ℚ := (i : ℚ) + s.shift
+
 theorem oddIndex_def (s : Sector) (i : ℤ) : s.oddIndex i = (i : ℚ) + s.shift := by rfl
+
 @[simp, grind =] theorem oddIndex_ramond (i : ℤ) : ramond.oddIndex i = i := by
   rw [oddIndex_def, shift_ramond, add_zero]
+
 @[simp, grind =] theorem oddIndex_neveuSchwarz (i : ℤ) :
     neveuSchwarz.oddIndex i = (i : ℚ) + 1 / 2 := by rw [oddIndex_def, shift_neveuSchwarz]
+
 /-- Integer index `-i - s.twiceShift` opposite to `i : ℤ`. -/
 def negOddIndex (s : Sector) (i : ℤ) : ℤ := -i - s.twiceShift
+
 theorem negOddIndex_def (s : Sector) (i : ℤ) : s.negOddIndex i = -i - s.twiceShift := by rfl
+
 @[simp, grind =] theorem negOddIndex_ramond (i : ℤ) : negOddIndex ramond i = -i := by
   rw [negOddIndex_def, twiceShift_ramond, sub_zero]
+
 @[simp, grind =] theorem negOddIndex_neveuSchwarz (i : ℤ) :
     negOddIndex neveuSchwarz i = -i - 1 := by rw [negOddIndex_def, twiceShift_neveuSchwarz]
+
 theorem twiceShift_cast (s : Sector) : (s.twiceShift : ℚ) = 2 * s.shift := by cases s <;> norm_num
+
 @[simp, grind =] theorem oddIndex_add (s : Sector) (m i : ℤ) :
     s.oddIndex (m + i) = (m : ℚ) + s.oddIndex i := by simp [oddIndex_def]; ring
+
 theorem oddIndex_add_oddIndex (s : Sector) (i j : ℤ) :
     s.oddIndex i + s.oddIndex j = (i + j + s.twiceShift : ℤ) := by cases s <;> norm_num; ring
+
 @[simp, grind =] theorem oddIndex_negOddIndex (s : Sector) (i : ℤ) :
     s.oddIndex (s.negOddIndex i) = -s.oddIndex i := by cases s <;> simp; ring
+
 @[simp, grind =] theorem negOddIndex_negOddIndex (s : Sector) (i : ℤ) :
     s.negOddIndex (s.negOddIndex i) = i := by rw [negOddIndex_def, negOddIndex_def]; omega
+
 theorem add_add_twiceShift_eq_zero_iff (s : Sector) (i j : ℤ) :
     i + j + s.twiceShift = 0 ↔ j = s.negOddIndex i := by rw [negOddIndex_def]; omega
 end Sector
@@ -122,23 +143,32 @@ section LinearStructure
 variable {K : Type*} [CommRing K] {s : Sector}
 /-- Componentwise additive commutative group and `K`-module operations on `SuperVirasoro K s`. -/
 noncomputable instance instZero : Zero (SuperVirasoro K s) := ⟨⟨0, 0⟩⟩
+
 noncomputable instance instAdd : Add (SuperVirasoro K s) :=
   ⟨fun x y ↦ ⟨x.even + y.even, x.odd + y.odd⟩⟩
+
 noncomputable instance instNeg : Neg (SuperVirasoro K s) := ⟨fun x ↦ ⟨-x.even, -x.odd⟩⟩
+
 noncomputable instance instSub : Sub (SuperVirasoro K s) :=
   ⟨fun x y ↦ ⟨x.even - y.even, x.odd - y.odd⟩⟩
+
 noncomputable instance instNSMul : SMul ℕ (SuperVirasoro K s) :=
   ⟨fun n x ↦ ⟨n • x.even, n • x.odd⟩⟩
+
 noncomputable instance instZSMul : SMul ℤ (SuperVirasoro K s) :=
   ⟨fun z x ↦ ⟨z • x.even, z • x.odd⟩⟩
+
 noncomputable instance instSMul : SMul K (SuperVirasoro K s) :=
   ⟨fun r x ↦ ⟨r • x.even, r • x.odd⟩⟩
+
 noncomputable instance instInhabited : Inhabited (SuperVirasoro K s) := ⟨0⟩
+
 /-- Componentwise additive commutative group structure on `SuperVirasoro K s`. -/
 noncomputable instance instAddCommGroup : AddCommGroup (SuperVirasoro K s) :=
   Function.Injective.addCommGroup (fun x : SuperVirasoro K s ↦ (x.even, x.odd))
     (fun _ _ h ↦ SuperVirasoro.ext (congrArg Prod.fst h) (congrArg Prod.snd h))
     rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 /-- Componentwise `K`-module structure on `SuperVirasoro K s`. -/
 noncomputable instance instModule : Module K (SuperVirasoro K s) :=
   Function.Injective.module K
@@ -148,61 +178,93 @@ noncomputable instance instModule : Module K (SuperVirasoro K s) :=
 section Accessors
 variable (x y : SuperVirasoro K s) (r : K) (z : ℤ)
 @[simp, grind =] theorem zero_even : (0 : SuperVirasoro K s).even = 0 := by rfl
+
 @[simp, grind =] theorem zero_odd : (0 : SuperVirasoro K s).odd = 0 := by rfl
+
 @[simp, grind =] theorem add_even : (x + y).even = x.even + y.even := by rfl
+
 @[simp, grind =] theorem add_odd : (x + y).odd = x.odd + y.odd := by rfl
+
 @[simp, grind =] theorem neg_even : (-x).even = -x.even := by rfl
+
 @[simp, grind =] theorem neg_odd : (-x).odd = -x.odd := by rfl
+
 @[simp, grind =] theorem sub_even : (x - y).even = x.even - y.even := by rfl
+
 @[simp, grind =] theorem sub_odd : (x - y).odd = x.odd - y.odd := by rfl
+
 @[simp, grind =] theorem smul_even : (r • x).even = r • x.even := by rfl
+
 @[simp, grind =] theorem smul_odd : (r • x).odd = r • x.odd := by rfl
+
 @[simp, grind =] theorem zsmul_even : (z • x).even = z • x.even := by rfl
+
 @[simp, grind =] theorem zsmul_odd : (z • x).odd = z • x.odd := by rfl
 end Accessors
 
 variable (K s)
 /-- The `m`-th bosonic Virasoro generator `L_m` (`m ∈ ℤ`) of `SuperVirasoro K s`. -/
 noncomputable def L (m : ℤ) : SuperVirasoro K s := ⟨Virasoro.L K m, 0⟩
+
 theorem L_def (m : ℤ) : L K s m = ⟨Virasoro.L K m, 0⟩ := by rfl
+
 @[simp, grind =] theorem L_even (m : ℤ) : (L K s m).even = Virasoro.L K m := by rfl
+
 @[simp, grind =] theorem L_odd (m : ℤ) : (L K s m).odd = 0 := by rfl
+
 /-- The canonical central generator `C` of `SuperVirasoro K s`. -/
 def C : SuperVirasoro K s := ⟨Virasoro.c K, 0⟩
+
 theorem C_def : C K s = ⟨Virasoro.c K, 0⟩ := by rfl
+
 @[simp, grind =] theorem C_even : (C K s).even = Virasoro.c K := by rfl
+
 @[simp, grind =] theorem C_odd : (C K s).odd = 0 := by rfl
+
 /-- The `i`-th fermionic generator `G_{i + s.shift}` (`i ∈ ℤ`) of `SuperVirasoro K s`. -/
 noncomputable def G (i : ℤ) : SuperVirasoro K s := ⟨0, Finsupp.single i 1⟩
+
 theorem G_def (i : ℤ) : G K s i = ⟨0, Finsupp.single i 1⟩ := by rfl
+
 @[simp, grind =] theorem G_even (i : ℤ) : (G K s i).even = 0 := by rfl
+
 @[simp, grind =] theorem G_odd (i : ℤ) : (G K s i).odd = Finsupp.single i 1 := by rfl
+
 /-- `SuperVirasoro K s` is nontrivial whenever `K` is nontrivial. -/
 instance instNontrivial [Nontrivial K] : Nontrivial (SuperVirasoro K s) :=
   ⟨⟨C K s, 0, fun h ↦ one_ne_zero (α := K) <| by
     simpa [C_even, zero_even] using congrArg (fun x : SuperVirasoro K s ↦ x.even.central) h⟩⟩
+
 theorem L_ne_zero [Nontrivial K] (m : ℤ) : L K s m ≠ 0 := fun h ↦ by
   simpa using congrArg (fun x : SuperVirasoro K s ↦ x.even.mode m) h
+
 theorem C_ne_zero [Nontrivial K] : C K s ≠ 0 := fun h ↦ by
   simpa using congrArg (fun x : SuperVirasoro K s ↦ x.even.central) h
+
 theorem G_ne_zero [Nontrivial K] (i : ℤ) : G K s i ≠ 0 := fun h ↦ by
   simpa using congrArg (fun x : SuperVirasoro K s ↦ x.odd i) h
 variable {K s}
 
 /-- Coefficient of the bosonic generator `L K s m` in `x : SuperVirasoro K s`. -/
 def evenCoeff (x : SuperVirasoro K s) (m : ℤ) : K := -x.even.mode m
+
 theorem evenCoeff_def (x : SuperVirasoro K s) (m : ℤ) : evenCoeff x m = -x.even.mode m := by rfl
 section EvenCoeff
 variable (x y : SuperVirasoro K s) (r : K) (m n i : ℤ)
 @[simp, grind =] theorem evenCoeff_zero :
     evenCoeff (0 : SuperVirasoro K s) m = 0 := by simp [evenCoeff_def]
+
 @[simp, grind =] theorem evenCoeff_add :
     evenCoeff (x + y) m = evenCoeff x m + evenCoeff y m := by simp [evenCoeff_def]; abel
+
 @[simp, grind =] theorem evenCoeff_smul :
     evenCoeff (r • x) m = r * evenCoeff x m := by simp [evenCoeff_def]
+
 @[simp, grind =] theorem evenCoeff_L : evenCoeff (L K s m) n = if n = m then 1 else 0 := by
   simp [evenCoeff_def, Finsupp.single_apply, eq_comm]
+
 @[simp, grind =] theorem evenCoeff_C : evenCoeff (C K s) n = 0 := by simp [evenCoeff_def]
+
 @[simp, grind =] theorem evenCoeff_G : evenCoeff (G K s i) n = 0 := by simp [evenCoeff_def]
 end EvenCoeff
 
@@ -211,31 +273,42 @@ variable (K s)
 def toProdLinearEquiv : SuperVirasoro K s ≃ₗ[K] (Virasoro K × (ℤ →₀ K)) where
   toFun x := (x.even, x.odd); invFun p := ⟨p.1, p.2⟩
   left_inv _ := rfl; right_inv _ := rfl; map_add' _ _ := rfl; map_smul' _ _ := rfl
+
 @[simp, grind =] theorem toProdLinearEquiv_apply (x : SuperVirasoro K s) :
     toProdLinearEquiv K s x = (x.even, x.odd) := by rfl
+
 @[simp, grind =] theorem toProdLinearEquiv_symm_apply (p : Virasoro K × (ℤ →₀ K)) :
     (toProdLinearEquiv K s).symm p = ⟨p.1, p.2⟩ := by rfl
+
 private noncomputable def virasoroNegEquiv : Virasoro K ≃ₗ[K] Virasoro K where
   toFun v := ⟨-v.mode, v.central⟩; invFun v := ⟨-v.mode, v.central⟩
   left_inv _ := Virasoro.ext (neg_neg _) rfl; right_inv _ := Virasoro.ext (neg_neg _) rfl
   map_add' _ _ := Virasoro.ext (by simp; abel) rfl; map_smul' _ _ := Virasoro.ext (by simp) rfl
+
 /-- Canonical `K`-basis of `SuperVirasoro K s` indexed by `Option ℤ ⊕ ℤ`. -/
 noncomputable def basis : Module.Basis (Option ℤ ⊕ ℤ) K (SuperVirasoro K s) :=
   (((Virasoro.basis K).map (virasoroNegEquiv K)).prod
     (Finsupp.basisSingleOne (R := K) (ι := ℤ))).map (toProdLinearEquiv K s).symm
+
 @[simp, grind =] theorem basis_inl_some (m : ℤ) : basis K s (Sum.inl (some m)) = L K s m := by
   simp [basis, virasoroNegEquiv, SuperVirasoro.ext_iff, Virasoro.ext_iff]
+
 @[simp, grind =] theorem basis_inl_none : basis K s (Sum.inl none) = C K s := by
   simp [basis, virasoroNegEquiv, SuperVirasoro.ext_iff, Virasoro.ext_iff]
+
 @[simp, grind =] theorem basis_inr (i : ℤ) : basis K s (Sum.inr i) = G K s i := by
   simp [basis, G_def]
+
 @[simp, grind =] theorem basis_repr_inl_some (x : SuperVirasoro K s) (m : ℤ) :
     (basis K s).repr x (Sum.inl (some m)) = evenCoeff x m := by
   simp [basis, virasoroNegEquiv, evenCoeff_def]
+
 @[simp, grind =] theorem basis_repr_inl_none (x : SuperVirasoro K s) :
     (basis K s).repr x (Sum.inl none) = x.even.central := by simp [basis, virasoroNegEquiv]
+
 @[simp, grind =] theorem basis_repr_inr (x : SuperVirasoro K s) (i : ℤ) :
     (basis K s).repr x (Sum.inr i) = x.odd i := by simp [basis]
+
 /-- `SuperVirasoro K s` is a free `K`-module. -/
 instance instModuleFree : Module.Free K (SuperVirasoro K s) := Module.Free.of_basis (basis K s)
 variable {K s}
@@ -257,6 +330,7 @@ theorem eq_sum (x : SuperVirasoro K s) :
       Finset.sum_eq_zero (s := (-x.even.mode).support) (fun _ _ ↦ by simp), smul_odd, C_odd,
       smul_zero, add_zero, zero_add]
     simpa [Finsupp.sum, Finsupp.smul_single] using (Finsupp.sum_single x.odd).symm
+
 /-- Two `K`-linear maps out of `SuperVirasoro K s` coincide if they agree on generators. -/
 theorem linearMap_ext {M : Type*} [AddCommMonoid M] [Module K M]
     {f g : SuperVirasoro K s →ₗ[K] M} (hL : ∀ m : ℤ, f (L K s m) = g (L K s m))
@@ -270,8 +344,10 @@ variable (K : Type*) [CommRing K] (s : Sector)
 /-- The canonical `ZMod 2`-grading on `SuperVirasoro K s`. -/
 noncomputable def grading : ZMod 2 → Submodule K (SuperVirasoro K s) :=
   comapGrading (prodGrading K (Virasoro K) (ℤ →₀ K)) (toProdLinearEquiv K s)
+
 theorem grading_def (i : ZMod 2) : grading K s i =
     comapGrading (prodGrading K (Virasoro K) (ℤ →₀ K)) (toProdLinearEquiv K s) i := by rfl
+
 /-- Internal direct-sum decomposition of `SuperVirasoro K s`. -/
 noncomputable instance instDecompositionGrading : DirectSum.Decomposition (grading K s) :=
   (funext (grading_def K s)).symm ▸
@@ -280,17 +356,23 @@ variable {K s}
 @[simp, grind =] theorem mem_grading_zero_iff {x : SuperVirasoro K s} :
     x ∈ grading K s 0 ↔ x.odd = 0 := by
   rw [grading_def, mem_comapGrading_iff, mem_prodGrading_zero_iff]; rfl
+
 @[simp, grind =] theorem mem_grading_one_iff {x : SuperVirasoro K s} :
     x ∈ grading K s 1 ↔ x.even = 0 := by
   rw [grading_def, mem_comapGrading_iff, mem_prodGrading_one_iff]; rfl
+
 theorem L_mem_grading_zero (m : ℤ) : L K s m ∈ grading K s 0 := by simp
+
 theorem C_mem_grading_zero : C K s ∈ grading K s 0 := by simp
+
 theorem G_mem_grading_one (i : ℤ) : G K s i ∈ grading K s 1 := by simp
+
 private lemma eq_zero_of_grading_zero {M : Type*} [AddCommGroup M] [Module K M]
     {f : SuperVirasoro K s →ₗ[K] M} {x : SuperVirasoro K s} (hx : x ∈ grading K s 0)
     (hL : ∀ m, f (L K s m) = 0) (hC : f (C K s) = 0) : f x = 0 := by
   rw [eq_sum x, mem_grading_zero_iff.mp hx, Finsupp.sum_zero_index, add_zero, Finsupp.sum]
   simp [map_add, map_smul, map_sum, hL, hC]
+
 private lemma eq_zero_of_grading_one {M : Type*} [AddCommGroup M] [Module K M]
     {f : SuperVirasoro K s →ₗ[K] M} {x : SuperVirasoro K s} (hx : x ∈ grading K s 1)
     (hG : ∀ i, f (G K s i) = 0) : f x = 0 := by
@@ -301,18 +383,24 @@ end Grading
 
 /-- The rational odd-odd central-extension 2-cocycle scalar `((s.oddIndex i)^2 - 1/4) / 3`. -/
 def oddCentralCoeff (s : Sector) (i : ℤ) : ℚ := ((s.oddIndex i) ^ 2 - 1 / 4) / 3
+
 theorem oddCentralCoeff_def (s : Sector) (i : ℤ) :
     oddCentralCoeff s i = ((s.oddIndex i) ^ 2 - 1 / 4) / 3 := by rfl
+
 @[simp, grind =] theorem oddCentralCoeff_ramond_zero :
     oddCentralCoeff Sector.ramond 0 = -(1 / 12) := by rw [oddCentralCoeff_def]; norm_num
+
 @[simp, grind =] theorem oddCentralCoeff_neveuSchwarz_zero :
     oddCentralCoeff Sector.neveuSchwarz 0 = 0 := by rw [oddCentralCoeff_def]; norm_num
+
 @[simp, grind =] theorem oddCentralCoeff_neveuSchwarz_neg_one :
     oddCentralCoeff Sector.neveuSchwarz (-1) = 0 := by rw [oddCentralCoeff_def]; norm_num
+
 /-- Symmetry of `oddCentralCoeff` under `negOddIndex`. -/
 theorem oddCentralCoeff_negOddIndex (s : Sector) (i : ℤ) :
     oddCentralCoeff s (s.negOddIndex i) = oddCentralCoeff s i := by
   rw [oddCentralCoeff_def, oddCentralCoeff_def, Sector.oddIndex_negOddIndex]; ring
+
 /-- Cross-Jacobi cocycle identity linking `oddCentralCoeff` and `Virasoro.centralCoeff`. -/
 theorem oddCentralCoeff_jacobi (s : Sector) {m i j : ℤ} (h : m + i + j + s.twiceShift = 0) :
     ((m : ℚ) / 2 - s.oddIndex i) * oddCentralCoeff s (m + i) +
@@ -320,14 +408,17 @@ theorem oddCentralCoeff_jacobi (s : Sector) {m i j : ℤ} (h : m + i + j + s.twi
   rw [show j = -m - i - s.twiceShift by omega, oddCentralCoeff_def, oddCentralCoeff_def,
     Virasoro.centralCoeff_def, Sector.oddIndex_add, Sector.oddIndex_def, Sector.oddIndex_def]
   push_cast; rw [s.twiceShift_cast]; ring
+
 /-- Closed form for `oddCentralCoeff` in the Neveu--Schwarz sector. -/
 theorem oddCentralCoeff_neveuSchwarz (i : ℤ) :
     oddCentralCoeff Sector.neveuSchwarz i = ((i : ℚ) ^ 2 + i) / 3 := by
   rw [oddCentralCoeff_def, Sector.oddIndex_neveuSchwarz]; ring
+
 /-- Closed form for `oddCentralCoeff` in the Ramond sector. -/
 theorem oddCentralCoeff_ramond (i : ℤ) :
     oddCentralCoeff Sector.ramond i = ((i : ℚ) ^ 2 - 1 / 4) / 3 := by
   rw [oddCentralCoeff_def, Sector.oddIndex_ramond]
+
 /-- In the Neveu--Schwarz sector, `oddCentralCoeff` vanishes iff `i = 0 ∨ i = -1`. -/
 theorem oddCentralCoeff_neveuSchwarz_eq_zero_iff (i : ℤ) :
     oddCentralCoeff Sector.neveuSchwarz i = 0 ↔ i = 0 ∨ i = -1 := by
@@ -335,11 +426,13 @@ theorem oddCentralCoeff_neveuSchwarz_eq_zero_iff (i : ℤ) :
   refine ⟨fun h ↦ ?_, by rintro (rfl | rfl) <;> norm_num⟩
   rcases mul_eq_zero.mp (by linarith : (i : ℚ) * ((i : ℚ) + 1) = 0) with hi | hi1
   exacts [.inl (Int.cast_eq_zero.mp hi), .inr (by exact_mod_cast eq_neg_of_add_eq_zero_left hi1)]
+
 /-- In the Ramond sector, `oddCentralCoeff` never vanishes. -/
 theorem oddCentralCoeff_ramond_ne_zero (i : ℤ) : oddCentralCoeff Sector.ramond i ≠ 0 := by
   rw [oddCentralCoeff_ramond]; intro h
   have hsq : (2 * i) ^ 2 = 1 := Int.cast_injective (α := ℚ) (by push_cast; linarith)
   exact Int.not_even_one (hsq ▸ (⟨2 * i ^ 2, by ring⟩ : Even ((2 * i) ^ 2)))
+
 /-- Symmetry of `oddCentralCoeff` under `i + j + s.twiceShift = 0`. -/
 theorem oddCentralCoeff_symm {s : Sector} {i j : ℤ} (h : i + j + s.twiceShift = 0) :
     oddCentralCoeff s j = oddCentralCoeff s i := by
@@ -355,6 +448,7 @@ private noncomputable def jacobiTri
     (fun _ _ _ ↦ LinearMap.ext fun _ ↦ by simp [map_smul, smul_sub, smul_comm ε])
     (fun _ _ _ ↦ LinearMap.ext fun _ ↦ by simp [map_add, sub_eq_add_neg]; abel)
     (fun _ _ _ ↦ LinearMap.ext fun _ ↦ by simp [map_smul, smul_sub, smul_comm ε])
+
 private lemma jacobiTri_apply
     (br : SuperVirasoro K s →ₗ[K] SuperVirasoro K s →ₗ[K] SuperVirasoro K s)
     (ε : K) (x y z : SuperVirasoro K s) :
@@ -364,6 +458,7 @@ private lemma sub_sub_alg_smul_eq_zero {M : Type*} [AddCommGroup M] [Module K M]
     {a b c : ℚ} {v : M} (h : a - b - c = 0) :
     algebraMap ℚ K a • v - algebraMap ℚ K b • v - algebraMap ℚ K c • v = 0 := by
   rw [← sub_smul, ← sub_smul, ← map_sub, ← map_sub, h, map_zero, zero_smul]
+
 private lemma sv_jacobi (br : SuperVirasoro K s →ₗ[K] SuperVirasoro K s →ₗ[K] SuperVirasoro K s)
     (hCL : ∀ x, br (C K s) x = 0) (hCR : ∀ x, br x (C K s) = 0)
     (hLL : ∀ m n, br (L K s m) (L K s n) = (m - n) • L K s (m + n) +
@@ -519,46 +614,58 @@ noncomputable instance instLieSuperalgebra : LieSuperalgebra K (grading K s) :=
             map_zero, add_zero, sub_even, zero_even]; rw [leibniz_lie]; abel)
           (by simp [jacobiTri_apply, br]))
         hmem hskew z hx hy }
+
 @[simp, grind =] theorem bracket_L_L (m n : ℤ) :
     bracket (grading K s) (L K s m) (L K s n) = (m - n) • L K s (m + n) +
       if m + n = 0 then algebraMap ℚ K (Virasoro.centralCoeff m) • C K s else 0 := by
   dsimp only [bracket]; exact SuperVirasoro.ext
     (by simp [Virasoro.lie_L]; split_ifs <;> simp [C_def]) (by split_ifs <;> simp)
+
 @[simp, grind =] theorem bracket_L_G (m i : ℤ) : bracket (grading K s) (L K s m) (G K s i) =
     algebraMap ℚ K ((m : ℚ) / 2 - s.oddIndex i) • G K s (m + i) := by
   dsimp only [bracket]; exact SuperVirasoro.ext (by simp) (by simp [G_def])
+
 @[simp, grind =] theorem bracket_G_L (i m : ℤ) : bracket (grading K s) (G K s i) (L K s m) =
     -algebraMap ℚ K ((m : ℚ) / 2 - s.oddIndex i) • G K s (m + i) := by
   dsimp only [bracket]; exact SuperVirasoro.ext (by simp) (by simp [G_def])
+
 @[simp, grind =] theorem bracket_G_G (i j : ℤ) :
     bracket (grading K s) (G K s i) (G K s j) = (2 : K) • L K s (i + j + s.twiceShift) +
       if i + j + s.twiceShift = 0 then algebraMap ℚ K (oddCentralCoeff s i) • C K s else 0 := by
   dsimp only [bracket]; exact SuperVirasoro.ext
     (by simp; split_ifs <;> simp [C_def]) (by split_ifs <;> simp)
+
 @[simp, grind =] theorem bracket_C_left (x : SuperVirasoro K s) :
     bracket (grading K s) (C K s) x = 0 := by
   dsimp only [bracket]; exact SuperVirasoro.ext (by simp [Virasoro.lie_c_left]) (by simp)
+
 @[simp, grind =] theorem bracket_C_right (x : SuperVirasoro K s) :
     bracket (grading K s) x (C K s) = 0 := by
   dsimp only [bracket]; exact SuperVirasoro.ext (by simp [Virasoro.lie_c_right]) (by simp)
+
 theorem bracket_L_L_of_add_ne_zero {m n : ℤ} (h : m + n ≠ 0) :
     bracket (grading K s) (L K s m) (L K s n) = (m - n) • L K s (m + n) := by simp [h]
+
 theorem bracket_G_L_eq_neg (i m : ℤ) :
     bracket (grading K s) (G K s i) (L K s m) =
       -bracket (grading K s) (L K s m) (G K s i) := by
   rw [bracket_G_L, bracket_L_G, neg_smul]
+
 theorem bracket_G_G_of_add_ne_zero {i j : ℤ} (h : i + j + s.twiceShift ≠ 0) :
     bracket (grading K s) (G K s i) (G K s j) = (2 : K) • L K s (i + j + s.twiceShift) := by
   simp [h]
+
 theorem bracket_G_self (i : ℤ) :
     bracket (grading K s) (G K s i) (G K s i) = (2 : K) • L K s (2 * i + s.twiceShift) +
       if 2 * i + s.twiceShift = 0 then algebraMap ℚ K (oddCentralCoeff s i) • C K s else 0 := by
   rw [bracket_G_G, two_mul]
+
 theorem bracket_G_self_neveuSchwarz (i : ℤ) :
     bracket (grading K .neveuSchwarz) (G K .neveuSchwarz i) (G K .neveuSchwarz i) =
       (2 : K) • L K .neveuSchwarz (2 * i + 1) := by
   rw [bracket_G_self, Sector.twiceShift_neveuSchwarz,
     ite_eq_right_iff.mpr (fun h ↦ by omega), add_zero]
+
 theorem bracket_G_zero_ramond :
     bracket (grading K .ramond) (G K .ramond 0) (G K .ramond 0) =
       (2 : K) • L K .ramond 0 + algebraMap ℚ K (-(1 / 12)) • C K .ramond := by simp
@@ -567,9 +674,11 @@ variable {K s}
 theorem bracket_even_even (e₁ e₂ : Virasoro K) :
     bracket (grading K s) ⟨e₁, 0⟩ ⟨e₂, 0⟩ = ⟨⁅e₁, e₂⁆, 0⟩ := by
   dsimp only [bracket]; exact SuperVirasoro.ext (by simp) (by simp)
+
 theorem bracket_self_even (e : Virasoro K) :
     bracket (grading K s) ⟨e, 0⟩ ⟨e, 0⟩ = 0 := by
   rw [bracket_even_even, lie_self]; rfl
+
 theorem bracket_ne_zero [Nontrivial K] : bracket (grading K s) ≠ 0 := fun h ↦ by
   have hv := LinearMap.congr_fun (LinearMap.congr_fun h (L K s 0)) (L K s 1)
   simp only [LinearMap.zero_apply, bracket_L_L, show (0 + 1 : ℤ) ≠ 0 by omega, ↓reduceIte,
@@ -584,10 +693,12 @@ variable {K : Type*} [CommRing K] [Algebra ℚ K] {s : Sector}
 private lemma inv_rat_smul_rat_smul {M : Type*} [AddCommGroup M] [Module K M]
     {q : ℚ} (hq : q ≠ 0) (v : M) : algebraMap ℚ K q⁻¹ • (algebraMap ℚ K q • v) = v := by
   rw [smul_smul, ← map_mul, inv_mul_cancel₀ hq, map_one, one_smul]
+
 private lemma eq_zero_of_rat_mul {q : ℚ} (hq : q ≠ 0) {a : K}
     (h : algebraMap ℚ K q * a = 0) : a = 0 := by
   have h1 := congrArg (algebraMap ℚ K q⁻¹ * ·) h
   rwa [mul_zero, ← mul_assoc, ← map_mul, inv_mul_cancel₀ hq, map_one, one_mul] at h1
+
 private lemma odd_bracket_L_zero (x : SuperVirasoro K s) (i : ℤ) :
     (bracket (grading K s) (L K s 0) x).odd i = algebraMap ℚ K (-s.oddIndex i) * x.odd i :=
   let π : SuperVirasoro K s →ₗ[K] K :=
@@ -597,6 +708,7 @@ private lemma odd_bracket_L_zero (x : SuperVirasoro K s) (i : ℤ) :
       simp [π, Finsupp.single_apply, eq_comm]; split_ifs with h
       · simp [h, Algebra.smul_def]
       · simp) x
+
 private lemma evenCoeff_bracket_G_zero (x : SuperVirasoro K s) :
     evenCoeff (bracket (grading K s) x (G K s 0)) s.twiceShift = (2 : K) * x.odd 0 :=
   LinearMap.congr_fun (linearMap_ext
@@ -605,6 +717,7 @@ private lemma evenCoeff_bracket_G_zero (x : SuperVirasoro K s) :
     (g := (2 : K) • (Finsupp.lapply 0).comp
       ((LinearMap.snd K _ _).comp (toProdLinearEquiv K s).toLinearMap))
     (fun _ ↦ by simp) (by simp) fun i ↦ by simp; split_ifs with h <;> simp [h]) x
+
 private lemma odd_eq_zero_of_brackets {x : SuperVirasoro K s}
     (hG : evenCoeff (bracket (grading K s) x (G K s 0)) s.twiceShift = 0)
     (hL : ∀ i : ℤ, (bracket (grading K s) (L K s 0) x).odd i = 0) : x.odd = 0 :=
@@ -616,6 +729,7 @@ private lemma odd_eq_zero_of_brackets {x : SuperVirasoro K s}
       exact hi0 ▸ eq_zero_of_rat_mul (by norm_num : (2 : ℚ) ≠ 0) (by
         simpa [evenCoeff_bracket_G_zero, ← map_ofNat (algebraMap ℚ K) 2] using hG)
     · exact eq_zero_of_rat_mul (neg_ne_zero.mpr hi) (by simpa [odd_bracket_L_zero] using hL i)
+
 /-- An element `x : SuperVirasoro K s` lies in the center iff `x.even.mode = 0 ∧ x.odd = 0`. -/
 theorem mem_centerSubmodule_iff {x : SuperVirasoro K s} :
     x ∈ centerSubmodule (grading K s) ↔ x.even.mode = 0 ∧ x.odd = 0 := by
@@ -636,11 +750,13 @@ variable (K s)
 /-- The central generator `C K s` belongs to the center of `SuperVirasoro K s`. -/
 theorem C_mem_centerSubmodule : C K s ∈ centerSubmodule (grading K s) :=
   mem_centerSubmodule_iff.mpr ⟨Virasoro.c_mode K, C_odd K s⟩
+
 /-- The center of `SuperVirasoro K s` equals the `K`-linear span of `{C K s}`. -/
 theorem centerSubmodule_eq_span_C : centerSubmodule (grading K s) = Submodule.span K {C K s} := by
   ext x; rw [mem_centerSubmodule_iff, Submodule.mem_span_singleton]
   exact ⟨fun ⟨hm, ho⟩ ↦ ⟨x.even.central, SuperVirasoro.ext (Virasoro.ext (by simp [hm])
     (by simp)) (by simp [ho])⟩, fun ⟨_, hr⟩ ↦ by subst hr; simp [Virasoro.c_mode]⟩
+
 /-- The center of `SuperVirasoro K s` is trivial if and only if `K` is a subsingleton. -/
 theorem centerSubmodule_eq_bot_iff :
     centerSubmodule (grading K s) = ⊥ ↔ Subsingleton K := by
@@ -651,6 +767,7 @@ theorem centerSubmodule_eq_bot_iff :
   rw [h, Submodule.mem_bot] at hc
   exact one_ne_zero (α := K) <| by
     simpa [C_even, zero_even] using congrArg (fun x : SuperVirasoro K s ↦ x.even.central) hc
+
 /-- `SuperVirasoro K s` is perfect: its derived submodule equals `⊤`. -/
 theorem derivedSubmodule_eq_top : derivedSubmodule (grading K s) = ⊤ := by
   rw [eq_top_iff]; intro x _; set D := derivedSubmodule (grading K s)
@@ -685,9 +802,11 @@ variable (K : Type*) [CommRing K]
 noncomputable def ospOneTwoSubmodule : Submodule K (SuperVirasoro K .neveuSchwarz) :=
   Submodule.span K {L K .neveuSchwarz (-1), L K .neveuSchwarz 0, L K .neveuSchwarz 1,
     G K .neveuSchwarz (-1), G K .neveuSchwarz 0}
+
 theorem ospOneTwoSubmodule_def : ospOneTwoSubmodule K =
     Submodule.span K {L K .neveuSchwarz (-1), L K .neveuSchwarz 0, L K .neveuSchwarz 1,
       G K .neveuSchwarz (-1), G K .neveuSchwarz 0} := by rfl
+
 /-- `ospOneTwoSubmodule K` is a `ZMod 2`-graded submodule of `SuperVirasoro K .neveuSchwarz`. -/
 theorem isGradedSubmodule_ospOneTwoSubmodule :
     IsGradedSubmodule (grading K .neveuSchwarz) (ospOneTwoSubmodule K) := by
@@ -715,6 +834,7 @@ theorem ospOneTwo_sl2_relations :
     bracket (grading K .neveuSchwarz) (L K .neveuSchwarz 0) (L K .neveuSchwarz (-1)) =
       (1 : ℤ) • L K .neveuSchwarz (-1) :=
   ⟨by simp [Virasoro.centralCoeff_one], by simp, by simp⟩
+
 /-- The even-odd `osp(1|2)` bracket relations in the Neveu--Schwarz sector. -/
 theorem ospOneTwo_even_odd_relations :
     bracket (grading K .neveuSchwarz) (L K .neveuSchwarz 0) (G K .neveuSchwarz (-1)) =
@@ -729,15 +849,19 @@ theorem ospOneTwo_even_odd_relations :
     bracket (grading K .neveuSchwarz) (L K .neveuSchwarz (-1)) (G K .neveuSchwarz (-1)) = 0 := by
   simp only [bracket_L_G, Sector.oddIndex_neveuSchwarz]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> norm_num
+
 theorem bracket_G_zero_G_neg_one_neveuSchwarz :
     bracket (grading K .neveuSchwarz) (G K .neveuSchwarz 0) (G K .neveuSchwarz (-1)) =
       (2 : K) • L K .neveuSchwarz 0 := by simp
+
 theorem bracket_G_zero_G_zero_neveuSchwarz :
     bracket (grading K .neveuSchwarz) (G K .neveuSchwarz 0) (G K .neveuSchwarz 0) =
       (2 : K) • L K .neveuSchwarz 1 := by simp
+
 theorem bracket_G_neg_one_G_neg_one_neveuSchwarz :
     bracket (grading K .neveuSchwarz) (G K .neveuSchwarz (-1)) (G K .neveuSchwarz (-1)) =
       (2 : K) • L K .neveuSchwarz (-1) := by simp
+
 private lemma span_closed_of_generators {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     (φ : M →ₗ[R] M →ₗ[R] M) {S : Set M} (hS : ∀ u ∈ S, ∀ v ∈ S, φ u v ∈ Submodule.span R S)
     {x y : M} (hx : x ∈ Submodule.span R S) (hy : y ∈ Submodule.span R S) :
@@ -749,6 +873,7 @@ private lemma span_closed_of_generators {R M : Type*} [CommRing R] [AddCommGroup
     | smul r _ _ a => simpa using Submodule.smul_mem _ r a
   | zero => simp | add _ _ _ _ a b => simpa using add_mem (a hy) (b hy)
   | smul r _ _ a => simpa using Submodule.smul_mem _ r (a hy)
+
 /-- `ospOneTwoSubmodule K` is closed under the Neveu--Schwarz superbracket. -/
 theorem bracket_mem_ospOneTwoSubmodule :
     ∀ x ∈ ospOneTwoSubmodule K, ∀ y ∈ ospOneTwoSubmodule K,
@@ -786,10 +911,12 @@ theorem bracket_mem_ospOneTwoSubmodule :
     rw [hcoeff, map_zero, zero_smul, ite_self, add_zero, Sector.twiceShift_neveuSchwarz]
     refine Submodule.smul_mem _ _ (hL ?_)
     rcases hm with rfl | rfl <;> rcases hn with rfl | rfl <;> simp
+
 /-- Direct-sum decomposition of the graded `osp(1|2)` submodule. -/
 noncomputable instance instDecompositionOspOneTwo : DirectSum.Decomposition
     (subGrading (grading K .neveuSchwarz) (ospOneTwoSubmodule K)) :=
   decompositionSubGrading _ (isGradedSubmodule_ospOneTwoSubmodule K)
+
 /-- The `5`-dimensional Lie superalgebra `osp(1|2)` inside `SuperVirasoro K .neveuSchwarz`. -/
 noncomputable instance instLieSuperalgebraOspOneTwo : LieSuperalgebra K
     (subGrading (grading K .neveuSchwarz) (ospOneTwoSubmodule K)) :=
@@ -825,8 +952,10 @@ noncomputable instance instAddCommGroup : AddCommGroup (CenterlessSuperVirasoro 
   neg_add_cancel _ := CenterlessSuperVirasoro.ext (neg_add_cancel _) (neg_add_cancel _)
   add_comm _ _ := CenterlessSuperVirasoro.ext (add_comm _ _) (add_comm _ _)
   sub_eq_add_neg _ _ := CenterlessSuperVirasoro.ext (sub_eq_add_neg _ _) (sub_eq_add_neg _ _)
+
 /-- Inhabited instance on `CenterlessSuperVirasoro K s`, given by `0`. -/
 noncomputable instance instInhabited : Inhabited (CenterlessSuperVirasoro K s) := ⟨0⟩
+
 /-- Componentwise `K`-module structure on `CenterlessSuperVirasoro K s`. -/
 noncomputable instance instModule : Module K (CenterlessSuperVirasoro K s) where
   smul r x := ⟨r • x.even, r • x.odd⟩
@@ -840,52 +969,78 @@ noncomputable instance instModule : Module K (CenterlessSuperVirasoro K s) where
 section Accessors
 variable (x y : CenterlessSuperVirasoro K s) (r : K)
 @[simp, grind =] theorem zero_even : (0 : CenterlessSuperVirasoro K s).even = 0 := by rfl
+
 @[simp, grind =] theorem zero_odd : (0 : CenterlessSuperVirasoro K s).odd = 0 := by rfl
+
 @[simp, grind =] theorem add_even : (x + y).even = x.even + y.even := by rfl
+
 @[simp, grind =] theorem add_odd : (x + y).odd = x.odd + y.odd := by rfl
+
 @[simp, grind =] theorem neg_even : (-x).even = -x.even := by rfl
+
 @[simp, grind =] theorem neg_odd : (-x).odd = -x.odd := by rfl
+
 @[simp, grind =] theorem sub_even : (x - y).even = x.even - y.even := by rfl
+
 @[simp, grind =] theorem sub_odd : (x - y).odd = x.odd - y.odd := by rfl
+
 @[simp, grind =] theorem smul_even : (r • x).even = r • x.even := by rfl
+
 @[simp, grind =] theorem smul_odd : (r • x).odd = r • x.odd := by rfl
 end Accessors
 
 variable (K s)
 /-- The `m`-th bosonic generator `L_m` (`m ∈ ℤ`) of `CenterlessSuperVirasoro K s`. -/
 noncomputable def L (m : ℤ) : CenterlessSuperVirasoro K s := ⟨Finsupp.single m 1, 0⟩
+
 theorem L_def (m : ℤ) : L K s m = ⟨Finsupp.single m 1, 0⟩ := by rfl
+
 @[simp, grind =] theorem L_even (m : ℤ) : (L K s m).even = Finsupp.single m 1 := by rfl
+
 @[simp, grind =] theorem L_odd (m : ℤ) : (L K s m).odd = 0 := by rfl
+
 /-- The `i`-th fermionic generator `G_{i + s.shift}` of `CenterlessSuperVirasoro K s`. -/
 noncomputable def G (i : ℤ) : CenterlessSuperVirasoro K s := ⟨0, Finsupp.single i 1⟩
+
 theorem G_def (i : ℤ) : G K s i = ⟨0, Finsupp.single i 1⟩ := by rfl
+
 @[simp, grind =] theorem G_even (i : ℤ) : (G K s i).even = 0 := by rfl
+
 @[simp, grind =] theorem G_odd (i : ℤ) : (G K s i).odd = Finsupp.single i 1 := by rfl
+
 /-- `CenterlessSuperVirasoro K s` is nontrivial whenever `K` is nontrivial. -/
 instance instNontrivial [Nontrivial K] : Nontrivial (CenterlessSuperVirasoro K s) :=
   ⟨⟨L K s 0, 0, fun h ↦ one_ne_zero (α := K) <| by
     simpa [L_even, zero_even] using congrArg (fun x : CenterlessSuperVirasoro K s ↦ x.even 0) h⟩⟩
+
 /-- Canonical `K`-linear equivalence `CenterlessSuperVirasoro K s ≃ₗ[K] (ℤ →₀ K) × (ℤ →₀ K)`. -/
 def toProdLinearEquiv : CenterlessSuperVirasoro K s ≃ₗ[K] ((ℤ →₀ K) × (ℤ →₀ K)) where
   toFun x := (x.even, x.odd); invFun p := ⟨p.1, p.2⟩
   left_inv _ := rfl; right_inv _ := rfl; map_add' _ _ := rfl; map_smul' _ _ := rfl
+
 @[simp, grind =] theorem toProdLinearEquiv_apply (x : CenterlessSuperVirasoro K s) :
     toProdLinearEquiv K s x = (x.even, x.odd) := by rfl
+
 @[simp, grind =] theorem toProdLinearEquiv_symm_apply (p : (ℤ →₀ K) × (ℤ →₀ K)) :
     (toProdLinearEquiv K s).symm p = ⟨p.1, p.2⟩ := by rfl
+
 /-- Canonical `K`-basis of `CenterlessSuperVirasoro K s` indexed by `ℤ ⊕ ℤ`. -/
 noncomputable def basis : Module.Basis (ℤ ⊕ ℤ) K (CenterlessSuperVirasoro K s) :=
   ((Finsupp.basisSingleOne (R := K) (ι := ℤ)).prod
     (Finsupp.basisSingleOne (R := K) (ι := ℤ))).map (toProdLinearEquiv K s).symm
+
 @[simp, grind =] theorem basis_inl (m : ℤ) :
     basis K s (Sum.inl m) = L K s m := by simp [basis, L_def]
+
 @[simp, grind =] theorem basis_inr (i : ℤ) :
     basis K s (Sum.inr i) = G K s i := by simp [basis, G_def]
+
 @[simp, grind =] theorem basis_repr_inl (x : CenterlessSuperVirasoro K s) (m : ℤ) :
     (basis K s).repr x (Sum.inl m) = x.even m := by simp [basis]
+
 @[simp, grind =] theorem basis_repr_inr (x : CenterlessSuperVirasoro K s) (i : ℤ) :
     (basis K s).repr x (Sum.inr i) = x.odd i := by simp [basis]
+
 /-- `CenterlessSuperVirasoro K s` is a free `K`-module. -/
 instance instModuleFree : Module.Free K (CenterlessSuperVirasoro K s) :=
   Module.Free.of_basis (basis K s)
@@ -902,8 +1057,10 @@ variable (K : Type*) [CommRing K] (s : SuperVirasoro.Sector)
 /-- The canonical `ZMod 2`-grading on `CenterlessSuperVirasoro K s`. -/
 noncomputable def grading : ZMod 2 → Submodule K (CenterlessSuperVirasoro K s) :=
   comapGrading (prodGrading K (ℤ →₀ K) (ℤ →₀ K)) (toProdLinearEquiv K s)
+
 theorem grading_def (i : ZMod 2) : grading K s i =
     comapGrading (prodGrading K (ℤ →₀ K) (ℤ →₀ K)) (toProdLinearEquiv K s) i := by rfl
+
 /-- Internal direct-sum decomposition of `CenterlessSuperVirasoro K s`. -/
 noncomputable instance instDecompositionGrading : DirectSum.Decomposition (grading K s) :=
   (funext (grading_def K s)).symm ▸
@@ -912,10 +1069,13 @@ variable {K s}
 @[simp, grind =] theorem mem_grading_zero_iff {x : CenterlessSuperVirasoro K s} :
     x ∈ grading K s 0 ↔ x.odd = 0 := by
   rw [grading_def, mem_comapGrading_iff, mem_prodGrading_zero_iff]; rfl
+
 @[simp, grind =] theorem mem_grading_one_iff {x : CenterlessSuperVirasoro K s} :
     x ∈ grading K s 1 ↔ x.even = 0 := by
   rw [grading_def, mem_comapGrading_iff, mem_prodGrading_one_iff]; rfl
+
 theorem L_mem_grading_zero (m : ℤ) : L K s m ∈ grading K s 0 := by simp
+
 theorem G_mem_grading_one (i : ℤ) : G K s i ∈ grading K s 1 := by simp
 end Grading
 end CenterlessSuperVirasoro
@@ -927,20 +1087,28 @@ noncomputable def toCenterless : SuperVirasoro K s →ₗ[K] CenterlessSuperVira
   toFun x := ⟨-x.even.mode, x.odd⟩
   map_add' _ _ := CenterlessSuperVirasoro.ext (by simp; abel) (by simp)
   map_smul' _ _ := CenterlessSuperVirasoro.ext (by simp) (by simp)
+
 theorem toCenterless_def : toCenterless K s =
     ⟨⟨fun x ↦ ⟨-x.even.mode, x.odd⟩, fun _ _ ↦ CenterlessSuperVirasoro.ext (by simp; abel)
       (by simp)⟩, fun _ _ ↦ CenterlessSuperVirasoro.ext (by simp) (by simp)⟩ := by rfl
+
 @[grind =] theorem toCenterless_apply (x : SuperVirasoro K s) :
     toCenterless K s x = ⟨-x.even.mode, x.odd⟩ := by rfl
+
 @[simp, grind =] theorem toCenterless_even (x : SuperVirasoro K s) :
     (toCenterless K s x).even = -x.even.mode := by rfl
+
 @[simp, grind =] theorem toCenterless_odd (x : SuperVirasoro K s) :
     (toCenterless K s x).odd = x.odd := by rfl
+
 @[simp, grind =] theorem toCenterless_L (m : ℤ) :
     toCenterless K s (L K s m) = CenterlessSuperVirasoro.L K s m := by ext <;> simp
+
 @[simp, grind =] theorem toCenterless_C : toCenterless K s (C K s) = 0 := by ext <;> simp
+
 @[simp, grind =] theorem toCenterless_G (i : ℤ) :
     toCenterless K s (G K s i) = CenterlessSuperVirasoro.G K s i := by ext <;> simp
+
 /-- `toCenterless` is surjective. -/
 theorem toCenterless_surjective : Function.Surjective (toCenterless K s) := fun y ↦
   ⟨⟨⟨-y.even, 0⟩, y.odd⟩, by ext <;> simp⟩
@@ -960,18 +1128,23 @@ private noncomputable def sectionLift : CenterlessSuperVirasoro K s →ₗ[K] Su
 variable {K s}
 private lemma sectionLift_apply (y : CenterlessSuperVirasoro K s) :
     sectionLift K s y = ⟨⟨-y.even, 0⟩, y.odd⟩ := rfl
+
 private lemma sectionLift_mem_grading {i : ZMod 2} {y : CenterlessSuperVirasoro K s}
     (hy : y ∈ grading K s i) : sectionLift K s y ∈ SuperVirasoro.grading K s i := by
   rcases eq_zero_or_eq_one i with rfl | rfl <;> [simpa [sectionLift] using hy;
     simp [sectionLift, Virasoro.ext_iff, mem_grading_one_iff.mp hy]]
+
 private lemma sectionLift_toCenterless (x : SuperVirasoro K s) : sectionLift K s
     (SuperVirasoro.toCenterless K s x) = x + (-x.even.central) • SuperVirasoro.C K s := by
   simp [sectionLift, SuperVirasoro.ext_iff, Virasoro.ext_iff]
+
 private lemma toCenterless_sectionLift (y : CenterlessSuperVirasoro K s) :
     SuperVirasoro.toCenterless K s (sectionLift K s y) = y := by
   simp [sectionLift, CenterlessSuperVirasoro.ext_iff]
+
 private lemma sectionLift_L (m : ℤ) : sectionLift K s (L K s m) = SuperVirasoro.L K s m := by
   simp [sectionLift, SuperVirasoro.ext_iff, Virasoro.ext_iff]
+
 private lemma sectionLift_G (i : ℤ) : sectionLift K s (G K s i) = SuperVirasoro.G K s i := by
   simp [sectionLift, SuperVirasoro.ext_iff, Virasoro.ext_iff]
 variable (K s) [Algebra ℚ K]
@@ -998,20 +1171,25 @@ noncomputable instance instLieSuperalgebra : LieSuperalgebra K (grading K s) whe
     rw [bracket_jacobi (sectionLift K s z) (sectionLift_mem_grading hx)
       (sectionLift_mem_grading hy), map_add]
     rcases Int.units_eq_one_or (koszulSign i j) with h | h <;> simp [h]
+
 private lemma bracket_mk (u v : CenterlessSuperVirasoro K s) :
     bracket (grading K s) u v = SuperVirasoro.toCenterless K s
       (bracket (SuperVirasoro.grading K s) (sectionLift K s u) (sectionLift K s v)) := by
   rw [sectionLift_apply, sectionLift_apply]; exact LinearMap.mk₂_apply K _ u v
+
 @[simp, grind =] theorem bracket_L_L (m n : ℤ) :
     bracket (grading K s) (L K s m) (L K s n) = (m - n) • L K s (m + n) := by
   rw [bracket_mk, sectionLift_L, sectionLift_L, SuperVirasoro.bracket_L_L, map_add, map_zsmul,
     SuperVirasoro.toCenterless_L]; split_ifs <;> simp
+
 @[simp, grind =] theorem bracket_L_G (m i : ℤ) : bracket (grading K s) (L K s m) (G K s i) =
     algebraMap ℚ K ((m : ℚ) / 2 - s.oddIndex i) • G K s (m + i) := by
   rw [bracket_mk, sectionLift_L, sectionLift_G, SuperVirasoro.bracket_L_G]; simp
+
 @[simp, grind =] theorem bracket_G_L (i m : ℤ) : bracket (grading K s) (G K s i) (L K s m) =
     -algebraMap ℚ K ((m : ℚ) / 2 - s.oddIndex i) • G K s (m + i) := by
   rw [bracket_mk, sectionLift_G, sectionLift_L, SuperVirasoro.bracket_G_L]; simp
+
 @[simp, grind =] theorem bracket_G_G (i j : ℤ) :
     bracket (grading K s) (G K s i) (G K s j) = (2 : K) • L K s (i + j + s.twiceShift) := by
   rw [bracket_mk, sectionLift_G, sectionLift_G, SuperVirasoro.bracket_G_G, map_add, map_smul,
@@ -1025,6 +1203,7 @@ theorem map_bracket (x y : SuperVirasoro K s) : toCenterless K s (bracket (gradi
     bracket (CenterlessSuperVirasoro.grading K s) (toCenterless K s x) (toCenterless K s y) := by
   rw [CenterlessSuperVirasoro.bracket_mk, CenterlessSuperVirasoro.sectionLift_toCenterless,
     CenterlessSuperVirasoro.sectionLift_toCenterless]; simp [bracket_C_left, bracket_C_right]
+
 /-- The kernel of `toCenterless` equals the center of `SuperVirasoro K s`. -/
 theorem ker_toCenterless : LinearMap.ker (toCenterless K s) = centerSubmodule (grading K s) := by
   ext x; rw [LinearMap.mem_ker, mem_centerSubmodule_iff]
@@ -1066,6 +1245,7 @@ theorem mem_centerSubmodule_eq_bot : centerSubmodule (grading K s) = ⊥ := by
       rw [bracket_skew_of_mem_zero_left _ (L_mem_grading_zero 1) y, hy (L K s 1), neg_zero]
     rw [hy0, map_smul, bracket_L_L] at h1; simpa using congrArg (fun v ↦ v.even 1) h1
   rw [hy0, hz, zero_smul, Submodule.mem_bot]
+
 /-- `CenterlessSuperVirasoro K s` is perfect: its derived submodule equals `⊤`. -/
 theorem derivedSubmodule_eq_top : derivedSubmodule (grading K s) = ⊤ := by
   rw [eq_top_iff]; intro y _; obtain ⟨x, rfl⟩ := SuperVirasoro.toCenterless_surjective K s y

@@ -688,8 +688,10 @@ theorem intervalAumannIntegral_comp_one_sub (F : ℝ → Set E) :
   simpa [sub_sub_cancel] using h
 
 private noncomputable def harmonicMap (a b t : ℝ) : ℝ := a * b / (t * a + (1 - t) * b)
+
 private noncomputable def harmonicMapDeriv (a b t : ℝ) : ℝ :=
   a * b * (b - a) / (t * a + (1 - t) * b) ^ 2
+
 private noncomputable def harmonicInv (a b x : ℝ) : ℝ := b * (x - a) / (x * (b - a))
 
 private lemma harmonicDenom_pos {a b t : ℝ} (ha : 0 < a) (hab : a < b) (ht : t ∈ Icc (0 : ℝ) 1) :

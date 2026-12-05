@@ -66,14 +66,17 @@ variable {d : ℕ}
 $\varphi_{x_0, \alpha}(x) = \prod_{r=0}^{d-1} (x_r - x_{0, r})^{\alpha_r}$ on `Fin d → ℝ`. -/
 noncomputable def shiftedMonomial (x₀ : Fin d → ℝ) (α : Fin d → ℕ) (x : Fin d → ℝ) : ℝ :=
   ∏ r : Fin d, (x r - x₀ r) ^ (α r)
+
 /-- Definitional formula for `shiftedMonomial`. -/
 theorem shiftedMonomial_def (x₀ : Fin d → ℝ) (α : Fin d → ℕ) (x : Fin d → ℝ) :
     shiftedMonomial x₀ α x = ∏ r : Fin d, (x r - x₀ r) ^ (α r) := rfl
+
 /-- Formal multivariate polynomial
 $\Phi_{x_0, \alpha}(X) = \prod_{r=0}^{d-1} (X_r - x_{0, r})^{\alpha_r}$ in
 `MvPolynomial (Fin d) ℝ`. -/
 noncomputable def shiftedMonomialPoly (x₀ : Fin d → ℝ) (α : Fin d → ℕ) : MvPolynomial (Fin d) ℝ :=
   ∏ r : Fin d, (MvPolynomial.X r - MvPolynomial.C (x₀ r)) ^ (α r)
+
 /-- Definitional formula for `shiftedMonomialPoly`. -/
 theorem shiftedMonomialPoly_def (x₀ : Fin d → ℝ) (α : Fin d → ℕ) :
     shiftedMonomialPoly x₀ α =
@@ -83,8 +86,10 @@ theorem shiftedMonomialPoly_def (x₀ : Fin d → ℝ) (α : Fin d → ℕ) :
     (x : Fin d → ℝ) :
     MvPolynomial.eval x (shiftedMonomialPoly x₀ α) = shiftedMonomial x₀ α x := by
   simp [shiftedMonomialPoly, shiftedMonomial]
+
 @[simp, grind =] theorem shiftedMonomial_zero (x₀ x : Fin d → ℝ) :
     shiftedMonomial x₀ 0 x = 1 := by simp [shiftedMonomial]
+
 @[simp, grind =] theorem shiftedMonomialPoly_zero (x₀ : Fin d → ℝ) :
     shiftedMonomialPoly x₀ 0 = 1 := by simp [shiftedMonomialPoly]
 
@@ -110,6 +115,7 @@ theorem shiftedMonomial_add (x₀ : Fin d → ℝ) (α β : Fin d → ℕ) (x : 
   · simp
   · intro s _ hs; simp [Pi.single_eq_of_ne hs]
   · intro hr; exact absurd (Finset.mem_univ r) hr
+
 /-- Central reflection `x ↦ 2 • x₀ - x` multiplies `shiftedMonomial x₀ α` by `(-1) ^ (∑ r, α r)`. -/
 theorem shiftedMonomial_two_smul_sub (x₀ : Fin d → ℝ) (α : Fin d → ℕ) (x : Fin d → ℝ) :
     shiftedMonomial x₀ α (2 • x₀ - x) = (-1 : ℝ) ^ (∑ r : Fin d, α r) * shiftedMonomial x₀ α x := by
@@ -119,20 +125,25 @@ theorem shiftedMonomial_two_smul_sub (x₀ : Fin d → ℝ) (α : Fin d → ℕ)
   have hsub : (2 • x₀ - x) r - x₀ r = (-1 : ℝ) * (x r - x₀ r) := by
     simp only [Pi.sub_apply, Pi.smul_apply]; ring
   rw [hsub, mul_pow]
+
 /-- Central reflection `x ↦ 2 • x₀ - x` negates `shiftedMonomial x₀ α` when `∑ r, α r` is odd. -/
 theorem shiftedMonomial_two_smul_sub_of_odd (x₀ : Fin d → ℝ) {α : Fin d → ℕ}
     (hodd : Odd (∑ r : Fin d, α r)) (x : Fin d → ℝ) :
     shiftedMonomial x₀ α (2 • x₀ - x) = -shiftedMonomial x₀ α x := by
   rw [shiftedMonomial_two_smul_sub, hodd.neg_one_pow, neg_one_mul]
+
 /-- Every shifted monomial is continuous on `Fin d → ℝ`. -/
 theorem continuous_shiftedMonomial (x₀ : Fin d → ℝ) (α : Fin d → ℕ) :
     Continuous (shiftedMonomial x₀ α) := by unfold shiftedMonomial; fun_prop
+
 private lemma totalDegree_X_add_C_le (r : Fin d) (a : ℝ) :
     (MvPolynomial.X r + MvPolynomial.C a : MvPolynomial (Fin d) ℝ).totalDegree ≤ 1 :=
   (MvPolynomial.totalDegree_add _ _).trans (max_le (MvPolynomial.totalDegree_X r).le (by simp))
+
 private lemma totalDegree_X_sub_C_le (r : Fin d) (a : ℝ) :
     (MvPolynomial.X r - MvPolynomial.C a : MvPolynomial (Fin d) ℝ).totalDegree ≤ 1 := by
   rw [sub_eq_add_neg, ← map_neg]; exact totalDegree_X_add_C_le r (-a)
+
 /-- The formal polynomial `shiftedMonomialPoly x₀ α` has total degree at most `∑ r, α r`. -/
 theorem totalDegree_shiftedMonomialPoly_le (x₀ : Fin d → ℝ) (α : Fin d → ℕ) :
     (shiftedMonomialPoly x₀ α).totalDegree ≤ ∑ r : Fin d, α r := by
@@ -150,46 +161,57 @@ variable {d : ℕ}
 $M_\alpha(\Omega; x_0) = \mu(\Omega)^{-1} \int_\Omega \varphi_{x_0, \alpha}(x)\,\mathrm{d}x$. -/
 noncomputable def cellMonomialMoment (Ω : Set (Fin d → ℝ)) (x₀ : Fin d → ℝ) (α : Fin d → ℕ) : ℝ :=
   (volume.real Ω)⁻¹ * ∫ x in Ω, shiftedMonomial x₀ α x
+
 /-- Definitional formula for `cellMonomialMoment`. -/
 theorem cellMonomialMoment_def (Ω : Set (Fin d → ℝ)) (x₀ : Fin d → ℝ) (α : Fin d → ℕ) :
     cellMonomialMoment Ω x₀ α = (volume.real Ω)⁻¹ * ∫ x in Ω, shiftedMonomial x₀ α x := rfl
+
 @[simp, grind =] theorem cellMonomialMoment_empty (x₀ : Fin d → ℝ) (α : Fin d → ℕ) :
     cellMonomialMoment (∅ : Set (Fin d → ℝ)) x₀ α = 0 := by simp [cellMonomialMoment]
+
 /-- Reference-cell mean-zero shifted monomial basis function
 $\psi_\alpha(x) = \varphi_{x_0, \alpha}(x) - M_\alpha(\Omega_0; x_0)$. -/
 noncomputable def meanZeroMonomial (Ω₀ : Set (Fin d → ℝ)) (x₀ : Fin d → ℝ)
     (α : Fin d → ℕ) (x : Fin d → ℝ) : ℝ :=
   shiftedMonomial x₀ α x - cellMonomialMoment Ω₀ x₀ α
+
 /-- Definitional formula for `meanZeroMonomial`. -/
 theorem meanZeroMonomial_def (Ω₀ : Set (Fin d → ℝ)) (x₀ : Fin d → ℝ)
     (α : Fin d → ℕ) (x : Fin d → ℝ) :
     meanZeroMonomial Ω₀ x₀ α x = shiftedMonomial x₀ α x - cellMonomialMoment Ω₀ x₀ α := rfl
+
 /-- Constant-mode coefficient
 $c_0(\bar{\phi}_0, c) = \bar{\phi}_0 - \sum_{m \in I} c_m\,M_{\alpha_m}(\Omega_0; x_0)$. -/
 noncomputable def kExactConstCoeff {I : Type*} [Fintype I]
     (Ω₀ : Set (Fin d → ℝ)) (x₀ : Fin d → ℝ) (α : I → (Fin d → ℕ)) (φBar₀ : ℝ) (c : I → ℝ) : ℝ :=
   φBar₀ - ∑ m : I, c m * cellMonomialMoment Ω₀ x₀ (α m)
+
 /-- Definitional formula for `kExactConstCoeff`. -/
 theorem kExactConstCoeff_def {I : Type*} [Fintype I]
     (Ω₀ : Set (Fin d → ℝ)) (x₀ : Fin d → ℝ) (α : I → (Fin d → ℕ)) (φBar₀ : ℝ) (c : I → ℝ) :
     kExactConstCoeff Ω₀ x₀ α φBar₀ c = φBar₀ - ∑ m : I, c m * cellMonomialMoment Ω₀ x₀ (α m) := rfl
+
 @[simp, grind =] theorem kExactConstCoeff_zero_right {I : Type*} [Fintype I]
     (Ω₀ : Set (Fin d → ℝ)) (x₀ : Fin d → ℝ) (α : I → (Fin d → ℕ)) (φBar₀ : ℝ) :
     kExactConstCoeff Ω₀ x₀ α φBar₀ 0 = φBar₀ := by simp [kExactConstCoeff]
+
 /-- Constrained mean-preserving polynomial reconstruction
 $\mathcal{R}_{\Omega_0, x_0}(\bar{\phi}_0, c)(x) = \bar{\phi}_0 + \sum_{m \in I} c_m\,\psi_m(x)$. -/
 noncomputable def kExactRecon {I : Type*} [Fintype I]
     (Ω₀ : Set (Fin d → ℝ)) (x₀ : Fin d → ℝ) (α : I → (Fin d → ℕ))
     (φBar₀ : ℝ) (c : I → ℝ) (x : Fin d → ℝ) : ℝ :=
   φBar₀ + ∑ m : I, c m * meanZeroMonomial Ω₀ x₀ (α m) x
+
 /-- Definitional formula for `kExactRecon`. -/
 theorem kExactRecon_def {I : Type*} [Fintype I]
     (Ω₀ : Set (Fin d → ℝ)) (x₀ : Fin d → ℝ) (α : I → (Fin d → ℕ))
     (φBar₀ : ℝ) (c : I → ℝ) (x : Fin d → ℝ) :
     kExactRecon Ω₀ x₀ α φBar₀ c x = φBar₀ + ∑ m : I, c m * meanZeroMonomial Ω₀ x₀ (α m) x := rfl
+
 @[simp, grind =] theorem kExactRecon_zero_right {I : Type*} [Fintype I]
     (Ω₀ : Set (Fin d → ℝ)) (x₀ : Fin d → ℝ) (α : I → (Fin d → ℕ)) (φBar₀ : ℝ) (x : Fin d → ℝ) :
     kExactRecon Ω₀ x₀ α φBar₀ 0 x = φBar₀ := by simp [kExactRecon]
+
 /-- Rewrites `kExactRecon` in standard shifted-monomial form
 `kExactConstCoeff Ω₀ x₀ α φBar₀ c + ∑ m, c m * shiftedMonomial x₀ (α m) x`. -/
 theorem kExactRecon_eq_constCoeff_add_sum {I : Type*} [Fintype I]
@@ -199,23 +221,27 @@ theorem kExactRecon_eq_constCoeff_add_sum {I : Type*} [Fintype I]
       kExactConstCoeff Ω₀ x₀ α φBar₀ c + ∑ m : I, c m * shiftedMonomial x₀ (α m) x := by
   simp only [kExactRecon_def, meanZeroMonomial_def, kExactConstCoeff_def, mul_sub,
     Finset.sum_sub_distrib]; ring
+
 /-- Formal multivariate polynomial in `MvPolynomial (Fin d) ℝ` representing `kExactRecon`. -/
 noncomputable def kExactReconPoly {I : Type*} [Fintype I]
     (Ω₀ : Set (Fin d → ℝ)) (x₀ : Fin d → ℝ) (α : I → (Fin d → ℕ))
     (φBar₀ : ℝ) (c : I → ℝ) : MvPolynomial (Fin d) ℝ :=
   MvPolynomial.C (kExactConstCoeff Ω₀ x₀ α φBar₀ c) +
     ∑ m : I, MvPolynomial.C (c m) * shiftedMonomialPoly x₀ (α m)
+
 /-- Definitional formula for `kExactReconPoly`. -/
 theorem kExactReconPoly_def {I : Type*} [Fintype I]
     (Ω₀ : Set (Fin d → ℝ)) (x₀ : Fin d → ℝ) (α : I → (Fin d → ℕ)) (φBar₀ : ℝ) (c : I → ℝ) :
     kExactReconPoly Ω₀ x₀ α φBar₀ c =
       MvPolynomial.C (kExactConstCoeff Ω₀ x₀ α φBar₀ c) +
         ∑ m : I, MvPolynomial.C (c m) * shiftedMonomialPoly x₀ (α m) := rfl
+
 @[simp, grind =] theorem eval_kExactReconPoly {I : Type*} [Fintype I]
     (Ω₀ : Set (Fin d → ℝ)) (x₀ : Fin d → ℝ) (α : I → (Fin d → ℕ))
     (φBar₀ : ℝ) (c : I → ℝ) (x : Fin d → ℝ) :
     MvPolynomial.eval x (kExactReconPoly Ω₀ x₀ α φBar₀ c) = kExactRecon Ω₀ x₀ α φBar₀ c x := by
   simp [kExactReconPoly, kExactRecon_eq_constCoeff_add_sum]
+
 /-- If every multi-index `α m` has total degree at most `k`, then `kExactReconPoly` has total degree
 at most `k`. -/
 theorem totalDegree_kExactReconPoly_le {I : Type*} [Fintype I] {k : ℕ}
@@ -226,9 +252,11 @@ theorem totalDegree_kExactReconPoly_le {I : Type*} [Fintype I] {k : ℕ}
   refine (MvPolynomial.totalDegree_add _ _).trans (max_le (by simp) ?_)
   refine MvPolynomial.totalDegree_finsetSum_le fun m _ ↦ (MvPolynomial.totalDegree_mul _ _).trans ?_
   simpa using (totalDegree_shiftedMonomialPoly_le x₀ (α m)).trans (hα m)
+
 private lemma measure_lt_top_of_isBounded {Ω : Set (Fin d → ℝ)} (hΩ : Bornology.IsBounded Ω) :
     volume Ω < ⊤ :=
   lt_of_le_of_lt (measure_mono subset_closure) hΩ.isCompact_closure.measure_lt_top
+
 private lemma integrableOn_of_continuous_of_isBounded {Ω : Set (Fin d → ℝ)}
     (hΩ : Bornology.IsBounded Ω) {f : (Fin d → ℝ) → ℝ} (hf : Continuous f) :
     IntegrableOn f Ω volume :=
@@ -241,10 +269,12 @@ theorem cellMonomialMoment_zero {Ω₀ : Set (Fin d → ℝ)} (hΩ₀ : 0 < volu
   rw [cellMonomialMoment_def]
   simp only [shiftedMonomial_zero, setIntegral_const, smul_eq_mul, mul_one]
   exact inv_mul_cancel₀ hΩ₀.ne'
+
 /-- On any cell `Ω₀` of positive finite real Lebesgue measure, `meanZeroMonomial Ω₀ x₀ 0 = 0`. -/
 @[simp, grind =] theorem meanZeroMonomial_zero {Ω₀ : Set (Fin d → ℝ)} (hΩ₀ : 0 < volume.real Ω₀)
     (x₀ x : Fin d → ℝ) : meanZeroMonomial Ω₀ x₀ 0 x = 0 := by
   rw [meanZeroMonomial_def, shiftedMonomial_zero, cellMonomialMoment_zero hΩ₀, sub_self]
+
 /-- **Odd-degree moment vanishing under central symmetry.** If `Ω₀` is centrally symmetric about
 `x₀` (`∀ x, x ∈ Ω₀ ↔ 2 • x₀ - x ∈ Ω₀`) and `Odd (∑ r, α r)`, then
 `cellMonomialMoment Ω₀ x₀ α = 0`. -/
@@ -265,12 +295,14 @@ theorem cellMonomialMoment_eq_zero_of_centralSymm_of_odd {Ω₀ : Set (Fin d →
       _ = -∫ x in Ω₀, shiftedMonomial x₀ α x := integral_neg _
   have hzero : ∫ x in Ω₀, shiftedMonomial x₀ α x = 0 := by linarith
   rw [cellMonomialMoment_def, hzero, mul_zero]
+
 /-- **First-order moment vanishing on centrally symmetric cells.** -/
 theorem cellMonomialMoment_single_eq_zero_of_centralSymm
     {Ω₀ : Set (Fin d → ℝ)} {x₀ : Fin d → ℝ}
     (hsymm : ∀ x : Fin d → ℝ, x ∈ Ω₀ ↔ (2 • x₀ - x) ∈ Ω₀) (r : Fin d) :
     cellMonomialMoment Ω₀ x₀ (Pi.single r 1) = 0 :=
   cellMonomialMoment_eq_zero_of_centralSymm_of_odd hsymm (by simp)
+
 /-- On any bounded set `Ω₀ ⊆ Fin d → ℝ`, `meanZeroMonomial Ω₀ x₀ α` integrates to zero on `Ω₀`. -/
 theorem setIntegral_meanZeroMonomial_eq_zero {Ω₀ : Set (Fin d → ℝ)}
     (hΩ₀_bdd : Bornology.IsBounded Ω₀) (x₀ : Fin d → ℝ) (α : Fin d → ℕ) :
@@ -284,6 +316,7 @@ theorem setIntegral_meanZeroMonomial_eq_zero {Ω₀ : Set (Fin d → ℝ)}
   by_cases hvol : volume.real Ω₀ = 0
   · simp [hvol, Measure.restrict_eq_zero.mpr ((measureReal_eq_zero_iff hfin).mp hvol)]
   · rw [← mul_assoc, mul_inv_cancel₀ hvol, one_mul, sub_self]
+
 /-- **Unconditional reference-cell conservation.** On any bounded set `Ω₀ ⊆ Fin d → ℝ` with
 `0 < volume.real Ω₀`, the cell average of `kExactRecon Ω₀ x₀ α φBar₀ c` over `Ω₀` equals `φBar₀`. -/
 theorem cellAvg_kExactRecon_eq {I : Type*} [Fintype I] {Ω₀ : Set (Fin d → ℝ)}
@@ -314,27 +347,34 @@ variable {d : ℕ}
 /-- Inverse squared Euclidean distance weight
 $w(x_0, y) = \left(\sum_{r=0}^{d-1} (y_r - x_{0, r})^2\right)^{-1}$. -/
 noncomputable def invSqDistWeight (x₀ y : Fin d → ℝ) : ℝ := (∑ r : Fin d, (y r - x₀ r) ^ 2)⁻¹
+
 /-- Definitional formula for `invSqDistWeight`. -/
 theorem invSqDistWeight_def (x₀ y : Fin d → ℝ) :
     invSqDistWeight x₀ y = (∑ r : Fin d, (y r - x₀ r) ^ 2)⁻¹ := rfl
+
 @[simp, grind =] theorem invSqDistWeight_self (x₀ : Fin d → ℝ) :
     invSqDistWeight x₀ x₀ = 0 := by simp [invSqDistWeight]
+
 /-- Symmetry of the inverse squared-distance weight. -/
 theorem invSqDistWeight_comm (x₀ y : Fin d → ℝ) :
     invSqDistWeight x₀ y = invSqDistWeight y x₀ := by
   simp only [invSqDistWeight_def]; congr 1; exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- Nonnegativity of `invSqDistWeight`. -/
 theorem invSqDistWeight_nonneg (x₀ y : Fin d → ℝ) : 0 ≤ invSqDistWeight x₀ y :=
   inv_nonneg.mpr (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
+
 /-- Strict positivity of `invSqDistWeight x₀ y` whenever `y ≠ x₀`. -/
 theorem invSqDistWeight_pos {x₀ y : Fin d → ℝ} (hy : y ≠ x₀) : 0 < invSqDistWeight x₀ y := by
   obtain ⟨r, hr⟩ := Function.ne_iff.mp hy
   refine inv_pos.mpr (lt_of_lt_of_le (sq_pos_of_ne_zero (sub_ne_zero.mpr hr)) ?_)
   exact Finset.single_le_sum (fun s _ ↦ sq_nonneg (y s - x₀ s)) (Finset.mem_univ r)
+
 /-- Translation invariance of `invSqDistWeight`. -/
 @[simp, grind =] theorem invSqDistWeight_add_right (x₀ y z : Fin d → ℝ) :
     invSqDistWeight (x₀ + z) (y + z) = invSqDistWeight x₀ y := by
   simp [invSqDistWeight_def, add_sub_add_right_eq_sub]
+
 /-- Inverse-quadratic scaling of `invSqDistWeight` under uniform dilation `c • ·`. -/
 theorem invSqDistWeight_smul (c : ℝ) (x₀ y : Fin d → ℝ) :
     invSqDistWeight (c • x₀) (c • y) = (c ^ 2)⁻¹ * invSqDistWeight x₀ y := by
@@ -347,6 +387,7 @@ noncomputable def kExactMatrix {J I : Type*}
     (Ω₀ : Set (Fin d → ℝ)) (Ω : J → Set (Fin d → ℝ)) (x₀ : Fin d → ℝ)
     (α : I → (Fin d → ℕ)) (w : J → ℝ) : Matrix J I ℝ :=
   Matrix.of fun j m ↦ w j * (cellMonomialMoment (Ω j) x₀ (α m) - cellMonomialMoment Ω₀ x₀ (α m))
+
 /-- Definitional formula for `kExactMatrix`. -/
 theorem kExactMatrix_def {J I : Type*}
     (Ω₀ : Set (Fin d → ℝ)) (Ω : J → Set (Fin d → ℝ)) (x₀ : Fin d → ℝ)
@@ -354,6 +395,7 @@ theorem kExactMatrix_def {J I : Type*}
     kExactMatrix Ω₀ Ω x₀ α w =
       Matrix.of fun j m ↦
         w j * (cellMonomialMoment (Ω j) x₀ (α m) - cellMonomialMoment Ω₀ x₀ (α m)) := rfl
+
 @[simp, grind =] theorem kExactMatrix_apply {J I : Type*}
     (Ω₀ : Set (Fin d → ℝ)) (Ω : J → Set (Fin d → ℝ)) (x₀ : Fin d → ℝ)
     (α : I → (Fin d → ℕ)) (w : J → ℝ) (j : J) (m : I) :
@@ -363,11 +405,14 @@ theorem kExactMatrix_def {J I : Type*}
 /-- Weighted cell-average difference right-hand side $b_j = w_j (\bar{\phi}_j - \bar{\phi}_0)$. -/
 noncomputable def kExactRHS {J : Type*} (w : J → ℝ) (φBar₀ : ℝ) (φBar : J → ℝ) : J → ℝ :=
   fun j ↦ w j * (φBar j - φBar₀)
+
 /-- Definitional formula for `kExactRHS`. -/
 theorem kExactRHS_def {J : Type*} (w : J → ℝ) (φBar₀ : ℝ) (φBar : J → ℝ) :
     kExactRHS w φBar₀ φBar = fun j ↦ w j * (φBar j - φBar₀) := rfl
+
 @[simp, grind =] theorem kExactRHS_apply {J : Type*} (w : J → ℝ) (φBar₀ : ℝ) (φBar : J → ℝ)
     (j : J) : kExactRHS w φBar₀ φBar j = w j * (φBar j - φBar₀) := rfl
+
 @[simp, grind =] theorem kExactRHS_const {J : Type*} (w : J → ℝ) (φBar₀ : ℝ) :
     kExactRHS w φBar₀ (fun _ ↦ φBar₀) = 0 := by ext j; simp [kExactRHS]
 
@@ -404,6 +449,7 @@ theorem kExact_gaussian_elimination_iff {d : ℕ} {J I : Type*} [Fintype I]
     rw [hrow j, kExactRHS_apply]; linarith
   · have hj' := congrFun hmat j; rw [hrow j, kExactRHS_apply] at hj'
     rw [h0, kExactConstCoeff_def]; linarith
+
 /-- Invertibility of `Aᵀ * A` for `A = kExactMatrix Ω₀ Ω x₀ α w` is equivalent to injectivity of
 `A.mulVec`. -/
 theorem isUnit_transpose_mul_self_kExactMatrix_iff {d : ℕ} {J I : Type*}
@@ -415,26 +461,32 @@ theorem isUnit_transpose_mul_self_kExactMatrix_iff {d : ℕ} {J I : Type*}
   intro A
   simpa only [Matrix.conjTranspose_eq_transpose_of_trivial] using
     Matrix.isUnit_conjTranspose_mul_self_iff_mulVec_injective A
+
 /-- Finite set of all non-constant multi-indices $\alpha \in \mathbb{N}^d$ with
 $1 \le \sum_{r=0}^{d-1} \alpha_r \le k$. -/
 def nonConstMultiIndices (d k : ℕ) : Finset (Fin d → ℕ) :=
   (Fintype.piFinset fun _ : Fin d ↦ Finset.range (k + 1)).filter
     fun α ↦ 1 ≤ ∑ r : Fin d, α r ∧ ∑ r : Fin d, α r ≤ k
+
 /-- Definitional formula for `nonConstMultiIndices`. -/
 theorem nonConstMultiIndices_def (d k : ℕ) :
     nonConstMultiIndices d k =
       (Fintype.piFinset fun _ : Fin d ↦ Finset.range (k + 1)).filter
         fun α ↦ 1 ≤ ∑ r : Fin d, α r ∧ ∑ r : Fin d, α r ≤ k := rfl
+
 @[simp, grind =] theorem mem_nonConstMultiIndices {d k : ℕ} {α : Fin d → ℕ} :
     α ∈ nonConstMultiIndices d k ↔ 1 ≤ ∑ r : Fin d, α r ∧ ∑ r : Fin d, α r ≤ k := by
   rw [nonConstMultiIndices_def, Finset.mem_filter, Fintype.mem_piFinset]
   refine ⟨fun h ↦ h.2, fun ⟨h1, hk⟩ ↦ ⟨fun r ↦ Finset.mem_range.mpr ?_, h1, hk⟩⟩
   have hle := Finset.single_le_sum (f := α) (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ r); omega
+
 @[simp, grind =] theorem nonConstMultiIndices_zero_right (d : ℕ) :
     nonConstMultiIndices d 0 = ∅ := by
   ext α; simp only [mem_nonConstMultiIndices, Finset.notMem_empty, iff_false]; omega
+
 @[simp, grind =] theorem nonConstMultiIndices_zero_left (k : ℕ) : nonConstMultiIndices 0 k = ∅ := by
   ext α; simp
+
 /-- The zero multi-index never belongs to `nonConstMultiIndices d k`. -/
 theorem zero_notMem_nonConstMultiIndices (d k : ℕ) :
     (0 : Fin d → ℕ) ∉ nonConstMultiIndices d k := by simp
@@ -739,6 +791,7 @@ theorem cellMonomialMoment_rect2D {a₀ b₀ a₁ b₁ : ℝ} (ha₀ : a₀ < b�
   have hα1 : ((α 1 : ℝ) + 1) ≠ 0 := by positivity
   rw [cellMonomialMoment_def, hvol, setIntegral_shiftedMonomial_rect2D ha₀.le ha₁.le x₀ α]
   field_simp [hb0, hb1, hα0, hα1]
+
 /-- Explicit bijection `Fin 2 ≃ nonConstMultiIndices 2 1` (`0 ↦ ![1, 0]`, `1 ↦ ![0, 1]`). -/
 def finTwoEquivNonConstMultiIndicesOne : Fin 2 ≃ nonConstMultiIndices 2 1 where
   toFun i := if i = 0 then ⟨![1, 0], by simp [mem_nonConstMultiIndices, Fin.sum_univ_two]⟩
@@ -753,10 +806,13 @@ def finTwoEquivNonConstMultiIndicesOne : Fin 2 ≃ nonConstMultiIndices 2 1 wher
     · have h0' : α 0 = 0 := by omega
       have h1 : α 1 = 1 := by omega
       have hα_eq : α = ![0, 1] := funext (Fin.forall_fin_two.mpr ⟨h0', h1⟩); subst hα_eq; rfl
+
 @[simp, grind =] theorem finTwoEquivNonConstMultiIndicesOne_zero :
     (finTwoEquivNonConstMultiIndicesOne 0).1 = ![1, 0] := rfl
+
 @[simp, grind =] theorem finTwoEquivNonConstMultiIndicesOne_one :
     (finTwoEquivNonConstMultiIndicesOne 1).1 = ![0, 1] := rfl
+
 private lemma setIntegral_sub_y_eq_zero_of_horizSymm {Ω : Set (Fin 2 → ℝ)} {x₀ : Fin 2 → ℝ}
     (hsymm : ∀ x : Fin 2 → ℝ, x ∈ Ω ↔ ![x 0, 2 * x₀ 1 - x 1] ∈ Ω) :
     ∫ x in Ω, (x 1 - x₀ 1) = 0 := by
@@ -777,12 +833,14 @@ private lemma setIntegral_sub_y_eq_zero_of_horizSymm {Ω : Set (Fin 2 → ℝ)} 
       _ = ∫ x in Ω, -(x 1 - x₀ 1) := by congr 1; ext x; rw [he_apply]; simp; ring
       _ = -∫ x in Ω, (x 1 - x₀ 1) := integral_neg _
   linarith
+
 private lemma cellMonomialMoment_zero_one_eq_zero_of_horizSymm {Ω : Set (Fin 2 → ℝ)}
     {x₀ : Fin 2 → ℝ} (hsymm : ∀ x : Fin 2 → ℝ, x ∈ Ω ↔ ![x 0, 2 * x₀ 1 - x 1] ∈ Ω) :
     cellMonomialMoment Ω x₀ ![0, 1] = 0 := by
   have hfun : shiftedMonomial x₀ ![0, 1] = fun x : Fin 2 → ℝ ↦ x 1 - x₀ 1 := by
     ext x; simp [shiftedMonomial_def, Fin.prod_univ_two]
   rw [cellMonomialMoment_def, hfun, setIntegral_sub_y_eq_zero_of_horizSymm hsymm, mul_zero]
+
 /-- **Necessity of full column rank under horizontal stencil symmetry.** On `Fin 2 → ℝ` with
 `k = 1`, if `Ω₀` and every neighbor cell `Ω j` are symmetric about `y = x₀ 1`, then all `![0, 1]`
 moments vanish, the `![0, 1]` column of `A` vanishes, `A.mulVec` is not injective, and the
@@ -822,6 +880,7 @@ theorem kExactMatrix_col_zero_and_not_kExact_of_horizSymm {J I : Type*} [Fintype
   have hcStar0 : cStar = 0 := by dsimp only [cStar]; rw [hb0, Matrix.mulVec_zero]
   refine ⟨hm₀, hmj, hcol, hnot_inj, totalDegree_X_sub_C_le 1 (x₀ 1), ?_⟩
   rw [hcStar0, hφ0, kExactRecon_zero_right]; simp [Q]
+
 private lemma isBounded_rect2D (a₀ b₀ a₁ b₁ : ℝ) :
     Bornology.IsBounded (MeasurableEquiv.finTwoArrow ⁻¹' (Set.Icc a₀ b₀ ×ˢ Set.Icc a₁ b₁)) := by
   refine Metric.isBounded_iff_subset_closedBall (0 : Fin 2 → ℝ) |>.mpr
@@ -833,6 +892,7 @@ private lemma isBounded_rect2D (a₀ b₀ a₁ b₁ : ℝ) :
       by linarith [le_abs_self b₀, le_max_right |a₀| |b₀|]⟩).trans (le_max_left _ _)
   · exact (abs_le.mpr ⟨by linarith [neg_abs_le a₁, le_max_left |a₁| |b₁|],
       by linarith [le_abs_self b₁, le_max_right |a₁| |b₁|]⟩).trans (le_max_right _ _)
+
 private lemma volume_real_rect2D_pos {a₀ b₀ a₁ b₁ : ℝ} (ha₀ : a₀ < b₀) (ha₁ : a₁ < b₁) :
     0 < volume.real (MeasurableEquiv.finTwoArrow ⁻¹' (Set.Icc a₀ b₀ ×ˢ Set.Icc a₁ b₁)) := by
   have hm : volume (MeasurableEquiv.finTwoArrow ⁻¹' (Set.Icc a₀ b₀ ×ˢ Set.Icc a₁ b₁)) =
@@ -843,9 +903,11 @@ private lemma volume_real_rect2D_pos {a₀ b₀ a₁ b₁ : ℝ} (ha₀ : a₀ <
     Measure.prod_prod, Real.volume_Icc, Real.volume_Icc, ENNReal.toReal_mul,
     ENNReal.toReal_ofReal (sub_nonneg.mpr ha₀.le), ENNReal.toReal_ofReal (sub_nonneg.mpr ha₁.le)]
   exact mul_pos (sub_pos.mpr ha₀) (sub_pos.mpr ha₁)
+
 private lemma measurableSet_rect2D (a₀ b₀ a₁ b₁ : ℝ) :
     MeasurableSet (MeasurableEquiv.finTwoArrow ⁻¹' (Set.Icc a₀ b₀ ×ˢ Set.Icc a₁ b₁)) :=
   MeasurableEquiv.finTwoArrow.measurable (measurableSet_Icc.prod measurableSet_Icc)
+
 /-- **Collinear rank-deficiency sharpness counterexample.** On the collinear planar stencil
 `Ω₀ = [-1, 1]²`, `Ω 0 = [-3, -1] × [-1, 1]`, `Ω 1 = [1, 3] × [-1, 1]` with positive inverse
 squared-distance weights, `kExactMatrix.mulVec` is not injective and the $k = 1$ pseudoinverse
@@ -890,6 +952,7 @@ theorem exists_collinear_stencil_not_injective_and_not_kExact :
       ⟨invSqDistWeight_pos fun h ↦ by have h0 := congrFun h 0; norm_num [xNb, x₀] at h0,
        invSqDistWeight_pos fun h ↦ by have h0 := congrFun h 0; norm_num [xNb, x₀] at h0⟩,
     hsharp.2.2.2.2.1, hsharp.2.2.2.1, ![x₀ 0, x₀ 1 + 1], hsharp.2.2.2.2.2⟩
+
 /-- **Positive planar non-collinear $1$-exactness witness.** On `Ω₀ = [-1, 1]²`,
 `Ω 0 = [1, 3] × [-1, 1]`, and `Ω 1 = [-1, 1] × [1, 3]` with positive inverse squared-distance
 weights from `(0, 0)`, `(2, 0)`, `(0, 2)`, `kExactMatrix.mulVec` is injective and the pseudoinverse

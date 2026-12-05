@@ -646,6 +646,7 @@ private lemma isStochasticMatrix_pairChainMatrix {P : Matrix α α ℝ} (hP : Is
       · simp [ha]
     simp_rw [houter]
     simp
+
 omit [Nonempty α] [TopologicalSpace α] [DiscreteTopology α] [MeasurableSpace α] [BorelSpace α] in
 private lemma pairChainMatrix_pow_succ_apply (P : Matrix α α ℝ) (m : ℕ) (a b c d : α) :
     (pairChainMatrix P ^ (m + 1)) (a, b) (c, d) = (P ^ m) b c * P c d := by

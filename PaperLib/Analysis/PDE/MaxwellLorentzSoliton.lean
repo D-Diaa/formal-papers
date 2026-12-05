@@ -139,10 +139,13 @@ theorem translate_def (a : Vec2) (θ : ℝ) (σ : SolitonParam) :
 
 @[simp] theorem translate_b (a : Vec2) (θ : ℝ) (σ : SolitonParam) :
     (σ.translate a θ).b = σ.b + a := by rfl
+
 @[simp] theorem translate_v (a : Vec2) (θ : ℝ) (σ : SolitonParam) :
     (σ.translate a θ).v = σ.v := by rfl
+
 @[simp] theorem translate_γ (a : Vec2) (θ : ℝ) (σ : SolitonParam) :
     (σ.translate a θ).γ = σ.γ + θ := by rfl
+
 @[simp] theorem translate_ω (a : Vec2) (θ : ℝ) (σ : SolitonParam) :
     (σ.translate a θ).ω = σ.ω := by rfl
 
@@ -163,10 +166,13 @@ theorem evolve_def (t : ℝ) (σ : SolitonParam) :
 
 @[simp] theorem evolve_b (t : ℝ) (σ : SolitonParam) :
     (σ.evolve t).b = σ.b + t • σ.v := by rfl
+
 @[simp] theorem evolve_v (t : ℝ) (σ : SolitonParam) :
     (σ.evolve t).v = σ.v := by rfl
+
 @[simp] theorem evolve_γ (t : ℝ) (σ : SolitonParam) :
     (σ.evolve t).γ = σ.γ + t * σ.ω := by rfl
+
 @[simp] theorem evolve_ω (t : ℝ) (σ : SolitonParam) :
     (σ.evolve t).ω = σ.ω := by rfl
 
@@ -533,14 +539,19 @@ theorem solitonState_def (P : SystemParams) (σ : SolitonParam) :
 
 @[simp] theorem solitonState_A (P : SystemParams) (σ : SolitonParam) :
     (solitonState P σ).A = fun x ↦ solitonFieldA P σ.v σ.ω (x - σ.b) := by rfl
+
 @[simp] theorem solitonState_Pi (P : SystemParams) (σ : SolitonParam) :
     (solitonState P σ).Pi = fun x ↦ solitonFieldPi P σ.v σ.ω (x - σ.b) := by rfl
+
 @[simp] theorem solitonState_q (P : SystemParams) (σ : SolitonParam) :
     (solitonState P σ).q = σ.b := by rfl
+
 @[simp] theorem solitonState_p (P : SystemParams) (σ : SolitonParam) :
     (solitonState P σ).p = solitonMomentum P σ.v σ.ω := by rfl
+
 @[simp] theorem solitonState_φ (P : SystemParams) (σ : SolitonParam) :
     (solitonState P σ).φ = σ.γ := by rfl
+
 @[simp] theorem solitonState_M (P : SystemParams) (σ : SolitonParam) :
     (solitonState P σ).M = solitonAngularMomentum P σ.v σ.ω := by rfl
 

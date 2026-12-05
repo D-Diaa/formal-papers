@@ -519,7 +519,9 @@ def ofFunctor {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v�
 def id (C : Type u₁) [Category.{v₁} C] : PartialFunctor.{u₁, v₁} C C := ofFunctor (𝟭 C)
 
 @[simp] lemma id_Apex (C : Type u₁) [Category.{v₁} C] : (id C).Apex = C := rfl
+
 @[simp] lemma id_dom (C : Type u₁) [Category.{v₁} C] : (id C).dom = 𝟭 C := rfl
+
 @[simp] lemma id_toFun (C : Type u₁) [Category.{v₁} C] : (id C).toFun = 𝟭 C := rfl
 
 /-- Composition of partial functors `F : C ⇀ D` and `G : D ⇀ E` via `PullbackCat G.dom F.toFun`. -/
@@ -647,9 +649,11 @@ noncomputable def toProfunctor (F : PartialFunctor.{u₃, v₃} C D) [F.IsCosiev
 
 @[simp] lemma toProfunctor_obj_obj (F : PartialFunctor.{u₃, v₃} C D) [F.IsCosieve]
     (c : C) (d : Dᵒᵖ) : ((F.toProfunctor.obj c).obj d) = CosieveElem F c d.unop := rfl
+
 lemma toProfunctor_obj_map (F : PartialFunctor.{u₃, v₃} C D) [F.IsCosieve]
     (c : C) {d d' : Dᵒᵖ} (g : d ⟶ d') (x : CosieveElem F c d.unop) :
     (F.toProfunctor.obj c).map g x = ⟨x.apex, x.dom_eq, g.unop ≫ x.hom⟩ := rfl
+
 lemma toProfunctor_map_app (F : PartialFunctor.{u₃, v₃} C D) [F.IsCosieve]
     {c c' : C} (f : c ⟶ c') (d : Dᵒᵖ) (x : CosieveElem F c d.unop) :
     (F.toProfunctor.map f).app d x = CosieveElem.push F f x := rfl
@@ -717,6 +721,7 @@ noncomputable def ofRepresentable (P : Profunctor.{max w v₂} C D) :
 
 @[simp] lemma ofRepresentable_dom_obj (P : Profunctor.{max w v₂} C D)
     (x : (ofRepresentable.{w} P).Apex) : (ofRepresentable.{w} P).dom.obj x = x.obj := rfl
+
 @[simp] lemma ofRepresentable_toFun_obj (P : Profunctor.{max w v₂} C D)
     (x : (ofRepresentable.{w} P).Apex) :
     (ofRepresentable.{w} P).toFun.obj x = representableObj.{w} P x := rfl

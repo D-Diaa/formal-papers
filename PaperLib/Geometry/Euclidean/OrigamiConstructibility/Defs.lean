@@ -88,8 +88,11 @@ noncomputable section
 
 /-- Definitional unfolding of `PaperLib.EuclideanGeometry.planarPt`. -/
 theorem planarPt_def (x y : ℝ) : planarPt x y = !₂[x, y] := rfl
+
 @[simp, grind =] theorem planarPt_apply_zero (x y : ℝ) : planarPt x y 0 = x := rfl
+
 @[simp, grind =] theorem planarPt_apply_one (x y : ℝ) : planarPt x y 1 = y := rfl
+
 @[simp, grind =] theorem planarPt_eta (p : EuclideanSpace ℝ (Fin 2)) : planarPt (p 0) (p 1) = p :=
   by ext i; fin_cases i <;> rfl
 
@@ -102,21 +105,28 @@ theorem planarPt_ext_iff {x₁ y₁ x₂ y₂ : ℝ} :
 
 /-- The origin `planarPt 0 0` equals `0` in `EuclideanSpace ℝ (Fin 2)`. -/
 theorem planarPt_zero : planarPt 0 0 = 0 := by ext i; fin_cases i <;> rfl
+
 theorem planarPt_eq_zero_iff {x y : ℝ} : planarPt x y = 0 ↔ x = 0 ∧ y = 0 := by
   rw [← planarPt_zero, planarPt_ext_iff]
+
 theorem planarPt_ne_zero_iff {x y : ℝ} : planarPt x y ≠ 0 ↔ x ≠ 0 ∨ y ≠ 0 := by
   rw [ne_eq, planarPt_eq_zero_iff, not_and_or]
+
 theorem planarPt_one_ne_zero (t : ℝ) : planarPt 1 t ≠ 0 :=
   planarPt_ne_zero_iff.mpr (Or.inl one_ne_zero)
+
 theorem planarPt_ne_zero_of_snd_one (r : ℝ) : planarPt r 1 ≠ 0 :=
   planarPt_ne_zero_iff.mpr (Or.inr one_ne_zero)
 
 @[simp, grind =] theorem planarPt_add (x₁ y₁ x₂ y₂ : ℝ) :
     planarPt x₁ y₁ + planarPt x₂ y₂ = planarPt (x₁ + x₂) (y₁ + y₂) := by ext i; fin_cases i <;> rfl
+
 @[simp, grind =] theorem planarPt_sub (x₁ y₁ x₂ y₂ : ℝ) :
     planarPt x₁ y₁ - planarPt x₂ y₂ = planarPt (x₁ - x₂) (y₁ - y₂) := by ext i; fin_cases i <;> rfl
+
 @[simp, grind =] theorem planarPt_neg (x y : ℝ) : -planarPt x y = planarPt (-x) (-y) := by
   ext i; fin_cases i <;> rfl
+
 @[simp, grind =] theorem planarPt_smul (c x y : ℝ) :
     c • planarPt x y = planarPt (c * x) (c * y) := by ext i; fin_cases i <;> rfl
 
@@ -172,10 +182,13 @@ theorem dist_sq_eq_coord_sq_add (p q : EuclideanSpace ℝ (Fin 2)) :
 
 /-- Definitional unfolding of `PaperLib.EuclideanGeometry.perpVec`. -/
 theorem perpVec_def (v : EuclideanSpace ℝ (Fin 2)) : perpVec v = planarPt (-v 1) (v 0) := rfl
+
 @[simp, grind =] theorem perpVec_apply_zero (v : EuclideanSpace ℝ (Fin 2)) : perpVec v 0 = -v 1 :=
   rfl
+
 @[simp, grind =] theorem perpVec_apply_one (v : EuclideanSpace ℝ (Fin 2)) : perpVec v 1 = v 0 :=
   rfl
+
 @[simp, grind =] theorem perpVec_planarPt (x y : ℝ) :
     perpVec (planarPt x y) = planarPt (-y) x := rfl
 
@@ -186,8 +199,10 @@ theorem perpVec_def (v : EuclideanSpace ℝ (Fin 2)) : perpVec v = planarPt (-v 
 
 @[simp, grind =] theorem perpVec_eq_zero_iff {v : EuclideanSpace ℝ (Fin 2)} :
     perpVec v = 0 ↔ v = 0 := by rw [← norm_eq_zero, norm_perpVec, norm_eq_zero]
+
 @[simp, grind =] theorem inner_self_perpVec (v : EuclideanSpace ℝ (Fin 2)) :
     inner ℝ v (perpVec v) = 0 := by rw [inner_eq_coord_mul_add]; simp; ring
+
 @[simp, grind =] theorem inner_perpVec_self (v : EuclideanSpace ℝ (Fin 2)) :
     inner ℝ (perpVec v) v = 0 := by rw [real_inner_comm, inner_self_perpVec]
 
@@ -197,11 +212,14 @@ theorem perpVec_def (v : EuclideanSpace ℝ (Fin 2)) : perpVec v = planarPt (-v 
 /-- Definitional unfolding of `PaperLib.EuclideanGeometry.planarDet`. -/
 theorem planarDet_def (u v : EuclideanSpace ℝ (Fin 2)) :
     planarDet u v = u 0 * v 1 - u 1 * v 0 := rfl
+
 @[simp, grind =] theorem planarDet_planarPt (x₁ y₁ x₂ y₂ : ℝ) :
     planarDet (planarPt x₁ y₁) (planarPt x₂ y₂) = x₁ * y₂ - y₁ * x₂ := rfl
+
 theorem inner_perpVec_left (u v : EuclideanSpace ℝ (Fin 2)) :
     inner ℝ (perpVec u) v = planarDet u v := by
   rw [inner_eq_coord_mul_add, planarDet_def]; simp; ring
+
 theorem inner_perpVec_right (u v : EuclideanSpace ℝ (Fin 2)) :
     inner ℝ u (perpVec v) = -planarDet u v := by
   rw [inner_eq_coord_mul_add, planarDet_def]; simp; ring
@@ -268,8 +286,10 @@ instance instSetLike : SetLike PlanarLine (EuclideanSpace ℝ (Fin 2)) where
   coe_injective _ _ h := toAffineSubspace_injective (SetLike.coe_injective h)
 
 @[ext] theorem ext {L₁ L₂ : PlanarLine} (h : ∀ p, p ∈ L₁ ↔ p ∈ L₂) : L₁ = L₂ := SetLike.ext h
+
 @[simp, grind =] theorem mem_toAffineSubspace {L : PlanarLine} {p : EuclideanSpace ℝ (Fin 2)} :
     p ∈ L.toAffineSubspace ↔ p ∈ L := Iff.rfl
+
 @[simp] theorem coe_toAffineSubspace (L : PlanarLine) :
     (L.toAffineSubspace : Set (EuclideanSpace ℝ (Fin 2))) = (L : Set (EuclideanSpace ℝ (Fin 2))) :=
   rfl
@@ -277,6 +297,7 @@ instance instSetLike : SetLike PlanarLine (EuclideanSpace ℝ (Fin 2)) where
 /-- Every planar line has a nonempty underlying affine subspace subtype. -/
 instance instNonemptyToAffineSubspace (L : PlanarLine) : Nonempty L.toAffineSubspace :=
   L.nonempty.to_subtype
+
 /-- Every planar line is nonempty as a subtype. -/
 instance instNonempty (L : PlanarLine) : Nonempty L := L.nonempty.to_subtype
 
@@ -297,13 +318,18 @@ def reflect (L : PlanarLine) : EuclideanSpace ℝ (Fin 2) ≃ᵃⁱ[ℝ] Euclide
 /-- Definitional unfolding of `PlanarLine.reflect`. -/
 theorem reflect_def (L : PlanarLine) :
     L.reflect = EuclideanGeometry.reflection L.toAffineSubspace := by rfl
+
 @[simp, grind =] theorem reflect_reflect (L : PlanarLine) (p : EuclideanSpace ℝ (Fin 2)) :
     L.reflect (L.reflect p) = p := EuclideanGeometry.reflection_reflection L.toAffineSubspace p
+
 @[simp, grind =] theorem reflect_symm (L : PlanarLine) : L.reflect.symm = L.reflect :=
   EuclideanGeometry.reflection_symm L.toAffineSubspace
+
 theorem reflect_involutive (L : PlanarLine) : Function.Involutive L.reflect := L.reflect_reflect
+
 @[simp] theorem reflect_eq_self_iff {L : PlanarLine} {p : EuclideanSpace ℝ (Fin 2)} :
     L.reflect p = p ↔ p ∈ L := EuclideanGeometry.reflection_eq_self_iff p
+
 theorem dist_reflect_eq_of_mem {L : PlanarLine} {q : EuclideanSpace ℝ (Fin 2)} (hq : q ∈ L)
     (p : EuclideanSpace ℝ (Fin 2)) : dist q (L.reflect p) = dist q p :=
   EuclideanGeometry.dist_reflection_eq_of_mem L.toAffineSubspace hq p
@@ -441,8 +467,10 @@ def through {p q : EuclideanSpace ℝ (Fin 2)} (hpq : p ≠ q) : PlanarLine wher
 
 theorem toAffineSubspace_through {p q : EuclideanSpace ℝ (Fin 2)} (hpq : p ≠ q) :
     (through hpq).toAffineSubspace = line[ℝ, p, q] := by rfl
+
 theorem left_mem_through {p q : EuclideanSpace ℝ (Fin 2)} (hpq : p ≠ q) : p ∈ through hpq :=
   left_mem_affineSpan_pair ℝ p q
+
 theorem right_mem_through {p q : EuclideanSpace ℝ (Fin 2)} (hpq : p ≠ q) : q ∈ through hpq :=
   right_mem_affineSpan_pair ℝ p q
 
@@ -493,12 +521,16 @@ def perpBisector {p q : EuclideanSpace ℝ (Fin 2)} (hpq : p ≠ q) : PlanarLine
 
 theorem toAffineSubspace_perpBisector {p q : EuclideanSpace ℝ (Fin 2)} (hpq : p ≠ q) :
     (perpBisector hpq).toAffineSubspace = AffineSubspace.perpBisector p q := by rfl
+
 @[simp, grind =] theorem mem_perpBisector_iff {p q r : EuclideanSpace ℝ (Fin 2)} (hpq : p ≠ q) :
     r ∈ perpBisector hpq ↔ dist r p = dist r q := AffineSubspace.mem_perpBisector_iff_dist_eq
+
 theorem midpoint_mem_perpBisector {p q : EuclideanSpace ℝ (Fin 2)} (hpq : p ≠ q) :
     midpoint ℝ p q ∈ perpBisector hpq := AffineSubspace.midpoint_mem_perpBisector p q
+
 @[simp, grind =] theorem reflect_perpBisector_left {p q : EuclideanSpace ℝ (Fin 2)} (hpq : p ≠ q) :
     (perpBisector hpq).reflect p = q := EuclideanGeometry.reflection_perpBisector_left p q
+
 @[simp, grind =] theorem reflect_perpBisector_right {p q : EuclideanSpace ℝ (Fin 2)}
     (hpq : p ≠ q) : (perpBisector hpq).reflect q = p :=
   EuclideanGeometry.reflection_perpBisector_right q p
@@ -533,6 +565,7 @@ def perpThrough (L : PlanarLine) (p : EuclideanSpace ℝ (Fin 2)) : PlanarLine w
 
 @[simp] theorem self_mem_perpThrough (L : PlanarLine) (p : EuclideanSpace ℝ (Fin 2)) :
     p ∈ L.perpThrough p := AffineSubspace.self_mem_mk' p _
+
 @[simp, grind =] theorem direction_perpThrough (L : PlanarLine) (p : EuclideanSpace ℝ (Fin 2)) :
     (L.perpThrough p).toAffineSubspace.direction = L.toAffineSubspace.directionᗮ :=
   AffineSubspace.direction_mk' p _
@@ -677,11 +710,14 @@ theorem mem_horizLine {y : ℝ} {p : EuclideanSpace ℝ (Fin 2)} :
 /-- The vertical line `{p ∈ ℝ² | p 0 = x}`. -/
 def vertLine (x : ℝ) : PlanarLine :=
   PlanarLine.ofNormal (planarPt 1 0) (planarPt_one_ne_zero 0) x
+
 theorem vertLine_eq_ofNormal (x : ℝ) :
     vertLine x = PlanarLine.ofNormal (planarPt 1 0) (planarPt_one_ne_zero 0) x := by rfl
+
 @[simp, grind =] theorem mem_vertLine {x : ℝ} {p : EuclideanSpace ℝ (Fin 2)} :
     p ∈ vertLine x ↔ p 0 = x := by
   rw [vertLine_eq_ofNormal, PlanarLine.mem_ofNormal, inner_eq_coord_mul_add]; simp
+
 @[simp, grind =] theorem vertLine_inj {x₁ x₂ : ℝ} : vertLine x₁ = vertLine x₂ ↔ x₁ = x₂ :=
   ⟨fun h ↦ mem_vertLine.mp (h ▸ mem_vertLine.mpr (planarPt_apply_zero x₁ 0)), fun h ↦ h ▸ rfl⟩
 
@@ -884,6 +920,7 @@ instance instSetLike : SetLike PlanarCircle (EuclideanSpace ℝ (Fin 2)) where
     exact eq_of_center_eq_of_radius_eq hcenter hrad
 
 @[ext] theorem ext {C₁ C₂ : PlanarCircle} (h : ∀ p, p ∈ C₁ ↔ p ∈ C₂) : C₁ = C₂ := SetLike.ext h
+
 @[simp, grind =] theorem mem_iff {C : PlanarCircle} {p : EuclideanSpace ℝ (Fin 2)} :
     p ∈ C ↔ dist p C.center = C.radius := Iff.rfl
 
@@ -895,10 +932,13 @@ instance instSetLike : SetLike PlanarCircle (EuclideanSpace ℝ (Fin 2)) where
 
 @[simp, grind =] theorem center_through {c p : EuclideanSpace ℝ (Fin 2)} (hcp : p ≠ c) :
     (through hcp).center = c := rfl
+
 @[simp, grind =] theorem radius_through {c p : EuclideanSpace ℝ (Fin 2)} (hcp : p ≠ c) :
     (through hcp).radius = dist p c := rfl
+
 @[grind =] theorem mem_through_iff {c p r : EuclideanSpace ℝ (Fin 2)} (hcp : p ≠ c) :
     r ∈ through hcp ↔ dist r c = dist p c := Iff.rfl
+
 theorem self_mem_through {c p : EuclideanSpace ℝ (Fin 2)} (hcp : p ≠ c) : p ∈ through hcp := rfl
 
 end PlanarCircle
@@ -1003,6 +1043,7 @@ open PaperLib.EuclideanGeometry
 compass-constructible planar point. -/
 def IsCompassConstructible (x : ℝ) : Prop :=
   IsCompassPoint (planarPt x 0)
+
 /-- Definitional unfolding of `PaperLib.Real.IsCompassConstructible`. -/
 theorem isCompassConstructible_def (x : ℝ) :
     IsCompassConstructible x ↔ IsCompassPoint (planarPt x 0) := Iff.rfl
@@ -1011,6 +1052,7 @@ theorem isCompassConstructible_def (x : ℝ) :
 `(x, 0)` is an origami-constructible planar point. -/
 def IsOrigamiConstructible (x : ℝ) : Prop :=
   IsOrigamiPoint (planarPt x 0)
+
 /-- Definitional unfolding of `PaperLib.Real.IsOrigamiConstructible`. -/
 theorem isOrigamiConstructible_def (x : ℝ) :
     IsOrigamiConstructible x ↔ IsOrigamiPoint (planarPt x 0) := Iff.rfl

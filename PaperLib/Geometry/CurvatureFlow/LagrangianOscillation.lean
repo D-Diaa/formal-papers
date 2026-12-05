@@ -43,6 +43,7 @@ section OscillationContraction
 variable {n : ℕ}
 
 private abbrev Euc (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
 private abbrev Mat (n : ℕ) := Matrix (Fin n) (Fin n) ℝ
 
 private lemma natCast_le_infty_osc (k : ℕ) : (k : WithTop ℕ∞) ≤ ∞ := by simp

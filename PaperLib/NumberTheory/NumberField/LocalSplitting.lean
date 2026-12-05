@@ -57,7 +57,7 @@ open IsDedekindDomain (HeightOneSpectrum)
 open IntermediateField MulAction NumberField
 open scoped NumberField Pointwise
 
-/-! ### Burnside power-fixed-point formula and full cycle-type rigidity -/
+/-! ### Divisor-sum inversion and Burnside power-fixed-point formula -/
 
 namespace Multiset
 
@@ -186,7 +186,7 @@ theorem natCard_fixedBy_pow {X : Type*} [Fintype X] [DecidableEq X]
 
 end Equiv.Perm
 
-/-! ### Splitting-type multisets, local splitting equivalence, and arithmetic equivalence -/
+/-! ### Splitting-type multisets and local splitting equivalence -/
 
 namespace NumberField
 

@@ -648,7 +648,9 @@ section ChannelStripSpecialization
 public abbrev CrossSectionL2 : Type := Lp ℂ 2 (volume.restrict (Ioo (-1 : ℝ) 1))
 
 private abbrev μY : Measure ℝ := volume.restrict (Ioo (-1 : ℝ) 1)
+
 private abbrev μProd : Measure (ℝ × ℝ) := volume.prod μY
+
 private abbrev μStrip : Measure (EuclideanSpace ℝ (Fin 2)) :=
   volume.restrict (channelStrip : Set (EuclideanSpace ℝ (Fin 2)))
 

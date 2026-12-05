@@ -113,6 +113,7 @@ subspace topology on `hyperboloid E`. -/
   filter_upwards [(tendsto_order.mp hsq).2 (ε ^ 2) (sq_pos_of_pos hε)] with q hq
   rw [Function.comp_apply, Function.comp_apply, dist_eq_norm]
   exact (sq_lt_sq₀ (norm_nonneg _) hε.le).mp hq
+
 /-- Continuity of `HyperboloidSpace.ofHyperboloid` from the subspace topology on `hyperboloid E` to
 the intrinsic hyperbolic metric on `HyperboloidSpace E`. -/
 @[fun_prop] theorem continuous_ofHyperboloid :
@@ -135,15 +136,20 @@ the intrinsic hyperbolic metric on `HyperboloidSpace E`. -/
     rw [dist_comm, HyperboloidSpace.cosh_dist, HyperboloidSpace.toHyperboloid_ofHyperboloid,
       HyperboloidSpace.toHyperboloid_ofHyperboloid]; linarith [(abs_lt.mp hlt).2])
   rwa [abs_of_nonneg dist_nonneg, abs_of_nonneg hε.le] at habs
+
 /-- The canonical homeomorphism between `HyperboloidSpace E` and `hyperboloid E`. -/
 def hyperboloidHomeomorph : HyperboloidSpace E ≃ₜ hyperboloid E :=
   ⟨HyperboloidSpace.toHyperboloid, continuous_toHyperboloid, continuous_ofHyperboloid⟩
+
 theorem hyperboloidHomeomorph_def :
     (hyperboloidHomeomorph (E := E)).toEquiv = HyperboloidSpace.toHyperboloid := by rfl
+
 @[simp, grind =] theorem hyperboloidHomeomorph_apply (p : HyperboloidSpace E) :
     hyperboloidHomeomorph p = p.toHyperboloid := by rfl
+
 @[simp, grind =] theorem hyperboloidHomeomorph_symm_apply (p : hyperboloid E) :
     hyperboloidHomeomorph.symm p = HyperboloidSpace.ofHyperboloid p := by rfl
+
 /-- The preimage of a compact subset of `hyperboloid E` under `HyperboloidSpace.toHyperboloid` is
 compact in `HyperboloidSpace E`. -/
 theorem isCompact_preimage_toHyperboloid {Ω : Set (hyperboloid E)} (hΩ : IsCompact Ω) :
@@ -157,8 +163,11 @@ section LightVecBase
 variable {E : Type*}
 /-- The ideal light-cone vector `(1, e)` in `ℝ × E` associated with a direction `e : E`. -/
 def lightVec (e : E) : ℝ × E := (1, e)
+
 lemma lightVec_def (e : E) : lightVec e = (1, e) := by rfl
+
 @[simp, grind =] lemma fst_lightVec (e : E) : (lightVec e).1 = 1 := by rfl
+
 @[simp, grind =] lemma snd_lightVec (e : E) : (lightVec e).2 = e := by rfl
 end LightVecBase
 
@@ -177,31 +186,38 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 `ξ : hyperboloid E` in direction `e : E`. -/
 noncomputable def horoSupportKernel (ξ : hyperboloid E) (e : E) : ℝ :=
   -lorentzForm (ξ : ℝ × E) (lightVec e)
+
 lemma horoSupportKernel_def (ξ : hyperboloid E) (e : E) :
     horoSupportKernel ξ e = -lorentzForm (ξ : ℝ × E) (lightVec e) := by rfl
+
 /-- Coordinate formula `horoSupportKernel ξ e = ξ.1 - ⟪ξ.2, e⟫_ℝ`. -/
 theorem horoSupportKernel_eq (ξ : hyperboloid E) (e : E) :
     horoSupportKernel ξ e = (ξ : ℝ × E).1 - ⟪(ξ : ℝ × E).2, e⟫_ℝ := by
   rw [horoSupportKernel_def, lorentzForm_apply, fst_lightVec, snd_lightVec, mul_one, neg_sub]
+
 /-- For unit `e : E`, `horoSupportKernel ξ e` is strictly positive. -/
 theorem horoSupportKernel_pos (ξ : hyperboloid E) {e : E} (he : ‖e‖ = 1) :
     0 < horoSupportKernel ξ e := by
   rw [horoSupportKernel_def, neg_pos]
   exact lorentzForm_lt_zero_of_mem_positiveLightCone ξ (lightVec_mem_positiveLightCone he)
+
 /-- At the hyperboloid origin `(1, 0)`, `horoSupportKernel` is identically `1`. -/
 @[simp, grind =] theorem horoSupportKernel_origin (e : E) :
     horoSupportKernel (HyperboloidSpace.origin (E := E)).toHyperboloid e = 1 := by
   rw [horoSupportKernel_eq, HyperboloidSpace.fst_origin, HyperboloidSpace.snd_origin,
     inner_zero_left, sub_zero]
+
 /-- The logarithm of `horoSupportKernel ξ e` equals `sdistPointHorosphere ξ (lightVec e)`. -/
 theorem log_horoSupportKernel_eq_sdistPointHorosphere (ξ : hyperboloid E) (e : E) :
     Real.log (horoSupportKernel ξ e) = sdistPointHorosphere ξ (lightVec e) := by
   rw [horoSupportKernel_def, sdistPointHorosphere_def]
+
 /-- Bridge with `HyperboloidSpace.busemann`: for unit `e : E`,
 `Real.log (horoSupportKernel p.toHyperboloid e) = HyperboloidSpace.busemann e p`. -/
 theorem log_horoSupportKernel_eq_busemann {e : E} (he : ‖e‖ = 1) (p : HyperboloidSpace E) :
     Real.log (horoSupportKernel p.toHyperboloid e) = HyperboloidSpace.busemann e p := by
   rw [horoSupportKernel_eq, ← HyperboloidSpace.exp_busemann he p, Real.log_exp]
+
 @[fun_prop] theorem continuous_horoSupportKernel_left (e : E) :
     Continuous (fun ξ : hyperboloid E ↦ horoSupportKernel ξ e) := by
   rw [show (fun ξ : hyperboloid E ↦ horoSupportKernel ξ e) =
@@ -209,33 +225,41 @@ theorem log_horoSupportKernel_eq_busemann {e : E} (he : ‖e‖ = 1) (p : Hyperb
     funext fun ξ ↦ horoSupportKernel_eq ξ e]
   exact (continuous_fst.comp continuous_subtype_val).sub
     ((continuous_snd.comp continuous_subtype_val).inner continuous_const)
+
 /-- The `1`-homogeneous extension `x ↦ ξ.1 * ‖x‖ - ⟪ξ.2, x⟫_ℝ` of `horoSupportKernel ξ`. -/
 noncomputable def horoSupportKernelExt (ξ : hyperboloid E) (x : E) : ℝ :=
   (ξ : ℝ × E).1 * ‖x‖ - ⟪(ξ : ℝ × E).2, x⟫_ℝ
+
 lemma horoSupportKernelExt_def (ξ : hyperboloid E) (x : E) :
     horoSupportKernelExt ξ x = (ξ : ℝ × E).1 * ‖x‖ - ⟪(ξ : ℝ × E).2, x⟫_ℝ := by rfl
+
 @[simp, grind =] theorem horoSupportKernelExt_zero (ξ : hyperboloid E) :
     horoSupportKernelExt ξ 0 = 0 := by simp [horoSupportKernelExt_def]
+
 /-- On unit vectors `‖e‖ = 1`, `horoSupportKernelExt ξ e` equals `horoSupportKernel ξ e`. -/
 theorem horoSupportKernelExt_of_norm_eq_one (ξ : hyperboloid E) {e : E} (he : ‖e‖ = 1) :
     horoSupportKernelExt ξ e = horoSupportKernel ξ e := by
   rw [horoSupportKernelExt_def, horoSupportKernel_eq, he, mul_one]
+
 /-- Positive `1`-homogeneity of `horoSupportKernelExt ξ`. -/
 theorem horoSupportKernelExt_smul_of_nonneg (ξ : hyperboloid E) {c : ℝ} (hc : 0 ≤ c) (x : E) :
     horoSupportKernelExt ξ (c • x) = c * horoSupportKernelExt ξ x := by
   rw [horoSupportKernelExt_def, horoSupportKernelExt_def, norm_smul, Real.norm_eq_abs,
     abs_of_nonneg hc, real_inner_smul_right]; ring
+
 /-- `horoSupportKernelExt ξ x` is nonnegative for every `x : E`. -/
 theorem horoSupportKernelExt_nonneg (ξ : hyperboloid E) (x : E) :
     0 ≤ horoSupportKernelExt ξ x := by
   have hfc := (TauCeti.mem_futureCone.mp (hyperboloid_subset_futureCone ξ.2)).le
   rw [horoSupportKernelExt_def]; nlinarith [real_inner_le_norm (ξ : ℝ × E).2 x, norm_nonneg x]
+
 /-- `horoSupportKernelExt ξ x` is strictly positive for every nonzero `x : E`. -/
 theorem horoSupportKernelExt_pos (ξ : hyperboloid E) {x : E} (hx : x ≠ 0) :
     0 < horoSupportKernelExt ξ x := by
   have hfc := TauCeti.mem_futureCone.mp (hyperboloid_subset_futureCone ξ.2)
   rw [horoSupportKernelExt_def]
   nlinarith [real_inner_le_norm (ξ : ℝ × E).2 x, norm_pos_iff.mpr hx]
+
 @[fun_prop] theorem continuous_horoSupportKernelExt_left (x : E) :
     Continuous (fun ξ : hyperboloid E ↦ horoSupportKernelExt ξ x) := by
   rw [show (fun ξ : hyperboloid E ↦ horoSupportKernelExt ξ x) =
@@ -243,6 +267,7 @@ theorem horoSupportKernelExt_pos (ξ : hyperboloid E) {x : E} (hx : x ≠ 0) :
     funext fun ξ ↦ horoSupportKernelExt_def ξ x]
   exact ((continuous_fst.comp continuous_subtype_val).mul continuous_const).sub
     ((continuous_snd.comp continuous_subtype_val).inner continuous_const)
+
 /-- The `1`-homogeneous support kernel `horoSupportKernelExt ξ` is convex on all of `E`. -/
 theorem convexOn_horoSupportKernelExt (ξ : hyperboloid E) :
     ConvexOn ℝ Set.univ (horoSupportKernelExt ξ) := by
@@ -253,6 +278,7 @@ theorem convexOn_horoSupportKernelExt (ξ : hyperboloid E) :
       rw [norm_smul, norm_smul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg ha,
         abs_of_nonneg hb])
   nlinarith [time_pos ξ]
+
 /-- Fréchet derivative of `horoSupportKernelExt ξ` at any nonzero `x : E`:
 `v ↦ ⟪((ξ.1 / ‖x‖) • x - ξ.2), v⟫_ℝ`. -/
 theorem hasFDerivAt_horoSupportKernelExt (ξ : hyperboloid E) {x : E} (hx : x ≠ 0) :
@@ -272,6 +298,7 @@ theorem hasFDerivAt_horoSupportKernelExt (ξ : hyperboloid E) {x : E} (hx : x �
     (ContinuousLinearMap.ext fun v ↦ ?_)
   simp only [sub_apply, smul_apply, innerSL_apply_apply, inner_sub_left,
     real_inner_smul_left, smul_eq_mul, div_eq_mul_inv]; ring
+
 /-- Point recovery from the ambient gradient of `horoSupportKernelExt` at a unit vector `e`:
 if `ξ₁.1 • e - ξ₁.2 = ξ₂.1 • e - ξ₂.2`, then `ξ₁ = ξ₂`. -/
 theorem eq_of_horoSupportKernelExt_grad_eq {e : E} (he : ‖e‖ = 1) {ξ₁ ξ₂ : hyperboloid E}
@@ -310,25 +337,33 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 of a subset `Ω : Set (hyperboloid E)` in direction `e : E`. -/
 noncomputable def horoExpSupport (Ω : Set (hyperboloid E)) (e : E) : ℝ :=
   sSup ((fun ξ ↦ horoSupportKernel ξ e) '' Ω)
+
 lemma horoExpSupport_def (Ω : Set (hyperboloid E)) (e : E) :
     horoExpSupport Ω e = sSup ((fun ξ ↦ horoSupportKernel ξ e) '' Ω) := by rfl
+
 /-- The horospherical logarithmic support function `u_Ω(e) = log (horoExpSupport Ω e)` of `Ω`. -/
 noncomputable def horoSupport (Ω : Set (hyperboloid E)) (e : E) : ℝ :=
   Real.log (horoExpSupport Ω e)
+
 lemma horoSupport_def (Ω : Set (hyperboloid E)) (e : E) :
     horoSupport Ω e = Real.log (horoExpSupport Ω e) := by rfl
+
 /-- The `1`-homogeneous extension `x ↦ sSup {horoSupportKernelExt ξ x | ξ ∈ Ω}` of
 `horoExpSupport Ω` to `E`. -/
 noncomputable def horoExpSupportExt (Ω : Set (hyperboloid E)) (x : E) : ℝ :=
   sSup ((fun ξ ↦ horoSupportKernelExt ξ x) '' Ω)
+
 lemma horoExpSupportExt_def (Ω : Set (hyperboloid E)) (x : E) :
     horoExpSupportExt Ω x = sSup ((fun ξ ↦ horoSupportKernelExt ξ x) '' Ω) := by rfl
+
 private lemma bddAbove_horoSupportKernel_image {Ω : Set (hyperboloid E)} (hΩ : IsCompact Ω)
     (e : E) : BddAbove ((fun ξ ↦ horoSupportKernel ξ e) '' Ω) :=
   (hΩ.image (continuous_horoSupportKernel_left e)).bddAbove
+
 private lemma bddAbove_horoSupportKernelExt_image {Ω : Set (hyperboloid E)} (hΩ : IsCompact Ω)
     (x : E) : BddAbove ((fun ξ ↦ horoSupportKernelExt ξ x) '' Ω) :=
   (hΩ.image (continuous_horoSupportKernelExt_left x)).bddAbove
+
 private lemma mem_closedBall_origin_iff {r : ℝ} (hr : 0 ≤ r) (ξ : hyperboloid E) :
     HyperboloidSpace.ofHyperboloid ξ ∈
       Metric.closedBall (HyperboloidSpace.origin (E := E)) r ↔ (ξ : ℝ × E).1 ≤ Real.cosh r := by
@@ -341,11 +376,13 @@ private lemma mem_closedBall_origin_iff {r : ℝ} (hr : 0 ≤ r) (ξ : hyperbolo
     fun h ↦ ?_⟩
   have habs := Real.cosh_le_cosh.mp (hcosh_eq.symm ▸ h)
   rwa [abs_of_nonneg dist_nonneg, abs_of_nonneg hr] at habs
+
 omit [InnerProductSpace ℝ E] in
 private lemma norm_snd_le_sinh_of_fst_le_cosh {r : ℝ} (hr : 0 ≤ r) {ξ : hyperboloid E}
     (ht : (ξ : ℝ × E).1 ≤ Real.cosh r) : ‖(ξ : ℝ × E).2‖ ≤ Real.sinh r :=
   (sq_le_sq₀ (norm_nonneg _) (Real.sinh_nonneg_iff.mpr hr)).mp (by
     have := pow_le_pow_left₀ (time_pos ξ).le ht 2; linarith [time_sq ξ, Real.cosh_sq_sub_sinh_sq r])
+
 private lemma horoSupportKernel_le_exp_of_mem_closedBall {r : ℝ} (hr : 0 ≤ r) {e : E}
     (he : ‖e‖ = 1) {ξ : hyperboloid E}
     (hξ : HyperboloidSpace.ofHyperboloid ξ ∈
@@ -357,11 +394,13 @@ private lemma horoSupportKernel_le_exp_of_mem_closedBall {r : ℝ} (hr : 0 ≤ r
     rw [he, mul_one] at this; linarith [neg_abs_le ⟪(ξ : ℝ × E).2, e⟫_ℝ]
   rw [horoSupportKernel_eq, ← Real.cosh_add_sinh]
   linarith [(mem_closedBall_origin_iff hr ξ).mp hξ]
+
 /-- On unit vectors `‖e‖ = 1`, `horoExpSupportExt Ω e` agrees with `horoExpSupport Ω e`. -/
 theorem horoExpSupportExt_eq_horoExpSupport (Ω : Set (hyperboloid E)) {e : E} (he : ‖e‖ = 1) :
     horoExpSupportExt Ω e = horoExpSupport Ω e := by
   rw [horoExpSupportExt_def, horoExpSupport_def]; congr 1; ext r
   simp [horoSupportKernelExt_of_norm_eq_one _ he]
+
 /-- At `x = 0`, `horoExpSupportExt Ω 0 = 0` for any nonempty `Ω`. -/
 @[simp, grind =] theorem horoExpSupportExt_zero {Ω : Set (hyperboloid E)} (hne : Ω.Nonempty) :
     horoExpSupportExt Ω 0 = 0 := by
@@ -370,6 +409,7 @@ theorem horoExpSupportExt_eq_horoExpSupport (Ω : Set (hyperboloid E)) {e : E} (
     ext r; simp only [mem_image, horoSupportKernelExt_zero, mem_singleton_iff]
     exact ⟨fun ⟨_, _, h⟩ ↦ h.symm, fun h ↦ by obtain ⟨ξ, hξ⟩ := hne; exact ⟨ξ, hξ, h.symm⟩⟩
   rw [himg, csSup_singleton]
+
 /-- Positive `1`-homogeneity of `horoExpSupportExt Ω` for compact nonempty `Ω`. -/
 theorem horoExpSupportExt_smul_of_nonneg {Ω : Set (hyperboloid E)} (hΩ : IsCompact Ω)
     (hne : Ω.Nonempty) {c : ℝ} (hc : 0 ≤ c) (x : E) :
@@ -387,20 +427,24 @@ theorem horoExpSupportExt_smul_of_nonneg {Ω : Set (hyperboloid E)} (hΩ : IsCom
       fun _ _ h ↦ mul_le_mul_of_nonneg_left h hcpos.le
     exact (hmon.map_csSup_of_continuousAt (continuous_const.mul continuous_id).continuousAt
       (hne.image _) (bddAbove_horoSupportKernelExt_image hΩ x)).symm
+
 /-- For compact `Ω` and `ξ ∈ Ω`, `horoSupportKernel ξ e ≤ horoExpSupport Ω e`. -/
 theorem horoSupportKernel_le_horoExpSupport {Ω : Set (hyperboloid E)} (hΩ : IsCompact Ω)
     {ξ : hyperboloid E} (hξ : ξ ∈ Ω) (e : E) : horoSupportKernel ξ e ≤ horoExpSupport Ω e :=
   le_csSup (bddAbove_horoSupportKernel_image hΩ e) ⟨ξ, hξ, rfl⟩
+
 /-- For compact nonempty `Ω` and unit `e`, `horoExpSupport Ω e` is strictly positive. -/
 theorem horoExpSupport_pos {Ω : Set (hyperboloid E)} (hΩ : IsCompact Ω) (hne : Ω.Nonempty)
     {e : E} (he : ‖e‖ = 1) : 0 < horoExpSupport Ω e :=
   let ⟨ξ, hξ⟩ := hne
   (horoSupportKernel_pos ξ he).trans_le (horoSupportKernel_le_horoExpSupport hΩ hξ e)
+
 /-- For compact nonempty `Ω` and unit `e`, `exp (horoSupport Ω e) = horoExpSupport Ω e`. -/
 theorem exp_horoSupport_eq_horoExpSupport {Ω : Set (hyperboloid E)} (hΩ : IsCompact Ω)
     (hne : Ω.Nonempty) {e : E} (he : ‖e‖ = 1) :
     Real.exp (horoSupport Ω e) = horoExpSupport Ω e :=
   Real.exp_log (horoExpSupport_pos hΩ hne he)
+
 /-- For compact nonempty `Ω` and unit `e`, `horoSupport Ω e` equals the supremum of
 `log (horoSupportKernel ξ e)` over `ξ ∈ Ω`. -/
 theorem horoSupport_eq_sSup_log {Ω : Set (hyperboloid E)} (hΩ : IsCompact Ω) (hne : Ω.Nonempty)
@@ -418,15 +462,18 @@ theorem horoSupport_eq_sSup_log {Ω : Set (hyperboloid E)} (hΩ : IsCompact Ω) 
     obtain ⟨ξ, hξ, rfl⟩ := hr_mem; rw [hr_eq]; exact le_csSup hbdd_log ⟨ξ, hξ, rfl⟩
   · exact csSup_le (hne.image _) fun _ ⟨ξ, hξ, hEq⟩ ↦
       hEq ▸ Real.log_le_log (horoSupportKernel_pos ξ he) (le_csSup hbdd ⟨ξ, hξ, rfl⟩)
+
 /-- Inclusion monotonicity of `horoExpSupport` for compact sets with nonempty smaller set. -/
 theorem horoExpSupport_mono {Ω₁ Ω₂ : Set (hyperboloid E)} (hne₁ : Ω₁.Nonempty)
     (hΩ₂ : IsCompact Ω₂) (hsub : Ω₁ ⊆ Ω₂) (e : E) :
     horoExpSupport Ω₁ e ≤ horoExpSupport Ω₂ e :=
   csSup_le_csSup (bddAbove_horoSupportKernel_image hΩ₂ e) (hne₁.image _) (image_mono hsub)
+
 /-- For a singleton `{ξ}`, `horoExpSupport {ξ} e = horoSupportKernel ξ e`. -/
 @[simp, grind =] theorem horoExpSupport_singleton (ξ : hyperboloid E) (e : E) :
     horoExpSupport ({ξ} : Set (hyperboloid E)) e = horoSupportKernel ξ e := by
   simp [horoExpSupport_def]
+
 /-- **Convexity of the 1-homogeneous horospherical support extension**: for any compact nonempty
 `Ω : Set (hyperboloid E)`, `horoExpSupportExt Ω` is convex on `E`. -/
 theorem convexOn_horoExpSupportExt {Ω : Set (hyperboloid E)} (hΩ : IsCompact Ω)
@@ -439,6 +486,7 @@ theorem convexOn_horoExpSupportExt {Ω : Set (hyperboloid E)} (hΩ : IsCompact �
   have hx_le := le_csSup (bddAbove_horoSupportKernelExt_image hΩ x) ⟨ξ, hξ, rfl⟩
   have hy_le := le_csSup (bddAbove_horoSupportKernelExt_image hΩ y) ⟨ξ, hξ, rfl⟩
   nlinarith
+
 /-- For a closed geodesic ball of radius `r ≥ 0` centered at `HyperboloidSpace.origin`, the
 horospherical exponential support function equals `Real.exp r` on all unit directions `e`. -/
 theorem horoExpSupport_closedBall {r : ℝ} (hr : 0 ≤ r) {e : E} (he : ‖e‖ = 1) :
@@ -471,15 +519,19 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 and logarithmic support parameter `r : ℝ`. -/
 def horoballDir (e : E) (r : ℝ) : Set (hyperboloid E) :=
   {ξ | horoSupportKernel ξ e ≤ Real.exp r}
+
 lemma horoballDir_def (e : E) (r : ℝ) :
     horoballDir e r = {ξ | horoSupportKernel ξ e ≤ Real.exp r} := by rfl
+
 @[simp, grind =] theorem mem_horoballDir {e : E} {r : ℝ} {ξ : hyperboloid E} :
     ξ ∈ horoballDir e r ↔ horoSupportKernel ξ e ≤ Real.exp r := by rfl
+
 private lemma lorentzForm_smul_lightVec (ξ : hyperboloid E) (c : ℝ) (e : E) :
     lorentzForm (ξ : ℝ × E) (c • lightVec e) = -c * horoSupportKernel ξ e := by
   rw [horoSupportKernel_eq]
   simp only [lorentzForm_apply, Prod.smul_fst, Prod.smul_snd, fst_lightVec, snd_lightVec,
     smul_eq_mul, mul_one, real_inner_smul_right]; ring
+
 /-- For unit `e : E`, `horoballDir e r` coincides with `horoball (Real.exp (-r) • lightVec e)`. -/
 theorem horoballDir_eq_horoball {e : E} (he : ‖e‖ = 1) (r : ℝ) :
     horoballDir e r = horoball (Real.exp (-r) • lightVec e) := by
@@ -495,16 +547,20 @@ theorem horoballDir_eq_horoball {e : E} (he : ‖e‖ = 1) (r : ℝ) :
         -(Real.exp r * Real.exp (-r)) * horoSupportKernel ξ e by ring,
         ← Real.exp_add, add_neg_cancel, Real.exp_zero, neg_one_mul]
     linarith
+
 /-- A subset `Ω : Set (hyperboloid E)` is **horospherically convex (`h`-convex)** if it is an
 intersection of closed horoballs `horoball l` with `l ∈ positiveLightCone E`. -/
 def IsHConvex (Ω : Set (hyperboloid E)) : Prop :=
   ∃ I : Set (ℝ × E), (∀ l ∈ I, l ∈ positiveLightCone E) ∧ Ω = ⋂ l ∈ I, horoball l
+
 lemma isHConvex_def (Ω : Set (hyperboloid E)) :
     IsHConvex Ω = (∃ I : Set (ℝ × E),
       (∀ l ∈ I, l ∈ positiveLightCone E) ∧ Ω = ⋂ l ∈ I, horoball l) := by rfl
+
 theorem isHConvex_iff {Ω : Set (hyperboloid E)} :
     IsHConvex Ω ↔ ∃ I : Set (ℝ × E),
       (∀ l ∈ I, l ∈ positiveLightCone E) ∧ Ω = ⋂ l ∈ I, horoball l := by rfl
+
 /-- Bridge with `HyperboloidSpace.closedHoroball`: for unit `e : E`, the preimage of
 `horoballDir e r` under `toHyperboloid` is `HyperboloidSpace.closedHoroball e r`. -/
 theorem preimage_horoballDir {e : E} (he : ‖e‖ = 1) (r : ℝ) :
@@ -514,6 +570,7 @@ theorem preimage_horoballDir {e : E} (he : ‖e‖ = 1) (r : ℝ) :
     ← log_horoSupportKernel_eq_busemann he p]
   exact ⟨fun h ↦ (Real.log_le_iff_le_exp (horoSupportKernel_pos _ he)).mpr h,
     fun h ↦ (Real.log_le_iff_le_exp (horoSupportKernel_pos _ he)).mp h⟩
+
 /-- A subset `Ω ⊆ hyperboloid E` is `h`-convex in the Minkowski light-cone sense iff its
 preimage under `HyperboloidSpace.toHyperboloid` is `HyperboloidSpace.IsHConvex`. -/
 theorem isHConvex_iff_preimage {Ω : Set (hyperboloid E)} :
@@ -566,13 +623,17 @@ theorem isHConvex_iff_preimage {Ω : Set (hyperboloid E)} :
       exact hξ l hlI
     rw [HyperboloidSpace.mem_closedHoroball_iff] at hmem
     linarith
+
 /-- An **`h`-convex body** in `hyperboloid E` is a compact `h`-convex set with nonempty interior. -/
 def IsHConvexBody (Ω : Set (hyperboloid E)) : Prop :=
   IsHConvex Ω ∧ IsCompact Ω ∧ (interior Ω).Nonempty
+
 lemma isHConvexBody_def (Ω : Set (hyperboloid E)) :
     IsHConvexBody Ω = (IsHConvex Ω ∧ IsCompact Ω ∧ (interior Ω).Nonempty) := by rfl
+
 @[simp, grind =] theorem isHConvexBody_iff {Ω : Set (hyperboloid E)} :
     IsHConvexBody Ω ↔ IsHConvex Ω ∧ IsCompact Ω ∧ (interior Ω).Nonempty := by rfl
+
 /-- Every closed horoball `horoball l` (`l ∈ positiveLightCone E`) is closed in `hyperboloid E`. -/
 theorem isClosed_horoball {l : ℝ × E} (hl : l ∈ positiveLightCone E) :
     IsClosed (horoball l) := by
@@ -587,12 +648,15 @@ theorem isClosed_horoball {l : ℝ × E} (hl : l ∈ positiveLightCone E) :
     exact ((continuous_snd.comp continuous_subtype_val).inner continuous_const).sub
       ((continuous_fst.comp continuous_subtype_val).mul continuous_const)
   exact isClosed_le continuous_const hcont
+
 /-- Every `h`-convex set is closed in `hyperboloid E`. -/
 theorem IsHConvex.isClosed {Ω : Set (hyperboloid E)} (hΩ : IsHConvex Ω) : IsClosed Ω := by
   obtain ⟨I, hI, rfl⟩ := hΩ; exact isClosed_biInter fun l hl ↦ isClosed_horoball (hI l hl)
+
 /-- Every closed horoball `horoball l` (`l ∈ positiveLightCone E`) is `h`-convex. -/
 theorem isHConvex_horoball {l : ℝ × E} (hl : l ∈ positiveLightCone E) :
     IsHConvex (horoball l) := ⟨{l}, by intro m hm; rwa [mem_singleton_iff.mp hm], by simp⟩
+
 /-- Any intersection of `h`-convex sets is `h`-convex. -/
 theorem isHConvex_sInter {S : Set (Set (hyperboloid E))} (hS : ∀ Ω ∈ S, IsHConvex Ω) :
     IsHConvex (⋂₀ S) := by
@@ -604,6 +668,7 @@ theorem isHConvex_sInter {S : Set (Set (hyperboloid E))} (hS : ∀ Ω ∈ S, IsH
     · have hξ : ξ ∈ Ω.1 := h Ω.1 Ω.2; rw [hI_eq Ω] at hξ; exact mem_iInter₂.mp hξ l hl
     · have hEq : Ω = ⋂ l ∈ I ⟨Ω, hΩ⟩, horoball l := hI_eq ⟨Ω, hΩ⟩
       rw [hEq]; exact mem_iInter₂.mpr fun l hl ↦ h l ⟨⟨Ω, hΩ⟩, hl⟩
+
 /-- Every singleton `{ξ}` in `hyperboloid E` is `h`-convex (for nontrivial `E`). -/
 theorem isHConvex_singleton [Nontrivial E] (ξ : hyperboloid E) :
     IsHConvex ({ξ} : Set (hyperboloid E)) := by
@@ -658,6 +723,7 @@ theorem isHConvex_singleton [Nontrivial E] (ξ : hyperboloid E) :
         have hlt_sum := add_lt_add (TauCeti.mem_futureCone.mp (hyperboloid_subset_futureCone ξ.2))
           (TauCeti.mem_futureCone.mp (hyperboloid_subset_futureCone ζ.2))
         nlinarith [norm_nonneg (ξ : ℝ × E).2, norm_nonneg (ζ : ℝ × E).2]
+
 /-- Every closed geodesic ball centered at `HyperboloidSpace.origin` of radius `r ≥ 0` is
 `h`-convex. -/
 theorem isHConvex_closedBall {r : ℝ} (hr : 0 ≤ r) :
@@ -685,6 +751,7 @@ theorem isHConvex_closedBall {r : ℝ} (hr : 0 ≤ r) :
       (Subsingleton.elim _ _)))⟩
     ext ξ
     simp [Subsingleton.elim (HyperboloidSpace.ofHyperboloid ξ) HyperboloidSpace.origin, hr]
+
 /-- In a finite-dimensional real inner product space, every closed geodesic ball of
 positive radius `r > 0` around `HyperboloidSpace.origin` is an `h`-convex body. -/
 theorem isHConvexBody_closedBall [FiniteDimensional ℝ E] {r : ℝ} (hr : 0 < r) :
@@ -698,14 +765,18 @@ theorem isHConvexBody_closedBall [FiniteDimensional ℝ E] {r : ℝ} (hr : 0 < r
         preimage_mono Metric.ball_subset_closedBall,
         Metric.isOpen_ball.preimage continuous_ofHyperboloid, ?_⟩⟩
     simpa [Metric.mem_ball, HyperboloidSpace.ofHyperboloid_toHyperboloid] using hr
+
 /-- The **horospherical dual set** `{ξ | ∀ e, ‖e‖ = 1 → horoSupportKernel ξ e ≤ φ e}`
 determined by a support profile `φ : E → ℝ`. -/
 def horoDualSet (φ : E → ℝ) : Set (hyperboloid E) :=
   {ξ | ∀ e : E, ‖e‖ = 1 → horoSupportKernel ξ e ≤ φ e}
+
 lemma horoDualSet_def (φ : E → ℝ) :
     horoDualSet φ = {ξ | ∀ e : E, ‖e‖ = 1 → horoSupportKernel ξ e ≤ φ e} := by rfl
+
 @[simp, grind =] theorem mem_horoDualSet {φ : E → ℝ} {ξ : hyperboloid E} :
     ξ ∈ horoDualSet φ ↔ ∀ e : E, ‖e‖ = 1 → horoSupportKernel ξ e ≤ φ e := by rfl
+
 /-- For `φ : E → ℝ` strictly positive on the unit sphere, `horoDualSet φ` is `h`-convex. -/
 theorem isHConvex_horoDualSet {φ : E → ℝ} (hφ : ∀ e : E, ‖e‖ = 1 → 0 < φ e) :
     IsHConvex (horoDualSet φ) := by
@@ -722,6 +793,7 @@ theorem isHConvex_horoDualSet {φ : E → ℝ} (hφ : ∀ e : E, ‖e‖ = 1 →
     rw [show (φ e)⁻¹ = Real.exp (-Real.log (φ e)) by rw [Real.exp_neg, Real.exp_log (hφ e he)],
       ← horoballDir_eq_horoball he (Real.log (φ e)), mem_horoballDir,
       Real.exp_log (hφ e he)] at hmem; exact hmem
+
 /-- **Horospherical bipolar theorem**: any compact nonempty `h`-convex set `Ω` coincides with
 `horoDualSet (horoExpSupport Ω)`. -/
 theorem IsHConvex.eq_horoDualSet_horoExpSupport {Ω : Set (hyperboloid E)} (hconv : IsHConvex Ω)
@@ -746,6 +818,7 @@ theorem IsHConvex.eq_horoDualSet_horoExpSupport {Ω : Set (hyperboloid E)} (hcon
   rw [mem_horoball]; refine ⟨?_, lorentzForm_lt_zero_of_mem_positiveLightCone ξ hcone⟩
   rw [hl_eq, lorentzForm_smul_lightVec]
   have hmul := mul_le_mul_of_nonneg_left hξe ht.le; rw [mul_inv_cancel₀ ht.ne'] at hmul; linarith
+
 private lemma sdistPointHorosphere_le_hyperboloidDist_of_mem_horoball
     {l : ℝ × E} (hl : l ∈ positiveLightCone E) {x y : hyperboloid E} (hy : y ∈ horoball l) :
     sdistPointHorosphere x l ≤ hyperboloidDist x y := by
@@ -759,6 +832,7 @@ private lemma sdistPointHorosphere_le_hyperboloidDist_of_mem_horoball
   rw [sdistPointHorosphere_smul x hl, ← sub_eq_add_neg] at hdist
   exact (show sdistPointHorosphere x l ≤ sdistPointHorosphere x l - sdistPointHorosphere y l by
     linarith).trans ((le_abs_self _).trans hdist)
+
 /-- **Concentric thickening of a horoball**: in `HyperboloidSpace E`, the closed `ε`-thickening
 (`ε ≥ 0`) of `horoball l` equals `horoball (Real.exp (-ε) • l)`. -/
 theorem cthickening_horoball_eq {l : ℝ × E} (hl : l ∈ positiveLightCone E)
@@ -790,14 +864,18 @@ theorem cthickening_horoball_eq {l : ℝ × E} (hl : l ∈ positiveLightCone E)
           hyperboloidDist_horosphereProj, abs_of_pos hspos]
       exact (Metric.infEDist_le_edist_of_mem hy).trans
         (by rw [edist_dist, hdist]; exact ENNReal.ofReal_le_ofReal (by linarith))
+
 /-- The **inner `ε`-parallel** `{x | closedBall x ε ⊆ Ω}` of `Ω : Set (HyperboloidSpace E)`. -/
 def innerParallel (ε : ℝ) (Ω : Set (HyperboloidSpace E)) : Set (HyperboloidSpace E) :=
   {x | Metric.closedBall x ε ⊆ Ω}
+
 lemma innerParallel_def (ε : ℝ) (Ω : Set (HyperboloidSpace E)) :
     innerParallel ε Ω = {x | Metric.closedBall x ε ⊆ Ω} := by rfl
+
 @[simp, grind =] theorem mem_innerParallel {ε : ℝ} {Ω : Set (HyperboloidSpace E)}
     {x : HyperboloidSpace E} :
     x ∈ innerParallel ε Ω ↔ Metric.closedBall x ε ⊆ Ω := by rfl
+
 /-- The inner `ε`-parallel (`ε ≥ 0`) of `horoball l` equals `horoball (Real.exp ε • l)`. -/
 theorem innerParallel_horoball_eq {l : ℝ × E} (hl : l ∈ positiveLightCone E)
     {ε : ℝ} (hε : 0 ≤ ε) :
@@ -853,6 +931,7 @@ theorem innerParallel_horoball_eq {l : ℝ × E} (hl : l ∈ positiveLightCone E
     have hle := sdistPointHorosphere_le_hyperboloidDist_of_mem_horoball hl₀
       (x := y.toHyperboloid) hx_mem
     rw [sdistPointHorosphere_smul _ hl] at hle; linarith
+
 /-- **Inner parallel of an intersection of horoballs**: for any family `I ⊆ positiveLightCone E`
 and `ε ≥ 0`, the inner `ε`-parallel of `⋂ l ∈ I, horoball l` equals the intersection of the
 shrunk horoballs `⋂ l ∈ I, horoball (Real.exp ε • l)` (and hence is `h`-convex). -/
@@ -876,20 +955,25 @@ section HoroTensor
 horospherical tensor `A[φ] = ∇²φ + horoTensorScalar φ (∇φ) • g`. -/
 noncomputable def horoTensorScalar {V : Type*} [NormedAddCommGroup V] (φ : ℝ) (g : V) : ℝ :=
   (φ - φ⁻¹) / 2 - ‖g‖ ^ 2 / (2 * φ)
+
 lemma horoTensorScalar_def {V : Type*} [NormedAddCommGroup V] (φ : ℝ) (g : V) :
     horoTensorScalar φ g = (φ - φ⁻¹) / 2 - ‖g‖ ^ 2 / (2 * φ) := by rfl
+
 /-- The pointwise algebraic horospherical tensor `H + horoTensorScalar φ g • 1` on `ℝⁿ`. -/
 noncomputable def horoTensorAt {n : ℕ} (H : Matrix (Fin n) (Fin n) ℝ) (φ : ℝ)
     (g : EuclideanSpace ℝ (Fin n)) : Matrix (Fin n) (Fin n) ℝ :=
   H + horoTensorScalar φ g • (1 : Matrix (Fin n) (Fin n) ℝ)
+
 lemma horoTensorAt_def {n : ℕ} (H : Matrix (Fin n) (Fin n) ℝ) (φ : ℝ)
     (g : EuclideanSpace ℝ (Fin n)) :
     horoTensorAt H φ g = H + horoTensorScalar φ g • (1 : Matrix (Fin n) (Fin n) ℝ) := by rfl
+
 private lemma convex_comb_pos {φ₁ φ₂ t : ℝ} (h₁ : 0 < φ₁) (h₂ : 0 < φ₂)
     (ht0 : 0 ≤ t) (ht1 : t ≤ 1) : 0 < t * φ₁ + (1 - t) * φ₂ := by
   rcases ht0.eq_or_lt with rfl | htpos
   · simpa using h₂
   · exact add_pos_of_pos_of_nonneg (mul_pos htpos h₁) (mul_nonneg (sub_nonneg.mpr ht1) h₂.le)
+
 /-- **Exact concavity identity for `horoTensorScalar`**: for `φ₁, φ₂ > 0`, `t ∈ [0, 1]`, and
 `g₁, g₂` in a real inner product space `V`, the excess of `horoTensorScalar` over the convex
 combination equals `t*(1-t)*(‖φ₁•g₂ - φ₂•g₁‖^2 + (φ₁ - φ₂)^2) / (2*φ₁*φ₂*φ_t)`. -/
@@ -912,6 +996,7 @@ theorem horoTensorScalar_convex_comb {V : Type*} [NormedAddCommGroup V] [InnerPr
       real_inner_comm g₂ g₁]; ring
   rw [horoTensorScalar_def, horoTensorScalar_def, horoTensorScalar_def, hn1, hn2]
   field_simp [h₁.ne', h₂.ne', hφt.ne']; ring
+
 /-- **Concavity inequality for `horoTensorScalar`**: for `φ₁, φ₂ > 0` and `t ∈ [0, 1]`,
 `t * horoTensorScalar φ₁ g₁ + (1 - t) * horoTensorScalar φ₂ g₂` is bounded above by
 `horoTensorScalar (t * φ₁ + (1 - t) * φ₂) (t • g₁ + (1 - t) • g₂)`. -/
@@ -925,6 +1010,7 @@ theorem horoTensorScalar_concave {V : Type*} [NormedAddCommGroup V] [InnerProduc
       (2 * φ₁ * φ₂ * (t * φ₁ + (1 - t) * φ₂)) :=
     div_nonneg (mul_nonneg (mul_nonneg ht0 (sub_nonneg.mpr ht1)) (by positivity)) (by positivity)
   linarith
+
 /-- **Exact concavity identity for `horoTensorAt`**: for `φ₁, φ₂ > 0` and `t ∈ [0, 1]`,
 `horoTensorAt` at the convex combination equals the convex combination of `horoTensorAt` plus a
 nonnegative scalar multiple of the identity matrix. -/
@@ -937,6 +1023,7 @@ theorem horoTensorAt_convex_comb {n : ℕ} {φ₁ φ₂ t : ℝ} (h₁ : 0 < φ�
           (2 * φ₁ * φ₂ * (t * φ₁ + (1 - t) * φ₂))) • (1 : Matrix (Fin n) (Fin n) ℝ) := by
   simp only [horoTensorAt_def, horoTensorScalar_convex_comb h₁ h₂ ht0 ht1 g₁ g₂,
     smul_add, add_smul, mul_smul]; abel
+
 /-- Adding a positive constant `η > 0` to `φ > 0` strictly increases `horoTensorScalar φ g`. -/
 theorem horoTensorScalar_add_pos {V : Type*} [NormedAddCommGroup V] {φ η : ℝ} (hφ : 0 < φ)
     (hη : 0 < η) (g : V) : horoTensorScalar φ g < horoTensorScalar (φ + η) g := by
@@ -944,6 +1031,7 @@ theorem horoTensorScalar_add_pos {V : Type*} [NormedAddCommGroup V] {φ η : ℝ
   have h2 : ‖g‖ ^ 2 / (2 * (φ + η)) ≤ ‖g‖ ^ 2 / (2 * φ) :=
     div_le_div_of_nonneg_left (sq_nonneg ‖g‖) (mul_pos two_pos hφ) (by linarith)
   rw [horoTensorScalar_def, horoTensorScalar_def]; linarith
+
 /-- Exponential outer-parallel scaling law for `horoTensorScalar`: scaling `(φ, g)` by `exp ε`
 produces `exp ε * horoTensorScalar φ g + (exp ε - exp (-ε)) / (2 * φ)`. -/
 theorem horoTensorScalar_exp_mul {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
@@ -953,6 +1041,7 @@ theorem horoTensorScalar_exp_mul {V : Type*} [NormedAddCommGroup V] [NormedSpace
   have hexp := Real.exp_pos ε
   rw [horoTensorScalar_def, horoTensorScalar_def, norm_smul, Real.norm_eq_abs,
     abs_of_pos hexp, mul_pow, Real.exp_neg]; field_simp [hφ.ne', hexp.ne']; ring
+
 /-- Convex combination with the constant-`1` unit-ball support profile (`φ₂ = 1, g₂ = 0`): for
 `φ > 0` and `lam ∈ (0, 1)`, `lam * horoTensorScalar φ g` is bounded above by
 `horoTensorScalar (lam * φ + (1 - lam)) (lam • g)`. -/
@@ -962,6 +1051,7 @@ theorem horoTensorScalar_lambda_shift {V : Type*} [NormedAddCommGroup V] [InnerP
   have hzero : horoTensorScalar (1 : ℝ) (0 : V) = 0 := by simp [horoTensorScalar_def]
   simpa [hzero, mul_one, smul_zero, add_zero] using
     horoTensorScalar_concave hφ zero_lt_one h0.le h1.le g (0 : V)
+
 /-- **Single-point vanishing identity**: for any `ξ : hyperboloid E` and unit direction `e : E`,
 setting `g = ξ.2 - ⟪ξ.2, e⟫_ℝ • e` (the tangential projection of `ξ.2`), we have
 `⟪ξ.2, e⟫_ℝ + horoTensorScalar (horoSupportKernel ξ e) g = 0`. -/
@@ -996,6 +1086,7 @@ theorem isHConvexBody_closedBall_one_witness :
         Metric.closedBall (HyperboloidSpace.origin (E := EuclideanSpace ℝ (Fin 2))) 1) e =
         Real.exp 1 :=
   ⟨isHConvexBody_closedBall zero_lt_one, fun _ he ↦ horoExpSupport_closedBall zero_le_one he⟩
+
 /-- Negative witness: in `hyperboloid (EuclideanSpace ℝ (Fin 2))`, a two-point set `{origin, p}`
 with `p ≠ origin` is not `h`-convex (it fails to contain the geodesic midpoint). -/
 theorem not_isHConvex_pair_witness :

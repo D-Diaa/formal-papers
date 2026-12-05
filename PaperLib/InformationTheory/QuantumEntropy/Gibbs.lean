@@ -74,14 +74,19 @@ def IsDensityMatrix (ρ : Matrix m m 𝕜) : Prop := ρ.PosSemidef ∧ ρ.trace 
 
 theorem isDensityMatrix_def (ρ : Matrix m m 𝕜) :
     ρ.IsDensityMatrix = (ρ.PosSemidef ∧ ρ.trace = 1) := by rfl
+
 theorem isDensityMatrix_iff {ρ : Matrix m m 𝕜} :
     ρ.IsDensityMatrix ↔ ρ.PosSemidef ∧ ρ.trace = 1 := by rfl
+
 theorem IsDensityMatrix.posSemidef {ρ : Matrix m m 𝕜} (hρ : ρ.IsDensityMatrix) :
     ρ.PosSemidef := hρ.1
+
 theorem IsDensityMatrix.isHermitian {ρ : Matrix m m 𝕜} (hρ : ρ.IsDensityMatrix) :
     ρ.IsHermitian := hρ.1.isHermitian
+
 theorem IsDensityMatrix.trace {ρ : Matrix m m 𝕜} (hρ : ρ.IsDensityMatrix) :
     ρ.trace = 1 := hρ.2
+
 theorem IsDensityMatrix.re_trace {ρ : Matrix m m 𝕜} (hρ : ρ.IsDensityMatrix) :
     RCLike.re ρ.trace = 1 := by rw [hρ.trace, RCLike.one_re]
 

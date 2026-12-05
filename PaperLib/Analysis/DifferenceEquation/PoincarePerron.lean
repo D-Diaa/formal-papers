@@ -38,8 +38,10 @@ section Continuants
 
 /-- Base evaluation of `DifferenceEquation.cfNum` at `0`. -/
 @[simp, grind =] theorem cfNum_zero {R : Type*} [Semiring R] (p q : ℕ → R) : cfNum p q 0 = 1 := rfl
+
 /-- Base evaluation of `DifferenceEquation.cfNum` at `1`. -/
 @[simp, grind =] theorem cfNum_one {R : Type*} [Semiring R] (p q : ℕ → R) : cfNum p q 1 = 0 := rfl
+
 /-- Step recurrence for `DifferenceEquation.cfNum` at `n + 2`. -/
 @[simp, grind =] theorem cfNum_succ_succ {R : Type*} [Semiring R] (p q : ℕ → R) (n : ℕ) :
     cfNum p q (n + 2) = p n * cfNum p q (n + 1) + q n * cfNum p q n := rfl
@@ -50,8 +52,10 @@ section Continuants
 
 /-- Base evaluation of `DifferenceEquation.cfDen` at `0`. -/
 @[simp, grind =] theorem cfDen_zero {R : Type*} [Semiring R] (p q : ℕ → R) : cfDen p q 0 = 0 := rfl
+
 /-- Base evaluation of `DifferenceEquation.cfDen` at `1`. -/
 @[simp, grind =] theorem cfDen_one {R : Type*} [Semiring R] (p q : ℕ → R) : cfDen p q 1 = 1 := rfl
+
 /-- Step recurrence for `DifferenceEquation.cfDen` at `n + 2`. -/
 @[simp, grind =] theorem cfDen_succ_succ {R : Type*} [Semiring R] (p q : ℕ → R) (n : ℕ) :
     cfDen p q (n + 2) = p n * cfDen p q (n + 1) + q n * cfDen p q n := rfl

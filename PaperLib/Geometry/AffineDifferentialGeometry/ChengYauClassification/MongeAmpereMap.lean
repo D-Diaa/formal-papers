@@ -11,20 +11,19 @@ import TauCeti.Analysis.Calculus.FDeriv.Det.Basic
 
 This file constructs the nonlinear Cheng–Yau Monge–Ampère operator on the Banach spaces
 `WeightedC2Alpha D r₀` and `WeightedC0Alpha D r₀` over a smooth strictly convex bounded domain
-`D : SmoothStrictlyConvexDomain n` with a uniform Blaschke chart radius `r₀`, and proves its
-strict Fréchet differentiability at every admissible weight:
+`D : SmoothStrictlyConvexDomain n` with a uniform Blaschke chart radius `r₀`, together with
+supporting log-determinant estimates:
 
+- `TauCeti.logDetSubTrace` and `TauCeti.exists_logDetSubTrace_quad_bound`: quadratic remainder
+  estimates for `M ↦ log det (I + M) - tr M` on endomorphisms of `ℝⁿ`.
 - `TauCeti.logF₀Weighted`: the background datum `log (D.F₀)` as an element of
   `WeightedC0Alpha D r₀`.
-- `TauCeti.mongeAmpereMap`: the nonlinear map sending an admissible weight `v : WeightedC2Alpha D
-r₀`
-  to `-log ((-u_v)^{n+2} det(D² u_v)) ∈ WeightedC0Alpha D r₀` (and `0` outside the open admissible
-  set).
-- `TauCeti.mongeAmpereMap_eq_iff`: equivalence between `mongeAmpereMap D hr₀ v = -(1 - t) •
-  logF₀Weighted D r₀` and the continuity-method Monge–Ampère PDE `(-u_v)^{n+2} det(D² u_v) =
-  (D.F₀)^{1 - t}`.
-- `TauCeti.hasStrictFDerivAt_mongeAmpereMap`: at every admissible `v₀`, `mongeAmpereMap D hr₀` has
-  strict Fréchet derivative `linearOpCLM D hr₀ v₀ hv₀ 2 (2 * ((n : ℝ) + 1))`.
+- `TauCeti.mongeAmpereMap`: the nonlinear map sending an admissible weight
+  `v : WeightedC2Alpha D r₀` to `-log ((-u_v)^{n+2} det(D² u_v)) ∈ WeightedC0Alpha D r₀` (and `0`
+  outside the open admissible set).
+- `TauCeti.mongeAmpereMap_eq_iff`: equivalence between
+  `mongeAmpereMap D hr₀ v = -(1 - t) • logF₀Weighted D r₀` and the continuity-method Monge–Ampère
+  PDE `(-u_v)^{n+2} det(D² u_v) = (D.F₀)^{1 - t}`.
 -/
 
 @[expose] public section

@@ -57,6 +57,7 @@ def constantCoeff (p n : ℕ) [Fact p.Prime] [NeZero n] (R : Type*) [CommRing R]
     change (WittVector.truncateFun n (x.out * y.out)).coeff 0 = x.coeff 0 * y.coeff 0
     rw [WittVector.coeff_truncateFun, Fin.val_zero, WittVector.mul_coeff_zero,
       ← Fin.val_zero (n := n), coeff_out, coeff_out]
+
 /-- `TruncatedWittVector.constantCoeff` evaluates at the zeroth Witt coordinate `x.coeff 0`. -/
 @[simp, grind =]
 theorem constantCoeff_apply {p n : ℕ} [Fact p.Prime] [NeZero n] {R : Type*} [CommRing R]
@@ -195,6 +196,7 @@ theorem IsDeltaConstant.map (f : A →δ[p] B) {x : A} (hx : IsDeltaConstant p x
     IsDeltaConstant p (f x) := by
   rw [isDeltaConstant_iff] at hx ⊢
   rw [← f.map_delta, hx, map_zero]
+
 /-- An element `x` lies in `DeltaRing.rankOneSubmonoid p A` iff `DeltaRing.delta p x = 0`. -/
 @[simp, grind =]
 theorem mem_rankOneSubmonoid_iff {x : A} : x ∈ rankOneSubmonoid p A ↔ delta p x = 0 := Iff.rfl
@@ -282,6 +284,7 @@ def prodSwapRat (p : ℕ) [Fact p.Prime] : DeltaRing p (ℚ × ℚ) :=
         rw [← mul_assoc, mul_inv_cancel₀ hp0, one_mul]; ring
       · change z.1 = z.2 ^ p + (p : ℚ) * ((p : ℚ)⁻¹ * (z.1 - z.2 ^ p))
         rw [← mul_assoc, mul_inv_cancel₀ hp0, one_mul]; ring
+
 /-- Explicit formula for `DeltaRing.delta` under `DeltaRing.prodSwapRat p` on `ℚ × ℚ`. -/
 theorem delta_prodSwapRat {p : ℕ} [Fact p.Prime] (z : ℚ × ℚ) :
     @delta p _ (ℚ × ℚ) _ (prodSwapRat p) z =
@@ -418,6 +421,7 @@ def wittTwoGhostOneHom (p : ℕ) [Fact p.Prime] (B : Type*) [CommRing B] :
     rw [← ghostComponent_one_out, ← ghostComponent_one_out, ← ghostComponent_one_out]
     change WittVector.ghostComponent 1 (WittVector.truncateFun 2 (x.out * y.out)).out = _
     rw [ghostComponent_one_out_truncate, map_mul]
+
 /-- Evaluation formula for `DeltaRing.wittTwoGhostOneHom`:
 `wittTwoGhostOneHom p B x = x.coeff 0 ^ p + p * x.coeff 1`. -/
 @[simp, grind =]
@@ -473,6 +477,7 @@ def wittTwoUnit {p : ℕ} [Fact p.Prime] {B : Type*} [CommRing B] (x : Truncated
             ((↑u₀⁻¹ : B) ^ p * x.coeff 1) + (↑u₀⁻¹ : B) ^ p * x.coeff 1 := by ring
         _ = 0 := by rw [hu₁, Units.mul_inv]; ring
   ⟨x, y, hxy, mul_comm y x ▸ hxy⟩
+
 /-- The underlying truncated Witt vector of `DeltaRing.wittTwoUnit x u₀ u₁ hu₀ hu₁` is `x`. -/
 @[simp, grind =]
 theorem coe_wittTwoUnit {p : ℕ} [Fact p.Prime] {B : Type*} [CommRing B]
@@ -562,6 +567,7 @@ theorem algebraMapDeltaRingHom_apply
     (hS : ∀ s : S, IsUnit (algebraMap A B (frobeniusLift p (s : A)))) (a : A) :
     let _ : DeltaRing p B := ofIsLocalization p hS
     algebraMapDeltaRingHom p hS a = algebraMap A B a := rfl
+
 /-- The underlying ring homomorphism of `DeltaRing.algebraMapDeltaRingHom` is `algebraMap A B`. -/
 @[simp]
 theorem algebraMapDeltaRingHom_toRingHom

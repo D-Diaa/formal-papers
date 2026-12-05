@@ -153,12 +153,15 @@ instance self : DendriformBimodule R B B where
 /-- Left-preceding action of `DendriformBimodule.self R B` is `DendriformRing.prec`. -/
 @[simp, grind =]
 theorem self_lPrec (x y : B) : (self R B).lPrec x y = DendriformRing.prec x y := rfl
+
 /-- Left-succeeding action of `DendriformBimodule.self R B` is `DendriformRing.succ`. -/
 @[simp, grind =]
 theorem self_lSucc (x y : B) : (self R B).lSucc x y = DendriformRing.succ x y := rfl
+
 /-- Right-preceding action of `DendriformBimodule.self R B` is `DendriformRing.prec`. -/
 @[simp, grind =]
 theorem self_rPrec (x y : B) : (self R B).rPrec x y = DendriformRing.prec x y := rfl
+
 /-- Right-succeeding action of `DendriformBimodule.self R B` is `DendriformRing.succ`. -/
 @[simp, grind =]
 theorem self_rSucc (x y : B) : (self R B).rSucc x y = DendriformRing.succ x y := rfl
@@ -174,10 +177,13 @@ def zero : DendriformBimodule R B N :=
 
 /-- Left-preceding action of `DendriformBimodule.zero R B N` is `0`. -/
 @[simp] theorem zero_lPrec : (zero R B N).lPrec = 0 := rfl
+
 /-- Left-succeeding action of `DendriformBimodule.zero R B N` is `0`. -/
 @[simp] theorem zero_lSucc : (zero R B N).lSucc = 0 := rfl
+
 /-- Right-preceding action of `DendriformBimodule.zero R B N` is `0`. -/
 @[simp] theorem zero_rPrec : (zero R B N).rPrec = 0 := rfl
+
 /-- Right-succeeding action of `DendriformBimodule.zero R B N` is `0`. -/
 @[simp] theorem zero_rSucc : (zero R B N).rSucc = 0 := rfl
 
@@ -503,11 +509,14 @@ private def cofaceOp (B : Type v) [DendriformRing B] {p : ℕ} (j : Fin p) (r : 
 
 private lemma cofaceIdx_of_lt {p : ℕ} (j : Fin p) (r : Fin (p + 1)) (hr : r.val < j.val) :
     cofaceIdx j r = ⟨r.val, by omega⟩ := dite_eq_left hr
+
 private lemma cofaceIdx_of_eq {p : ℕ} (j : Fin p) (r : Fin (p + 1)) (hr : r.val = j.val) :
     cofaceIdx j r = j := by rw [cofaceIdx, dite_eq_right (by omega), dite_eq_left hr]
+
 private lemma cofaceIdx_of_succ_eq {p : ℕ} (j : Fin p) (r : Fin (p + 1)) (hr : r.val = j.val + 1) :
     cofaceIdx j r = j := by
   rw [cofaceIdx, dite_eq_right (by omega), dite_eq_right (by omega), dite_eq_left hr]
+
 private lemma cofaceIdx_of_gt {p : ℕ} (j : Fin p) (r : Fin (p + 1)) (hr : j.val + 1 < r.val) :
     cofaceIdx j r = ⟨r.val - 1, by omega⟩ := by
   rw [cofaceIdx, dite_eq_right (by omega), dite_eq_right (by omega), dite_eq_right (by omega)]
@@ -526,14 +535,17 @@ private lemma cofaceOp_of_lt (B : Type v) [DendriformRing B] {p : ℕ}
     (j : Fin p) (r : Fin (p + 1)) (hr : r.val < j.val) :
     cofaceOp B j r = fun x y ↦ DendriformRing.prec x y + DendriformRing.succ x y :=
   ite_eq_left hr
+
 private lemma cofaceOp_of_eq (B : Type v) [DendriformRing B] {p : ℕ}
     (j : Fin p) (r : Fin (p + 1)) (hr : r.val = j.val) :
     cofaceOp B j r = DendriformRing.prec := by
   rw [cofaceOp, ite_eq_right (by omega), ite_eq_left hr]
+
 private lemma cofaceOp_of_succ_eq (B : Type v) [DendriformRing B] {p : ℕ}
     (j : Fin p) (r : Fin (p + 1)) (hr : r.val = j.val + 1) :
     cofaceOp B j r = DendriformRing.succ := by
   rw [cofaceOp, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left hr]
+
 private lemma cofaceOp_of_gt (B : Type v) [DendriformRing B] {p : ℕ}
     (j : Fin p) (r : Fin (p + 1)) (hr : j.val + 1 < r.val) :
     cofaceOp B j r = fun x y ↦ DendriformRing.prec x y + DendriformRing.succ x y := by
@@ -562,12 +574,15 @@ private lemma dendriformCoface_succ_inner_eq {R : Type u} {B : Type v} {N : Type
 private lemma cofaceIdx_succ_succ {p : ℕ} (j : Fin p) (u : Fin (p + 1)) :
     cofaceIdx j.succ u.succ = (cofaceIdx j u).succ := by
   ext; simp only [val_cofaceIdx, Fin.val_succ]; split_ifs <;> omega
+
 private lemma cofaceOp_succ_succ (B : Type v) [DendriformRing B] {p : ℕ}
     (j : Fin p) (u : Fin (p + 1)) : cofaceOp B j.succ u.succ = cofaceOp B j u := by
   simp only [cofaceOp, Fin.val_succ, Nat.add_lt_add_iff_right, Nat.add_right_cancel_iff]
+
 private lemma cofaceIdx_castSucc_castSucc {p : ℕ} (j : Fin p) (u : Fin (p + 1)) :
     cofaceIdx j.castSucc u.castSucc = (cofaceIdx j u).castSucc := by
   ext; simp only [val_cofaceIdx, Fin.val_castSucc]
+
 private lemma cofaceOp_castSucc_castSucc (B : Type v) [DendriformRing B] {p : ℕ}
     (j : Fin p) (u : Fin (p + 1)) : cofaceOp B j.castSucc u.castSucc = cofaceOp B j u := by
   simp only [cofaceOp, Fin.val_castSucc]
@@ -864,16 +879,19 @@ private lemma contractNth_contractNth_of_lt {α : Type*} {n : ℕ} {p q : Fin (n
 private lemma cofaceIdx_comm_of_lt {n : ℕ} {p q : Fin (n + 1)} (hpq : p < q) (r : Fin (n + 3)) :
     cofaceIdx p (cofaceIdx q.succ r) = cofaceIdx q (cofaceIdx p.castSucc r) := by
   ext; simp only [val_cofaceIdx, Fin.val_castSucc, Fin.val_succ]; split_ifs <;> omega
+
 private lemma cofaceOp_left_of_lt (B : Type v) [DendriformRing B] {n : ℕ}
     {p q : Fin (n + 1)} (hpq : p < q) (r : Fin (n + 3)) :
     cofaceOp B p (cofaceIdx q.succ r) = cofaceOp B p.castSucc r := by
   simp only [cofaceOp, val_cofaceIdx, Fin.val_castSucc, Fin.val_succ]
   split_ifs <;> first | rfl | omega
+
 private lemma cofaceOp_right_of_lt (B : Type v) [DendriformRing B] {n : ℕ}
     {p q : Fin (n + 1)} (hpq : p < q) (r : Fin (n + 3)) :
     cofaceOp B q (cofaceIdx p.castSucc r) = cofaceOp B q.succ r := by
   simp only [cofaceOp, val_cofaceIdx, Fin.val_castSucc, Fin.val_succ]
   split_ifs <;> first | rfl | omega
+
 private lemma cofaceIdx_self_eq {n : ℕ} (p : Fin (n + 1)) (r : Fin (n + 3)) :
     cofaceIdx p (cofaceIdx p.succ r) = cofaceIdx p (cofaceIdx p.castSucc r) := by
   ext; simp only [val_cofaceIdx, Fin.val_castSucc, Fin.val_succ]; split_ifs <;> omega
@@ -1012,18 +1030,24 @@ section Coboundary
 
 private lemma tail_fin2 {B : Type v} (a : Fin 2 → B) :
     Fin.tail a = fun _ : Fin 1 ↦ a 1 := by funext k; fin_cases k; rfl
+
 private lemma init_fin2 {B : Type v} (a : Fin 2 → B) :
     Fin.init a = fun _ : Fin 1 ↦ a 0 := by funext k; fin_cases k; rfl
+
 private lemma contractNth_fin2 {B : Type v} (op : B → B → B) (a : Fin 2 → B) :
     Fin.contractNth (0 : Fin 1).castSucc op a = fun _ : Fin 1 ↦ op (a 0) (a 1) := by
   funext k; fin_cases k; rfl
+
 private lemma tail_fin3 {B : Type v} (a : Fin 3 → B) :
     Fin.tail a = ![a 1, a 2] := by funext k; fin_cases k <;> rfl
+
 private lemma init_fin3 {B : Type v} (a : Fin 3 → B) :
     Fin.init a = ![a 0, a 1] := by funext k; fin_cases k <;> rfl
+
 private lemma contractNth_zero_fin3 {B : Type v} (op : B → B → B) (a : Fin 3 → B) :
     Fin.contractNth (0 : Fin 2).castSucc op a = ![op (a 0) (a 1), a 2] := by
   funext k; fin_cases k <;> rfl
+
 private lemma contractNth_one_fin3 {B : Type v} (op : B → B → B) (a : Fin 3 → B) :
     Fin.contractNth (1 : Fin 2).castSucc op a = ![a 0, op (a 1) (a 2)] := by
   funext k; fin_cases k <;> rfl

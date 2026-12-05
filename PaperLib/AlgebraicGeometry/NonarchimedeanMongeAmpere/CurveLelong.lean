@@ -15,10 +15,24 @@ import Mathlib.RingTheory.Artinian.Ring
 import Mathlib.RingTheory.Norm.Transitivity
 
 /-!
-# Gubler Local Semipositivity on Proper Regular Curves (Lelong / Weil-Reciprocity Proof)
+# Vertical Nefness Reduction and Artinian Determinant-Norm Lemmas
 
-Proves vertical nefness for locally continuous semipositive model metrics on `1`-dimensional
-regular proper integral `K`-curves over complete nontrivially valued ultrametric fields `K`.
+Supporting geometric and algebraic lemmas for proper flat models of `1`-dimensional integral
+proper `K`-varieties over nontrivially valued ultrametric fields `K`: a reduction of vertical
+nefness to top-dimensional special-fiber components, and determinant-norm decompositions for
+finite commutative `K`-algebras over complete `K`.
+
+## Main results
+
+* `AlgebraicGeometry.CurveLelong.isVerticallyNefOver_of_forall_specialFiberComponentDeg_nonneg`:
+  reduces `IsVerticallyNefOver K 𝒳 ℒ` to nonnegativity of `specialFiberComponentDeg` at every
+  point of `topSpecialFiberPoints K 𝒳`.
+* `AlgebraicGeometry.CurveLelong.norm_algebraNorm_eq_spectralNorm_pow`:
+  proves `‖Algebra.norm K x‖ = spectralNorm K L x ^ Module.finrank K L` for finite extensions
+  `L / K`.
+* `AlgebraicGeometry.CurveLelong.norm_det_mulLeft_artinian`:
+  decomposes `‖(LinearMap.mulLeft K u).det‖` for a finite commutative `K`-algebra `Q` as a
+  product of powers of spectral norms over `MaximalSpectrum Q`.
 -/
 
 public section

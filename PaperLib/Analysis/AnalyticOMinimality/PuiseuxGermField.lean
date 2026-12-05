@@ -398,10 +398,15 @@ instance instCommRing : CommRing PuiseuxGerm where
   mul_zero a := PuiseuxGerm.ext (mul_zero a.toGerm)
 
 @[simp] lemma toGerm_zero : (0 : PuiseuxGerm).toGerm = 0 := rfl
+
 @[simp] lemma toGerm_one : (1 : PuiseuxGerm).toGerm = 1 := rfl
+
 @[simp] lemma toGerm_add (a b : PuiseuxGerm) : (a + b).toGerm = a.toGerm + b.toGerm := rfl
+
 @[simp] lemma toGerm_neg (a : PuiseuxGerm) : (-a).toGerm = -a.toGerm := rfl
+
 @[simp] lemma toGerm_sub (a b : PuiseuxGerm) : (a - b).toGerm = a.toGerm - b.toGerm := rfl
+
 @[simp] lemma toGerm_mul (a b : PuiseuxGerm) : (a * b).toGerm = a.toGerm * b.toGerm := rfl
 
 /-- Ring homomorphism sending a `PuiseuxGerm` to its underlying germ at $+\infty$. -/
@@ -494,6 +499,7 @@ noncomputable instance instField : Field PuiseuxGerm where
   qsmul := _
 
 @[simp] lemma toGerm_inv (a : PuiseuxGerm) : a⁻¹.toGerm = Germ.map Inv.inv a.toGerm := rfl
+
 @[simp] lemma toGerm_div (a b : PuiseuxGerm) :
     (a / b).toGerm = a.toGerm * Germ.map Inv.inv b.toGerm := rfl
 

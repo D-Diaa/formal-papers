@@ -61,6 +61,7 @@ private lemma continuous_pasting_of_isClosed {W Y : Type*} [TopologicalSpace W]
   have hc₂ : ContinuousOn g_fun C₂ :=
     continuousOn_iff_continuous_domRestrict.mpr (g₂.continuous.congr fun ⟨w, hw⟩ ↦ (hg₂ w hw).symm)
   exact ⟨⟨g_fun, continuousOn_univ.mp (hcov ▸ hc₁.union_of_isClosed hc₂ hC₁ hC₂)⟩, hg₁, hg₂⟩
+
 private lemma exists_global_extension_of_closed_cover {M : Type u} [TopologicalSpace M]
     {M₁ M₂ : Set M} (h₁ : IsAbsoluteRetractForMetrizable ↥M₁)
     (h₂ : IsAbsoluteRetractForMetrizable ↥M₂) (h₁₂ : IsAbsoluteRetractForMetrizable ↥(M₁ ∩ M₂))
@@ -196,9 +197,11 @@ namespace MetrizableJoin
 private lemma leftProj_eq_of_coord_ne_neg_one {M : Type u} {N : Type v}
     {p : MetrizableJoin M N} (hp : p.coord ≠ -1) (m₀ m₁ : M) : p.leftProj m₀ = p.leftProj m₁ := by
   cases p <;> simp at hp ⊢
+
 private lemma rightProj_eq_of_coord_ne_one {M : Type u} {N : Type v}
     {p : MetrizableJoin M N} (hp : p.coord ≠ 1) (n₀ n₁ : N) : p.rightProj n₀ = p.rightProj n₁ := by
   cases p <;> simp at hp ⊢
+
 private lemma tendsto_open_ext {Z Y : Type*} [TopologicalSpace Z] [TopologicalSpace Y]
     {U : Set Z} (hU : IsOpen U) (f : C(↥U, Y)) {u : ℕ → Z} {z : Z} (hz : z ∈ U)
     (huz : Tendsto u atTop (𝓝 z)) (F : Z → Y) (hF : ∀ w (hw : w ∈ U), F w = f ⟨w, hw⟩) :
@@ -326,19 +329,24 @@ namespace MetrizableCylinder
 private noncomputable def cylShift {M : Type u} {N : Type v} [MetricSpace N]
     (f : M → N) (m : M) (s : ℝ) (n : N) : ℝ :=
       (1 - s) * ((1 / 4 : ℝ) * Metric.unitBoundedDist n (f m))
+
 private noncomputable def cylHeightRaw {M : Type u} {N : Type v} [MetricSpace N]
     (f : M → N) (m : M) (s : ℝ) (n : N) : ℝ := (s + 1) / 2 - cylShift f m s n
+
 private lemma cylShift_nonneg {M : Type u} {N : Type v} [MetricSpace N]
     (f : M → N) (m : M) {s : ℝ} (hs : s ≤ 1) (n : N) : 0 ≤ cylShift f m s n :=
   mul_nonneg (sub_nonneg.mpr hs) (mul_nonneg (by norm_num) (Metric.unitBoundedDist_nonneg n (f m)))
+
 private lemma cylShift_le {M : Type u} {N : Type v} [MetricSpace N]
     (f : M → N) (m : M) {s : ℝ} (hs : s ≤ 1) (n : N) : cylShift f m s n ≤ (1 - s) / 4 := by
   have h2 := mul_le_mul_of_nonneg_left (show (1 / 4 : ℝ) * Metric.unitBoundedDist n (f m) ≤ 1 / 4 by
     linarith [Metric.unitBoundedDist_le_one n (f m)]) (sub_nonneg.mpr hs)
   dsimp [cylShift]; linarith
+
 private lemma cylHeightRaw_lt_one {M : Type u} {N : Type v} [MetricSpace N]
     (f : M → N) (m : M) (s : Set.Ioo (-1 : ℝ) 1) (n : N) : cylHeightRaw f m s.1 n < 1 := by
   have h0 := cylShift_nonneg f m s.2.2.le n; dsimp [cylHeightRaw]; linarith [s.2.2]
+
 private lemma min_two_le_two_mul_min_one {d : ℝ} (hd₀ : 0 ≤ d) : min 2 d ≤ 2 * min d 1 := by
   rcases le_total d 1 with hd | hd
   · rw [min_eq_right (hd.trans (by norm_num)), min_eq_left hd]; linarith

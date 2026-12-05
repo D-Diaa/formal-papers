@@ -55,9 +55,12 @@ section AdaptedExteriorAlgebra
 variable {n : ℕ} {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 
 private noncomputable abbrev stdVec (i : Fin n) : 𝔼 n := EuclideanSpace.single i (1 : ℝ)
+
 private lemma fin1_eq {α : Type*} (v : Fin 1 → α) : v = ![v 0] := funext fun i ↦ by fin_cases i; rfl
+
 private lemma fin2_eq {α : Type*} (v : Fin 2 → α) : v = ![v 0, v 1] :=
   funext fun i ↦ by fin_cases i <;> rfl
+
 private lemma neg_one_pow_tri_succ (m : ℕ) :
     (-1 : ℝ) ^ ((m + 1) * (m + 2) / 2) = -((-1 : ℝ) ^ (m * (m - 1) / 2)) := by
   have h : (m + 1) * (m + 2) / 2 = m * (m - 1) / 2 + (2 * m + 1) := by
@@ -747,6 +750,7 @@ private noncomputable abbrev dFormF (F : 𝔼 n → 𝔼 n → ℝ) (x y : 𝔼 
 private lemma hasFDerivAt_prod_left (x y : 𝔼 n) :
     HasFDerivAt (fun z : 𝔼 n ↦ (z, y)) (inl ℝ (𝔼 n) (𝔼 n)) x :=
   (hasFDerivAt_id x).prodMk (hasFDerivAt_const y x)
+
 private lemma hasFDerivAt_prod_right (x y : 𝔼 n) :
     HasFDerivAt (fun w : 𝔼 n ↦ (x, w)) (inr ℝ (𝔼 n) (𝔼 n)) y :=
   (hasFDerivAt_const x y).prodMk (hasFDerivAt_id y)

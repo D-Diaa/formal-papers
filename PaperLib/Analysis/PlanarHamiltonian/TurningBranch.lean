@@ -67,38 +67,48 @@ theorem positiveEnergyOffset_planarCriticalPoint (μ ε q : ℝ) :
 
 /-- First derivative formula `U'(x) = 2 μ x - 2 ε x ^ q` of `planarPotentialU` on `(0, ∞)`. -/
 noncomputable def planarPotentialUDeriv1 (μ ε q x : ℝ) : ℝ := 2 * μ * x - 2 * ε * x ^ q
+
 theorem planarPotentialUDeriv1_def (μ ε q : ℝ) :
     planarPotentialUDeriv1 μ ε q = fun x ↦ 2 * μ * x - 2 * ε * x ^ q := rfl
+
 @[simp, grind =] theorem planarPotentialUDeriv1_apply (μ ε q x : ℝ) :
     planarPotentialUDeriv1 μ ε q x = 2 * μ * x - 2 * ε * x ^ q := rfl
 
 /-- Second derivative formula `U''(x) = 2 μ - 2 ε q x ^ (q - 1)` on `(0, ∞)`. -/
 noncomputable def planarPotentialUDeriv2 (μ ε q x : ℝ) : ℝ := 2 * μ - 2 * ε * q * x ^ (q - 1)
+
 theorem planarPotentialUDeriv2_def (μ ε q : ℝ) :
     planarPotentialUDeriv2 μ ε q = fun x ↦ 2 * μ - 2 * ε * q * x ^ (q - 1) := rfl
+
 @[simp, grind =] theorem planarPotentialUDeriv2_apply (μ ε q x : ℝ) :
     planarPotentialUDeriv2 μ ε q x = 2 * μ - 2 * ε * q * x ^ (q - 1) := rfl
 
 /-- Third derivative formula `U'''(x) = 2 ε q (1 - q) x ^ (q - 2)` on `(0, ∞)`. -/
 noncomputable def planarPotentialUDeriv3 (ε q x : ℝ) : ℝ := 2 * ε * q * (1 - q) * x ^ (q - 2)
+
 theorem planarPotentialUDeriv3_def (ε q : ℝ) :
     planarPotentialUDeriv3 ε q = fun x ↦ 2 * ε * q * (1 - q) * x ^ (q - 2) := rfl
+
 @[simp, grind =] theorem planarPotentialUDeriv3_apply (ε q x : ℝ) :
     planarPotentialUDeriv3 ε q x = 2 * ε * q * (1 - q) * x ^ (q - 2) := rfl
 
 /-- Fourth derivative formula `U''''(x) = 2 ε q (1 - q) (q - 2) x ^ (q - 3)` on `(0, ∞)`. -/
 noncomputable def planarPotentialUDeriv4 (ε q x : ℝ) : ℝ :=
   2 * ε * q * (1 - q) * (q - 2) * x ^ (q - 3)
+
 theorem planarPotentialUDeriv4_def (ε q : ℝ) :
     planarPotentialUDeriv4 ε q = fun x ↦ 2 * ε * q * (1 - q) * (q - 2) * x ^ (q - 3) := rfl
+
 @[simp, grind =] theorem planarPotentialUDeriv4_apply (ε q x : ℝ) :
     planarPotentialUDeriv4 ε q x = 2 * ε * q * (1 - q) * (q - 2) * x ^ (q - 3) := rfl
 
 /-- Positive inflection point `x₀ = q ^ (1 / (1 - q)) * c` where `U''(x₀) = 0`. -/
 noncomputable def planarInflectionPoint (μ q : ℝ) : ℝ :=
   q ^ (1 / (1 - q)) * planarCriticalPoint μ q
+
 theorem planarInflectionPoint_def (μ : ℝ) :
     planarInflectionPoint μ = fun q ↦ q ^ (1 / (1 - q)) * planarCriticalPoint μ q := rfl
+
 @[simp, grind =] theorem planarInflectionPoint_apply (μ q : ℝ) :
     planarInflectionPoint μ q = q ^ (1 / (1 - q)) * planarCriticalPoint μ q := rfl
 
@@ -329,10 +339,12 @@ def IsTurningBranchPair (μ ε q s y z : ℝ) : Prop :=
   0 < y ∧ y < planarCriticalPoint μ q ∧ planarCriticalPoint μ q < z ∧
     z < planarZeroIntercept μ q ∧ positiveEnergyOffset μ ε q y = s ^ 2 ∧
     positiveEnergyOffset μ ε q z = s ^ 2
+
 theorem isTurningBranchPair_def (μ ε q s y z : ℝ) : IsTurningBranchPair μ ε q s y z =
     (0 < y ∧ y < planarCriticalPoint μ q ∧ planarCriticalPoint μ q < z ∧
       z < planarZeroIntercept μ q ∧ positiveEnergyOffset μ ε q y = s ^ 2 ∧
       positiveEnergyOffset μ ε q z = s ^ 2) := rfl
+
 @[simp, grind =] theorem isTurningBranchPair_iff (μ ε q s y z : ℝ) :
     IsTurningBranchPair μ ε q s y z ↔
       0 < y ∧ y < planarCriticalPoint μ q ∧ planarCriticalPoint μ q < z ∧
@@ -662,10 +674,12 @@ noncomputable def turningBranchSecondDeriv (μ ε q u : ℝ) : ℝ :=
   2 * (planarPotentialUDeriv1 μ ε q u ^ 2 -
       2 * positiveEnergyOffset μ ε q u * planarPotentialUDeriv2 μ ε q u) /
     planarPotentialUDeriv1 μ ε q u ^ 3
+
 theorem turningBranchSecondDeriv_def (μ ε q : ℝ) : turningBranchSecondDeriv μ ε q = fun u ↦
     2 * (planarPotentialUDeriv1 μ ε q u ^ 2 -
         2 * positiveEnergyOffset μ ε q u * planarPotentialUDeriv2 μ ε q u) /
       planarPotentialUDeriv1 μ ε q u ^ 3 := rfl
+
 @[simp, grind =] theorem turningBranchSecondDeriv_apply (μ ε q u : ℝ) :
     turningBranchSecondDeriv μ ε q u =
       2 * (planarPotentialUDeriv1 μ ε q u ^ 2 -
@@ -922,12 +936,14 @@ noncomputable def acpConvexityF (μ ε q u : ℝ) : ℝ :=
     planarPotentialUDeriv3 ε q (planarCriticalPoint μ q) /
       (3 * planarPotentialUDeriv2 μ ε q (planarCriticalPoint μ q) ^ 2) *
       planarPotentialUDeriv1 μ ε q u ^ 3
+
 theorem acpConvexityF_def (μ ε q : ℝ) : acpConvexityF μ ε q = fun u ↦
     planarPotentialUDeriv1 μ ε q u ^ 2 -
       2 * positiveEnergyOffset μ ε q u * planarPotentialUDeriv2 μ ε q u +
       planarPotentialUDeriv3 ε q (planarCriticalPoint μ q) /
         (3 * planarPotentialUDeriv2 μ ε q (planarCriticalPoint μ q) ^ 2) *
         planarPotentialUDeriv1 μ ε q u ^ 3 := rfl
+
 @[simp, grind =] theorem acpConvexityF_apply (μ ε q u : ℝ) : acpConvexityF μ ε q u =
     planarPotentialUDeriv1 μ ε q u ^ 2 -
       2 * positiveEnergyOffset μ ε q u * planarPotentialUDeriv2 μ ε q u +
@@ -938,8 +954,10 @@ theorem acpConvexityF_def (μ ε q : ℝ) : acpConvexityF μ ε q = fun u ↦
 /-- ACP auxiliary quotient `H(u) = -F(u) / U''(u)` on `(x₀, ∞)`. -/
 noncomputable def acpConvexityH (μ ε q u : ℝ) : ℝ :=
   -acpConvexityF μ ε q u / planarPotentialUDeriv2 μ ε q u
+
 theorem acpConvexityH_def (μ ε q : ℝ) :
     acpConvexityH μ ε q = fun u ↦ -acpConvexityF μ ε q u / planarPotentialUDeriv2 μ ε q u := rfl
+
 @[simp, grind =] theorem acpConvexityH_apply (μ ε q u : ℝ) :
     acpConvexityH μ ε q u = -acpConvexityF μ ε q u / planarPotentialUDeriv2 μ ε q u := rfl
 
@@ -950,11 +968,13 @@ noncomputable def acpConvexityK (μ ε q u : ℝ) : ℝ :=
     (3 * planarPotentialUDeriv2 μ ε q (planarCriticalPoint μ q) ^ 2) *
     (3 * planarPotentialUDeriv2 μ ε q u ^ 2 / planarPotentialUDeriv3 ε q u -
       planarPotentialUDeriv1 μ ε q u)
+
 theorem acpConvexityK_def (μ ε q : ℝ) : acpConvexityK μ ε q = fun u ↦
     -1 + planarPotentialUDeriv3 ε q (planarCriticalPoint μ q) /
       (3 * planarPotentialUDeriv2 μ ε q (planarCriticalPoint μ q) ^ 2) *
       (3 * planarPotentialUDeriv2 μ ε q u ^ 2 / planarPotentialUDeriv3 ε q u -
         planarPotentialUDeriv1 μ ε q u) := rfl
+
 @[simp, grind =] theorem acpConvexityK_apply (μ ε q u : ℝ) : acpConvexityK μ ε q u =
     -1 + planarPotentialUDeriv3 ε q (planarCriticalPoint μ q) /
       (3 * planarPotentialUDeriv2 μ ε q (planarCriticalPoint μ q) ^ 2) *

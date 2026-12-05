@@ -43,10 +43,12 @@ private lemma snd_apply_singleton_eq_sum (ρ : Measure (X × Y)) (y : Y) :
   rw [Measure.snd_apply (measurableSet_singleton y), show Prod.snd ⁻¹' ({y} : Set Y) =
       ((Finset.univ ×ˢ {y} : Finset (X × Y)) : Set (X × Y)) by ext ⟨x', y'⟩; simp [eq_comm],
     ← sum_measure_singleton, Finset.sum_product_right, Finset.sum_singleton]
+
 private def fiberPMF (ρ : Measure (X × Y)) [IsFiniteMeasure ρ] (y : Y) (hy : ρ.snd {y} ≠ 0) :
     PMF X := PMF.ofFintype (fun x ↦ ρ {(x, y)} * (ρ.snd {y})⁻¹) (by
   rw [← Finset.sum_mul, ← snd_apply_singleton_eq_sum ρ y,
     ENNReal.mul_inv_cancel hy (measure_ne_top _ _)])
+
 private lemma fiber_condEntropy_eq_mul (ρ : Measure (X × Y)) [IsFiniteMeasure ρ] {y : Y}
     (hy : ρ.snd {y} ≠ 0) :
     (∑ x : X, ρ.real {(x, y)} * Real.log (ρ.snd.real {y} / ρ.real {(x, y)})) =
@@ -60,6 +62,7 @@ private lemma fiber_condEntropy_eq_mul (ρ : Measure (X × Y)) [IsFiniteMeasure 
       simp [fiberPMF, Measure.real, div_eq_mul_inv], Real.negMulLog,
       Real.log_div hxp.ne' hyp.ne', Real.log_div hyp.ne' hxp.ne']
     have := hyp.ne'; field_simp; ring
+
 private lemma fiber_condEntropy_ofReal_eq (ρ : Measure (X × Y)) [IsFiniteMeasure ρ] {y : Y}
     (hy : ρ.snd {y} ≠ 0) :
     ENNReal.ofReal (∑ x : X, ρ.real {(x, y)} * Real.log (ρ.snd.real {y} / ρ.real {(x, y)})) =
@@ -67,6 +70,7 @@ private lemma fiber_condEntropy_ofReal_eq (ρ : Measure (X × Y)) [IsFiniteMeasu
   rw [fiber_condEntropy_eq_mul ρ hy, ENNReal.ofReal_mul measureReal_nonneg, Measure.real,
     ENNReal.ofReal_toReal (measure_ne_top _ _),
     ← pmfShannonEntropy_eq_ofReal_pmfShannonEntropyReal]
+
 private lemma fiber_condCrossEntropy_eq_mul (ρ : Measure (X × Y)) [IsFiniteMeasure ρ]
     (q : Y → PMF X) {y : Y} (hy : ρ.snd {y} ≠ 0) :
     (∑ x : X, ρ {(x, y)} * (-ENNReal.log (q y x)).toENNReal) =
@@ -74,12 +78,14 @@ private lemma fiber_condCrossEntropy_eq_mul (ρ : Measure (X × Y)) [IsFiniteMea
   rw [pmfCrossEntropy_def, tsum_fintype, Finset.mul_sum]; refine Finset.sum_congr rfl fun x _ ↦ ?_
   simp only [fiberPMF, PMF.ofFintype_apply]; rw [← mul_assoc, mul_left_comm (ρ.snd {y}),
     ENNReal.mul_inv_cancel hy (measure_ne_top _ _), mul_one]
+
 private lemma fiber_condEntropy_nonneg (ρ : Measure (X × Y)) [IsFiniteMeasure ρ] (y : Y) :
     0 ≤ ∑ x : X, ρ.real {(x, y)} * Real.log (ρ.snd.real {y} / ρ.real {(x, y)}) := by
   by_cases hy : ρ.snd {y} = 0
   · simp [Measure.real, singleton_eq_zero_of_snd_zero hy]
   · rw [fiber_condEntropy_eq_mul ρ hy]
     exact mul_nonneg measureReal_nonneg (pmfShannonEntropyReal_nonneg _)
+
 private lemma fiber_gibbs_le (ρ : Measure (X × Y)) [IsFiniteMeasure ρ] (q : Y → PMF X) (y : Y) :
     ENNReal.ofReal (∑ x : X, ρ.real {(x, y)} * Real.log (ρ.snd.real {y} / ρ.real {(x, y)})) ≤
       ∑ x : X, ρ {(x, y)} * (-ENNReal.log (q y x)).toENNReal := by
@@ -101,9 +107,11 @@ variable [Fintype X] [Fintype Y] [MeasurableSpace X] [MeasurableSpace Y] [Measur
 /-- Extended-nonnegative conditional cross-entropy of `ρ` relative to `q : Y → PMF X`. -/
 def condCrossEntropy (ρ : Measure (X × Y)) (q : Y → PMF X) : ℝ≥0∞ :=
   ∑ y : Y, ∑ x : X, ρ {(x, y)} * (-ENNReal.log (q y x)).toENNReal
+
 /-- Definitional unfolding of `condCrossEntropy`. -/
 theorem condCrossEntropy_def (ρ : Measure (X × Y)) (q : Y → PMF X) : condCrossEntropy ρ q =
     ∑ y : Y, ∑ x : X, ρ {(x, y)} * (-ENNReal.log (q y x)).toENNReal := by rfl
+
 /-- Conditional cross-entropy of the zero measure vanishes. -/
 @[simp, grind =] theorem condCrossEntropy_zero (q : Y → PMF X) :
     condCrossEntropy (0 : Measure (X × Y)) q = 0 := by simp [condCrossEntropy_def]
@@ -111,6 +119,7 @@ theorem condCrossEntropy_def (ρ : Measure (X × Y)) (q : Y → PMF X) : condCro
 /-- Extended-nonnegative conditional cross-entropy `H_×(U ∣ V; q)` under `P`. -/
 def condCrossEntropyRV (U : Ω → X) (V : Ω → Y) (P : Measure Ω) (q : Y → PMF X) : ℝ≥0∞ :=
   condCrossEntropy (P.map fun ω ↦ (U ω, V ω)) q
+
 /-- Definitional unfolding of `condCrossEntropyRV`. -/
 theorem condCrossEntropyRV_def (U : Ω → X) (V : Ω → Y) (P : Measure Ω) (q : Y → PMF X) :
     condCrossEntropyRV U V P q = condCrossEntropy (P.map fun ω ↦ (U ω, V ω)) q := by rfl
@@ -118,13 +127,16 @@ theorem condCrossEntropyRV_def (U : Ω → X) (V : Ω → Y) (P : Measure Ω) (q
 /-- Real-valued conditional cross-entropy of `ρ` relative to `q : Y → PMF X`. -/
 def condCrossEntropyReal (ρ : Measure (X × Y)) (q : Y → PMF X) : ℝ :=
   ∑ y : Y, ∑ x : X, ρ.real {(x, y)} * (-Real.log (q y x).toReal)
+
 /-- Definitional unfolding of `condCrossEntropyReal`. -/
 theorem condCrossEntropyReal_def (ρ : Measure (X × Y)) (q : Y → PMF X) :
     condCrossEntropyReal ρ q =
       ∑ y : Y, ∑ x : X, ρ.real {(x, y)} * (-Real.log (q y x).toReal) := by rfl
+
 /-- Real-valued conditional cross-entropy of the zero measure vanishes. -/
 @[simp, grind =] theorem condCrossEntropyReal_zero (q : Y → PMF X) :
     condCrossEntropyReal (0 : Measure (X × Y)) q = 0 := by simp [condCrossEntropyReal_def]
+
 /-- Real-valued conditional cross-entropy is always nonnegative. -/
 theorem condCrossEntropyReal_nonneg (ρ : Measure (X × Y)) (q : Y → PMF X) :
     0 ≤ condCrossEntropyReal ρ q :=
@@ -133,9 +145,11 @@ theorem condCrossEntropyReal_nonneg (ρ : Measure (X × Y)) (q : Y → PMF X) :
 /-- Real-valued conditional cross-entropy `H_{×,ℝ}(U ∣ V; q)` under `P`. -/
 def condCrossEntropyRVReal (U : Ω → X) (V : Ω → Y) (P : Measure Ω) (q : Y → PMF X) : ℝ :=
   condCrossEntropyReal (P.map fun ω ↦ (U ω, V ω)) q
+
 /-- Definitional unfolding of `condCrossEntropyRVReal`. -/
 theorem condCrossEntropyRVReal_def (U : Ω → X) (V : Ω → Y) (P : Measure Ω) (q : Y → PMF X) :
     condCrossEntropyRVReal U V P q = condCrossEntropyReal (P.map fun ω ↦ (U ω, V ω)) q := by rfl
+
 /-- Real-valued random-variable conditional cross-entropy is nonnegative. -/
 theorem condCrossEntropyRVReal_nonneg (U : Ω → X) (V : Ω → Y) (P : Measure Ω) (q : Y → PMF X) :
     0 ≤ condCrossEntropyRVReal U V P q := condCrossEntropyReal_nonneg _ q
@@ -210,6 +224,7 @@ theorem condCrossEntropy_eq_ofReal_condEntropyReal_iff (ρ : Measure (X × Y)) [
 theorem ofReal_condEntropyRVReal_le_condCrossEntropyRV (U : Ω → X) (V : Ω → Y) (P : Measure Ω)
     [IsFiniteMeasure P] (q : Y → PMF X) : ENNReal.ofReal (condEntropyRVReal U V P) ≤
     condCrossEntropyRV U V P q := ofReal_condEntropyReal_le_condCrossEntropy _ q
+
 /-- **Equality in Gibbs' conditional cross-entropy bound** for random variables `U` and `V`. -/
 theorem condCrossEntropyRV_eq_ofReal_condEntropyRVReal_iff {U : Ω → X} {V : Ω → Y} {P : Measure Ω}
     [IsFiniteMeasure P] (hU : AEMeasurable U P) (hV : AEMeasurable V P) (q : Y → PMF X) :
@@ -226,11 +241,13 @@ theorem condEntropyReal_le_condCrossEntropyReal (ρ : Measure (X × Y)) [IsFinit
   (ENNReal.ofReal_le_ofReal_iff (condCrossEntropyReal_nonneg ρ q)).mp <|
     (ofReal_condEntropyReal_le_condCrossEntropy ρ q).trans_eq
       (condCrossEntropy_eq_ofReal_condCrossEntropyReal ρ q hq)
+
 /-- Real-valued **Gibbs' conditional cross-entropy inequality** for random variables `U`, `V`. -/
 theorem condEntropyRVReal_le_condCrossEntropyRVReal (U : Ω → X) (V : Ω → Y) (P : Measure Ω)
     [IsFiniteMeasure P] (q : Y → PMF X) (hq : ∀ x y, (P.map fun ω ↦ (U ω, V ω)) {(x, y)} ≠ 0 →
     q y x ≠ 0) : condEntropyRVReal U V P ≤ condCrossEntropyRVReal U V P q :=
   condEntropyReal_le_condCrossEntropyReal _ q hq
+
 /-- Real-valued equality characterization for Gibbs' conditional cross-entropy inequality. -/
 theorem condCrossEntropyRVReal_eq_condEntropyRVReal_iff {U : Ω → X} {V : Ω → Y} {P : Measure Ω}
     [IsFiniteMeasure P] (hU : AEMeasurable U P) (hV : AEMeasurable V P) (q : Y → PMF X)
@@ -336,6 +353,7 @@ private lemma measure_eq_of_singleton {X : Type*} [Finite X] [MeasurableSpace X]
 variable {Ω α β : Type*} [MeasurableSpace Ω]
 private lemma pos_of_map_fin {N : ℕ} (I : Ω → Fin N) (P : Measure Ω) [IsProbabilityMeasure P] :
     0 < N := by obtain ⟨ω₀⟩ := nonempty_of_isProbabilityMeasure P; exact Fin.pos (I ω₀)
+
 private lemma indepFun_prod_singleton {γ : Type*} {N : ℕ} [MeasurableSpace γ]
     [MeasurableSingletonClass γ] {I : Ω → Fin N} {Z : Ω → γ} {P : Measure Ω}
     [IsProbabilityMeasure P] (hI : AEMeasurable I P) (hZ : AEMeasurable Z P)
@@ -347,6 +365,7 @@ private lemma indepFun_prod_singleton {γ : Type*} {N : ℕ} [MeasurableSpace γ
     ← Measure.map_apply_of_aemeasurable (hI.prodMk hZ) (measurableSet_singleton _),
     (indepFun_iff_map_prod_eq_prod_map_map hI hZ).mp hind, ← Set.singleton_prod_singleton,
     Measure.prod_prod]
+
 private lemma indepFun_prod_singleton_real {γ : Type*} {N : ℕ} [MeasurableSpace γ]
     [MeasurableSingletonClass γ] {I : Ω → Fin N} {Z : Ω → γ} {P : Measure Ω}
     [IsProbabilityMeasure P] (hI : AEMeasurable I P) (hZ : AEMeasurable Z P)
@@ -506,6 +525,7 @@ theorem fano_eval_index_error_ge {N : ℕ} [Fintype α] [Fintype β] {V : Fin N 
     (condEntropyRVReal (fun ω ↦ V (I ω) ω) (fun ω ↦ (S ω, I ω)) P - Real.log 2) /
         Real.log (Fintype.card α) ≤ P.real {ω | g (S ω, I ω) ≠ V (I ω) ω} :=
   div_log_card_le_error hcard (aemeasurable_eval_index hV hI) (hS.prodMk hI) g
+
 /-- Combined random-lookup Fano error lower bound in terms of `H_ℝ(μ₀)` and `H_{P,ℝ}(S)`. -/
 theorem fano_eval_index_entropy_error_ge {N : ℕ} [Fintype α] [Fintype β] {V : Fin N → Ω → α}
     {S : Ω → β} {I : Ω → Fin N} {μ₀ : Measure α} (hcard : 2 ≤ Fintype.card α)
@@ -519,6 +539,7 @@ theorem fano_eval_index_entropy_error_ge {N : ℕ} [Fintype α] [Fintype β] {V 
       (condEntropyRVReal_eval_index_ge hV hS hI hind_V hV_law hI_unif hind_I) _)
       (Real.log_pos (by exact_mod_cast (by omega : 1 < Fintype.card α))).le).trans
     (fano_eval_index_error_ge hcard hV hS hI g)
+
 /-- Uniform-alphabet random-lookup Fano error lower bound (`1 - (H(S)/N + log 2)/log |α|`). -/
 theorem fano_eval_index_unif_error_ge {N : ℕ} [Fintype α] [Fintype β] {V : Fin N → Ω → α}
     {S : Ω → β} {I : Ω → Fin N} {μ₀ : Measure α} (hcard : 2 ≤ Fintype.card α)

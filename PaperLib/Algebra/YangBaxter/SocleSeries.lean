@@ -330,10 +330,15 @@ instance instAddCommGroup : AddCommGroup Unitri3F2RightBrace where
   add_comm u v := ext (add_comm u.x v.x) (add_comm u.y v.y) (add_comm u.z v.z)
 
 @[simp, grind =] theorem x_zero : (0 : Unitri3F2RightBrace).x = 0 := rfl
+
 @[simp, grind =] theorem y_zero : (0 : Unitri3F2RightBrace).y = 0 := rfl
+
 @[simp, grind =] theorem z_zero : (0 : Unitri3F2RightBrace).z = 0 := rfl
+
 @[simp, grind =] theorem x_add (u v : Unitri3F2RightBrace) : (u + v).x = u.x + v.x := rfl
+
 @[simp, grind =] theorem y_add (u v : Unitri3F2RightBrace) : (u + v).y = u.y + v.y := rfl
+
 @[simp, grind =] theorem z_add (u v : Unitri3F2RightBrace) : (u + v).z = u.z + v.z := rfl
 
 /-- Right $\lambda$-action map for `Unitri3F2RightBrace`. -/

@@ -104,9 +104,12 @@ instance instCategoryStruct : CategoryStruct (LaxSlice K X) where
       tri := (α_ f.left g.left _).hom ≫ (f.left ◁ g.tri) ≫ f.tri }
 
 @[simp] theorem id_left (Z : LaxSlice K X) : (𝟙 Z : Z ⟶ Z).left = 𝟙 Z.left := rfl
+
 @[simp] theorem id_tri (Z : LaxSlice K X) : (𝟙 Z : Z ⟶ Z).tri = (λ_ Z.hom).hom := rfl
+
 @[simp] theorem comp_left {Z₁ Z₂ Z₃ : LaxSlice K X} (f : Z₁ ⟶ Z₂) (g : Z₂ ⟶ Z₃) :
     (f ≫ g).left = f.left ≫ g.left := rfl
+
 @[simp] theorem comp_tri {Z₁ Z₂ Z₃ : LaxSlice K X} (f : Z₁ ⟶ Z₂) (g : Z₂ ⟶ Z₃) :
     (f ≫ g).tri = (α_ f.left g.left Z₃.hom).hom ≫ (f.left ◁ g.tri) ≫ f.tri := rfl
 
@@ -169,8 +172,10 @@ theorem TwoHom.ext {Z₁ Z₂ : LaxSlice K X} {f₁ f₂ : Z₁ ⟶ Z₂} {η₁
 
 @[simp] theorem twoHom_id_left {Z₁ Z₂ : LaxSlice K X} (f : Z₁ ⟶ Z₂) :
     (𝟙 f : f ⟶ f).left = 𝟙 f.left := rfl
+
 @[simp, reassoc] theorem twoHom_comp_left {Z₁ Z₂ : LaxSlice K X} {f₁ f₂ f₃ : Z₁ ⟶ Z₂}
     (η : f₁ ⟶ f₂) (θ : f₂ ⟶ f₃) : (η ≫ θ).left = η.left ≫ θ.left := rfl
+
 @[simp] theorem eqToHom_left {Z₁ Z₂ : LaxSlice K X} {f₁ f₂ : Z₁ ⟶ Z₂} (h : f₁ = f₂) :
     (eqToHom h).left = eqToHom (congrArg Hom.left h) := by
   subst h; rfl
@@ -228,6 +233,7 @@ instance instBicategory : Bicategory.{w, max v w} (LaxSlice K X) where
 
 @[simp] theorem bicategory_whiskerLeft_left {Z₁ Z₂ Z₃ : LaxSlice K X} (f : Z₁ ⟶ Z₂)
     {g₁ g₂ : Z₂ ⟶ Z₃} (η : g₁ ⟶ g₂) : (f ◁ η).left = f.left ◁ η.left := rfl
+
 @[simp] theorem bicategory_whiskerRight_left {Z₁ Z₂ Z₃ : LaxSlice K X} {f₁ f₂ : Z₁ ⟶ Z₂}
     (η : f₁ ⟶ f₂) (g : Z₂ ⟶ Z₃) : (η ▷ g).left = η.left ▷ g.left := rfl
 
@@ -281,9 +287,12 @@ instance instCategoryStruct : CategoryStruct (PseudoSlice K X) where
       tri := α_ f.left g.left _ ≪≫ whiskerLeftIso f.left g.tri ≪≫ f.tri }
 
 @[simp] theorem id_left (Z : PseudoSlice K X) : (𝟙 Z : Z ⟶ Z).left = 𝟙 Z.left := rfl
+
 @[simp] theorem id_tri (Z : PseudoSlice K X) : (𝟙 Z : Z ⟶ Z).tri = λ_ Z.hom := rfl
+
 @[simp] theorem comp_left {Z₁ Z₂ Z₃ : PseudoSlice K X} (f : Z₁ ⟶ Z₂) (g : Z₂ ⟶ Z₃) :
     (f ≫ g).left = f.left ≫ g.left := rfl
+
 @[simp] theorem comp_tri {Z₁ Z₂ Z₃ : PseudoSlice K X} (f : Z₁ ⟶ Z₂) (g : Z₂ ⟶ Z₃) :
     (f ≫ g).tri = α_ f.left g.left Z₃.hom ≪≫ whiskerLeftIso f.left g.tri ≪≫ f.tri := rfl
 
@@ -348,8 +357,10 @@ theorem TwoHom.ext {Z₁ Z₂ : PseudoSlice K X} {f₁ f₂ : Z₁ ⟶ Z₂} {η
 
 @[simp] theorem twoHom_id_left {Z₁ Z₂ : PseudoSlice K X} (f : Z₁ ⟶ Z₂) :
     (𝟙 f : f ⟶ f).left = 𝟙 f.left := rfl
+
 @[simp, reassoc] theorem twoHom_comp_left {Z₁ Z₂ : PseudoSlice K X} {f₁ f₂ f₃ : Z₁ ⟶ Z₂}
     (η : f₁ ⟶ f₂) (θ : f₂ ⟶ f₃) : (η ≫ θ).left = η.left ≫ θ.left := rfl
+
 @[simp] theorem eqToHom_left {Z₁ Z₂ : PseudoSlice K X} {f₁ f₂ : Z₁ ⟶ Z₂} (h : f₁ = f₂) :
     (eqToHom h).left = eqToHom (congrArg Hom.left h) := by
   subst h; rfl
@@ -407,6 +418,7 @@ instance instBicategory : Bicategory.{w, max v w} (PseudoSlice K X) where
 
 @[simp] theorem bicategory_whiskerLeft_left {Z₁ Z₂ Z₃ : PseudoSlice K X} (f : Z₁ ⟶ Z₂)
     {g₁ g₂ : Z₂ ⟶ Z₃} (η : g₁ ⟶ g₂) : (f ◁ η).left = f.left ◁ η.left := rfl
+
 @[simp] theorem bicategory_whiskerRight_left {Z₁ Z₂ Z₃ : PseudoSlice K X} {f₁ f₂ : Z₁ ⟶ Z₂}
     (η : f₁ ⟶ f₂) (g : Z₂ ⟶ Z₃) : (η ▷ g).left = η.left ▷ g.left := rfl
 

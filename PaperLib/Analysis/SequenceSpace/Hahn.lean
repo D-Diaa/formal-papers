@@ -74,9 +74,11 @@ theorem forwardDiff_neg {G : Type*} [AddCommGroup G] (x : ℕ → G) :
 @[simp, grind =] theorem forwardDiff_add {G : Type*} [AddCommGroup G] (x y : ℕ → G) :
     forwardDiff (x + y) = forwardDiff x + forwardDiff y := by
   ext n; simp only [forwardDiff_apply, Pi.add_apply]; abel
+
 @[simp, grind =] theorem forwardDiff_sub {G : Type*} [AddCommGroup G] (x y : ℕ → G) :
     forwardDiff (x - y) = forwardDiff x - forwardDiff y := by
   ext n; simp only [forwardDiff_apply, Pi.sub_apply]; abel
+
 @[simp, grind =] theorem forwardDiff_smul {R G : Type*} [AddGroup G] [DistribSMul R G] (c : R)
     (x : ℕ → G) : forwardDiff (c • x) = c • forwardDiff x := by ext n; simp [smul_sub]
 
@@ -217,22 +219,30 @@ theorem memGenHahn (x : GenHahnSpace d hd) : MemGenHahn d x := ⟨x.memC0, x.sum
 
 /-- Zero element of `GenHahnSpace d hd`. -/
 instance instZero : Zero (GenHahnSpace d hd) := ⟨⟨0, (memGenHahn_zero d).1, (memGenHahn_zero d).2⟩⟩
+
 /-- Pointwise addition on `GenHahnSpace d hd`. -/
 instance instAdd : Add (GenHahnSpace d hd) :=
   ⟨fun x y ↦ ⟨x + y, (x.memGenHahn.add y.memGenHahn).1, (x.memGenHahn.add y.memGenHahn).2⟩⟩
+
 /-- Pointwise negation on `GenHahnSpace d hd`. -/
 instance instNeg : Neg (GenHahnSpace d hd) := ⟨fun x ↦ ⟨-x, x.memGenHahn.neg.1, x.memGenHahn.neg.2⟩⟩
+
 /-- Pointwise subtraction on `GenHahnSpace d hd`. -/
 instance instSub : Sub (GenHahnSpace d hd) :=
   ⟨fun x y ↦ ⟨x - y, (x.memGenHahn.sub y.memGenHahn).1, (x.memGenHahn.sub y.memGenHahn).2⟩⟩
+
 /-- Pointwise scalar multiplication on `GenHahnSpace d hd`. -/
 instance instSMul : SMul 𝕜 (GenHahnSpace d hd) :=
   ⟨fun c x ↦ ⟨c • x, (x.memGenHahn.smul c).1, (x.memGenHahn.smul c).2⟩⟩
 
 @[simp] theorem zero_apply (n : ℕ) : (0 : GenHahnSpace d hd) n = 0 := (rfl)
+
 @[simp] theorem add_apply (x y : GenHahnSpace d hd) (n : ℕ) : (x + y) n = x n + y n := (rfl)
+
 @[simp] theorem neg_apply (x : GenHahnSpace d hd) (n : ℕ) : (-x) n = -x n := (rfl)
+
 @[simp] theorem sub_apply (x y : GenHahnSpace d hd) (n : ℕ) : (x - y) n = x n - y n := (rfl)
+
 @[simp] theorem smul_apply (c : 𝕜) (x : GenHahnSpace d hd) (n : ℕ) : (c • x) n = c * x n := (rfl)
 
 /-- Additive commutative group structure on `GenHahnSpace d hd`. -/
@@ -431,6 +441,7 @@ noncomputable def toLpEquiv (d : ℕ → 𝕜) (hd : ∃ c : ℝ, 0 < c ∧ ∀ 
 
 @[simp] theorem toLpEquiv_apply {d : ℕ → 𝕜} {hd : ∃ c : ℝ, 0 < c ∧ ∀ n, c ≤ ‖d n‖}
     (x : GenHahnSpace d hd) (n : ℕ) : (toLpEquiv d hd x) n = d n * forwardDiff x n := (rfl)
+
 @[simp] theorem toLpEquiv_symm_apply {d : ℕ → 𝕜} {hd : ∃ c : ℝ, 0 < c ∧ ∀ n, c ≤ ‖d n‖}
     (y : lp (fun _ : ℕ ↦ 𝕜) 1) (n : ℕ) :
     (toLpEquiv d hd).symm y n = ∑' k, y (n + k) / d (n + k) := (rfl)
@@ -480,6 +491,7 @@ def unitVec (d : ℕ → 𝕜) (hd : ∃ c : ℝ, 0 < c ∧ ∀ n, c ≤ ‖d n�
 
 @[simp] theorem unitVec_apply {d : ℕ → 𝕜} {hd : ∃ c : ℝ, 0 < c ∧ ∀ n, c ≤ ‖d n‖} (k n : ℕ) :
     unitVec d hd k n = unitSeq k n := (rfl)
+
 @[simp] theorem toSeqLM_unitVec (d : ℕ → 𝕜) (hd : ∃ c : ℝ, 0 < c ∧ ∀ n, c ≤ ‖d n‖) (k : ℕ) :
     toSeqLM d hd (unitVec d hd k) = unitSeq k := (rfl)
 

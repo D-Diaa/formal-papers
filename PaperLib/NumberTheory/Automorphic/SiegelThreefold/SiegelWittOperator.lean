@@ -343,12 +343,16 @@ instance instModule : Module R (BiEllipticExp R) where
   zero_smul _ := by ext n₁ n₂; exact zero_mul _
 
 @[simp] theorem zero_coeff (n₁ n₂ : ℕ) : (0 : BiEllipticExp R).coeff n₁ n₂ = 0 := by rfl
+
 @[simp] theorem one_coeff (n₁ n₂ : ℕ) :
     (1 : BiEllipticExp R).coeff n₁ n₂ = if n₁ = 0 ∧ n₂ = 0 then 1 else 0 := by rfl
+
 @[simp] theorem add_coeff (F G : BiEllipticExp R) (n₁ n₂ : ℕ) :
     (F + G).coeff n₁ n₂ = F.coeff n₁ n₂ + G.coeff n₁ n₂ := by rfl
+
 @[simp] theorem smul_coeff (c : R) (F : BiEllipticExp R) (n₁ n₂ : ℕ) :
     (c • F).coeff n₁ n₂ = c * F.coeff n₁ n₂ := by rfl
+
 @[simp] theorem mul_coeff (F G : BiEllipticExp R) (n₁ n₂ : ℕ) :
     (F * G).coeff n₁ n₂ = ∑ p ∈ Finset.antidiagonal n₁, ∑ q ∈ Finset.antidiagonal n₂,
       F.coeff p.1 q.1 * G.coeff p.2 q.2 := by rfl
@@ -358,11 +362,16 @@ def swap (F : BiEllipticExp R) : BiEllipticExp R := ⟨fun n₁ n₂ ↦ F.coeff
 
 @[simp] theorem swap_coeff (F : BiEllipticExp R) (n₁ n₂ : ℕ) :
     F.swap.coeff n₁ n₂ = F.coeff n₂ n₁ := by rfl
+
 @[simp] theorem swap_swap (F : BiEllipticExp R) : F.swap.swap = F := by ext n₁ n₂; rfl
+
 theorem swap_add (F G : BiEllipticExp R) : (F + G).swap = F.swap + G.swap := by ext n₁ n₂; rfl
+
 theorem swap_smul (c : R) (F : BiEllipticExp R) : (c • F).swap = c • F.swap := by ext n₁ n₂; rfl
+
 theorem swap_one : (1 : BiEllipticExp R).swap = 1 := by
   ext n₁ n₂; simp only [swap_coeff, one_coeff, and_comm]
+
 theorem swap_mul (F G : BiEllipticExp R) : (F * G).swap = F.swap * G.swap := by
   ext n₁ n₂; simp only [swap_coeff, mul_coeff]; rw [Finset.sum_comm]
 
@@ -445,6 +454,7 @@ theorem ellipticTensor_self_mem_sym (f : EllipticModularExp R) :
 
 @[simp] theorem evalRightZero_coeff (F : BiEllipticExp R) (n : ℕ) :
     (evalRightZero R F).coeff n = F.coeff n 0 := by rfl
+
 @[simp] theorem evalLeftZero_coeff (F : BiEllipticExp R) (n : ℕ) :
     (evalLeftZero R F).coeff n = F.coeff 0 n := by rfl
 

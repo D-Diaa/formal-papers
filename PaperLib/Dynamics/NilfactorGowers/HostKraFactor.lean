@@ -58,6 +58,7 @@ private lemma ae_norm_le_toReal_eLpNorm_top {X : Type*} [MeasurableSpace X] {μ 
   filter_upwards [ae_le_eLpNormEssSup (f := f) (μ := μ)] with x hx
   rw [← eLpNorm_exponent_top hf.aestronglyMeasurable, ← ofReal_norm] at hx
   simpa [ENNReal.toReal_ofReal (norm_nonneg _)] using ENNReal.toReal_mono hf.eLpNorm_lt_top.ne hx
+
 private lemma integral_mul_condExp_of_aestronglyMeasurable {X : Type*} {m : MeasurableSpace X}
     [mX : MeasurableSpace X] (hm : m ≤ mX) {μ : Measure X} [IsProbabilityMeasure μ]
     {f g : X → ℂ} (hf : Integrable f μ) (hg_m : AEStronglyMeasurable[m] g μ)
@@ -75,6 +76,7 @@ section PuncturedCubes
 /-- Punctured discrete $k$-cube $\{0, 1\}^k \setminus \{\mathbf{0}\}$, where $\mathbf{0}$ is the
 all-`false` vertex. -/
 abbrev PuncturedCubeVertex (k : ℕ) : Type := {ω : Fin k → Bool // ω ≠ fun _ ↦ false}
+
 @[simp] theorem PuncturedCubeVertex.coe_ne_const_false {k : ℕ} (ω : PuncturedCubeVertex k) :
     ω.1 ≠ fun _ ↦ false := ω.2
 
@@ -83,13 +85,16 @@ f_\omega(x_\omega)$ on $X^{\{0, 1\}^k}$ for a tuple $\mathbf{f} = (f_\omega)_{\o
 noncomputable def puncturedCubicProd {X : Type*} (k : ℕ) (f : PuncturedCubeVertex k → X → ℂ)
     (x : (Fin k → Bool) → X) : ℂ :=
   ∏ ω : PuncturedCubeVertex k, AddCommGroup.parityConj (AddCommGroup.cubeWeight ω.1) (f ω (x ω.1))
+
 lemma puncturedCubicProd_def {X : Type*} (k : ℕ) (f : PuncturedCubeVertex k → X → ℂ)
     (x : (Fin k → Bool) → X) : puncturedCubicProd k f x = ∏ ω : PuncturedCubeVertex k,
       AddCommGroup.parityConj (AddCommGroup.cubeWeight ω.1) (f ω (x ω.1)) := rfl
+
 @[simp, grind =] theorem puncturedCubicProd_zero {X : Type*} (f : PuncturedCubeVertex 0 → X → ℂ)
     (x : (Fin 0 → Bool) → X) : puncturedCubicProd 0 f x = 1 := by
   have : IsEmpty (PuncturedCubeVertex 0) := ⟨fun ω ↦ ω.2 (Subsingleton.elim ω.1 (fun _ ↦ false))⟩
   simp [puncturedCubicProd]
+
 @[simp, grind =] theorem puncturedCubicProd_one {X : Type*} (k : ℕ) (x : (Fin k → Bool) → X) :
     puncturedCubicProd k 1 x = 1 := by simp [puncturedCubicProd]
 
@@ -154,9 +159,11 @@ $L^1(X, \mu)$. -/
 noncomputable def cubicDualFunctional (μ : Measure X) (T : X → X) (k : ℕ)
     (f : PuncturedCubeVertex k → X → ℂ) (h : X → ℂ) : ℂ :=
   ∫ x, h (x (fun _ ↦ false)) * puncturedCubicProd k f x ∂hostKraCubeMeasure μ T k
+
 lemma cubicDualFunctional_def (μ : Measure X) (T : X → X) (k : ℕ)
     (f : PuncturedCubeVertex k → X → ℂ) (h : X → ℂ) : cubicDualFunctional μ T k f h =
       ∫ x, h (x (fun _ ↦ false)) * puncturedCubicProd k f x ∂hostKraCubeMeasure μ T k := rfl
+
 @[simp, grind =] theorem cubicDualFunctional_zero_right (μ : Measure X) (T : X → X) (k : ℕ)
     (f : PuncturedCubeVertex k → X → ℂ) : cubicDualFunctional μ T k f 0 = 0 := by
   simp [cubicDualFunctional]
@@ -198,12 +205,15 @@ $\varphi : Y \to \mathbb{R}$ along a measure-preserving map $\pi : Y \to X$. -/
 noncomputable def pushforwardRnReal (ν : Measure Y) (μ : Measure X) (π : Y → X)
     (φ : Y → ℝ) (u : X) : ℝ :=
   (((ν.withDensity (fun y ↦ ENNReal.ofReal (φ y))).map π).rnDeriv μ u).toReal
+
 lemma pushforwardRnReal_def (ν : Measure Y) (μ : Measure X) (π : Y → X) (φ : Y → ℝ) (u : X) :
     pushforwardRnReal ν μ π φ u =
       (((ν.withDensity (fun y ↦ ENNReal.ofReal (φ y))).map π).rnDeriv μ u).toReal := rfl
+
 private lemma measurable_pushforwardRnReal (ν : Measure Y) (μ : Measure X) (π : Y → X)
     (φ : Y → ℝ) : Measurable (pushforwardRnReal ν μ π φ) :=
   (Measure.measurable_rnDeriv _ _).ennreal_toReal
+
 private lemma pushforward_withDensity_le {ν : Measure Y} {μ : Measure X} {π : Y → X}
     (hπ : MeasurePreserving π ν μ) {φ : Y → ℝ} {B : ℝ} (hφ_le : ∀ y, φ y ≤ B) :
     (ν.withDensity (fun y ↦ ENNReal.ofReal (φ y))).map π ≤ ENNReal.ofReal B • μ := by
@@ -215,6 +225,7 @@ private lemma pushforward_withDensity_le {ν : Measure Y} {μ : Measure X} {π :
         lintegral_mono fun y ↦ ENNReal.ofReal_le_ofReal (hφ_le y)
     _ = ENNReal.ofReal B * ν (π ⁻¹' s) := by simp
     _ = ENNReal.ofReal B * μ s := by rw [← hπ.measure_preimage hs.nullMeasurableSet]
+
 private lemma ae_le_of_forall_gt_measure_toReal_mul_le {μ : Measure X} [IsFiniteMeasure μ]
     {F : X → ℝ} {M : ℝ}
     (h : ∀ c : ℝ, M < c → (μ {u | c ≤ F u}).toReal * c ≤ (μ {u | c ≤ F u}).toReal * M) :
@@ -232,6 +243,7 @@ private lemma ae_le_of_forall_gt_measure_toReal_mul_le {μ : Measure X} [IsFinit
   filter_upwards [ae_all_iff.mpr hnull] with u hu
   by_contra hgt; obtain ⟨n, hn⟩ := exists_nat_one_div_lt (sub_pos.mpr (lt_of_not_ge hgt))
   linarith [hu n]
+
 private lemma memLp_top_pushforwardRnReal {ν : Measure Y} {μ : Measure X} [IsProbabilityMeasure μ]
     {π : Y → X} (hπ : MeasurePreserving π ν μ) {φ : Y → ℝ} {B : ℝ} (hB : 0 ≤ B)
     (hφ_le : ∀ y, φ y ≤ B) : MemLp (fun u ↦ (pushforwardRnReal ν μ π φ u : ℂ)) ⊤ μ := by
@@ -256,6 +268,7 @@ private lemma memLp_top_pushforwardRnReal {ν : Measure Y} {μ : Measure X} [IsP
   filter_upwards [hae] with u hu
   rw [Complex.norm_real, Real.norm_eq_abs,
     abs_of_nonneg (show 0 ≤ pushforwardRnReal ν μ π φ u from ENNReal.toReal_nonneg)]; exact hu
+
 private lemma integral_mul_pushforwardRnReal {ν : Measure Y} [IsProbabilityMeasure ν]
     {μ : Measure X} [IsProbabilityMeasure μ] {π : Y → X} (hπ : MeasurePreserving π ν μ)
     {φ : Y → ℝ} (hφm : Measurable φ) (hφ0 : ∀ y, 0 ≤ φ y) {B : ℝ} (hφ_le : ∀ y, φ y ≤ B)
@@ -291,12 +304,14 @@ noncomputable def pushforwardRnComplex (ν : Measure Y) (μ : Measure X) (π : Y
       pushforwardRnReal ν μ π (fun y ↦ max (-(Ψ y).re) 0) u : ℝ) : ℂ) -
     Complex.I * ((pushforwardRnReal ν μ π (fun y ↦ max (Ψ y).im 0) u -
       pushforwardRnReal ν μ π (fun y ↦ max (-(Ψ y).im) 0) u : ℝ) : ℂ)
+
 lemma pushforwardRnComplex_def (ν : Measure Y) (μ : Measure X) (π : Y → X) (Ψ : Y → ℂ) (u : X) :
     pushforwardRnComplex ν μ π Ψ u =
       ((pushforwardRnReal ν μ π (fun y ↦ max (Ψ y).re 0) u -
           pushforwardRnReal ν μ π (fun y ↦ max (-(Ψ y).re) 0) u : ℝ) : ℂ) -
         Complex.I * ((pushforwardRnReal ν μ π (fun y ↦ max (Ψ y).im 0) u -
           pushforwardRnReal ν μ π (fun y ↦ max (-(Ψ y).im) 0) u : ℝ) : ℂ) := rfl
+
 private lemma measurable_pushforwardRnComplex (ν : Measure Y) (μ : Measure X) (π : Y → X)
     (Ψ : Y → ℂ) : Measurable (pushforwardRnComplex ν μ π Ψ) := by
   unfold pushforwardRnComplex
@@ -304,9 +319,11 @@ private lemma measurable_pushforwardRnComplex (ν : Measure Y) (μ : Measure X) 
     (measurable_pushforwardRnReal _ _ _ _))).sub (measurable_const.mul
       (Complex.measurable_ofReal.comp ((measurable_pushforwardRnReal _ _ _ _).sub
         (measurable_pushforwardRnReal _ _ _ _))))
+
 private lemma max_pos_neg_le_of_abs_le {a B : ℝ} (hB : 0 ≤ B) (ha : |a| ≤ B) :
     max a 0 ≤ B ∧ max (-a) 0 ≤ B :=
   ⟨max_le ((le_abs_self a).trans ha) hB, max_le ((neg_le_abs a).trans ha) hB⟩
+
 private lemma memLp_top_pushforwardRnComplex {ν : Measure Y} {μ : Measure X}
     [IsProbabilityMeasure μ] {π : Y → X} (hπ : MeasurePreserving π ν μ) {Ψ : Y → ℂ} {B : ℝ}
     (hB : 0 ≤ B) (hΨ_le : ∀ y, ‖Ψ y‖ ≤ B) : MemLp (pushforwardRnComplex ν μ π Ψ) ⊤ μ := by
@@ -322,6 +339,7 @@ private lemma memLp_top_pushforwardRnComplex {ν : Measure Y} {μ : Measure X}
     (memLp_top_pushforwardRnReal hπ hB fun y ↦ (hre y).2)).sub
       (((memLp_top_pushforwardRnReal hπ hB fun y ↦ (him y).1).sub
         (memLp_top_pushforwardRnReal hπ hB fun y ↦ (him y).2)).const_mul Complex.I)
+
 private lemma integral_mul_conj_pushforwardRnComplex {ν : Measure Y} {μ : Measure X}
     [IsProbabilityMeasure ν] [IsProbabilityMeasure μ] {π : Y → X} (hπ : MeasurePreserving π ν μ)
     {Ψ : Y → ℂ} (hΨm : Measurable Ψ) {M : ℝ} (hM : 0 ≤ M) (hΨ_le : ∀ y, ‖Ψ y‖ ≤ M) {g : X → ℂ}
@@ -388,12 +406,14 @@ noncomputable def clampedMeasurableRep (μ : Measure X) (g : X → ℂ) (x : X) 
   exact if hg : MemLp g ⊤ μ then
     Complex.radialClamp (eLpNorm g ⊤ μ).toReal (hg.aestronglyMeasurable.aemeasurable.mk g x)
   else 0
+
 lemma clampedMeasurableRep_def (μ : Measure X) (g : X → ℂ) (x : X) :
     clampedMeasurableRep μ g x = by
       classical
       exact if hg : MemLp g ⊤ μ then
         Complex.radialClamp (eLpNorm g ⊤ μ).toReal (hg.aestronglyMeasurable.aemeasurable.mk g x)
       else 0 := rfl
+
 private lemma measurable_clampedMeasurableRep (μ : Measure X) (g : X → ℂ) :
     Measurable (clampedMeasurableRep μ g) := by
   classical
@@ -405,10 +425,12 @@ private lemma measurable_clampedMeasurableRep (μ : Measure X) (g : X → ℂ) :
       hg.aestronglyMeasurable.aemeasurable.measurable_mk
   · rw [show clampedMeasurableRep μ g = 0 by ext x; simp [clampedMeasurableRep, hg]]
     exact measurable_const
+
 private lemma norm_clampedMeasurableRep_le (μ : Measure X) {g : X → ℂ} (hg : MemLp g ⊤ μ)
     (x : X) : ‖clampedMeasurableRep μ g x‖ ≤ (eLpNorm g ⊤ μ).toReal := by
   simp only [clampedMeasurableRep, hg, ↓reduceDIte]
   exact Complex.norm_radialClamp_le ENNReal.toReal_nonneg _
+
 private lemma clampedMeasurableRep_ae_eq (μ : Measure X) {g : X → ℂ} (hg : MemLp g ⊤ μ) :
     clampedMeasurableRep μ g =ᵐ[μ] g := by
   filter_upwards [hg.aestronglyMeasurable.aemeasurable.ae_eq_mk,
@@ -433,6 +455,7 @@ noncomputable def cubicDualMultiOp (μ : Measure X) (T : X → X) (k : ℕ)
         (fun x : (Fin k → Bool) → X ↦ x (fun _ ↦ false))
         (puncturedCubicProd k (fun ω ↦ clampedMeasurableRep μ (f ω))) u)
   else 0
+
 lemma cubicDualMultiOp_def (μ : Measure X) (T : X → X) (k : ℕ)
     (f : PuncturedCubeVertex k → X → ℂ) (u : X) :
     cubicDualMultiOp μ T k f u = by
@@ -448,10 +471,13 @@ lemma cubicDualMultiOp_def (μ : Measure X) (T : X → X) (k : ℕ)
 -/
 noncomputable def cubicDualOp (μ : Measure X) (T : X → X) (k : ℕ) (f : X → ℂ) : X → ℂ :=
   cubicDualMultiOp μ T k (fun _ ↦ f)
+
 lemma cubicDualOp_def (μ : Measure X) (T : X → X) (k : ℕ) (f : X → ℂ) :
     cubicDualOp μ T k f = cubicDualMultiOp μ T k (fun _ ↦ f) := rfl
+
 @[simp, grind =] lemma cubicDualOp_apply (μ : Measure X) (T : X → X) (k : ℕ) (f : X → ℂ) (u : X) :
     cubicDualOp μ T k f u = cubicDualMultiOp μ T k (fun _ ↦ f) u := rfl
+
 @[simp, grind =] theorem cubicDualMultiOp_succ_zero (μ : Measure X) (T : X → X) (k : ℕ) (u : X) :
     cubicDualMultiOp μ T (k + 1) 0 u = 0 := by
   unfold cubicDualMultiOp; split_ifs with hf
@@ -461,6 +487,7 @@ lemma cubicDualOp_def (μ : Measure X) (T : X → X) (k : ℕ) (f : X → ℂ) :
       Finset.prod_eq_zero (Finset.mem_univ hω₁) (by simp)
     rw [hprod, Complex.radialClamp_zero_left]
   · rfl
+
 /-- The diagonal cubic dual operator vanishes on the zero function at positive degree. -/
 theorem cubicDualOp_succ_zero (μ : Measure X) (T : X → X) (k : ℕ) (u : X) :
     cubicDualOp μ T (k + 1) 0 u = 0 := cubicDualMultiOp_succ_zero μ T k u
@@ -711,11 +738,13 @@ noncomputable def hostKraFactorGeneratorSet (μ : Measure X) (T : X → X) (s : 
   {A : Set X | ∃ (f : PuncturedCubeVertex (s + 1) → X → ℂ) (B : Set ℂ),
       (∀ ω, MemLp (f ω) ⊤ μ) ∧ MeasurableSet B ∧ A = cubicDualMultiOp μ T (s + 1) f ⁻¹' B} ∪
     {N : Set X | MeasurableSet[mX] N ∧ μ N = 0}
+
 lemma hostKraFactorGeneratorSet_def (μ : Measure X) (T : X → X) (s : ℕ) :
     hostKraFactorGeneratorSet μ T s =
       {A : Set X | ∃ (f : PuncturedCubeVertex (s + 1) → X → ℂ) (B : Set ℂ),
           (∀ ω, MemLp (f ω) ⊤ μ) ∧ MeasurableSet B ∧ A = cubicDualMultiOp μ T (s + 1) f ⁻¹' B} ∪
         {N : Set X | MeasurableSet[mX] N ∧ μ N = 0} := rfl
+
 @[simp, grind =] theorem mem_hostKraFactorGeneratorSet_iff (μ : Measure X) (T : X → X) (s : ℕ)
     (A : Set X) : A ∈ hostKraFactorGeneratorSet μ T s ↔
       (∃ (f : PuncturedCubeVertex (s + 1) → X → ℂ) (B : Set ℂ),
@@ -729,6 +758,7 @@ ambient measurable sets. -/
 @[instance_reducible]
 noncomputable def hostKraFactorSubSigmaAlgebra (μ : Measure X) (T : X → X) (s : ℕ) :
     MeasurableSpace X := MeasurableSpace.generateFrom (hostKraFactorGeneratorSet μ T s)
+
 lemma hostKraFactorSubSigmaAlgebra_def (μ : Measure X) (T : X → X) (s : ℕ) :
     hostKraFactorSubSigmaAlgebra μ T s =
       MeasurableSpace.generateFrom (hostKraFactorGeneratorSet μ T s) := rfl

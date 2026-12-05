@@ -78,6 +78,7 @@ section AnisotropicScaling
 /-- An **anisotropic scaling** $\mathfrak{s} \in \mathbb{N}_{>0}^d$ assigns a strictly positive
 integer scaling weight $\mathfrak{s}_i > 0$ to each coordinate $i \in \mathrm{Fin}\, d$. -/
 @[expose] def IsScaling {d : ℕ} (s : Fin d → ℕ) : Prop := ∀ i, 0 < s i
+
 /-- Characterization of `IsScaling` by positivity of each coordinate weight. -/
 @[grind =] theorem isScaling_iff {d : ℕ} {s : Fin d → ℕ} :
     IsScaling s ↔ ∀ i, 0 < s i := Iff.rfl
@@ -91,6 +92,7 @@ theorem not_isScaling_zero {d : ℕ} (hd : 0 < d) : ¬ IsScaling (fun _ : Fin d 
 
 /-- The **effective scaling dimension** $|\mathfrak{s}| = \sum_{i=1}^d \mathfrak{s}_i$. -/
 @[expose] def scalingDim {d : ℕ} (s : Fin d → ℕ) : ℕ := ∑ i : Fin d, s i
+
 /-- The effective scaling dimension equals the sum of the scaling weights. -/
 @[simp, grind =] theorem scalingDim_eq_sum {d : ℕ} (s : Fin d → ℕ) :
     scalingDim s = ∑ i : Fin d, s i := rfl
@@ -103,6 +105,7 @@ theorem scalingDim_pos {d : ℕ} {s : Fin d → ℕ} (hd : 0 < d) (hs : IsScalin
 $d_{\mathfrak{s}}(x, y) = \sum_{i=1}^d |x_i - y_i|^{1/\mathfrak{s}_i}$ on $\mathbb{R}^d$. -/
 noncomputable def scaledDist {d : ℕ} (s : Fin d → ℕ) (x y : Fin d → ℝ) : ℝ :=
   ∑ i : Fin d, |x i - y i| ^ ((s i : ℝ)⁻¹)
+
 /-- Definitional unfolding of `scaledDist`. -/
 lemma scaledDist_def {d : ℕ} (s : Fin d → ℕ) (x y : Fin d → ℝ) :
     scaledDist s x y = ∑ i : Fin d, |x i - y i| ^ ((s i : ℝ)⁻¹) := by rfl
@@ -192,9 +195,11 @@ theorem scaledDist_le_on_closedBall {d : ℕ} (s : Fin d → ℕ) {R : ℝ}
 \lambda^{-\mathfrak{s}_i} z_i$. -/
 @[expose] noncomputable def scalingInvApply {d : ℕ} (s : Fin d → ℕ) (lam : ℝ) (z : Fin d → ℝ) :
     Fin d → ℝ := fun i ↦ lam ^ (-(s i : ℤ)) * z i
+
 /-- Definitional unfolding of `scalingInvApply`. -/
 lemma scalingInvApply_def {d : ℕ} (s : Fin d → ℕ) (lam : ℝ) (z : Fin d → ℝ) :
     scalingInvApply s lam z = fun i ↦ lam ^ (-(s i : ℤ)) * z i := rfl
+
 /-- Coordinate evaluation of `scalingInvApply`. -/
 @[simp, grind =] theorem scalingInvApply_apply {d : ℕ} (s : Fin d → ℕ) (lam : ℝ)
     (z : Fin d → ℝ) (i : Fin d) :
@@ -270,6 +275,7 @@ in $\mathcal{D}(\mathbb{R}^d, \mathbb{R})$ for $\lambda > 0$. -/
     rw [heq]
     exact (φ.hasCompactSupport.comp_homeomorph h).mul_left
   tsupport_subset' := Set.subset_univ _
+
 /-- Pointwise evaluation of `scaledTestFunction`. -/
 @[simp, grind =] theorem scaledTestFunction_apply {d : ℕ} (s : Fin d → ℕ) (x : Fin d → ℝ)
     {lam : ℝ} (hlam : 0 < lam) (φ : 𝓓((⊤ : Opens (Fin d → ℝ)), ℝ)) (y : Fin d → ℝ) :
@@ -299,6 +305,7 @@ $\overline{B}(0, 1) \subset \mathbb{R}^d$ with derivatives of order $k \le r$ bo
 def IsUnitBallTestFunction {d : ℕ} (r : ℕ) (φ : 𝓓((⊤ : Opens (Fin d → ℝ)), ℝ)) : Prop :=
   tsupport (φ : (Fin d → ℝ) → ℝ) ⊆ Metric.closedBall 0 1 ∧
   ∀ k ≤ r, ∀ z : Fin d → ℝ, ‖iteratedFDeriv ℝ k (φ : (Fin d → ℝ) → ℝ) z‖ ≤ 1
+
 /-- Characterization of `IsUnitBallTestFunction` by support and $C^r$ derivative bounds. -/
 @[grind =] theorem isUnitBallTestFunction_iff {d : ℕ} {r : ℕ}
     {φ : 𝓓((⊤ : Opens (Fin d → ℝ)), ℝ)} :
@@ -469,6 +476,7 @@ $\mathfrak{s}$, homogeneities $\mathrm{deg} : I \to \mathbb{R}$, and test-functi
         |P x τ (scaledTestFunction s x hlam φ)| ≤ C * ‖τ a‖ * lam ^ deg a) ∧
     (∀ x ∈ K, ∀ y ∈ K, ∀ a b, deg b < deg a → ∀ (τ : ∀ c, T c), (∀ c, c ≠ a → τ c = 0) →
       ‖Γ x y τ b‖ ≤ C * ‖τ a‖ * scaledDist s x y ^ (deg a - deg b)))
+
 /-- Characterization of `IsDistributionalModel` by algebraic and analytic model axioms. -/
 @[grind =] theorem isDistributionalModel_iff {s : Fin d → ℕ} {deg : I → ℝ} {r : ℕ}
     {P : (Fin d → ℝ) → ((∀ a, T a) →ₗ[ℝ] 𝓓'((⊤ : Opens (Fin d → ℝ)), ℝ))}
@@ -524,6 +532,7 @@ theorem not_isDistributionalModel_zero_transport (d r : ℕ) (s : Fin d → ℕ)
     (∀ x ∈ K, ∀ a : I, deg a < γ → ‖f x a‖ ≤ C) ∧
     (∀ x ∈ K, ∀ y ∈ K, ∀ b : I, deg b < γ →
       ‖f x b - Γ x y (f y) b‖ ≤ C * scaledDist s x y ^ (γ - deg b))
+
 /-- Characterization of `IsDistModelledDistribution` by compact-set bounds. -/
 @[grind =] theorem isDistModelledDistribution_iff {s : Fin d → ℕ} {deg : I → ℝ}
     {Γ : (Fin d → ℝ) → (Fin d → ℝ) → ((∀ a, T a) →L[ℝ] (∀ a, T a))}
@@ -686,6 +695,7 @@ $\Pi_x f(x)$ to order $\gamma$ uniformly on compact sets $K \subset \mathbb{R}^d
     ∀ x ∈ K, ∀ (lam : ℝ) (hlam : 0 < lam), lam ≤ 1 →
       ∀ φ, IsUnitBallTestFunction r φ →
         |(R - P x (f x)) (scaledTestFunction s x hlam φ)| ≤ C * lam ^ γ
+
 /-- Characterization of `HasReconstructionBound` by compact-set $\lambda^\gamma$ bounds. -/
 @[grind =] theorem hasReconstructionBound_iff {s : Fin d → ℕ} {r : ℕ}
     {P : (Fin d → ℝ) → ((∀ a, T a) →ₗ[ℝ] 𝓓'((⊤ : Opens (Fin d → ℝ)), ℝ))}
@@ -769,6 +779,7 @@ $|\langle \mathcal{R}, \varphi_x^\lambda \rangle| \le C \lambda^\alpha$ uniforml
     ∀ x ∈ K, ∀ (lam : ℝ) (hlam : 0 < lam), lam ≤ 1 →
       ∀ φ, IsUnitBallTestFunction r φ →
         |R (scaledTestFunction s x hlam φ)| ≤ C * lam ^ α
+
 /-- Characterization of `HasLocalHolderRegularity` by compact-set $\lambda^\alpha$ bounds. -/
 @[grind =] theorem hasLocalHolderRegularity_iff {s : Fin d → ℕ} {r : ℕ} {α : ℝ}
     {R : 𝓓'((⊤ : Opens (Fin d → ℝ)), ℝ)} :
@@ -915,10 +926,12 @@ noncomputable def zeroOrderModelPi (d : ℕ) :
     map_smul' := fun c τ ↦ by
       change Distribution.ofFun (⊤ : Opens (Fin d → ℝ)) (c • fun _ ↦ τ 0) volume ⊤ = _
       exact Distribution.ofFun_smul c }
+
 /-- Definitional unfolding of `zeroOrderModelPi`. -/
 lemma zeroOrderModelPi_def (d : ℕ) (x : Fin d → ℝ) (τ : Fin 1 → ℝ) :
     zeroOrderModelPi d x τ =
       Distribution.ofFun (⊤ : Opens (Fin d → ℝ)) (fun _ ↦ τ 0) volume ⊤ := by rfl
+
 /-- Evaluation of `zeroOrderModelPi` on a test function. -/
 @[simp, grind =] theorem zeroOrderModelPi_apply (d : ℕ) (x : Fin d → ℝ) (τ : Fin 1 → ℝ)
     (φ : 𝓓((⊤ : Opens (Fin d → ℝ)), ℝ)) :
@@ -929,9 +942,11 @@ lemma zeroOrderModelPi_def (d : ℕ) (x : Fin d → ℝ) (τ : Fin 1 → ℝ) :
 @[expose] def zeroOrderModelGamma (d : ℕ) :
     (Fin d → ℝ) → (Fin d → ℝ) → ((Fin 1 → ℝ) →L[ℝ] (Fin 1 → ℝ)) :=
   fun _ _ ↦ ContinuousLinearMap.id ℝ (Fin 1 → ℝ)
+
 /-- Definitional unfolding of `zeroOrderModelGamma`. -/
 lemma zeroOrderModelGamma_def (d : ℕ) (x y : Fin d → ℝ) :
     zeroOrderModelGamma d x y = ContinuousLinearMap.id ℝ (Fin 1 → ℝ) := by rfl
+
 /-- Evaluation of `zeroOrderModelGamma` as the identity map. -/
 @[simp, grind =] theorem zeroOrderModelGamma_apply (d : ℕ) (x y : Fin d → ℝ) (τ : Fin 1 → ℝ) :
     zeroOrderModelGamma d x y τ = τ := by rfl
@@ -1189,10 +1204,12 @@ section SharpnessCounterexample
 $\langle 1, \varphi \rangle = \int_{\mathbb{R}^d} \varphi(z)\,dz$. -/
 @[expose] noncomputable def constOneDist (d : ℕ) : 𝓓'((⊤ : Opens (Fin d → ℝ)), ℝ) :=
   Distribution.ofFun (⊤ : Opens (Fin d → ℝ)) (fun _ ↦ (1 : ℝ)) volume ⊤
+
 /-- Definitional unfolding of `constOneDist`. -/
 lemma constOneDist_def (d : ℕ) :
     constOneDist d =
       Distribution.ofFun (⊤ : Opens (Fin d → ℝ)) (fun _ ↦ (1 : ℝ)) volume ⊤ := by rfl
+
 /-- Evaluation of `constOneDist` on a test function. -/
 @[simp, grind =] theorem constOneDist_apply (d : ℕ) (φ : 𝓓((⊤ : Opens (Fin d → ℝ)), ℝ)) :
     constOneDist d φ = ∫ z, (φ : (Fin d → ℝ) → ℝ) z := by
@@ -1298,6 +1315,7 @@ noncomputable def distributionalReconstruct {f : (Fin d → ℝ) → ∀ a, T a}
     (hmod : IsDistributionalModel s deg r P Γ) (hf : IsDistModelledDistribution s deg Γ γ f)
     (htrunc : IsTruncatedAtOn deg Set.univ γ f) : 𝓓'((⊤ : Opens (Fin d → ℝ)), ℝ) :=
   Classical.choose (hairer_distributional_reconstruction hd hs hα₀ hr hγ hmod hf htrunc)
+
 /-- Definitional unfolding of `distributionalReconstruct`. -/
 lemma distributionalReconstruct_def {f : (Fin d → ℝ) → ∀ a, T a}
     (hd : 0 < d) (hs : IsScaling s) (hα₀ : ∀ a : I, α₀ ≤ deg a) (hr : -α₀ < (r : ℝ)) (hγ : 0 < γ)

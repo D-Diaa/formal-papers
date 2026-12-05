@@ -1336,7 +1336,9 @@ end ExpanderBounds
 section PrivateWitness
 
 private def triSrc : Fin 3 → Fin 3 := id
+
 private def triTgt : Fin 3 → Fin 3 := fun i ↦ i + 1
+
 private def triCharge : Fin 3 → ZMod 3 := fun v ↦ if v = 0 then 1 else 0
 
 private example :

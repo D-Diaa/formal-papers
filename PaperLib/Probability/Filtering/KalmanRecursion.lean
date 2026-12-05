@@ -51,27 +51,34 @@ variable {nx nw nz : Type*} [Fintype nx]
 /-- Innovation covariance matrix $R_e(H, R, P) = H P H^\top + R \in \mathbb{R}^{n_z \times n_z}$. -/
 def kalmanInnovCov (H : Matrix nz nx ℝ) (R : Matrix nz nz ℝ) (P : Matrix nx nx ℝ) :
     Matrix nz nz ℝ := H * P * Hᵀ + R
+
 /-- Definitional unfolding of `kalmanInnovCov H R P`. -/
 lemma kalmanInnovCov_def (H : Matrix nz nx ℝ) (R : Matrix nz nz ℝ) (P : Matrix nx nx ℝ) :
     kalmanInnovCov H R P = H * P * Hᵀ + R := rfl
+
 /-- Entry `(i, j)` of `kalmanInnovCov H R P`. -/
 @[simp, grind =] lemma kalmanInnovCov_apply (H : Matrix nz nx ℝ) (R : Matrix nz nz ℝ)
     (P : Matrix nx nx ℝ) (i j : nz) : kalmanInnovCov H R P i j = (H * P * Hᵀ + R) i j := rfl
+
 /-- If $P \succeq 0$ and $R \succ 0$, then `kalmanInnovCov H R P` is symmetric positive definite. -/
 theorem posDef_kalmanInnovCov [Finite nz] (H : Matrix nz nx ℝ) {R : Matrix nz nz ℝ}
     {P : Matrix nx nx ℝ} (hP : P.PosSemidef) (hR : R.PosDef) : (kalmanInnovCov H R P).PosDef :=
   hR.posSemidef_add (hP.mul_mul_conjTranspose_same H)
+
 /-- Time-update covariance $\mathcal{T}(F, G, \Theta, P) = F P F^\top + G \Theta G^\top$. -/
 def kalmanTimeUpdateCov [Fintype nw] (F : Matrix nx nx ℝ) (G : Matrix nx nw ℝ)
     (Θ : Matrix nw nw ℝ) (Pfilt : Matrix nx nx ℝ) : Matrix nx nx ℝ := F * Pfilt * Fᵀ + G * Θ * Gᵀ
+
 /-- Definitional unfolding of `kalmanTimeUpdateCov F G Θ Pfilt`. -/
 lemma kalmanTimeUpdateCov_def [Fintype nw] (F : Matrix nx nx ℝ) (G : Matrix nx nw ℝ)
     (Θ : Matrix nw nw ℝ) (Pfilt : Matrix nx nx ℝ) :
     kalmanTimeUpdateCov F G Θ Pfilt = F * Pfilt * Fᵀ + G * Θ * Gᵀ := rfl
+
 /-- Entry `(i, j)` of `kalmanTimeUpdateCov F G Θ Pfilt`. -/
 @[simp, grind =] lemma kalmanTimeUpdateCov_apply [Fintype nw] (F : Matrix nx nx ℝ)
     (G : Matrix nx nw ℝ) (Θ : Matrix nw nw ℝ) (Pfilt : Matrix nx nx ℝ) (i j : nx) :
     kalmanTimeUpdateCov F G Θ Pfilt i j = (F * Pfilt * Fᵀ + G * Θ * Gᵀ) i j := rfl
+
 /-- Positive semidefiniteness of `kalmanTimeUpdateCov` for $P_{\mathrm{filt}}, \Theta \succeq 0$. -/
 theorem posSemidef_kalmanTimeUpdateCov [Fintype nw] (F : Matrix nx nx ℝ) (G : Matrix nx nw ℝ)
     {Θ : Matrix nw nw ℝ} {Pfilt : Matrix nx nx ℝ} (hP : Pfilt.PosSemidef) (hΘ : Θ.PosSemidef) :
@@ -83,43 +90,53 @@ variable {nx nz : Type*} [Fintype nx] [Fintype nz] [DecidableEq nz]
 /-- Optimal Kalman filter gain $K^*(H, R, P) = P H^\top (H P H^\top + R)^{-1}$. -/
 noncomputable def kalmanFilterGain (H : Matrix nz nx ℝ) (R : Matrix nz nz ℝ)
     (P : Matrix nx nx ℝ) : Matrix nx nz ℝ := P * Hᵀ * (H * P * Hᵀ + R)⁻¹
+
 /-- Definitional unfolding of `kalmanFilterGain H R P`. -/
 lemma kalmanFilterGain_def (H : Matrix nz nx ℝ) (R : Matrix nz nz ℝ) (P : Matrix nx nx ℝ) :
     kalmanFilterGain H R P = P * Hᵀ * (H * P * Hᵀ + R)⁻¹ := rfl
+
 /-- Entry `(i, j)` of `kalmanFilterGain H R P`. -/
 @[simp, grind =] lemma kalmanFilterGain_apply (H : Matrix nz nx ℝ) (R : Matrix nz nz ℝ)
     (P : Matrix nx nx ℝ) (i : nx) (j : nz) :
     kalmanFilterGain H R P i j = (P * Hᵀ * (H * P * Hᵀ + R)⁻¹) i j := rfl
+
 /-- Factorized gain formula $K^*(H, R, P) = P H^\top R_e(H, R, P)^{-1}$. -/
 lemma kalmanFilterGain_eq_mul_inv_kalmanInnovCov (H : Matrix nz nx ℝ) (R : Matrix nz nz ℝ)
     (P : Matrix nx nx ℝ) : kalmanFilterGain H R P = P * Hᵀ * (kalmanInnovCov H R P)⁻¹ := rfl
+
 /-- Forward Kalman–Riccati step $F P F^\top + Q - F P H^\top (H P H^\top + R)^{-1} H P F^\top$. -/
 noncomputable def kalmanCovarianceStep (F : Matrix nx nx ℝ) (H : Matrix nz nx ℝ)
     (Q : Matrix nx nx ℝ) (R : Matrix nz nz ℝ) (P : Matrix nx nx ℝ) : Matrix nx nx ℝ :=
   F * P * Fᵀ + Q - F * P * Hᵀ * (H * P * Hᵀ + R)⁻¹ * H * P * Fᵀ
+
 /-- Definitional unfolding of `kalmanCovarianceStep F H Q R P`. -/
 lemma kalmanCovarianceStep_def (F : Matrix nx nx ℝ) (H : Matrix nz nx ℝ) (Q : Matrix nx nx ℝ)
     (R : Matrix nz nz ℝ) (P : Matrix nx nx ℝ) : kalmanCovarianceStep F H Q R P =
       F * P * Fᵀ + Q - F * P * Hᵀ * (H * P * Hᵀ + R)⁻¹ * H * P * Fᵀ := rfl
+
 /-- Entry `(i, j)` of `kalmanCovarianceStep F H Q R P`. -/
 @[simp, grind =] lemma kalmanCovarianceStep_apply (F : Matrix nx nx ℝ) (H : Matrix nz nx ℝ)
     (Q : Matrix nx nx ℝ) (R : Matrix nz nz ℝ) (P : Matrix nx nx ℝ) (i j : nx) :
     kalmanCovarianceStep F H Q R P i j =
       (F * P * Fᵀ + Q - F * P * Hᵀ * (H * P * Hᵀ + R)⁻¹ * H * P * Fᵀ) i j := rfl
+
 /-- If $P \succeq 0$ and $R \succ 0$, then $\det(H P H^\top + R) > 0$. -/
 theorem det_kalmanInnovCov_pos (H : Matrix nz nx ℝ) {R : Matrix nz nz ℝ} {P : Matrix nx nx ℝ}
     (hP : P.PosSemidef) (hR : R.PosDef) : 0 < (kalmanInnovCov H R P).det :=
   (posDef_kalmanInnovCov H hP hR).det_pos
+
 /-- If $P \succeq 0$ and $R \succ 0$, then `kalmanInnovCov H R P` is invertible as a matrix unit. -/
 theorem isUnit_kalmanInnovCov (H : Matrix nz nx ℝ) {R : Matrix nz nz ℝ} {P : Matrix nx nx ℝ}
     (hP : P.PosSemidef) (hR : R.PosDef) : IsUnit (kalmanInnovCov H R P) :=
   (posDef_kalmanInnovCov H hP hR).isUnit
+
 /-- Whenever `kalmanInnovCov H R P` is invertible, $K^*(H, R, P)\,R_e(H, R, P) = P H^\top$. -/
 theorem kalmanFilterGain_mul_kalmanInnovCov (H : Matrix nz nx ℝ) {R : Matrix nz nz ℝ}
     {P : Matrix nx nx ℝ} (hS : IsUnit (kalmanInnovCov H R P)) :
     kalmanFilterGain H R P * kalmanInnovCov H R P = P * Hᵀ := by
   have hinv := Matrix.nonsing_inv_mul _ ((kalmanInnovCov H R P).isUnit_iff_isUnit_det.mp hS)
   rw [kalmanFilterGain_eq_mul_inv_kalmanInnovCov, Matrix.mul_assoc, hinv, Matrix.mul_one]
+
 /-- Whenever $P, R$ are symmetric and `kalmanInnovCov H R P` is invertible, $R_e K^\top = H P$. -/
 theorem kalmanInnovCov_mul_transpose_kalmanFilterGain (H : Matrix nz nx ℝ) {R : Matrix nz nz ℝ}
     {P : Matrix nx nx ℝ} (hP : P.IsSymm) (hR : R.IsSymm) (hS : IsUnit (kalmanInnovCov H R P)) :
@@ -135,29 +152,35 @@ variable [DecidableEq nx]
 /-- Conventional measurement-update posterior covariance $\mathcal{U}(H, R, P) = (I - K^* H) P$. -/
 noncomputable def kalmanMeasUpdateCov (H : Matrix nz nx ℝ) (R : Matrix nz nz ℝ)
     (P : Matrix nx nx ℝ) : Matrix nx nx ℝ := (1 - kalmanFilterGain H R P * H) * P
+
 /-- Definitional unfolding of `kalmanMeasUpdateCov H R P`. -/
 lemma kalmanMeasUpdateCov_def (H : Matrix nz nx ℝ) (R : Matrix nz nz ℝ) (P : Matrix nx nx ℝ) :
     kalmanMeasUpdateCov H R P = (1 - kalmanFilterGain H R P * H) * P := rfl
+
 /-- Entry `(i, j)` of `kalmanMeasUpdateCov H R P`. -/
 @[simp, grind =] lemma kalmanMeasUpdateCov_apply (H : Matrix nz nx ℝ) (R : Matrix nz nz ℝ)
     (P : Matrix nx nx ℝ) (i j : nx) : kalmanMeasUpdateCov H R P i j =
       (((1 : Matrix nx nx ℝ) - kalmanFilterGain H R P * H) * P) i j := rfl
+
 /-- Expanded subtraction form $(I - K H) P = P - K H P$ of `kalmanMeasUpdateCov`. -/
 theorem kalmanMeasUpdateCov_eq_sub (H : Matrix nz nx ℝ) (R : Matrix nz nz ℝ) (P : Matrix nx nx ℝ) :
     kalmanMeasUpdateCov H R P = P - kalmanFilterGain H R P * H * P := by
   rw [kalmanMeasUpdateCov_def, Matrix.sub_mul, Matrix.one_mul, Matrix.mul_assoc]
+
 /-- Decomposition of `kalmanCovarianceStep` as `kalmanMeasUpdateCov` conjugated by $F$ plus $Q$. -/
 theorem kalmanCovarianceStep_eq_mul_measUpdateCov (F : Matrix nx nx ℝ) (H : Matrix nz nx ℝ)
     (Q : Matrix nx nx ℝ) (R : Matrix nz nz ℝ) (P : Matrix nx nx ℝ) :
     kalmanCovarianceStep F H Q R P = F * kalmanMeasUpdateCov H R P * Fᵀ + Q := by
   rw [kalmanCovarianceStep_def, kalmanMeasUpdateCov_eq_sub, kalmanFilterGain_def]
   simp only [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_assoc]; abel
+
 /-- Factorization of `kalmanCovarianceStep` into `kalmanMeasUpdateCov` and `kalmanTimeUpdateCov`. -/
 theorem kalmanCovarianceStep_eq_timeUpdate_measUpdate {nw : Type*} [Fintype nw]
     (F : Matrix nx nx ℝ) (G : Matrix nx nw ℝ) (Θ : Matrix nw nw ℝ) (H : Matrix nz nx ℝ)
     (R : Matrix nz nz ℝ) (P : Matrix nx nx ℝ) : kalmanCovarianceStep F H (G * Θ * Gᵀ) R P =
       kalmanTimeUpdateCov F G Θ (kalmanMeasUpdateCov H R P) := by
   rw [kalmanCovarianceStep_eq_mul_measUpdateCov, kalmanTimeUpdateCov_def]
+
 /-- Symmetric quadratic reduction $P - K H P = P - K R_e(P) K^\top$ for $P \succeq 0, R \succ 0$. -/
 theorem kalmanMeasUpdateCov_eq_sub_quad (H : Matrix nz nx ℝ) {R : Matrix nz nz ℝ}
     {P : Matrix nx nx ℝ} (hP : P.PosSemidef) (hR : R.PosDef) : kalmanMeasUpdateCov H R P =
@@ -166,6 +189,7 @@ theorem kalmanMeasUpdateCov_eq_sub_quad (H : Matrix nz nx ℝ) {R : Matrix nz nz
     hP.isHermitian.isSymm hR.isHermitian.isSymm (isUnit_kalmanInnovCov H hP hR)
   rw [kalmanMeasUpdateCov_eq_sub, Matrix.mul_assoc (kalmanFilterGain H R P) H P, ← hSKT,
     Matrix.mul_assoc]
+
 /-- Completion-of-squares identity for an arbitrary candidate gain $L$ under symmetry of $P, R$ and
 invertibility of `kalmanInnovCov H R P`. -/
 theorem joseph_completion_of_squares_of_isUnit (H : Matrix nz nx ℝ) {R : Matrix nz nz ℝ}
@@ -191,6 +215,7 @@ theorem joseph_completion_of_squares_of_isUnit (H : Matrix nz nx ℝ) {R : Matri
     rw [kalmanMeasUpdateCov_eq_sub, hKHP, Matrix.transpose_sub]
     simp only [Matrix.sub_mul, Matrix.mul_sub, Matrix.mul_assoc]; abel
   exact hLHS.trans hRHS.symm
+
 /-- Completion-of-squares identity for any candidate gain $L$ when $P \succeq 0$ and $R \succ 0$. -/
 theorem joseph_completion_of_squares (H : Matrix nz nx ℝ) {R : Matrix nz nz ℝ} {P : Matrix nx nx ℝ}
     (hP : P.PosSemidef) (hR : R.PosDef) (L : Matrix nx nz ℝ) :
@@ -198,6 +223,7 @@ theorem joseph_completion_of_squares (H : Matrix nz nx ℝ) {R : Matrix nz nz �
       (L - kalmanFilterGain H R P) * kalmanInnovCov H R P * (L - kalmanFilterGain H R P)ᵀ :=
   joseph_completion_of_squares_of_isUnit H hP.isHermitian.isSymm hR.isHermitian.isSymm
     (isUnit_kalmanInnovCov H hP hR) L
+
 /-- Stabilized Joseph identity: $(I - K H) P = (I - K H) P (I - K H)^\top + K R K^\top$. -/
 theorem kalmanMeasUpdateCov_eq_joseph (H : Matrix nz nx ℝ) {R : Matrix nz nz ℝ} {P : Matrix nx nx ℝ}
     (hP : P.PosSemidef) (hR : R.PosDef) : kalmanMeasUpdateCov H R P =
@@ -205,6 +231,7 @@ theorem kalmanMeasUpdateCov_eq_joseph (H : Matrix nz nx ℝ) {R : Matrix nz nz �
         kalmanFilterGain H R P * R * (kalmanFilterGain H R P)ᵀ := by
   rw [joseph_completion_of_squares H hP hR (kalmanFilterGain H R P), sub_self,
     Matrix.zero_mul, Matrix.zero_mul, add_zero]
+
 /-- Positive semidefiniteness of `kalmanMeasUpdateCov` when $P \succeq 0$ and $R \succ 0$. -/
 theorem posSemidef_kalmanMeasUpdateCov (H : Matrix nz nx ℝ) {R : Matrix nz nz ℝ}
     {P : Matrix nx nx ℝ} (hP : P.PosSemidef) (hR : R.PosDef) :
@@ -212,10 +239,12 @@ theorem posSemidef_kalmanMeasUpdateCov (H : Matrix nz nx ℝ) {R : Matrix nz nz 
   rw [kalmanMeasUpdateCov_eq_joseph H hP hR]
   exact (hP.mul_mul_conjTranspose_same (1 - kalmanFilterGain H R P * H)).add
     (hR.posSemidef.mul_mul_conjTranspose_same (kalmanFilterGain H R P))
+
 /-- For $P, R \succ 0$, the posterior precision $P^{-1} + H^\top R^{-1} H$ is positive definite. -/
 theorem posDef_precision_of_posDef (H : Matrix nz nx ℝ) {R : Matrix nz nz ℝ} {P : Matrix nx nx ℝ}
     (hP : P.PosDef) (hR : R.PosDef) : (P⁻¹ + Hᵀ * R⁻¹ * H).PosDef :=
   hP.inv.add_posSemidef (hR.inv.posSemidef.conjTranspose_mul_mul_same H)
+
 /-- Sherman–Morrison–Woodbury precision identity $(I - K H) P = (P^{-1} + H^\top R^{-1} H)^{-1}$. -/
 theorem kalmanMeasUpdateCov_eq_inv_precision (H : Matrix nz nx ℝ) {R : Matrix nz nz ℝ}
     {P : Matrix nx nx ℝ} (hP : P.PosDef) (hR : R.PosDef) :
@@ -228,10 +257,12 @@ theorem kalmanMeasUpdateCov_eq_inv_precision (H : Matrix nz nx ℝ) {R : Matrix 
     rw [hPii, hRii, add_comm R (H * P * Hᵀ)]; exact isUnit_kalmanInnovCov H hP.posSemidef hR
   rw [Matrix.add_mul_mul_inv_eq_sub P⁻¹ Hᵀ R⁻¹ H hPinv hRinv hCap, hPii, hRii,
     add_comm R (H * P * Hᵀ), kalmanMeasUpdateCov_eq_sub, kalmanFilterGain_def]
+
 /-- When $P \succ 0$ and $R \succ 0$, `kalmanMeasUpdateCov H R P` is strictly positive definite. -/
 theorem posDef_kalmanMeasUpdateCov_of_posDef (H : Matrix nz nx ℝ) {R : Matrix nz nz ℝ}
     {P : Matrix nx nx ℝ} (hP : P.PosDef) (hR : R.PosDef) : (kalmanMeasUpdateCov H R P).PosDef := by
   rw [kalmanMeasUpdateCov_eq_inv_precision H hP hR]; exact (posDef_precision_of_posDef H hP hR).inv
+
 /-- Precision-matrix additive update $(P^+)^{-1} = P^{-1} + H^\top R^{-1} H$ for $P, R \succ 0$. -/
 theorem inv_kalmanMeasUpdateCov_eq_precision (H : Matrix nz nx ℝ) {R : Matrix nz nz ℝ}
     {P : Matrix nx nx ℝ} (hP : P.PosDef) (hR : R.PosDef) :
@@ -239,6 +270,7 @@ theorem inv_kalmanMeasUpdateCov_eq_precision (H : Matrix nz nx ℝ) {R : Matrix 
   have hPrec : IsUnit (P⁻¹ + Hᵀ * R⁻¹ * H) := (posDef_precision_of_posDef H hP hR).isUnit
   rw [kalmanMeasUpdateCov_eq_inv_precision H hP hR,
     nonsing_inv_nonsing_inv _ ((isUnit_iff_isUnit_det _).mp hPrec)]
+
 /-- Information-form gain identity $K^*(H, R, P) = \mathcal{U}(H, R, P) H^\top R^{-1}$. -/
 theorem kalmanFilterGain_eq_mul_inv (H : Matrix nz nx ℝ) {R : Matrix nz nz ℝ} {P : Matrix nx nx ℝ}
     (hP : P.PosSemidef) (hR : R.PosDef) :
@@ -277,30 +309,38 @@ namespace ProbabilityTheory
 variable {Ω ι ι' κ κ' : Type*} [MeasurableSpace Ω]
 /-- Coordinatewise expectation vector $\mathbb{E}[X]_i = \int_\Omega X(\omega)_i\,dP(\omega)$. -/
 noncomputable def vecMean (P : Measure Ω) (X : Ω → ι → ℝ) : ι → ℝ := fun i ↦ ∫ ω, X ω i ∂P
+
 /-- Definitional unfolding of `vecMean P X`. -/
 lemma vecMean_def (P : Measure Ω) (X : Ω → ι → ℝ) : vecMean P X = fun i ↦ ∫ ω, X ω i ∂P := rfl
+
 /-- Coordinate `i` of `vecMean P X`. -/
 @[simp, grind =] lemma vecMean_apply (P : Measure Ω) (X : Ω → ι → ℝ) (i : ι) :
     vecMean P X i = ∫ ω, X ω i ∂P := rfl
+
 /-- Mean vector of the identically zero random vector. -/
 @[simp] lemma vecMean_zero (P : Measure Ω) : vecMean P (0 : Ω → ι → ℝ) = 0 := by
   ext i; simp [vecMean_apply]
+
 /-- On a probability space, the mean vector of a deterministic constant vector `c` is `c`. -/
 @[simp] lemma vecMean_const (P : Measure Ω) [IsProbabilityMeasure P] (c : ι → ℝ) :
     vecMean P (fun _ ↦ c) = c := by ext i; simp [vecMean_apply]
+
 /-- Commutation of `vecMean` with negation. -/
 @[simp] lemma vecMean_neg (P : Measure Ω) (X : Ω → ι → ℝ) :
     vecMean P (fun ω ↦ -X ω) = -vecMean P X := funext fun i ↦ integral_neg (fun ω ↦ X ω i)
+
 /-- Additivity of `vecMean` for coordinatewise $P$-integrable random vectors. -/
 lemma vecMean_add {P : Measure Ω} {X Y : Ω → ι → ℝ}
     (hX : ∀ i, Integrable (fun ω ↦ X ω i) P) (hY : ∀ i, Integrable (fun ω ↦ Y ω i) P) :
     vecMean P (fun ω ↦ X ω + Y ω) = vecMean P X + vecMean P Y :=
   funext fun i ↦ integral_add (hX i) (hY i)
+
 /-- Linearity of `vecMean` under subtraction of coordinatewise $P$-integrable random vectors. -/
 lemma vecMean_sub {P : Measure Ω} {X Y : Ω → ι → ℝ}
     (hX : ∀ i, Integrable (fun ω ↦ X ω i) P) (hY : ∀ i, Integrable (fun ω ↦ Y ω i) P) :
     vecMean P (fun ω ↦ X ω - Y ω) = vecMean P X - vecMean P Y :=
   funext fun i ↦ integral_sub (hX i) (hY i)
+
 /-- Linear equivariance $\mathbb{E}[A X] = A \mathbb{E}[X]$ of `vecMean` for finite dimension. -/
 lemma vecMean_mulVec [Fintype ι] {P : Measure Ω} (A : Matrix ι' ι ℝ) {X : Ω → ι → ℝ}
     (hX : ∀ i, Integrable (fun ω ↦ X ω i) P) :
@@ -308,36 +348,46 @@ lemma vecMean_mulVec [Fintype ι] {P : Measure Ω} (A : Matrix ι' ι ℝ) {X : 
   ext i'; simp only [vecMean_apply, Matrix.mulVec, dotProduct]
   rw [integral_finsetSum Finset.univ fun i _ ↦ (hX i).const_mul (A i' i)]
   exact Finset.sum_congr rfl fun i _ ↦ integral_const_mul (A i' i) _
+
 /-- Matrix multiplication preserves coordinatewise $L^2(P)$ membership. -/
 lemma memLp_mulVec [Fintype ι] {P : Measure Ω} (A : Matrix ι' ι ℝ) {X : Ω → ι → ℝ}
     (hX : ∀ i, MemLp (fun ω ↦ X ω i) 2 P) (i' : ι') : MemLp (fun ω ↦ (A *ᵥ X ω) i') 2 P :=
   memLp_finsetSum Finset.univ fun i _ ↦ (hX i).const_mul (A i' i)
+
 /-- Coordinatewise covariance matrix $\mathrm{Cov}_P(X)_{i, j} = \mathrm{cov}_P(X_i, X_j)$. -/
 noncomputable def vecCov (P : Measure Ω) (X : Ω → ι → ℝ) : Matrix ι ι ℝ :=
   fun i j ↦ cov[fun ω ↦ X ω i, fun ω ↦ X ω j; P]
+
 /-- Definitional unfolding of `vecCov P X`. -/
 lemma vecCov_def (P : Measure Ω) (X : Ω → ι → ℝ) :
     vecCov P X = fun i j ↦ cov[fun ω ↦ X ω i, fun ω ↦ X ω j; P] := rfl
+
 /-- Entry `(i, j)` of `vecCov P X`. -/
 @[simp, grind =] lemma vecCov_apply (P : Measure Ω) (X : Ω → ι → ℝ) (i j : ι) :
     vecCov P X i j = cov[fun ω ↦ X ω i, fun ω ↦ X ω j; P] := rfl
+
 /-- Covariance matrix of the identically zero random vector. -/
 @[simp] lemma vecCov_zero (P : Measure Ω) : vecCov P (0 : Ω → ι → ℝ) = 0 := by
   ext i j; exact covariance_zero_left
+
 /-- On a probability space, the covariance matrix of a deterministic constant vector vanishes. -/
 @[simp] lemma vecCov_const (P : Measure Ω) [IsProbabilityMeasure P] (c : ι → ℝ) :
     vecCov P (fun _ ↦ c) = 0 := by ext i j; simp [vecCov_apply]
+
 /-- Shift invariance of `vecCov` under addition of a constant vector on a probability space. -/
 @[simp] lemma vecCov_add_const {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → ι → ℝ}
     (hX : ∀ i, Integrable (fun ω ↦ X ω i) P) (c : ι → ℝ) :
     vecCov P (fun ω ↦ X ω + c) = vecCov P X := by ext i j; simp [vecCov_apply, hX i, hX j]
+
 /-- Shift invariance of `vecCov` under subtraction of a constant vector on a probability space. -/
 @[simp] lemma vecCov_sub_const {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → ι → ℝ}
     (hX : ∀ i, Integrable (fun ω ↦ X ω i) P) (c : ι → ℝ) :
     vecCov P (fun ω ↦ X ω - c) = vecCov P X := by ext i j; simp [vecCov_apply, hX i, hX j]
+
 /-- Symmetry of the coordinatewise covariance matrix `vecCov P X`. -/
 lemma isSymm_vecCov (P : Measure Ω) (X : Ω → ι → ℝ) : (vecCov P X).IsSymm :=
   Matrix.IsSymm.ext fun i j ↦ covariance_comm (fun ω ↦ X ω j) (fun ω ↦ X ω i)
+
 /-- Positive semidefiniteness of `vecCov P X` for any coordinatewise $L^2(P)$ random vector. -/
 theorem posSemidef_vecCov [Finite ι] {P : Measure Ω} [IsFiniteMeasure P] {X : Ω → ι → ℝ}
     (hX : ∀ i, MemLp (fun ω ↦ X ω i) 2 P) : (vecCov P X).PosSemidef := by
@@ -352,6 +402,7 @@ theorem posSemidef_vecCov [Finite ι] {P : Measure Ω} [IsFiniteMeasure P] {X : 
       covariance_const_mul_left, covariance_const_mul_right]
     exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
   rw [hquad]; exact integral_nonneg fun _ ↦ mul_self_nonneg _
+
 /-- Equivariance $\mathrm{Cov}_P(A X) = A\,\mathrm{Cov}_P(X)\,A^\top$ of `vecCov`. -/
 theorem vecCov_mulVec [Fintype ι] {P : Measure Ω} [IsFiniteMeasure P] (A : Matrix ι' ι ℝ)
     {X : Ω → ι → ℝ} (hX : ∀ i, MemLp (fun ω ↦ X ω i) 2 P) :
@@ -364,23 +415,29 @@ theorem vecCov_mulVec [Fintype ι] {P : Measure Ω} [IsFiniteMeasure P] (A : Mat
   refine Finset.sum_congr rfl fun b _ ↦ Finset.sum_congr rfl fun a _ ↦ ?_
   rw [covariance_const_mul_left, covariance_const_mul_right,
     covariance_comm (fun ω ↦ X ω a) (fun ω ↦ X ω b)]; ring
+
 /-- Pairwise coordinatewise uncorrelatedness predicate between random vectors $X$ and $Y$. -/
 def IsVecUncorrelated (P : Measure Ω) (X : Ω → ι → ℝ) (Y : Ω → κ → ℝ) : Prop :=
   ∀ i : ι, ∀ j : κ, cov[fun ω ↦ X ω i, fun ω ↦ Y ω j; P] = 0
+
 /-- Definitional characterization of `IsVecUncorrelated P X Y`. -/
 @[simp, grind =] lemma isVecUncorrelated_iff (P : Measure Ω) (X : Ω → ι → ℝ) (Y : Ω → κ → ℝ) :
     IsVecUncorrelated P X Y ↔ ∀ i : ι, ∀ j : κ, cov[fun ω ↦ X ω i, fun ω ↦ Y ω j; P] = 0 :=
   Iff.rfl
+
 /-- Symmetry of `IsVecUncorrelated`. -/
 lemma IsVecUncorrelated.symm {P : Measure Ω} {X : Ω → ι → ℝ} {Y : Ω → κ → ℝ}
     (h : IsVecUncorrelated P X Y) : IsVecUncorrelated P Y X :=
   fun j i ↦ (covariance_comm (fun ω ↦ Y ω j) (fun ω ↦ X ω i)).trans (h i j)
+
 /-- On a probability space, a constant vector on the left is uncorrelated with any random vector. -/
 lemma isVecUncorrelated_const_left {P : Measure Ω} [IsProbabilityMeasure P] (c : ι → ℝ)
     (Y : Ω → κ → ℝ) : IsVecUncorrelated P (fun _ ↦ c) Y := fun i _ ↦ covariance_const_left (c i)
+
 /-- On a probability space, a constant vector on the right is uncorrelated with any vector. -/
 lemma isVecUncorrelated_const_right {P : Measure Ω} [IsProbabilityMeasure P] (X : Ω → ι → ℝ)
     (c : κ → ℝ) : IsVecUncorrelated P X (fun _ ↦ c) := fun _ j ↦ covariance_const_right (c j)
+
 /-- Bilinearity of `IsVecUncorrelated` in the left argument under vector addition. -/
 lemma isVecUncorrelated_add_left {P : Measure Ω} [IsFiniteMeasure P] {A B : Ω → ι → ℝ}
     {Y : Ω → κ → ℝ} (hA : ∀ i, MemLp (fun ω ↦ A ω i) 2 P) (hB : ∀ i, MemLp (fun ω ↦ B ω i) 2 P)
@@ -388,21 +445,25 @@ lemma isVecUncorrelated_add_left {P : Measure Ω} [IsFiniteMeasure P] {A B : Ω 
     (hBY : IsVecUncorrelated P B Y) : IsVecUncorrelated P (fun ω ↦ A ω + B ω) Y := by
   intro i j; change cov[(fun ω ↦ A ω i) + (fun ω ↦ B ω i), fun ω ↦ Y ω j; P] = 0
   rw [covariance_add_left (hA i) (hB i) (hY j), hAY i j, hBY i j, add_zero]
+
 /-- Bilinearity of `IsVecUncorrelated` in the right argument under vector addition. -/
 lemma isVecUncorrelated_add_right {P : Measure Ω} [IsFiniteMeasure P] {X : Ω → ι → ℝ}
     {A B : Ω → κ → ℝ} (hX : ∀ i, MemLp (fun ω ↦ X ω i) 2 P) (hA : ∀ j, MemLp (fun ω ↦ A ω j) 2 P)
     (hB : ∀ j, MemLp (fun ω ↦ B ω j) 2 P) (hXA : IsVecUncorrelated P X A)
     (hXB : IsVecUncorrelated P X B) : IsVecUncorrelated P X (fun ω ↦ A ω + B ω) :=
   (isVecUncorrelated_add_left hA hB hX hXA.symm hXB.symm).symm
+
 /-- Preservation of `IsVecUncorrelated` under negation of the left argument. -/
 lemma isVecUncorrelated_neg_left {P : Measure Ω} {A : Ω → ι → ℝ} {Y : Ω → κ → ℝ}
     (hAY : IsVecUncorrelated P A Y) : IsVecUncorrelated P (fun ω ↦ -A ω) Y := by
   intro i j; change cov[fun ω ↦ -A ω i, fun ω ↦ Y ω j; P] = 0
   rw [covariance_fun_neg_left, hAY i j, neg_zero]
+
 /-- Preservation of `IsVecUncorrelated` under negation of the right argument. -/
 lemma isVecUncorrelated_neg_right {P : Measure Ω} {X : Ω → ι → ℝ} {B : Ω → κ → ℝ}
     (hXB : IsVecUncorrelated P X B) : IsVecUncorrelated P X (fun ω ↦ -B ω) :=
   (isVecUncorrelated_neg_left hXB.symm).symm
+
 /-- Bilinearity of `IsVecUncorrelated` in the left argument under vector subtraction. -/
 lemma isVecUncorrelated_sub_left {P : Measure Ω} [IsFiniteMeasure P] {A B : Ω → ι → ℝ}
     {Y : Ω → κ → ℝ} (hA : ∀ i, MemLp (fun ω ↦ A ω i) 2 P) (hB : ∀ i, MemLp (fun ω ↦ B ω i) 2 P)
@@ -410,12 +471,14 @@ lemma isVecUncorrelated_sub_left {P : Measure Ω} [IsFiniteMeasure P] {A B : Ω 
     (hBY : IsVecUncorrelated P B Y) : IsVecUncorrelated P (fun ω ↦ A ω - B ω) Y := by
   intro i j; change cov[fun ω ↦ A ω i - B ω i, fun ω ↦ Y ω j; P] = 0
   rw [covariance_fun_sub_left (hA i) (hB i) (hY j), hAY i j, hBY i j, sub_zero]
+
 /-- Bilinearity of `IsVecUncorrelated` in the right argument under vector subtraction. -/
 lemma isVecUncorrelated_sub_right {P : Measure Ω} [IsFiniteMeasure P] {X : Ω → ι → ℝ}
     {A B : Ω → κ → ℝ} (hX : ∀ i, MemLp (fun ω ↦ X ω i) 2 P) (hA : ∀ j, MemLp (fun ω ↦ A ω j) 2 P)
     (hB : ∀ j, MemLp (fun ω ↦ B ω j) 2 P) (hXA : IsVecUncorrelated P X A)
     (hXB : IsVecUncorrelated P X B) : IsVecUncorrelated P X (fun ω ↦ A ω - B ω) :=
   (isVecUncorrelated_sub_left hA hB hX hXA.symm hXB.symm).symm
+
 /-- Preservation of `IsVecUncorrelated` under left matrix-vector multiplication. -/
 lemma isVecUncorrelated_mulVec_left [Fintype ι] {P : Measure Ω} [IsFiniteMeasure P]
     {X : Ω → ι → ℝ} {Y : Ω → κ → ℝ} (hX : ∀ i, MemLp (fun ω ↦ X ω i) 2 P)
@@ -424,12 +487,14 @@ lemma isVecUncorrelated_mulVec_left [Fintype ι] {P : Measure Ω} [IsFiniteMeasu
   intro i' j; change cov[fun ω ↦ ∑ i, A i' i * X ω i, fun ω ↦ Y ω j; P] = 0
   rw [covariance_fun_sum_left (fun i ↦ (hX i).const_mul (A i' i)) (hY j)]
   refine Finset.sum_eq_zero fun i _ ↦ ?_; rw [covariance_const_mul_left, hXY i j, mul_zero]
+
 /-- Preservation of `IsVecUncorrelated` under right matrix-vector multiplication. -/
 lemma isVecUncorrelated_mulVec_right [Fintype κ] {P : Measure Ω} [IsFiniteMeasure P]
     {X : Ω → ι → ℝ} {Y : Ω → κ → ℝ} (hX : ∀ i, MemLp (fun ω ↦ X ω i) 2 P)
     (hY : ∀ j, MemLp (fun ω ↦ Y ω j) 2 P) (hXY : IsVecUncorrelated P X Y) (A : Matrix κ' κ ℝ) :
     IsVecUncorrelated P X (fun ω ↦ A *ᵥ Y ω) :=
   (isVecUncorrelated_mulVec_left hY hX hXY.symm A).symm
+
 /-- Additivity of `vecCov` for uncorrelated coordinatewise $L^2(P)$ random vectors. -/
 theorem vecCov_add_of_isVecUncorrelated {P : Measure Ω} [IsFiniteMeasure P] {X Y : Ω → ι → ℝ}
     (hX : ∀ i, MemLp (fun ω ↦ X ω i) 2 P) (hY : ∀ i, MemLp (fun ω ↦ Y ω i) 2 P)
@@ -440,12 +505,14 @@ theorem vecCov_add_of_isVecUncorrelated {P : Measure Ω} [IsFiniteMeasure P] {X 
   rw [covariance_add_left (hX i) (hY i) ((hX j).add (hY j)),
     covariance_add_right (hX i) (hX j) (hY j), covariance_add_right (hY i) (hX j) (hY j),
     hXY i j, hXY.symm i j, add_zero, zero_add, vecCov_apply, vecCov_apply]
+
 /-- Independent coordinatewise $L^2(P)$ random vectors are uncorrelated. -/
 lemma IndepFun.isVecUncorrelated {P : Measure Ω} {X : Ω → ι → ℝ} {Y : Ω → κ → ℝ}
     (h : X ⟂ᵢ[P] Y) (hX : ∀ i, MemLp (fun ω ↦ X ω i) 2 P) (hY : ∀ j, MemLp (fun ω ↦ Y ω j) 2 P) :
     IsVecUncorrelated P X Y :=
   fun i j ↦ (h.comp (measurable_pi_apply i) (measurable_pi_apply j)).covariance_eq_zero
     (hX i) (hY j)
+
 /-- Positive witness: on the nontrivial probability space `Bool × Bool` with uniform probability
 measure, there exist non-constant `Fin 2`-valued random vectors satisfying `IsVecUncorrelated`. -/
 theorem exists_isVecUncorrelated_fin_two :
@@ -482,6 +549,7 @@ theorem exists_isVecUncorrelated_fin_two :
   rw [covariance, hP_eval, hP_eval, hP_eval]
   simp only [X, Y]
   norm_num
+
 /-- Negative witness: on the nontrivial probability space `Bool` with uniform probability measure,
 there exist `Fin 2`-valued random vectors failing `IsVecUncorrelated`. -/
 theorem exists_not_isVecUncorrelated_fin_two :
@@ -506,6 +574,7 @@ theorem exists_not_isVecUncorrelated_fin_two :
   simp_rw [hP_eval] at h00
   simp only [X] at h00
   norm_num at h00
+
 /-- Centered quadratic expectation $\mathbb{E}[(X - \mathbb{E}[X])^\top B (X - \mathbb{E}[X])] =
 \mathrm{tr}(B\,\mathrm{Cov}_P(X))$. -/
 theorem integral_sub_vecMean_dotProduct_mulVec [Fintype ι] {P : Measure Ω} [IsFiniteMeasure P]
@@ -526,6 +595,7 @@ theorem integral_sub_vecMean_dotProduct_mulVec [Fintype ι] {P : Measure Ω} [Is
   rw [integral_finsetSum Finset.univ fun j _ ↦ hint i j]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [integral_const_mul, covariance, vecMean_apply, vecMean_apply]
+
 /-- Second-moment identity $\mathbb{E}[X^\top X] = \|\mathbb{E}[X]\|_2^2 +
 \mathrm{tr}(\mathrm{Cov}_P(X))$. -/
 theorem integral_dotProduct_self_eq_vecMean_add_trace_vecCov [Fintype ι] {P : Measure Ω}
@@ -547,6 +617,7 @@ namespace ProbabilityTheory
 def IsWellPosedStateSpaceCov {nx nw nz : Type*} (P₀ : Matrix nx nx ℝ) (Θ : ℕ → Matrix nw nw ℝ)
     (R : ℕ → Matrix nz nz ℝ) : Prop :=
   P₀.PosSemidef ∧ (∀ k : ℕ, (Θ k).PosSemidef) ∧ ∀ k : ℕ, (R k).PosDef
+
 /-- Definitional characterization of `IsWellPosedStateSpaceCov P₀ Θ R`. -/
 @[simp, grind =] lemma isWellPosedStateSpaceCov_iff {nx nw nz : Type*} (P₀ : Matrix nx nx ℝ)
     (Θ : ℕ → Matrix nw nw ℝ) (R : ℕ → Matrix nz nz ℝ) : IsWellPosedStateSpaceCov P₀ Θ R ↔
@@ -559,31 +630,37 @@ def stateTrajectory (F : ℕ → Matrix nx nx ℝ) (B : ℕ → Matrix nx nu ℝ
     (G : ℕ → Matrix nx nw ℝ) (x₀ : Ω → nx → ℝ) (w : ℕ → Ω → nw → ℝ) : ℕ → Ω → nx → ℝ
   | 0 => x₀
   | k + 1 => fun ω ↦ F k *ᵥ stateTrajectory F B u G x₀ w k ω + B k *ᵥ u k + G k *ᵥ w k ω
+
 /-- Definitional recursor form of `stateTrajectory`. -/
 lemma stateTrajectory_def (F : ℕ → Matrix nx nx ℝ) (B : ℕ → Matrix nx nu ℝ) (u : ℕ → nu → ℝ)
     (G : ℕ → Matrix nx nw ℝ) (x₀ : Ω → nx → ℝ) (w : ℕ → Ω → nw → ℝ) :
     stateTrajectory F B u G x₀ w =
       Nat.rec x₀ fun k xk ω ↦ F k *ᵥ xk ω + B k *ᵥ u k + G k *ᵥ w k ω := by
   funext k; induction k with | zero => rfl | succ k ih => funext ω; simp [stateTrajectory, ih]
+
 /-- Initial state value `stateTrajectory ... 0 = x₀`. -/
 @[simp, grind =] lemma stateTrajectory_zero (F : ℕ → Matrix nx nx ℝ) (B : ℕ → Matrix nx nu ℝ)
     (u : ℕ → nu → ℝ) (G : ℕ → Matrix nx nw ℝ) (x₀ : Ω → nx → ℝ) (w : ℕ → Ω → nw → ℝ) :
     stateTrajectory F B u G x₀ w 0 = x₀ := rfl
+
 /-- One-step state transition `stateTrajectory ... (k + 1) ω`. -/
 @[simp, grind =] lemma stateTrajectory_succ (F : ℕ → Matrix nx nx ℝ) (B : ℕ → Matrix nx nu ℝ)
     (u : ℕ → nu → ℝ) (G : ℕ → Matrix nx nw ℝ) (x₀ : Ω → nx → ℝ) (w : ℕ → Ω → nw → ℝ) (k : ℕ)
     (ω : Ω) : stateTrajectory F B u G x₀ w (k + 1) ω =
       F k *ᵥ stateTrajectory F B u G x₀ w k ω + B k *ᵥ u k + G k *ᵥ w k ω := rfl
+
 /-- Measurement sequence $z_k(\omega) = H_k x_{k+1}(\omega) + v_k(\omega)$ at epoch $k + 1$. -/
 def measurementSeq (F : ℕ → Matrix nx nx ℝ) (B : ℕ → Matrix nx nu ℝ) (u : ℕ → nu → ℝ)
     (G : ℕ → Matrix nx nw ℝ) (H : ℕ → Matrix nz nx ℝ) (x₀ : Ω → nx → ℝ) (w : ℕ → Ω → nw → ℝ)
     (v : ℕ → Ω → nz → ℝ) (k : ℕ) (ω : Ω) : nz → ℝ :=
   H k *ᵥ stateTrajectory F B u G x₀ w (k + 1) ω + v k ω
+
 /-- Definitional unfolding of `measurementSeq`. -/
 lemma measurementSeq_def (F : ℕ → Matrix nx nx ℝ) (B : ℕ → Matrix nx nu ℝ) (u : ℕ → nu → ℝ)
     (G : ℕ → Matrix nx nw ℝ) (H : ℕ → Matrix nz nx ℝ) (x₀ : Ω → nx → ℝ) (w : ℕ → Ω → nw → ℝ)
     (v : ℕ → Ω → nz → ℝ) : measurementSeq F B u G H x₀ w v =
       fun k ω ↦ H k *ᵥ stateTrajectory F B u G x₀ w (k + 1) ω + v k ω := rfl
+
 /-- Pointwise evaluation of `measurementSeq ... k ω`. -/
 @[simp, grind =] lemma measurementSeq_apply (F : ℕ → Matrix nx nx ℝ) (B : ℕ → Matrix nx nu ℝ)
     (u : ℕ → nu → ℝ) (G : ℕ → Matrix nx nw ℝ) (H : ℕ → Matrix nz nx ℝ) (x₀ : Ω → nx → ℝ)
@@ -595,31 +672,38 @@ end SampleTrajectories
 /-- Dependent codomain for the combined state-space shock family indexed by `Unit ⊕ ℕ ⊕ ℕ`. -/
 abbrev ShockSpace.{u} (nx nw nz : Type u) : Unit ⊕ ℕ ⊕ ℕ → Type u
   | Sum.inl _ => nx → ℝ | Sum.inr (Sum.inl _) => nw → ℝ | Sum.inr (Sum.inr _) => nz → ℝ
+
 /-- Coordinatewise product Borel measurable space on `ProbabilityTheory.ShockSpace`. -/
 instance instMeasurableSpaceShockSpace.{u} (nx nw nz : Type u) :
     ∀ idx : Unit ⊕ ℕ ⊕ ℕ, MeasurableSpace (ShockSpace nx nw nz idx)
   | Sum.inl _ => inferInstanceAs (MeasurableSpace (nx → ℝ))
   | Sum.inr (Sum.inl _) => inferInstanceAs (MeasurableSpace (nw → ℝ))
   | Sum.inr (Sum.inr _) => inferInstanceAs (MeasurableSpace (nz → ℝ))
+
 /-- Combined vector shock family indexing $x_0$, $w_k$, and $v_k$ on `Unit ⊕ ℕ ⊕ ℕ`. -/
 def shockFamily.{u} {nx nw nz : Type u} {Ω : Type*} (x₀ : Ω → nx → ℝ) (w : ℕ → Ω → nw → ℝ)
     (v : ℕ → Ω → nz → ℝ) : (idx : Unit ⊕ ℕ ⊕ ℕ) → Ω → ShockSpace nx nw nz idx
   | Sum.inl () => x₀ | Sum.inr (Sum.inl k) => w k | Sum.inr (Sum.inr k) => v k
+
 /-- Definitional unfolding of `shockFamily x₀ w v`. -/
 lemma shockFamily_def.{u} {nx nw nz : Type u} {Ω : Type*} (x₀ : Ω → nx → ℝ) (w : ℕ → Ω → nw → ℝ)
     (v : ℕ → Ω → nz → ℝ) : shockFamily x₀ w v = fun idx ↦ match idx with
       | Sum.inl () => x₀ | Sum.inr (Sum.inl k) => w k | Sum.inr (Sum.inr k) => v k := rfl
+
 /-- Initial-state component `Sum.inl ()` of `shockFamily x₀ w v`. -/
 @[simp, grind =] lemma shockFamily_inl.{u} {nx nw nz : Type u} {Ω : Type*} (x₀ : Ω → nx → ℝ)
     (w : ℕ → Ω → nw → ℝ) (v : ℕ → Ω → nz → ℝ) : shockFamily x₀ w v (Sum.inl ()) = x₀ := rfl
+
 /-- Process-noise component `Sum.inr (Sum.inl k)` of `shockFamily x₀ w v`. -/
 @[simp, grind =] lemma shockFamily_inr_inl.{u} {nx nw nz : Type u} {Ω : Type*} (x₀ : Ω → nx → ℝ)
     (w : ℕ → Ω → nw → ℝ) (v : ℕ → Ω → nz → ℝ) (k : ℕ) :
     shockFamily x₀ w v (Sum.inr (Sum.inl k)) = w k := rfl
+
 /-- Measurement-noise component `Sum.inr (Sum.inr k)` of `shockFamily x₀ w v`. -/
 @[simp, grind =] lemma shockFamily_inr_inr.{u} {nx nw nz : Type u} {Ω : Type*} (x₀ : Ω → nx → ℝ)
     (w : ℕ → Ω → nw → ℝ) (v : ℕ → Ω → nz → ℝ) (k : ℕ) :
     shockFamily x₀ w v (Sum.inr (Sum.inr k)) = v k := rfl
+
 /-- Second-order white-noise realization predicate for $(x_0, w, v)$ on $(\Omega, P)$. -/
 def IsSecondOrderRealization {nx nw nz Ω : Type*} [MeasurableSpace Ω] (m₀ : nx → ℝ)
     (P₀ : Matrix nx nx ℝ) (Θ : ℕ → Matrix nw nw ℝ) (R : ℕ → Matrix nz nz ℝ) (P : Measure Ω)
@@ -631,6 +715,7 @@ def IsSecondOrderRealization {nx nw nz Ω : Type*} [MeasurableSpace Ω] (m₀ : 
   (∀ k, IsVecUncorrelated P x₀ (w k)) ∧ (∀ k, IsVecUncorrelated P x₀ (v k)) ∧
   (∀ j k, IsVecUncorrelated P (w j) (v k)) ∧ (∀ j k, j ≠ k → IsVecUncorrelated P (w j) (w k)) ∧
   ∀ j k, j ≠ k → IsVecUncorrelated P (v j) (v k)
+
 /-- Definitional characterization of `IsSecondOrderRealization`. -/
 @[simp, grind =] lemma isSecondOrderRealization_iff {nx nw nz Ω : Type*} [MeasurableSpace Ω]
     (m₀ : nx → ℝ) (P₀ : Matrix nx nx ℝ) (Θ : ℕ → Matrix nw nw ℝ) (R : ℕ → Matrix nz nz ℝ)
@@ -644,6 +729,7 @@ def IsSecondOrderRealization {nx nw nz Ω : Type*} [MeasurableSpace Ω] (m₀ : 
       (∀ j k, IsVecUncorrelated P (w j) (v k)) ∧
       (∀ j k, j ≠ k → IsVecUncorrelated P (w j) (w k)) ∧
       ∀ j k, j ≠ k → IsVecUncorrelated P (v j) (v k) := Iff.rfl
+
 /-- Gaussian state-space realization predicate: `toLp 2` marginals are `multivariateGaussian` and
 `shockFamily x₀ w v` is mutually independent under `P`. -/
 def IsGaussianRealization.{u} {nx nw nz : Type u} {Ω : Type*} [Fintype nx] [Fintype nw]
@@ -654,6 +740,7 @@ def IsGaussianRealization.{u} {nx nw nz : Type u} {Ω : Type*} [Fintype nx] [Fin
   (∀ k, HasLaw (fun ω ↦ toLp 2 (w k ω)) (multivariateGaussian 0 (Θ k)) P) ∧
   (∀ k, HasLaw (fun ω ↦ toLp 2 (v k ω)) (multivariateGaussian 0 (R k)) P) ∧
   iIndepFun (shockFamily x₀ w v) P
+
 /-- Definitional characterization of `IsGaussianRealization`. -/
 @[simp, grind =] lemma isGaussianRealization_iff.{u} {nx nw nz : Type u} {Ω : Type*} [Fintype nx]
     [Fintype nw] [Fintype nz] [DecidableEq nx] [DecidableEq nw] [DecidableEq nz]
@@ -679,6 +766,7 @@ theorem memLp_stateTrajectory {P : Measure Ω} [IsFiniteMeasure P] (F : ℕ → 
   | succ k ih =>
     exact ((memLp_mulVec (F k) ih i).add (memLp_const ((B k *ᵥ u k) i))).add
       (memLp_mulVec (G k) (hw k) i)
+
 /-- Every measurement $z_k$ in `measurementSeq` has coordinatewise $L^2(P)$ moments whenever
 $x_0$, every $w_j$, and every $v_j$ have coordinatewise $L^2(P)$ moments on a finite measure
 space. -/
@@ -689,6 +777,7 @@ theorem memLp_measurementSeq {P : Measure Ω} [IsFiniteMeasure P] (F : ℕ → M
     (hv : ∀ k i, MemLp (fun ω ↦ v k ω i) 2 P) (k : ℕ) (i : nz) :
     MemLp (fun ω ↦ measurementSeq F B u G H x₀ w v k ω i) 2 P :=
   (memLp_mulVec (H k) (memLp_stateTrajectory F B u G hx₀ hw (k + 1)) i).add (hv k i)
+
 /-- Under `IsSecondOrderRealization`, $x_k$ is uncorrelated with $w_m$ for all $m \ge k$. -/
 theorem isVecUncorrelated_stateTrajectory_processNoise {P : Measure Ω} [IsProbabilityMeasure P]
     (F : ℕ → Matrix nx nx ℝ) (B : ℕ → Matrix nx nu ℝ) (u : ℕ → nu → ℝ) (G : ℕ → Matrix nx nw ℝ)
@@ -709,6 +798,7 @@ theorem isVecUncorrelated_stateTrajectory_processNoise {P : Measure Ω} [IsProba
         (isVecUncorrelated_mulVec_left hxk (hw m) (ih (Nat.le_of_succ_le hkm)) (F k))
         (isVecUncorrelated_const_left _ _))
       (isVecUncorrelated_mulVec_left (hw k) (hw m) (hww k m (Nat.ne_of_lt hkm)) (G k))
+
 /-- Under `IsSecondOrderRealization`, $x_k$ is uncorrelated with every measurement noise $v_m$. -/
 theorem isVecUncorrelated_stateTrajectory_measNoise {P : Measure Ω} [IsProbabilityMeasure P]
     (F : ℕ → Matrix nx nx ℝ) (B : ℕ → Matrix nx nu ℝ) (u : ℕ → nu → ℝ) (G : ℕ → Matrix nx nw ℝ)
@@ -746,6 +836,7 @@ private lemma moments_of_hasLaw_multivariateGaussian {Ω d : Type*} [MeasurableS
     (X := fun z : EuclideanSpace ℝ d ↦ z i) (Y := fun z : EuclideanSpace ℝ d ↦ z j)
     (Z := fun ω ↦ toLp 2 (X ω)) (by fun_prop) (by fun_prop) hLaw.aemeasurable
   simpa [Function.comp_def, hLaw.map_eq, covariance_eval_multivariateGaussian hS] using hcov.symm
+
 /-- Every Gaussian state-space realization of well-posed covariances is a second-order white-noise
 realization. -/
 theorem IsGaussianRealization.isSecondOrderRealization.{u} {nx nw nz : Type u} {Ω : Type*}
@@ -773,6 +864,7 @@ theorem IsGaussianRealization.isSecondOrderRealization.{u} {nx nw nz : Type u} {
       (by simp [hjk])).isVecUncorrelated (hw j).1 (hw k).1,
     fun j k hjk ↦ (hind.indepFun (i := Sum.inr (Sum.inr j)) (j := Sum.inr (Sum.inr k))
       (by simp [hjk])).isVecUncorrelated (hv j).1 (hv k).1⟩
+
 private def twoDimCoupledCov : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j : Fin 2 ↦ if i = j then (2 : ℝ) else 1
 
@@ -961,43 +1053,56 @@ noncomputable def filteredCov : ℕ → Matrix nx nx ℝ
   | 0 => P₀
   | k + 1 => kalmanMeasUpdateCov (H k) (R k)
       (kalmanTimeUpdateCov (F k) (G k) (Θ k) (filteredCov k))
+
 /-- Definitional recursor form of `filteredCov`. -/
 lemma filteredCov_def : filteredCov P₀ F G Θ H R = Nat.rec P₀ fun k Pk ↦
     kalmanMeasUpdateCov (H k) (R k) (kalmanTimeUpdateCov (F k) (G k) (Θ k) Pk) := by
   funext k; induction k with | zero => rfl | succ k ih => simp [filteredCov, ih]
+
 /-- One-step-ahead predicted error-covariance sequence $P_{k+1|k} = \mathcal{T}_k(P_{k|k})$. -/
 noncomputable def predictedCov (k : ℕ) : Matrix nx nx ℝ :=
   kalmanTimeUpdateCov (F k) (G k) (Θ k) (filteredCov P₀ F G Θ H R k)
+
 /-- Definitional unfolding of `predictedCov`. -/
 lemma predictedCov_def : predictedCov P₀ F G Θ H R =
     fun k ↦ kalmanTimeUpdateCov (F k) (G k) (Θ k) (filteredCov P₀ F G Θ H R k) := rfl
+
 /-- Initial filtered covariance `filteredCov ... 0 = P₀`. -/
 @[simp, grind =] lemma filteredCov_zero : filteredCov P₀ F G Θ H R 0 = P₀ := rfl
+
 /-- Evaluation of `predictedCov ... k` as `kalmanTimeUpdateCov` applied to `filteredCov ... k`. -/
 @[simp, grind =] lemma predictedCov_apply (k : ℕ) : predictedCov P₀ F G Θ H R k =
     kalmanTimeUpdateCov (F k) (G k) (Θ k) (filteredCov P₀ F G Θ H R k) := rfl
+
 /-- Recursive step `filteredCov ... (k + 1)` via `kalmanMeasUpdateCov` on `predictedCov ... k`. -/
 @[simp, grind =] lemma filteredCov_succ (k : ℕ) : filteredCov P₀ F G Θ H R (k + 1) =
     kalmanMeasUpdateCov (H k) (R k) (predictedCov P₀ F G Θ H R k) := rfl
+
 /-- Innovation covariance sequence $R_{e,k} = H_k P_{k+1|k} H_k^\top + R_k$. -/
 noncomputable def seqInnovCov (k : ℕ) : Matrix nz nz ℝ :=
   kalmanInnovCov (H k) (R k) (predictedCov P₀ F G Θ H R k)
+
 /-- Definitional unfolding of `seqInnovCov`. -/
 lemma seqInnovCov_def : seqInnovCov P₀ F G Θ H R =
     fun k ↦ kalmanInnovCov (H k) (R k) (predictedCov P₀ F G Θ H R k) := rfl
+
 /-- Entry `(i, j)` of `seqInnovCov ... k`. -/
 @[simp, grind =] lemma seqInnovCov_apply (k : ℕ) (i j : nz) : seqInnovCov P₀ F G Θ H R k i j =
     kalmanInnovCov (H k) (R k) (predictedCov P₀ F G Θ H R k) i j := rfl
+
 /-- Kalman gain sequence $K_k = P_{k+1|k} H_k^\top R_{e,k}^{-1}$. -/
 noncomputable def seqKalmanGain (k : ℕ) : Matrix nx nz ℝ :=
   kalmanFilterGain (H k) (R k) (predictedCov P₀ F G Θ H R k)
+
 /-- Definitional unfolding of `seqKalmanGain`. -/
 lemma seqKalmanGain_def : seqKalmanGain P₀ F G Θ H R =
     fun k ↦ kalmanFilterGain (H k) (R k) (predictedCov P₀ F G Θ H R k) := rfl
+
 /-- Entry `(i, j)` of `seqKalmanGain ... k`. -/
 @[simp, grind =] lemma seqKalmanGain_apply (k : ℕ) (i : nx) (j : nz) :
     seqKalmanGain P₀ F G Θ H R k i j =
       kalmanFilterGain (H k) (R k) (predictedCov P₀ F G Θ H R k) i j := rfl
+
 /-- One-step forward Riccati recursion for the predicted covariances $P_{k+2|k+1}$. -/
 theorem predictedCov_succ_eq_kalmanCovarianceStep (k : ℕ) :
     predictedCov P₀ F G Θ H R (k + 1) = kalmanCovarianceStep (F (k + 1)) (H k)
@@ -1015,31 +1120,40 @@ noncomputable def filteredState : ℕ → nx → ℝ
   | k + 1 =>
       let xPred := F k *ᵥ filteredState k + B k *ᵥ u k
       xPred + seqKalmanGain P₀ F G Θ H R k *ᵥ (z k - H k *ᵥ xPred)
+
 /-- Definitional recursor form of `filteredState`. -/
 lemma filteredState_def : filteredState m₀ P₀ F B u G Θ H R z = Nat.rec m₀ fun k xk ↦
     let xPred := F k *ᵥ xk + B k *ᵥ u k
     xPred + seqKalmanGain P₀ F G Θ H R k *ᵥ (z k - H k *ᵥ xPred) := by
   funext k; induction k with | zero => rfl | succ k ih => simp [filteredState, ih]
+
 /-- Predicted state-estimate sequence $\hat{x}_{k+1|k}(z) = F_k \hat{x}_{k|k}(z) + B_k u_k$. -/
 noncomputable def predictedState (k : ℕ) : nx → ℝ :=
   F k *ᵥ filteredState m₀ P₀ F B u G Θ H R z k + B k *ᵥ u k
+
 /-- Definitional unfolding of `predictedState`. -/
 lemma predictedState_def : predictedState m₀ P₀ F B u G Θ H R z =
     fun k ↦ F k *ᵥ filteredState m₀ P₀ F B u G Θ H R z k + B k *ᵥ u k := rfl
+
 /-- Innovation sequence $e_k(z) = z_k - H_k \hat{x}_{k+1|k}(z)$. -/
 noncomputable def seqInnovation (k : ℕ) : nz → ℝ :=
   z k - H k *ᵥ predictedState m₀ P₀ F B u G Θ H R z k
+
 /-- Definitional unfolding of `seqInnovation`. -/
 lemma seqInnovation_def : seqInnovation m₀ P₀ F B u G Θ H R z =
     fun k ↦ z k - H k *ᵥ predictedState m₀ P₀ F B u G Θ H R z k := rfl
+
 /-- Initial filtered state estimate `filteredState ... 0 = m₀`. -/
 @[simp, grind =] lemma filteredState_zero : filteredState m₀ P₀ F B u G Θ H R z 0 = m₀ := rfl
+
 /-- Evaluation of `predictedState ... k` as $F_k \hat{x}_{k|k} + B_k u_k$. -/
 @[simp, grind =] lemma predictedState_apply (k : ℕ) : predictedState m₀ P₀ F B u G Θ H R z k =
     F k *ᵥ filteredState m₀ P₀ F B u G Θ H R z k + B k *ᵥ u k := rfl
+
 /-- Evaluation of `seqInnovation ... k` as $z_k - H_k \hat{x}_{k+1|k}$. -/
 @[simp, grind =] lemma seqInnovation_apply (k : ℕ) : seqInnovation m₀ P₀ F B u G Θ H R z k =
     z k - H k *ᵥ predictedState m₀ P₀ F B u G Θ H R z k := rfl
+
 /-- Measurement update recursion $\hat{x}_{k+1|k+1} = \hat{x}_{k+1|k} + K_k e_k$. -/
 @[simp, grind =] lemma filteredState_succ (k : ℕ) :
     filteredState m₀ P₀ F B u G Θ H R z (k + 1) = predictedState m₀ P₀ F B u G Θ H R z k +
@@ -1057,12 +1171,14 @@ theorem posSemidef_filteredCov {P₀ : Matrix nx nx ℝ} (F : ℕ → Matrix nx 
     rw [filteredCov_succ]
     exact posSemidef_kalmanMeasUpdateCov (H k)
       (posSemidef_kalmanTimeUpdateCov (F k) (G k) ih (hCov.2.1 k)) (hCov.2.2 k)
+
 /-- Under `IsWellPosedStateSpaceCov`, $P_{k+1|k} \succeq 0$ for every $k \in \mathbb{N}$. -/
 theorem posSemidef_predictedCov {P₀ : Matrix nx nx ℝ} (F : ℕ → Matrix nx nx ℝ)
     (G : ℕ → Matrix nx nw ℝ) {Θ : ℕ → Matrix nw nw ℝ} (H : ℕ → Matrix nz nx ℝ)
     {R : ℕ → Matrix nz nz ℝ} (hCov : IsWellPosedStateSpaceCov P₀ Θ R) (k : ℕ) :
     (predictedCov P₀ F G Θ H R k).PosSemidef :=
   posSemidef_kalmanTimeUpdateCov (F k) (G k) (posSemidef_filteredCov F G H hCov k) (hCov.2.1 k)
+
 /-- Under `IsWellPosedStateSpaceCov`, $R_{e,k} \succ 0$ for every $k \in \mathbb{N}$. -/
 theorem posDef_seqInnovCov {P₀ : Matrix nx nx ℝ} (F : ℕ → Matrix nx nx ℝ)
     (G : ℕ → Matrix nx nw ℝ) {Θ : ℕ → Matrix nw nw ℝ} (H : ℕ → Matrix nz nx ℝ)
@@ -1070,6 +1186,7 @@ theorem posDef_seqInnovCov {P₀ : Matrix nx nx ℝ} (F : ℕ → Matrix nx nx �
     (seqInnovCov P₀ F G Θ H R k).PosDef := by
   rw [seqInnovCov_def]
   exact posDef_kalmanInnovCov (H k) (posSemidef_predictedCov F G H hCov k) (hCov.2.2 k)
+
 /-- If $P_{k|k} \succ 0$ and $F_k$ is nonsingular (`IsUnit`), then $P_{k+1|k} \succ 0$. -/
 theorem posDef_predictedCov_of_isUnit_transition {P₀ : Matrix nx nx ℝ} {F : ℕ → Matrix nx nx ℝ}
     (G : ℕ → Matrix nx nw ℝ) {Θ : ℕ → Matrix nw nw ℝ} (H : ℕ → Matrix nz nx ℝ)
@@ -1082,12 +1199,14 @@ theorem posDef_predictedCov_of_isUnit_transition {P₀ : Matrix nx nx ℝ} {F : 
     simpa using hPk.conjTranspose_mul_mul_same (B := (F k)ᵀ)
       (Matrix.mulVec_injective_of_isUnit ((F k)ᵀ.isUnit_iff_isUnit_det.mpr (Ne.isUnit hTdet)))
   exact hFPF.add_posSemidef ((hCov.2.1 k).mul_mul_conjTranspose_same (G k))
+
 /-- Under `IsWellPosedStateSpaceCov`, $G_k \Theta_k G_k^\top \succ 0$ gives $P_{k+1|k} \succ 0$. -/
 theorem posDef_predictedCov_of_posDef_noise {P₀ : Matrix nx nx ℝ} (F : ℕ → Matrix nx nx ℝ)
     {G : ℕ → Matrix nx nw ℝ} {Θ : ℕ → Matrix nw nw ℝ} (H : ℕ → Matrix nz nx ℝ)
     {R : ℕ → Matrix nz nz ℝ} (hCov : IsWellPosedStateSpaceCov P₀ Θ R) {k : ℕ}
     (hGQG : (G k * Θ k * (G k)ᵀ).PosDef) : (predictedCov P₀ F G Θ H R k).PosDef :=
   hGQG.posSemidef_add ((posSemidef_filteredCov F G H hCov k).mul_mul_conjTranspose_same (F k))
+
 /-- Under `IsWellPosedStateSpaceCov`, if $P_{k+1|k} \succ 0$, then $P_{k+1|k+1} \succ 0$. -/
 theorem posDef_filteredCov_succ_of_posDef_predictedCov {P₀ : Matrix nx nx ℝ}
     {F : ℕ → Matrix nx nx ℝ} {G : ℕ → Matrix nx nw ℝ} {Θ : ℕ → Matrix nw nw ℝ}
@@ -1095,6 +1214,7 @@ theorem posDef_filteredCov_succ_of_posDef_predictedCov {P₀ : Matrix nx nx ℝ}
     {k : ℕ} (hPpred : (predictedCov P₀ F G Θ H R k).PosDef) :
     (filteredCov P₀ F G Θ H R (k + 1)).PosDef := by
   rw [filteredCov_succ]; exact posDef_kalmanMeasUpdateCov_of_posDef (H k) hPpred (hCov.2.2 k)
+
 /-- Under `IsWellPosedStateSpaceCov`, if $P_{k+1|k} \succ 0$, then
 $P_{k+1|k+1} = (P_{k+1|k}^{-1} + H_k^\top R_k^{-1} H_k)^{-1}$. -/
 theorem filteredCov_succ_eq_inv_precision {P₀ : Matrix nx nx ℝ} {F : ℕ → Matrix nx nx ℝ}
@@ -1103,6 +1223,7 @@ theorem filteredCov_succ_eq_inv_precision {P₀ : Matrix nx nx ℝ} {F : ℕ →
     (hPpred : (predictedCov P₀ F G Θ H R k).PosDef) : filteredCov P₀ F G Θ H R (k + 1) =
       ((predictedCov P₀ F G Θ H R k)⁻¹ + (H k)ᵀ * (R k)⁻¹ * H k)⁻¹ := by
   rw [filteredCov_succ]; exact kalmanMeasUpdateCov_eq_inv_precision (H k) hPpred (hCov.2.2 k)
+
 /-- Under `IsWellPosedStateSpaceCov`, $K_k = P_{k+1|k+1} H_k^\top R_k^{-1}$ for all $k$. -/
 theorem seqKalmanGain_eq_filteredCov_succ_mul_inv {P₀ : Matrix nx nx ℝ} (F : ℕ → Matrix nx nx ℝ)
     (G : ℕ → Matrix nx nw ℝ) {Θ : ℕ → Matrix nw nw ℝ} (H : ℕ → Matrix nz nx ℝ)

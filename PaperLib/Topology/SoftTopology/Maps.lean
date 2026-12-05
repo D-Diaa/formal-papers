@@ -96,12 +96,17 @@ def toPointMap (f : SoftMap Z E Y E') (p : SoftPoint Z E) : SoftPoint Y E' :=
   ⟨f.pointMap p.point, f.paramMap p.param⟩
 
 @[simp] theorem id_pointMap : (SoftMap.id Z E).pointMap = _root_.id := rfl
+
 @[simp] theorem id_paramMap : (SoftMap.id Z E).paramMap = _root_.id := rfl
+
 @[simp] theorem comp_pointMap (g : SoftMap Y E' W E'') (f : SoftMap Z E Y E') :
     (g.comp f).pointMap = g.pointMap ∘ f.pointMap := rfl
+
 @[simp] theorem comp_paramMap (g : SoftMap Y E' W E'') (f : SoftMap Z E Y E') :
     (g.comp f).paramMap = g.paramMap ∘ f.paramMap := rfl
+
 @[simp] theorem id_comp (f : SoftMap Z E Y E') : (SoftMap.id Y E').comp f = f := rfl
+
 @[simp] theorem comp_id (f : SoftMap Z E Y E') : f.comp (SoftMap.id Z E) = f := rfl
 
 /-- Associativity of soft function composition. -/
@@ -111,7 +116,9 @@ theorem comp_assoc {U : Type*} {E''' : Type*} (h : SoftMap W E'' U E''')
 
 @[simp, grind =] theorem toPointMap_apply (f : SoftMap Z E Y E') (p : SoftPoint Z E) :
     f.toPointMap p = ⟨f.pointMap p.point, f.paramMap p.param⟩ := rfl
+
 @[simp] theorem toPointMap_id : (SoftMap.id Z E).toPointMap = _root_.id := rfl
+
 @[simp] theorem toPointMap_comp (g : SoftMap Y E' W E'') (f : SoftMap Z E Y E') :
     (g.comp f).toPointMap = g.toPointMap ∘ f.toPointMap := rfl
 

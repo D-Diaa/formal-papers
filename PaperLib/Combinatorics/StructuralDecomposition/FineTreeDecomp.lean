@@ -562,6 +562,7 @@ lemma isTreeDecompositionOfWidthLe_def (G : Multigraph V E) (T : SimpleGraph I)
     (X : I → Set V) (k : ℕ) :
     G.IsTreeDecompositionOfWidthLe T X k =
       G.toSimpleGraph.IsTreeDecompositionOfWidthLe T X k := by rfl
+
 /-- Characterization of `Combinatorics.Multigraph.IsTreeDecompositionOfWidthLe`. -/
 @[simp, grind =]
 lemma isTreeDecompositionOfWidthLe_iff {G : Multigraph V E} {T : SimpleGraph I}
@@ -571,9 +572,11 @@ lemma isTreeDecompositionOfWidthLe_iff {G : Multigraph V E} {T : SimpleGraph I}
 
 /-- A multigraph `G` *has treewidth at most `k`* if `G.toSimpleGraph` does. -/
 def HasTreewidthLe (G : Multigraph V E) (k : ℕ) : Prop := G.toSimpleGraph.HasTreewidthLe k
+
 /-- Definitional expansion of `Combinatorics.Multigraph.HasTreewidthLe`. -/
 lemma hasTreewidthLe_def (G : Multigraph V E) (k : ℕ) :
     G.HasTreewidthLe k = G.toSimpleGraph.HasTreewidthLe k := by rfl
+
 /-- Characterization of `Combinatorics.Multigraph.HasTreewidthLe` via `G.toSimpleGraph`. -/
 @[simp, grind =]
 lemma hasTreewidthLe_iff {G : Multigraph V E} {k : ℕ} :
@@ -601,9 +604,11 @@ theorem hasTreewidthLe_deleteEdges {G : Multigraph V E} {k : ℕ} (h : G.HasTree
 
 /-- The *treewidth* of a finite-vertex multigraph, defined as `G.toSimpleGraph.treewidth`. -/
 noncomputable def treewidth [Finite V] (G : Multigraph V E) : ℕ := G.toSimpleGraph.treewidth
+
 /-- Definitional expansion of `Combinatorics.Multigraph.treewidth`. -/
 lemma treewidth_def [Finite V] (G : Multigraph V E) :
     G.treewidth = G.toSimpleGraph.treewidth := by rfl
+
 /-- On a finite vertex type, `G.treewidth ≤ k` if and only if `G.HasTreewidthLe k`. -/
 @[simp, grind =]
 theorem treewidth_le_iff [Finite V] {G : Multigraph V E} {k : ℕ} :
@@ -645,9 +650,11 @@ variable {V : Type u} {E : Type v} {W F I : Type*}
 /-- `X : Fin m → Set V` is a *path decomposition* of `G` if it is one of `G.toSimpleGraph`. -/
 def IsPathDecomposition (G : Multigraph V E) {m : ℕ} (X : Fin m → Set V) : Prop :=
   G.toSimpleGraph.IsPathDecomposition X
+
 /-- Definitional expansion of `Combinatorics.Multigraph.IsPathDecomposition`. -/
 lemma isPathDecomposition_def (G : Multigraph V E) {m : ℕ} (X : Fin m → Set V) :
     G.IsPathDecomposition X = G.toSimpleGraph.IsPathDecomposition X := by rfl
+
 /-- Characterization of `Combinatorics.Multigraph.IsPathDecomposition` via `G.toSimpleGraph`. -/
 @[simp, grind =]
 lemma isPathDecomposition_iff {G : Multigraph V E} {m : ℕ} {X : Fin m → Set V} :
@@ -695,9 +702,11 @@ theorem isPathDecomposition_iff_isTreeDecomposition_pathGraph {G : Multigraph V 
 /-- `X` is a width-`≤ k` path decomposition of `G` if it is one of `G.toSimpleGraph`. -/
 def IsPathDecompositionOfWidthLe (G : Multigraph V E) {m : ℕ} (X : Fin m → Set V) (k : ℕ) :
     Prop := G.toSimpleGraph.IsPathDecompositionOfWidthLe X k
+
 /-- Definitional expansion of `Combinatorics.Multigraph.IsPathDecompositionOfWidthLe`. -/
 lemma isPathDecompositionOfWidthLe_def (G : Multigraph V E) {m : ℕ} (X : Fin m → Set V) (k : ℕ) :
     G.IsPathDecompositionOfWidthLe X k = G.toSimpleGraph.IsPathDecompositionOfWidthLe X k := by rfl
+
 /-- Characterization of `Combinatorics.Multigraph.IsPathDecompositionOfWidthLe`. -/
 @[simp, grind =]
 lemma isPathDecompositionOfWidthLe_iff {G : Multigraph V E} {m : ℕ} {X : Fin m → Set V} {k : ℕ} :
@@ -713,9 +722,11 @@ theorem isPathDecompositionOfWidthLe_iff_tree_pathGraph
 
 /-- A multigraph `G` *has pathwidth at most `k`* if `G.toSimpleGraph` does. -/
 def HasPathwidthLe (G : Multigraph V E) (k : ℕ) : Prop := G.toSimpleGraph.HasPathwidthLe k
+
 /-- Definitional expansion of `Combinatorics.Multigraph.HasPathwidthLe`. -/
 lemma hasPathwidthLe_def (G : Multigraph V E) (k : ℕ) :
     G.HasPathwidthLe k = G.toSimpleGraph.HasPathwidthLe k := by rfl
+
 /-- Characterization of `Combinatorics.Multigraph.HasPathwidthLe` via `G.toSimpleGraph`. -/
 @[simp, grind =]
 lemma hasPathwidthLe_iff {G : Multigraph V E} {k : ℕ} :
@@ -747,9 +758,11 @@ theorem hasPathwidthLe_deleteEdges {G : Multigraph V E} {k : ℕ} (h : G.HasPath
 
 /-- The *pathwidth* of a finite-vertex multigraph, defined as `G.toSimpleGraph.pathwidth`. -/
 noncomputable def pathwidth [Finite V] (G : Multigraph V E) : ℕ := G.toSimpleGraph.pathwidth
+
 /-- Definitional expansion of `Combinatorics.Multigraph.pathwidth`. -/
 lemma pathwidth_def [Finite V] (G : Multigraph V E) :
     G.pathwidth = G.toSimpleGraph.pathwidth := by rfl
+
 /-- On a finite vertex type, `G.pathwidth ≤ k` if and only if `G.HasPathwidthLe k`. -/
 @[simp, grind =]
 theorem pathwidth_le_iff [Finite V] {G : Multigraph V E} {k : ℕ} :
@@ -887,11 +900,13 @@ def attachPathGraphZeroIso {G : SimpleGraph V} {u v : V} (huv : u = v ∨ G.Adj 
 theorem attachPathGraphZeroIso_def {G : SimpleGraph V} {u v : V}
     (huv : u = v ∨ G.Adj u v) (x : V ⊕ Fin 0) :
     attachPathGraphZeroIso huv x = Sum.elim id Fin.elim0 x := by rfl
+
 /-- Evaluation of `SimpleGraph.attachPathGraphZeroIso` on `Sum.inl`. -/
 @[simp]
 theorem attachPathGraphZeroIso_apply {G : SimpleGraph V} {u v : V}
     (huv : u = v ∨ G.Adj u v) (a : V) :
     attachPathGraphZeroIso huv (.inl a) = a := by rfl
+
 /-- Inverse evaluation of `SimpleGraph.attachPathGraphZeroIso`. -/
 @[simp]
 theorem attachPathGraphZeroIso_symm_apply {G : SimpleGraph V} {u v : V}
@@ -1290,26 +1305,32 @@ theorem attachPathGraphBotFin1TwoIsoK3_def (x : Fin 1 ⊕ Fin 2) :
       | .inl _ => 0
       | .inr 0 => 1
       | .inr 1 => 2 := by rfl
+
 /-- Evaluation of `attachPathGraphBotFin1TwoIsoK3` on `Sum.inl`. -/
 @[simp]
 theorem attachPathGraphBotFin1TwoIsoK3_apply_inl (a : Fin 1) :
     attachPathGraphBotFin1TwoIsoK3 (.inl a) = 0 := by rfl
+
 /-- Evaluation of `attachPathGraphBotFin1TwoIsoK3` on `Sum.inr 0`. -/
 @[simp]
 theorem attachPathGraphBotFin1TwoIsoK3_apply_inr_zero :
     attachPathGraphBotFin1TwoIsoK3 (.inr 0) = 1 := by rfl
+
 /-- Evaluation of `attachPathGraphBotFin1TwoIsoK3` on `Sum.inr 1`. -/
 @[simp]
 theorem attachPathGraphBotFin1TwoIsoK3_apply_inr_one :
     attachPathGraphBotFin1TwoIsoK3 (.inr 1) = 2 := by rfl
+
 /-- Inverse evaluation of `attachPathGraphBotFin1TwoIsoK3` at `0`. -/
 @[simp]
 theorem attachPathGraphBotFin1TwoIsoK3_symm_apply_zero :
     attachPathGraphBotFin1TwoIsoK3.symm 0 = .inl 0 := by rfl
+
 /-- Inverse evaluation of `attachPathGraphBotFin1TwoIsoK3` at `1`. -/
 @[simp]
 theorem attachPathGraphBotFin1TwoIsoK3_symm_apply_one :
     attachPathGraphBotFin1TwoIsoK3.symm 1 = .inr 0 := by rfl
+
 /-- Inverse evaluation of `attachPathGraphBotFin1TwoIsoK3` at `2`. -/
 @[simp]
 theorem attachPathGraphBotFin1TwoIsoK3_symm_apply_two :

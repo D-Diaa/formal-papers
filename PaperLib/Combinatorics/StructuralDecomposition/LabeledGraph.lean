@@ -125,10 +125,13 @@ theorem induce_def (G : LabeledGraph V L) (S : Set V) :
 
 @[simp] theorem induce_graph (G : LabeledGraph V L) (S : Set V) :
     (G.induce S).graph = G.graph.induce S := rfl
+
 theorem induce_label (G : LabeledGraph V L) (S : Set V) :
     (G.induce S).label = G.label ∘ Subtype.val := rfl
+
 @[simp] theorem induce_label_apply (G : LabeledGraph V L) (S : Set V) (v : S) :
     (G.induce S).label v = G.label v.1 := rfl
+
 @[grind =] theorem induce_adj (G : LabeledGraph V L) (S : Set V) {u v : S} :
     (G.induce S).graph.Adj u v ↔ G.graph.Adj u.1 v.1 := Iff.rfl
 
@@ -152,14 +155,20 @@ instance instCoeFunIso : CoeFun (G ≃ₗg H) (fun _ ↦ V → W) :=
   ⟨fun e ↦ e.toSimpleGraphIso⟩
 
 @[simp] theorem Iso.coe_toEquiv (e : G ≃ₗg H) (v : V) : e.toEquiv v = e v := rfl
+
 @[ext] theorem Iso.ext {e₁ e₂ : G ≃ₗg H} (h : ∀ v, e₁ v = e₂ v) : e₁ = e₂ := by
   cases e₁; cases e₂; congr 1; exact RelIso.ext h
+
 @[simp] theorem Iso.map_adj_iff (e : G ≃ₗg H) {u v : V} :
     H.graph.Adj (e u) (e v) ↔ G.graph.Adj u v := e.toSimpleGraphIso.map_adj_iff
+
 @[simp] theorem Iso.map_label (e : G ≃ₗg H) (v : V) : H.label (e v) = G.label v :=
   e.map_label' v
+
 theorem Iso.injective (e : G ≃ₗg H) : Function.Injective e := e.toSimpleGraphIso.injective
+
 theorem Iso.surjective (e : G ≃ₗg H) : Function.Surjective e := e.toSimpleGraphIso.surjective
+
 theorem Iso.bijective (e : G ≃ₗg H) : Function.Bijective e := e.toSimpleGraphIso.bijective
 
 /-- Construct a labeled graph isomorphism from a vertex equivalence preserving adjacency and
@@ -205,16 +214,21 @@ theorem Iso.symm_toSimpleGraphIso (e : G ≃ₗg H) :
 
 @[simp] theorem Iso.symm_symm (e : G ≃ₗg H) : e.symm.symm = e := by
   ext v; exact e.toSimpleGraphIso.symm_symm ▸ rfl
+
 @[simp] theorem Iso.symm_apply_apply (e : G ≃ₗg H) (v : V) : e.symm (e v) = v :=
   e.toSimpleGraphIso.symm_apply_apply v
+
 @[simp] theorem Iso.apply_symm_apply (e : G ≃ₗg H) (w : W) : e (e.symm w) = w :=
   e.toSimpleGraphIso.apply_symm_apply w
+
 theorem Iso.map_label_symm (e : G ≃ₗg H) (w : W) : G.label (e.symm w) = H.label w :=
   e.symm.map_label w
+
 @[simp] theorem Iso.ofEquiv_symm_apply (e : V ≃ W)
     (hAdj : ∀ {u v : V}, H.graph.Adj (e u) (e v) ↔ G.graph.Adj u v)
     (hLabel : ∀ v : V, H.label (e v) = G.label v) (w : W) :
     (Iso.ofEquiv e hAdj hLabel).symm w = e.symm w := rfl
+
 @[simp] theorem Iso.refl_symm (G : LabeledGraph V L) : (Iso.refl G).symm = Iso.refl G := by
   ext v; rfl
 
@@ -229,9 +243,12 @@ theorem Iso.trans_toSimpleGraphIso (e₁ : G ≃ₗg H) (e₂ : H ≃ₗg K) :
 
 @[simp] theorem Iso.trans_apply (e₁ : G ≃ₗg H) (e₂ : H ≃ₗg K) (v : V) :
     (e₁.trans e₂) v = e₂ (e₁ v) := rfl
+
 @[simp] theorem Iso.trans_symm (e₁ : G ≃ₗg H) (e₂ : H ≃ₗg K) :
     (e₁.trans e₂).symm = e₂.symm.trans e₁.symm := by ext u; rfl
+
 @[simp] theorem Iso.refl_trans (e : G ≃ₗg H) : (Iso.refl G).trans e = e := by ext v; rfl
+
 @[simp] theorem Iso.trans_refl (e : G ≃ₗg H) : e.trans (Iso.refl H) = e := by ext v; rfl
 
 /-- An induced embedding between two vertex-labeled simple graphs. -/
@@ -249,10 +266,13 @@ instance instCoeFunEmbedding : CoeFun (G ↪ₗg H) (fun _ ↦ V → W) :=
 
 @[ext] theorem Embedding.ext {f₁ f₂ : G ↪ₗg H} (h : ∀ v, f₁ v = f₂ v) : f₁ = f₂ := by
   cases f₁; cases f₂; congr 1; exact RelEmbedding.ext h
+
 theorem Embedding.map_adj_iff (f : G ↪ₗg H) {u v : V} :
     H.graph.Adj (f u) (f v) ↔ G.graph.Adj u v := f.toSimpleGraphEmbedding.map_rel_iff
+
 @[simp] theorem Embedding.map_label (f : G ↪ₗg H) (v : V) : H.label (f v) = G.label v :=
   f.map_label' v
+
 theorem Embedding.injective (f : G ↪ₗg H) : Function.Injective f :=
   f.toSimpleGraphEmbedding.injective
 
@@ -343,7 +363,9 @@ def empty : LabeledGraph PEmpty.{u + 1} L where
 theorem empty_def : (empty : LabeledGraph PEmpty.{u + 1} L) = ⟨⊥, PEmpty.elim⟩ := rfl
 
 @[simp] theorem empty_graph : (empty : LabeledGraph PEmpty.{u + 1} L).graph = ⊥ := rfl
+
 theorem empty_label : (empty : LabeledGraph PEmpty.{u + 1} L).label = PEmpty.elim := rfl
+
 theorem empty_adj (u v : PEmpty.{u + 1}) :
     (empty : LabeledGraph PEmpty.{u + 1} L).graph.Adj u v ↔ False := Iff.rfl
 
@@ -356,10 +378,13 @@ def single (l : L) : LabeledGraph PUnit.{u + 1} L where
 theorem single_def (l : L) : (single l : LabeledGraph PUnit.{u + 1} L) = ⟨⊥, fun _ ↦ l⟩ := rfl
 
 @[simp] theorem single_graph (l : L) : (single l : LabeledGraph PUnit.{u + 1} L).graph = ⊥ := rfl
+
 theorem single_label (l : L) :
     (single l : LabeledGraph PUnit.{u + 1} L).label = fun _ ↦ l := rfl
+
 @[simp] theorem single_label_apply (l : L) (v : PUnit.{u + 1}) :
     (single l : LabeledGraph PUnit.{u + 1} L).label v = l := rfl
+
 theorem single_adj (l : L) (u v : PUnit.{u + 1}) :
     (single l : LabeledGraph PUnit.{u + 1} L).graph.Adj u v ↔ False := Iff.rfl
 
@@ -374,18 +399,25 @@ theorem par_def (G : LabeledGraph V L) (H : LabeledGraph W L) :
 
 @[simp] theorem par_graph (G : LabeledGraph V L) (H : LabeledGraph W L) :
     (G.par H).graph = G.graph ⊕g H.graph := rfl
+
 theorem par_label (G : LabeledGraph V L) (H : LabeledGraph W L) :
     (G.par H).label = Sum.elim G.label H.label := rfl
+
 @[simp] theorem par_label_inl (G : LabeledGraph V L) (H : LabeledGraph W L) (v : V) :
     (G.par H).label (.inl v) = G.label v := rfl
+
 @[simp] theorem par_label_inr (G : LabeledGraph V L) (H : LabeledGraph W L) (w : W) :
     (G.par H).label (.inr w) = H.label w := rfl
+
 @[grind =] theorem par_adj_inl {G : LabeledGraph V L} {H : LabeledGraph W L} {u v : V} :
     (G.par H).graph.Adj (.inl u) (.inl v) ↔ G.graph.Adj u v := sum_adj_inl
+
 @[grind =] theorem par_adj_inr {G : LabeledGraph V L} {H : LabeledGraph W L} {u v : W} :
     (G.par H).graph.Adj (.inr u) (.inr v) ↔ H.graph.Adj u v := sum_adj_inr
+
 theorem not_par_adj_inl_inr (G : LabeledGraph V L) (H : LabeledGraph W L) (u : V) (w : W) :
     ¬ (G.par H).graph.Adj (.inl u) (.inr w) := not_adj_sum_inl_inr u w
+
 theorem not_par_adj_inr_inl (G : LabeledGraph V L) (H : LabeledGraph W L) (w : W) (u : V) :
     ¬ (G.par H).graph.Adj (.inr w) (.inl u) := fun h ↦ not_adj_sum_inl_inr u w h.symm
 
@@ -407,18 +439,25 @@ theorem tens_def (G : LabeledGraph V L) (H : LabeledGraph W L) :
 
 @[simp] theorem tens_graph (G : LabeledGraph V L) (H : LabeledGraph W L) :
     (G.tens H).graph = G.graph.join H.graph := rfl
+
 theorem tens_label (G : LabeledGraph V L) (H : LabeledGraph W L) :
     (G.tens H).label = Sum.elim G.label H.label := rfl
+
 @[simp] theorem tens_label_inl (G : LabeledGraph V L) (H : LabeledGraph W L) (v : V) :
     (G.tens H).label (.inl v) = G.label v := rfl
+
 @[simp] theorem tens_label_inr (G : LabeledGraph V L) (H : LabeledGraph W L) (w : W) :
     (G.tens H).label (.inr w) = H.label w := rfl
+
 @[grind =] theorem tens_adj_inl {G : LabeledGraph V L} {H : LabeledGraph W L} {u v : V} :
     (G.tens H).graph.Adj (.inl u) (.inl v) ↔ G.graph.Adj u v := Iff.rfl
+
 @[grind =] theorem tens_adj_inr {G : LabeledGraph V L} {H : LabeledGraph W L} {u v : W} :
     (G.tens H).graph.Adj (.inr u) (.inr v) ↔ H.graph.Adj u v := Iff.rfl
+
 @[grind .] theorem tens_adj_inl_inr (G : LabeledGraph V L) (H : LabeledGraph W L)
     (u : V) (w : W) : (G.tens H).graph.Adj (.inl u) (.inr w) := trivial
+
 @[grind .] theorem tens_adj_inr_inl (G : LabeledGraph V L) (H : LabeledGraph W L)
     (w : W) (u : V) : (G.tens H).graph.Adj (.inr w) (.inl u) := trivial
 
@@ -441,10 +480,13 @@ theorem dual_def (inv : L → L) (G : LabeledGraph V L) :
 
 @[simp] theorem dual_graph (inv : L → L) (G : LabeledGraph V L) :
     (G.dual inv).graph = G.graphᶜ := rfl
+
 theorem dual_label (inv : L → L) (G : LabeledGraph V L) :
     (G.dual inv).label = inv ∘ G.label := rfl
+
 @[simp] theorem dual_label_apply (inv : L → L) (G : LabeledGraph V L) (v : V) :
     (G.dual inv).label v = inv (G.label v) := rfl
+
 @[grind =] theorem dual_adj (inv : L → L) (G : LabeledGraph V L) {u v : V} :
     (G.dual inv).graph.Adj u v ↔ u ≠ v ∧ ¬ G.graph.Adj u v := compl_adj G.graph u v
 
@@ -503,19 +545,25 @@ theorem plug_adj_def (C : LabeledGraph V L) (R : Set V) (M : LabeledGraph W L) :
 
 theorem plug_label (C : LabeledGraph V L) (R : Set V) (M : LabeledGraph W L) :
     (C.plug R M).label = Sum.elim C.label M.label := rfl
+
 @[simp] theorem plug_label_inl (C : LabeledGraph V L) (R : Set V) (M : LabeledGraph W L) (v : V) :
     (C.plug R M).label (.inl v) = C.label v := rfl
+
 @[simp] theorem plug_label_inr (C : LabeledGraph V L) (R : Set V) (M : LabeledGraph W L) (w : W) :
     (C.plug R M).label (.inr w) = M.label w := rfl
+
 @[simp, grind =] theorem plug_adj_inl_inl {C : LabeledGraph V L} {R : Set V}
     {M : LabeledGraph W L} {u v : V} :
     (C.plug R M).graph.Adj (.inl u) (.inl v) ↔ C.graph.Adj u v := Iff.rfl
+
 @[simp, grind =] theorem plug_adj_inr_inr {C : LabeledGraph V L} {R : Set V}
     {M : LabeledGraph W L} {u v : W} :
     (C.plug R M).graph.Adj (.inr u) (.inr v) ↔ M.graph.Adj u v := Iff.rfl
+
 @[simp, grind =] theorem plug_adj_inl_inr {C : LabeledGraph V L} {R : Set V}
     {M : LabeledGraph W L} {v : V} {w : W} :
     (C.plug R M).graph.Adj (.inl v) (.inr w) ↔ v ∈ R := Iff.rfl
+
 @[simp, grind =] theorem plug_adj_inr_inl {C : LabeledGraph V L} {R : Set V}
     {M : LabeledGraph W L} {w : W} {v : V} :
     (C.plug R M).graph.Adj (.inr w) (.inl v) ↔ v ∈ R := Iff.rfl
@@ -566,9 +614,11 @@ theorem compose_def {W : I → Type*} (Q : SimpleGraph I) (H : ∀ i : I, Labele
 @[simp] theorem compose_graph {W : I → Type*} (Q : SimpleGraph I)
     (H : ∀ i : I, LabeledGraph (W i) L) :
     (compose Q H).graph = Q.subst (fun i ↦ (H i).graph) := rfl
+
 theorem compose_label {W : I → Type*} (Q : SimpleGraph I)
     (H : ∀ i : I, LabeledGraph (W i) L) :
     (compose Q H).label = fun x ↦ (H x.1).label x.2 := rfl
+
 @[simp] theorem compose_label_mk {W : I → Type*} (Q : SimpleGraph I)
     (H : ∀ i : I, LabeledGraph (W i) L) (i : I) (u : W i) :
     (compose Q H).label ⟨i, u⟩ = (H i).label u := rfl
@@ -622,8 +672,10 @@ def Iso.parCongr (eG : G ≃ₗg G') (eH : H ≃ₗg H') : G.par H ≃ₗg G'.pa
 
 @[simp] theorem Iso.parCongr_apply_inl (eG : G ≃ₗg G') (eH : H ≃ₗg H') (v : V) :
     Iso.parCongr eG eH (.inl v) = .inl (eG v) := rfl
+
 @[simp] theorem Iso.parCongr_apply_inr (eG : G ≃ₗg G') (eH : H ≃ₗg H') (w : W) :
     Iso.parCongr eG eH (.inr w) = .inr (eH w) := rfl
+
 @[simp] theorem Iso.parCongr_symm (eG : G ≃ₗg G') (eH : H ≃ₗg H') :
     (Iso.parCongr eG eH).symm = Iso.parCongr eG.symm eH.symm := by ext (v | w) <;> rfl
 
@@ -634,8 +686,10 @@ def Iso.parComm : G.par H ≃ₗg H.par G where
 
 @[simp] theorem Iso.parComm_apply_inl (v : V) :
     (Iso.parComm : G.par H ≃ₗg H.par G) (.inl v) = .inr v := rfl
+
 @[simp] theorem Iso.parComm_apply_inr (w : W) :
     (Iso.parComm : G.par H ≃ₗg H.par G) (.inr w) = .inl w := rfl
+
 @[simp] theorem Iso.parComm_symm :
     (Iso.parComm : G.par H ≃ₗg H.par G).symm = Iso.parComm := by ext (v | w) <;> rfl
 
@@ -646,15 +700,20 @@ def Iso.parAssoc : (G.par H).par K ≃ₗg G.par (H.par K) where
 
 @[simp] theorem Iso.parAssoc_apply_inl_inl (v : V) :
     (Iso.parAssoc : (G.par H).par K ≃ₗg G.par (H.par K)) (.inl (.inl v)) = .inl v := rfl
+
 @[simp] theorem Iso.parAssoc_apply_inl_inr (w : W) :
     (Iso.parAssoc : (G.par H).par K ≃ₗg G.par (H.par K)) (.inl (.inr w)) = .inr (.inl w) := rfl
+
 @[simp] theorem Iso.parAssoc_apply_inr (u : U) :
     (Iso.parAssoc : (G.par H).par K ≃ₗg G.par (H.par K)) (.inr u) = .inr (.inr u) := rfl
+
 @[simp] theorem Iso.parAssoc_symm_apply_inl (v : V) :
     (Iso.parAssoc : (G.par H).par K ≃ₗg G.par (H.par K)).symm (.inl v) = .inl (.inl v) := rfl
+
 @[simp] theorem Iso.parAssoc_symm_apply_inr_inl (w : W) :
     (Iso.parAssoc : (G.par H).par K ≃ₗg G.par (H.par K)).symm (.inr (.inl w)) =
       .inl (.inr w) := rfl
+
 @[simp] theorem Iso.parAssoc_symm_apply_inr_inr (u : U) :
     (Iso.parAssoc : (G.par H).par K ≃ₗg G.par (H.par K)).symm (.inr (.inr u)) = .inr u := rfl
 
@@ -667,6 +726,7 @@ def Iso.parEmpty (G : LabeledGraph V L) :
 
 @[simp] theorem Iso.parEmpty_apply_inl (G : LabeledGraph V L) (v : V) :
     Iso.parEmpty.{w} G (.inl v) = v := rfl
+
 @[simp] theorem Iso.parEmpty_symm_apply (G : LabeledGraph V L) (v : V) :
     (Iso.parEmpty.{w} G).symm v = .inl v := rfl
 
@@ -677,6 +737,7 @@ def Iso.emptyPar (G : LabeledGraph V L) :
 
 @[simp] theorem Iso.emptyPar_apply_inr (G : LabeledGraph V L) (v : V) :
     Iso.emptyPar.{w} G (.inr v) = v := rfl
+
 @[simp] theorem Iso.emptyPar_symm_apply (G : LabeledGraph V L) (v : V) :
     (Iso.emptyPar.{w} G).symm v = .inr v := rfl
 
@@ -687,8 +748,10 @@ def Iso.tensCongr (eG : G ≃ₗg G') (eH : H ≃ₗg H') : G.tens H ≃ₗg G'.
 
 @[simp] theorem Iso.tensCongr_apply_inl (eG : G ≃ₗg G') (eH : H ≃ₗg H') (v : V) :
     Iso.tensCongr eG eH (.inl v) = .inl (eG v) := rfl
+
 @[simp] theorem Iso.tensCongr_apply_inr (eG : G ≃ₗg G') (eH : H ≃ₗg H') (w : W) :
     Iso.tensCongr eG eH (.inr w) = .inr (eH w) := rfl
+
 @[simp] theorem Iso.tensCongr_symm (eG : G ≃ₗg G') (eH : H ≃ₗg H') :
     (Iso.tensCongr eG eH).symm = Iso.tensCongr eG.symm eH.symm := by ext (v | w) <;> rfl
 
@@ -699,8 +762,10 @@ def Iso.tensComm : G.tens H ≃ₗg H.tens G where
 
 @[simp] theorem Iso.tensComm_apply_inl (v : V) :
     (Iso.tensComm : G.tens H ≃ₗg H.tens G) (.inl v) = .inr v := rfl
+
 @[simp] theorem Iso.tensComm_apply_inr (w : W) :
     (Iso.tensComm : G.tens H ≃ₗg H.tens G) (.inr w) = .inl w := rfl
+
 @[simp] theorem Iso.tensComm_symm :
     (Iso.tensComm : G.tens H ≃ₗg H.tens G).symm = Iso.tensComm := by ext (v | w) <;> rfl
 
@@ -711,16 +776,21 @@ def Iso.tensAssoc : (G.tens H).tens K ≃ₗg G.tens (H.tens K) where
 
 @[simp] theorem Iso.tensAssoc_apply_inl_inl (v : V) :
     (Iso.tensAssoc : (G.tens H).tens K ≃ₗg G.tens (H.tens K)) (.inl (.inl v)) = .inl v := rfl
+
 @[simp] theorem Iso.tensAssoc_apply_inl_inr (w : W) :
     (Iso.tensAssoc : (G.tens H).tens K ≃ₗg G.tens (H.tens K)) (.inl (.inr w)) = .inr (.inl w) :=
   rfl
+
 @[simp] theorem Iso.tensAssoc_apply_inr (u : U) :
     (Iso.tensAssoc : (G.tens H).tens K ≃ₗg G.tens (H.tens K)) (.inr u) = .inr (.inr u) := rfl
+
 @[simp] theorem Iso.tensAssoc_symm_apply_inl (v : V) :
     (Iso.tensAssoc : (G.tens H).tens K ≃ₗg G.tens (H.tens K)).symm (.inl v) = .inl (.inl v) := rfl
+
 @[simp] theorem Iso.tensAssoc_symm_apply_inr_inl (w : W) :
     (Iso.tensAssoc : (G.tens H).tens K ≃ₗg G.tens (H.tens K)).symm (.inr (.inl w)) =
       .inl (.inr w) := rfl
+
 @[simp] theorem Iso.tensAssoc_symm_apply_inr_inr (u : U) :
     (Iso.tensAssoc : (G.tens H).tens K ≃ₗg G.tens (H.tens K)).symm (.inr (.inr u)) = .inr u := rfl
 
@@ -733,6 +803,7 @@ def Iso.tensEmpty (G : LabeledGraph V L) :
 
 @[simp] theorem Iso.tensEmpty_apply_inl (G : LabeledGraph V L) (v : V) :
     Iso.tensEmpty.{w} G (.inl v) = v := rfl
+
 @[simp] theorem Iso.tensEmpty_symm_apply (G : LabeledGraph V L) (v : V) :
     (Iso.tensEmpty.{w} G).symm v = .inl v := rfl
 
@@ -743,6 +814,7 @@ def Iso.emptyTens (G : LabeledGraph V L) :
 
 @[simp] theorem Iso.emptyTens_apply_inr (G : LabeledGraph V L) (v : V) :
     Iso.emptyTens.{w} G (.inr v) = v := rfl
+
 @[simp] theorem Iso.emptyTens_symm_apply (G : LabeledGraph V L) (v : V) :
     (Iso.emptyTens.{w} G).symm v = .inr v := rfl
 
@@ -754,6 +826,7 @@ def Iso.dual (inv : L → L) (e : G ≃ₗg H) : G.dual inv ≃ₗg H.dual inv :
 
 @[simp] theorem Iso.dual_apply (inv : L → L) (e : G ≃ₗg H) (v : V) :
     Iso.dual inv e v = e v := rfl
+
 @[simp] theorem Iso.dual_symm (inv : L → L) (e : G ≃ₗg H) :
     (Iso.dual inv e).symm = Iso.dual inv e.symm := by ext w; rfl
 
@@ -767,12 +840,15 @@ def Iso.plugCongr (eC : C ≃ₗg C') (eM : M ≃ₗg M') {R : Set V} {R' : Set 
 @[simp] theorem Iso.plugCongr_apply_inl (eC : C ≃ₗg C') (eM : M ≃ₗg M') {R : Set V} {R' : Set V'}
     (hR : ∀ v : V, v ∈ R ↔ eC v ∈ R') (v : V) :
     Iso.plugCongr eC eM hR (.inl v) = .inl (eC v) := rfl
+
 @[simp] theorem Iso.plugCongr_apply_inr (eC : C ≃ₗg C') (eM : M ≃ₗg M') {R : Set V} {R' : Set V'}
     (hR : ∀ v : V, v ∈ R ↔ eC v ∈ R') (w : W) :
     Iso.plugCongr eC eM hR (.inr w) = .inr (eM w) := rfl
+
 @[simp] theorem Iso.plugCongr_symm_apply_inl (eC : C ≃ₗg C') (eM : M ≃ₗg M') {R : Set V}
     {R' : Set V'} (hR : ∀ v : V, v ∈ R ↔ eC v ∈ R') (v' : V') :
     (Iso.plugCongr eC eM hR).symm (.inl v') = .inl (eC.symm v') := rfl
+
 @[simp] theorem Iso.plugCongr_symm_apply_inr (eC : C ≃ₗg C') (eM : M ≃ₗg M') {R : Set V}
     {R' : Set V'} (hR : ∀ v : V, v ∈ R ↔ eC v ∈ R') (w' : W') :
     (Iso.plugCongr eC eM hR).symm (.inr w') = .inr (eM.symm w') := rfl
@@ -786,6 +862,7 @@ def Iso.plugEmpty (C : LabeledGraph V L) (R : Set V) :
 
 @[simp] theorem Iso.plugEmpty_apply_inl (C : LabeledGraph V L) (R : Set V) (v : V) :
     Iso.plugEmpty.{w} C R (.inl v) = v := rfl
+
 @[simp] theorem Iso.plugEmpty_symm_apply (C : LabeledGraph V L) (R : Set V) (v : V) :
     (Iso.plugEmpty.{w} C R).symm v = .inl v := rfl
 
@@ -834,6 +911,7 @@ def Iso.induceCongr (e : G ≃ₗg H) {S : Set V} {S' : Set W}
 @[simp] theorem Iso.induceCongr_apply (e : G ≃ₗg H) {S : Set V} {S' : Set W}
     (hS : ∀ v : V, v ∈ S ↔ e v ∈ S') (u : S) :
     (Iso.induceCongr e hS u : W) = e u.1 := rfl
+
 @[simp] theorem Iso.induceCongr_symm_apply (e : G ≃ₗg H) {S : Set V} {S' : Set W}
     (hS : ∀ v : V, v ∈ S ↔ e v ∈ S') (w : S') :
     ((Iso.induceCongr e hS).symm w : V) = e.symm w.1 := rfl

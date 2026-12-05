@@ -68,6 +68,7 @@ theorem IsHermitianSOS.evalConj_re_nonneg {P : MvPolynomial (Fin n ⊕ Fin n) �
 /-- The zero polynomial is a Hermitian sum of squares. -/
 theorem isHermitianSOS_zero : IsHermitianSOS (0 : MvPolynomial (Fin n ⊕ Fin n) ℂ) :=
   ⟨0, Fin.elim0, by simp⟩
+
 /-- The constant polynomial `1` is a Hermitian sum of squares. -/
 theorem isHermitianSOS_one : IsHermitianSOS (1 : MvPolynomial (Fin n ⊕ Fin n) ℂ) :=
   ⟨1, fun _ ↦ 1, by simp [hermitianSq_def]⟩
@@ -236,7 +237,9 @@ theorem ebenfeltSOSBound_pos_of_two_le {n : ℕ} (hn : 2 ≤ n) : 1 ≤ ebenfelt
   Nat.le_findGreatest (P := fun k ↦ k * (k + 1) / 2 < n) (by omega) (by norm_num; omega)
 
 @[simp] theorem ebenfeltSOSBound_two : ebenfeltSOSBound 2 = 1 := by decide
+
 @[simp] theorem ebenfeltSOSBound_three : ebenfeltSOSBound 3 = 1 := by decide
+
 @[simp] theorem ebenfeltSOSBound_four : ebenfeltSOSBound 4 = 2 := by decide
 
 /-- **Ebenfelt's SOS Conjecture** (P. Ebenfelt, *On the HJY gap conjecture in CR geometry vs.

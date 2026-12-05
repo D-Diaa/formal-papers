@@ -50,66 +50,89 @@ namespace Convex
 section SignAndNorms
 /-- Real sign `+1` or `-1` associated with `b : Bool` (`true ↦ 1`, `false ↦ -1`). -/
 def signVal (b : Bool) : ℝ := if b then 1 else -1
+
 theorem signVal_def (b : Bool) : signVal b = if b then 1 else -1 := rfl
+
 @[simp, grind =] theorem signVal_true : signVal true = 1 := rfl
+
 @[simp, grind =] theorem signVal_false : signVal false = -1 := rfl
+
 @[simp] theorem signVal_not (b : Bool) : signVal (!b) = -signVal b := by cases b <;> norm_num
+
 @[simp] theorem abs_signVal (b : Bool) : |signVal b| = 1 := by cases b <;> norm_num
+
 @[simp] theorem signVal_mul_signVal_self (b : Bool) (x : ℝ) :
     signVal b * (signVal b * x) = x := by cases b <;> simp
+
 @[simp] theorem signVal_mul_self (b : Bool) : signVal b * signVal b = 1 := by cases b <;> norm_num
+
 /-- `Convex.signVal` is never zero. -/
 theorem signVal_ne_zero (b : Bool) : signVal b ≠ 0 := by cases b <;> norm_num
+
 /-- `Convex.signVal` is injective on `Bool`. -/
 theorem signVal_injective : Function.Injective signVal := by
   rintro (_ | _) (_ | _) h <;> norm_num at h <;> rfl
+
 /-- For any `b : Bool` and `x : ℝ`, `signVal b * x ≤ |x|`. -/
 theorem signVal_mul_le_abs (b : Bool) (x : ℝ) : signVal b * x ≤ |x| := by
   cases b <;> simp [le_abs_self, neg_le_abs]
+
 /-- If `0 ≤ signVal b * x`, then `|x| = signVal b * x`. -/
 theorem abs_eq_signVal_mul_of_nonneg {b : Bool} {x : ℝ} (h : 0 ≤ signVal b * x) :
     |x| = signVal b * x := by rw [← one_mul |x|, ← abs_signVal b, ← abs_mul, abs_of_nonneg h]
+
 /-- Multiplying `x : ℝ` by `signVal b` preserves absolute value. -/
 theorem abs_eq_abs_signVal_mul (b : Bool) (x : ℝ) : |x| = |signVal b * x| := by
   rw [abs_mul, abs_signVal, one_mul]
+
 private lemma signVal_decide_nonneg_mul (x : ℝ) : signVal (decide (0 ≤ x)) * x = |x| := by
   by_cases hx : 0 ≤ x
   · simp [hx, abs_of_nonneg hx]
   · simp [hx, abs_of_neg (not_le.mp hx)]
+
 /-- Shifting `x` by `c * signVal (decide (0 ≤ x))` yields `| |x| - c |`. -/
 theorem abs_sub_mul_signVal_decide (x c : ℝ) :
     |x - c * signVal (decide (0 ≤ x))| = |(|x| - c)| := by
   by_cases hx : 0 ≤ x
   · simp [hx, abs_of_nonneg hx]
   · rw [decide_eq_false hx, signVal_false, abs_of_neg (not_le.mp hx), ← abs_neg]; congr 1; ring
+
 /-- Subadditivity of `Convex.l1Norm` on `EuclideanSpace ℝ (Fin d)`. -/
 theorem l1Norm_subadd {d : ℕ} (x y : EuclideanSpace ℝ (Fin d)) :
     l1Norm (x + y) ≤ l1Norm x + l1Norm y := by
   rw [l1Norm_def, l1Norm_def, l1Norm_def, ← Finset.sum_add_distrib]
   exact Finset.sum_le_sum fun i _ ↦ abs_add_le (x i) (y i)
+
 /-- Symmetry of `Convex.l1Norm` on differences. -/
 theorem l1Norm_sub_comm {d : ℕ} (x y : EuclideanSpace ℝ (Fin d)) :
     l1Norm (x - y) = l1Norm (y - x) := by rw [← neg_sub, l1Norm_neg]
+
 /-- Triangle inequality for `Convex.l1Norm` on differences. -/
 theorem l1Norm_triangle {d : ℕ} (x y z : EuclideanSpace ℝ (Fin d)) :
     l1Norm (x - z) ≤ l1Norm (x - y) + l1Norm (y - z) := by
   simpa only [sub_add_sub_cancel] using l1Norm_subadd (x - y) (y - z)
+
 /-- Continuity of `Convex.l1Norm` on `EuclideanSpace ℝ (Fin d)`. -/
 theorem continuous_l1Norm {d : ℕ} : Continuous (l1Norm (d := d)) := by
   rw [show (l1Norm (d := d)) = fun x : EuclideanSpace ℝ (Fin d) ↦ ∑ i : Fin d, |x i| from
     funext l1Norm_def]; fun_prop
+
 /-- Every signed coordinate sum `∑ i, signVal (σ i) * x i` is bounded above by `l1Norm x`. -/
 theorem sum_signVal_mul_le_l1Norm {d : ℕ} (σ : Fin d → Bool) (x : EuclideanSpace ℝ (Fin d)) :
     ∑ i : Fin d, signVal (σ i) * x i ≤ l1Norm x := by
   rw [l1Norm_def]; exact Finset.sum_le_sum fun i _ ↦ signVal_mul_le_abs (σ i) (x i)
+
 /-- Coordinate $\ell_s$-norm `(∑ i, |p i| ^ s) ^ (1 / s)` (`1 ≤ s`). -/
 noncomputable def lpCoordNorm {d : ℕ} (s : ℝ) (p : EuclideanSpace ℝ (Fin d)) : ℝ :=
   (∑ i : Fin d, |p i| ^ s) ^ (1 / s)
+
 theorem lpCoordNorm_def {d : ℕ} (s : ℝ) (p : EuclideanSpace ℝ (Fin d)) :
     lpCoordNorm s p = (∑ i : Fin d, |p i| ^ s) ^ (1 / s) := rfl
+
 /-- At exponent `s = 1`, `Convex.lpCoordNorm` coincides with `Convex.l1Norm`. -/
 theorem lpCoordNorm_one_eq_l1Norm {d : ℕ} (p : EuclideanSpace ℝ (Fin d)) :
     lpCoordNorm 1 p = l1Norm p := by simp [lpCoordNorm_def, l1Norm_def]
+
 /-- At exponent `s = 2`, `Convex.lpCoordNorm` coincides with the Euclidean norm `‖p‖`. -/
 theorem lpCoordNorm_two_eq_norm {d : ℕ} (p : EuclideanSpace ℝ (Fin d)) :
     lpCoordNorm 2 p = ‖p‖ := by
@@ -118,6 +141,7 @@ theorem lpCoordNorm_two_eq_norm {d : ℕ} (p : EuclideanSpace ℝ (Fin d)) :
     rw [EuclideanSpace.norm_sq_eq]
     exact Finset.sum_congr rfl fun i _ ↦ by rw [Real.rpow_two, Real.norm_eq_abs]
   rw [hsum, Real.sqrt_sq (norm_nonneg p)]
+
 /-- At exponent `s = 2`, `lpCoordNorm 2 (p - q)` coincides with Euclidean distance `dist p q`. -/
 theorem lpCoordNorm_sub_two_eq_dist {d : ℕ} (p q : EuclideanSpace ℝ (Fin d)) :
     lpCoordNorm 2 (p - q) = dist p q := by rw [lpCoordNorm_two_eq_norm, dist_eq_norm]
@@ -128,23 +152,31 @@ end SignAndNorms
 section UnitCrossPolytope
 /-- The $d$-dimensional **unit crosspolytope** $K^d = \{x \in \mathbb{R}^d : \|x\|_1 \le 1\}$. -/
 def unitCrossPolytope (d : ℕ) : Set (EuclideanSpace ℝ (Fin d)) := {x | l1Norm x ≤ 1}
+
 theorem unitCrossPolytope_def (d : ℕ) : unitCrossPolytope d = {x | l1Norm x ≤ 1} := rfl
+
 @[simp, grind =] theorem mem_unitCrossPolytope_iff {d : ℕ} {x : EuclideanSpace ℝ (Fin d)} :
     x ∈ unitCrossPolytope d ↔ l1Norm x ≤ 1 := Iff.rfl
+
 /-- Closed $\ell_1$-ball $\{x : \|x - u\|_1 \le \lambda\}$ of radius `lam` centred at `u`. -/
 def homotheticCrossPolytope {d : ℕ} (lam : ℝ) (u : EuclideanSpace ℝ (Fin d)) :
     Set (EuclideanSpace ℝ (Fin d)) := {x | l1Norm (x - u) ≤ lam}
+
 theorem homotheticCrossPolytope_def {d : ℕ} (lam : ℝ) (u : EuclideanSpace ℝ (Fin d)) :
     homotheticCrossPolytope lam u = {x | l1Norm (x - u) ≤ lam} := rfl
+
 @[simp, grind =] theorem mem_homotheticCrossPolytope_iff {d : ℕ} {lam : ℝ}
     {u x : EuclideanSpace ℝ (Fin d)} :
     x ∈ homotheticCrossPolytope lam u ↔ l1Norm (x - u) ≤ lam := Iff.rfl
+
 /-- The origin belongs to `unitCrossPolytope d` in every dimension `d`. -/
 theorem zero_mem_unitCrossPolytope (d : ℕ) :
     (0 : EuclideanSpace ℝ (Fin d)) ∈ unitCrossPolytope d := by simp
+
 /-- `unitCrossPolytope d` is symmetric under negation. -/
 theorem neg_mem_unitCrossPolytope_iff {d : ℕ} {x : EuclideanSpace ℝ (Fin d)} :
     -x ∈ unitCrossPolytope d ↔ x ∈ unitCrossPolytope d := by simp
+
 /-- `unitCrossPolytope d` is convex. -/
 theorem convex_unitCrossPolytope (d : ℕ) : Convex ℝ (unitCrossPolytope d) := by
   intro x hx y hy a b ha hb hab; rw [mem_unitCrossPolytope_iff] at hx hy ⊢
@@ -154,6 +186,7 @@ theorem convex_unitCrossPolytope (d : ℕ) : Convex ℝ (unitCrossPolytope d) :=
     _ ≤ a * 1 + b * 1 :=
         add_le_add (mul_le_mul_of_nonneg_left hx ha) (mul_le_mul_of_nonneg_left hy hb)
     _ = 1 := by linarith
+
 /-- Every `homotheticCrossPolytope lam u` is convex. -/
 theorem convex_homotheticCrossPolytope {d : ℕ} (lam : ℝ) (u : EuclideanSpace ℝ (Fin d)) :
     Convex ℝ (homotheticCrossPolytope lam u) := by
@@ -168,14 +201,17 @@ theorem convex_homotheticCrossPolytope {d : ℕ} (lam : ℝ) (u : EuclideanSpace
     _ ≤ a * lam + b * lam :=
         add_le_add (mul_le_mul_of_nonneg_left hx ha) (mul_le_mul_of_nonneg_left hy hb)
     _ = lam := by rw [← add_mul, hab, one_mul]
+
 /-- `unitCrossPolytope d` is closed in `EuclideanSpace ℝ (Fin d)`. -/
 theorem isClosed_unitCrossPolytope (d : ℕ) : IsClosed (unitCrossPolytope d) :=
   isClosed_le continuous_l1Norm continuous_const
+
 /-- `unitCrossPolytope d` is compact in `EuclideanSpace ℝ (Fin d)`. -/
 theorem isCompact_unitCrossPolytope (d : ℕ) : IsCompact (unitCrossPolytope d) :=
   (isCompact_closedBall (0 : EuclideanSpace ℝ (Fin d)) 1).of_isClosed_subset
     (isClosed_unitCrossPolytope d) fun x hx ↦ by
       rw [mem_closedBall_zero_iff]; exact (norm_le_l1Norm x).trans hx
+
 /-- For `1 ≤ d`, `interior (unitCrossPolytope d) = {x | l1Norm x < 1}`. -/
 theorem interior_unitCrossPolytope_eq {d : ℕ} (hd : 1 ≤ d) :
     interior (unitCrossPolytope d) = {x | l1Norm x < 1} := by
@@ -200,12 +236,14 @@ theorem interior_unitCrossPolytope_eq {d : ℕ} (hd : 1 ≤ d) :
       Finset.sum_congr rfl fun i hi ↦ by simp [y, PiLp.smul_apply, (Finset.mem_erase.mp hi).1]
     linarith
   rw [mem_ofPred_eq]; linarith
+
 /-- For `1 ≤ d`, `frontier (unitCrossPolytope d) = {x | l1Norm x = 1}`. -/
 theorem frontier_unitCrossPolytope_eq {d : ℕ} (hd : 1 ≤ d) :
     frontier (unitCrossPolytope d) = {x | l1Norm x = 1} := by
   rw [(isClosed_unitCrossPolytope d).frontier_eq, interior_unitCrossPolytope_eq hd]
   ext x; simp only [mem_sdiff, mem_unitCrossPolytope_iff, mem_ofPred_eq, not_lt]
   exact ⟨fun ⟨h1, h2⟩ ↦ le_antisymm h1 h2, fun h ↦ ⟨h.le, h.ge⟩⟩
+
 /-- `unitCrossPolytope d` is a full-dimensional convex body for every `d : ℕ`. -/
 theorem isConvexBody_unitCrossPolytope (d : ℕ) : IsConvexBody (unitCrossPolytope d) := by
   rw [isConvexBody_iff]
@@ -215,6 +253,7 @@ theorem isConvexBody_unitCrossPolytope (d : ℕ) : IsConvexBody (unitCrossPolyto
       rw [mem_unitCrossPolytope_iff, Subsingleton.elim x 0, l1Norm_zero]; norm_num
     simp [huniv]
   · rw [interior_unitCrossPolytope_eq hd]; simp
+
 /-- For `1 ≤ d`, the Euclidean diameter of `unitCrossPolytope d` is `2`. -/
 theorem diam_unitCrossPolytope {d : ℕ} (hd : 1 ≤ d) :
     Metric.diam (unitCrossPolytope d) = 2 := by
@@ -233,6 +272,7 @@ theorem diam_unitCrossPolytope {d : ℕ} (hd : 1 ≤ d) :
       norm_num
     exact hdist ▸ Metric.dist_le_diam_of_mem (isCompact_unitCrossPolytope d).isBounded he₀
       (neg_mem_unitCrossPolytope_iff.mpr he₀)
+
 /-- Positive-ratio `homotheticTranslate` of `unitCrossPolytope d` equals
 `homotheticCrossPolytope lam u`. -/
 theorem homotheticTranslate_unitCrossPolytope_eq {d : ℕ} {lam : ℝ} (hlam : 0 < lam)
@@ -245,6 +285,7 @@ theorem homotheticTranslate_unitCrossPolytope_eq {d : ℕ} {lam : ℝ} (hlam : 0
   · refine ⟨lam⁻¹ • (x - u), ?_, by rw [smul_inv_smul₀ hlam.ne', add_sub_cancel]⟩
     rw [mem_unitCrossPolytope_iff, l1Norm_smul, abs_of_pos (inv_pos.mpr hlam)]
     exact (inv_mul_le_iff₀ hlam).mpr (by linarith)
+
 /-- Characterization of `IsHomotheticCover (unitCrossPolytope d) m lam X` for `0 < lam`. -/
 theorem isHomotheticCover_unitCrossPolytope_iff {d m : ℕ} {lam : ℝ} (hlam : 0 < lam)
     {X : Finset (EuclideanSpace ℝ (Fin d))} :
@@ -252,6 +293,7 @@ theorem isHomotheticCover_unitCrossPolytope_iff {d m : ℕ} {lam : ℝ} (hlam : 
       X.card ≤ m ∧ unitCrossPolytope d ⊆ ⋃ u ∈ X, homotheticCrossPolytope lam u := by
   rw [isHomotheticCover_iff]; simp_rw [homotheticTranslate_unitCrossPolytope_eq hlam]
   exact ⟨fun ⟨_, hcard, hcov⟩ ↦ ⟨hcard, hcov⟩, fun ⟨hcard, hcov⟩ ↦ ⟨hlam, hcard, hcov⟩⟩
+
 /-- Exact maximal parallel-chord length of `unitCrossPolytope d` for `p ≠ q`. -/
 theorem maxParallelChordLength_unitCrossPolytope {d : ℕ} {p q : EuclideanSpace ℝ (Fin d)}
     (hpq : p ≠ q) :
@@ -282,6 +324,7 @@ theorem maxParallelChordLength_unitCrossPolytope {d : ℕ} {p q : EuclideanSpace
     _ = |t| * dist p q := by rw [hts, norm_smul, Real.norm_eq_abs, ← dist_eq_norm, dist_comm]
     _ ≤ (2 / l1Norm (p - q)) * dist p q := mul_le_mul_of_nonneg_right ht_le dist_nonneg
     _ = 2 * dist p q / l1Norm (p - q) := by ring
+
 /-- Exact Minkowski chord distance of `unitCrossPolytope d` equals `l1Norm (p - q)`. -/
 theorem minkowskiChordDist_unitCrossPolytope_eq_l1Norm (d : ℕ)
     (p q : EuclideanSpace ℝ (Fin d)) :
@@ -300,21 +343,27 @@ section VerticesAndOctantFacets
 /-- Signed standard basis vertex $\pm e_i$ of `unitCrossPolytope d` (`i : Fin d`, `b : Bool`). -/
 noncomputable def crossVertex {d : ℕ} (i : Fin d) (b : Bool) : EuclideanSpace ℝ (Fin d) :=
   EuclideanSpace.single i (signVal b)
+
 theorem crossVertex_def {d : ℕ} (i : Fin d) (b : Bool) :
     crossVertex i b = EuclideanSpace.single i (signVal b) := rfl
+
 @[simp, grind =] theorem crossVertex_apply {d : ℕ} (i : Fin d) (b : Bool) (j : Fin d) :
     crossVertex i b j = if j = i then signVal b else 0 := by
   simp [crossVertex_def, PiLp.single_apply]
+
 @[simp] theorem l1Norm_crossVertex {d : ℕ} (i : Fin d) (b : Bool) :
     l1Norm (crossVertex i b) = 1 := by
   rw [l1Norm_def, Finset.sum_eq_single i (fun j _ hji ↦ by simp [hji]) (by simp)]; simp
+
 /-- Every `Convex.crossVertex` belongs to `unitCrossPolytope d`. -/
 theorem crossVertex_mem_unitCrossPolytope {d : ℕ} (i : Fin d) (b : Bool) :
     crossVertex i b ∈ unitCrossPolytope d := by simp
+
 /-- Negative witness: `2 • crossVertex i b` lies outside `unitCrossPolytope d`. -/
 theorem two_smul_crossVertex_not_mem_unitCrossPolytope {d : ℕ} (i : Fin d) (b : Bool) :
     (2 : ℝ) • crossVertex i b ∉ unitCrossPolytope d := by
   rw [mem_unitCrossPolytope_iff, l1Norm_smul, l1Norm_crossVertex]; norm_num
+
 /-- Injectivity of the vertex indexing `(i, b) ↦ crossVertex i b`. -/
 theorem crossVertex_injective {d : ℕ} :
     Function.Injective (fun p : Fin d × Bool ↦ crossVertex p.1 p.2) := by
@@ -324,6 +373,7 @@ theorem crossVertex_injective {d : ℕ} :
   by_cases hij : i = j
   · subst hij; simp only [↓reduceIte] at hi; exact Prod.ext rfl (signVal_injective hi)
   · simp only [hij, ↓reduceIte] at hi; exact absurd hi (signVal_ne_zero b)
+
 /-- Any two distinct vertices of `unitCrossPolytope d` are at $\ell_1$-distance `2`. -/
 theorem l1Norm_crossVertex_sub_eq_two {d : ℕ} {i j : Fin d} {b b' : Bool}
     (hne : (i, b) ≠ (j, b')) : l1Norm (crossVertex i b - crossVertex j b') = 2 := by
@@ -338,6 +388,7 @@ theorem l1Norm_crossVertex_sub_eq_two {d : ℕ} {i j : Fin d} {b b' : Bool}
       obtain ⟨hkj, hki⟩ := Finset.mem_erase.mp hk
       simp [PiLp.sub_apply, hkj, (Finset.mem_erase.mp hki).1]
     rw [hrest]; simp [PiLp.sub_apply, hij, Ne.symm hij]; norm_num
+
 /-- Two distinct vertices in `homotheticCrossPolytope lam u` force `1 ≤ lam`. -/
 theorem one_le_of_two_crossVertices_mem {d : ℕ} {i j : Fin d} {b b' : Bool} {lam : ℝ}
     {u : EuclideanSpace ℝ (Fin d)} (hne : (i, b) ≠ (j, b'))
@@ -352,31 +403,38 @@ theorem one_le_of_two_crossVertices_mem {d : ℕ} {i j : Fin d} {b b' : Bool} {l
     _ ≤ lam + lam := add_le_add hi hj
     _ = 2 * lam := by ring
   linarith
+
 /-- Signed coordinate expansion of any vector `v` in the vertices `crossVertex k (σ k)`. -/
 theorem sum_signVal_mul_smul_crossVertex {d : ℕ} (σ : Fin d → Bool)
     (v : EuclideanSpace ℝ (Fin d)) :
     ∑ k : Fin d, (signVal (σ k) * v k) • crossVertex k (σ k) = v := by
   ext i; simp [Finset.sum_apply, crossVertex_apply, mul_ite, mul_zero,
     mul_comm (signVal (σ i) * v i) (signVal (σ i)), ← mul_assoc]
+
 /-- Octant $(d - 1)$-simplex facet $F_\sigma$ of `unitCrossPolytope d`. -/
 def crossFacet {d : ℕ} (σ : Fin d → Bool) : Set (EuclideanSpace ℝ (Fin d)) :=
   {x | (∀ i : Fin d, 0 ≤ signVal (σ i) * x i) ∧ ∑ i : Fin d, signVal (σ i) * x i = 1}
+
 theorem crossFacet_def {d : ℕ} (σ : Fin d → Bool) :
     crossFacet σ =
       {x | (∀ i : Fin d, 0 ≤ signVal (σ i) * x i) ∧ ∑ i : Fin d, signVal (σ i) * x i = 1} := rfl
+
 @[simp, grind =] theorem mem_crossFacet_iff {d : ℕ} {σ : Fin d → Bool}
     {x : EuclideanSpace ℝ (Fin d)} :
     x ∈ crossFacet σ ↔
       (∀ i : Fin d, 0 ≤ signVal (σ i) * x i) ∧ ∑ i : Fin d, signVal (σ i) * x i = 1 := Iff.rfl
+
 /-- Every point of `crossFacet σ` has $\ell_1$-norm `1`. -/
 theorem l1Norm_eq_one_of_mem_crossFacet {d : ℕ} {σ : Fin d → Bool} {x : EuclideanSpace ℝ (Fin d)}
     (hx : x ∈ crossFacet σ) : l1Norm x = 1 := by
   rw [mem_crossFacet_iff] at hx; rw [l1Norm_def, ← hx.2]
   exact Finset.sum_congr rfl fun i _ ↦ abs_eq_signVal_mul_of_nonneg (hx.1 i)
+
 /-- Every `crossFacet σ` is contained in `unitCrossPolytope d`. -/
 theorem crossFacet_subset_unitCrossPolytope {d : ℕ} (σ : Fin d → Bool) :
     crossFacet σ ⊆ unitCrossPolytope d :=
   fun _ hx ↦ mem_unitCrossPolytope_iff.mpr (l1Norm_eq_one_of_mem_crossFacet hx).le
+
 /-- Any point of `unitCrossPolytope d` with signed coordinate sum `1` lies in `crossFacet σ`. -/
 theorem mem_crossFacet_of_mem_unitCrossPolytope {d : ℕ} {σ : Fin d → Bool}
     {x : EuclideanSpace ℝ (Fin d)} (hx : x ∈ unitCrossPolytope d)
@@ -388,6 +446,7 @@ theorem mem_crossFacet_of_mem_unitCrossPolytope {d : ℕ} {σ : Fin d → Bool}
         (Finset.sum_nonneg fun i _ ↦ sub_nonneg.mpr (signVal_mul_le_abs (σ i) (x i)))
   refine mem_crossFacet_iff.mpr ⟨fun i ↦ ?_, hsum⟩
   rw [← sub_eq_zero.mp (heq i (Finset.mem_univ i))]; exact abs_nonneg _
+
 /-- Every `crossFacet σ` is convex. -/
 theorem convex_crossFacet {d : ℕ} (σ : Fin d → Bool) : Convex ℝ (crossFacet σ) := by
   intro x hx y hy a b ha hb hab; rw [mem_crossFacet_iff] at hx hy ⊢
@@ -396,23 +455,27 @@ theorem convex_crossFacet {d : ℕ} (σ : Fin d → Bool) : Convex ℝ (crossFac
     simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]; ring
   exact ⟨fun i ↦ by rw [hlin i]; exact add_nonneg (mul_nonneg ha (hx.1 i)) (mul_nonneg hb (hy.1 i)),
     by simp_rw [hlin, Finset.sum_add_distrib, ← Finset.mul_sum, hx.2, hy.2]; linarith⟩
+
 /-- For each coordinate `k : Fin d`, `crossVertex k (σ k)` belongs to `crossFacet σ`. -/
 theorem crossVertex_mem_crossFacet {d : ℕ} (σ : Fin d → Bool) (k : Fin d) :
     crossVertex k (σ k) ∈ crossFacet σ := by
   rw [mem_crossFacet_iff]; refine ⟨fun i ↦ by by_cases hik : i = k <;> simp [hik], ?_⟩
   rw [Finset.sum_eq_single k (fun i _ hik ↦ by simp [hik]) (by simp)]; simp
+
 /-- The assignment `σ ↦ crossFacet σ` on `Fin d → Bool` is injective. -/
 theorem crossFacet_injective {d : ℕ} : Function.Injective (crossFacet (d := d)) := by
   intro σ₁ σ₂ h; funext k
   have hk := (mem_crossFacet_iff.mp (h ▸ crossVertex_mem_crossFacet σ₁ k)).1 k
   simp only [crossVertex_apply, ↓reduceIte] at hk
   cases h1 : σ₁ k <;> cases h2 : σ₂ k <;> simp [h1, h2] at hk ⊢ <;> norm_num at hk
+
 /-- The `d` vertices `k ↦ crossVertex k (σ k)` of `crossFacet σ` are affinely independent. -/
 theorem affineIndependent_crossFacet_vertices {d : ℕ} (σ : Fin d → Bool) :
     AffineIndependent ℝ (fun k : Fin d ↦ crossVertex k (σ k)) := by
   refine (Fintype.linearIndependent_iff.mpr fun g hg i ↦ ?_).affineIndependent
   have hi := congr_arg (fun v : EuclideanSpace ℝ (Fin d) ↦ v i) hg
   simp [Finset.sum_apply, crossVertex_apply] at hi; exact hi.resolve_right (signVal_ne_zero (σ i))
+
 /-- Every `crossFacet σ` is the convex hull of its `d` vertices `crossVertex k (σ k)`. -/
 theorem crossFacet_eq_convexHull_vertices {d : ℕ} (σ : Fin d → Bool) :
     crossFacet σ = convexHull ℝ (Set.range fun k : Fin d ↦ crossVertex k (σ k)) :=
@@ -421,6 +484,7 @@ theorem crossFacet_eq_convexHull_vertices {d : ℕ} (σ : Fin d → Bool) :
       mem_range_self (sum_signVal_mul_smul_crossVertex σ x))
     (convexHull_min (by rintro _ ⟨k, rfl⟩; exact crossVertex_mem_crossFacet σ k)
       (convex_crossFacet σ))
+
 /-- For `1 ≤ d`, `frontier (unitCrossPolytope d) = ⋃ σ, crossFacet σ`. -/
 theorem frontier_unitCrossPolytope_eq_iUnion_crossFacet {d : ℕ} (hd : 1 ≤ d) :
     frontier (unitCrossPolytope d) = ⋃ σ : Fin d → Bool, crossFacet σ := by
@@ -429,6 +493,7 @@ theorem frontier_unitCrossPolytope_eq_iUnion_crossFacet {d : ℕ} (hd : 1 ≤ d)
     fun ⟨_, hx⟩ ↦ l1Norm_eq_one_of_mem_crossFacet hx⟩
   · rw [signVal_decide_nonneg_mul]; exact abs_nonneg _
   · simp_rw [signVal_decide_nonneg_mul]; rwa [← l1Norm_def]
+
 /-- For `1 ≤ d`, `unitCrossPolytope d` is the convex hull of its `2d` signed basis vertices. -/
 theorem unitCrossPolytope_eq_convexHull_crossVertices {d : ℕ} (hd : 1 ≤ d) :
     unitCrossPolytope d =
@@ -458,6 +523,7 @@ theorem unitCrossPolytope_eq_convexHull_crossVertices {d : ℕ} (hd : 1 ≤ d) :
     simp [smul_inv_smul₀ hl1.ne']]
   exact (convex_convexHull ℝ V) h0 hyV (sub_nonneg.mpr (mem_unitCrossPolytope_iff.mp hx)) hl1.le
     (sub_add_cancel 1 (l1Norm x))
+
 /-- For `1 ≤ d`, the extreme points of `unitCrossPolytope d` are its `2d` signed basis vertices. -/
 theorem extremePoints_unitCrossPolytope_eq {d : ℕ} (hd : 1 ≤ d) :
     (unitCrossPolytope d).extremePoints ℝ =
@@ -485,6 +551,7 @@ theorem extremePoints_unitCrossPolytope_eq {d : ℕ} (hd : 1 ≤ d) :
   ext j; by_cases hji : j = i
   · subst hji; simp [hyi_val]
   · simp [hji, abs_eq_zero.mp (hrest_zero j (Finset.mem_erase.mpr ⟨hji, Finset.mem_univ j⟩))]
+
 /-- The extreme points of `crossFacet σ` are precisely its `d` vertices `crossVertex k (σ k)`. -/
 theorem extremePoints_crossFacet_eq {d : ℕ} (σ : Fin d → Bool) :
     (crossFacet σ).extremePoints ℝ = Set.range fun k : Fin d ↦ crossVertex k (σ k) := by

@@ -53,6 +53,7 @@ private lemma re_lf_ray_sq {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X
     simp only [map_zero, zero_add, ContinuousLinearMap.toSpanSingleton_apply, smul_eq_mul] at h2
     linarith [h1.symm.trans (congrArg (fun k ↦ iteratedDeriv 2 k 0) hcomp |>.trans h2)]
   rw [TauCeti.re_leviForm_apply, hdir U, hdir (I • U)]; ring
+
 private lemma ray_quotient_props (a b c e : ℝ) (z₀ z₁ : ℂ) :
     let p : ℝ → ℝ := fun s ↦ 1 - s * a + s ^ 2 * b
     let q : ℝ → ℂ := fun s ↦ z₀ - (s : ℂ) * z₁
@@ -83,6 +84,7 @@ section UnitBallPotentialDef
 variable {E : Type*} [NormedAddCommGroup E]
 /-- Kähler potential `-log (1 - ‖z‖ ^ 2)` of the hyperbolic Bergman metric on `Metric.ball 0 1`. -/
 noncomputable def unitBallPotential (z : E) : ℝ := -Real.log (1 - ‖z‖ ^ 2)
+
 /-- Unfolding equation for `unitBallPotential`. -/
 theorem unitBallPotential_def (z : E) : unitBallPotential z = -Real.log (1 - ‖z‖ ^ 2) := by rfl
 end UnitBallPotentialDef
@@ -93,16 +95,20 @@ local notation "B1" => Metric.ball (0 : E) 1
 local notation "φ1" => unitBallPotential
 /-- Generic norm `N(z, ξ) = 1 - ⟪ξ, z⟫_ℂ` of the complex Hilbert unit ball. -/
 def unitBallGenericNorm (z ξ : E) : ℂ := 1 - inner ℂ ξ z
+
 /-- Unfolding equation for `unitBallGenericNorm`. -/
 theorem unitBallGenericNorm_def (z ξ : E) : unitBallGenericNorm z ξ = 1 - inner ℂ ξ z := by rfl
+
 private lemma mem_slit_inner {a z : E} (ha : a ∈ B1) (hz : z ∈ B1) : 1 - inner ℂ a z ∈ slitPlane :=
     by
   rw [mem_ball_zero_iff] at ha hz
   have hmul : ‖a‖ * ‖z‖ < 1 := by nlinarith [norm_nonneg a, norm_nonneg z]
   have hre : (inner ℂ a z).re ≤ ‖a‖ * ‖z‖ := (re_le_norm _).trans (norm_inner_le_norm a z)
   exact mem_slitPlane_iff.mpr (Or.inl (by simp only [sub_re, one_re]; linarith))
+
 private lemma ne_zero_inner {a z : E} (ha : a ∈ B1) (hz : z ∈ B1) : 1 - inner ℂ a z ≠ 0 :=
     slitPlane_ne_zero (mem_slit_inner ha hz)
+
 /-- The open unit ball `Metric.ball (0 : E) 1` is open, bounded, convex, and balanced over `ℂ`. -/
 theorem unitBall_open_bounded_convex_balanced : IsOpen (Metric.ball (0 : E) 1) ∧ Bornology.IsBounded
     (Metric.ball (0 : E) 1) ∧ Convex ℝ (Metric.ball (0 : E) 1) ∧ Balanced ℂ (Metric.ball (0 : E) 1)
@@ -111,6 +117,7 @@ theorem unitBall_open_bounded_convex_balanced : IsOpen (Metric.ball (0 : E) 1) �
   rw [mem_ball_zero_iff] at hz ⊢
   exact (norm_smul c z).trans_le (mul_le_mul_of_nonneg_right hc (norm_nonneg z)) |>.trans_lt
     (by linarith)
+
 /-- Compactness of `{z ∈ Metric.ball (0 : E) 1 | ε ≤ 1 - ‖z‖ ^ 2}` for `0 < ε`. -/
 theorem isCompact_unitBall_sublevel [FiniteDimensional ℂ E] {ε : ℝ} (hε : 0 < ε) : IsCompact {z ∈
     Metric.ball (0 : E) 1 | ε ≤ 1 - ‖z‖ ^ 2} := by
@@ -122,12 +129,14 @@ theorem isCompact_unitBall_sublevel [FiniteDimensional ℂ E] {ε : ℝ} (hε : 
     continuous_const (continuous_const.sub (continuous_norm.pow 2))) fun z hz ↦ ?_
   rw [mem_closedBall_zero_iff]; have hz' : ε ≤ 1 - ‖z‖ ^ 2 := hz
   by_contra hgt; push Not at hgt; nlinarith
+
 /-- `unitBallPotential` is `C^∞` on `Metric.ball (0 : E) 1`. -/
 theorem contDiffOn_unitBallPotential : ContDiffOn ℝ ⊤ unitBallPotential (Metric.ball (0 : E) 1) :=
     by
   let _ : InnerProductSpace ℝ E := InnerProductSpace.complexToReal
   exact fun _ hz ↦ (TauCeti.contDiffAt_neg_log_one_sub_norm_sq (g := id) contDiffAt_id
     (mem_ball_zero_iff.mp hz)).contDiffWithinAt
+
 private lemma ext_fd_nsq (z w : E) : StrongDual.extendRCLike (𝕜 := ℂ) (fderiv ℝ (fun y : E ↦ ‖y‖ ^
     2) z) w = 2 * inner ℂ z w := by
   let _ : InnerProductSpace ℝ E := InnerProductSpace.complexToReal
@@ -135,6 +144,7 @@ private lemma ext_fd_nsq (z w : E) : StrongDual.extendRCLike (𝕜 := ℂ) (fder
     rw [fderiv_norm_sq_apply]; simp [real_inner_eq_re_inner]
   rw [StrongDual.extendRCLike_apply, hfd w, hfd ((RCLike.I : ℂ) • w)]
   apply Complex.ext <;> simp [inner_smul_right]
+
 /-- Explicit Bergman–Levi form of `unitBallPotential` on `Metric.ball (0 : E) 1`. -/
 theorem leviForm_unitBallPotential {z : E} (hz : z ∈ Metric.ball (0 : E) 1) (u v : E) :
     TauCeti.leviForm unitBallPotential z u v = ((1 - ‖z‖ ^ 2 : ℝ) : ℂ)⁻¹ * inner ℂ u v + (((1 - ‖z‖
@@ -155,10 +165,12 @@ theorem leviForm_unitBallPotential {z : E} (hz : z ∈ Metric.ball (0 : E) 1) (u
       TauCeti.leviForm_norm_sq,
     ext_fd_nsq, ext_fd_nsq]
   simp only [innerₛₗ_apply_apply, map_mul, map_ofNat, inner_conj_symm, ofReal_inv, ofReal_pow]; ring
+
 /-- At `0 : E`, the Levi form of `unitBallPotential` is `⟪u, v⟫_ℂ`. -/
 @[simp] theorem leviForm_unitBallPotential_zero (u v : E) : TauCeti.leviForm unitBallPotential (0 :
     E) u v = inner ℂ u v := by
   simpa using leviForm_unitBallPotential (mem_ball_self zero_lt_one) u v
+
 /-- Strict plurisubharmonicity of `unitBallPotential` on `Metric.ball (0 : E) 1`. -/
 theorem re_leviForm_unitBallPotential_pos {z v : E} (hz : z ∈ Metric.ball (0 : E) 1) (hv : v ≠ 0) :
     0 < (TauCeti.leviForm unitBallPotential z v v).re := by
@@ -169,6 +181,7 @@ theorem re_leviForm_unitBallPotential_pos {z v : E} (hz : z ∈ Metric.ball (0 :
   rw [leviForm_unitBallPotential hz v v, inner_self_eq_norm_sq_to_K, hprod]
   simp only [RCLike.ofReal_eq_complex_ofReal, ← ofReal_inv, ← ofReal_mul, ← ofReal_add, ofReal_re, ←
     ofReal_pow]; positivity
+
 /-- Fourth-order origin Levi curvature of `unitBallPotential`. -/
 theorem re_leviForm_leviForm_unitBallPotential_zero (u v : E) : (TauCeti.leviForm (fun z ↦
     (TauCeti.leviForm unitBallPotential z v v).re) 0 u u).re = ‖u‖ ^ 2 * ‖v‖ ^ 2 + ‖inner ℂ u v‖ ^ 2
@@ -197,31 +210,38 @@ theorem re_leviForm_leviForm_unitBallPotential_zero (u v : E) : (TauCeti.leviFor
     (hΦ_p w).2)
     hray]
   simp only [norm_smul, norm_I, one_mul, inner_smul_right, norm_mul, norm_inner_symm]; ring
+
 /-- Rudin's involutive Möbius transformation `Φ_a : E → E` on a complex inner product space. -/
 noncomputable def unitBallMobius (a z : E) : E :=
   @ite E (a = 0) (Classical.propDecidable (a = 0)) (-z)
     ((1 - inner ℂ a z)⁻¹ • (a - (inner ℂ a z / (‖a‖ ^ 2 : ℂ)) • a -
       (Real.sqrt (1 - ‖a‖ ^ 2) : ℂ) • (z - (inner ℂ a z / (‖a‖ ^ 2 : ℂ)) • a)))
+
 /-- Unfolding equation for `unitBallMobius`. -/
 theorem unitBallMobius_def (a z : E) :
     unitBallMobius a z =
       @ite E (a = 0) (Classical.propDecidable (a = 0)) (-z)
         ((1 - inner ℂ a z)⁻¹ • (a - (inner ℂ a z / (‖a‖ ^ 2 : ℂ)) • a -
           (Real.sqrt (1 - ‖a‖ ^ 2) : ℂ) • (z - (inner ℂ a z / (‖a‖ ^ 2 : ℂ)) • a))) := by rfl
+
 /-- Explicit formula for `unitBallMobius a z` when `a ≠ 0`. -/
 theorem unitBallMobius_of_ne_zero {a : E} (ha : a ≠ 0) (z : E) : unitBallMobius a z = (1 - inner ℂ a
     z)⁻¹ • (a - (inner ℂ a z / (‖a‖ ^ 2 : ℂ)) • a - (Real.sqrt (1 - ‖a‖ ^ 2) : ℂ) • (z - (inner ℂ a
     z / (‖a‖ ^ 2 : ℂ)) • a)) := by
   simp [unitBallMobius_def, ha]
+
 @[simp] theorem unitBallMobius_zero_left (z : E) : unitBallMobius (0 : E) z = -z := by
   simp [unitBallMobius_def]
+
 @[simp] theorem unitBallMobius_zero_right (a : E) : unitBallMobius a 0 = a := by
   by_cases ha : a = 0; · subst ha; simp
   · simp [unitBallMobius_of_ne_zero ha]
+
 @[simp] theorem unitBallMobius_self (a : E) : unitBallMobius a a = 0 := by
   by_cases ha : a = 0; · subst ha; simp
   · have hna : (‖a‖ ^ 2 : ℂ) ≠ 0 := by exact_mod_cast pow_ne_zero 2 (norm_ne_zero_iff.mpr ha)
     rw [unitBallMobius_of_ne_zero ha, inner_self_eq_norm_sq_to_K]; simp [div_self hna]
+
 private lemma orth_proj_decomp {a : E} (ha0 : a ≠ 0) (z : E) :
     let Pz := (inner ℂ a z / (‖a‖ ^ 2 : ℂ)) • a
     inner ℂ a (z - Pz) = 0 ∧ ‖z - Pz‖ ^ 2 = ‖z‖ ^ 2 - ‖inner ℂ a z‖ ^ 2 / ‖a‖ ^ 2 := by
@@ -237,6 +257,7 @@ private lemma orth_proj_decomp {a : E} (ha0 : a ≠ 0) (z : E) :
     dsimp only [Pz]; rw [norm_smul, norm_div, norm_pow, norm_real, Real.norm_of_nonneg (norm_nonneg
       a), mul_pow, div_pow]; field_simp
   exact ⟨horth, by linarith⟩
+
 /-- Fundamental Bergman–Möbius norm identity on `Metric.ball (0 : E) 1`. -/
 theorem one_sub_norm_unitBallMobius_sq {a z : E} (ha : a ∈ Metric.ball (0 : E) 1) (hz : z ∈
     Metric.ball (0 : E) 1) : 1 - ‖unitBallMobius a z‖ ^ 2 = (1 - ‖a‖ ^ 2) * (1 - ‖z‖ ^ 2) / ‖1 -
@@ -271,6 +292,7 @@ theorem one_sub_norm_unitBallMobius_sq {a z : E} (ha : a ∈ Metric.ball (0 : E)
   rw [norm_smul, norm_inv, mul_pow, inv_pow, hnum, eq_div_iff hdp.ne', sub_mul, one_mul, mul_assoc,
     mul_comm _ (‖1 - c‖ ^ 2), ← mul_assoc, inv_mul_cancel₀ hdp.ne', one_mul, hden_sq]
   ring
+
 /-- `unitBallMobius a` maps `Metric.ball (0 : E) 1` into itself for `a ∈ Metric.ball (0 : E) 1`. -/
 theorem mapsTo_unitBallMobius {a : E} (ha : a ∈ Metric.ball (0 : E) 1) : MapsTo (unitBallMobius a)
     (Metric.ball (0 : E) 1) (Metric.ball (0 : E) 1) := by
@@ -281,6 +303,7 @@ theorem mapsTo_unitBallMobius {a : E} (ha : a ∈ Metric.ball (0 : E) 1) : MapsT
   have hpos : 0 < 1 - ‖unitBallMobius a z‖ ^ 2 := by
     rw [one_sub_norm_unitBallMobius_sq ha hz]; positivity
   rw [mem_ball_zero_iff]; by_contra hge; push Not at hge; nlinarith
+
 /-- For `a, z ∈ Metric.ball (0 : E) 1`, `unitBallMobius a` is `C^n` over `ℂ` at `z`. -/
 theorem contDiffAt_unitBallMobius {a z : E} (ha : a ∈ Metric.ball (0 : E) 1) (hz : z ∈ Metric.ball
     (0 : E) 1) {n : WithTop ℕ∞} : ContDiffAt ℂ n (unitBallMobius a) z := by
@@ -296,10 +319,12 @@ theorem contDiffAt_unitBallMobius {a z : E} (ha : a ∈ Metric.ball (0 : E) 1) (
   have hP := (hL.div_const (‖a‖ ^ 2 : ℂ)).smul (contDiffAt_const (c := a))
   exact ((contDiffAt_const.sub hL).inv (ne_zero_inner ha hz)).smul ((contDiffAt_const.sub hP).sub
     (contDiffAt_const.smul (contDiffAt_id.sub hP)))
+
 /-- For `a ∈ Metric.ball (0 : E) 1`, `unitBallMobius a` is holomorphic on `Metric.ball 0 1`. -/
 theorem differentiableOn_unitBallMobius {a : E} (ha : a ∈ Metric.ball (0 : E) 1) : DifferentiableOn
     ℂ (unitBallMobius a) (Metric.ball (0 : E) 1) := fun _ hz ↦ ((contDiffAt_unitBallMobius ha hz (n
     := 1)).differentiableAt one_ne_zero).differentiableWithinAt
+
 /-- Involution law `unitBallMobius a (unitBallMobius a z) = z` for `a, z ∈ Metric.ball 0 1`. -/
 @[simp] theorem unitBallMobius_unitBallMobius {a z : E} (ha : a ∈ Metric.ball (0 : E) 1) (hz : z ∈
     Metric.ball (0 : E) 1) : unitBallMobius a (unitBallMobius a z) = z := by
@@ -343,12 +368,14 @@ theorem differentiableOn_unitBallMobius {a : E} (ha : a ∈ Metric.ball (0 : E) 
     smul_smul (s : ℂ), show (s : ℂ) * (-(s : ℂ) / (1 - c)) = -((s : ℂ) ^ 2 / (1 - c)) by ring,
     neg_smul, sub_neg_eq_add, ← smul_add, smul_smul, show Pz + Qz = z by simp [Qz],
     inv_mul_cancel₀ (div_ne_zero (pow_ne_zero 2 hs_ne) hden_ne), one_smul]
+
 /-- For every `a ∈ Metric.ball (0 : E) 1`, `unitBallMobius a` is a biholomorphic automorphism. -/
 theorem isBiholomorphicOn_unitBallMobius {a : E} (ha : a ∈ Metric.ball (0 : E) 1) :
     IsBiholomorphicOn (unitBallMobius a) (Metric.ball (0 : E) 1) (Metric.ball (0 : E) 1) :=
     IsBiholomorphicOn.of_inv (differentiableOn_unitBallMobius ha) (differentiableOn_unitBallMobius
     ha) (mapsTo_unitBallMobius ha) (mapsTo_unitBallMobius ha) (fun _ hz ↦
     unitBallMobius_unitBallMobius ha hz) (fun _ hz ↦ unitBallMobius_unitBallMobius ha hz)
+
 /-- Kähler–Bergman metric invariance under Rudin's Möbius automorphisms on `Metric.ball 0 1`. -/
 theorem leviForm_unitBallPotential_unitBallMobius {a z : E} (ha : a ∈ Metric.ball (0 : E) 1) (hz : z
     ∈ Metric.ball (0 : E) 1) (u v : E) : TauCeti.leviForm unitBallPotential (unitBallMobius a z)

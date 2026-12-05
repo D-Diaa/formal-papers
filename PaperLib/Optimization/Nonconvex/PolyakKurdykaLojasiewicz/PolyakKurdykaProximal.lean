@@ -59,9 +59,11 @@ section GlobalMinAndGD
 
 /-- The set of global minimizers of `f : H → ℝ`. -/
 def globalMinSet {H : Type*} (f : H → ℝ) : Set H := {x | IsMinOn f Set.univ x}
+
 /-- Defining equality for `globalMinSet`. -/
 theorem globalMinSet_def {H : Type*} (f : H → ℝ) :
     globalMinSet f = {x | IsMinOn f Set.univ x} := by rfl
+
 /-- Membership characterization for `globalMinSet`. -/
 @[simp, grind =] theorem mem_globalMinSet_iff {H : Type*} {f : H → ℝ} {x : H} :
     x ∈ globalMinSet f ↔ IsMinOn f Set.univ x := by rfl
@@ -72,15 +74,19 @@ variable {H : Type*} [Sub H] [SMul ℝ H]
 def gdIter (g : H → H) (η : ℝ) (x₀ : H) : ℕ → H
   | 0 => x₀
   | k + 1 => gdIter g η x₀ k - η • g (gdIter g η x₀ k)
+
 /-- Unapplied recursion characterization of `gdIter`. -/
 theorem gdIter_def (g : H → H) (η : ℝ) (x₀ : H) (k : ℕ) : gdIter g η x₀ k =
     match k with | 0 => x₀ | m + 1 => gdIter g η x₀ m - η • g (gdIter g η x₀ m) := by
   cases k <;> rfl
+
 /-- Initial iterate of constant-stepsize gradient descent. -/
 @[simp, grind =] theorem gdIter_zero (g : H → H) (η : ℝ) (x₀ : H) : gdIter g η x₀ 0 = x₀ := by rfl
+
 /-- One-step recursion of constant-stepsize gradient descent. -/
 @[simp, grind =] theorem gdIter_succ (g : H → H) (η : ℝ) (x₀ : H) (k : ℕ) :
     gdIter g η x₀ (k + 1) = gdIter g η x₀ k - η • g (gdIter g η x₀ k) := by rfl
+
 /-- Constant-stepsize gradient descent coincides with function iteration. -/
 theorem gdIter_eq_iterate (g : H → H) (η : ℝ) (x₀ : H) (k : ℕ) :
     gdIter g η x₀ k = (fun u ↦ u - η • g u)^[k] x₀ := by
@@ -98,10 +104,12 @@ variable {H : Type*} [NormedAddCommGroup H]
 `μ * (f x - fStar) ≤ (1 / 2) * ‖g x‖ ^ 2` for all `x : H`. -/
 def SatisfiesPolyakLojasiewicz (μ fStar : ℝ) (f : H → ℝ) (g : H → H) : Prop :=
   0 < μ ∧ ∀ x : H, fStar ≤ f x ∧ μ * (f x - fStar) ≤ (1 / 2 : ℝ) * ‖g x‖ ^ 2
+
 /-- Defining equality for `SatisfiesPolyakLojasiewicz`. -/
 theorem satisfiesPolyakLojasiewicz_def (μ fStar : ℝ) (f : H → ℝ) (g : H → H) :
     SatisfiesPolyakLojasiewicz μ fStar f g =
       (0 < μ ∧ ∀ x : H, fStar ≤ f x ∧ μ * (f x - fStar) ≤ (1 / 2 : ℝ) * ‖g x‖ ^ 2) := by rfl
+
 /-- Characterization of `SatisfiesPolyakLojasiewicz`. -/
 theorem satisfiesPolyakLojasiewicz_iff {μ fStar : ℝ} {f : H → ℝ} {g : H → H} :
     SatisfiesPolyakLojasiewicz μ fStar f g ↔
@@ -111,20 +119,25 @@ section PLAPI
 variable {μ μ' fStar : ℝ} {f : H → ℝ} {g : H → H}
 /-- Positivity of the PL constant. -/
 theorem SatisfiesPolyakLojasiewicz.pos (h : SatisfiesPolyakLojasiewicz μ fStar f g) : 0 < μ := h.1
+
 /-- Global lower bound implied by PL. -/
 theorem SatisfiesPolyakLojasiewicz.le_apply (h : SatisfiesPolyakLojasiewicz μ fStar f g) (x : H) :
     fStar ≤ f x := (h.2 x).1
+
 /-- Nonnegativity of the suboptimality gap under PL. -/
 theorem SatisfiesPolyakLojasiewicz.sub_nonneg (h : SatisfiesPolyakLojasiewicz μ fStar f g) (x : H) :
     0 ≤ f x - fStar := _root_.sub_nonneg.mpr (h.le_apply x)
+
 /-- Gradient domination inequality under PL. -/
 theorem SatisfiesPolyakLojasiewicz.mul_sub_le (h : SatisfiesPolyakLojasiewicz μ fStar f g) (x : H) :
     μ * (f x - fStar) ≤ (1 / 2 : ℝ) * ‖g x‖ ^ 2 := (h.2 x).2
+
 /-- Monotonicity of `SatisfiesPolyakLojasiewicz` in the constant `0 < μ' ≤ μ`. -/
 theorem SatisfiesPolyakLojasiewicz.mono (h : SatisfiesPolyakLojasiewicz μ fStar f g)
     (hμ' : 0 < μ') (hle : μ' ≤ μ) : SatisfiesPolyakLojasiewicz μ' fStar f g :=
   ⟨hμ', fun x ↦ ⟨h.le_apply x,
     (mul_le_mul_of_nonneg_right hle (h.sub_nonneg x)).trans (h.mul_sub_le x)⟩⟩
+
 /-- Equivalence between `SatisfiesPolyakLojasiewicz` and `TauCeti.IsPolyakLojasiewicz`. -/
 theorem satisfiesPolyakLojasiewicz_iff_tauCeti :
     SatisfiesPolyakLojasiewicz μ fStar f g ↔ TauCeti.IsPolyakLojasiewicz μ fStar f g := by
@@ -136,17 +149,21 @@ end PLAPI
 `μ * Metric.infDist x (globalMinSet f) ≤ ‖g x‖` for all `x`. -/
 def SatisfiesErrorBound (μ : ℝ) (f : H → ℝ) (g : H → H) : Prop :=
   0 < μ ∧ (globalMinSet f).Nonempty ∧ ∀ x : H, μ * Metric.infDist x (globalMinSet f) ≤ ‖g x‖
+
 /-- Defining equality for `SatisfiesErrorBound`. -/
 theorem satisfiesErrorBound_def (μ : ℝ) (f : H → ℝ) (g : H → H) :
     SatisfiesErrorBound μ f g = (0 < μ ∧ (globalMinSet f).Nonempty ∧
       ∀ x : H, μ * Metric.infDist x (globalMinSet f) ≤ ‖g x‖) := by rfl
+
 /-- Characterization of `SatisfiesErrorBound`. -/
 theorem satisfiesErrorBound_iff {μ : ℝ} {f : H → ℝ} {g : H → H} :
     SatisfiesErrorBound μ f g ↔ 0 < μ ∧ (globalMinSet f).Nonempty ∧
       ∀ x : H, μ * Metric.infDist x (globalMinSet f) ≤ ‖g x‖ := by rfl
+
 /-- Positivity of the EB constant. -/
 theorem SatisfiesErrorBound.pos {μ : ℝ} {f : H → ℝ} {g : H → H}
     (h : SatisfiesErrorBound μ f g) : 0 < μ := h.1
+
 /-- Nonemptiness of `globalMinSet f` implied by EB. -/
 theorem SatisfiesErrorBound.nonempty_globalMinSet {μ : ℝ} {f : H → ℝ} {g : H → H}
     (h : SatisfiesErrorBound μ f g) : (globalMinSet f).Nonempty := h.2.1
@@ -156,17 +173,21 @@ theorem SatisfiesErrorBound.nonempty_globalMinSet {μ : ℝ} {f : H → ℝ} {g 
 def SatisfiesQuadraticGrowth (μ fStar : ℝ) (f : H → ℝ) : Prop :=
   0 < μ ∧ (globalMinSet f).Nonempty ∧
     ∀ x : H, fStar ≤ f x ∧ μ / 2 * Metric.infDist x (globalMinSet f) ^ 2 ≤ f x - fStar
+
 /-- Defining equality for `SatisfiesQuadraticGrowth`. -/
 theorem satisfiesQuadraticGrowth_def (μ fStar : ℝ) (f : H → ℝ) :
     SatisfiesQuadraticGrowth μ fStar f = (0 < μ ∧ (globalMinSet f).Nonempty ∧ ∀ x : H,
       fStar ≤ f x ∧ μ / 2 * Metric.infDist x (globalMinSet f) ^ 2 ≤ f x - fStar) := by rfl
+
 /-- Characterization of `SatisfiesQuadraticGrowth`. -/
 theorem satisfiesQuadraticGrowth_iff {μ fStar : ℝ} {f : H → ℝ} :
     SatisfiesQuadraticGrowth μ fStar f ↔ 0 < μ ∧ (globalMinSet f).Nonempty ∧ ∀ x : H,
       fStar ≤ f x ∧ μ / 2 * Metric.infDist x (globalMinSet f) ^ 2 ≤ f x - fStar := by rfl
+
 /-- Positivity of the QG constant. -/
 theorem SatisfiesQuadraticGrowth.pos {μ fStar : ℝ} {f : H → ℝ}
     (h : SatisfiesQuadraticGrowth μ fStar f) : 0 < μ := h.1
+
 /-- Nonemptiness of `globalMinSet f` implied by QG. -/
 theorem SatisfiesQuadraticGrowth.nonempty_globalMinSet {μ fStar : ℝ} {f : H → ℝ}
     (h : SatisfiesQuadraticGrowth μ fStar f) : (globalMinSet f).Nonempty := h.2.1
@@ -184,18 +205,21 @@ def SatisfiesEssentialStrongConvexity (μ : ℝ) (f : H → ℝ) (g : H → H) :
     ‖x - x_p‖ = Metric.infDist x (globalMinSet f) →
     ‖y - x_p‖ = Metric.infDist y (globalMinSet f) →
     f x + ⟪g x, y - x⟫ + μ / 2 * ‖y - x‖ ^ 2 ≤ f y
+
 /-- Defining equality for `SatisfiesEssentialStrongConvexity`. -/
 theorem satisfiesEssentialStrongConvexity_def (μ : ℝ) (f : H → ℝ) (g : H → H) :
     SatisfiesEssentialStrongConvexity μ f g = (0 < μ ∧ ∀ x y x_p : H, x_p ∈ globalMinSet f →
       ‖x - x_p‖ = Metric.infDist x (globalMinSet f) →
       ‖y - x_p‖ = Metric.infDist y (globalMinSet f) →
       f x + ⟪g x, y - x⟫ + μ / 2 * ‖y - x‖ ^ 2 ≤ f y) := by rfl
+
 /-- Characterization of `SatisfiesEssentialStrongConvexity`. -/
 theorem satisfiesEssentialStrongConvexity_iff {μ : ℝ} {f : H → ℝ} {g : H → H} :
     SatisfiesEssentialStrongConvexity μ f g ↔ 0 < μ ∧ ∀ x y x_p : H, x_p ∈ globalMinSet f →
       ‖x - x_p‖ = Metric.infDist x (globalMinSet f) →
       ‖y - x_p‖ = Metric.infDist y (globalMinSet f) →
       f x + ⟪g x, y - x⟫ + μ / 2 * ‖y - x‖ ^ 2 ≤ f y := by rfl
+
 /-- Positivity of the ESC constant. -/
 theorem SatisfiesEssentialStrongConvexity.pos {μ : ℝ} {f : H → ℝ} {g : H → H}
     (h : SatisfiesEssentialStrongConvexity μ f g) : 0 < μ := h.1
@@ -206,16 +230,19 @@ def SatisfiesWeakStrongConvexity (μ : ℝ) (f : H → ℝ) (g : H → H) : Prop
   0 < μ ∧ ∀ x x_p : H, x_p ∈ globalMinSet f →
     ‖x - x_p‖ = Metric.infDist x (globalMinSet f) →
     f x + ⟪g x, x_p - x⟫ + μ / 2 * ‖x_p - x‖ ^ 2 ≤ f x_p
+
 /-- Defining equality for `SatisfiesWeakStrongConvexity`. -/
 theorem satisfiesWeakStrongConvexity_def (μ : ℝ) (f : H → ℝ) (g : H → H) :
     SatisfiesWeakStrongConvexity μ f g = (0 < μ ∧ ∀ x x_p : H, x_p ∈ globalMinSet f →
       ‖x - x_p‖ = Metric.infDist x (globalMinSet f) →
       f x + ⟪g x, x_p - x⟫ + μ / 2 * ‖x_p - x‖ ^ 2 ≤ f x_p) := by rfl
+
 /-- Characterization of `SatisfiesWeakStrongConvexity`. -/
 theorem satisfiesWeakStrongConvexity_iff {μ : ℝ} {f : H → ℝ} {g : H → H} :
     SatisfiesWeakStrongConvexity μ f g ↔ 0 < μ ∧ ∀ x x_p : H, x_p ∈ globalMinSet f →
       ‖x - x_p‖ = Metric.infDist x (globalMinSet f) →
       f x + ⟪g x, x_p - x⟫ + μ / 2 * ‖x_p - x‖ ^ 2 ≤ f x_p := by rfl
+
 /-- Positivity of the WSC constant. -/
 theorem SatisfiesWeakStrongConvexity.pos {μ : ℝ} {f : H → ℝ} {g : H → H}
     (h : SatisfiesWeakStrongConvexity μ f g) : 0 < μ := h.1
@@ -225,16 +252,19 @@ projection `x_p` of `x` onto `globalMinSet f`. -/
 def SatisfiesRestrictedSecant (μ : ℝ) (f : H → ℝ) (g : H → H) : Prop :=
   0 < μ ∧ ∀ x x_p : H, x_p ∈ globalMinSet f →
     ‖x - x_p‖ = Metric.infDist x (globalMinSet f) → μ * ‖x - x_p‖ ^ 2 ≤ ⟪g x, x - x_p⟫
+
 /-- Defining equality for `SatisfiesRestrictedSecant`. -/
 theorem satisfiesRestrictedSecant_def (μ : ℝ) (f : H → ℝ) (g : H → H) :
     SatisfiesRestrictedSecant μ f g = (0 < μ ∧ ∀ x x_p : H, x_p ∈ globalMinSet f →
       ‖x - x_p‖ = Metric.infDist x (globalMinSet f) → μ * ‖x - x_p‖ ^ 2 ≤ ⟪g x, x - x_p⟫) := by
   rfl
+
 /-- Characterization of `SatisfiesRestrictedSecant`. -/
 theorem satisfiesRestrictedSecant_iff {μ : ℝ} {f : H → ℝ} {g : H → H} :
     SatisfiesRestrictedSecant μ f g ↔ 0 < μ ∧ ∀ x x_p : H, x_p ∈ globalMinSet f →
       ‖x - x_p‖ = Metric.infDist x (globalMinSet f) → μ * ‖x - x_p‖ ^ 2 ≤ ⟪g x, x - x_p⟫ := by
   rfl
+
 /-- Positivity of the RSI constant. -/
 theorem SatisfiesRestrictedSecant.pos {μ : ℝ} {f : H → ℝ} {g : H → H}
     (h : SatisfiesRestrictedSecant μ f g) : 0 < μ := h.1
@@ -609,10 +639,12 @@ Here `w k ≥ 0` models the gradient norm `‖g (x k)‖` or subdifferential dis
 def IsKLDesingularizedAt (f : H → ℝ) (w : ℕ → ℝ) (x : ℕ → H) (fStar c θ : ℝ) : Prop :=
   0 < c ∧ 0 ≤ θ ∧ θ < 1 ∧
     ∀ k : ℕ, fStar ≤ f (x k) ∧ (fStar < f (x k) → (f (x k) - fStar) ^ θ ≤ c * w k)
+
 /-- Defining equality for `IsKLDesingularizedAt`. -/
 theorem isKLDesingularizedAt_def (f : H → ℝ) (w : ℕ → ℝ) (x : ℕ → H) (fStar c θ : ℝ) :
     IsKLDesingularizedAt f w x fStar c θ = (0 < c ∧ 0 ≤ θ ∧ θ < 1 ∧
       ∀ k : ℕ, fStar ≤ f (x k) ∧ (fStar < f (x k) → (f (x k) - fStar) ^ θ ≤ c * w k)) := by rfl
+
 /-- Characterization of `IsKLDesingularizedAt`. -/
 theorem isKLDesingularizedAt_iff {f : H → ℝ} {w : ℕ → ℝ} {x : ℕ → H}
     {fStar c θ : ℝ} : IsKLDesingularizedAt f w x fStar c θ ↔ 0 < c ∧ 0 ≤ θ ∧ θ < 1 ∧
@@ -622,15 +654,19 @@ section KLAPI
 variable {f : H → ℝ} {w : ℕ → ℝ} {x : ℕ → H} {fStar c θ : ℝ}
 /-- Positivity of the KL constant. -/
 theorem IsKLDesingularizedAt.c_pos (h : IsKLDesingularizedAt f w x fStar c θ) : 0 < c := h.1
+
 /-- Nonnegativity of the KL exponent. -/
 theorem IsKLDesingularizedAt.theta_nonneg (h : IsKLDesingularizedAt f w x fStar c θ) : 0 ≤ θ :=
   h.2.1
+
 /-- Upper bound `θ < 1` on the KL exponent. -/
 theorem IsKLDesingularizedAt.theta_lt_one (h : IsKLDesingularizedAt f w x fStar c θ) : θ < 1 :=
   h.2.2.1
+
 /-- Lower bound `fStar ≤ f (x k)` along the sequence. -/
 theorem IsKLDesingularizedAt.le_apply (h : IsKLDesingularizedAt f w x fStar c θ) (k : ℕ) :
     fStar ≤ f (x k) := (h.2.2.2 k).1
+
 /-- KL inequality at any iterate with strictly positive suboptimality. -/
 theorem IsKLDesingularizedAt.rpow_le (h : IsKLDesingularizedAt f w x fStar c θ) {k : ℕ}
     (hk : fStar < f (x k)) : (f (x k) - fStar) ^ θ ≤ c * w k := (h.2.2.2 k).2 hk
@@ -642,10 +678,12 @@ variable [NormedAddCommGroup H]
 `0 < a` and `f (x (k + 1)) + a * ‖x (k + 1) - x k‖ ^ 2 ≤ f (x k)` for all `k`. -/
 def HasSufficientDecrease (f : H → ℝ) (x : ℕ → H) (a : ℝ) : Prop :=
   0 < a ∧ ∀ k : ℕ, f (x (k + 1)) + a * ‖x (k + 1) - x k‖ ^ 2 ≤ f (x k)
+
 /-- Defining equality for `HasSufficientDecrease`. -/
 theorem hasSufficientDecrease_def (f : H → ℝ) (x : ℕ → H) (a : ℝ) :
     HasSufficientDecrease f x a =
       (0 < a ∧ ∀ k : ℕ, f (x (k + 1)) + a * ‖x (k + 1) - x k‖ ^ 2 ≤ f (x k)) := by rfl
+
 /-- Characterization of `HasSufficientDecrease`. -/
 theorem hasSufficientDecrease_iff {f : H → ℝ} {x : ℕ → H} {a : ℝ} :
     HasSufficientDecrease f x a ↔
@@ -655,9 +693,11 @@ section DecAPI
 variable {f : H → ℝ} {x : ℕ → H} {a : ℝ}
 /-- Positivity of the sufficient decrease constant. -/
 theorem HasSufficientDecrease.a_pos (h : HasSufficientDecrease f x a) : 0 < a := h.1
+
 /-- Sufficient decrease step bound. -/
 theorem HasSufficientDecrease.step (h : HasSufficientDecrease f x a) (k : ℕ) :
     f (x (k + 1)) + a * ‖x (k + 1) - x k‖ ^ 2 ≤ f (x k) := h.2 k
+
 /-- Monotone decrease of objective values under `HasSufficientDecrease`. -/
 theorem HasSufficientDecrease.antitone (h : HasSufficientDecrease f x a) :
     Antitone (fun k : ℕ ↦ f (x k)) :=
@@ -669,10 +709,12 @@ end DecAPI
 `0 < b` and `0 ≤ w (k + 1) ≤ b * ‖x (k + 1) - x k‖` for all `k`. -/
 def HasRelativeError (w : ℕ → ℝ) (x : ℕ → H) (b : ℝ) : Prop :=
   0 < b ∧ ∀ k : ℕ, 0 ≤ w (k + 1) ∧ w (k + 1) ≤ b * ‖x (k + 1) - x k‖
+
 /-- Defining equality for `HasRelativeError`. -/
 theorem hasRelativeError_def (w : ℕ → ℝ) (x : ℕ → H) (b : ℝ) :
     HasRelativeError w x b =
       (0 < b ∧ ∀ k : ℕ, 0 ≤ w (k + 1) ∧ w (k + 1) ≤ b * ‖x (k + 1) - x k‖) := by rfl
+
 /-- Characterization of `HasRelativeError`. -/
 theorem hasRelativeError_iff {w : ℕ → ℝ} {x : ℕ → H} {b : ℝ} :
     HasRelativeError w x b ↔
@@ -682,8 +724,10 @@ section ErrAPI
 variable {w : ℕ → ℝ} {x : ℕ → H} {b : ℝ}
 /-- Positivity of the relative error constant. -/
 theorem HasRelativeError.b_pos (h : HasRelativeError w x b) : 0 < b := h.1
+
 /-- Nonnegativity of `w (k + 1)` under `HasRelativeError`. -/
 theorem HasRelativeError.nonneg (h : HasRelativeError w x b) (k : ℕ) : 0 ≤ w (k + 1) := (h.2 k).1
+
 /-- Relative error bound `w (k + 1) ≤ b * ‖x (k + 1) - x k‖`. -/
 theorem HasRelativeError.bound (h : HasRelativeError w x b) (k : ℕ) :
     w (k + 1) ≤ b * ‖x (k + 1) - x k‖ := (h.2 k).2

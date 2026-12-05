@@ -69,6 +69,7 @@ private theorem exists_normalCore_openSubgroup [IsTopologicalGroup H] {U : OpenS
     exact ⟨fun ⟨z, hz, hzu⟩ ↦ Subtype.ext hzu ▸ hz, fun hu ↦ ⟨u, hu, rfl⟩⟩
   exact ⟨P, fun x ⟨y, hy, hyx⟩ ↦ hyx ▸ Subgroup.mem_subgroupOf.mp (Subgroup.normalCore_le _ hy),
     fun x ⟨y, _, hyx⟩ ↦ hyx ▸ y.2, hPM ▸ Subgroup.normalCore_normal _⟩
+
 /-- Taking `U`-invariants `M ↦ M^U` preserves surjections of smooth `A`-linear `H`-representations
 whenever `U` has `R`-invertible pro-order (`U.IsProOrderInvertible R`). -/
 theorem surjective_invariants_of_surjective_of_isProOrderInvertible [IsTopologicalGroup H]
@@ -126,12 +127,14 @@ end ProOrderInvariants
     IntertwiningMap (ρ i) (directSum ρ) where
   toLinearMap := DirectSum.lof k ι V i
   isIntertwining' _ := LinearMap.ext fun _ ↦ by simp [directSum_apply]
+
 /-- Evaluation of `Representation.directSumLof` on `v : V i`. -/
 @[simp, grind =]
 theorem coe_directSumLof_apply {k G ι : Type*} [Semiring k] [Monoid G] [DecidableEq ι]
     {V : ι → Type*} [∀ j, AddCommMonoid (V j)] [∀ j, Module k (V j)]
     (ρ : ∀ j, Representation k G (V j)) (i : ι) (v : V i) :
     directSumLof ρ i v = DirectSum.lof k ι V i v := rfl
+
 @[simp]
 theorem toLinearMap_directSumLof {k G ι : Type*} [Semiring k] [Monoid G] [DecidableEq ι]
     {V : ι → Type*} [∀ j, AddCommMonoid (V j)] [∀ j, Module k (V j)]
@@ -148,6 +151,7 @@ theorem epi_iff_surjective {M N : Rep.Smooth.{u, v, w} A G} (f : M ⟶ N) :
   have := P.preservesEpimorphisms_ι_of_isNormalMonoCategory
   exact ⟨fun _ ↦ (Rep.epi_iff_surjective f.hom).mp (inferInstanceAs (Epi (P.ι.map f))),
     fun hf ↦ P.ι.epi_of_epi_map ((Rep.epi_iff_surjective f.hom).mpr hf)⟩
+
 /-- Monomorphisms in `Rep.Smooth A G` coincide with injective intertwining maps. -/
 theorem mono_iff_injective {M N : Rep.Smooth.{u, v, w} A G} (f : M ⟶ N) :
     Mono f ↔ Function.Injective f.hom.hom := by
@@ -167,12 +171,14 @@ bundled as an object of `Rep.Smooth A H`. -/
   ⟨Rep.of (Representation.compactSmoothInd U.toSubgroup
       (Representation.trivial A U.toSubgroup V)),
     Representation.isSmooth_compactSmoothInd _ _⟩
+
 /-- Unfolding definition of `Rep.Smooth.compactSmoothIndOpenTrivialObj`. -/
 theorem compactSmoothIndOpenTrivialObj_def (U : OpenSubgroup H) (V : Type w)
     [AddCommGroup V] [Module A V] :
     (compactSmoothIndOpenTrivialObj (A := A) U V).obj =
       Rep.of (Representation.compactSmoothInd U.toSubgroup
         (Representation.trivial A U.toSubgroup V)) := rfl
+
 /-- Intertwining maps from `trivial A G V` into a `G`-representation `ρ` identify `A`-linearly
 with `A`-linear maps from `V` into the `G`-invariants `invariants ρ`. -/
 @[expose] noncomputable def trivialIntertwiningEquivInvariants {G : Type*} [Group G]
@@ -192,6 +198,7 @@ with `A`-linear maps from `V` into the `G`-invariants `invariants ρ`. -/
         simpa using ((Representation.mem_invariants ρ (l v : M)).mp (l v).2 g).symm }
   left_inv _ := Representation.IntertwiningMap.ext (LinearMap.ext fun _ ↦ rfl)
   right_inv _ := LinearMap.ext fun _ ↦ Subtype.ext rfl
+
 @[simp, grind =]
 theorem coe_trivialIntertwiningEquivInvariants_apply {G : Type*} [Group G]
     (V : Type*) [AddCommGroup V] [Module A V] {M : Type*} [AddCommGroup M] [Module A M]
@@ -199,12 +206,14 @@ theorem coe_trivialIntertwiningEquivInvariants_apply {G : Type*} [Group G]
     (f : Representation.IntertwiningMap (Representation.trivial A G V) ρ) (v : V) :
     ((trivialIntertwiningEquivInvariants V ρ f v : ρ.invariants) : M) = f v := by
   simp [trivialIntertwiningEquivInvariants]
+
 @[simp, grind =]
 theorem coe_trivialIntertwiningEquivInvariants_symm_apply {G : Type*} [Group G]
     (V : Type*) [AddCommGroup V] [Module A V] {M : Type*} [AddCommGroup M] [Module A M]
     (ρ : Representation A G M) (l : V →ₗ[A] ρ.invariants) (v : V) :
     (trivialIntertwiningEquivInvariants V ρ).symm l v = (l v : M) := by
   simp [trivialIntertwiningEquivInvariants]
+
 /-- Whenever `U ≤ H` is an open subgroup of `R`-invertible pro-order and `V` is a projective
 `A`-module, `compactSmoothIndOpenTrivialObj U V` is projective in `Rep.Smooth A H`. -/
 theorem projective_compactSmoothInd_openSubgroup_trivial {U : OpenSubgroup H}
@@ -235,6 +244,7 @@ theorem projective_compactSmoothInd_openSubgroup_trivial {U : OpenSubgroup H}
     simp [eX, eE, πInv, Representation.compactSmoothIndFrobeniusEquiv_apply,
       Representation.IntertwiningMap.comp_apply]).trans
     (congrArg Subtype.val (LinearMap.congr_fun hlLift v))
+
 /-- Specialization: `c-Ind_U^H (trivial A U A)` is projective in `Rep.Smooth A H` whenever `U`
 has `R`-invertible pro-order. -/
 theorem projective_compactSmoothInd_openSubgroup_trivial_self {U : OpenSubgroup H}
@@ -252,6 +262,7 @@ variable {A : Type u} {G : Type v} [CommRing A] [Group G] [TopologicalSpace G]
   Cofan.mk ⟨Rep.of (Representation.directSum fun i ↦ (X i).obj.ρ),
       Representation.isSmooth_directSum_iff.mpr fun i ↦ (X i).property⟩
     fun i ↦ ObjectProperty.homMk (Rep.ofHom (Representation.directSumLof (fun j ↦ (X j).obj.ρ) i))
+
 /-- `directSumCofan X` is a colimit cocone in `Rep.Smooth A G`. -/
 noncomputable def directSumCofanIsColimit {ι : Type w'} [DecidableEq ι]
     (X : ι → Rep.Smooth.{u, v, max w w'} A G) : IsColimit (directSumCofan X) :=
@@ -272,6 +283,7 @@ noncomputable def directSumCofanIsColimit {ι : Type w'} [DecidableEq ι]
         simp only [LinearMap.comp_apply, DirectSum.toModule_lof]
         exact congrArg (fun f : X i ⟶ s.pt ↦ f.hom.hom v) (hm i)
       exact congrArg (fun φ : (⨁ j, (X j).obj.V) →ₗ[A] s.pt.obj.V ↦ φ x) hlin)
+
 /-- Smooth representations in `Rep.{w} A G` are closed under `w`-small coproducts, giving
 `HasColimitsOfShape (Discrete ι) (Rep.Smooth.{u, v, w} A G)` for all `ι : Type w`. -/
 instance instIsClosedUnderCoproductsIsSmooth (ι : Type w) :
@@ -311,6 +323,7 @@ instance instIsClosedUnderCoproductsIsSmooth (ι : Type w) :
         uniq s m hm := hc.uniq (Cofan.mk s.pt fun j ↦ s.ι.app ⟨j⟩) m fun ⟨j⟩ ↦ hm ⟨j⟩ }
     exact ObjectProperty.prop_of_iso (P := fun M : Rep.{w} A G ↦ M.ρ.IsSmooth)
       (colimit.isoColimitCocone ⟨cc, hcc⟩).symm cS.pt.property
+
 /-- If every `X i` is projective in `Rep.Smooth A G`, then the explicit direct sum
 `(directSumCofan X).pt` is projective in `Rep.Smooth A G`. -/
 theorem projective_directSumCofan_pt {ι : Type w'} [DecidableEq ι]
@@ -368,6 +381,7 @@ theorem exists_leftInvariant_openSubgroup_compactSmoothInd_bot
     · have := hstep (n * x) hnx n⁻¹ (N.inv_mem hn)
       rw [inv_mul_cancel_left, hx] at this; exact False.elim (hnx this.symm)
   · exact hstep x hx n hn
+
 omit [NonarchimedeanGroup H] in
 private theorem sum_quotient_out_fiber_openSubgroup {U M N : OpenSubgroup H} (hMN : M ≤ N)
     [Fintype (U.toSubgroup ⧸ M.toSubgroup.subgroupOf U.toSubgroup)]
@@ -425,6 +439,7 @@ private theorem sum_quotient_out_fiber_openSubgroup {U M N : OpenSubgroup H} (hM
       _ = ((Finset.univ : Finset (U.toSubgroup ⧸ MU)).filter (fun q ↦ π q = i)).card • f i.out :=
           Finset.sum_const (f i.out)
       _ = Fintype.card K • f i.out := by rw [← Fintype.card_subtype, hfib_card i]
+
 /-- Canonical `H`-equivariant inclusion `c-Ind_U^H (trivial A U V) → c-Ind_⊥^H (trivial A ⊥ V)`
 for a compact open subgroup `U ≤ H` (identity on underlying functions `H → V`). -/
 @[expose] def openTrivialToBot {U : OpenSubgroup H} (hUc : IsCompact (U : Set H)) :
@@ -440,6 +455,7 @@ for a compact open subgroup `U ≤ H` (identity on underlying functions `H → V
               Set.mem_mul.mpr ⟨1, Subgroup.mem_bot.mpr rfl, x, hsupp hx, one_mul x⟩⟩⟩
       map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
   isIntertwining' := fun _ ↦ LinearMap.ext fun _ ↦ rfl
+
 @[simp, grind =]
 theorem coe_openTrivialToBot_apply {U : OpenSubgroup H} (hUc : IsCompact (U : Set H))
     (f : compactSmoothIndSubmodule U.toSubgroup (trivial A U.toSubgroup V)) (x : H) :
@@ -460,6 +476,7 @@ private noncomputable def leftAvgAt {U : OpenSubgroup H} (hU : U.IsProOrderInver
   let hunit : IsUnit ((NU.index : ℕ) : R) := hU.isUnit_index N hNU
   algebraMap R A ((hunit.unit⁻¹ : Rˣ) : R) •
     ∑ q : U.toSubgroup ⧸ NU, (φ : H → V) ((q.out : H)⁻¹ * x)
+
 private theorem leftAvgAt_sum_eq_of_section {U N : OpenSubgroup H} (hU : IsCompact (U : Set H))
     (φ : compactSmoothIndSubmodule (⊥ : Subgroup H) (trivial A (⊥ : Subgroup H) V))
     (hφN : ∀ n ∈ N, ∀ x : H, (φ : H → V) (n * x) = (φ : H → V) x)
@@ -483,6 +500,7 @@ private theorem leftAvgAt_sum_eq_of_section {U N : OpenSubgroup H} (hU : IsCompa
     change ((e q).out : U.toSubgroup)⁻¹ * uRep q ∈ NU
     rw [← QuotientGroup.eq, QuotientGroup.out_eq', huRep q]
   exact (hφN _ hmemN _).symm.trans (congrArg (φ : H → V) (by group))
+
 private theorem leftAvgAt_eq_of_le {U : OpenSubgroup H} (hU : U.IsProOrderInvertible R)
     (φ : compactSmoothIndSubmodule (⊥ : Subgroup H) (trivial A (⊥ : Subgroup H) V))
     {M N : OpenSubgroup H} (hMN : M ≤ N) (hNU : N ≤ U)
@@ -515,6 +533,7 @@ private theorem leftAvgAt_eq_of_le {U : OpenSubgroup H} (hU : U.IsProOrderInvert
   calc (((huM.unit⁻¹ : Rˣ) : R) * (d : R)) * (NU.index : R)
       = ((huM.unit⁻¹ : Rˣ) : R) * ((NU.index : R) * (d : R)) := by ring
     _ = ((huN.unit⁻¹ : Rˣ) : R) * (NU.index : R) := by rw [← hidxR, h2, h3]
+
 private theorem leftAvgAt_eq {U : OpenSubgroup H} (hU : U.IsProOrderInvertible R)
     (φ : compactSmoothIndSubmodule (⊥ : Subgroup H) (trivial A (⊥ : Subgroup H) V))
     {N₁ N₂ : OpenSubgroup H} (hN₁U : N₁ ≤ U) (hN₂U : N₂ ≤ U)
@@ -526,11 +545,13 @@ private theorem leftAvgAt_eq {U : OpenSubgroup H} (hU : U.IsProOrderInvertible R
   obtain ⟨M, hM_le, _, hMnorm⟩ := exists_normalCore_openSubgroup hU.isCompact (N₁ ⊓ N₂)
   exact (leftAvgAt_eq_of_le hU φ (le_trans hM_le inf_le_left) hN₁U hMnorm hN₁norm hφ₁ x).symm.trans
     (leftAvgAt_eq_of_le hU φ (le_trans hM_le inf_le_right) hN₂U hMnorm hN₂norm hφ₂ x)
+
 private noncomputable def leftAvgChoose (U : OpenSubgroup H) (hU : IsCompact (U : Set H))
     (φ : compactSmoothIndSubmodule (⊥ : Subgroup H) (trivial A (⊥ : Subgroup H) V)) :
     OpenSubgroup H :=
   (exists_normalCore_openSubgroup hU
     (exists_leftInvariant_openSubgroup_compactSmoothInd_bot φ).choose).choose
+
 private theorem leftAvgChoose_spec (U : OpenSubgroup H) (hU : IsCompact (U : Set H))
     (φ : compactSmoothIndSubmodule (⊥ : Subgroup H) (trivial A (⊥ : Subgroup H) V)) :
     leftAvgChoose U hU φ ≤ U ∧
@@ -540,6 +561,7 @@ private theorem leftAvgChoose_spec (U : OpenSubgroup H) (hU : IsCompact (U : Set
     (exists_leftInvariant_openSubgroup_compactSmoothInd_bot φ).choose).choose_spec
   ⟨h.2.1, h.2.2, fun n hn y ↦
     (exists_leftInvariant_openSubgroup_compactSmoothInd_bot φ).choose_spec n (h.1 hn) y⟩
+
 /-- Normalized left-averaging projection from `c-Ind_⊥^H (trivial A ⊥ V)` onto
 `c-Ind_U^H (trivial A U V)` for a pro-order-invertible compact open subgroup `U ≤ H`. -/
 noncomputable def leftAvgToOpenTrivial {U : OpenSubgroup H} (hU : U.IsProOrderInvertible R) :
@@ -629,6 +651,7 @@ noncomputable def leftAvgToOpenTrivial {U : OpenSubgroup H} (hU : U.IsProOrderIn
         dsimp only [leftAvgAt]; congr 1; refine Finset.sum_congr rfl fun q _ ↦ ?_
         change (φ : H → V) (((q.out : H)⁻¹ * x) * g) = (φ : H → V) ((q.out : H)⁻¹ * (x * g))
         rw [mul_assoc] }
+
 /-- Evaluation of `leftAvgToOpenTrivial` using any open normal subgroup `N` of `U` left-fixing
 `φ`. -/
 theorem coe_leftAvgToOpenTrivial_apply {U : OpenSubgroup H} (hU : U.IsProOrderInvertible R)
@@ -645,12 +668,14 @@ theorem coe_leftAvgToOpenTrivial_apply {U : OpenSubgroup H} (hU : U.IsProOrderIn
         ∑ q : U.toSubgroup ⧸ NU, (φ : H → V) ((q.out : H)⁻¹ * x) :=
   let h := leftAvgChoose_spec U hU.isCompact φ
   leftAvgAt_eq hU φ h.1 hNU h.2.1 hNnorm h.2.2 hφN x
+
 /-- Left-averaging endomorphism `e_U = openTrivialToBot ∘ leftAvgToOpenTrivial` on
 `c-Ind_⊥^H (trivial A ⊥ V)`. -/
 noncomputable def leftAvgEnd {U : OpenSubgroup H} (hU : U.IsProOrderInvertible R) :
     IntertwiningMap (compactSmoothInd (⊥ : Subgroup H) (trivial A (⊥ : Subgroup H) V))
       (compactSmoothInd (⊥ : Subgroup H) (trivial A (⊥ : Subgroup H) V)) :=
   (openTrivialToBot hU.isCompact).comp (leftAvgToOpenTrivial hU)
+
 /-- If `φ` is already left-invariant under `U`, then `leftAvgEnd hU φ = φ`. -/
 theorem leftAvgEnd_eq_self_of_leftInv {U : OpenSubgroup H} (hU : U.IsProOrderInvertible R)
     (φ : compactSmoothIndSubmodule (⊥ : Subgroup H) (trivial A (⊥ : Subgroup H) V))
@@ -681,6 +706,7 @@ theorem leftAvgEnd_eq_self_of_leftInv {U : OpenSubgroup H} (hU : U.IsProOrderInv
     have hidxR : (UU.index : R) = 1 := by rw [hidx, Nat.cast_one]
     exact (mul_one ((hu.unit⁻¹ : Rˣ) : R)).symm.trans ((congrArg _ hidxR.symm).trans hmul)
   rw [hcard, one_smul, hunit1, map_one, one_smul]
+
 /-- `leftAvgToOpenTrivial hU` is a left inverse to `openTrivialToBot hU.isCompact`. -/
 theorem leftAvgToOpenTrivial_comp_openTrivialToBot {U : OpenSubgroup H}
     (hU : U.IsProOrderInvertible R) :
@@ -691,6 +717,7 @@ theorem leftAvgToOpenTrivial_comp_openTrivialToBot {U : OpenSubgroup H}
     (leftAvgEnd_eq_self_of_leftInv hU (openTrivialToBot hU.isCompact f) fun u hu y ↦ ?_)
   change (f : H → V) (((⟨u, hu⟩ : U.toSubgroup) : H) * y) = (f : H → V) y
   rw [compactSmoothIndSubmodule_apply_mul_left, trivial_apply]
+
 /-- Composition law for nested pro-order-invertible open subgroups `W ≤ U`:
 `e_U ∘ e_W = e_U` and `e_W ∘ e_U = e_U` (i.e., `e_U` absorbs finer averages on both sides). -/
 theorem leftAvgEnd_comp_of_le {W U : OpenSubgroup H} (hU : U.IsProOrderInvertible R)
@@ -779,6 +806,7 @@ object of `Rep.Smooth.{u, v, max v w} A H`. -/
   ⟨Rep.of (Representation.compactSmoothInd (⊥ : Subgroup H)
       (Representation.trivial A (⊥ : Subgroup H) V)),
     Representation.isSmooth_compactSmoothInd _ _⟩
+
 /-- Unfolding definition of `compactSmoothIndBotTrivialObj`. -/
 theorem compactSmoothIndBotTrivialObj_def {A : Type u} [CommRing A]
     (H : Type v) [Group H] [TopologicalSpace H] [IsTopologicalGroup H]
@@ -786,12 +814,14 @@ theorem compactSmoothIndBotTrivialObj_def {A : Type u} [CommRing A]
     (compactSmoothIndBotTrivialObj (A := A) H V).obj =
       Rep.of (Representation.compactSmoothInd (⊥ : Subgroup H)
         (Representation.trivial A (⊥ : Subgroup H) V)) := rfl
+
 /-- The smooth right-regular representation `C_c^∞(H, A) = rightRegularCc H A` bundled as an object
 of `Rep.Smooth.{u, v, max u v} A H`. -/
 @[expose] noncomputable def rightRegularCcObj (A : Type u) [CommRing A]
     (H : Type v) [Group H] [TopologicalSpace H] [IsTopologicalGroup H] :
     Rep.Smooth.{u, v, max u v} A H :=
   ⟨Rep.of (Representation.rightRegularCc H A), Representation.isSmooth_rightRegularCc H A⟩
+
 /-- Unfolding definition of `rightRegularCcObj`. -/
 theorem rightRegularCcObj_def (A : Type u) [CommRing A]
     (H : Type v) [Group H] [TopologicalSpace H] [IsTopologicalGroup H] :
@@ -844,6 +874,7 @@ private theorem deltaOrth_comp {C : Type*} [Category* C] [Preadditive C] {P₀ :
   · cases n with
     | zero => simp [he]
     | succ n => simp only [Preadditive.sub_comp, he, min_self, Nat.min_eq_left (Nat.le_succ n)]
+
 /-- For a first-countable nonarchimedean group `H` possessing an open subgroup `U₀` of
 `R`-invertible pro-order and any projective `A`-module `V`, `c-Ind_⊥^H (trivial A ⊥ V)` splits via
 left-averaging idempotents as a countable direct sum of retracts of `c-Ind_{U_n}^H (V_triv)` and is
@@ -999,6 +1030,7 @@ theorem projective_compactSmoothIndBotTrivialObj [NonarchimedeanGroup H]
         congrArg (fun f : Q n ⟶ Q k ↦ f.hom.hom q) (hι_comp_π_ne hkn.symm)
       rw [h0, map_zero]
     · intro hn; exact False.elim (hn (Finset.mem_range.mpr (Nat.lt_succ_self n)))
+
 /-- The smooth right-regular representation `rightRegularCcObj A H` (`C_c^∞(H, A)`) is projective
 in `Rep.Smooth.{u, v, max u v} A H` whenever `H` is a first-countable nonarchimedean group with an
 open subgroup `U₀` of `R`-invertible pro-order. -/
@@ -1006,6 +1038,7 @@ theorem projective_rightRegularCc [NonarchimedeanGroup H] [FirstCountableTopolog
     {U₀ : OpenSubgroup H} (hU₀ : U₀.IsProOrderInvertible R) :
     Projective (rightRegularCcObj A H) :=
   projective_compactSmoothIndBotTrivialObj hU₀ A
+
 /-- Every smooth representation `M : Rep.Smooth.{u, v, max u v w} A H` is an epimorphic image of a
 direct sum of copies of `compactSmoothIndBotTrivialObj H (ULift.{max u w} A)` indexed by `M.obj.V`,
 assuming `H` is nonarchimedean and possesses an open subgroup `U₀` of `R`-invertible pro-order. -/
@@ -1054,6 +1087,7 @@ theorem exists_epi_directSum_compactSmoothIndBotTrivialObj [NonarchimedeanGroup 
   exact ((Representation.compactSmoothIndFrobeniusEquiv_apply U (htriv_sm U) M.obj.ρ Φ
     (ULift.up (1 : A))).symm.trans
     (congrArg (· (ULift.up (1 : A))) (eFrob.apply_symm_apply (mkPsi m)))).trans (one_smul A m)
+
 /-- The abelian category `Rep.Smooth.{u, v, max u v w} A H` has enough projectives whenever `H`
 is a first-countable nonarchimedean group possessing an open subgroup `U₀` of `R`-invertible
 pro-order. -/
@@ -1070,6 +1104,7 @@ theorem enoughProjectives_repSmooth [NonarchimedeanGroup H] [FirstCountableTopol
     projective_directSumCofan_pt _
   obtain ⟨π, _⟩ := exists_epi_directSum_compactSmoothIndBotTrivialObj hU₀ M
   exact ⟨{ p := _, f := π }⟩
+
 /-- Consequently, `Rep.Smooth.{u, v, max u v w} A H` satisfies `HasExt.{max u v w}` whenever `H`
 is a first-countable nonarchimedean group with an open subgroup `U₀` of `R`-invertible pro-order. -/
 theorem hasExt_repSmooth [NonarchimedeanGroup H] [FirstCountableTopology H]

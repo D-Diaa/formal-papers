@@ -59,15 +59,19 @@ section ThreeTensorSliceEquiv
 /-- Three-slot index family `(ι₀, ι₁, ι₂)` indexed by `Fin 3`. -/
 @[expose] def threeIndexFamily (ι₀ ι₁ ι₂ : Type u) : Fin 3 → Type u :=
   Fin.cons ι₀ (Fin.cons ι₁ (Fin.cons ι₂ finZeroElim))
+
 /-- Unfolding definition of `PiTensorProduct.threeIndexFamily`. -/
 theorem threeIndexFamily_def (ι₀ ι₁ ι₂ : Type u) :
     threeIndexFamily ι₀ ι₁ ι₂ = Fin.cons ι₀ (Fin.cons ι₁ (Fin.cons ι₂ finZeroElim)) := rfl
+
 /-- Slot `0` of `PiTensorProduct.threeIndexFamily` is `ι₀`. -/
 @[simp] theorem threeIndexFamily_zero (ι₀ ι₁ ι₂ : Type u) :
     threeIndexFamily ι₀ ι₁ ι₂ 0 = ι₀ := rfl
+
 /-- Slot `1` of `PiTensorProduct.threeIndexFamily` is `ι₁`. -/
 @[simp] theorem threeIndexFamily_one (ι₀ ι₁ ι₂ : Type u) :
     threeIndexFamily ι₀ ι₁ ι₂ 1 = ι₁ := rfl
+
 /-- Slot `2` of `PiTensorProduct.threeIndexFamily` is `ι₂`. -/
 @[simp] theorem threeIndexFamily_two (ι₀ ι₁ ι₂ : Type u) :
     threeIndexFamily ι₀ ι₁ ι₂ 2 = ι₂ := rfl
@@ -84,15 +88,19 @@ instance instFintypeThreeIndexFamily {ι₀ ι₁ ι₂ : Type u}
 /-- Three-slot coordinate module family `(ι₀ → R, ι₁ → R, ι₂ → R)` indexed by `Fin 3`. -/
 @[expose] def threeSlotFamily (R : Type v) (ι₀ ι₁ ι₂ : Type u) : Fin 3 → Type (max u v) :=
   fun k ↦ threeIndexFamily ι₀ ι₁ ι₂ k → R
+
 /-- Unfolding definition of `PiTensorProduct.threeSlotFamily`. -/
 theorem threeSlotFamily_def (R : Type v) (ι₀ ι₁ ι₂ : Type u) :
     threeSlotFamily R ι₀ ι₁ ι₂ = fun k ↦ threeIndexFamily ι₀ ι₁ ι₂ k → R := rfl
+
 /-- Slot `0` of `PiTensorProduct.threeSlotFamily` is `ι₀ → R`. -/
 @[simp] theorem threeSlotFamily_zero (R : Type v) (ι₀ ι₁ ι₂ : Type u) :
     threeSlotFamily R ι₀ ι₁ ι₂ 0 = (ι₀ → R) := rfl
+
 /-- Slot `1` of `PiTensorProduct.threeSlotFamily` is `ι₁ → R`. -/
 @[simp] theorem threeSlotFamily_one (R : Type v) (ι₀ ι₁ ι₂ : Type u) :
     threeSlotFamily R ι₀ ι₁ ι₂ 1 = (ι₁ → R) := rfl
+
 /-- Slot `2` of `PiTensorProduct.threeSlotFamily` is `ι₂ → R`. -/
 @[simp] theorem threeSlotFamily_two (R : Type v) (ι₀ ι₁ ι₂ : Type u) :
     threeSlotFamily R ι₀ ι₁ ι₂ 2 = (ι₂ → R) := rfl
@@ -115,11 +123,13 @@ def coordThreeSliceEquiv (R : Type v) [Semiring R] (ι₀ ι₁ ι₂ : Type u) 
   right_inv X := funext fun l ↦ Matrix.ext fun i j ↦ rfl
   map_add' _ _ := funext fun _ ↦ Matrix.ext fun _ _ ↦ rfl
   map_smul' _ _ := funext fun _ ↦ Matrix.ext fun _ _ ↦ rfl
+
 /-- Forward evaluation of `PiTensorProduct.coordThreeSliceEquiv`. -/
 @[simp, grind =] theorem coordThreeSliceEquiv_apply {R : Type v} [Semiring R] {ι₀ ι₁ ι₂ : Type u}
     (F : (∀ k : Fin 3, threeIndexFamily ι₀ ι₁ ι₂ k) → R) (l : ι₀) (i : ι₁) (j : ι₂) :
     coordThreeSliceEquiv R ι₀ ι₁ ι₂ F l i j =
       F (Fin.cons l (Fin.cons i (Fin.cons j finZeroElim))) := by rfl
+
 /-- Inverse evaluation of `PiTensorProduct.coordThreeSliceEquiv`. -/
 @[simp, grind =] theorem coordThreeSliceEquiv_symm_apply {R : Type v} [Semiring R]
     {ι₀ ι₁ ι₂ : Type u} (X : ι₀ → Matrix ι₁ ι₂ R) (p : ∀ k : Fin 3, threeIndexFamily ι₀ ι₁ ι₂ k) :
@@ -131,6 +141,7 @@ noncomputable def threeTensorSliceEquiv (R : Type v) [CommSemiring R] (ι₀ ι�
     [Fintype ι₀] [Fintype ι₁] [Fintype ι₂] :
     (⨂[R] k : Fin 3, threeSlotFamily R ι₀ ι₁ ι₂ k) ≃ₗ[R] (ι₀ → Matrix ι₁ ι₂ R) :=
   (piFunEquiv (R := R) (threeIndexFamily ι₀ ι₁ ι₂)).trans (coordThreeSliceEquiv R ι₀ ι₁ ι₂)
+
 /-- Unfolding definition of `PiTensorProduct.threeTensorSliceEquiv`. -/
 theorem threeTensorSliceEquiv_def (R : Type v) [CommSemiring R] (ι₀ ι₁ ι₂ : Type u)
     [Fintype ι₀] [Fintype ι₁] [Fintype ι₂] :
@@ -165,6 +176,7 @@ noncomputable def pureThreeTensor (R : Type v) [CommSemiring R] {ι₀ ι₁ ι�
     (u : ι₀ → R) (v : ι₁ → R) (w : ι₂ → R) :
     ⨂[R] k : Fin 3, threeSlotFamily R ι₀ ι₁ ι₂ k :=
   ⨂ₜ[R] k, Fin.cons (α := threeSlotFamily R ι₀ ι₁ ι₂) u (Fin.cons v (Fin.cons w finZeroElim)) k
+
 /-- Unfolding definition of `PiTensorProduct.pureThreeTensor`. -/
 theorem pureThreeTensor_def (R : Type v) [CommSemiring R] {ι₀ ι₁ ι₂ : Type u}
     (u : ι₀ → R) (v : ι₁ → R) (w : ι₂ → R) :
@@ -196,6 +208,7 @@ transported from `PiTensorProduct.tensorRank` along `PiTensorProduct.threeTensor
 noncomputable def sliceTensorRank (R : Type v) [CommSemiring R] {ι₀ ι₁ ι₂ : Type u}
     [Fintype ι₀] [Fintype ι₁] [Fintype ι₂] (X : ι₀ → Matrix ι₁ ι₂ R) : ℕ :=
   tensorRank R (threeSlotFamily R ι₀ ι₁ ι₂) ((threeTensorSliceEquiv R ι₀ ι₁ ι₂).symm X)
+
 /-- Unfolding definition of `PiTensorProduct.sliceTensorRank`. -/
 theorem sliceTensorRank_def (R : Type v) [CommSemiring R] {ι₀ ι₁ ι₂ : Type u}
     [Fintype ι₀] [Fintype ι₁] [Fintype ι₂] (X : ι₀ → Matrix ι₁ ι₂ R) :
@@ -256,10 +269,12 @@ section FirstSliceSpace
 def firstSliceSpace (R : Type*) [CommSemiring R] {ι₀ ι₁ ι₂ : Type*}
     (X : ι₀ → Matrix ι₁ ι₂ R) : Submodule R (Matrix ι₁ ι₂ R) :=
   Submodule.span R (Set.range X)
+
 /-- Unfolding definition of `PiTensorProduct.firstSliceSpace`. -/
 theorem firstSliceSpace_def (R : Type*) [CommSemiring R] {ι₀ ι₁ ι₂ : Type*}
     (X : ι₀ → Matrix ι₁ ι₂ R) :
     firstSliceSpace R X = Submodule.span R (Set.range X) := by rfl
+
 /-- Membership characterization of `PiTensorProduct.firstSliceSpace`. -/
 @[simp, grind =] theorem mem_firstSliceSpace_iff {R : Type*} [CommSemiring R] {ι₀ ι₁ ι₂ : Type*}
     {X : ι₀ → Matrix ι₁ ι₂ R} {M : Matrix ι₁ ι₂ R} :
@@ -293,11 +308,13 @@ field `K`: the first slice space has full dimension `Fintype.card ι₀`. -/
 def IsModeOneNondegenerate (K : Type*) [Field K] {ι₀ ι₁ ι₂ : Type*} [Fintype ι₀]
     (X : ι₀ → Matrix ι₁ ι₂ K) : Prop :=
   Module.finrank K (firstSliceSpace K X) = Fintype.card ι₀
+
 /-- Unfolding definition of `PiTensorProduct.IsModeOneNondegenerate`. -/
 theorem isModeOneNondegenerate_def (K : Type*) [Field K] {ι₀ ι₁ ι₂ : Type*} [Fintype ι₀]
     (X : ι₀ → Matrix ι₁ ι₂ K) :
     IsModeOneNondegenerate K X ↔ Module.finrank K (firstSliceSpace K X) = Fintype.card ι₀ := by
   rfl
+
 /-- Logical characterization of `PiTensorProduct.IsModeOneNondegenerate`. -/
 @[simp, grind =] theorem isModeOneNondegenerate_iff {K : Type*} [Field K] {ι₀ ι₁ ι₂ : Type*}
     [Fintype ι₀] {X : ι₀ → Matrix ι₁ ι₂ K} :
@@ -323,10 +340,12 @@ the contracted slice family `fun s ↦ ∑ l : ι₀, A s l • X l`. -/
 def modeOneMatrixMap (R : Type*) [CommSemiring R] {σ ι₀ ι₁ ι₂ : Type*} [Fintype ι₀]
     (A : Matrix σ ι₀ R) (X : ι₀ → Matrix ι₁ ι₂ R) : σ → Matrix ι₁ ι₂ R :=
   fun s ↦ ∑ l : ι₀, A s l • X l
+
 /-- Unfolding definition of `PiTensorProduct.modeOneMatrixMap`. -/
 theorem modeOneMatrixMap_def (R : Type*) [CommSemiring R] {σ ι₀ ι₁ ι₂ : Type*} [Fintype ι₀]
     (A : Matrix σ ι₀ R) (X : ι₀ → Matrix ι₁ ι₂ R) :
     modeOneMatrixMap R A X = fun s ↦ ∑ l : ι₀, A s l • X l := by rfl
+
 /-- Evaluation formula for `PiTensorProduct.modeOneMatrixMap`. -/
 @[simp, grind =] theorem modeOneMatrixMap_apply {R : Type*} [CommSemiring R] {σ ι₀ ι₁ ι₂ : Type*}
     [Fintype ι₀] (A : Matrix σ ι₀ R) (X : ι₀ → Matrix ι₁ ι₂ R) (s : σ) :
@@ -361,10 +380,12 @@ into a single-slice tensor indexed by `PUnit`. -/
 def modeOneContraction (R : Type v) [CommSemiring R] {ι₀ ι₁ ι₂ : Type u} [Fintype ι₀]
     (u : ι₀ → R) (X : ι₀ → Matrix ι₁ ι₂ R) : PUnit.{u + 1} → Matrix ι₁ ι₂ R :=
   modeOneMatrixMap R (Matrix.replicateRow PUnit.{u + 1} u) X
+
 /-- Unfolding definition of `PiTensorProduct.modeOneContraction`. -/
 theorem modeOneContraction_def (R : Type v) [CommSemiring R] {ι₀ ι₁ ι₂ : Type u} [Fintype ι₀]
     (u : ι₀ → R) (X : ι₀ → Matrix ι₁ ι₂ R) :
     modeOneContraction R u X = modeOneMatrixMap R (Matrix.replicateRow PUnit.{u + 1} u) X := by rfl
+
 /-- Evaluation formula for `PiTensorProduct.modeOneContraction`. -/
 @[simp, grind =] theorem modeOneContraction_apply {R : Type v} [CommSemiring R]
     {ι₀ ι₁ ι₂ : Type u} [Fintype ι₀] (u : ι₀ → R) (X : ι₀ → Matrix ι₁ ι₂ R) (s : PUnit.{u + 1}) :

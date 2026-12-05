@@ -67,24 +67,32 @@ namespace PaperLib.NumberTheory.Iwasawa.TameKernelSequence.RatFiltration
 
 private noncomputable def intUnit (a : ℤ) (ha : a ≠ 0) : ℚˣ :=
   Units.mk0 (a : ℚ) (Int.cast_ne_zero.mpr ha)
+
 private lemma intUnit_one : intUnit 1 one_ne_zero = 1 := Units.ext (by simp [intUnit])
+
 private lemma intUnit_neg_one : intUnit (-1) (by decide) = -1 := Units.ext (by simp [intUnit])
+
 private lemma intUnit_mul {a b : ℤ} (ha : a ≠ 0) (hb : b ≠ 0) :
     intUnit (a * b) (mul_ne_zero ha hb) = intUnit a ha * intUnit b hb :=
   Units.ext (by simp [intUnit])
+
 private lemma sym_swap (a b : ℚˣ) :
     TauCeti.milnorSymbolTwo ℚ b a = -TauCeti.milnorSymbolTwo ℚ a b :=
   eq_neg_of_add_eq_zero_left (TauCeti.milnorSymbolTwo_add_swap ℚ b a)
+
 private lemma sym_one_left (b : ℚˣ) : TauCeti.milnorSymbolTwo ℚ 1 b = 0 := by
   apply add_left_cancel (a := TauCeti.milnorSymbolTwo ℚ 1 b)
   rw [← TauCeti.milnorSymbolTwo_mul_left, one_mul, add_zero]
+
 private lemma sym_one_right (a : ℚˣ) : TauCeti.milnorSymbolTwo ℚ a 1 = 0 := by
   apply add_left_cancel (a := TauCeti.milnorSymbolTwo ℚ a 1)
   rw [← TauCeti.milnorSymbolTwo_mul_right, one_mul, add_zero]
+
 private lemma sym_inv_left (a b : ℚˣ) :
     TauCeti.milnorSymbolTwo ℚ a⁻¹ b = -TauCeti.milnorSymbolTwo ℚ a b := by
   apply eq_neg_of_add_eq_zero_left
   rw [← TauCeti.milnorSymbolTwo_mul_left, inv_mul_cancel, sym_one_left]
+
 private lemma sym_inv_right (a b : ℚˣ) :
     TauCeti.milnorSymbolTwo ℚ a b⁻¹ = -TauCeti.milnorSymbolTwo ℚ a b := by
   apply eq_neg_of_add_eq_zero_left
@@ -137,6 +145,7 @@ theorem milnorSymbolTwo_int_mem_ratHeightFiltration {m : ℕ} {a b : ℤ} (ha : 
 
 private noncomputable def intUnitSubgroup (m : ℕ) : Subgroup ℚˣ :=
   Subgroup.closure {u | ∃ (a : ℤ) (ha : a ≠ 0), a.natAbs ≤ m ∧ u = intUnit a ha}
+
 private lemma intUnit_mem_intUnitSubgroup {m : ℕ} {a : ℤ} (ha : a ≠ 0) (hma : a.natAbs ≤ m) :
     intUnit a ha ∈ intUnitSubgroup m :=
   Subgroup.subset_closure ⟨a, ha, hma, rfl⟩

@@ -94,10 +94,13 @@ theorem mem_unitMeasurablePairwiseClass_iff {V : ℝ × ℝ → ℝ} :
   rw [unitMeasurablePairwiseClass_def]; rfl
 
 private def clampUnit (u : ℝ) : ℝ := max 0 (min 1 u)
+
 private lemma measurable_clampUnit : Measurable clampUnit :=
   measurable_const.max (measurable_const.min measurable_id)
+
 private lemma clampUnit_mem_Icc (u : ℝ) : clampUnit u ∈ Icc 0 1 :=
   ⟨le_max_left 0 _, max_le zero_le_one (min_le_left 1 u)⟩
+
 private lemma clampUnit_of_mem_Icc {u : ℝ} (hu : u ∈ Icc 0 1) : clampUnit u = u := by
   simp [clampUnit, min_eq_right hu.2, max_eq_right hu.1]
 

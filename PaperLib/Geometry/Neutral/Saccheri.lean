@@ -40,22 +40,28 @@ variable {P : Type*}
 /-- The *triangle angle sum* $\sigma(a, b, c) = \mathrm{ang}(b, a, c) + \mathrm{ang}(a, b, c) +
 \mathrm{ang}(a, c, b)$ of $(a, b, c)$. -/
 def triangleAngleSum (ang : P → P → P → ℝ) (a b c : P) : ℝ := ang b a c + ang a b c + ang a c b
+
 /-- Evaluation of `BirkhoffGeometry.triangleAngleSum` as the sum of the three vertex angles. -/
 @[simp, grind =] lemma triangleAngleSum_apply (ang : P → P → P → ℝ) (a b c : P) :
     triangleAngleSum ang a b c = ang b a c + ang a b c + ang a c b := rfl
+
 /-- The *angular defect* $\delta(a, b, c) = \pi - \sigma(a, b, c)$ of $(a, b, c)$. -/
 noncomputable def angularDefect (ang : P → P → P → ℝ) (a b c : P) : ℝ :=
   Real.pi - triangleAngleSum ang a b c
+
 /-- Definitional unfolding of `BirkhoffGeometry.angularDefect` via `triangleAngleSum`. -/
 lemma angularDefect_def (ang : P → P → P → ℝ) (a b c : P) :
     angularDefect ang a b c = Real.pi - triangleAngleSum ang a b c := rfl
+
 /-- Evaluation of `BirkhoffGeometry.angularDefect` as $\pi$ minus the sum of the three angles. -/
 @[simp, grind =] lemma angularDefect_apply (ang : P → P → P → ℝ) (a b c : P) :
     angularDefect ang a b c = Real.pi - (ang b a c + ang a b c + ang a c b) := rfl
+
 /-- The angular defect vanishes if and only if the triangle angle sum equals $\pi$. -/
 theorem angularDefect_eq_zero_iff {ang : P → P → P → ℝ} {a b c : P} :
     angularDefect ang a b c = 0 ↔ triangleAngleSum ang a b c = Real.pi := by
   rw [angularDefect_def, sub_eq_zero, eq_comm]
+
 /-- An ordered quadruple $(a, b, c, d_{\mathrm{pt}})$ is a *Saccheri quadrilateral* if $a \neq b$,
 $d_{\mathrm{pt}}$ and $c$ lie on the same side of $\overleftrightarrow{ab}$,
 $\mathrm{ang}(d_{\mathrm{pt}}, a, b) = \mathrm{ang}(c, b, a) = \pi / 2$, and
@@ -64,17 +70,20 @@ def IsSaccheriQuad (L : Set (Set P)) (d : P → P → ℝ) (ang : P → P → P 
     Prop :=
   a ≠ b ∧ SameSide L d (lineThrough L a b) d_pt c ∧
     ang d_pt a b = Real.pi / 2 ∧ ang c b a = Real.pi / 2 ∧ d a d_pt = d b c
+
 /-- Definitional unfolding of `BirkhoffGeometry.IsSaccheriQuad`. -/
 lemma isSaccheriQuad_def (L : Set (Set P)) (d : P → P → ℝ) (ang : P → P → P → ℝ)
     (a b c d_pt : P) : IsSaccheriQuad L d ang a b c d_pt =
       (a ≠ b ∧ SameSide L d (lineThrough L a b) d_pt c ∧
         ang d_pt a b = Real.pi / 2 ∧ ang c b a = Real.pi / 2 ∧ d a d_pt = d b c) := rfl
+
 /-- Characterization of `BirkhoffGeometry.IsSaccheriQuad` by its base, same-side, right-angle, and
 equal-leg conditions. -/
 @[simp, grind =] lemma isSaccheriQuad_iff {L : Set (Set P)} {d : P → P → ℝ}
     {ang : P → P → P → ℝ} {a b c d_pt : P} : IsSaccheriQuad L d ang a b c d_pt ↔
       a ≠ b ∧ SameSide L d (lineThrough L a b) d_pt c ∧
         ang d_pt a b = Real.pi / 2 ∧ ang c b a = Real.pi / 2 ∧ d a d_pt = d b c := Iff.rfl
+
 /-- Swapping $(a, d_{\mathrm{pt}})$ and $(b, c)$ preserves `BirkhoffGeometry.IsSaccheriQuad`
 whenever $d$ is a distance function. -/
 theorem IsSaccheriQuad.swap {L : Set (Set P)} {d : P → P → ℝ} {ang : P → P → P → ℝ}
@@ -82,6 +91,7 @@ theorem IsSaccheriQuad.swap {L : Set (Set P)} {d : P → P → ℝ} {ang : P →
     IsSaccheriQuad L d ang b a d_pt c := by
   obtain ⟨hab, hss, ha, hb, hleg⟩ := isSaccheriQuad_iff.mp hS
   exact isSaccheriQuad_iff.mpr ⟨hab.symm, lineThrough_comm L a b ▸ hss.symm hd, hb, ha, hleg.symm⟩
+
 /-- An ordered quadruple $(a, b, c, d_{\mathrm{pt}})$ is a *Lambert quadrilateral* if $a \neq b$,
 $b \neq c$, $d_{\mathrm{pt}}$ and $c$ lie on the same side of $\overleftrightarrow{ab}$,
 $d_{\mathrm{pt}}$ and $a$ lie on the same side of $\overleftrightarrow{bc}$, and
@@ -92,12 +102,14 @@ def IsLambertQuad (L : Set (Set P)) (d : P → P → ℝ) (ang : P → P → P �
   a ≠ b ∧ b ≠ c ∧ SameSide L d (lineThrough L a b) d_pt c ∧
     SameSide L d (lineThrough L b c) d_pt a ∧ ang d_pt a b = Real.pi / 2 ∧
     ang a b c = Real.pi / 2 ∧ ang b c d_pt = Real.pi / 2
+
 /-- Definitional unfolding of `BirkhoffGeometry.IsLambertQuad`. -/
 lemma isLambertQuad_def (L : Set (Set P)) (d : P → P → ℝ) (ang : P → P → P → ℝ)
     (a b c d_pt : P) : IsLambertQuad L d ang a b c d_pt =
       (a ≠ b ∧ b ≠ c ∧ SameSide L d (lineThrough L a b) d_pt c ∧
         SameSide L d (lineThrough L b c) d_pt a ∧ ang d_pt a b = Real.pi / 2 ∧
         ang a b c = Real.pi / 2 ∧ ang b c d_pt = Real.pi / 2) := rfl
+
 /-- Characterization of `BirkhoffGeometry.IsLambertQuad` by its same-side and three right-angle
 conditions. -/
 @[simp, grind =] lemma isLambertQuad_iff {L : Set (Set P)} {d : P → P → ℝ}
@@ -105,6 +117,7 @@ conditions. -/
       a ≠ b ∧ b ≠ c ∧ SameSide L d (lineThrough L a b) d_pt c ∧
         SameSide L d (lineThrough L b c) d_pt a ∧ ang d_pt a b = Real.pi / 2 ∧
         ang a b c = Real.pi / 2 ∧ ang b c d_pt = Real.pi / 2 := Iff.rfl
+
 /-- Exchanging $a$ and $c$ preserves `BirkhoffGeometry.IsLambertQuad` in a protractor geometry. -/
 theorem IsLambertQuad.swap {L : Set (Set P)} {d : P → P → ℝ} {ang : P → P → P → ℝ}
     (hG : IsProtractorGeometry L d ang) {a b c d_pt : P}
@@ -113,23 +126,28 @@ theorem IsLambertQuad.swap {L : Set (Set P)} {d : P → P → ℝ} {ang : P → 
   exact isLambertQuad_iff.mpr ⟨hbc.symm, hab.symm, lineThrough_comm L b c ▸ hss_bc,
     lineThrough_comm L a b ▸ hss_ab, (hG.ang_comm d_pt c b).trans hc,
     (hG.ang_comm c b a).trans hb, (hG.ang_comm b a d_pt).trans ha⟩
+
 /-- An ordered quadruple $(a, b, c, d_{\mathrm{pt}})$ is a *rectangle* if it is a Lambert
 quadrilateral satisfying $\mathrm{ang}(c, d_{\mathrm{pt}}, a) = \pi / 2$. -/
 def IsRectangle (L : Set (Set P)) (d : P → P → ℝ) (ang : P → P → P → ℝ) (a b c d_pt : P) : Prop :=
   IsLambertQuad L d ang a b c d_pt ∧ ang c d_pt a = Real.pi / 2
+
 /-- Definitional unfolding of `BirkhoffGeometry.IsRectangle`. -/
 lemma isRectangle_def (L : Set (Set P)) (d : P → P → ℝ) (ang : P → P → P → ℝ) (a b c d_pt : P) :
     IsRectangle L d ang a b c d_pt =
       (IsLambertQuad L d ang a b c d_pt ∧ ang c d_pt a = Real.pi / 2) := rfl
+
 /-- Characterization of `BirkhoffGeometry.IsRectangle` as a Lambert quadrilateral with a fourth
 right angle. -/
 @[simp, grind =] lemma isRectangle_iff {L : Set (Set P)} {d : P → P → ℝ}
     {ang : P → P → P → ℝ} {a b c d_pt : P} : IsRectangle L d ang a b c d_pt ↔
       IsLambertQuad L d ang a b c d_pt ∧ ang c d_pt a = Real.pi / 2 := Iff.rfl
+
 /-- Every rectangle is a Lambert quadrilateral. -/
 theorem IsRectangle.isLambertQuad {L : Set (Set P)} {d : P → P → ℝ} {ang : P → P → P → ℝ}
     {a b c d_pt : P} (hR : IsRectangle L d ang a b c d_pt) :
     IsLambertQuad L d ang a b c d_pt := (isRectangle_iff.mp hR).1
+
 /-- Exchanging $a$ and $c$ preserves `BirkhoffGeometry.IsRectangle` in a protractor geometry. -/
 theorem IsRectangle.swap {L : Set (Set P)} {d : P → P → ℝ} {ang : P → P → P → ℝ}
     (hG : IsProtractorGeometry L d ang) {a b c d_pt : P} (hR : IsRectangle L d ang a b c d_pt) :
@@ -144,9 +162,11 @@ variable {P₁ P₂ : Type*} (e : P₁ ≃ P₂) (L₂ : Set (Set P₂)) (d₂ :
 /-- Pullback of `BirkhoffGeometry.triangleAngleSum` along a bijection. -/
 @[simp, grind =] theorem triangleAngleSum_comap (a b c : P₁) :
     triangleAngleSum (comapAngle e ang₂) a b c = triangleAngleSum ang₂ (e a) (e b) (e c) := rfl
+
 /-- Pullback of `BirkhoffGeometry.angularDefect` along a bijection. -/
 @[simp, grind =] theorem angularDefect_comap (a b c : P₁) :
     angularDefect (comapAngle e ang₂) a b c = angularDefect ang₂ (e a) (e b) (e c) := rfl
+
 /-- Pullback along a bijection preserves and reflects `BirkhoffGeometry.IsSaccheriQuad`. -/
 theorem isSaccheriQuad_comap (a b c d_pt : P₁) :
     IsSaccheriQuad (comapLines e L₂) (comapDist e d₂) (comapAngle e ang₂) a b c d_pt ↔
@@ -155,6 +175,7 @@ theorem isSaccheriQuad_comap (a b c d_pt : P₁) :
       lineThrough L₂ (e x) (e y) := by rw [lineThrough_comapLines]; ext; simp
   simp only [isSaccheriQuad_iff, ne_eq, e.injective.eq_iff, sameSide_comap, hpre,
     comapAngle_apply, comapDist_apply]
+
 /-- Pullback along a bijection preserves and reflects `BirkhoffGeometry.IsLambertQuad`. -/
 theorem isLambertQuad_comap (a b c d_pt : P₁) :
     IsLambertQuad (comapLines e L₂) (comapDist e d₂) (comapAngle e ang₂) a b c d_pt ↔
@@ -162,6 +183,7 @@ theorem isLambertQuad_comap (a b c d_pt : P₁) :
   have hpre (x y : P₁) : e.symm ⁻¹' lineThrough (comapLines e L₂) x y =
       lineThrough L₂ (e x) (e y) := by rw [lineThrough_comapLines]; ext; simp
   simp only [isLambertQuad_iff, ne_eq, e.injective.eq_iff, sameSide_comap, hpre, comapAngle_apply]
+
 /-- Pullback along a bijection preserves and reflects `BirkhoffGeometry.IsRectangle`. -/
 theorem isRectangle_comap (a b c d_pt : P₁) :
     IsRectangle (comapLines e L₂) (comapDist e d₂) (comapAngle e ang₂) a b c d_pt ↔
@@ -175,40 +197,49 @@ variable {P : Type*} {L : Set (Set P)} {d : P → P → ℝ} {ang : P → P → 
 theorem IsProtractorGeometry.triangleAngleSum_perm₁₂ (hG : IsProtractorGeometry L d ang)
     (a b c : P) : triangleAngleSum ang b a c = triangleAngleSum ang a b c := by
   simp only [triangleAngleSum_apply]; rw [hG.ang_comm b c a]; ring
+
 /-- Swapping the last two vertices preserves `triangleAngleSum` in a protractor geometry. -/
 theorem IsProtractorGeometry.triangleAngleSum_perm₂₃ (hG : IsProtractorGeometry L d ang)
     (a b c : P) : triangleAngleSum ang a c b = triangleAngleSum ang a b c := by
   simp only [triangleAngleSum_apply]; rw [hG.ang_comm c a b]; ring
+
 /-- Cyclic rotation of vertices preserves `triangleAngleSum` in a protractor geometry. -/
 theorem IsProtractorGeometry.triangleAngleSum_rot (hG : IsProtractorGeometry L d ang) (a b c : P) :
     triangleAngleSum ang b c a = triangleAngleSum ang a b c :=
   (hG.triangleAngleSum_perm₂₃ b a c).trans (hG.triangleAngleSum_perm₁₂ a b c)
+
 /-- Swapping the first and third vertices preserves `triangleAngleSum` in a protractor geometry. -/
 theorem IsProtractorGeometry.triangleAngleSum_perm₁₃ (hG : IsProtractorGeometry L d ang)
     (a b c : P) : triangleAngleSum ang c b a = triangleAngleSum ang a b c :=
   (hG.triangleAngleSum_perm₁₂ b c a).trans (hG.triangleAngleSum_rot a b c)
+
 /-- Swapping the first two vertices preserves `angularDefect` in a protractor geometry. -/
 theorem IsProtractorGeometry.angularDefect_perm₁₂ (hG : IsProtractorGeometry L d ang) (a b c : P) :
     angularDefect ang b a c = angularDefect ang a b c := by
   rw [angularDefect_def, angularDefect_def, hG.triangleAngleSum_perm₁₂]
+
 /-- Swapping the last two vertices preserves `angularDefect` in a protractor geometry. -/
 theorem IsProtractorGeometry.angularDefect_perm₂₃ (hG : IsProtractorGeometry L d ang) (a b c : P) :
     angularDefect ang a c b = angularDefect ang a b c := by
   rw [angularDefect_def, angularDefect_def, hG.triangleAngleSum_perm₂₃]
+
 /-- Cyclic rotation of vertices preserves `angularDefect` in a protractor geometry. -/
 theorem IsProtractorGeometry.angularDefect_rot (hG : IsProtractorGeometry L d ang) (a b c : P) :
     angularDefect ang b c a = angularDefect ang a b c := by
   rw [angularDefect_def, angularDefect_def, hG.triangleAngleSum_rot]
+
 /-- Swapping the first and third vertices preserves `angularDefect` in a protractor geometry. -/
 theorem IsProtractorGeometry.angularDefect_perm₁₃ (hG : IsProtractorGeometry L d ang) (a b c : P) :
     angularDefect ang c b a = angularDefect ang a b c := by
   rw [angularDefect_def, angularDefect_def, hG.triangleAngleSum_perm₁₃]
+
 /-- Congruent triangles have equal triangle angle sums. -/
 theorem AreCongruentTriangles.triangleAngleSum_eq {a b c a' b' c' : P}
     (h : AreCongruentTriangles L d ang a b c a' b' c') :
     triangleAngleSum ang a b c = triangleAngleSum ang a' b' c' := by
   obtain ⟨_, _, _, _, _, g1, g2, g3⟩ := areCongruentTriangles_iff.mp h
   simp only [triangleAngleSum_apply, g1, g2, g3]
+
 /-- Congruent triangles have equal angular defects. -/
 theorem AreCongruentTriangles.angularDefect_eq {a b c a' b' c' : P}
     (h : AreCongruentTriangles L d ang a b c a' b' c') :
@@ -260,6 +291,7 @@ theorem IsProtractorGeometry.not_areCollinear_of_metricBetween_left
     (hbpc : MetricBetween L d b p c) : ¬ AreCollinear L a b p :=
   (hG.1.1.1.ne_and_not_areCollinear_of_mem_angleInterior hnc
     (hG.isPaschGeometry.mem_angleInterior_of_metricBetween hnc hbpc)).2.1
+
 /-- For non-collinear $(a, b, c)$ and $b * p * c$ in a protractor geometry, $(a, p, c)$ is
 non-collinear. -/
 theorem IsProtractorGeometry.not_areCollinear_of_metricBetween_right
@@ -745,6 +777,7 @@ theorem IsNeutralGeometry.summit_ang_right_le_pi_div_two_of_isSaccheriQuad
     (hN : IsNeutralGeometry L d ang) {a b c d_pt : P} (hS : IsSaccheriQuad L d ang a b c d_pt) :
     ang b c d_pt ≤ Real.pi / 2 :=
   (hN.summit_ang_eq_of_isSaccheriQuad hS).symm ▸ hN.summit_ang_le_pi_div_two_of_isSaccheriQuad hS
+
 /-- In any neutral geometry, opposite side lines $\overleftrightarrow{ad_{\mathrm{pt}}}$ and
 $\overleftrightarrow{bc}$, and $\overleftrightarrow{ab}$ and
 $\overleftrightarrow{cd_{\mathrm{pt}}}$, of a Lambert quadrilateral $(a, b, c, d_{\mathrm{pt}})$
@@ -909,6 +942,7 @@ theorem not_isRectangle_euclideanPlane_witness :
     ¬ IsRectangle euclideanPlaneLines euclideanPlaneDist euclideanPlaneAngle
       (0, 0) (0, 0) (1, 1) (0, 1) :=
   fun h ↦ (isLambertQuad_iff.mp h.isLambertQuad).1 rfl
+
 /-- Positive witness for `BirkhoffGeometry.IsLambertQuad` on the Euclidean plane: the unit square
 $((0, 0), (1, 0), (1, 1), (0, 1))$. -/
 theorem isLambertQuad_euclideanPlane_witness :
@@ -921,6 +955,7 @@ theorem not_isLambertQuad_euclideanPlane_witness :
     ¬ IsLambertQuad euclideanPlaneLines euclideanPlaneDist euclideanPlaneAngle
       (0, 0) (0, 0) (1, 1) (0, 1) :=
   fun h ↦ (isLambertQuad_iff.mp h).1 rfl
+
 /-- Positive witness for `BirkhoffGeometry.IsSaccheriQuad` on the Euclidean plane: the unit square
 $((0, 0), (1, 0), (1, 1), (0, 1))$. -/
 theorem isSaccheriQuad_euclideanPlane_witness :

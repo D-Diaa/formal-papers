@@ -86,25 +86,31 @@ variable {ι G : Type*} [Fintype ι] [AddGroup G] [Fintype G] [DecidableEq G]
 def IsDifferenceFamily (v : ℕ) (k : ι → ℕ) (lam : ℕ) (X : ι → Finset G) : Prop :=
   Fintype.card G = v ∧ (∀ i, #(X i) = k i) ∧
     ∀ g : G, g ≠ 0 → ∑ i, addDiffCount (X i) (X i) g = lam
+
 /-- Definitional unfolding of `Finset.IsDifferenceFamily`. -/
 theorem isDifferenceFamily_def (v : ℕ) (k : ι → ℕ) (lam : ℕ) (X : ι → Finset G) :
     IsDifferenceFamily v k lam X = (Fintype.card G = v ∧ (∀ i, #(X i) = k i) ∧
       ∀ g : G, g ≠ 0 → ∑ i, addDiffCount (X i) (X i) g = lam) := by rfl
+
 /-- Logical characterization of `Finset.IsDifferenceFamily`. -/
 @[simp, grind =] theorem isDifferenceFamily_iff {v : ℕ} {k : ι → ℕ} {lam : ℕ}
     {X : ι → Finset G} :
     IsDifferenceFamily v k lam X ↔ Fintype.card G = v ∧ (∀ i, #(X i) = k i) ∧
       ∀ g : G, g ≠ 0 → ∑ i, addDiffCount (X i) (X i) g = lam := Iff.rfl
+
 /-- Group-order projection for `Finset.IsDifferenceFamily`. -/
 theorem IsDifferenceFamily.card_group {v : ℕ} {k : ι → ℕ} {lam : ℕ} {X : ι → Finset G}
     (hX : IsDifferenceFamily v k lam X) : Fintype.card G = v := hX.1
+
 /-- Block-size projection for `Finset.IsDifferenceFamily`. -/
 theorem IsDifferenceFamily.card_block {v : ℕ} {k : ι → ℕ} {lam : ℕ} {X : ι → Finset G}
     (hX : IsDifferenceFamily v k lam X) (i : ι) : #(X i) = k i := hX.2.1 i
+
 /-- Total difference-count projection for `Finset.IsDifferenceFamily`. -/
 theorem IsDifferenceFamily.sum_addDiffCount_eq {v : ℕ} {k : ι → ℕ} {lam : ℕ} {X : ι → Finset G}
     (hX : IsDifferenceFamily v k lam X) {g : G} (hg : g ≠ 0) :
     ∑ i, addDiffCount (X i) (X i) g = lam := hX.2.2 g hg
+
 /-- Every block size `k i` of a difference family on `G` satisfies `k i ≤ v`. -/
 theorem IsDifferenceFamily.card_block_le {v : ℕ} {k : ι → ℕ} {lam : ℕ} {X : ι → Finset G}
     (hX : IsDifferenceFamily v k lam X) (i : ι) : k i ≤ v := by
@@ -170,12 +176,15 @@ theorem isDifferenceFamily_unique_iff_isDifferenceSet {ι G : Type*} [Unique ι]
 /-- The order `(∑ i, (k i : ℤ)) - lam` of a supplementary difference family parameter tuple. -/
 def differenceFamilyOrder {ι : Type*} [Fintype ι] (k : ι → ℕ) (lam : ℕ) : ℤ :=
   (∑ i, (k i : ℤ)) - (lam : ℤ)
+
 /-- Definitional unfolding of `Finset.differenceFamilyOrder`. -/
 theorem differenceFamilyOrder_def {ι : Type*} [Fintype ι] (k : ι → ℕ) (lam : ℕ) :
     differenceFamilyOrder k lam = (∑ i, (k i : ℤ)) - (lam : ℤ) := by rfl
+
 /-- Evaluation of `Finset.differenceFamilyOrder`. -/
 @[simp, grind =] theorem differenceFamilyOrder_apply {ι : Type*} [Fintype ι] (k : ι → ℕ)
     (lam : ℕ) : differenceFamilyOrder k lam = (∑ i, (k i : ℤ)) - (lam : ℤ) := by rfl
+
 /-- `differenceFamilyOrder k lam = (v : ℤ)` holds if and only if `∑ i, k i = v + lam`. -/
 theorem differenceFamilyOrder_eq_natCast_iff {ι : Type*} [Fintype ι] {k : ι → ℕ} {lam v : ℕ} :
     differenceFamilyOrder k lam = (v : ℤ) ↔ ∑ i, k i = v + lam := by
@@ -219,22 +228,27 @@ family of order `v`. -/
 def IsGoethalsSeidelParamSet (v : ℕ) (k : Fin 4 → ℕ) (lam : ℕ) : Prop :=
   0 < v ∧ (∀ i, k i ≤ v) ∧ (∑ i : Fin 4, k i * (k i - 1) = lam * (v - 1)) ∧
     differenceFamilyOrder k lam = (v : ℤ)
+
 /-- Definitional unfolding of `Finset.IsGoethalsSeidelParamSet`. -/
 theorem isGoethalsSeidelParamSet_def (v : ℕ) (k : Fin 4 → ℕ) (lam : ℕ) :
     IsGoethalsSeidelParamSet v k lam =
       (0 < v ∧ (∀ i, k i ≤ v) ∧ (∑ i : Fin 4, k i * (k i - 1) = lam * (v - 1)) ∧
         differenceFamilyOrder k lam = (v : ℤ)) := by rfl
+
 /-- Logical characterization of `Finset.IsGoethalsSeidelParamSet`. -/
 @[simp, grind =] theorem isGoethalsSeidelParamSet_iff {v : ℕ} {k : Fin 4 → ℕ} {lam : ℕ} :
     IsGoethalsSeidelParamSet v k lam ↔
       0 < v ∧ (∀ i, k i ≤ v) ∧ (∑ i : Fin 4, k i * (k i - 1) = lam * (v - 1)) ∧
         differenceFamilyOrder k lam = (v : ℤ) := Iff.rfl
+
 /-- Positivity `0 < v` for a Goethals–Seidel parameter set. -/
 theorem IsGoethalsSeidelParamSet.pos {v : ℕ} {k : Fin 4 → ℕ} {lam : ℕ}
     (h : IsGoethalsSeidelParamSet v k lam) : 0 < v := h.1
+
 /-- Bound `k i ≤ v` for each block parameter of a Goethals–Seidel parameter set. -/
 theorem IsGoethalsSeidelParamSet.le_card {v : ℕ} {k : Fin 4 → ℕ} {lam : ℕ}
     (h : IsGoethalsSeidelParamSet v k lam) (i : Fin 4) : k i ≤ v := h.2.1 i
+
 /-- Sum identity `∑ i, k i = v + lam` for a Goethals–Seidel parameter set. -/
 theorem IsGoethalsSeidelParamSet.sum_eq_add {v : ℕ} {k : Fin 4 → ℕ} {lam : ℕ}
     (h : IsGoethalsSeidelParamSet v k lam) : ∑ i : Fin 4, k i = v + lam :=
@@ -379,24 +393,29 @@ variable {G : Type*} [AddGroup G] [Fintype G] [DecidableEq G]
 def IsGoethalsSeidelDifferenceFamily (v : ℕ) (k : Fin 4 → ℕ) (lam : ℕ)
     (X : Fin 4 → Finset G) : Prop :=
   IsDifferenceFamily v k lam X ∧ differenceFamilyOrder k lam = (v : ℤ)
+
 /-- Definitional unfolding of `Finset.IsGoethalsSeidelDifferenceFamily`. -/
 theorem isGoethalsSeidelDifferenceFamily_def (v : ℕ) (k : Fin 4 → ℕ) (lam : ℕ)
     (X : Fin 4 → Finset G) :
     IsGoethalsSeidelDifferenceFamily v k lam X =
       (IsDifferenceFamily v k lam X ∧ differenceFamilyOrder k lam = (v : ℤ)) := by rfl
+
 /-- Logical characterization of `Finset.IsGoethalsSeidelDifferenceFamily`. -/
 @[simp, grind =] theorem isGoethalsSeidelDifferenceFamily_iff {v : ℕ} {k : Fin 4 → ℕ} {lam : ℕ}
     {X : Fin 4 → Finset G} :
     IsGoethalsSeidelDifferenceFamily v k lam X ↔
       IsDifferenceFamily v k lam X ∧ differenceFamilyOrder k lam = (v : ℤ) := Iff.rfl
+
 /-- Underlying `IsDifferenceFamily` projection. -/
 theorem IsGoethalsSeidelDifferenceFamily.isDifferenceFamily {v : ℕ} {k : Fin 4 → ℕ} {lam : ℕ}
     {X : Fin 4 → Finset G} (hX : IsGoethalsSeidelDifferenceFamily v k lam X) :
     IsDifferenceFamily v k lam X := hX.1
+
 /-- Order equation `differenceFamilyOrder k lam = v`. -/
 theorem IsGoethalsSeidelDifferenceFamily.order_eq {v : ℕ} {k : Fin 4 → ℕ} {lam : ℕ}
     {X : Fin 4 → Finset G} (hX : IsGoethalsSeidelDifferenceFamily v k lam X) :
     differenceFamilyOrder k lam = (v : ℤ) := hX.2
+
 /-- Every Goethals–Seidel difference family on `G` has a valid `IsGoethalsSeidelParamSet`. -/
 theorem IsGoethalsSeidelDifferenceFamily.isGoethalsSeidelParamSet {v : ℕ} {k : Fin 4 → ℕ}
     {lam : ℕ} {X : Fin 4 → Finset G} (hX : IsGoethalsSeidelDifferenceFamily v k lam X) :
@@ -452,16 +471,21 @@ theorem IsGoethalsSeidelDifferenceFamily.exists_le_half [Nontrivial G] {v : ℕ}
 `D ∪ (-D) ∪ {0} = univ`. -/
 def IsSkewSubset (D : Finset G) : Prop :=
   (0 : G) ∉ D ∧ Disjoint D (-D) ∧ D ∪ (-D) ∪ {0} = Finset.univ
+
 /-- Definitional unfolding of `Finset.IsSkewSubset`. -/
 theorem isSkewSubset_def (D : Finset G) :
     D.IsSkewSubset = ((0 : G) ∉ D ∧ Disjoint D (-D) ∧ D ∪ (-D) ∪ {0} = Finset.univ) := by rfl
+
 /-- Logical characterization of `Finset.IsSkewSubset`. -/
 @[simp, grind =] theorem isSkewSubset_iff {D : Finset G} :
     D.IsSkewSubset ↔ (0 : G) ∉ D ∧ Disjoint D (-D) ∧ D ∪ (-D) ∪ {0} = Finset.univ := Iff.rfl
+
 /-- `0 ∉ D` for a skew subset `D`. -/
 theorem IsSkewSubset.zero_notMem {D : Finset G} (hD : D.IsSkewSubset) : (0 : G) ∉ D := hD.1
+
 /-- `Disjoint D (-D)` for a skew subset `D`. -/
 theorem IsSkewSubset.disjoint_neg {D : Finset G} (hD : D.IsSkewSubset) : Disjoint D (-D) := hD.2.1
+
 /-- Partition union `D ∪ (-D) ∪ {0} = univ` for a skew subset `D`. -/
 theorem IsSkewSubset.union_neg_union_zero {D : Finset G} (hD : D.IsSkewSubset) :
     D ∪ (-D) ∪ {0} = Finset.univ := hD.2.2
@@ -516,48 +540,63 @@ def goethalsSeidelBlock (A₀ A₁ A₂ A₃ P : Matrix m m R) : Fin 4 → Fin 4
 /-- `(0, 0)` block of `Matrix.goethalsSeidelBlock`. -/
 @[simp, grind =] theorem goethalsSeidelBlock_zero_zero (A₀ A₁ A₂ A₃ P : Matrix m m R) :
     goethalsSeidelBlock A₀ A₁ A₂ A₃ P 0 0 = A₀ := by rfl
+
 /-- `(0, 1)` block of `Matrix.goethalsSeidelBlock`. -/
 @[simp, grind =] theorem goethalsSeidelBlock_zero_one (A₀ A₁ A₂ A₃ P : Matrix m m R) :
     goethalsSeidelBlock A₀ A₁ A₂ A₃ P 0 1 = A₁ * P := by rfl
+
 /-- `(0, 2)` block of `Matrix.goethalsSeidelBlock`. -/
 @[simp, grind =] theorem goethalsSeidelBlock_zero_two (A₀ A₁ A₂ A₃ P : Matrix m m R) :
     goethalsSeidelBlock A₀ A₁ A₂ A₃ P 0 2 = A₂ * P := by rfl
+
 /-- `(0, 3)` block of `Matrix.goethalsSeidelBlock`. -/
 @[simp, grind =] theorem goethalsSeidelBlock_zero_three (A₀ A₁ A₂ A₃ P : Matrix m m R) :
     goethalsSeidelBlock A₀ A₁ A₂ A₃ P 0 3 = A₃ * P := by rfl
+
 /-- `(1, 0)` block of `Matrix.goethalsSeidelBlock`. -/
 @[simp, grind =] theorem goethalsSeidelBlock_one_zero (A₀ A₁ A₂ A₃ P : Matrix m m R) :
     goethalsSeidelBlock A₀ A₁ A₂ A₃ P 1 0 = -(A₁ * P) := by rfl
+
 /-- `(1, 1)` block of `Matrix.goethalsSeidelBlock`. -/
 @[simp, grind =] theorem goethalsSeidelBlock_one_one (A₀ A₁ A₂ A₃ P : Matrix m m R) :
     goethalsSeidelBlock A₀ A₁ A₂ A₃ P 1 1 = A₀ := by rfl
+
 /-- `(1, 2)` block of `Matrix.goethalsSeidelBlock`. -/
 @[simp, grind =] theorem goethalsSeidelBlock_one_two (A₀ A₁ A₂ A₃ P : Matrix m m R) :
     goethalsSeidelBlock A₀ A₁ A₂ A₃ P 1 2 = -(P * A₃) := by rfl
+
 /-- `(1, 3)` block of `Matrix.goethalsSeidelBlock`. -/
 @[simp, grind =] theorem goethalsSeidelBlock_one_three (A₀ A₁ A₂ A₃ P : Matrix m m R) :
     goethalsSeidelBlock A₀ A₁ A₂ A₃ P 1 3 = P * A₂ := by rfl
+
 /-- `(2, 0)` block of `Matrix.goethalsSeidelBlock`. -/
 @[simp, grind =] theorem goethalsSeidelBlock_two_zero (A₀ A₁ A₂ A₃ P : Matrix m m R) :
     goethalsSeidelBlock A₀ A₁ A₂ A₃ P 2 0 = -(A₂ * P) := by rfl
+
 /-- `(2, 1)` block of `Matrix.goethalsSeidelBlock`. -/
 @[simp, grind =] theorem goethalsSeidelBlock_two_one (A₀ A₁ A₂ A₃ P : Matrix m m R) :
     goethalsSeidelBlock A₀ A₁ A₂ A₃ P 2 1 = P * A₃ := by rfl
+
 /-- `(2, 2)` block of `Matrix.goethalsSeidelBlock`. -/
 @[simp, grind =] theorem goethalsSeidelBlock_two_two (A₀ A₁ A₂ A₃ P : Matrix m m R) :
     goethalsSeidelBlock A₀ A₁ A₂ A₃ P 2 2 = A₀ := by rfl
+
 /-- `(2, 3)` block of `Matrix.goethalsSeidelBlock`. -/
 @[simp, grind =] theorem goethalsSeidelBlock_two_three (A₀ A₁ A₂ A₃ P : Matrix m m R) :
     goethalsSeidelBlock A₀ A₁ A₂ A₃ P 2 3 = -(P * A₁) := by rfl
+
 /-- `(3, 0)` block of `Matrix.goethalsSeidelBlock`. -/
 @[simp, grind =] theorem goethalsSeidelBlock_three_zero (A₀ A₁ A₂ A₃ P : Matrix m m R) :
     goethalsSeidelBlock A₀ A₁ A₂ A₃ P 3 0 = -(A₃ * P) := by rfl
+
 /-- `(3, 1)` block of `Matrix.goethalsSeidelBlock`. -/
 @[simp, grind =] theorem goethalsSeidelBlock_three_one (A₀ A₁ A₂ A₃ P : Matrix m m R) :
     goethalsSeidelBlock A₀ A₁ A₂ A₃ P 3 1 = -(P * A₂) := by rfl
+
 /-- `(3, 2)` block of `Matrix.goethalsSeidelBlock`. -/
 @[simp, grind =] theorem goethalsSeidelBlock_three_two (A₀ A₁ A₂ A₃ P : Matrix m m R) :
     goethalsSeidelBlock A₀ A₁ A₂ A₃ P 3 2 = P * A₁ := by rfl
+
 /-- `(3, 3)` block of `Matrix.goethalsSeidelBlock`. -/
 @[simp, grind =] theorem goethalsSeidelBlock_three_three (A₀ A₁ A₂ A₃ P : Matrix m m R) :
     goethalsSeidelBlock A₀ A₁ A₂ A₃ P 3 3 = A₀ := by rfl
@@ -565,10 +604,12 @@ def goethalsSeidelBlock (A₀ A₁ A₂ A₃ P : Matrix m m R) : Fin 4 → Fin 4
 /-- **Goethals–Seidel plug-in array** (Goethals and Seidel, 1970) indexed by `Fin 4 × m`. -/
 def goethalsSeidelArray (A₀ A₁ A₂ A₃ P : Matrix m m R) : Matrix (Fin 4 × m) (Fin 4 × m) R :=
   Matrix.of fun p q ↦ goethalsSeidelBlock A₀ A₁ A₂ A₃ P p.1 q.1 p.2 q.2
+
 /-- Definitional unfolding of `Matrix.goethalsSeidelArray`. -/
 theorem goethalsSeidelArray_def (A₀ A₁ A₂ A₃ P : Matrix m m R) :
     goethalsSeidelArray A₀ A₁ A₂ A₃ P =
       Matrix.of fun p q ↦ goethalsSeidelBlock A₀ A₁ A₂ A₃ P p.1 q.1 p.2 q.2 := by rfl
+
 /-- Entrywise evaluation of `Matrix.goethalsSeidelArray`. -/
 @[simp, grind =] theorem goethalsSeidelArray_apply (A₀ A₁ A₂ A₃ P : Matrix m m R)
     (p q : Fin 4 × m) : goethalsSeidelArray A₀ A₁ A₂ A₃ P p q =
@@ -581,12 +622,14 @@ def goethalsSeidelMatrix {n : ℕ} {R : Type*} [CommRing R]
     (A₀ A₁ A₂ A₃ : Matrix (Fin n) (Fin n) R) : Matrix (Fin (4 * n)) (Fin (4 * n)) R :=
   (goethalsSeidelArray A₀ A₁ A₂ A₃ (Matrix.exchangeMatrix n R)).reindex
     finProdFinEquiv finProdFinEquiv
+
 /-- Definitional unfolding of `Matrix.goethalsSeidelMatrix`. -/
 theorem goethalsSeidelMatrix_def {n : ℕ} {R : Type*} [CommRing R]
     (A₀ A₁ A₂ A₃ : Matrix (Fin n) (Fin n) R) :
     goethalsSeidelMatrix A₀ A₁ A₂ A₃ =
       (goethalsSeidelArray A₀ A₁ A₂ A₃ (Matrix.exchangeMatrix n R)).reindex
         finProdFinEquiv finProdFinEquiv := by rfl
+
 /-- Entrywise evaluation of `Matrix.goethalsSeidelMatrix`. -/
 @[simp, grind =] theorem goethalsSeidelMatrix_apply {n : ℕ} {R : Type*} [CommRing R]
     (A₀ A₁ A₂ A₃ : Matrix (Fin n) (Fin n) R) (i j : Fin (4 * n)) :
@@ -598,16 +641,21 @@ theorem goethalsSeidelMatrix_def {n : ℕ} {R : Type*} [CommRing R]
 section PlugInTrace
 variable {m : Type*} [Fintype m]
 private def diagSum (M : Matrix m m ℤ) : ℤ := ∑ r : m, M r r
+
 private lemma diagSum_add (X Y : Matrix m m ℤ) : diagSum (X + Y) = diagSum X + diagSum Y :=
   Finset.sum_add_distrib
+
 private lemma diagSum_sub (X Y : Matrix m m ℤ) : diagSum (X - Y) = diagSum X - diagSum Y :=
   Finset.sum_sub_distrib _ _
+
 private lemma sum_diagSum {ι : Type*} [Fintype ι] (f : ι → Matrix m m ℤ) :
     ∑ i, diagSum (f i) = diagSum (∑ i, f i) := by
   simp only [diagSum, Matrix.sum_apply]; exact Finset.sum_comm
+
 private lemma diagSum_mul_comm (X Y : Matrix m m ℤ) : diagSum (X * Y) = diagSum (Y * X) := by
   simp only [diagSum, Matrix.mul_apply]; rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
+
 private lemma diagSum_mul_transpose_eq_sq_sum (M : Matrix m m ℤ) :
     diagSum (M * Mᵀ) = ∑ r : m, ∑ s : m, (M r s) ^ 2 := by
   simp only [diagSum, Matrix.mul_apply, Matrix.transpose_apply, sq]
@@ -911,9 +959,11 @@ theorem isSkewHadamard_goethalsSeidelMatrix {n : ℕ} {A₀ A₁ A₂ A₃ : Mat
 /-- The negation-permutation matrix `(x, y) ↦ if x + y = 0 then 1 else 0` on `G`. -/
 def negationPermMatrix (G : Type*) [AddGroup G] [DecidableEq G] : Matrix G G ℤ :=
   Matrix.of fun x y ↦ if x + y = 0 then 1 else 0
+
 /-- Definitional unfolding of `Matrix.negationPermMatrix`. -/
 theorem negationPermMatrix_def (G : Type*) [AddGroup G] [DecidableEq G] :
     negationPermMatrix G = Matrix.of fun x y ↦ if x + y = 0 then 1 else 0 := by rfl
+
 /-- Entrywise evaluation of `Matrix.negationPermMatrix`. -/
 @[simp, grind =] theorem negationPermMatrix_apply {G : Type*} [AddGroup G] [DecidableEq G]
     (x y : G) : negationPermMatrix G x y = if x + y = 0 then 1 else 0 := by rfl
@@ -946,13 +996,16 @@ namespace Finset
 /-- The `±1` group-developed incidence matrix of `D : Finset G`. -/
 def gsIncidenceMatrix {G : Type*} [AddGroup G] [DecidableEq G] (D : Finset G) : Matrix G G ℤ :=
   (Matrix.circulant fun g : G ↦ if g ∈ D then (-1 : ℤ) else 1)ᵀ
+
 /-- Definitional unfolding of `Finset.gsIncidenceMatrix`. -/
 theorem gsIncidenceMatrix_def {G : Type*} [AddGroup G] [DecidableEq G] (D : Finset G) :
     gsIncidenceMatrix D =
       (Matrix.circulant fun g : G ↦ if g ∈ D then (-1 : ℤ) else 1)ᵀ := by rfl
+
 /-- Entrywise evaluation of `Finset.gsIncidenceMatrix`. -/
 @[simp, grind =] theorem gsIncidenceMatrix_apply {G : Type*} [AddGroup G] [DecidableEq G]
     (D : Finset G) (x y : G) : gsIncidenceMatrix D x y = if y - x ∈ D then -1 else 1 := by rfl
+
 /-- Every `gsIncidenceMatrix D` is a `±1`-matrix. -/
 theorem isPmOne_gsIncidenceMatrix {G : Type*} [AddGroup G] [DecidableEq G] (D : Finset G) :
     (gsIncidenceMatrix D).IsPmOne := fun x y ↦ by
@@ -1141,16 +1194,20 @@ variable {v : ℕ} [NeZero v]
 /-- Cyclic row-circulant `±1` block on `Fin v` associated to `D : Finset (ZMod v)`. -/
 def cyclicGSBlock (D : Finset (ZMod v)) : Matrix (Fin v) (Fin v) ℤ :=
   Matrix.rowCirculant fun i : Fin v ↦ if ZMod.finEquiv v i ∈ D then (-1 : ℤ) else 1
+
 /-- Definitional unfolding of `Finset.cyclicGSBlock`. -/
 theorem cyclicGSBlock_def (D : Finset (ZMod v)) :
     cyclicGSBlock D =
       Matrix.rowCirculant fun i : Fin v ↦ if ZMod.finEquiv v i ∈ D then (-1 : ℤ) else 1 := by rfl
+
 /-- Entrywise evaluation of `Finset.cyclicGSBlock`. -/
 @[simp, grind =] theorem cyclicGSBlock_apply (D : Finset (ZMod v)) (i j : Fin v) :
     cyclicGSBlock D i j = if ZMod.finEquiv v (j - i) ∈ D then -1 else 1 := by rfl
+
 /-- `Finset.cyclicGSBlock D` is row-circulant. -/
 theorem isRowCirculant_cyclicGSBlock (D : Finset (ZMod v)) :
     Matrix.IsRowCirculant (cyclicGSBlock D) := Matrix.isRowCirculant_rowCirculant _
+
 /-- `Finset.cyclicGSBlock D` is a `±1`-matrix. -/
 theorem isPmOne_cyclicGSBlock (D : Finset (ZMod v)) : (cyclicGSBlock D).IsPmOne := fun i j ↦ by
   simp only [cyclicGSBlock_apply]; split_ifs <;> simp
@@ -1212,12 +1269,14 @@ def GoethalsSeidelConjecture : Prop :=
   ∀ (v : ℕ) (k : Fin 4 → ℕ) (lam : ℕ), IsGoethalsSeidelParamSet v k lam →
     ∃ (G : Type) (_ : AddCommGroup G) (_ : Fintype G) (_ : DecidableEq G)
       (X : Fin 4 → Finset G), IsGoethalsSeidelDifferenceFamily v k lam X
+
 /-- Definitional unfolding of `Finset.GoethalsSeidelConjecture`. -/
 theorem goethalsSeidelConjecture_def :
     GoethalsSeidelConjecture =
       (∀ (v : ℕ) (k : Fin 4 → ℕ) (lam : ℕ), IsGoethalsSeidelParamSet v k lam →
         ∃ (G : Type) (_ : AddCommGroup G) (_ : Fintype G) (_ : DecidableEq G)
           (X : Fin 4 → Finset G), IsGoethalsSeidelDifferenceFamily v k lam X) := by rfl
+
 /-- Logical characterization of `Finset.GoethalsSeidelConjecture`. -/
 @[simp, grind =] theorem goethalsSeidelConjecture_iff :
     GoethalsSeidelConjecture ↔
@@ -1230,11 +1289,13 @@ Kharaghani 2007). -/
 def CyclicGoethalsSeidelConjecture : Prop :=
   ∀ (v : ℕ) [NeZero v] (k : Fin 4 → ℕ) (lam : ℕ), IsGoethalsSeidelParamSet v k lam →
     ∃ X : Fin 4 → Finset (ZMod v), IsGoethalsSeidelDifferenceFamily v k lam X
+
 /-- Definitional unfolding of `Finset.CyclicGoethalsSeidelConjecture`. -/
 theorem cyclicGoethalsSeidelConjecture_def :
     CyclicGoethalsSeidelConjecture =
       (∀ (v : ℕ) [NeZero v] (k : Fin 4 → ℕ) (lam : ℕ), IsGoethalsSeidelParamSet v k lam →
         ∃ X : Fin 4 → Finset (ZMod v), IsGoethalsSeidelDifferenceFamily v k lam X) := by rfl
+
 /-- Logical characterization of `Finset.CyclicGoethalsSeidelConjecture`. -/
 @[simp, grind =] theorem cyclicGoethalsSeidelConjecture_iff :
     CyclicGoethalsSeidelConjecture ↔
@@ -1265,15 +1326,20 @@ theorem CyclicGoethalsSeidelConjecture.hadamardConjecture
 
 /-- Explicit cyclic `(7; 3, 2, 2, 2; 2)` Goethals–Seidel difference family on `ZMod 7`. -/
 def gsSevenFamily : Fin 4 → Finset (ZMod 7) := ![{1, 2, 4}, {1, 6}, {2, 5}, {4, 3}]
+
 /-- Definitional unfolding of `Finset.gsSevenFamily`. -/
 theorem gsSevenFamily_def :
     gsSevenFamily = (![{1, 2, 4}, {1, 6}, {2, 5}, {4, 3}] : Fin 4 → Finset (ZMod 7)) := by rfl
+
 /-- Block `0` of `Finset.gsSevenFamily`. -/
 @[simp, grind =] theorem gsSevenFamily_zero : gsSevenFamily 0 = {1, 2, 4} := by rfl
+
 /-- Block `1` of `Finset.gsSevenFamily`. -/
 @[simp, grind =] theorem gsSevenFamily_one : gsSevenFamily 1 = {1, 6} := by rfl
+
 /-- Block `2` of `Finset.gsSevenFamily`. -/
 @[simp, grind =] theorem gsSevenFamily_two : gsSevenFamily 2 = {2, 5} := by rfl
+
 /-- Block `3` of `Finset.gsSevenFamily`. -/
 @[simp, grind =] theorem gsSevenFamily_three : gsSevenFamily 3 = {4, 3} := by rfl
 

@@ -51,17 +51,21 @@ def BisetProd.equiv (H G U : Type*) : BisetProd H G U ≃ U :=
 
 lemma BisetProd.equiv_def (H G U : Type*) :
     BisetProd.equiv H G U = ⟨BisetProd.val, BisetProd.ofBiset, fun _ ↦ rfl, fun _ ↦ rfl⟩ := by rfl
+
 @[simp, grind =] lemma BisetProd.equiv_apply {H G U : Type*} (x : BisetProd H G U) :
     BisetProd.equiv H G U x = x.val := by rfl
+
 @[simp, grind =] lemma BisetProd.equiv_symm_apply {H G U : Type*} (u : U) :
     (BisetProd.equiv H G U).symm u = BisetProd.ofBiset u := by rfl
 
 /-- Finiteness of `BisetProd H G U` from finiteness of $U$. -/
 instance instFiniteBisetProd {H G U : Type*} [Finite U] : Finite (BisetProd H G U) :=
   Finite.of_equiv U (BisetProd.equiv H G U).symm
+
 /-- Emptiness of `BisetProd H G U` from emptiness of $U$. -/
 instance instIsEmptyBisetProd {H G U : Type*} [IsEmpty U] : IsEmpty (BisetProd H G U) :=
   (BisetProd.equiv H G U).isEmpty
+
 /-- Left $(H \times G)$-scalar multiplication on `BisetProd H G U`. -/
 instance instSMulBisetProd {H G U : Type*} [Group H] [Group G] [MulAction H U] [MulAction Gᵐᵒᵖ U] :
     SMul (H × G) (BisetProd H G U) := ⟨fun p x ↦ ⟨bisetProdSMul p x.val⟩⟩
@@ -90,14 +94,17 @@ def OfProdSet.equiv (H G X : Type*) : OfProdSet H G X ≃ X :=
 
 lemma OfProdSet.equiv_def (H G X : Type*) :
     OfProdSet.equiv H G X = ⟨OfProdSet.val, OfProdSet.ofProd, fun _ ↦ rfl, fun _ ↦ rfl⟩ := by rfl
+
 @[simp, grind =] lemma OfProdSet.equiv_apply {H G X : Type*} (x : OfProdSet H G X) :
     OfProdSet.equiv H G X x = x.val := by rfl
+
 @[simp, grind =] lemma OfProdSet.equiv_symm_apply {H G X : Type*} (x : X) :
     (OfProdSet.equiv H G X).symm x = OfProdSet.ofProd x := by rfl
 
 /-- Finiteness of `OfProdSet H G X` from finiteness of $X$. -/
 instance instFiniteOfProdSet {H G X : Type*} [Finite X] : Finite (OfProdSet H G X) :=
   Finite.of_equiv X (OfProdSet.equiv H G X).symm
+
 /-- Left $H$-scalar multiplication on `OfProdSet H G X`. -/
 instance instSMulLeftOfProdSet {H G X : Type*} [Group H] [Group G] [MulAction (H × G) X] :
     SMul H (OfProdSet H G X) := ⟨fun h x ↦ ⟨(h, (1 : G)) • x.val⟩⟩
@@ -148,12 +155,14 @@ def CrossBiset.equiv (U V : Type*) : CrossBiset U V ≃ U × V :=
 
 lemma CrossBiset.equiv_def (U V : Type*) : CrossBiset.equiv U V =
     ⟨fun x ↦ (x.fst, x.snd), fun p ↦ ⟨p.1, p.2⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩ := by rfl
+
 @[simp, grind =] lemma CrossBiset.equiv_apply {U V : Type*} (x : CrossBiset U V) :
     CrossBiset.equiv U V x = (x.fst, x.snd) := by rfl
 
 /-- Finiteness of `CrossBiset U V` from finiteness of $U$ and $V$. -/
 instance instFiniteCrossBiset {U V : Type*} [Finite U] [Finite V] : Finite (CrossBiset U V) :=
   Finite.of_equiv (U × V) (CrossBiset.equiv U V).symm
+
 /-- Componentwise left $(G_2 \times H_2)$-scalar multiplication on `CrossBiset U V`. -/
 instance instSMulLeftCrossBiset {G₂ H₂ U V : Type*} [Group G₂] [Group H₂] [MulAction G₂ U]
     [MulAction H₂ V] : SMul (G₂ × H₂) (CrossBiset U V) := ⟨fun p x ↦ ⟨p.1 • x.fst, p.2 • x.snd⟩⟩
@@ -161,6 +170,7 @@ instance instSMulLeftCrossBiset {G₂ H₂ U V : Type*} [Group G₂] [Group H₂
 @[simp, grind =] lemma CrossBiset.fst_left_smul {G₂ H₂ U V : Type*} [Group G₂] [Group H₂]
     [MulAction G₂ U] [MulAction H₂ V] (p : G₂ × H₂) (x : CrossBiset U V) :
     (p • x).fst = p.1 • x.fst := by rfl
+
 @[simp, grind =] lemma CrossBiset.snd_left_smul {G₂ H₂ U V : Type*} [Group G₂] [Group H₂]
     [MulAction G₂ U] [MulAction H₂ V] (p : G₂ × H₂) (x : CrossBiset U V) :
     (p • x).snd = p.2 • x.snd := by rfl
@@ -180,6 +190,7 @@ instance instSMulRightCrossBiset {G₁ H₁ U V : Type*} [Group G₁] [Group H�
 @[simp, grind =] lemma CrossBiset.fst_right_smul {G₁ H₁ U V : Type*} [Group G₁] [Group H₁]
     [MulAction G₁ᵐᵒᵖ U] [MulAction H₁ᵐᵒᵖ V] (r : (G₁ × H₁)ᵐᵒᵖ) (x : CrossBiset U V) :
     (r • x).fst = MulOpposite.op (MulOpposite.unop r).1 • x.fst := by rfl
+
 @[simp, grind =] lemma CrossBiset.snd_right_smul {G₁ H₁ U V : Type*} [Group G₁] [Group H₁]
     [MulAction G₁ᵐᵒᵖ U] [MulAction H₁ᵐᵒᵖ V] (r : (G₁ × H₁)ᵐᵒᵖ) (x : CrossBiset U V) :
     (r • x).snd = MulOpposite.op (MulOpposite.unop r).2 • x.snd := by rfl
@@ -210,6 +221,7 @@ $k \cdot x \cdot g = \alpha(k) x g$. -/
 instance instFiniteRightHomBiset {K G : Type*} [Group K] [Group G] [Finite G] (α : K →* G) :
     Finite (RightHomBiset α) :=
   Finite.of_equiv G ⟨RightHomBiset.ofGroup, RightHomBiset.val, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Left $K$-scalar multiplication on `RightHomBiset α`. -/
 instance instSMulLeftRightHomBiset {K G : Type*} [Group K] [Group G] (α : K →* G) :
     SMul K (RightHomBiset α) := ⟨fun k x ↦ ⟨α k * x.val⟩⟩
@@ -253,6 +265,7 @@ $g \cdot x \cdot k = g x \alpha(k)$. -/
 instance instFiniteLeftHomBiset {K G : Type*} [Group K] [Group G] [Finite G] (α : K →* G) :
     Finite (LeftHomBiset α) :=
   Finite.of_equiv G ⟨LeftHomBiset.ofGroup, LeftHomBiset.val, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Left $G$-scalar multiplication on `LeftHomBiset α`. -/
 instance instSMulLeftLeftHomBiset {K G : Type*} [Group K] [Group G] (α : K →* G) :
     SMul G (LeftHomBiset α) := ⟨fun g x ↦ ⟨g * x.val⟩⟩
@@ -428,14 +441,19 @@ variable {K H G : Type*} [Group K] [Group H] [Group G]
 
 /-- Zero element of $B(H, G)$. -/
 instance instZero : Zero (BisetGroup H G) := ⟨⟨0⟩⟩
+
 /-- Addition in $B(H, G)$. -/
 noncomputable instance instAdd : Add (BisetGroup H G) := ⟨fun a b ↦ ⟨a.toBurnside + b.toBurnside⟩⟩
+
 /-- Negation in $B(H, G)$. -/
 noncomputable instance instNeg : Neg (BisetGroup H G) := ⟨fun a ↦ ⟨-a.toBurnside⟩⟩
+
 /-- Subtraction in $B(H, G)$. -/
 noncomputable instance instSub : Sub (BisetGroup H G) := ⟨fun a b ↦ ⟨a.toBurnside - b.toBurnside⟩⟩
+
 /-- Natural-number scalar multiplication on $B(H, G)$. -/
 noncomputable instance instSMulNat : SMul ℕ (BisetGroup H G) := ⟨fun n a ↦ ⟨n • a.toBurnside⟩⟩
+
 /-- Integer scalar multiplication on $B(H, G)$. -/
 noncomputable instance instSMulInt : SMul ℤ (BisetGroup H G) := ⟨fun n a ↦ ⟨n • a.toBurnside⟩⟩
 
@@ -464,19 +482,25 @@ def coeff (a : BisetGroup H G) (o : OrbitType (H × G)) : ℤ := a.toBurnside.co
 
 lemma coeff_def (a : BisetGroup H G) (o : OrbitType (H × G)) :
     a.coeff o = a.toBurnside.coeff o := by rfl
+
 lemma ext_coeff {a b : BisetGroup H G} (h : ∀ o, a.coeff o = b.coeff o) : a = b :=
   BisetGroup.ext (BurnsideRing.ext_coeff h)
 
 @[simp, grind =] lemma coeff_zero (o : OrbitType (H × G)) :
     (0 : BisetGroup H G).coeff o = 0 := by rfl
+
 @[simp, grind =] lemma coeff_add (a b : BisetGroup H G) (o : OrbitType (H × G)) :
     (a + b).coeff o = a.coeff o + b.coeff o := by rfl
+
 @[simp, grind =] lemma coeff_neg (a : BisetGroup H G) (o : OrbitType (H × G)) :
     (-a).coeff o = -a.coeff o := by rfl
+
 @[simp, grind =] lemma coeff_sub (a b : BisetGroup H G) (o : OrbitType (H × G)) :
     (a - b).coeff o = a.coeff o - b.coeff o := by rfl
+
 @[simp, grind =] lemma coeff_zsmul (n : ℤ) (a : BisetGroup H G) (o : OrbitType (H × G)) :
     (n • a).coeff o = n * a.coeff o := a.toBurnside.coeff_zsmul n o
+
 @[simp, grind =] lemma coeff_nsmul (n : ℕ) (a : BisetGroup H G) (o : OrbitType (H × G)) :
     (n • a).coeff o = n * a.coeff o := a.toBurnside.coeff_nsmul n o
 
@@ -484,10 +508,13 @@ lemma ext_coeff {a b : BisetGroup H G} (h : ∀ o, a.coeff o = b.coeff o) : a = 
 noncomputable def basis (o : OrbitType (H × G)) : BisetGroup H G := ⟨BurnsideRing.basis o⟩
 
 lemma basis_def (o : OrbitType (H × G)) : basis o = ⟨BurnsideRing.basis o⟩ := by rfl
+
 @[simp, grind =] lemma coeff_basis_self (o : OrbitType (H × G)) : (basis o).coeff o = 1 :=
   BurnsideRing.coeff_basis_self o
+
 lemma coeff_basis_of_ne {o o' : OrbitType (H × G)} (h : o ≠ o') : (basis o).coeff o' = 0 :=
   BurnsideRing.coeff_basis_of_ne h
+
 lemma basis_injective : Function.Injective (basis (H := H) (G := G)) :=
   fun _ _ h ↦ BurnsideRing.basis_injective (congrArg toBurnside h)
 

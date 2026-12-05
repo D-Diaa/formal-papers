@@ -918,14 +918,21 @@ end Convergence
 section Witnesses
 
 private abbrev E₂ := EuclideanSpace ℝ (Fin 2)
+
 private abbrev e₁ : E₂ := EuclideanSpace.single 0 (1 : ℝ)
+
 private abbrev e₂ : E₂ := EuclideanSpace.single 1 (1 : ℝ)
+
 private abbrev zeroFunE₂ : E₂ → EReal := fun _ ↦ ((0 : ℝ) : EReal)
+
 private abbrev zeroIndE₂ : E₂ → EReal := fun y ↦ if y ∈ ({0} : Set E₂) then ((0 : ℝ) : EReal) else ⊤
 
 private lemma norm_e₁ : ‖e₁‖ = 1 := by simp [e₁]
+
 private lemma norm_e₂ : ‖e₂‖ = 1 := by simp [e₂]
+
 private lemma e₁_ne_zero : e₁ ≠ 0 := fun h ↦ by have := norm_e₁; simp [h] at this
+
 private lemma e₂_ne_zero : e₂ ≠ 0 := fun h ↦ by have := norm_e₂; simp [h] at this
 
 private lemma isSelfAdjoint_smul_id (r : ℝ) : IsSelfAdjoint (r • ContinuousLinearMap.id ℝ E₂) := by

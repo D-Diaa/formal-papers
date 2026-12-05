@@ -63,13 +63,18 @@ def IsComposition (A : List ℕ) : Prop := ∀ a ∈ A, 0 < a
 
 /-- Definitional unfolding of `IsComposition`. -/
 theorem isComposition_def (A : List ℕ) : IsComposition A ↔ ∀ a ∈ A, 0 < a := Iff.rfl
+
 theorem isComposition_iff {A : List ℕ} : IsComposition A ↔ ∀ a ∈ A, 0 < a := Iff.rfl
+
 theorem isComposition_nil : IsComposition [] := by simp [IsComposition]
+
 theorem isComposition_cons {a : ℕ} {rest : List ℕ} :
     IsComposition (a :: rest) ↔ 0 < a ∧ IsComposition rest := by simp [IsComposition]
+
 theorem isComposition_append {A B : List ℕ} :
     IsComposition (A ++ B) ↔ IsComposition A ∧ IsComposition B := by
   simp [IsComposition, or_imp, forall_and]
+
 theorem isComposition_reverse {A : List ℕ} : IsComposition A.reverse ↔ IsComposition A := by
   simp [IsComposition]
 
@@ -84,7 +89,9 @@ theorem compBlockNat_def (A : List ℕ) (i : ℕ) :
       match A with
       | [] => 0
       | a :: rest => if i < a then 0 else compBlockNat rest (i - a) + 1 := by cases A <;> rfl
+
 @[simp] theorem compBlockNat_nil (i : ℕ) : compBlockNat [] i = 0 := rfl
+
 @[simp] theorem compBlockNat_cons (a : ℕ) (rest : List ℕ) (i : ℕ) :
     compBlockNat (a :: rest) i = if i < a then 0 else compBlockNat rest (i - a) + 1 := rfl
 
@@ -99,10 +106,14 @@ theorem compOffset_def (A : List ℕ) (k : ℕ) : compOffset A k = (A.take k).su
   induction A generalizing k with
   | nil => simp [compOffset]
   | cons a rest ih => cases k <;> simp [compOffset, ih]
+
 @[simp] theorem compOffset_nil (k : ℕ) : compOffset [] k = 0 := rfl
+
 @[simp] theorem compOffset_zero (A : List ℕ) : compOffset A 0 = 0 := by cases A <;> rfl
+
 @[simp] theorem compOffset_cons_succ (a : ℕ) (rest : List ℕ) (k : ℕ) :
     compOffset (a :: rest) (k + 1) = a + compOffset rest k := rfl
+
 @[simp] theorem compOffset_length (A : List ℕ) : compOffset A A.length = A.sum := by
   rw [compOffset_def, List.take_length]
 
@@ -191,6 +202,7 @@ theorem meanderBlockFlip_def (A : List ℕ) (i : ℕ) :
         if i < a then a - 1 - i
         else if i < a + rest.sum then a + meanderBlockFlip rest (i - a)
         else i := by cases A <;> rfl
+
 @[simp] theorem meanderBlockFlip_nil (i : ℕ) : meanderBlockFlip [] i = i := rfl
 
 @[simp] theorem meanderBlockFlip_of_sum_le (A : List ℕ) {i : ℕ} (hi : A.sum ≤ i) :
@@ -1123,14 +1135,19 @@ def meanderBotPerm {A B : List ℕ} (hsum : A.sum = B.sum) : Equiv.Perm (Fin A.s
 
 @[simp] theorem meanderTopPerm_val (A : List ℕ) (i : Fin A.sum) :
     (meanderTopPerm A i).1 = meanderBlockFlip A i.1 := rfl
+
 @[simp] theorem meanderBotPerm_val {A B : List ℕ} (hsum : A.sum = B.sum) (i : Fin A.sum) :
     (meanderBotPerm hsum i).1 = meanderBlockFlip B i.1 := rfl
+
 @[simp] theorem meanderTopPerm_symm (A : List ℕ) :
     (meanderTopPerm A).symm = meanderTopPerm A := rfl
+
 @[simp] theorem meanderBotPerm_symm {A B : List ℕ} (hsum : A.sum = B.sum) :
     (meanderBotPerm hsum).symm = meanderBotPerm hsum := rfl
+
 @[simp] theorem meanderTopPerm_apply_self (A : List ℕ) (i : Fin A.sum) :
     meanderTopPerm A (meanderTopPerm A i) = i := Fin.ext (meanderBlockFlip_meanderBlockFlip A i.1)
+
 @[simp] theorem meanderBotPerm_apply_self {A B : List ℕ} (hsum : A.sum = B.sum) (i : Fin A.sum) :
     meanderBotPerm hsum (meanderBotPerm hsum i) = i :=
   Fin.ext (meanderBlockFlip_meanderBlockFlip B i.1)
@@ -1197,6 +1214,7 @@ private def meanderAltSeq {V : Type*} (σ τ : Equiv.Perm V) (x : V) : ℕ → V
 
 @[simp] private theorem meanderAltSeq_zero {V : Type*} (σ τ : Equiv.Perm V) (x : V) :
     meanderAltSeq σ τ x 0 = x := rfl
+
 @[simp] private theorem meanderAltSeq_succ {V : Type*} (σ τ : Equiv.Perm V) (x : V) (k : ℕ) :
     meanderAltSeq σ τ x (k + 1) =
       if k % 2 = 0 then σ (meanderAltSeq σ τ x k) else τ (meanderAltSeq σ τ x k) := rfl

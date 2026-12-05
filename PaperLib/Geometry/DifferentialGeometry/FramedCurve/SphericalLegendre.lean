@@ -110,10 +110,12 @@ def IsSphericalLegendreOn (I : Set ℝ) (γs ν : ℝ → ℝ³) : Prop :=
   ContDiffOn ℝ ∞ γs I ∧ ContDiffOn ℝ ∞ ν I ∧
     (∀ t ∈ I, ‖γs t‖ = 1 ∧ ‖ν t‖ = 1 ∧ ⟪γs t, ν t⟫ = 0) ∧
     (∀ t ∈ I, ⟪derivWithin γs I t, ν t⟫ = 0)
+
 lemma isSphericalLegendreOn_def (I : Set ℝ) (γs ν : ℝ → ℝ³) :
     IsSphericalLegendreOn I γs ν ↔ ContDiffOn ℝ ∞ γs I ∧ ContDiffOn ℝ ∞ ν I ∧
       (∀ t ∈ I, ‖γs t‖ = 1 ∧ ‖ν t‖ = 1 ∧ ⟪γs t, ν t⟫ = 0) ∧
       (∀ t ∈ I, ⟪derivWithin γs I t, ν t⟫ = 0) := Iff.rfl
+
 @[simp, grind =] lemma isSphericalLegendreOn_iff {I : Set ℝ} {γs ν : ℝ → ℝ³} :
     IsSphericalLegendreOn I γs ν ↔ ContDiffOn ℝ ∞ γs I ∧ ContDiffOn ℝ ∞ ν I ∧
       (∀ t ∈ I, ‖γs t‖ = 1 ∧ ‖ν t‖ = 1 ∧ ⟪γs t, ν t⟫ = 0) ∧
@@ -128,6 +130,7 @@ theorem mono (hs : IsSphericalLegendreOn I γs ν) {J : Set ℝ} (hJI : J ⊆ I)
   · rw [(((hs.1.differentiableOn (by simp)) t (hJI ht)).hasDerivWithinAt.mono hJI).derivWithin htu]
     exact hs.2.2.2 t (hJI ht)
   · simp [derivWithin_zero_of_not_uniqueDiffWithinAt htu]
+
 theorem congr (hs : IsSphericalLegendreOn I γs ν) {γs' ν' : ℝ → ℝ³}
     (h0 : EqOn γs' γs I) (h1 : EqOn ν' ν I) : IsSphericalLegendreOn I γs' ν' :=
   ⟨hs.1.congr h0, hs.2.1.congr h1, fun t ht ↦ by rw [h0 ht, h1 ht]; exact hs.2.2.1 t ht,
@@ -136,21 +139,29 @@ end IsSphericalLegendreOn
 
 /-- Completing unit vector `μ_s(t) = γ_s(t) × ν(t)` of a spherical Legendre curve. -/
 def sphericalMu (γs ν : ℝ → ℝ³) (t : ℝ) : ℝ³ := cross3 (γs t) (ν t)
+
 lemma sphericalMu_def (γs ν : ℝ → ℝ³) (t : ℝ) : sphericalMu γs ν t = cross3 (γs t) (ν t) := rfl
+
 @[simp] lemma sphericalMu_const (u v : ℝ³) (t : ℝ) :
     sphericalMu (fun _ ↦ u) (fun _ ↦ v) t = cross3 u v := rfl
+
 /-- First spherical curvature `α_s(t) = ⟪(γ_s)'_I(t), μ_s(t)⟫`. -/
 def sphericalAlpha (γs ν : ℝ → ℝ³) (I : Set ℝ) (t : ℝ) : ℝ :=
   ⟪derivWithin γs I t, sphericalMu γs ν t⟫
+
 lemma sphericalAlpha_def (γs ν : ℝ → ℝ³) (I : Set ℝ) (t : ℝ) :
     sphericalAlpha γs ν I t = ⟪derivWithin γs I t, sphericalMu γs ν t⟫ := rfl
+
 @[simp] lemma sphericalAlpha_const_left (u : ℝ³) (ν : ℝ → ℝ³) (I : Set ℝ) (t : ℝ) :
     sphericalAlpha (fun _ ↦ u) ν I t = 0 := by simp [sphericalAlpha_def]
+
 /-- Second spherical curvature `β_s(t) = ⟪ν'_I(t), μ_s(t)⟫`. -/
 def sphericalBeta (γs ν : ℝ → ℝ³) (I : Set ℝ) (t : ℝ) : ℝ :=
   ⟪derivWithin ν I t, sphericalMu γs ν t⟫
+
 lemma sphericalBeta_def (γs ν : ℝ → ℝ³) (I : Set ℝ) (t : ℝ) :
     sphericalBeta γs ν I t = ⟪derivWithin ν I t, sphericalMu γs ν t⟫ := rfl
+
 @[simp] lemma sphericalBeta_const_right (γs : ℝ → ℝ³) (v : ℝ³) (I : Set ℝ) (t : ℝ) :
     sphericalBeta γs (fun _ ↦ v) I t = 0 := by simp [sphericalBeta_def]
 
@@ -162,16 +173,19 @@ theorem isRightHandedFrame3_sphericalLegendre {t : ℝ} (ht : t ∈ I) :
     IsRightHandedFrame3 (γs t) (ν t) (sphericalMu γs ν t) :=
   (isRightHandedFrame3_iff _ _ _).mpr
     ⟨(hs.2.2.1 t ht).1, (hs.2.2.1 t ht).2.1, (hs.2.2.1 t ht).2.2, sphericalMu_def γs ν t⟩
+
 /-- `sphericalMu γs ν` is `C^∞` on `I`. -/
 theorem contDiffOn_sphericalMu : ContDiffOn ℝ ∞ (sphericalMu γs ν) I := by
   rw [show sphericalMu γs ν = _ from funext (sphericalMu_def γs ν)]
   exact contDiffOn_cross3_framed hs.1 hs.2.1
+
 /-- Canonical framed embedding `(γs, γs, ν)` of a spherical Legendre curve on `I`. -/
 theorem IsSphericalLegendreOn.isFramedCurveOn_self (hI : IsNontrivialInterval I) :
     IsFramedCurveOn I γs γs ν :=
   ⟨hs.1, hs.1, hs.2.1, hs.2.2.1, fun t ht ↦
     ⟨inner_derivWithin_eq_zero_of_norm_one hI hs.1 (fun s hsm ↦ (hs.2.2.1 s hsm).1) ht,
       hs.2.2.2 t ht⟩⟩
+
 /-- Curvatures for `(γs, γs, ν)`: `μ = μ_s` and `(ℓ, m, n, α) = (0, α_s, β_s, α_s)`. -/
 theorem framed_self_of_isSphericalLegendreOn {t : ℝ} (ht : t ∈ I) :
     framedMu γs ν t = sphericalMu γs ν t ∧ framedEll γs ν I t = 0 ∧
@@ -186,38 +200,46 @@ include hI
 theorem contDiffOn_sphericalAlpha : ContDiffOn ℝ ∞ (sphericalAlpha γs ν I) I := by
   rw [show sphericalAlpha γs ν I = _ from funext (sphericalAlpha_def γs ν I)]
   exact (hs.1.derivWithin (m := ∞) hI.uniqueDiffOn (by simp)).inner ℝ (contDiffOn_sphericalMu hs)
+
 /-- `sphericalBeta γs ν I` is `C^∞` on `I`. -/
 theorem contDiffOn_sphericalBeta : ContDiffOn ℝ ∞ (sphericalBeta γs ν I) I := by
   rw [show sphericalBeta γs ν I = _ from funext (sphericalBeta_def γs ν I)]
   exact (hs.2.1.derivWithin (m := ∞) hI.uniqueDiffOn (by simp)).inner ℝ (contDiffOn_sphericalMu hs)
+
 /-- First spherical Frenet equation (`HasDerivWithinAt` form): `(γ_s)'_I = α_s • μ_s`. -/
 theorem hasDerivWithinAt_sphericalBase {t : ℝ} (ht : t ∈ I) :
     HasDerivWithinAt γs (sphericalAlpha γs ν I t • sphericalMu γs ν t) I t :=
   hasDerivWithinAt_eq_framedAlpha_smul_framedMu (hs.isFramedCurveOn_self hI) ht
+
 /-- First spherical Frenet equation (`derivWithin` form): `(γ_s)'_I = α_s • μ_s`. -/
 theorem derivWithin_sphericalBase {t : ℝ} (ht : t ∈ I) :
     derivWithin γs I t = sphericalAlpha γs ν I t • sphericalMu γs ν t :=
   (hasDerivWithinAt_sphericalBase hs hI ht).derivWithin (hI.uniqueDiffOn t ht)
+
 /-- Second spherical Frenet equation (`HasDerivWithinAt` form): `ν'_I = β_s • μ_s`. -/
 theorem hasDerivWithinAt_sphericalNu {t : ℝ} (ht : t ∈ I) :
     HasDerivWithinAt ν (sphericalBeta γs ν I t • sphericalMu γs ν t) I t := by
   have h2 := hasDerivWithinAt_framedNu2 (hs.isFramedCurveOn_self hI) hI ht
   have hℓ0 : framedEll γs ν I t = 0 := by rw [framedEll_def]; exact hs.2.2.2 t ht
   rw [hℓ0, neg_zero, zero_smul, zero_add] at h2; exact h2
+
 /-- Second spherical Frenet equation (`derivWithin` form): `ν'_I = β_s • μ_s`. -/
 theorem derivWithin_sphericalNu {t : ℝ} (ht : t ∈ I) :
     derivWithin ν I t = sphericalBeta γs ν I t • sphericalMu γs ν t :=
   (hasDerivWithinAt_sphericalNu hs hI ht).derivWithin (hI.uniqueDiffOn t ht)
+
 /-- Third spherical Frenet equation (`HasDerivWithinAt` form): `(μ_s)'_I = -α_s • γ_s - β_s • ν`. -/
 theorem hasDerivWithinAt_sphericalMu {t : ℝ} (ht : t ∈ I) :
     HasDerivWithinAt (sphericalMu γs ν)
       ((-sphericalAlpha γs ν I t) • γs t + (-sphericalBeta γs ν I t) • ν t) I t :=
   hasDerivWithinAt_framedMu (hs.isFramedCurveOn_self hI) hI ht
+
 /-- Third spherical Frenet equation (`derivWithin` form): `(μ_s)'_I = -α_s • γ_s - β_s • ν`. -/
 theorem derivWithin_sphericalMu {t : ℝ} (ht : t ∈ I) :
     derivWithin (sphericalMu γs ν) I t =
       (-sphericalAlpha γs ν I t) • γs t + (-sphericalBeta γs ν I t) • ν t :=
   (hasDerivWithinAt_sphericalMu hs hI ht).derivWithin (hI.uniqueDiffOn t ht)
+
 /-- **Spherical Frenet-type equations** on a nontrivial interval `I`. -/
 theorem sphericalLegendre_frenet_equations {t : ℝ} (ht : t ∈ I) :
     derivWithin γs I t = sphericalAlpha γs ν I t • sphericalMu γs ν t ∧
@@ -226,9 +248,11 @@ theorem sphericalLegendre_frenet_equations {t : ℝ} (ht : t ∈ I) :
         (-sphericalAlpha γs ν I t) • γs t + (-sphericalBeta γs ν I t) • ν t :=
   ⟨derivWithin_sphericalBase hs hI ht, derivWithin_sphericalNu hs hI ht,
     derivWithin_sphericalMu hs hI ht⟩
+
 /-- Swapped canonical framed embedding `(γs, ν, γs)`. -/
 theorem IsSphericalLegendreOn.isFramedCurveOn_swap : IsFramedCurveOn I γs ν γs :=
   InnerProductGeometry.isFramedCurveOn_swap (hs.isFramedCurveOn_self hI)
+
 /-- Curvatures for `(γs, ν, γs)`: `μ_swap = -μ_s` and `(0, -β_s, -α_s, -α_s)`. -/
 theorem framed_swap_of_isSphericalLegendreOn {t : ℝ} (ht : t ∈ I) :
     framedMu ν γs t = -sphericalMu γs ν t ∧ framedEll ν γs I t = 0 ∧
@@ -250,12 +274,14 @@ theorem isSphericalLegendreOn_normalFrame_iff :
     IsSphericalLegendreOn I ν₁ ν₂ ↔ ∀ t ∈ I, framedEll ν₁ ν₂ I t = 0 := by
   simp only [isSphericalLegendreOn_iff, framedEll_def]
   exact ⟨fun h ↦ h.2.2.2, fun h ↦ ⟨hγ.contDiffOn_nu1, hγ.contDiffOn_nu2, hγ.2.2.2.1, h⟩⟩
+
 omit hI hγ in
 /-- When `(ν₁, ν₂)` is viewed as a spherical pair, its spherical invariants equal `(μ, m, n)`. -/
 theorem sphericalCurvatures_normalFrame_eq (t : ℝ) :
     sphericalMu ν₁ ν₂ t = framedMu ν₁ ν₂ t ∧
       sphericalAlpha ν₁ ν₂ I t = framedM ν₁ ν₂ I t ∧
       sphericalBeta ν₁ ν₂ I t = framedN ν₁ ν₂ I t := ⟨rfl, rfl, rfl⟩
+
 /-- `(μ, ν₁)` is a spherical Legendre curve on `I` iff `m ≡ 0` on `I`. -/
 theorem isSphericalLegendreOn_mu_nu1_iff :
     IsSphericalLegendreOn I (framedMu ν₁ ν₂) ν₁ ↔ ∀ t ∈ I, framedM ν₁ ν₂ I t = 0 := by
@@ -269,6 +295,7 @@ theorem isSphericalLegendreOn_mu_nu1_iff :
       (isRightHandedFrame3_framed hγ ht).norm_t, (isRightHandedFrame3_framed hγ ht).inner_b_t⟩,
     fun t ht ↦ by rw [hc t ht, hm t ht, neg_zero]⟩⟩
   have h0 := hs.2.2.2 t ht; rw [hc t ht, neg_eq_zero] at h0; exact h0
+
 /-- `(μ, ν₂)` is a spherical Legendre curve on `I` iff `n ≡ 0` on `I`. -/
 theorem isSphericalLegendreOn_mu_nu2_iff :
     IsSphericalLegendreOn I (framedMu ν₁ ν₂) ν₂ ↔ ∀ t ∈ I, framedN ν₁ ν₂ I t = 0 := by
@@ -282,6 +309,7 @@ theorem isSphericalLegendreOn_mu_nu2_iff :
       (isRightHandedFrame3_framed hγ ht).norm_n, (isRightHandedFrame3_framed hγ ht).inner_b_n⟩,
     fun t ht ↦ by rw [hc t ht, hn t ht, neg_zero]⟩⟩
   have h0 := hs.2.2.2 t ht; rw [hc t ht, neg_eq_zero] at h0; exact h0
+
 /-- Characterization of spherical base curves `γ = ν₁` on `I`: `γ = ν₁` on `I` iff `ℓ ≡ 0`,
 `α ≡ m`, and `γ t₀ = ν₁ t₀` for some `t₀ ∈ I`. -/
 theorem eqOn_nu1_iff_adapted_and_framedAlpha_eq_framedM :
@@ -306,6 +334,7 @@ theorem eqOn_nu1_iff_adapted_and_framedAlpha_eq_framedM :
     exact sub_eq_zero.mp ((eq_const_of_derivWithin_eq_zero hI
       ((hγ.contDiffOn_base.differentiableOn (by simp)).sub
         (hγ.contDiffOn_nu1.differentiableOn (by simp))) hd ht ht₀).trans (sub_eq_zero.mpr h0))
+
 /-- When `γ = ν₁` on `I`, `(γ, ν₂)` is spherical Legendre with curvatures `(m, n)`. -/
 theorem isSphericalLegendreOn_of_eqOn_nu1 (heq : ∀ t ∈ I, γ t = ν₁ t) :
     IsSphericalLegendreOn I γ ν₂ ∧
@@ -329,6 +358,7 @@ theorem translation_eq_zero_of_isFramedCongruentOn_spherical {I : Set ℝ}
     b = 0 ∧ ∀ t ∈ I, γs' t = toLp 2 (A *ᵥ ofLp (γs t)) ∧ ν' t = toLp 2 (A *ᵥ ofLp (ν t)) := by
   obtain ⟨t₀, ht₀⟩ := hI.nonempty; rcases hEq t₀ ht₀ with ⟨h1, h2, _⟩
   exact ⟨by simpa using h1.symm.trans h2, fun t ht ↦ ⟨(hEq t ht).2.1, (hEq t ht).2.2⟩⟩
+
 /-- Congruent spherical Legendre embeddings `(γs, γs, ν)` and `(γs', γs', ν')` are related by a
 pure rotation `A ∈ SO(3)` with zero translation. -/
 theorem exists_specialOrthogonal_of_isFramedCongruentOn_spherical {I : Set ℝ}
@@ -348,6 +378,7 @@ local notation "ℝ³" => EuclideanSpace ℝ (Fin 3)
 /-- Base curve `(1/√2)(cos (t²/2), sin (t²/2), 1)` of the singular spherical Legendre witness. -/
 def singularSphericalBase (t : ℝ) : ℝ³ :=
   toLp 2 ![Real.cos (t ^ 2 / 2) / √2, Real.sin (t ^ 2 / 2) / √2, 1 / √2]
+
 /-- Normal field `(1/√2)(cos (t²/2), sin (t²/2), -1)` of the singular spherical witness. -/
 def singularSphericalNu (t : ℝ) : ℝ³ :=
   toLp 2 ![Real.cos (t ^ 2 / 2) / √2, Real.sin (t ^ 2 / 2) / √2, -1 / √2]

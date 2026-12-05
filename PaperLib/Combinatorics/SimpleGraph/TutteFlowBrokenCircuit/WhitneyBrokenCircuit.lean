@@ -1050,7 +1050,9 @@ end Corollaries
 section TriangleWitness
 
 private def k3Edge01 : (⊤ : SimpleGraph (Fin 3)).edgeSet := ⟨s((0 : Fin 3), 1), by decide⟩
+
 private def k3Edge02 : (⊤ : SimpleGraph (Fin 3)).edgeSet := ⟨s((0 : Fin 3), 2), by decide⟩
+
 private def k3Edge12 : (⊤ : SimpleGraph (Fin 3)).edgeSet := ⟨s((1 : Fin 3), 2), by decide⟩
 
 private def k3EdgeRank (e : (⊤ : SimpleGraph (Fin 3)).edgeSet) : Fin 3 :=

@@ -1080,7 +1080,9 @@ lemma im_inv (z : SplitComplex ℝ) : (inv z).im = -((z.re ^ 2 - z.im ^ 2)⁻¹ 
   simp [inv_def]
 
 @[simp, grind =] lemma inv_zero : inv 0 = 0 := by simp [inv_def]
+
 @[simp, grind =] lemma inv_one : inv 1 = 1 := by ext <;> simp
+
 @[simp, grind =] lemma inv_omega : inv QuadraticAlgebra.omega = QuadraticAlgebra.omega := by
   ext <;> simp
 
@@ -1131,11 +1133,16 @@ lemma zpow_def (z : SplitComplex ℝ) (n : ℤ) :
     zpow z n = match n with | Int.ofNat k => z ^ k | Int.negSucc k => inv z ^ (k + 1) := rfl
 
 @[simp, grind =] lemma zpow_ofNat (z : SplitComplex ℝ) (n : ℕ) : zpow z (Int.ofNat n) = z ^ n := rfl
+
 @[simp, grind =] lemma zpow_natCast (z : SplitComplex ℝ) (n : ℕ) : zpow z (n : ℤ) = z ^ n := rfl
+
 @[simp, grind =]
 lemma zpow_negSucc (z : SplitComplex ℝ) (k : ℕ) : zpow z (Int.negSucc k) = inv z ^ (k + 1) := rfl
+
 @[simp, grind =] lemma zpow_zero (z : SplitComplex ℝ) : zpow z 0 = 1 := rfl
+
 @[simp, grind =] lemma zpow_one (z : SplitComplex ℝ) : zpow z 1 = z := pow_one z
+
 @[simp, grind =] lemma zpow_neg_one (z : SplitComplex ℝ) : zpow z (-1) = inv z := pow_one (inv z)
 
 /-- Conjugation commutes with `zpow` for all `z : SplitComplex ℝ` and `n : ℤ`. -/

@@ -23,6 +23,7 @@ private theorem bijective_of_equiv_comp {α β γ : Type*} {e : β ≃ γ} {f : 
     (h : Function.Bijective (e ∘ f)) : Function.Bijective f :=
   ⟨Function.Injective.of_comp h.1, fun y ↦ by
     obtain ⟨a, ha⟩ := h.2 (e y); exact ⟨a, e.injective ha⟩⟩
+
 /-- Induced linear equivalence `A ⧸ P ≃ₗ[R] B ⧸ Q` from a surjective linear map `f : A →ₗ[R] B`
 satisfying `Q.comap f = P`. -/
 noncomputable def quotEquivOfComapEq {R A B : Type*} [CommRing R]
@@ -65,6 +66,7 @@ def kerCoreAnchorEquivKerSrcInfKerTgtRight {x y : M} (g : x ⟶ y) :
   left_inv c := Subtype.ext ((VBG.coreEquivKerSrc g).symm_apply_apply c.1)
   right_inv v := Subtype.ext (show VBG.rCoreTrans g ((VBG.coreEquivKerSrc g).symm ⟨v.1, v.2.1⟩) =
     v.1 from congrArg Subtype.val ((VBG.coreEquivKerSrc g).apply_symm_apply ⟨v.1, v.2.1⟩))
+
 @[simp] theorem kerCoreAnchorEquivKerSrcInfKerTgtRight_apply {x y : M} (g : x ⟶ y)
     (c : LinearMap.ker (VBG.coreAnchor y)) :
     (VBG.kerCoreAnchorEquivKerSrcInfKerTgtRight g c : V g) = VBG.rCoreTrans g c.1 := rfl
@@ -84,6 +86,7 @@ def kerCoreAnchorEquivKerSrcInfKerTgtLeft {x y : M} (g : x ⟶ y) :
   left_inv c := Subtype.ext ((VBG.coreEquivKerTgt g).symm_apply_apply c.1)
   right_inv v := Subtype.ext (show VBG.lCoreTrans g ((VBG.coreEquivKerTgt g).symm ⟨v.1, v.2.2⟩) =
     v.1 from congrArg Subtype.val ((VBG.coreEquivKerTgt g).apply_symm_apply ⟨v.1, v.2.2⟩))
+
 @[simp] theorem kerCoreAnchorEquivKerSrcInfKerTgtLeft_apply {x y : M} (g : x ⟶ y)
     (c : LinearMap.ker (VBG.coreAnchor x)) :
     (VBG.kerCoreAnchorEquivKerSrcInfKerTgtLeft g c : V g) = VBG.lCoreTrans g c.1 := rfl
@@ -93,11 +96,13 @@ def kerRep {x y : M} (g : x ⟶ y) :
     LinearMap.ker (VBG.coreAnchor x) ≃ₗ[R] LinearMap.ker (VBG.coreAnchor y) :=
   (VBG.kerCoreAnchorEquivKerSrcInfKerTgtLeft g).trans
     (VBG.kerCoreAnchorEquivKerSrcInfKerTgtRight g).symm
+
 /-- Defining characterization of `kerRep g`: `rCoreTrans g (kerRep g c) = lCoreTrans g c`. -/
 theorem rCoreTrans_kerRep {x y : M} (g : x ⟶ y) (c : LinearMap.ker (VBG.coreAnchor x)) :
     VBG.rCoreTrans g (VBG.kerRep g c).1 = VBG.lCoreTrans g c.1 :=
   congrArg Subtype.val ((VBG.kerCoreAnchorEquivKerSrcInfKerTgtRight g).apply_symm_apply
     (VBG.kerCoreAnchorEquivKerSrcInfKerTgtLeft g c))
+
 /-- For `c ∈ ker (coreAnchor x)`, left core translation simplifies to `c ≫ 0_g`. -/
 theorem lCoreTrans_of_mem_ker_coreAnchor {x y : M} (g : x ⟶ y)
     (c : LinearMap.ker (VBG.coreAnchor x)) :
@@ -110,12 +115,14 @@ theorem lCoreTrans_of_mem_ker_coreAnchor {x y : M} (g : x ⟶ y)
     exact (fiberCast_eq_iff R (by simp) _ _).mp hi
   rw [VBG.comp_congr hinv rfl, VBG.comp_fiberCast_left, fiberCast_fiberCast,
     VBG.comp_congr rfl (neg_zero (G := V g)).symm, VBG.comp_neg, map_neg, neg_neg]
+
 /-- `kerRep` acts as the identity on identity arrows. -/
 @[simp] theorem kerRep_id (x : M) :
     VBG.kerRep (𝟙 x) = LinearEquiv.refl R (LinearMap.ker (VBG.coreAnchor x)) := by
   ext c; have h := VBG.rCoreTrans_kerRep (𝟙 x) c
   rw [VBG.rCoreTrans_id, VBG.lCoreTrans_id, coreAnchor_apply, VBG.coe_kerCoreAnchor_tgt c,
     map_zero, sub_zero] at h; exact h
+
 /-- `kerRep` is functorial under arrow composition. -/
 theorem kerRep_comp {x y z : M} (g : x ⟶ y) (h : y ⟶ z)
     (c : LinearMap.ker (VBG.coreAnchor x)) :
@@ -141,6 +148,7 @@ theorem kerRep_comp {x y z : M} (g : x ⟶ y) (h : y ⟶ z)
     rw [(fiberCast_eq_iff R (Category.assoc (𝟙 x) g h) _ _).mp ha, fiberCast_fiberCast]
   rw [← h3, VBG.comp_congr (VBG.rCoreTrans_kerRep g c).symm rfl (by simp), ← h2,
     VBG.comp_congr rfl (VBG.rCoreTrans_kerRep h c₁).symm (by simp), ← h1]
+
 /-- The core-anchor map is fiberwise injective if and only if `ker (src g) ⊓ ker (tgt g) = ⊥`
 for every arrow `g`. -/
 theorem coreAnchor_injective_iff_ker_src_inf_ker_tgt_eq_bot :
@@ -155,6 +163,7 @@ theorem coreAnchor_injective_iff_ker_src_inf_ker_tgt_eq_bot :
   · rw [← LinearMap.ker_eq_bot, eq_bot_iff]; intro c hc
     have hmem : c.1 ∈ LinearMap.ker (VBG.src (𝟙 x)) ⊓ LinearMap.ker (VBG.tgt (𝟙 x)) := ⟨c.2, hc⟩
     rw [hbot (𝟙 x), Submodule.mem_bot] at hmem; exact Subtype.ext hmem
+
 /-- Image of `ker (src g)` under `tgt g` equals `range (coreAnchor y)`. -/
 theorem map_ker_src_tgt {x y : M} (g : x ⟶ y) :
     (LinearMap.ker (VBG.src g)).map (VBG.tgt g) = LinearMap.range (VBG.coreAnchor y) := by
@@ -163,6 +172,7 @@ theorem map_ker_src_tgt {x y : M} (g : x ⟶ y) :
   rw [← VBG.tgt_rCoreTrans g,
     show VBG.rCoreTrans g ((VBG.coreEquivKerSrc g).symm ⟨v, hv⟩) = v from
       congrArg Subtype.val ((VBG.coreEquivKerSrc g).apply_symm_apply ⟨v, hv⟩)]
+
 /-- Image of `ker (tgt g)` under `src g` equals `range (coreAnchor x)`. -/
 theorem map_ker_tgt_src {x y : M} (g : x ⟶ y) :
     (LinearMap.ker (VBG.tgt g)).map (VBG.src g) = LinearMap.range (VBG.coreAnchor x) := by
@@ -171,6 +181,7 @@ theorem map_ker_tgt_src {x y : M} (g : x ⟶ y) :
   rw [map_neg, ← VBG.src_lCoreTrans g,
     show VBG.lCoreTrans g ((VBG.coreEquivKerTgt g).symm ⟨v, hv⟩) = v from
       congrArg Subtype.val ((VBG.coreEquivKerTgt g).apply_symm_apply ⟨v, hv⟩)]
+
 /-- Preimage of `range (coreAnchor x)` under `src g` equals `ker (src g) ⊔ ker (tgt g)`. -/
 theorem comap_range_coreAnchor_src {x y : M} (g : x ⟶ y) :
     (LinearMap.range (VBG.coreAnchor x)).comap (VBG.src g) =
@@ -179,6 +190,7 @@ theorem comap_range_coreAnchor_src {x y : M} (g : x ⟶ y) :
     Submodule.mem_sup, LinearMap.mem_ker]
   exact ⟨fun ⟨v₂, hv₂, hs⟩ ↦ ⟨v - v₂, by simp [hs], v₂, hv₂, sub_add_cancel v v₂⟩,
     fun ⟨_, hv₁, v₂, hv₂, hv⟩ ↦ ⟨v₂, hv₂, by rw [← hv]; simp [hv₁]⟩⟩
+
 /-- Preimage of `range (coreAnchor y)` under `tgt g` equals `ker (src g) ⊔ ker (tgt g)`. -/
 theorem comap_range_coreAnchor_tgt {x y : M} (g : x ⟶ y) :
     (LinearMap.range (VBG.coreAnchor y)).comap (VBG.tgt g) =
@@ -187,41 +199,49 @@ theorem comap_range_coreAnchor_tgt {x y : M} (g : x ⟶ y) :
     Submodule.mem_sup, LinearMap.mem_ker]
   exact ⟨fun ⟨v₁, hv₁, ht⟩ ↦ ⟨v₁, hv₁, v - v₁, by simp [ht], add_sub_cancel v₁ v⟩,
     fun ⟨v₁, hv₁, _, hv₂, hv⟩ ↦ ⟨v₁, hv₁, by rw [← hv]; simp [hv₂]⟩⟩
+
 /-- Fiberwise linear isomorphism `V g / (ker s̃_g ⊔ ker t̃_g) ≃ₗ[R] E x / range ∂_x` induced by
 `src g`. -/
 noncomputable def quotKerSrcSupKerTgtEquivSrc {x y : M} (g : x ⟶ y) :
     (V g ⧸ (LinearMap.ker (VBG.src g) ⊔ LinearMap.ker (VBG.tgt g))) ≃ₗ[R]
       (E x ⧸ LinearMap.range (VBG.coreAnchor x)) :=
   quotEquivOfComapEq (VBG.src g) _ _ (VBG.comap_range_coreAnchor_src g) (VBG.src_surjective g)
+
 @[simp] theorem quotKerSrcSupKerTgtEquivSrc_mk {x y : M} (g : x ⟶ y) (v : V g) :
     VBG.quotKerSrcSupKerTgtEquivSrc g (Submodule.Quotient.mk v) =
       Submodule.Quotient.mk (VBG.src g v) := rfl
+
 /-- Fiberwise linear isomorphism `V g / (ker s̃_g ⊔ ker t̃_g) ≃ₗ[R] E y / range ∂_y` induced by
 `tgt g`. -/
 noncomputable def quotKerSrcSupKerTgtEquivTgt {x y : M} (g : x ⟶ y) :
     (V g ⧸ (LinearMap.ker (VBG.src g) ⊔ LinearMap.ker (VBG.tgt g))) ≃ₗ[R]
       (E y ⧸ LinearMap.range (VBG.coreAnchor y)) :=
   quotEquivOfComapEq (VBG.tgt g) _ _ (VBG.comap_range_coreAnchor_tgt g) (VBG.tgt_surjective g)
+
 @[simp] theorem quotKerSrcSupKerTgtEquivTgt_mk {x y : M} (g : x ⟶ y) (v : V g) :
     VBG.quotKerSrcSupKerTgtEquivTgt g (Submodule.Quotient.mk v) =
       Submodule.Quotient.mk (VBG.tgt g v) := rfl
+
 /-- Canonical groupoid representation on the cokernel bundle `E x / range ∂_x`, induced by
 `tgt g ∘ (src g)⁻¹` on normal-bundle quotients. -/
 noncomputable def sideRep {x y : M} (g : x ⟶ y) :
     (E x ⧸ LinearMap.range (VBG.coreAnchor x)) ≃ₗ[R]
       (E y ⧸ LinearMap.range (VBG.coreAnchor y)) :=
   (VBG.quotKerSrcSupKerTgtEquivSrc g).symm.trans (VBG.quotKerSrcSupKerTgtEquivTgt g)
+
 /-- On any arrow vector `v ∈ V g`, `sideRep g` maps `[src g v]` to `[tgt g v]`. -/
 @[simp] theorem sideRep_mk_src {x y : M} (g : x ⟶ y) (v : V g) :
     VBG.sideRep g (Submodule.Quotient.mk (VBG.src g v)) = Submodule.Quotient.mk (VBG.tgt g v) := by
   change VBG.quotKerSrcSupKerTgtEquivTgt g ((VBG.quotKerSrcSupKerTgtEquivSrc g).symm
     (VBG.quotKerSrcSupKerTgtEquivSrc g (Submodule.Quotient.mk v))) = _
   rw [(VBG.quotKerSrcSupKerTgtEquivSrc g).symm_apply_apply]; rfl
+
 /-- `sideRep` acts as the identity on identity arrows. -/
 @[simp] theorem sideRep_id (x : M) :
     VBG.sideRep (𝟙 x) = LinearEquiv.refl R (E x ⧸ LinearMap.range (VBG.coreAnchor x)) := by
   ext q; obtain ⟨e, rfl⟩ := Submodule.Quotient.mk_surjective _ q
   simpa using VBG.sideRep_mk_src (𝟙 x) (VBG.unit x e)
+
 /-- `sideRep` is functorial under arrow composition. -/
 theorem sideRep_comp {x y z : M} (g : x ⟶ y) (h : y ⟶ z)
     (q : E x ⧸ LinearMap.range (VBG.coreAnchor x)) :
@@ -280,6 +300,7 @@ theorem arrowMap_fiberCast (Φ : VBG₁.Hom VBG₂) {x y : M₁} {g₁ g₂ : x 
     (v : V₁ g₁) :
     Φ.arrowMap g₂ (fiberCast R h v) =
       fiberCast R (congrArg Φ.toFunctor.map h) (Φ.arrowMap g₁ v) := by subst h; rfl
+
 /-- Compatibility with inversion (derived from uniqueness of inverses). -/
 @[simp] theorem map_inv (Φ : VBG₁.Hom VBG₂) {x y : M₁} (g : x ⟶ y) (v : V₁ g) :
     fiberCast R (by simp) (Φ.arrowMap (Groupoid.inv g) (VBG₁.inv g v)) =
@@ -295,8 +316,11 @@ theorem arrowMap_fiberCast (Φ : VBG₁.Hom VBG₂) {x y : M₁} {g₁ g₂ : x 
 def id (VBG : VBGroupoid R M₁ E₁ V₁) : VBG.Hom VBG where
   toFunctor := 𝟭 M₁; baseMap _ := LinearMap.id; arrowMap _ := LinearMap.id
   map_src _ _ := rfl; map_tgt _ _ := rfl; map_unit _ _ := rfl; map_comp _ := rfl
+
 @[simp] theorem id_toFunctor : (Hom.id VBG₁).toFunctor = 𝟭 M₁ := rfl
+
 @[simp] theorem id_baseMap (x : M₁) : (Hom.id VBG₁).baseMap x = LinearMap.id := rfl
+
 @[simp] theorem id_arrowMap {x y : M₁} (g : x ⟶ y) :
     (Hom.id VBG₁).arrowMap g = LinearMap.id := rfl
 
@@ -305,13 +329,16 @@ def coreMap (Φ : VBG₁.Hom VBG₂) (x : M₁) : VBG₁.core x →ₗ[R] VBG₂
   toFun c := ⟨fiberCast R (Φ.toFunctor.map_id x) (Φ.arrowMap (𝟙 x) c.1), by simp [Φ.map_src]⟩
   map_add' _ _ := by ext; simp
   map_smul' _ _ := by ext; simp
+
 @[simp] theorem coreMap_apply (Φ : VBG₁.Hom VBG₂) (x : M₁) (c : VBG₁.core x) :
     (Φ.coreMap x c : V₂ (𝟙 (Φ.toFunctor.obj x))) =
       fiberCast R (Φ.toFunctor.map_id x) (Φ.arrowMap (𝟙 x) c.1) := rfl
+
 /-- The core map intertwines the core-anchor maps: `∂₂ ∘ Φ_core = Φ_base ∘ ∂₁`. -/
 theorem coreAnchor_coreMap (Φ : VBG₁.Hom VBG₂) (x : M₁) (c : VBG₁.core x) :
     VBG₂.coreAnchor (Φ.toFunctor.obj x) (Φ.coreMap x c) = Φ.baseMap x (VBG₁.coreAnchor x c) := by
   simp [coreAnchor_apply, Φ.map_tgt]
+
 /-- Compatibility of `arrowMap` with right core translation. -/
 @[simp] theorem map_rCoreTrans (Φ : VBG₁.Hom VBG₂) {x y : M₁} (g : x ⟶ y) (c : VBG₁.core y) :
     Φ.arrowMap g (VBG₁.rCoreTrans g c) = VBG₂.rCoreTrans (Φ.toFunctor.map g) (Φ.coreMap y c) := by
@@ -320,6 +347,7 @@ theorem coreAnchor_coreMap (Φ : VBG₁.Hom VBG₂) (x : M₁) (c : VBG₁.core 
     (VBG₂.comp_congr (map_zero (Φ.arrowMap g)) rfl (by simp [Φ.map_src]))
   rw [(fiberCast_eq_iff R (Φ.toFunctor.map_comp g (𝟙 y)) _ _).mp hmc, fiberCast_fiberCast,
     VBG₂.comp_congr rfl (Hom.coreMap_apply Φ y c), VBG₂.comp_fiberCast_right, fiberCast_fiberCast]
+
 /-- Compatibility of `arrowMap` with left core translation. -/
 @[simp] theorem map_lCoreTrans (Φ : VBG₁.Hom VBG₂) {x y : M₁} (g : x ⟶ y) (c : VBG₁.core x) :
     Φ.arrowMap g (VBG₁.lCoreTrans g c) = VBG₂.lCoreTrans (Φ.toFunctor.map g) (Φ.coreMap x c) := by
@@ -343,6 +371,7 @@ def kerCoreAnchorMap (Φ : VBG₁.Hom VBG₂) (x : M₁) :
     rw [LinearMap.mem_ker, Φ.coreAnchor_coreMap, LinearMap.mem_ker.mp c.2, map_zero]⟩
   map_add' _ _ := by ext; simp
   map_smul' _ _ := by ext; simp
+
 @[simp] theorem kerCoreAnchorMap_apply (Φ : VBG₁.Hom VBG₂) (x : M₁)
     (c : LinearMap.ker (VBG₁.coreAnchor x)) : (Φ.kerCoreAnchorMap x c).1 = Φ.coreMap x c.1 := rfl
 
@@ -352,8 +381,10 @@ def cokerCoreAnchorMap (Φ : VBG₁.Hom VBG₂) (x : M₁) :
       (E₂ (Φ.toFunctor.obj x) ⧸ LinearMap.range (VBG₂.coreAnchor (Φ.toFunctor.obj x))) :=
   Submodule.mapQ _ _ (Φ.baseMap x)
     (by rintro _ ⟨c, rfl⟩; exact ⟨Φ.coreMap x c, Φ.coreAnchor_coreMap x c⟩)
+
 @[simp] theorem cokerCoreAnchorMap_mk (Φ : VBG₁.Hom VBG₂) (x : M₁) (e : E₁ x) :
     Φ.cokerCoreAnchorMap x (Submodule.Quotient.mk e) = Submodule.Quotient.mk (Φ.baseMap x e) := rfl
+
 /-- `cokerCoreAnchorMap` intertwines the canonical side representations `sideRep`. -/
 theorem cokerCoreAnchorMap_sideRep (Φ : VBG₁.Hom VBG₂) {x y : M₁} (g : x ⟶ y)
     (q : E₁ x ⧸ LinearMap.range (VBG₁.coreAnchor x)) :
@@ -363,6 +394,7 @@ theorem cokerCoreAnchorMap_sideRep (Φ : VBG₁.Hom VBG₂) {x y : M₁} (g : x 
   obtain ⟨v, rfl⟩ := VBG₁.src_surjective g e
   rw [VBG₁.sideRep_mk_src, cokerCoreAnchorMap_mk, cokerCoreAnchorMap_mk,
     ← Φ.map_src g v, ← Φ.map_tgt g v, VBG₂.sideRep_mk_src]
+
 /-- Induced `R`-linear map on normal arrow quotients `V₁ g / (ker s̃₁ ⊔ ker t̃₁) →ₗ[R]
 V₂ (F g) / (ker s̃₂ ⊔ ker t̃₂)`. -/
 def quotArrowMap (Φ : VBG₁.Hom VBG₂) {x y : M₁} (g : x ⟶ y) :
@@ -374,8 +406,10 @@ def quotArrowMap (Φ : VBG₁.Hom VBG₂) {x y : M₁} (g : x ⟶ y) :
       (by rw [LinearMap.mem_ker, Φ.map_src, LinearMap.mem_ker.mp hv, map_zero]))
     (fun v hv ↦ Submodule.mem_sup_right
       (by rw [LinearMap.mem_ker, Φ.map_tgt, LinearMap.mem_ker.mp hv, map_zero])))
+
 @[simp] theorem quotArrowMap_mk (Φ : VBG₁.Hom VBG₂) {x y : M₁} (g : x ⟶ y) (v : V₁ g) :
     Φ.quotArrowMap g (Submodule.Quotient.mk v) = Submodule.Quotient.mk (Φ.arrowMap g v) := rfl
+
 /-- Commutative square intertwining `quotArrowMap` with `cokerCoreAnchorMap` via `src`. -/
 theorem quotKerSrcSupKerTgtEquivSrc_quotArrowMap (Φ : VBG₁.Hom VBG₂) {x y : M₁} (g : x ⟶ y)
     (q : V₁ g ⧸ (LinearMap.ker (VBG₁.src g) ⊔ LinearMap.ker (VBG₁.tgt g))) :
@@ -407,25 +441,31 @@ def comp (Ψ : VBG₂.Hom VBG₃) (Φ : VBG₁.Hom VBG₂) : VBG₁.Hom VBG₃ w
     have h1 := congrArg (Ψ.arrowMap (Φ.toFunctor.map g ≫ Φ.toFunctor.map h)) (Φ.map_comp hvw)
     rw [Ψ.arrowMap_fiberCast] at h1
     rw [← Ψ.map_comp (by rw [Φ.map_tgt, Φ.map_src, hvw]), ← h1, fiberCast_fiberCast]
+
 @[simp] theorem comp_toFunctor (Ψ : VBG₂.Hom VBG₃) (Φ : VBG₁.Hom VBG₂) :
     (Ψ.comp Φ).toFunctor = Φ.toFunctor ⋙ Ψ.toFunctor := rfl
+
 /-- Base-map evaluation of a composite morphism. -/
 theorem comp_baseMap (Ψ : VBG₂.Hom VBG₃) (Φ : VBG₁.Hom VBG₂) (x : M₁) (e : E₁ x) :
     (Ψ.comp Φ).baseMap x e = Ψ.baseMap (Φ.toFunctor.obj x) (Φ.baseMap x e) := rfl
+
 /-- Arrow-map evaluation of a composite morphism. -/
 theorem comp_arrowMap (Ψ : VBG₂.Hom VBG₃) (Φ : VBG₁.Hom VBG₂) {x y : M₁}
     (g : x ⟶ y) (v : V₁ g) :
     (Ψ.comp Φ).arrowMap g v = Ψ.arrowMap (Φ.toFunctor.map g) (Φ.arrowMap g v) := rfl
+
 /-- Core-map evaluation of a composite morphism. -/
 theorem comp_coreMap (Ψ : VBG₂.Hom VBG₃) (Φ : VBG₁.Hom VBG₂) (x : M₁) (c : VBG₁.core x) :
     (Ψ.comp Φ).coreMap x c = Ψ.coreMap (Φ.toFunctor.obj x) (Φ.coreMap x c) := by
   ext; simp only [coreMap_apply, comp_arrowMap, Ψ.arrowMap_fiberCast, fiberCast_fiberCast]; rfl
+
 /-- Kernel core-anchor map of a composite morphism. -/
 theorem comp_kerCoreAnchorMap (Ψ : VBG₂.Hom VBG₃) (Φ : VBG₁.Hom VBG₂) (x : M₁)
     (c : LinearMap.ker (VBG₁.coreAnchor x)) :
     (Ψ.comp Φ).kerCoreAnchorMap x c =
       Ψ.kerCoreAnchorMap (Φ.toFunctor.obj x) (Φ.kerCoreAnchorMap x c) :=
   Subtype.ext (comp_coreMap Ψ Φ x c.1)
+
 /-- Cokernel core-anchor map of a composite morphism. -/
 theorem comp_cokerCoreAnchorMap (Ψ : VBG₂.Hom VBG₃) (Φ : VBG₁.Hom VBG₂) (x : M₁)
     (q : E₁ x ⧸ LinearMap.range (VBG₁.coreAnchor x)) :
@@ -491,10 +531,13 @@ def pullbackHom (VBG₂ : VBGroupoid R M₂ E₂ V₂) (F : M₁ ⥤ M₂) :
   map_src _ _ := rfl; map_tgt _ _ := rfl
   map_unit _ _ := by simp [pullback]
   map_comp _ := by simp [pullback]
+
 @[simp] theorem pullbackHom_toFunctor (VBG₂ : VBGroupoid R M₂ E₂ V₂) (F : M₁ ⥤ M₂) :
     (VBG₂.pullbackHom F).toFunctor = F := rfl
+
 @[simp] theorem pullbackHom_baseMap (VBG₂ : VBGroupoid R M₂ E₂ V₂) (F : M₁ ⥤ M₂) (x : M₁) :
     (VBG₂.pullbackHom F).baseMap x = LinearMap.id := rfl
+
 @[simp] theorem pullbackHom_arrowMap (VBG₂ : VBGroupoid R M₂ E₂ V₂) (F : M₁ ⥤ M₂)
     {x y : M₁} (g : x ⟶ y) : (VBG₂.pullbackHom F).arrowMap g = LinearMap.id := rfl
 
@@ -509,9 +552,11 @@ def pullbackCoreEquiv (VBG₂ : VBGroupoid R M₂ E₂ V₂) (F : M₁ ⥤ M₂)
     ext; change fiberCast R (F.map_id x).symm (fiberCast R (F.map_id x) c.1) = _; simp
   right_inv c := by
     ext; change fiberCast R (F.map_id x) (fiberCast R (F.map_id x).symm c.1) = _; simp
+
 @[simp] theorem pullbackCoreEquiv_apply (VBG₂ : VBGroupoid R M₂ E₂ V₂) (F : M₁ ⥤ M₂) (x : M₁)
     (c : (VBG₂.pullback F).core x) :
     (VBG₂.pullbackCoreEquiv F x c : V₂ (𝟙 (F.obj x))) = fiberCast R (F.map_id x) c.1 := rfl
+
 /-- `pullbackCoreEquiv` intertwines the core-anchor maps. -/
 theorem pullbackCoreEquiv_coreAnchor (VBG₂ : VBGroupoid R M₂ E₂ V₂) (F : M₁ ⥤ M₂)
     (x : M₁) (c : (VBG₂.pullback F).core x) :
@@ -531,6 +576,7 @@ def pullbackKerCoreAnchorEquiv (VBG₂ : VBGroupoid R M₂ E₂ V₂) (F : M₁ 
       LinearEquiv.apply_symm_apply]; exact c.2⟩
   left_inv c := Subtype.ext ((VBG₂.pullbackCoreEquiv F x).symm_apply_apply c.1)
   right_inv c := Subtype.ext ((VBG₂.pullbackCoreEquiv F x).apply_symm_apply c.1)
+
 /-- The image of the core-anchor of `F* VBG₂` at `x` equals that of `VBG₂` at `F x`. -/
 theorem range_pullback_coreAnchor (VBG₂ : VBGroupoid R M₂ E₂ V₂) (F : M₁ ⥤ M₂) (x : M₁) :
     LinearMap.range ((VBG₂.pullback F).coreAnchor x) =
@@ -552,8 +598,10 @@ def Hom.toPullback {VBG₁ : VBGroupoid R M₁ E₁ V₁} {VBG₂ : VBGroupoid R
   map_comp hvw := by
     simp only [Functor.id_map, fiberCast_rfl, LinearEquiv.refl_apply, pullback]
     exact (fiberCast_eq_iff R (Φ.toFunctor.map_comp _ _) _ _).mp (Φ.map_comp hvw)
+
 @[simp] theorem Hom.toPullback_toFunctor {VBG₁ : VBGroupoid R M₁ E₁ V₁}
     {VBG₂ : VBGroupoid R M₂ E₂ V₂} (Φ : VBG₁.Hom VBG₂) : Φ.toPullback.toFunctor = 𝟭 M₁ := rfl
+
 /-- Pullback factorization `Φ = pullbackHom ∘ toPullback` on morphisms. -/
 theorem Hom.pullbackHom_comp_toPullback {VBG₁ : VBGroupoid R M₁ E₁ V₁}
     {VBG₂ : VBGroupoid R M₂ E₂ V₂} (Φ : VBG₁.Hom VBG₂) :
@@ -590,6 +638,7 @@ theorem sideRep_cokerCoreAnchorMap {Φ Ψ : VBG₁.Hom VBG₂} (α : NatTrans Φ
   obtain ⟨e, rfl⟩ := Submodule.Quotient.mk_surjective _ q
   rw [Hom.cokerCoreAnchorMap_mk, Hom.cokerCoreAnchorMap_mk, ← α.src_hom x e, ← α.tgt_hom x e,
     VBG₂.sideRep_mk_src]
+
 /-- Any VB-natural transformation `α : Φ ⇒ Ψ` intertwines the induced maps on `ker ∂` via the
 canonical kernel representation `kerRep`. -/
 theorem kerRep_kerCoreAnchorMap {Φ Ψ : VBG₁.Hom VBG₂} (α : NatTrans Φ Ψ) (x : M₁)
@@ -621,14 +670,17 @@ theorem kerRep_kerCoreAnchorMap {Φ Ψ : VBG₁.Hom VBG₂} (α : NatTrans Φ Ψ
 /-- Transport of base-bundle fibers along an equality of objects `x₁ = x₂`. -/
 def baseCast {x₁ x₂ : M₂} (h : x₁ = x₂) : E₂ x₁ ≃ₗ[R] E₂ x₂ := by
   subst h; exact LinearEquiv.refl R (E₂ x₁)
+
 /-- Transport of arrow-bundle fibers along equalities of endpoints and arrows. -/
 def arrowCast {x₁ x₂ y₁ y₂ : M₂} (hx : x₁ = x₂) (hy : y₁ = y₂) {g₁ : x₁ ⟶ y₁} {g₂ : x₂ ⟶ y₂}
     (hg : eqToHom hx.symm ≫ g₁ ≫ eqToHom hy = g₂) : V₂ g₁ ≃ₗ[R] V₂ g₂ := by
   subst hx; subst hy; simp only [eqToHom_refl, Category.id_comp, Category.comp_id] at hg
   exact fiberCast R hg
+
 /-- Transport of core fibers along an equality of objects `x₁ = x₂`. -/
 def coreCast (VBG₂ : VBGroupoid R M₂ E₂ V₂) {x₁ x₂ : M₂} (h : x₁ = x₂) :
     VBG₂.core x₁ ≃ₗ[R] VBG₂.core x₂ := by subst h; exact LinearEquiv.refl R (VBG₂.core x₁)
+
 /-- Chain homotopy `H_x : E₁ x →ₗ[R] VBG₂.core (Φ.toFunctor.obj x)` induced by a VB-natural
 transformation covering the identity natural transformation on equal base functors. -/
 def coreHomotopy {Φ Ψ : VBG₁.Hom VBG₂} (α : NatTrans Φ Ψ) (hF : Φ.toFunctor = Ψ.toFunctor)
@@ -641,6 +693,7 @@ def coreHomotopy {Φ Ψ : VBG₁.Hom VBG₂} (α : NatTrans Φ Ψ) (hF : Φ.toFu
       cases Φ; cases Ψ; dsimp only at hF; subst hF; simp [arrowCast, α.src_hom]⟩
   map_add' _ _ := by ext; simp [sub_add_sub_comm]
   map_smul' _ _ := by ext; simp [smul_sub]
+
 /-- First chain-homotopy identity: `∂₂(H_x(e)) = Ψ(e) - Φ(e)`. -/
 theorem coreAnchor_coreHomotopy {Φ Ψ : VBG₁.Hom VBG₂} (α : NatTrans Φ Ψ)
     (hF : Φ.toFunctor = Ψ.toFunctor) (hα : α.toNatIso = eqToIso hF) (x : M₁) (e : E₁ x) :
@@ -649,6 +702,7 @@ theorem coreAnchor_coreHomotopy {Φ Ψ : VBG₁.Hom VBG₂} (α : NatTrans Φ Ψ
         Φ.baseMap x e := by
   cases Φ; cases Ψ; dsimp only at hF; subst hF
   simp [coreHomotopy, arrowCast, baseCast, α.tgt_hom]
+
 /-- Second chain-homotopy identity: `H_x(∂₁(c)) = Ψ_core(c) - Φ_core(c)`. -/
 theorem coreHomotopy_coreAnchor {Φ Ψ : VBG₁.Hom VBG₂} (α : NatTrans Φ Ψ)
     (hF : Φ.toFunctor = Ψ.toFunctor) (hα : α.toNatIso = eqToIso hF) (x : M₁)
@@ -719,6 +773,7 @@ theorem id (VBG : VBGroupoid R M₁ E₁ V₁) : (Hom.id VBG).IsMorita where
       obtain ⟨e₂, rfl⟩ := Submodule.Quotient.mk_surjective _ q₂; exact h,
      fun q ↦ by
       obtain ⟨e, rfl⟩ := Submodule.Quotient.mk_surjective _ q; exact ⟨Submodule.Quotient.mk e, rfl⟩⟩
+
 /-- Composition of VB-Morita morphisms is VB-Morita. -/
 theorem comp {M₃ : Type u₃} [Groupoid.{v₃} M₃]
     {E₃ : M₃ → Type*} [∀ x, AddCommGroup (E₃ x)] [∀ x, Module R (E₃ x)]
@@ -740,6 +795,7 @@ theorem comp {M₃ : Type u₃} [Groupoid.{v₃} M₃]
       (Ψ.cokerCoreAnchorMap (Φ.toFunctor.obj x)) ∘ (Φ.cokerCoreAnchorMap x) from
       funext (Hom.comp_cokerCoreAnchorMap Ψ Φ x)]
     exact (hΨ.bijective_cokerCoreAnchorMap _).comp (hΦ.bijective_cokerCoreAnchorMap x)
+
 /-- The pullback factor `Φ.toPullback` covering `𝟭 M₁` is VB-Morita whenever `Φ` is VB-Morita. -/
 theorem toPullback_isMorita {Φ : VBG₁.Hom VBG₂} (hΦ : Φ.IsMorita) : Φ.toPullback.IsMorita where
   isEquivalence := show (𝟭 M₁).IsEquivalence from inferInstance
@@ -753,6 +809,7 @@ theorem toPullback_isMorita {Φ : VBG₁.Hom VBG₂} (hΦ : Φ.IsMorita) : Φ.to
       (e := (Submodule.quotEquivOfEq _ _ (VBG₂.range_pullback_coreAnchor Φ.toFunctor x)).toEquiv)
       (by convert hΦ.bijective_cokerCoreAnchorMap x using 1; funext q
           obtain ⟨a, rfl⟩ := Submodule.Quotient.mk_surjective _ q; rfl)
+
 /-- Morita invariance of injective core-anchor: for a VB-Morita map `Φ : VBG₁ → VBG₂`, the
 core-anchor of `VBG₁` is fiberwise injective if and only if that of `VBG₂` is. -/
 theorem coreAnchor_injective_iff {Φ : VBG₁.Hom VBG₂} (hΦ : Φ.IsMorita) :
@@ -775,6 +832,7 @@ theorem coreAnchor_injective_iff {Φ : VBG₁.Hom VBG₂} (hΦ : Φ.IsMorita) :
       rw [map_zero]; apply Subtype.ext; exact h₂ (Φ.toFunctor.obj x)
         (by rw [Submodule.coe_zero, map_zero]; exact (Φ.kerCoreAnchorMap x ⟨c, hc⟩).2)
     exact congrArg Subtype.val ((hΦ.bijective_kerCoreAnchorMap x).1 h0)
+
 /-- For a VB-Morita map `Φ`, `Φ_base(e) ∈ range ∂₂` if and only if `e ∈ range ∂₁`. -/
 theorem mem_range_coreAnchor_iff {Φ : VBG₁.Hom VBG₂} (hΦ : Φ.IsMorita) (x : M₁) (e : E₁ x) :
     Φ.baseMap x e ∈ LinearMap.range (VBG₂.coreAnchor (Φ.toFunctor.obj x)) ↔
@@ -783,10 +841,12 @@ theorem mem_range_coreAnchor_iff {Φ : VBG₁.Hom VBG₂} (hΦ : Φ.IsMorita) (x
     ← Φ.cokerCoreAnchorMap_mk x e]
   exact ⟨fun h ↦ (hΦ.bijective_cokerCoreAnchorMap x).1 (by rw [map_zero]; exact h),
     fun h ↦ by rw [h, map_zero]⟩
+
 /-- For a VB-Morita map `Φ`, `ker (Φ.baseMap x) ≤ range (VBG₁.coreAnchor x)`. -/
 theorem ker_baseMap_le_range_coreAnchor {Φ : VBG₁.Hom VBG₂} (hΦ : Φ.IsMorita) (x : M₁) :
     LinearMap.ker (Φ.baseMap x) ≤ LinearMap.range (VBG₁.coreAnchor x) := fun e he ↦
   (hΦ.mem_range_coreAnchor_iff x e).mp (by simp [LinearMap.mem_ker.mp he])
+
 /-- For a VB-Morita map `Φ`, `ker (Φ.arrowMap g) ≤ ker (src g) ⊔ ker (tgt g)`. -/
 theorem ker_arrowMap_le_ker_src_sup_ker_tgt {Φ : VBG₁.Hom VBG₂} (hΦ : Φ.IsMorita) {x y : M₁}
     (g : x ⟶ y) :
@@ -794,6 +854,7 @@ theorem ker_arrowMap_le_ker_src_sup_ker_tgt {Φ : VBG₁.Hom VBG₂} (hΦ : Φ.I
   intro v hv; rw [← VBG₁.comap_range_coreAnchor_src g, Submodule.mem_comap]
   exact hΦ.ker_baseMap_le_range_coreAnchor x
     (by rw [LinearMap.mem_ker, ← Φ.map_src g v, LinearMap.mem_ker.mp hv, map_zero])
+
 /-- A VB-Morita map induces a fiberwise linear bijection on normal arrow quotients `N₁ → N₂`. -/
 theorem bijective_quotArrowMap {Φ : VBG₁.Hom VBG₂} (hΦ : Φ.IsMorita) {x y : M₁} (g : x ⟶ y) :
     Function.Bijective (Φ.quotArrowMap g) :=
@@ -801,6 +862,7 @@ theorem bijective_quotArrowMap {Φ : VBG₁.Hom VBG₂} (hΦ : Φ.IsMorita) {x y
     (by convert (hΦ.bijective_cokerCoreAnchorMap x).comp
           (VBG₁.quotKerSrcSupKerTgtEquivSrc g).bijective using 1
         exact funext (Φ.quotKerSrcSupKerTgtEquivSrc_quotArrowMap g))
+
 /-- If `Φ` has injective base map at `x` and `VBG₁.coreAnchor x` is injective, then `Φ.coreMap x`
 is injective. -/
 theorem coreMap_injective_of_baseMap_injective (Φ : VBG₁.Hom VBG₂) (x : M₁)
@@ -817,6 +879,7 @@ theorem pullbackHom_isMorita (VBG₂ : VBGroupoid R M₂ E₂ V₂) (F : M₁ �
   bijective_kerCoreAnchorMap x := (VBG₂.pullbackKerCoreAnchorEquiv F x).bijective
   bijective_cokerCoreAnchorMap x :=
     (Submodule.quotEquivOfEq _ _ (VBG₂.range_pullback_coreAnchor F x)).bijective
+
 /-- The trivial-core action VB-groupoid `G ⋉ (E / range ∂)` associated with the canonical side
 representation `VBG.sideRep`. -/
 noncomputable def quotientAction (VBG : VBGroupoid R M₁ E₁ V₁) :
@@ -841,6 +904,7 @@ noncomputable def toQuotientAction (VBG : VBGroupoid R M₁ E₁ V₁) :
     change Submodule.Quotient.mk (VBG.src (_ ≫ _) (VBG.comp _ _ hvw)) =
       Submodule.Quotient.mk (VBG.src _ _)
     rw [VBG.src_comp]
+
 /-- The core-anchor of `quotientAction VBG` has trivial image. -/
 theorem range_quotientAction_coreAnchor (VBG : VBGroupoid R M₁ E₁ V₁) (x : M₁) :
     LinearMap.range (VBG.quotientAction.coreAnchor x) = ⊥ := by
@@ -848,6 +912,7 @@ theorem range_quotientAction_coreAnchor (VBG : VBGroupoid R M₁ E₁ V₁) (x :
   have hc0 : c.1 = 0 := c.2
   change VBG.sideRep (𝟙 x) c.1 ∈ (⊥ : Submodule R _)
   rw [hc0, map_zero]; exact Submodule.zero_mem _
+
 /-- Any VB-groupoid with injective core-anchor admits the canonical VB-Morita morphism
 `toQuotientAction` to its trivial-core action VB-groupoid `G ⋉ (E / range ∂)`. -/
 theorem toQuotientAction_isMorita (VBG : VBGroupoid R M₁ E₁ V₁)

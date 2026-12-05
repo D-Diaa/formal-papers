@@ -56,10 +56,13 @@ noncomputable def horizontalProj : ℝ³ →L[ℝ] ℝ² :=
 /-- Unfolding identity for `horizontalProj` at `x : ℝ³`. -/
 theorem horizontalProj_def (x : ℝ³) :
     horizontalProj x = WithLp.toLp 2 fun i : Fin 2 ↦ x i.castSucc := by rfl
+
 /-- General coordinate evaluation of `horizontalProj`. -/
 theorem horizontalProj_apply (x : ℝ³) (i : Fin 2) : horizontalProj x i = x i.castSucc := by rfl
+
 /-- First coordinate of `horizontalProj x`. -/
 @[simp, grind =] theorem horizontalProj_apply_zero (x : ℝ³) : horizontalProj x 0 = x 0 := by rfl
+
 /-- Second coordinate of `horizontalProj x`. -/
 @[simp, grind =] theorem horizontalProj_apply_one (x : ℝ³) : horizontalProj x 1 = x 1 := by rfl
 
@@ -75,10 +78,12 @@ theorem norm_horizontalProj_le (x : ℝ³) : ‖horizontalProj x‖ ≤ ‖x‖ 
 @[simp, grind =] theorem horizontalProj_single_zero (a : ℝ) :
     horizontalProj (EuclideanSpace.single 0 a) = EuclideanSpace.single 0 a := by
   ext i; fin_cases i <;> simp [horizontalProj_apply]
+
 /-- Horizontal projection of the `e₁` basis vector in `ℝ³`. -/
 @[simp, grind =] theorem horizontalProj_single_one (a : ℝ) :
     horizontalProj (EuclideanSpace.single 1 a) = EuclideanSpace.single 1 a := by
   ext i; fin_cases i <;> simp [horizontalProj_apply]
+
 /-- Horizontal projection annihilates the vertical `e₂` basis vector in `ℝ³`. -/
 @[simp, grind =] theorem horizontalProj_single_two (a : ℝ) :
     horizontalProj (EuclideanSpace.single 2 a) = 0 := by
@@ -98,6 +103,7 @@ theorem opNorm_horizontalProj : ‖horizontalProj‖ = 1 := by
 
 /-- Continuity of `horizontalProj`. -/
 theorem continuous_horizontalProj : Continuous horizontalProj := horizontalProj.continuous
+
 /-- Smoothness (`C^n`) of `horizontalProj` for every order `n : WithTop ℕ∞`. -/
 theorem contDiff_horizontalProj {n : WithTop ℕ∞} : ContDiff ℝ n horizontalProj :=
   horizontalProj.contDiff
@@ -109,12 +115,16 @@ noncomputable def heightCoord : ℝ³ →L[ℝ] ℝ := EuclideanSpace.proj (2 : 
 
 /-- Unfolding identity for `heightCoord`. -/
 theorem heightCoord_def : heightCoord = EuclideanSpace.proj (2 : Fin 3) := by rfl
+
 /-- Evaluation formula for `heightCoord`. -/
 @[simp, grind =] theorem heightCoord_apply (x : ℝ³) : heightCoord x = x 2 := by rfl
+
 /-- `heightCoord` vanishes on the `e₀` basis vector. -/
 theorem heightCoord_single_zero (a : ℝ) : heightCoord (EuclideanSpace.single 0 a) = 0 := by simp
+
 /-- `heightCoord` vanishes on the `e₁` basis vector. -/
 theorem heightCoord_single_one (a : ℝ) : heightCoord (EuclideanSpace.single 1 a) = 0 := by simp
+
 /-- `heightCoord` extracts the coefficient on the vertical `e₂` basis vector. -/
 theorem heightCoord_single_two (a : ℝ) : heightCoord (EuclideanSpace.single 2 a) = a := by simp
 
@@ -122,10 +132,12 @@ theorem heightCoord_single_two (a : ℝ) : heightCoord (EuclideanSpace.single 2 
 theorem heightCoord_graphImmersion (u : ℝ² → ℝ) (x : ℝ²) :
     heightCoord (TauCeti.graphImmersion u x) = u x := by
   rw [heightCoord_apply]; exact TauCeti.graphImmersion_last u x
+
 /-- Vertical component of `TauCeti.graphUpwardNormal u x`. -/
 theorem heightCoord_graphUpwardNormal (u : ℝ² → ℝ) (x : ℝ²) :
     heightCoord (TauCeti.graphUpwardNormal u x) = (TauCeti.graphAreaElement u x)⁻¹ := by
   rw [heightCoord_apply]; exact TauCeti.graphUpwardNormal_last u x
+
 /-- The upward normal to any graph `X_u` in `ℝ³` has strictly positive vertical component. -/
 theorem heightCoord_graphUpwardNormal_pos (u : ℝ² → ℝ) (x : ℝ²) :
     0 < heightCoord (TauCeti.graphUpwardNormal u x) := by
@@ -134,8 +146,10 @@ theorem heightCoord_graphUpwardNormal_pos (u : ℝ² → ℝ) (x : ℝ²) :
 /-- Absolute value of `heightCoord x` is bounded by `‖x‖`. -/
 theorem abs_heightCoord_le_norm (x : ℝ³) : |heightCoord x| ≤ ‖x‖ := by
   simpa only [heightCoord_apply, Real.norm_eq_abs] using PiLp.norm_apply_le x 2
+
 /-- Continuity of `heightCoord`. -/
 theorem continuous_heightCoord : Continuous heightCoord := heightCoord.continuous
+
 /-- Smoothness (`C^n`) of `heightCoord` for every order `n : WithTop ℕ∞`. -/
 theorem contDiff_heightCoord {n : WithTop ℕ∞} : ContDiff ℝ n heightCoord := heightCoord.contDiff
 
@@ -171,20 +185,26 @@ noncomputable def horizontalIncl : ℝ² →ₗᵢ[ℝ] ℝ³ where
 
 /-- Unfolding identity for `horizontalIncl` at `x : ℝ²`. -/
 theorem horizontalIncl_def (x : ℝ²) : horizontalIncl x = WithLp.toLp 2 ![x 0, x 1, 0] := by rfl
+
 /-- First coordinate of `horizontalIncl x`. -/
 @[simp, grind =] theorem horizontalIncl_apply_zero (x : ℝ²) : horizontalIncl x 0 = x 0 := by rfl
+
 /-- Second coordinate of `horizontalIncl x`. -/
 @[simp, grind =] theorem horizontalIncl_apply_one (x : ℝ²) : horizontalIncl x 1 = x 1 := by rfl
+
 /-- Third coordinate of `horizontalIncl x` vanishes. -/
 @[simp, grind =] theorem horizontalIncl_apply_two (x : ℝ²) : horizontalIncl x 2 = 0 := by rfl
 
 /-- `horizontalIncl` is right-inverse to `horizontalProj`. -/
 @[simp, grind =] theorem horizontalProj_horizontalIncl (x : ℝ²) :
     horizontalProj (horizontalIncl x) = x := by ext i; fin_cases i <;> simp
+
 /-- `horizontalIncl x` lies in the horizontal plane `{x₂ = 0}`. -/
 theorem heightCoord_horizontalIncl (x : ℝ²) : heightCoord (horizontalIncl x) = 0 := by simp
+
 /-- `horizontalIncl` preserves Euclidean norm. -/
 theorem norm_horizontalIncl (x : ℝ²) : ‖horizontalIncl x‖ = ‖x‖ := horizontalIncl.norm_map x
+
 /-- Evaluation of `horizontalIncl` coerced to a continuous linear map. -/
 theorem horizontalIncl_toCLM (x : ℝ²) :
     horizontalIncl.toContinuousLinearMap x = horizontalIncl x := rfl
@@ -213,12 +233,15 @@ noncomputable def heightReflection : ℝ³ ≃ₗᵢ[ℝ] ℝ³ where
 /-- Unfolding identity for `heightReflection` at `x : ℝ³`. -/
 theorem heightReflection_def (x : ℝ³) :
     heightReflection x = WithLp.toLp 2 ![x 0, x 1, -x 2] := by rfl
+
 /-- First coordinate of `heightReflection x`. -/
 @[simp, grind =] theorem heightReflection_apply_zero (x : ℝ³) :
     heightReflection x 0 = x 0 := by rfl
+
 /-- Second coordinate of `heightReflection x`. -/
 @[simp, grind =] theorem heightReflection_apply_one (x : ℝ³) :
     heightReflection x 1 = x 1 := by rfl
+
 /-- Third coordinate of `heightReflection x` negates `x 2`. -/
 @[simp, grind =] theorem heightReflection_apply_two (x : ℝ³) :
     heightReflection x 2 = -x 2 := by rfl
@@ -226,10 +249,12 @@ theorem heightReflection_def (x : ℝ³) :
 /-- `heightReflection` is self-inverse as a linear isometry equivalence. -/
 @[simp, grind =] theorem heightReflection_symm : heightReflection.symm = heightReflection := by
   ext x j; rfl
+
 /-- Applying `heightReflection` twice returns the original vector. -/
 @[simp, grind =] theorem heightReflection_heightReflection (x : ℝ³) :
     heightReflection (heightReflection x) = x := by
   simpa only [heightReflection_symm] using heightReflection.symm_apply_apply x
+
 /-- `heightReflection` is an involution on `ℝ³`. -/
 theorem heightReflection_involutive : Function.Involutive heightReflection :=
   heightReflection_heightReflection
@@ -237,9 +262,11 @@ theorem heightReflection_involutive : Function.Involutive heightReflection :=
 /-- `horizontalProj` is invariant under `heightReflection`. -/
 @[simp, grind =] theorem horizontalProj_heightReflection (x : ℝ³) :
     horizontalProj (heightReflection x) = horizontalProj x := by ext i; fin_cases i <;> simp
+
 /-- `heightCoord` changes sign under `heightReflection`. -/
 theorem heightCoord_heightReflection (x : ℝ³) :
     heightCoord (heightReflection x) = -heightCoord x := by simp
+
 /-- `heightReflection` fixes every point of the horizontal plane `horizontalIncl x`. -/
 @[simp, grind =] theorem heightReflection_horizontalIncl (x : ℝ²) :
     heightReflection (horizontalIncl x) = horizontalIncl x := by ext j; fin_cases j <;> simp
@@ -262,12 +289,15 @@ noncomputable def cylindricalRadius (x : ℝ³) : ℝ := ‖horizontalProj x‖
 
 /-- Unfolding identity for `cylindricalRadius`. -/
 theorem cylindricalRadius_def (x : ℝ³) : cylindricalRadius x = ‖horizontalProj x‖ := by rfl
+
 /-- `cylindricalRadius x` is always nonnegative. -/
 @[simp] theorem cylindricalRadius_nonneg (x : ℝ³) : 0 ≤ cylindricalRadius x :=
   norm_nonneg (horizontalProj x)
+
 /-- Squared cylindrical radius in coordinates: `r(x)² = x₀² + x₁²`. -/
 theorem cylindricalRadius_sq (x : ℝ³) : cylindricalRadius x ^ 2 = x 0 ^ 2 + x 1 ^ 2 := by
   rw [cylindricalRadius_def, EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two]; simp
+
 /-- Explicit square-root formula `r(x) = √(x₀² + x₁²)`. -/
 theorem cylindricalRadius_eq_sqrt (x : ℝ³) : cylindricalRadius x = √(x 0 ^ 2 + x 1 ^ 2) := by
   rw [← cylindricalRadius_sq x, Real.sqrt_sq (cylindricalRadius_nonneg x)]
@@ -275,30 +305,38 @@ theorem cylindricalRadius_eq_sqrt (x : ℝ³) : cylindricalRadius x = √(x 0 ^ 
 /-- `cylindricalRadius` is even under negation. -/
 @[simp, grind =] theorem cylindricalRadius_neg (x : ℝ³) :
     cylindricalRadius (-x) = cylindricalRadius x := by simp [cylindricalRadius_def]
+
 /-- Positive homogeneity of `cylindricalRadius` under real scalar multiplication. -/
 @[simp, grind =] theorem cylindricalRadius_smul (c : ℝ) (x : ℝ³) :
     cylindricalRadius (c • x) = |c| * cylindricalRadius x := by
   simp [cylindricalRadius_def, norm_smul]
+
 /-- `cylindricalRadius` is invariant under vertical reflection. -/
 @[simp, grind =] theorem cylindricalRadius_heightReflection (x : ℝ³) :
     cylindricalRadius (heightReflection x) = cylindricalRadius x := by simp [cylindricalRadius_def]
+
 /-- `cylindricalRadius` of a graph point `(x, u(x))` equals `‖x‖`. -/
 @[simp, grind =] theorem cylindricalRadius_graphImmersion (u : ℝ² → ℝ) (x : ℝ²) :
     cylindricalRadius (TauCeti.graphImmersion u x) = ‖x‖ := by simp [cylindricalRadius_def]
+
 /-- `cylindricalRadius` of a horizontally embedded point `(x, 0)` equals `‖x‖`. -/
 @[simp, grind =] theorem cylindricalRadius_horizontalIncl (x : ℝ²) :
     cylindricalRadius (horizontalIncl x) = ‖x‖ := by simp [cylindricalRadius_def]
+
 /-- `cylindricalRadius` vanishes at the origin. -/
 @[simp, grind =] theorem cylindricalRadius_zero : cylindricalRadius 0 = 0 := by
   simp [cylindricalRadius_def]
+
 /-- `cylindricalRadius` on the `e₀` basis vector. -/
 @[simp, grind =] theorem cylindricalRadius_single_zero (a : ℝ) :
     cylindricalRadius (EuclideanSpace.single 0 a) = |a| := by
   simp [cylindricalRadius_def, PiLp.norm_single]
+
 /-- `cylindricalRadius` on the `e₁` basis vector. -/
 @[simp, grind =] theorem cylindricalRadius_single_one (a : ℝ) :
     cylindricalRadius (EuclideanSpace.single 1 a) = |a| := by
   simp [cylindricalRadius_def, PiLp.norm_single]
+
 /-- `cylindricalRadius` vanishes along the vertical `e₂`-axis. -/
 @[simp, grind =] theorem cylindricalRadius_single_two (a : ℝ) :
     cylindricalRadius (EuclideanSpace.single 2 a) = 0 := by simp [cylindricalRadius_def]
@@ -307,11 +345,14 @@ theorem cylindricalRadius_eq_sqrt (x : ℝ³) : cylindricalRadius x = √(x 0 ^ 
 theorem norm_sq_eq_cylindricalRadius_sq_add_heightCoord_sq (x : ℝ³) :
     ‖x‖ ^ 2 = cylindricalRadius x ^ 2 + heightCoord x ^ 2 := by
   rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three, cylindricalRadius_sq, heightCoord_apply]
+
 /-- `cylindricalRadius x` is bounded above by the ambient Euclidean norm `‖x‖`. -/
 theorem cylindricalRadius_le_norm (x : ℝ³) : cylindricalRadius x ≤ ‖x‖ := norm_horizontalProj_le x
+
 /-- Continuity of `cylindricalRadius`. -/
 theorem continuous_cylindricalRadius : Continuous cylindricalRadius :=
   continuous_norm.comp continuous_horizontalProj
+
 /-- `cylindricalRadius x = 0` holds precisely on the vertical axis `{x₀ = x₁ = 0}`. -/
 theorem cylindricalRadius_eq_zero_iff (x : ℝ³) :
     cylindricalRadius x = 0 ↔ x 0 = 0 ∧ x 1 = 0 := by

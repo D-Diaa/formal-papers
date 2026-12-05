@@ -205,6 +205,7 @@ theorem gmaMul_gmaOne (φ : B₀ →ₗ[A] C₀ →ₗ[A] A) (x : GmaElem d₁ d
     (Matrix.ext fun _ _ => by simp only [gmaMul, gmaOne, pairLR, Matrix.zero_apply, map_zero,
       LinearMap.zero_apply, Finset.sum_const_zero, mul_one, Matrix.add_apply, Matrix.of_apply,
       zero_add])
+
 private theorem gmaMul_blockDiag (φ : B₀ →ₗ[A] C₀ →ₗ[A] A) (a₁ a₂ : Matrix (Fin d₁) (Fin d₁) A)
     (r₁ r₂ : Matrix (Fin d₂) (Fin d₂) A) :
     gmaMul φ ⟨a₁, 0, 0, r₁⟩ ⟨a₂, 0, 0, r₂⟩ = ⟨a₁ * a₂, 0, 0, r₁ * r₂⟩ :=
@@ -230,6 +231,7 @@ theorem gmaIdem_orthogonality (φ : B₀ →ₗ[A] C₀ →ₗ[A] A) :
     by simp only [gmaIdemRight, gmaMul_blockDiag, mul_zero, mul_one],
     (gmaMul_blockDiag φ 1 0 0 1).trans (gmaElem_ext (mul_zero 1) rfl rfl (zero_mul 1)),
     (gmaMul_blockDiag φ 0 1 1 0).trans (gmaElem_ext (zero_mul 1) rfl rfl (mul_zero 1))⟩
+
 omit [Module A B₀] [Module A C₀] in
 private theorem gmaAdd_blocks (x y : GmaElem d₁ d₂ A B₀ C₀) :
     (x + y).ul = x.ul + y.ul ∧ (x + y).ur = x.ur + y.ur ∧
@@ -247,6 +249,7 @@ theorem gmaMul_distrib (φ : B₀ →ₗ[A] C₀ →ₗ[A] A) (x y z : GmaElem d
     (gmaAdd_blocks _ _).2.2.2, gmaMul, pairUL, pairLR, mul_add, add_mul, smul_add, add_smul,
     Matrix.add_apply, Matrix.of_apply, map_add, LinearMap.add_apply, Finset.sum_add_distrib]
   all_goals abel
+
 private theorem pair_left_smul_sum {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι₂]
     (φ : B₀ →ₗ[A] C₀ →ₗ[A] A) (r : ι₁ → ι₂ → A) (b : ι₁ → ι₂ → B₀) (c : ι₂ → C₀) :
     ∑ j : ι₂, φ (∑ k : ι₁, r k j • b k j) (c j) =
@@ -255,6 +258,7 @@ private theorem pair_left_smul_sum {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintyp
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [map_sum, LinearMap.sum_apply]
   exact Finset.sum_congr rfl fun k _ => by rw [map_smul, LinearMap.smul_apply, smul_eq_mul]
+
 private theorem pair_right_smul_sum {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι₂]
     (φ : B₀ →ₗ[A] C₀ →ₗ[A] A) (r : ι₁ → ι₂ → A) (b : ι₂ → B₀) (c : ι₁ → ι₂ → C₀) :
     ∑ j : ι₂, φ (b j) (∑ k : ι₁, r k j • c k j) =
@@ -537,7 +541,8 @@ theorem gmaRedDet_gmaMul_and_charpoly (φ : B₀ →ₗ[A] C₀ →ₗ[A] A) (x 
   simp only [gmaRedDet, h₁, h₂, Matrix.det_mul]
   ring
 
-/-- Polarized conjugate-self-dual anti-involution on `GmaElem`. -/
+/-- Block-transpose map on `GmaElem` induced by `(τ, θBC, θCB)`; becomes an anti-involution under
+`IsPolarizedCompatible`. -/
 def gmaAntiInvolution (τ : A →+* A) (θBC : B₀ →+ C₀) (θCB : C₀ →+ B₀)
     (x : GmaElem d₁ d₂ A B₀ C₀) : GmaElem d₁ d₂ A B₀ C₀ :=
   ⟨x.ul.transpose.map τ, x.ll.transpose.map θCB, x.ur.transpose.map θBC, x.lr.transpose.map τ⟩
@@ -745,14 +750,15 @@ theorem finrank_extCohomology_add_mul [Module.Finite k (cocycleSubmodule ρ₁ �
   rw [← (extQuotEquiv ρ₁ ρ₂).finrank_eq, ← hdim]
   exact Submodule.finrank_quotient_add_finrank (coboundaryInCocycle ρ₁ ρ₂)
 
-/-- Subspace of locally unramified 1-cocycles vanishing on local inertia subgroups `inertia v`. -/
+/-- Subspace of twisted 1-cocycles vanishing identically on every subgroup `inertia v`. -/
 def selCocycleSubmodule (inertia : ι → Subgroup G) : Submodule k (cocycleSubmodule ρ₁ ρ₂) where
   carrier := {z | ∀ (v : ι) {h : G}, h ∈ inertia v → z.val h = 0}
   zero_mem' _ _ _ := rfl
   add_mem' {_ _} hz₁ hz₂ v {_} hh := (congr_arg₂ (· + ·) (hz₁ v hh) (hz₂ v hh)).trans (add_zero 0)
   smul_mem' c {_} hz v {_} hh := (congr_arg (c • ·) (hz v hh)).trans (smul_zero c)
 
-/-- Local unramified Bloch-Kato Selmer extension subspace inside `ExtCohomology ρ₁ ρ₂`. -/
+/-- Subspace of `ExtCohomology ρ₁ ρ₂` consisting of classes represented by a global 1-cocycle
+vanishing identically on every subgroup `inertia v`. -/
 def selExtSubmodule (inertia : ι → Subgroup G) : Submodule k (ExtCohomology ρ₁ ρ₂) :=
   Submodule.map (extClass ρ₁ ρ₂) (selCocycleSubmodule ρ₁ ρ₂ inertia)
 variable {ρ₁ ρ₂}
@@ -828,8 +834,8 @@ def gmaProjCocycle (ρ : G → GmaElem d₁ d₂ A B₀ C₀)
     Matrix (Fin d₁) (Fin d₂) k :=
   ((ρ g).ur.map q) * ((ρ₂ g)⁻¹).val
 
-/-- **Bellaiche-Chenevier GMA-to-Extension Theorem (Asterisque 324, Theorem 1.5.5(i))**:
-`gmaProjCocycle ρ ρ₂ q` is a genuine 1-cocycle in `cocycleSubmodule ρ₁ ρ₂`. -/
+/-- The projected `(1, 2)`-block map `gmaProjCocycle ρ ρ₂ q` satisfies the twisted 1-cocycle
+identity and belongs to `cocycleSubmodule ρ₁ ρ₂`. -/
 theorem gmaProjCocycle_mem_cocycleSubmodule (hρ : IsGmaRepresentation φ ρ)
     (hρ₁ : ∀ g : G, (ρ₁ g).val = (ρ g).ul.map π) (hρ₂ : ∀ g : G, (ρ₂ g).val = (ρ g).lr.map π)
     (q : B₀ →ₛₗ[π] k) : gmaProjCocycle ρ ρ₂ q ∈ cocycleSubmodule ρ₁ ρ₂ := fun g h => by
@@ -845,6 +851,7 @@ theorem gmaProjCocycle_mem_cocycleSubmodule (hρ : IsGmaRepresentation φ ρ)
     Matrix.mul_assoc]
   rw [show (ρ₂ h).val * (((ρ₂ h)⁻¹).val * ((ρ₂ g)⁻¹).val) = ((ρ₂ g)⁻¹).val by
     rw [← Matrix.mul_assoc, Units.mul_inv, Matrix.one_mul], add_comm]
+
 omit [AddCommGroup C₀] [Module A C₀] in
 /-- Exact coboundary splitting characterization for `[u_q]` in `ExtCohomology ρ₁ ρ₂`. -/
 theorem extClass_gmaProjCocycle_eq_zero_iff {q : B₀ →ₛₗ[π] k}
@@ -864,8 +871,11 @@ theorem extClass_gmaProjCocycle_eq_zero_iff {q : B₀ →ₛₗ[π] k}
           rw [Matrix.sub_mul, Matrix.mul_assoc ((ρ₁ g).val * M), Units.inv_mul, Matrix.mul_one]
   · simp only [coboundaryMap, LinearMap.coe_mk, AddHom.coe_mk, gmaProjCocycle, hM g,
       Matrix.sub_mul, Matrix.mul_assoc M, Units.mul_inv, Matrix.mul_one]
+
 omit [AddCommGroup C₀] [Module A C₀] in
-/-- **Eigen-Corner Non-Coboundary Criterion**: matching row/column eigenvalues force `[u_q] ≠ 0`. -/
+/-- If `g₀ : G` has row `i₀` of `ρ₁(g₀)` equal to `μ • e_{i₀}` and column `j₀` of `ρ₂(g₀)⁻¹`
+equal to `μ⁻¹ • e_{j₀}` (`μ ≠ 0`) with `(u_q g₀) i₀ j₀ ≠ 0`, then `[u_q] ≠ 0` in
+`ExtCohomology ρ₁ ρ₂`. -/
 theorem extClass_proj_ne_zero_of_eigen_corner {q : B₀ →ₛₗ[π] k}
     (hmem : gmaProjCocycle ρ ρ₂ q ∈ cocycleSubmodule ρ₁ ρ₂) {g₀ : G} {i₀ : Fin d₁} {j₀ : Fin d₂}
     {μ : k} (hμ : μ ≠ 0) (hrow : ∀ l : Fin d₁, (ρ₁ g₀).val i₀ l = if l = i₀ then μ else 0)
@@ -881,9 +891,9 @@ theorem extClass_proj_ne_zero_of_eigen_corner {q : B₀ →ₛₗ[π] k}
     rw [mul_right_comm, mul_inv_cancel₀ hμ, one_mul, sub_self]
   exact hne (hcob ▸ hg).symm
 
-/-- **Bellaiche-Chenevier Non-Splitting & Selmer Rank Criterion (Theorem 1.5.5(ii) & Prop. 1.5.9)**:
-If `g₀ ∈ ker ρ₁ ∩ ker ρ₂` has `(ρ g₀).ur.map q ≠ 0` and `q_*(ρ₁₂)` vanishes on all local inertia
-subgroups, then `[u_q]` is a nonzero class in `selExtSubmodule` and `1 ≤ Module.rank`. -/
+/-- Given a supplied element `g₀ ∈ ker ρ₁ ∩ ker ρ₂` with `(ρ g₀).ur.map q ≠ 0`, if
+`(ρ h).ur.map q = 0` for all `v` and `h ∈ inertia v`, then `[u_q]` is a nonzero class in
+`selExtSubmodule ρ₁ ρ₂ inertia`, whence `1 ≤ Module.rank k (selExtSubmodule ρ₁ ρ₂ inertia)`. -/
 theorem selExt_rank_and_finrank_pos_of_gma_ker {inertia : ι → Subgroup G} {q : B₀ →ₛₗ[π] k}
     (hρ : IsGmaRepresentation φ ρ) (hρ₁ : ∀ g : G, (ρ₁ g).val = (ρ g).ul.map π)
     (hρ₂ : ∀ g : G, (ρ₂ g).val = (ρ g).lr.map π) {g₀ : G} (hg₁ : (ρ₁ g₀).val = 1)

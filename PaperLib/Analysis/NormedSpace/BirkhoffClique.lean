@@ -290,10 +290,15 @@ private structure PerturbedDual (X : Type*) where
   val : X
 
 private instance {X : Type*} [Zero X] : Zero (PerturbedDual X) := ⟨⟨0⟩⟩
+
 private instance {X : Type*} [Add X] : Add (PerturbedDual X) := ⟨fun p q ↦ ⟨p.val + q.val⟩⟩
+
 private instance {X : Type*} [Neg X] : Neg (PerturbedDual X) := ⟨fun p ↦ ⟨-p.val⟩⟩
+
 private instance {X : Type*} [Sub X] : Sub (PerturbedDual X) := ⟨fun p q ↦ ⟨p.val - q.val⟩⟩
+
 private instance {X : Type*} [SMul ℕ X] : SMul ℕ (PerturbedDual X) := ⟨fun n p ↦ ⟨n • p.val⟩⟩
+
 private instance {X : Type*} [SMul ℝ X] : SMul ℝ (PerturbedDual X) := ⟨fun c p ↦ ⟨c • p.val⟩⟩
 
 private instance {X : Type*} [AddCommGroup X] : AddCommGroup (PerturbedDual X) where

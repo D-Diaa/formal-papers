@@ -416,30 +416,43 @@ identifying `SymmetricInverseMonoid n` with `InverseSemigroup.PartialPerm (Fin n
 
 lemma mulEquivPartialPerm_def (n : ℕ) (α : SymmetricInverseMonoid n) :
     mulEquivPartialPerm n α = ⟨α.toPEquiv⟩ := rfl
+
 lemma mulEquivPartialPerm_symm_def (n : ℕ) (f : PartialPerm (Fin n)) :
     (mulEquivPartialPerm n).symm f = ⟨f.toPEquiv⟩ := rfl
+
 theorem mulEquivPartialPerm_apply (α : SymmetricInverseMonoid n) :
     mulEquivPartialPerm n α = ⟨α.toPEquiv⟩ := rfl
+
 theorem mulEquivPartialPerm_symm_apply (f : PartialPerm (Fin n)) :
     (mulEquivPartialPerm n).symm f = ⟨f.toPEquiv⟩ := rfl
+
 @[simp, grind =] theorem toPEquiv_mulEquivPartialPerm_apply (α : SymmetricInverseMonoid n) :
     (mulEquivPartialPerm n α).toPEquiv = α.toPEquiv := rfl
+
 @[simp, grind =] theorem toPEquiv_mulEquivPartialPerm_symm_apply (f : PartialPerm (Fin n)) :
     ((mulEquivPartialPerm n).symm f).toPEquiv = f.toPEquiv := rfl
+
 @[simp, grind =] theorem mulEquivPartialPerm_star (α : SymmetricInverseMonoid n) :
     mulEquivPartialPerm n (star α) = star (mulEquivPartialPerm n α) := rfl
+
 @[simp, grind =] theorem mulEquivPartialPerm_symm_star (f : PartialPerm (Fin n)) :
     (mulEquivPartialPerm n).symm (star f) = star ((mulEquivPartialPerm n).symm f) := rfl
+
 @[simp, grind =] theorem dom_mulEquivPartialPerm (α : SymmetricInverseMonoid n) :
     (mulEquivPartialPerm n α).dom = α.dom := rfl
+
 @[simp, grind =] theorem dom_mulEquivPartialPerm_symm (f : PartialPerm (Fin n)) :
     ((mulEquivPartialPerm n).symm f).dom = f.dom := rfl
+
 @[simp, grind =] theorem ran_mulEquivPartialPerm (α : SymmetricInverseMonoid n) :
     (mulEquivPartialPerm n α).ran = α.ran := rfl
+
 @[simp, grind =] theorem ran_mulEquivPartialPerm_symm (f : PartialPerm (Fin n)) :
     ((mulEquivPartialPerm n).symm f).ran = f.ran := rfl
+
 @[simp, grind =] theorem mulEquivPartialPerm_partialId (A : Set (Fin n)) :
     mulEquivPartialPerm n (partialId A) = _root_.InverseSemigroup.PartialPerm.partialId A := rfl
+
 @[simp, grind =] theorem mulEquivPartialPerm_symm_partialId (A : Set (Fin n)) :
     (mulEquivPartialPerm n).symm (_root_.InverseSemigroup.PartialPerm.partialId A) =
       partialId A := rfl
@@ -448,19 +461,26 @@ theorem mulEquivPartialPerm_symm_apply (f : PartialPerm (Fin n)) :
 instance instBot : Bot (SymmetricInverseMonoid n) := ⟨⟨⊥⟩⟩
 
 lemma bot_def : (⊥ : SymmetricInverseMonoid n) = ⟨⊥⟩ := rfl
+
 @[simp, grind =] theorem toPEquiv_bot : (⊥ : SymmetricInverseMonoid n).toPEquiv = ⊥ := rfl
+
 @[simp, grind =] theorem dom_bot : (⊥ : SymmetricInverseMonoid n).dom = ∅ :=
   Set.eq_empty_of_forall_notMem fun x hx ↦
     let ⟨_, hy⟩ := mem_dom_iff.mp hx; nomatch (PEquiv.bot_apply x).symm.trans (Option.mem_def.mp hy)
+
 @[simp, grind =] theorem ran_bot : (⊥ : SymmetricInverseMonoid n).ran = ∅ :=
   Set.eq_empty_of_forall_notMem fun _ hy ↦
     let ⟨x, hx⟩ := mem_ran_iff.mp hy; nomatch (PEquiv.bot_apply x).symm.trans (Option.mem_def.mp hx)
+
 @[simp, grind =] theorem bot_mul (α : SymmetricInverseMonoid n) : ⊥ * α = ⊥ :=
   SymmetricInverseMonoid.ext (PEquiv.bot_trans α.toPEquiv)
+
 @[simp, grind =] theorem mul_bot (α : SymmetricInverseMonoid n) : α * ⊥ = ⊥ :=
   SymmetricInverseMonoid.ext (PEquiv.trans_bot α.toPEquiv)
+
 @[simp, grind =] theorem star_bot : star (⊥ : SymmetricInverseMonoid n) = ⊥ :=
   SymmetricInverseMonoid.ext PEquiv.symm_bot
+
 @[simp, grind =] theorem partialId_empty : partialId (∅ : Set (Fin n)) = ⊥ :=
   ext_mem_iff fun x _ ↦ by
     rw [mem_toPEquiv_partialId_iff]
@@ -528,16 +548,20 @@ theorem rank_eq_natCard_ran (α : SymmetricInverseMonoid n) : rank α = Nat.card
 
 @[simp, grind =] theorem rank_bot : rank (⊥ : SymmetricInverseMonoid n) = 0 := by
   rw [rank_def, dom_bot, Nat.card_eq_fintype_card, Fintype.card_eq_zero]
+
 @[simp, grind =] theorem rank_one : rank (1 : SymmetricInverseMonoid n) = n := by
   rw [rank_def, dom_one]
   simpa only [Nat.card_eq_fintype_card, Fintype.card_fin] using
     Nat.card_congr (Equiv.Set.univ (Fin n))
+
 @[simp, grind =] theorem rank_star (α : SymmetricInverseMonoid n) : rank (star α) = rank α := by
   rw [rank_def, dom_star, ← rank_eq_natCard_ran]
+
 @[simp, grind =] theorem rank_ofPerm (σ : Equiv.Perm (Fin n)) : rank (ofPerm σ) = n := by
   rw [rank_def, dom_ofPerm]
   simpa only [Nat.card_eq_fintype_card, Fintype.card_fin] using
     Nat.card_congr (Equiv.Set.univ (Fin n))
+
 @[simp, grind =] theorem rank_partialId (A : Set (Fin n)) : rank (partialId A) = Nat.card A := by
   rw [rank_def, dom_partialId]
 

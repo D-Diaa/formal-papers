@@ -51,6 +51,7 @@ def equivProd (n : ℕ) : SignedPerm n ≃ Equiv.Perm (Fin n) × (Fin n → Bool
   right_inv _ := rfl
 
 @[simp, grind =] lemma equivProd_apply (a : SignedPerm n) : equivProd n a = (a.perm, a.sign) := rfl
+
 @[simp, grind =] lemma equivProd_symm_apply (p : Equiv.Perm (Fin n) × (Fin n → Bool)) :
     (equivProd n).symm p = ⟨p.1, p.2⟩ := rfl
 
@@ -84,19 +85,30 @@ instance instGroup (n : ℕ) : Group (SignedPerm n) where
 instance instInhabited (n : ℕ) : Inhabited (SignedPerm n) := ⟨1⟩
 
 lemma one_def (n : ℕ) : (1 : SignedPerm n) = ⟨1, fun _ ↦ false⟩ := rfl
+
 lemma mul_def (a b : SignedPerm n) :
     a * b = ⟨a.perm * b.perm, fun k ↦ xor (a.sign (b.perm k)) (b.sign k)⟩ := rfl
+
 lemma inv_def (a : SignedPerm n) : a⁻¹ = ⟨a.perm⁻¹, fun k ↦ a.sign (a.perm⁻¹ k)⟩ := rfl
+
 lemma one_sign_def (n : ℕ) : (1 : SignedPerm n).sign = fun _ ↦ false := rfl
+
 lemma mul_sign_def (a b : SignedPerm n) :
     (a * b).sign = fun k ↦ xor (a.sign (b.perm k)) (b.sign k) := rfl
+
 lemma inv_sign_def (a : SignedPerm n) : a⁻¹.sign = fun k ↦ a.sign (a.perm⁻¹ k) := rfl
+
 @[simp, grind =] lemma one_perm (n : ℕ) : (1 : SignedPerm n).perm = 1 := rfl
+
 @[simp, grind =] lemma one_sign (n : ℕ) (k : Fin n) : (1 : SignedPerm n).sign k = false := rfl
+
 @[simp, grind =] lemma mul_perm (a b : SignedPerm n) : (a * b).perm = a.perm * b.perm := rfl
+
 @[simp, grind =] lemma mul_sign (a b : SignedPerm n) (k : Fin n) :
     (a * b).sign k = xor (a.sign (b.perm k)) (b.sign k) := rfl
+
 @[simp, grind =] lemma inv_perm (a : SignedPerm n) : a⁻¹.perm = a.perm⁻¹ := rfl
+
 @[simp, grind =] lemma inv_sign (a : SignedPerm n) (k : Fin n) :
     a⁻¹.sign k = a.sign (a.perm⁻¹ k) := rfl
 
@@ -116,11 +128,14 @@ def signedVal (a : SignedPerm n) (k : Fin n) : ℤ :=
 
 lemma signedVal_def (a : SignedPerm n) (k : Fin n) :
     a.signedVal k = (if a.sign k then (-1 : ℤ) else 1) * (((a.perm k).val : ℤ) + 1) := rfl
+
 @[simp, grind =] lemma signedVal_one (n : ℕ) (k : Fin n) :
     (1 : SignedPerm n).signedVal k = (k.val : ℤ) + 1 := by simp [signedVal_def]
+
 /-- Every entry `a.signedVal k` of a signed permutation is nonzero. -/
 theorem signedVal_ne_zero (a : SignedPerm n) (k : Fin n) : a.signedVal k ≠ 0 := by
   rw [signedVal_def]; split_ifs <;> omega
+
 @[simp, grind =] lemma natAbs_signedVal (a : SignedPerm n) (k : Fin n) :
     (a.signedVal k).natAbs = (a.perm k).val + 1 := by
   rw [signedVal_def]; split_ifs
@@ -154,21 +169,27 @@ sign. -/
 def IsNegative (a : SignedPerm n) (k : Fin n) : Prop := a.sign k = true
 
 lemma isNegative_def (a : SignedPerm n) (k : Fin n) : a.IsNegative k = (a.sign k = true) := rfl
+
 @[simp, grind =] lemma isNegative_iff (a : SignedPerm n) (k : Fin n) :
     a.IsNegative k ↔ a.sign k = true := Iff.rfl
+
 /-- Decidability of `a.IsNegative` for any `a : SignedPerm n`. -/
 instance instDecidablePredIsNegative (a : SignedPerm n) : DecidablePred a.IsNegative :=
   fun k ↦ inferInstanceAs (Decidable (a.sign k = true))
+
 /-- The identity signed permutation has no negative coordinates. -/
 theorem not_isNegative_one (n : ℕ) (k : Fin n) : ¬ (1 : SignedPerm n).IsNegative k := by
   simp
+
 /-- Equivalence between `a.IsNegative k` and `a.signedVal k < 0`. -/
 theorem isNegative_iff_signedVal_lt_zero (a : SignedPerm n) (k : Fin n) :
     a.IsNegative k ↔ a.signedVal k < 0 := by
   rw [isNegative_iff, signedVal_def]; by_cases ha : a.sign k = true <;> simp [ha] <;> omega
+
 /-- Non-vacuity witness on `SignedPerm 2`: a signed permutation with a negative coordinate. -/
 theorem exists_isNegative_finTwo : ∃ (a : SignedPerm 2) (k : Fin 2), a.IsNegative k :=
   ⟨⟨1, fun k ↦ k == 0⟩, 0, rfl⟩
+
 /-- Non-tautology witness on `SignedPerm 2`: a signed permutation with a positive coordinate. -/
 theorem exists_not_isNegative_finTwo : ∃ (a : SignedPerm 2) (k : Fin 2), ¬ a.IsNegative k :=
   ⟨1, 0, by simp⟩
@@ -214,12 +235,15 @@ theorem revRangePerm_involutive (i j : Fin n) : Function.Involutive (revRangePer
 
 @[simp, grind =] lemma revRangePerm_apply_apply (i j k : Fin n) :
     revRangePerm i j (revRangePerm i j k) = k := revRangePerm_involutive i j k
+
 /-- `revRangePerm i j` squares to the identity permutation. -/
 @[simp, grind =] theorem revRangePerm_mul_self (i j : Fin n) :
     revRangePerm i j * revRangePerm i j = 1 := Equiv.Perm.ext fun k ↦ revRangePerm_apply_apply i j k
+
 @[simp, grind =] theorem revRangePerm_inv (i j : Fin n) :
     (revRangePerm i j)⁻¹ = revRangePerm i j :=
   inv_eq_iff_mul_eq_one.mpr (revRangePerm_mul_self i j)
+
 @[simp] theorem revRangePerm_symm (i j : Fin n) :
     (revRangePerm i j).symm = revRangePerm i j := rfl
 
@@ -229,10 +253,12 @@ theorem revRangePerm_apply_of_mem {i j k : Fin n} (hi : i ≤ k) (hj : k ≤ j) 
       (Nat.sub_le_of_le_add ((Nat.add_le_add_right hi j.val).trans_eq (Nat.add_comm _ _)))
       j.isLt⟩ := by
   rw [revRangePerm_def, dite_eq_left]; exact ⟨hi, hj⟩
+
 /-- `revRangePerm i j` fixes every index `k` outside `[i, j]`. -/
 theorem revRangePerm_apply_of_not_mem {i j k : Fin n} (h : ¬ (i ≤ k ∧ k ≤ j)) :
     revRangePerm i j k = k := by
   rw [revRangePerm_def, dite_eq_right]; exact h
+
 /-- `revRangePerm i j` maps `k` into `[i, j]` if and only if `k ∈ [i, j]`. -/
 theorem mem_revRangePerm_iff {i j k : Fin n} :
     (i ≤ revRangePerm i j k ∧ revRangePerm i j k ≤ j) ↔ (i ≤ k ∧ k ≤ j) := by
@@ -241,14 +267,18 @@ theorem mem_revRangePerm_iff {i j k : Fin n} :
     have hik : i.val ≤ k.val := h.1; have hkj : k.val ≤ j.val := h.2
     refine ⟨fun _ ↦ h, fun _ ↦ ⟨?_, ?_⟩⟩ <;> simp only [Fin.le_def] <;> omega
   · rw [revRangePerm_apply_of_not_mem h]
+
 @[simp, grind =] lemma revRangePerm_apply_left {i j : Fin n} (hij : i ≤ j) :
     revRangePerm i j i = j := by ext; simp [val_revRangePerm, hij]
+
 @[simp, grind =] lemma revRangePerm_apply_right {i j : Fin n} (hij : i ≤ j) :
     revRangePerm i j j = i := by ext; simp [val_revRangePerm, hij]
+
 @[simp, grind =] theorem revRangePerm_self (i : Fin n) : revRangePerm i i = 1 := by
   ext k; by_cases hk : k = i
   · subst hk; simp
   · rw [revRangePerm_apply_of_not_mem (fun h ↦ hk (le_antisymm h.2 h.1)), Equiv.Perm.one_apply]
+
 @[simp, grind =] theorem revRangePerm_eq_one_of_lt {i j : Fin n} (hij : j < i) :
     revRangePerm i j = 1 := by
   ext k; rw [revRangePerm_apply_of_not_mem (fun h ↦ not_lt_of_ge (h.1.trans h.2) hij),
@@ -270,10 +300,13 @@ def signedRevRange {n : ℕ} (i j : Fin n) : SignedPerm n :=
 
 lemma signedRevRange_def (i j : Fin n) :
     signedRevRange i j = ⟨revRangePerm i j, fun k ↦ decide (i ≤ k ∧ k ≤ j)⟩ := rfl
+
 @[simp, grind =] lemma signedRevRange_perm (i j : Fin n) :
     (signedRevRange i j).perm = revRangePerm i j := rfl
+
 @[simp, grind =] lemma signedRevRange_sign (i j k : Fin n) :
     (signedRevRange i j).sign k = decide (i ≤ k ∧ k ≤ j) := rfl
+
 /-- The signed interval reversal element `signedRevRange i j` is an involution in `SignedPerm n`. -/
 @[simp, grind =] theorem signedRevRange_mul_self (i j : Fin n) :
     signedRevRange i j * signedRevRange i j = 1 := by
@@ -282,9 +315,11 @@ lemma signedRevRange_def (i j : Fin n) :
   have hmem : decide (i ≤ revRangePerm i j k ∧ revRangePerm i j k ≤ j) =
       decide (i ≤ k ∧ k ≤ j) := by simp [mem_revRangePerm_iff]
   rw [hmem, Bool.xor_self]
+
 @[simp, grind =] theorem signedRevRange_inv (i j : Fin n) :
     (signedRevRange i j)⁻¹ = signedRevRange i j :=
   inv_eq_iff_mul_eq_one.mpr (signedRevRange_mul_self i j)
+
 @[simp, grind =] theorem signedRevRange_eq_one_of_lt {i j : Fin n} (hij : j < i) :
     signedRevRange i j = 1 := by
   refine SignedPerm.ext (by simp [hij]) (funext fun k ↦ ?_)
@@ -302,8 +337,10 @@ lemma reverseInterval_def (a : SignedPerm n) (i j : Fin n) :
     a.reverseInterval i j = ⟨a.perm * revRangePerm i j,
       fun k ↦ if i ≤ k ∧ k ≤ j then !(a.sign (revRangePerm i j k))
         else a.sign (revRangePerm i j k)⟩ := rfl
+
 @[simp, grind =] lemma reverseInterval_perm (a : SignedPerm n) (i j : Fin n) :
     (a.reverseInterval i j).perm = a.perm * revRangePerm i j := rfl
+
 @[simp, grind =] lemma reverseInterval_sign (a : SignedPerm n) (i j k : Fin n) :
     (a.reverseInterval i j).sign k =
       if i ≤ k ∧ k ≤ j then !(a.sign (revRangePerm i j k)) else a.sign (revRangePerm i j k) := rfl
@@ -327,11 +364,13 @@ theorem signedVal_reverseInterval_of_mem {a : SignedPerm n} {i j k : Fin n}
     (hi : i ≤ k) (hj : k ≤ j) :
     (a.reverseInterval i j).signedVal k = - a.signedVal (revRangePerm i j k) := by
   rw [reverseInterval_eq_mul_signedRevRange, signedVal_mul]; simp [hi, hj]
+
 /-- Outside `[i, j]`, `reverseInterval a i j` preserves the signed entries of `a`. -/
 theorem signedVal_reverseInterval_of_not_mem {a : SignedPerm n} {i j k : Fin n}
     (h : ¬ (i ≤ k ∧ k ≤ j)) : (a.reverseInterval i j).signedVal k = a.signedVal k := by
   rw [reverseInterval_eq_mul_signedRevRange, signedVal_mul]
   simp [h, revRangePerm_apply_of_not_mem h]
+
 @[simp, grind =] theorem reverseInterval_eq_self_of_lt {a : SignedPerm n} {i j : Fin n}
     (hij : j < i) : a.reverseInterval i j = a := by
   rw [reverseInterval_eq_mul_signedRevRange, signedRevRange_eq_one_of_lt hij, mul_one]
@@ -349,6 +388,7 @@ def IsReversalStep {n : ℕ} (a b : SignedPerm n) : Prop :=
 
 lemma isReversalStep_def (a b : SignedPerm n) :
     IsReversalStep a b = (∃ i j : Fin n, i ≤ j ∧ b = a.reverseInterval i j) := rfl
+
 @[simp, grind =] lemma isReversalStep_iff {a b : SignedPerm n} :
     IsReversalStep a b ↔ ∃ i j : Fin n, i ≤ j ∧ b = a.reverseInterval i j := Iff.rfl
 
@@ -396,8 +436,10 @@ theorem isReversalStep_mul_left_iff (c a b : SignedPerm n) :
 
 private lemma finTwo_ne_of_perm {a b : SignedPerm 2} (k : Fin 2) (h : a.perm k ≠ b.perm k) :
     a ≠ b := fun hab ↦ h (congrArg (fun x : SignedPerm 2 ↦ x.perm k) hab)
+
 private lemma finTwo_ne_of_sign {a b : SignedPerm 2} (k : Fin 2) (h : a.sign k ≠ b.sign k) :
     a ≠ b := fun hab ↦ h (congrArg (fun x : SignedPerm 2 ↦ x.sign k) hab)
+
 private lemma finTwo_not_isReversalStep {a b : SignedPerm 2}
     (h00 : b ≠ a.reverseInterval 0 0) (h01 : b ≠ a.reverseInterval 0 1)
     (h11 : b ≠ a.reverseInterval 1 1) : ¬ IsReversalStep a b := by
@@ -431,6 +473,7 @@ def ReachableInSteps {n : ℕ} : ℕ → SignedPerm n → SignedPerm n → Prop
 
 @[simp, grind =] lemma reachableInSteps_zero (a b : SignedPerm n) :
     ReachableInSteps 0 a b ↔ a = b := Iff.rfl
+
 @[simp, grind =] lemma reachableInSteps_succ (k : ℕ) (a b : SignedPerm n) :
     ReachableInSteps (k + 1) a b ↔
       ∃ c : SignedPerm n, IsReversalStep a c ∧ ReachableInSteps k c b := Iff.rfl
@@ -447,6 +490,7 @@ instance instDecidableReachableInSteps (k : ℕ) (a b : SignedPerm n) :
 
 /-- Every signed permutation reaches itself in `0` reversal steps. -/
 theorem ReachableInSteps.refl (a : SignedPerm n) : ReachableInSteps 0 a a := rfl
+
 /-- A single reversal step witnesses `1`-step reachability. -/
 theorem IsReversalStep.reachableInSteps_one {a b : SignedPerm n} (h : IsReversalStep a b) :
     ReachableInSteps 1 a b := ⟨b, h, rfl⟩
@@ -570,13 +614,16 @@ noncomputable def reversalDist {n : ℕ} (a : SignedPerm n) : ℕ :=
 
 lemma reversalDist_def (a : SignedPerm n) :
     a.reversalDist = @Nat.find _ (Classical.decPred _) a.exists_reachableInSteps_one := rfl
+
 /-- Any signed permutation `a` reaches `1` in `a.reversalDist` reversal steps. -/
 theorem reachableInSteps_reversalDist (a : SignedPerm n) : ReachableInSteps a.reversalDist a 1 :=
   @Nat.find_spec _ (Classical.decPred _) a.exists_reachableInSteps_one
+
 /-- Reversal distance is bounded above by the length of any sorting reversal sequence. -/
 theorem reversalDist_le_of_reachableInSteps {a : SignedPerm n} {k : ℕ}
     (h : ReachableInSteps k a 1) : a.reversalDist ≤ k :=
   @Nat.find_min' _ (Classical.decPred _) a.exists_reachableInSteps_one k h
+
 /-- Any sequence sorting `a` has length at least `a.reversalDist`. -/
 theorem not_reachableInSteps_of_lt_reversalDist {a : SignedPerm n} {k : ℕ}
     (hk : k < a.reversalDist) : ¬ ReachableInSteps k a 1 :=

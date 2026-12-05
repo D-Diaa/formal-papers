@@ -73,6 +73,7 @@ private lemma update_opMatrix_entry {m : ℕ} [DecidableEq (Fin t)] (X : ∀ r, 
   funext s; by_cases hs : s = r
   · subst hs; simp
   · simp [hs]
+
 /-- The `m`-th matrix-product amplification of `T : ContinuousMultilinearMap 𝕜 E 𝕜`, whose `(i, j)`
 entry contracts `T` along all index paths `p : Fin (t + 1) → Fin m` from `i` to `j`. -/
 noncomputable def matrixAmplify (T : ContinuousMultilinearMap 𝕜 E 𝕜) (m : ℕ) :
@@ -111,12 +112,14 @@ noncomputable def matrixAmplify (T : ContinuousMultilinearMap 𝕜 E 𝕜) (m : 
       simp_rw [← Fintype.sum_sigma', ← OpMatrix.norm_def]
       rw [Fintype.sum_equiv e _ (fun _ ↦ ‖T‖ * ∏ r, ‖X r‖) fun _ ↦ rfl]
       simp [Finset.sum_const, mul_assoc]
+
 /-- Definitional unfolding of `T.matrixAmplify m X` as an `OpMatrix` of path-contraction sums. -/
 lemma matrixAmplify_def (T : ContinuousMultilinearMap 𝕜 E 𝕜) (m : ℕ)
     (X : ∀ r, OpMatrix 𝕜 m m (E r)) :
     T.matrixAmplify m X = OpMatrix.ofMatrix (Matrix.of fun i j ↦
       ∑ p : { p : Fin (t + 1) → Fin m // p 0 = i ∧ p (Fin.last t) = j },
         T (fun r ↦ (X r).toMatrix (p.1 r.castSucc) (p.1 r.succ))) := rfl
+
 /-- Entrywise evaluation of `T.matrixAmplify m X` at `(i, j)` as the sum of `T` along all index
 paths `p : Fin (t + 1) → Fin m` from `i` to `j`. -/
 @[simp, grind =] lemma matrixAmplify_apply (T : ContinuousMultilinearMap 𝕜 E 𝕜) (m : ℕ)
@@ -124,35 +127,43 @@ paths `p : Fin (t + 1) → Fin m` from `i` to `j`. -/
     (T.matrixAmplify m X).toMatrix i j =
       ∑ p : { p : Fin (t + 1) → Fin m // p 0 = i ∧ p (Fin.last t) = j },
         T (fun r ↦ (X r).toMatrix (p.1 r.castSucc) (p.1 r.succ)) := rfl
+
 /-- The `m`-th matrix-product amplification of the zero multilinear form is zero. -/
 @[simp] lemma matrixAmplify_zero (m : ℕ) :
     (0 : ContinuousMultilinearMap 𝕜 E 𝕜).matrixAmplify m = 0 := by ext X i j; simp
+
 /-- Matrix-product amplification is additive in the multilinear form:
 `(T + S).matrixAmplify m = T.matrixAmplify m + S.matrixAmplify m`. -/
 lemma matrixAmplify_add (T S : ContinuousMultilinearMap 𝕜 E 𝕜) (m : ℕ) :
     (T + S).matrixAmplify m = T.matrixAmplify m + S.matrixAmplify m := by
   ext X i j; simp [Finset.sum_add_distrib]
+
 /-- Matrix-product amplification is `𝕜`-homogeneous in the multilinear form:
 `(c • T).matrixAmplify m = c • T.matrixAmplify m`. -/
 lemma matrixAmplify_smul (c : 𝕜) (T : ContinuousMultilinearMap 𝕜 E 𝕜) (m : ℕ) :
     (c • T).matrixAmplify m = c • T.matrixAmplify m := by ext X i j; simp [Finset.mul_sum]
+
 /-- Matrix-product amplification commutes with negation:
 `(-T).matrixAmplify m = -(T.matrixAmplify m)`. -/
 @[simp] lemma matrixAmplify_neg (T : ContinuousMultilinearMap 𝕜 E 𝕜) (m : ℕ) :
     (-T).matrixAmplify m = -(T.matrixAmplify m) := by ext X i j; simp
+
 /-- Matrix-product amplification respects subtraction:
 `(T - S).matrixAmplify m = T.matrixAmplify m - S.matrixAmplify m`. -/
 lemma matrixAmplify_sub (T S : ContinuousMultilinearMap 𝕜 E 𝕜) (m : ℕ) :
     (T - S).matrixAmplify m = T.matrixAmplify m - S.matrixAmplify m := by
   rw [sub_eq_add_neg, matrixAmplify_add, matrixAmplify_neg, sub_eq_add_neg]
+
 /-- Crude power bound `‖T.matrixAmplify m‖ ≤ m ^ (t + 1) * ‖T‖`. -/
 lemma norm_matrixAmplify_le_pow (T : ContinuousMultilinearMap 𝕜 E 𝕜) (m : ℕ) :
     ‖T.matrixAmplify m‖ ≤ (m : ℝ) ^ (t + 1) * ‖T‖ :=
   MultilinearMap.mkContinuous_norm_le _ (by positivity) _
+
 /-- At level `m = 0`, every matrix-product amplification has operator norm `0`. -/
 @[simp] lemma norm_matrixAmplify_zero (T : ContinuousMultilinearMap 𝕜 E 𝕜) :
     ‖T.matrixAmplify 0‖ = 0 :=
   le_antisymm (by simpa using norm_matrixAmplify_le_pow T 0) (norm_nonneg _)
+
 /-- Boundary formula for `0`-ary forms (`t = 0`): `T.matrixAmplify m X` is `(T Fin.elim0) • I_m`. -/
 lemma matrixAmplify_apply_zero_arity {E₀ : Fin 0 → Type*}
     [∀ r, NormedAddCommGroup (E₀ r)] [∀ r, NormedSpace 𝕜 (E₀ r)] [∀ r, OperatorSpace 𝕜 (E₀ r)]
@@ -167,6 +178,7 @@ lemma matrixAmplify_apply_zero_arity {E₀ : Fin 0 → Type*}
     · exact fun h ↦ absurd (Finset.mem_univ _) h
   · rw [ite_eq_right_iff.mpr fun h ↦ absurd h hij]
     exact Finset.sum_eq_zero fun p _ ↦ absurd (p.2.1.symm.trans p.2.2) hij
+
 /-- Boundary formula for `1`-ary forms (`t = 1`): `T.matrixAmplify m` applies `T` entrywise. -/
 lemma matrixAmplify_apply_one_arity {E₁ : Fin 1 → Type*}
     [∀ r, NormedAddCommGroup (E₁ r)] [∀ r, NormedSpace 𝕜 (E₁ r)] [∀ r, OperatorSpace 𝕜 (E₁ r)]
@@ -183,6 +195,7 @@ private noncomputable def opMatrixOneEquiv (F : Type*) [NormedAddCommGroup F] [N
   ⟨⟨⟨⟨fun v ↦ OpMatrix.ofMatrix (Matrix.of fun _ _ ↦ v), fun _ _ ↦ rfl⟩, fun _ _ ↦ rfl⟩,
     fun y ↦ y.toMatrix 0 0, fun _ ↦ rfl, fun y ↦ OpMatrix.ext <| Matrix.ext fun i j ↦ by
       rw [Subsingleton.elim i 0, Subsingleton.elim j 0]; rfl⟩, OperatorSpace.matrixNorm_one_one⟩
+
 /-- Level-1 isometry: `‖T.matrixAmplify 1‖ = ‖T‖` for every continuous multilinear scalar form. -/
 @[simp] theorem norm_matrixAmplify_one (T : ContinuousMultilinearMap 𝕜 E 𝕜) :
     ‖T.matrixAmplify 1‖ = ‖T‖ := by
@@ -199,6 +212,7 @@ private noncomputable def opMatrixOneEquiv (F : Type*) [NormedAddCommGroup F] [N
       (opMatrixOneEquiv (𝕜 := 𝕜) 𝕜).toLinearIsometry T,
     show _ = eOut.compContinuousMultilinearMap T from rfl, hcomp,
     norm_compContinuous_linearIsometryEquiv]
+
 /-- Dimensional monotonicity: `m ≤ m' → ‖T.matrixAmplify m‖ ≤ ‖T.matrixAmplify m'‖`. -/
 theorem norm_matrixAmplify_mono (T : ContinuousMultilinearMap 𝕜 E 𝕜) {m m' : ℕ} (hm : m ≤ m') :
     ‖T.matrixAmplify m‖ ≤ ‖T.matrixAmplify m'‖ := by
@@ -243,15 +257,18 @@ variable {𝕜 : Type*} [RCLike 𝕜] {t : ℕ} {E : Fin t → Type*}
 noncomputable def restrictSubmodules (T : ContinuousMultilinearMap 𝕜 E 𝕜)
     (V : ∀ r, Submodule 𝕜 (E r)) : ContinuousMultilinearMap 𝕜 (fun r ↦ ↥(V r)) 𝕜 :=
   T.compContinuousLinearMap fun r ↦ (V r).subtypeₗᵢ.toContinuousLinearMap
+
 /-- Definitional unfolding of `T.restrictSubmodules V` as composition with the submodule inclusion
 isometries. -/
 lemma restrictSubmodules_def (T : ContinuousMultilinearMap 𝕜 E 𝕜) (V : ∀ r, Submodule 𝕜 (E r)) :
     T.restrictSubmodules V =
       T.compContinuousLinearMap fun r ↦ (V r).subtypeₗᵢ.toContinuousLinearMap := rfl
+
 /-- Pointwise evaluation of `T.restrictSubmodules V` coerces each argument from `V r` to `E r`. -/
 @[simp, grind =] lemma restrictSubmodules_apply (T : ContinuousMultilinearMap 𝕜 E 𝕜)
     (V : ∀ r, Submodule 𝕜 (E r)) (x : ∀ r, ↥(V r)) :
     T.restrictSubmodules V x = T (fun r ↦ (x r : E r)) := rfl
+
 /-- Functoriality of `matrixAmplify` under `restrictSubmodules`. -/
 lemma matrixAmplify_restrictSubmodules [∀ r, OperatorSpace 𝕜 (E r)]
     (T : ContinuousMultilinearMap 𝕜 E 𝕜) (V : ∀ r, Submodule 𝕜 (E r)) (m : ℕ)
@@ -259,6 +276,7 @@ lemma matrixAmplify_restrictSubmodules [∀ r, OperatorSpace 𝕜 (E r)]
     (T.restrictSubmodules V).matrixAmplify m X =
       T.matrixAmplify m (fun r ↦ OpMatrix.ofMatrix ((X r).toMatrix.map (V r).subtype)) := by
   apply OpMatrix.ext; ext i j; simp
+
 /-- Subspace restriction contracts the `m`-th matrix amplification operator norm. -/
 theorem norm_matrixAmplify_restrictSubmodules_le [∀ r, OperatorSpace 𝕜 (E r)]
     (T : ContinuousMultilinearMap 𝕜 E 𝕜) (V : ∀ r, Submodule 𝕜 (E r)) (m : ℕ) :
@@ -281,38 +299,49 @@ variable {𝕜 : Type*} [RCLike 𝕜] {t : ℕ} {E : Fin t → Type*}
 /-- Extended `[0, ∞]`-valued completely bounded norm of `T : ContinuousMultilinearMap 𝕜 E 𝕜`. -/
 noncomputable def ecbNorm (T : ContinuousMultilinearMap 𝕜 E 𝕜) : ℝ≥0∞ :=
   ⨆ m : ℕ, ENNReal.ofReal ‖T.matrixAmplify m‖
+
 /-- Definitional unfolding of `T.ecbNorm` as the `ℝ≥0∞`-supremum of
 `ENNReal.ofReal ‖T.matrixAmplify m‖` over all `m : ℕ`. -/
 lemma ecbNorm_def (T : ContinuousMultilinearMap 𝕜 E 𝕜) :
     T.ecbNorm = ⨆ m : ℕ, ENNReal.ofReal ‖T.matrixAmplify m‖ := rfl
+
 /-- A continuous multilinear scalar form `T` is completely bounded if `T.ecbNorm ≠ ⊤`. -/
 def IsCompletelyBounded (T : ContinuousMultilinearMap 𝕜 E 𝕜) : Prop := T.ecbNorm ≠ ⊤
+
 /-- Definitional unfolding of `T.IsCompletelyBounded` as `T.ecbNorm ≠ ⊤`. -/
 lemma isCompletelyBounded_def (T : ContinuousMultilinearMap 𝕜 E 𝕜) :
     T.IsCompletelyBounded ↔ T.ecbNorm ≠ ⊤ := Iff.rfl
+
 /-- Characterization of `T.IsCompletelyBounded` as finiteness `T.ecbNorm ≠ ⊤` in `ℝ≥0∞`. -/
 @[simp, grind =] lemma isCompletelyBounded_iff_ecbNorm_ne_top (T : ContinuousMultilinearMap 𝕜 E 𝕜) :
     T.IsCompletelyBounded ↔ T.ecbNorm ≠ ⊤ := Iff.rfl
+
 /-- Real-valued completely bounded norm `‖T‖_cb := T.ecbNorm.toReal`. -/
 noncomputable def cbNorm (T : ContinuousMultilinearMap 𝕜 E 𝕜) : ℝ := T.ecbNorm.toReal
+
 /-- Definitional unfolding of `T.cbNorm` as `T.ecbNorm.toReal`. -/
 lemma cbNorm_def (T : ContinuousMultilinearMap 𝕜 E 𝕜) : T.cbNorm = T.ecbNorm.toReal := rfl
+
 /-- Each amplification norm `ENNReal.ofReal ‖T.matrixAmplify m‖` is bounded above by
 `T.ecbNorm`. -/
 lemma le_ecbNorm_matrixAmplify (T : ContinuousMultilinearMap 𝕜 E 𝕜) (m : ℕ) :
     ENNReal.ofReal ‖T.matrixAmplify m‖ ≤ T.ecbNorm :=
   le_iSup (fun n : ℕ ↦ ENNReal.ofReal ‖T.matrixAmplify n‖) m
+
 /-- The extended completely bounded norm of the zero multilinear form is `0`. -/
 @[simp] lemma ecbNorm_zero : (0 : ContinuousMultilinearMap 𝕜 E 𝕜).ecbNorm = 0 := by
   simp [ecbNorm_def]
+
 /-- Negation preserves the extended completely bounded norm: `(-T).ecbNorm = T.ecbNorm`. -/
 @[simp] lemma ecbNorm_neg (T : ContinuousMultilinearMap 𝕜 E 𝕜) : (-T).ecbNorm = T.ecbNorm := by
   simp [ecbNorm_def]
+
 /-- Scalar multiplication scales `ecbNorm` by `ENNReal.ofReal ‖c‖`. -/
 @[simp] lemma ecbNorm_smul (c : 𝕜) (T : ContinuousMultilinearMap 𝕜 E 𝕜) :
     (c • T).ecbNorm = ENNReal.ofReal ‖c‖ * T.ecbNorm := by
   simp only [ecbNorm_def, matrixAmplify_smul, norm_smul, ENNReal.ofReal_mul (norm_nonneg c),
     ENNReal.mul_iSup]
+
 /-- Subadditivity of the extended completely bounded norm:
 `(T + S).ecbNorm ≤ T.ecbNorm + S.ecbNorm`. -/
 lemma ecbNorm_add_le (T S : ContinuousMultilinearMap 𝕜 E 𝕜) :
@@ -322,11 +351,13 @@ lemma ecbNorm_add_le (T S : ContinuousMultilinearMap 𝕜 E 𝕜) :
     exact (ENNReal.ofReal_le_ofReal (norm_add_le _ _)).trans <|
       (ENNReal.ofReal_add (norm_nonneg _) (norm_nonneg _)).trans_le <|
         add_le_add (le_ecbNorm_matrixAmplify T m) (le_ecbNorm_matrixAmplify S m)
+
 /-- Restricting a continuous multilinear form to operator subspaces contracts `ecbNorm`. -/
 lemma ecbNorm_restrictSubmodules_le (T : ContinuousMultilinearMap 𝕜 E 𝕜)
     (V : ∀ r, Submodule 𝕜 (E r)) : (T.restrictSubmodules V).ecbNorm ≤ T.ecbNorm :=
   iSup_le fun m ↦ (ENNReal.ofReal_le_ofReal (norm_matrixAmplify_restrictSubmodules_le T V m)).trans
     (le_ecbNorm_matrixAmplify T m)
+
 /-- Complete boundedness is equivalent to boundedness above of the amplification norms in `ℝ`. -/
 theorem isCompletelyBounded_iff_bddAbove (T : ContinuousMultilinearMap 𝕜 E 𝕜) :
     T.IsCompletelyBounded ↔ BddAbove (Set.range fun m : ℕ ↦ ‖T.matrixAmplify m‖) :=
@@ -335,6 +366,7 @@ theorem isCompletelyBounded_iff_bddAbove (T : ContinuousMultilinearMap 𝕜 E �
         (ENNReal.toReal_mono h (le_ecbNorm_matrixAmplify T m))⟩,
    fun ⟨_, hC⟩ ↦ ne_of_lt
      ((iSup_le fun m ↦ ENNReal.ofReal_le_ofReal (hC ⟨m, rfl⟩)).trans_lt ENNReal.ofReal_lt_top)⟩
+
 /-- A continuous multilinear form `T` is completely bounded iff there exists `C ≥ 0` bounding
 `‖T.matrixAmplify m‖` uniformly over all `m : ℕ`. -/
 lemma isCompletelyBounded_iff_exists_bound (T : ContinuousMultilinearMap 𝕜 E 𝕜) :
@@ -342,38 +374,48 @@ lemma isCompletelyBounded_iff_exists_bound (T : ContinuousMultilinearMap 𝕜 E 
   rw [isCompletelyBounded_iff_bddAbove]
   exact ⟨fun ⟨C, hC⟩ ↦ ⟨max C 0, le_max_right _ _, fun m ↦ (hC ⟨m, rfl⟩).trans (le_max_left _ _)⟩,
     fun ⟨C, _, hC⟩ ↦ ⟨C, by rintro _ ⟨m, rfl⟩; exact hC m⟩⟩
+
 /-- The zero continuous multilinear form is completely bounded. -/
 lemma isCompletelyBounded_zero : (0 : ContinuousMultilinearMap 𝕜 E 𝕜).IsCompletelyBounded := by simp
+
 /-- Negation preserves complete boundedness of a continuous multilinear form. -/
 lemma IsCompletelyBounded.neg {T : ContinuousMultilinearMap 𝕜 E 𝕜} (hT : T.IsCompletelyBounded) :
     (-T).IsCompletelyBounded := by simpa using hT
+
 /-- Scalar multiplication preserves complete boundedness of a continuous multilinear form. -/
 lemma IsCompletelyBounded.smul {T : ContinuousMultilinearMap 𝕜 E 𝕜} (hT : T.IsCompletelyBounded)
     (c : 𝕜) : (c • T).IsCompletelyBounded := by
   rw [isCompletelyBounded_def, ecbNorm_smul]; exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top hT
+
 /-- The sum of two completely bounded continuous multilinear forms is completely bounded. -/
 lemma IsCompletelyBounded.add {T S : ContinuousMultilinearMap 𝕜 E 𝕜} (hT : T.IsCompletelyBounded)
     (hS : S.IsCompletelyBounded) : (T + S).IsCompletelyBounded :=
   ne_of_lt ((ecbNorm_add_le T S).trans_lt (ENNReal.add_lt_top.mpr ⟨hT.lt_top, hS.lt_top⟩))
+
 /-- Restricting a completely bounded multilinear form to operator subspaces preserves complete
 boundedness. -/
 theorem IsCompletelyBounded.restrictSubmodules {T : ContinuousMultilinearMap 𝕜 E 𝕜}
     (hT : T.IsCompletelyBounded) (V : ∀ r, Submodule 𝕜 (E r)) :
     (T.restrictSubmodules V).IsCompletelyBounded :=
   ne_of_lt ((ecbNorm_restrictSubmodules_le T V).trans_lt hT.lt_top)
+
 /-- The real completely bounded norm `T.cbNorm` is always nonnegative. -/
 @[simp] lemma cbNorm_nonneg (T : ContinuousMultilinearMap 𝕜 E 𝕜) : 0 ≤ T.cbNorm :=
   ENNReal.toReal_nonneg
+
 /-- The real completely bounded norm of the zero multilinear form is `0`. -/
 @[simp] lemma cbNorm_zero : (0 : ContinuousMultilinearMap 𝕜 E 𝕜).cbNorm = 0 := by simp [cbNorm_def]
+
 /-- Negation preserves the real completely bounded norm: `(-T).cbNorm = T.cbNorm`. -/
 @[simp] lemma cbNorm_neg (T : ContinuousMultilinearMap 𝕜 E 𝕜) : (-T).cbNorm = T.cbNorm := by
   simp [cbNorm_def]
+
 /-- Scalar multiplication scales `cbNorm` homogeneously: `(c • T).cbNorm = ‖c‖ * T.cbNorm`. -/
 @[simp] lemma cbNorm_smul (c : 𝕜) (T : ContinuousMultilinearMap 𝕜 E 𝕜) :
     (c • T).cbNorm = ‖c‖ * T.cbNorm := by
   rw [cbNorm_def, cbNorm_def, ecbNorm_smul, ENNReal.toReal_mul,
     ENNReal.toReal_ofReal (norm_nonneg c)]
+
 /-- Subadditivity of `cbNorm` for completely bounded multilinear forms:
 `(T + S).cbNorm ≤ T.cbNorm + S.cbNorm`. -/
 lemma cbNorm_add_le {T S : ContinuousMultilinearMap 𝕜 E 𝕜}
@@ -381,18 +423,21 @@ lemma cbNorm_add_le {T S : ContinuousMultilinearMap 𝕜 E 𝕜}
     (T + S).cbNorm ≤ T.cbNorm + S.cbNorm := by
   rw [cbNorm_def, cbNorm_def, cbNorm_def, ← ENNReal.toReal_add hT hS]
   exact ENNReal.toReal_mono (ENNReal.add_ne_top.mpr ⟨hT, hS⟩) (ecbNorm_add_le T S)
+
 /-- Every `m`-th matrix amplification norm `‖T.matrixAmplify m‖` is bounded above by `T.cbNorm`
 when `T` is completely bounded. -/
 lemma norm_matrixAmplify_le_cbNorm {T : ContinuousMultilinearMap 𝕜 E 𝕜}
     (hT : T.IsCompletelyBounded) (m : ℕ) : ‖T.matrixAmplify m‖ ≤ T.cbNorm :=
   (ENNReal.toReal_ofReal (norm_nonneg _)).symm.trans_le
     (ENNReal.toReal_mono hT (le_ecbNorm_matrixAmplify T m))
+
 /-- Upper-bound characterization of `T.cbNorm` for a completely bounded multilinear form. -/
 theorem cbNorm_le_iff {T : ContinuousMultilinearMap 𝕜 E 𝕜}
     (hT : T.IsCompletelyBounded) {c : ℝ} (hc : 0 ≤ c) :
     T.cbNorm ≤ c ↔ ∀ m : ℕ, ‖T.matrixAmplify m‖ ≤ c :=
   ⟨fun h m ↦ (norm_matrixAmplify_le_cbNorm hT m).trans h,
    fun h ↦ ENNReal.toReal_le_of_le_ofReal hc (iSup_le fun m ↦ ENNReal.ofReal_le_ofReal (h m))⟩
+
 /-- For a completely bounded multilinear form, `T.cbNorm` equals `sSup` of amplification norms. -/
 theorem cbNorm_eq_sSup {T : ContinuousMultilinearMap 𝕜 E 𝕜} (hT : T.IsCompletelyBounded) :
     T.cbNorm = sSup (Set.range fun m : ℕ ↦ ‖T.matrixAmplify m‖) :=
@@ -401,10 +446,12 @@ theorem cbNorm_eq_sSup {T : ContinuousMultilinearMap 𝕜 E 𝕜} (hT : T.IsComp
     ((cbNorm_le_iff hT ((norm_nonneg _).trans (le_csSup hbdd ⟨0, rfl⟩))).mpr
       fun m ↦ le_csSup hbdd ⟨m, rfl⟩)
     (csSup_le (Set.range_nonempty _) fun _ ⟨m, hm⟩ ↦ hm ▸ norm_matrixAmplify_le_cbNorm hT m)
+
 /-- The multilinear operator norm `‖T‖` is bounded above by `T.cbNorm` for every completely bounded
 multilinear form. -/
 theorem norm_le_cbNorm {T : ContinuousMultilinearMap 𝕜 E 𝕜} (hT : T.IsCompletelyBounded) :
     ‖T‖ ≤ T.cbNorm := by rw [← norm_matrixAmplify_one T]; exact norm_matrixAmplify_le_cbNorm hT 1
+
 /-- Subspace restriction contracts `cbNorm` for every completely bounded multilinear form. -/
 theorem cbNorm_restrictSubmodules_le {T : ContinuousMultilinearMap 𝕜 E 𝕜}
     (hT : T.IsCompletelyBounded) (V : ∀ r, Submodule 𝕜 (E r)) :
@@ -420,23 +467,28 @@ section CStarBlockSlice
 /-- The `(a, b)` scalar block slice of `Y : OpMatrix ℂ m m (CStarMatrix κ κ ℂ)`. -/
 def cstarBlockSlice {m : ℕ} {κ : Type*} (Y : OpMatrix ℂ m m (CStarMatrix κ κ ℂ)) (a b : κ) :
     Matrix (Fin m) (Fin m) ℂ := Matrix.of fun i j ↦ Y.toMatrix i j a b
+
 /-- Definitional unfolding of `Y.cstarBlockSlice a b` as the scalar matrix
 `fun i j ↦ Y.toMatrix i j a b`. -/
 lemma cstarBlockSlice_def {m : ℕ} {κ : Type*} (Y : OpMatrix ℂ m m (CStarMatrix κ κ ℂ)) (a b : κ) :
     Y.cstarBlockSlice a b = Matrix.of fun i j ↦ Y.toMatrix i j a b := rfl
+
 /-- Entrywise evaluation of the `(a, b)` scalar block slice:
 `Y.cstarBlockSlice a b i j = Y.toMatrix i j a b`. -/
 @[simp, grind =] lemma cstarBlockSlice_apply {m : ℕ} {κ : Type*}
     (Y : OpMatrix ℂ m m (CStarMatrix κ κ ℂ)) (a b : κ) (i j : Fin m) :
     Y.cstarBlockSlice a b i j = Y.toMatrix i j a b := rfl
+
 /-- Bounded operator on `EuclideanSpace ℂ (Fin m)` represented by `Y.cstarBlockSlice a b`. -/
 noncomputable def cstarBlockSliceCLM {m : ℕ} {κ : Type*}
     (Y : OpMatrix ℂ m m (CStarMatrix κ κ ℂ)) (a b : κ) :
     EuclideanSpace ℂ (Fin m) →L[ℂ] EuclideanSpace ℂ (Fin m) :=
   Matrix.toEuclideanRectCLM (Y.cstarBlockSlice a b)
+
 /-- Definitional unfolding of `Y.cstarBlockSliceCLM a b` via `Matrix.toEuclideanRectCLM`. -/
 lemma cstarBlockSliceCLM_def {m : ℕ} {κ : Type*} (Y : OpMatrix ℂ m m (CStarMatrix κ κ ℂ))
     (a b : κ) : Y.cstarBlockSliceCLM a b = Matrix.toEuclideanRectCLM (Y.cstarBlockSlice a b) := rfl
+
 /-- Coordinatewise action of `Y.cstarBlockSliceCLM a b` on `v : EuclideanSpace ℂ (Fin m)`. -/
 @[simp] lemma cstarBlockSliceCLM_apply {m : ℕ} {κ : Type*} (Y : OpMatrix ℂ m m (CStarMatrix κ κ ℂ))
     (a b : κ) (v : EuclideanSpace ℂ (Fin m)) (i : Fin m) :
@@ -503,27 +555,33 @@ variable {t : ℕ} {κ : Type*}
 noncomputable def matrixCoeffTensor [DecidableEq κ]
     (T : ContinuousMultilinearMap ℂ (fun _ : Fin t ↦ CStarMatrix κ κ ℂ) ℂ) (I : Fin t → κ × κ) :
     ℂ := T (fun r ↦ CStarMatrix.stdBasis (I r).1 (I r).2)
+
 /-- Definitional unfolding of `T.matrixCoeffTensor I` as the value of `T` on standard matrix
 units. -/
 lemma matrixCoeffTensor_def [DecidableEq κ]
     (T : ContinuousMultilinearMap ℂ (fun _ : Fin t ↦ CStarMatrix κ κ ℂ) ℂ) (I : Fin t → κ × κ) :
     T.matrixCoeffTensor I = T (fun r ↦ CStarMatrix.stdBasis (I r).1 (I r).2) := rfl
+
 /-- The matrix-unit coefficient tensor of the zero multilinear form vanishes identically. -/
 @[simp] lemma matrixCoeffTensor_zero [DecidableEq κ] (I : Fin t → κ × κ) :
     (0 : ContinuousMultilinearMap ℂ (fun _ : Fin t ↦ CStarMatrix κ κ ℂ) ℂ).matrixCoeffTensor I =
       0 := rfl
+
 /-- The matrix-unit coefficient tensor is additive in the multilinear form. -/
 lemma matrixCoeffTensor_add [DecidableEq κ]
     (T S : ContinuousMultilinearMap ℂ (fun _ : Fin t ↦ CStarMatrix κ κ ℂ) ℂ) (I : Fin t → κ × κ) :
     (T + S).matrixCoeffTensor I = T.matrixCoeffTensor I + S.matrixCoeffTensor I := rfl
+
 /-- The matrix-unit coefficient tensor is `ℂ`-homogeneous in the multilinear form. -/
 lemma matrixCoeffTensor_smul [DecidableEq κ] (c : ℂ)
     (T : ContinuousMultilinearMap ℂ (fun _ : Fin t ↦ CStarMatrix κ κ ℂ) ℂ) (I : Fin t → κ × κ) :
     (c • T).matrixCoeffTensor I = c * T.matrixCoeffTensor I := rfl
+
 /-- The matrix-unit coefficient tensor commutes with negation. -/
 @[simp] lemma matrixCoeffTensor_neg [DecidableEq κ]
     (T : ContinuousMultilinearMap ℂ (fun _ : Fin t ↦ CStarMatrix κ κ ℂ) ℂ) (I : Fin t → κ × κ) :
     (-T).matrixCoeffTensor I = -T.matrixCoeffTensor I := rfl
+
 /-- Expansion of a multilinear form on `CStarMatrix κ κ ℂ` in the standard matrix-unit basis. -/
 theorem apply_eq_sum_matrixCoeffTensor [Fintype κ] [DecidableEq κ]
     (T : ContinuousMultilinearMap ℂ (fun _ : Fin t ↦ CStarMatrix κ κ ℂ) ℂ)
@@ -576,6 +634,7 @@ theorem toMatrix_matrixAmplify_eq_sum_matrixCoeffTensor [Fintype κ] [DecidableE
   simp_rw [apply_eq_sum_matrixCoeffTensor T]; rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun I _ ↦ by
     rw [Matrix.smul_apply, smul_eq_mul, list_ofFn_prod_matrix_apply, Finset.mul_sum]; rfl
+
 /-- Operator-product expansion of `Matrix.toEuclideanRectCLM (T.matrixAmplify m X).toMatrix`. -/
 theorem matrixAmplify_eq_sum_matrixCoeffTensor [Fintype κ] [DecidableEq κ]
     (T : ContinuousMultilinearMap ℂ (fun _ : Fin t ↦ CStarMatrix κ κ ℂ) ℂ) (m : ℕ)
@@ -594,6 +653,7 @@ private lemma norm_list_prod_clm_le {H : Type*} [NormedAddCommGroup H] [NormedSp
   | [] => ContinuousLinearMap.norm_id_le
   | a :: l => (a.opNorm_comp_le l.prod).trans <|
       mul_le_mul_of_nonneg_left (norm_list_prod_clm_le l) (norm_nonneg a)
+
 /-- Uniform amplification norm bound `‖T.matrixAmplify m‖ ≤ ∑ I, ‖T.matrixCoeffTensor I‖`. -/
 theorem norm_matrixAmplify_le_sum_matrixCoeffTensor [Fintype κ] [DecidableEq κ]
     (T : ContinuousMultilinearMap ℂ (fun _ : Fin t ↦ CStarMatrix κ κ ℂ) ℂ) (m : ℕ) :
@@ -607,6 +667,7 @@ theorem norm_matrixAmplify_le_sum_matrixCoeffTensor [Fintype κ] [DecidableEq κ
   rw [List.map_ofFn, Fin.prod_ofFn]
   exact Finset.prod_le_prod₀ (fun _ _ ↦ norm_nonneg _) fun r _ ↦
     OpMatrix.norm_cstarBlockSliceCLM_le (X r) (I r).1 (I r).2
+
 /-- Every continuous multilinear scalar form on `CStarMatrix κ κ ℂ` (`[Fintype κ]`) is completely
 bounded. -/
 theorem isCompletelyBounded_cstarMatrix [Fintype κ]
@@ -615,12 +676,14 @@ theorem isCompletelyBounded_cstarMatrix [Fintype κ]
   classical
   exact (isCompletelyBounded_iff_exists_bound T).mpr ⟨_, Finset.sum_nonneg fun _ _ ↦ norm_nonneg _,
     norm_matrixAmplify_le_sum_matrixCoeffTensor T⟩
+
 /-- Explicit `ℓ¹` coefficient-tensor upper bound on `T.cbNorm` on `CStarMatrix κ κ ℂ`. -/
 theorem cbNorm_le_sum_matrixCoeffTensor [Fintype κ] [DecidableEq κ]
     (T : ContinuousMultilinearMap ℂ (fun _ : Fin t ↦ CStarMatrix κ κ ℂ) ℂ) :
     T.cbNorm ≤ ∑ I : Fin t → κ × κ, ‖T.matrixCoeffTensor I‖ :=
   (cbNorm_le_iff (isCompletelyBounded_cstarMatrix T)
     (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _)).mpr (norm_matrixAmplify_le_sum_matrixCoeffTensor T)
+
 /-- Every continuous multilinear form on subspaces of `CStarMatrix κ κ ℂ` is automatically
 completely bounded. -/
 theorem isCompletelyBounded_cstarMatrix_submodule [Fintype κ]

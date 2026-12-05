@@ -164,15 +164,19 @@ private lemma totalDegree_linearSubst_le (M : Matrix σ σ R) (f : MvPolynomial 
 noncomputable def dotLinearForm (a : σ → R) : MvPolynomial σ R := ∑ i : σ, C (a i) * X i
 
 theorem dotLinearForm_def (a : σ → R) : dotLinearForm a = ∑ i : σ, C (a i) * X i := rfl
+
 @[simp, grind =] theorem dotLinearForm_zero : dotLinearForm (0 : σ → R) = 0 := by
   simp [dotLinearForm_def]
+
 @[simp, grind =] theorem dotLinearForm_add (a b : σ → R) :
     dotLinearForm (a + b) = dotLinearForm a + dotLinearForm b := by
   simp [dotLinearForm_def, add_mul, Finset.sum_add_distrib]
+
 @[simp, grind =] theorem dotLinearForm_smul (c : R) (a : σ → R) :
     dotLinearForm (c • a) = c • dotLinearForm a := by
   simp only [dotLinearForm_def, Pi.smul_apply, smul_eq_mul, smul_eq_C_mul, map_mul, mul_assoc,
     Finset.mul_sum]
+
 @[simp, grind =] theorem eval_dotLinearForm (a x : σ → R) :
     eval x (dotLinearForm a) = ∑ i : σ, a i * x i := by simp [dotLinearForm_def]
 
@@ -209,25 +213,31 @@ noncomputable def dirDeriv (a : σ → R) : MvPolynomial σ R →ₗ[R] MvPolyno
   diffOp (dotLinearForm a)
 
 theorem dirDeriv_def (a : σ → R) : dirDeriv a = diffOp (dotLinearForm a) := rfl
+
 theorem dirDeriv_apply (a : σ → R) (f : MvPolynomial σ R) :
     dirDeriv a f = ∑ i : σ, a i • pderiv i f := by
   simp only [dirDeriv_def, dotLinearForm_def, map_sum, LinearMap.sum_apply, map_mul,
     mul_apply_eq_comp, diffOp_C, diffOp_X, LinearMap.smul_apply, one_apply_eq_self]; rfl
+
 @[simp, grind =] theorem dirDeriv_zero : dirDeriv (0 : σ → R) = 0 := by
   rw [dirDeriv_def, dotLinearForm_zero, map_zero]
+
 @[simp, grind =] theorem dirDeriv_C (a : σ → R) (r : R) : dirDeriv a (C r) = 0 := by
   simp [dirDeriv_apply]
+
 @[simp, grind =] theorem dirDeriv_X (a : σ → R) (i : σ) : dirDeriv a (X i) = C (a i) := by
   classical
   rw [dirDeriv_apply, Finset.sum_eq_single i]
   · simp [smul_eq_C_mul]
   · intro j _ hji; simp [pderiv_X_of_ne (Ne.symm hji)]
   · exact fun hi ↦ (hi (Finset.mem_univ i)).elim
+
 @[simp, grind =] theorem dirDeriv_dotLinearForm (a b : σ → R) :
     dirDeriv a (dotLinearForm b) = C (∑ i : σ, a i * b i) := by
   rw [dotLinearForm_def, map_sum, map_sum]
   exact Finset.sum_congr rfl fun i _ ↦ by
     rw [← smul_eq_C_mul, map_smul, dirDeriv_X, smul_eq_C_mul, ← map_mul, mul_comm]
+
 theorem dirDeriv_smul (c : R) (a : σ → R) : dirDeriv (c • a) = c • dirDeriv a := by
   rw [dirDeriv_def, dotLinearForm_smul, map_smul, dirDeriv_def]
 
@@ -343,6 +353,7 @@ noncomputable def truncTotalDegree (k : ℕ) : MvPolynomial σ R →ₗ[R] MvPol
 
 theorem truncTotalDegree_def (k : ℕ) :
     truncTotalDegree (σ := σ) (R := R) k = ∑ j ∈ Finset.range (k + 1), homogeneousComponent j := rfl
+
 theorem truncTotalDegree_apply (k : ℕ) (p : MvPolynomial σ R) :
     truncTotalDegree k p = ∑ j ∈ Finset.range (k + 1), homogeneousComponent j p := by
   simp [truncTotalDegree_def]
@@ -628,6 +639,7 @@ noncomputable def reflectMatrix [DecidableEq σ] (α : σ → ℝ) : Matrix σ �
 
 theorem reflectMatrix_def [DecidableEq σ] (α : σ → ℝ) :
     reflectMatrix α = 1 - (2 / ∑ k : σ, α k * α k) • Matrix.of fun i j ↦ α i * α j := rfl
+
 @[simp, grind =] theorem reflectMatrix_transpose [DecidableEq σ] (α : σ → ℝ) :
     (reflectMatrix α)ᵀ = reflectMatrix α := by
   ext i j; simp [reflectMatrix_def, Matrix.one_apply, eq_comm, mul_comm]
@@ -764,10 +776,13 @@ noncomputable def rootDiscriminant (Φpos : Finset (σ → ℝ)) : MvPolynomial 
 
 theorem rootDiscriminant_def (Φpos : Finset (σ → ℝ)) :
     rootDiscriminant Φpos = ∏ α ∈ Φpos, dotLinearForm α := rfl
+
 @[simp, grind =] theorem rootDiscriminant_empty : rootDiscriminant (∅ : Finset (σ → ℝ)) = 1 := by
   simp [rootDiscriminant_def]
+
 @[simp, grind =] theorem rootDiscriminant_singleton (α : σ → ℝ) :
     rootDiscriminant ({α} : Finset (σ → ℝ)) = dotLinearForm α := by simp [rootDiscriminant_def]
+
 @[simp, grind =] theorem eval_rootDiscriminant (Φpos : Finset (σ → ℝ)) (x : σ → ℝ) :
     eval x (rootDiscriminant Φpos) = ∏ α ∈ Φpos, ∑ i : σ, α i * x i := by
   simp [rootDiscriminant_def]
@@ -938,7 +953,9 @@ variable {σ : Type*} [Fintype σ]
 noncomputable def dualVec (α : σ → ℝ) : σ → ℝ := (∑ i : σ, α i * α i)⁻¹ • α
 
 theorem dualVec_def (α : σ → ℝ) : dualVec α = (∑ i : σ, α i * α i)⁻¹ • α := rfl
+
 @[simp, grind =] theorem dualVec_zero : dualVec (0 : σ → ℝ) = 0 := by simp [dualVec_def]
+
 @[simp, grind =] theorem dualVec_neg (α : σ → ℝ) : dualVec (-α) = -dualVec α := by
   simp [dualVec_def]
 
@@ -1144,6 +1161,7 @@ noncomputable def compDirAntideriv : List (σ → ℝ) → (MvPolynomial σ ℝ 
 
 @[simp, grind =] theorem compDirAntideriv_nil :
     compDirAntideriv ([] : List (σ → ℝ)) = LinearMap.id := rfl
+
 @[simp, grind =] theorem compDirAntideriv_cons (α : σ → ℝ) (L : List (σ → ℝ))
     (f : MvPolynomial σ ℝ) : compDirAntideriv (α :: L) f = dirAntideriv α (compDirAntideriv L f) :=
   rfl

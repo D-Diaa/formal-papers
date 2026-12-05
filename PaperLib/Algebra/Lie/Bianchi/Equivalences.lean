@@ -47,27 +47,37 @@ attribute [local instance 100] LieRing.ofAssociativeRing
 
 @[simp] private theorem bianchiLie_add_x₁ {p : BianchiParams} {hp : p.a * p.n₁ = 0}
     (x y : BianchiLie p hp) : (x + y).x₁ = x.x₁ + y.x₁ := rfl
+
 @[simp] private theorem bianchiLie_add_x₂ {p : BianchiParams} {hp : p.a * p.n₁ = 0}
     (x y : BianchiLie p hp) : (x + y).x₂ = x.x₂ + y.x₂ := rfl
+
 @[simp] private theorem bianchiLie_add_x₃ {p : BianchiParams} {hp : p.a * p.n₁ = 0}
     (x y : BianchiLie p hp) : (x + y).x₃ = x.x₃ + y.x₃ := rfl
+
 @[simp] private theorem bianchiLie_smul_x₁ {p : BianchiParams} {hp : p.a * p.n₁ = 0}
     (r : ℝ) (x : BianchiLie p hp) : (r • x).x₁ = r * x.x₁ := rfl
+
 @[simp] private theorem bianchiLie_smul_x₂ {p : BianchiParams} {hp : p.a * p.n₁ = 0}
     (r : ℝ) (x : BianchiLie p hp) : (r • x).x₂ = r * x.x₂ := rfl
+
 @[simp] private theorem bianchiLie_smul_x₃ {p : BianchiParams} {hp : p.a * p.n₁ = 0}
     (r : ℝ) (x : BianchiLie p hp) : (r • x).x₃ = r * x.x₃ := rfl
 
 @[simp] private theorem table2_add_x₁ {T : BianchiTable2Type}
     (x y : BianchiTable2Algebra T) : (x + y).x₁ = x.x₁ + y.x₁ := rfl
+
 @[simp] private theorem table2_add_x₂ {T : BianchiTable2Type}
     (x y : BianchiTable2Algebra T) : (x + y).x₂ = x.x₂ + y.x₂ := rfl
+
 @[simp] private theorem table2_add_x₃ {T : BianchiTable2Type}
     (x y : BianchiTable2Algebra T) : (x + y).x₃ = x.x₃ + y.x₃ := rfl
+
 @[simp] private theorem table2_smul_x₁ {T : BianchiTable2Type}
     (r : ℝ) (x : BianchiTable2Algebra T) : (r • x).x₁ = r * x.x₁ := rfl
+
 @[simp] private theorem table2_smul_x₂ {T : BianchiTable2Type}
     (r : ℝ) (x : BianchiTable2Algebra T) : (r • x).x₂ = r * x.x₂ := rfl
+
 @[simp] private theorem table2_smul_x₃ {T : BianchiTable2Type}
     (r : ℝ) (x : BianchiTable2Algebra T) : (r • x).x₃ = r * x.x₃ := rfl
 
@@ -312,14 +322,22 @@ noncomputable def toTable2 : BianchiType → BianchiTable2Type
   | .IX => .IX
 
 @[simp] theorem toTable2_I : BianchiType.I.toTable2 = .I := rfl
+
 @[simp] theorem toTable2_II : BianchiType.II.toTable2 = .II := rfl
+
 @[simp] theorem toTable2_III : BianchiType.III.toTable2 = .III := rfl
+
 @[simp] theorem toTable2_IV : BianchiType.IV.toTable2 = .IV := rfl
+
 @[simp] theorem toTable2_V : BianchiType.V.toTable2 = .V := rfl
+
 @[simp] theorem toTable2_VI₀ :
     BianchiType.VI₀.toTable2 = .VI (-1) (by norm_num) (by norm_num) := rfl
+
 @[simp] theorem toTable2_VII₀ : BianchiType.VII₀.toTable2 = .VII 0 (by norm_num) := rfl
+
 @[simp] theorem toTable2_VIII : BianchiType.VIII.toTable2 = .VIII := rfl
+
 @[simp] theorem toTable2_IX : BianchiType.IX.toTable2 = .IX := rfl
 
 end BianchiType

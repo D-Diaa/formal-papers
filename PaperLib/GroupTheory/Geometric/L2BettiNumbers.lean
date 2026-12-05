@@ -76,6 +76,7 @@ noncomputable def groupHilbertBasis (G : Type u) : HilbertBasis G ℂ (lp (fun _
     have hg := (Submodule.mem_orthogonal (Submodule.span ℂ (Set.range groupDelta)) ξ).mp hξ
       (groupDelta g) (Submodule.subset_span ⟨g, rfl⟩)
     rw [lp.coeFn_zero, Pi.zero_apply]; simpa only [inner_groupDelta_left] using hg
+
 @[simp] theorem groupHilbertBasis_apply (G : Type u) (g : G) :
     groupHilbertBasis G g = groupDelta g := by
   rw [groupHilbertBasis, HilbertBasis.coe_mkOfOrthogonalEqBot]
@@ -189,12 +190,16 @@ private lemma norm_groupDelta {G : Type u} (g : G) : ‖groupDelta g‖ = 1 := b
 `FreeHilbertLG G d`. -/
 noncomputable def l2StdGen (G : Type u) [One G] (d : ℕ) (i : Fin d) : FreeHilbertLG G d :=
   PiLp.single 2 i (groupDelta (1 : G))
+
 theorem l2StdGen_def (G : Type u) [One G] (d : ℕ) (i : Fin d) :
     l2StdGen G d i = PiLp.single 2 i (groupDelta (1 : G)) := rfl
+
 @[simp] theorem l2StdGen_apply_self (G : Type u) [One G] (d : ℕ) (i : Fin d) :
     l2StdGen G d i i = groupDelta (1 : G) := by simp [l2StdGen]
+
 @[simp] theorem l2StdGen_apply_ne (G : Type u) [One G] (d : ℕ) {i j : Fin d} (h : j ≠ i) :
     l2StdGen G d i j = 0 := by simp [l2StdGen, h]
+
 @[simp] theorem norm_l2StdGen (G : Type u) [One G] (d : ℕ) (i : Fin d) :
     ‖l2StdGen G d i‖ = 1 := by rw [l2StdGen, PiLp.norm_single, norm_groupDelta]
 
@@ -220,6 +225,7 @@ noncomputable def diagLeftRegularEquiv (G : Type u) [Group G] (d : ℕ) (g : G) 
 @[simp, grind =] theorem diagLeftRegularEquiv_apply {G : Type u} [Group G] {d : ℕ} (g : G)
     (v : FreeHilbertLG G d) (i : Fin d) :
     diagLeftRegularEquiv G d g v i = leftRegularCLM G g (v i) := rfl
+
 @[simp] theorem diagLeftRegularEquiv_symm {G : Type u} [Group G] (d : ℕ) (g : G) :
     (diagLeftRegularEquiv G d g).symm = diagLeftRegularEquiv G d g⁻¹ := by
   ext v i x; change v i (g * x) = v i (g⁻¹⁻¹ * x); rw [inv_inv]
@@ -228,27 +234,34 @@ noncomputable def diagLeftRegularEquiv (G : Type u) [Group G] (d : ℕ) (g : G) 
 noncomputable def diagLeftRegularCLM (G : Type u) [Group G] (d : ℕ) (g : G) :
     FreeHilbertLG G d →L[ℂ] FreeHilbertLG G d :=
   (diagLeftRegularEquiv G d g).toLinearIsometry.toContinuousLinearMap
+
 theorem diagLeftRegularCLM_def (G : Type u) [Group G] (d : ℕ) (g : G) :
     diagLeftRegularCLM G d g =
       (diagLeftRegularEquiv G d g).toLinearIsometry.toContinuousLinearMap := rfl
+
 @[simp, grind =] theorem diagLeftRegularCLM_apply {G : Type u} [Group G] {d : ℕ} (g : G)
     (v : FreeHilbertLG G d) (i : Fin d) :
     diagLeftRegularCLM G d g v i = leftRegularCLM G g (v i) := rfl
+
 @[simp] theorem diagLeftRegularCLM_one (G : Type u) [Group G] (d : ℕ) :
     diagLeftRegularCLM G d 1 = ContinuousLinearMap.id ℂ (FreeHilbertLG G d) := by
   ext1 v; ext i x; simp
+
 theorem diagLeftRegularCLM_mul {G : Type u} [Group G] {d : ℕ} (g h : G) :
     diagLeftRegularCLM G d (g * h) =
       (diagLeftRegularCLM G d g).comp (diagLeftRegularCLM G d h) := by
   ext1 v; ext i x; simp [mul_assoc]
+
 @[simp] theorem adjoint_diagLeftRegularCLM {G : Type u} [Group G] {d : ℕ} (g : G) :
     ContinuousLinearMap.adjoint (diagLeftRegularCLM G d g) = diagLeftRegularCLM G d g⁻¹ := by
   ext1 v; apply ext_inner_right ℂ; intro w; rw [ContinuousLinearMap.adjoint_inner_left]
   have h := (diagLeftRegularEquiv G d g).inner_map_map (diagLeftRegularEquiv G d g⁻¹ v) w
   rwa [show diagLeftRegularEquiv G d g (diagLeftRegularEquiv G d g⁻¹ v) = v by ext i x; simp] at h
+
 @[simp] theorem star_diagLeftRegularCLM {G : Type u} [Group G] {d : ℕ} (g : G) :
     star (diagLeftRegularCLM G d g) = diagLeftRegularCLM G d g⁻¹ := by
   rw [ContinuousLinearMap.star_eq_adjoint, adjoint_diagLeftRegularCLM]
+
 theorem diagLeftRegularCLM_l2StdGen {G : Type u} [Group G] {d : ℕ} (g : G) (i : Fin d) :
     diagLeftRegularCLM G d g (l2StdGen G d i) = PiLp.single 2 i (groupDelta g) := by
   ext j; by_cases hji : j = i <;> simp [hji]
@@ -257,8 +270,10 @@ theorem diagLeftRegularCLM_l2StdGen {G : Type u} [Group G] {d : ℕ} (g : G) (i 
 noncomputable def l2OrthonormalFamily (G : Type u) [Group G] (d : ℕ) (p : G × Fin d) :
     FreeHilbertLG G d :=
   diagLeftRegularCLM G d p.1 (l2StdGen G d p.2)
+
 theorem l2OrthonormalFamily_def (G : Type u) [Group G] (d : ℕ) (p : G × Fin d) :
     l2OrthonormalFamily G d p = diagLeftRegularCLM G d p.1 (l2StdGen G d p.2) := rfl
+
 @[simp] theorem l2OrthonormalFamily_apply {G : Type u} [Group G] {d : ℕ}
     (p : G × Fin d) (j : Fin d) :
     l2OrthonormalFamily G d p j = if j = p.2 then groupDelta p.1 else 0 := by
@@ -294,6 +309,7 @@ noncomputable def l2HilbertBasis (G : Type u) [Group G] (d : ℕ) :
       simpa [l2OrthonormalFamily_apply] using hp
     · intro j _ hj; simp [l2OrthonormalFamily_apply, hj]
     · intro hmem; exact absurd (Finset.mem_univ i) hmem
+
 @[simp] theorem l2HilbertBasis_apply (G : Type u) [Group G] (d : ℕ) (p : G × Fin d) :
     l2HilbertBasis G d p = l2OrthonormalFamily G d p := by
   rw [l2HilbertBasis, HilbertBasis.coe_mkOfOrthogonalEqBot]
@@ -304,19 +320,24 @@ def IsHilbertLGSubmodule (G : Type u) [Group G] (d : ℕ)
     (U : Submodule ℂ (FreeHilbertLG G d)) : Prop :=
   IsClosed (U : Set (FreeHilbertLG G d)) ∧
     ∀ (g : G) ⦃u : FreeHilbertLG G d⦄, u ∈ U → diagLeftRegularCLM G d g u ∈ U
+
 theorem isHilbertLGSubmodule_def (G : Type u) [Group G] (d : ℕ)
     (U : Submodule ℂ (FreeHilbertLG G d)) :
     IsHilbertLGSubmodule G d U = (IsClosed (U : Set (FreeHilbertLG G d)) ∧
       ∀ (g : G) ⦃u : FreeHilbertLG G d⦄, u ∈ U → diagLeftRegularCLM G d g u ∈ U) := rfl
+
 theorem isHilbertLGSubmodule_iff {G : Type u} [Group G] {d : ℕ}
     {U : Submodule ℂ (FreeHilbertLG G d)} :
     IsHilbertLGSubmodule G d U ↔ IsClosed (U : Set (FreeHilbertLG G d)) ∧
       ∀ (g : G) ⦃u : FreeHilbertLG G d⦄, u ∈ U → diagLeftRegularCLM G d g u ∈ U := Iff.rfl
+
 theorem isHilbertLGSubmodule_bot (G : Type u) [Group G] (d : ℕ) : IsHilbertLGSubmodule G d ⊥ :=
   ⟨Submodule.isClosed_of_finiteDimensional ⊥, fun g _ hu ↦ by
     rw [Submodule.mem_bot] at hu ⊢; rw [hu, map_zero]⟩
+
 theorem isHilbertLGSubmodule_top (G : Type u) [Group G] (d : ℕ) : IsHilbertLGSubmodule G d ⊤ :=
   ⟨isClosed_univ, fun _ _ _ ↦ trivial⟩
+
 private lemma isClosed_orthogonal_submodule {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℂ E] (U : Submodule ℂ E) : IsClosed (Uᗮ : Set E) := by
   rw [show (Uᗮ : Set E) = ⋂ u ∈ (U : Set E), {v : E | ⟪u, v⟫_ℂ = 0} by
@@ -364,6 +385,7 @@ topological closure $\overline{U}$. -/
 noncomputable def murrayVonNeumannDim (G : Type u) [One G] (d : ℕ)
     (U : Submodule ℂ (FreeHilbertLG G d)) : ℝ :=
   ∑ i : Fin d, ‖U.topologicalClosure.starProjection (l2StdGen G d i)‖ ^ 2
+
 theorem murrayVonNeumannDim_def (G : Type u) [One G] (d : ℕ)
     (U : Submodule ℂ (FreeHilbertLG G d)) :
     murrayVonNeumannDim G d U =
@@ -383,6 +405,7 @@ theorem murrayVonNeumannDim_eq_sum_norm_sq {G : Type u} [One G] {d : ℕ}
     · exact Submodule.starProjection_apply_mem U _
     · exact Submodule.sub_starProjection_mem_orthogonal _
   rw [heq]
+
 @[simp] theorem murrayVonNeumannDim_topologicalClosure (G : Type u) [One G] (d : ℕ)
     (U : Submodule ℂ (FreeHilbertLG G d)) :
     murrayVonNeumannDim G d U.topologicalClosure = murrayVonNeumannDim G d U :=
@@ -398,12 +421,15 @@ theorem murrayVonNeumannDim_eq_sum_re_inner {G : Type u} [One G] {d : ℕ}
       ∑ i : Fin d, (⟪l2StdGen G d i, U.starProjection (l2StdGen G d i)⟫_ℂ).re := by
   rw [murrayVonNeumannDim_eq_sum_norm_sq U hU]
   exact Finset.sum_congr rfl fun i _ ↦ (re_inner_starProjection_self U (l2StdGen G d i)).symm
+
 @[simp] theorem murrayVonNeumannDim_zero_rank (G : Type u) [One G]
     (U : Submodule ℂ (FreeHilbertLG G 0)) : murrayVonNeumannDim G 0 U = 0 := by
   simp [murrayVonNeumannDim]
+
 @[simp] theorem murrayVonNeumannDim_bot (G : Type u) [One G] (d : ℕ) :
     murrayVonNeumannDim G d ⊥ = 0 := by
   rw [murrayVonNeumannDim_eq_sum_norm_sq ⊥ (Submodule.isClosed_of_finiteDimensional ⊥)]; simp
+
 @[simp] theorem murrayVonNeumannDim_top (G : Type u) [One G] (d : ℕ) :
     murrayVonNeumannDim G d ⊤ = d := by
   rw [murrayVonNeumannDim_eq_sum_norm_sq ⊤ isClosed_univ]; simp [Submodule.starProjection_top]
@@ -701,10 +727,12 @@ noncomputable def FreeL2ChainComplex.reducedL2Homology {G : Type u} [Group G] {N
 noncomputable def FreeL2ChainComplex.l2BettiNumber {G : Type u} [Group G] {N : ℕ}
     (C : FreeL2ChainComplex G N) (p : ℕ) : ℝ :=
   murrayVonNeumannDim G (C.rank p) (C.reducedL2Homology p)
+
 theorem FreeL2ChainComplex.isHilbertLGSubmodule_cycles {G : Type u} [Group G] {N : ℕ}
     (C : FreeL2ChainComplex G N) : ∀ p : ℕ, IsHilbertLGSubmodule G (C.rank p) (C.cycles p)
   | 0 => isHilbertLGSubmodule_top G (C.rank 0)
   | k + 1 => (C.equivariant_diff k).isHilbertLGSubmodule_ker
+
 theorem FreeL2ChainComplex.isHilbertLGSubmodule_closedBoundaries {G : Type u} [Group G] {N : ℕ}
     (C : FreeL2ChainComplex G N) (p : ℕ) :
     IsHilbertLGSubmodule G (C.rank p) (C.closedBoundaries p) :=
@@ -715,12 +743,14 @@ theorem FreeL2ChainComplex.isHilbertLGSubmodule_reducedL2Homology {G : Type u} [
     (C : FreeL2ChainComplex G N) (p : ℕ) :
     IsHilbertLGSubmodule G (C.rank p) (C.reducedL2Homology p) :=
   (C.isHilbertLGSubmodule_cycles p).inf (C.isHilbertLGSubmodule_closedBoundaries p).orthogonal
+
 theorem FreeL2ChainComplex.closedBoundaries_le_cycles {G : Type u} [Group G] {N : ℕ}
     (C : FreeL2ChainComplex G N) : ∀ p : ℕ, C.closedBoundaries p ≤ C.cycles p
   | 0 => le_top
   | k + 1 => Submodule.topologicalClosure_minimal _
       (by rintro _ ⟨x, rfl⟩; exact DFunLike.congr_fun (C.diff_comp_diff k) x)
       (C.diff k).isClosed_ker
+
 theorem FreeL2ChainComplex.l2BettiNumber_nonneg {G : Type u} [Group G] {N : ℕ}
     (C : FreeL2ChainComplex G N) (p : ℕ) : 0 ≤ C.l2BettiNumber p :=
   murrayVonNeumannDim_nonneg G (C.rank p) _
@@ -788,10 +818,12 @@ noncomputable def cayleyOneSkeletonDiff (G : Type u) [Group G] {m : ℕ} (s : Fi
           ((ContinuousLinearMap.proj i).comp
             (PiLp.continuousLinearEquiv 2 ℂ
               (fun _ : Fin m ↦ lp (fun _ : G ↦ ℂ) 2)).toContinuousLinearMap))
+
 @[simp] theorem cayleyOneSkeletonDiff_apply {G : Type u} [Group G] {m : ℕ} (s : Fin m → G)
     (v : FreeHilbertLG G m) (j : Fin 1) :
     cayleyOneSkeletonDiff G s v j = ∑ i : Fin m, (v i - rightRegularCLM G (s i)⁻¹ (v i)) := by
   simp [cayleyOneSkeletonDiff]
+
 theorem cayleyOneSkeletonDiff_l2StdGen {G : Type u} [Group G] {m : ℕ} (s : Fin m → G)
     (i : Fin m) (j : Fin 1) :
     cayleyOneSkeletonDiff G s (l2StdGen G m i) j = groupDelta 1 - groupDelta (s i) := by
@@ -799,6 +831,7 @@ theorem cayleyOneSkeletonDiff_l2StdGen {G : Type u} [Group G] {m : ℕ} (s : Fin
   · simp
   · intro k _ hk; simp [hk]
   · intro hmem; exact absurd (Finset.mem_univ i) hmem
+
 theorem isLGEquivariantCLM_cayleyOneSkeletonDiff (G : Type u) [Group G] {m : ℕ} (s : Fin m → G) :
     IsLGEquivariantCLM (cayleyOneSkeletonDiff G s) := by
   intro g; ext1 v; apply PiLp.ext; intro j
@@ -824,14 +857,17 @@ noncomputable def cayleyOneSkeletonComplex (G : Type u) [Group G] {m : ℕ} (s :
 /-- The **zeroth $L^2$-Betti number** $b_0^{(2)}(G; s)$ on the $1$-skeleton Cayley complex. -/
 noncomputable def zerothL2Betti (G : Type u) [Group G] {m : ℕ} (s : Fin m → G) : ℝ :=
   (cayleyOneSkeletonComplex G s).l2BettiNumber 0
+
 theorem zerothL2Betti_def (G : Type u) [Group G] {m : ℕ} (s : Fin m → G) :
     zerothL2Betti G s = (cayleyOneSkeletonComplex G s).l2BettiNumber 0 := rfl
+
 private lemma orthogonal_topologicalClosure_eq {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℂ E] (S : Submodule ℂ E) : S.topologicalClosureᗮ = Sᗮ := by
   ext v; simp only [Submodule.mem_orthogonal]
   refine ⟨fun h u hu ↦ h u (Submodule.le_topologicalClosure S hu), fun h u hu ↦ ?_⟩
   exact inner_eq_zero_symm.mp (closure_minimal (fun w hw ↦ inner_eq_zero_symm.mp (h w hw))
     (isClosed_eq (innerSL ℂ v).continuous continuous_const) hu)
+
 private lemma zerothL2Betti_eq_dim_orthogonal_range {G : Type u} [Group G] {m : ℕ}
     (s : Fin m → G) :
     zerothL2Betti G s =
@@ -1022,24 +1058,30 @@ element $y \in \mathbb{C}[G]$, given by $R_y(\delta_g) = \sum_{h \in G} y(h) \de
 noncomputable def groupRingRightMulCLM {G : Type u} [Group G] (y : MonoidAlgebra ℂ G) :
     lp (fun _ : G ↦ ℂ) 2 →L[ℂ] lp (fun _ : G ↦ ℂ) 2 :=
   y.coeff.sum fun h c ↦ c • rightRegularCLM G h⁻¹
+
 theorem groupRingRightMulCLM_def {G : Type u} [Group G] (y : MonoidAlgebra ℂ G) :
     groupRingRightMulCLM y = y.coeff.sum (fun h c ↦ c • rightRegularCLM G h⁻¹) := rfl
+
 @[simp] theorem groupRingRightMulCLM_zero (G : Type u) [Group G] :
     groupRingRightMulCLM (0 : MonoidAlgebra ℂ G) = 0 := by
   rw [groupRingRightMulCLM, MonoidAlgebra.coeff_zero, Finsupp.sum_zero_index]
+
 @[simp] theorem groupRingRightMulCLM_single {G : Type u} [Group G] (h : G) (c : ℂ) :
     groupRingRightMulCLM (MonoidAlgebra.single h c) = c • rightRegularCLM G h⁻¹ := by
   rw [groupRingRightMulCLM, MonoidAlgebra.coeff_single,
     Finsupp.sum_single_index (h := fun x (r : ℂ) ↦ r • rightRegularCLM G x⁻¹)
       (zero_smul ℂ (rightRegularCLM G h⁻¹))]
+
 @[simp] theorem groupRingRightMulCLM_one (G : Type u) [Group G] :
     groupRingRightMulCLM (1 : MonoidAlgebra ℂ G) = 1 := by
   rw [MonoidAlgebra.one_def, groupRingRightMulCLM_single, inv_one, rightRegularCLM_one, one_smul]
+
 theorem groupRingRightMulCLM_add {G : Type u} [Group G] (x y : MonoidAlgebra ℂ G) :
     groupRingRightMulCLM (x + y) = groupRingRightMulCLM x + groupRingRightMulCLM y := by
   rw [groupRingRightMulCLM, groupRingRightMulCLM, groupRingRightMulCLM, MonoidAlgebra.coeff_add]
   exact Finsupp.sum_add_index' (fun _ ↦ by ext1 ξ; ext g; simp)
     (fun _ _ _ ↦ by ext1 ξ; ext g; rw [add_apply, lp.coeFn_add]; simp [add_mul])
+
 private lemma groupRingRightMulCLM_sum {G : Type u} [Group G] {ι : Type*} (s : Finset ι)
     (f : ι → MonoidAlgebra ℂ G) :
     groupRingRightMulCLM (∑ i ∈ s, f i) = ∑ i ∈ s, groupRingRightMulCLM (f i) := by
@@ -1047,6 +1089,7 @@ private lemma groupRingRightMulCLM_sum {G : Type u} [Group G] {ι : Type*} (s : 
     { toFun := groupRingRightMulCLM, map_zero' := groupRingRightMulCLM_zero G,
       map_add' := groupRingRightMulCLM_add }
   exact map_sum φ f s
+
 theorem groupRingRightMulCLM_sub {G : Type u} [Group G] (x y : MonoidAlgebra ℂ G) :
     groupRingRightMulCLM (x - y) = groupRingRightMulCLM x - groupRingRightMulCLM y := by
   have hneg (z : MonoidAlgebra ℂ G) : groupRingRightMulCLM (-z) = -groupRingRightMulCLM z := by
@@ -1136,6 +1179,7 @@ noncomputable def groupRingMatrixRightMulCLM {G : Type u} [Group G] {m n : ℕ}
           ((ContinuousLinearMap.proj i).comp
             (PiLp.continuousLinearEquiv 2 ℂ
               (fun _ : Fin m ↦ lp (fun _ : G ↦ ℂ) 2)).toContinuousLinearMap))
+
 @[simp, grind =] theorem groupRingMatrixRightMulCLM_apply {G : Type u} [Group G] {m n : ℕ}
     (A : Matrix (Fin m) (Fin n) (MonoidAlgebra ℂ G)) (v : FreeHilbertLG G m) (j : Fin n) :
     groupRingMatrixRightMulCLM A v j = ∑ i : Fin m, groupRingRightMulCLM (A i j) (v i) := by
@@ -1176,11 +1220,13 @@ def AtiyahConjecture (G : Type u) [Group G] : Prop :=
   IsMulTorsionFree G → ∀ (m n : ℕ) (A : Matrix (Fin m) (Fin n) (MonoidAlgebra ℂ G)),
     murrayVonNeumannDim G m (LinearMap.ker (groupRingMatrixRightMulCLM A).toLinearMap) ∈
       Set.range (Int.cast : ℤ → ℝ)
+
 theorem atiyahConjecture_def (G : Type u) [Group G] :
     AtiyahConjecture G =
       (IsMulTorsionFree G → ∀ (m n : ℕ) (A : Matrix (Fin m) (Fin n) (MonoidAlgebra ℂ G)),
         murrayVonNeumannDim G m (LinearMap.ker (groupRingMatrixRightMulCLM A).toLinearMap) ∈
           Set.range (Int.cast : ℤ → ℝ)) := rfl
+
 @[simp, grind =] theorem atiyahConjecture_iff {G : Type u} [Group G] :
     AtiyahConjecture G ↔
       (IsMulTorsionFree G → ∀ (m n : ℕ) (A : Matrix (Fin m) (Fin n) (MonoidAlgebra ℂ G)),
@@ -1193,13 +1239,16 @@ ring $K$ without nonzero zero divisors and a torsion-free group $G$, the group r
 nonzero zero divisors. -/
 def KaplanskyZeroDivisorConjecture (K : Type u) (G : Type v) [Ring K] [Group G] : Prop :=
   NoZeroDivisors K → IsMulTorsionFree G → NoZeroDivisors (MonoidAlgebra K G)
+
 theorem kaplanskyZeroDivisorConjecture_def (K : Type u) (G : Type v) [Ring K] [Group G] :
     KaplanskyZeroDivisorConjecture K G =
       (NoZeroDivisors K → IsMulTorsionFree G → NoZeroDivisors (MonoidAlgebra K G)) := rfl
+
 @[simp, grind =] theorem kaplanskyZeroDivisorConjecture_iff {K : Type u} {G : Type v}
     [Ring K] [Group G] :
     KaplanskyZeroDivisorConjecture K G ↔
       (NoZeroDivisors K → IsMulTorsionFree G → NoZeroDivisors (MonoidAlgebra K G)) := Iff.rfl
+
 private lemma one_sub_mul_geom_sum {R : Type*} [Ring R] (a : R) :
     ∀ m : ℕ, (1 - a) * (∑ k ∈ Finset.range m, a ^ k) = 1 - a ^ m
   | 0 => by simp

@@ -328,13 +328,16 @@ section TruncatedGainPure
 variable {E : Type*} [PseudoMetricSpace E]
 private def truncatedGainSup (x₀ : E) (f : E → ℝ) (γ : ℝ) (B : ℕ) (w : E) : ℝ≥0∞ :=
   ⨆ (z : E) (_ : dist z x₀ ≤ B ∧ |f z| ≤ B), ENNReal.ofReal (f z - f w - γ * dist z w ^ 2)
+
 private lemma truncatedGainSup_le (x₀ : E) (f : E → ℝ) {γ : ℝ} (hγ : 0 ≤ γ) (B : ℕ) (w : E) :
     truncatedGainSup x₀ f γ B w ≤ ENNReal.ofReal ((B : ℝ) + |f w|) :=
   iSup₂_le fun z hz ↦ ENNReal.ofReal_le_ofReal <| by
     linarith [mul_nonneg hγ (sq_nonneg (dist z w)), neg_abs_le (f w), le_abs_self (f z), hz.2]
+
 private lemma truncatedGainSup_mono (x₀ : E) (f : E → ℝ) (γ : ℝ) :
     Monotone (fun B : ℕ ↦ truncatedGainSup x₀ f γ B) := fun _ _ hB _ ↦ iSup₂_le fun z ⟨hd, hf⟩ ↦
   le_iSup₂_of_le z ⟨hd.trans (Nat.cast_le.mpr hB), hf.trans (Nat.cast_le.mpr hB)⟩ le_rfl
+
 private lemma iSup_truncatedGainSup_eq (x₀ : E) (f : E → ℝ) (γ : ℝ) (w : E) :
     (⨆ B : ℕ, truncatedGainSup x₀ f γ B w) =
       (((-f w : ℝ) : EReal) - wassersteinMoreauEnv f γ w).toENNReal := by
@@ -378,9 +381,11 @@ variable {E : Type*} [MetricSpace E] [MeasurableSpace E]
 private def integrableCouplingSet (P₀ : Measure E) (f : E → ℝ) : Set (Measure (E × E)) :=
   {π | TauCeti.IsCoupling π π.fst P₀ ∧
     Integrable (fun z : E × E ↦ dist z.1 z.2 ^ 2) π ∧ Integrable (fun z : E × E ↦ f z.1) π}
+
 private def borelSepSet (P₀ : Measure E) (r mStar : ℝ) (f : E → ℝ) : Set (ℝ × ℝ) :=
   {z | ∃ (π : Measure (E × E)) (t v : ℝ), π ∈ integrableCouplingSet P₀ f ∧
     ∫ p, dist p.1 p.2 ^ 2 ∂π < t ∧ v < ∫ p, f p.1 ∂π ∧ z = (t - r ^ 2, mStar - v)}
+
 private lemma borelSepSet_convex (P₀ : Measure E) (r mStar : ℝ) (f : E → ℝ) :
     Convex ℝ (borelSepSet P₀ r mStar f) := by
   rintro _ ⟨π₁, t₁, v₁, hπ₁, ht₁, hv₁, rfl⟩ _ ⟨π₂, t₂, v₂, hπ₂, ht₂, hv₂, rfl⟩ a b ha hb hab
@@ -411,6 +416,7 @@ private lemma borelSepSet_convex (P₀ : Measure E) (r mStar : ℝ) (f : E → �
   · rw [show a * t₁ + b * t₂ - r ^ 2 = a * t₁ + b * t₂ - (a + b) * r ^ 2 by rw [hab, one_mul]]; ring
   · rw [show mStar - (a * v₁ + b * v₂) = (a + b) * mStar - (a * v₁ + b * v₂) by rw [hab, one_mul]]
     ring
+
 private lemma borelSepSet_isOpen (P₀ : Measure E) (r mStar : ℝ) (f : E → ℝ) :
     IsOpen (borelSepSet P₀ r mStar f) := by
   rw [Metric.isOpen_iff]; rintro _ ⟨π, t₀, v₀, hπ, ht₀, hv₀, rfl⟩
@@ -422,6 +428,7 @@ private lemma borelSepSet_isOpen (P₀ : Measure E) (r mStar : ℝ) (f : E → �
     by linarith [min_le_left (t₀ - ∫ p, dist p.1 p.2 ^ 2 ∂π) ((∫ p, f p.1 ∂π) - v₀)],
     by linarith [min_le_right (t₀ - ∫ p, dist p.1 p.2 ^ 2 ∂π) ((∫ p, f p.1 ∂π) - v₀)],
     Prod.ext (by ring) (by ring)⟩
+
 private lemma integrable_dist_sq_of_hasFiniteMoment [BorelSpace E] {P : Measure E}
     [IsFiniteMeasure P] (hP : TauCeti.HasFiniteMoment 2 P) (x₀ : E) :
     Integrable (fun w : E ↦ dist w x₀ ^ 2) P :=
@@ -439,17 +446,20 @@ private lemma diagonalCoupling_mem_integrableCouplingSet {P₀ : Measure E} {f :
     (g := fun z : E × E ↦ dist z.1 z.2 ^ 2)
     (by fun_prop : Measurable fun z : E × E ↦ dist z.1 z.2 ^ 2).aestronglyMeasurable
     (measurable_id'.prodMk measurable_id').aemeasurable]; simp [Function.comp_def]
+
 private lemma integral_dist_sq_diagonalCoupling (P₀ : Measure E) :
     ∫ z, dist z.1 z.2 ^ 2 ∂P₀.diagonalCoupling = 0 := by
   rw [← P₀.measurePreserving_diagonal.map_eq, integral_map (f := fun z : E × E ↦ dist z.1 z.2 ^ 2)
     (measurable_id'.prodMk measurable_id').aemeasurable
     (by fun_prop : Measurable fun z : E × E ↦ dist z.1 z.2 ^ 2).aestronglyMeasurable]; simp
+
 private lemma borelSepSet_nonempty {P₀ : Measure E} (r mStar : ℝ) {f : E → ℝ}
     (hf_int : Integrable f P₀) : (borelSepSet P₀ r mStar f).Nonempty := by
   refine ⟨(1 - r ^ 2, mStar - ((∫ w, f w ∂P₀) - 1)), P₀.diagonalCoupling, 1,
     (∫ w, f w ∂P₀) - 1, diagonalCoupling_mem_integrableCouplingSet hf_int,
     by simp [integral_dist_sq_diagonalCoupling], ?_, rfl⟩
   rw [P₀.isCoupling_diagonalCoupling.integral_comp_fst hf_int.aestronglyMeasurable]; linarith
+
 private lemma lintegral_ofReal_dist_sq_eq_eLpNorm_sq (π : Measure (E × E)) :
     ∫⁻ z, ENNReal.ofReal (dist z.1 z.2 ^ 2) ∂π =
       eLpNorm (fun z : E × E ↦ edist z.1 z.2) 2 π ^ 2 := by
@@ -458,6 +468,7 @@ private lemma lintegral_ofReal_dist_sq_eq_eLpNorm_sq (π : Measure (E × E)) :
     rw [eNorm_eq_self, edist_dist, ENNReal.ofReal_pow dist_nonneg]
   rw [hcongr]; simpa using TauCeti.lintegral_enorm_pow_eq_eLpNorm_pow (by decide : (2 : ℕ) ≠ 0)
     (measurable_edist (α := E)).aestronglyMeasurable
+
 private lemma wassersteinEDist_two_le_of_integral_dist_sq_le {P P₀ : Measure E}
     {π : Measure (E × E)} (hπ : TauCeti.IsCoupling π P P₀)
     (hint : Integrable (fun z : E × E ↦ dist z.1 z.2 ^ 2) π) {r : ℝ} (hr : 0 ≤ r)
@@ -630,6 +641,7 @@ private lemma exists_multiplier_integrableCouplingSet {P₀ : Measure E} [IsProb
       (∫ p, f p.1 ∂π) - (c / d) * ∫ p, dist p.1 p.2 ^ 2 ∂π := by
     rw [integral_sub hπ.2.2 (hπ.2.1.const_mul (c / d)), integral_const_mul]
   linarith [hrew ▸ hdiv, hint_sub]
+
 private lemma nullMeasurable_truncatedGainSup (x₀ : E) {f : E → ℝ} (hf_meas : Measurable f)
     (γ : ℝ) (B : ℕ) (μ : Measure E) [SFinite μ] : NullMeasurable (truncatedGainSup x₀ f γ B) μ := by
   have hnull (a : ℝ≥0∞) : NullMeasurableSet (truncatedGainSup x₀ f γ B ⁻¹' Set.Ioi a) μ := by
@@ -648,6 +660,7 @@ private lemma nullMeasurable_truncatedGainSup (x₀ : E) {f : E → ℝ} (hf_mea
         fun ⟨z, _, ⟨hd, hfb, hlt⟩, hw⟩ ↦ hw ▸ ⟨z, ⟨hd, hfb⟩, hlt⟩⟩
     rw [himg]; exact (hS_meas.analyticSet_image measurable_snd).nullMeasurableSet μ
   exact measurable_of_Ioi hnull
+
 private lemma lintegral_truncatedGainSup_le_of_multiplier {P₀ : Measure E} [IsProbabilityMeasure P₀]
     (hP₀ : TauCeti.HasFiniteMoment 2 P₀) (x₀ : E) {r : ℝ} {f : E → ℝ} (hf_meas : Measurable f)
     (hf_int : Integrable f P₀) {mStar γ : ℝ} (hγ : 0 ≤ γ)

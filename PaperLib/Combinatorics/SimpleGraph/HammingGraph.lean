@@ -71,21 +71,25 @@ def piHammingGraph {ι : Type*} (β : ι → Type*) : SimpleGraph (∀ i, β i) 
   Adj x y := ∃ i, x i ≠ y i ∧ ∀ j, j ≠ i → x j = y j
   symm := ⟨fun _ _ ⟨i, hne, heq⟩ ↦ ⟨i, hne.symm, fun j hj ↦ (heq j hj).symm⟩⟩
   loopless := ⟨fun _ ⟨_, hne, _⟩ ↦ hne rfl⟩
+
 /-- Definitional expansion of `SimpleGraph.piHammingGraph`. -/
 theorem piHammingGraph_def {ι : Type*} (β : ι → Type*) : piHammingGraph β =
       { Adj := fun x y ↦ ∃ i, x i ≠ y i ∧ ∀ j, j ≠ i → x j = y j
         symm := ⟨fun _ _ ⟨i, hne, heq⟩ ↦ ⟨i, hne.symm, fun j hj ↦ (heq j hj).symm⟩⟩
         loopless := ⟨fun _ ⟨_, hne, _⟩ ↦ hne rfl⟩ } := rfl
+
 /-- Adjacency in `SimpleGraph.piHammingGraph` holds if and only if there is a coordinate at which
 the tuples differ while agreeing everywhere else. -/
 @[simp, grind =] theorem piHammingGraph_adj {ι : Type*} {β : ι → Type*} {x y : ∀ i, β i} :
     (piHammingGraph β).Adj x y ↔ ∃ i, x i ≠ y i ∧ ∀ j, j ≠ i → x j = y j := Iff.rfl
+
 /-- Two tuples are adjacent in `SimpleGraph.piHammingGraph` if and only if they differ at a unique
 coordinate. -/
 theorem piHammingGraph_adj_iff_existsUnique {ι : Type*} {β : ι → Type*} {x y : ∀ i, β i} :
     (piHammingGraph β).Adj x y ↔ ∃! i, x i ≠ y i :=
   ⟨fun ⟨i, hne, heq⟩ ↦ ⟨i, hne, fun j hj ↦ by_contra fun hji ↦ hj (heq j hji)⟩,
     fun ⟨i, hne, huniq⟩ ↦ ⟨i, hne, fun j hj ↦ by_contra fun hnej ↦ hj (huniq j hnej)⟩⟩
+
 /-- On a finite index type with decidable fiber equality, adjacency in
 `SimpleGraph.piHammingGraph` is equivalent to unit Hamming distance. -/
 theorem piHammingGraph_adj_iff_hammingDist_eq_one {ι : Type*} {β : ι → Type*} [Fintype ι]
@@ -100,12 +104,14 @@ theorem piHammingGraph_adj_iff_hammingDist_eq_one {ι : Type*} {β : ι → Type
     exact (Finset.mem_filter.mp hi).2
   · have hj' : j ∈ ({i} : Finset ι) := hfilter ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ j, hj⟩
     exact Finset.mem_singleton.mp hj'
+
 /-- Updating a single coordinate `i` of `x` to a value `a ≠ x i` produces an adjacent vertex in
 `SimpleGraph.piHammingGraph`. -/
 theorem adj_piHammingGraph_update {ι : Type*} [DecidableEq ι] {β : ι → Type*} (x : ∀ i, β i)
     (i : ι) {a : β i} (ha : a ≠ x i) :
     (piHammingGraph β).Adj x (Function.update x i a) :=
   ⟨i, by simpa using ha.symm, fun j hj ↦ by simp [hj]⟩
+
 /-- Right-update adjacency equivalence in `piHammingGraph`. -/
 theorem piHammingGraph_adj_update_right {ι : Type*} [DecidableEq ι] {β : ι → Type*}
     (x : ∀ i, β i) (i : ι) (a : β i) :
@@ -114,11 +120,13 @@ theorem piHammingGraph_adj_update_right {ι : Type*} [DecidableEq ι] {β : ι �
   by_cases hji : j = i
   · subst hji; simpa [eq_comm] using hne
   · exact (hne (by simp [hji])).elim
+
 /-- Left-update adjacency equivalence in `piHammingGraph`. -/
 theorem piHammingGraph_adj_update_left {ι : Type*} [DecidableEq ι] {β : ι → Type*}
     (x : ∀ i, β i) (i : ι) (a : β i) :
     (piHammingGraph β).Adj (Function.update x i a) x ↔ a ≠ x i := by
   rw [adj_comm, piHammingGraph_adj_update_right]
+
 /-- Characterization of adjacency in `SimpleGraph.piHammingGraph` via single-coordinate updates. -/
 theorem piHammingGraph_adj_iff_exists_update {ι : Type*} [DecidableEq ι] {β : ι → Type*}
     {x y : ∀ i, β i} :
@@ -128,6 +136,7 @@ theorem piHammingGraph_adj_iff_exists_update {ι : Type*} [DecidableEq ι] {β :
   by_cases hji : j = i
   · subst hji; simp
   · simp [hji, (heq j hji).symm]
+
 /-- `SimpleGraph.piHammingGraph β` is edgeless if and only if some coordinate fiber is empty or
 every coordinate fiber is a subsingleton. -/
 theorem piHammingGraph_eq_bot_iff {ι : Type*} {β : ι → Type*} :
@@ -141,42 +150,52 @@ theorem piHammingGraph_eq_bot_iff {ι : Type*} {β : ι → Type*} :
     obtain ⟨a, ha⟩ := exists_ne (x i)
     exact h x (Function.update x i a) (adj_piHammingGraph_update x i ha)
   · exact h.elim (fun ⟨i, hempty⟩ ↦ hempty.false (x i)) fun hsub ↦ hne ((hsub j).elim (x j) (y j))
+
 /-- The Hamming graph on functions `ι → α`, where two functions are adjacent if and only if they
 differ at a single coordinate and agree at all others. -/
 def hammingGraph (ι α : Type*) : SimpleGraph (ι → α) := piHammingGraph fun _ : ι ↦ α
+
 /-- Definitional expansion of `SimpleGraph.hammingGraph` as a `SimpleGraph` structure. -/
 theorem hammingGraph_def (ι α : Type*) : hammingGraph ι α =
       { Adj := fun x y ↦ ∃ i, x i ≠ y i ∧ ∀ j, j ≠ i → x j = y j
         symm := ⟨fun _ _ ⟨i, hne, heq⟩ ↦ ⟨i, hne.symm, fun j hj ↦ (heq j hj).symm⟩⟩
         loopless := ⟨fun _ ⟨_, hne, _⟩ ↦ hne rfl⟩ } := rfl
+
 /-- `SimpleGraph.hammingGraph ι α` coincides with `SimpleGraph.piHammingGraph` for the constant
 fiber `fun _ : ι ↦ α`. -/
 theorem hammingGraph_eq_piHammingGraph (ι α : Type*) :
     hammingGraph ι α = piHammingGraph fun _ : ι ↦ α := rfl
+
 /-- Adjacency characterization of `SimpleGraph.hammingGraph`. -/
 @[simp, grind =] theorem hammingGraph_adj {ι α : Type*} {x y : ι → α} :
     (hammingGraph ι α).Adj x y ↔ ∃ i, x i ≠ y i ∧ ∀ j, j ≠ i → x j = y j := Iff.rfl
+
 /-- Two words in `SimpleGraph.hammingGraph ι α` are adjacent if and only if they differ at a
 unique coordinate. -/
 theorem hammingGraph_adj_iff_existsUnique {ι α : Type*} {x y : ι → α} :
     (hammingGraph ι α).Adj x y ↔ ∃! i, x i ≠ y i := piHammingGraph_adj_iff_existsUnique
+
 /-- Over a finite index type and an alphabet with decidable equality, adjacency in
 `SimpleGraph.hammingGraph ι α` is equivalent to unit Hamming distance. -/
 theorem hammingGraph_adj_iff_hammingDist_eq_one {ι α : Type*} [Fintype ι] [DecidableEq α]
     {x y : ι → α} :
     (hammingGraph ι α).Adj x y ↔ hammingDist x y = 1 := piHammingGraph_adj_iff_hammingDist_eq_one
+
 /-- Updating a single coordinate `i` to `a ≠ x i` produces a neighbor in `hammingGraph ι α`. -/
 theorem adj_hammingGraph_update {ι α : Type*} [DecidableEq ι] (x : ι → α) (i : ι) {a : α}
     (ha : a ≠ x i) :
     (hammingGraph ι α).Adj x (Function.update x i a) := adj_piHammingGraph_update x i ha
+
 /-- Right-update adjacency equivalence in `hammingGraph`. -/
 theorem hammingGraph_adj_update_right {ι α : Type*} [DecidableEq ι] (x : ι → α) (i : ι) (a : α) :
     (hammingGraph ι α).Adj x (Function.update x i a) ↔ a ≠ x i :=
   piHammingGraph_adj_update_right x i a
+
 /-- Left-update adjacency equivalence in `hammingGraph`. -/
 theorem hammingGraph_adj_update_left {ι α : Type*} [DecidableEq ι] (x : ι → α) (i : ι) (a : α) :
     (hammingGraph ι α).Adj (Function.update x i a) x ↔ a ≠ x i :=
   piHammingGraph_adj_update_left x i a
+
 /-- `SimpleGraph.hammingGraph ι α` is edgeless if and only if `ι` is empty or `α` is a
 subsingleton. -/
 theorem hammingGraph_eq_bot_iff {ι α : Type*} :
@@ -186,27 +205,34 @@ theorem hammingGraph_eq_bot_iff {ι α : Type*} :
   · exact ⟨fun _ ↦ Or.inl hι, fun _ ↦ Or.inr fun i ↦ hι.elim i⟩
   · exact ⟨fun h ↦ h.elim (fun ⟨_, hα⟩ ↦ Or.inr inferInstance) fun hsub ↦ Or.inr (hsub i₀),
       fun h ↦ h.elim (fun hι ↦ (hι.false i₀).elim) fun hsub ↦ Or.inr fun _ ↦ hsub⟩
+
 /-- The uniform $q$-ary Hamming graph $H(n, q)$ on words `Fin n → Fin q`. -/
 def uniformHammingGraph (n q : ℕ) : SimpleGraph (Fin n → Fin q) := hammingGraph (Fin n) (Fin q)
+
 /-- Definitional expansion of `SimpleGraph.uniformHammingGraph` as a `SimpleGraph` structure. -/
 theorem uniformHammingGraph_def (n q : ℕ) : uniformHammingGraph n q =
       { Adj := fun x y ↦ ∃ i, x i ≠ y i ∧ ∀ j, j ≠ i → x j = y j
         symm := ⟨fun _ _ ⟨i, hne, heq⟩ ↦ ⟨i, hne.symm, fun j hj ↦ (heq j hj).symm⟩⟩
         loopless := ⟨fun _ ⟨_, hne, _⟩ ↦ hne rfl⟩ } := rfl
+
 /-- `SimpleGraph.uniformHammingGraph n q` equals `SimpleGraph.hammingGraph (Fin n) (Fin q)`. -/
 theorem uniformHammingGraph_eq_hammingGraph (n q : ℕ) :
     uniformHammingGraph n q = hammingGraph (Fin n) (Fin q) := rfl
+
 /-- Adjacency characterization of `SimpleGraph.uniformHammingGraph`. -/
 @[simp, grind =] theorem uniformHammingGraph_adj {n q : ℕ} {x y : Fin n → Fin q} :
     (uniformHammingGraph n q).Adj x y ↔ ∃ i, x i ≠ y i ∧ ∀ j, j ≠ i → x j = y j := Iff.rfl
+
 /-- Two words in `SimpleGraph.uniformHammingGraph n q` are adjacent if and only if they differ at
 a unique coordinate. -/
 theorem uniformHammingGraph_adj_iff_existsUnique {n q : ℕ} {x y : Fin n → Fin q} :
     (uniformHammingGraph n q).Adj x y ↔ ∃! i, x i ≠ y i := hammingGraph_adj_iff_existsUnique
+
 /-- Adjacency in `SimpleGraph.uniformHammingGraph n q` is equivalent to unit Hamming distance. -/
 theorem uniformHammingGraph_adj_iff_hammingDist_eq_one {n q : ℕ} {x y : Fin n → Fin q} :
     (uniformHammingGraph n q).Adj x y ↔ hammingDist x y = 1 :=
   hammingGraph_adj_iff_hammingDist_eq_one
+
 /-- Three-way equivalence (`List.TFAE`) for adjacency in `SimpleGraph.uniformHammingGraph n q`:
 graph adjacency, existence of a unique differing coordinate, and unit Hamming distance. -/
 theorem uniformHammingGraph_adj_tfae {n q : ℕ} (x y : Fin n → Fin q) : List.TFAE
@@ -216,27 +242,34 @@ theorem uniformHammingGraph_adj_tfae {n q : ℕ} (x y : Fin n → Fin q) : List.
   tfae_have 1 ↔ 2 := uniformHammingGraph_adj_iff_existsUnique
   tfae_have 1 ↔ 3 := uniformHammingGraph_adj_iff_hammingDist_eq_one
   tfae_finish
+
 /-- Updating coordinate `i` to `a ≠ x i` produces a neighbor in `uniformHammingGraph n q`. -/
 theorem adj_uniformHammingGraph_update {n q : ℕ} (x : Fin n → Fin q) (i : Fin n) {a : Fin q}
     (ha : a ≠ x i) :
     (uniformHammingGraph n q).Adj x (Function.update x i a) := adj_hammingGraph_update x i ha
+
 /-- `SimpleGraph.uniformHammingGraph n q` is edgeless if and only if `n = 0` or `q ≤ 1`. -/
 theorem uniformHammingGraph_eq_bot_iff {n q : ℕ} : uniformHammingGraph n q = ⊥ ↔ n = 0 ∨ q ≤ 1 := by
   rw [uniformHammingGraph_eq_hammingGraph, hammingGraph_eq_bot_iff, Fin.isEmpty_iff,
     Fin.subsingleton_iff_le_one]
+
 /-- The binary hypercube graph $Q_I$ on `ι → Bool` indexed by an arbitrary type `ι`. -/
 def indexedHypercubeGraph (ι : Type*) : SimpleGraph (ι → Bool) := hammingGraph ι Bool
+
 /-- Definitional expansion of `SimpleGraph.indexedHypercubeGraph`. -/
 theorem indexedHypercubeGraph_def (ι : Type*) : indexedHypercubeGraph ι =
       { Adj := fun x y ↦ ∃ i, x i ≠ y i ∧ ∀ j, j ≠ i → x j = y j
         symm := ⟨fun _ _ ⟨i, hne, heq⟩ ↦ ⟨i, hne.symm, fun j hj ↦ (heq j hj).symm⟩⟩
         loopless := ⟨fun _ ⟨_, hne, _⟩ ↦ hne rfl⟩ } := rfl
+
 /-- `SimpleGraph.indexedHypercubeGraph ι` equals `SimpleGraph.hammingGraph ι Bool`. -/
 theorem indexedHypercubeGraph_eq_hammingGraph (ι : Type*) :
     indexedHypercubeGraph ι = hammingGraph ι Bool := rfl
+
 /-- Adjacency characterization of `SimpleGraph.indexedHypercubeGraph`. -/
 @[simp, grind =] theorem indexedHypercubeGraph_adj {ι : Type*} {x y : ι → Bool} :
     (indexedHypercubeGraph ι).Adj x y ↔ ∃ i, x i ≠ y i ∧ ∀ j, j ≠ i → x j = y j := Iff.rfl
+
 /-- Adjacency in `indexedHypercubeGraph ι` via single-coordinate Boolean negation `!x i`. -/
 theorem indexedHypercubeGraph_adj_iff_exists_not {ι : Type*} {x y : ι → Bool} :
     (indexedHypercubeGraph ι).Adj x y ↔ ∃ i, y i = !x i ∧ ∀ j, j ≠ i → y j = x j := by
@@ -244,6 +277,7 @@ theorem indexedHypercubeGraph_adj_iff_exists_not {ι : Type*} {x y : ι → Bool
     fun ⟨i, hnot, heq⟩ ↦ ⟨i, ?_, fun j hj ↦ (heq j hj).symm⟩⟩
   · cases hxi : x i <;> cases hyi : y i <;> simp_all
   · rw [hnot]; exact (Bool.not_ne_self (x i)).symm
+
 /-- Over `[DecidableEq ι]`, adjacency in `indexedHypercubeGraph ι` via `update x i (!x i)`. -/
 theorem indexedHypercubeGraph_adj_iff_exists_update_not {ι : Type*} [DecidableEq ι]
     {x y : ι → Bool} :
@@ -255,6 +289,7 @@ theorem indexedHypercubeGraph_adj_iff_exists_update_not {ι : Type*} [DecidableE
     · simp [Function.update_of_ne hji, heq j hji]
   · simp [hy]
   · simp [hy, Function.update_of_ne hj]
+
 /-- On `{0, 1}^I` (`ι → Fin 2`), adjacency in `hammingGraph ι (Fin 2)` holds iff a single
 coordinate satisfies `y i = 1 - x i` while all other coordinates agree. -/
 theorem hammingGraph_fin_two_adj_iff_exists_one_sub {ι : Type*} {x y : ι → Fin 2} :
@@ -264,32 +299,41 @@ theorem hammingGraph_fin_two_adj_iff_exists_one_sub {ι : Type*} {x y : ι → F
   · generalize hx : x i = a at hne; generalize hy : y i = b at hne
     fin_cases a <;> fin_cases b <;> simp_all
   · rw [hsub]; generalize x i = a; fin_cases a <;> simp
+
 /-- The $n$-dimensional hypercube graph $Q_n$ on Boolean bitstrings `Fin n → Bool`. -/
 def hypercubeGraph (n : ℕ) : SimpleGraph (Fin n → Bool) := indexedHypercubeGraph (Fin n)
+
 /-- `SimpleGraph.hypercubeGraph n` specializes `SimpleGraph.indexedHypercubeGraph` to `Fin n`. -/
 theorem hypercubeGraph_eq_indexedHypercubeGraph (n : ℕ) :
     hypercubeGraph n = indexedHypercubeGraph (Fin n) := rfl
+
 /-- Definitional expansion of `SimpleGraph.hypercubeGraph` as a `SimpleGraph` structure. -/
 theorem hypercubeGraph_def (n : ℕ) : hypercubeGraph n =
       { Adj := fun x y ↦ ∃ i, x i ≠ y i ∧ ∀ j, j ≠ i → x j = y j
         symm := ⟨fun _ _ ⟨i, hne, heq⟩ ↦ ⟨i, hne.symm, fun j hj ↦ (heq j hj).symm⟩⟩
         loopless := ⟨fun _ ⟨_, hne, _⟩ ↦ hne rfl⟩ } := rfl
+
 /-- `SimpleGraph.hypercubeGraph n` equals `SimpleGraph.hammingGraph (Fin n) Bool`. -/
 theorem hypercubeGraph_eq_hammingGraph (n : ℕ) : hypercubeGraph n = hammingGraph (Fin n) Bool := rfl
+
 /-- Adjacency characterization of `SimpleGraph.hypercubeGraph`. -/
 @[simp, grind =] theorem hypercubeGraph_adj {n : ℕ} {x y : Fin n → Bool} :
     (hypercubeGraph n).Adj x y ↔ ∃ i, x i ≠ y i ∧ ∀ j, j ≠ i → x j = y j := Iff.rfl
+
 /-- Two bitstrings in `SimpleGraph.hypercubeGraph n` are adjacent if and only if they differ at a
 unique coordinate. -/
 theorem hypercubeGraph_adj_iff_existsUnique {n : ℕ} {x y : Fin n → Bool} :
     (hypercubeGraph n).Adj x y ↔ ∃! i, x i ≠ y i := hammingGraph_adj_iff_existsUnique
+
 /-- Adjacency in `SimpleGraph.hypercubeGraph n` is equivalent to unit Hamming distance. -/
 theorem hypercubeGraph_adj_iff_hammingDist_eq_one {n : ℕ} {x y : Fin n → Bool} :
     (hypercubeGraph n).Adj x y ↔ hammingDist x y = 1 := hammingGraph_adj_iff_hammingDist_eq_one
+
 /-- Updating coordinate `i` to `b ≠ x i` produces a neighbor in `hypercubeGraph n`. -/
 theorem adj_hypercubeGraph_update {n : ℕ} (x : Fin n → Bool) (i : Fin n) {b : Bool}
     (hb : b ≠ x i) :
     (hypercubeGraph n).Adj x (Function.update x i b) := adj_hammingGraph_update x i hb
+
 /-- Two bitstrings in `SimpleGraph.hypercubeGraph n` are adjacent if and only if one is obtained
 from the other by negating a single coordinate. -/
 theorem hypercubeGraph_adj_iff_exists_update_not {n : ℕ} {x y : Fin n → Bool} :
@@ -299,10 +343,12 @@ theorem hypercubeGraph_adj_iff_exists_update_not {n : ℕ} {x y : Fin n → Bool
   refine ⟨fun ⟨i, b, hb, hy⟩ ↦ ⟨i, ?_⟩, fun ⟨i, hy⟩ ↦ ⟨i, !x i, Bool.not_ne_self (x i), hy⟩⟩
   have hbx : b = !x i := by cases hx : x i <;> cases b <;> simp_all
   exact hy.trans (hbx ▸ rfl)
+
 /-- `SimpleGraph.hypercubeGraph n` is edgeless if and only if `n = 0`. -/
 theorem hypercubeGraph_eq_bot_iff {n : ℕ} : hypercubeGraph n = ⊥ ↔ n = 0 := by
   rw [hypercubeGraph_eq_hammingGraph, hammingGraph_eq_bot_iff, Fin.isEmpty_iff]
   exact ⟨fun h ↦ h.elim id fun hsub ↦ (Bool.false_ne_true (hsub.elim false true)).elim, Or.inl⟩
+
 /-- Every hypercube graph $Q_n$ is bipartite, witnessed by the parity of the number of `true`
 coordinates. -/
 theorem isBipartite_hypercubeGraph (n : ℕ) : (hypercubeGraph n).IsBipartite := by
@@ -339,12 +385,15 @@ def piHammingGraphCongr {ι₁ ι₂ : Type*} {β₁ : ι₁ → Type*} {β₂ :
       (hc₁ j₁).mp (heq (eι j₁) fun h ↦ hj₁ (by simpa using congrArg eι.symm h))⟩,
       fun ⟨i₁, hne, heq⟩ ↦ ⟨eι i₁, mt (hc₁ i₁).mp hne, fun j₂ hj₂ ↦
         (hc₂ j₂).mpr (heq (eι.symm j₂) fun h ↦ hj₂ (by simpa using congrArg eι h))⟩⟩
+
 @[simp, grind =] theorem piHammingGraphCongr_apply {ι₁ ι₂ : Type*} {β₁ : ι₁ → Type*}
     {β₂ : ι₂ → Type*} (eι : ι₁ ≃ ι₂) (eβ : ∀ i, β₁ i ≃ β₂ (eι i)) (x : ∀ i, β₁ i) :
     piHammingGraphCongr eι eβ x = Equiv.piCongr eι eβ x := rfl
+
 @[simp, grind =] theorem piHammingGraphCongr_symm_apply {ι₁ ι₂ : Type*} {β₁ : ι₁ → Type*}
     {β₂ : ι₂ → Type*} (eι : ι₁ ≃ ι₂) (eβ : ∀ i, β₁ i ≃ β₂ (eι i)) (y : ∀ j, β₂ j) (i : ι₁) :
     (piHammingGraphCongr eι eβ).symm y i = (eβ i).symm (y (eι i)) := rfl
+
 /-- Graph isomorphism between Hamming graphs induced by equivalences of coordinates `eι : ι₁ ≃ ι₂`
 and alphabets `eα : α₁ ≃ α₂`. -/
 def hammingGraphCongr {ι₁ ι₂ α₁ α₂ : Type*} (eι : ι₁ ≃ ι₂) (eα : α₁ ≃ α₂) :
@@ -357,22 +406,28 @@ def hammingGraphCongr {ι₁ ι₂ α₁ α₂ : Type*} (eι : ι₁ ≃ ι₂) 
       fun ⟨i₁, hne, heq⟩ ↦ ⟨eι i₁, by simpa using hne, fun j₂ hj₂ ↦ ?_⟩⟩
     · simpa using heq (eι j₁) fun h ↦ hj₁ (by simp [← h])
     · exact heq (eι.symm j₂) fun h ↦ hj₂ (by simp [← h])
+
 @[simp, grind =] theorem hammingGraphCongr_apply {ι₁ ι₂ α₁ α₂ : Type*} (eι : ι₁ ≃ ι₂) (eα : α₁ ≃ α₂)
     (x : ι₁ → α₁) :
     hammingGraphCongr eι eα x = fun i₂ ↦ eα (x (eι.symm i₂)) := rfl
+
 @[simp, grind =]
 theorem hammingGraphCongr_symm_apply {ι₁ ι₂ α₁ α₂ : Type*} (eι : ι₁ ≃ ι₂) (eα : α₁ ≃ α₂)
     (y : ι₂ → α₂) :
     (hammingGraphCongr eι eα).symm y = fun i₁ ↦ eα.symm (y (eι i₁)) := rfl
+
 @[simp] theorem hammingGraphCongr_symm {ι₁ ι₂ α₁ α₂ : Type*} (eι : ι₁ ≃ ι₂) (eα : α₁ ≃ α₂) :
     (hammingGraphCongr eι eα).symm = hammingGraphCongr eι.symm eα.symm := rfl
+
 @[simp] theorem hammingGraphCongr_refl (ι α : Type*) :
     hammingGraphCongr (Equiv.refl ι) (Equiv.refl α) = Iso.refl := rfl
+
 /-- Composing `SimpleGraph.hammingGraphCongr` composes coordinate and alphabet equivalences. -/
 theorem hammingGraphCongr_trans {ι₁ ι₂ ι₃ α₁ α₂ α₃ : Type*} (eι₁ : ι₁ ≃ ι₂) (eι₂ : ι₂ ≃ ι₃)
     (eα₁ : α₁ ≃ α₂) (eα₂ : α₂ ≃ α₃) :
     (hammingGraphCongr eι₁ eα₁).trans (hammingGraphCongr eι₂ eα₂) =
       hammingGraphCongr (eι₁.trans eι₂) (eα₁.trans eα₂) := rfl
+
 /-- Over a single-coordinate index type `[Unique ι]`, `SimpleGraph.hammingGraph ι α` is
 isomorphic to the complete graph `⊤ : SimpleGraph α`. -/
 def hammingGraphUniqueIsoTop (ι α : Type*) [Unique ι] :
@@ -383,23 +438,30 @@ def hammingGraphUniqueIsoTop (ι α : Type*) [Unique ι] :
     simp only [top_adj, Equiv.funUnique_apply, hammingGraph_adj]
     exact ⟨fun h ↦ ⟨default, h, fun j hj ↦ (hj (Unique.eq_default j)).elim⟩,
       fun ⟨i, hne, _⟩ ↦ Unique.eq_default i ▸ hne⟩
+
 @[simp, grind =] theorem hammingGraphUniqueIsoTop_apply {ι α : Type*} [Unique ι] (x : ι → α) :
     hammingGraphUniqueIsoTop ι α x = x default := rfl
+
 @[simp, grind =] theorem hammingGraphUniqueIsoTop_symm_apply {ι α : Type*} [Unique ι] (a : α) :
     (hammingGraphUniqueIsoTop ι α).symm a = Function.const ι a := rfl
+
 /-- Canonical isomorphism `SimpleGraph.uniformHammingGraph n 2 ≃g SimpleGraph.hypercubeGraph n`
 identifying the binary Hamming graph $H(n, 2)$ with the $n$ -cube $Q_n$ via `finTwoEquiv`. -/
 def uniformHammingGraphTwoIsoHypercubeGraph (n : ℕ) : uniformHammingGraph n 2 ≃g hypercubeGraph n :=
   hammingGraphCongr (Equiv.refl (Fin n)) finTwoEquiv
+
 @[simp, grind =] theorem uniformHammingGraphTwoIsoHypercubeGraph_apply (n : ℕ) (x : Fin n → Fin 2) :
     uniformHammingGraphTwoIsoHypercubeGraph n x = fun i ↦ finTwoEquiv (x i) := rfl
+
 @[simp, grind =]
 theorem uniformHammingGraphTwoIsoHypercubeGraph_symm_apply (n : ℕ) (y : Fin n → Bool) :
     (uniformHammingGraphTwoIsoHypercubeGraph n).symm y = fun i ↦ finTwoEquiv.symm (y i) := rfl
+
 /-- Canonical isomorphism `hammingGraph ι (Fin 2) ≃g indexedHypercubeGraph ι` on any index type. -/
 def hammingGraphFinTwoIsoIndexedHypercubeGraph (ι : Type*) :
     hammingGraph ι (Fin 2) ≃g indexedHypercubeGraph ι :=
   hammingGraphCongr (Equiv.refl ι) finTwoEquiv
+
 /-- Dependent Hamming graph over a disjoint union `ι ⊕ κ` decomposes as the Cartesian box product
 of the dependent Hamming graphs on the two summands. -/
 def piHammingGraphSumIsoBoxProd {ι κ : Type*} (β : ι ⊕ κ → Type*) : piHammingGraph β ≃g
@@ -424,43 +486,54 @@ def piHammingGraphSumIsoBoxProd {ι κ : Type*} (β : ι ⊕ κ → Type*) : piH
           funext fun k ↦ heq (.inr k) Sum.inr_ne_inl⟩
       · exact Or.inr ⟨⟨k, hne, fun l hl ↦ heq (.inr l) (Sum.inr_injective.ne hl)⟩,
           funext fun i ↦ heq (.inl i) Sum.inl_ne_inr⟩
+
 @[simp, grind =]
 theorem piHammingGraphSumIsoBoxProd_apply {ι κ : Type*} (β : ι ⊕ κ → Type*) (x : ∀ s, β s) :
     piHammingGraphSumIsoBoxProd β x = (fun i ↦ x (.inl i), fun k ↦ x (.inr k)) := rfl
+
 @[simp, grind =] theorem piHammingGraphSumIsoBoxProd_symm_apply {ι κ : Type*} (β : ι ⊕ κ → Type*)
     (p : (∀ i, β (.inl i)) × (∀ k, β (.inr k))) :
     (piHammingGraphSumIsoBoxProd β).symm p = Sum.rec p.1 p.2 := rfl
+
 /-- Box-product decomposition of `SimpleGraph.hammingGraph` over a disjoint union of coordinate
 types: `hammingGraph (ι ⊕ κ) α ≃g hammingGraph ι α □ hammingGraph κ α`. -/
 def hammingGraphSumIsoBoxProd {ι κ α : Type*} :
     hammingGraph (ι ⊕ κ) α ≃g hammingGraph ι α □ hammingGraph κ α where
   toEquiv := Equiv.sumArrowEquivProdArrow ι κ α
   map_rel_iff' := (piHammingGraphSumIsoBoxProd fun _ : ι ⊕ κ ↦ α).map_rel_iff'
+
 @[simp, grind =] theorem hammingGraphSumIsoBoxProd_apply {ι κ α : Type*} (x : ι ⊕ κ → α) :
     hammingGraphSumIsoBoxProd x = (x ∘ Sum.inl, x ∘ Sum.inr) := rfl
+
 @[simp, grind =]
 theorem hammingGraphSumIsoBoxProd_symm_apply {ι κ α : Type*} (p : (ι → α) × (κ → α)) :
     hammingGraphSumIsoBoxProd.symm p = Sum.elim p.1 p.2 := rfl
+
 /-- Box-product addition law $H(m + n, q) \simeq_g H(m, q) \mathbin{\square} H(n, q)$ for uniform
 Hamming graphs. -/
 def uniformHammingGraphAddIsoBoxProd (m n q : ℕ) :
     uniformHammingGraph (m + n) q ≃g uniformHammingGraph m q □ uniformHammingGraph n q :=
   (hammingGraphCongr finSumFinEquiv.symm (Equiv.refl (Fin q))).trans hammingGraphSumIsoBoxProd
+
 @[simp, grind =]
 theorem uniformHammingGraphAddIsoBoxProd_apply (m n q : ℕ) (x : Fin (m + n) → Fin q) :
     uniformHammingGraphAddIsoBoxProd m n q x =
       (fun i ↦ x (Fin.castAdd n i), fun j ↦ x (Fin.natAdd m j)) := rfl
+
 @[simp, grind =] theorem uniformHammingGraphAddIsoBoxProd_symm_apply (m n q : ℕ)
     (p : (Fin m → Fin q) × (Fin n → Fin q)) :
     (uniformHammingGraphAddIsoBoxProd m n q).symm p =
       Sum.elim p.1 p.2 ∘ finSumFinEquiv.symm := rfl
+
 /-- Box-product addition law $Q_{m + n} \simeq_g Q_m \mathbin{\square} Q_n$ for hypercube graphs. -/
 def hypercubeGraphAddIsoBoxProd (m n : ℕ) :
     hypercubeGraph (m + n) ≃g hypercubeGraph m □ hypercubeGraph n :=
   (hammingGraphCongr finSumFinEquiv.symm (Equiv.refl Bool)).trans hammingGraphSumIsoBoxProd
+
 @[simp, grind =] theorem hypercubeGraphAddIsoBoxProd_apply (m n : ℕ) (x : Fin (m + n) → Bool) :
     hypercubeGraphAddIsoBoxProd m n x =
       (fun i ↦ x (Fin.castAdd n i), fun j ↦ x (Fin.natAdd m j)) := rfl
+
 @[simp, grind =] theorem hypercubeGraphAddIsoBoxProd_symm_apply (m n : ℕ)
     (p : (Fin m → Bool) × (Fin n → Bool)) :
     (hypercubeGraphAddIsoBoxProd m n).symm p =
@@ -504,12 +577,14 @@ private lemma exists_walk_piHammingGraph_of_hammingDist_eq {ι : Type*} [Fintype
       rw [hammingDist, hfilter]; rw [hammingDist] at hk; omega
     obtain ⟨w', hw'⟩ := exists_walk_piHammingGraph_of_hammingDist_eq k z y hdist
     exact ⟨.cons hadj w', by simp [hw']⟩
+
 /-- Between any two vertices in `SimpleGraph.piHammingGraph β` over a finite index type, there
 exists a coordinate-updating walk of exact length `hammingDist x y`. -/
 theorem exists_walk_piHammingGraph_length_eq_hammingDist {ι : Type*} [Fintype ι] {β : ι → Type*}
     [∀ i, DecidableEq (β i)] (x y : ∀ i, β i) :
     ∃ w : (piHammingGraph β).Walk x y, w.length = hammingDist x y :=
   exists_walk_piHammingGraph_of_hammingDist_eq (hammingDist x y) x y rfl
+
 /-- Over any finite index type `ι`, `SimpleGraph.piHammingGraph β` is preconnected. -/
 theorem preconnected_piHammingGraph {ι : Type*} [Finite ι] (β : ι → Type*) :
     (piHammingGraph β).Preconnected := fun x y ↦ by
@@ -517,10 +592,12 @@ theorem preconnected_piHammingGraph {ι : Type*} [Finite ι] (β : ι → Type*)
   let _ := Fintype.ofFinite ι
   obtain ⟨w, -⟩ := exists_walk_piHammingGraph_length_eq_hammingDist x y
   exact ⟨w⟩
+
 /-- Over a finite index type `ι` with nonempty coordinate fibers, `SimpleGraph.piHammingGraph β`
 is connected. -/
 theorem connected_piHammingGraph {ι : Type*} [Finite ι] {β : ι → Type*} [∀ i, Nonempty (β i)] :
     (piHammingGraph β).Connected := ⟨preconnected_piHammingGraph β⟩
+
 /-- Over a finite index type `ι`, `SimpleGraph.piHammingGraph β` is connected if and only if
 every coordinate fiber `β i` is nonempty. -/
 theorem connected_piHammingGraph_iff {ι : Type*} [Finite ι] {β : ι → Type*} :
@@ -528,13 +605,16 @@ theorem connected_piHammingGraph_iff {ι : Type*} [Finite ι] {β : ι → Type*
   ⟨fun h i ↦ let ⟨x⟩ := h.nonempty; ⟨x i⟩, fun h ↦
     let _ := h
     connected_piHammingGraph⟩
+
 /-- Over any finite index type `ι`, `SimpleGraph.hammingGraph ι α` is preconnected. -/
 theorem preconnected_hammingGraph {ι : Type*} [Finite ι] (α : Type*) :
     (hammingGraph ι α).Preconnected := preconnected_piHammingGraph fun _ ↦ α
+
 /-- Over a finite index type `ι` and a nonempty alphabet `α`, `SimpleGraph.hammingGraph ι α` is
 connected. -/
 theorem connected_hammingGraph {ι : Type*} [Finite ι] {α : Type*} [Nonempty α] :
     (hammingGraph ι α).Connected := connected_piHammingGraph
+
 /-- Over a finite index type `ι`, `SimpleGraph.hammingGraph ι α` is connected if and only if `ι`
 is empty or `α` is nonempty. -/
 theorem connected_hammingGraph_iff_isEmpty_or_nonempty {ι α : Type*} [Finite ι] :
@@ -543,29 +623,36 @@ theorem connected_hammingGraph_iff_isEmpty_or_nonempty {ι α : Type*} [Finite �
   rcases isEmpty_or_nonempty ι with hι | ⟨⟨i₀⟩⟩
   · exact ⟨fun _ ↦ Or.inl hι, fun _ i ↦ hι.elim i⟩
   · exact ⟨fun h ↦ Or.inr (h i₀), fun h _ ↦ h.resolve_left fun hι ↦ (hι.false i₀).elim⟩
+
 /-- Over a nonempty finite index type `ι`, `SimpleGraph.hammingGraph ι α` is connected if and
 only if the alphabet `α` is nonempty. -/
 theorem connected_hammingGraph_iff {ι : Type*} [Finite ι] [Nonempty ι] {α : Type*} :
     (hammingGraph ι α).Connected ↔ Nonempty α := by
   rw [connected_hammingGraph_iff_isEmpty_or_nonempty]; simp
+
 /-- For every `n : ℕ`, `SimpleGraph.uniformHammingGraph n q` is preconnected. -/
 theorem preconnected_uniformHammingGraph (n q : ℕ) : (uniformHammingGraph n q).Preconnected :=
   preconnected_hammingGraph (Fin q)
+
 /-- For `0 < q`, the uniform Hamming graph `SimpleGraph.uniformHammingGraph n q` is connected. -/
 theorem connected_uniformHammingGraph (n : ℕ) {q : ℕ} (hq : 0 < q) :
     (uniformHammingGraph n q).Connected := by
   let _ : Nonempty (Fin q) := ⟨⟨0, hq⟩⟩
   exact connected_hammingGraph
+
 /-- `SimpleGraph.uniformHammingGraph n q` is connected if and only if `n = 0` or `0 < q`. -/
 theorem connected_uniformHammingGraph_iff {n q : ℕ} :
     (uniformHammingGraph n q).Connected ↔ n = 0 ∨ 0 < q := by
   rw [uniformHammingGraph_eq_hammingGraph, connected_hammingGraph_iff_isEmpty_or_nonempty,
     Fin.isEmpty_iff, Fin.pos_iff_nonempty]
+
 /-- For every `n : ℕ`, `SimpleGraph.hypercubeGraph n` is preconnected. -/
 theorem preconnected_hypercubeGraph (n : ℕ) : (hypercubeGraph n).Preconnected :=
   preconnected_hammingGraph Bool
+
 /-- Every $n$-dimensional hypercube graph `SimpleGraph.hypercubeGraph n` is connected. -/
 theorem connected_hypercubeGraph (n : ℕ) : (hypercubeGraph n).Connected := connected_hammingGraph
+
 /-- The extended shortest-path distance in `SimpleGraph.piHammingGraph β` over a finite index type
 equals the Hamming distance. -/
 @[simp, grind =]
@@ -576,12 +663,14 @@ theorem edist_piHammingGraph {ι : Type*} [Fintype ι] {β : ι → Type*} [∀ 
     (le_iInf fun w ↦ Nat.cast_le.mpr (hammingDist_le_length_walk_piHammingGraph w))
   obtain ⟨w, hw⟩ := exists_walk_piHammingGraph_length_eq_hammingDist x y
   exact (edist_le w).trans_eq (by simp [hw])
+
 /-- The shortest-path distance in `SimpleGraph.piHammingGraph β` over a finite index type equals
 the Hamming distance. -/
 @[simp, grind =]
 theorem dist_piHammingGraph {ι : Type*} [Fintype ι] {β : ι → Type*} [∀ i, DecidableEq (β i)]
     (x y : ∀ i, β i) :
     (piHammingGraph β).dist x y = hammingDist x y := by simp [SimpleGraph.dist]
+
 /-- Between any two vertices in `SimpleGraph.piHammingGraph β` over a finite index type, there
 exists a simple path of exact length `hammingDist x y`. -/
 theorem exists_path_piHammingGraph_length_eq_hammingDist {ι : Type*} [Fintype ι] {β : ι → Type*}
@@ -589,23 +678,29 @@ theorem exists_path_piHammingGraph_length_eq_hammingDist {ι : Type*} [Fintype �
     ∃ p : (piHammingGraph β).Walk x y, p.IsPath ∧ p.length = hammingDist x y := by
   obtain ⟨p, hp⟩ := exists_walk_piHammingGraph_length_eq_hammingDist x y
   exact ⟨p, p.isPath_of_length_eq_dist (hp.trans (dist_piHammingGraph x y).symm), hp⟩
+
 /-- The extended shortest-path distance in `SimpleGraph.hammingGraph ι α` equals `hammingDist`. -/
 @[simp, grind =]
 theorem edist_hammingGraph {ι α : Type*} [Fintype ι] [DecidableEq α] (x y : ι → α) :
     (hammingGraph ι α).edist x y = hammingDist x y := edist_piHammingGraph x y
+
 /-- The shortest-path distance in `SimpleGraph.hammingGraph ι α` equals `hammingDist`. -/
 @[simp, grind =] theorem dist_hammingGraph {ι α : Type*} [Fintype ι] [DecidableEq α] (x y : ι → α) :
     (hammingGraph ι α).dist x y = hammingDist x y := dist_piHammingGraph x y
+
 /-- The extended shortest-path distance in `SimpleGraph.uniformHammingGraph n q` equals
 `hammingDist`. -/
 @[simp, grind =] theorem edist_uniformHammingGraph {n q : ℕ} (x y : Fin n → Fin q) :
     (uniformHammingGraph n q).edist x y = hammingDist x y := edist_hammingGraph x y
+
 /-- The shortest-path distance in `SimpleGraph.uniformHammingGraph n q` equals `hammingDist`. -/
 @[simp, grind =] theorem dist_uniformHammingGraph {n q : ℕ} (x y : Fin n → Fin q) :
     (uniformHammingGraph n q).dist x y = hammingDist x y := dist_hammingGraph x y
+
 /-- The extended shortest-path distance in `SimpleGraph.hypercubeGraph n` equals `hammingDist`. -/
 @[simp, grind =] theorem edist_hypercubeGraph {n : ℕ} (x y : Fin n → Bool) :
     (hypercubeGraph n).edist x y = hammingDist x y := edist_hammingGraph x y
+
 /-- The shortest-path distance in `SimpleGraph.hypercubeGraph n` equals `hammingDist`. -/
 @[simp, grind =] theorem dist_hypercubeGraph {n : ℕ} (x y : Fin n → Bool) :
     (hypercubeGraph n).dist x y = hammingDist x y := dist_hammingGraph x y
@@ -618,19 +713,23 @@ instance instDecidableRelPiHammingGraphAdj {ι : Type*} [Fintype ι] {β : ι �
     [∀ i, DecidableEq (β i)] :
     DecidableRel (piHammingGraph β).Adj := fun x y ↦
   decidable_of_iff (hammingDist x y = 1) piHammingGraph_adj_iff_hammingDist_eq_one.symm
+
 /-- Decidable adjacency instance for `SimpleGraph.hammingGraph` over a finite index type and an
 alphabet with decidable equality. -/
 instance instDecidableRelHammingGraphAdj {ι α : Type*} [Fintype ι] [DecidableEq α] :
     DecidableRel (hammingGraph ι α).Adj := fun x y ↦
   decidable_of_iff (hammingDist x y = 1) hammingGraph_adj_iff_hammingDist_eq_one.symm
+
 /-- Decidable adjacency instance for `SimpleGraph.uniformHammingGraph n q`. -/
 instance instDecidableRelUniformHammingGraphAdj (n q : ℕ) :
     DecidableRel (uniformHammingGraph n q).Adj := fun x y ↦
   decidable_of_iff (hammingDist x y = 1) uniformHammingGraph_adj_iff_hammingDist_eq_one.symm
+
 /-- Decidable adjacency instance for `SimpleGraph.hypercubeGraph n`. -/
 instance instDecidableRelHypercubeGraphAdj (n : ℕ) :
     DecidableRel (hypercubeGraph n).Adj := fun x y ↦
   decidable_of_iff (hammingDist x y = 1) hypercubeGraph_adj_iff_hammingDist_eq_one.symm
+
 /-- Every vertex `x : ∀ i, β i` in `SimpleGraph.piHammingGraph β` has degree
 `∑ i, (Fintype.card (β i) - 1)`. -/
 @[simp] theorem degree_piHammingGraph {ι : Type*} [Fintype ι] {β : ι → Type*} [∀ i, Fintype (β i)]
@@ -655,6 +754,7 @@ instance instDecidableRelHypercubeGraphAdj (n : ℕ) :
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [Finset.card_image_of_injective _ (Function.update_injective x i),
     Finset.card_erase_of_mem (Finset.mem_univ (x i)), Finset.card_univ]
+
 /-- The neighbor finset of `x` in `SimpleGraph.hammingGraph ι α` coincides with the unit Hamming
 sphere `TauCeti.hammingSphere x 1`. -/
 theorem neighborFinset_hammingGraph_eq_hammingSphere {ι α : Type*} [Fintype ι] [Fintype α]
@@ -662,12 +762,14 @@ theorem neighborFinset_hammingGraph_eq_hammingSphere {ι α : Type*} [Fintype ι
     (hammingGraph ι α).neighborFinset x = TauCeti.hammingSphere x 1 := by
   ext y
   rw [mem_neighborFinset, hammingGraph_adj_iff_hammingDist_eq_one, TauCeti.mem_hammingSphere]
+
 /-- The neighbor finset of `x` in `SimpleGraph.uniformHammingGraph n q` coincides with
 `TauCeti.hammingSphere x 1`. -/
 theorem neighborFinset_uniformHammingGraph_eq_hammingSphere {n q : ℕ} (x : Fin n → Fin q) :
     (uniformHammingGraph n q).neighborFinset x = TauCeti.hammingSphere x 1 := by
   ext y
   rw [mem_neighborFinset, uniformHammingGraph_adj_iff_hammingDist_eq_one, TauCeti.mem_hammingSphere]
+
 /-- The neighbor finset of `x` in `SimpleGraph.hypercubeGraph n` coincides with
 `TauCeti.hammingSphere x 1`. -/
 theorem neighborFinset_hypercubeGraph_eq_hammingSphere {n : ℕ} (x : Fin n → Bool) :
@@ -697,12 +799,14 @@ has maximum degree `(Fintype.card α - 1) * Fintype.card ι`. -/
     [DecidableEq α] [Nonempty α] :
     (hammingGraph ι α).maxDegree = (Fintype.card α - 1) * Fintype.card ι :=
   isRegularOfDegree_hammingGraph.maxDegree_eq
+
 /-- Over a finite coordinate set and a nonempty finite alphabet, `SimpleGraph.hammingGraph ι α`
 has minimum degree `(Fintype.card α - 1) * Fintype.card ι`. -/
 @[simp] theorem minDegree_hammingGraph {ι α : Type*} [Fintype ι] [DecidableEq ι] [Fintype α]
     [DecidableEq α] [Nonempty α] :
     (hammingGraph ι α).minDegree = (Fintype.card α - 1) * Fintype.card ι :=
   isRegularOfDegree_hammingGraph.minDegree_eq
+
 /-- Every vertex in `SimpleGraph.uniformHammingGraph n q` has degree `(q - 1) * n`. -/
 @[simp] theorem degree_uniformHammingGraph {n q : ℕ} (x : Fin n → Fin q) :
     (uniformHammingGraph n q).degree x = (q - 1) * n := by
@@ -714,16 +818,19 @@ has minimum degree `(Fintype.card α - 1) * Fintype.card ι`. -/
 theorem isRegularOfDegree_uniformHammingGraph (n q : ℕ) :
     (uniformHammingGraph n q).IsRegularOfDegree ((q - 1) * n) :=
   fun x ↦ degree_uniformHammingGraph x
+
 /-- For `0 < q`, `SimpleGraph.uniformHammingGraph n q` has maximum degree `(q - 1) * n`. -/
 @[simp] theorem maxDegree_uniformHammingGraph (n : ℕ) {q : ℕ} (hq : 0 < q) :
     (uniformHammingGraph n q).maxDegree = (q - 1) * n := by
   let _ : Nonempty (Fin n → Fin q) := ⟨fun _ ↦ ⟨0, hq⟩⟩
   exact (isRegularOfDegree_uniformHammingGraph n q).maxDegree_eq
+
 /-- For `0 < q`, `SimpleGraph.uniformHammingGraph n q` has minimum degree `(q - 1) * n`. -/
 @[simp] theorem minDegree_uniformHammingGraph (n : ℕ) {q : ℕ} (hq : 0 < q) :
     (uniformHammingGraph n q).minDegree = (q - 1) * n := by
   let _ : Nonempty (Fin n → Fin q) := ⟨fun _ ↦ ⟨0, hq⟩⟩
   exact (isRegularOfDegree_uniformHammingGraph n q).minDegree_eq
+
 /-- Every vertex in `SimpleGraph.hypercubeGraph n` has degree `n`. -/
 @[simp] theorem degree_hypercubeGraph {n : ℕ} (x : Fin n → Bool) :
     (hypercubeGraph n).degree x = n := by
@@ -734,12 +841,15 @@ theorem isRegularOfDegree_uniformHammingGraph (n q : ℕ) :
 /-- `SimpleGraph.hypercubeGraph n` is regular of degree `n`. -/
 theorem isRegularOfDegree_hypercubeGraph (n : ℕ) : (hypercubeGraph n).IsRegularOfDegree n :=
   fun x ↦ degree_hypercubeGraph x
+
 /-- `SimpleGraph.hypercubeGraph n` has maximum degree `n`. -/
 @[simp] theorem maxDegree_hypercubeGraph (n : ℕ) : (hypercubeGraph n).maxDegree = n :=
   (isRegularOfDegree_hypercubeGraph n).maxDegree_eq
+
 /-- `SimpleGraph.hypercubeGraph n` has minimum degree `n`. -/
 @[simp] theorem minDegree_hypercubeGraph (n : ℕ) : (hypercubeGraph n).minDegree = n :=
   (isRegularOfDegree_hypercubeGraph n).minDegree_eq
+
 /-- Handshake formula for the edge count of `SimpleGraph.hammingGraph ι α`. -/
 theorem two_mul_card_edgeFinset_hammingGraph {ι α : Type*} [Fintype ι] [DecidableEq ι]
     [Fintype α] [DecidableEq α] :
@@ -782,11 +892,13 @@ theorem ball_succ_hammingGraph {ι α : Type*} [Fintype ι] [Fintype α] [Decida
 theorem ball_succ_uniformHammingGraph {n q : ℕ} (x : Fin n → Fin q) (k : ℕ) :
     (uniformHammingGraph n q).ball x (k + 1) = (TauCeti.hammingBall x k : Set (Fin n → Fin q)) :=
   ball_succ_hammingGraph x k
+
 /-- The open graph ball `(hypercubeGraph n).ball x (k + 1)` of radius `k + 1` in
 `SimpleGraph.hypercubeGraph n` equals `TauCeti.hammingBall x k` as a set. -/
 theorem ball_succ_hypercubeGraph {n : ℕ} (x : Fin n → Bool) (k : ℕ) :
     (hypercubeGraph n).ball x (k + 1) = (TauCeti.hammingBall x k : Set (Fin n → Bool)) :=
   ball_succ_hammingGraph x k
+
 /-- Exact cardinality of `(hammingGraph ι α).ball x (k + 1)` in terms of
 `TauCeti.hammingBallVolume`. -/
 @[simp]
@@ -884,6 +996,7 @@ adjacent in `SimpleGraph.uniformHammingGraph 2 2`. -/
 theorem adj_uniformHammingGraph_two_two_witness :
     (uniformHammingGraph 2 2).Adj (fun _ ↦ 0) (Function.update (fun _ ↦ 0) 0 1) :=
   adj_uniformHammingGraph_update (fun _ ↦ 0) 0 (by decide)
+
 /-- **Negative `[Nontrivial]` non-adjacency witness** on `Fin 2 → Fin 2`: the distinct antipodal
 words `(0, 0)` and `(1, 1)` are at distance `2` and are not adjacent in
 `SimpleGraph.uniformHammingGraph 2 2`. -/
@@ -894,6 +1007,7 @@ theorem not_adj_uniformHammingGraph_two_two_antipodal :
   refine ⟨fun h ↦ by simpa using congrFun h 0, ?_, ?_⟩
   · rw [uniformHammingGraph_adj_iff_hammingDist_eq_one]; decide
   · rw [dist_uniformHammingGraph]; decide
+
 /-- `SimpleGraph.uniformHammingGraph 2 2` is non-empty (has edges). -/
 theorem uniformHammingGraph_two_two_ne_bot : uniformHammingGraph 2 2 ≠ ⊥ := by
   rw [ne_eq, uniformHammingGraph_eq_bot_iff]; omega

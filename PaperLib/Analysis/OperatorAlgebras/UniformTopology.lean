@@ -411,11 +411,15 @@ private lemma QNormed.ext {A : Type*} {x y : QNormed A} (h : x.toA = y.toA) : x 
   exact congrArg QNormed.ofA h
 
 private instance instZeroQNormed (A : Type*) [Zero A] : Zero (QNormed A) := ⟨⟨0⟩⟩
+
 private instance instAddQNormed (A : Type*) [Add A] : Add (QNormed A) :=
   ⟨fun x y ↦ ⟨x.toA + y.toA⟩⟩
+
 private instance instNegQNormed (A : Type*) [Neg A] : Neg (QNormed A) := ⟨fun x ↦ ⟨-x.toA⟩⟩
+
 private instance instSubQNormed (A : Type*) [Sub A] : Sub (QNormed A) :=
   ⟨fun x y ↦ ⟨x.toA - y.toA⟩⟩
+
 private instance instSMulQNormed (R A : Type*) [SMul R A] : SMul R (QNormed A) :=
   ⟨fun c x ↦ ⟨c • x.toA⟩⟩
 

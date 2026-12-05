@@ -81,13 +81,18 @@ section SpacePartition
 
 /-- The set `Λ(P)` of all endpoints of intervals in a space partition `P`. -/
 def SpacePartition.endpoints (P : SpacePartition) : Set ℝ := Set.range P.pts
+
 lemma SpacePartition.endpoints_def (P : SpacePartition) : P.endpoints = Set.range P.pts := rfl
+
 @[simp, grind =] lemma SpacePartition.mem_endpoints_iff (P : SpacePartition) (y : ℝ) :
     y ∈ P.endpoints ↔ ∃ n : ℤ, P.pts n = y := Iff.rfl
+
 lemma SpacePartition.pts_mem_endpoints (P : SpacePartition) (n : ℤ) : P.pts n ∈ P.endpoints :=
   ⟨n, rfl⟩
+
 lemma SpacePartition.pts_lt_pts_succ (P : SpacePartition) (n : ℤ) : P.pts n < P.pts (n + 1) :=
   P.strictMono (lt_add_one n)
+
 lemma SpacePartition.sub_pts_pos (P : SpacePartition) (n : ℤ) : 0 < P.pts (n + 1) - P.pts n :=
   sub_pos.mpr (P.pts_lt_pts_succ n)
 
@@ -145,6 +150,7 @@ theorem SpacePartition.isClosed_endpoints (P : SpacePartition) : IsClosed P.endp
 /-- Predicate asserting that every cell `[P.pts n, P.pts (n + 1)]` has length at most `ε`. -/
 def SpacePartition.HasMeshLe (P : SpacePartition) (ε : ℝ) : Prop :=
   ∀ n : ℤ, P.pts (n + 1) - P.pts n ≤ ε
+
 @[simp, grind =] lemma SpacePartition.hasMeshLe_iff (P : SpacePartition) (ε : ℝ) :
     P.HasMeshLe ε ↔ ∀ n : ℤ, P.pts (n + 1) - P.pts n ≤ ε := Iff.rfl
 
@@ -158,9 +164,11 @@ noncomputable def uniformPartition (ε : ℝ) (hε : 0 < ε) : SpacePartition wh
 
 @[simp, grind =] lemma uniformPartition_pts (ε : ℝ) (hε : 0 < ε) (n : ℤ) :
     (uniformPartition ε hε).pts n = ε * (n : ℝ) := rfl
+
 lemma uniformPartition_hasMeshLe (ε : ℝ) (hε : 0 < ε) :
     (uniformPartition ε hε).HasMeshLe ε := fun n ↦ by
   simp only [uniformPartition_pts, Int.cast_add, Int.cast_one]; linarith
+
 lemma mem_endpoints_uniformPartition_iff (ε : ℝ) (hε : 0 < ε) (y : ℝ) :
     y ∈ (uniformPartition ε hε).endpoints ↔ ∃ n : ℤ, ε * (n : ℝ) = y := Iff.rfl
 
@@ -175,6 +183,7 @@ noncomputable def shiftedUniformPartition (ε : ℝ) (hε : 0 < ε) (ρ : ℝ) :
 
 @[simp, grind =] lemma shiftedUniformPartition_pts (ε : ℝ) (hε : 0 < ε) (ρ : ℝ) (n : ℤ) :
     (shiftedUniformPartition ε hε ρ).pts n = ε * (n : ℝ) - ρ := rfl
+
 lemma shiftedUniformPartition_hasMeshLe (ε : ℝ) (hε : 0 < ε) (ρ : ℝ) :
     (shiftedUniformPartition ε hε ρ).HasMeshLe ε := fun n ↦ by
   simp only [shiftedUniformPartition_pts, Int.cast_add, Int.cast_one]; linarith
@@ -195,6 +204,7 @@ noncomputable def lebesgueNextTime (P : SpacePartition) (w : ℝ → ℝ) : With
       ((sInf {t : ℝ | τ < t ∧ w t ∈ P.endpoints ∧ w t ≠ w τ} : ℝ) : WithTop ℝ) else (⊤ : WithTop ℝ)
 
 lemma lebesgueNextTime_top (P : SpacePartition) (w : ℝ → ℝ) : lebesgueNextTime P w ⊤ = ⊤ := rfl
+
 lemma lebesgueNextTime_coe (P : SpacePartition) (w : ℝ → ℝ) (τ : ℝ) :
     lebesgueNextTime P w (τ : ℝ) = by
       classical
@@ -209,11 +219,14 @@ noncomputable def lebesgueTime (P : SpacePartition) (w : ℝ → ℝ) : ℕ → 
 
 @[simp] lemma lebesgueTime_zero (P : SpacePartition) (w : ℝ → ℝ) :
     lebesgueTime P w 0 = (0 : ℝ) := rfl
+
 lemma lebesgueTime_succ (P : SpacePartition) (w : ℝ → ℝ) (n : ℕ) :
     lebesgueTime P w (n + 1) = lebesgueNextTime P w (lebesgueTime P w n) := rfl
+
 lemma lebesgueTime_succ_top (P : SpacePartition) (w : ℝ → ℝ) {n : ℕ}
     (h : lebesgueTime P w n = ⊤) : lebesgueTime P w (n + 1) = ⊤ := by
   rw [lebesgueTime_succ, h, lebesgueNextTime_top]
+
 lemma lebesgueTime_succ_coe (P : SpacePartition) (w : ℝ → ℝ) {n : ℕ} {τ : ℝ}
     (h : lebesgueTime P w n = (τ : ℝ)) :
     lebesgueTime P w (n + 1) = lebesgueNextTime P w (τ : ℝ) := by rw [lebesgueTime_succ, h]
@@ -231,6 +244,7 @@ lemma lebesgueTime_mono (P : SpacePartition) (w : ℝ → ℝ) : Monotone (lebes
 
 lemma lebesgueTime_nonneg (P : SpacePartition) (w : ℝ → ℝ) (n : ℕ) :
     ((0 : ℝ) : WithTop ℝ) ≤ lebesgueTime P w n := lebesgueTime_mono P w (Nat.zero_le n)
+
 lemma lebesgueTime_ne_top_of_le (P : SpacePartition) (w : ℝ → ℝ) {m n : ℕ} (hmn : m ≤ n)
     (hn : lebesgueTime P w n ≠ ⊤) : lebesgueTime P w m ≠ ⊤ := fun hm ↦
   hn (top_le_iff.mp (hm ▸ lebesgueTime_mono P w hmn))
@@ -423,21 +437,28 @@ section Upcrossings
 def upcrossingSet (s t ε : ℝ) (w : ℝ → ℝ) : Set (ℝ × ℝ) :=
   {p : ℝ × ℝ | s ≤ p.1 ∧ p.1 < p.2 ∧ p.2 ≤ t ∧ w p.1 = 0 ∧ w p.2 = ε ∧
     ∀ r ∈ Set.Ioo p.1 p.2, w r ∈ Set.Ioo 0 ε}
+
 lemma mem_upcrossingSet_iff {s t ε : ℝ} {w : ℝ → ℝ} {p : ℝ × ℝ} :
     p ∈ upcrossingSet s t ε w ↔ s ≤ p.1 ∧ p.1 < p.2 ∧ p.2 ≤ t ∧ w p.1 = 0 ∧ w p.2 = ε ∧
       ∀ r ∈ Set.Ioo p.1 p.2, w r ∈ Set.Ioo 0 ε := Iff.rfl
+
 /-- The number `U_{s, t}(ε, w)` of upcrossings of `[0, ε]` by `w` on `[s, t]`. -/
 noncomputable def upcrossings (s t ε : ℝ) (w : ℝ → ℝ) : ℕ := (upcrossingSet s t ε w).ncard
+
 lemma upcrossings_def (s t ε : ℝ) (w : ℝ → ℝ) :
     upcrossings s t ε w = (upcrossingSet s t ε w).ncard := rfl
+
 /-- The number `D_{s, t}(ε, w) = U_{s, t}(ε, ε - w)` of downcrossings of `[0, ε]` on `[s, t]`. -/
 noncomputable def downcrossings (s t ε : ℝ) (w : ℝ → ℝ) : ℕ :=
   upcrossings s t ε (fun r ↦ ε - w r)
+
 lemma downcrossings_def (s t ε : ℝ) (w : ℝ → ℝ) :
     downcrossings s t ε w = upcrossings s t ε (fun r ↦ ε - w r) := rfl
+
 /-- The modified upcrossing count `Ū_{s, t}(ε, w) = U_{s, t}(ε, w) + 1_{w s ∈ (0, ε)}`. -/
 noncomputable def upcrossingsBar (s t ε : ℝ) (w : ℝ → ℝ) : ℕ :=
   by classical exact upcrossings s t ε w + if w s ∈ Set.Ioo 0 ε then 1 else 0
+
 lemma upcrossingsBar_def (s t ε : ℝ) (w : ℝ → ℝ) :
     upcrossingsBar s t ε w =
       by classical exact upcrossings s t ε w + if w s ∈ Set.Ioo 0 ε then 1 else 0 := rfl
@@ -454,18 +475,24 @@ lemma mem_upcrossingSet_sub_iff {s t ε : ℝ} {w : ℝ → ℝ} {p : ℝ × ℝ
 lemma upcrossingSet_eq_empty_of_le {s t ε : ℝ} (hst : t ≤ s) (w : ℝ → ℝ) :
     upcrossingSet s t ε w = ∅ :=
   Set.eq_empty_of_forall_notMem fun _ h ↦ by linarith [h.1, h.2.1, h.2.2.1]
+
 lemma upcrossings_of_le {s t ε : ℝ} (hst : t ≤ s) (w : ℝ → ℝ) : upcrossings s t ε w = 0 := by
   simp [upcrossings_def, upcrossingSet_eq_empty_of_le hst]
+
 lemma downcrossings_of_le {s t ε : ℝ} (hst : t ≤ s) (w : ℝ → ℝ) : downcrossings s t ε w = 0 :=
   upcrossings_of_le hst _
+
 lemma upcrossingSet_eq_empty_of_eps_nonpos {s t ε : ℝ} (hε : ε ≤ 0) (w : ℝ → ℝ) :
     upcrossingSet s t ε w = ∅ := Set.eq_empty_of_forall_notMem fun p h ↦ by
   have hm := h.2.2.2.2.2 ((p.1 + p.2) / 2) ⟨by linarith [h.2.1], by linarith [h.2.1]⟩
   linarith [hm.1, hm.2]
+
 lemma upcrossings_of_eps_nonpos {s t ε : ℝ} (hε : ε ≤ 0) (w : ℝ → ℝ) : upcrossings s t ε w = 0 := by
   simp [upcrossings_def, upcrossingSet_eq_empty_of_eps_nonpos hε]
+
 lemma downcrossings_of_eps_nonpos {s t ε : ℝ} (hε : ε ≤ 0) (w : ℝ → ℝ) :
     downcrossings s t ε w = 0 := upcrossings_of_eps_nonpos hε _
+
 lemma downcrossings_sub_self (s t ε : ℝ) (w : ℝ → ℝ) :
     downcrossings s t ε (fun r ↦ ε - w r) = upcrossings s t ε w := by simp [downcrossings_def]
 
@@ -541,8 +568,10 @@ theorem exists_upcrossing_of_le_of_ge {w : ℝ → ℝ} (hw : Continuous w) {a b
 private noncomputable def hitNonpos (a t : ℝ) (w : ℝ → ℝ) : ℝ := by
   classical
   exact if ∃ r ∈ Set.Icc a t, w r ≤ 0 then sInf {r ∈ Set.Icc a t | w r ≤ 0} else t + 1
+
 private lemma hitNonpos_of_gt {a t : ℝ} (h : t < a) (w : ℝ → ℝ) : hitNonpos a t w = t + 1 := by
   classical exact ite_eq_right_iff.mpr fun ⟨_, hr, _⟩ ↦ by linarith [hr.1, hr.2]
+
 private lemma hitNonpos_le_iff {w : ℝ → ℝ} (hw : Continuous w) {a t c : ℝ} (hct : c ≤ t) :
     hitNonpos a t w ≤ c ↔ ∃ r ∈ Set.Icc a c, w r ≤ 0 := by
   classical
@@ -552,6 +581,7 @@ private lemma hitNonpos_le_iff {w : ℝ → ℝ} (hw : Continuous w) {a t c : �
     exact ⟨fun hle ↦ ⟨_, ⟨hmem.1.1, hle⟩, hmem.2⟩,
       fun ⟨r, hr, hwr⟩ ↦ (csInf_le hbdd ⟨⟨hr.1, hr.2.trans hct⟩, hwr⟩).trans hr.2⟩
   · exact ⟨fun h ↦ by linarith, fun ⟨r, hr, hwr⟩ ↦ (hex ⟨r, ⟨hr.1, hr.2.trans hct⟩, hwr⟩).elim⟩
+
 private lemma hitNonpos_spec {w : ℝ → ℝ} (hw : Continuous w) {a t : ℝ} (h : hitNonpos a t w ≤ t) :
     a ≤ hitNonpos a t w ∧ w (hitNonpos a t w) ≤ 0 ∧
       ∀ r ∈ Set.Ico a (hitNonpos a t w), 0 < w r := by
@@ -640,21 +670,25 @@ theorem exists_eq_of_pos_upcrossings {s t ε a : ℝ} {w : ℝ → ℝ}
     (h : 0 < upcrossings s t ε (fun r ↦ w r - a)) : ∃ r ∈ Set.Icc s t, w r = a := by
   obtain ⟨p, hp⟩ := Set.nonempty_of_ncard_ne_zero h.ne'
   exact ⟨p.1, ⟨hp.1, hp.2.1.le.trans hp.2.2.1⟩, sub_eq_zero.mp hp.2.2.2.1⟩
+
 theorem exists_eq_add_of_pos_upcrossings {s t ε a : ℝ} {w : ℝ → ℝ}
     (h : 0 < upcrossings s t ε (fun r ↦ w r - a)) : ∃ r ∈ Set.Icc s t, w r = a + ε := by
   obtain ⟨p, hp⟩ := Set.nonempty_of_ncard_ne_zero h.ne'
   exact ⟨p.2, ⟨hp.1.trans hp.2.1.le, hp.2.2.1⟩, by linarith [hp.2.2.2.2.1]⟩
+
 theorem exists_eq_of_pos_downcrossings {s t ε a : ℝ} {w : ℝ → ℝ}
     (h : 0 < downcrossings s t ε (fun r ↦ w r - a)) :
     (∃ r ∈ Set.Icc s t, w r = a) ∧ (∃ r ∈ Set.Icc s t, w r = a + ε) := by
   obtain ⟨p, hp⟩ := Set.nonempty_of_ncard_ne_zero h.ne'; rw [mem_upcrossingSet_sub_iff] at hp
   exact ⟨⟨p.2, ⟨hp.1.trans hp.2.1.le, hp.2.2.1⟩, sub_eq_zero.mp hp.2.2.2.2.1⟩,
     ⟨p.1, ⟨hp.1, hp.2.1.le.trans hp.2.2.1⟩, by linarith [hp.2.2.2.1]⟩⟩
+
 theorem upcrossings_eq_zero_of_abs_gt {s t ε a : ℝ} {w : ℝ → ℝ}
     (h : ∀ r ∈ Set.Icc s t, |w r| < |a|) : upcrossings s t ε (fun r ↦ w r - a) = 0 :=
   by_contra fun hne ↦ by
     obtain ⟨r, hr, hwr⟩ := exists_eq_of_pos_upcrossings (Nat.pos_of_ne_zero hne)
     exact (h r hr).ne (congrArg abs hwr)
+
 theorem downcrossings_eq_zero_of_abs_gt {s t ε a : ℝ} {w : ℝ → ℝ}
     (h : ∀ r ∈ Set.Icc s t, |w r| < |a|) : downcrossings s t ε (fun r ↦ w r - a) = 0 :=
   by_contra fun hne ↦ by
@@ -821,6 +855,7 @@ lemma levelCrossings_def (s t ε : ℝ) (w : ℝ → ℝ) :
 
 lemma levelCrossings_of_le {s t ε : ℝ} (hst : t ≤ s) (w : ℝ → ℝ) : levelCrossings s t ε w = 0 := by
   classical rw [levelCrossings_def, dite_eq_right_iff]; rintro ⟨h1, _⟩; exact (h1.not_ge hst).elim
+
 lemma levelCrossings_of_eps_nonpos {s t ε : ℝ} (hε : ε ≤ 0) (w : ℝ → ℝ) :
     levelCrossings s t ε w = 0 := by
   classical rw [levelCrossings_def, dite_eq_right_iff]; rintro ⟨_, h2⟩; exact (h2.not_ge hε).elim

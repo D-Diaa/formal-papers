@@ -818,9 +818,13 @@ theorem eval_clawThreeWitness_pos (i : (q : clawThreeExt) → Fin 2) :
 
 /-- Adjacency witnesses on `SimpleGraph.quartetTree`. -/
 theorem quartetTree_adj_01 : SimpleGraph.quartetTree.Adj 0 1 := by decide
+
 theorem quartetTree_adj_02 : SimpleGraph.quartetTree.Adj 0 2 := by decide
+
 theorem quartetTree_adj_03 : SimpleGraph.quartetTree.Adj 0 3 := by decide
+
 theorem quartetTree_adj_14 : SimpleGraph.quartetTree.Adj 1 4 := by decide
+
 theorem quartetTree_adj_15 : SimpleGraph.quartetTree.Adj 1 5 := by decide
 
 /-- Explicit external leaf set `{2, 3, 4, 5}` of `SimpleGraph.quartetTree`. -/

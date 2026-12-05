@@ -284,6 +284,7 @@ instance : IsManifold 𝓘(ℝ, E) ∞ WarpedPlane where
 /-! #### Warping function `W` and analytic inequalities -/
 
 private def θ (x : ℝ) : ℝ := x / (1 + x ^ 2)
+
 private def θ' (x : ℝ) : ℝ := (1 - x ^ 2) / (1 + x ^ 2) ^ 2
 
 /-- Smooth warping factor `W(x) = cos²(x / (1 + x²)) + x⁴ / (1 + x²)²` defining the metric
@@ -1067,7 +1068,9 @@ private lemma short_curve_integral_lt (ε : ℝ) (hε : 0 < ε) :
 /-! #### The equator geodesic `γ₀(t) = (0, t)` -/
 
 private def mkE (x y : ℝ) : E := !₂[x, y]
+
 private lemma mkE_zero (x y : ℝ) : mkE x y 0 = x := rfl
+
 private lemma mkE_one (x y : ℝ) : mkE x y 1 = y := rfl
 
 /-- The equator curve `γ₀(t) = (0, t)` on `WarpedPlane`. -/

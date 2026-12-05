@@ -245,6 +245,7 @@ instance instLinearEquivClass : LinearEquivClass (AlgEquiv μ μ') R M M' where
   map_smulₛₗ e := e.toLinearEquiv.map_smul
 
 @[simp, norm_cast] theorem coe_toLinearEquiv (e : AlgEquiv μ μ') : ⇑(e : M ≃ₗ[R] M') = e := rfl
+
 @[simp] theorem mk_apply (e : M ≃ₗ[R] M') (h) (x : M) : (⟨e, h⟩ : AlgEquiv μ μ') x = e x := rfl
 
 /-- Applying an `AlgEquiv` to `μ x` pushes the equivalence into each coordinate of `μ'`. -/
@@ -279,10 +280,13 @@ instance instInhabited : Inhabited (AlgEquiv μ μ) := ⟨refl μ⟩
 
 @[simp] theorem coe_toLinearEquiv_symm (e : AlgEquiv μ μ') :
     ⇑(e : M ≃ₗ[R] M').symm = e.symm := rfl
+
 @[simp, grind =] theorem symm_apply_apply (e : AlgEquiv μ μ') (x : M) : e.symm (e x) = x :=
   e.toLinearEquiv.symm_apply_apply x
+
 @[simp, grind =] theorem apply_symm_apply (e : AlgEquiv μ μ') (y : M') : e (e.symm y) = y :=
   e.toLinearEquiv.apply_symm_apply y
+
 @[simp] theorem symm_symm (e : AlgEquiv μ μ') : e.symm.symm = e := rfl
 
 /-- Composition of multilinear algebra equivalences. -/
@@ -292,8 +296,10 @@ instance instInhabited : Inhabited (AlgEquiv μ μ) := ⟨refl μ⟩
 
 @[simp, grind =] theorem trans_apply (e₁ : AlgEquiv μ μ') (e₂ : AlgEquiv μ' μ'') (x : M) :
     e₁.trans e₂ x = e₂ (e₁ x) := rfl
+
 @[simp] theorem self_trans_symm (e : AlgEquiv μ μ') : e.trans e.symm = refl μ :=
   ext e.symm_apply_apply
+
 @[simp] theorem symm_trans_self (e : AlgEquiv μ μ') : e.symm.trans e = refl μ' :=
   ext e.apply_symm_apply
 
@@ -308,7 +314,9 @@ instance instGroup : Group (AlgEquiv μ μ) where
   inv_mul_cancel := self_trans_symm
 
 @[simp] theorem one_apply (x : M) : (1 : AlgEquiv μ μ) x = x := rfl
+
 @[simp] theorem mul_apply (e₁ e₂ : AlgEquiv μ μ) (x : M) : (e₁ * e₂) x = e₁ (e₂ x) := rfl
+
 @[simp] theorem inv_apply (e : AlgEquiv μ μ) (x : M) : e⁻¹ x = e.symm x := rfl
 
 end AlgEquiv
@@ -1180,6 +1188,7 @@ theorem zeroNonlinearTwoLocal_def (v : Fin 2 → ℚ) :
 
 @[simp, grind =] theorem zeroNonlinearTwoLocal_apply_zero (v : Fin 2 → ℚ) :
     zeroNonlinearTwoLocal v 0 = if v 1 = 0 then v 0 else 0 := by rfl
+
 @[simp, grind =] theorem zeroNonlinearTwoLocal_apply_one (v : Fin 2 → ℚ) :
     zeroNonlinearTwoLocal v 1 = 0 := by rfl
 
@@ -1289,13 +1298,17 @@ def crossMulRat :
 
 @[simp, grind =] theorem crossMulRat_apply_zero (x : Fin 2 → Fin 3 → ℚ) :
     crossMulRat x 0 = x 0 1 * x 1 2 - x 0 2 * x 1 1 := by rfl
+
 @[simp, grind =] theorem crossMulRat_apply_one (x : Fin 2 → Fin 3 → ℚ) :
     crossMulRat x 1 = x 0 2 * x 1 0 - x 0 0 * x 1 2 := by rfl
+
 @[simp, grind =] theorem crossMulRat_apply_two (x : Fin 2 → Fin 3 → ℚ) :
     crossMulRat x 2 = x 0 0 * x 1 1 - x 0 1 * x 1 0 := by rfl
 
 private def fin2Pair (u v : Fin 3 → ℚ) : Fin 2 → Fin 3 → ℚ := fun r ↦ if r = 0 then u else v
+
 @[simp] private lemma fin2Pair_zero (u v : Fin 3 → ℚ) : fin2Pair u v 0 = u := rfl
+
 @[simp] private lemma fin2Pair_one (u v : Fin 3 → ℚ) : fin2Pair u v 1 = v := rfl
 
 private lemma crossMulRat_e0_e1 :

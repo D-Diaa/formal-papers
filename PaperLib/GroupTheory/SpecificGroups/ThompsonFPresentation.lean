@@ -55,9 +55,12 @@ namespace ThompsonFPresented
 
 /-- First standard generator $A = x_0$ of the finite presentation `ThompsonFPresented`. -/
 def genA : ThompsonFPresented := PresentedGroup.of (0 : Fin 2)
+
 /-- Second standard generator $B = x_1$ of the finite presentation `ThompsonFPresented`. -/
 def genB : ThompsonFPresented := PresentedGroup.of (1 : Fin 2)
+
 theorem genA_def : genA = PresentedGroup.of (0 : Fin 2) := rfl
+
 theorem genB_def : genB = PresentedGroup.of (1 : Fin 2) := rfl
 
 /-- Cannon–Floyd–Parry infinite generating sequence $x_0 = A$ and
@@ -65,14 +68,19 @@ $x_n = A^{1-n} B A^{n-1}$ ($n \ge 1$) inside `ThompsonFPresented`. -/
 def gen : ℕ → ThompsonFPresented
   | 0 => genA
   | n + 1 => genA ^ (1 - ((n + 1 : ℕ) : ℤ)) * genB * genA ^ (((n + 1 : ℕ) : ℤ) - 1)
+
 @[simp, grind =] theorem gen_zero : gen 0 = genA := rfl
+
 /-- Explicit conjugation formula for `gen n` when `n > 0`. -/
 theorem gen_of_pos {n : ℕ} (hn : 0 < n) :
     gen n = genA ^ (1 - (n : ℤ)) * genB * genA ^ ((n : ℤ) - 1) := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'; rfl
+
 @[simp, grind =] theorem gen_one : gen 1 = genB := by rw [gen_of_pos Nat.one_pos]; norm_num
+
 /-- Explicit formula `gen 2 = genA⁻¹ * genB * genA`. -/
 theorem gen_two : gen 2 = genA⁻¹ * genB * genA := by rw [gen_of_pos (by omega)]; norm_num
+
 /-- Explicit formula `gen 3 = genA ^ (-2) * genB * genA ^ 2`. -/
 theorem gen_three : gen 3 = genA ^ (-2 : ℤ) * genB * genA ^ (2 : ℤ) := by
   rw [gen_of_pos (by omega)]; norm_num
@@ -201,10 +209,14 @@ theorem gen_inv_mul_gen_of_gt {k n : ℕ} (h : k < n) :
 /-- Product of Cannon–Floyd–Parry generators indexed by a list `l : List ℕ`:
 `posWord [i₁, ..., iᵣ] = x_{i₁} * ... * x_{iᵣ}`. -/
 def posWord (l : List ℕ) : ThompsonFPresented := (l.map gen).prod
+
 theorem posWord_def (l : List ℕ) : posWord l = (l.map gen).prod := rfl
+
 @[simp, grind =] theorem posWord_nil : posWord [] = 1 := rfl
+
 @[simp, grind =] theorem posWord_cons (m : ℕ) (l : List ℕ) :
     posWord (m :: l) = gen m * posWord l := rfl
+
 @[simp, grind =] theorem posWord_append (l₁ l₂ : List ℕ) :
     posWord (l₁ ++ l₂) = posWord l₁ * posWord l₂ := by simp [posWord]
 
@@ -739,11 +751,13 @@ noncomputable def extendIooToIcc :
   dsimp only [extendIooToIcc, extendIooToIccOrderIso, MonoidHom.coe_mk, OneHom.coe_mk,
     RelIso.coe_fn_mk, Equiv.coe_fn_mk]
   rw [dite_eq_right (by simp)]
+
 @[simp, grind =] theorem extendIooToIcc_one (f : Set.Ioo (0 : ℝ) 1 ≃o Set.Ioo (0 : ℝ) 1) :
     extendIooToIcc f 1 = 1 := by
   dsimp only [extendIooToIcc, extendIooToIccOrderIso, MonoidHom.coe_mk, OneHom.coe_mk,
     RelIso.coe_fn_mk, Equiv.coe_fn_mk]
   rw [dite_eq_right (by simp)]
+
 /-- On interior points $t \in (0, 1)$, `OrderIso.extendIooToIcc f` agrees with `f`. -/
 theorem extendIooToIcc_of_mem_Ioo (f : Set.Ioo (0 : ℝ) 1 ≃o Set.Ioo (0 : ℝ) 1)
     {t : Set.Icc (0 : ℝ) 1} (ht : (t : ℝ) ∈ Set.Ioo (0 : ℝ) 1) :
@@ -751,6 +765,7 @@ theorem extendIooToIcc_of_mem_Ioo (f : Set.Ioo (0 : ℝ) 1 ≃o Set.Ioo (0 : ℝ
   dsimp only [extendIooToIcc, extendIooToIccOrderIso, MonoidHom.coe_mk, OneHom.coe_mk,
     RelIso.coe_fn_mk, Equiv.coe_fn_mk]
   rw [dite_eq_left ht]
+
 /-- `OrderIso.extendIooToIcc` is injective. -/
 theorem extendIooToIcc_injective : Function.Injective extendIooToIcc := by
   intro f g hfg; ext x
@@ -768,32 +783,40 @@ the closed unit interval $[0, 1]$. -/
 noncomputable def toIccOrderIso :
     ThompsonFPresented →* (Set.Icc (0 : ℝ) 1 ≃o Set.Icc (0 : ℝ) 1) :=
   (OrderIso.extendIooToIcc.comp ThompsonGroupFUnit.subtype).comp mulEquivUnit.toMonoidHom
+
 theorem toIccOrderIso_def :
     toIccOrderIso =
       (OrderIso.extendIooToIcc.comp ThompsonGroupFUnit.subtype).comp mulEquivUnit.toMonoidHom :=
   rfl
+
 /-- `ThompsonFPresented.toIccOrderIso` is injective. -/
 theorem toIccOrderIso_injective : Function.Injective toIccOrderIso :=
   (OrderIso.extendIooToIcc_injective.comp Subtype.val_injective).comp mulEquivUnit.injective
+
 @[simp, grind =] theorem toIccOrderIso_zero (g : ThompsonFPresented) :
     toIccOrderIso g 0 = 0 :=
   OrderIso.extendIooToIcc_zero _
+
 @[simp, grind =] theorem toIccOrderIso_one (g : ThompsonFPresented) :
     toIccOrderIso g 1 = 1 :=
   OrderIso.extendIooToIcc_one _
+
 /-- On interior points $t \in (0, 1)$, `toIccOrderIso g` agrees with `mulEquivUnit g`. -/
 theorem toIccOrderIso_of_mem_Ioo (g : ThompsonFPresented) {t : Set.Icc (0 : ℝ) 1}
     (ht : (t : ℝ) ∈ Set.Ioo (0 : ℝ) 1) :
     (toIccOrderIso g t : ℝ) = ((mulEquivUnit g).1 ⟨t.1, ht⟩ : ℝ) :=
   OrderIso.extendIooToIcc_of_mem_Ioo (mulEquivUnit g).1 ht
+
 /-- Canonical faithful representation of `ThompsonFPresented` by homeomorphisms of $[0, 1]$. -/
 noncomputable def toIccHomeomorph :
     ThompsonFPresented →* (Set.Icc (0 : ℝ) 1 ≃ₜ Set.Icc (0 : ℝ) 1) where
   toFun g := (toIccOrderIso g).toHomeomorph
   map_one' := by ext t; simp
   map_mul' f g := by ext t; simp [RelIso.mul_apply, Homeomorph.mul_apply]
+
 @[simp, grind =] theorem toIccHomeomorph_apply (g : ThompsonFPresented) (t : Set.Icc (0 : ℝ) 1) :
     toIccHomeomorph g t = toIccOrderIso g t := rfl
+
 /-- `ThompsonFPresented.toIccHomeomorph` is injective. -/
 theorem toIccHomeomorph_injective : Function.Injective toIccHomeomorph := fun _ _ h ↦
   toIccOrderIso_injective (RelIso.ext fun t ↦ DFunLike.congr_fun h t)

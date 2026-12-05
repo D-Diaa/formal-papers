@@ -738,14 +738,17 @@ abbrev freeObj (X : SmoothOver (Spec (.of k))) : FreeCorCat k :=
     freeObj k X ⟶ freeObj k Y :=
   (FreePreadditive.of (Paths (CorQuiverObj k))).map
     ((Paths.of (CorQuiverObj k)).map (@Sum.inl _ (ElementaryCorrespondence k X Y) f))
+
 theorem singleGraph_def {X Y : SmoothOver (Spec (.of k))} (f : X ⟶ Y) : singleGraph k f =
     (FreePreadditive.of (Paths (CorQuiverObj k))).map
       ((Paths.of (CorQuiverObj k)).map (@Sum.inl _ (ElementaryCorrespondence k X Y) f)) := rfl
+
 /-- Single elementary-correspondence generator in `FreeCorCat k`. -/
 @[expose] def singleElem {X Y : SmoothOver (Spec (.of k))} (W : ElementaryCorrespondence k X Y) :
     freeObj k X ⟶ freeObj k Y :=
   (FreePreadditive.of (Paths (CorQuiverObj k))).map
     ((Paths.of (CorQuiverObj k)).map (@Sum.inr (X ⟶ Y) _ W))
+
 theorem singleElem_def {X Y : SmoothOver (Spec (.of k))} (W : ElementaryCorrespondence k X Y) :
     singleElem k W = (FreePreadditive.of (Paths (CorQuiverObj k))).map
       ((Paths.of (CorQuiverObj k)).map (@Sum.inr (X ⟶ Y) _ W)) := rfl
@@ -1338,18 +1341,21 @@ instance instAdditiveSmallEtalePresheafToTransfers :
           (rawCoendRelSubmodule k Λ P₂ X.unop) (rawCoendPostMap k Λ β X.unop) h3)
           (coendMk k Λ U s c)
       simp [coendMk, rawCoendPostMap, TensorProduct.add_tmul]
+
 /-- Additive functor `Shv(k_ét, Λ) ⥤ PSh^tr(k, Λ)`. -/
 def smallEtaleSheafToTransfersPresheaf :
     Sheaf (smallEtaleOverTopology (Spec (.of k))) (ModuleCat.{max (u + 1) w} Λ) ⥤
       PresheafWithTransfers k Λ :=
   sheafToPresheaf (smallEtaleOverTopology (Spec (.of k))) (ModuleCat.{max (u + 1) w} Λ) ⋙
     smallEtalePresheafToTransfers k Λ
+
 instance instAdditiveSmallEtaleSheafToTransfersPresheaf :
     (smallEtaleSheafToTransfersPresheaf k Λ).Additive := by
   have _ : (sheafToPresheaf (smallEtaleOverTopology (Spec (.of k)))
       (ModuleCat.{max (u + 1) w} Λ)).Additive :=
     Functor.additive_of_preserves_binary_products _
   dsimp [smallEtaleSheafToTransfersPresheaf]; infer_instance
+
 /-- Cochain-level functor `C(Shv(k_ét, Λ)) ⥤ DM^eff_ét(k, Λ)`. -/
 def etaleRigidityCochainFunctor :
     CochainComplex (Sheaf (smallEtaleOverTopology (Spec (.of k))) (ModuleCat.{max (u + 1) w} Λ)) ℤ ⥤
@@ -1357,6 +1363,7 @@ def etaleRigidityCochainFunctor :
   (smallEtaleSheafToTransfersPresheaf k Λ).mapHomologicalComplex (.up ℤ) ⋙
     DerivedCategory.Q ⋙
     effectiveMotivesLocalizationFunctor k Λ (SmoothOver.smoothEtaleTopology (Spec (.of k)))
+
 /-- Canonical pullback functor `π_♯ : D(k_ét, Λ) ⥤ DM^eff_ét(k, Λ)` induced by the morphism of sites
 `π : k_ét → (Sm/k)_ét` via `Localization.lift` along `DerivedCategory.Q`. -/
 def etaleRigidityPullback :
@@ -1368,6 +1375,7 @@ def etaleRigidityPullback :
       (.up ℤ)).IsInvertedBy (etaleRigidityCochainFunctor k Λ) then
     Localization.lift (etaleRigidityCochainFunctor k Λ) h DerivedCategory.Q
   else (Functor.const _).obj 0
+
 /-- Factorization isomorphism `DerivedCategory.Q ⋙ etaleRigidityPullback k Λ ≅
 etaleRigidityCochainFunctor k Λ` whenever `etaleRigidityCochainFunctor k Λ` inverts
 quasi-isomorphisms. -/

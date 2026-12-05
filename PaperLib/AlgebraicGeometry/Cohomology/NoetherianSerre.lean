@@ -88,10 +88,13 @@ section AnnihilatorAcyclicity
 
 private noncomputable abbrev unitModule (X : Scheme.{u}) : X.Modules :=
   SheafOfModules.unit X.ringCatSheaf
+
 private noncomputable abbrev idealSheafι {X : Scheme.{u}} (I : X.IdealSheafData) :
     I.sheaf ⟶ unitModule X := I.sheafι
+
 private noncomputable def unitToRing {X : Scheme.{u}} (U : X.Opens) :
     Γ(unitModule X, U) →+ Γ(X, U) := AddMonoidHom.id _
+
 private noncomputable def ringToUnit {X : Scheme.{u}} (U : X.Opens) :
     Γ(X, U) →+ Γ(unitModule X, U) := AddMonoidHom.id _
 

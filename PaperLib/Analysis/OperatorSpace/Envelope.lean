@@ -121,8 +121,10 @@ def toCStarGen (S : Submodule ℂ A) : S →ₗ[ℂ] cstarGen (S : Set A) where
   toFun x := ⟨x.1, subset_cstarGen (S : Set A) x.2⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
+
 @[simp, grind =] theorem coe_toCStarGen (S : Submodule ℂ A) (x : S) :
     ((S.toCStarGen x : cstarGen (S : Set A)) : A) = x := rfl
+
 theorem toCStarGen_injective (S : Submodule ℂ A) : Function.Injective S.toCStarGen :=
   fun _ _ h ↦ Subtype.ext (congrArg (fun z : cstarGen (S : Set A) ↦ (z : A)) h)
 end ToCStarGen
@@ -136,35 +138,43 @@ def IsCStarCover (S : Submodule ℂ A) (hS : PaperLib.Submodule.IsOperatorSystem
     [CStarAlgebra B]
     [PartialOrder B] [StarOrderedRing B] (κ : S →ₗ[ℂ] B) : Prop :=
   S.IsUCOEmbedding hS κ ∧ cstarGen (Set.range κ) = ⊤
+
 @[simp, grind =] theorem isCStarCover_def (S : Submodule ℂ A)
   (hS : PaperLib.Submodule.IsOperatorSystem S)
     {B : Type*} [CStarAlgebra B] [PartialOrder B] [StarOrderedRing B] (κ : S →ₗ[ℂ] B) :
     S.IsCStarCover hS κ ↔ S.IsUCOEmbedding hS κ ∧ cstarGen (Set.range κ) = ⊤ := Iff.rfl
+
 theorem IsCStarCover.isUCOEmbedding {S : Submodule ℂ A} {hS : PaperLib.Submodule.IsOperatorSystem S}
     {B : Type*}
     [CStarAlgebra B] [PartialOrder B] [StarOrderedRing B] {κ : S →ₗ[ℂ] B}
     (hκ : S.IsCStarCover hS κ) : S.IsUCOEmbedding hS κ := hκ.1
+
 theorem IsCStarCover.cstarGen_eq_top {S : Submodule ℂ A}
     {hS : PaperLib.Submodule.IsOperatorSystem S} {B : Type*}
     [CStarAlgebra B] [PartialOrder B] [StarOrderedRing B] {κ : S →ₗ[ℂ] B}
     (hκ : S.IsCStarCover hS κ) : cstarGen (Set.range κ) = ⊤ := hκ.2
+
 theorem IsCStarCover.map_one {S : Submodule ℂ A} {hS : PaperLib.Submodule.IsOperatorSystem S}
     {B : Type*}
     [CStarAlgebra B] [PartialOrder B] [StarOrderedRing B] {κ : S →ₗ[ℂ] B}
     (hκ : S.IsCStarCover hS κ) : κ ⟨1, hS.one_mem⟩ = 1 := hκ.1.1
+
 theorem IsCStarCover.map_cstarMatrix_nonneg_iff {S : Submodule ℂ A}
     {hS : PaperLib.Submodule.IsOperatorSystem S}
     {B : Type*} [CStarAlgebra B] [PartialOrder B] [StarOrderedRing B] {κ : S →ₗ[ℂ] B}
     (hκ : S.IsCStarCover hS κ) (k : ℕ) (M : CStarMatrix (Fin k) (Fin k) S) :
     0 ≤ M.map S.subtype ↔ 0 ≤ M.map κ := hκ.1.2 k M
+
 theorem IsCStarCover.isUCPOn {S : Submodule ℂ A} {hS : PaperLib.Submodule.IsOperatorSystem S}
     {B : Type*}
     [CStarAlgebra B] [PartialOrder B] [StarOrderedRing B] {κ : S →ₗ[ℂ] B}
     (hκ : S.IsCStarCover hS κ) : S.IsUCPOn hS κ := hκ.1.isUCPOn
+
 theorem IsCStarCover.injective {S : Submodule ℂ A} {hS : PaperLib.Submodule.IsOperatorSystem S}
     {B : Type*}
     [CStarAlgebra B] [PartialOrder B] [StarOrderedRing B] {κ : S →ₗ[ℂ] B}
     (hκ : S.IsCStarCover hS κ) : Function.Injective κ := hκ.1.injective
+
 theorem IsCStarCover.hom_ext {S : Submodule ℂ A} {hS : PaperLib.Submodule.IsOperatorSystem S}
     {B C : Type*}
     [CStarAlgebra B] [PartialOrder B] [StarOrderedRing B] [CStarAlgebra C] {κ : S →ₗ[ℂ] B}
@@ -211,6 +221,7 @@ def IsMinimalCStarCover.{u₁, v, w} {A : Type u₁} [CStarAlgebra A] [PartialOr
     [CStarAlgebra B] [PartialOrder B] [StarOrderedRing B] (ι : S →ₗ[ℂ] B) : Prop :=
   S.IsCStarCover hS ι ∧ ∀ (C : Type w) [CStarAlgebra C] [PartialOrder C] [StarOrderedRing C]
     (κ : S →ₗ[ℂ] C), S.IsCStarCover hS κ → ∃ π : C →⋆ₐ[ℂ] B, ∀ x : S, π (κ x) = ι x
+
 @[simp, grind =] theorem isMinimalCStarCover_def.{u₁, v, w} {A : Type u₁} [CStarAlgebra A]
     [PartialOrder A] [StarOrderedRing A] (S : Submodule ℂ A)
       (hS : PaperLib.Submodule.IsOperatorSystem S)
@@ -218,11 +229,13 @@ def IsMinimalCStarCover.{u₁, v, w} {A : Type u₁} [CStarAlgebra A] [PartialOr
     S.IsMinimalCStarCover.{u₁, v, w} hS ι ↔ S.IsCStarCover hS ι ∧
       ∀ (C : Type w) [CStarAlgebra C] [PartialOrder C] [StarOrderedRing C] (κ : S →ₗ[ℂ] C),
         S.IsCStarCover hS κ → ∃ π : C →⋆ₐ[ℂ] B, ∀ x : S, π (κ x) = ι x := Iff.rfl
+
 theorem IsMinimalCStarCover.isCStarCover.{u₁, v, w} {A : Type u₁} [CStarAlgebra A]
     [PartialOrder A] [StarOrderedRing A] {S : Submodule ℂ A}
       {hS : PaperLib.Submodule.IsOperatorSystem S}
     {B : Type v} [CStarAlgebra B] [PartialOrder B] [StarOrderedRing B] {ι : S →ₗ[ℂ] B}
     (hι : S.IsMinimalCStarCover.{u₁, v, w} hS ι) : S.IsCStarCover hS ι := hι.1
+
 theorem IsMinimalCStarCover.exists_starAlgHom.{u₁, v, w} {A : Type u₁} [CStarAlgebra A]
     [PartialOrder A] [StarOrderedRing A] {S : Submodule ℂ A}
       {hS : PaperLib.Submodule.IsOperatorSystem S}
@@ -439,6 +452,7 @@ def IsBoundaryCharacter (S : Submodule ℂ A) (_hS : PaperLib.Submodule.IsOperat
     (χ : characterSpace ℂ (cstarGen (S : Set A))) : Prop :=
   ∀ ψ ∈ stateSpace (cstarGen (S : Set A)),
     (∀ x : S, ψ (S.toCStarGen x) = (χ : WeakDual ℂ _) (S.toCStarGen x)) → ψ = (χ : WeakDual ℂ _)
+
 omit [StarOrderedRing A] in
 @[simp, grind =] theorem isBoundaryCharacter_def (S : Submodule ℂ A)
   (hS : PaperLib.Submodule.IsOperatorSystem S)

@@ -70,6 +70,7 @@ def HasUpperMajorantProperty (T : ℝ) [Fact (0 < T)] (p : ℝ) : Prop :=
 
 private lemma norm_e {T : ℝ} (n : ℤ) (x : AddCircle T) : ‖fourier n x‖ = 1 := by
   rw [fourier_apply, Circle.norm_coe]
+
 private lemma cont_rpow {T : ℝ} {p : ℝ} (hp : 0 ≤ p) (a b : ℂ) (m : ℤ) :
     Continuous (fun x : AddCircle T ↦ ‖a + b * fourier m x‖ ^ p) :=
   ((continuous_const.add (continuous_const.mul (fourier m).continuous)).norm).rpow_const
@@ -82,15 +83,18 @@ private lemma memLp_c {f : AddCircle T → ℂ} (hf : Continuous f) (q : ℝ≥0
     MemLp f q haarAddCircle :=
   (hf.memLp_top_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
     haarAddCircle).mono_exponent le_top
+
 private lemma int_c {E : Type*} [NormedAddCommGroup E]
     {f : AddCircle T → E} (hf : Continuous f) : Integrable f haarAddCircle :=
   hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+
 private lemma eLpNorm_eq_rpow {f : AddCircle T → ℂ} {p : ℝ} (hp : 0 < p)
     (hf : MemLp f (ENNReal.ofReal p) haarAddCircle) :
     eLpNorm f (ENNReal.ofReal p) haarAddCircle =
       ENNReal.ofReal ((∫ x : AddCircle T, ‖f x‖ ^ p ∂haarAddCircle) ^ (1 / p)) := by
   rw [hf.eLpNorm_eq_integral_rpow_norm (by simp [hp]) ENNReal.ofReal_ne_top,
     ENNReal.toReal_ofReal hp.le, one_div]
+
 private lemma int_rpow_unit (f : UnitAddCircle → ℂ) (p : ℝ) :
     (∫ x : UnitAddCircle, ‖f x‖ ^ p ∂haarAddCircle) =
       ∫ x in (0 : ℝ)..1, ‖f (x : UnitAddCircle)‖ ^ p := by
@@ -162,18 +166,23 @@ noncomputable def trigExpSum (S : Finset ℤ) (c : ℤ → ℂ) (x : AddCircle T
 
 lemma trigExpSum_def (S : Finset ℤ) (c : ℤ → ℂ) :
     trigExpSum (T := T) S c = fun x ↦ ∑ n ∈ S, c n * fourier n x := rfl
+
 @[simp, grind =] lemma trigExpSum_apply (S : Finset ℤ) (c : ℤ → ℂ) (x : AddCircle T) :
     trigExpSum S c x = ∑ n ∈ S, c n * fourier n x := rfl
+
 /-- `AddCircle.trigExpSum` over the empty frequency set vanishes identically. -/
 @[simp] theorem trigExpSum_empty (c : ℤ → ℂ) (x : AddCircle T) :
     trigExpSum (T := T) ∅ c x = 0 := by simp
+
 /-- `AddCircle.trigExpSum` over a singleton $\{n\}$ equals $c(n)\,e_n(x)$. -/
 theorem trigExpSum_singleton (n : ℤ) (c : ℤ → ℂ) (x : AddCircle T) :
     trigExpSum (T := T) {n} c x = c n * fourier n x := by simp
+
 /-- `AddCircle.trigExpSum` with constant coefficient $1$ equals `AddCircle.trigIdempotent`. -/
 theorem trigExpSum_one_eq_trigIdempotent (S : Finset ℤ) :
     trigExpSum (T := T) S (fun _ ↦ 1) = trigIdempotent S := by
   ext x; simp [trigExpSum_apply, trigIdempotent_apply]
+
 /-- Continuity of `AddCircle.trigExpSum` on `AddCircle T`. -/
 @[fun_prop] theorem continuous_trigExpSum (S : Finset ℤ) (c : ℤ → ℂ) :
     Continuous (trigExpSum (T := T) S c) := by rw [trigExpSum_def]; fun_prop
@@ -182,9 +191,11 @@ private lemma fourier_apply_add (n : ℤ) (x y : AddCircle T) :
     fourier n (x + y) = fourier n x * fourier n y := by
   rw [← TauCeti.fourierAddChar_apply, AddChar.map_add_eq_mul,
     TauCeti.fourierAddChar_apply, TauCeti.fourierAddChar_apply]
+
 private lemma fourier_one_pow (n : ℕ) (x : AddCircle T) :
     (fourier 1 x) ^ n = fourier (n : ℤ) x := by
   induction n with | zero => simp | succ m ih => rw [pow_succ, ih, ← fourier_add]; norm_cast
+
 private lemma fourier_zsmul (m n : ℤ) (x : AddCircle T) :
     fourier m (n • x) = fourier (m * n) x := by rw [fourier_apply, fourier_apply, mul_smul]
 
@@ -196,6 +207,7 @@ variable {T : ℝ} [Fact (0 < T)]
 /-- Haar integrability of `AddCircle.trigExpSum` on `AddCircle T`. -/
 theorem integrable_trigExpSum (S : Finset ℤ) (c : ℤ → ℂ) :
     Integrable (trigExpSum (T := T) S c) haarAddCircle := int_c (continuous_trigExpSum S c)
+
 /-- $L^p$ membership of `AddCircle.trigExpSum` on `AddCircle T` for all $q \in [0, \infty]$. -/
 theorem memLp_trigExpSum (S : Finset ℤ) (c : ℤ → ℂ) (q : ℝ≥0∞) :
     MemLp (trigExpSum (T := T) S c) q haarAddCircle := memLp_c (continuous_trigExpSum S c) q
@@ -229,17 +241,20 @@ theorem eLpNorm_comp_add_right {f : AddCircle T → ℂ} (hf : AEStronglyMeasura
     (a : AddCircle T) (q : ℝ≥0∞) :
     eLpNorm (fun x ↦ f (x + a)) q haarAddCircle = eLpNorm f q haarAddCircle :=
   eLpNorm_comp_measurePreserving hf (measurePreserving_add_right haarAddCircle a)
+
 /-- Frequency modulation $x \mapsto e_m(x)\,f(x)$ preserves `eLpNorm` on `AddCircle T`. -/
 theorem eLpNorm_fourier_mul {f : AddCircle T → ℂ} (hf : AEStronglyMeasurable f haarAddCircle)
     (m : ℤ) (q : ℝ≥0∞) :
     eLpNorm (fun x ↦ fourier m x * f x) q haarAddCircle = eLpNorm f q haarAddCircle :=
   eLpNorm_congr_norm_ae (((fourier m).continuous.aestronglyMeasurable).mul hf) hf
     (Eventually.of_forall fun _ ↦ by rw [norm_mul, norm_e, one_mul])
+
 /-- Circle reflection $x \mapsto -x$ preserves `eLpNorm` on `AddCircle T`. -/
 theorem eLpNorm_comp_neg {f : AddCircle T → ℂ} (hf : AEStronglyMeasurable f haarAddCircle)
     (q : ℝ≥0∞) :
     eLpNorm (fun x ↦ f (-x)) q haarAddCircle = eLpNorm f q haarAddCircle :=
   eLpNorm_comp_measurePreserving hf (Measure.measurePreserving_neg haarAddCircle)
+
 /-- Nonzero integer dilation $x \mapsto m \cdot x$ preserves Haar integrals on `AddCircle T`. -/
 theorem integral_comp_zsmul {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {f : AddCircle T → E} (hf : AEStronglyMeasurable f haarAddCircle) {m : ℤ} (hm : m ≠ 0) :
@@ -247,6 +262,7 @@ theorem integral_comp_zsmul {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ 
   have hmp := Measure.measurePreserving_zsmul (μ := haarAddCircle (T := T)) hm
   have h := integral_map hmp.measurable.aemeasurable (hmp.map_eq.symm ▸ hf)
   rw [hmp.map_eq] at h; exact h.symm
+
 /-- Nonzero integer dilation $x \mapsto m \cdot x$ preserves `eLpNorm` on `AddCircle T`. -/
 theorem eLpNorm_comp_zsmul {f : AddCircle T → ℂ} (hf : AEStronglyMeasurable f haarAddCircle)
     {m : ℤ} (hm : m ≠ 0) (q : ℝ≥0∞) :
@@ -585,16 +601,20 @@ variable {T : ℝ}
 
 /-- Hardy–Littlewood's $\{0, 1, 3\}$ idempotent cubic majorant $1 + e_1 + e_3$. -/
 noncomputable def hlCubicMajorant (x : AddCircle T) : ℂ := trigIdempotent {0, 1, 3} x
+
 /-- Hardy–Littlewood's middle-signed cubic polynomial $1 - e_1 + e_3$. -/
 noncomputable def hlCubicSignedMid (x : AddCircle T) : ℂ :=
   trigExpSum {0, 1, 3} (fun n ↦ if n = 1 then -1 else 1) x
+
 /-- Hardy–Littlewood's top-signed cubic polynomial $1 + e_1 - e_3$. -/
 noncomputable def hlCubicSignedTop (x : AddCircle T) : ℂ :=
   trigExpSum {0, 1, 3} (fun n ↦ if n = 3 then -1 else 1) x
 
 lemma hlCubicMajorant_def : hlCubicMajorant (T := T) = trigIdempotent {0, 1, 3} := rfl
+
 lemma hlCubicSignedMid_def :
     hlCubicSignedMid (T := T) = trigExpSum {0, 1, 3} (fun n ↦ if n = 1 then -1 else 1) := rfl
+
 lemma hlCubicSignedTop_def :
     hlCubicSignedTop (T := T) = trigExpSum {0, 1, 3} (fun n ↦ if n = 3 then -1 else 1) := rfl
 
@@ -607,10 +627,12 @@ private lemma trigExpSum_013 (c : ℤ → ℂ) (x : AddCircle T) :
 @[simp, grind =] lemma hlCubicMajorant_apply (x : AddCircle T) :
     hlCubicMajorant x = 1 + fourier 1 x + fourier 3 x := by
   rw [hlCubicMajorant, ← trigExpSum_one_eq_trigIdempotent, trigExpSum_013]; ring
+
 @[simp, grind =] lemma hlCubicSignedMid_apply (x : AddCircle T) :
     hlCubicSignedMid x = 1 - fourier 1 x + fourier 3 x := by
   rw [hlCubicSignedMid, trigExpSum_013]
   simp only [show (0 : ℤ) ≠ 1 by decide, show (3 : ℤ) ≠ 1 by decide, ↓reduceIte]; ring
+
 @[simp, grind =] lemma hlCubicSignedTop_apply (x : AddCircle T) :
     hlCubicSignedTop x = 1 + fourier 1 x - fourier 3 x := by
   rw [hlCubicSignedTop, trigExpSum_013]
@@ -619,9 +641,11 @@ private lemma trigExpSum_013 (c : ℤ → ℂ) (x : AddCircle T) :
 /-- Continuity of `AddCircle.hlCubicMajorant`. -/
 @[fun_prop] theorem continuous_hlCubicMajorant : Continuous (hlCubicMajorant (T := T)) :=
   continuous_trigIdempotent {0, 1, 3}
+
 /-- Continuity of `AddCircle.hlCubicSignedMid`. -/
 @[fun_prop] theorem continuous_hlCubicSignedMid : Continuous (hlCubicSignedMid (T := T)) :=
   continuous_trigExpSum {0, 1, 3} _
+
 /-- Continuity of `AddCircle.hlCubicSignedTop`. -/
 @[fun_prop] theorem continuous_hlCubicSignedTop : Continuous (hlCubicSignedTop (T := T)) :=
   continuous_trigExpSum {0, 1, 3} _
@@ -822,42 +846,55 @@ variable {T : ℝ}
 /-- Mockenhaupt–Schlag four-term idempotent majorant $(1 + e_k)(1 + e_{k+1})$. -/
 noncomputable def msMajorant (k : ℕ) (x : AddCircle T) : ℂ :=
   (1 + fourier (k : ℤ) x) * (1 + fourier ((k + 1 : ℕ) : ℤ) x)
+
 /-- Mockenhaupt–Schlag $(+,-)$ signed variant $(1 + e_k)(1 - e_{k+1})$. -/
 noncomputable def msSignedPM (k : ℕ) (x : AddCircle T) : ℂ :=
   (1 + fourier (k : ℤ) x) * (1 - fourier ((k + 1 : ℕ) : ℤ) x)
+
 /-- Mockenhaupt–Schlag $(-,+)$ signed variant $(1 - e_k)(1 + e_{k+1})$. -/
 noncomputable def msSignedMP (k : ℕ) (x : AddCircle T) : ℂ :=
   (1 - fourier (k : ℤ) x) * (1 + fourier ((k + 1 : ℕ) : ℤ) x)
+
 /-- Mockenhaupt–Schlag $(-,-)$ signed variant $(1 - e_k)(1 - e_{k+1})$. -/
 noncomputable def msSignedMM (k : ℕ) (x : AddCircle T) : ℂ :=
   (1 - fourier (k : ℤ) x) * (1 - fourier ((k + 1 : ℕ) : ℤ) x)
 
 lemma msMajorant_def (k : ℕ) : msMajorant (T := T) k =
     fun x ↦ (1 + fourier (k : ℤ) x) * (1 + fourier ((k + 1 : ℕ) : ℤ) x) := rfl
+
 @[simp, grind =] lemma msMajorant_apply (k : ℕ) (x : AddCircle T) :
     msMajorant k x = (1 + fourier (k : ℤ) x) * (1 + fourier ((k + 1 : ℕ) : ℤ) x) := rfl
+
 lemma msSignedPM_def (k : ℕ) : msSignedPM (T := T) k =
     fun x ↦ (1 + fourier (k : ℤ) x) * (1 - fourier ((k + 1 : ℕ) : ℤ) x) := rfl
+
 @[simp, grind =] lemma msSignedPM_apply (k : ℕ) (x : AddCircle T) :
     msSignedPM k x = (1 + fourier (k : ℤ) x) * (1 - fourier ((k + 1 : ℕ) : ℤ) x) := rfl
+
 lemma msSignedMP_def (k : ℕ) : msSignedMP (T := T) k =
     fun x ↦ (1 - fourier (k : ℤ) x) * (1 + fourier ((k + 1 : ℕ) : ℤ) x) := rfl
+
 @[simp, grind =] lemma msSignedMP_apply (k : ℕ) (x : AddCircle T) :
     msSignedMP k x = (1 - fourier (k : ℤ) x) * (1 + fourier ((k + 1 : ℕ) : ℤ) x) := rfl
+
 lemma msSignedMM_def (k : ℕ) : msSignedMM (T := T) k =
     fun x ↦ (1 - fourier (k : ℤ) x) * (1 - fourier ((k + 1 : ℕ) : ℤ) x) := rfl
+
 @[simp, grind =] lemma msSignedMM_apply (k : ℕ) (x : AddCircle T) :
     msSignedMM k x = (1 - fourier (k : ℤ) x) * (1 - fourier ((k + 1 : ℕ) : ℤ) x) := rfl
 
 /-- Continuity of `AddCircle.msMajorant`. -/
 @[fun_prop] theorem continuous_msMajorant (k : ℕ) : Continuous (msMajorant (T := T) k) := by
   rw [msMajorant_def]; fun_prop
+
 /-- Continuity of `AddCircle.msSignedPM`. -/
 @[fun_prop] theorem continuous_msSignedPM (k : ℕ) : Continuous (msSignedPM (T := T) k) := by
   rw [msSignedPM_def]; fun_prop
+
 /-- Continuity of `AddCircle.msSignedMP`. -/
 @[fun_prop] theorem continuous_msSignedMP (k : ℕ) : Continuous (msSignedMP (T := T) k) := by
   rw [msSignedMP_def]; fun_prop
+
 /-- Continuity of `AddCircle.msSignedMM`. -/
 @[fun_prop] theorem continuous_msSignedMM (k : ℕ) : Continuous (msSignedMM (T := T) k) := by
   rw [msSignedMM_def]; fun_prop
@@ -891,11 +928,13 @@ theorem isFourierMajorant_msSignedPM {k : ℕ} (hk : 1 ≤ k) :
     IsFourierMajorant (msSignedPM (T := T) k) (msMajorant (T := T) k) := by
   simpa only [msSignedPM_def, one_mul, neg_one_mul, ← sub_eq_add_neg] using
     isFourierMajorant_ms_product (T := T) hk 1 (-1) (by simp) (by simp)
+
 /-- For every $k \ge 1$, `msSignedMP k` is majorized by `msMajorant k`. -/
 theorem isFourierMajorant_msSignedMP {k : ℕ} (hk : 1 ≤ k) :
     IsFourierMajorant (msSignedMP (T := T) k) (msMajorant (T := T) k) := by
   simpa only [msSignedMP_def, one_mul, neg_one_mul, ← sub_eq_add_neg] using
     isFourierMajorant_ms_product (T := T) hk (-1) 1 (by simp) (by simp)
+
 /-- For every $k \ge 1$, `msSignedMM k` is majorized by `msMajorant k`. -/
 theorem isFourierMajorant_msSignedMM {k : ℕ} (hk : 1 ≤ k) :
     IsFourierMajorant (msSignedMM (T := T) k) (msMajorant (T := T) k) := by
@@ -917,11 +956,13 @@ theorem eLpNorm_msMajorant_eq_msSignedPM_of_even {k : ℕ} (hev : Even k) (q : �
       eLpNorm (msSignedPM (T := T) k) q haarAddCircle := by
   simpa only [msMajorant_def, msSignedPM_def, hev.neg_one_pow, hev.add_one.neg_one_pow,
     one_mul, neg_one_mul, ← sub_eq_add_neg] using eLpNorm_ms_shift_half (T := T) (k := k) 1 1 q
+
 private lemma eLpNorm_msSignedPM_eq_msSignedMM_of_odd {k : ℕ} (hodd : Odd k) (q : ℝ≥0∞) :
     eLpNorm (msSignedPM (T := T) k) q haarAddCircle =
       eLpNorm (msSignedMM (T := T) k) q haarAddCircle := by
   simpa only [msSignedPM_def, msSignedMM_def, hodd.neg_one_pow, hodd.add_one.neg_one_pow,
     one_mul, neg_one_mul, ← sub_eq_add_neg] using eLpNorm_ms_shift_half (T := T) (k := k) 1 (-1) q
+
 private lemma eLpNorm_msSignedMP_eq_msSignedMM_of_even {k : ℕ} (hev : Even k) (q : ℝ≥0∞) :
     eLpNorm (msSignedMP (T := T) k) q haarAddCircle =
       eLpNorm (msSignedMM (T := T) k) q haarAddCircle := by

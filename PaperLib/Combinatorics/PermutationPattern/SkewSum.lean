@@ -339,6 +339,7 @@ instance instDecidableIsSumReducible (π : PatternPerm) : Decidable π.IsSumRedu
 @[expose] def IsSumIrreducible (π : PatternPerm) : Prop := ¬ π.IsSumReducible
 
 theorem isSumIrreducible_def (π : PatternPerm) : π.IsSumIrreducible ↔ ¬ π.IsSumReducible := Iff.rfl
+
 @[grind =] theorem isSumIrreducible_iff (π : PatternPerm) :
     π.IsSumIrreducible ↔ ¬ π.IsSumReducible := Iff.rfl
 
@@ -371,6 +372,7 @@ instance instDecidableIsSkewReducible (π : PatternPerm) : Decidable π.IsSkewRe
 
 theorem isSkewIrreducible_def (π : PatternPerm) :
     π.IsSkewIrreducible ↔ ¬ π.IsSkewReducible := Iff.rfl
+
 @[grind =] theorem isSkewIrreducible_iff (π : PatternPerm) :
     π.IsSkewIrreducible ↔ ¬ π.IsSkewReducible := Iff.rfl
 
@@ -379,8 +381,11 @@ instance instDecidableIsSkewIrreducible (π : PatternPerm) : Decidable π.IsSkew
   inferInstanceAs (Decidable (¬ π.IsSkewReducible))
 
 @[simp] theorem not_isSumReducible_perm1 : ¬ perm1.IsSumReducible := by decide
+
 @[simp] theorem isSumIrreducible_perm1 : perm1.IsSumIrreducible := by decide
+
 @[simp] theorem not_isSkewReducible_perm1 : ¬ perm1.IsSkewReducible := by decide
+
 @[simp] theorem isSkewIrreducible_perm1 : perm1.IsSkewIrreducible := by decide
 
 /-- Skew-reducibility of `π` is equivalent to sum-reducibility of `π.complement`. -/
@@ -747,10 +752,13 @@ is sum-reducible (guarded to be `False` at `n = 0`). -/
 
 theorem isSumReducible_def {n : ℕ} (σ : Perm (Fin n)) :
     σ.IsSumReducible ↔ ∃ hn : 0 < n, (PatternPerm.ofPerm hn σ).IsSumReducible := Iff.rfl
+
 theorem isSumIrreducible_def {n : ℕ} (σ : Perm (Fin n)) :
     σ.IsSumIrreducible ↔ ∃ hn : 0 < n, (PatternPerm.ofPerm hn σ).IsSumIrreducible := Iff.rfl
+
 @[grind =] theorem isSumReducible_iff {n : ℕ} (σ : Perm (Fin n)) :
     σ.IsSumReducible ↔ ∃ hn : 0 < n, (PatternPerm.ofPerm hn σ).IsSumReducible := Iff.rfl
+
 @[grind =] theorem isSumIrreducible_iff {n : ℕ} (σ : Perm (Fin n)) :
     σ.IsSumIrreducible ↔ ∃ hn : 0 < n, (PatternPerm.ofPerm hn σ).IsSumIrreducible := Iff.rfl
 
@@ -768,6 +776,7 @@ instance instDecidableIsSumIrreducible {n : ℕ} (σ : Perm (Fin n)) : Decidable
 
 @[simp] theorem not_isSumReducible_zero (σ : Perm (Fin 0)) : ¬ σ.IsSumReducible :=
   fun ⟨h, _⟩ ↦ Nat.lt_irrefl 0 h
+
 @[simp] theorem not_isSumIrreducible_zero (σ : Perm (Fin 0)) : ¬ σ.IsSumIrreducible :=
   fun ⟨h, _⟩ ↦ Nat.lt_irrefl 0 h
 

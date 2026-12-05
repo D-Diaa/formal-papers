@@ -540,18 +540,31 @@ private lemma chkPair_sound :
           (chkPair_sound fuel (s + 2 - half) (lo + half) mid endAcc h)
 
 private lemma pairChunk0 : chkPair 12 1500 1 (0, 0) = some (239, 132) := by decide
+
 private lemma pairChunk1 : chkPair 12 1500 1501 (239, 132) = some (430, 239) := by decide
+
 private lemma pairChunk2 : chkPair 12 1500 3001 (430, 239) = some (610, 334) := by decide
+
 private lemma pairChunk3 : chkPair 12 1500 4501 (610, 334) = some (783, 430) := by decide
+
 private lemma pairChunk4 : chkPair 12 1500 6001 (783, 430) = some (950, 522) := by decide
+
 private lemma pairChunk5 : chkPair 12 1500 7501 (950, 522) = some (1117, 610) := by decide
+
 private lemma pairChunk6 : chkPair 12 1500 9001 (1117, 610) = some (1284, 697) := by decide
+
 private lemma pairChunk7 : chkPair 12 1500 10501 (1284, 697) = some (1438, 783) := by decide
+
 private lemma pairChunk8 : chkPair 12 1500 12001 (1438, 783) = some (1600, 869) := by decide
+
 private lemma pairChunk9 : chkPair 12 1500 13501 (1600, 869) = some (1754, 950) := by decide
+
 private lemma pairChunk10 : chkPair 12 1500 15001 (1754, 950) = some (1912, 1035) := by decide
+
 private lemma pairChunk11 : chkPair 12 1500 16501 (1912, 1035) = some (2064, 1117) := by decide
+
 private lemma pairChunk12 : chkPair 12 1500 18001 (2064, 1117) = some (2212, 1203) := by decide
+
 private lemma pairChunk13 : chkPair 12 1140 19501 (2212, 1203) = some (2326, 1265) := by decide
 
 private lemma pairSpec_all : PairSpec 20640 1 (0, 0) (2326, 1265) := by
@@ -980,20 +993,35 @@ private lemma chkBlk120_sound :
           (chkBlk120_sound fuel (s + 2 - half) (lo + half) mid endAcc h)
 
 private lemma blk120Chunk0 : chkBlk120 9 200 1 30 = some 2685 := by decide
+
 private lemma blk120Chunk1 : chkBlk120 9 200 201 2685 = some 4955 := by decide
+
 private lemma blk120Chunk2 : chkBlk120 9 200 401 4955 = some 7140 := by decide
+
 private lemma blk120Chunk3 : chkBlk120 9 200 601 7140 = some 9260 := by decide
+
 private lemma blk120Chunk4 : chkBlk120 9 200 801 9260 = some 11312 := by decide
+
 private lemma blk120Chunk5 : chkBlk120 9 200 1001 11312 = some 13367 := by decide
+
 private lemma blk120Chunk6 : chkBlk120 9 200 1201 13367 = some 15434 := by decide
+
 private lemma blk120Chunk7 : chkBlk120 9 200 1401 15434 = some 17538 := by decide
+
 private lemma blk120Chunk8 : chkBlk120 9 200 1601 17538 = some 19640 := by decide
+
 private lemma blk120Chunk9 : chkBlk120 9 200 1801 19640 = some 21755 := by decide
+
 private lemma blk120Chunk10 : chkBlk120 9 200 2001 21755 = some 23891 := by decide
+
 private lemma blk120Chunk11 : chkBlk120 9 200 2201 23891 = some 26031 := by decide
+
 private lemma blk120Chunk12 : chkBlk120 9 200 2401 26031 = some 28169 := by decide
+
 private lemma blk120Chunk13 : chkBlk120 9 200 2601 28169 = some 30359 := by decide
+
 private lemma blk120Chunk14 : chkBlk120 9 200 2801 30359 = some 32523 := by decide
+
 private lemma blk120Chunk15 : chkBlk120 9 124 3001 32523 = some 33851 := by decide
 
 private lemma blk120Spec_all : Blk120Spec 3124 1 30 33851 := by

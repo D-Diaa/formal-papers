@@ -664,7 +664,9 @@ theorem bochererInt_archFactor_ne_zero {m : ℕ} (hm : 1 ≤ m) :
 /-- **Combined Archimedean + Standard $L$-Value Non-Vanishing**:
 for every `m ≥ 1` (in particular every regular weight `k = 2m + 2 ≥ 6`, `m ≥ 2`), every tempered
 Satake family `β`, and every unit-norm twist `ψ`, both `c_k * L_std(2m, β, ψ)` and the
-zeta-normalized ratio `c_k * L_std(2m, β, ψ) / (ζ(k) * ζ(2k - 2))` are strictly nonzero in `ℂ`. -/
+Euler-product-normalized ratio
+`c_k * L_std(2m, β, ψ) / (stdEulerZetaProduct k * stdEulerZetaProduct (2k - 2))`
+are strictly nonzero in `ℂ`. -/
 theorem bochererInt_doubling_const_ne_zero {β : Nat.Primes → Fin 4 → ℂ}
     (hβ : ∀ q : Nat.Primes, IsUnitSymplecticSatake (β q))
     {ψ : Nat.Primes → ℂ} (hψ : ∀ q : Nat.Primes, ‖ψ q‖ = 1)
@@ -719,8 +721,8 @@ theorem bochererInt_doubling_projection_ne_zero {Ω : Type*}
   exact ⟨fun h0 ↦ hPW₀ (congrFun h0 W₀), W₀, hPW₀, norm_pos_iff.mpr hPW₀⟩
 
 /-- **Zeta-Normalized Regular-Weight Doubling Projection Non-Vanishing Theorem**:
-same conclusion when the Böcherer--Garrett pullback identity includes the normalizing zeta
-denominator `ζ(k) * ζ(2k - 2)` (`k = 2m + 2 ≥ 6`). -/
+same conclusion when the Böcherer--Garrett pullback identity includes the normalizing Euler-product
+denominator `stdEulerZetaProduct k * stdEulerZetaProduct (2k - 2)` (`k = 2m + 2 ≥ 6`). -/
 theorem bochererInt_doubling_projection_zetaNorm_ne_zero {Ω : Type*}
     {β : Nat.Primes → Fin 4 → ℂ} (hβ : ∀ q : Nat.Primes, IsUnitSymplecticSatake (β q))
     {ψ : Nat.Primes → ℂ} (hψ : ∀ q : Nat.Primes, ‖ψ q‖ = 1)

@@ -87,9 +87,11 @@ private lemma rootMultiplicity_C_mul {c : ℝ} (hc : c ≠ 0) (p : Polynomial �
 `x : ι → ℝ`. -/
 noncomputable def rayPoly {ι : Type*} (p : MvPolynomial ι ℝ) (x : ι → ℝ) : Polynomial ℝ :=
   MvPolynomial.aeval (fun i ↦ Polynomial.C (x i) * Polynomial.X) p
+
 /-- Unfolded formula for `rayPoly`. -/
 theorem rayPoly_def {ι : Type*} (p : MvPolynomial ι ℝ) (x : ι → ℝ) :
     rayPoly p x = MvPolynomial.aeval (fun i ↦ Polynomial.C (x i) * Polynomial.X) p := by rfl
+
 /-- Pointwise real evaluation of `rayPoly p x` at `s` equals `eval (s • x) p`. -/
 @[simp, grind =] theorem eval_rayPoly {ι : Type*} (p : MvPolynomial ι ℝ) (x : ι → ℝ) (s : ℝ) :
     Polynomial.eval s (rayPoly p x) = eval (s • x) p := by
@@ -100,6 +102,7 @@ theorem rayPoly_def {ι : Type*} (p : MvPolynomial ι ℝ) (x : ι → ℝ) :
     simp only [rayPoly, map_mul, aeval_X, Polynomial.eval_mul, Polynomial.eval_C,
       Polynomial.eval_X, eval_X, Pi.smul_apply, smul_eq_mul] at hp ⊢
     rw [hp]; ring
+
 /-- Complex evaluation of `rayPoly p x` at `z : ℂ`. -/
 @[simp] theorem aeval_complex_rayPoly {ι : Type*} (p : MvPolynomial ι ℝ) (x : ι → ℝ) (z : ℂ) :
     Polynomial.aeval z (rayPoly p x) = MvPolynomial.aeval (fun i ↦ (x i : ℂ) * z) p := by
@@ -109,31 +112,38 @@ theorem rayPoly_def {ι : Type*} (p : MvPolynomial ι ℝ) (x : ι → ℝ) :
   | mul_X p i hp =>
     simp only [rayPoly, map_mul, aeval_X, Polynomial.aeval_C, Polynomial.aeval_X] at hp ⊢
     rw [hp]; rfl
+
 /-- Along the zero direction, `rayPoly p 0` is the constant polynomial `C (eval 0 p)`. -/
 @[simp, grind =] theorem rayPoly_zero_right {ι : Type*} (p : MvPolynomial ι ℝ) :
     rayPoly p 0 = Polynomial.C (eval 0 p) :=
   Polynomial.funext fun s ↦ by simp
+
 /-- `rayPoly` preserves multiplication of multivariate polynomials. -/
 @[simp, grind =] theorem rayPoly_mul {ι : Type*} (p q : MvPolynomial ι ℝ) (x : ι → ℝ) :
     rayPoly (p * q) x = rayPoly p x * rayPoly q x := by simp [rayPoly]
+
 /-- On a constant multivariate polynomial `C c`, `rayPoly (C c) x` is `Polynomial.C c`. -/
 @[simp, grind =] theorem rayPoly_C {ι : Type*} (c : ℝ) (x : ι → ℝ) :
     rayPoly (C c) x = Polynomial.C c := by simp [rayPoly]
+
 /-- `rayPoly` commutes with constant scalar multiplication `C c * p`. -/
 theorem rayPoly_C_mul {ι : Type*} (c : ℝ) (p : MvPolynomial ι ℝ) (x : ι → ℝ) :
     rayPoly (C c * p) x = Polynomial.C c * rayPoly p x := by simp
+
 /-- Scaling the ray direction `c • x` composes `rayPoly p x` with `C c * X`. -/
 theorem rayPoly_smul_right {ι : Type*} (p : MvPolynomial ι ℝ) (c : ℝ) (x : ι → ℝ) :
     rayPoly p (c • x) = (rayPoly p x).comp (Polynomial.C c * Polynomial.X) :=
   Polynomial.funext fun s ↦ by
     rw [Polynomial.eval_comp, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X,
       eval_rayPoly, eval_rayPoly, smul_smul, mul_comm c s]
+
 private lemma eval_aeval_C_mul_X {ι : Type*} (c : ℝ) (p : MvPolynomial ι ℝ) (x : ι → ℝ) :
     eval x (MvPolynomial.aeval (fun i : ι ↦ C c * X i) p) = eval (c • x) p := by
   induction p using MvPolynomial.induction_on with
   | C a => simp
   | add p q hp hq => simp only [map_add, hp, hq]
   | mul_X p i hp => simp only [map_mul, aeval_X, eval_C, eval_X, Pi.smul_apply, smul_eq_mul, hp]
+
 private lemma rayPoly_aeval_C_mul_X {ι : Type*} (c : ℝ) (p : MvPolynomial ι ℝ) (x : ι → ℝ) :
     rayPoly (MvPolynomial.aeval (fun i : ι ↦ C c * X i) p) x = rayPoly p (c • x) :=
   Polynomial.funext fun s ↦ by
@@ -143,34 +153,42 @@ private lemma rayPoly_aeval_C_mul_X {ι : Type*} (c : ℝ) (p : MvPolynomial ι 
 and `rayPoly p x` splits over `ℝ` for every `x : ι → ℝ`. -/
 def IsRealZero {ι : Type*} (p : MvPolynomial ι ℝ) : Prop :=
   0 < eval 0 p ∧ ∀ x : ι → ℝ, (rayPoly p x).Splits
+
 /-- Unfolded formula for `IsRealZero`. -/
 theorem isRealZero_def {ι : Type*} (p : MvPolynomial ι ℝ) :
     p.IsRealZero = (0 < eval 0 p ∧ ∀ x : ι → ℝ, (rayPoly p x).Splits) := by rfl
+
 /-- Characterization of `IsRealZero`. -/
 @[simp, grind =] theorem isRealZero_iff {ι : Type*} {p : MvPolynomial ι ℝ} :
     p.IsRealZero ↔ 0 < eval 0 p ∧ ∀ x : ι → ℝ, (rayPoly p x).Splits := by rfl
+
 /-- Every real-zero polynomial is strictly positive at the origin. -/
 theorem IsRealZero.eval_zero_pos {ι : Type*} {p : MvPolynomial ι ℝ} (hp : p.IsRealZero) :
     0 < eval 0 p := hp.1
+
 /-- Every ray restriction of a real-zero polynomial splits over `ℝ`. -/
 theorem IsRealZero.rayPoly_splits {ι : Type*} {p : MvPolynomial ι ℝ} (hp : p.IsRealZero)
     (x : ι → ℝ) : (rayPoly p x).Splits := hp.2 x
+
 /-- Every ray restriction of a real-zero polynomial is nonzero. -/
 theorem IsRealZero.rayPoly_ne_zero {ι : Type*} {p : MvPolynomial ι ℝ} (hp : p.IsRealZero)
     (x : ι → ℝ) : rayPoly p x ≠ 0 := fun h0 ↦ by
   have hev := congrArg (Polynomial.eval 0) h0
   simp only [eval_rayPoly, zero_smul, Polynomial.eval_zero] at hev
   exact hp.eval_zero_pos.ne' hev
+
 /-- The product of two real-zero polynomials is a real-zero polynomial. -/
 theorem IsRealZero.mul {ι : Type*} {p q : MvPolynomial ι ℝ} (hp : p.IsRealZero)
     (hq : q.IsRealZero) : (p * q).IsRealZero :=
   ⟨by rw [map_mul]; exact mul_pos hp.1 hq.1,
     fun x ↦ by rw [rayPoly_mul]; exact (hp.2 x).mul (hq.2 x)⟩
+
 /-- Multiplying a real-zero polynomial by a positive constant preserves `IsRealZero`. -/
 theorem IsRealZero.C_mul {ι : Type*} {p : MvPolynomial ι ℝ} {c : ℝ} (hc : 0 < c)
     (hp : p.IsRealZero) : (C c * p).IsRealZero :=
   ⟨by rw [map_mul, eval_C]; exact mul_pos hc hp.1,
     fun x ↦ by rw [rayPoly_C_mul]; exact (Polynomial.Splits.C c).mul (hp.2 x)⟩
+
 /-- Scaling variables `X i ↦ c * X i` for any `c : ℝ` preserves `IsRealZero`. -/
 theorem IsRealZero.scale {ι : Type*} {p : MvPolynomial ι ℝ} (hp : p.IsRealZero) (c : ℝ) :
     (MvPolynomial.aeval (fun i : ι ↦ C c * X i) p).IsRealZero :=
@@ -181,22 +199,27 @@ theorem IsRealZero.scale {ι : Type*} {p : MvPolynomial ι ℝ} (hp : p.IsRealZe
 in `rayPoly p x` is at most `1`. -/
 def IsSmoothRealZero {ι : Type*} (p : MvPolynomial ι ℝ) : Prop :=
   p.IsRealZero ∧ ∀ x : ι → ℝ, x ≠ 0 → ∀ r : ℝ, (rayPoly p x).rootMultiplicity r ≤ 1
+
 /-- Unfolded formula for `IsSmoothRealZero`. -/
 theorem isSmoothRealZero_def {ι : Type*} (p : MvPolynomial ι ℝ) :
     p.IsSmoothRealZero = (p.IsRealZero ∧
       ∀ x : ι → ℝ, x ≠ 0 → ∀ r : ℝ, (rayPoly p x).rootMultiplicity r ≤ 1) := by rfl
+
 /-- Characterization of `IsSmoothRealZero`. -/
 @[simp, grind =] theorem isSmoothRealZero_iff {ι : Type*} {p : MvPolynomial ι ℝ} :
     p.IsSmoothRealZero ↔ p.IsRealZero ∧
       ∀ x : ι → ℝ, x ≠ 0 → ∀ r : ℝ, (rayPoly p x).rootMultiplicity r ≤ 1 := by rfl
+
 /-- Every smooth real-zero polynomial is a real-zero polynomial. -/
 theorem IsSmoothRealZero.isRealZero {ι : Type*} {p : MvPolynomial ι ℝ} (hp : p.IsSmoothRealZero) :
     p.IsRealZero := hp.1
+
 /-- Multiplying a smooth real-zero polynomial by `c > 0` preserves `IsSmoothRealZero`. -/
 theorem IsSmoothRealZero.C_mul {ι : Type*} {p : MvPolynomial ι ℝ} {c : ℝ} (hc : 0 < c)
     (hp : p.IsSmoothRealZero) : (C c * p).IsSmoothRealZero :=
   ⟨hp.1.C_mul hc, fun x hx r ↦ by
     rw [rayPoly_C_mul, rootMultiplicity_C_mul hc.ne']; exact hp.2 x hx r⟩
+
 /-- Nonzero variable scaling `X i ↦ c * X i` (`c ≠ 0`) preserves `IsSmoothRealZero`. -/
 theorem IsSmoothRealZero.scale {ι : Type*} {p : MvPolynomial ι ℝ} (hp : p.IsSmoothRealZero)
     {c : ℝ} (hc : c ≠ 0) : (MvPolynomial.aeval (fun i : ι ↦ C c * X i) p).IsSmoothRealZero :=
@@ -232,6 +255,7 @@ theorem eval_derivative_rayPoly {ι : Type*} [Fintype ι] (p : MvPolynomial ι �
       · rw [pderiv_X_self, map_one, mul_one, mul_comm]
       · rw [pderiv_X_of_ne hij.symm, map_zero, mul_zero, mul_zero]
     rw [hsum1, hsum2]
+
 /-- Euclidean gradient formula for `z ↦ eval z.ofLp p` on `EuclideanSpace ℝ ι`. -/
 theorem hasGradientAt_eval_ofLp {ι : Type*} [Fintype ι] (p : MvPolynomial ι ℝ)
     (y : EuclideanSpace ℝ ι) :
@@ -274,12 +298,14 @@ theorem hasGradientAt_eval_ofLp {ι : Type*} [Fintype ι] (p : MvPolynomial ι �
       · rw [pderiv_X_self, map_one, mul_one, mul_comm]
       · rw [pderiv_X_of_ne hij.symm, map_zero, mul_zero, mul_zero]
     rw [h1, h2]; ring
+
 /-- Coordinate `i` of `gradient (fun z ↦ eval z.ofLp p) y` equals `eval y.ofLp (pderiv i p)`. -/
 theorem gradient_eval_ofLp_apply {ι : Type*} [Fintype ι] (p : MvPolynomial ι ℝ)
     (y : EuclideanSpace ℝ ι) (i : ι) :
     (gradient (fun z : EuclideanSpace ℝ ι ↦ eval z.ofLp p) y).ofLp i =
       eval y.ofLp (pderiv i p) := by
   rw [(hasGradientAt_eval_ofLp p y).gradient, WithLp.ofLp_toLp]
+
 /-- At every real zero `eval x p = 0` of a smooth real-zero polynomial `p`, at least one partial
 derivative `pderiv i p` is nonzero at `x`. -/
 theorem IsSmoothRealZero.exists_pderiv_ne_zero {ι : Type*} [Finite ι] {p : MvPolynomial ι ℝ}
@@ -306,6 +332,7 @@ theorem IsSmoothRealZero.exists_pderiv_ne_zero {ι : Type*} [Finite ι] {p : MvP
   rw [eval_derivative_rayPoly, one_smul] at hder_eval_ne
   rcases Finset.exists_ne_zero_of_sum_ne_zero hder_eval_ne with ⟨i, _, hi⟩
   exact ⟨i, right_ne_zero_of_mul hi⟩
+
 /-- For a smooth real-zero polynomial `p`, the Euclidean gradient of `z ↦ eval z.ofLp p` is
 nonzero at every zero `eval y.ofLp p = 0`. -/
 theorem IsSmoothRealZero.gradient_ne_zero_of_eval_eq_zero {ι : Type*} [Fintype ι]
@@ -319,34 +346,42 @@ theorem IsSmoothRealZero.gradient_ne_zero_of_eval_eq_zero {ι : Type*} [Fintype 
 /-- Closed rigidly convex set `{x | ∀ s ∈ [0, 1), (rayPoly p x).eval s ≠ 0}` of `p`. -/
 def rigidlyConvexSet {ι : Type*} (p : MvPolynomial ι ℝ) : Set (ι → ℝ) :=
   {x | ∀ s ∈ Set.Ico (0 : ℝ) 1, Polynomial.eval s (rayPoly p x) ≠ 0}
+
 /-- Unfolded formula for `rigidlyConvexSet`. -/
 theorem rigidlyConvexSet_def {ι : Type*} (p : MvPolynomial ι ℝ) :
     rigidlyConvexSet p = {x | ∀ s ∈ Set.Ico (0 : ℝ) 1, Polynomial.eval s (rayPoly p x) ≠ 0} := by
   rfl
+
 /-- Membership in `rigidlyConvexSet p`. -/
 @[simp, grind =] theorem mem_rigidlyConvexSet_iff {ι : Type*} {p : MvPolynomial ι ℝ} {x : ι → ℝ} :
     x ∈ rigidlyConvexSet p ↔
       ∀ s ∈ Set.Ico (0 : ℝ) 1, Polynomial.eval s (rayPoly p x) ≠ 0 := by rfl
+
 /-- Open rigidly convex set `{x | ∀ s ∈ [0, 1], (rayPoly p x).eval s ≠ 0}` of `p`. -/
 def openRigidlyConvexSet {ι : Type*} (p : MvPolynomial ι ℝ) : Set (ι → ℝ) :=
   {x | ∀ s ∈ Set.Icc (0 : ℝ) 1, Polynomial.eval s (rayPoly p x) ≠ 0}
+
 /-- Unfolded formula for `openRigidlyConvexSet`. -/
 theorem openRigidlyConvexSet_def {ι : Type*} (p : MvPolynomial ι ℝ) :
     openRigidlyConvexSet p =
       {x | ∀ s ∈ Set.Icc (0 : ℝ) 1, Polynomial.eval s (rayPoly p x) ≠ 0} := by rfl
+
 /-- Membership in `openRigidlyConvexSet p`. -/
 @[simp, grind =] theorem mem_openRigidlyConvexSet_iff {ι : Type*} {p : MvPolynomial ι ℝ}
     {x : ι → ℝ} :
     x ∈ openRigidlyConvexSet p ↔
       ∀ s ∈ Set.Icc (0 : ℝ) 1, Polynomial.eval s (rayPoly p x) ≠ 0 := by rfl
+
 /-- `openRigidlyConvexSet p` is contained in `rigidlyConvexSet p`. -/
 theorem openRigidlyConvexSet_subset_rigidlyConvexSet {ι : Type*} (p : MvPolynomial ι ℝ) :
     openRigidlyConvexSet p ⊆ rigidlyConvexSet p :=
   fun _ hx s hs ↦ hx s (Set.Ico_subset_Icc_self hs)
+
 /-- Nonzero constant scaling `C c * p` (`c ≠ 0`) leaves `rigidlyConvexSet` unchanged. -/
 theorem rigidlyConvexSet_C_mul {ι : Type*} (p : MvPolynomial ι ℝ) {c : ℝ} (hc : c ≠ 0) :
     rigidlyConvexSet (C c * p) = rigidlyConvexSet p := by
   ext x; simp [hc]
+
 /-- The rigidly convex set of a product `p * q` is the intersection of the rigidly convex sets. -/
 theorem rigidlyConvexSet_mul {ι : Type*} (p q : MvPolynomial ι ℝ) :
     rigidlyConvexSet (p * q) = rigidlyConvexSet p ∩ rigidlyConvexSet q := by
@@ -354,6 +389,7 @@ theorem rigidlyConvexSet_mul {ι : Type*} (p q : MvPolynomial ι ℝ) :
     mul_ne_zero_iff]
   exact ⟨fun h ↦ ⟨fun s hs ↦ (h s hs).1, fun s hs ↦ (h s hs).2⟩,
     fun ⟨hp, hq⟩ s hs ↦ ⟨hp s hs, hq s hs⟩⟩
+
 /-- Variable scaling `X i ↦ c * X i` pulls back `rigidlyConvexSet p` along `x ↦ c • x`. -/
 theorem rigidlyConvexSet_scale {ι : Type*} (p : MvPolynomial ι ℝ) (c : ℝ) :
     rigidlyConvexSet (MvPolynomial.aeval (fun i : ι ↦ C c * X i) p) =
@@ -369,14 +405,17 @@ noncomputable def homogenize {ι : Type*} (d : ℕ) (p : MvPolynomial ι ℝ) :
     MvPolynomial (Option ι) ℝ :=
   ∑ m ∈ p.support,
     X none ^ (d - ∑ i ∈ m.support, m i) * rename some (monomial m (p.coeff m))
+
 /-- Unfolded formula for `homogenize`. -/
 theorem homogenize_def {ι : Type*} (d : ℕ) (p : MvPolynomial ι ℝ) :
     homogenize d p = ∑ m ∈ p.support,
       X none ^ (d - ∑ i ∈ m.support, m i) * rename some (monomial m (p.coeff m)) := by rfl
+
 private lemma deg_support_le_totalDegree {ι : Type*} {p : MvPolynomial ι ℝ} {m : ι →₀ ℕ}
     (hm : m ∈ p.support) : (∑ i ∈ m.support, m i) ≤ p.totalDegree := by
   rw [totalDegree]
   exact Finset.le_sup (f := fun s : ι →₀ ℕ ↦ s.sum fun _ e ↦ e) hm
+
 /-- If `p.totalDegree ≤ d`, then `homogenize d p` is homogeneous of degree `d`. -/
 theorem isHomogeneous_homogenize {ι : Type*} {d : ℕ} {p : MvPolynomial ι ℝ}
     (hd : p.totalDegree ≤ d) : (homogenize d p).IsHomogeneous d := by
@@ -393,6 +432,7 @@ theorem isHomogeneous_homogenize {ι : Type*} {d : ℕ} {p : MvPolynomial ι ℝ
     change (Finsupp.mapDomain some m).sum (fun _ e ↦ e) = ∑ i ∈ m.support, m i
     exact Finsupp.sum_mapDomain_index (fun _ ↦ rfl) (fun _ _ _ ↦ rfl)
   simpa [Nat.sub_add_cancel hm_le] using h1.mul h2
+
 private lemma aeval_homogenize_of_ne_zero {K ι : Type*} [Field K] [Algebra ℝ K]
     {d : ℕ} {p : MvPolynomial ι ℝ} (hd : p.totalDegree ≤ d) {z₀ : K} (hz₀ : z₀ ≠ 0) (z : ι → K) :
     MvPolynomial.aeval (fun o : Option ι ↦ Option.elim o z₀ z) (homogenize d p) =
@@ -411,12 +451,14 @@ private lemma aeval_homogenize_of_ne_zero {K ι : Type*} [Field K] [Algebra ℝ 
       rw [← pow_add, Nat.sub_add_cancel hm_le]
     rw [h1, mul_assoc, ← mul_pow, mul_inv_cancel₀ hz₀, one_pow, mul_one]
   rw [hprod, hpow]; ring
+
 /-- For `p.totalDegree ≤ d` and `x₀ ≠ 0`, evaluating `homogenize d p` at `Option.elim · x₀ x`
 gives `x₀ ^ d * eval (x₀⁻¹ • x) p`. -/
 theorem eval_homogenize_of_ne_zero {ι : Type*} {d : ℕ} {p : MvPolynomial ι ℝ}
     (hd : p.totalDegree ≤ d) {x₀ : ℝ} (hx₀ : x₀ ≠ 0) (x : ι → ℝ) :
     eval (fun o ↦ Option.elim o x₀ x) (homogenize d p) = x₀ ^ d * eval (x₀⁻¹ • x) p := by
   rw [← aeval_eq_eval, aeval_homogenize_of_ne_zero hd hx₀ x, aeval_eq_eval]; rfl
+
 /-- Dehomogenizing `homogenize d p` at `x₀ = 1` recovers `eval x p`. -/
 @[simp] theorem eval_homogenize_one {ι : Type*} (d : ℕ) (p : MvPolynomial ι ℝ)
     (x : ι → ℝ) : eval (fun o ↦ Option.elim o 1 x) (homogenize d p) = eval x p := by
@@ -426,6 +468,7 @@ theorem eval_homogenize_of_ne_zero {ι : Type*} {d : ℕ} {p : MvPolynomial ι �
   rw [map_mul, map_pow, eval_X, Option.elim_none, one_pow, one_mul, ← aeval_eq_eval, aeval_rename,
     Function.comp_def, aeval_eq_eval]
   rfl
+
 /-- Evaluating `homogenize d p` at `e₀ = Option.elim · 1 0` recovers `eval 0 p`. -/
 theorem eval_homogenize_one_zero {ι : Type*} (d : ℕ) (p : MvPolynomial ι ℝ) :
     eval (fun o ↦ Option.elim o 1 (0 : ι → ℝ)) (homogenize d p) = eval 0 p :=
@@ -442,6 +485,7 @@ private lemma aeval_ne_zero_of_splits_im_pos {f : Polynomial ℝ} (hf0 : f ≠ 0
     refine mul_ne_zero (fun h0 ↦ ?_) ih
     simp only [map_sub, Polynomial.aeval_X, Polynomial.aeval_C] at h0
     have him := congrArg Complex.im h0; simp at him; linarith
+
 private lemma im_neg_inv_pos {u : ℂ} (hu : 0 < u.im) : 0 < (-u⁻¹).im := by
   have hu0 : u ≠ 0 := fun h0 ↦ by simp [h0] at hu
   rw [Complex.neg_im, Complex.inv_im, neg_div, neg_neg]
@@ -496,6 +540,7 @@ theorem isRealZero_iff_isHyperbolic_homogenize {ι : Type*} {p : MvPolynomial ι
         Polynomial.aeval w (rayPoly p x) := by
       rw [aeval_complex_rayPoly]; congr 1; ext i; dsimp [z]; field_simp [hw0]
     rw [hray, hzero, mul_zero]
+
 /-- Closed hyperbolicity cone slice identification: for `p.IsRealZero` and `p.totalDegree ≤ d`,
 `x ∈ rigidlyConvexSet p` iff `(1, x)` belongs to `hyperbolicityCone (homogenize d p) (1, 0)`. -/
 theorem mem_rigidlyConvexSet_iff_mem_hyperbolicityCone_homogenize {ι : Type*}
@@ -521,6 +566,7 @@ theorem mem_rigidlyConvexSet_iff_mem_hyperbolicityCone_homogenize {ι : Type*}
       rw [hadd, h1τ, eval_homogenize_of_ne_zero hd (inv_ne_zero hs_pos.ne'), inv_inv,
         ← eval_rayPoly] at h1
       exact right_ne_zero_of_mul h1
+
 /-- Open hyperbolicity cone slice identification: for `p.IsRealZero` and `p.totalDegree ≤ d`,
 `x ∈ openRigidlyConvexSet p` iff `(1, x)` belongs to
 `openHyperbolicityCone (homogenize d p) (1, 0)`. -/
@@ -562,6 +608,7 @@ theorem isClosed_rigidlyConvexSet {ι : Type*} {p : MvPolynomial ι ℝ} (hp : p
       hyperbolicityCone (homogenize p.totalDegree p) (fun o ↦ Option.elim o 1 0) :=
     Set.ext fun x ↦ mem_rigidlyConvexSet_iff_mem_hyperbolicityCone_homogenize hp le_rfl x
   rw [heq]; exact (isClosed_hyperbolicityCone hH).preimage (continuous_optionElim_one ι)
+
 /-- If `p` is a real-zero polynomial, then `rigidlyConvexSet p` is convex. -/
 theorem convex_rigidlyConvexSet {ι : Type*} {p : MvPolynomial ι ℝ} (hp : p.IsRealZero) :
     Convex ℝ (rigidlyConvexSet p) := by
@@ -572,6 +619,7 @@ theorem convex_rigidlyConvexSet {ι : Type*} {p : MvPolynomial ι ℝ} (hp : p.I
       a • (fun o ↦ Option.elim o 1 x) + b • (fun o ↦ Option.elim o 1 y) := by
     ext o; cases o <;> simp [hab]
   rw [hcomb]; exact convex_hyperbolicityCone hH hx hy ha hb hab
+
 /-- If `p` is a real-zero polynomial, then `openRigidlyConvexSet p` is open in `ι → ℝ`. -/
 theorem isOpen_openRigidlyConvexSet {ι : Type*} {p : MvPolynomial ι ℝ} (hp : p.IsRealZero) :
     IsOpen (openRigidlyConvexSet p) := by
@@ -580,6 +628,7 @@ theorem isOpen_openRigidlyConvexSet {ι : Type*} {p : MvPolynomial ι ℝ} (hp :
       openHyperbolicityCone (homogenize p.totalDegree p) (fun o ↦ Option.elim o 1 0) :=
     Set.ext fun x ↦ mem_openRigidlyConvexSet_iff_mem_openHyperbolicityCone_homogenize hp le_rfl x
   rw [heq]; exact (isOpen_openHyperbolicityCone hH).preimage (continuous_optionElim_one ι)
+
 /-- If `p` is a real-zero polynomial, then `openRigidlyConvexSet p` is convex. -/
 theorem convex_openRigidlyConvexSet {ι : Type*} {p : MvPolynomial ι ℝ} (hp : p.IsRealZero) :
     Convex ℝ (openRigidlyConvexSet p) := by
@@ -590,10 +639,12 @@ theorem convex_openRigidlyConvexSet {ι : Type*} {p : MvPolynomial ι ℝ} (hp :
       a • (fun o ↦ Option.elim o 1 x) + b • (fun o ↦ Option.elim o 1 y) := by
     ext o; cases o <;> simp [hab]
   rw [hcomb]; exact convex_openHyperbolicityCone hH hx hy ha hb hab
+
 /-- The origin `0` belongs to `openRigidlyConvexSet p` for every real-zero polynomial `p`. -/
 theorem zero_mem_openRigidlyConvexSet {ι : Type*} {p : MvPolynomial ι ℝ} (hp : p.IsRealZero) :
     (0 : ι → ℝ) ∈ openRigidlyConvexSet p :=
   fun s _ ↦ by rw [rayPoly_zero_right, Polynomial.eval_C]; exact hp.1.ne'
+
 /-- The closure of `openRigidlyConvexSet p` equals `rigidlyConvexSet p`. -/
 theorem closure_openRigidlyConvexSet {ι : Type*} {p : MvPolynomial ι ℝ} (hp : p.IsRealZero) :
     closure (openRigidlyConvexSet p) = rigidlyConvexSet p := by
@@ -608,6 +659,7 @@ theorem closure_openRigidlyConvexSet {ι : Type*} {p : MvPolynomial ι ℝ} (hp 
   rw [eval_rayPoly, smul_smul, ← eval_rayPoly]
   refine hx (s * r) ⟨mul_nonneg hs.1 hr.1.le, ?_⟩
   exact lt_of_le_of_lt (by simpa using mul_le_mul_of_nonneg_right hs.2 hr.1.le) hr.2
+
 /-- The interior of `rigidlyConvexSet p` equals `openRigidlyConvexSet p`. -/
 theorem interior_rigidlyConvexSet {ι : Type*} {p : MvPolynomial ι ℝ} (hp : p.IsRealZero) :
     interior (rigidlyConvexSet p) = openRigidlyConvexSet p := by
@@ -626,10 +678,12 @@ theorem interior_rigidlyConvexSet {ι : Type*} {p : MvPolynomial ι ℝ} (hp : p
   have hmem := interior_subset hr_int (s / r) ⟨div_nonneg hs.1 hr_pos.le,
     (div_lt_one hr_pos).mpr (lt_of_le_of_lt hs.2 hr1)⟩
   rwa [eval_rayPoly, smul_smul, div_mul_cancel₀ _ hr_pos.ne', ← eval_rayPoly] at hmem
+
 /-- The origin belongs to `interior (rigidlyConvexSet p)` when `p.IsRealZero`. -/
 theorem zero_mem_interior_rigidlyConvexSet {ι : Type*} {p : MvPolynomial ι ℝ}
     (hp : p.IsRealZero) : (0 : ι → ℝ) ∈ interior (rigidlyConvexSet p) := by
   rw [interior_rigidlyConvexSet hp]; exact zero_mem_openRigidlyConvexSet hp
+
 /-- Every point in `openRigidlyConvexSet p` satisfies `0 < eval x p`. -/
 theorem eval_pos_of_mem_openRigidlyConvexSet {ι : Type*} {p : MvPolynomial ι ℝ}
     (hp : p.IsRealZero) {x : ι → ℝ} (hx : x ∈ openRigidlyConvexSet p) : 0 < eval x p := by
@@ -637,6 +691,7 @@ theorem eval_pos_of_mem_openRigidlyConvexSet {ι : Type*} {p : MvPolynomial ι �
   rcases intermediate_value_Icc' zero_le_one (rayPoly p x).continuous.continuousOn
     ⟨by simpa using hle, by simpa using hp.1.le⟩ with ⟨s, hs, hs0⟩
   exact hx s hs hs0
+
 /-- Every point in `rigidlyConvexSet p` satisfies `0 ≤ eval x p`. -/
 theorem eval_nonneg_of_mem_rigidlyConvexSet {ι : Type*} {p : MvPolynomial ι ℝ}
     (hp : p.IsRealZero) {x : ι → ℝ} (hx : x ∈ rigidlyConvexSet p) : 0 ≤ eval x p := by
@@ -645,6 +700,7 @@ theorem eval_nonneg_of_mem_rigidlyConvexSet {ι : Type*} {p : MvPolynomial ι �
     ⟨by simpa using hlt.le, by simpa using hp.1.le⟩ with ⟨s, hs, hs0⟩
   have hs_ne : s ≠ 1 := fun hs1 ↦ hlt.ne (by simpa [hs1] using hs0)
   exact hx s ⟨hs.1, lt_of_le_of_ne hs.2 hs_ne⟩ hs0
+
 /-- `p` vanishes identically on `frontier (rigidlyConvexSet p)`. -/
 theorem eval_eq_zero_of_mem_frontier_rigidlyConvexSet {ι : Type*} {p : MvPolynomial ι ℝ}
     (hp : p.IsRealZero) {x : ι → ℝ} (hx : x ∈ frontier (rigidlyConvexSet p)) : eval x p = 0 := by
@@ -731,6 +787,7 @@ theorem isBounded_rigidlyConvexSet_iff {ι : Type*} [Finite ι] {p : MvPolynomia
       ⟨div_nonneg hs_pos.le hn_pos.le, (div_lt_one hn_pos).mpr hn_gt⟩
     rw [eval_rayPoly, smul_smul, div_mul_cancel₀ _ hn_pos.ne', ← eval_rayPoly] at hmem_n
     exact hmem_n hs_root.eq_zero
+
 /-- Homogenized boundedness characterization: when `ι` is finite and `p.IsRealZero`,
 `rigidlyConvexSet p` is bounded iff for every `x ≠ 0` there exists `u > 0` with
 `eval (Option.elim · u x) (homogenize p.totalDegree p) = 0`. -/
@@ -779,12 +836,14 @@ noncomputable def detLmiPoly {m ι : Type*} [Fintype m] [DecidableEq m] [Fintype
   (Matrix.of fun j k ↦
     (if j = k then (1 : MvPolynomial ι ℝ) else 0) +
       ∑ i : ι, MvPolynomial.X i * MvPolynomial.C (A i j k)).det
+
 /-- Unfolded formula for `detLmiPoly`. -/
 theorem detLmiPoly_def {m ι : Type*} [Fintype m] [DecidableEq m] [Fintype ι]
     (A : ι → Matrix m m ℝ) :
     detLmiPoly A = (Matrix.of fun j k ↦
       (if j = k then (1 : MvPolynomial ι ℝ) else 0) +
         ∑ i : ι, MvPolynomial.X i * MvPolynomial.C (A i j k)).det := by rfl
+
 /-- Evaluating `detLmiPoly A` at `x : ι → ℝ` yields `(lmiEval 1 A x).det`. -/
 @[simp, grind =] theorem eval_detLmiPoly {m ι : Type*} [Fintype m] [DecidableEq m] [Fintype ι]
     (A : ι → Matrix m m ℝ) (x : ι → ℝ) :
@@ -792,6 +851,7 @@ theorem detLmiPoly_def {m ι : Type*} [Fintype m] [DecidableEq m] [Fintype ι]
   rw [detLmiPoly, RingHom.map_det]
   congr 1; ext j k
   simp [RingHom.mapMatrix_apply, Matrix.map_apply, lmiEval_apply, Matrix.one_apply]
+
 /-- The total degree of `detLmiPoly A` is at most `Fintype.card m`. -/
 theorem totalDegree_detLmiPoly_le {m ι : Type*} [Fintype m] [DecidableEq m] [Fintype ι]
     (A : ι → Matrix m m ℝ) : (detLmiPoly A).totalDegree ≤ Fintype.card m := by
@@ -841,6 +901,7 @@ private lemma rootMultiplicity_C_mul_poly {c : ℝ} (hc : c ≠ 0) (p : Polynomi
     rwa [← mul_assoc, ← Polynomial.C_mul, inv_mul_cancel₀ hc, Polynomial.C_1, one_mul] at hmul
   · rw [Polynomial.le_rootMultiplicity_iff hcp0]
     exact dvd_mul_of_dvd_right (Polynomial.pow_rootMultiplicity_dvd p r) _
+
 private lemma rootMultiplicity_finset_prod {α : Type*} (s : Finset α) (f : α → Polynomial ℝ)
     (hf : ∀ a ∈ s, f a ≠ 0) (r : ℝ) :
     (∏ a ∈ s, f a).rootMultiplicity r = ∑ a ∈ s, (f a).rootMultiplicity r := by
@@ -854,6 +915,7 @@ private lemma rootMultiplicity_finset_prod {α : Type*} (s : Finset α) (f : α 
     rw [Finset.prod_insert hat, Finset.sum_insert hat,
       Polynomial.rootMultiplicity_mul (mul_ne_zero ha0 ht0),
       ih fun b hb ↦ hf b (Finset.mem_insert_of_mem hb)]
+
 private lemma rootMultiplicity_X_sub_C_eq_ite (a r : ℝ) :
     (Polynomial.X - Polynomial.C a).rootMultiplicity r = if a = r then 1 else 0 := by
   split_ifs with h
@@ -861,6 +923,7 @@ private lemma rootMultiplicity_X_sub_C_eq_ite (a r : ℝ) :
   · refine Polynomial.rootMultiplicity_eq_zero fun hr ↦ h ?_
     rw [Polynomial.IsRoot, Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_C] at hr
     exact (sub_eq_zero.mp hr).symm
+
 private lemma rootMultiplicity_one_add_C_mul_X (μ : ℝ) {lam : ℝ} (hlam : lam ≠ 1) :
     (1 + Polynomial.C μ * Polynomial.X).rootMultiplicity (1 - lam)⁻¹ =
       if 1 + μ = lam then 1 else 0 := by
@@ -878,11 +941,13 @@ private lemma rootMultiplicity_one_add_C_mul_X (μ : ℝ) {lam : ℝ} (hlam : la
     have hmul : (1 - lam) * (1 + μ * (1 - lam)⁻¹) = 0 := by rw [hroot, mul_zero]
     rw [mul_add, mul_one, mul_comm, mul_assoc, inv_mul_cancel₀ h1lam, mul_one] at hmul
     linarith
+
 private lemma isHermitian_sum_smul {m ι : Type*} [Fintype ι] {A : ι → Matrix m m ℝ}
     (hA : ∀ i : ι, (A i).IsSymm) (x : ι → ℝ) : (∑ i : ι, x i • A i).IsHermitian := by
   have h0 : (0 : Matrix m m ℝ).IsHermitian := Matrix.isHermitian_zero
   have h := isHermitian_lmiEval h0 (fun i ↦ Matrix.isHermitian_iff_isSymm.mpr (hA i)) x
   simpa [lmiEval_def] using h
+
 private lemma charpoly_lmiEval_eq_prod {m ι : Type*} [Fintype m] [DecidableEq m] [Fintype ι]
     {A : ι → Matrix m m ℝ} {x : ι → ℝ} (hM : (∑ i : ι, x i • A i).IsHermitian) :
     (lmiEval 1 A x).charpoly =
@@ -909,6 +974,7 @@ theorem rootMultiplicity_rayPoly_detLmiPoly_eq_charpoly {m ι : Type*} [Fintype 
     rootMultiplicity_finset_prod _ _ (fun j _ ↦ Polynomial.X_sub_C_ne_zero _)]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [rootMultiplicity_one_add_C_mul_X _ hlam, rootMultiplicity_X_sub_C_eq_ite]
+
 /-- Eigenvalue–root multiplicity correspondence (eigenvalue count form): for symmetric `A i`,
 `hAx : (lmiEval 1 A x).IsHermitian`, and `lam ≠ 1`, the root multiplicity of `(1 - lam)⁻¹` in
 `rayPoly (detLmiPoly A) x` equals `Fintype.card {j : m // hAx.eigenvalues j = lam}`. -/
@@ -922,6 +988,7 @@ theorem rootMultiplicity_rayPoly_detLmiPoly_eq_card_eigenvalues {m ι : Type*} [
     rootMultiplicity_finset_prod _ _ (fun j _ ↦ Polynomial.X_sub_C_ne_zero _)]
   simp only [RCLike.ofReal_real_eq_id, id_eq, rootMultiplicity_X_sub_C_eq_ite, Finset.sum_boole,
     Nat.cast_id, Fintype.card_subtype]
+
 /-- For `lam ≠ 1`, `(lmiEval 1 A x - lam • 1).det = 0` holds iff `(1 - lam)⁻¹` belongs to
 `(rayPoly (detLmiPoly A) x).roots`. -/
 theorem det_lmiEval_sub_smul_eq_zero_iff {m ι : Type*} [Fintype m] [DecidableEq m] [Fintype ι]
@@ -954,6 +1021,7 @@ theorem isRealZero_detLmiPoly {m ι : Type*} [Fintype m] [DecidableEq m] [Fintyp
     (Polynomial.natDegree_add_le _ _).trans (max_le (by simp)
       ((Polynomial.natDegree_C_mul_le _ _).trans Polynomial.natDegree_X_le))
   exact Polynomial.Splits.prod fun j _ ↦ Polynomial.Splits.of_natDegree_le_one (hdeg j)
+
 /-- Exact spectrahedral representation: for symmetric `A`, `rigidlyConvexSet (detLmiPoly A)`
 equals `spectrahedron 1 A`. -/
 theorem rigidlyConvexSet_detLmiPoly {m ι : Type*} [Fintype m] [DecidableEq m] [Fintype ι]
@@ -986,6 +1054,7 @@ theorem rigidlyConvexSet_detLmiPoly {m ι : Type*} [Fintype m] [DecidableEq m] [
     have hpos : 0 < 1 + hM.eigenvalues j * s := by
       rw [hid]; linarith [hs.2, mul_nonneg hs.1 (h j)]
     exact hpos.ne'
+
 /-- Exact open spectrahedral representation: for symmetric `A`,
 `openRigidlyConvexSet (detLmiPoly A)` equals `{x | (lmiEval 1 A x).PosDef}`. -/
 theorem openRigidlyConvexSet_detLmiPoly {m ι : Type*} [Fintype m] [DecidableEq m] [Fintype ι]
@@ -1029,11 +1098,13 @@ def pauliDiskLmi (l : Fin 2) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦
     if l = 0 then (if i = 0 ∧ j = 0 then 1 else if i = 1 ∧ j = 1 then -1 else 0)
     else (if (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0) then 1 else 0)
+
 /-- Unfolded formula for `pauliDiskLmi`. -/
 theorem pauliDiskLmi_def (l : Fin 2) :
     pauliDiskLmi l = Matrix.of fun i j ↦
       if l = 0 then (if i = 0 ∧ j = 0 then 1 else if i = 1 ∧ j = 1 then -1 else 0)
       else (if (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0) then 1 else 0) := by rfl
+
 /-- Entrywise formula for `pauliDiskLmi`. -/
 @[simp, grind =] theorem pauliDiskLmi_apply (l i j : Fin 2) :
     pauliDiskLmi l i j =
@@ -1051,6 +1122,7 @@ theorem detLmiPoly_pauliDiskLmi :
   rw [detLmiPoly_def, Matrix.det_fin_two]
   simp [Matrix.of_apply, Fin.sum_univ_two]
   ring
+
 /-- The Pauli determinantal polynomial `detLmiPoly pauliDiskLmi` is a smooth real-zero
 polynomial. -/
 theorem isSmoothRealZero_detLmiPoly_pauliDiskLmi :
@@ -1090,6 +1162,7 @@ theorem isSmoothRealZero_detLmiPoly_pauliDiskLmi :
   · simp
   · simp
   · simp
+
 /-- The rigidly convex set of `detLmiPoly pauliDiskLmi` is the closed unit disk
 `{u : Fin 2 → ℝ | u 0 ^ 2 + u 1 ^ 2 ≤ 1}`. -/
 theorem rigidlyConvexSet_detLmiPoly_pauliDiskLmi :
@@ -1119,6 +1192,7 @@ theorem rigidlyConvexSet_detLmiPoly_pauliDiskLmi :
     have hprod : s ^ 2 * (u 0 ^ 2 + u 1 ^ 2) ≤ s ^ 2 * 1 :=
       mul_le_mul_of_nonneg_left hle (sq_nonneg s)
     linarith
+
 /-- The rigidly convex set of `detLmiPoly pauliDiskLmi` is bounded in `Fin 2 → ℝ`. -/
 theorem isBounded_rigidlyConvexSet_detLmiPoly_pauliDiskLmi :
     Bornology.IsBounded (MvPolynomial.rigidlyConvexSet (detLmiPoly pauliDiskLmi)) := by

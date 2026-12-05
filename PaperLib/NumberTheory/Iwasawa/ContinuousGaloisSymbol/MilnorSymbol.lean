@@ -64,18 +64,22 @@ open scoped TensorProduct
 @[expose]
 def steinbergRelSet (F : Type*) [Field F] : Set (Additive Fˣ ⊗[ℤ] Additive Fˣ) :=
   {x | ∃ a b : Fˣ, (a : F) + (b : F) = 1 ∧ x = Additive.ofMul a ⊗ₜ[ℤ] Additive.ofMul b}
+
 /-- Membership characterization for `steinbergRelSet`. -/
 theorem mem_steinbergRelSet_iff {F : Type*} [Field F]
     {x : Additive Fˣ ⊗[ℤ] Additive Fˣ} :
     x ∈ steinbergRelSet F ↔
       ∃ a b : Fˣ, (a : F) + (b : F) = 1 ∧ x = Additive.ofMul a ⊗ₜ[ℤ] Additive.ofMul b := Iff.rfl
+
 /-- Any pure tensor `a ⊗ b` with `(a : F) + (b : F) = 1` belongs to `steinbergRelSet F`. -/
 theorem tmul_mem_steinbergRelSet {F : Type*} [Field F] {a b : Fˣ} (h : (a : F) + (b : F) = 1) :
     Additive.ofMul a ⊗ₜ[ℤ] Additive.ofMul b ∈ steinbergRelSet F := ⟨a, b, h, rfl⟩
+
 /-- The `ℤ`-submodule of `Additive Fˣ ⊗[ℤ] Additive Fˣ` spanned by `steinbergRelSet F`. -/
 @[expose]
 def steinbergRelSubmodule (F : Type*) [Field F] : Submodule ℤ (Additive Fˣ ⊗[ℤ] Additive Fˣ) :=
   Submodule.span ℤ (steinbergRelSet F)
+
 /-- Any pure tensor `a ⊗ b` with `(a : F) + (b : F) = 1` lies in `steinbergRelSubmodule F`. -/
 theorem tmul_mem_steinbergRelSubmodule {F : Type*} [Field F] {a b : Fˣ}
     (h : (a : F) + (b : F) = 1) :
@@ -86,27 +90,34 @@ theorem tmul_mem_steinbergRelSubmodule {F : Type*} [Field F] {a b : Fˣ}
 @[expose]
 def MilnorK2 (F : Type*) [Field F] : Type _ :=
   (Additive Fˣ ⊗[ℤ] Additive Fˣ) ⧸ steinbergRelSubmodule F
+
 /-- Abelian group structure on `MilnorK2 F` inherited from the quotient `ℤ`-module. -/
 scoped instance instAddCommGroupMilnorK2 (F : Type*) [Field F] : AddCommGroup (MilnorK2 F) :=
   Submodule.Quotient.addCommGroup (steinbergRelSubmodule F)
+
 /-- `ℤ`-module structure on `MilnorK2 F` inherited from the quotient `ℤ`-module. -/
 scoped instance instModuleIntMilnorK2 (F : Type*) [Field F] : Module ℤ (MilnorK2 F) :=
   Submodule.Quotient.module (steinbergRelSubmodule F)
+
 /-- Canonical additive quotient projection from `Additive Fˣ ⊗[ℤ] Additive Fˣ` to `MilnorK2 F`. -/
 @[expose]
 def milnorK2Mk (F : Type*) [Field F] : (Additive Fˣ ⊗[ℤ] Additive Fˣ) →+ MilnorK2 F :=
   (steinbergRelSubmodule F).mkQ.toAddMonoidHom
+
 /-- The quotient projection `milnorK2Mk F` is surjective. -/
 theorem milnorK2Mk_surjective (F : Type*) [Field F] : Function.Surjective (milnorK2Mk F) :=
   Submodule.Quotient.mk_surjective (steinbergRelSubmodule F)
+
 /-- Kernel characterization of `milnorK2Mk F`. -/
 theorem milnorK2Mk_eq_zero_iff {F : Type*} [Field F] (x : Additive Fˣ ⊗[ℤ] Additive Fˣ) :
     milnorK2Mk F x = 0 ↔ x ∈ steinbergRelSubmodule F :=
   Submodule.Quotient.mk_eq_zero (steinbergRelSubmodule F)
+
 /-- The universal Milnor symbol `{a, b}` in `MilnorK2 F` associated to two units `a, b : Fˣ`. -/
 @[expose]
 def milnorSymb (F : Type*) [Field F] (a b : Fˣ) : MilnorK2 F :=
   milnorK2Mk F (Additive.ofMul a ⊗ₜ[ℤ] Additive.ofMul b)
+
 /-- Evaluation of `milnorK2Mk F` on a pure tensor of units yields `milnorSymb F`. -/
 @[simp] theorem milnorK2Mk_tmul_ofMul (F : Type*) [Field F] (a b : Fˣ) :
     milnorK2Mk F (Additive.ofMul a ⊗ₜ[ℤ] Additive.ofMul b) = milnorSymb F a b := rfl
@@ -131,9 +142,11 @@ def milnorSymbHom (F : Type*) [Field F] : Additive Fˣ →+ Additive Fˣ →+ Mi
 `milnorSymb F a b`. -/
 @[simp] theorem milnorSymbHom_ofMul (F : Type*) [Field F] (a b : Fˣ) :
     milnorSymbHom F (Additive.ofMul a) (Additive.ofMul b) = milnorSymb F a b := rfl
+
 /-- Evaluating `milnorSymbHom F` agrees with `milnorK2Mk F` on the corresponding pure tensor. -/
 theorem milnorSymbHom_apply (F : Type*) [Field F] (x y : Additive Fˣ) :
     milnorSymbHom F x y = milnorK2Mk F (x ⊗ₜ[ℤ] y) := rfl
+
 /-- Universal descent of a biadditive map `φ : Additive Fˣ →+ Additive Fˣ →+ A` vanishing on all
 Steinberg pairs `(a : F) + (b : F) = 1` to `MilnorK2 F →+ A`. -/
 @[expose]
@@ -157,12 +170,14 @@ def MilnorK2.liftSymb {F : Type*} [Field F] {A : Type*} [AddCommGroup A]
     rw [TensorProduct.lift.tmul]
     exact hφ a b hab
   ((steinbergRelSubmodule F).liftQ ψ hker).toAddMonoidHom
+
 /-- `MilnorK2.liftSymb` evaluates on `milnorSymb F a b` to `φ` on the corresponding units. -/
 @[simp] theorem MilnorK2.liftSymb_milnorSymb {F : Type*} [Field F] {A : Type*} [AddCommGroup A]
     (φ : Additive Fˣ →+ Additive Fˣ →+ A)
     (hφ : ∀ a b : Fˣ, (a : F) + (b : F) = 1 → φ (Additive.ofMul a) (Additive.ofMul b) = 0)
     (a b : Fˣ) :
     MilnorK2.liftSymb φ hφ (milnorSymb F a b) = φ (Additive.ofMul a) (Additive.ofMul b) := rfl
+
 /-- Induction principle for `MilnorK2 F`: a predicate containing all symbols `milnorSymb F a b` and
 closed under addition holds on all of `MilnorK2 F`. -/
 theorem MilnorK2.induction_on {F : Type*} [Field F] {P : MilnorK2 F → Prop} (x : MilnorK2 F)
@@ -174,6 +189,7 @@ theorem MilnorK2.induction_on {F : Type*} [Field F] {P : MilnorK2 F → Prop} (x
   · intro y z hy hz
     rw [map_add]
     exact hadd (milnorK2Mk F y) (milnorK2Mk F z) hy hz
+
 /-- Two additive homomorphisms out of `MilnorK2 F` agree iff they agree on all symbols. -/
 theorem MilnorK2.hom_ext {F : Type*} [Field F] {A : Type*} [AddCommGroup A]
     {f g : MilnorK2 F →+ A} :
@@ -198,44 +214,55 @@ theorem milnorSymb_mul_left (F : Type*) [Field F] (a₁ a₂ b : Fˣ) :
     milnorSymb F (a₁ * a₂) b = milnorSymb F a₁ b + milnorSymb F a₂ b := by
   rw [← milnorSymbHom_ofMul, ofMul_mul, map_add, AddMonoidHom.add_apply,
     milnorSymbHom_ofMul, milnorSymbHom_ofMul]
+
 /-- Right multiplicativity of the Milnor symbol: `{a, b₁ * b₂} = {a, b₁} + {a, b₂}`. -/
 theorem milnorSymb_mul_right (F : Type*) [Field F] (a b₁ b₂ : Fˣ) :
     milnorSymb F a (b₁ * b₂) = milnorSymb F a b₁ + milnorSymb F a b₂ := by
   rw [← milnorSymbHom_ofMul, ofMul_mul, map_add, milnorSymbHom_ofMul, milnorSymbHom_ofMul]
+
 /-- Left unit annihilation of the Milnor symbol: `{1, b} = 0`. -/
 @[simp] theorem milnorSymb_one_left (F : Type*) [Field F] (b : Fˣ) : milnorSymb F 1 b = 0 := by
   rw [← milnorSymbHom_ofMul, ofMul_one, map_zero, AddMonoidHom.zero_apply]
+
 /-- Right unit annihilation of the Milnor symbol: `{a, 1} = 0`. -/
 @[simp] theorem milnorSymb_one_right (F : Type*) [Field F] (a : Fˣ) : milnorSymb F a 1 = 0 := by
   rw [← milnorSymbHom_ofMul, ofMul_one, map_zero]
+
 /-- Left inversion rule for the Milnor symbol: `{a⁻¹, b} = -{a, b}`. -/
 theorem milnorSymb_inv_left (F : Type*) [Field F] (a b : Fˣ) :
     milnorSymb F a⁻¹ b = -milnorSymb F a b := by
   rw [← milnorSymbHom_ofMul, ofMul_inv, map_neg, AddMonoidHom.neg_apply, milnorSymbHom_ofMul]
+
 /-- Right inversion rule for the Milnor symbol: `{a, b⁻¹} = -{a, b}`. -/
 theorem milnorSymb_inv_right (F : Type*) [Field F] (a b : Fˣ) :
     milnorSymb F a b⁻¹ = -milnorSymb F a b := by
   rw [← milnorSymbHom_ofMul, ofMul_inv, map_neg, milnorSymbHom_ofMul]
+
 /-- Left division rule for the Milnor symbol: `{a₁ / a₂, b} = {a₁, b} - {a₂, b}`. -/
 theorem milnorSymb_div_left (F : Type*) [Field F] (a₁ a₂ b : Fˣ) :
     milnorSymb F (a₁ / a₂) b = milnorSymb F a₁ b - milnorSymb F a₂ b := by
   rw [div_eq_mul_inv, milnorSymb_mul_left, milnorSymb_inv_left, sub_eq_add_neg]
+
 /-- Right division rule for the Milnor symbol: `{a, b₁ / b₂} = {a, b₁} - {a, b₂}`. -/
 theorem milnorSymb_div_right (F : Type*) [Field F] (a b₁ b₂ : Fˣ) :
     milnorSymb F a (b₁ / b₂) = milnorSymb F a b₁ - milnorSymb F a b₂ := by
   rw [div_eq_mul_inv, milnorSymb_mul_right, milnorSymb_inv_right, sub_eq_add_neg]
+
 /-- Left natural-power rule for the Milnor symbol: `{a ^ n, b} = n • {a, b}`. -/
 theorem milnorSymb_pow_left (F : Type*) [Field F] (a b : Fˣ) (n : ℕ) :
     milnorSymb F (a ^ n) b = n • milnorSymb F a b := by
   rw [← milnorSymbHom_ofMul, ofMul_pow, map_nsmul, AddMonoidHom.nsmul_apply, milnorSymbHom_ofMul]
+
 /-- Right natural-power rule for the Milnor symbol: `{a, b ^ n} = n • {a, b}`. -/
 theorem milnorSymb_pow_right (F : Type*) [Field F] (a b : Fˣ) (n : ℕ) :
     milnorSymb F a (b ^ n) = n • milnorSymb F a b := by
   rw [← milnorSymbHom_ofMul, ofMul_pow, map_nsmul, milnorSymbHom_ofMul]
+
 /-- Left integer-power rule for the Milnor symbol: `{a ^ n, b} = n • {a, b}`. -/
 theorem milnorSymb_zpow_left (F : Type*) [Field F] (a b : Fˣ) (n : ℤ) :
     milnorSymb F (a ^ n) b = n • milnorSymb F a b := by
   rw [← milnorSymbHom_ofMul, ofMul_zpow, map_zsmul, AddMonoidHom.zsmul_apply, milnorSymbHom_ofMul]
+
 /-- Right integer-power rule for the Milnor symbol: `{a, b ^ n} = n • {a, b}`. -/
 theorem milnorSymb_zpow_right (F : Type*) [Field F] (a b : Fˣ) (n : ℤ) :
     milnorSymb F a (b ^ n) = n • milnorSymb F a b := by
@@ -299,11 +326,13 @@ theorem milnorSymb_self (F : Type*) [Field F] (a : Fˣ) :
   rw [hdecomp, milnorSymb_mul_right] at h0
   have hneg : milnorSymb F a a = -milnorSymb F a (-1) := eq_neg_of_add_eq_zero_right h0
   rwa [milnor_neg_milnorSymb_neg_one_right] at hneg
+
 /-- Every diagonal Milnor symbol `{a, a}` is 2-torsion: `2 • {a, a} = 0`. -/
 theorem two_nsmul_milnorSymb_self (F : Type*) [Field F] (a : Fˣ) :
     2 • milnorSymb F a a = 0 := by
   have hsq : (-1 : Fˣ) * (-1 : Fˣ) = 1 := Units.ext (by norm_num)
   rw [milnorSymb_self, two_nsmul, ← milnorSymb_mul_right, hsq, milnorSymb_one_right]
+
 /-- Additive form of skew-symmetry of Milnor symbols: `{a, b} + {b, a} = 0`. -/
 theorem milnorSymb_add_swap (F : Type*) [Field F] (a b : Fˣ) :
     milnorSymb F a b + milnorSymb F b a = 0 := by
@@ -316,10 +345,12 @@ theorem milnorSymb_add_swap (F : Type*) [Field F] (a b : Fˣ) :
     have hmul : -(a * b) = a * (-b) := (mul_neg a b).symm
     rw [hmul, milnorSymb_mul_right, milnorSymb_neg_self, add_zero]
   rwa [hleft, hright] at h0
+
 /-- Skew-symmetry (graded-commutativity) of Milnor symbols: `{b, a} = -{a, b}`. -/
 theorem milnorSymb_swap (F : Type*) [Field F] (a b : Fˣ) :
     milnorSymb F b a = -milnorSymb F a b :=
   eq_neg_of_add_eq_zero_right (milnorSymb_add_swap F a b)
+
 /-- Left diagonal variant: `{a, a} = {-1, a}` for every `a : Fˣ`. -/
 theorem milnorSymb_self_left (F : Type*) [Field F] (a : Fˣ) :
     milnorSymb F a a = milnorSymb F (-1) a := by
@@ -332,20 +363,24 @@ theorem milnorSymb_self_left (F : Type*) [Field F] (a : Fˣ) :
 @[expose]
 def MilnorK2Mod (F : Type*) [Field F] (m : ℕ) : Type _ :=
   MilnorK2 F ⧸ LinearMap.range (m • LinearMap.id : MilnorK2 F →ₗ[ℤ] MilnorK2 F)
+
 /-- Abelian group structure on `MilnorK2Mod F m`. -/
 scoped instance instAddCommGroupMilnorK2Mod (F : Type*) [Field F] (m : ℕ) :
     AddCommGroup (MilnorK2Mod F m) :=
   Submodule.Quotient.addCommGroup
     (LinearMap.range (m • LinearMap.id : MilnorK2 F →ₗ[ℤ] MilnorK2 F))
+
 /-- Canonical quotient homomorphism `MilnorK2 F →+ MilnorK2Mod F m`. -/
 @[expose]
 def milnorK2ToMod (F : Type*) [Field F] (m : ℕ) : MilnorK2 F →+ MilnorK2Mod F m :=
   (LinearMap.range (m • LinearMap.id : MilnorK2 F →ₗ[ℤ] MilnorK2 F)).mkQ.toAddMonoidHom
+
 /-- The mod-$m$ quotient homomorphism `milnorK2ToMod F m` is surjective. -/
 theorem milnorK2ToMod_surjective (F : Type*) [Field F] (m : ℕ) :
     Function.Surjective (milnorK2ToMod F m) :=
   Submodule.Quotient.mk_surjective
     (LinearMap.range (m • LinearMap.id : MilnorK2 F →ₗ[ℤ] MilnorK2 F))
+
 /-- Kernel characterization of `milnorK2ToMod F m`: an element vanishes modulo `m` iff it is an
 `m`-multiple in `MilnorK2 F`. -/
 theorem milnorK2ToMod_eq_zero_iff (F : Type*) [Field F] (m : ℕ) (x : MilnorK2 F) :
@@ -357,15 +392,18 @@ theorem milnorK2ToMod_eq_zero_iff (F : Type*) [Field F] (m : ℕ) (x : MilnorK2 
   change x ∈ LinearMap.range (m • LinearMap.id : MilnorK2 F →ₗ[ℤ] MilnorK2 F) ↔ _
   rw [LinearMap.mem_range]
   simp only [LinearMap.smul_apply, LinearMap.id_coe, id_eq]
+
 /-- Every element of `MilnorK2Mod F m` is annihilated by scalar multiplication by `m`. -/
 @[simp] theorem nsmul_milnorK2Mod_eq_zero (F : Type*) [Field F] (m : ℕ) (x : MilnorK2Mod F m) :
     m • x = 0 := by
   obtain ⟨y, rfl⟩ := milnorK2ToMod_surjective F m x
   exact (milnorK2ToMod_eq_zero_iff F m (m • y)).mpr ⟨y, rfl⟩
+
 /-- `ZMod m`-module structure on `MilnorK2Mod F m` induced by `m`-torsion annihilation. -/
 scoped instance instModuleZModMilnorK2Mod (F : Type*) [Field F] (m : ℕ) :
     Module (ZMod m) (MilnorK2Mod F m) :=
   AddCommGroup.zmodModule (nsmul_milnorK2Mod_eq_zero F m)
+
 /-- The mod-$m$ Milnor symbol `{a, b}_m` in `MilnorK2Mod F m`. -/
 @[expose]
 def milnorSymbMod (F : Type*) [Field F] (m : ℕ) (a b : Fˣ) : MilnorK2Mod F m :=
@@ -374,55 +412,69 @@ def milnorSymbMod (F : Type*) [Field F] (m : ℕ) (a b : Fˣ) : MilnorK2Mod F m 
 /-- Applying `milnorK2ToMod F m` to `milnorSymb F a b` gives `milnorSymbMod F m a b`. -/
 @[simp] theorem milnorK2ToMod_milnorSymb (F : Type*) [Field F] (m : ℕ) (a b : Fˣ) :
     milnorK2ToMod F m (milnorSymb F a b) = milnorSymbMod F m a b := rfl
+
 /-- Left multiplicativity of the mod-$m$ Milnor symbol. -/
 theorem milnorSymbMod_mul_left (F : Type*) [Field F] (m : ℕ) (a₁ a₂ b : Fˣ) :
     milnorSymbMod F m (a₁ * a₂) b = milnorSymbMod F m a₁ b + milnorSymbMod F m a₂ b := by
   rw [milnorSymbMod, milnorSymb_mul_left, map_add, milnorK2ToMod_milnorSymb,
     milnorK2ToMod_milnorSymb]
+
 /-- Right multiplicativity of the mod-$m$ Milnor symbol. -/
 theorem milnorSymbMod_mul_right (F : Type*) [Field F] (m : ℕ) (a b₁ b₂ : Fˣ) :
     milnorSymbMod F m a (b₁ * b₂) = milnorSymbMod F m a b₁ + milnorSymbMod F m a b₂ := by
   rw [milnorSymbMod, milnorSymb_mul_right, map_add, milnorK2ToMod_milnorSymb,
     milnorK2ToMod_milnorSymb]
+
 /-- Left unit annihilation of the mod-$m$ Milnor symbol. -/
 @[simp] theorem milnorSymbMod_one_left (F : Type*) [Field F] (m : ℕ) (b : Fˣ) :
     milnorSymbMod F m 1 b = 0 := by rw [milnorSymbMod, milnorSymb_one_left, map_zero]
+
 /-- Right unit annihilation of the mod-$m$ Milnor symbol. -/
 @[simp] theorem milnorSymbMod_one_right (F : Type*) [Field F] (m : ℕ) (a : Fˣ) :
     milnorSymbMod F m a 1 = 0 := by rw [milnorSymbMod, milnorSymb_one_right, map_zero]
+
 /-- Left inversion rule in `MilnorK2Mod F m`: `{a⁻¹, b}_m = -{a, b}_m`. -/
 theorem milnorSymbMod_inv_left (F : Type*) [Field F] (m : ℕ) (a b : Fˣ) :
     milnorSymbMod F m a⁻¹ b = -milnorSymbMod F m a b := by
   rw [milnorSymbMod, milnorSymb_inv_left, map_neg, milnorK2ToMod_milnorSymb]
+
 /-- Right inversion rule in `MilnorK2Mod F m`: `{a, b⁻¹}_m = -{a, b}_m`. -/
 theorem milnorSymbMod_inv_right (F : Type*) [Field F] (m : ℕ) (a b : Fˣ) :
     milnorSymbMod F m a b⁻¹ = -milnorSymbMod F m a b := by
   rw [milnorSymbMod, milnorSymb_inv_right, map_neg, milnorK2ToMod_milnorSymb]
+
 /-- Left natural-power rule in `MilnorK2Mod F m`: `{a ^ n, b}_m = n • {a, b}_m`. -/
 theorem milnorSymbMod_pow_left (F : Type*) [Field F] (m : ℕ) (a b : Fˣ) (n : ℕ) :
     milnorSymbMod F m (a ^ n) b = n • milnorSymbMod F m a b := by
   rw [milnorSymbMod, milnorSymb_pow_left, map_nsmul, milnorK2ToMod_milnorSymb]
+
 /-- Right natural-power rule in `MilnorK2Mod F m`: `{a, b ^ n}_m = n • {a, b}_m`. -/
 theorem milnorSymbMod_pow_right (F : Type*) [Field F] (m : ℕ) (a b : Fˣ) (n : ℕ) :
     milnorSymbMod F m a (b ^ n) = n • milnorSymbMod F m a b := by
   rw [milnorSymbMod, milnorSymb_pow_right, map_nsmul, milnorK2ToMod_milnorSymb]
+
 /-- Left `m`-th power annihilation in `MilnorK2Mod F m`: `{a ^ m, b}_m = 0`. -/
 @[simp] theorem milnorSymbMod_pow_self_left (F : Type*) [Field F] (m : ℕ) (a b : Fˣ) :
     milnorSymbMod F m (a ^ m) b = 0 := by rw [milnorSymbMod_pow_left, nsmul_milnorK2Mod_eq_zero]
+
 /-- Right `m`-th power annihilation in `MilnorK2Mod F m`: `{a, b ^ m}_m = 0`. -/
 @[simp] theorem milnorSymbMod_pow_self_right (F : Type*) [Field F] (m : ℕ) (a b : Fˣ) :
     milnorSymbMod F m a (b ^ m) = 0 := by rw [milnorSymbMod_pow_right, nsmul_milnorK2Mod_eq_zero]
+
 /-- Steinberg vanishing in `MilnorK2Mod F m`: `(a : F) + (b : F) = 1` implies `{a, b}_m = 0`. -/
 theorem milnorSymbMod_eq_zero_of_add_eq_one {F : Type*} [Field F] (m : ℕ) {a b : Fˣ}
     (h : (a : F) + (b : F) = 1) : milnorSymbMod F m a b = 0 := by
   rw [milnorSymbMod, milnorSymb_eq_zero_of_add_eq_one h, map_zero]
+
 /-- Anti-self-annihilation in `MilnorK2Mod F m`: `{a, -a}_m = 0`. -/
 @[simp] theorem milnorSymbMod_neg_self (F : Type*) [Field F] (m : ℕ) (a : Fˣ) :
     milnorSymbMod F m a (-a) = 0 := by rw [milnorSymbMod, milnorSymb_neg_self, map_zero]
+
 /-- Diagonal identity in `MilnorK2Mod F m`: `{a, a}_m = {a, -1}_m`. -/
 theorem milnorSymbMod_self (F : Type*) [Field F] (m : ℕ) (a : Fˣ) :
     milnorSymbMod F m a a = milnorSymbMod F m a (-1) := by
   rw [milnorSymbMod, milnorSymb_self, milnorK2ToMod_milnorSymb]
+
 /-- Skew-symmetry in `MilnorK2Mod F m`: `{b, a}_m = -{a, b}_m`. -/
 theorem milnorSymbMod_swap (F : Type*) [Field F] (m : ℕ) (a b : Fˣ) :
     milnorSymbMod F m b a = -milnorSymbMod F m a b := by
@@ -488,28 +540,34 @@ def milnorK2ModTransition (F : Type*) [Field F] {d m : ℕ} (h : d ∣ m) :
   MilnorK2Mod.lift (milnorK2ToMod F d) fun x ↦ by
     obtain ⟨k, rfl⟩ := h
     rw [mul_comm, mul_nsmul, nsmul_milnorK2Mod_eq_zero]
+
 /-- Compatibility of `milnorK2ModTransition` with the projections from `MilnorK2 F`. -/
 @[simp] theorem milnorK2ModTransition_milnorK2ToMod (F : Type*) [Field F] {d m : ℕ} (h : d ∣ m)
     (x : MilnorK2 F) :
     milnorK2ModTransition F h (milnorK2ToMod F m x) = milnorK2ToMod F d x := rfl
+
 /-- Compatibility of `milnorK2ModTransition` with mod-$m$ symbols. -/
 @[simp] theorem milnorK2ModTransition_milnorSymbMod (F : Type*) [Field F] {d m : ℕ} (h : d ∣ m)
     (a b : Fˣ) :
     milnorK2ModTransition F h (milnorSymbMod F m a b) = milnorSymbMod F d a b := rfl
+
 /-- Every divisibility transition map `milnorK2ModTransition F h` is surjective. -/
 theorem milnorK2ModTransition_surjective (F : Type*) [Field F] {d m : ℕ} (h : d ∣ m) :
     Function.Surjective (milnorK2ModTransition F h) := fun y ↦ by
   obtain ⟨x, rfl⟩ := milnorK2ToMod_surjective F d y
   exact ⟨milnorK2ToMod F m x, rfl⟩
+
 /-- Reflexivity of the divisibility transition system. -/
 @[simp] theorem milnorK2ModTransition_refl (F : Type*) [Field F] (m : ℕ) :
     milnorK2ModTransition F (dvd_refl m) = AddMonoidHom.id (MilnorK2Mod F m) :=
   MilnorK2Mod.hom_ext.mpr fun _ _ ↦ rfl
+
 /-- Coherent composition of transition homomorphisms along `c ∣ d` and `d ∣ m`. -/
 theorem milnorK2ModTransition_comp (F : Type*) [Field F] {c d m : ℕ} (hcd : c ∣ d) (hdm : d ∣ m) :
     (milnorK2ModTransition F hcd).comp (milnorK2ModTransition F hdm) =
       milnorK2ModTransition F (dvd_trans hcd hdm) :=
   MilnorK2Mod.hom_ext.mpr fun _ _ ↦ rfl
+
 /-- Pointwise coherence of `milnorK2ModTransition` along `c ∣ d` and `d ∣ m`. -/
 @[simp] theorem milnorK2ModTransition_apply_transition (F : Type*) [Field F] {c d m : ℕ}
     (hcd : c ∣ d) (hdm : d ∣ m) (x : MilnorK2Mod F m) :
@@ -543,10 +601,12 @@ def MilnorK2.map {F E : Type*} [Field F] [Field E] (i : F →+* E) : MilnorK2 F 
     (a b : Fˣ) :
     MilnorK2.map i (milnorSymb F a b) =
       milnorSymb E (Units.map i.toMonoidHom a) (Units.map i.toMonoidHom b) := rfl
+
 /-- Identity functoriality law for `MilnorK2.map`. -/
 @[simp] theorem MilnorK2.map_id (F : Type*) [Field F] :
     MilnorK2.map (RingHom.id F) = AddMonoidHom.id (MilnorK2 F) :=
   MilnorK2.hom_ext.mpr fun _ _ ↦ rfl
+
 /-- Composition functoriality law for `MilnorK2.map`. -/
 theorem MilnorK2.map_comp {F E L : Type*} [Field F] [Field E] [Field L]
     (j : E →+* L) (i : F →+* E) :
@@ -558,24 +618,29 @@ theorem MilnorK2.map_comp {F E L : Type*} [Field F] [Field E] [Field L]
 def MilnorK2Mod.map {F E : Type*} [Field F] [Field E] (i : F →+* E) (m : ℕ) :
     MilnorK2Mod F m →+ MilnorK2Mod E m :=
   MilnorK2Mod.lift ((milnorK2ToMod E m).comp (MilnorK2.map i)) (nsmul_milnorK2Mod_eq_zero E m)
+
 /-- Compatibility of `MilnorK2Mod.map` with `milnorK2ToMod`. -/
 @[simp] theorem MilnorK2Mod.map_milnorK2ToMod {F E : Type*} [Field F] [Field E]
     (i : F →+* E) (m : ℕ) (x : MilnorK2 F) :
     MilnorK2Mod.map i m (milnorK2ToMod F m x) = milnorK2ToMod E m (MilnorK2.map i x) := rfl
+
 /-- `MilnorK2Mod.map i m` sends `{a, b}_m` to `{i a, i b}_m`. -/
 @[simp] theorem MilnorK2Mod.map_milnorSymbMod {F E : Type*} [Field F] [Field E]
     (i : F →+* E) (m : ℕ) (a b : Fˣ) :
     MilnorK2Mod.map i m (milnorSymbMod F m a b) =
       milnorSymbMod E m (Units.map i.toMonoidHom a) (Units.map i.toMonoidHom b) := rfl
+
 /-- Identity functoriality law for `MilnorK2Mod.map`. -/
 @[simp] theorem MilnorK2Mod.map_id (F : Type*) [Field F] (m : ℕ) :
     MilnorK2Mod.map (RingHom.id F) m = AddMonoidHom.id (MilnorK2Mod F m) :=
   MilnorK2Mod.hom_ext.mpr fun _ _ ↦ rfl
+
 /-- Composition functoriality law for `MilnorK2Mod.map`. -/
 theorem MilnorK2Mod.map_comp {F E L : Type*} [Field F] [Field E] [Field L]
     (j : E →+* L) (i : F →+* E) (m : ℕ) :
     MilnorK2Mod.map (j.comp i) m = (MilnorK2Mod.map j m).comp (MilnorK2Mod.map i m) :=
   MilnorK2Mod.hom_ext.mpr fun _ _ ↦ rfl
+
 /-- Naturality of `milnorK2ModTransition` with respect to `MilnorK2Mod.map`. -/
 theorem milnorK2ModTransition_map {F E : Type*} [Field F] [Field E]
     (i : F →+* E) {d m : ℕ} (h : d ∣ m) (x : MilnorK2Mod F m) :
@@ -605,11 +670,13 @@ theorem exists_nsmul_eq_of_isAlgClosed (F : Type*) [Field F] [IsAlgClosed F]
     exact ⟨milnorSymb F u b, (milnorSymb_pow_left F u b m).symm⟩
   · rintro y z ⟨u, rfl⟩ ⟨v, rfl⟩
     exact ⟨u + v, smul_add m u v⟩
+
 /-- Over an algebraically closed field `F` with `[NeZero m]`, every mod-$m$ Milnor symbol is `0`. -/
 @[simp] theorem milnorSymbMod_eq_zero_of_isAlgClosed (F : Type*) [Field F] [IsAlgClosed F]
     (m : ℕ) [NeZero m] (a b : Fˣ) : milnorSymbMod F m a b = 0 := by
   obtain ⟨u, rfl⟩ := exists_units_pow_eq_of_isAlgClosed F m a
   exact milnorSymbMod_pow_self_left F m u b
+
 /-- Over an algebraically closed field `F` and `m ≥ 1`, `MilnorK2Mod F m` is a subsingleton. -/
 theorem subsingleton_milnorK2Mod_of_isAlgClosed (F : Type*) [Field F] [IsAlgClosed F]
     (m : ℕ) [NeZero m] : Subsingleton (MilnorK2Mod F m) := by
@@ -619,6 +686,7 @@ theorem subsingleton_milnorK2Mod_of_isAlgClosed (F : Type*) [Field F] [IsAlgClos
       (fun a b ↦ milnorSymbMod_eq_zero_of_isAlgClosed F m a b)
       (fun u v hu hv ↦ by rw [hu, hv, add_zero])
   rw [hzero x, hzero y]
+
 /-- Scoped `Subsingleton` instance on `MilnorK2Mod F m` when `[IsAlgClosed F]` and `[NeZero m]`. -/
 scoped instance instSubsingletonMilnorK2ModOfIsAlgClosed (F : Type*) [Field F] [IsAlgClosed F]
     (m : ℕ) [NeZero m] : Subsingleton (MilnorK2Mod F m) :=
@@ -660,9 +728,11 @@ noncomputable def realSignHom : Additive ℝˣ →+ ZMod 2 where
   map_add' x y := by
     classical
     exact milnor_ordered_sign_mul_add (Additive.toMul x) (Additive.toMul y)
+
 /-- Evaluation of `realSignHom` on `Additive.ofMul a`. -/
 theorem realSignHom_ofMul (a : ℝˣ) :
     realSignHom (Additive.ofMul a) = (by classical exact if (a : ℝ) < 0 then 1 else 0) := rfl
+
 /-- Real Hilbert sign biadditive pairing `Additive ℝˣ →+ Additive ℝˣ →+ ZMod 2`. -/
 @[expose]
 noncomputable def realSignSymb : Additive ℝˣ →+ Additive ℝˣ →+ ZMod 2 where
@@ -677,6 +747,7 @@ noncomputable def realSignSymb : Additive ℝˣ →+ Additive ℝˣ →+ ZMod 2 
     change realSignHom (x₁ + x₂) * realSignHom y =
       realSignHom x₁ * realSignHom y + realSignHom x₂ * realSignHom y
     rw [map_add, right_distrib]
+
 /-- Explicit evaluation of `realSignSymb` as `if (a : ℝ) < 0 ∧ (b : ℝ) < 0 then 1 else 0`. -/
 theorem realSignSymb_ofMul (a b : ℝˣ) :
     realSignSymb (Additive.ofMul a) (Additive.ofMul b) =
@@ -690,6 +761,7 @@ theorem realSignSymb_ofMul (a b : ℝˣ) :
     · simp only [ha, hb, and_self, ↓reduceIte, mul_one]
     · simp only [ha, hb, and_false, ↓reduceIte, mul_zero]
   · simp only [ha, false_and, ↓reduceIte, zero_mul]
+
 /-- The real Hilbert sign pairing vanishes on every Steinberg pair `(a : ℝ) + (b : ℝ) = 1`. -/
 theorem realSignSymb_eq_zero_of_add_eq_one (a b : ℝˣ) (h : (a : ℝ) + (b : ℝ) = 1) :
     realSignSymb (Additive.ofMul a) (Additive.ofMul b) = 0 := by
@@ -702,9 +774,11 @@ theorem realSignSymb_eq_zero_of_add_eq_one (a b : ℝˣ) (h : (a : ℝ) + (b : �
 @[expose]
 noncomputable def realHilbertSign : MilnorK2 ℝ →+ ZMod 2 :=
   MilnorK2.liftSymb realSignSymb realSignSymb_eq_zero_of_add_eq_one
+
 /-- Evaluation of `realHilbertSign` on `milnorSymb ℝ a b`. -/
 @[simp] theorem realHilbertSign_milnorSymb (a b : ℝˣ) :
     realHilbertSign (milnorSymb ℝ a b) = realSignSymb (Additive.ofMul a) (Additive.ofMul b) := rfl
+
 /-- Mod-2 real Hilbert sign homomorphism `MilnorK2Mod ℝ 2 →+ ZMod 2`. -/
 @[expose]
 noncomputable def realHilbertSignMod2 : MilnorK2Mod ℝ 2 →+ ZMod 2 :=
@@ -712,16 +786,19 @@ noncomputable def realHilbertSignMod2 : MilnorK2Mod ℝ 2 →+ ZMod 2 :=
     fin_cases x
     · rfl
     · rfl
+
 /-- Evaluation of `realHilbertSignMod2` on `milnorSymbMod ℝ 2 a b`. -/
 @[simp] theorem realHilbertSignMod2_milnorSymbMod (a b : ℝˣ) :
     realHilbertSignMod2 (milnorSymbMod ℝ 2 a b) =
       realSignSymb (Additive.ofMul a) (Additive.ofMul b) := rfl
+
 /-- `realHilbertSign` evaluates to `1` on `milnorSymb ℝ (-1) (-1)`. -/
 theorem realHilbertSign_neg_one_neg_one : realHilbertSign (milnorSymb ℝ (-1) (-1)) = 1 := by
   classical
   rw [realHilbertSign_milnorSymb, realSignSymb_ofMul]
   have hneg : ((-1 : ℝˣ) : ℝ) < 0 := by norm_num
   simp only [hneg, and_self, ↓reduceIte]
+
 /-- `realHilbertSignMod2` evaluates to `1` on `milnorSymbMod ℝ 2 (-1) (-1)`. -/
 theorem realHilbertSignMod2_neg_one_neg_one :
     realHilbertSignMod2 (milnorSymbMod ℝ 2 (-1) (-1)) = 1 := by
@@ -794,20 +871,24 @@ theorem milnor_realHilbertSignMod2_bijective : Function.Bijective realHilbertSig
 @[expose]
 noncomputable def realHilbertSignMod2Equiv : MilnorK2Mod ℝ 2 ≃+ ZMod 2 :=
   AddEquiv.ofBijective realHilbertSignMod2 milnor_realHilbertSignMod2_bijective
+
 /-- Applying `realHilbertSignMod2Equiv` agrees with `realHilbertSignMod2`. -/
 @[simp] theorem realHilbertSignMod2Equiv_apply (x : MilnorK2Mod ℝ 2) :
     realHilbertSignMod2Equiv x = realHilbertSignMod2 x := rfl
+
 /-- Concrete non-vanishing of `milnorSymb ℝ (-1) (-1)` in `MilnorK2 ℝ`. -/
 theorem milnorSymb_real_neg_one_ne_zero : milnorSymb ℝ (-1) (-1) ≠ 0 := fun h ↦ by
   have h1 : realHilbertSign (milnorSymb ℝ (-1) (-1)) = 1 := realHilbertSign_neg_one_neg_one
   rw [h, map_zero] at h1
   exact zero_ne_one h1
+
 /-- Concrete non-vanishing of `milnorSymbMod ℝ 2 (-1) (-1)` in `MilnorK2Mod ℝ 2`. -/
 theorem milnorSymbMod_real_two_neg_one_ne_zero : milnorSymbMod ℝ 2 (-1) (-1) ≠ 0 := fun h ↦ by
   have h1 : realHilbertSignMod2 (milnorSymbMod ℝ 2 (-1) (-1)) = 1 :=
     realHilbertSignMod2_neg_one_neg_one
   rw [h, map_zero] at h1
   exact zero_ne_one h1
+
 /-- Second concrete non-vanishing real symbol: `milnorSymb ℝ (-2) (-3) ≠ 0`. -/
 theorem milnorSymb_real_neg_two_neg_three_ne_zero :
     milnorSymb ℝ (Units.mk0 (-2 : ℝ) (by norm_num)) (Units.mk0 (-3 : ℝ) (by norm_num)) ≠ 0 := by
@@ -834,6 +915,7 @@ theorem milnorSymb_rat_neg_one_ne_zero : milnorSymb ℚ (-1) (-1) ≠ 0 := fun h
     rw [MilnorK2.map_milnorSymb, milnor_units_map_rat_real_neg_one]
   rw [h, map_zero] at hmap
   exact milnorSymb_real_neg_one_ne_zero hmap.symm
+
 /-- Concrete non-vanishing of `milnorSymbMod ℚ 2 (-1) (-1)` in `MilnorK2Mod ℚ 2`. -/
 theorem milnorSymbMod_rat_two_neg_one_ne_zero : milnorSymbMod ℚ 2 (-1) (-1) ≠ 0 := fun h ↦ by
   have hmap : MilnorK2Mod.map (algebraMap ℚ ℝ) 2 (milnorSymbMod ℚ 2 (-1) (-1)) =
@@ -841,6 +923,7 @@ theorem milnorSymbMod_rat_two_neg_one_ne_zero : milnorSymbMod ℚ 2 (-1) (-1) �
     rw [MilnorK2Mod.map_milnorSymbMod, milnor_units_map_rat_real_neg_one]
   rw [h, map_zero] at hmap
   exact milnorSymbMod_real_two_neg_one_ne_zero hmap.symm
+
 /-- Concrete non-vanishing of `milnorSymbMod ℚ 4 (-1) (-1)` in `MilnorK2Mod ℚ 4`. -/
 theorem milnorSymbMod_rat_four_neg_one_ne_zero : milnorSymbMod ℚ 4 (-1) (-1) ≠ 0 := fun h ↦ by
   have hdvd : (2 : ℕ) ∣ 4 := ⟨2, rfl⟩
@@ -852,15 +935,18 @@ theorem milnorSymbMod_rat_four_neg_one_ne_zero : milnorSymbMod ℚ 4 (-1) (-1) �
 theorem milnorSymb_rat_two_neg_one :
     milnorSymb ℚ (Units.mk0 (2 : ℚ) two_ne_zero) (-1) = 0 :=
   milnorSymb_eq_zero_of_add_eq_one (by norm_num)
+
 /-- Concrete Steinberg vanishing over `ℚ`: `{3, -2} = 0` since `3 + (-2) = 1`. -/
 theorem milnorSymb_rat_three_neg_two :
     milnorSymb ℚ (Units.mk0 (3 : ℚ) (by norm_num)) (Units.mk0 (-2 : ℚ) (by norm_num)) = 0 :=
   milnorSymb_eq_zero_of_add_eq_one (by norm_num)
+
 /-- Concrete Steinberg vanishing over `ℚ`: `{1/2, 1/2} = 0` since `1/2 + 1/2 = 1`. -/
 theorem milnorSymb_rat_half_self :
     milnorSymb ℚ (Units.mk0 (1 / 2 : ℚ) (by norm_num))
       (Units.mk0 (1 / 2 : ℚ) (by norm_num)) = 0 :=
   milnorSymb_eq_zero_of_add_eq_one (by norm_num)
+
 /-- Second concrete non-vanishing rational symbol: `{-2, -1} = {-1, -1} ≠ 0` in `MilnorK2 ℚ`. -/
 theorem milnorSymb_rat_neg_two_neg_one_ne_zero :
     milnorSymb ℚ (Units.mk0 (-2 : ℚ) (by norm_num)) (-1) ≠ 0 := by
@@ -883,10 +969,12 @@ noncomputable def ratTwoAdicValHom : Additive ℚˣ →+ ℤ where
     change padicValRat 2 (((Additive.toMul x * Additive.toMul y : ℚˣ) : ℚ)) = _
     rw [Units.val_mul]
     exact padicValRat.mul (Additive.toMul x).ne_zero (Additive.toMul y).ne_zero
+
 /-- The 2-adic valuation homomorphism sends `2 ∈ ℚˣ` to `1 : ℤ`. -/
 @[simp] theorem ratTwoAdicValHom_two :
     ratTwoAdicValHom (Additive.ofMul (Units.mk0 (2 : ℚ) two_ne_zero)) = 1 :=
   padicValRat.self (p := 2) one_lt_two
+
 /-- The 2-adic valuation homomorphism sends `-1 ∈ ℚˣ` to `0 : ℤ`. -/
 @[simp] theorem ratTwoAdicValHom_neg_one : ratTwoAdicValHom (Additive.ofMul (-1 : ℚˣ)) = 0 := by
   change padicValRat 2 (-1 : ℚ) = 0
@@ -900,10 +988,12 @@ def ratSignHom : Additive ℚˣ →+ ZMod 2 where
     change (if ((1 : ℚˣ) : ℚ) < 0 then (1 : ZMod 2) else 0) = 0
     norm_num
   map_add' x y := milnor_ordered_sign_mul_add (Additive.toMul x) (Additive.toMul y)
+
 /-- `ratSignHom` sends `-1 ∈ ℚˣ` to `1 : ZMod 2`. -/
 @[simp] theorem ratSignHom_neg_one : ratSignHom (Additive.ofMul (-1 : ℚˣ)) = 1 := by
   change (if (-1 : ℚ) < 0 then (1 : ZMod 2) else 0) = 1
   norm_num
+
 /-- `ratSignHom` sends `2 ∈ ℚˣ` to `0 : ZMod 2`. -/
 @[simp] theorem ratSignHom_two :
     ratSignHom (Additive.ofMul (Units.mk0 (2 : ℚ) two_ne_zero)) = 0 := by
@@ -914,24 +1004,29 @@ def ratSignHom : Additive ℚˣ →+ ZMod 2 where
 @[expose]
 noncomputable def ratValSignTensorMap : (Additive ℚˣ ⊗[ℤ] Additive ℚˣ) →ₗ[ℤ] (ℤ ⊗[ℤ] ZMod 2) :=
   TensorProduct.map ratTwoAdicValHom.toIntLinearMap ratSignHom.toIntLinearMap
+
 /-- Evaluation of `ratValSignTensorMap` on a pure tensor of rational units. -/
 @[simp] theorem ratValSignTensorMap_tmul (a b : ℚˣ) :
     ratValSignTensorMap (Additive.ofMul a ⊗ₜ[ℤ] Additive.ofMul b) =
       ratTwoAdicValHom (Additive.ofMul a) ⊗ₜ[ℤ] ratSignHom (Additive.ofMul b) := rfl
+
 /-- Composite additive homomorphism `(Additive ℚˣ ⊗[ℤ] Additive ℚˣ) →+ ZMod 2`. -/
 @[expose]
 noncomputable def ratValSignProj : (Additive ℚˣ ⊗[ℤ] Additive ℚˣ) →+ ZMod 2 :=
   (TensorProduct.lid ℤ (ZMod 2)).toAddEquiv.toAddMonoidHom.comp ratValSignTensorMap.toAddMonoidHom
+
 /-- Evaluation of `ratValSignProj` on a pure tensor of rational units. -/
 @[simp] theorem ratValSignProj_tmul (a b : ℚˣ) :
     ratValSignProj (Additive.ofMul a ⊗ₜ[ℤ] Additive.ofMul b) =
       ratTwoAdicValHom (Additive.ofMul a) • ratSignHom (Additive.ofMul b) :=
   TensorProduct.lid_tmul (ratSignHom (Additive.ofMul b)) (ratTwoAdicValHom (Additive.ofMul a))
+
 /-- `ratValSignProj` evaluates to `1` on `Additive.ofMul 2 ⊗ₜ[ℤ] Additive.ofMul (-1)`. -/
 theorem ratValSignProj_two_neg_one :
     ratValSignProj
       (Additive.ofMul (Units.mk0 (2 : ℚ) two_ne_zero) ⊗ₜ[ℤ] Additive.ofMul (-1 : ℚˣ)) = 1 := by
   rw [ratValSignProj_tmul, ratTwoAdicValHom_two, ratSignHom_neg_one, one_smul]
+
 /-- `ratValSignProj` evaluates to `0` on `Additive.ofMul (-1) ⊗ₜ[ℤ] Additive.ofMul (-1)`. -/
 theorem ratValSignProj_neg_one_neg_one :
     ratValSignProj (Additive.ofMul (-1 : ℚˣ) ⊗ₜ[ℤ] Additive.ofMul (-1 : ℚˣ)) = 0 := by
@@ -945,12 +1040,14 @@ theorem tmul_rat_two_neg_one_ne_zero :
     have h1 := ratValSignProj_two_neg_one
     rw [h, map_zero] at h1
     exact zero_ne_one h1
+
 /-- Sharpness witness 1b: `steinbergRelSubmodule ℚ` is strictly non-trivial (`≠ ⊥`). -/
 theorem steinbergRelSubmodule_rat_ne_bot : steinbergRelSubmodule ℚ ≠ ⊥ := fun hbot ↦ by
   have hmem : Additive.ofMul (Units.mk0 (2 : ℚ) two_ne_zero) ⊗ₜ[ℤ] Additive.ofMul (-1 : ℚˣ) ∈
       steinbergRelSubmodule ℚ := tmul_mem_steinbergRelSubmodule (by norm_num)
   rw [hbot, Submodule.mem_bot] at hmem
   exact tmul_rat_two_neg_one_ne_zero hmem
+
 /-- Sharpness witness 1c: `ratValSignProj` does not factor through `MilnorK2 ℚ`, showing the
 Steinberg hypothesis in `MilnorK2.liftSymb` is essential. -/
 theorem not_exists_factor_ratValSignProj :
@@ -961,21 +1058,25 @@ theorem not_exists_factor_ratValSignProj :
   rw [AddMonoidHom.comp_apply, ratValSignProj_two_neg_one, milnorK2Mk_tmul_ofMul,
     milnorSymb_rat_two_neg_one, map_zero] at hcomp
   exact zero_ne_one hcomp
+
 /-- Concrete non-triviality of `MilnorK2 ℝ` and `MilnorK2 ℚ`. -/
 theorem nontrivial_milnorK2_real_and_rat : Nontrivial (MilnorK2 ℝ) ∧ Nontrivial (MilnorK2 ℚ) :=
   ⟨⟨milnorSymb ℝ (-1) (-1), 0, milnorSymb_real_neg_one_ne_zero⟩,
    ⟨milnorSymb ℚ (-1) (-1), 0, milnorSymb_rat_neg_one_ne_zero⟩⟩
+
 /-- Concrete membership witness in `steinbergRelSubmodule ℝ` from `1/2 + 1/2 = 1`. -/
 theorem tmul_real_half_self_mem_steinbergRelSubmodule :
     (Additive.ofMul (Units.mk0 (1 / 2 : ℝ) (by norm_num)) ⊗ₜ[ℤ]
       Additive.ofMul (Units.mk0 (1 / 2 : ℝ) (by norm_num))) ∈ steinbergRelSubmodule ℝ :=
   tmul_mem_steinbergRelSubmodule (by norm_num)
+
 /-- Base-change along `algebraMap ℝ ℂ : ℝ →+* ℂ` is not injective on `MilnorK2Mod · 2`, since
 `milnorSymbMod ℝ 2 (-1) (-1) ≠ 0` maps to `0` in `MilnorK2Mod ℂ 2`. -/
 theorem milnorK2Mod_map_real_complex_two_not_injective :
     ¬Function.Injective (MilnorK2Mod.map (algebraMap ℝ ℂ) 2) := fun hinj ↦
   milnorSymbMod_real_two_neg_one_ne_zero
     (hinj ((subsingleton_milnorK2Mod_of_isAlgClosed ℂ 2).elim _ _))
+
 /-- Sharpness witness 2: `MilnorK2Mod ℚ 2` is `Nontrivial`, whereas `MilnorK2Mod ℂ 2` is a
 `Subsingleton`, showing necessity of non-algebraic-closure for non-vanishing mod-$m$ $K_2$. -/
 theorem nontrivial_milnorK2Mod_rat_two_and_subsingleton_complex :

@@ -55,8 +55,11 @@ open Matrix Matrix.GeneralLinearGroup
 section SparseCharTwoMatrices
 
 private abbrev Mon4 := ℕ × ℕ × ℕ × ℕ
+
 private abbrev Poly4 := List Mon4
+
 private abbrev SRow := List (Fin 26 × Poly4)
+
 private abbrev SMat := Fin 26 → SRow
 
 private def monLt (m₁ m₂ : Mon4) : Bool :=
@@ -108,9 +111,13 @@ private def matMul (M N : SMat) : SMat := fun i ↦
   (M i).foldl (fun acc (k, p) ↦ rowAdd acc (rowScale p (N k))) []
 
 private def pOne : Poly4 := [(0, 0, 0, 0)]
+
 private def pV0 : Poly4 := [(1, 0, 0, 0)]
+
 private def pV1 : Poly4 := [(0, 1, 0, 0)]
+
 private def pV2 : Poly4 := [(0, 0, 1, 0)]
+
 private def pV3 : Poly4 := [(0, 0, 0, 1)]
 
 private def matId : SMat := fun i ↦ [(i, pOne)]

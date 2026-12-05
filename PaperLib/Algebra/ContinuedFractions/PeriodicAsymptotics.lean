@@ -69,6 +69,7 @@ theorem sqrtTwoDigits_def (n : ℕ) :
     sqrtTwoDigits n = match n with | 0 => 0 | _ + 1 => 2 := by cases n <;> rfl
 
 @[simp, grind =] theorem sqrtTwoDigits_zero : sqrtTwoDigits 0 = 0 := rfl
+
 @[simp, grind =] theorem sqrtTwoDigits_succ (n : ℕ) : sqrtTwoDigits (n + 1) = 2 := rfl
 
 theorem one_le_sqrtTwoDigits : ∀ n, 1 ≤ n → 1 ≤ sqrtTwoDigits n
@@ -191,6 +192,7 @@ theorem sqrtThreeDigits_def (n : ℕ) :
   cases n <;> rfl
 
 @[simp, grind =] theorem sqrtThreeDigits_zero : sqrtThreeDigits 0 = 0 := rfl
+
 @[simp, grind =] theorem sqrtThreeDigits_succ (n : ℕ) :
     sqrtThreeDigits (n + 1) = if n % 2 = 0 then 1 else 2 := rfl
 

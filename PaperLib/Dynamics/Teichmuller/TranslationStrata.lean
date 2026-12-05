@@ -83,22 +83,28 @@ section QuadraticStrataAndSquaring
 /-- Effective anti-invariant complex period dimension $2g + s - 2$ of a quadratic differential
 stratum of genus `g` with `s` singularities. -/
 def quadPeriodDim (g s : ℕ) : ℕ := 2 * g + s - 2
+
 /-- Definitional formula for `Dynamics.quadPeriodDim`. -/
 theorem quadPeriodDim_def (g s : ℕ) : quadPeriodDim g s = 2 * g + s - 2 := rfl
+
 /-- The genus-$0$ four-pole pillowcase stratum `(0, 4)` has quadratic period dimension `2`. -/
 @[simp, grind =] theorem quadPeriodDim_zero_four : quadPeriodDim 0 4 = 2 := rfl
+
 /-- A genus-$2$ single-zero quadratic stratum `(2, 1)` has quadratic period dimension `3`. -/
 @[simp, grind =] theorem quadPeriodDim_two_one : quadPeriodDim 2 1 = 3 := rfl
+
 /-- Subtraction-free bridge from `quadPeriodDim` to `antiInvariant_period_rank_add_two`. -/
 theorem quadPeriodDim_add_two_of_isAdmissibleQuadStratum {S : Type*} [Fintype S] {g : ℕ}
     {μ : S → ℤ} (hadm : IsAdmissibleQuadStratum g μ) :
     quadPeriodDim g (Fintype.card S) + 2 = 2 * g + Fintype.card S :=
   antiInvariant_period_rank_add_two hadm
+
 /-- Every admissible quadratic stratum `(g, μ)` has positive `quadPeriodDim`. -/
 theorem one_le_quadPeriodDim_of_isAdmissibleQuadStratum {S : Type*} [Fintype S] {g : ℕ}
     {μ : S → ℤ} (hadm : IsAdmissibleQuadStratum g μ) :
     1 ≤ quadPeriodDim g (Fintype.card S) := by
   rw [quadPeriodDim_def]; have hpos := (antiInvariant_period_rank_int hadm).1; omega
+
 /-- Anti-invariant eigenspace dimension equals `quadPeriodDim g |S|` for admissible `(g, μ)`. -/
 theorem finrank_antiInvariant_eq_quadPeriodDim {K W S W₀ : Type*} [Field K] [NeZero (2 : K)]
     [AddCommGroup W] [Module K W] [FiniteDimensional K W] [Fintype S]
@@ -116,11 +122,13 @@ theorem finrank_antiInvariant_eq_quadPeriodDim {K W S W₀ : Type*} [Field K] [N
   rw [oddSingularityCard_def, oddSingularityFinset_def, Finset.card_eq_zero,
     Finset.filter_eq_empty_iff]
   intro i _; rw [Int.not_odd_iff_even]; exact ⟨(κ i : ℤ), by ring⟩
+
 /-- Doubling an integer-cast singularity order vector on `Fin m` yields `m` even singularities. -/
 @[simp] theorem evenSingularityCard_two_mul {m : ℕ} (κ : Fin m → ℕ) :
     evenSingularityCard (fun i ↦ 2 * (κ i : ℤ)) = m := by
   have h := oddSingularityCard_add_evenSingularityCard (fun i ↦ 2 * (κ i : ℤ))
   rw [oddSingularityCard_two_mul, zero_add, Fintype.card_fin] at h; exact h
+
 /-- **Admissibility squaring bridge**: if `(g, κ)` is an admissible Abelian differential stratum on
 `Fin m`, then `(g, 2κ)` is an admissible quadratic differential stratum. -/
 theorem IsAdmissibleAbelianStratum.toQuadStratum {g m : ℕ} {κ : Fin m → ℕ}
@@ -130,6 +138,7 @@ theorem IsAdmissibleAbelianStratum.toQuadStratum {g m : ℕ} {κ : Fin m → ℕ
   rw [isAdmissibleQuadStratum_iff]
   refine ⟨fun _ ↦ by omega, ?_, fun ⟨_, hemp⟩ ↦ hemp.false ⟨0, hm⟩⟩
   rw [← Finset.mul_sum, ← Nat.cast_sum, hsum]; omega
+
 /-- For an admissible Abelian stratum `(g, κ)`, the unramified double cover of `(g, 2κ)` has formal
 genus `2 * g - 1`. -/
 theorem doubleCoverGenus_two_mul {g m : ℕ} {κ : Fin m → ℕ} (h : IsAdmissibleAbelianStratum g κ) :
@@ -150,6 +159,7 @@ def IsHalfTranslationPair (S₀ : Type*) [TopologicalSpace S₀] [CompactSpace S
     (∀ x, x ∉ Set.range q₀ → @QuadraticDifferential.HolomorphicAt S₀ _ p.1 p.2 x) ∧
     (∃ x, p.2 x ≠ 0) ∧ @QuadraticDifferential.divisor S₀ _ p.1 hm _ p.2 =
       ∑ j : Fin s, σ j • TauCeti.AlgebraicGeometry.WeilDivisor.ofPoint (q₀ j)
+
 /-- Definitional unfolding of `Dynamics.IsHalfTranslationPair`. -/
 theorem isHalfTranslationPair_def (S₀ : Type*) [TopologicalSpace S₀] [CompactSpace S₀]
     [baseCharts : ChartedSpace ℂ S₀] {s : ℕ} (q₀ : Fin s → S₀) (σ : Fin s → ℤ)
@@ -161,6 +171,7 @@ theorem isHalfTranslationPair_def (S₀ : Type*) [TopologicalSpace S₀] [Compac
       (∀ x, x ∉ Set.range q₀ → @QuadraticDifferential.HolomorphicAt S₀ _ p.1 p.2 x) ∧
       (∃ x, p.2 x ≠ 0) ∧ @QuadraticDifferential.divisor S₀ _ p.1 hm _ p.2 =
         ∑ j : Fin s, σ j • TauCeti.AlgebraicGeometry.WeilDivisor.ofPoint (q₀ j)) := rfl
+
 /-- Logical characterization of `Dynamics.IsHalfTranslationPair`. -/
 @[simp, grind =] theorem isHalfTranslationPair_iff {S₀ : Type*} [TopologicalSpace S₀]
     [CompactSpace S₀] [baseCharts : ChartedSpace ℂ S₀] {s : ℕ} {q₀ : Fin s → S₀} {σ : Fin s → ℤ}
@@ -185,24 +196,30 @@ variable {S₀ : Type*} [TopologicalSpace S₀] [CompactSpace S₀] [ChartedSpac
 /-- Underlying complex Riemann-surface atlas of a `HalfTranslationStructure`. -/
 @[instance_reducible]
 def complexCharts (β : HalfTranslationStructure S₀ q₀ σ) : ChartedSpace ℂ S₀ := β.1.1
+
 /-- Underlying quadratic differential of a `HalfTranslationStructure`. -/
 def quadDiff (β : HalfTranslationStructure S₀ q₀ σ) :
     @QuadraticDifferential S₀ _ β.complexCharts := β.1.2
+
 /-- Holomorphic `1`-manifold property of `β.complexCharts`. -/
 theorem isRiemannSurface (β : HalfTranslationStructure S₀ q₀ σ) :
     @IsManifold ℂ _ ℂ _ _ ℂ _ 𝓘(ℂ) 1 S₀ _ β.complexCharts := β.2.choose
+
 /-- Everywhere meromorphy of `β.quadDiff`. -/
 theorem meromorphic (β : HalfTranslationStructure S₀ q₀ σ) (x : S₀) :
     @QuadraticDifferential.MeromorphicAt S₀ _ β.complexCharts β.quadDiff x :=
   β.2.choose_spec.2.2.1 x
+
 /-- Holomorphy of `β.quadDiff` outside `Set.range q₀`. -/
 theorem holomorphic_off_range (β : HalfTranslationStructure S₀ q₀ σ) {x : S₀}
     (hx : x ∉ Set.range q₀) :
     @QuadraticDifferential.HolomorphicAt S₀ _ β.complexCharts β.quadDiff x :=
   β.2.choose_spec.2.2.2.1 x hx
+
 /-- Nonvanishing of `β.quadDiff` at some point of `S₀`. -/
 theorem ne_zero (β : HalfTranslationStructure S₀ q₀ σ) : ∃ x, β.quadDiff x ≠ 0 :=
   β.2.choose_spec.2.2.2.2.1
+
 /-- Exact Weil divisor identity for `β.quadDiff`. -/
 theorem divisor_eq (β : HalfTranslationStructure S₀ q₀ σ) :
     @QuadraticDifferential.divisor S₀ _ β.complexCharts β.isRiemannSurface _ β.quadDiff =
@@ -244,24 +261,29 @@ def toHalfTranslationStructure (α : TranslationStructure S₀ p₀ κ) :
       rw [hsq, α.divisor_eq, Finset.smul_sum]
       refine Finset.sum_congr rfl fun i _ ↦ ?_
       dsimp only; rw [two_smul, ← add_smul, two_mul]⟩
+
 /-- `toHalfTranslationStructure` preserves the underlying complex Riemann-surface atlas. -/
 @[simp, grind =] theorem toHalfTranslationStructure_complexCharts
     (α : TranslationStructure S₀ p₀ κ) : α.toHalfTranslationStructure.complexCharts =
       α.complexCharts := rfl
+
 /-- The quadratic differential of `α.toHalfTranslationStructure` is `α.ω.sq`. -/
 @[simp, grind =] theorem toHalfTranslationStructure_quadDiff (α : TranslationStructure S₀ p₀ κ) :
     α.toHalfTranslationStructure.quadDiff = @OneForm.sq S₀ _ α.complexCharts α.ω := rfl
+
 /-- The quadratic square `α.toHalfTranslationStructure.quadDiff` is holomorphic everywhere. -/
 theorem toHalfTranslationStructure_holomorphic (α : TranslationStructure S₀ p₀ κ) (x : S₀) :
     @QuadraticDifferential.HolomorphicAt S₀ _ α.complexCharts
       α.toHalfTranslationStructure.quadDiff x :=
   @holomorphicAt_sq_of_holomorphicAt S₀ _ α.complexCharts α.ω x (α.holomorphic x)
+
 /-- Exact Weil divisor doubling law for `α.toHalfTranslationStructure`. -/
 theorem toHalfTranslationStructure_divisor (α : TranslationStructure S₀ p₀ κ) :
     @QuadraticDifferential.divisor S₀ _ α.complexCharts α.isRiemannSurface _
       α.toHalfTranslationStructure.quadDiff =
     ∑ i : Fin m, (2 * (κ i : ℤ)) • TauCeti.AlgebraicGeometry.WeilDivisor.ofPoint (p₀ i) :=
   α.toHalfTranslationStructure.divisor_eq
+
 /-- When `p₀` is injective, the quadratic square `ω^{\otimes 2}` has order `2 * κ i` at `p₀ i`. -/
 theorem toHalfTranslationStructure_order_at_marked (hp₀ : Function.Injective p₀)
     (α : TranslationStructure S₀ p₀ κ) (i : Fin m) :
@@ -300,9 +322,11 @@ end QuadraticStrataAndSquaring
 section SaddleConnections
 /-- Parameter reversal `t ↦ γ (1 - t)` of a curve `γ : ℝ → X` on `[0, 1]`. -/
 def saddleConnectionReverse {X : Type*} (γ : ℝ → X) : ℝ → X := fun t ↦ γ (1 - t)
+
 /-- Definitional formula for `Dynamics.saddleConnectionReverse`. -/
 theorem saddleConnectionReverse_def {X : Type*} (γ : ℝ → X) :
     saddleConnectionReverse γ = fun t ↦ γ (1 - t) := rfl
+
 /-- Pointwise evaluation of `Dynamics.saddleConnectionReverse`. -/
 @[simp, grind =] theorem saddleConnectionReverse_apply {X : Type*} (γ : ℝ → X) (t : ℝ) :
     saddleConnectionReverse γ t = γ (1 - t) := rfl
@@ -319,15 +343,19 @@ variable {S₀ : Type} [TopologicalSpace S₀] [T2Space S₀] [CompactSpace S₀
 /-- Flat complex tangent velocity `ω(γ'(t)) ∈ ℂ` of a curve `γ : ℝ → S₀` at `t : ℝ`. -/
 def saddleConnectionVelocity (α : TranslationStructure S₀ p₀ κ) (γ : ℝ → S₀) (t : ℝ) : ℂ :=
   α.complexCovector (γ t) (mfderiv 𝓘(ℝ) 𝓘(ℝ, ℂ) γ t ((NormedSpace.fromTangentSpace t).symm 1))
+
 /-- Definitional formula for `Dynamics.saddleConnectionVelocity`. -/
 theorem saddleConnectionVelocity_def (α : TranslationStructure S₀ p₀ κ) (γ : ℝ → S₀) (t : ℝ) :
     saddleConnectionVelocity α γ t = α.complexCovector (γ t)
       (mfderiv 𝓘(ℝ) 𝓘(ℝ, ℂ) γ t ((NormedSpace.fromTangentSpace t).symm 1)) := rfl
+
 /-- Complex holonomy period `z_α(γ) = ∫_0^1 ω(γ'(t)) dt ∈ ℂ` of `γ : ℝ → S₀` on `α`. -/
 def saddleConnectionHolonomy (α : TranslationStructure S₀ p₀ κ) (γ : ℝ → S₀) : ℂ := α.pathPeriod γ
+
 /-- Definitional formula for `Dynamics.saddleConnectionHolonomy`. -/
 theorem saddleConnectionHolonomy_def (α : TranslationStructure S₀ p₀ κ) (γ : ℝ → S₀) :
     saddleConnectionHolonomy α γ = α.pathPeriod γ := rfl
+
 /-- On any $C^1$-smooth curve `γ : ℝ → S₀` restricting on `[0, 1]` to `γp : Path x y`,
 `Dynamics.saddleConnectionHolonomy` agrees with `Dynamics.translationPathPeriod`. -/
 theorem saddleConnectionHolonomy_eq_translationPathPeriod (α : TranslationStructure S₀ p₀ κ)
@@ -345,21 +373,25 @@ def IsSaddleConnectionPath (α : TranslationStructure S₀ p₀ κ) (γ : ℝ �
     (∀ t ∈ Set.Ioo (0 : ℝ) 1, γ t ∉ Set.range p₀) ∧ α.pathPeriod γ ≠ 0 ∧
     ∀ t ∈ Set.Ioo (0 : ℝ) 1, ∃ r : ℝ, 0 < r ∧
       saddleConnectionVelocity α γ t = (r : ℂ) * α.pathPeriod γ
+
 /-- Definitional unfolding of `Dynamics.IsSaddleConnectionPath`. -/
 theorem isSaddleConnectionPath_def (α : TranslationStructure S₀ p₀ κ) (γ : ℝ → S₀) :
     IsSaddleConnectionPath α γ = (ContMDiff 𝓘(ℝ) 𝓘(ℝ, ℂ) 1 γ ∧ γ 0 ∈ Set.range p₀ ∧
       γ 1 ∈ Set.range p₀ ∧ (∀ t ∈ Set.Ioo (0 : ℝ) 1, γ t ∉ Set.range p₀) ∧ α.pathPeriod γ ≠ 0 ∧
       ∀ t ∈ Set.Ioo (0 : ℝ) 1, ∃ r : ℝ, 0 < r ∧
         saddleConnectionVelocity α γ t = (r : ℂ) * α.pathPeriod γ) := rfl
+
 /-- Logical characterization of `Dynamics.IsSaddleConnectionPath`. -/
 @[simp, grind =] theorem isSaddleConnectionPath_iff {α : TranslationStructure S₀ p₀ κ}
     {γ : ℝ → S₀} : IsSaddleConnectionPath α γ ↔ ContMDiff 𝓘(ℝ) 𝓘(ℝ, ℂ) 1 γ ∧
       γ 0 ∈ Set.range p₀ ∧ γ 1 ∈ Set.range p₀ ∧ (∀ t ∈ Set.Ioo (0 : ℝ) 1, γ t ∉ Set.range p₀) ∧
       α.pathPeriod γ ≠ 0 ∧ ∀ t ∈ Set.Ioo (0 : ℝ) 1, ∃ r : ℝ, 0 < r ∧
         saddleConnectionVelocity α γ t = (r : ℂ) * α.pathPeriod γ := Iff.rfl
+
 /-- Every flat saddle-connection path is $C^1$-smooth. -/
 theorem IsSaddleConnectionPath.contMDiff {α : TranslationStructure S₀ p₀ κ} {γ : ℝ → S₀}
     (h : IsSaddleConnectionPath α γ) : ContMDiff 𝓘(ℝ) 𝓘(ℝ, ℂ) 1 γ := h.1
+
 /-- Every flat saddle-connection path has nonzero holonomy vector. -/
 theorem IsSaddleConnectionPath.holonomy_ne_zero {α : TranslationStructure S₀ p₀ κ} {γ : ℝ → S₀}
     (h : IsSaddleConnectionPath α γ) : saddleConnectionHolonomy α γ ≠ 0 := h.2.2.2.2.1
@@ -406,6 +438,7 @@ theorem saddleConnectionHolonomy_reverse (α : TranslationStructure S₀ p₀ κ
       (c1UnitPath hγ).symm (fun u ↦ by simp [c1UnitPath, unitInterval.coe_symm_eq]),
     saddleConnectionHolonomy_eq_translationPathPeriod α hγ (c1UnitPath hγ) (fun _ ↦ rfl),
     Path.Homotopic.Quotient.mk_symm, translationPathPeriod_symm]
+
 /-- Reversing a flat saddle-connection path yields a flat saddle-connection path. -/
 theorem IsSaddleConnectionPath.reverse {α : TranslationStructure S₀ p₀ κ} {γ : ℝ → S₀}
     (h : IsSaddleConnectionPath α γ) : IsSaddleConnectionPath α (saddleConnectionReverse γ) := by
@@ -427,6 +460,7 @@ theorem saddleConnectionHolonomy_mem_relPeriodGroup (α : TranslationStructure S
   rw [saddleConnectionHolonomy_eq_translationPathPeriod α hγ ((c1UnitPath hγ).cast hi hj)
     (fun _ ↦ rfl)]
   exact translationPathPeriod_mem_relPeriodGroup α ((c1UnitPath hγ).cast hi hj)
+
 /-- The holonomy of every flat saddle-connection path lies in `Dynamics.relPeriodGroup α`. -/
 theorem IsSaddleConnectionPath.holonomy_mem_relPeriodGroup {α : TranslationStructure S₀ p₀ κ}
     {γ : ℝ → S₀} (h : IsSaddleConnectionPath α γ) :
@@ -451,6 +485,7 @@ theorem saddleConnectionHolonomy_of_linearDeform {α₁ α₂ : TranslationStruc
   rw [saddleConnectionHolonomy_eq_translationPathPeriod α₂ hγ (c1UnitPath hγ) (fun _ ↦ rfl),
     saddleConnectionHolonomy_eq_translationPathPeriod α₁ hγ (c1UnitPath hγ) (fun _ ↦ rfl)]
   exact translationPathPeriod_of_linearDeform hdef (Path.Homotopic.Quotient.mk (c1UnitPath hγ))
+
 /-- Forward transport of `Dynamics.IsSaddleConnectionPath` along an invertible linear
 deformation (`B.det ≠ 0`). -/
 theorem IsSaddleConnectionPath.of_linearDeform {α₁ α₂ : TranslationStructure S₀ p₀ κ}
@@ -465,6 +500,7 @@ theorem IsSaddleConnectionPath.of_linearDeform {α₁ α₂ : TranslationStructu
   · obtain ⟨r, hr, hvt⟩ := hvel t ht
     exact ⟨r, hr, by rw [saddleConnectionVelocity_def, complexCovector_of_linearDeform hdef,
       ← saddleConnectionVelocity_def, hvt, hper, ← Complex.real_smul, map_smul, Complex.real_smul]⟩
+
 /-- Invertible linear deformations (`B.det ≠ 0`) preserve `Dynamics.IsSaddleConnectionPath`. -/
 theorem isSaddleConnectionPath_of_linearDeform_iff {α₁ α₂ : TranslationStructure S₀ p₀ κ}
     {B : Matrix (Fin 2) (Fin 2) ℝ} (hB : B.det ≠ 0) (hdef : α₁.IsLinearlyDeformedBy B α₂)
@@ -486,6 +522,7 @@ private lemma saddleConnectionVelocity_map_diffeo {α₁ α₂ : TranslationStru
     mfderiv_comp_apply t ((f.contMDiff (γ t)).mdifferentiableAt one_ne_zero)
       ((hγ t).mdifferentiableAt one_ne_zero)]
   exact Complex.ext (congrFun (hfω (γ t) _) 0) (congrFun (hfω (γ t) _) 1)
+
 /-- Marked $C^1$-diffeomorphism invariance of `Dynamics.saddleConnectionHolonomy`. -/
 theorem saddleConnectionHolonomy_map_diffeo {α₁ α₂ : TranslationStructure S₀ p₀ κ}
     (f : S₀ ≃ₘ^(1 : WithTop ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ S₀)
@@ -496,6 +533,7 @@ theorem saddleConnectionHolonomy_map_diffeo {α₁ α₂ : TranslationStructure 
   rw [saddleConnectionHolonomy_def, saddleConnectionHolonomy_def,
     TranslationStructure.pathPeriod_def, TranslationStructure.pathPeriod_def]
   simp_rw [← saddleConnectionVelocity_def, saddleConnectionVelocity_map_diffeo f hfω hγ]
+
 /-- Pushing a flat saddle-connection path forward along a marked $C^1$-diffeomorphism equivalence
 preserves `Dynamics.IsSaddleConnectionPath`. -/
 theorem IsSaddleConnectionPath.map_diffeo {α₁ α₂ : TranslationStructure S₀ p₀ κ}
@@ -540,12 +578,14 @@ private lemma saddleConnectionVelocity_gaussianTorus_torusProj {φ : ℝ → ℂ
   rw [saddleConnectionVelocity_def, mfderiv_torusLoop 0 t, torusLoop_apply,
     gaussianTorusTranslationStructure_complexCovector, tangentSpaceCastModel_mfderiv_torusProj,
     torusDir_zero]
+
 /-- The horizontal geodesic loop `torusLoop 0` on `Dynamics.gaussianTorusTranslationStructure` has
 holonomy `1`. -/
 @[simp, grind =] theorem saddleConnectionHolonomy_gaussianTorusHorizPath :
     saddleConnectionHolonomy gaussianTorusTranslationStructure (torusLoop 0) = 1 := by
   rw [saddleConnectionHolonomy_def, TranslationStructure.pathPeriod_def]
   simp_rw [← saddleConnectionVelocity_def, saddleConnectionVelocity_gaussianTorusHorizPath]; simp
+
 /-- Positive `[Nontrivial]` witness: `torusLoop 0` is a flat saddle-connection path on
 `Dynamics.gaussianTorusTranslationStructure`. -/
 theorem isSaddleConnectionPath_gaussianTorusHorizPath :
@@ -570,11 +610,13 @@ theorem isSaddleConnectionPath_gaussianTorusHorizPath :
   rw [saddleConnectionHolonomy_eq_translationPathPeriod α contMDiff_const (Path.refl x)
     (fun _ ↦ rfl)]
   exact translationPathPeriod_refl α x
+
 /-- Negative sharpness witness (nonzero holonomy): no constant curve `fun _ : ℝ ↦ x` is a flat
 saddle-connection path. -/
 theorem not_isSaddleConnectionPath_const (α : TranslationStructure S₀ p₀ κ) (x : S₀) :
     ¬ IsSaddleConnectionPath α (fun _ : ℝ ↦ x) :=
   fun h ↦ h.holonomy_ne_zero (saddleConnectionHolonomy_const α x)
+
 /-- Negative sharpness witness (interior singularity avoidance): `t ↦ torusProj (2t)` fails
 `Dynamics.IsSaddleConnectionPath` on `Dynamics.gaussianTorusTranslationStructure` at `t = 1 / 2`. -/
 theorem not_isSaddleConnectionPath_gaussianTorus_doubleHoriz :
@@ -582,6 +624,7 @@ theorem not_isSaddleConnectionPath_gaussianTorus_doubleHoriz :
       (fun t : ℝ ↦ torusProj ((2 * t : ℝ) : ℂ)) := by
   refine fun h ↦ h.2.2.2.1 (1 / 2) ⟨by norm_num, by norm_num⟩ ⟨0, ?_⟩
   symm; norm_num; exact mem_gaussianLattice_iff.mpr ⟨1, 0, by simp⟩
+
 /-- Negative sharpness witness (constant flat tangent direction): the smooth curved detour
 `t ↦ torusProj (2t + t(1 - t)i)` avoids `torusProj 0` on `(0, 1)` with nonzero holonomy, yet fails
 `Dynamics.IsSaddleConnectionPath` because its tangent velocity turns between `t = 1 / 4` and
@@ -630,23 +673,29 @@ def absPeriodRestrict (ι : H_abs →ₗ[ℤ] H_rel) : (H_rel →ₗ[ℤ] ℂ) �
   toFun ξ := ξ.comp ι
   map_add' _ _ := by ext c; rfl
   map_smul' _ _ := by ext c; rfl
+
 /-- Definitional formula for `Dynamics.absPeriodRestrict`. -/
 theorem absPeriodRestrict_def (ι : H_abs →ₗ[ℤ] H_rel) (ξ : H_rel →ₗ[ℤ] ℂ) :
     absPeriodRestrict ι ξ = ξ.comp ι := rfl
+
 /-- Evaluation of `Dynamics.absPeriodRestrict` on an absolute homology class `c : H_abs`. -/
 @[simp, grind =] theorem absPeriodRestrict_apply (ι : H_abs →ₗ[ℤ] H_rel) (ξ : H_rel →ₗ[ℤ] ℂ)
     (c : H_abs) : absPeriodRestrict ι ξ c = ξ (ι c) := rfl
+
 /-- The **$\mathrm{Rel}$ (kernel-foliation) subspace** `ker (absPeriodRestrict ι)` of relative
 period homomorphisms vanishing on all absolute cycles `ι(H_abs)`. -/
 def relSubspace (ι : H_abs →ₗ[ℤ] H_rel) : Submodule ℂ (H_rel →ₗ[ℤ] ℂ) :=
   LinearMap.ker (absPeriodRestrict ι)
+
 /-- Definitional formula for `Dynamics.relSubspace`. -/
 theorem relSubspace_def (ι : H_abs →ₗ[ℤ] H_rel) :
     relSubspace ι = LinearMap.ker (absPeriodRestrict ι) := rfl
+
 /-- Membership characterization for `Dynamics.relSubspace`. -/
 @[simp, grind =] theorem mem_relSubspace_iff {ι : H_abs →ₗ[ℤ] H_rel} {ξ : H_rel →ₗ[ℤ] ℂ} :
     ξ ∈ relSubspace ι ↔ ∀ c : H_abs, ξ (ι c) = 0 := by
   rw [relSubspace_def, LinearMap.mem_ker, DFunLike.ext_iff]; rfl
+
 /-- Boundary-pullback `ℂ`-linear map `(reducedZeroHomology V →ₗ[ℤ] ℂ) →ₗ[ℂ] relSubspace ι`. -/
 def bdryPullbackLinearMap {ι : H_abs →ₗ[ℤ] H_rel} {bdry : H_rel →ₗ[ℤ] reducedZeroHomology V}
     (hseq : IsRelativeHomologySeq ι bdry) :
@@ -655,6 +704,7 @@ def bdryPullbackLinearMap {ι : H_abs →ₗ[ℤ] H_rel} {bdry : H_rel →ₗ[�
     simp [hseq.exact.apply_apply_eq_zero c]⟩
   map_add' _ _ := Subtype.ext <| LinearMap.ext fun _ ↦ rfl
   map_smul' _ _ := Subtype.ext <| LinearMap.ext fun _ ↦ rfl
+
 /-- Canonical `ℂ`-linear isomorphism `(reducedZeroHomology V →ₗ[ℤ] ℂ) ≃ₗ[ℂ] relSubspace ι`
 sending `φ ↦ φ.comp bdry` for any short exact relative homology sequence `hseq`. -/
 def relSubspaceLinearEquiv {ι : H_abs →ₗ[ℤ] H_rel} {bdry : H_rel →ₗ[ℤ] reducedZeroHomology V}
@@ -673,16 +723,19 @@ def relSubspaceLinearEquiv {ι : H_abs →ₗ[ℤ] H_rel} {bdry : H_rel →ₗ[�
       rw [hseq.exact.linearMap_ker_eq, LinearMap.mem_range] at hker; obtain ⟨c, hc⟩ := hker
       have h0 : η (x - σ (bdry x)) = 0 := hc ▸ mem_relSubspace_iff.mp hη c
       exact (sub_eq_zero.mp (map_sub η x (σ (bdry x)) ▸ h0)).symm⟩
+
 /-- Underlying linear map of `relSubspaceLinearEquiv hseq φ` is `φ.comp bdry`. -/
 @[simp, grind =] theorem coe_relSubspaceLinearEquiv {ι : H_abs →ₗ[ℤ] H_rel}
     {bdry : H_rel →ₗ[ℤ] reducedZeroHomology V} (hseq : IsRelativeHomologySeq ι bdry)
     (φ : reducedZeroHomology V →ₗ[ℤ] ℂ) :
     ((relSubspaceLinearEquiv hseq φ : relSubspace ι) : H_rel →ₗ[ℤ] ℂ) = φ.comp bdry := rfl
+
 /-- Pointwise evaluation of `relSubspaceLinearEquiv hseq φ` on `x : H_rel`. -/
 @[simp, grind =] theorem relSubspaceLinearEquiv_apply {ι : H_abs →ₗ[ℤ] H_rel}
     {bdry : H_rel →ₗ[ℤ] reducedZeroHomology V} (hseq : IsRelativeHomologySeq ι bdry)
     (φ : reducedZeroHomology V →ₗ[ℤ] ℂ) (x : H_rel) :
     ((relSubspaceLinearEquiv hseq φ : relSubspace ι) : H_rel →ₗ[ℤ] ℂ) x = φ (bdry x) := rfl
+
 /-- Evaluating `(relSubspaceLinearEquiv hseq).symm v` on `bdry x` recovers `v.1 x`. -/
 @[simp, grind =] theorem relSubspaceLinearEquiv_symm_apply_bdry {ι : H_abs →ₗ[ℤ] H_rel}
     {bdry : H_rel →ₗ[ℤ] reducedZeroHomology V} (hseq : IsRelativeHomologySeq ι bdry)
@@ -714,6 +767,7 @@ def intPiDualLinearEquiv (J : Type*) [Fintype J] [DecidableEq J] :
     · simp
     · intro j _ hne; simp [Pi.single_eq_of_ne hne]
     · intro hj; exact absurd (Finset.mem_univ j₀) hj
+
 /-- Base-vertex `ℂ`-linear isomorphism
 `(reducedZeroHomology V →ₗ[ℤ] ℂ) ≃ₗ[ℂ] ({v : V // v ≠ v₀} → ℂ)`. -/
 def reducedZeroHomologyDualLinearEquiv [DecidableEq V] (v₀ : V) :
@@ -727,6 +781,7 @@ def reducedZeroHomologyDualLinearEquiv [DecidableEq V] (v₀ : V) :
        right_inv := fun ψ ↦ by ext u; simp } :
       (reducedZeroHomology V →ₗ[ℤ] ℂ) ≃ₗ[ℂ] (({v : V // v ≠ v₀} → ℤ) →ₗ[ℤ] ℂ))
     (intPiDualLinearEquiv {v : V // v ≠ v₀})
+
 /-- Finite-dimensionality of `relSubspace ι` over `ℂ` in any relative homology sequence. -/
 theorem finiteDimensional_relSubspace {ι : H_abs →ₗ[ℤ] H_rel}
     {bdry : H_rel →ₗ[ℤ] reducedZeroHomology V} (hseq : IsRelativeHomologySeq ι bdry) :
@@ -743,6 +798,7 @@ theorem finiteDimensional_relSubspace {ι : H_abs →ₗ[ℤ] H_rel}
     have _ : Subsingleton (relSubspace ι) :=
       (relSubspaceLinearEquiv hseq).symm.injective.subsingleton
     exact Module.Finite.of_basis (Module.Basis.empty (M := relSubspace ι) (ι := Empty))
+
 /-- **Exact complex dimension of the $\mathrm{Rel}$ subspace**: for any nonempty finite vertex set
 `V` and any relative homology sequence `hseq`, `Module.finrank ℂ (relSubspace ι) = |V| - 1`. -/
 theorem finrank_relSubspace [Nonempty V] {ι : H_abs →ₗ[ℤ] H_rel}
@@ -755,6 +811,7 @@ theorem finrank_relSubspace [Nonempty V] {ι : H_abs →ₗ[ℤ] H_rel}
   rw [← (relSubspaceLinearEquiv hseq).finrank_eq,
     (reducedZeroHomologyDualLinearEquiv v₀).finrank_eq, Module.finrank_pi,
     Fintype.card_subtype_compl, h1]
+
 /-- Real dimension formula `Module.finrank ℝ (relSubspace ι) = 2 * (Fintype.card V - 1)`. -/
 theorem finrank_real_relSubspace [Nonempty V] {ι : H_abs →ₗ[ℤ] H_rel}
     {bdry : H_rel →ₗ[ℤ] reducedZeroHomology V} (hseq : IsRelativeHomologySeq ι bdry) :
@@ -762,6 +819,7 @@ theorem finrank_real_relSubspace [Nonempty V] {ι : H_abs →ₗ[ℤ] H_rel}
   have _ : FiniteDimensional ℂ (relSubspace ι) := finiteDimensional_relSubspace hseq
   rw [← Module.finrank_mul_finrank ℝ ℂ (relSubspace ι), Complex.finrank_real_complex,
     finrank_relSubspace hseq]
+
 /-- `relSubspace ι = ⊥` if and only if `Fintype.card V ≤ 1` (minimal strata have trivial `Rel`). -/
 theorem relSubspace_eq_bot_iff {ι : H_abs →ₗ[ℤ] H_rel}
     {bdry : H_rel →ₗ[ℤ] reducedZeroHomology V} (hseq : IsRelativeHomologySeq ι bdry) :
@@ -777,6 +835,7 @@ theorem relSubspace_eq_bot_iff {ι : H_abs →ₗ[ℤ] H_rel}
     have _ : Subsingleton (relSubspace ι) :=
       (relSubspaceLinearEquiv hseq).symm.injective.subsingleton
     rw [hcard, Module.finrank_zero_of_subsingleton]; simp
+
 /-- The $\mathrm{Rel}$ subspace is `[Nontrivial]` if and only if `2 ≤ Fintype.card V`. -/
 theorem nontrivial_relSubspace_iff {ι : H_abs →ₗ[ℤ] H_rel}
     {bdry : H_rel →ₗ[ℤ] reducedZeroHomology V} (hseq : IsRelativeHomologySeq ι bdry) :
@@ -786,31 +845,39 @@ theorem nontrivial_relSubspace_iff {ι : H_abs →ₗ[ℤ] H_rel}
 /-- Additive $\mathrm{Rel}$ translation `Φ^{Rel}_v(ξ) = ξ + v` on `H_rel →ₗ[ℤ] ℂ`. -/
 def relFlow {ι : H_abs →ₗ[ℤ] H_rel} (v : relSubspace ι) (ξ : H_rel →ₗ[ℤ] ℂ) : H_rel →ₗ[ℤ] ℂ :=
   ξ + v.1
+
 /-- Definitional formula for `Dynamics.relFlow`. -/
 theorem relFlow_def {ι : H_abs →ₗ[ℤ] H_rel} (v : relSubspace ι) (ξ : H_rel →ₗ[ℤ] ℂ) :
     relFlow v ξ = ξ + v.1 := rfl
+
 /-- Pointwise evaluation of `Dynamics.relFlow`. -/
 @[simp, grind =] theorem relFlow_apply {ι : H_abs →ₗ[ℤ] H_rel} (v : relSubspace ι)
     (ξ : H_rel →ₗ[ℤ] ℂ) (c : H_rel) : relFlow v ξ c = ξ c + (v : H_rel →ₗ[ℤ] ℂ) c := rfl
+
 /-- Identity action law `relFlow 0 ξ = ξ`. -/
 @[simp, grind =] theorem relFlow_zero {ι : H_abs →ₗ[ℤ] H_rel} (ξ : H_rel →ₗ[ℤ] ℂ) :
     relFlow (0 : relSubspace ι) ξ = ξ := by ext c; simp
+
 /-- Additive group action law `relFlow (u + v) ξ = relFlow u (relFlow v ξ)`. -/
 theorem relFlow_add {ι : H_abs →ₗ[ℤ] H_rel} (u v : relSubspace ι) (ξ : H_rel →ₗ[ℤ] ℂ) :
     relFlow (u + v) ξ = relFlow u (relFlow v ξ) := by
   ext c; simp only [relFlow_apply, Submodule.coe_add, LinearMap.add_apply]; ring
+
 /-- Inverse cancellation `relFlow (-v) (relFlow v ξ) = ξ`. -/
 @[simp, grind =] theorem relFlow_neg_cancel {ι : H_abs →ₗ[ℤ] H_rel} (v : relSubspace ι)
     (ξ : H_rel →ₗ[ℤ] ℂ) : relFlow (-v) (relFlow v ξ) = ξ := by
   rw [← relFlow_add, neg_add_cancel, relFlow_zero]
+
 /-- Every $\mathrm{Rel}$ translation preserves every absolute period `ξ (ι c)`. -/
 theorem relFlow_apply_incl {ι : H_abs →ₗ[ℤ] H_rel} (v : relSubspace ι) (ξ : H_rel →ₗ[ℤ] ℂ)
     (c : H_abs) : relFlow v ξ (ι c) = ξ (ι c) := by
   change ξ (ι c) + v.1 (ι c) = ξ (ι c); rw [mem_relSubspace_iff.mp v.2 c, add_zero]
+
 /-- `Dynamics.absPeriodRestrict` is invariant under `Dynamics.relFlow`. -/
 @[simp, grind =] theorem absPeriodRestrict_relFlow {ι : H_abs →ₗ[ℤ] H_rel} (v : relSubspace ι)
     (ξ : H_rel →ₗ[ℤ] ℂ) : absPeriodRestrict ι (relFlow v ξ) = absPeriodRestrict ι ξ := by
   ext c; rw [absPeriodRestrict_apply, absPeriodRestrict_apply, relFlow_apply_incl]
+
 /-- **Exact symplectic area invariance under $\mathrm{Rel}$ translations**: for any finite index
 type `J` and absolute cycles `aCycle bCycle : J → H_abs`, `riemannBilinearArea` is invariant. -/
 theorem riemannBilinearArea_relFlow {ι : H_abs →ₗ[ℤ] H_rel} {J : Type*} [Fintype J]
@@ -819,15 +886,18 @@ theorem riemannBilinearArea_relFlow {ι : H_abs →ₗ[ℤ] H_rel} {J : Type*} [
       (fun j ↦ relFlow v ξ (ι (bCycle j))) =
       riemannBilinearArea (fun j ↦ ξ (ι (aCycle j))) (fun j ↦ ξ (ι (bCycle j))) := by
   simp only [relFlow_apply_incl]
+
 /-- Symplectic Riemann bilinear flat area functional on `H_rel →ₗ[ℤ] ℂ`. -/
 def periodSymplecticArea (ι : H_abs →ₗ[ℤ] H_rel) {J : Type*} [Fintype J]
     (aCycle bCycle : J → H_abs) (ξ : H_rel →ₗ[ℤ] ℂ) : ℝ :=
   riemannBilinearArea (fun j ↦ ξ (ι (aCycle j))) (fun j ↦ ξ (ι (bCycle j)))
+
 /-- Definitional formula for `Dynamics.periodSymplecticArea`. -/
 theorem periodSymplecticArea_def (ι : H_abs →ₗ[ℤ] H_rel) {J : Type*} [Fintype J]
     (aCycle bCycle : J → H_abs) (ξ : H_rel →ₗ[ℤ] ℂ) :
     periodSymplecticArea ι aCycle bCycle ξ =
       riemannBilinearArea (fun j ↦ ξ (ι (aCycle j))) (fun j ↦ ξ (ι (bCycle j))) := rfl
+
 /-- `Dynamics.periodSymplecticArea` is invariant under every `v : relSubspace ι`. -/
 @[simp, grind =] theorem periodSymplecticArea_relFlow {ι : H_abs →ₗ[ℤ] H_rel} {J : Type*}
     [Fintype J] (aCycle bCycle : J → H_abs) (v : relSubspace ι) (ξ : H_rel →ₗ[ℤ] ℂ) :
@@ -838,26 +908,33 @@ theorem periodSymplecticArea_def (ι : H_abs →ₗ[ℤ] H_rel) {J : Type*} [Fin
 /-- Post-composition action `(B · ξ)(c) = matTwoRealAct B (ξ c)` on `H_rel →ₗ[ℤ] ℂ`. -/
 def periodMatAct (B : Matrix (Fin 2) (Fin 2) ℝ) (ξ : H_rel →ₗ[ℤ] ℂ) : H_rel →ₗ[ℤ] ℂ :=
   ((matTwoRealAct B).restrictScalars ℤ).comp ξ
+
 /-- Definitional formula for `Dynamics.periodMatAct`. -/
 theorem periodMatAct_def (B : Matrix (Fin 2) (Fin 2) ℝ) (ξ : H_rel →ₗ[ℤ] ℂ) :
     periodMatAct B ξ = ((matTwoRealAct B).restrictScalars ℤ).comp ξ := rfl
+
 /-- Pointwise evaluation of `Dynamics.periodMatAct`. -/
 @[simp, grind =] theorem periodMatAct_apply (B : Matrix (Fin 2) (Fin 2) ℝ) (ξ : H_rel →ₗ[ℤ] ℂ)
     (c : H_rel) : periodMatAct B ξ c = matTwoRealAct B (ξ c) := rfl
+
 /-- Identity matrix law for `Dynamics.periodMatAct`. -/
 @[simp, grind =] theorem periodMatAct_one (ξ : H_rel →ₗ[ℤ] ℂ) : periodMatAct 1 ξ = ξ := by
   ext c; exact matTwoRealAct_one (ξ c)
+
 /-- Associative matrix-multiplication law for `Dynamics.periodMatAct`. -/
 @[simp, grind =] theorem periodMatAct_mul (B₁ B₂ : Matrix (Fin 2) (Fin 2) ℝ) (ξ : H_rel →ₗ[ℤ] ℂ) :
     periodMatAct (B₁ * B₂) ξ = periodMatAct B₁ (periodMatAct B₂ ξ) := by
   ext c; exact matTwoRealAct_mul B₁ B₂ (ξ c)
+
 /-- `Dynamics.periodMatAct` fixes `0`. -/
 @[simp, grind =] theorem periodMatAct_zero (B : Matrix (Fin 2) (Fin 2) ℝ) :
     periodMatAct B (0 : H_rel →ₗ[ℤ] ℂ) = 0 := by ext c; simp
+
 /-- Additivity of `Dynamics.periodMatAct` in the period homomorphism. -/
 @[simp, grind =] theorem periodMatAct_add (B : Matrix (Fin 2) (Fin 2) ℝ) (ξ₁ ξ₂ : H_rel →ₗ[ℤ] ℂ) :
     periodMatAct B (ξ₁ + ξ₂) = periodMatAct B ξ₁ + periodMatAct B ξ₂ := by
   ext c; exact map_add (matTwoRealAct B) (ξ₁ c) (ξ₂ c)
+
 /-- Real-scalar homogeneity of `Dynamics.periodMatAct`. -/
 theorem periodMatAct_real_smul (B : Matrix (Fin 2) (Fin 2) ℝ) (r : ℝ) (ξ : H_rel →ₗ[ℤ] ℂ) :
     periodMatAct B ((r : ℂ) • ξ) = (r : ℂ) • periodMatAct B ξ := by
@@ -865,42 +942,52 @@ theorem periodMatAct_real_smul (B : Matrix (Fin 2) (Fin 2) ℝ) (r : ℝ) (ξ : 
   have hsmul : ∀ z : ℂ, (r : ℂ) * z = r • z := fun z ↦ (Complex.real_smul (x := r) (z := z)).symm
   change matTwoRealAct B ((r : ℂ) * ξ c) = (r : ℂ) * matTwoRealAct B (ξ c)
   rw [hsmul, map_smul, hsmul]
+
 /-- Determinant scaling of `Dynamics.periodSymplecticArea` under `Dynamics.periodMatAct B`. -/
 theorem periodSymplecticArea_periodMatAct (ι : H_abs →ₗ[ℤ] H_rel) {J : Type*} [Fintype J]
     (aCycle bCycle : J → H_abs) (B : Matrix (Fin 2) (Fin 2) ℝ) (ξ : H_rel →ₗ[ℤ] ℂ) :
     periodSymplecticArea ι aCycle bCycle (periodMatAct B ξ) =
       B.det * periodSymplecticArea ι aCycle bCycle ξ :=
   riemannBilinearArea_smul_matrix B (fun j ↦ ξ (ι (aCycle j))) (fun j ↦ ξ (ι (bCycle j)))
+
 /-- Every `2 × 2` real matrix `B` maps `relSubspace ι` into `relSubspace ι`. -/
 theorem periodMatAct_mem_relSubspace {ι : H_abs →ₗ[ℤ] H_rel} (B : Matrix (Fin 2) (Fin 2) ℝ)
     {v : H_rel →ₗ[ℤ] ℂ} (hv : v ∈ relSubspace ι) :
     periodMatAct B v ∈ relSubspace ι := by
   rw [mem_relSubspace_iff] at hv ⊢; intro c; rw [periodMatAct_apply, hv c, map_zero]
+
 /-- **Semidirect-product intertwining law** `B · (ξ + v) = (B · ξ) + (B · v)`. -/
 theorem periodMatAct_relFlow {ι : H_abs →ₗ[ℤ] H_rel} (B : Matrix (Fin 2) (Fin 2) ℝ)
     (v : relSubspace ι) (ξ : H_rel →ₗ[ℤ] ℂ) :
     periodMatAct B (relFlow v ξ) =
       relFlow ⟨periodMatAct B v.1, periodMatAct_mem_relSubspace B v.2⟩ (periodMatAct B ξ) := by
   ext c; simp [relFlow_apply, map_add]
+
 /-- Predicate that `v : relSubspace ι` is **horizontal real-$\mathrm{Rel}$** (purely real). -/
 def IsRealRel {ι : H_abs →ₗ[ℤ] H_rel} (v : relSubspace ι) : Prop :=
   ∀ c : H_rel, ((v : H_rel →ₗ[ℤ] ℂ) c).im = 0
+
 /-- Definitional unfolding of `Dynamics.IsRealRel`. -/
 theorem isRealRel_def {ι : H_abs →ₗ[ℤ] H_rel} (v : relSubspace ι) :
     IsRealRel v = ∀ c : H_rel, ((v : H_rel →ₗ[ℤ] ℂ) c).im = 0 := rfl
+
 /-- Characterization of `Dynamics.IsRealRel`. -/
 @[simp, grind =] theorem isRealRel_iff {ι : H_abs →ₗ[ℤ] H_rel} {v : relSubspace ι} :
     IsRealRel v ↔ ∀ c : H_rel, ((v : H_rel →ₗ[ℤ] ℂ) c).im = 0 := Iff.rfl
+
 /-- Predicate that `v : relSubspace ι` is **vertical imaginary-$\mathrm{Rel}$** (purely imaginary).
 -/
 def IsImagRel {ι : H_abs →ₗ[ℤ] H_rel} (v : relSubspace ι) : Prop :=
   ∀ c : H_rel, ((v : H_rel →ₗ[ℤ] ℂ) c).re = 0
+
 /-- Definitional unfolding of `Dynamics.IsImagRel`. -/
 theorem isImagRel_def {ι : H_abs →ₗ[ℤ] H_rel} (v : relSubspace ι) :
     IsImagRel v = ∀ c : H_rel, ((v : H_rel →ₗ[ℤ] ℂ) c).re = 0 := rfl
+
 /-- Characterization of `Dynamics.IsImagRel`. -/
 @[simp, grind =] theorem isImagRel_iff {ι : H_abs →ₗ[ℤ] H_rel} {v : relSubspace ι} :
     IsImagRel v ↔ ∀ c : H_rel, ((v : H_rel →ₗ[ℤ] ℂ) c).re = 0 := Iff.rfl
+
 /-- `sl2Geodesic t` expands every horizontal real-$\mathrm{Rel}$ vector by `Real.exp t`. -/
 theorem periodMatAct_sl2Geodesic_of_isRealRel {ι : H_abs →ₗ[ℤ] H_rel} {v : relSubspace ι}
     (hv : IsRealRel v) (t : ℝ) :
@@ -910,6 +997,7 @@ theorem periodMatAct_sl2Geodesic_of_isRealRel {ι : H_abs →ₗ[ℤ] H_rel} {v 
       Fin.isValue, zero_ne_one, one_ne_zero, and_self, and_false, false_and, ↓reduceIte,
       LinearMap.smul_apply, smul_eq_mul, Complex.mul_re, Complex.mul_im, Complex.ofReal_re,
       Complex.ofReal_im, hv c] <;> ring
+
 /-- Intertwining `g_t · (ξ + v) = g_t · ξ + e^t v` for horizontal real-$\mathrm{Rel}$ `v`. -/
 theorem periodMatAct_sl2Geodesic_relFlow_of_isRealRel {ι : H_abs →ₗ[ℤ] H_rel} {v : relSubspace ι}
     (hv : IsRealRel v) (t : ℝ) (ξ : H_rel →ₗ[ℤ] ℂ) :
@@ -917,6 +1005,7 @@ theorem periodMatAct_sl2Geodesic_relFlow_of_isRealRel {ι : H_abs →ₗ[ℤ] H_
       relFlow ((Real.exp t : ℂ) • v) (periodMatAct (sl2Geodesic t).1 ξ) := by
   rw [periodMatAct_relFlow]; congr 1
   exact Subtype.ext (periodMatAct_sl2Geodesic_of_isRealRel hv t)
+
 /-- `sl2Geodesic t` contracts every vertical imaginary-$\mathrm{Rel}$ vector by `Real.exp (-t)`. -/
 theorem periodMatAct_sl2Geodesic_of_isImagRel {ι : H_abs →ₗ[ℤ] H_rel} {v : relSubspace ι}
     (hv : IsImagRel v) (t : ℝ) :
@@ -926,6 +1015,7 @@ theorem periodMatAct_sl2Geodesic_of_isImagRel {ι : H_abs →ₗ[ℤ] H_rel} {v 
       Fin.isValue, zero_ne_one, one_ne_zero, and_self, and_false, false_and, ↓reduceIte,
       LinearMap.smul_apply, smul_eq_mul, Complex.mul_re, Complex.mul_im, Complex.ofReal_re,
       Complex.ofReal_im, hv c] <;> ring
+
 /-- Intertwining `g_t · (ξ + v) = g_t · ξ + e^{-t} v` for vertical imaginary-$\mathrm{Rel}$ `v`. -/
 theorem periodMatAct_sl2Geodesic_relFlow_of_isImagRel {ι : H_abs →ₗ[ℤ] H_rel} {v : relSubspace ι}
     (hv : IsImagRel v) (t : ℝ) (ξ : H_rel →ₗ[ℤ] ℂ) :
@@ -933,6 +1023,7 @@ theorem periodMatAct_sl2Geodesic_relFlow_of_isImagRel {ι : H_abs →ₗ[ℤ] H_
       relFlow ((Real.exp (-t) : ℂ) • v) (periodMatAct (sl2Geodesic t).1 ξ) := by
   rw [periodMatAct_relFlow]; congr 1
   exact Subtype.ext (periodMatAct_sl2Geodesic_of_isImagRel hv t)
+
 /-- `sl2UpperHorocycle s` fixes every horizontal real-$\mathrm{Rel}$ vector pointwise. -/
 @[grind =] theorem periodMatAct_sl2UpperHorocycle_of_isRealRel {ι : H_abs →ₗ[ℤ] H_rel}
     {v : relSubspace ι} (hv : IsRealRel v) (s : ℝ) :
@@ -940,6 +1031,7 @@ theorem periodMatAct_sl2Geodesic_relFlow_of_isImagRel {ι : H_abs →ₗ[ℤ] H_
   ext c; apply Complex.ext <;>
     simp only [periodMatAct_apply, matTwoRealAct_re, matTwoRealAct_im, sl2UpperHorocycle_apply,
       Fin.isValue, zero_ne_one, one_ne_zero, and_self, ↓reduceIte, hv c] <;> ring
+
 /-- **Exact commutation of the upper horocycle flow with horizontal real-$\mathrm{Rel}$**:
 `u_s · (ξ + v) = (u_s · ξ) + v` whenever `IsRealRel v`. -/
 theorem periodMatAct_sl2UpperHorocycle_relFlow_of_isRealRel {ι : H_abs →ₗ[ℤ] H_rel}
@@ -948,6 +1040,7 @@ theorem periodMatAct_sl2UpperHorocycle_relFlow_of_isRealRel {ι : H_abs →ₗ[�
       relFlow v (periodMatAct (sl2UpperHorocycle s).1 ξ) := by
   rw [periodMatAct_relFlow]; congr 1
   exact Subtype.ext (periodMatAct_sl2UpperHorocycle_of_isRealRel hv s)
+
 /-- `sl2LowerHorocycle s` fixes every vertical imaginary-$\mathrm{Rel}$ vector pointwise. -/
 @[grind =] theorem periodMatAct_sl2LowerHorocycle_of_isImagRel {ι : H_abs →ₗ[ℤ] H_rel}
     {v : relSubspace ι} (hv : IsImagRel v) (s : ℝ) :
@@ -955,6 +1048,7 @@ theorem periodMatAct_sl2UpperHorocycle_relFlow_of_isRealRel {ι : H_abs →ₗ[�
   ext c; apply Complex.ext <;>
     simp only [periodMatAct_apply, matTwoRealAct_re, matTwoRealAct_im, sl2LowerHorocycle_apply,
       Fin.isValue, zero_ne_one, one_ne_zero, and_self, ↓reduceIte, hv c] <;> ring
+
 /-- Exact commutation of `sl2LowerHorocycle s` with vertical imaginary-$\mathrm{Rel}$
 translations. -/
 theorem periodMatAct_sl2LowerHorocycle_relFlow_of_isImagRel {ι : H_abs →ₗ[ℤ] H_rel}
@@ -977,6 +1071,7 @@ private lemma conjAct_smul_subgroup_eq_map_conj {G : Type*} [Group G] (g : G) (H
   refine ⟨fun hx ↦ ⟨g⁻¹ * x * g, ?_, by group⟩, fun ⟨y, hy, hxy⟩ ↦ ?_⟩
   · rwa [inv_inv] at hx
   · rw [← hxy]; convert hy using 1; group
+
 private lemma glPosToSL2R_toGLPos (g : SL(2, ℝ)) :
     glPosToSL2R (Matrix.SpecialLinearGroup.toGLPos g) = g := by
   ext i j
@@ -1002,11 +1097,13 @@ theorem translationVeechGroup_of_glPos_linearDeform (A : GL(2, ℝ)⁺)
     Subtype.ext (glPosToSL2R_coe_matrix A).symm
   rw [heq] at hconj
   exact hconj.trans (conjAct_smul_subgroup_eq_map_conj (glPosToSL2R A) (translationVeechGroup α₁))
+
 /-- `GL(2, ℝ)⁺` linear-deformation invariance of `Dynamics.IsVeechTranslation`. -/
 theorem isVeechTranslation_iff_of_glPos_linearDeform (A : GL(2, ℝ)⁺)
     (hdef : α₁.IsLinearlyDeformedBy A.1.1 α₂) :
     IsVeechTranslation α₁ ↔ IsVeechTranslation α₂ :=
   isVeechTranslation_iff_of_linearDeform A.2 hdef
+
 /-- Under `α₁.IsLinearlyDeformedBy g.1 α₂` (`g : SL(2, ℝ)`), `translationVeechGroup` conjugates by
 `g`. -/
 theorem translationVeechGroup_of_sl2_linearDeform (g : SL(2, ℝ))
@@ -1015,6 +1112,7 @@ theorem translationVeechGroup_of_sl2_linearDeform (g : SL(2, ℝ))
       (translationVeechGroup α₁).map (MulAut.conj g).toMonoidHom := by
   simpa [glPosToSL2R_toGLPos] using
     translationVeechGroup_of_glPos_linearDeform (Matrix.SpecialLinearGroup.toGLPos g) hdef
+
 /-- `SL(2, ℝ)` linear-deformation invariance of `Dynamics.IsVeechTranslation`. -/
 theorem isVeechTranslation_iff_of_sl2_linearDeform (g : SL(2, ℝ))
     (hdef : α₁.IsLinearlyDeformedBy g.1 α₂) :
@@ -1030,6 +1128,7 @@ theorem stabilizer_unitAreaTorusStratum_one :
   ext B; rw [MulAction.mem_stabilizer_iff, mem_specialLinearIntSubgroup_iff]
   change (QuotientGroup.mk (B * 1) : UnitAreaTorusStratum) = QuotientGroup.mk 1 ↔ _
   rw [mul_one, QuotientGroup.eq, mul_one, Subgroup.inv_mem_iff, TauCeti.Lie.mem_integralSL2Subgroup]
+
 /-- Every point of `Dynamics.UnitAreaTorusStratum` is a Veech lattice surface. -/
 theorem isVeechSurface_unitAreaTorusStratum (u : UnitAreaTorusStratum) : IsVeechSurface u := by
   have h := isVeechSurface_torusStratum ((⟨1, one_pos⟩ : {r : ℝ // 0 < r}), u)

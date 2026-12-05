@@ -67,6 +67,7 @@ private lemma continuous_sum_coord (m : ℕ) :
 
 /-- The closed convex cone of nondecreasing real $m$-tuples $\{x : x_1 \le \dots \le x_m\}$. -/
 def orderedTupleSet (m : ℕ) : Set (EuclideanSpace ℝ (Fin m)) := {x | Monotone x}
+
 @[simp, grind =] theorem mem_orderedTupleSet_iff {m : ℕ} {x : EuclideanSpace ℝ (Fin m)} :
     x ∈ orderedTupleSet m ↔ Monotone x := by rfl
 
@@ -98,6 +99,7 @@ theorem one_zero_notMem_orderedTupleSet {m : ℕ} (hm : 2 ≤ m) :
 
 /-- The open positive orthant $\mathbb{R}_+^m = \{x \in \mathbb{R}^m : \forall i, x_i > 0\}$. -/
 def positiveOrthant (m : ℕ) : Set (EuclideanSpace ℝ (Fin m)) := {x | ∀ i : Fin m, 0 < x i}
+
 @[simp, grind =] theorem mem_positiveOrthant_iff {m : ℕ} {x : EuclideanSpace ℝ (Fin m)} :
     x ∈ positiveOrthant m ↔ ∀ i : Fin m, 0 < x i := by rfl
 
@@ -155,11 +157,14 @@ theorem zero_mem_frontier_positiveOrthant {m : ℕ} (hm : 1 ≤ m) :
 /-- The normalized mean curvature operator $H(x) = \frac{1}{m} \sum_{i=1}^m x_i$. -/
 noncomputable def normalizedMeanCurvatureFun (m : ℕ) (x : EuclideanSpace ℝ (Fin m)) : ℝ :=
   (∑ i : Fin m, x i) / (m : ℝ)
+
 /-- Definitional formula for `normalizedMeanCurvatureFun`. -/
 theorem normalizedMeanCurvatureFun_def (m : ℕ) (x : EuclideanSpace ℝ (Fin m)) :
     normalizedMeanCurvatureFun m x = (∑ i : Fin m, x i) / (m : ℝ) := by rfl
+
 @[simp, grind =] theorem normalizedMeanCurvatureFun_zero (m : ℕ) :
     normalizedMeanCurvatureFun m 0 = 0 := by simp [normalizedMeanCurvatureFun]
+
 @[simp] theorem normalizedMeanCurvatureFun_const {m : ℕ} (hm : 1 ≤ m) (c : ℝ) :
     normalizedMeanCurvatureFun m (WithLp.toLp 2 (fun _ : Fin m ↦ c)) = c := by
   simp [normalizedMeanCurvatureFun, Nat.cast_ne_zero.mpr (by omega : m ≠ 0)]
@@ -199,8 +204,10 @@ theorem higherOrderCurvature_eq_sum_powersetCard (m r : ℕ) (x : EuclideanSpace
     higherOrderCurvature m r x =
       ∑ s ∈ (Finset.univ : Finset (Fin m)).powersetCard r, ∏ i ∈ s, x i := by
   simpa [higherOrderCurvature] using Finset.esymm_map_val (fun i : Fin m ↦ x i) Finset.univ r
+
 @[simp, grind =] theorem higherOrderCurvature_zero (m : ℕ) (x : EuclideanSpace ℝ (Fin m)) :
     higherOrderCurvature m 0 x = 1 := by simp [higherOrderCurvature]
+
 @[simp, grind =] theorem higherOrderCurvature_one (m : ℕ) (x : EuclideanSpace ℝ (Fin m)) :
     higherOrderCurvature m 1 x = ∑ i : Fin m, x i := by
   rw [higherOrderCurvature_eq_sum_powersetCard, Finset.powersetCard_one]; simp
@@ -282,6 +289,7 @@ theorem higherOrderCurvature_perm (m r : ℕ) (σ : Equiv.Perm (Fin m))
 /-- The $r$-th root $H_r(x)^{1/r}$ of the degree-$r$ elementary symmetric curvature. -/
 noncomputable def higherOrderCurvatureRoot (m r : ℕ) (x : EuclideanSpace ℝ (Fin m)) : ℝ :=
   (higherOrderCurvature m r x) ^ ((1 : ℝ) / (r : ℝ))
+
 /-- Definitional formula for `higherOrderCurvatureRoot`. -/
 theorem higherOrderCurvatureRoot_def (m r : ℕ) (x : EuclideanSpace ℝ (Fin m)) :
     higherOrderCurvatureRoot m r x = (higherOrderCurvature m r x) ^ ((1 : ℝ) / (r : ℝ)) := by rfl
@@ -400,6 +408,7 @@ theorem concaveOn_higherOrderCurvatureRoot_self {m : ℕ} (hm : 1 ≤ m) :
 /-- Open positive Lorentz cone $\Gamma_2 = \{x \in \mathbb{R}^m : \sum_i x_i > 0, H_2(x) > 0\}$. -/
 def lorentzCone (m : ℕ) : Set (EuclideanSpace ℝ (Fin m)) :=
   {x | 0 < ∑ i : Fin m, x i ∧ 0 < higherOrderCurvature m 2 x}
+
 @[simp, grind =] theorem mem_lorentzCone_iff {m : ℕ} {x : EuclideanSpace ℝ (Fin m)} :
     x ∈ lorentzCone m ↔ 0 < ∑ i : Fin m, x i ∧ 0 < higherOrderCurvature m 2 x := by rfl
 
@@ -504,6 +513,7 @@ $(1, \dots, 1)$. -/
 noncomputable def gardingPositiveComponent (m : ℕ) (f : EuclideanSpace ℝ (Fin m) → ℝ) :
     Set (EuclideanSpace ℝ (Fin m)) :=
   connectedComponentIn {x | 0 < f x} (WithLp.toLp 2 (fun _ : Fin m ↦ (1 : ℝ)))
+
 /-- Definitional formula for `gardingPositiveComponent`. -/
 theorem gardingPositiveComponent_def (m : ℕ) (f : EuclideanSpace ℝ (Fin m) → ℝ) :
     gardingPositiveComponent m f =
@@ -546,6 +556,7 @@ theorem lorentzCone_eq_gardingPositiveComponent {m : ℕ} (hm : 2 ≤ m) :
 /-- Type-I admissible curvature operator: normalized mean curvature $H$ in dimension $m \ge 1$. -/
 def IsAdmissibleCurvatureTypeI (m : ℕ) (f : EuclideanSpace ℝ (Fin m) → ℝ) : Prop :=
   1 ≤ m ∧ f = normalizedMeanCurvatureFun m
+
 @[simp, grind =] theorem isAdmissibleCurvatureTypeI_iff {m : ℕ}
     {f : EuclideanSpace ℝ (Fin m) → ℝ} :
     IsAdmissibleCurvatureTypeI m f ↔ 1 ≤ m ∧ f = normalizedMeanCurvatureFun m := by rfl
@@ -566,6 +577,7 @@ def IsAdmissibleCurvatureTypeII (m : ℕ) (f : EuclideanSpace ℝ (Fin m) → �
     (∀ z ∈ frontier (gardingPositiveComponent m f), f z = 0) ∧
     (∀ x ∈ gardingPositiveComponent m f, ∀ i : Fin m,
       0 < fderiv ℝ f x (EuclideanSpace.single i 1))
+
 @[simp, grind =] theorem isAdmissibleCurvatureTypeII_iff {m : ℕ}
     {f : EuclideanSpace ℝ (Fin m) → ℝ} :
     IsAdmissibleCurvatureTypeII m f ↔
@@ -583,6 +595,7 @@ def IsAdmissibleCurvatureTypeII (m : ℕ) (f : EuclideanSpace ℝ (Fin m) → �
 /-- Admissible curvature operator class (either Type I or Type II). -/
 def IsAdmissibleCurvatureFun (m : ℕ) (f : EuclideanSpace ℝ (Fin m) → ℝ) : Prop :=
   IsAdmissibleCurvatureTypeI m f ∨ IsAdmissibleCurvatureTypeII m f
+
 @[simp, grind =] theorem isAdmissibleCurvatureFun_iff {m : ℕ} {f : EuclideanSpace ℝ (Fin m) → ℝ} :
     IsAdmissibleCurvatureFun m f ↔
       IsAdmissibleCurvatureTypeI m f ∨ IsAdmissibleCurvatureTypeII m f := by rfl

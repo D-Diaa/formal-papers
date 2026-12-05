@@ -757,7 +757,9 @@ theorem IsSimplePerm.of_size_le_two {π : PatternPerm} (hsz : π.size ≤ 2) : �
   exact Finset.eq_univ_of_card I (by omega)
 
 theorem isSimplePerm_perm1 : perm1.IsSimplePerm := IsSimplePerm.of_size_le_two (by decide)
+
 theorem isSimplePerm_perm12 : perm12.IsSimplePerm := IsSimplePerm.of_size_le_two (by decide)
+
 theorem isSimplePerm_perm21 : perm21.IsSimplePerm := IsSimplePerm.of_size_le_two (by decide)
 
 /-- Partition characterization of simplicity: any partition of `Fin π.size` into `m` pairwise

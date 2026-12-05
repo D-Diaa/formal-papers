@@ -737,10 +737,13 @@ variable {A : Matrix (Fin n) (Fin n) R} {r₀ : Fin n → R} {β : R} {σ : Equi
 
 theorem permMatrix_mul_isRectUnitLowerTriangular (h : A.IsHessenbergDecomp r₀ β σ L H) :
     (σ.permMatrix R * L).IsRectUnitLowerTriangular := h.1
+
 theorem isRectUpperHessenberg (h : A.IsHessenbergDecomp r₀ β σ L H) :
     H.IsRectUpperHessenberg := h.2.1
+
 theorem mul_firstCols_eq (h : A.IsHessenbergDecomp r₀ β σ L H) :
     A * L.firstCols = L * H := h.2.2.1
+
 theorem r₀_eq (h : A.IsHessenbergDecomp r₀ β σ L H) :
     r₀ = β • fun i ↦ L i 0 := h.2.2.2
 

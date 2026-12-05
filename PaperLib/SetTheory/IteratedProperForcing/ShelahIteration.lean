@@ -352,6 +352,7 @@ theorem isProper_poset (hmix : I.HasStageAntichainMixing) (hprop : ∀ a : α, I
   (isDenseEmbedding_of_orderIso (posetIsoLiftInitialLtTop I)).isProper_iff.mpr
     ((liftBotTopIter I).isProper_initialLt_top
       (hasStageAntichainMixing_liftBotTopIter hmix) (isProperStage_liftBotTopIter hprop))
+
 /-- Every open initial segment `I.InitialLt b` (`P_{< b}`) of a proper countable-support iteration
 is proper. -/
 theorem isProper_initialLt (hmix : I.HasStageAntichainMixing)

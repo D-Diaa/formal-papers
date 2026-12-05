@@ -702,16 +702,27 @@ private theorem instFinRule_mem_list {p q r : P} {rl : SetSetRule ppImpLang P}
   exact ⟨x, hx, rfl⟩
 
 private abbrev x0 : ppImpLang.Term (Fin 3) := Term.var 0
+
 private abbrev x1 : ppImpLang.Term (Fin 3) := Term.var 1
+
 private abbrev x2 : ppImpLang.Term (Fin 3) := Term.var 2
+
 private abbrev fC := @ppImpCons (Fin 3)
+
 private abbrev fI := @ppImpImp (Fin 3)
+
 private abbrev fN := @ppImpNeg (Fin 3)
+
 private abbrev fA := @ppImpAnd (Fin 3)
+
 private abbrev fO := @ppImpOr (Fin 3)
+
 private abbrev fU := @ppImpUp (Fin 3)
+
 private abbrev fD := @ppImpDown (Fin 3)
+
 private abbrev fB : ppImpLang.Term (Fin 3) := ppImpBot
+
 private abbrev fT : ppImpLang.Term (Fin 3) := ppImpTop
 
 private def resDiamondList :

@@ -121,6 +121,7 @@ def origin (l : ℕ) : Box l := ⟨⟨0, Nat.two_pow_pos l⟩, ⟨0, Nat.two_pow
 theorem origin_def (l : ℕ) : origin l = ⟨⟨0, Nat.two_pow_pos l⟩, ⟨0, Nat.two_pow_pos l⟩⟩ := by rfl
 
 @[simp, grind =] theorem row_origin (l : ℕ) : (origin l).row.val = 0 := by rfl
+
 @[simp, grind =] theorem col_origin (l : ℕ) : (origin l).col.val = 0 := by rfl
 
 /-- Default inhabitant of `Box l` given by `origin l`. -/
@@ -136,6 +137,7 @@ def root : Box 0 := origin 0
 theorem root_def : root = origin 0 := by rfl
 
 @[grind =] theorem row_root : root.row.val = 0 := by rfl
+
 @[grind =] theorem col_root : root.col.val = 0 := by rfl
 
 /-- Level `0` of the quadtree consists of the unique `root` box. -/
@@ -403,8 +405,11 @@ def levelOffset (l : ℕ) : ℕ := (4 ^ l - 4) / 3
 theorem levelOffset_def (l : ℕ) : levelOffset l = (4 ^ l - 4) / 3 := by rfl
 
 @[simp, grind =] theorem levelOffset_zero : levelOffset 0 = 0 := by rfl
+
 @[simp, grind =] theorem levelOffset_one : levelOffset 1 = 0 := by rfl
+
 @[simp, grind =] theorem levelOffset_two : levelOffset 2 = 4 := by rfl
+
 @[simp, grind =] theorem levelOffset_three : levelOffset 3 = 20 := by rfl
 
 private lemma three_mul_levelOffset_add_four {l : ℕ} (hl : 1 ≤ l) :

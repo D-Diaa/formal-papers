@@ -102,8 +102,10 @@ variable {ι κ μ ν : Type*}
 `B : Matrix κ ι ℚ`. -/
 @[expose] def IsRational (A : Matrix κ ι ℝ) : Prop :=
   ∃ B : Matrix κ ι ℚ, A = B.map (Rat.cast : ℚ → ℝ)
+
 lemma isRational_def (A : Matrix κ ι ℝ) :
     IsRational A = ∃ B : Matrix κ ι ℚ, A = B.map (Rat.cast : ℚ → ℝ) := rfl
+
 @[grind =] lemma isRational_iff {A : Matrix κ ι ℝ} :
     IsRational A ↔ ∃ B : Matrix κ ι ℚ, A = B.map (Rat.cast : ℚ → ℝ) := Iff.rfl
 
@@ -116,10 +118,13 @@ theorem isRational_iff_forall_exists_rat {A : Matrix κ ι ℝ} :
 
 lemma isRational_map_ratCast (B : Matrix κ ι ℚ) :
     IsRational (B.map (Rat.cast : ℚ → ℝ)) := ⟨B, rfl⟩
+
 lemma isRational_map_intCast (B : Matrix κ ι ℤ) :
     IsRational (B.map (Int.cast : ℤ → ℝ)) :=
   ⟨B.map (Int.cast : ℤ → ℚ), by ext i j; simp⟩
+
 lemma isRational_zero : IsRational (0 : Matrix κ ι ℝ) := ⟨0, by ext i j; simp⟩
+
 lemma isRational_one [DecidableEq ι] : IsRational (1 : Matrix ι ι ℝ) :=
   ⟨1, by ext i j; by_cases h : i = j <;> simp [Matrix.one_apply, h]⟩
 
@@ -133,12 +138,14 @@ lemma isRational_diagonal [DecidableEq ι] {d : ι → ℝ} (hd : ∀ i, ∃ q :
 
 lemma IsRational.neg {A : Matrix κ ι ℝ} (hA : IsRational A) : IsRational (-A) := by
   rcases hA with ⟨B, rfl⟩; exact ⟨-B, by ext i j; simp⟩
+
 lemma isRational_neg_iff {A : Matrix κ ι ℝ} : IsRational (-A) ↔ IsRational A :=
   ⟨fun h ↦ neg_neg A ▸ h.neg, IsRational.neg⟩
 
 lemma IsRational.add {A B : Matrix κ ι ℝ} (hA : IsRational A) (hB : IsRational B) :
     IsRational (A + B) := by
   rcases hA with ⟨A', rfl⟩; rcases hB with ⟨B', rfl⟩; exact ⟨A' + B', by ext i j; simp⟩
+
 lemma IsRational.sub {A B : Matrix κ ι ℝ} (hA : IsRational A) (hB : IsRational B) :
     IsRational (A - B) := by
   rcases hA with ⟨A', rfl⟩; rcases hB with ⟨B', rfl⟩; exact ⟨A' - B', by ext i j; simp⟩
@@ -146,32 +153,41 @@ lemma IsRational.sub {A B : Matrix κ ι ℝ} (hA : IsRational A) (hB : IsRation
 lemma IsRational.smul_ratCast {A : Matrix κ ι ℝ} (hA : IsRational A) (q : ℚ) :
     IsRational ((q : ℝ) • A) := by
   rcases hA with ⟨B, rfl⟩; exact ⟨q • B, by ext i j; simp⟩
+
 lemma IsRational.rat_smul {A : Matrix κ ι ℝ} (hA : IsRational A) (q : ℚ) :
     IsRational (q • A) := by
   rcases hA with ⟨B, rfl⟩; exact ⟨q • B, by ext i j; simp [Rat.smul_def]⟩
+
 lemma IsRational.zsmul {A : Matrix κ ι ℝ} (hA : IsRational A) (k : ℤ) : IsRational (k • A) := by
   have heq : k • A = ((k : ℚ) : ℝ) • A := by ext i j; simp
   rw [heq]; exact hA.smul_ratCast (k : ℚ)
+
 lemma IsRational.nsmul {A : Matrix κ ι ℝ} (hA : IsRational A) (k : ℕ) : IsRational (k • A) := by
   have heq : k • A = ((k : ℚ) : ℝ) • A := by ext i j; simp
   rw [heq]; exact hA.smul_ratCast (k : ℚ)
 
 lemma IsRational.transpose {A : Matrix κ ι ℝ} (hA : IsRational A) : IsRational Aᵀ := by
   rcases hA with ⟨B, rfl⟩; exact ⟨Bᵀ, by ext i j; rfl⟩
+
 lemma isRational_transpose_iff {A : Matrix κ ι ℝ} : IsRational Aᵀ ↔ IsRational A :=
   ⟨fun h ↦ transpose_transpose A ▸ h.transpose, IsRational.transpose⟩
 
 lemma IsRational.submatrix {A : Matrix κ ι ℝ} (hA : IsRational A) (r : μ → κ) (c : ν → ι) :
     IsRational (A.submatrix r c) := by
   rcases hA with ⟨B, rfl⟩; exact ⟨B.submatrix r c, by ext i j; rfl⟩
+
 lemma IsRational.toBlock {A : Matrix κ ι ℝ} (hA : IsRational A) (p : κ → Prop) (q : ι → Prop) :
     IsRational (A.toBlock p q) := hA.submatrix Subtype.val Subtype.val
+
 lemma IsRational.toBlocks₁₁ {M : Matrix (κ ⊕ μ) (ι ⊕ ν) ℝ} (hM : IsRational M) :
     IsRational M.toBlocks₁₁ := hM.submatrix Sum.inl Sum.inl
+
 lemma IsRational.toBlocks₁₂ {M : Matrix (κ ⊕ μ) (ι ⊕ ν) ℝ} (hM : IsRational M) :
     IsRational M.toBlocks₁₂ := hM.submatrix Sum.inl Sum.inr
+
 lemma IsRational.toBlocks₂₁ {M : Matrix (κ ⊕ μ) (ι ⊕ ν) ℝ} (hM : IsRational M) :
     IsRational M.toBlocks₂₁ := hM.submatrix Sum.inr Sum.inl
+
 lemma IsRational.toBlocks₂₂ {M : Matrix (κ ⊕ μ) (ι ⊕ ν) ℝ} (hM : IsRational M) :
     IsRational M.toBlocks₂₂ := hM.submatrix Sum.inr Sum.inr
 
@@ -190,6 +206,7 @@ theorem isRational_fromBlocks_iff {A : Matrix κ ι ℝ} {B : Matrix κ ν ℝ}
     · simpa [toBlocks_fromBlocks₂₂] using h.toBlocks₂₂
   · rintro ⟨⟨A', rfl⟩, ⟨B', rfl⟩, ⟨C', rfl⟩, ⟨D', rfl⟩⟩
     exact ⟨Matrix.fromBlocks A' B' C' D', (Matrix.fromBlocks_map A' B' C' D' _).symm⟩
+
 lemma IsRational.fromBlocks {A : Matrix κ ι ℝ} {B : Matrix κ ν ℝ}
     {C : Matrix μ ι ℝ} {D : Matrix μ ν ℝ}
     (hA : IsRational A) (hB : IsRational B) (hC : IsRational C) (hD : IsRational D) :
@@ -246,12 +263,16 @@ variable {ι : Type*} [Fintype ι]
 /-- Parametric MIQP quadratic-linear objective $q_c(y) = y^\top Q y + c^\top y$. -/
 @[expose] def mixedIntQuadObj (Q : Matrix ι ι ℝ) (c y : ι → ℝ) : ℝ :=
   y ⬝ᵥ (Q *ᵥ y) + c ⬝ᵥ y
+
 @[grind =] lemma mixedIntQuadObj_def (Q : Matrix ι ι ℝ) (c y : ι → ℝ) :
     mixedIntQuadObj Q c y = y ⬝ᵥ (Q *ᵥ y) + c ⬝ᵥ y := rfl
+
 lemma mixedIntQuadObj_zero (Q : Matrix ι ι ℝ) (c : ι → ℝ) :
     mixedIntQuadObj Q c 0 = 0 := by simp [mixedIntQuadObj_def]
+
 lemma mixedIntQuadObj_zero_mat (c y : ι → ℝ) :
     mixedIntQuadObj (0 : Matrix ι ι ℝ) c y = c ⬝ᵥ y := by simp [mixedIntQuadObj_def]
+
 lemma mixedIntQuadObj_zero_lin (Q : Matrix ι ι ℝ) (y : ι → ℝ) :
     mixedIntQuadObj Q 0 y = y ⬝ᵥ (Q *ᵥ y) := by simp [mixedIntQuadObj_def]
 
@@ -333,23 +354,30 @@ theorem isClosed_mixedIntPoints {α : Type*} (S : Set α) : IsClosed (mixedIntPo
 $H(\eta) = \{y \in \mathbb{R}^\iota \mid A y \le \eta\} \cap \mathrm{mixedIntPoints}(S)$. -/
 @[expose] def mixedIntFeasibleSet (A : Matrix κ ι ℝ) (S : Set ι) (η : κ → ℝ) : Set (ι → ℝ) :=
   A.halfspacePolyhedron η ∩ mixedIntPoints S
+
 lemma mixedIntFeasibleSet_def (A : Matrix κ ι ℝ) (S : Set ι) (η : κ → ℝ) :
     mixedIntFeasibleSet A S η = A.halfspacePolyhedron η ∩ mixedIntPoints S := rfl
+
 @[grind =] lemma mem_mixedIntFeasibleSet_iff {A : Matrix κ ι ℝ} {S : Set ι}
     {η : κ → ℝ} {y : ι → ℝ} :
     y ∈ mixedIntFeasibleSet A S η ↔ A *ᵥ y ≤ η ∧ ∀ i ∈ S, ∃ z : ℤ, (z : ℝ) = y i := Iff.rfl
+
 @[simp] lemma mixedIntFeasibleSet_empty (A : Matrix κ ι ℝ) (η : κ → ℝ) :
     mixedIntFeasibleSet A (∅ : Set ι) η = A.halfspacePolyhedron η := by
   simp [mixedIntFeasibleSet_def]
+
 @[simp] lemma mixedIntFeasibleSet_univ (A : Matrix κ ι ℝ) (η : κ → ℝ) :
     mixedIntFeasibleSet A (Set.univ : Set ι) η = A.halfspacePolyhedron η ∩ intPoints ι := by
   simp [mixedIntFeasibleSet_def]
+
 lemma zero_mem_mixedIntFeasibleSet_zero (A : Matrix κ ι ℝ) (S : Set ι) :
     (0 : ι → ℝ) ∈ mixedIntFeasibleSet A S 0 :=
   mem_mixedIntFeasibleSet_iff.mpr ⟨by simp, fun _ _ ↦ ⟨0, by simp⟩⟩
+
 lemma mixedIntFeasibleSet_mono_rhs {A : Matrix κ ι ℝ} {S : Set ι} {η₁ η₂ : κ → ℝ}
     (h : η₁ ≤ η₂) : mixedIntFeasibleSet A S η₁ ⊆ mixedIntFeasibleSet A S η₂ :=
   fun _ hy ↦ ⟨hy.1.trans h, hy.2⟩
+
 lemma mixedIntFeasibleSet_anti_coords {A : Matrix κ ι ℝ} {S₁ S₂ : Set ι} (h : S₁ ⊆ S₂)
     (η : κ → ℝ) : mixedIntFeasibleSet A S₂ η ⊆ mixedIntFeasibleSet A S₁ η :=
   Set.inter_subset_inter_right _ (mixedIntPoints_anti h)
@@ -363,15 +391,20 @@ theorem isClosed_mixedIntFeasibleSet (A : Matrix κ ι ℝ) (S : Set ι) (η : �
 \emptyset\}$ of a parametric mixed-integer constraint system. -/
 @[expose] def mixedIntFeasibleDom (A : Matrix κ ι ℝ) (S : Set ι) : Set (κ → ℝ) :=
   {η | (mixedIntFeasibleSet A S η).Nonempty}
+
 lemma mixedIntFeasibleDom_def (A : Matrix κ ι ℝ) (S : Set ι) :
     mixedIntFeasibleDom A S = {η | (mixedIntFeasibleSet A S η).Nonempty} := rfl
+
 @[simp, grind =] lemma mem_mixedIntFeasibleDom_iff {A : Matrix κ ι ℝ} {S : Set ι} {η : κ → ℝ} :
     η ∈ mixedIntFeasibleDom A S ↔ (mixedIntFeasibleSet A S η).Nonempty := Iff.rfl
+
 lemma zero_mem_mixedIntFeasibleDom (A : Matrix κ ι ℝ) (S : Set ι) :
     (0 : κ → ℝ) ∈ mixedIntFeasibleDom A S := ⟨0, zero_mem_mixedIntFeasibleSet_zero A S⟩
+
 lemma mem_mixedIntFeasibleDom_of_le {A : Matrix κ ι ℝ} {S : Set ι} {η₁ η₂ : κ → ℝ}
     (hη₁ : η₁ ∈ mixedIntFeasibleDom A S) (hle : η₁ ≤ η₂) : η₂ ∈ mixedIntFeasibleDom A S :=
   hη₁.mono (mixedIntFeasibleSet_mono_rhs hle)
+
 lemma mixedIntFeasibleDom_anti_coords {A : Matrix κ ι ℝ} {S₁ S₂ : Set ι} (h : S₁ ⊆ S₂) :
     mixedIntFeasibleDom A S₂ ⊆ mixedIntFeasibleDom A S₁ :=
   fun _ hη ↦ hη.mono (mixedIntFeasibleSet_anti_coords h _)
@@ -384,6 +417,7 @@ meaningful optimal-value statements are guarded by `(c, η) ∈ mixedIntQuadDom 
 @[expose] noncomputable def mixedIntQuadVal (Q : Matrix ι ι ℝ) (A : Matrix κ ι ℝ) (S : Set ι)
     (c : ι → ℝ) (η : κ → ℝ) : ℝ :=
   sInf (mixedIntQuadObj Q c '' mixedIntFeasibleSet A S η)
+
 @[grind =] lemma mixedIntQuadVal_def (Q : Matrix ι ι ℝ) (A : Matrix κ ι ℝ) (S : Set ι)
     (c : ι → ℝ) (η : κ → ℝ) :
     mixedIntQuadVal Q A S c η = sInf (mixedIntQuadObj Q c '' mixedIntFeasibleSet A S η) := rfl
@@ -395,10 +429,12 @@ $E = \{(c, \eta) \in \mathbb{R}^\iota \times \mathbb{R}^\kappa \mid \eta \in \Ga
     Set ((ι → ℝ) × (κ → ℝ)) :=
   {p | p.2 ∈ mixedIntFeasibleDom A S ∧
     BddBelow (mixedIntQuadObj Q p.1 '' mixedIntFeasibleSet A S p.2)}
+
 lemma mixedIntQuadDom_def (Q : Matrix ι ι ℝ) (A : Matrix κ ι ℝ) (S : Set ι) :
     mixedIntQuadDom Q A S =
       {p | p.2 ∈ mixedIntFeasibleDom A S ∧
         BddBelow (mixedIntQuadObj Q p.1 '' mixedIntFeasibleSet A S p.2)} := rfl
+
 @[simp, grind =] lemma mem_mixedIntQuadDom_iff {Q : Matrix ι ι ℝ} {A : Matrix κ ι ℝ} {S : Set ι}
     {c : ι → ℝ} {η : κ → ℝ} :
     (c, η) ∈ mixedIntQuadDom Q A S ↔
@@ -433,21 +469,26 @@ $N(c, \eta, a) = \{y \in H(\eta) \mid q_c(y) \le a\}$. -/
 @[expose] def mixedIntQuadSublevel (Q : Matrix ι ι ℝ) (A : Matrix κ ι ℝ) (S : Set ι)
     (c : ι → ℝ) (η : κ → ℝ) (a : ℝ) : Set (ι → ℝ) :=
   {y | y ∈ mixedIntFeasibleSet A S η ∧ mixedIntQuadObj Q c y ≤ a}
+
 lemma mixedIntQuadSublevel_def (Q : Matrix ι ι ℝ) (A : Matrix κ ι ℝ) (S : Set ι)
     (c : ι → ℝ) (η : κ → ℝ) (a : ℝ) :
     mixedIntQuadSublevel Q A S c η a =
       {y | y ∈ mixedIntFeasibleSet A S η ∧ mixedIntQuadObj Q c y ≤ a} := rfl
+
 @[simp, grind =] lemma mem_mixedIntQuadSublevel_iff {Q : Matrix ι ι ℝ} {A : Matrix κ ι ℝ}
     {S : Set ι} {c : ι → ℝ} {η : κ → ℝ} {a : ℝ} {y : ι → ℝ} :
     y ∈ mixedIntQuadSublevel Q A S c η a ↔
       y ∈ mixedIntFeasibleSet A S η ∧ mixedIntQuadObj Q c y ≤ a := Iff.rfl
+
 lemma mixedIntQuadSublevel_subset_feasible (Q : Matrix ι ι ℝ) (A : Matrix κ ι ℝ) (S : Set ι)
     (c : ι → ℝ) (η : κ → ℝ) (a : ℝ) :
     mixedIntQuadSublevel Q A S c η a ⊆ mixedIntFeasibleSet A S η := fun _ hy ↦ hy.1
+
 lemma mixedIntQuadSublevel_mono_level {Q : Matrix ι ι ℝ} {A : Matrix κ ι ℝ} {S : Set ι}
     {c : ι → ℝ} {η : κ → ℝ} {a₁ a₂ : ℝ} (h : a₁ ≤ a₂) :
     mixedIntQuadSublevel Q A S c η a₁ ⊆ mixedIntQuadSublevel Q A S c η a₂ :=
   fun _ hy ↦ ⟨hy.1, hy.2.trans h⟩
+
 lemma mixedIntQuadSublevel_mono_rhs {Q : Matrix ι ι ℝ} {A : Matrix κ ι ℝ} {S : Set ι}
     {c : ι → ℝ} {η₁ η₂ : κ → ℝ} (h : η₁ ≤ η₂) (a : ℝ) :
     mixedIntQuadSublevel Q A S c η₁ a ⊆ mixedIntQuadSublevel Q A S c η₂ a :=
@@ -466,14 +507,17 @@ $E_N = \{(c, \eta, a) \mid (c, \eta) \in E \land N(c, \eta, a) \neq \emptyset\}$
     Set ((ι → ℝ) × (κ → ℝ) × ℝ) :=
   {q | (q.1, q.2.1) ∈ mixedIntQuadDom Q A S ∧
     (mixedIntQuadSublevel Q A S q.1 q.2.1 q.2.2).Nonempty}
+
 lemma mixedIntQuadSublevelDom_def (Q : Matrix ι ι ℝ) (A : Matrix κ ι ℝ) (S : Set ι) :
     mixedIntQuadSublevelDom Q A S =
       {q | (q.1, q.2.1) ∈ mixedIntQuadDom Q A S ∧
         (mixedIntQuadSublevel Q A S q.1 q.2.1 q.2.2).Nonempty} := rfl
+
 @[simp, grind =] lemma mem_mixedIntQuadSublevelDom_iff {Q : Matrix ι ι ℝ} {A : Matrix κ ι ℝ}
     {S : Set ι} {c : ι → ℝ} {η : κ → ℝ} {a : ℝ} :
     (c, η, a) ∈ mixedIntQuadSublevelDom Q A S ↔
       (c, η) ∈ mixedIntQuadDom Q A S ∧ (mixedIntQuadSublevel Q A S c η a).Nonempty := Iff.rfl
+
 lemma mem_mixedIntQuadSublevelDom_of_le {Q : Matrix ι ι ℝ} {A : Matrix κ ι ℝ} {S : Set ι}
     {c : ι → ℝ} {η : κ → ℝ} {a₁ a₂ : ℝ} (h : (c, η, a₁) ∈ mixedIntQuadSublevelDom Q A S)
     (hle : a₁ ≤ a₂) : (c, η, a₂) ∈ mixedIntQuadSublevelDom Q A S :=
@@ -506,11 +550,13 @@ from creating spurious points when the problem is unbounded below. -/
     (c : ι → ℝ) (η : κ → ℝ) (ε : ℝ) : Set (ι → ℝ) :=
   {y | (c, η) ∈ mixedIntQuadDom Q A S ∧ y ∈ mixedIntFeasibleSet A S η ∧
     mixedIntQuadObj Q c y ≤ mixedIntQuadVal Q A S c η + ε}
+
 lemma mixedIntQuadEpsOptSet_def (Q : Matrix ι ι ℝ) (A : Matrix κ ι ℝ) (S : Set ι)
     (c : ι → ℝ) (η : κ → ℝ) (ε : ℝ) :
     mixedIntQuadEpsOptSet Q A S c η ε =
       {y | (c, η) ∈ mixedIntQuadDom Q A S ∧ y ∈ mixedIntFeasibleSet A S η ∧
         mixedIntQuadObj Q c y ≤ mixedIntQuadVal Q A S c η + ε} := rfl
+
 @[grind =] lemma mem_mixedIntQuadEpsOptSet_iff {Q : Matrix ι ι ℝ} {A : Matrix κ ι ℝ}
     {S : Set ι} {c : ι → ℝ} {η : κ → ℝ} {ε : ℝ} {y : ι → ℝ} :
     y ∈ mixedIntQuadEpsOptSet Q A S c η ε ↔
@@ -558,9 +604,11 @@ lemma mem_mixedIntQuadDom_of_epsOptSet_nonempty {Q : Matrix ι ι ℝ} {A : Matr
     {c : ι → ℝ} {η : κ → ℝ} {ε : ℝ}
     (hne : (mixedIntQuadEpsOptSet Q A S c η ε).Nonempty) :
     (c, η) ∈ mixedIntQuadDom Q A S := let ⟨_, hy⟩ := hne; hy.1
+
 lemma mixedIntQuadEpsOptSet_subset_feasible (Q : Matrix ι ι ℝ) (A : Matrix κ ι ℝ) (S : Set ι)
     (c : ι → ℝ) (η : κ → ℝ) (ε : ℝ) :
     mixedIntQuadEpsOptSet Q A S c η ε ⊆ mixedIntFeasibleSet A S η := fun _ hy ↦ hy.2.1
+
 lemma mixedIntQuadEpsOptSet_mono_eps {Q : Matrix ι ι ℝ} {A : Matrix κ ι ℝ} {S : Set ι}
     {c : ι → ℝ} {η : κ → ℝ} {ε₁ ε₂ : ℝ} (h : ε₁ ≤ ε₂) :
     mixedIntQuadEpsOptSet Q A S c η ε₁ ⊆ mixedIntQuadEpsOptSet Q A S c η ε₂ :=
@@ -601,15 +649,18 @@ theorem isClosed_mixedIntQuadEpsOptSet (Q : Matrix ι ι ℝ) (A : Matrix κ ι 
 @[expose] noncomputable def mixedIntQuadOptSet (Q : Matrix ι ι ℝ) (A : Matrix κ ι ℝ) (S : Set ι)
     (c : ι → ℝ) (η : κ → ℝ) : Set (ι → ℝ) :=
   mixedIntQuadEpsOptSet Q A S c η 0
+
 lemma mixedIntQuadOptSet_def (Q : Matrix ι ι ℝ) (A : Matrix κ ι ℝ) (S : Set ι)
     (c : ι → ℝ) (η : κ → ℝ) :
     mixedIntQuadOptSet Q A S c η = mixedIntQuadEpsOptSet Q A S c η 0 := rfl
+
 @[grind =] lemma mem_mixedIntQuadOptSet_iff {Q : Matrix ι ι ℝ} {A : Matrix κ ι ℝ} {S : Set ι}
     {c : ι → ℝ} {η : κ → ℝ} {y : ι → ℝ} :
     y ∈ mixedIntQuadOptSet Q A S c η ↔
       (c, η) ∈ mixedIntQuadDom Q A S ∧ y ∈ mixedIntFeasibleSet A S η ∧
         mixedIntQuadObj Q c y ≤ mixedIntQuadVal Q A S c η := by
   simp [mixedIntQuadOptSet_def, mem_mixedIntQuadEpsOptSet_iff]
+
 lemma mixedIntQuadOptSet_subset_epsOptSet {Q : Matrix ι ι ℝ} {A : Matrix κ ι ℝ} {S : Set ι}
     {c : ι → ℝ} {η : κ → ℝ} {ε : ℝ} (hε : 0 ≤ ε) :
     mixedIntQuadOptSet Q A S c η ⊆ mixedIntQuadEpsOptSet Q A S c η ε :=
@@ -661,11 +712,13 @@ decision vector to its integer-constrained coordinates. -/
 @[expose] def mixedIntProjEqDom (A : Matrix κ ι ℝ) (S : Set ι) (η₀ : κ → ℝ) : Set (κ → ℝ) :=
   {η | η ∈ mixedIntFeasibleDom A S ∧
     S.domRestrict '' mixedIntFeasibleSet A S η = S.domRestrict '' mixedIntFeasibleSet A S η₀}
+
 lemma mixedIntProjEqDom_def (A : Matrix κ ι ℝ) (S : Set ι) (η₀ : κ → ℝ) :
     mixedIntProjEqDom A S η₀ =
       {η | η ∈ mixedIntFeasibleDom A S ∧
         S.domRestrict '' mixedIntFeasibleSet A S η =
           S.domRestrict '' mixedIntFeasibleSet A S η₀} := rfl
+
 @[simp, grind =] lemma mem_mixedIntProjEqDom_iff {A : Matrix κ ι ℝ} {S : Set ι} {η₀ η : κ → ℝ} :
     η ∈ mixedIntProjEqDom A S η₀ ↔
       η ∈ mixedIntFeasibleDom A S ∧
@@ -678,11 +731,13 @@ parameters $\eta$ that preserve every integer projection feasible at $\eta_0$. -
 @[expose] def mixedIntProjSupersetDom (A : Matrix κ ι ℝ) (S : Set ι) (η₀ : κ → ℝ) : Set (κ → ℝ) :=
   {η | η ∈ mixedIntFeasibleDom A S ∧
     S.domRestrict '' mixedIntFeasibleSet A S η₀ ⊆ S.domRestrict '' mixedIntFeasibleSet A S η}
+
 lemma mixedIntProjSupersetDom_def (A : Matrix κ ι ℝ) (S : Set ι) (η₀ : κ → ℝ) :
     mixedIntProjSupersetDom A S η₀ =
       {η | η ∈ mixedIntFeasibleDom A S ∧
         S.domRestrict '' mixedIntFeasibleSet A S η₀ ⊆
           S.domRestrict '' mixedIntFeasibleSet A S η} := rfl
+
 @[simp, grind =] lemma mem_mixedIntProjSupersetDom_iff {A : Matrix κ ι ℝ} {S : Set ι}
     {η₀ η : κ → ℝ} :
     η ∈ mixedIntProjSupersetDom A S η₀ ↔
@@ -692,16 +747,21 @@ lemma mixedIntProjSupersetDom_def (A : Matrix κ ι ℝ) (S : Set ι) (η₀ : �
 
 lemma mixedIntProjEqDom_subset_feasibleDom (A : Matrix κ ι ℝ) (S : Set ι) (η₀ : κ → ℝ) :
     mixedIntProjEqDom A S η₀ ⊆ mixedIntFeasibleDom A S := fun _ h ↦ h.1
+
 lemma mixedIntProjSupersetDom_subset_feasibleDom (A : Matrix κ ι ℝ) (S : Set ι) (η₀ : κ → ℝ) :
     mixedIntProjSupersetDom A S η₀ ⊆ mixedIntFeasibleDom A S := fun _ h ↦ h.1
+
 lemma self_mem_mixedIntProjEqDom {A : Matrix κ ι ℝ} {S : Set ι} {η₀ : κ → ℝ}
     (hη₀ : η₀ ∈ mixedIntFeasibleDom A S) : η₀ ∈ mixedIntProjEqDom A S η₀ := ⟨hη₀, rfl⟩
+
 lemma self_mem_mixedIntProjSupersetDom {A : Matrix κ ι ℝ} {S : Set ι} {η₀ : κ → ℝ}
     (hη₀ : η₀ ∈ mixedIntFeasibleDom A S) : η₀ ∈ mixedIntProjSupersetDom A S η₀ :=
   ⟨hη₀, Subset.rfl⟩
+
 lemma mem_mixedIntProjEqDom_symm {A : Matrix κ ι ℝ} {S : Set ι} {η₀ η₁ : κ → ℝ}
     (hη₀ : η₀ ∈ mixedIntFeasibleDom A S) (h : η₁ ∈ mixedIntProjEqDom A S η₀) :
     η₀ ∈ mixedIntProjEqDom A S η₁ := ⟨hη₀, h.2.symm⟩
+
 lemma mem_mixedIntProjSupersetDom_trans {A : Matrix κ ι ℝ} {S : Set ι} {η₀ η₁ η₂ : κ → ℝ}
     (h₁ : η₁ ∈ mixedIntProjSupersetDom A S η₀) (h₂ : η₂ ∈ mixedIntProjSupersetDom A S η₁) :
     η₂ ∈ mixedIntProjSupersetDom A S η₀ := ⟨h₂.1, h₁.2.trans h₂.2⟩
@@ -795,14 +855,20 @@ section LeadingCoords
 /-- Leading-$s$-coordinate index subset `{i : Fin n | (i : ℕ) < s}` corresponding to the
 paper convention $y_1, \dots, y_s \in \mathbb{Z}$ on `Fin n → ℝ`. -/
 @[expose] def leadingCoords (n s : ℕ) : Set (Fin n) := {i | (i : ℕ) < s}
+
 lemma leadingCoords_def (n s : ℕ) : leadingCoords n s = {i : Fin n | (i : ℕ) < s} := rfl
+
 @[simp, grind =] lemma mem_leadingCoords_iff {n s : ℕ} {i : Fin n} :
     i ∈ leadingCoords n s ↔ (i : ℕ) < s := Iff.rfl
+
 @[simp] lemma leadingCoords_zero (n : ℕ) : leadingCoords n 0 = ∅ := by ext i; simp
+
 lemma leadingCoords_eq_univ_of_le {n s : ℕ} (h : n ≤ s) : leadingCoords n s = Set.univ := by
   ext i; simp [Nat.lt_of_lt_of_le i.isLt h]
+
 @[simp] lemma leadingCoords_self (n : ℕ) : leadingCoords n n = Set.univ :=
   leadingCoords_eq_univ_of_le le_rfl
+
 lemma leadingCoords_mono {n s₁ s₂ : ℕ} (h : s₁ ≤ s₂) :
     leadingCoords n s₁ ⊆ leadingCoords n s₂ := fun _ hi ↦ lt_of_lt_of_le hi h
 
@@ -822,10 +888,12 @@ theorem mem_mixedIntFeasibleSet_setOf_lt_iff {m n s : ℕ}
 lemma mixedIntFeasibleSet_leadingCoords_zero {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (η : Fin m → ℝ) :
     mixedIntFeasibleSet A (leadingCoords n 0) η = A.halfspacePolyhedron η := by simp
+
 lemma mixedIntFeasibleSet_leadingCoords_of_le {m n s : ℕ} (h : n ≤ s)
     (A : Matrix (Fin m) (Fin n) ℝ) (η : Fin m → ℝ) :
     mixedIntFeasibleSet A (leadingCoords n s) η = A.halfspacePolyhedron η ∩ intPoints (Fin n) := by
   rw [leadingCoords_eq_univ_of_le h, mixedIntFeasibleSet_univ]
+
 lemma mixedIntProjSupersetDom_leadingCoords_zero {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (η₀ : Fin m → ℝ) :
     mixedIntProjSupersetDom A (leadingCoords n 0) η₀ = mixedIntFeasibleDom A ∅ := by simp

@@ -47,10 +47,12 @@ section BBBGenerating
 private lemma multipleZeta_nonneg (s : List ℕ) : 0 ≤ multipleZeta s := by
   rw [multipleZeta_def]
   exact tsum_nonneg fun n ↦ Finset.prod_nonneg fun i _ ↦ by positivity
+
 private lemma riemannZeta_nat_add_two_eq_ofReal (k : ℕ) :
     riemannZeta ((k : ℂ) + 2) = ((multipleZeta [k + 2] : ℝ) : ℂ) := by
   rw [show (k : ℂ) + 2 = ((k + 2 : ℕ) : ℂ) by push_cast; rfl]
   exact (multipleZeta_singleton_eq_riemannZeta (by omega : 2 ≤ k + 2)).symm
+
 private lemma norm_riemannZeta_nat_add_two_le (k : ℕ) :
     ‖riemannZeta ((k : ℂ) + 2)‖ ≤ Real.pi ^ 2 / 6 := by
   rw [riemannZeta_nat_add_two_eq_ofReal, Complex.norm_real,
@@ -71,6 +73,7 @@ private lemma norm_riemannZeta_nat_add_two_le (k : ℕ) :
   have h2 : (multipleZeta [2] : ℂ) = riemannZeta 2 := multipleZeta_singleton_eq_riemannZeta le_rfl
   rw [riemannZeta_two] at h2
   exact Complex.ofReal_injective (by rw [h2]; push_cast; rfl)
+
 private lemma real_hasSum_pow_div_factorial (x : ℝ) :
     HasSum (fun n : ℕ ↦ x ^ n / (n.factorial : ℝ)) (Real.exp x) := by
   rw [Real.exp_eq_exp_ℝ]
@@ -78,10 +81,12 @@ private lemma real_hasSum_pow_div_factorial (x : ℝ) :
     ((NormedSpace.expSeries_radius_eq_top ℝ ℝ).symm ▸
       Metric.mem_eball.mpr (edist_lt_top _ _))).congr_fun fun n ↦ ?_
   rw [smul_eq_mul, inv_mul_eq_div]
+
 private lemma integrableOn_rpow_Ioo {r : ℝ} (hr : -1 < r) {a b : ℝ} (hab : a ≤ b) :
     IntegrableOn (fun t : ℝ ↦ t ^ r) (Ioo a b) :=
   (intervalIntegrable_iff_integrableOn_Ioo_of_le hab).mp
     (intervalIntegral.intervalIntegrable_rpow' hr)
+
 private lemma summable_of_integral_tsum_nonneg {F : ℕ × ℕ → ℝ → ℝ} {c : ℕ × ℕ → ℝ}
     {maj : ℝ → ℝ}
     (hF_int : ∀ p, IntegrableOn (F p) (Ioo (0 : ℝ) 1))
@@ -117,6 +122,7 @@ private lemma summable_of_integral_tsum_nonneg {F : ℕ × ℕ → ℝ → ℝ} 
   have hcoe : Summable (fun p : ℕ × ℕ ↦ (c p).toNNReal) :=
     ENNReal.tsum_coe_ne_top_iff_summable.mp hfin.ne
   exact (NNReal.summable_coe.mpr hcoe).congr fun p ↦ Real.coe_toNNReal _ (hc_nn p)
+
 private lemma one_sub_rpow_neg_sub_one_le {r t : ℝ} (hr0 : 0 ≤ r) (hr1 : r ≤ 1)
     (ht : t ∈ Ioo (0 : ℝ) (1 / 2)) :
     0 ≤ (1 - t) ^ (-r) - 1 ∧ (1 - t) ^ (-r) - 1 ≤ 2 * t := by
@@ -133,6 +139,7 @@ private lemma one_sub_rpow_neg_sub_one_le {r t : ℝ} (hr0 : 0 ≤ r) (hr1 : r �
     rw [inv_eq_one_div, div_sub_one h1t.ne', div_le_iff₀ h1t]
     nlinarith [ht.2]
   exact ⟨sub_nonneg.mpr hge1, (sub_le_sub_right hle1 1).trans hinv⟩
+
 private lemma integrableOn_bbb_majorant {r₁ r₂ : ℝ}
     (hr₁0 : 0 ≤ r₁) (hr₁1 : r₁ < 1) (hr₂0 : 0 ≤ r₂) (hr₂1 : r₂ < 1) :
     IntegrableOn (fun t : ℝ ↦ r₁ * t ^ (-r₁ - 1) * ((1 - t) ^ (-r₂) - 1)) (Ioo (0 : ℝ) 1) := by
@@ -195,9 +202,11 @@ private lemma integrableOn_bbb_majorant {r₁ r₂ : ℝ}
       r₁ * t ^ (-r₁ - 1) * ((1 - t) ^ (-r₂) - 1)
           ≤ r₁ * (1 / 2 : ℝ) ^ (-r₁ - 1) * ((1 - t) ^ (-r₂) - 1) := by gcongr
       _ ≤ r₁ * (1 / 2 : ℝ) ^ (-r₁ - 1) * (1 - t) ^ (-r₂) := by gcongr; linarith
+
 private noncomputable def bbbIntegrandTerm (x y : ℝ) (p : ℕ × ℕ) (t : ℝ) : ℝ :=
   ((-Real.log t) ^ p.1 / (p.1.factorial : ℝ) * x ^ (p.1 + 1)) *
     ((-Real.log (1 - t)) ^ (p.2 + 1) / ((p.2 + 1).factorial : ℝ) * y ^ (p.2 + 1)) / t
+
 private lemma integrableOn_bbbIntegrandTerm (x y : ℝ) (p : ℕ × ℕ) :
     IntegrableOn (bbbIntegrandTerm x y p) (Ioo (0 : ℝ) 1) := by
   have hint := Complex.reCLM.integrable_comp
@@ -228,6 +237,7 @@ private lemma integrableOn_bbbIntegrandTerm (x y : ℝ) (p : ℕ × ℕ) :
     show (-Real.log (1 - t)) = (-1 : ℝ) * Real.log (1 - t) by ring,
     mul_pow, mul_pow, pow_add]
   ring
+
 private lemma integral_bbbIntegrandTerm (x y : ℝ) (p : ℕ × ℕ) :
     (∫ t in Ioo (0 : ℝ) 1, bbbIntegrandTerm x y p t) =
       multipleZeta ((p.1 + 2) :: List.replicate p.2 1) * x ^ (p.1 + 1) * y ^ (p.2 + 1) := by
@@ -239,6 +249,7 @@ private lemma integral_bbbIntegrandTerm (x y : ℝ) (p : ℕ × ℕ) :
   rw [setIntegral_congr_fun measurableSet_Ioo hcongr, MeasureTheory.integral_const_mul,
     ← multipleZeta_cons_replicate_one_eq_integral p.1 p.2]
   ring
+
 private lemma hasSum_bbbIntegrandTerm (x y : ℝ) {t : ℝ} (ht : t ∈ Ioo (0 : ℝ) 1) :
     HasSum (fun p : ℕ × ℕ ↦ bbbIntegrandTerm x y p t)
       (x * t ^ (-x - 1) * ((1 - t) ^ (-y) - 1)) := by
@@ -272,6 +283,7 @@ private lemma hasSum_bbbIntegrandTerm (x y : ℝ) {t : ℝ} (ht : t ∈ Ioo (0 :
     simp only [Real.norm_eq_abs, abs_mul, abs_div, abs_pow, Nat.abs_cast, add_comm n 1]; ring
   refine (h1'.mul h2 (summable_mul_of_summable_norm h1_norm h2_norm)).congr_fun fun p ↦ ?_
   dsimp only [bbbIntegrandTerm]; rw [pow_succ x p.1]; ring
+
 private lemma summable_multipleZeta_cons_replicate_one_real_nonneg {r₁ r₂ : ℝ}
     (hr₁0 : 0 ≤ r₁) (hr₁1 : r₁ < 1) (hr₂0 : 0 ≤ r₂) (hr₂1 : r₂ < 1) :
     Summable fun p : ℕ × ℕ ↦
@@ -292,6 +304,7 @@ private lemma summable_multipleZeta_cons_replicate_one_real_nonneg {r₁ r₂ : 
       rw [Real.rpow_neg_eq_inv_rpow]
       exact Real.one_le_rpow ((one_le_inv₀ (by linarith [ht.2])).mpr (by linarith [ht.1])) hr₂0
     exact mul_nonneg (mul_nonneg hr₁0 (Real.rpow_nonneg ht.1.le _)) (sub_nonneg.mpr hge1)
+
 /-- Absolute summability of the Borwein--Bradley--Broadhurst generating series
 $\sum_{m, n \ge 0} \zeta(m + 2, \{1\}^n)\, x^{m + 1} y^{n + 1}$ on the open unit bidisc
 $\|x\| < 1, \|y\| < 1$. -/
@@ -304,6 +317,7 @@ theorem summable_norm_multipleZeta_cons_replicate_one_mul_pow
     (norm_nonneg x) hx (norm_nonneg y) hy).congr fun p ↦ ?_
   rw [norm_mul, norm_mul, Complex.norm_real, Real.norm_of_nonneg (multipleZeta_nonneg _),
     norm_pow, norm_pow]
+
 private lemma bbb_real_neg_half_eq {x y : ℝ}
     (hx : x ∈ Ioo (-1 / 2 : ℝ) 0) (hy : y ∈ Ioo (-1 / 2 : ℝ) 0) :
     (∑' p : ℕ × ℕ,
@@ -394,6 +408,7 @@ private lemma bbb_real_neg_half_eq {x y : ℝ}
       field_simp [hx_ne]; ring
     _ = 1 - Real.Gamma (1 - x) * Real.Gamma (1 - y) / Real.Gamma (1 - (x + y)) := by
       rw [hGx]; ring
+
 private lemma bbb_gamma_ratio_eq_exp {x y : ℂ}
     (hx : ‖x‖ < 1) (hy : ‖y‖ < 1) (hxy : ‖x + y‖ < 1) :
     Complex.Gamma (1 - x) * Complex.Gamma (1 - y) / Complex.Gamma (1 - (x + y)) =
@@ -431,13 +446,16 @@ private lemma bbb_gamma_ratio_eq_exp {x y : ℂ}
   refine tsum_congr fun k ↦ ?_
   dsimp only [f]
   rw [show ((k + 2 : ℕ) : ℂ) = (k : ℂ) + 2 by push_cast; rfl]; ring
+
 private noncomputable def bbbLHS (x y : ℂ) : ℂ :=
   ∑' p : ℕ × ℕ,
     (multipleZeta ((p.1 + 2) :: List.replicate p.2 1) : ℂ) * x ^ (p.1 + 1) * y ^ (p.2 + 1)
+
 private noncomputable def bbbRHS (x y : ℂ) : ℂ :=
   1 - Complex.exp (∑' k : ℕ,
     (x ^ (k + 2) + y ^ (k + 2) - (x + y) ^ (k + 2)) /
       ((k + 2 : ℕ) : ℂ) * riemannZeta (k + 2))
+
 private lemma analyticOnNhd_bbbLHS_affine (a b c d : ℂ) {R : ℝ} (hR : 0 < R)
     (h1 : ‖a‖ + R * ‖b‖ < 1) (h2 : ‖c‖ + R * ‖d‖ < 1) :
     AnalyticOnNhd ℂ (fun z ↦ bbbLHS (a + z * b) (c + z * d)) (Metric.ball 0 R) := by
@@ -472,6 +490,7 @@ private lemma analyticOnNhd_bbbLHS_affine (a b c d : ℂ) {R : ℝ} (hR : 0 < R)
         multipleZeta ((p.1 + 2) :: List.replicate p.2 1) * r₁ ^ (p.1 + 1) * r₂ ^ (p.2 + 1)
       gcongr
   exact (hdiff.differentiableAt (Metric.isOpen_ball.mem_nhds hw₀_mem)).differentiableWithinAt
+
 private lemma analyticOnNhd_bbbRHS_affine (a b c d : ℂ) {R : ℝ} (hR : 0 < R)
     (h1 : ‖a‖ + R * ‖b‖ < 1) (h2 : ‖c‖ + R * ‖d‖ < 1) (h12 : ‖a + c‖ + R * ‖b + d‖ < 1) :
     AnalyticOnNhd ℂ (fun z ↦ bbbRHS (a + z * b) (c + z * d)) (Metric.ball 0 R) := by
@@ -534,14 +553,17 @@ private lemma analyticOnNhd_bbbRHS_affine (a b c d : ℂ) {R : ℝ} (hR : 0 < R)
       exact mul_le_mul hdiv hzeta (norm_nonneg _) (by positivity)
   exact (((differentiableOn_const 1).sub hdiff_sum.cexp).differentiableAt
     (Metric.isOpen_ball.mem_nhds hw₀_mem)).differentiableWithinAt
+
 private lemma bbbLHS_symm (x y : ℂ) : bbbLHS x y = bbbLHS y x := by
   dsimp only [bbbLHS]
   rw [← (Equiv.prodComm ℕ ℕ).tsum_eq]
   refine tsum_congr fun p ↦ ?_
   dsimp only [Equiv.prodComm_apply, Prod.swap]
   rw [multipleZeta_cons_replicate_one_duality p.2 p.1]; ring
+
 private lemma bbbRHS_symm (x y : ℂ) : bbbRHS x y = bbbRHS y x := by
   dsimp only [bbbRHS]; congr 2; refine tsum_congr fun k ↦ ?_; rw [add_comm x y]; ring
+
 private lemma frequently_eq_of_Ioo_neg_half {f g : ℂ → ℂ}
     (h : ∀ r ∈ Ioo (-1 / 2 : ℝ) 0, f (r : ℂ) = g (r : ℂ)) :
     ∃ᶠ z in 𝓝[≠] (-1 / 4 : ℂ), f z = g z := by
@@ -562,6 +584,7 @@ private lemma frequently_eq_of_Ioo_neg_half {f g : ℂ → ℂ}
   exact ⟨(r : ℂ), hVU ⟨hr_ball, hr_ne⟩,
     h r ⟨by linarith [hr, hε, min_le_right (δ / 2) (1 / 8)],
          by linarith [hr, hε, min_le_right (δ / 2) (1 / 8)]⟩⟩
+
 private lemma bbbLHS_eq_bbbRHS_half {x y : ℂ}
     (hx : ‖x‖ < 1 / 2) (hy : ‖y‖ < 1 / 2) :
     bbbLHS x y = bbbRHS x y := by
@@ -624,6 +647,7 @@ private lemma bbbLHS_eq_bbbRHS_half {x y : ℂ}
     (frequently_eq_of_Ioo_neg_half fun y0 hy0 ↦
       hstep1 y0 hy0 x (by rw [Metric.mem_ball, dist_zero_right]; exact hx))
     (by rw [Metric.mem_ball, dist_zero_right]; exact hy)
+
 private lemma bbbLHS_eq_bbbRHS {x y : ℂ}
     (hx : ‖x‖ < 1) (hy : ‖y‖ < 1) (hxy : ‖x + y‖ < 1) :
     bbbLHS x y = bbbRHS x y := by
@@ -672,6 +696,7 @@ private lemma bbbLHS_eq_bbbRHS {x y : ℂ}
       (convex_ball (0 : ℂ) R).isPreconnected (Metric.mem_ball_self (by linarith)) hev
       (by rw [Metric.mem_ball, dist_zero_right, norm_one]; exact hR1)
     simpa only [one_mul] using heq
+
 /-- Borwein--Bradley--Broadhurst generating identity (complex version): for all
 $x, y \in \mathbb{C}$ with $\|x\| < 1$, $\|y\| < 1$, and $\|x + y\| < 1$,
 $$\sum_{m, n \ge 0} \zeta(m + 2, \{1\}^n)\, x^{m + 1} y^{n + 1}
@@ -689,6 +714,7 @@ theorem hasSum_multipleZeta_cons_replicate_one_complex {x y : ℂ}
   have heq := bbbLHS_eq_bbbRHS hx hy hxy
   dsimp only [bbbLHS, bbbRHS] at heq
   rwa [heq] at hsum
+
 /-- Borwein--Bradley--Broadhurst generating identity (real version): for all $x, y \in \mathbb{R}$
 with $|x| < 1$, $|y| < 1$, and $|x + y| < 1$,
 $$\sum_{m, n \ge 0} \zeta(m + 2, \{1\}^n)\, x^{m + 1} y^{n + 1}
@@ -728,6 +754,7 @@ theorem hasSum_multipleZeta_cons_replicate_one_real {x y : ℝ}
   rw [hL, Complex.reCLM_apply, htsum_real, ← Complex.ofReal_exp, ← Complex.ofReal_one,
     ← Complex.ofReal_sub, Complex.ofReal_re] at hC
   exact hC
+
 /-- Borwein--Bradley--Broadhurst generating identity (complex Gamma-ratio form): for all
 $x, y \in \mathbb{C}$ with $\|x\| < 1$, $\|y\| < 1$, and $\|x + y\| < 1$,
 $$\sum_{m, n \ge 0} \zeta(m + 2, \{1\}^n)\, x^{m + 1} y^{n + 1}

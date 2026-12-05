@@ -335,11 +335,17 @@ end UniqueClusterDefinitions
 section BurtonKeaneHelpers
 
 private abbrev LatG (d : ℕ) := intLatticeGraph d
+
 private abbrev LatE (d : ℕ) := (intLatticeGraph d).edgeSet
+
 private abbrev LatΩ (d : ℕ) := (intLatticeGraph d).BondConfig
+
 private abbrev openG {d : ℕ} (ω : LatΩ d) := (intLatticeGraph d).bondOpenGraph ω
+
 private abbrev clG {d : ℕ} (ω : LatΩ d) := (intLatticeGraph d).bondCluster ω
+
 private abbrev ballL (d L : ℕ) := intLInfBall (0 : Fin d → ℤ) L
+
 private abbrev sphL (d L : ℕ) := intLInfSphere (0 : Fin d → ℤ) L
 
 private lemma bondOpenGraph_shift_adj {d : ℕ} (x : Fin d → ℤ) (ω : LatΩ d) (u v : Fin d → ℤ) :

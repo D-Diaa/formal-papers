@@ -1272,8 +1272,10 @@ theorem not_exists_uniform_isShapeRegularSimplex_thinTriangle2D :
 
 @[simp, grind =] theorem capTriangle2D_points_zero {ε : ℝ} (hε : 0 < ε) :
     (capTriangle2D hε).points 0 = WithLp.toLp 2 ![(-1 : ℝ), 0] := rfl
+
 @[simp, grind =] theorem capTriangle2D_points_one {ε : ℝ} (hε : 0 < ε) :
     (capTriangle2D hε).points 1 = WithLp.toLp 2 ![(1 : ℝ), 0] := rfl
+
 @[simp, grind =] theorem capTriangle2D_points_two {ε : ℝ} (hε : 0 < ε) :
     (capTriangle2D hε).points 2 = WithLp.toLp 2 ![(0 : ℝ), ε] := rfl
 

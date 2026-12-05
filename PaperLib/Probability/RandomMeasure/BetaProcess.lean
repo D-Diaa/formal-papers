@@ -204,23 +204,28 @@ variable {X ι : Type*}
 /-- Uniform probability measure on `(0, 1) ⊆ ℝ≥0`. -/
 def unitIntervalNNReal : Measure ℝ≥0 :=
   ((volume : Measure ℝ).restrict (Ioo (0 : ℝ) 1)).map Real.toNNReal
+
 /-- Defining equation for `ProbabilityTheory.unitIntervalNNReal`. -/
 theorem unitIntervalNNReal_def :
     unitIntervalNNReal = ((volume : Measure ℝ).restrict (Ioo (0 : ℝ) 1)).map Real.toNNReal := (rfl)
+
 /-- `unitIntervalNNReal` is a probability measure on `ℝ≥0`. -/
 instance isProbabilityMeasure_unitIntervalNNReal : IsProbabilityMeasure unitIntervalNNReal := by
   have : IsProbabilityMeasure ((volume : Measure ℝ).restrict (Ioo (0 : ℝ) 1)) :=
     ⟨by rw [Measure.restrict_apply_univ, Real.volume_Ioo]; norm_num⟩
   exact (Measure.isProbabilityMeasure_map_iff measurable_real_toNNReal.aemeasurable).mpr
     inferInstance
+
 /-- Lebesgue integration against `unitIntervalNNReal` reduces to `(0, 1) ⊆ ℝ`. -/
 theorem lintegral_unitIntervalNNReal {g : ℝ≥0 → ℝ≥0∞} (hg : Measurable g) :
     ∫⁻ u, g u ∂unitIntervalNNReal = ∫⁻ p in Ioo (0 : ℝ) 1, g p.toNNReal ∂volume :=
   lintegral_map hg measurable_real_toNNReal
+
 /-- Hjort's beta Lévy density `c(s) * u⁻¹ * (1 - u) ^ (c(s) - 1)` on `X × (0, 1)`. -/
 def betaLevyDensity (c : X → ℝ) (p : X × ℝ≥0) : ℝ≥0∞ :=
   if 0 < (p.2 : ℝ) ∧ (p.2 : ℝ) < 1 ∧ 0 < c p.1 then
     ENNReal.ofReal (c p.1 * (p.2 : ℝ)⁻¹ * (1 - (p.2 : ℝ)) ^ (c p.1 - 1)) else 0
+
 /-- Defining equation for `ProbabilityTheory.betaLevyDensity`. -/
 theorem betaLevyDensity_def (c : X → ℝ) (p : X × ℝ≥0) : betaLevyDensity c p =
     if 0 < (p.2 : ℝ) ∧ (p.2 : ℝ) < 1 ∧ 0 < c p.1 then
@@ -231,33 +236,40 @@ variable [MeasurableSpace X]
 /-- Purely atomic measure placing weights `w : ι → ℝ≥0` at fixed locations `loc : ι → X`. -/
 def fixedAtomMeasure (loc : ι → X) (w : ι → ℝ≥0) : Measure X :=
   Measure.sum fun i ↦ (w i : ℝ≥0∞) • Measure.dirac (loc i)
+
 /-- Defining equation for `ProbabilityTheory.fixedAtomMeasure`. -/
 theorem fixedAtomMeasure_def (loc : ι → X) (w : ι → ℝ≥0) :
     fixedAtomMeasure loc w = Measure.sum fun i ↦ (w i : ℝ≥0∞) • Measure.dirac (loc i) := (rfl)
+
 /-- Set evaluation formula for `fixedAtomMeasure`. -/
 @[simp, grind =]
 theorem fixedAtomMeasure_apply (loc : ι → X) (w : ι → ℝ≥0) {A : Set X} (hA : MeasurableSet A) :
     fixedAtomMeasure loc w A = ∑' i, (w i : ℝ≥0∞) * A.indicator 1 (loc i) := by
   rw [fixedAtomMeasure_def, Measure.sum_apply _ hA]
   exact tsum_congr fun i ↦ by rw [smul_apply, smul_eq_mul, Measure.dirac_apply' (loc i) hA]
+
 /-- Lebesgue integration against `fixedAtomMeasure`. -/
 theorem lintegral_fixedAtomMeasure (loc : ι → X) (w : ι → ℝ≥0)
     {f : X → ℝ≥0∞} (hf : Measurable f) :
     ∫⁻ x, f x ∂fixedAtomMeasure loc w = ∑' i, (w i : ℝ≥0∞) * f (loc i) := by
   rw [fixedAtomMeasure_def, lintegral_sum_measure]
   exact tsum_congr fun i ↦ by rw [lintegral_smul_measure, lintegral_dirac' (loc i) hf, smul_eq_mul]
+
 /-- `fixedAtomMeasure loc` is Giry-measurable in `w : ι → ℝ≥0` when `ι` is countable. -/
 @[fun_prop]
 theorem measurable_fixedAtomMeasure [Countable ι] (loc : ι → X) :
     Measurable (fixedAtomMeasure loc) :=
   TauCeti.MeasureTheory.measurable_sum_smul_dirac fun i ↦
     measurable_coe_nnreal_ennreal.comp (measurable_pi_apply i)
+
 /-- Law on `Measure X` of the fixed-atom random measure with independent weights `ν i`. -/
 def fixedAtomLaw (loc : ι → X) (ν : ι → Measure ℝ≥0) : Measure (Measure X) :=
   (Measure.infinitePi ν).map (fixedAtomMeasure loc)
+
 /-- Defining equation for `ProbabilityTheory.fixedAtomLaw`. -/
 theorem fixedAtomLaw_def (loc : ι → X) (ν : ι → Measure ℝ≥0) :
     fixedAtomLaw loc ν = (Measure.infinitePi ν).map (fixedAtomMeasure loc) := (rfl)
+
 /-- `fixedAtomLaw loc ν` is a probability measure whenever each `ν i` is. -/
 instance isProbabilityMeasure_fixedAtomLaw [Countable ι] (loc : ι → X)
     (ν : ι → Measure ℝ≥0) [∀ i, IsProbabilityMeasure (ν i)] :
@@ -351,18 +363,22 @@ theorem measurable_betaLevyDensity {c : X → ℝ} (hc : Measurable c) :
   exact Measurable.ite hS (ENNReal.measurable_ofReal.comp
     ((hm2.mul hm1.inv).mul ((measurable_const.sub hm1).pow (hm2.sub measurable_const))))
     measurable_const
+
 /-- Hjort's beta Lévy intensity measure on `X × ℝ≥0`. -/
 def betaLevyIntensity (c : X → ℝ) (Btilde : Measure X) : Measure (X × ℝ≥0) :=
   (Btilde.prod unitIntervalNNReal).withDensity (betaLevyDensity c)
+
 /-- Defining equation for `ProbabilityTheory.betaLevyIntensity`. -/
 theorem betaLevyIntensity_def (c : X → ℝ) (Btilde : Measure X) :
     betaLevyIntensity c Btilde =
       (Btilde.prod unitIntervalNNReal).withDensity (betaLevyDensity c) := (rfl)
+
 /-- Hjort's beta Lévy intensity is `σ`-finite whenever `Btilde` is `σ`-finite. -/
 instance sigmaFinite_betaLevyIntensity {c : X → ℝ} {Btilde : Measure X} [SigmaFinite Btilde] :
     SigmaFinite (betaLevyIntensity c Btilde) :=
   SigmaFinite.withDensity_of_ne_top' fun p ↦ by
     rw [betaLevyDensity_def]; split_ifs <;> [exact ENNReal.ofReal_ne_top; exact ENNReal.zero_ne_top]
+
 /-- Tonelli integration formula for Hjort's beta Lévy intensity `betaLevyIntensity c Btilde`. -/
 theorem lintegral_betaLevyIntensity {c : X → ℝ} {Btilde : Measure X}
     (hc : Measurable c) (hc_pos : ∀ s, 0 < c s) {F : X × ℝ≥0 → ℝ≥0∞} (hF : Measurable F) :
@@ -487,6 +503,7 @@ def betaProcessLaplace (c : X → ℝ) (Btilde : Measure X) (loc : ι → X) (b 
       ∂betaLevyIntensity c Btilde) : ℝ≥0∞) *
     ∏' i, ∫⁻ x, (ENNReal.expNeg (ENNReal.ofReal x * f (loc i)) : ℝ≥0∞)
       ∂betaMeasure (c (loc i) * b i) (c (loc i) * (1 - b i))
+
 /-- Defining equation for `ProbabilityTheory.betaProcessLaplace`. -/
 theorem betaProcessLaplace_def (c : X → ℝ) (Btilde : Measure X) (loc : ι → X) (b : ι → ℝ)
     (f : X → ℝ≥0∞) : betaProcessLaplace c Btilde loc b f =
@@ -494,17 +511,20 @@ theorem betaProcessLaplace_def (c : X → ℝ) (Btilde : Measure X) (loc : ι �
           ∂betaLevyIntensity c Btilde) : ℝ≥0∞) *
         ∏' i, ∫⁻ x, (ENNReal.expNeg (ENNReal.ofReal x * f (loc i)) : ℝ≥0∞)
           ∂betaMeasure (c (loc i) * b i) (c (loc i) * (1 - b i)) := (rfl)
+
 /-- Predicate characterizing Hjort's **beta process** $\mathrm{BP}(c, B_0)$ via its Laplace
 functional. -/
 def IsBetaProcess (P : Measure Ω) (B : Ω → Measure X) (c : X → ℝ) (Btilde : Measure X)
     (loc : ι → X) (b : ι → ℝ) : Prop :=
   IsProbabilityMeasure P ∧ Measurable B ∧
     ∀ f : X → ℝ≥0∞, Measurable f → P.laplaceFunctional B f = betaProcessLaplace c Btilde loc b f
+
 /-- Defining characterization of `ProbabilityTheory.IsBetaProcess`. -/
 theorem isBetaProcess_def (P : Measure Ω) (B : Ω → Measure X) (c : X → ℝ) (Btilde : Measure X)
     (loc : ι → X) (b : ι → ℝ) : IsBetaProcess P B c Btilde loc b ↔
       IsProbabilityMeasure P ∧ Measurable B ∧ ∀ f : X → ℝ≥0∞, Measurable f →
         P.laplaceFunctional B f = betaProcessLaplace c Btilde loc b f := (Iff.rfl)
+
 /-- Logical characterization of `ProbabilityTheory.IsBetaProcess`. -/
 @[simp, grind =]
 theorem isBetaProcess_iff {P : Measure Ω} {B : Ω → Measure X} {c : X → ℝ} {Btilde : Measure X}
@@ -519,15 +539,18 @@ variable {P : Measure Ω} {Q : Measure Ω'} {B : Ω → Measure X} {B' : Ω' →
 /-- The sample measure of a beta process is a probability measure. -/
 theorem IsBetaProcess.isProbabilityMeasure (h : IsBetaProcess P B c Btilde loc b) :
     IsProbabilityMeasure P := (isBetaProcess_iff.mp h).1
+
 /-- A beta process is Giry-measurable. -/
 @[fun_prop]
 theorem IsBetaProcess.measurable (h : IsBetaProcess P B c Btilde loc b) :
     Measurable B := (isBetaProcess_iff.mp h).2.1
+
 /-- Laplace functional identity for a beta process. -/
 theorem IsBetaProcess.laplaceFunctional_eq (h : IsBetaProcess P B c Btilde loc b)
     {f : X → ℝ≥0∞} (hf : Measurable f) :
     P.laplaceFunctional B f = betaProcessLaplace c Btilde loc b f :=
   (isBetaProcess_iff.mp h).2.2 f hf
+
 /-- **Law uniqueness of Hjort's beta process.** -/
 theorem IsBetaProcess.map_eq (hB : IsBetaProcess P B c Btilde loc b)
     (hB' : IsBetaProcess Q B' c Btilde loc b) : P.map B = Q.map B' := by
@@ -535,6 +558,7 @@ theorem IsBetaProcess.map_eq (hB : IsBetaProcess P B c Btilde loc b)
   exact Measure.map_eq_of_laplaceFunctional_eq hB.measurable.aemeasurable
     hB'.measurable.aemeasurable fun f hf ↦
       (hB.laplaceFunctional_eq hf).trans (hB'.laplaceFunctional_eq hf).symm
+
 /-- Being a beta process is invariant under equality in distribution. -/
 theorem IsBetaProcess.of_identDistrib (hB : IsBetaProcess P B c Btilde loc b) (hB' : Measurable B')
     (hlaw : IdentDistrib B B' P Q) : IsBetaProcess Q B' c Btilde loc b := by
@@ -542,6 +566,7 @@ theorem IsBetaProcess.of_identDistrib (hB : IsBetaProcess P B c Btilde loc b) (h
   let := (hlaw.hasLaw (hasLaw_map hB.measurable.aemeasurable)).isProbabilityMeasure
   exact isBetaProcess_iff.mpr ⟨inferInstance, hB', fun f hf ↦
     (hlaw.laplaceFunctional_eq hf).symm.trans (hB.laplaceFunctional_eq hf)⟩
+
 /-- **Complete randomness of Hjort's beta process.** -/
 theorem IsBetaProcess.isCompletelyRandomMeasure (hB : IsBetaProcess P B c Btilde loc b)
     (hc_pos : ∀ i, 0 < c (loc i)) (hb : ∀ i, 0 < b i ∧ b i < 1) :
@@ -571,6 +596,7 @@ def betaProcessLaw (c : X → ℝ) (Btilde : Measure X) [SigmaFinite Btilde]
     (fixedAtomLaw loc fun i ↦
       (betaMeasure (c (loc i) * b i) (c (loc i) * (1 - b i))).map Real.toNNReal)).map
     fun p ↦ p.1 + p.2
+
 /-- Defining equation for `ProbabilityTheory.betaProcessLaw`. -/
 theorem betaProcessLaw_def (c : X → ℝ) (Btilde : Measure X) [SigmaFinite Btilde]
     (loc : ι → X) (b : ι → ℝ) : betaProcessLaw c Btilde loc b =
@@ -602,6 +628,7 @@ theorem isProbabilityMeasure_betaProcessLaw {c : X → ℝ} {Btilde : Measure X}
   let := isProbabilityMeasure_levyIto_poisson (betaLevyIntensity c Btilde)
   exact (Measure.isProbabilityMeasure_map_iff
     (measurable_fst.add measurable_snd).aemeasurable).mpr inferInstance
+
 /-- **Constructive existence of Hjort's beta process.** -/
 theorem isBetaProcess_betaProcessLaw {c : X → ℝ} {Btilde : Measure X} [SigmaFinite Btilde]
     [Countable ι] {loc : ι → X} {b : ι → ℝ}
@@ -625,6 +652,7 @@ theorem isBetaProcess_betaProcessLaw {c : X → ℝ} {Btilde : Measure X} [Sigma
     rw [lintegral_map (measurable_expNeg_mul_const (f (loc i))) measurable_real_toNNReal]
     exact lintegral_congr_ae ((TauCeti.Probability.ae_mem_Ioo_betaMeasure _ _).mono fun x hx ↦ by
       dsimp only; rw [ENNReal.ofReal_eq_coe_nnreal hx.1.le, Real.toNNReal_of_nonneg hx.1.le])
+
 /-- **Mean measure of Hjort's beta process.** -/
 theorem join_betaProcessLaw {c : X → ℝ} {Btilde : Measure X} [SigmaFinite Btilde]
     (hc : Measurable c) [Countable ι] {loc : ι → X} {b : ι → ℝ}
@@ -695,6 +723,7 @@ def negBinProcessLaplace (r : ℝ) (Btilde : Measure X) (loc : ι → X) (b : ι
   (ENNReal.expNeg (∫⁻ s, (1 - (ENNReal.expNeg (f s) : ℝ≥0∞)) * ENNReal.ofReal r ∂Btilde)
       : ℝ≥0∞) *
     ∏' i, ENNReal.ofReal (((1 - b i) / (1 - b i * (ENNReal.expNeg (f (loc i)) : ℝ))) ^ r)
+
 /-- Defining equation for `ProbabilityTheory.negBinProcessLaplace`. -/
 theorem negBinProcessLaplace_def (r : ℝ) (Btilde : Measure X) (loc : ι → X) (b : ι → ℝ)
     (f : X → ℝ≥0∞) : negBinProcessLaplace r Btilde loc b f =
@@ -702,6 +731,7 @@ theorem negBinProcessLaplace_def (r : ℝ) (Btilde : Measure X) (loc : ι → X)
           : ℝ≥0∞) *
         ∏' i, ENNReal.ofReal (((1 - b i) / (1 - b i * (ENNReal.expNeg (f (loc i)) : ℝ))) ^ r) :=
   (rfl)
+
 /-- Predicate characterizing the **negative binomial process** $\mathrm{NBP}(r, B_0)$ via its
 Laplace functional. -/
 def IsNegativeBinomialProcess (P : Measure Ω) (N : Ω → Measure X) (r : ℝ) (Btilde : Measure X)
@@ -709,12 +739,14 @@ def IsNegativeBinomialProcess (P : Measure Ω) (N : Ω → Measure X) (r : ℝ) 
   IsProbabilityMeasure P ∧ Measurable N ∧
     ∀ f : X → ℝ≥0∞, Measurable f →
       P.laplaceFunctional N f = negBinProcessLaplace r Btilde loc b f
+
 /-- Defining characterization of `ProbabilityTheory.IsNegativeBinomialProcess`. -/
 theorem isNegativeBinomialProcess_def (P : Measure Ω) (N : Ω → Measure X) (r : ℝ)
     (Btilde : Measure X) (loc : ι → X) (b : ι → ℝ) :
     IsNegativeBinomialProcess P N r Btilde loc b ↔ IsProbabilityMeasure P ∧ Measurable N ∧
       ∀ f : X → ℝ≥0∞, Measurable f →
         P.laplaceFunctional N f = negBinProcessLaplace r Btilde loc b f := (Iff.rfl)
+
 /-- Logical characterization of `ProbabilityTheory.IsNegativeBinomialProcess`. -/
 @[simp, grind =]
 theorem isNegativeBinomialProcess_iff {P : Measure Ω} {N : Ω → Measure X} {r : ℝ}
@@ -730,16 +762,19 @@ variable {P : Measure Ω} {Q : Measure Ω'} {N : Ω → Measure X} {N' : Ω' →
 theorem IsNegativeBinomialProcess.isProbabilityMeasure
     (h : IsNegativeBinomialProcess P N r Btilde loc b) : IsProbabilityMeasure P :=
   (isNegativeBinomialProcess_iff.mp h).1
+
 /-- A negative binomial process is Giry-measurable. -/
 @[fun_prop]
 theorem IsNegativeBinomialProcess.measurable
     (h : IsNegativeBinomialProcess P N r Btilde loc b) : Measurable N :=
   (isNegativeBinomialProcess_iff.mp h).2.1
+
 /-- Laplace functional identity for a negative binomial process. -/
 theorem IsNegativeBinomialProcess.laplaceFunctional_eq
     (h : IsNegativeBinomialProcess P N r Btilde loc b) {f : X → ℝ≥0∞} (hf : Measurable f) :
     P.laplaceFunctional N f = negBinProcessLaplace r Btilde loc b f :=
   (isNegativeBinomialProcess_iff.mp h).2.2 f hf
+
 /-- **Law uniqueness of the negative binomial process.** -/
 theorem IsNegativeBinomialProcess.map_eq (hN : IsNegativeBinomialProcess P N r Btilde loc b)
     (hN' : IsNegativeBinomialProcess Q N' r Btilde loc b) : P.map N = Q.map N' := by
@@ -747,6 +782,7 @@ theorem IsNegativeBinomialProcess.map_eq (hN : IsNegativeBinomialProcess P N r B
   exact Measure.map_eq_of_laplaceFunctional_eq hN.measurable.aemeasurable
     hN'.measurable.aemeasurable fun f hf ↦
       (hN.laplaceFunctional_eq hf).trans (hN'.laplaceFunctional_eq hf).symm
+
 /-- Being a negative binomial process is invariant under equality in distribution. -/
 theorem IsNegativeBinomialProcess.of_identDistrib
     (hN : IsNegativeBinomialProcess P N r Btilde loc b) (hN' : Measurable N')
@@ -755,6 +791,7 @@ theorem IsNegativeBinomialProcess.of_identDistrib
   let := (hlaw.hasLaw (hasLaw_map hN.measurable.aemeasurable)).isProbabilityMeasure
   exact isNegativeBinomialProcess_iff.mpr ⟨inferInstance, hN', fun f hf ↦
     (hlaw.laplaceFunctional_eq hf).symm.trans (hN.laplaceFunctional_eq hf)⟩
+
 /-- **Complete randomness of the negative binomial process.** -/
 theorem IsNegativeBinomialProcess.isCompletelyRandomMeasure
     (hN : IsNegativeBinomialProcess P N r Btilde loc b)
@@ -783,6 +820,7 @@ def negBinProcessLaw (r : ℝ) (Btilde : Measure X) [SigmaFinite Btilde]
     (fixedAtomLaw loc fun i ↦
       (TauCeti.Probability.negativeBinomialMeasure r (1 - b i)).map (Nat.cast : ℕ → ℝ≥0))).map
     fun p ↦ p.1 + p.2
+
 /-- Defining equation for `ProbabilityTheory.negBinProcessLaw`. -/
 theorem negBinProcessLaw_def (r : ℝ) (Btilde : Measure X) [SigmaFinite Btilde]
     (loc : ι → X) (b : ι → ℝ) : negBinProcessLaw r Btilde loc b =
@@ -790,6 +828,7 @@ theorem negBinProcessLaw_def (r : ℝ) (Btilde : Measure X) [SigmaFinite Btilde]
         (fixedAtomLaw loc fun i ↦
           (TauCeti.Probability.negativeBinomialMeasure r (1 - b i)).map
             (Nat.cast : ℕ → ℝ≥0))).map fun p ↦ p.1 + p.2 := (rfl)
+
 private lemma isProbabilityMeasure_negBin_map_natCast {r p : ℝ}
     (hr : 0 < r) (hp0 : 0 ≤ p) (hp1 : p < 1) :
     IsProbabilityMeasure
@@ -797,6 +836,7 @@ private lemma isProbabilityMeasure_negBin_map_natCast {r p : ℝ}
   let := TauCeti.Probability.isProbabilityMeasure_negativeBinomialMeasure hr.le
     (sub_pos.mpr hp1) (sub_le_self 1 hp0)
   exact (Measure.isProbabilityMeasure_map_iff Measurable.of_discrete.aemeasurable).mpr inferInstance
+
 /-- `negBinProcessLaw` is a probability measure on `Measure X`. -/
 theorem isProbabilityMeasure_negBinProcessLaw {r : ℝ} {Btilde : Measure X} [SigmaFinite Btilde]
     [Countable ι] {loc : ι → X} {b : ι → ℝ} (hr : 0 < r) (hb : ∀ i, 0 ≤ b i ∧ b i < 1) :
@@ -806,6 +846,7 @@ theorem isProbabilityMeasure_negBinProcessLaw {r : ℝ} {Btilde : Measure X} [Si
     fun i ↦ isProbabilityMeasure_negBin_map_natCast hr (hb i).1 (hb i).2
   exact (Measure.isProbabilityMeasure_map_iff
     (measurable_fst.add measurable_snd).aemeasurable).mpr inferInstance
+
 /-- **Constructive existence of the negative binomial process.** -/
 theorem isNegativeBinomialProcess_negBinProcessLaw {r : ℝ} {Btilde : Measure X} [SigmaFinite Btilde]
     [Countable ι] {loc : ι → X} {b : ι → ℝ} (hr : 0 < r) (hb : ∀ i, 0 ≤ b i ∧ b i < 1) :
@@ -839,6 +880,7 @@ theorem exists_isBetaProcess_real :
   ⟨betaProcessLaw (fun _ ↦ (1 : ℝ)) ((volume : Measure ℝ).restrict (Icc (0 : ℝ) 1))
       Empty.elim Empty.elim,
     isBetaProcess_betaProcessLaw (fun i ↦ i.elim) (fun i ↦ i.elim)⟩
+
 /-- Positive `[Nontrivial]` existence witness on `ℝ` for the negative binomial process. -/
 theorem exists_isNegativeBinomialProcess_real :
     ∃ P : Measure (Measure ℝ),
@@ -847,19 +889,23 @@ theorem exists_isNegativeBinomialProcess_real :
   ⟨negBinProcessLaw (1 : ℝ) ((volume : Measure ℝ).restrict (Icc (0 : ℝ) 1))
       Empty.elim Empty.elim,
     isNegativeBinomialProcess_negBinProcessLaw zero_lt_one (fun i ↦ i.elim)⟩
+
 private lemma expNeg_lt_expNeg_of_lt {a b : ℝ≥0∞} (hab : a < b) :
     (ENNReal.expNeg b : ℝ≥0∞) < (ENNReal.expNeg a : ℝ≥0∞) := by
   rw [ENNReal.coe_expNeg, ENNReal.coe_expNeg]
   exact EReal.exp_strictMono
     (EReal.neg_lt_neg_iff.mpr (EReal.coe_ennreal_lt_coe_ennreal_iff.mpr hab))
+
 private lemma volume_Icc_zero_one :
     ((volume : Measure ℝ).restrict (Icc (0 : ℝ) 1)) univ = 1 := by
   rw [Measure.restrict_apply_univ, Real.volume_Icc]; norm_num
+
 private lemma laplaceFunctional_dirac_volume_Icc_one :
     (Measure.dirac ((volume : Measure ℝ).restrict (Icc (0 : ℝ) 1))).laplaceFunctional id
       (fun _ ↦ (1 : ℝ≥0∞)) = (ENNReal.expNeg 1 : ℝ≥0∞) := by
   rw [Measure.laplaceFunctional_def, lintegral_dirac' _ (Measure.measurable_expNeg_lintegral
     measurable_id measurable_const), id_eq, lintegral_const, volume_Icc_zero_one, one_mul]
+
 /-- Negative separation witness on `ℝ`: a point-mass law at `volume.restrict [0, 1]` is not a beta
 process with `c = 1` and `Btilde = volume.restrict [0, 1]`. -/
 theorem not_isBetaProcess_const_real :
@@ -916,6 +962,7 @@ theorem not_isBetaProcess_const_real :
       exact (ENNReal.ofReal_lt_ofReal_iff zero_lt_one).mpr (by norm_num)
   dsimp only at h1; rw [lintegral_const, volume_Icc_zero_one, mul_one] at h1
   exact (expNeg_lt_expNeg_of_lt hlt).ne h1
+
 /-- Negative separation witness on `ℝ`: a point-mass law at `volume.restrict [0, 1]` is not a
 negative binomial process with `r = 1` and `Btilde = volume.restrict [0, 1]`. -/
 theorem not_isNegativeBinomialProcess_const_real :

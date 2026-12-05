@@ -104,24 +104,32 @@ theorem weightedCrossingCount_le_one_of_subsingleton_proper
 
 /-- The $\ell^\infty$ norm `max |x₀| |x₁|` on `EuclideanSpace ℝ (Fin 2)`. -/
 @[expose] def linfNorm2 (x : EuclideanSpace ℝ (Fin 2)) : ℝ := max |x.ofLp 0| |x.ofLp 1|
+
 lemma linfNorm2_def (x : EuclideanSpace ℝ (Fin 2)) : linfNorm2 x = max |x.ofLp 0| |x.ofLp 1| := rfl
+
 @[simp, grind =] lemma linfNorm2_zero : linfNorm2 0 = 0 := by simp [linfNorm2]
+
 lemma linfNorm2_nonneg (x : EuclideanSpace ℝ (Fin 2)) : 0 ≤ linfNorm2 x :=
   le_max_of_le_left (abs_nonneg _)
+
 lemma linfNorm2_eq_zero_iff {x : EuclideanSpace ℝ (Fin 2)} : linfNorm2 x = 0 ↔ x = 0 := by
   refine ⟨fun h ↦ ?_, fun h ↦ h ▸ linfNorm2_zero⟩
   ext i; fin_cases i
   · exact abs_eq_zero.mp (le_antisymm ((le_max_left _ _).trans_eq h) (abs_nonneg _))
   · exact abs_eq_zero.mp (le_antisymm ((le_max_right _ _).trans_eq h) (abs_nonneg _))
+
 lemma linfNorm2_pos_iff {x : EuclideanSpace ℝ (Fin 2)} : 0 < linfNorm2 x ↔ x ≠ 0 := by
   rw [lt_iff_le_and_ne, ne_comm, Ne, linfNorm2_eq_zero_iff]
   exact ⟨fun h ↦ h.2, fun h ↦ ⟨linfNorm2_nonneg x, h⟩⟩
+
 lemma linfNorm2_smul (c : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     linfNorm2 (c • x) = |c| * linfNorm2 x := by
   simp only [linfNorm2, PiLp.smul_apply, smul_eq_mul, abs_mul, mul_max_of_nonneg _ _ (abs_nonneg c)]
+
 lemma linfNorm2_le_norm (x : EuclideanSpace ℝ (Fin 2)) : linfNorm2 x ≤ ‖x‖ :=
   max_le (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le x 0)
     (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le x 1)
+
 lemma norm_le_sqrt_two_mul_linfNorm2 (x : EuclideanSpace ℝ (Fin 2)) :
     ‖x‖ ≤ Real.sqrt 2 * linfNorm2 x := by
   have hsq : ‖x‖ ^ 2 ≤ (Real.sqrt 2 * linfNorm2 x) ^ 2 := by
@@ -130,6 +138,7 @@ lemma norm_le_sqrt_two_mul_linfNorm2 (x : EuclideanSpace ℝ (Fin 2)) :
     linarith [pow_le_pow_left₀ (abs_nonneg _) (le_max_left |x.ofLp 0| |x.ofLp 1|) 2,
       pow_le_pow_left₀ (abs_nonneg _) (le_max_right |x.ofLp 0| |x.ofLp 1|) 2]
   nlinarith [norm_nonneg x, mul_nonneg (Real.sqrt_nonneg 2) (linfNorm2_nonneg x)]
+
 @[continuity, fun_prop] lemma continuous_linfNorm2 : Continuous linfNorm2 :=
   (continuous_abs.comp (PiLp.continuous_apply 2 _ 0)).max
     (continuous_abs.comp (PiLp.continuous_apply 2 _ 1))
@@ -140,6 +149,7 @@ private lemma norm_radial_sq_to_disk (x : EuclideanSpace ℝ (Fin 2)) :
   have hn := norm_pos_iff.mpr hx
   rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (div_nonneg (linfNorm2_nonneg x) hn.le),
     div_mul_cancel₀ _ hn.ne']
+
 private lemma linfNorm2_radial_disk_to_sq (y : EuclideanSpace ℝ (Fin 2)) :
     linfNorm2 ((‖y‖ / linfNorm2 y) • y) = ‖y‖ := by
   by_cases hy : y = 0; · subst hy; simp
@@ -190,11 +200,15 @@ closed unit disk and $(-1, 1)^2$ onto the open unit ball. -/
 
 lemma squareToDisk_apply (x : EuclideanSpace ℝ (Fin 2)) :
     squareToDisk x = (linfNorm2 x / ‖x‖) • x := rfl
+
 lemma squareToDisk_symm_apply (y : EuclideanSpace ℝ (Fin 2)) :
     squareToDisk.symm y = (‖y‖ / linfNorm2 y) • y := rfl
+
 @[simp, grind =] lemma squareToDisk_zero : squareToDisk 0 = 0 := by simp [squareToDisk_apply]
+
 @[simp, grind =] lemma norm_squareToDisk (x : EuclideanSpace ℝ (Fin 2)) :
     ‖squareToDisk x‖ = max |x.ofLp 0| |x.ofLp 1| := norm_radial_sq_to_disk x
+
 @[simp, grind =] lemma linfNorm2_squareToDisk_symm (y : EuclideanSpace ℝ (Fin 2)) :
     linfNorm2 (squareToDisk.symm y) = ‖y‖ := linfNorm2_radial_disk_to_sq y
 
@@ -294,6 +308,7 @@ bijectively onto `[-1, 1] × [-1, 1]`. -/
 lemma boxToSquare_apply (a b H : ℝ) (hab : a < b) (hH : 0 < H) (p : EuclideanSpace ℝ (Fin 2)) :
     boxToSquare a b H hab hH p =
       WithLp.toLp 2 ![2 * (p.ofLp 0 - a) / (b - a) - 1, 2 * p.ofLp 1 / H - 1] := rfl
+
 lemma boxToSquare_symm_apply (a b H : ℝ) (hab : a < b) (hH : 0 < H)
     (q : EuclideanSpace ℝ (Fin 2)) : (boxToSquare a b H hab hH).symm q =
       WithLp.toLp 2 ![a + (q.ofLp 0 + 1) * (b - a) / 2, (q.ofLp 1 + 1) * H / 2] := rfl
@@ -304,8 +319,10 @@ counterclockwise into `Circle`. -/
 @[expose] noncomputable def boxToDisk (a b H : ℝ) (hab : a < b) (hH : 0 < H) :
     EuclideanSpace ℝ (Fin 2) ≃ₜ EuclideanSpace ℝ (Fin 2) :=
   (boxToSquare a b H hab hH).trans squareToDisk
+
 lemma boxToDisk_def (a b H : ℝ) (hab : a < b) (hH : 0 < H) :
     boxToDisk a b H hab hH = (boxToSquare a b H hab hH).trans squareToDisk := rfl
+
 lemma boxToDisk_apply (a b H : ℝ) (hab : a < b) (hH : 0 < H) (p : EuclideanSpace ℝ (Fin 2)) :
     boxToDisk a b H hab hH p = squareToDisk (boxToSquare a b H hab hH p) := rfl
 
@@ -314,6 +331,7 @@ private lemma affineCoord_mem_Icc {a b x : ℝ} (hab : a < b) (hx : x ∈ Set.Ic
   have hd := sub_pos.mpr hab
   exact ⟨by linarith [div_nonneg (by linarith [hx.1] : 0 ≤ 2 * (x - a)) hd.le],
     by linarith [(div_le_iff₀ hd).mpr (by linarith [hx.2] : 2 * (x - a) ≤ 2 * (b - a))]⟩
+
 private lemma affineCoord_mem_Ioo {a b x : ℝ} (hab : a < b) (hx : x ∈ Set.Ioo a b) :
     2 * (x - a) / (b - a) - 1 ∈ Set.Ioo (-1 : ℝ) 1 := by
   have hd := sub_pos.mpr hab
@@ -365,6 +383,7 @@ theorem circle_boxToDisk_bottom_triple {a b H : ℝ} (hab : a < b) (hH : 0 < H)
 private lemma range_comp_homeo (φ : EuclideanSpace ℝ (Fin 2) ≃ₜ EuclideanSpace ℝ (Fin 2))
     (f : unitInterval → EuclideanSpace ℝ (Fin 2)) :
     Set.range (fun t ↦ φ (f t)) = φ '' Set.range f := by ext x; simp
+
 private lemma inter_nonempty_comp_homeo (φ : EuclideanSpace ℝ (Fin 2) ≃ₜ EuclideanSpace ℝ (Fin 2))
     (f g : unitInterval → EuclideanSpace ℝ (Fin 2)) :
     (Set.range f ∩ Set.range g).Nonempty ↔
@@ -434,22 +453,29 @@ theorem isOuterKStringGraph_one_of_box_curves {V : Type*} {G : SimpleGraph V}
 /-- Linear segment parametrization `(1 - t) • p + t • q` in `EuclideanSpace ℝ (Fin 2)`. -/
 @[expose] def segParam (p q : EuclideanSpace ℝ (Fin 2)) (t : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   (1 - t) • p + t • q
+
 lemma segParam_def (p q : EuclideanSpace ℝ (Fin 2)) (t : ℝ) :
     segParam p q t = (1 - t) • p + t • q := rfl
+
 @[simp, grind =] lemma segParam_zero (p q : EuclideanSpace ℝ (Fin 2)) :
     segParam p q 0 = p := by simp [segParam]
+
 @[simp, grind =] lemma segParam_one (p q : EuclideanSpace ℝ (Fin 2)) :
     segParam p q 1 = q := by simp [segParam]
+
 @[continuity, fun_prop] lemma continuous_segParam (p q : EuclideanSpace ℝ (Fin 2)) :
     Continuous (segParam p q) := by unfold segParam; fun_prop
+
 lemma injective_segParam {p q : EuclideanSpace ℝ (Fin 2)} (hne : p ≠ q) :
     Function.Injective (segParam p q) := fun s t hst ↦ by
   have h0 : segParam p q s - segParam p q t = 0 := sub_eq_zero.mpr hst
   have hsub : (s - t) • (q - p) = 0 := by dsimp only [segParam] at h0; rw [← h0]; module
   exact (smul_eq_zero.mp hsub).elim sub_eq_zero.mp fun hqp ↦ (hne (sub_eq_zero.mp hqp).symm).elim
+
 lemma range_segParam_unitInterval (p q : EuclideanSpace ℝ (Fin 2)) :
     Set.range (fun t : unitInterval ↦ segParam p q t) = segment ℝ p q := by
   rw [segment_eq_image]; ext x; simp [segParam]
+
 lemma segParam_mem_segment (p q : EuclideanSpace ℝ (Fin 2)) {t : ℝ}
     (ht : t ∈ Set.Icc (0 : ℝ) 1) : segParam p q t ∈ segment ℝ p q :=
   range_segParam_unitInterval p q ▸ ⟨⟨t, ht⟩, rfl⟩
@@ -595,17 +621,21 @@ theorem injective_polygonalPath {m : ℕ} (hm : 0 < m)
 /-- Planar $2 \times 2$ determinant `u₀ v₁ - u₁ v₀` in `EuclideanSpace ℝ (Fin 2)`. -/
 @[expose] def det2d (u v : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   u.ofLp 0 * v.ofLp 1 - u.ofLp 1 * v.ofLp 0
+
 lemma det2d_def (u v : EuclideanSpace ℝ (Fin 2)) :
     det2d u v = u.ofLp 0 * v.ofLp 1 - u.ofLp 1 * v.ofLp 0 := rfl
 
 /-- Signed $2\times$ area (orientation determinant) of the planar triple `(p, q, r)`. -/
 @[expose] def orient2d (p q r : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   (q.ofLp 0 - p.ofLp 0) * (r.ofLp 1 - p.ofLp 1) - (q.ofLp 1 - p.ofLp 1) * (r.ofLp 0 - p.ofLp 0)
+
 lemma orient2d_def (p q r : EuclideanSpace ℝ (Fin 2)) : orient2d p q r =
     (q.ofLp 0 - p.ofLp 0) * (r.ofLp 1 - p.ofLp 1) -
       (q.ofLp 1 - p.ofLp 1) * (r.ofLp 0 - p.ofLp 0) := rfl
+
 lemma orient2d_eq_det2d (p q r : EuclideanSpace ℝ (Fin 2)) :
     orient2d p q r = det2d (q - p) (r - p) := rfl
+
 lemma orient2d_sub_eq_det2d (a₁ b₁ a₂ b₂ : EuclideanSpace ℝ (Fin 2)) :
     orient2d a₁ b₁ b₂ - orient2d a₁ b₁ a₂ = det2d (b₁ - a₁) (b₂ - a₂) := by
   simp only [orient2d, det2d, PiLp.sub_apply]; ring

@@ -95,28 +95,39 @@ structure TrivialWith {X : Type*} (σ : X → X) (hσ : Function.Involutive σ) 
 namespace TrivialWith
 variable {X : Type*} {σ : X → X} {hσ : Function.Involutive σ}
 @[simp] theorem val_ofVal (x : X) : (ofVal x : TrivialWith σ hσ).val = x := rfl
+
 @[simp] theorem ofVal_val (x : TrivialWith σ hσ) : ofVal x.val = x := rfl
+
 variable (σ hσ) in
 /-- Canonical bijection between `Quandle.SymQuandle.TrivialWith σ hσ` and `X`. -/
 def equiv : TrivialWith σ hσ ≃ X := ⟨val, ofVal, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 @[simp, grind =] theorem equiv_apply (x : TrivialWith σ hσ) : equiv σ hσ x = x.val := rfl
+
 @[simp, grind =] theorem equiv_symm_apply (x : X) : (equiv σ hσ).symm x = ofVal x := rfl
+
 /-- `SymQuandle.TrivialWith σ hσ` is nonempty whenever `X` is nonempty. -/
 instance instNonempty [h : Nonempty X] : Nonempty (TrivialWith σ hσ) := h.map ofVal
+
 /-- `SymQuandle.TrivialWith σ hσ` is inhabited whenever `X` is inhabited. -/
 instance instInhabited [Inhabited X] : Inhabited (TrivialWith σ hσ) := ⟨ofVal default⟩
+
 /-- `SymQuandle.TrivialWith σ hσ` is nontrivial whenever `X` is nontrivial. -/
 instance instNontrivial [Nontrivial X] : Nontrivial (TrivialWith σ hσ) :=
   (equiv σ hσ).symm.injective.nontrivial
+
 /-- `SymQuandle.TrivialWith σ hσ` is finite whenever `X` is finite. -/
 instance instFinite [Finite X] : Finite (TrivialWith σ hσ) :=
   Finite.of_equiv X (equiv σ hσ).symm
+
 /-- `SymQuandle.TrivialWith σ hσ` carries a canonical `Fintype` structure whenever `X` does. -/
 instance instFintype [Fintype X] : Fintype (TrivialWith σ hσ) :=
   Fintype.ofEquiv X (equiv σ hσ).symm
+
 /-- `SymQuandle.TrivialWith σ hσ` carries decidable equality inherited from `X`. -/
 instance instDecidableEq [DecidableEq X] : DecidableEq (TrivialWith σ hσ) :=
   (equiv σ hσ).decidableEq
+
 /-- Canonical symmetric quandle structure on `Quandle.SymQuandle.TrivialWith σ hσ`. -/
 instance instSymmetricQuandle : SymmetricQuandle (TrivialWith σ hσ) where
   act _ y := y
@@ -129,8 +140,11 @@ instance instSymmetricQuandle : SymmetricQuandle (TrivialWith σ hσ) where
   symm_symm' x := TrivialWith.ext (hσ x.val)
   symm_act' _ _ := rfl
   symm_act_eq_invAct' _ _ := rfl
+
 @[simp, grind =] theorem act_eq (x y : TrivialWith σ hσ) : x ◃ y = y := rfl
+
 @[simp, grind =] theorem invAct_eq (x y : TrivialWith σ hσ) : x ◃⁻¹ y = y := rfl
+
 @[simp, grind =] theorem symm_eq (x : TrivialWith σ hσ) :
     SymmetricRack.symm x = ofVal (σ x.val) := rfl
 end TrivialWith
@@ -149,6 +163,7 @@ theorem isGoodInvolution_inv (G : Type*) [Group G] :
   refine ⟨fun x ↦ inv_inv (x : G), fun x y ↦ ?_, fun x y ↦ ?_⟩
   · change ((y : G) * (x : G) * (y : G)⁻¹)⁻¹ = (y : G) * (x : G)⁻¹ * (y : G)⁻¹; group
   · rw [conj_act_eq_conj, conj_invAct_eq]; group
+
 /-- Canonical symmetric quandle structure on `Quandle.Conj G` with good involution `x ↦ x⁻¹`. -/
 instance instSymmetricQuandle {G : Type*} [Group G] : SymmetricQuandle (Conj G) :=
   SymmetricQuandle.ofGoodInvolution (fun x : Conj G ↦ ((x : G)⁻¹ : Conj G))
@@ -165,9 +180,11 @@ canonical symmetric quandle structure on `Quandle.Core G`. -/
 instance instSymmetricQuandle {G : Type*} [Group G] : SymmetricQuandle (Core G) :=
   SymmetricQuandle.ofGoodInvolution _root_.id
     (Rack.isGoodInvolution_id_iff_isInvolutory.mpr Rack.isInvolutory_core)
+
 /-- Evaluation of the canonical good involution on `Quandle.Core G`: `symm x = x`. -/
 @[simp, grind =] theorem symm_eq {G : Type*} [Group G] (x : Core G) :
     SymmetricRack.symm x = x := rfl
+
 /-- Left multiplication by `z : G` on `Quandle.Core G` is a good involution if and only if
 `z ∈ Subgroup.center G` and `z ^ 2 = 1`. -/
 theorem isGoodInvolution_mul_iff {G : Type*} [Group G] (z : G) :
@@ -198,12 +215,14 @@ theorem isGoodInvolution_mul_iff {G : Type*} [Group G] (z : G) :
         _ = z * (y.val * z) * x.val⁻¹ * y.val := by group
         _ = (z * z) * y.val * x.val⁻¹ * y.val := by rw [hzc y.val]; group
         _ = y.val * x.val⁻¹ * y.val := by rw [hzsq, one_mul]
+
 /-- Left multiplication by a central involution `z` (`z ∈ Subgroup.center G` and `z ^ 2 = 1`) is a
 good involution on `Quandle.Core G`. -/
 theorem isGoodInvolution_mul_central {G : Type*} [Group G] {z : G}
     (hz : z ∈ Subgroup.center G) (hz2 : z ^ 2 = 1) :
     Rack.IsGoodInvolution (fun x : Core G ↦ ofVal (z * x.val)) :=
   (isGoodInvolution_mul_iff z).mpr ⟨hz, hz2⟩
+
 /-- Symmetric quandle structure on `Quandle.Core G` with good involution given by left
 multiplication by a central involution `z` (`z ∈ Subgroup.center G` and `z ^ 2 = 1`). -/
 @[instance_reducible]
@@ -211,6 +230,7 @@ def ofCentralMul {G : Type*} [Group G] {z : G} (hz : z ∈ Subgroup.center G) (h
     SymmetricQuandle (Core G) :=
   SymmetricQuandle.ofGoodInvolution (fun x : Core G ↦ ofVal (z * x.val))
     (isGoodInvolution_mul_central hz hz2)
+
 /-- Evaluation of `SymmetricRack.symm` under `Quandle.Core.ofCentralMul hz hz2`. -/
 @[simp] theorem ofCentralMul_symm {G : Type*} [Group G] {z : G} (hz : z ∈ Subgroup.center G)
     (hz2 : z ^ 2 = 1) (x : Core G) :
@@ -224,6 +244,7 @@ namespace AddCore
 instance instSymmetricQuandle {A : Type*} [AddGroup A] : SymmetricQuandle (AddCore A) :=
   SymmetricQuandle.ofGoodInvolution _root_.id
     (Rack.isGoodInvolution_id_iff_isInvolutory.mpr Rack.isInvolutory_addCore)
+
 /-- Evaluation of the canonical good involution on `Quandle.AddCore A`: `symm x = x`. -/
 @[simp, grind =] theorem symm_eq {A : Type*} [AddGroup A] (x : AddCore A) :
     SymmetricRack.symm x = x := rfl
@@ -235,6 +256,7 @@ namespace Dihedral
 instance instSymmetricQuandle (n : ℕ) : SymmetricQuandle (Dihedral n) :=
   SymmetricQuandle.ofGoodInvolution _root_.id
     (Rack.isGoodInvolution_id_iff_isInvolutory.mpr (isInvolutory_dihedral n))
+
 /-- Evaluation of the canonical good involution on `Quandle.Dihedral n`: `symm x = x`. -/
 @[simp, grind =] theorem symm_eq {n : ℕ} (x : Dihedral n) : SymmetricRack.symm x = x := rfl
 end Dihedral
@@ -248,11 +270,13 @@ theorem not_isGoodInvolution_id_conj_perm_fin3 :
         (_root_.id : Conj (Equiv.Perm (Fin 3)) → Conj (Equiv.Perm (Fin 3))) := by
   rw [Rack.isGoodInvolution_id_iff_isInvolutory]
   exact not_isInvolutory_conj_perm_fin3
+
 /-- The canonical good involution `x ↦ x⁻¹` on `Quandle.Conj (Equiv.Perm (Fin 3))` is not the
 identity map. -/
 theorem symm_ne_id_conj_perm_fin3 :
     (SymmetricRack.symm : Conj (Equiv.Perm (Fin 3)) → Conj (Equiv.Perm (Fin 3))) ≠ _root_.id :=
   fun h ↦ not_isGoodInvolution_id_conj_perm_fin3 (h ▸ SymmetricRack.isGoodInvolution _)
+
 /-- Non-vacuity and sharpness witness: `Conj (Equiv.Perm (Fin 3))` is a `[Nontrivial]`
 non-involutory symmetric quandle for which `_root_.id` fails to be a good involution and
 `symm ≠ id`. -/
@@ -265,6 +289,7 @@ theorem exists_nontrivial_not_isInvolutory_symm_ne_id :
     not_isInvolutory_conj_perm_fin3,
     not_isGoodInvolution_id_conj_perm_fin3,
     symm_ne_id_conj_perm_fin3⟩
+
 /-- Sharpness witness: there exists a `[Nontrivial]` quandle (`Alexander (ZMod 5) (ZMod 5) 2`)
 admitting no good involution whatsoever, so `Quandle.SymmetricQuandle` is strictly stronger than
 `Quandle`. -/
@@ -294,15 +319,18 @@ theorem exists_nontrivial_quandle_no_goodInvolution :
 namespace SymQuandle
 /-- `Quandle.SymQuandle.TrivialSwapBool` is a trivial shelf (`x ◃ y = y`). -/
 theorem trivialSwapBool_isTrivial : Shelf.IsTrivial TrivialSwapBool := fun _ _ ↦ rfl
+
 /-- The good involution on `Quandle.SymQuandle.TrivialSwapBool` has no fixed points. -/
 theorem trivialSwapBool_symm_ne (x : TrivialSwapBool) : SymmetricRack.symm x ≠ x := by
   intro h
   have hv := congrArg TrivialWith.val h
   cases hx : x.val <;> simp only [TrivialWith.symm_eq, hx] at hv <;> exact Bool.noConfusion hv
+
 /-- `Quandle.SymQuandle.TrivialSwapBool` does not have a trivial good involution, even though it
 is an involutory quandle. -/
 theorem not_isTrivialSymm_trivialSwapBool : ¬ SymmetricRack.IsTrivialSymm TrivialSwapBool :=
   fun h ↦ trivialSwapBool_symm_ne (.ofVal false) (h _)
+
 /-- Non-vacuity and sharpness witness: `Quandle.SymQuandle.TrivialSwapBool` is a `[Nontrivial]`
 trivial symmetric quandle whose good involution is fixed-point-free (so `Rack.IsInvolutory` does
 not imply `Quandle.SymmetricRack.IsTrivialSymm`). -/

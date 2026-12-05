@@ -59,6 +59,7 @@ namespace Dynamics
 section UnifiedFlow
 
 private abbrev E4 := EuclideanSpace ℝ (Fin 4)
+
 private abbrev Z4 := E4 × StrongDual ℝ E4
 
 /-- Uniqueness of continuous curves on `[0, T₁]` staying in a hyperbolic open ball `B`, meeting

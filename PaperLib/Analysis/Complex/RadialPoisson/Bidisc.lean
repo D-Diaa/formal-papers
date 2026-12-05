@@ -51,30 +51,41 @@ local notation "Disk2Lp" => lp (fun _ : closedUnitDisk × closedUnitDisk ↦ ℂ
 /-- The open unit bidisc $\mathbb{D}^2 = B(0, 1) \times B(0, 1) \subseteq \mathbb{C} \times
 \mathbb{C}$. -/
 def openUnitDiskSq : Set (ℂ × ℂ) := Metric.ball (0 : ℂ) 1 ×ˢ Metric.ball (0 : ℂ) 1
+
 lemma openUnitDiskSq_def : openUnitDiskSq = Metric.ball (0 : ℂ) 1 ×ˢ Metric.ball (0 : ℂ) 1 := by
   rfl
+
 @[simp, grind =] lemma mem_openUnitDiskSq_iff {p : ℂ × ℂ} :
     p ∈ openUnitDiskSq ↔ p.1 ∈ Metric.ball (0 : ℂ) 1 ∧ p.2 ∈ Metric.ball (0 : ℂ) 1 := by rfl
+
 /-- `Complex.openUnitDiskSq` is an open subset of `ℂ × ℂ`. -/
 theorem isOpen_openUnitDiskSq : IsOpen openUnitDiskSq := isOpen_ball.prod isOpen_ball
+
 /-- The closed unit bidisc $\overline{\mathbb{D}}^2 = \overline{B}(0, 1) \times
 \overline{B}(0, 1) \subseteq \mathbb{C} \times \mathbb{C}$. -/
 def closedUnitDiskSq : Set (ℂ × ℂ) := closedUnitDisk ×ˢ closedUnitDisk
+
 lemma closedUnitDiskSq_def : closedUnitDiskSq = closedUnitDisk ×ˢ closedUnitDisk := by rfl
+
 @[simp, grind =] lemma mem_closedUnitDiskSq_iff {p : ℂ × ℂ} :
     p ∈ closedUnitDiskSq ↔ p.1 ∈ closedUnitDisk ∧ p.2 ∈ closedUnitDisk := by rfl
+
 /-- `Complex.closedUnitDiskSq` is a closed subset of `ℂ × ℂ`. -/
 theorem isClosed_closedUnitDiskSq : IsClosed closedUnitDiskSq :=
   isClosed_closedBall.prod isClosed_closedBall
+
 /-- The closure of `Complex.openUnitDiskSq` equals `Complex.closedUnitDiskSq`. -/
 theorem closure_openUnitDiskSq : closure openUnitDiskSq = closedUnitDiskSq := by
   rw [openUnitDiskSq_def, closedUnitDiskSq_def, closure_prod_eq, closedUnitDisk_def,
     closure_ball (0 : ℂ) one_ne_zero]
+
 lemma openUnitDiskSq_subset_closedUnitDiskSq : openUnitDiskSq ⊆ closedUnitDiskSq :=
   closure_openUnitDiskSq ▸ subset_closure
+
 /-- Canonical inclusion of `Metric.ball (0 : ℂ) 1` into `Complex.closedUnitDisk`. -/
 def ofOpenDiskClosed (z : Metric.ball (0 : ℂ) 1) : closedUnitDisk :=
   ⟨z.1, ball_subset_closedBall z.2⟩
+
 @[simp, grind =] lemma coe_ofOpenDiskClosed (z : Metric.ball (0 : ℂ) 1) :
     (ofOpenDiskClosed z : ℂ) = z.1 := by rfl
 
@@ -84,23 +95,28 @@ def closedDiskTwoZeroExtend (Φ : closedUnitDisk × closedUnitDisk → ℂ) (p :
   exact if hp : p ∈ closedUnitDiskSq then
     Φ (⟨p.1, (mem_closedUnitDiskSq_iff.mp hp).1⟩,
       ⟨p.2, (mem_closedUnitDiskSq_iff.mp hp).2⟩) else 0
+
 lemma closedDiskTwoZeroExtend_def (Φ : closedUnitDisk × closedUnitDisk → ℂ) (p : ℂ × ℂ) :
     closedDiskTwoZeroExtend Φ p = by
       classical
       exact if hp : p ∈ closedUnitDiskSq then
         Φ (⟨p.1, (mem_closedUnitDiskSq_iff.mp hp).1⟩,
           ⟨p.2, (mem_closedUnitDiskSq_iff.mp hp).2⟩) else 0 := by rfl
+
 @[grind =] lemma closedDiskTwoZeroExtend_of_mem (Φ : closedUnitDisk × closedUnitDisk → ℂ)
     {p : ℂ × ℂ} (hp : p ∈ closedUnitDiskSq) :
     closedDiskTwoZeroExtend Φ p = Φ (⟨p.1, (mem_closedUnitDiskSq_iff.mp hp).1⟩,
       ⟨p.2, (mem_closedUnitDiskSq_iff.mp hp).2⟩) := by
   classical rw [closedDiskTwoZeroExtend_def, dite_eq_left hp]
+
 @[grind =] lemma closedDiskTwoZeroExtend_of_notMem (Φ : closedUnitDisk × closedUnitDisk → ℂ)
     {p : ℂ × ℂ} (hp : p ∉ closedUnitDiskSq) : closedDiskTwoZeroExtend Φ p = 0 := by
   classical rw [closedDiskTwoZeroExtend_def, dite_eq_right hp]
+
 @[simp, grind =] lemma closedDiskTwoZeroExtend_coe (Φ : closedUnitDisk × closedUnitDisk → ℂ)
     (z w : closedUnitDisk) : closedDiskTwoZeroExtend Φ (z.1, w.1) = Φ (z, w) :=
   closedDiskTwoZeroExtend_of_mem Φ (mem_closedUnitDiskSq_iff.mpr ⟨z.2, w.2⟩)
+
 lemma closedDiskTwoZeroExtend_coe_right (Φ : closedUnitDisk × closedUnitDisk → ℂ)
     (z : ℂ) (w : closedUnitDisk) :
     closedDiskTwoZeroExtend Φ (z, w.1) = closedDiskZeroExtend (fun u ↦ Φ (u, w)) z := by
@@ -109,6 +125,7 @@ lemma closedDiskTwoZeroExtend_coe_right (Φ : closedUnitDisk × closedUnitDisk �
       closedDiskZeroExtend_of_mem _ hz]
   · rw [closedDiskTwoZeroExtend_of_notMem Φ fun h ↦ hz (mem_closedUnitDiskSq_iff.mp h).1,
       closedDiskZeroExtend_of_notMem _ hz]
+
 lemma closedDiskTwoZeroExtend_coe_left (Φ : closedUnitDisk × closedUnitDisk → ℂ)
     (z : closedUnitDisk) (w : ℂ) :
     closedDiskTwoZeroExtend Φ (z.1, w) = closedDiskZeroExtend (fun v ↦ Φ (z, v)) w := by
@@ -117,45 +134,58 @@ lemma closedDiskTwoZeroExtend_coe_left (Φ : closedUnitDisk × closedUnitDisk �
       closedDiskZeroExtend_of_mem _ hw]
   · rw [closedDiskTwoZeroExtend_of_notMem Φ fun h ↦ hw (mem_closedUnitDiskSq_iff.mp h).2,
       closedDiskZeroExtend_of_notMem _ hw]
+
 private lemma scaleClosedUnitDisk_mem {r : ℝ} (hr : r ∈ Set.Icc (0 : ℝ) 1) (z : closedUnitDisk) :
     (r : ℂ) * z.1 ∈ closedUnitDisk := by
   rw [mem_closedUnitDisk_iff, norm_mul, Complex.norm_real, Real.norm_of_nonneg hr.1]
   exact (mul_le_of_le_one_right hr.1 (mem_closedUnitDisk_iff.mp z.2)).trans hr.2
+
 /-- Radial contraction `(r : ℂ) * z` on `Complex.closedUnitDisk` for `r ∈ [0, 1]`. -/
 def scaleClosedUnitDisk (r : ℝ) (hr : r ∈ Set.Icc (0 : ℝ) 1) (z : closedUnitDisk) :
     closedUnitDisk := ⟨(r : ℂ) * z.1, scaleClosedUnitDisk_mem hr z⟩
+
 @[simp, grind =] lemma coe_scaleClosedUnitDisk (r : ℝ) (hr : r ∈ Set.Icc (0 : ℝ) 1)
     (z : closedUnitDisk) : (scaleClosedUnitDisk r hr z : ℂ) = (r : ℂ) * z.1 := by rfl
+
 /-- Clamped radial scaling `min (max r 0) 1 * z` on `Complex.closedUnitDisk`, avoiding dependent
 piecewise branches in radial limits as $r \to 1^-$. -/
 def radialScaleClosedDisk (r : ℝ) (z : closedUnitDisk) : closedUnitDisk :=
   scaleClosedUnitDisk (min (max r 0) 1)
     ⟨le_min (le_max_right r 0) zero_le_one, min_le_right _ 1⟩ z
+
 lemma radialScaleClosedDisk_def (r : ℝ) (z : closedUnitDisk) :
     (radialScaleClosedDisk r z : ℂ) = ((min (max r 0) 1 : ℝ) : ℂ) * z.1 := by rfl
+
 @[simp, grind =] lemma coe_radialScaleClosedDisk (r : ℝ) (z : closedUnitDisk) :
     (radialScaleClosedDisk r z : ℂ) = ((min (max r 0) 1 : ℝ) : ℂ) * z.1 := by rfl
+
 lemma coe_radialScaleClosedDisk_of_mem_Icc {r : ℝ} (hr : r ∈ Set.Icc (0 : ℝ) 1)
     (z : closedUnitDisk) : (radialScaleClosedDisk r z : ℂ) = (r : ℂ) * z.1 := by
   simp [max_eq_left hr.1, min_eq_left hr.2]
+
 lemma radialScaleClosedDisk_eq_scaleClosedUnitDisk {r : ℝ} (hr : r ∈ Set.Icc (0 : ℝ) 1)
     (z : closedUnitDisk) : radialScaleClosedDisk r z = scaleClosedUnitDisk r hr z := by
   ext; exact coe_radialScaleClosedDisk_of_mem_Icc hr z
+
 @[simp, grind =] lemma radialScaleClosedDisk_one (z : closedUnitDisk) :
     radialScaleClosedDisk 1 z = z := by ext; simp
+
 @[simp, grind =] lemma radialScaleClosedDisk_circleToClosedDisk (r : ℝ) (ζ : Circle) :
     radialScaleClosedDisk r (circleToClosedDisk ζ) = radialClosedDiskPoint r ζ := by
   ext; rfl
+
 @[continuity, fun_prop]
 lemma continuous_radialScaleClosedDisk :
     Continuous (fun p : ℝ × closedUnitDisk ↦ radialScaleClosedDisk p.1 p.2) :=
   ((Complex.continuous_ofReal.comp
     ((continuous_fst.max continuous_const).min continuous_const)).mul
     (continuous_subtype_val.comp continuous_snd)).subtype_mk _
+
 lemma coe_radialScaleClosedDisk_mem_ball {r : ℝ} (hr : r ∈ Set.Ico (0 : ℝ) 1)
     (z : closedUnitDisk) : (radialScaleClosedDisk r z : ℂ) ∈ Metric.ball (0 : ℂ) 1 := by
   rw [coe_radialScaleClosedDisk_of_mem_Icc ⟨hr.1, hr.2.le⟩]
   exact ofReal_mul_mem_ball_closedUnitDisk hr z.2
+
 lemma tendsto_radialScaleClosedDisk_nhdsLT (z : closedUnitDisk) :
     Tendsto (fun r : ℝ ↦ radialScaleClosedDisk r z) (𝓝[<] (1 : ℝ)) (𝓝 z) := by
   have hc : Continuous (fun r : ℝ ↦ radialScaleClosedDisk r z) :=
@@ -164,13 +194,17 @@ lemma tendsto_radialScaleClosedDisk_nhdsLT (z : closedUnitDisk) :
 
 /-! ### The Two-Variable Radial-Limit Hardy Algebra $H^\infty_{\mathrm{r}}(\mathbb{D}^2)$ -/
 private def radialSeqTwo (n : ℕ) : ℝ := 1 - 1 / ((n : ℝ) + 2)
+
 private lemma radialSeqTwo_pos (n : ℕ) : 0 < radialSeqTwo n := by
   have hle : (1 : ℝ) / ((n : ℝ) + 2) ≤ 1 / 2 :=
     one_div_le_one_div_of_le (by norm_num) (by linarith)
   dsimp [radialSeqTwo]; linarith
+
 private lemma radialSeqTwo_lt_one (n : ℕ) : radialSeqTwo n < 1 := sub_lt_self 1 (by positivity)
+
 private lemma radialSeqTwo_mem_Ico (n : ℕ) : radialSeqTwo n ∈ Set.Ico (0 : ℝ) 1 :=
   ⟨(radialSeqTwo_pos n).le, radialSeqTwo_lt_one n⟩
+
 private lemma tendsto_radialSeqTwo_nhdsLT : Tendsto radialSeqTwo atTop (𝓝[<] (1 : ℝ)) := by
   refine tendsto_nhdsWithin_iff.mpr ⟨?_, Eventually.of_forall radialSeqTwo_lt_one⟩
   have h0 : Tendsto (fun n : ℕ ↦ (1 : ℝ) / ((n : ℝ) + 2)) atTop (𝓝 0) :=
@@ -178,10 +212,12 @@ private lemma tendsto_radialSeqTwo_nhdsLT : Tendsto radialSeqTwo atTop (𝓝[<] 
       ((tendsto_natCast_atTop_atTop (R := ℝ)).atTop_add tendsto_const_nhds)
   change Tendsto (fun n : ℕ ↦ (1 : ℝ) - 1 / ((n : ℝ) + 2)) atTop (𝓝 1)
   simpa only [sub_zero] using tendsto_const_nhds.sub h0
+
 private def diskSliceLp (ι : closedUnitDisk → closedUnitDisk × closedUnitDisk) (Φ : Disk2Lp) :
     lp (fun _ : closedUnitDisk ↦ ℂ) ∞ :=
   ⟨fun u ↦ Φ (ι u), memℓp_infty ⟨‖Φ‖, by
     rintro _ ⟨u, rfl⟩; exact lp.norm_apply_le_norm ENNReal.top_ne_zero Φ (ι u)⟩⟩
+
 private lemma continuous_diskSliceLp (ι : closedUnitDisk → closedUnitDisk × closedUnitDisk) :
     Continuous (diskSliceLp ι) :=
   (LipschitzWith.of_dist_le_mul fun Φ Ψ ↦ by
@@ -189,6 +225,7 @@ private lemma continuous_diskSliceLp (ι : closedUnitDisk → closedUnitDisk × 
       lp.norm_le_of_forall_le (norm_nonneg (Φ - Ψ)) fun u ↦
         lp.norm_apply_le_norm ENNReal.top_ne_zero (Φ - Ψ) (ι u) :
     LipschitzWith 1 (diskSliceLp ι)).continuous
+
 /-- Radial convergence via `Complex.radialScaleClosedDisk` at every point of
 `Complex.closedUnitDisk` for `Complex.MemDiskRadial`. -/
 theorem MemDiskRadial.tendsto_radialScaleClosedDisk {f : closedUnitDisk → ℂ}
@@ -198,6 +235,7 @@ theorem MemDiskRadial.tendsto_radialScaleClosedDisk {f : closedUnitDisk → ℂ}
   filter_upwards [Ico_mem_nhdsLT zero_lt_one] with r hr
   rw [← closedDiskZeroExtend_coe f (radialScaleClosedDisk r z),
     coe_radialScaleClosedDisk_of_mem_Icc ⟨hr.1, hr.2.le⟩]
+
 /-- Membership predicate for $H^\infty_{\mathrm{r}}(\mathbb{D}^2)$ on
 `Complex.closedUnitDisk × Complex.closedUnitDisk`. -/
 def MemDiskRadialTwo (Φ : closedUnitDisk × closedUnitDisk → ℂ) : Prop :=
@@ -206,6 +244,7 @@ def MemDiskRadialTwo (Φ : closedUnitDisk × closedUnitDisk → ℂ) : Prop :=
       Tendsto (fun r : ℝ ↦ Φ (radialScaleClosedDisk r z, w)) (𝓝[<] (1 : ℝ)) (𝓝 (Φ (z, w)))) ∧
     (∀ z w : closedUnitDisk,
       Tendsto (fun r : ℝ ↦ Φ (z, radialScaleClosedDisk r w)) (𝓝[<] (1 : ℝ)) (𝓝 (Φ (z, w))))
+
 lemma memDiskRadialTwo_iff (Φ : closedUnitDisk × closedUnitDisk → ℂ) :
     MemDiskRadialTwo Φ ↔
       Memℓp Φ ∞ ∧ DifferentiableOn ℂ (closedDiskTwoZeroExtend Φ) openUnitDiskSq ∧
@@ -214,6 +253,7 @@ lemma memDiskRadialTwo_iff (Φ : closedUnitDisk × closedUnitDisk → ℂ) :
         (∀ z w : closedUnitDisk,
           Tendsto (fun r : ℝ ↦ Φ (z, radialScaleClosedDisk r w)) (𝓝[<] (1 : ℝ))
             (𝓝 (Φ (z, w)))) := by rfl
+
 /-- Equivalence between `Complex.MemDiskRadialTwo` and the `BddAbove` norm-range formulation. -/
 theorem memDiskRadialTwo_iff_bddAbove (Φ : closedUnitDisk × closedUnitDisk → ℂ) :
     MemDiskRadialTwo Φ ↔
@@ -228,20 +268,26 @@ theorem memDiskRadialTwo_iff_bddAbove (Φ : closedUnitDisk × closedUnitDisk →
 section Projections
 variable {Φ : closedUnitDisk × closedUnitDisk → ℂ}
 lemma MemDiskRadialTwo.memℓp (hΦ : MemDiskRadialTwo Φ) : Memℓp Φ ∞ := hΦ.1
+
 lemma MemDiskRadialTwo.bddAbove (hΦ : MemDiskRadialTwo Φ) :
     BddAbove (Set.range fun p ↦ ‖Φ p‖) := hΦ.1.bddAbove
+
 lemma MemDiskRadialTwo.differentiableOn (hΦ : MemDiskRadialTwo Φ) :
     DifferentiableOn ℂ (closedDiskTwoZeroExtend Φ) openUnitDiskSq := hΦ.2.1
+
 lemma MemDiskRadialTwo.tendsto_radial_left (hΦ : MemDiskRadialTwo Φ) (z w : closedUnitDisk) :
     Tendsto (fun r : ℝ ↦ Φ (radialScaleClosedDisk r z, w)) (𝓝[<] (1 : ℝ)) (𝓝 (Φ (z, w))) :=
   hΦ.2.2.1 z w
+
 lemma MemDiskRadialTwo.tendsto_radial_right (hΦ : MemDiskRadialTwo Φ) (z w : closedUnitDisk) :
     Tendsto (fun r : ℝ ↦ Φ (z, radialScaleClosedDisk r w)) (𝓝[<] (1 : ℝ)) (𝓝 (Φ (z, w))) :=
   hΦ.2.2.2 z w
+
 lemma MemDiskRadialTwo.exists_norm_le (hΦ : MemDiskRadialTwo Φ) :
     ∃ B : ℝ, 0 ≤ B ∧ ∀ p : closedUnitDisk × closedUnitDisk, ‖Φ p‖ ≤ B := by
   obtain ⟨B, hB⟩ := hΦ.bddAbove
   exact ⟨max B 0, le_max_right B 0, fun p ↦ (hB ⟨p, rfl⟩).trans (le_max_left B 0)⟩
+
 private lemma MemDiskRadialTwo.comp_swap (hΦ : MemDiskRadialTwo Φ) :
     MemDiskRadialTwo (Φ ∘ Prod.swap) := by
   obtain ⟨B, _, hB⟩ := hΦ.exists_norm_le
@@ -275,6 +321,7 @@ theorem MemDiskRadialTwo.memDiskRadial_left (hΦ : MemDiskRadialTwo Φ) (w : clo
     refine ((hΦ.tendsto_radial_right ⟨z, hzc⟩ w).comp
       tendsto_radialSeqTwo_nhdsLT).congr fun n ↦ ?_
     exact (closedDiskTwoZeroExtend_coe Φ ⟨z, hzc⟩ (radialScaleClosedDisk (radialSeqTwo n) w)).symm
+
 /-- The second-variable slice `w ↦ Φ (z, w)` of `MemDiskRadialTwo Φ` belongs to
 `Complex.MemDiskRadial`. -/
 theorem MemDiskRadialTwo.memDiskRadial_right (hΦ : MemDiskRadialTwo Φ) (z : closedUnitDisk) :
@@ -301,6 +348,7 @@ theorem memDiskRadialTwo_of_separately_memDiskRadial
   · have hzc : z ∈ closedUnitDisk := ball_subset_closedBall hz
     exact (h₂ ⟨z, hzc⟩).differentiableOn.congr fun w _ ↦
       closedDiskTwoZeroExtend_coe_left Φ ⟨z, hzc⟩ w
+
 /-- **Osgood slice criterion** for $H^\infty_{\mathrm{r}}(\mathbb{D}^2)$. -/
 theorem memDiskRadialTwo_iff_separately (Φ : closedUnitDisk × closedUnitDisk → ℂ) :
     MemDiskRadialTwo Φ ↔
@@ -308,6 +356,7 @@ theorem memDiskRadialTwo_iff_separately (Φ : closedUnitDisk × closedUnitDisk �
         (∀ z : closedUnitDisk, MemDiskRadial (fun w ↦ Φ (z, w))) :=
   ⟨fun hΦ ↦ ⟨hΦ.memℓp, hΦ.memDiskRadial_left, hΦ.memDiskRadial_right⟩,
     fun ⟨hℓp, h₁, h₂⟩ ↦ memDiskRadialTwo_of_separately_memDiskRadial hℓp h₁ h₂⟩
+
 private lemma memDiskRadialTwo_const (c : ℂ) :
     MemDiskRadialTwo (fun _ : closedUnitDisk × closedUnitDisk ↦ c) :=
   memDiskRadialTwo_of_separately_memDiskRadial
@@ -335,10 +384,13 @@ def DiskRadialTwoAlg : Subalgebra ℂ Disk2Lp where
     have hconst : ⇑(algebraMap ℂ Disk2Lp c) = fun _ ↦ c := by
       ext p; simp [Algebra.algebraMap_eq_smul_one]
     simpa only [Set.mem_ofPred_eq, hconst] using memDiskRadialTwo_const c
+
 lemma diskRadialTwoAlg_def :
     (DiskRadialTwoAlg : Set Disk2Lp) = {Φ : Disk2Lp | MemDiskRadialTwo Φ} := by rfl
+
 @[simp, grind =] lemma mem_diskRadialTwoAlg_iff {Φ : Disk2Lp} :
     Φ ∈ DiskRadialTwoAlg ↔ MemDiskRadialTwo Φ := by rfl
+
 /-- `Complex.DiskRadialTwoAlg` is norm-closed in $\ell^\infty(\overline{\mathbb{D}}^2)$. -/
 theorem isClosed_diskRadialTwoAlg : IsClosed (DiskRadialTwoAlg : Set Disk2Lp) := by
   have heq : (DiskRadialTwoAlg : Set Disk2Lp) =
@@ -349,15 +401,19 @@ theorem isClosed_diskRadialTwoAlg : IsClosed (DiskRadialTwoAlg : Set Disk2Lp) :=
   exact (isClosed_iInter fun w ↦ isClosed_diskRadialAlg.preimage
       (continuous_diskSliceLp (·, w))).inter
     (isClosed_iInter fun z ↦ isClosed_diskRadialAlg.preimage (continuous_diskSliceLp (z, ·)))
+
 /-- Complete Banach-algebra instance on $H^\infty_{\mathrm{r}}(\mathbb{D}^2)$. -/
 instance instCompleteSpaceDiskRadialTwoAlg : CompleteSpace DiskRadialTwoAlg :=
   isClosed_diskRadialTwoAlg.completeSpace_coe
+
 /-- Construct an element of `Complex.DiskRadialTwoAlg` from `Complex.MemDiskRadialTwo`. -/
 def DiskRadialTwoAlg.of {Φ : closedUnitDisk × closedUnitDisk → ℂ} (hΦ : MemDiskRadialTwo Φ) :
     DiskRadialTwoAlg := ⟨⟨Φ, hΦ.memℓp⟩, hΦ⟩
+
 @[simp, grind =] lemma DiskRadialTwoAlg.of_apply {Φ : closedUnitDisk × closedUnitDisk → ℂ}
     (hΦ : MemDiskRadialTwo Φ) (p : closedUnitDisk × closedUnitDisk) :
     (DiskRadialTwoAlg.of hΦ).1 p = Φ p := by rfl
+
 lemma norm_diskRadialTwoAlg_apply_le (Φ : DiskRadialTwoAlg)
     (p : closedUnitDisk × closedUnitDisk) : ‖Φ.1 p‖ ≤ ‖Φ‖ :=
   lp.norm_apply_le_norm ENNReal.top_ne_zero Φ.1 p
@@ -378,6 +434,7 @@ theorem eq_of_eqOn_ball_diskRadialTwo {Φ Ψ : DiskRadialTwoAlg}
   exact congrArg (fun u : DiskRadialAlg ↦ u.1 z)
     (eq_of_eqOn_ball_diskRadialAlg (f := toDiskRadialAlg (Φ.2.memDiskRadial_left w))
       (g := toDiskRadialAlg (Ψ.2.memDiskRadial_left w)) (fun u ↦ h1 u w))
+
 private lemma eq_of_eqOn_circle_memDiskRadial {f g : closedUnitDisk → ℂ}
     (hf : MemDiskRadial f) (hg : MemDiskRadial g)
     (h : ∀ ζ : Circle, f (circleToClosedDisk ζ) = g (circleToClosedDisk ζ)) : f = g := by
@@ -385,6 +442,7 @@ private lemma eq_of_eqOn_circle_memDiskRadial {f g : closedUnitDisk → ℂ}
       diskRadialToCircleLp (toDiskRadialAlg hg) := by apply lp.ext; funext ζ; exact h ζ
   funext z
   exact congrArg (fun u : DiskRadialAlg ↦ u.1 z) (diskRadialToCircleLp_injective heq)
+
 /-- **Slice-wise radial uniqueness** from the distinguished boundary $\mathbb{T} \times
 \mathbb{T}$. -/
 theorem eq_of_eqOn_circle_of_separately_memDiskRadial
@@ -402,6 +460,7 @@ theorem eq_of_eqOn_circle_of_separately_memDiskRadial
       (hΨ₂ (circleToClosedDisk ζ₁)) (fun ζ₂ ↦ heq ζ₁ ζ₂)) w
   funext ⟨z, w⟩
   exact congrFun (eq_of_eqOn_circle_memDiskRadial (hΦ₁ w) (hΨ₁ w) (fun ζ₁ ↦ hstep1 ζ₁ w)) z
+
 /-- **Distinguished-boundary uniqueness** on $H^\infty_{\mathrm{r}}(\mathbb{D}^2)$ from
 `Circle × Circle`. -/
 theorem eq_of_eqOn_circle_diskRadialTwo {Φ Ψ : DiskRadialTwoAlg}
@@ -411,6 +470,7 @@ theorem eq_of_eqOn_circle_diskRadialTwo {Φ Ψ : DiskRadialTwoAlg}
   apply Subtype.ext; apply lp.ext
   exact eq_of_eqOn_circle_of_separately_memDiskRadial Φ.2.memDiskRadial_left
     Φ.2.memDiskRadial_right Ψ.2.memDiskRadial_left Ψ.2.memDiskRadial_right h
+
 /-- **Boundary supremum principle** for `Complex.MemDiskRadialTwo` from `Circle × Circle`. -/
 theorem norm_le_of_forall_circle_norm_le_diskRadialTwo
     {Φ : closedUnitDisk × closedUnitDisk → ℂ} (hΦ : MemDiskRadialTwo Φ) {M : ℝ}
@@ -419,6 +479,7 @@ theorem norm_le_of_forall_circle_norm_le_diskRadialTwo
   norm_le_of_forall_circle_norm_le_diskRadial (hΦ.memDiskRadial_left w)
     (fun ζ₁ ↦ norm_le_of_forall_circle_norm_le_diskRadial
       (hΦ.memDiskRadial_right (circleToClosedDisk ζ₁)) (fun ζ₂ ↦ hM ζ₁ ζ₂) w) z
+
 /-- **Distinguished-boundary supremum norm identity** on $H^\infty_{\mathrm{r}}(\mathbb{D}^2)$. -/
 theorem norm_diskRadialTwo_eq_iSup_circle (Φ : DiskRadialTwoAlg) :
     ‖Φ‖ = ⨆ p : Circle × Circle, ‖Φ.1 (circleToClosedDisk p.1, circleToClosedDisk p.2)‖ := by
@@ -476,10 +537,12 @@ def MemDiskContBoundaryTwo (Φ : closedUnitDisk × closedUnitDisk → ℂ) : Pro
   Memℓp Φ ∞ ∧
     (∀ w : closedUnitDisk, ∃ f : DiskAlgebra, ∀ z : closedUnitDisk, f.1 z = Φ (z, w)) ∧
     (∀ z : closedUnitDisk, ∃ g : DiskAlgebra, ∀ w : closedUnitDisk, g.1 w = Φ (z, w))
+
 lemma memDiskContBoundaryTwo_iff (Φ : closedUnitDisk × closedUnitDisk → ℂ) :
     MemDiskContBoundaryTwo Φ ↔ Memℓp Φ ∞ ∧
       (∀ w : closedUnitDisk, ∃ f : DiskAlgebra, ∀ z : closedUnitDisk, f.1 z = Φ (z, w)) ∧
       (∀ z : closedUnitDisk, ∃ g : DiskAlgebra, ∀ w : closedUnitDisk, g.1 w = Φ (z, w)) := by rfl
+
 /-- By Osgood's theorem, `Complex.MemDiskContBoundaryTwo` implies `Complex.MemDiskRadialTwo`. -/
 theorem MemDiskContBoundaryTwo.memDiskRadialTwo
     {Φ : closedUnitDisk × closedUnitDisk → ℂ} (hΦ : MemDiskContBoundaryTwo Φ) :
@@ -491,6 +554,7 @@ theorem MemDiskContBoundaryTwo.memDiskRadialTwo
   · obtain ⟨g, hg⟩ := hΦ.2.2 z
     exact (funext fun w ↦ ((coe_diskAlgebraToDiskRadial_apply g w).trans (hg w)).symm) ▸
       (diskAlgebraToDiskRadial g).2
+
 private lemma exists_diskAlgebra_of_radial_of_continuous {g : closedUnitDisk → ℂ}
     (hg_rad : MemDiskRadial g) (hg_cont : Continuous g) :
     ∃ f : DiskAlgebra, ∀ u : closedUnitDisk, f.1 u = g u := by
@@ -498,6 +562,7 @@ private lemma exists_diskAlgebra_of_radial_of_continuous {g : closedUnitDisk →
   rw [mem_diskAlgebra_iff]; refine hg_rad.differentiableOn.congr fun u hu ↦ ?_
   have huc : u ∈ closedUnitDisk := ball_subset_closedBall hu
   rw [diskZeroExtend_of_mem _ huc, closedDiskZeroExtend_of_mem _ huc]; rfl
+
 /-- Slice-continuity criterion for `Complex.MemDiskContBoundaryTwo` inside
 `Complex.MemDiskRadialTwo`. -/
 theorem memDiskContBoundaryTwo_iff_continuous_slices
@@ -512,6 +577,7 @@ theorem memDiskContBoundaryTwo_iff_continuous_slices
   exact ⟨hΦ.memℓp,
     fun w ↦ exists_diskAlgebra_of_radial_of_continuous (hΦ.memDiskRadial_left w) (hc₁ w),
     fun z ↦ exists_diskAlgebra_of_radial_of_continuous (hΦ.memDiskRadial_right z) (hc₂ z)⟩
+
 /-- Interior-$H^\infty(\mathbb{D}^2)$ and `DiskAlgebra`-slice characterization of
 `Complex.MemDiskContBoundaryTwo`. -/
 theorem memDiskContBoundaryTwo_iff_diskAlgebra_slices
@@ -572,18 +638,24 @@ def DiskContBoundaryTwoAlg : Subalgebra ℂ Disk2Lp where
     fun _ ↦ ⟨algebraMap ℂ DiskAlgebra c, fun w ↦ by
       change (algebraMap ℂ C(closedBall (0 : ℂ) 1, ℂ) c) ⟨w.1, closedUnitDisk_def ▸ w.2⟩ = c
       simp⟩⟩
+
 lemma diskContBoundaryTwoAlg_def :
     (DiskContBoundaryTwoAlg : Set Disk2Lp) = {Φ : Disk2Lp | MemDiskContBoundaryTwo Φ} := by rfl
+
 @[simp, grind =] lemma mem_diskContBoundaryTwoAlg_iff {Φ : Disk2Lp} :
     Φ ∈ DiskContBoundaryTwoAlg ↔ MemDiskContBoundaryTwo Φ := by rfl
+
 /-- Inclusion $C^{\mathrm{S}}_{\mathrm{A}}(\mathbb{D}^2) \le
 H^\infty_{\mathrm{r}}(\mathbb{D}^2)$. -/
 theorem diskContBoundaryTwoAlg_le_diskRadialTwoAlg :
     DiskContBoundaryTwoAlg ≤ DiskRadialTwoAlg := fun _ hΦ ↦ hΦ.memDiskRadialTwo
+
 private def diskAlgebraToLp (f : DiskAlgebra) : lp (fun _ : closedUnitDisk ↦ ℂ) ∞ :=
   (diskAlgebraToDiskRadial f).1
+
 private lemma isometry_diskAlgebraToLp : Isometry diskAlgebraToLp :=
   (Isometry.of_dist_eq fun _ _ ↦ rfl).comp isometry_diskAlgebraToDiskRadial
+
 /-- `Complex.DiskContBoundaryTwoAlg` is norm-closed in $\ell^\infty(\overline{\mathbb{D}}^2)$. -/
 theorem isClosed_diskContBoundaryTwoAlg : IsClosed (DiskContBoundaryTwoAlg : Set Disk2Lp) := by
   have hcl : IsClosed (Set.range diskAlgebraToLp) :=
@@ -596,6 +668,7 @@ theorem isClosed_diskContBoundaryTwoAlg : IsClosed (DiskContBoundaryTwoAlg : Set
   rw [heq]
   exact (isClosed_iInter fun w ↦ hcl.preimage (continuous_diskSliceLp (·, w))).inter
     (isClosed_iInter fun z ↦ hcl.preimage (continuous_diskSliceLp (z, ·)))
+
 /-- Complete Banach-algebra instance on $C^{\mathrm{S}}_{\mathrm{A}}(\mathbb{D}^2)$. -/
 instance instCompleteSpaceDiskContBoundaryTwoAlg : CompleteSpace DiskContBoundaryTwoAlg :=
   isClosed_diskContBoundaryTwoAlg.completeSpace_coe
@@ -634,6 +707,7 @@ def DiskContBoundaryTwoAlg.ofHInfty : DiskContBoundaryTwoAlg := by
     ⟨⟨hℓp, hdiff,
       fun z w ↦ ((hc₁ w).tendsto z).comp (tendsto_radialScaleClosedDisk_nhdsLT z),
       fun z w ↦ ((hc₂ z).tendsto w).comp (tendsto_radialScaleClosedDisk_nhdsLT w)⟩, hc₁, hc₂⟩⟩
+
 @[simp, grind =] lemma DiskContBoundaryTwoAlg.ofHInfty_apply
     (p : closedUnitDisk × closedUnitDisk) :
     (DiskContBoundaryTwoAlg.ofHInfty F heq hc₁ hc₂).1 p = Φ p := by rfl
@@ -651,6 +725,7 @@ def diskDilateTwo (r : ℝ) (hr : r ∈ Set.Ico (0 : ℝ) 1) : Disk2Lp →ₐ[�
   map_zero' := by apply lp.ext; funext p; rfl
   map_add' _ _ := by apply lp.ext; funext p; rfl
   commutes' c := by apply lp.ext; funext p; simp [Algebra.algebraMap_eq_smul_one]
+
 @[simp, grind =] lemma diskDilateTwo_apply (r : ℝ) (hr : r ∈ Set.Ico (0 : ℝ) 1) (Φ : Disk2Lp)
     (p : closedUnitDisk × closedUnitDisk) :
     diskDilateTwo r hr Φ p = Φ (radialScaleClosedDisk r p.1, radialScaleClosedDisk r p.2) := by
@@ -659,11 +734,13 @@ def diskDilateTwo (r : ℝ) (hr : r ∈ Set.Ico (0 : ℝ) 1) : Disk2Lp →ₐ[�
     Φ (radialScaleClosedDisk r p.1, radialScaleClosedDisk r p.2)
   rw [radialScaleClosedDisk_eq_scaleClosedUnitDisk ⟨hr.1, hr.2.le⟩ p.1,
     radialScaleClosedDisk_eq_scaleClosedUnitDisk ⟨hr.1, hr.2.le⟩ p.2]
+
 /-- `Complex.diskDilateTwo` is norm-contractive: `‖diskDilateTwo r hr Φ‖ ≤ ‖Φ‖`. -/
 theorem norm_diskDilateTwo_le (r : ℝ) (hr : r ∈ Set.Ico (0 : ℝ) 1) (Φ : Disk2Lp) :
     ‖diskDilateTwo r hr Φ‖ ≤ ‖Φ‖ :=
   lp.norm_le_of_forall_le (norm_nonneg Φ) fun p ↦ by
     rw [diskDilateTwo_apply]; exact lp.norm_apply_le_norm ENNReal.top_ne_zero Φ _
+
 /-- For `Φ ∈ DiskRadialTwoAlg` and `r ∈ [0, 1)`, `diskDilateTwo r hr Φ` is jointly continuous on
 `closedUnitDisk × closedUnitDisk`. -/
 theorem continuous_diskDilateTwo {Φ : Disk2Lp} (hΦ : Φ ∈ DiskRadialTwoAlg) {r : ℝ}
@@ -679,6 +756,7 @@ theorem continuous_diskDilateTwo {Φ : Disk2Lp} (hΦ : Φ ∈ DiskRadialTwoAlg) 
       (continuous_const.mul (continuous_subtype_val.comp continuous_snd)))
     fun p ↦ mem_openUnitDiskSq_iff.mpr
       ⟨ofReal_mul_mem_ball_closedUnitDisk hr p.1.2, ofReal_mul_mem_ball_closedUnitDisk hr p.2.2⟩
+
 /-- **Radial dilation smoothing into $C^{\mathrm{S}}_{\mathrm{A}}(\mathbb{D}^2)$**: for
 `Φ ∈ DiskRadialTwoAlg` and `r ∈ [0, 1)`, `diskDilateTwo r hr Φ ∈ DiskContBoundaryTwoAlg`. -/
 theorem diskDilateTwo_mem_diskContBoundaryTwoAlg {Φ : Disk2Lp} (hΦ : Φ ∈ DiskRadialTwoAlg)
@@ -708,10 +786,12 @@ theorem diskDilateTwo_mem_diskContBoundaryTwoAlg {Φ : Disk2Lp} (hΦ : Φ ∈ Di
       (radialScaleClosedDisk r ⟨p.2, hw⟩),
     coe_radialScaleClosedDisk_of_mem_Icc ⟨hr.1, hr.2.le⟩,
     coe_radialScaleClosedDisk_of_mem_Icc ⟨hr.1, hr.2.le⟩]; rfl
+
 /-- `Complex.diskDilateTwo` preserves `Complex.DiskRadialTwoAlg` for `r ∈ [0, 1)`. -/
 theorem diskDilateTwo_mem_diskRadialTwoAlg {Φ : Disk2Lp} (hΦ : Φ ∈ DiskRadialTwoAlg)
     {r : ℝ} (hr : r ∈ Set.Ico (0 : ℝ) 1) : diskDilateTwo r hr Φ ∈ DiskRadialTwoAlg :=
   diskContBoundaryTwoAlg_le_diskRadialTwoAlg (diskDilateTwo_mem_diskContBoundaryTwoAlg hΦ hr)
+
 /-- **Interior convergence** of diagonal radial scaling on `openUnitDiskSq` as $r \to 1^-$. -/
 theorem tendsto_radialScaleClosedDisk_of_mem_openUnitDiskSq
     {Φ : closedUnitDisk × closedUnitDisk → ℂ} (hΦ : MemDiskRadialTwo Φ)
@@ -725,6 +805,7 @@ theorem tendsto_radialScaleClosedDisk_of_mem_openUnitDiskSq
     ((continuous_subtype_val.tendsto z).comp (tendsto_radialScaleClosedDisk_nhdsLT z)).prodMk_nhds
       ((continuous_subtype_val.tendsto w).comp (tendsto_radialScaleClosedDisk_nhdsLT w))
   simpa only [Function.comp_def, closedDiskTwoZeroExtend_coe] using hcont.tendsto.comp hpath
+
 /-- **Interior convergence** of `Complex.diskDilateTwo` on `openUnitDiskSq` as $r \to 1^-$. -/
 theorem tendsto_diskDilateTwo_of_mem_openUnitDiskSq {Φ : Disk2Lp} (hΦ : Φ ∈ DiskRadialTwoAlg)
     {z w : closedUnitDisk} (hzw : (z.1, w.1) ∈ openUnitDiskSq) :
@@ -740,6 +821,7 @@ private lemma poissonKernelDiskAngle_nonneg {w : ℂ} (hw : w ∈ Metric.ball (0
   mul_nonneg (inv_nonneg.mpr Real.two_pi_pos.le)
     (TauCeti.poissonKernel_nonneg (by
       rw [sub_zero, sub_zero, Circle.norm_coe]; exact (mem_ball_zero_iff.mp hw).le))
+
 private lemma continuous_poissonKernelDiskAngle {w : ℂ} (hw : w ∈ Metric.ball (0 : ℂ) 1) :
     Continuous (fun θ : ℝ ↦ (2 * Real.pi)⁻¹ * poissonKernel 0 w (Circle.exp θ)) := by
   have hc : Continuous (fun θ : ℝ ↦ (Circle.exp θ : ℂ)) :=
@@ -749,10 +831,12 @@ private lemma continuous_poissonKernelDiskAngle {w : ℂ} (hw : w ∈ Metric.bal
     (s := Metric.sphere (0 : ℂ) 1) fun h ↦
       (mem_ball_zero_iff.mp hw).ne (mem_sphere_zero_iff_norm.mp h)).comp_continuous hc
     fun θ ↦ mem_sphere_zero_iff_norm.mpr (Circle.norm_coe (Circle.exp θ)))
+
 private lemma integrableOn_poissonKernelDiskAngle {w : ℂ} (hw : w ∈ Metric.ball (0 : ℂ) 1) :
     IntegrableOn (fun θ : ℝ ↦ (2 * Real.pi)⁻¹ * poissonKernel 0 w (Circle.exp θ))
       (Set.Ioc 0 (2 * Real.pi)) :=
   (continuous_poissonKernelDiskAngle hw).integrableOn_Ioc
+
 private lemma setIntegral_poissonKernelDiskAngle {w : ℂ} (hw : w ∈ Metric.ball (0 : ℂ) 1) :
     (∫ θ : ℝ in Set.Ioc 0 (2 * Real.pi),
       (2 * Real.pi)⁻¹ * poissonKernel 0 w (Circle.exp θ)) = 1 := by
@@ -761,6 +845,7 @@ private lemma setIntegral_poissonKernelDiskAngle {w : ℂ} (hw : w ∈ Metric.ba
   rw [Real.circleAverage_def, intervalIntegral.integral_of_le Real.two_pi_pos.le,
     smul_eq_mul, ← integral_const_mul] at havg
   refine Eq.trans ?_ havg; congr 1; funext θ; simp [circleMap]
+
 /-- Nonnegativity of the normalized two-dimensional disc Poisson kernel on $\mathbb{R} \times
 \mathbb{R}$. -/
 theorem poissonKernelDiskTwo_nonneg {w₁ w₂ : ℂ} (hw₁ : w₁ ∈ Metric.ball (0 : ℂ) 1)
@@ -768,6 +853,7 @@ theorem poissonKernelDiskTwo_nonneg {w₁ w₂ : ℂ} (hw₁ : w₁ ∈ Metric.b
     0 ≤ ((2 * Real.pi)⁻¹ * poissonKernel 0 w₁ (Circle.exp p.1)) *
       ((2 * Real.pi)⁻¹ * poissonKernel 0 w₂ (Circle.exp p.2)) :=
   mul_nonneg (poissonKernelDiskAngle_nonneg hw₁ p.1) (poissonKernelDiskAngle_nonneg hw₂ p.2)
+
 /-- Integrability of the normalized two-dimensional disc Poisson kernel on $(0, 2\pi]^2$. -/
 theorem integrableOn_poissonKernelDiskTwo {w₁ w₂ : ℂ} (hw₁ : w₁ ∈ Metric.ball (0 : ℂ) 1)
     (hw₂ : w₂ ∈ Metric.ball (0 : ℂ) 1) :
@@ -778,6 +864,7 @@ theorem integrableOn_poissonKernelDiskTwo {w₁ w₂ : ℂ} (hw₁ : w₁ ∈ Me
   rw [IntegrableOn, Measure.volume_eq_prod, ← Measure.prod_restrict]
   exact (integrableOn_poissonKernelDiskAngle hw₁).mul_prod
     (integrableOn_poissonKernelDiskAngle hw₂)
+
 /-- Unit-mass identity for the normalized two-dimensional disc Poisson kernel on $(0, 2\pi]^2$. -/
 theorem setIntegral_poissonKernelDiskTwo {w₁ w₂ : ℂ} (hw₁ : w₁ ∈ Metric.ball (0 : ℂ) 1)
     (hw₂ : w₂ ∈ Metric.ball (0 : ℂ) 1) :
@@ -794,13 +881,16 @@ theorem setIntegral_poissonKernelDiskTwo {w₁ w₂ : ℂ} (hw₁ : w₁ ∈ Met
 private lemma ofReal_mem_ball_of_mem_Ico_unit {r : ℝ} (hr : r ∈ Set.Ico (0 : ℝ) 1) :
     (r : ℂ) ∈ Metric.ball (0 : ℂ) 1 := by
   rw [mem_ball_zero_iff, Complex.norm_real, Real.norm_of_nonneg hr.1]; exact hr.2
+
 private lemma circle_exp_arg_eq (ζ : Circle) : Circle.exp (Complex.arg (ζ : ℂ)) = ζ := by
   ext; simpa only [Circle.coe_exp, Circle.norm_coe, Complex.ofReal_one, one_mul] using
     Complex.norm_mul_exp_arg_mul_I (ζ : ℂ)
+
 private lemma circle_exp_periodic : Function.Periodic Circle.exp (2 * Real.pi) := fun θ ↦ by
   ext; rw [Circle.coe_exp, Circle.coe_exp, Complex.ofReal_add, add_mul, Complex.exp_add,
     show ((2 * Real.pi : ℝ) : ℂ) * I = 2 * Real.pi * I by push_cast; ring,
     Complex.exp_two_pi_mul_I, mul_one]
+
 private lemma poissonCircleConv_one_dim {f : closedUnitDisk → ℂ} (hf : MemDiskRadial f)
     {r : ℝ} (hr : r ∈ Set.Ico (0 : ℝ) 1) (ζ : Circle) :
     f (radialScaleClosedDisk r (circleToClosedDisk ζ)) =
@@ -848,6 +938,7 @@ private lemma poissonCircleConv_one_dim {f : closedUnitDisk → ℂ} (hf : MemDi
       rw [sub_zero, inv_mul_cancel_left₀ ζ.coe_ne_zero]
     rw [ha, hz]
   rw [hK, hexp]
+
 /-- Joint integrability on $(0, 2\pi]^2$ of the rotation-shifted two-dimensional Poisson
 integrand for `Complex.MemDiskRadialTwo`. -/
 theorem integrableOn_poissonKernelDiskTwo_mul_circle
@@ -884,6 +975,7 @@ theorem integrableOn_poissonKernelDiskTwo_mul_circle
   rw [hcast, norm_mul, Complex.norm_real,
     Real.norm_of_nonneg (poissonKernelDiskTwo_nonneg hr_ball hr_ball p), mul_comm]
   exact mul_le_mul_of_nonneg_right (hB _) (poissonKernelDiskTwo_nonneg hr_ball hr_ball p)
+
 /-- **Two-dimensional rotation-invariant Poisson integral formula** on `Circle × Circle` for
 `Complex.MemDiskRadialTwo`. -/
 theorem eq_setIntegral_poissonKernel_of_memDiskRadialTwo
@@ -906,6 +998,7 @@ theorem eq_setIntegral_poissonKernel_of_memDiskRadialTwo
   rw [poissonCircleConv_one_dim (hΦ.memDiskRadial_right (circleToClosedDisk (ζ₁ * Circle.exp θ₁)))
       hr ζ₂, ← integral_const_mul]
   exact setIntegral_congr_fun measurableSet_Ioc fun θ₂ _ ↦ by ring
+
 /-- **Two-dimensional rotation-invariant Poisson convolution identity** for
 `Complex.diskDilateTwo` on `Circle × Circle`. -/
 theorem diskDilateTwo_circle_eq_poissonConv {Φ : Disk2Lp} (hΦ : Φ ∈ DiskRadialTwoAlg)
@@ -925,11 +1018,14 @@ def diskRadialTwoProd (f g : DiskRadialAlg) : Disk2Lp :=
     rintro _ ⟨p, rfl⟩; dsimp only; rw [norm_mul]
     exact mul_le_mul (norm_diskRadialAlg_apply_le f p.1)
       (norm_diskRadialAlg_apply_le g p.2) (norm_nonneg _) (norm_nonneg _)⟩⟩
+
 lemma diskRadialTwoProd_def (f g : DiskRadialAlg) :
     ⇑(diskRadialTwoProd f g) = fun p ↦ f.1 p.1 * g.1 p.2 := by rfl
+
 @[simp, grind =] lemma diskRadialTwoProd_apply (f g : DiskRadialAlg)
     (p : closedUnitDisk × closedUnitDisk) :
     diskRadialTwoProd f g p = f.1 p.1 * g.1 p.2 := by rfl
+
 /-- Tensor product of $f, g \in H^\infty_{\mathrm{r}}(\mathbb{D})$ belongs to
 $H^\infty_{\mathrm{r}}(\mathbb{D}^2)$. -/
 theorem diskRadialTwoProd_mem_diskRadialTwoAlg (f g : DiskRadialAlg) :
@@ -940,6 +1036,7 @@ theorem diskRadialTwoProd_mem_diskRadialTwoAlg (f g : DiskRadialAlg) :
       funext z; simp [smul_eq_mul, mul_comm]) ▸ f.2.smul (g.1 w)
   · exact (show (fun w ↦ diskRadialTwoProd f g (z, w)) = (f.1 z) • g.1 by
       funext w; simp [smul_eq_mul]) ▸ g.2.smul (f.1 z)
+
 /-- Tensor product of $f, g \in A(\mathbb{D})$ belongs to
 $C^{\mathrm{S}}_{\mathrm{A}}(\mathbb{D}^2)$. -/
 theorem diskContBoundaryTwoProd_mem (f g : DiskAlgebra) :
@@ -948,15 +1045,19 @@ theorem diskContBoundaryTwoProd_mem (f g : DiskAlgebra) :
   ⟨lp.memℓp _,
     fun w ↦ ⟨(g.1 w) • f, fun z ↦ by change g.1 w * f.1 z = f.1 z * g.1 w; exact mul_comm _ _⟩,
     fun z ↦ ⟨(f.1 z) • g, fun _ ↦ rfl⟩⟩
+
 /-- Non-constant positive witness `(z, w) ↦ z * w` in
 $C^{\mathrm{S}}_{\mathrm{A}}(\mathbb{D}^2)$. -/
 def diskCoordTwoProd : Disk2Lp := diskRadialTwoProd diskRadialCoord diskRadialCoord
+
 @[simp, grind =] lemma diskCoordTwoProd_apply (z w : closedUnitDisk) :
     diskCoordTwoProd (z, w) = z.1 * w.1 := by simp [diskCoordTwoProd]
+
 /-- `Complex.diskCoordTwoProd` belongs to $C^{\mathrm{S}}_{\mathrm{A}}(\mathbb{D}^2)$. -/
 theorem diskCoordTwoProd_mem_diskContBoundaryTwoAlg :
     diskCoordTwoProd ∈ DiskContBoundaryTwoAlg :=
   diskContBoundaryTwoProd_mem diskCoord diskCoord
+
 /-- `Complex.diskCoordTwoProd` has supremum norm `1`. -/
 theorem norm_diskCoordTwoProd : ‖diskCoordTwoProd‖ = 1 := by
   refine le_antisymm (lp.norm_le_of_forall_le zero_le_one fun p ↦ ?_) ?_
@@ -965,16 +1066,20 @@ theorem norm_diskCoordTwoProd : ‖diskCoordTwoProd‖ = 1 := by
       (mem_closedBall_zero_iff.mp p.1.2)
   · calc (1 : ℝ) = ‖diskCoordTwoProd (circleToClosedDisk 1, circleToClosedDisk 1)‖ := by simp
       _ ≤ ‖diskCoordTwoProd‖ := lp.norm_apply_le_norm ENNReal.top_ne_zero diskCoordTwoProd _
+
 /-- Separating witness `(z, w) ↦ cayleyExpSingular z` in
 $H^\infty_{\mathrm{r}}(\mathbb{D}^2) \setminus C^{\mathrm{S}}_{\mathrm{A}}(\mathbb{D}^2)$. -/
 def cayleyExpSingularLeftTwo : Disk2Lp :=
   diskRadialTwoProd (toDiskRadialAlg memDiskRadial_cayleyExpSingular) 1
+
 @[simp, grind =] lemma cayleyExpSingularLeftTwo_apply (z w : closedUnitDisk) :
     cayleyExpSingularLeftTwo (z, w) = cayleyExpSingular z := by simp [cayleyExpSingularLeftTwo]
+
 /-- `Complex.cayleyExpSingularLeftTwo` belongs to $H^\infty_{\mathrm{r}}(\mathbb{D}^2)$. -/
 theorem cayleyExpSingularLeftTwo_mem_diskRadialTwoAlg :
     cayleyExpSingularLeftTwo ∈ DiskRadialTwoAlg :=
   diskRadialTwoProd_mem_diskRadialTwoAlg (toDiskRadialAlg memDiskRadial_cayleyExpSingular) 1
+
 /-- Negative separation witness: `Complex.cayleyExpSingularLeftTwo` lies outside
 `Complex.DiskContBoundaryTwoAlg`, proving $C^{\mathrm{S}}_{\mathrm{A}}(\mathbb{D}^2) \subsetneq
 H^\infty_{\mathrm{r}}(\mathbb{D}^2)$. -/
@@ -985,6 +1090,7 @@ theorem cayleyExpSingularLeftTwo_notMem_diskContBoundaryTwoAlg :
   refine ⟨f, ?_⟩; apply Subtype.ext; apply lp.ext; funext z
   simpa only [coe_diskAlgebraToDiskRadial_apply, coe_toDiskRadialAlg_apply,
     cayleyExpSingularLeftTwo_apply] using hf z
+
 /-- Negative witness: `(z, w) ↦ star z` fails `Complex.MemDiskRadialTwo`. -/
 theorem not_memDiskRadialTwo_conj_fst :
     ¬ MemDiskRadialTwo (fun p : closedUnitDisk × closedUnitDisk ↦ star p.1.1) :=

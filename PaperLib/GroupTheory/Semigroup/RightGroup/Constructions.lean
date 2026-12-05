@@ -62,8 +62,10 @@ namespace Group
 `φ a * φ b = φ (φ a * b)` for all `a, b : G`. -/
 @[expose]
 def IsLeftAveragingOp {G : Type*} [Mul G] (φ : G → G) : Prop := ∀ a b : G, φ a * φ b = φ (φ a * b)
+
 lemma isLeftAveragingOp_def {G : Type*} [Mul G] (φ : G → G) :
     IsLeftAveragingOp φ = ∀ a b : G, φ a * φ b = φ (φ a * b) := rfl
+
 @[grind =] theorem isLeftAveragingOp_iff {G : Type*} [Mul G] {φ : G → G} :
     IsLeftAveragingOp φ ↔ ∀ a b : G, φ a * φ b = φ (φ a * b) := Iff.rfl
 
@@ -79,7 +81,9 @@ theorem IdempotentEndo.isLeftAveragingOp {G : Type*} [MulOneClass G] (φ : G →
 
 /-- The averaging kernel `{a : G | φ a = 1}` of a map `φ : G → G`. -/
 @[expose] def averagingKer {G : Type*} [One G] (φ : G → G) : Set G := {a | φ a = 1}
+
 lemma averagingKer_def {G : Type*} [One G] (φ : G → G) : averagingKer φ = {a | φ a = 1} := rfl
+
 @[simp, grind =] theorem mem_averagingKer_iff {G : Type*} [One G] {φ : G → G} {a : G} :
     a ∈ averagingKer φ ↔ φ a = 1 := Iff.rfl
 
@@ -96,24 +100,32 @@ namespace LeftAveraging
 /-- Canonical bijection `Group.LeftAveraging G φ ≃ G`. -/
 @[expose]
 def equiv (G : Type*) (φ : G → G) : LeftAveraging G φ ≃ G := ⟨val, of, fun ⟨_⟩ ↦ rfl, fun _ ↦ rfl⟩
+
 lemma equiv_def (G : Type*) (φ : G → G) :
     equiv G φ = ⟨val, of, fun ⟨_⟩ ↦ rfl, fun _ ↦ rfl⟩ := rfl
+
 @[simp, grind =] theorem equiv_apply {G : Type*} {φ : G → G} (x : LeftAveraging G φ) :
     equiv G φ x = x.val := rfl
+
 @[simp, grind =] theorem equiv_symm_apply {G : Type*} {φ : G → G} (a : G) :
     (equiv G φ).symm a = of a := rfl
+
 /-- `Finite` instance on `Group.LeftAveraging G φ`. -/
 instance instFinite {G : Type*} {φ : G → G} [Finite G] : Finite (LeftAveraging G φ) :=
   Finite.of_equiv G (equiv G φ).symm
+
 /-- `Fintype` instance on `Group.LeftAveraging G φ`. -/
 instance instFintype {G : Type*} {φ : G → G} [Fintype G] : Fintype (LeftAveraging G φ) :=
   Fintype.ofEquiv G (equiv G φ).symm
+
 /-- `Nonempty` instance on `Group.LeftAveraging G φ`. -/
 instance instNonempty {G : Type*} {φ : G → G} [Nonempty G] : Nonempty (LeftAveraging G φ) :=
   Nonempty.map of (inferInstance : Nonempty G)
+
 /-- `Nontrivial` instance on `Group.LeftAveraging G φ`. -/
 instance instNontrivial {G : Type*} {φ : G → G} [Nontrivial G] : Nontrivial (LeftAveraging G φ) :=
   (equiv G φ).symm.injective.nontrivial
+
 /-- `Subsingleton` instance on `Group.LeftAveraging G φ`. -/
 instance instSubsingleton {G : Type*} {φ : G → G} [Subsingleton G] :
     Subsingleton (LeftAveraging G φ) := (equiv G φ).injective.subsingleton
@@ -122,8 +134,10 @@ instance instSubsingleton {G : Type*} {φ : G → G} [Subsingleton G] :
 `Group.LeftAveraging G φ`. -/
 instance instMul {G : Type*} [Mul G] (φ : G → G) : Mul (LeftAveraging G φ) where
   mul x y := of (φ x.val * y.val)
+
 lemma mul_def {G : Type*} [Mul G] {φ : G → G} (x y : LeftAveraging G φ) :
     x * y = of (φ x.val * y.val) := rfl
+
 @[simp, grind =] theorem val_mul {G : Type*} [Mul G] {φ : G → G} (x y : LeftAveraging G φ) :
     (x * y).val = φ x.val * y.val := rfl
 
@@ -145,6 +159,7 @@ theorem averagingKer_nonempty {G : Type*} [Group G] {φ : G → G} (hφ : IsLeft
   mul_assoc x y z := LeftAveraging.ext <| by
     change φ (φ x.val * y.val) * z.val = φ x.val * (φ y.val * z.val)
     rw [← hφ x.val y.val, mul_assoc]
+
 /-- `Semigroup` instance on `Group.LeftAveraging G φ` given `[Fact (Group.IsLeftAveragingOp φ)]`. -/
 instance instSemigroup {G : Type*} [Semigroup G] (φ : G → G) [Fact (IsLeftAveragingOp φ)] :
     Semigroup (LeftAveraging G φ) := semigroupOfIsLeftAveragingOp Fact.out
@@ -159,6 +174,7 @@ on a group `G`, with left division `ldiv a b = of ((φ a.val)⁻¹ * b.val)`. -/
     (fun a b ↦ LeftAveraging.ext (mul_inv_cancel_left (φ a.val) b.val))
     (fun a b ↦ LeftAveraging.ext (inv_mul_cancel_left (φ a.val) b.val))
     ⟨of 1⟩
+
 /-- `RightGroup` instance on `Group.LeftAveraging G φ` given `[Group G]` and
 `[Fact (Group.IsLeftAveragingOp φ)]`. -/
 instance instRightGroup {G : Type*} [Group G] (φ : G → G) [Fact (IsLeftAveragingOp φ)] :
@@ -175,24 +191,29 @@ section RightGroupAPI
 variable {G : Type*} [Group G] {φ : G → G} [Fact (IsLeftAveragingOp φ)]
 @[simp, grind =] theorem val_ldiv (a b : LeftAveraging G φ) :
     (LeftQuasigroup.ldiv a b).val = (φ a.val)⁻¹ * b.val := rfl
+
 /-- Underlying value `(RightGroup.idemProj x).val = (φ x.val)⁻¹ * x.val` of the canonical
 idempotent projection in `Group.LeftAveraging G φ`. -/
 @[simp, grind =] theorem idemProj_val (x : LeftAveraging G φ) :
     (RightGroup.idemProj x).val = (φ x.val)⁻¹ * x.val := rfl
+
 /-- Underlying value `(RightGroup.groupProj e x).val = φ x.val * e.val` of the groupal projection
 in `Group.LeftAveraging G φ`. -/
 theorem groupProj_val (e x : LeftAveraging G φ) :
     (RightGroup.groupProj e x).val = φ x.val * e.val := rfl
+
 /-- Underlying value `(RightGroup.groupInv e x).val = (φ x.val)⁻¹ * e.val` of the groupal inverse
 in `Group.LeftAveraging G φ`. -/
 @[simp, grind =] theorem groupInv_val (e x : LeftAveraging G φ) :
     (RightGroup.groupInv e x).val = (φ x.val)⁻¹ * e.val := rfl
+
 /-- The groupal part `RightGroup.groupPart e` in `Group.LeftAveraging G φ` equals the range of
 `a ↦ of (φ a * e.val)`. -/
 theorem groupPart_eq_range (e : LeftAveraging G φ) :
     RightGroup.groupPart e = Set.range (fun a : G ↦ of (φ a * e.val)) := by
   ext y; simp only [RightGroup.groupPart_def, Set.mem_ofPred_eq, Set.mem_range]
   exact ⟨fun ⟨x, hx⟩ ↦ ⟨x.val, hx⟩, fun ⟨a, ha⟩ ↦ ⟨of a, ha⟩⟩
+
 /-- Canonical factorization `of (φ a * e) * of ((φ a)⁻¹ * a) = of a` in `Group.LeftAveraging G φ`
 for any `e` in the averaging kernel (`φ e = 1`). -/
 theorem mul_factorization {e : G} (he : φ e = 1) (a : G) :
@@ -209,8 +230,10 @@ namespace AddGroup
 `φ a + φ b = φ (φ a + b)` for all `a, b : G`. -/
 @[expose]
 def IsLeftAveragingOp {G : Type*} [Add G] (φ : G → G) : Prop := ∀ a b : G, φ a + φ b = φ (φ a + b)
+
 lemma isLeftAveragingOp_def {G : Type*} [Add G] (φ : G → G) :
     IsLeftAveragingOp φ = ∀ a b : G, φ a + φ b = φ (φ a + b) := rfl
+
 @[grind =] theorem isLeftAveragingOp_iff {G : Type*} [Add G] {φ : G → G} :
     IsLeftAveragingOp φ ↔ ∀ a b : G, φ a + φ b = φ (φ a + b) := Iff.rfl
 
@@ -226,7 +249,9 @@ theorem IdempotentEndo.isLeftAveragingOp {G : Type*} [AddZeroClass G] (φ : G �
 
 /-- The additive averaging kernel `{a : G | φ a = 0}` of a map `φ : G → G`. -/
 @[expose] def averagingKer {G : Type*} [Zero G] (φ : G → G) : Set G := {a | φ a = 0}
+
 lemma averagingKer_def {G : Type*} [Zero G] (φ : G → G) : averagingKer φ = {a | φ a = 0} := rfl
+
 @[simp, grind =] theorem mem_averagingKer_iff {G : Type*} [Zero G] {φ : G → G} {a : G} :
     a ∈ averagingKer φ ↔ φ a = 0 := Iff.rfl
 
@@ -243,24 +268,32 @@ namespace LeftAveraging
 /-- Canonical bijection `AddGroup.LeftAveraging G φ ≃ G`. -/
 @[expose]
 def equiv (G : Type*) (φ : G → G) : LeftAveraging G φ ≃ G := ⟨val, of, fun ⟨_⟩ ↦ rfl, fun _ ↦ rfl⟩
+
 lemma equiv_def (G : Type*) (φ : G → G) :
     equiv G φ = ⟨val, of, fun ⟨_⟩ ↦ rfl, fun _ ↦ rfl⟩ := rfl
+
 @[simp, grind =] theorem equiv_apply {G : Type*} {φ : G → G} (x : LeftAveraging G φ) :
     equiv G φ x = x.val := rfl
+
 @[simp, grind =] theorem equiv_symm_apply {G : Type*} {φ : G → G} (a : G) :
     (equiv G φ).symm a = of a := rfl
+
 /-- `Finite` instance on `AddGroup.LeftAveraging G φ`. -/
 instance instFinite {G : Type*} {φ : G → G} [Finite G] : Finite (LeftAveraging G φ) :=
   Finite.of_equiv G (equiv G φ).symm
+
 /-- `Fintype` instance on `AddGroup.LeftAveraging G φ`. -/
 instance instFintype {G : Type*} {φ : G → G} [Fintype G] : Fintype (LeftAveraging G φ) :=
   Fintype.ofEquiv G (equiv G φ).symm
+
 /-- `Nonempty` instance on `AddGroup.LeftAveraging G φ`. -/
 instance instNonempty {G : Type*} {φ : G → G} [Nonempty G] : Nonempty (LeftAveraging G φ) :=
   Nonempty.map of (inferInstance : Nonempty G)
+
 /-- `Nontrivial` instance on `AddGroup.LeftAveraging G φ`. -/
 instance instNontrivial {G : Type*} {φ : G → G} [Nontrivial G] : Nontrivial (LeftAveraging G φ) :=
   (equiv G φ).symm.injective.nontrivial
+
 /-- `Subsingleton` instance on `AddGroup.LeftAveraging G φ`. -/
 instance instSubsingleton {G : Type*} {φ : G → G} [Subsingleton G] :
     Subsingleton (LeftAveraging G φ) := (equiv G φ).injective.subsingleton
@@ -269,8 +302,10 @@ instance instSubsingleton {G : Type*} {φ : G → G} [Subsingleton G] :
 `AddGroup.LeftAveraging G φ`. -/
 instance instAdd {G : Type*} [Add G] (φ : G → G) : Add (LeftAveraging G φ) where
   add x y := of (φ x.val + y.val)
+
 lemma add_def {G : Type*} [Add G] {φ : G → G} (x y : LeftAveraging G φ) :
     x + y = of (φ x.val + y.val) := rfl
+
 @[simp, grind =] theorem val_add {G : Type*} [Add G] {φ : G → G} (x y : LeftAveraging G φ) :
     (x + y).val = φ x.val + y.val := rfl
 
@@ -293,6 +328,7 @@ theorem averagingKer_nonempty {G : Type*} [AddGroup G] {φ : G → G} (hφ : IsL
   add_assoc x y z := LeftAveraging.ext <| by
     change φ (φ x.val + y.val) + z.val = φ x.val + (φ y.val + z.val)
     rw [← hφ x.val y.val, add_assoc]
+
 /-- `AddSemigroup` instance on `AddGroup.LeftAveraging G φ` given
 `[Fact (AddGroup.IsLeftAveragingOp φ)]`. -/
 instance instAddSemigroup {G : Type*} [AddSemigroup G] (φ : G → G)
@@ -311,6 +347,7 @@ def addRightGroupOfIsLeftAveragingOp {G : Type*} [AddGroup G] {φ : G → G}
     (fun a b ↦ LeftAveraging.ext (add_neg_cancel_left (φ a.val) b.val))
     (fun a b ↦ LeftAveraging.ext (neg_add_cancel_left (φ a.val) b.val))
     ⟨of 0⟩
+
 /-- `AddRightGroup` instance on `AddGroup.LeftAveraging G φ` given `[AddGroup G]` and
 `[Fact (AddGroup.IsLeftAveragingOp φ)]`. -/
 instance instAddRightGroup {G : Type*} [AddGroup G] (φ : G → G) [Fact (IsLeftAveragingOp φ)] :
@@ -327,18 +364,22 @@ section AddRightGroupAPI
 variable {G : Type*} [AddGroup G] {φ : G → G} [Fact (IsLeftAveragingOp φ)]
 @[simp, grind =] theorem val_addLdiv (a b : LeftAveraging G φ) :
     (AddRightGroup.addLdiv a b).val = -φ a.val + b.val := rfl
+
 /-- Underlying value `(AddRightGroup.idemProj x).val = -φ x.val + x.val` of the canonical
 idempotent projection in `AddGroup.LeftAveraging G φ`. -/
 @[simp, grind =] theorem idemProj_val (x : LeftAveraging G φ) :
     (AddRightGroup.idemProj x).val = -φ x.val + x.val := rfl
+
 /-- Underlying value `(AddRightGroup.groupProj e x).val = φ x.val + e.val` of the groupal
 projection in `AddGroup.LeftAveraging G φ`. -/
 theorem groupProj_val (e x : LeftAveraging G φ) :
     (AddRightGroup.groupProj e x).val = φ x.val + e.val := rfl
+
 /-- Underlying value `(AddRightGroup.groupNeg e x).val = -φ x.val + e.val` of the groupal negation
 in `AddGroup.LeftAveraging G φ`. -/
 @[simp, grind =] theorem groupNeg_val (e x : LeftAveraging G φ) :
     (AddRightGroup.groupNeg e x).val = -φ x.val + e.val := rfl
+
 /-- The additive groupal part `AddRightGroup.groupPart e` in `AddGroup.LeftAveraging G φ` equals
 the range of `a ↦ of (φ a + e.val)`. -/
 theorem groupPart_eq_range (e : LeftAveraging G φ) :
@@ -370,25 +411,33 @@ variable {B C : Type*} [Semigroup B] [RightGroup B] [Semigroup C] [RightGroup C]
 /-- Canonical bijection `RightGroup.SemidirectProduct σ ≃ B × C`. -/
 @[expose] def equivProd (σ : C →ₙ* MulAut B) : SemidirectProduct σ ≃ B × C :=
   ⟨fun p ↦ (p.left, p.right), fun q ↦ ⟨q.1, q.2⟩, fun ⟨_, _⟩ ↦ rfl, fun ⟨_, _⟩ ↦ rfl⟩
+
 lemma equivProd_def (σ : C →ₙ* MulAut B) :
     equivProd σ =
       ⟨fun p ↦ (p.left, p.right), fun q ↦ ⟨q.1, q.2⟩, fun ⟨_, _⟩ ↦ rfl, fun ⟨_, _⟩ ↦ rfl⟩ := rfl
+
 @[simp, grind =] theorem equivProd_apply {σ : C →ₙ* MulAut B} (p : SemidirectProduct σ) :
     equivProd σ p = (p.left, p.right) := rfl
+
 @[simp, grind =] theorem equivProd_symm_apply {σ : C →ₙ* MulAut B} (q : B × C) :
     (equivProd σ).symm q = ⟨q.1, q.2⟩ := rfl
+
 /-- `Finite` instance on `RightGroup.SemidirectProduct σ`. -/
 instance instFinite {σ : C →ₙ* MulAut B} [Finite B] [Finite C] : Finite (SemidirectProduct σ) :=
   Finite.of_equiv (B × C) (equivProd σ).symm
+
 /-- `Fintype` instance on `RightGroup.SemidirectProduct σ`. -/
 instance instFintype {σ : C →ₙ* MulAut B} [Fintype B] [Fintype C] :
     Fintype (SemidirectProduct σ) := Fintype.ofEquiv (B × C) (equivProd σ).symm
+
 /-- `Nonempty` instance on `RightGroup.SemidirectProduct σ`. -/
 instance instNonempty {σ : C →ₙ* MulAut B} : Nonempty (SemidirectProduct σ) :=
   Nonempty.map (equivProd σ).symm inferInstance
+
 /-- `Nontrivial` instance on `RightGroup.SemidirectProduct σ` whenever `B × C` is nontrivial. -/
 instance instNontrivial {σ : C →ₙ* MulAut B} [Nontrivial (B × C)] :
     Nontrivial (SemidirectProduct σ) := (equivProd σ).symm.injective.nontrivial
+
 /-- `Subsingleton` instance on `RightGroup.SemidirectProduct σ`. -/
 instance instSubsingleton {σ : C →ₙ* MulAut B} [Subsingleton B] [Subsingleton C] :
     Subsingleton (SemidirectProduct σ) := (equivProd σ).injective.subsingleton
@@ -425,16 +474,21 @@ section Operations
 variable {σ : C →ₙ* MulAut B}
 lemma mul_def (x y : SemidirectProduct σ) :
     x * y = ⟨x.left * σ x.right y.left, x.right * y.right⟩ := rfl
+
 @[simp, grind =] theorem mul_left (x y : SemidirectProduct σ) :
     (x * y).left = x.left * σ x.right y.left := rfl
+
 @[simp, grind =] theorem mul_right (x y : SemidirectProduct σ) :
     (x * y).right = x.right * y.right := rfl
+
 lemma ldiv_def (x y : SemidirectProduct σ) :
     LeftQuasigroup.ldiv x y =
       ⟨(σ x.right).symm (LeftQuasigroup.ldiv x.left y.left),
         LeftQuasigroup.ldiv x.right y.right⟩ := rfl
+
 @[simp, grind =] theorem ldiv_left (x y : SemidirectProduct σ) :
     (LeftQuasigroup.ldiv x y).left = (σ x.right).symm (LeftQuasigroup.ldiv x.left y.left) := rfl
+
 @[simp, grind =] theorem ldiv_right (x y : SemidirectProduct σ) :
     (LeftQuasigroup.ldiv x y).right = LeftQuasigroup.ldiv x.right y.right := rfl
 
@@ -459,8 +513,10 @@ are idempotent. -/
 /-- Explicit formula for the canonical idempotent projection in `RightGroup.SemidirectProduct σ`. -/
 theorem idemProj_eq (p : SemidirectProduct σ) :
     idemProj p = ⟨(σ p.right).symm (idemProj p.left), idemProj p.right⟩ := rfl
+
 @[simp, grind =] theorem left_idemProj (p : SemidirectProduct σ) :
     (idemProj p).left = (σ p.right).symm (idemProj p.left) := rfl
+
 @[simp, grind =] theorem right_idemProj (p : SemidirectProduct σ) :
     (idemProj p).right = idemProj p.right := rfl
 
@@ -490,9 +546,11 @@ theorem groupProj_eq_pair_iff {eB : B} {eC : C} (heB : IsIdempotentElem eB) :
 theorem groupInv_eq (eB : B) (eC : C) (p : SemidirectProduct σ) :
     groupInv (⟨eB, eC⟩ : SemidirectProduct σ) p =
       ⟨(σ p.right).symm (groupInv eB p.left), groupInv eC p.right⟩ := rfl
+
 @[simp, grind =] theorem left_groupInv (eB : B) (eC : C) (p : SemidirectProduct σ) :
     (groupInv (⟨eB, eC⟩ : SemidirectProduct σ) p).left =
       (σ p.right).symm (groupInv eB p.left) := rfl
+
 @[simp, grind =] theorem right_groupInv (eB : B) (eC : C) (p : SemidirectProduct σ) :
     (groupInv (⟨eB, eC⟩ : SemidirectProduct σ) p).right = groupInv eC p.right := rfl
 end Operations
@@ -555,11 +613,13 @@ end Operations
     ((groupPartMulEquivSemidirectProduct σ heB heC q :
       groupPart (⟨eB, eC⟩ : SemidirectProduct σ)) : SemidirectProduct σ) =
       ⟨q.left.1 * σ q.right.1 eB, q.right.1⟩ := rfl
+
 @[simp, grind =] theorem groupPartMulEquivSemidirectProduct_symm_left_coe (σ : C →ₙ* MulAut B)
     {eB : B} {eC : C} (heB : IsIdempotentElem eB) (heC : IsIdempotentElem eC)
     [Fact (IsIdempotentElem eB)] [Fact (IsIdempotentElem eC)]
     (y : groupPart (⟨eB, eC⟩ : SemidirectProduct σ)) :
     (((groupPartMulEquivSemidirectProduct σ heB heC).symm y).left : B) = y.1.left * eB := rfl
+
 @[simp, grind =] theorem groupPartMulEquivSemidirectProduct_symm_right_coe (σ : C →ₙ* MulAut B)
     {eB : B} {eC : C} (heB : IsIdempotentElem eB) (heC : IsIdempotentElem eC)
     [Fact (IsIdempotentElem eB)] [Fact (IsIdempotentElem eC)]
@@ -626,25 +686,33 @@ variable {B C : Type*} [AddSemigroup B] [AddRightGroup B] [AddSemigroup C] [AddR
 /-- Canonical bijection `AddRightGroup.SemidirectProduct σ ≃ B × C`. -/
 @[expose] def equivProd (σ : C →ₙ+ AddAut B) : SemidirectProduct σ ≃ B × C :=
   ⟨fun p ↦ (p.left, p.right), fun q ↦ ⟨q.1, q.2⟩, fun ⟨_, _⟩ ↦ rfl, fun ⟨_, _⟩ ↦ rfl⟩
+
 lemma equivProd_def (σ : C →ₙ+ AddAut B) :
     equivProd σ =
       ⟨fun p ↦ (p.left, p.right), fun q ↦ ⟨q.1, q.2⟩, fun ⟨_, _⟩ ↦ rfl, fun ⟨_, _⟩ ↦ rfl⟩ := rfl
+
 @[simp, grind =] theorem equivProd_apply {σ : C →ₙ+ AddAut B} (p : SemidirectProduct σ) :
     equivProd σ p = (p.left, p.right) := rfl
+
 @[simp, grind =] theorem equivProd_symm_apply {σ : C →ₙ+ AddAut B} (q : B × C) :
     (equivProd σ).symm q = ⟨q.1, q.2⟩ := rfl
+
 /-- `Finite` instance on `AddRightGroup.SemidirectProduct σ`. -/
 instance instFinite {σ : C →ₙ+ AddAut B} [Finite B] [Finite C] : Finite (SemidirectProduct σ) :=
   Finite.of_equiv (B × C) (equivProd σ).symm
+
 /-- `Fintype` instance on `AddRightGroup.SemidirectProduct σ`. -/
 instance instFintype {σ : C →ₙ+ AddAut B} [Fintype B] [Fintype C] :
     Fintype (SemidirectProduct σ) := Fintype.ofEquiv (B × C) (equivProd σ).symm
+
 /-- `Nonempty` instance on `AddRightGroup.SemidirectProduct σ`. -/
 instance instNonempty {σ : C →ₙ+ AddAut B} : Nonempty (SemidirectProduct σ) :=
   Nonempty.map (equivProd σ).symm inferInstance
+
 /-- `Nontrivial` instance on `AddRightGroup.SemidirectProduct σ` whenever `B × C` is nontrivial. -/
 instance instNontrivial {σ : C →ₙ+ AddAut B} [Nontrivial (B × C)] :
     Nontrivial (SemidirectProduct σ) := (equivProd σ).symm.injective.nontrivial
+
 /-- `Subsingleton` instance on `AddRightGroup.SemidirectProduct σ`. -/
 instance instSubsingleton {σ : C →ₙ+ AddAut B} [Subsingleton B] [Subsingleton C] :
     Subsingleton (SemidirectProduct σ) := (equivProd σ).injective.subsingleton
@@ -680,14 +748,19 @@ section Operations
 variable {σ : C →ₙ+ AddAut B}
 lemma add_def (x y : SemidirectProduct σ) :
     x + y = ⟨x.left + σ x.right y.left, x.right + y.right⟩ := rfl
+
 @[simp, grind =] theorem add_left (x y : SemidirectProduct σ) :
     (x + y).left = x.left + σ x.right y.left := rfl
+
 @[simp, grind =] theorem add_right (x y : SemidirectProduct σ) :
     (x + y).right = x.right + y.right := rfl
+
 lemma addLdiv_def (x y : SemidirectProduct σ) :
     addLdiv x y = ⟨(σ x.right).symm (addLdiv x.left y.left), addLdiv x.right y.right⟩ := rfl
+
 @[simp, grind =] theorem addLdiv_left (x y : SemidirectProduct σ) :
     (addLdiv x y).left = (σ x.right).symm (addLdiv x.left y.left) := rfl
+
 @[simp, grind =] theorem addLdiv_right (x y : SemidirectProduct σ) :
     (addLdiv x y).right = addLdiv x.right y.right := rfl
 
@@ -715,8 +788,10 @@ theorem isAddIdempotentElem_iff {p : SemidirectProduct σ} :
 `AddRightGroup.SemidirectProduct σ`. -/
 theorem idemProj_eq (p : SemidirectProduct σ) :
     idemProj p = ⟨(σ p.right).symm (idemProj p.left), idemProj p.right⟩ := rfl
+
 @[simp, grind =] theorem left_idemProj (p : SemidirectProduct σ) :
     (idemProj p).left = (σ p.right).symm (idemProj p.left) := rfl
+
 @[simp, grind =] theorem right_idemProj (p : SemidirectProduct σ) :
     (idemProj p).right = idemProj p.right := rfl
 
@@ -738,9 +813,11 @@ theorem groupProj_eq_pair_iff {eB : B} {eC : C} (heB : IsAddIdempotentElem eB) :
 theorem groupNeg_eq (eB : B) (eC : C) (p : SemidirectProduct σ) :
     groupNeg (⟨eB, eC⟩ : SemidirectProduct σ) p =
       ⟨(σ p.right).symm (groupNeg eB p.left), groupNeg eC p.right⟩ := rfl
+
 @[simp, grind =] theorem left_groupNeg (eB : B) (eC : C) (p : SemidirectProduct σ) :
     (groupNeg (⟨eB, eC⟩ : SemidirectProduct σ) p).left =
       (σ p.right).symm (groupNeg eB p.left) := rfl
+
 @[simp, grind =] theorem right_groupNeg (eB : B) (eC : C) (p : SemidirectProduct σ) :
     (groupNeg (⟨eB, eC⟩ : SemidirectProduct σ) p).right = groupNeg eC p.right := rfl
 end Operations
@@ -776,12 +853,16 @@ variable {B C : Type*} [Semigroup B] [RightGroup B] [Semigroup C] [RightGroup C]
 /-- `M.actLeft u` packaged as a permutation `Equiv.Perm B`. -/
 @[expose] noncomputable def actLeftPerm (M : MatchedPair B C) (u : C) : Equiv.Perm B :=
   Equiv.ofBijective (M.actLeft u) (M.actLeft_bijective u)
+
 lemma actLeftPerm_def (M : MatchedPair B C) (u : C) :
     M.actLeftPerm u = Equiv.ofBijective (M.actLeft u) (M.actLeft_bijective u) := rfl
+
 @[simp, grind =] theorem actLeftPerm_apply (M : MatchedPair B C) (u : C) (a : B) :
     M.actLeftPerm u a = M.actLeft u a := rfl
+
 @[simp, grind =] theorem actLeft_actLeftPerm_symm (M : MatchedPair B C) (u : C) (b : B) :
     M.actLeft u ((M.actLeftPerm u).symm b) = b := (M.actLeftPerm u).apply_symm_apply b
+
 @[simp, grind =] theorem actLeftPerm_symm_actLeft (M : MatchedPair B C) (u : C) (a : B) :
     (M.actLeftPerm u).symm (M.actLeft u a) = a := (M.actLeftPerm u).symm_apply_apply a
 
@@ -795,14 +876,18 @@ trivial back-action `actRight _ u = u`. -/
   mul_actLeft _ _ _ := by rw [map_mul]; rfl
   actRight_mul _ _ _ := rfl
   mul_actRight _ _ _ := rfl
+
 lemma ofSemidirect_def (σ : C →ₙ* MulAut B) :
     ofSemidirect σ =
       ⟨fun u a ↦ σ u a, fun _ u ↦ u, fun u ↦ (σ u).bijective, fun u a b ↦ map_mul (σ u) a b,
         fun _ _ _ ↦ by rw [map_mul]; rfl, fun _ _ _ ↦ rfl, fun _ _ _ ↦ rfl⟩ := rfl
+
 @[simp, grind =] theorem ofSemidirect_actLeft (σ : C →ₙ* MulAut B) (u : C) (a : B) :
     (ofSemidirect σ).actLeft u a = σ u a := rfl
+
 @[simp, grind =] theorem ofSemidirect_actRight (σ : C →ₙ* MulAut B) (a : B) (u : C) :
     (ofSemidirect σ).actRight a u = u := rfl
+
 @[simp, grind =] theorem ofSemidirect_actLeftPerm_symm (σ : C →ₙ* MulAut B) (u : C) (b : B) :
     ((ofSemidirect σ).actLeftPerm u).symm b = (σ u).symm b :=
   (σ u).injective <| by
@@ -826,25 +911,33 @@ variable {B C : Type*} [Semigroup B] [RightGroup B] [Semigroup C] [RightGroup C]
 /-- Canonical bijection `RightGroup.ZappaSzepProduct M ≃ B × C`. -/
 @[expose] def equivProd (M : MatchedPair B C) : ZappaSzepProduct M ≃ B × C :=
   ⟨fun p ↦ (p.left, p.right), fun q ↦ ⟨q.1, q.2⟩, fun ⟨_, _⟩ ↦ rfl, fun ⟨_, _⟩ ↦ rfl⟩
+
 lemma equivProd_def (M : MatchedPair B C) :
     equivProd M =
       ⟨fun p ↦ (p.left, p.right), fun q ↦ ⟨q.1, q.2⟩, fun ⟨_, _⟩ ↦ rfl, fun ⟨_, _⟩ ↦ rfl⟩ := rfl
+
 @[simp, grind =] theorem equivProd_apply {M : MatchedPair B C} (p : ZappaSzepProduct M) :
     equivProd M p = (p.left, p.right) := rfl
+
 @[simp, grind =] theorem equivProd_symm_apply {M : MatchedPair B C} (q : B × C) :
     (equivProd M).symm q = ⟨q.1, q.2⟩ := rfl
+
 /-- `Finite` instance on `RightGroup.ZappaSzepProduct M`. -/
 instance instFinite {M : MatchedPair B C} [Finite B] [Finite C] : Finite (ZappaSzepProduct M) :=
   Finite.of_equiv (B × C) (equivProd M).symm
+
 /-- `Fintype` instance on `RightGroup.ZappaSzepProduct M`. -/
 instance instFintype {M : MatchedPair B C} [Fintype B] [Fintype C] :
     Fintype (ZappaSzepProduct M) := Fintype.ofEquiv (B × C) (equivProd M).symm
+
 /-- `Nonempty` instance on `RightGroup.ZappaSzepProduct M`. -/
 instance instNonempty {M : MatchedPair B C} : Nonempty (ZappaSzepProduct M) :=
   Nonempty.map (equivProd M).symm inferInstance
+
 /-- `Nontrivial` instance on `RightGroup.ZappaSzepProduct M` whenever `B × C` is nontrivial. -/
 instance instNontrivial {M : MatchedPair B C} [Nontrivial (B × C)] :
     Nontrivial (ZappaSzepProduct M) := (equivProd M).symm.injective.nontrivial
+
 /-- `Subsingleton` instance on `RightGroup.ZappaSzepProduct M`. -/
 instance instSubsingleton {M : MatchedPair B C} [Subsingleton B] [Subsingleton C] :
     Subsingleton (ZappaSzepProduct M) := (equivProd M).injective.subsingleton
@@ -863,10 +956,13 @@ instance instSemigroup {M : MatchedPair B C} : Semigroup (ZappaSzepProduct M) wh
         M.actRight (y.left * M.actLeft y.right z.left) x.right *
           (M.actRight z.left y.right * z.right)
       rw [M.actRight_mul, M.mul_actRight, mul_assoc])
+
 lemma mul_def {M : MatchedPair B C} (x y : ZappaSzepProduct M) :
     x * y = ⟨x.left * M.actLeft x.right y.left, M.actRight y.left x.right * y.right⟩ := rfl
+
 @[simp, grind =] theorem mul_left {M : MatchedPair B C} (x y : ZappaSzepProduct M) :
     (x * y).left = x.left * M.actLeft x.right y.left := rfl
+
 @[simp, grind =] theorem mul_right {M : MatchedPair B C} (x y : ZappaSzepProduct M) :
     (x * y).right = M.actRight y.left x.right * y.right := rfl
 
@@ -889,9 +985,11 @@ noncomputable instance instRightGroup {M : MatchedPair B C} : RightGroup (ZappaS
       y.right
     rw [mul_left, ht, LeftQuasigroup.ldiv_mul_cancel]
   nonempty' := inferInstance
+
 @[simp, grind =] theorem ldiv_left {M : MatchedPair B C} (x y : ZappaSzepProduct M) :
     (LeftQuasigroup.ldiv x y).left =
       (M.actLeftPerm x.right).symm (LeftQuasigroup.ldiv x.left y.left) := rfl
+
 @[simp, grind =] theorem ldiv_right {M : MatchedPair B C} (x y : ZappaSzepProduct M) :
     (LeftQuasigroup.ldiv x y).right =
       LeftQuasigroup.ldiv
@@ -907,15 +1005,19 @@ noncomputable instance instRightGroup {M : MatchedPair B C} : RightGroup (ZappaS
   left_inv := fun ⟨_, _⟩ ↦ rfl
   right_inv := fun ⟨_, _⟩ ↦ rfl
   map_mul' _ _ := rfl
+
 @[simp, grind =] theorem left_mulEquivSemidirectProduct (σ : C →ₙ* MulAut B)
     (p : ZappaSzepProduct (MatchedPair.ofSemidirect σ)) :
     (mulEquivSemidirectProduct σ p).left = p.left := rfl
+
 @[simp, grind =] theorem right_mulEquivSemidirectProduct (σ : C →ₙ* MulAut B)
     (p : ZappaSzepProduct (MatchedPair.ofSemidirect σ)) :
     (mulEquivSemidirectProduct σ p).right = p.right := rfl
+
 @[simp, grind =] theorem left_mulEquivSemidirectProduct_symm (σ : C →ₙ* MulAut B)
     (p : SemidirectProduct σ) :
     ((mulEquivSemidirectProduct σ).symm p).left = p.left := rfl
+
 @[simp, grind =] theorem right_mulEquivSemidirectProduct_symm (σ : C →ₙ* MulAut B)
     (p : SemidirectProduct σ) :
     ((mulEquivSemidirectProduct σ).symm p).right = p.right := rfl
@@ -935,21 +1037,29 @@ end ZappaSzepProduct
 namespace ConjSpindle
 /-- Canonical bijection `RightGroup.ConjSpindle S ≃ S`. -/
 @[expose] def equiv (S : Type*) : ConjSpindle S ≃ S := ⟨val, of, fun ⟨_⟩ ↦ rfl, fun _ ↦ rfl⟩
+
 lemma equiv_def (S : Type*) : equiv S = ⟨val, of, fun ⟨_⟩ ↦ rfl, fun _ ↦ rfl⟩ := rfl
+
 @[simp, grind =] theorem equiv_apply {S : Type*} (x : ConjSpindle S) : equiv S x = x.val := rfl
+
 @[simp, grind =] theorem equiv_symm_apply {S : Type*} (s : S) : (equiv S).symm s = of s := rfl
+
 /-- `Finite` instance on `RightGroup.ConjSpindle S`. -/
 instance instFinite {S : Type*} [Finite S] : Finite (ConjSpindle S) :=
   Finite.of_equiv S (equiv S).symm
+
 /-- `Fintype` instance on `RightGroup.ConjSpindle S`. -/
 instance instFintype {S : Type*} [Fintype S] : Fintype (ConjSpindle S) :=
   Fintype.ofEquiv S (equiv S).symm
+
 /-- `Nonempty` instance on `RightGroup.ConjSpindle S`. -/
 instance instNonempty {S : Type*} [Nonempty S] : Nonempty (ConjSpindle S) :=
   Nonempty.map of (inferInstance : Nonempty S)
+
 /-- `Nontrivial` instance on `RightGroup.ConjSpindle S`. -/
 instance instNontrivial {S : Type*} [Nontrivial S] : Nontrivial (ConjSpindle S) :=
   (equiv S).symm.injective.nontrivial
+
 /-- `Subsingleton` instance on `RightGroup.ConjSpindle S`. -/
 instance instSubsingleton {S : Type*} [Subsingleton S] : Subsingleton (ConjSpindle S) :=
   (equiv S).injective.subsingleton
@@ -981,11 +1091,14 @@ instance instShelf : Shelf (ConjSpindle S) where
       _ = (groupInv e x.val * groupInv e y.val) * ((x.val * e) * r) := by
           rw [mul_assoc_idempotent he x.val r]
       _ = (groupInv e x.val * groupInv e y.val * (x.val * e)) * r := by rw [← mul_assoc]
+
 /-- Conjugation `Spindle` structure on `RightGroup.ConjSpindle S`. -/
 instance instSpindle : PaperLib.Spindle (ConjSpindle S) where
   act_self a := ConjSpindle.ext (LeftQuasigroup.ldiv_mul_cancel a.val a.val)
+
 lemma act_def (a b : ConjSpindle S) :
     a ◃ b = of (LeftQuasigroup.ldiv a.val (b.val * a.val)) := rfl
+
 @[simp, grind =] theorem val_act (a b : ConjSpindle S) :
     (a ◃ b).val = LeftQuasigroup.ldiv a.val (b.val * a.val) := rfl
 
@@ -1019,9 +1132,11 @@ end SpindleStructure
     change f (LeftQuasigroup.ldiv a.val (b.val * a.val)) =
       LeftQuasigroup.ldiv (f a.val) (f b.val * f a.val)
     rw [MulEquiv.map_ldiv, map_mul]
+
 @[simp, grind =] theorem val_mapEquiv_apply {S S' :
     Type*} [Semigroup S] [RightGroup S] [Semigroup S'] [RightGroup S']
     (f : S ≃* S') (x : ConjSpindle S) : (mapEquiv f x).val = f x.val := rfl
+
 @[simp, grind =] theorem val_mapEquiv_symm_apply {S S' :
     Type*} [Semigroup S] [RightGroup S] [Semigroup S'] [RightGroup S']
     (f : S ≃* S') (y : ConjSpindle S') : ((mapEquiv f).symm y).val = f.symm y.val := rfl
@@ -1041,21 +1156,29 @@ namespace AddRightGroup
 namespace ConjSpindle
 /-- Canonical bijection `AddRightGroup.ConjSpindle S ≃ S`. -/
 @[expose] def equiv (S : Type*) : ConjSpindle S ≃ S := ⟨val, of, fun ⟨_⟩ ↦ rfl, fun _ ↦ rfl⟩
+
 lemma equiv_def (S : Type*) : equiv S = ⟨val, of, fun ⟨_⟩ ↦ rfl, fun _ ↦ rfl⟩ := rfl
+
 @[simp, grind =] theorem equiv_apply {S : Type*} (x : ConjSpindle S) : equiv S x = x.val := rfl
+
 @[simp, grind =] theorem equiv_symm_apply {S : Type*} (s : S) : (equiv S).symm s = of s := rfl
+
 /-- `Finite` instance on `AddRightGroup.ConjSpindle S`. -/
 instance instFinite {S : Type*} [Finite S] : Finite (ConjSpindle S) :=
   Finite.of_equiv S (equiv S).symm
+
 /-- `Fintype` instance on `AddRightGroup.ConjSpindle S`. -/
 instance instFintype {S : Type*} [Fintype S] : Fintype (ConjSpindle S) :=
   Fintype.ofEquiv S (equiv S).symm
+
 /-- `Nonempty` instance on `AddRightGroup.ConjSpindle S`. -/
 instance instNonempty {S : Type*} [Nonempty S] : Nonempty (ConjSpindle S) :=
   Nonempty.map of (inferInstance : Nonempty S)
+
 /-- `Nontrivial` instance on `AddRightGroup.ConjSpindle S`. -/
 instance instNontrivial {S : Type*} [Nontrivial S] : Nontrivial (ConjSpindle S) :=
   (equiv S).symm.injective.nontrivial
+
 /-- `Subsingleton` instance on `AddRightGroup.ConjSpindle S`. -/
 instance instSubsingleton {S : Type*} [Subsingleton S] : Subsingleton (ConjSpindle S) :=
   (equiv S).injective.subsingleton
@@ -1087,10 +1210,13 @@ instance instShelf : Shelf (ConjSpindle S) where
       _ = (groupNeg e x.val + groupNeg e y.val) + ((x.val + e) + r) := by
           rw [add_assoc_idempotent he x.val r]
       _ = (groupNeg e x.val + groupNeg e y.val + (x.val + e)) + r := by rw [← add_assoc]
+
 /-- Conjugation `Spindle` structure on `AddRightGroup.ConjSpindle S`. -/
 instance instSpindle : PaperLib.Spindle (ConjSpindle S) where
   act_self a := ConjSpindle.ext (addLdiv_add_cancel a.val a.val)
+
 lemma act_def (a b : ConjSpindle S) : a ◃ b = of (addLdiv a.val (b.val + a.val)) := rfl
+
 @[simp, grind =] theorem val_act (a b : ConjSpindle S) :
     (a ◃ b).val = addLdiv a.val (b.val + a.val) := rfl
 
@@ -1143,9 +1269,11 @@ theorem derivedBraiding_conj_eq_prodSol {e : S} (he : IsAddIdempotentElem e)
         (PaperLib.YangBaxter.rightZeroBraiding (idempotentsAddSubsemigroup S))) where
   toEquiv := (equiv S).trans (addEquivProd (Fact.out (p := IsAddIdempotentElem e))).toEquiv
   map_sol a b := (derivedBraiding_conj_eq_prodSol Fact.out a b).symm
+
 @[simp, grind =] theorem derivedBraidingSolEquiv_apply (e : S) [Fact (IsAddIdempotentElem e)]
     (a : ConjSpindle S) :
     derivedBraidingSolEquiv e a = addEquivProd (Fact.out (p := IsAddIdempotentElem e)) a.val := rfl
+
 @[simp, grind =] theorem val_derivedBraidingSolEquiv_symm_apply (e : S)
     [Fact (IsAddIdempotentElem e)] (p : groupPart e × idempotentsAddSubsemigroup S) :
     (YangBaxter.SolEquiv.symm (derivedBraidingSolEquiv e) p).val = p.1.1 + p.2.1 := rfl
@@ -1163,9 +1291,11 @@ end SpindleStructure
   map_act' {a b} := ConjSpindle.ext <| by
     change f (addLdiv a.val (b.val + a.val)) = addLdiv (f a.val) (f b.val + f a.val)
     rw [AddEquiv.map_addLdiv, map_add]
+
 @[simp, grind =] theorem val_mapEquiv_apply {S S' :
     Type*} [AddSemigroup S] [AddRightGroup S] [AddSemigroup S'] [AddRightGroup S']
     (f : S ≃+ S') (x : ConjSpindle S) : (mapEquiv f x).val = f x.val := rfl
+
 @[simp, grind =] theorem val_mapEquiv_symm_apply {S S' : Type*}
     [AddSemigroup S] [AddRightGroup S] [AddSemigroup S'] [AddRightGroup S'] (f : S ≃+ S') (y :
     ConjSpindle S') :

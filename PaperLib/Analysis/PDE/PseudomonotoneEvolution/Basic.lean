@@ -67,35 +67,46 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 
 theorem isDemicontinuous_def (A : V → StrongDual ℝ V) :
     IsDemicontinuous A = (∀ w : V, Continuous fun u ↦ A u w) := rfl
+
 @[simp, grind =] theorem isDemicontinuous_iff (A : V → StrongDual ℝ V) :
     IsDemicontinuous A ↔ ∀ w : V, Continuous fun u ↦ A u w := Iff.rfl
+
 theorem IsDemicontinuous.continuous_apply {A : V → StrongDual ℝ V} (hA : IsDemicontinuous A)
     (w : V) : Continuous fun u ↦ A u w := hA w
+
 theorem IsDemicontinuous.tendsto_apply {A : V → StrongDual ℝ V} (hA : IsDemicontinuous A)
     {α : Type*} {l : Filter α} {u : α → V} {u₀ : V} (hu : Tendsto u l (𝓝 u₀)) (w : V) :
     Tendsto (fun n ↦ A (u n) w) l (𝓝 (A u₀ w)) := ((hA.continuous_apply w).tendsto u₀).comp hu
+
 theorem isDemicontinuous_zero : IsDemicontinuous (0 : V → StrongDual ℝ V) :=
   fun _ ↦ continuous_const
+
 theorem isDemicontinuous_const (f : StrongDual ℝ V) : IsDemicontinuous (fun _ : V ↦ f) :=
   fun _ ↦ continuous_const
+
 theorem IsDemicontinuous.neg {A : V → StrongDual ℝ V} (hA : IsDemicontinuous A) :
     IsDemicontinuous (-A) := fun w ↦ by
   simpa only [Function.comp_def, Pi.neg_apply, neg_apply] using continuous_neg.comp (hA w)
+
 theorem IsDemicontinuous.add {A₁ A₂ : V → StrongDual ℝ V} (h₁ : IsDemicontinuous A₁)
     (h₂ : IsDemicontinuous A₂) : IsDemicontinuous (A₁ + A₂) := fun w ↦ by
   simpa only [Function.comp_def, Pi.add_apply, add_apply] using
     continuous_add.comp ((h₁ w).prodMk (h₂ w))
+
 theorem IsDemicontinuous.sub {A₁ A₂ : V → StrongDual ℝ V} (h₁ : IsDemicontinuous A₁)
     (h₂ : IsDemicontinuous A₂) : IsDemicontinuous (A₁ - A₂) := fun w ↦ by
   simpa only [Function.comp_def, Pi.sub_apply, sub_apply] using
     continuous_sub.comp ((h₁ w).prodMk (h₂ w))
+
 theorem IsDemicontinuous.smul {A : V → StrongDual ℝ V} (hA : IsDemicontinuous A) (c : ℝ) :
     IsDemicontinuous (c • A) := fun w ↦ by
   simpa only [Function.comp_def, Pi.smul_apply, smul_apply, smul_eq_mul] using
     (continuous_const_mul c).comp (hA w)
+
 /-- Every norm-to-norm continuous operator `V → StrongDual ℝ V` is demicontinuous. -/
 theorem isDemicontinuous_of_continuous {A : V → StrongDual ℝ V} (hA : Continuous A) :
     IsDemicontinuous A := fun w ↦ (ContinuousLinearMap.apply ℝ ℝ w).continuous.comp hA
+
 /-- Every continuous linear operator `V →L[ℝ] StrongDual ℝ V` is demicontinuous. -/
 theorem isDemicontinuous_of_continuousLinearMap (T : V →L[ℝ] StrongDual ℝ V) :
     IsDemicontinuous T := isDemicontinuous_of_continuous T.continuous
@@ -113,34 +124,44 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 
 theorem isBoundedOperator_def (A : V → StrongDual ℝ V) :
     IsBoundedOperator A = (∀ R : ℝ, ∃ M : ℝ, ∀ u : V, ‖u‖ ≤ R → ‖A u‖ ≤ M) := rfl
+
 @[simp, grind =] theorem isBoundedOperator_iff (A : V → StrongDual ℝ V) :
     IsBoundedOperator A ↔ ∀ R : ℝ, ∃ M : ℝ, ∀ u : V, ‖u‖ ≤ R → ‖A u‖ ≤ M := Iff.rfl
+
 theorem IsBoundedOperator.exists_norm_le {A : V → StrongDual ℝ V} (hA : IsBoundedOperator A)
     (R : ℝ) : ∃ M : ℝ, ∀ u : V, ‖u‖ ≤ R → ‖A u‖ ≤ M := hA R
+
 theorem IsBoundedOperator.isBounded_image {A : V → StrongDual ℝ V} (hA : IsBoundedOperator A)
     {s : Set V} (hs : Bornology.IsBounded s) : Bornology.IsBounded (A '' s) := by
   obtain ⟨R, hR⟩ := hs.subset_closedBall 0; obtain ⟨M, hM⟩ := hA.exists_norm_le R
   exact isBounded_iff_forall_norm_le.2 ⟨M, fun _ ⟨u, hu, h⟩ ↦ h ▸ hM u
     (by simpa [Metric.mem_closedBall, dist_zero_right] using hR hu)⟩
+
 theorem isBoundedOperator_zero : IsBoundedOperator (0 : V → StrongDual ℝ V) :=
   fun _ ↦ ⟨0, fun _ _ ↦ by simp⟩
+
 theorem isBoundedOperator_const (f : StrongDual ℝ V) : IsBoundedOperator (fun _ : V ↦ f) :=
   fun _ ↦ ⟨‖f‖, fun _ _ ↦ le_rfl⟩
+
 theorem IsBoundedOperator.neg {A : V → StrongDual ℝ V} (hA : IsBoundedOperator A) :
     IsBoundedOperator (-A) := fun R ↦
   let ⟨M, hM⟩ := hA R; ⟨M, fun u hu ↦ by simpa only [Pi.neg_apply, norm_neg] using hM u hu⟩
+
 theorem IsBoundedOperator.add {A₁ A₂ : V → StrongDual ℝ V} (h₁ : IsBoundedOperator A₁)
     (h₂ : IsBoundedOperator A₂) : IsBoundedOperator (A₁ + A₂) := fun R ↦
   let ⟨M₁, hM₁⟩ := h₁ R; let ⟨M₂, hM₂⟩ := h₂ R
   ⟨M₁ + M₂, fun u hu ↦ (norm_add_le (A₁ u) (A₂ u)).trans (add_le_add (hM₁ u hu) (hM₂ u hu))⟩
+
 theorem IsBoundedOperator.sub {A₁ A₂ : V → StrongDual ℝ V} (h₁ : IsBoundedOperator A₁)
     (h₂ : IsBoundedOperator A₂) : IsBoundedOperator (A₁ - A₂) := by
   simpa only [sub_eq_add_neg] using h₁.add h₂.neg
+
 theorem IsBoundedOperator.smul {A : V → StrongDual ℝ V} (hA : IsBoundedOperator A) (c : ℝ) :
     IsBoundedOperator (c • A) := fun R ↦
   let ⟨M, hM⟩ := hA R; ⟨|c| * M, fun u hu ↦ by
     simpa only [Pi.smul_apply, norm_smul, Real.norm_eq_abs] using
       mul_le_mul_of_nonneg_left (hM u hu) (abs_nonneg c)⟩
+
 theorem isBoundedOperator_of_continuousLinearMap (T : V →L[ℝ] StrongDual ℝ V) :
     IsBoundedOperator T := fun R ↦ ⟨‖T‖ * max R 0, fun u hu ↦
   (T.le_opNorm u).trans (mul_le_mul_of_nonneg_left (hu.trans (le_max_left R 0)) (norm_nonneg T))⟩
@@ -162,39 +183,50 @@ theorem isStronglyContinuousOp_def (A : V → StrongDual ℝ V) :
     IsStronglyContinuousOp A = (∀ (u : ℕ → V) (u₀ : V),
       Tendsto (fun n ↦ toWeakSpace ℝ V (u n)) atTop (𝓝 (toWeakSpace ℝ V u₀)) →
       Tendsto (fun n ↦ A (u n)) atTop (𝓝 (A u₀))) := rfl
+
 @[simp, grind =] theorem isStronglyContinuousOp_iff (A : V → StrongDual ℝ V) :
     IsStronglyContinuousOp A ↔ ∀ (u : ℕ → V) (u₀ : V),
       Tendsto (fun n ↦ toWeakSpace ℝ V (u n)) atTop (𝓝 (toWeakSpace ℝ V u₀)) →
       Tendsto (fun n ↦ A (u n)) atTop (𝓝 (A u₀)) := Iff.rfl
+
 theorem IsStronglyContinuousOp.tendsto {A : V → StrongDual ℝ V} (hA : IsStronglyContinuousOp A)
     {u : ℕ → V} {u₀ : V}
     (hu : Tendsto (fun n ↦ toWeakSpace ℝ V (u n)) atTop (𝓝 (toWeakSpace ℝ V u₀))) :
     Tendsto (fun n ↦ A (u n)) atTop (𝓝 (A u₀)) := hA u u₀ hu
+
 theorem isStronglyContinuousOp_zero : IsStronglyContinuousOp (0 : V → StrongDual ℝ V) :=
   fun _ _ _ ↦ tendsto_const_nhds
+
 theorem isStronglyContinuousOp_const (f : StrongDual ℝ V) :
     IsStronglyContinuousOp (fun _ : V ↦ f) := fun _ _ _ ↦ tendsto_const_nhds
+
 theorem IsStronglyContinuousOp.neg {A : V → StrongDual ℝ V} (hA : IsStronglyContinuousOp A) :
     IsStronglyContinuousOp (-A) := fun _ _ hu ↦ (hA.tendsto hu).neg
+
 theorem IsStronglyContinuousOp.add {A₁ A₂ : V → StrongDual ℝ V}
     (h₁ : IsStronglyContinuousOp A₁) (h₂ : IsStronglyContinuousOp A₂) :
     IsStronglyContinuousOp (A₁ + A₂) := fun _ _ hu ↦ (h₁.tendsto hu).add (h₂.tendsto hu)
+
 theorem IsStronglyContinuousOp.sub {A₁ A₂ : V → StrongDual ℝ V}
     (h₁ : IsStronglyContinuousOp A₁) (h₂ : IsStronglyContinuousOp A₂) :
     IsStronglyContinuousOp (A₁ - A₂) := fun _ _ hu ↦ (h₁.tendsto hu).sub (h₂.tendsto hu)
+
 theorem IsStronglyContinuousOp.smul {A : V → StrongDual ℝ V} (hA : IsStronglyContinuousOp A)
     (c : ℝ) : IsStronglyContinuousOp (c • A) :=
   fun _ _ hu ↦ (tendsto_const_nhds (x := c)).smul (hA.tendsto hu)
+
 /-- An operator continuous from `WeakSpace ℝ V` to `StrongDual ℝ V` is strongly continuous. -/
 theorem isStronglyContinuousOp_of_continuous_toWeakSpace {A : V → StrongDual ℝ V}
     (hA : Continuous fun w : WeakSpace ℝ V ↦ A ((toWeakSpace ℝ V).symm w)) :
     IsStronglyContinuousOp A := fun _ u₀ hu ↦ (hA.tendsto (toWeakSpace ℝ V u₀)).comp hu
+
 /-- Every strongly continuous operator is demicontinuous. -/
 theorem IsStronglyContinuousOp.isDemicontinuous {A : V → StrongDual ℝ V}
     (hA : IsStronglyContinuousOp A) : IsDemicontinuous A := fun w ↦ by
   refine continuous_iff_seqContinuous.mpr fun u u₀ hu ↦ ?_
   have hw := ((toWeakSpaceCLM ℝ V).continuous.tendsto u₀).comp hu
   exact ((ContinuousLinearMap.apply ℝ ℝ w).continuous.tendsto (A u₀)).comp (hA.tendsto hw)
+
 /-- Norm convergence in `StrongDual ℝ V` paired with weak convergence in `V` yields convergence
 of the duality pairings. -/
 theorem tendsto_pairing_of_tendsto_of_tendsto_toWeakSpace {F : ℕ → StrongDual ℝ V}
@@ -210,6 +242,7 @@ theorem tendsto_pairing_of_tendsto_of_tendsto_toWeakSpace {F : ℕ → StrongDua
       (by simpa only [zero_mul] using (tendsto_iff_norm_sub_tendsto_zero.1 hF).mul_const (max C 0))
   have h2 := TauCeti.tendsto_toWeakSpace_iff_forall_eval_tendsto.1 hw F₀
   simpa only [sub_apply, sub_add_cancel, zero_add] using h1.add h2
+
 theorem IsStronglyContinuousOp.tendsto_pairing {A : V → StrongDual ℝ V}
     (hA : IsStronglyContinuousOp A) {u w : ℕ → V} {u₀ w₀ : V}
     (hu : Tendsto (fun n ↦ toWeakSpace ℝ V (u n)) atTop (𝓝 (toWeakSpace ℝ V u₀)))
@@ -239,20 +272,24 @@ theorem isPseudomonotone_def (A : V → StrongDual ℝ V) :
       Filter.limsup (fun n ↦ ((A (u n) (u n - u₀) : ℝ) : EReal)) atTop ≤ 0 →
       ∀ v : V, ((A u₀ (u₀ - v) : ℝ) : EReal) ≤
         Filter.liminf (fun n ↦ ((A (u n) (u n - v) : ℝ) : EReal)) atTop) := rfl
+
 @[simp, grind =] theorem isPseudomonotone_iff (A : V → StrongDual ℝ V) :
     IsPseudomonotone A ↔ ∀ (u : ℕ → V) (u₀ : V),
       Tendsto (fun n ↦ toWeakSpace ℝ V (u n)) atTop (𝓝 (toWeakSpace ℝ V u₀)) →
       Filter.limsup (fun n ↦ ((A (u n) (u n - u₀) : ℝ) : EReal)) atTop ≤ 0 →
       ∀ v : V, ((A u₀ (u₀ - v) : ℝ) : EReal) ≤
         Filter.liminf (fun n ↦ ((A (u n) (u n - v) : ℝ) : EReal)) atTop := Iff.rfl
+
 theorem IsPseudomonotone.le_liminf {A : V → StrongDual ℝ V} (hA : IsPseudomonotone A)
     {u : ℕ → V} {u₀ : V}
     (hu : Tendsto (fun n ↦ toWeakSpace ℝ V (u n)) atTop (𝓝 (toWeakSpace ℝ V u₀)))
     (hsup : Filter.limsup (fun n ↦ ((A (u n) (u n - u₀) : ℝ) : EReal)) atTop ≤ 0) (v : V) :
     ((A u₀ (u₀ - v) : ℝ) : EReal) ≤
       Filter.liminf (fun n ↦ ((A (u n) (u n - v) : ℝ) : EReal)) atTop := hA u u₀ hu hsup v
+
 theorem isPseudomonotone_zero : IsPseudomonotone (0 : V → StrongDual ℝ V) :=
   fun _ _ _ _ _ ↦ by simp
+
 theorem IsPseudomonotone.smul_of_nonneg {A : V → StrongDual ℝ V} (hA : IsPseudomonotone A)
     {c : ℝ} (hc : 0 ≤ c) : IsPseudomonotone (c • A) := by
   rcases hc.eq_or_lt with rfl | hc_pos
@@ -269,6 +306,7 @@ theorem IsPseudomonotone.smul_of_nonneg {A : V → StrongDual ℝ V} (hA : IsPse
   have hmul_inf := mul_le_mul_of_nonneg_left (hA.le_liminf hu hsup' v) hce.le
   rw [← EReal.coe_mul, ← EReal.liminf_const_mul_of_nonneg_of_ne_top hce.le hc_nt] at hmul_inf
   simpa only [Pi.smul_apply, smul_apply, smul_eq_mul, EReal.coe_mul] using hmul_inf
+
 /-- Any pseudomonotone operator satisfies `0 ≤ liminf ⟨A(u n), u n - u₀⟩` along every weakly
 convergent sequence `u n ⇀ u₀`. -/
 theorem IsPseudomonotone.zero_le_liminf_self {A : V → StrongDual ℝ V} (hA : IsPseudomonotone A)
@@ -308,16 +346,20 @@ theorem isSemiCoercive_def (ι : V →L[ℝ] H) (A : V → StrongDual ℝ V) (p 
     IsSemiCoercive ι A p c₀ c₁ c₂ = (0 < c₀ ∧
       (∃ cNorm : ℝ, 0 < cNorm ∧ ∀ v : V, ‖v‖ ≤ cNorm * (p v + ‖ι v‖)) ∧
       ∀ v : V, c₀ * p v ^ 2 - c₁ * p v - c₂ * ‖ι v‖ ^ 2 ≤ A v v) := rfl
+
 @[simp, grind =] theorem isSemiCoercive_iff (ι : V →L[ℝ] H) (A : V → StrongDual ℝ V)
     (p : Seminorm ℝ V) (c₀ c₁ c₂ : ℝ) :
     IsSemiCoercive ι A p c₀ c₁ c₂ ↔ 0 < c₀ ∧
       (∃ cNorm : ℝ, 0 < cNorm ∧ ∀ v : V, ‖v‖ ≤ cNorm * (p v + ‖ι v‖)) ∧
       ∀ v : V, c₀ * p v ^ 2 - c₁ * p v - c₂ * ‖ι v‖ ^ 2 ≤ A v v := Iff.rfl
+
 theorem IsSemiCoercive.c₀_pos {ι : V →L[ℝ] H} {A : V → StrongDual ℝ V} {p : Seminorm ℝ V}
     {c₀ c₁ c₂ : ℝ} (h : IsSemiCoercive ι A p c₀ c₁ c₂) : 0 < c₀ := h.1
+
 theorem IsSemiCoercive.exists_norm_le {ι : V →L[ℝ] H} {A : V → StrongDual ℝ V}
     {p : Seminorm ℝ V} {c₀ c₁ c₂ : ℝ} (h : IsSemiCoercive ι A p c₀ c₁ c₂) :
     ∃ cNorm : ℝ, 0 < cNorm ∧ ∀ v : V, ‖v‖ ≤ cNorm * (p v + ‖ι v‖) := h.2.1
+
 theorem IsSemiCoercive.le_apply {ι : V →L[ℝ] H} {A : V → StrongDual ℝ V} {p : Seminorm ℝ V}
     {c₀ c₁ c₂ : ℝ} (h : IsSemiCoercive ι A p c₀ c₁ c₂) (v : V) :
     c₀ * p v ^ 2 - c₁ * p v - c₂ * ‖ι v‖ ^ 2 ≤ A v v := h.2.2 v
@@ -382,69 +424,85 @@ theorem isW1pqOn_def (j : V₁ →L[ℝ] V₂) (a b : ℝ) (p q : ℝ≥0∞) (u
     IsW1pqOn j a b p q u u' = (MemLp u p (volume.restrict (Ioo a b)) ∧
       MemLp u' q (volume.restrict (Ioo a b)) ∧
       TauCeti.HasWeakLineDerivOn volume ⟨Ioo a b, isOpen_Ioo⟩ (fun t ↦ j (u t)) u' 1) := rfl
+
 @[simp, grind =] theorem isW1pqOn_iff (j : V₁ →L[ℝ] V₂) (a b : ℝ) (p q : ℝ≥0∞) (u : ℝ → V₁)
     (u' : ℝ → V₂) :
     IsW1pqOn j a b p q u u' ↔ MemLp u p (volume.restrict (Ioo a b)) ∧
       MemLp u' q (volume.restrict (Ioo a b)) ∧
       TauCeti.HasWeakLineDerivOn volume ⟨Ioo a b, isOpen_Ioo⟩ (fun t ↦ j (u t)) u' 1 := Iff.rfl
+
 theorem IsW1pqOn.memLp {j : V₁ →L[ℝ] V₂} {a b : ℝ} {p q : ℝ≥0∞} {u : ℝ → V₁} {u' : ℝ → V₂}
     (h : IsW1pqOn j a b p q u u') : MemLp u p (volume.restrict (Ioo a b)) := h.1
+
 theorem IsW1pqOn.memLp_deriv {j : V₁ →L[ℝ] V₂} {a b : ℝ} {p q : ℝ≥0∞} {u : ℝ → V₁}
     {u' : ℝ → V₂} (h : IsW1pqOn j a b p q u u') : MemLp u' q (volume.restrict (Ioo a b)) := h.2.1
+
 theorem IsW1pqOn.hasWeakLineDerivOn {j : V₁ →L[ℝ] V₂} {a b : ℝ} {p q : ℝ≥0∞} {u : ℝ → V₁}
     {u' : ℝ → V₂} (h : IsW1pqOn j a b p q u u') :
     TauCeti.HasWeakLineDerivOn volume ⟨Ioo a b, isOpen_Ioo⟩ (fun t ↦ j (u t)) u' 1 := h.2.2
+
 theorem IsW1pqOn.completeSpace_codomain {j : V₁ →L[ℝ] V₂} {a b : ℝ} {p q : ℝ≥0∞}
     {u : ℝ → V₁} {u' : ℝ → V₂} (h : IsW1pqOn j a b p q u u') : CompleteSpace V₂ :=
   h.hasWeakLineDerivOn.completeSpace
+
 theorem IsW1pqOn.integrableOn_deriv {j : V₁ →L[ℝ] V₂} {a b : ℝ} {p q : ℝ≥0∞} {u : ℝ → V₁}
     {u' : ℝ → V₂} (h : IsW1pqOn j a b p q u u') (hq : 1 ≤ q) : IntegrableOn u' (Ioo a b) :=
   let _ := isFiniteMeasure_Ioo a b; h.memLp_deriv.integrable hq
+
 theorem isW1pqOn_zero [CompleteSpace V₂] (j : V₁ →L[ℝ] V₂) (a b : ℝ) (p q : ℝ≥0∞) :
     IsW1pqOn j a b p q 0 0 := by
   refine ⟨MemLp.zero, MemLp.zero, ?_⟩
   rw [show (fun t : ℝ ↦ j ((0 : ℝ → V₁) t)) = 0 by ext; simp]
   exact hasWeakLineDerivOn_zero
+
 theorem isW1pqOn_const [CompleteSpace V₂] (j : V₁ →L[ℝ] V₂) (a b : ℝ) (p q : ℝ≥0∞) (c : V₁) :
     IsW1pqOn j a b p q (fun _ ↦ c) 0 :=
   let _ := isFiniteMeasure_Ioo a b; ⟨memLp_const c, MemLp.zero, hasWeakLineDerivOn_const (j c)⟩
+
 theorem IsW1pqOn.neg {j : V₁ →L[ℝ] V₂} {a b : ℝ} {p q : ℝ≥0∞} {u : ℝ → V₁} {u' : ℝ → V₂}
     (h : IsW1pqOn j a b p q u u') : IsW1pqOn j a b p q (-u) (-u') :=
   ⟨h.memLp.neg, h.memLp_deriv.neg,
     (show (fun t ↦ j ((-u) t)) = -(fun t ↦ j (u t)) by ext; simp) ▸ h.hasWeakLineDerivOn.neg⟩
+
 theorem IsW1pqOn.add {j : V₁ →L[ℝ] V₂} {a b : ℝ} {p q : ℝ≥0∞} {u₁ u₂ : ℝ → V₁}
     {u₁' u₂' : ℝ → V₂} (h₁ : IsW1pqOn j a b p q u₁ u₁') (h₂ : IsW1pqOn j a b p q u₂ u₂') :
     IsW1pqOn j a b p q (u₁ + u₂) (u₁' + u₂') :=
   ⟨h₁.memLp.add h₂.memLp, h₁.memLp_deriv.add h₂.memLp_deriv,
     (show (fun t ↦ j ((u₁ + u₂) t)) = (fun t ↦ j (u₁ t)) + (fun t ↦ j (u₂ t)) by ext; simp) ▸
       h₁.hasWeakLineDerivOn.add h₂.hasWeakLineDerivOn⟩
+
 theorem IsW1pqOn.sub {j : V₁ →L[ℝ] V₂} {a b : ℝ} {p q : ℝ≥0∞} {u₁ u₂ : ℝ → V₁}
     {u₁' u₂' : ℝ → V₂} (h₁ : IsW1pqOn j a b p q u₁ u₁') (h₂ : IsW1pqOn j a b p q u₂ u₂') :
     IsW1pqOn j a b p q (u₁ - u₂) (u₁' - u₂') :=
   ⟨h₁.memLp.sub h₂.memLp, h₁.memLp_deriv.sub h₂.memLp_deriv,
     (show (fun t ↦ j ((u₁ - u₂) t)) = (fun t ↦ j (u₁ t)) - (fun t ↦ j (u₂ t)) by ext; simp) ▸
       h₁.hasWeakLineDerivOn.sub h₂.hasWeakLineDerivOn⟩
+
 theorem IsW1pqOn.smul {j : V₁ →L[ℝ] V₂} {a b : ℝ} {p q : ℝ≥0∞} {u : ℝ → V₁} {u' : ℝ → V₂}
     (h : IsW1pqOn j a b p q u u') (c : ℝ) : IsW1pqOn j a b p q (c • u) (c • u') :=
   ⟨h.memLp.const_smul c, h.memLp_deriv.const_smul c,
     (show (fun t ↦ j ((c • u) t)) = c • (fun t ↦ j (u t)) by ext; simp) ▸
       h.hasWeakLineDerivOn.const_smul c⟩
+
 theorem IsW1pqOn.congr_ae {j : V₁ →L[ℝ] V₂} {a b : ℝ} {p q : ℝ≥0∞} {u v : ℝ → V₁}
     {u' v' : ℝ → V₂} (h : IsW1pqOn j a b p q u u')
     (huv : u =ᵐ[volume.restrict (Ioo a b)] v) (huv' : u' =ᵐ[volume.restrict (Ioo a b)] v') :
     IsW1pqOn j a b p q v v' :=
   ⟨h.memLp.ae_eq huv, h.memLp_deriv.ae_eq huv',
     (h.hasWeakLineDerivOn.congr_ae (huv.fun_comp j)).congr_ae_deriv huv'⟩
+
 theorem IsW1pqOn.mono_interval {j : V₁ →L[ℝ] V₂} {a b a' b' : ℝ} {p q : ℝ≥0∞} {u : ℝ → V₁}
     {u' : ℝ → V₂} (h : IsW1pqOn j a b p q u u') (hsub : Ioo a' b' ⊆ Ioo a b) :
     IsW1pqOn j a' b' p q u u' :=
   ⟨h.memLp.mono_measure (Measure.restrict_mono hsub le_rfl),
     h.memLp_deriv.mono_measure (Measure.restrict_mono hsub le_rfl), h.hasWeakLineDerivOn.mono hsub⟩
+
 theorem IsW1pqOn.mono_exponent {j : V₁ →L[ℝ] V₂} {a b : ℝ} {p p' q q' : ℝ≥0∞}
     {u : ℝ → V₁} {u' : ℝ → V₂} (h : IsW1pqOn j a b p q u u') (hp : p' ≤ p) (hq : q' ≤ q) :
     IsW1pqOn j a b p' q' u u' :=
   let _ := isFiniteMeasure_Ioo a b
   ⟨h.memLp.mono_exponent hp, h.memLp_deriv.mono_exponent hq, h.hasWeakLineDerivOn⟩
+
 theorem IsW1pqOn.clm_comp {V₃ : Type*} [NormedAddCommGroup V₃] [NormedSpace ℝ V₃]
     [CompleteSpace V₃] {j : V₁ →L[ℝ] V₂} {a b : ℝ} {p q : ℝ≥0∞} {u : ℝ → V₁} {u' : ℝ → V₂}
     (h : IsW1pqOn j a b p q u u') (L : V₂ →L[ℝ] V₃) :

@@ -114,53 +114,68 @@ theorem card_rowAdd (α β : YoungDiagram) : (α.rowAdd β).card = α.card + β.
 /-- Row-wise addition of Young diagrams is commutative. -/
 theorem rowAdd_comm (α β : YoungDiagram) : α.rowAdd β = β.rowAdd α :=
   rowLen_injective <| funext fun i ↦ by rw [rowLen_rowAdd, rowLen_rowAdd, add_comm]
+
 /-- Row-wise addition of Young diagrams is associative. -/
 theorem rowAdd_assoc (α β γ : YoungDiagram) : (α.rowAdd β).rowAdd γ = α.rowAdd (β.rowAdd γ) :=
   rowLen_injective <| funext fun i ↦ by simp only [rowLen_rowAdd, add_assoc]
+
 /-- The empty diagram is a left identity for `rowAdd`. -/
 @[simp, grind =] theorem bot_rowAdd (α : YoungDiagram) : (⊥ : YoungDiagram).rowAdd α = α :=
   rowLen_injective <| funext fun i ↦ by simp
+
 /-- The empty diagram is a right identity for `rowAdd`. -/
 @[simp, grind =] theorem rowAdd_bot (α : YoungDiagram) : α.rowAdd ⊥ = α :=
   rowLen_injective <| funext fun i ↦ by simp
+
 /-- **Row-multiset union** of two Young diagrams: transpose of the row-wise sum of transposes. -/
 def unionDiag (α β : YoungDiagram) : YoungDiagram :=
   (α.transpose.rowAdd β.transpose).transpose
+
 /-- Unfolding identity for `YoungDiagram.unionDiag`. -/
 theorem unionDiag_def (α β : YoungDiagram) :
     α.unionDiag β = (α.transpose.rowAdd β.transpose).transpose := (rfl)
+
 /-- The `j`-th column length of `α.unionDiag β` is `α.colLen j + β.colLen j`. -/
 @[simp, grind =] theorem colLen_unionDiag (α β : YoungDiagram) (j : ℕ) :
     (α.unionDiag β).colLen j = α.colLen j + β.colLen j := by
   rw [unionDiag_def, colLen_transpose, rowLen_rowAdd, rowLen_transpose, rowLen_transpose]
+
 /-- Transpose duality: `(α.rowAdd β).transpose = α.transpose.unionDiag β.transpose`. -/
 @[simp, grind =] theorem transpose_rowAdd (α β : YoungDiagram) :
     (α.rowAdd β).transpose = α.transpose.unionDiag β.transpose := by
   rw [unionDiag_def, transpose_transpose, transpose_transpose]
+
 /-- Transpose duality: `(α.unionDiag β).transpose = α.transpose.rowAdd β.transpose`. -/
 @[simp, grind =] theorem transpose_unionDiag (α β : YoungDiagram) :
     (α.unionDiag β).transpose = α.transpose.rowAdd β.transpose := by
   rw [unionDiag_def, transpose_transpose]
+
 /-- Multiset union adds cardinalities: `(α.unionDiag β).card = α.card + β.card`. -/
 @[simp, grind =] theorem card_unionDiag (α β : YoungDiagram) :
     (α.unionDiag β).card = α.card + β.card := by
   rw [unionDiag_def, card_transpose, card_rowAdd, card_transpose, card_transpose]
+
 /-- Multiset union of Young diagrams is commutative. -/
 theorem unionDiag_comm (α β : YoungDiagram) : α.unionDiag β = β.unionDiag α := by
   rw [unionDiag_def, unionDiag_def, rowAdd_comm]
+
 /-- Multiset union of Young diagrams is associative. -/
 theorem unionDiag_assoc (α β γ : YoungDiagram) :
     (α.unionDiag β).unionDiag γ = α.unionDiag (β.unionDiag γ) := by
   rw [unionDiag_def, unionDiag_def, unionDiag_def, unionDiag_def, transpose_transpose,
     transpose_transpose, rowAdd_assoc]
+
 private theorem transpose_bot_eq_bot : (⊥ : YoungDiagram).transpose = ⊥ :=
   rowLen_injective <| funext fun i ↦ by rw [rowLen_transpose, colLen_bot, rowLen_bot]
+
 /-- The empty diagram is a left identity for `unionDiag`. -/
 @[simp, grind =] theorem bot_unionDiag (α : YoungDiagram) : (⊥ : YoungDiagram).unionDiag α = α := by
   rw [unionDiag_def, transpose_bot_eq_bot, bot_rowAdd, transpose_transpose]
+
 /-- The empty diagram is a right identity for `unionDiag`. -/
 @[simp, grind =] theorem unionDiag_bot (α : YoungDiagram) : α.unionDiag ⊥ = α := by
   rw [unionDiag_def, transpose_bot_eq_bot, rowAdd_bot, transpose_transpose]
+
 /-- The multiset of row lengths of `α.unionDiag β` is the sum of the multisets of row lengths of
 `α` and `β`. -/
 @[simp, grind =] theorem coe_rowLens_unionDiag (α β : YoungDiagram) :
@@ -198,6 +213,7 @@ of `n + m` whose `i`-th largest part is `lam_i + α_i`. -/
 def rowAdd {n m : ℕ} (lam : n.Partition) (α : m.Partition) : (n + m).Partition :=
   ((YoungDiagram.ofPartition lam).rowAdd (YoungDiagram.ofPartition α)).toPartition <| by
     rw [YoungDiagram.card_rowAdd, YoungDiagram.card_ofPartition, YoungDiagram.card_ofPartition]
+
 /-- Unfolding identity for `Nat.Partition.rowAdd`. -/
 theorem rowAdd_def {n m : ℕ} (lam : n.Partition) (α : m.Partition) :
     lam.rowAdd α =
@@ -210,27 +226,32 @@ theorem rowAdd_def {n m : ℕ} (lam : n.Partition) (α : m.Partition) :
     YoungDiagram.ofPartition (lam.rowAdd α) =
       (YoungDiagram.ofPartition lam).rowAdd (YoungDiagram.ofPartition α) :=
   YoungDiagram.ofPartition_toPartition _
+
 /-- The number of parts of `lam.rowAdd α` is `max lam.parts.card α.parts.card`. -/
 @[simp, grind =] theorem card_parts_rowAdd {n m : ℕ} (lam : n.Partition) (α : m.Partition) :
     (lam.rowAdd α).parts.card = max lam.parts.card α.parts.card := by
   rw [← YoungDiagram.colLen_zero_ofPartition, ofPartition_rowAdd,
     YoungDiagram.colLen_zero_rowAdd, YoungDiagram.colLen_zero_ofPartition,
     YoungDiagram.colLen_zero_ofPartition]
+
 /-- **Multiset union** of partitions `lam : n.Partition` and `α : m.Partition`: the partition of
 `n + m` whose multiset of parts is `lam.parts + α.parts`. -/
 def unionPart {n m : ℕ} (lam : n.Partition) (α : m.Partition) : (n + m).Partition where
   parts := lam.parts + α.parts
   parts_pos hi := (Multiset.mem_add.mp hi).elim (fun h ↦ lam.parts_pos h) (fun h ↦ α.parts_pos h)
   parts_sum := by rw [Multiset.sum_add, lam.parts_sum, α.parts_sum]
+
 /-- Unfolding identity for `Nat.Partition.unionPart`. -/
 theorem unionPart_def {n m : ℕ} (lam : n.Partition) (α : m.Partition) :
     lam.unionPart α =
       ⟨lam.parts + α.parts,
         fun hi ↦ (Multiset.mem_add.mp hi).elim (fun h ↦ lam.parts_pos h) (fun h ↦ α.parts_pos h),
         by rw [Multiset.sum_add, lam.parts_sum, α.parts_sum]⟩ := (rfl)
+
 /-- Parts of `lam.unionPart α`: `(lam.unionPart α).parts = lam.parts + α.parts`. -/
 @[simp, grind =] theorem unionPart_parts {n m : ℕ} (lam : n.Partition) (α : m.Partition) :
     (lam.unionPart α).parts = lam.parts + α.parts := (rfl)
+
 /-- `YoungDiagram.ofPartition` carries `Nat.Partition.unionPart` to `YoungDiagram.unionDiag`. -/
 @[simp, grind =] theorem ofPartition_unionPart {n m : ℕ} (lam : n.Partition) (α : m.Partition) :
     YoungDiagram.ofPartition (lam.unionPart α) =
@@ -246,6 +267,7 @@ theorem unionPart_def {n m : ℕ} (lam : n.Partition) (α : m.Partition) :
     ← YoungDiagram.toPartition_parts (YoungDiagram.ofPartition α)
       (YoungDiagram.card_ofPartition _),
     YoungDiagram.toPartition_ofPartition, YoungDiagram.toPartition_ofPartition]
+
 /-- Conjugate duality: `(lam.rowAdd α).conjugate = lam.conjugate.unionPart α.conjugate`. -/
 @[simp, grind =] theorem conjugate_rowAdd {n m : ℕ} (lam : n.Partition) (α : m.Partition) :
     (lam.rowAdd α).conjugate = lam.conjugate.unionPart α.conjugate := by
@@ -253,6 +275,7 @@ theorem unionPart_def {n m : ℕ} (lam : n.Partition) (α : m.Partition) :
   rw [YoungDiagram.ofPartition_conjugate, ofPartition_rowAdd, ofPartition_unionPart,
     YoungDiagram.ofPartition_conjugate, YoungDiagram.ofPartition_conjugate,
     YoungDiagram.transpose_rowAdd]
+
 /-- Conjugate duality: `(lam.unionPart α).conjugate = lam.conjugate.rowAdd α.conjugate`. -/
 @[simp, grind =] theorem conjugate_unionPart {n m : ℕ} (lam : n.Partition) (α : m.Partition) :
     (lam.unionPart α).conjugate = lam.conjugate.rowAdd α.conjugate := by
@@ -411,8 +434,10 @@ private noncomputable def extTripleRep {p q r : ℕ} {M W₁ W₂ W₃ : Type*}
     (Representation.tprod (ρ₁.comp (MonoidHom.fst _ _))
       (Representation.tprod (ρ₂.comp ((MonoidHom.fst _ _).comp (MonoidHom.snd _ _)))
         (ρ₃.comp ((MonoidHom.snd _ _).comp (MonoidHom.snd _ _)))))
+
 private theorem diagGL_one_eq_one {n : ℕ} : diagGL (1 : Fin n → ℂˣ) = 1 :=
   Units.ext <| Matrix.ext fun i j ↦ by simp [Matrix.one_apply]
+
 private theorem tensorMap_injective {A B C D : Type*}
     [AddCommGroup A] [Module ℂ A] [AddCommGroup B] [Module ℂ B]
     [AddCommGroup C] [Module ℂ C] [AddCommGroup D] [Module ℂ D]
@@ -1272,6 +1297,7 @@ private theorem finrank_hw3Space_symPowerTripleRep {p q r d : ℕ}
   rw [Finset.sum_congr rfl fun t _ ↦
     haux t (finrank_invariants_triple_spechtIdealℂRep t.1 t.2.1 t.2.2),
     Finset.sum_ite_eq', ite_eq_left (Finset.mem_univ _)]
+
 private theorem weightOfShape_rowAdd (p : ℕ) (D₁ D₂ : YoungDiagram) :
     (weightOfShape p (D₁.rowAdd D₂)).1 = (weightOfShape p D₁).1 + (weightOfShape p D₂).1 :=
   funext fun i ↦ by simp [weightOfShape_apply, YoungDiagram.rowLen_rowAdd]

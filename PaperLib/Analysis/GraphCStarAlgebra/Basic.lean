@@ -235,6 +235,7 @@ variable {E : DirectedGraph.{u}}
 def vertex (v : E.Vertex) : E.Path := ⟨v, v, .vertex v⟩
 
 @[simp, grind =] lemma range_vertex (v : E.Vertex) : (vertex v).range = v := rfl
+
 @[simp, grind =] lemma source_vertex (v : E.Vertex) : (vertex v).source = v := rfl
 
 /-- Prepending an edge `e` to a finite path `μ` when `E.source e = μ.range`. -/
@@ -252,6 +253,7 @@ def single (e : E.Edge) : E.Path :=
   cons e (vertex (E.source e)) (range_vertex (E.source e)).symm
 
 @[simp, grind =] lemma range_single (e : E.Edge) : (single e).range = E.range e := rfl
+
 @[simp, grind =] lemma source_single (e : E.Edge) : (single e).source = E.source e := rfl
 
 /-- Length `|μ| ∈ ℕ` of a finite path `μ`. -/

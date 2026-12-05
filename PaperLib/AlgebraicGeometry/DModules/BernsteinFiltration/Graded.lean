@@ -53,6 +53,7 @@ private lemma sumFinsuppEquivProdFinsupp_symm_eq_add_mapDomain {σ : Type*} (α 
   · rw [Finsupp.sumFinsuppEquivProdFinsupp_symm_inr, Finsupp.add_apply,
       Finsupp.mapDomain_of_notMem_range _ _ (by rintro ⟨x, ⟨⟩⟩),
       Finsupp.mapDomain_apply_of_injective Sum.inr_injective β j, zero_add]
+
 private lemma sumFinsupp_symm_monomial_split {k σ : Type*} [CommSemiring k]
     (α β : σ →₀ ℕ) (r : k) :
     MvPolynomial.monomial (Finsupp.sumFinsuppEquivProdFinsupp.symm (α, β)) r =
@@ -61,6 +62,7 @@ private lemma sumFinsupp_symm_monomial_split {k σ : Type*} [CommSemiring k]
   rw [MvPolynomial.rename_monomial, MvPolynomial.rename_monomial,
     MvPolynomial.monomial_mul_monomial, mul_one, MvPolynomial.smul_monomial, smul_eq_mul,
     mul_one, sumFinsuppEquivProdFinsupp_symm_eq_add_mapDomain]
+
 private lemma symbol_congr_bernstein {k σ : Type*} [CommRing k] {m₁ m₂ : ℕ} (hm : m₁ = m₂)
     (u : bernsteinFiltration k σ m₁) (v : bernsteinFiltration k σ m₂) (huv : u.1 = v.1) :
     Algebra.Filtration.symbol (bernsteinFiltration k σ) m₁ u =
@@ -90,6 +92,7 @@ theorem associatedGradedBernsteinAlgHom_def :
         ⟨X k i, X_mem_bernsteinFiltration_one i⟩)
       (fun i : σ ↦ Algebra.Filtration.symbol (bernsteinFiltration k σ) 1
         ⟨D k i, D_mem_bernsteinFiltration_one i⟩)) := by rfl
+
 /-- Evaluation of `associatedGradedBernsteinAlgHom k σ` on the coordinate indeterminate
 `MvPolynomial.X (Sum.inl i)`. -/
 @[simp, grind =]
@@ -105,6 +108,7 @@ theorem associatedGradedBernsteinAlgHom_X_inr (i : σ) :
     associatedGradedBernsteinAlgHom k σ (MvPolynomial.X (Sum.inr i)) =
       Algebra.Filtration.symbol (bernsteinFiltration k σ) 1
         ⟨D k i, D_mem_bernsteinFiltration_one i⟩ := by simp [associatedGradedBernsteinAlgHom]
+
 private lemma symbol_monomial_gen (M : (σ →₀ ℕ) → WeylAlgebra k σ) (g : σ → WeylAlgebra k σ)
     (inj : σ → σ ⊕ σ) (h0 : M 0 = 1) (hadd : ∀ α β, M (α + β) = M α * M β)
     (hsingle : ∀ i d, M (Finsupp.single i d) = g i ^ d)
@@ -144,6 +148,7 @@ private lemma symbol_monomial_gen (M : (σ →₀ ℕ) → WeylAlgebra k σ) (g 
       rw [Finsupp.sum_add_index' (fun _ ↦ rfl) (fun _ _ _ ↦ rfl),
         Finsupp.sum_single_index (a := i) (b := d) rfl]
     exact symbol_congr_bernstein hsum _ _ ((hadd _ _).trans (congrArg (· * M α) (hsingle i d)))
+
 private lemma associatedGradedBernsteinAlgHom_monomial_symm (α β : σ →₀ ℕ) (r : k) :
     associatedGradedBernsteinAlgHom k σ
       (MvPolynomial.monomial (Finsupp.sumFinsuppEquivProdFinsupp.symm (α, β)) r) =
@@ -181,6 +186,7 @@ theorem mvPolySumLinearEquiv_def :
     mvPolySumLinearEquiv K σ =
       ((MvPolynomial.renameEquiv K (Equiv.sumComm σ σ)).toLinearEquiv.trans
         (MvPolynomial.sumAlgEquiv K σ σ).toLinearEquiv).trans (pbwLinearEquiv K σ) := by rfl
+
 private lemma mvPolySumLinearEquiv_monomial_symm (α β : σ →₀ ℕ) (r : K) :
     mvPolySumLinearEquiv K σ
       (MvPolynomial.monomial (Finsupp.sumFinsuppEquivProdFinsupp.symm (α, β)) r) =
@@ -213,6 +219,7 @@ noncomputable def pbwBasis :
     Module.Basis ((σ →₀ ℕ) × (σ →₀ ℕ)) K (WeylAlgebra K σ) :=
   ((MvPolynomial.basisMonomials (σ ⊕ σ) K).reindex Finsupp.sumFinsuppEquivProdFinsupp).map
     (mvPolySumLinearEquiv K σ)
+
 /-- Evaluation of the global PBW basis `pbwBasis K σ` on a multi-index pair `p`. -/
 @[simp, grind =]
 theorem pbwBasis_apply (p : (σ →₀ ℕ) × (σ →₀ ℕ)) :
@@ -330,6 +337,7 @@ private lemma principalSymbol_congr_deg {m₁ m₂ : ℕ} (hm : m₁ = m₂)
       (Algebra.Filtration.principalSymbol (bernsteinFiltration K σ) m₁ u)) m₂ =
       Algebra.Filtration.principalSymbol (bernsteinFiltration K σ) m₂ v := by
   subst hm; rw [DirectSum.of_eq_same]; exact congrArg _ (Subtype.ext huv)
+
 private lemma degree_sumFinsupp_symm {σ : Type*} (α β : σ →₀ ℕ) :
     (Finsupp.sumFinsuppEquivProdFinsupp.symm (α, β)).degree =
       (α.sum fun _ d ↦ d) + (β.sum fun _ d ↦ d) := by
@@ -383,6 +391,7 @@ private lemma exists_homogeneous_preimage_symbol (m : ℕ) (w : WeylAlgebra K σ
         rw [Algebra.Filtration.prev_succ]
         exact XMonomial_mul_DMonomial_mem_bernsteinFiltration (by omega)
   exact hgen w hw hw
+
 private lemma associatedGradedBernsteinAlgHom_injective :
     Function.Injective (associatedGradedBernsteinAlgHom K σ) := by
   classical
@@ -505,6 +514,7 @@ noncomputable def associatedGradedBernsteinEquiv :
 theorem associatedGradedBernsteinEquiv_def :
     associatedGradedBernsteinEquiv K σ = AlgEquiv.ofBijective (associatedGradedBernsteinAlgHom K σ)
       (associatedGradedBernsteinAlgHom_bijective K σ) := by rfl
+
 /-- Evaluation of `associatedGradedBernsteinEquiv K σ` on the coordinate indeterminate
 `MvPolynomial.X (Sum.inl i)`. -/
 @[simp, grind =]

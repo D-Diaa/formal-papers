@@ -53,10 +53,13 @@ theorem conjAction_def (τ : G →* G) (ρ : Representation L G V) :
 
 @[simp] theorem conjAction_apply (τ : G →* G) (ρ : Representation L G V) (g : G) :
     conjAction τ ρ g = ρ (τ g) := rfl
+
 @[simp] theorem conjAction_apply_apply (τ : G →* G) (ρ : Representation L G V) (g : G) (v : V) :
     conjAction τ ρ g v = ρ (τ g) v := rfl
+
 @[simp] theorem conjAction_id (ρ : Representation L G V) :
     conjAction (MonoidHom.id G) ρ = ρ := rfl
+
 theorem conjAction_comp (τ₁ τ₂ : G →* G) (ρ : Representation L G V) :
     conjAction τ₁ (conjAction τ₂ ρ) = conjAction (τ₂.comp τ₁) ρ := rfl
 
@@ -385,8 +388,10 @@ theorem PolarizedBilinForm.toPolarizedEquiv_toLinearEquiv (P : PolarizedBilinFor
 
 @[simp] theorem ofPolarizedEquiv_form_apply (e : (conjAction τ ρ).Equiv (charScaledDual μ ρ))
     (v w : V) : (ofPolarizedEquiv e).form v w = e w v := rfl
+
 @[simp] theorem ofPolarizedEquiv_toPolarizedEquiv (P : PolarizedBilinForm τ μ ρ) :
     ofPolarizedEquiv P.toPolarizedEquiv = P := PolarizedBilinForm.ext (fun _ _ ↦ rfl)
+
 @[simp] theorem toPolarizedEquiv_ofPolarizedEquiv
     (e : (conjAction τ ρ).Equiv (charScaledDual μ ρ)) :
     (ofPolarizedEquiv e).toPolarizedEquiv = e := by
@@ -404,6 +409,7 @@ and `(conjAction τ ρ).Equiv (charScaledDual μ ρ)`. -/
 
 @[simp] theorem polarizedBilinFormEquiv_apply (P : PolarizedBilinForm τ μ ρ) :
     polarizedBilinFormEquiv P = P.toPolarizedEquiv := rfl
+
 @[simp] theorem polarizedBilinFormEquiv_symm_apply
     (e : (conjAction τ ρ).Equiv (charScaledDual μ ρ)) :
     polarizedBilinFormEquiv.symm e = ofPolarizedEquiv e := rfl
@@ -477,22 +483,29 @@ variable {L V : Type*} [Field L] [AddCommGroup V] [Module L V]
 
 /-- The `+1`-eigenspace `ker (C - id)` of `C : V →ₗ[L] V`. -/
 @[expose] def plusEigenspace (C : V →ₗ[L] V) : Submodule L V := LinearMap.ker (C - LinearMap.id)
+
 /-- The `-1`-eigenspace `ker (C + id)` of `C : V →ₗ[L] V`. -/
 @[expose] def minusEigenspace (C : V →ₗ[L] V) : Submodule L V := LinearMap.ker (C + LinearMap.id)
+
 /-- Spectral projection `(2 : L)⁻¹ • (id + C)` onto `plusEigenspace C`. -/
 @[expose] def projPlus (C : V →ₗ[L] V) : V →ₗ[L] V := (2 : L)⁻¹ • (LinearMap.id + C)
+
 /-- Spectral projection `(2 : L)⁻¹ • (id - C)` onto `minusEigenspace C`. -/
 @[expose] def projMinus (C : V →ₗ[L] V) : V →ₗ[L] V := (2 : L)⁻¹ • (LinearMap.id - C)
 
 @[simp] theorem mem_plusEigenspace_iff {C : V →ₗ[L] V} {v : V} :
     v ∈ plusEigenspace C ↔ C v = v := by
   rw [plusEigenspace, LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.id_apply, sub_eq_zero]
+
 @[simp] theorem mem_minusEigenspace_iff {C : V →ₗ[L] V} {v : V} :
     v ∈ minusEigenspace C ↔ C v = -v := by
   rw [minusEigenspace, LinearMap.mem_ker, LinearMap.add_apply, LinearMap.id_apply,
     add_eq_zero_iff_eq_neg]
+
 theorem projPlus_apply (C : V →ₗ[L] V) (v : V) : projPlus C v = (2 : L)⁻¹ • (v + C v) := rfl
+
 theorem projMinus_apply (C : V →ₗ[L] V) (v : V) : projMinus C v = (2 : L)⁻¹ • (v - C v) := rfl
+
 private lemma involution_apply {C : V →ₗ[L] V} (hC : C ∘ₗ C = LinearMap.id) (v : V) :
     C (C v) = v :=
   LinearMap.congr_fun hC v
@@ -504,8 +517,10 @@ theorem projPlus_add_projMinus_apply (h2 : (2 : L) ≠ 0) (C : V →ₗ[L] V) (v
     rw [two_smul]
     abel
   rw [hsum, smul_smul, inv_mul_cancel₀ h2, one_smul]
+
 theorem projPlus_add_projMinus (h2 : (2 : L) ≠ 0) (C : V →ₗ[L] V) :
     projPlus C + projMinus C = LinearMap.id := LinearMap.ext (projPlus_add_projMinus_apply h2 C)
+
 theorem projPlus_sub_projMinus_apply (h2 : (2 : L) ≠ 0) (C : V →ₗ[L] V) (v : V) :
     projPlus C v - projMinus C v = C v := by
   rw [projPlus_apply, projMinus_apply, ← smul_sub]
@@ -517,33 +532,42 @@ theorem projPlus_sub_projMinus_apply (h2 : (2 : L) ≠ 0) (C : V →ₗ[L] V) (v
 theorem projPlus_mem_plusEigenspace {C : V →ₗ[L] V} (hC : C ∘ₗ C = LinearMap.id) (v : V) :
     projPlus C v ∈ plusEigenspace C := by
   rw [mem_plusEigenspace_iff, projPlus_apply, map_smul, map_add, involution_apply hC v, add_comm]
+
 theorem projMinus_mem_minusEigenspace {C : V →ₗ[L] V} (hC : C ∘ₗ C = LinearMap.id) (v : V) :
     projMinus C v ∈ minusEigenspace C := by
   rw [mem_minusEigenspace_iff, projMinus_apply, map_smul, map_sub, involution_apply hC v,
     ← smul_neg, neg_sub]
+
 theorem projPlus_eq_self_of_mem (h2 : (2 : L) ≠ 0) {C : V →ₗ[L] V} {v : V}
     (hv : v ∈ plusEigenspace C) : projPlus C v = v := by
   rw [projPlus_apply, mem_plusEigenspace_iff.mp hv, ← two_smul L v, smul_smul,
     inv_mul_cancel₀ h2, one_smul]
+
 theorem projPlus_eq_zero_of_mem_minus {C : V →ₗ[L] V} {v : V} (hv : v ∈ minusEigenspace C) :
     projPlus C v = 0 := by
   rw [projPlus_apply, mem_minusEigenspace_iff.mp hv, add_neg_cancel, smul_zero]
+
 theorem projMinus_eq_self_of_mem (h2 : (2 : L) ≠ 0) {C : V →ₗ[L] V} {v : V}
     (hv : v ∈ minusEigenspace C) : projMinus C v = v := by
   rw [projMinus_apply, mem_minusEigenspace_iff.mp hv, sub_neg_eq_add, ← two_smul L v, smul_smul,
     inv_mul_cancel₀ h2, one_smul]
+
 theorem projMinus_eq_zero_of_mem_plus {C : V →ₗ[L] V} {v : V} (hv : v ∈ plusEigenspace C) :
     projMinus C v = 0 := by
   rw [projMinus_apply, mem_plusEigenspace_iff.mp hv, sub_self, smul_zero]
+
 theorem projPlus_comp_self (h2 : (2 : L) ≠ 0) {C : V →ₗ[L] V} (hC : C ∘ₗ C = LinearMap.id) :
     projPlus C ∘ₗ projPlus C = projPlus C :=
   LinearMap.ext (fun v ↦ projPlus_eq_self_of_mem h2 (projPlus_mem_plusEigenspace hC v))
+
 theorem projMinus_comp_self (h2 : (2 : L) ≠ 0) {C : V →ₗ[L] V} (hC : C ∘ₗ C = LinearMap.id) :
     projMinus C ∘ₗ projMinus C = projMinus C :=
   LinearMap.ext (fun v ↦ projMinus_eq_self_of_mem h2 (projMinus_mem_minusEigenspace hC v))
+
 theorem projPlus_comp_projMinus {C : V →ₗ[L] V} (hC : C ∘ₗ C = LinearMap.id) :
     projPlus C ∘ₗ projMinus C = 0 :=
   LinearMap.ext (fun v ↦ projPlus_eq_zero_of_mem_minus (projMinus_mem_minusEigenspace hC v))
+
 theorem projMinus_comp_projPlus {C : V →ₗ[L] V} (hC : C ∘ₗ C = LinearMap.id) :
     projMinus C ∘ₗ projPlus C = 0 :=
   LinearMap.ext (fun v ↦ projMinus_eq_zero_of_mem_plus (projPlus_mem_plusEigenspace hC v))
@@ -980,10 +1004,13 @@ theorem trace_complexConjQ2 :
 
 /-- Integer quarter-turn cosine table on `ZMod 4` (`1, 0, -1, 0`). -/
 @[expose] def cosInt4 : ZMod 4 → ℤ | 0 => 1 | 1 => 0 | 2 => -1 | 3 => 0
+
 /-- Integer quarter-turn sine table on `ZMod 4` (`0, 1, 0, -1`). -/
 @[expose] def sinInt4 : ZMod 4 → ℤ | 0 => 0 | 1 => 1 | 2 => 0 | 3 => -1
+
 /-- Rational quarter-turn cosine table on `ZMod 4`. -/
 @[expose] def cosZMod4 (i : ZMod 4) : ℚ := (cosInt4 i : ℚ)
+
 /-- Rational quarter-turn sine table on `ZMod 4`. -/
 @[expose] def sinZMod4 (i : ZMod 4) : ℚ := (sinInt4 i : ℚ)
 
@@ -991,27 +1018,34 @@ private lemma cosInt4_add (i j : ZMod 4) :
     cosInt4 (i + j) = cosInt4 i * cosInt4 j - sinInt4 i * sinInt4 j := by
   revert i j
   decide
+
 private lemma sinInt4_add (i j : ZMod 4) :
     sinInt4 (i + j) = sinInt4 i * cosInt4 j + cosInt4 i * sinInt4 j := by
   revert i j
   decide
+
 private lemma cosInt4_neg (i : ZMod 4) : cosInt4 (-i) = cosInt4 i := by
   revert i
   decide
+
 private lemma sinInt4_neg (i : ZMod 4) : sinInt4 (-i) = -sinInt4 i := by
   revert i
   decide
+
 private lemma cosZMod4_add (i j : ZMod 4) :
     cosZMod4 (i + j) = cosZMod4 i * cosZMod4 j - sinZMod4 i * sinZMod4 j := by
   unfold cosZMod4 sinZMod4
   exact_mod_cast cosInt4_add i j
+
 private lemma sinZMod4_add (i j : ZMod 4) :
     sinZMod4 (i + j) = sinZMod4 i * cosZMod4 j + cosZMod4 i * sinZMod4 j := by
   unfold cosZMod4 sinZMod4
   exact_mod_cast sinInt4_add i j
+
 private lemma cosZMod4_neg (i : ZMod 4) : cosZMod4 (-i) = cosZMod4 i := by
   unfold cosZMod4
   exact_mod_cast cosInt4_neg i
+
 private lemma sinZMod4_neg (i : ZMod 4) : sinZMod4 (-i) = -sinZMod4 i := by
   unfold sinZMod4
   exact_mod_cast sinInt4_neg i
@@ -1122,8 +1156,10 @@ theorem dihedralRep_noncomm :
 
 /-- Quadratic character `ℤˣ →* ℚˣ` (`1 ↦ 1`, `-1 ↦ -1`). -/
 @[expose] def quadCharZUnits : ℤˣ →* ℚˣ := Units.map (Int.castRingHom ℚ).toMonoidHom
+
 /-- Integer unit parity table `ZMod 4 → ℤˣ` (`0, 2 ↦ 1`, `1, 3 ↦ -1`). -/
 @[expose] def parityIntUnits4 : ZMod 4 → ℤˣ | 0 => 1 | 1 => -1 | 2 => 1 | 3 => -1
+
 /-- Rational unit parity table `ZMod 4 → ℚˣ` (`0, 2 ↦ 1`, `1, 3 ↦ -1`). -/
 @[expose] def parityUnitsZMod4 (i : ZMod 4) : ℚˣ := quadCharZUnits (parityIntUnits4 i)
 
@@ -1131,32 +1167,39 @@ private lemma parityIntUnits4_add (i j : ZMod 4) :
     parityIntUnits4 (i + j) = parityIntUnits4 i * parityIntUnits4 j := by
   revert i j
   decide
+
 private lemma parityIntUnits4_sub (i j : ZMod 4) :
     parityIntUnits4 (j - i) = parityIntUnits4 i * parityIntUnits4 j := by
   revert i j
   decide
+
 private lemma parityUnitsZMod4_add (i j : ZMod 4) :
     parityUnitsZMod4 (i + j) = parityUnitsZMod4 i * parityUnitsZMod4 j := by
   unfold parityUnitsZMod4
   rw [parityIntUnits4_add, map_mul]
+
 private lemma parityUnitsZMod4_sub (i j : ZMod 4) :
     parityUnitsZMod4 (j - i) = parityUnitsZMod4 i * parityUnitsZMod4 j := by
   unfold parityUnitsZMod4
   rw [parityIntUnits4_sub, map_mul]
+
 private lemma cos_sin_neg_parityInt (i : ZMod 4) :
     cosInt4 i * cosInt4 (-i) + sinInt4 i * sinInt4 (-i) = (parityIntUnits4 i : ℤ) := by
   revert i
   decide
+
 private lemma sin_cos_neg_zeroInt (i : ZMod 4) :
     cosInt4 i * sinInt4 (-i) - sinInt4 i * cosInt4 (-i) = 0 := by
   revert i
   decide
+
 private lemma cos_sin_neg_parity (i : ZMod 4) :
     cosZMod4 i * cosZMod4 (-i) + sinZMod4 i * sinZMod4 (-i) = (parityUnitsZMod4 i : ℚ) := by
   unfold cosZMod4 sinZMod4 parityUnitsZMod4
   have hval : (quadCharZUnits (parityIntUnits4 i) : ℚ) = ((parityIntUnits4 i : ℤ) : ℚ) := rfl
   rw [hval]
   exact_mod_cast cos_sin_neg_parityInt i
+
 private lemma sin_cos_neg_zero (i : ZMod 4) :
     cosZMod4 i * sinZMod4 (-i) - sinZMod4 i * cosZMod4 (-i) = 0 := by
   unfold cosZMod4 sinZMod4

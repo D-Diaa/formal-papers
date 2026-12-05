@@ -116,8 +116,10 @@ theorem summable_torusSplitBracket_mul_norm_sq {s : ℝ} (u : FracSobolev (ι₁
 /-- **Split Sobolev norm** using the $\ell^1$-max weight `torusSplitBracket`. -/
 def splitNorm (s : ℝ) (u : FracSobolev (ι₁ ⊕ ι₂) s) : ℝ :=
   Real.sqrt (∑' k : ι₁ ⊕ ι₂ → ℤ, torusSplitBracket k ^ (2 * s) * ‖mFourierCoeff u.val k‖ ^ 2)
+
 theorem splitNorm_def (s : ℝ) : (splitNorm (ι₁ := ι₁) (ι₂ := ι₂) s) = fun u ↦ Real.sqrt
     (∑' k : ι₁ ⊕ ι₂ → ℤ, torusSplitBracket k ^ (2 * s) * ‖mFourierCoeff u.val k‖ ^ 2) := by rfl
+
 @[simp, grind =] theorem splitNorm_apply (s : ℝ) (u : FracSobolev (ι₁ ⊕ ι₂) s) : splitNorm s u =
     Real.sqrt (∑' k : ι₁ ⊕ ι₂ → ℤ,
       torusSplitBracket k ^ (2 * s) * ‖mFourierCoeff u.val k‖ ^ 2) := by rfl
@@ -165,21 +167,27 @@ private theorem norm_toSplitSeqLM (s : ℝ) (u : FracSobolev (ι₁ ⊕ ι₂) s
 
 theorem splitNorm_nonneg (s : ℝ) (u : FracSobolev (ι₁ ⊕ ι₂) s) : 0 ≤ splitNorm s u :=
   Real.sqrt_nonneg _
+
 theorem splitNorm_zero (s : ℝ) : splitNorm s (0 : FracSobolev (ι₁ ⊕ ι₂) s) = 0 := by
   rw [← norm_toSplitSeqLM, map_zero, norm_zero]
+
 theorem splitNorm_smul (s : ℝ) (c : ℂ) (u : FracSobolev (ι₁ ⊕ ι₂) s) :
     splitNorm s (c • u) = ‖c‖ * splitNorm s u := by
   rw [← norm_toSplitSeqLM, map_smul, norm_smul, norm_toSplitSeqLM]
+
 theorem splitNorm_neg (s : ℝ) (u : FracSobolev (ι₁ ⊕ ι₂) s) :
     splitNorm s (-u) = splitNorm s u := by
   rw [← norm_toSplitSeqLM, map_neg, norm_neg, norm_toSplitSeqLM]
+
 theorem splitNorm_add_le (s : ℝ) (u v : FracSobolev (ι₁ ⊕ ι₂) s) :
     splitNorm s (u + v) ≤ splitNorm s u + splitNorm s v := by
   rw [← norm_toSplitSeqLM, map_add, ← norm_toSplitSeqLM, ← norm_toSplitSeqLM]
   exact norm_add_le _ _
+
 theorem splitNorm_sub_le (s : ℝ) (u v : FracSobolev (ι₁ ⊕ ι₂) s) :
     splitNorm s (u - v) ≤ splitNorm s u + splitNorm s v := by
   rw [sub_eq_add_neg]; exact (splitNorm_add_le s u (-v)).trans_eq (by rw [splitNorm_neg])
+
 theorem splitNorm_eq_zero_iff (s : ℝ) (u : FracSobolev (ι₁ ⊕ ι₂) s) :
     splitNorm s u = 0 ↔ u = 0 := by
   rw [← norm_toSplitSeqLM, norm_eq_zero, map_eq_zero_iff _ (toSplitSeqLM_injective s)]
@@ -248,18 +256,24 @@ private theorem splitTrunc_symbol_bound (s₁ s₂ : ℝ) (N : ℕ) (k : ι₁ �
 def splitTruncCLM (s₁ s₂ : ℝ) (N : ℕ) : FracSobolev (ι₁ ⊕ ι₂) s₁ →L[ℂ] FracSobolev (ι₁ ⊕ ι₂) s₂ :=
   fracMultiplierCLMOfBounded (fun k ↦ if torusSplitBracket k ≤ N then (1 : ℂ) else 0)
     ⟨1, fun k ↦ by split_ifs <;> norm_num⟩ (splitTrunc_symbol_bound s₁ s₂ N)
+
 /-- Exact frequency cutoff keeping modes with `torusSplitBracket k ≤ N`. -/
 def splitTrunc {s₁ s₂ : ℝ} (N : ℕ) (u : FracSobolev (ι₁ ⊕ ι₂) s₁) :
     FracSobolev (ι₁ ⊕ ι₂) s₂ := splitTruncCLM s₁ s₂ N u
+
 theorem splitTrunc_def {s₁ s₂ : ℝ} (N : ℕ) :
     (splitTrunc (ι₁ := ι₁) (ι₂ := ι₂) (s₁ := s₁) (s₂ := s₂) N) = splitTruncCLM s₁ s₂ N := by rfl
+
 theorem splitTrunc_apply {s₁ s₂ : ℝ} (N : ℕ) (u : FracSobolev (ι₁ ⊕ ι₂) s₁) :
     splitTrunc (s₂ := s₂) N u = splitTruncCLM s₁ s₂ N u := by rfl
+
 theorem splitTruncCLM_def (s₁ s₂ : ℝ) (N : ℕ) :
     (splitTruncCLM (ι₁ := ι₁) (ι₂ := ι₂) s₁ s₂ N :
       FracSobolev (ι₁ ⊕ ι₂) s₁ → FracSobolev (ι₁ ⊕ ι₂) s₂) = splitTrunc N := by rfl
+
 @[simp, grind =] theorem splitTruncCLM_apply (s₁ s₂ : ℝ) (N : ℕ)
     (u : FracSobolev (ι₁ ⊕ ι₂) s₁) : splitTruncCLM s₁ s₂ N u = splitTrunc N u := by rfl
+
 @[simp, grind =] theorem mFourierCoeff_splitTrunc {s₁ s₂ : ℝ} (N : ℕ)
     (u : FracSobolev (ι₁ ⊕ ι₂) s₁) (k : ι₁ ⊕ ι₂ → ℤ) :
     mFourierCoeff (splitTrunc (s₂ := s₂) N u).val k =
@@ -270,10 +284,13 @@ theorem splitTruncCLM_def (s₁ s₂ : ℝ) (N : ℕ) :
 /-- Complementary high-frequency cutoff `splitTruncPerp N u = u - splitTrunc N u`. -/
 def splitTruncPerp {s : ℝ} (N : ℕ) (u : FracSobolev (ι₁ ⊕ ι₂) s) :
     FracSobolev (ι₁ ⊕ ι₂) s := u - splitTrunc N u
+
 theorem splitTruncPerp_def (s : ℝ) (N : ℕ) :
     (splitTruncPerp (ι₁ := ι₁) (ι₂ := ι₂) (s := s) N) = fun u ↦ u - splitTrunc N u := by rfl
+
 theorem splitTruncPerp_apply {s : ℝ} (N : ℕ) (u : FracSobolev (ι₁ ⊕ ι₂) s) :
     splitTruncPerp N u = u - splitTrunc N u := by rfl
+
 @[simp, grind =] theorem mFourierCoeff_splitTruncPerp {s : ℝ} (N : ℕ)
     (u : FracSobolev (ι₁ ⊕ ι₂) s) (k : ι₁ ⊕ ι₂ → ℤ) :
     mFourierCoeff (splitTruncPerp N u).val k =
@@ -286,22 +303,27 @@ theorem splitTruncPerp_apply {s : ℝ} (N : ℕ) (u : FracSobolev (ι₁ ⊕ ι�
 def splitTruncPerpCLM (s : ℝ) (N : ℕ) :
     FracSobolev (ι₁ ⊕ ι₂) s →L[ℂ] FracSobolev (ι₁ ⊕ ι₂) s :=
   ContinuousLinearMap.id ℂ _ - splitTruncCLM s s N
+
 theorem splitTruncPerpCLM_def (s : ℝ) (N : ℕ) :
     (splitTruncPerpCLM (ι₁ := ι₁) (ι₂ := ι₂) s N :
       FracSobolev (ι₁ ⊕ ι₂) s → FracSobolev (ι₁ ⊕ ι₂) s) = splitTruncPerp N := by rfl
+
 @[simp, grind =] theorem splitTruncPerpCLM_apply (s : ℝ) (N : ℕ) (u : FracSobolev (ι₁ ⊕ ι₂) s) :
     splitTruncPerpCLM s N u = splitTruncPerp N u := by rfl
 
 theorem splitTrunc_add_splitTruncPerp {s : ℝ} (N : ℕ) (u : FracSobolev (ι₁ ⊕ ι₂) s) :
     splitTrunc N u + splitTruncPerp N u = u := by rw [splitTruncPerp_apply, add_sub_cancel]
+
 @[simp] theorem splitTrunc_toLower {s₁ s₂ s₃ : ℝ} (h : s₁ ≤ s₂) (N : ℕ)
     (u : FracSobolev (ι₁ ⊕ ι₂) s₂) :
     splitTrunc (s₂ := s₃) N (toLower h u) = splitTrunc (s₂ := s₃) N u :=
   eq_of_mFourierCoeff_eq fun k ↦ by simp only [mFourierCoeff_splitTrunc, val_toLower]
+
 @[simp] theorem toLower_splitTrunc {s₁ s₂ s₃ : ℝ} (h : s₁ ≤ s₂) (N : ℕ)
     (u : FracSobolev (ι₁ ⊕ ι₂) s₃) :
     toLower h (splitTrunc (s₂ := s₂) N u) = splitTrunc (s₂ := s₁) N u :=
   eq_of_mFourierCoeff_eq fun k ↦ by simp only [val_toLower, mFourierCoeff_splitTrunc]
+
 @[simp] theorem toLower_splitTruncPerp {s₁ s₂ : ℝ} (h : s₁ ≤ s₂) (N : ℕ)
     (u : FracSobolev (ι₁ ⊕ ι₂) s₂) :
     toLower h (splitTruncPerp N u) = splitTruncPerp N (toLower h u) :=
@@ -418,6 +440,7 @@ theorem translateRightCLM_def {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι�
       (fun z : UnitAddTorus (ι₁ ⊕ ι₂) ↦ z + Sum.elim (0 : UnitAddTorus ι₁) η)
       (MeasureTheory.measurePreserving_add_right volume (Sum.elim (0 : UnitAddTorus ι₁) η))
       u.val := by rfl
+
 @[simp, grind =] theorem mFourierCoeff_translateRightCLM {ι₁ ι₂ : Type*} [Fintype ι₁]
     [Fintype ι₂] (s : ℝ) (η : UnitAddTorus ι₂) (u : FracSobolev (ι₁ ⊕ ι₂) s)
     (k : ι₁ ⊕ ι₂ → ℤ) :
@@ -426,16 +449,19 @@ theorem translateRightCLM_def {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι�
   rw [translateRightCLM_def, mFourierCoeff_congr_ae_loc (Lp.coeFn_compMeasurePreserving u.val _) k]
   change mFourierCoeff (fun z ↦ u.val (z + Sum.elim (0 : UnitAddTorus ι₁) η)) k = _
   rw [UnitAddTorus.mFourierCoeff_comp_add, smul_eq_mul]
+
 theorem translateRightCLM_ae_eq {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι₂] (s : ℝ)
     (η : UnitAddTorus ι₂) (u : FracSobolev (ι₁ ⊕ ι₂) s) : ∀ᵐ z,
     (translateRightCLM (ι₁ := ι₁) s η u).val z =
       u.val (z + Sum.elim (0 : UnitAddTorus ι₁) η) :=
   Lp.coeFn_compMeasurePreserving u.val _
+
 theorem splitNorm_translateRightCLM {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι₂] (s : ℝ)
     (η : UnitAddTorus ι₂) (u : FracSobolev (ι₁ ⊕ ι₂) s) :
     splitNorm s (translateRightCLM (ι₁ := ι₁) s η u) = splitNorm s u := by
   simp only [splitNorm_apply, mFourierCoeff_translateRightCLM, norm_mul, norm_mFourier_apply,
     one_mul]
+
 @[simp] theorem toLower_translateRightCLM {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι₂] {s₁ s₂ : ℝ}
     (h : s₁ ≤ s₂) (η : UnitAddTorus ι₂) (u : FracSobolev (ι₁ ⊕ ι₂) s₂) :
     toLower h (translateRightCLM (ι₁ := ι₁) s₂ η u) =
@@ -458,20 +484,25 @@ def negInvolutionCLM {d : Type*} [Fintype d] (s : ℝ) : FracSobolev d s →ₗ�
 theorem negInvolutionCLM_def {d : Type*} [Fintype d] (s : ℝ) (u : FracSobolev d s) :
     (negInvolutionCLM s u).val = Lp.compMeasurePreserving (fun z : UnitAddTorus d ↦ -z)
       (measurePreserving_neg_torus d) u.val := by rfl
+
 @[simp, grind =] theorem mFourierCoeff_negInvolutionCLM {d : Type*} [Fintype d] (s : ℝ)
     (u : FracSobolev d s) (k : d → ℤ) :
     mFourierCoeff (negInvolutionCLM s u).val k = mFourierCoeff u.val (-k) := by
   rw [negInvolutionCLM_def, mFourierCoeff_congr_ae_loc (Lp.coeFn_compMeasurePreserving u.val _) k]
   exact mFourierCoeff_neg_arg (fun z ↦ u.val z) k
+
 @[simp] theorem negInvolutionCLM_involutive {d : Type*} [Fintype d] (s : ℝ)
     (u : FracSobolev d s) : negInvolutionCLM s (negInvolutionCLM s u) = u :=
   eq_of_mFourierCoeff_eq fun k ↦ by simp only [mFourierCoeff_negInvolutionCLM, neg_neg]
+
 @[simp] theorem toLower_negInvolutionCLM {d : Type*} [Fintype d] {s₁ s₂ : ℝ} (h : s₁ ≤ s₂)
     (u : FracSobolev d s₂) :
     toLower h (negInvolutionCLM s₂ u) = negInvolutionCLM s₁ (toLower h u) :=
   eq_of_mFourierCoeff_eq fun k ↦ by simp only [val_toLower, mFourierCoeff_negInvolutionCLM]
+
 theorem negInvolutionCLM_ae_eq {d : Type*} [Fintype d] (s : ℝ) (u : FracSobolev d s) :
     ∀ᵐ z, (negInvolutionCLM s u).val z = u.val (-z) := Lp.coeFn_compMeasurePreserving u.val _
+
 theorem splitNorm_negInvolutionCLM {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι₂]
     (s : ℝ) (u : FracSobolev (ι₁ ⊕ ι₂) s) :
     splitNorm s (negInvolutionCLM s u) = splitNorm s u := by
@@ -485,9 +516,11 @@ variable {d : Type*} [Fintype d] {s : ℝ}
 private theorem mFourierCoeff_zero_loc (k : d → ℤ) :
     mFourierCoeff (0 : FracSobolev d s).val k = 0 := by
   rw [← mFourierCoeffCLM_apply, map_zero]
+
 private theorem mFourierCoeff_add_loc (u v : FracSobolev d s) (k : d → ℤ) :
     mFourierCoeff (u + v).val k = mFourierCoeff u.val k + mFourierCoeff v.val k := by
   rw [← mFourierCoeffCLM_apply, map_add, mFourierCoeffCLM_apply, mFourierCoeffCLM_apply]
+
 private theorem mFourierCoeff_smul_loc (c : ℂ) (u : FracSobolev d s) (k : d → ℤ) :
     mFourierCoeff (c • u).val k = c * mFourierCoeff u.val k := by
   rw [← mFourierCoeffCLM_apply, map_smul, mFourierCoeffCLM_apply, smul_eq_mul]
@@ -495,36 +528,48 @@ private theorem mFourierCoeff_smul_loc (c : ℂ) (u : FracSobolev d s) (k : d �
 /-- Reality symmetry: `mFourierCoeff u.val (-k) = star (mFourierCoeff u.val k)`. -/
 def IsRealSym (u : FracSobolev d s) : Prop :=
   ∀ k : d → ℤ, mFourierCoeff u.val (-k) = star (mFourierCoeff u.val k)
+
 theorem isRealSym_def (u : FracSobolev d s) :
     IsRealSym u ↔ ∀ k : d → ℤ, mFourierCoeff u.val (-k) = star (mFourierCoeff u.val k) := by rfl
+
 @[simp, grind =] theorem isRealSym_iff (u : FracSobolev d s) :
     IsRealSym u ↔ ∀ k : d → ℤ, mFourierCoeff u.val (-k) = star (mFourierCoeff u.val k) := by rfl
+
 /-- Even parity: `mFourierCoeff u.val (-k) = mFourierCoeff u.val k`. -/
 def IsEvenSym (u : FracSobolev d s) : Prop :=
   ∀ k : d → ℤ, mFourierCoeff u.val (-k) = mFourierCoeff u.val k
+
 theorem isEvenSym_def (u : FracSobolev d s) :
     IsEvenSym u ↔ ∀ k : d → ℤ, mFourierCoeff u.val (-k) = mFourierCoeff u.val k := by rfl
+
 @[simp, grind =] theorem isEvenSym_iff (u : FracSobolev d s) :
     IsEvenSym u ↔ ∀ k : d → ℤ, mFourierCoeff u.val (-k) = mFourierCoeff u.val k := by rfl
+
 /-- Odd parity: `mFourierCoeff u.val (-k) = -mFourierCoeff u.val k`. -/
 def IsOddSym (u : FracSobolev d s) : Prop :=
   ∀ k : d → ℤ, mFourierCoeff u.val (-k) = -mFourierCoeff u.val k
+
 theorem isOddSym_def (u : FracSobolev d s) :
     IsOddSym u ↔ ∀ k : d → ℤ, mFourierCoeff u.val (-k) = -mFourierCoeff u.val k := by rfl
+
 @[simp, grind =] theorem isOddSym_iff (u : FracSobolev d s) :
     IsOddSym u ↔ ∀ k : d → ℤ, mFourierCoeff u.val (-k) = -mFourierCoeff u.val k := by rfl
 
 theorem isRealSym_zero : IsRealSym (0 : FracSobolev d s) := fun k ↦ by
   rw [mFourierCoeff_zero_loc, mFourierCoeff_zero_loc, star_zero]
+
 theorem IsRealSym.add {u v : FracSobolev d s} (hu : IsRealSym u) (hv : IsRealSym v) :
     IsRealSym (u + v) := fun k ↦ by
   rw [mFourierCoeff_add_loc, mFourierCoeff_add_loc, star_add, hu k, hv k]
+
 theorem IsRealSym.smul_real {r : ℝ} {u : FracSobolev d s} (hu : IsRealSym u) :
     IsRealSym ((r : ℂ) • u) := fun k ↦ by
   rw [mFourierCoeff_smul_loc, mFourierCoeff_smul_loc, star_mul', Complex.star_def,
     Complex.conj_ofReal, hu k]; rfl
+
 theorem IsRealSym.toLower {s₁ s₂ : ℝ} (h : s₁ ≤ s₂) {u : FracSobolev d s₂} (hu : IsRealSym u) :
     IsRealSym (toLower h u) := fun k ↦ by simp only [val_toLower, hu k]
+
 theorem isClosed_isRealSym : IsClosed { u : FracSobolev d s | IsRealSym u } := by
   rw [show { u : FracSobolev d s | IsRealSym u } =
       ⋂ k : d → ℤ, { u | mFourierCoeffCLM (-k) u = star (mFourierCoeffCLM k u) } by ext; simp]
@@ -533,14 +578,18 @@ theorem isClosed_isRealSym : IsClosed { u : FracSobolev d s | IsRealSym u } := b
 
 theorem isEvenSym_zero : IsEvenSym (0 : FracSobolev d s) := fun k ↦ by
   rw [mFourierCoeff_zero_loc, mFourierCoeff_zero_loc]
+
 theorem IsEvenSym.add {u v : FracSobolev d s} (hu : IsEvenSym u) (hv : IsEvenSym v) :
     IsEvenSym (u + v) := fun k ↦ by
   rw [mFourierCoeff_add_loc, mFourierCoeff_add_loc, hu k, hv k]
+
 theorem IsEvenSym.smul {c : ℂ} {u : FracSobolev d s} (hu : IsEvenSym u) :
     IsEvenSym (c • u) := fun k ↦ by
   rw [mFourierCoeff_smul_loc, mFourierCoeff_smul_loc, hu k]
+
 theorem IsEvenSym.toLower {s₁ s₂ : ℝ} (h : s₁ ≤ s₂) {u : FracSobolev d s₂} (hu : IsEvenSym u) :
     IsEvenSym (toLower h u) := fun k ↦ by simp only [val_toLower, hu k]
+
 theorem isClosed_isEvenSym : IsClosed { u : FracSobolev d s | IsEvenSym u } := by
   rw [show { u : FracSobolev d s | IsEvenSym u } =
       ⋂ k : d → ℤ, { u | mFourierCoeffCLM (-k) u = mFourierCoeffCLM k u } by ext; simp]
@@ -549,14 +598,18 @@ theorem isClosed_isEvenSym : IsClosed { u : FracSobolev d s | IsEvenSym u } := b
 
 theorem isOddSym_zero : IsOddSym (0 : FracSobolev d s) := fun k ↦ by
   rw [mFourierCoeff_zero_loc, mFourierCoeff_zero_loc, neg_zero]
+
 theorem IsOddSym.add {u v : FracSobolev d s} (hu : IsOddSym u) (hv : IsOddSym v) :
     IsOddSym (u + v) := fun k ↦ by
   rw [mFourierCoeff_add_loc, mFourierCoeff_add_loc, hu k, hv k, neg_add]
+
 theorem IsOddSym.smul {c : ℂ} {u : FracSobolev d s} (hu : IsOddSym u) :
     IsOddSym (c • u) := fun k ↦ by
   rw [mFourierCoeff_smul_loc, mFourierCoeff_smul_loc, hu k, mul_neg]
+
 theorem IsOddSym.toLower {s₁ s₂ : ℝ} (h : s₁ ≤ s₂) {u : FracSobolev d s₂} (hu : IsOddSym u) :
     IsOddSym (toLower h u) := fun k ↦ by simp only [val_toLower, hu k]
+
 theorem isClosed_isOddSym : IsClosed { u : FracSobolev d s | IsOddSym u } := by
   rw [show { u : FracSobolev d s | IsOddSym u } =
       ⋂ k : d → ℤ, { u | mFourierCoeffCLM (-k) u = -mFourierCoeffCLM k u } by ext; simp]

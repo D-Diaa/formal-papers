@@ -496,9 +496,10 @@ lemma singPressureLpBound_nonneg {B_inf r_out : ℝ} {p : ℝ≥0∞} (hp : 1 < 
   positivity
 
 /-- Existence and slicewise Calderón–Zygmund $L^p$ estimates for the localized singular Riesz
-pressure $\pi_{\mathrm{sing}} = -\sum_{i,j} R_i R_j(\zeta u_{\mathrm{cut}, i} u_{\mathrm{cut}, j})$
-on $B_{r_{\mathrm{out}}} \times (t_{\mathrm{init}}, 0)$, with harmonic remainder
-$\pi(\cdot, t) - \pi_{\mathrm{sing}}(\cdot, t)$ on $B_{r_{\mathrm{mid}}}$. -/
+pressure $\pi_{\mathrm{sing}} = -\sum_{i,j} R_i R_j(\zeta u_{\mathrm{cut}, i}
+u_{\mathrm{cut}, j})$ of a suitable weak solution bounded on $Q_{9/16}$, with harmonic remainder
+$\pi(\cdot, t) - \pi_{\mathrm{sing}}(\cdot, t)$ on $B_{r_{\mathrm{mid}}}$ for a.e.
+$t \in (t_{\mathrm{init}}, 0)$. -/
 theorem exists_singPressure {B_inf r_mid r_out : ℝ} (hB : 0 ≤ B_inf) (hmid : 0 < r_mid)
     (hmo : r_mid < r_out) (hro : r_out ≤ 9 / 16) {u : Spacetime3 → Vec3} {π : Spacetime3 → ℝ}
     (hsw : IsSuitableWeakSolutionOn (euclidBall 0 1) (-1) 0 u π)

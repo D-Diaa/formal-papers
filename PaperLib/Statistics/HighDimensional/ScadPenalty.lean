@@ -52,10 +52,13 @@ noncomputable def scadDeriv (a lam θ : ℝ) : ℝ :=
 
 lemma scadDeriv_def (a lam θ : ℝ) :
     scadDeriv a lam θ = min lam (max (a * lam - |θ|) 0 / (a - 1)) := rfl
+
 @[simp, grind =] lemma scadDeriv_neg (a lam θ : ℝ) :
     scadDeriv a lam (-θ) = scadDeriv a lam θ := by simp only [scadDeriv_def, abs_neg]
+
 @[simp, grind =] lemma scadDeriv_abs (a lam θ : ℝ) :
     scadDeriv a lam |θ| = scadDeriv a lam θ := by simp only [scadDeriv_def, abs_abs]
+
 @[simp, grind =] lemma scadDeriv_zero_mid (a θ : ℝ) : scadDeriv a 0 θ = 0 := by
   have hle : 0 - |θ| ≤ 0 := by linarith [abs_nonneg θ]
   simp only [scadDeriv_def, mul_zero, max_eq_right hle, zero_div, min_self]
@@ -142,15 +145,19 @@ lemma scadPenalty_def (a lam θ : ℝ) : scadPenalty a lam θ =
     if |θ| ≤ lam then lam * |θ|
     else if |θ| ≤ a * lam then -(|θ| ^ 2 - 2 * a * lam * |θ| + lam ^ 2) / (2 * (a - 1))
     else (a + 1) * lam ^ 2 / 2 := rfl
+
 @[simp, grind =] lemma scadPenalty_neg (a lam θ : ℝ) :
     scadPenalty a lam (-θ) = scadPenalty a lam θ := by simp only [scadPenalty_def, abs_neg]
+
 @[simp, grind =] lemma scadPenalty_abs (a lam θ : ℝ) :
     scadPenalty a lam |θ| = scadPenalty a lam θ := by simp only [scadPenalty_def, abs_abs]
+
 @[simp, grind =] lemma scadPenalty_zero_mid (a θ : ℝ) : scadPenalty a 0 θ = 0 := by
   rw [scadPenalty_def]; split_ifs with h1 h2
   · ring
   · rw [le_antisymm (by simpa using h2) (abs_nonneg θ)]; ring
   · ring
+
 lemma scadPenalty_zero {a lam : ℝ} (hlam : 0 ≤ lam) : scadPenalty a lam 0 = 0 := by
   rw [scadPenalty_def, abs_zero, ite_eq_left hlam, mul_zero]
 
@@ -424,12 +431,15 @@ noncomputable def scadLqaMajorizer (a lam θ₀ θ : ℝ) : ℝ :=
 
 lemma scadLqaMajorizer_def (a lam θ₀ θ : ℝ) : scadLqaMajorizer a lam θ₀ θ =
     scadPenalty a lam θ₀ + (scadDeriv a lam |θ₀| / (2 * |θ₀|)) * (θ ^ 2 - θ₀ ^ 2) := rfl
+
 @[simp, grind =] lemma scadLqaMajorizer_self (a lam θ₀ : ℝ) :
     scadLqaMajorizer a lam θ₀ θ₀ = scadPenalty a lam θ₀ := by
   simp only [scadLqaMajorizer_def, sub_self, mul_zero, add_zero]
+
 @[simp, grind =] lemma scadLqaMajorizer_neg (a lam θ₀ θ : ℝ) :
     scadLqaMajorizer a lam θ₀ (-θ) = scadLqaMajorizer a lam θ₀ θ := by
   simp only [scadLqaMajorizer_def, neg_sq]
+
 @[simp, grind =] lemma scadLqaMajorizer_neg_left (a lam θ₀ θ : ℝ) :
     scadLqaMajorizer a lam (-θ₀) θ = scadLqaMajorizer a lam θ₀ θ := by
   simp only [scadLqaMajorizer_def, scadPenalty_neg, abs_neg, neg_sq]
@@ -679,14 +689,18 @@ noncomputable def groupScadPenalty (a lam : ℝ) (w : EuclideanSpace ℝ ι) : �
 
 lemma groupScadPenalty_def (a lam : ℝ) (w : EuclideanSpace ℝ ι) :
     groupScadPenalty a lam w = Real.scadPenalty a lam ‖w‖ := rfl
+
 @[simp, grind =] lemma groupScadPenalty_neg (a lam : ℝ) (w : EuclideanSpace ℝ ι) :
     groupScadPenalty a lam (-w) = groupScadPenalty a lam w := by
   simp only [groupScadPenalty_def, norm_neg]
+
 @[simp, grind =] lemma groupScadPenalty_zero_mid (a : ℝ) (w : EuclideanSpace ℝ ι) :
     groupScadPenalty a 0 w = 0 := by simp only [groupScadPenalty_def, Real.scadPenalty_zero_mid]
+
 lemma groupScadPenalty_zero {a lam : ℝ} (hlam : 0 ≤ lam) :
     groupScadPenalty a lam (0 : EuclideanSpace ℝ ι) = 0 := by
   rw [groupScadPenalty_def, norm_zero, Real.scadPenalty_zero hlam]
+
 lemma groupScadPenalty_nonneg {a lam : ℝ} (ha : 1 < a) (hlam : 0 ≤ lam)
     (w : EuclideanSpace ℝ ι) : 0 ≤ groupScadPenalty a lam w := Real.scadPenalty_nonneg ha hlam ‖w‖
 
@@ -711,6 +725,7 @@ noncomputable def groupScadLqaMajorizer (a lam : ℝ) (w₀ w : EuclideanSpace �
 
 lemma groupScadLqaMajorizer_def (a lam : ℝ) (w₀ w : EuclideanSpace ℝ ι) :
     groupScadLqaMajorizer a lam w₀ w = Real.scadLqaMajorizer a lam ‖w₀‖ ‖w‖ := rfl
+
 @[simp, grind =] lemma groupScadLqaMajorizer_self (a lam : ℝ) (w₀ : EuclideanSpace ℝ ι) :
     groupScadLqaMajorizer a lam w₀ w₀ = groupScadPenalty a lam w₀ :=
   Real.scadLqaMajorizer_self a lam ‖w₀‖
@@ -741,16 +756,21 @@ noncomputable def groupScadNorm (M : Matrix m ι ℝ) (w : ι → ℝ) : ℝ :=
 
 lemma groupScadNorm_def (M : Matrix m ι ℝ) (w : ι → ℝ) :
     groupScadNorm M w = Real.sqrt (∑ i : m, (M.mulVec w i) ^ 2) := rfl
+
 lemma groupScadNorm_nonneg (M : Matrix m ι ℝ) (w : ι → ℝ) : 0 ≤ groupScadNorm M w :=
   Real.sqrt_nonneg _
+
 lemma sq_groupScadNorm (M : Matrix m ι ℝ) (w : ι → ℝ) :
     (groupScadNorm M w) ^ 2 = ∑ i : m, (M.mulVec w i) ^ 2 :=
   Real.sq_sqrt (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
+
 @[simp, grind =] lemma groupScadNorm_zero (M : Matrix m ι ℝ) : groupScadNorm M 0 = 0 := by
   simp [groupScadNorm_def]
+
 @[simp, grind =] lemma groupScadNorm_neg (M : Matrix m ι ℝ) (w : ι → ℝ) :
     groupScadNorm M (-w) = groupScadNorm M w := by
   simp only [groupScadNorm_def, Matrix.mulVec_neg, Pi.neg_apply, neg_sq]
+
 lemma groupScadNorm_one [DecidableEq ι] (w : ι → ℝ) :
     groupScadNorm (1 : Matrix ι ι ℝ) w = Real.sqrt (∑ j : ι, w j ^ 2) := by
   simp only [groupScadNorm_def, Matrix.one_mulVec]
@@ -784,14 +804,18 @@ noncomputable def groupScadPenalty (a lam : ℝ) (M : Matrix m ι ℝ) (w : ι �
 
 lemma groupScadPenalty_def (a lam : ℝ) (M : Matrix m ι ℝ) (w : ι → ℝ) :
     groupScadPenalty a lam M w = Real.scadPenalty a lam (groupScadNorm M w) := rfl
+
 @[simp, grind =] lemma groupScadPenalty_neg (a lam : ℝ) (M : Matrix m ι ℝ) (w : ι → ℝ) :
     groupScadPenalty a lam M (-w) = groupScadPenalty a lam M w := by
   simp only [groupScadPenalty_def, groupScadNorm_neg]
+
 @[simp, grind =] lemma groupScadPenalty_zero_mid (a : ℝ) (M : Matrix m ι ℝ) (w : ι → ℝ) :
     groupScadPenalty a 0 M w = 0 := by simp only [groupScadPenalty_def, Real.scadPenalty_zero_mid]
+
 lemma groupScadPenalty_zero {a lam : ℝ} (hlam : 0 ≤ lam) (M : Matrix m ι ℝ) :
     groupScadPenalty a lam M 0 = 0 := by
   rw [groupScadPenalty_def, groupScadNorm_zero, Real.scadPenalty_zero hlam]
+
 lemma groupScadPenalty_nonneg {a lam : ℝ} (ha : 1 < a) (hlam : 0 ≤ lam) (M : Matrix m ι ℝ)
     (w : ι → ℝ) : 0 ≤ groupScadPenalty a lam M w :=
   Real.scadPenalty_nonneg ha hlam (groupScadNorm M w)
@@ -820,6 +844,7 @@ noncomputable def groupScadLqaMajorizer (a lam : ℝ) (M : Matrix m ι ℝ) (w�
 lemma groupScadLqaMajorizer_def (a lam : ℝ) (M : Matrix m ι ℝ) (w₀ w : ι → ℝ) :
     groupScadLqaMajorizer a lam M w₀ w =
       Real.scadLqaMajorizer a lam (groupScadNorm M w₀) (groupScadNorm M w) := rfl
+
 @[simp, grind =] lemma groupScadLqaMajorizer_self (a lam : ℝ) (M : Matrix m ι ℝ) (w₀ : ι → ℝ) :
     groupScadLqaMajorizer a lam M w₀ w₀ = groupScadPenalty a lam M w₀ :=
   Real.scadLqaMajorizer_self a lam (groupScadNorm M w₀)
@@ -856,12 +881,14 @@ namespace Real
 /-- Standard Gaussian BIC: $\mathrm{BIC}(\mathrm{rss}, \mathrm{df}, n) =
 n \log(\mathrm{rss} / n) + \mathrm{df} \cdot \log n$. -/
 noncomputable def bicCriterion (rss df n : ℝ) : ℝ := n * Real.log (rss / n) + df * Real.log n
+
 lemma bicCriterion_def (rss df n : ℝ) :
     bicCriterion rss df n = n * Real.log (rss / n) + df * Real.log n := rfl
 
 /-- Per-observation normalized BIC: $\log(\mathrm{rss} / n) + \mathrm{df} \cdot \log n / n$. -/
 noncomputable def normalizedBicCriterion (rss df n : ℝ) : ℝ :=
   Real.log (rss / n) + df * Real.log n / n
+
 lemma normalizedBicCriterion_def (rss df n : ℝ) :
     normalizedBicCriterion rss df n = Real.log (rss / n) + df * Real.log n / n := rfl
 

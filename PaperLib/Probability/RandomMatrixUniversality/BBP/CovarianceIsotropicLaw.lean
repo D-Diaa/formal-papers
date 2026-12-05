@@ -221,6 +221,7 @@ private def offDiagBilin {p n : ℕ} (X : Matrix (Fin p) (Fin n) ℂ) (w : ℂ)
     if i = j then 0 else a i * b j * linearizedResolvent X w (Sum.inl i) (Sum.inl j)
 
 private def idx0 {m : ℕ} (r : Fin (2 * m)) : Fin (4 * m) := ⟨2 * r.val, by omega⟩
+
 private def idx1 {m : ℕ} (r : Fin (2 * m)) : Fin (4 * m) := ⟨2 * r.val + 1, by omega⟩
 
 private def monOfIdx {p n m : ℕ} (idx : Fin (4 * m) → Fin p) : ResMonomial p n :=

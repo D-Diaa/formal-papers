@@ -95,15 +95,21 @@ noncomputable instance instNeg : Neg (JetDiffOp R) := ⟨neg⟩
 noncomputable instance instSub : Sub (JetDiffOp R) := ⟨sub⟩
 
 @[simp] lemma coeff_zero (k : ℕ) : (0 : JetDiffOp R).coeff k = 0 := by rfl
+
 @[simp] lemma coeff_add (P Q : JetDiffOp R) (k : ℕ) :
     (P + Q).coeff k = P.coeff k + Q.coeff k := by rfl
+
 @[simp] lemma coeff_neg (P : JetDiffOp R) (k : ℕ) : (-P).coeff k = -P.coeff k := by rfl
+
 @[simp] lemma coeff_sub (P Q : JetDiffOp R) (k : ℕ) :
     (P - Q).coeff k = P.coeff k - Q.coeff k := by rfl
+
 @[simp] lemma coeff_ofPoly (a : MvPolynomial ℕ R) (k : ℕ) :
     (ofPoly a).coeff k = Finsupp.single 0 a k := by rfl
+
 @[simp] lemma coeff_term (m : ℕ) (a : MvPolynomial ℕ R) (k : ℕ) :
     (term m a).coeff k = Finsupp.single m a k := by rfl
+
 @[simp] lemma coeff_dxPow (m k : ℕ) :
     (dxPow (R := R) m).coeff k = Finsupp.single m (1 : MvPolynomial ℕ R) k := by rfl
 
@@ -386,12 +392,19 @@ noncomputable instance instNeg : Neg (JetIntDiffOp R) := ⟨neg⟩
 noncomputable instance instSub : Sub (JetIntDiffOp R) := ⟨sub⟩
 
 @[simp] lemma loc_zero : (0 : JetIntDiffOp R).loc = 0 := by rfl
+
 @[simp] lemma nl_zero : (0 : JetIntDiffOp R).nl = 0 := by rfl
+
 @[simp] lemma loc_add (A B : JetIntDiffOp R) : (A + B).loc = A.loc + B.loc := by rfl
+
 @[simp] lemma nl_add (A B : JetIntDiffOp R) : (A + B).nl = A.nl + B.nl := by rfl
+
 @[simp] lemma loc_neg (A : JetIntDiffOp R) : (-A).loc = -A.loc := by rfl
+
 @[simp] lemma nl_neg (A : JetIntDiffOp R) : (-A).nl = -A.nl := by rfl
+
 @[simp] lemma loc_sub (A B : JetIntDiffOp R) : (A - B).loc = A.loc - B.loc := by rfl
+
 @[simp] lemma nl_sub (A B : JetIntDiffOp R) : (A - B).nl = A.nl - B.nl := by rfl
 
 /-- Additive commutative group instance on `JetIntDiffOp R`. -/

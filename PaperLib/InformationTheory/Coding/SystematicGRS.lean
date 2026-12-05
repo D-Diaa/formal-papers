@@ -169,10 +169,12 @@ variable {F ρ τ : Type*} [Field F]
 square submatrix determined by embeddings `r : Fin s ↪ ρ` and `c : Fin s ↪ τ` is nonsingular. -/
 def IsSuperregularMatrix (A : Matrix ρ τ F) : Prop :=
   ∀ (s : ℕ) (r : Fin s ↪ ρ) (c : Fin s ↪ τ), (A.submatrix r c).det ≠ 0
+
 /-- Definitional unfolding of `IsSuperregularMatrix`. -/
 theorem isSuperregularMatrix_def (A : Matrix ρ τ F) :
     IsSuperregularMatrix A = ∀ (s : ℕ) (r : Fin s ↪ ρ) (c : Fin s ↪ τ), (A.submatrix r c).det ≠ 0 :=
   (rfl)
+
 /-- Equivalence unfolding `IsSuperregularMatrix`. -/
 @[simp, grind =] theorem isSuperregularMatrix_iff {A : Matrix ρ τ F} :
     IsSuperregularMatrix A ↔ ∀ (s : ℕ) (r : Fin s ↪ ρ) (c : Fin s ↪ τ), (A.submatrix r c).det ≠ 0 :=
@@ -197,9 +199,11 @@ theorem IsSuperregularMatrix.two_minor_ne_zero {A : Matrix ρ τ F}
 theorem IsSuperregularMatrix.transpose {A : Matrix ρ τ F} (hA : IsSuperregularMatrix A) :
     IsSuperregularMatrix Aᵀ := fun s r c ↦ by
   rw [← Matrix.transpose_submatrix, Matrix.det_transpose]; exact hA s c r
+
 /-- Transpose invariance of `IsSuperregularMatrix`. -/
 theorem isSuperregularMatrix_transpose_iff {A : Matrix ρ τ F} :
     IsSuperregularMatrix Aᵀ ↔ IsSuperregularMatrix A := ⟨fun h ↦ h.transpose, fun h ↦ h.transpose⟩
+
 /-- Restricting rows and columns along embeddings preserves superregularity. -/
 theorem IsSuperregularMatrix.submatrix {ρ' τ' : Type*} {A : Matrix ρ τ F}
     (hA : IsSuperregularMatrix A) (f : ρ' ↪ ρ) (g : τ' ↪ τ) :
@@ -248,22 +252,28 @@ section ReciprocalMatrix
 
 /-- Entrywise multiplicative inverse matrix `A.map (·⁻¹)`, whose `(i, j)`-entry is `(A i j)⁻¹`. -/
 def reciprocalMatrix {F ρ τ : Type*} [Inv F] (A : Matrix ρ τ F) : Matrix ρ τ F := A.map (·⁻¹)
+
 /-- Definitional unfolding of `reciprocalMatrix`. -/
 theorem reciprocalMatrix_def {F ρ τ : Type*} [Inv F] (A : Matrix ρ τ F) :
     reciprocalMatrix A = A.map (·⁻¹) := (rfl)
+
 /-- Entrywise evaluation of `reciprocalMatrix`. -/
 @[simp, grind =] theorem reciprocalMatrix_apply {F ρ τ : Type*} [Inv F] (A : Matrix ρ τ F)
     (i : ρ) (j : τ) : reciprocalMatrix A i j = (A i j)⁻¹ := (rfl)
+
 /-- `reciprocalMatrix` is involutive over any type with involutive inversion. -/
 @[simp] theorem reciprocalMatrix_reciprocalMatrix {F ρ τ : Type*} [InvolutiveInv F]
     (A : Matrix ρ τ F) : reciprocalMatrix (reciprocalMatrix A) = A := by ext i j; simp
+
 /-- `reciprocalMatrix` commutes with matrix transposition. -/
 @[simp] theorem reciprocalMatrix_transpose {F ρ τ : Type*} [Inv F] (A : Matrix ρ τ F) :
     (reciprocalMatrix A)ᵀ = reciprocalMatrix Aᵀ := (rfl)
+
 /-- `reciprocalMatrix` commutes with `Matrix.submatrix`. -/
 theorem reciprocalMatrix_submatrix {F ρ τ ρ' τ' : Type*} [Inv F] (A : Matrix ρ τ F)
     (r : ρ' → ρ) (c : τ' → τ) :
     (reciprocalMatrix A).submatrix r c = reciprocalMatrix (A.submatrix r c) := (rfl)
+
 /-- `reciprocalMatrix` commutes with negation over a division ring. -/
 @[simp] theorem reciprocalMatrix_neg {F ρ τ : Type*} [DivisionRing F] (A : Matrix ρ τ F) :
     reciprocalMatrix (-A) = -reciprocalMatrix A := by ext i j; simp
@@ -324,28 +334,36 @@ section CauchyAndGRS
 `a - b` on finite points, `-1` on `(some a, none)`, `1` on `(none, some b)`, and `0` at `(∞, ∞)`. -/
 def projectiveCross {F : Type*} [Ring F] : Option F → Option F → F
   | some a, some b => a - b | some _, none => -1 | none, some _ => 1 | none, none => 0
+
 /-- Definitional case split for `projectiveCross`. -/
 theorem projectiveCross_def {F : Type*} [Ring F] (p q : Option F) :
     projectiveCross p q = match p, q with
       | some a, some b => a - b | some _, none => -1 | none, some _ => 1 | none, none => 0 := (rfl)
+
 /-- `projectiveCross` on two finite points `some a` and `some b`. -/
 @[simp, grind =] theorem projectiveCross_some_some {F : Type*} [Ring F] (a b : F) :
     projectiveCross (some a) (some b) = a - b := (rfl)
+
 /-- `projectiveCross` at `(some a, none)`. -/
 @[simp, grind =] theorem projectiveCross_some_none {F : Type*} [Ring F] (a : F) :
     projectiveCross (some a) none = -1 := (rfl)
+
 /-- `projectiveCross` at `(none, some b)`. -/
 @[simp, grind =] theorem projectiveCross_none_some {F : Type*} [Ring F] (b : F) :
     projectiveCross none (some b) = 1 := (rfl)
+
 /-- `projectiveCross` at `(none, none)`. -/
 @[simp, grind =] theorem projectiveCross_none_none {F : Type*} [Ring F] :
     projectiveCross (none : Option F) none = 0 := (rfl)
+
 /-- `projectiveCross` is skew-symmetric under swapping its two `Option F` arguments. -/
 theorem projectiveCross_swap {F : Type*} [Ring F] (p q : Option F) :
     projectiveCross p q = -projectiveCross q p := by cases p <;> cases q <;> simp
+
 /-- Over any nontrivial ring, `projectiveCross p q = 0` iff `p = q`. -/
 @[simp] theorem projectiveCross_eq_zero_iff {F : Type*} [Ring F] [Nontrivial F] {p q : Option F} :
     projectiveCross p q = 0 ↔ p = q := by cases p <;> cases q <;> simp [sub_eq_zero]
+
 /-- Over any nontrivial ring, `projectiveCross p q ≠ 0` iff `p ≠ q`. -/
 theorem projectiveCross_ne_zero_iff {F : Type*} [Ring F] [Nontrivial F] {p q : Option F} :
     projectiveCross p q ≠ 0 ↔ p ≠ q := not_congr projectiveCross_eq_zero_iff
@@ -363,10 +381,12 @@ variable {F ρ τ : Type*} [Field F]
 `x : ρ → F`, `y : τ → F`, with `(i, j)`-entry `(u i : F) * (w j : F) * (x i - y j)⁻¹`. -/
 def generalizedCauchyMatrix (u : ρ → Fˣ) (w : τ → Fˣ) (x : ρ → F) (y : τ → F) : Matrix ρ τ F :=
   Matrix.of fun i j ↦ (u i : F) * (w j : F) * (x i - y j)⁻¹
+
 /-- Definitional unfolding of `generalizedCauchyMatrix`. -/
 theorem generalizedCauchyMatrix_def (u : ρ → Fˣ) (w : τ → Fˣ) (x : ρ → F) (y : τ → F) :
     generalizedCauchyMatrix u w x y =
       Matrix.of fun i j ↦ (u i : F) * (w j : F) * (x i - y j)⁻¹ := (rfl)
+
 /-- Entrywise evaluation of `generalizedCauchyMatrix`. -/
 @[simp, grind =] theorem generalizedCauchyMatrix_apply
     (u : ρ → Fˣ) (w : τ → Fˣ) (x : ρ → F) (y : τ → F) (i : ρ) (j : τ) :
@@ -378,11 +398,13 @@ def IsGeneralizedCauchyMatrix (A : Matrix ρ τ F) : Prop :=
   ∃ (u : ρ → Fˣ) (w : τ → Fˣ) (x : ρ → F) (y : τ → F),
     Function.Injective x ∧ Function.Injective y ∧
       (∀ i j, x i - y j ≠ 0) ∧ A = generalizedCauchyMatrix u w x y
+
 /-- Definitional unfolding of `IsGeneralizedCauchyMatrix`. -/
 theorem isGeneralizedCauchyMatrix_def (A : Matrix ρ τ F) :
     IsGeneralizedCauchyMatrix A = ∃ (u : ρ → Fˣ) (w : τ → Fˣ) (x : ρ → F) (y : τ → F),
       Function.Injective x ∧ Function.Injective y ∧
         (∀ i j, x i - y j ≠ 0) ∧ A = generalizedCauchyMatrix u w x y := (rfl)
+
 /-- Equivalence unfolding `IsGeneralizedCauchyMatrix`. -/
 @[simp, grind =] theorem isGeneralizedCauchyMatrix_iff {A : Matrix ρ τ F} :
     IsGeneralizedCauchyMatrix A ↔ ∃ (u : ρ → Fˣ) (w : τ → Fˣ) (x : ρ → F) (y : τ → F),
@@ -416,15 +438,18 @@ node maps `x : ρ → Option F`, `y : τ → Option F`, with `(i, j)`-entry
 def projectiveCauchyMatrix (u : ρ → Fˣ) (w : τ → Fˣ) (x : ρ → Option F) (y : τ → Option F) :
     Matrix ρ τ F :=
   Matrix.of fun i j ↦ (u i : F) * (w j : F) * (projectiveCross (x i) (y j))⁻¹
+
 /-- Definitional unfolding of `projectiveCauchyMatrix`. -/
 theorem projectiveCauchyMatrix_def (u : ρ → Fˣ) (w : τ → Fˣ) (x : ρ → Option F) (y : τ → Option F) :
     projectiveCauchyMatrix u w x y =
       Matrix.of fun i j ↦ (u i : F) * (w j : F) * (projectiveCross (x i) (y j))⁻¹ := (rfl)
+
 /-- Entrywise evaluation of `projectiveCauchyMatrix`. -/
 @[simp, grind =] theorem projectiveCauchyMatrix_apply
     (u : ρ → Fˣ) (w : τ → Fˣ) (x : ρ → Option F) (y : τ → Option F) (i : ρ) (j : τ) :
     projectiveCauchyMatrix u w x y i j =
       (u i : F) * (w j : F) * (projectiveCross (x i) (y j))⁻¹ := (rfl)
+
 /-- Restricting `projectiveCauchyMatrix` to finite nodes recovers `generalizedCauchyMatrix`. -/
 @[simp] theorem projectiveCauchyMatrix_some (u : ρ → Fˣ) (w : τ → Fˣ) (x : ρ → F) (y : τ → F) :
     projectiveCauchyMatrix u w (some ∘ x) (some ∘ y) = generalizedCauchyMatrix u w x y := (rfl)
@@ -434,10 +459,12 @@ unit scalings `u, w` and jointly injective projective nodes `Sum.elim x y : ρ �
 def IsProjectiveCauchyMatrix (A : Matrix ρ τ F) : Prop :=
   ∃ (u : ρ → Fˣ) (w : τ → Fˣ) (x : ρ → Option F) (y : τ → Option F),
     Function.Injective (Sum.elim x y) ∧ A = projectiveCauchyMatrix u w x y
+
 /-- Definitional unfolding of `IsProjectiveCauchyMatrix`. -/
 theorem isProjectiveCauchyMatrix_def (A : Matrix ρ τ F) :
     IsProjectiveCauchyMatrix A = ∃ (u : ρ → Fˣ) (w : τ → Fˣ) (x : ρ → Option F) (y : τ → Option F),
       Function.Injective (Sum.elim x y) ∧ A = projectiveCauchyMatrix u w x y := (rfl)
+
 /-- Equivalence unfolding `IsProjectiveCauchyMatrix`. -/
 @[simp, grind =] theorem isProjectiveCauchyMatrix_iff {A : Matrix ρ τ F} :
     IsProjectiveCauchyMatrix A ↔ ∃ (u : ρ → Fˣ) (w : τ → Fˣ) (x : ρ → Option F) (y : τ → Option F),
@@ -601,6 +628,7 @@ theorem IsProjectiveCauchyMatrix.det_submatrix_reciprocalMatrix_fin_three_eq_zer
   rcases hA with ⟨u, w, x, y, _, rfl⟩
   obtain ⟨P, Q, hPQ⟩ := reciprocalMatrix_projectiveCauchyMatrix_factors_fin_two u w x y
   exact det_submatrix_fin_three_eq_zero_of_mul_fin_two P Q hPQ r c
+
 /-- Every `3 × 3` minor of `reciprocalMatrix A` vanishes when `IsGeneralizedCauchyMatrix A`. -/
 theorem IsGeneralizedCauchyMatrix.det_submatrix_reciprocalMatrix_fin_three_eq_zero
     {A : Matrix ρ τ F} (hA : IsGeneralizedCauchyMatrix A) (r : Fin 3 → ρ) (c : Fin 3 → τ) :
@@ -633,11 +661,13 @@ private lemma smul_basis_degree_lt {ι : Type*} [DecidableEq ι] {s : Finset ι}
   (Polynomial.degree_smul_le _ _).trans_lt (by
     rw [Lagrange.degree_basis hx hi]
     exact Nat.cast_lt.mpr (Nat.sub_lt (Finset.card_pos.mpr ⟨i, hi⟩) Nat.one_pos))
+
 private lemma smul_basis_mem_degreeLT {ι : Type*} [Fintype ι] [DecidableEq ι] {x : ι → F}
     (hx : Function.Injective x) (i : ι) (c : F) :
     c • Lagrange.basis Finset.univ x i ∈ Polynomial.degreeLT F (Fintype.card ι) := by
   rw [Polynomial.mem_degreeLT, ← Finset.card_univ]
   exact smul_basis_degree_lt hx.injOn (Finset.mem_univ i) c
+
 private lemma mul_eval_inv_smul_basis {ι : Type*} [DecidableEq ι] {s : Finset ι} {x : ι → F}
     (hx : Set.InjOn x s) (i r : ι) (hr : r ∈ s) (u : ι → Fˣ) :
     (u r : F) * ((↑(u i)⁻¹ : F) • Lagrange.basis s x i).eval (x r) = if r = i then 1 else 0 := by
@@ -1204,6 +1234,7 @@ section ConcreteWitnesses
 
 /-- Local primality witness for `7`, synthesizing `Field (ZMod 7)` without leaking globally. -/
 local instance instFactPrimeSeven : Fact (Nat.Prime 7) := ⟨by decide⟩
+
 /-- Local primality witness for `2`, synthesizing `Field (ZMod 2)` without leaking globally. -/
 local instance instFactPrimeTwo : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
 

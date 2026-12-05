@@ -177,8 +177,11 @@ private theorem comul_fAux : comul q (f q) = f q ⊗ₜ[𝕜] (k₁Inv q * k₂ 
   lift_f ..
 
 private theorem comul_k₁Aux : comul q (k₁ q) = k₁ q ⊗ₜ[𝕜] k₁ q := lift_k₁ ..
+
 private theorem comul_k₁InvAux : comul q (k₁Inv q) = k₁Inv q ⊗ₜ[𝕜] k₁Inv q := lift_k₁Inv ..
+
 private theorem comul_k₂Aux : comul q (k₂ q) = k₂ q ⊗ₜ[𝕜] k₂ q := lift_k₂ ..
+
 private theorem comul_k₂InvAux : comul q (k₂Inv q) = k₂Inv q ⊗ₜ[𝕜] k₂Inv q := lift_k₂Inv ..
 
 /-- The counit `𝕜`-algebra homomorphism on `UqGl2 𝕜 q`, sending `E, F ↦ 0` and
@@ -189,10 +192,15 @@ def counit : UqGl2 𝕜 q →ₐ[𝕜] 𝕜 :=
     (by simp) (by simp) (by simp) (by simp) (by simp)
 
 private theorem counit_eAux : counit q (e q) = 0 := lift_e ..
+
 private theorem counit_fAux : counit q (f q) = 0 := lift_f ..
+
 private theorem counit_k₁Aux : counit q (k₁ q) = 1 := lift_k₁ ..
+
 private theorem counit_k₁InvAux : counit q (k₁Inv q) = 1 := lift_k₁Inv ..
+
 private theorem counit_k₂Aux : counit q (k₂ q) = 1 := lift_k₂ ..
+
 private theorem counit_k₂InvAux : counit q (k₂Inv q) = 1 := lift_k₂Inv ..
 
 /-- The bialgebra structure on `UqGl2 𝕜 q` induced by `comul` and `counit`. -/
@@ -869,12 +877,19 @@ noncomputable instance instMul (q : ℂ) : Mul (CrossedExtension q) where
       x.fst * y.snd + x.snd * crossedTwist q y.fst⟩
 
 @[simp] theorem zero_fst (q : ℂ) : (0 : CrossedExtension q).fst = 0 := (rfl)
+
 @[simp] theorem zero_snd (q : ℂ) : (0 : CrossedExtension q).snd = 0 := (rfl)
+
 @[simp] theorem add_fst (q : ℂ) (x y : CrossedExtension q) : (x + y).fst = x.fst + y.fst := (rfl)
+
 @[simp] theorem add_snd (q : ℂ) (x y : CrossedExtension q) : (x + y).snd = x.snd + y.snd := (rfl)
+
 @[simp] theorem neg_fst (q : ℂ) (x : CrossedExtension q) : (-x).fst = -x.fst := (rfl)
+
 @[simp] theorem neg_snd (q : ℂ) (x : CrossedExtension q) : (-x).snd = -x.snd := (rfl)
+
 @[simp] theorem one_fst (q : ℂ) : (1 : CrossedExtension q).fst = 1 := (rfl)
+
 @[simp] theorem one_snd (q : ℂ) : (1 : CrossedExtension q).snd = 0 := (rfl)
 
 @[simp] theorem mul_fst (q : ℂ) (x y : CrossedExtension q) :

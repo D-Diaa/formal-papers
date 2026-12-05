@@ -115,6 +115,7 @@ $\mathbb{P}^2 \times \mathbb{P}^2$. -/
 def bihomRightDeg (e : Fin 3 ⊕ Fin 3 →₀ ℕ) : ℕ := ∑ j : Fin 3, e (Sum.inr j)
 
 private def leftWeight : Fin 3 ⊕ Fin 3 → ℕ := Sum.elim (fun _ ↦ 1) (fun _ ↦ 0)
+
 private def rightWeight : Fin 3 ⊕ Fin 3 → ℕ := Sum.elim (fun _ ↦ 0) (fun _ ↦ 1)
 
 /-- Unfolding identity for `AlgebraicGeometry.bihomLeftDeg`. -/

@@ -62,8 +62,11 @@ private def ofAddMulHom {B : Type*} [AddCommGroup B] : B →+ Additive (Multipli
     simp [ofAdd_add, ofMul_mul])
 
 private lemma zmodTwo_eq_zero_or_one : ∀ z : ZMod 2, z = 0 ∨ z = 1 := by decide
+
 private lemma zmodTwo_add_self : ∀ z : ZMod 2, z + z = 0 := by decide
+
 private lemma zmodTwo_neg_eq_self : ∀ z : ZMod 2, -z = z := by decide
+
 private lemma zmodTwo_mul_self : ∀ z : ZMod 2, z * z = z := by decide
 
 /-- Two additive homomorphisms out of `TauCeti.MilnorKGroup F 2` into an abelian group `B` coincide

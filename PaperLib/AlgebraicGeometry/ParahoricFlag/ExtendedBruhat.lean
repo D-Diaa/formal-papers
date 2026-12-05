@@ -73,6 +73,7 @@ theorem mem_normalizer_iff_map_conj {P : Subgroup G} {ω : G} :
     · rw [← h, Subgroup.mem_map] at hp; obtain ⟨q, hq, hqp⟩ := hp
       exact (by simpa [MulAut.conj_apply, mul_assoc] using
         congrArg (fun z ↦ ω⁻¹ * z * ω) hqp : q = p) ▸ hq
+
 /-- `Ω` normalizes `P ≤ G` iff `P.map (MulAut.conj ω).toMonoidHom = P` for every `ω ∈ Ω`. -/
 theorem le_normalizer_iff_map_conj {P Ω : Subgroup G} :
     Ω ≤ Subgroup.normalizer (P : Set G) ↔ ∀ ω ∈ Ω, P.map (MulAut.conj ω).toMonoidHom = P :=
@@ -82,32 +83,39 @@ theorem le_normalizer_iff_map_conj {P Ω : Subgroup G} :
 /-- Image `P_J = ι_{G₀}(P_J^0) ≤ G` of `T.standardParabolic J ≤ G₀` in the ambient group `G`. -/
 noncomputable def ambientParabolic {G₀ : Subgroup G} (T : TitsSystem G₀) (J : Set T.simple) :
     Subgroup G := (T.standardParabolic J).map G₀.subtype
+
 /-- Explicit subgroup-image formula for `T.ambientParabolic J`. -/
 theorem ambientParabolic_def {G₀ : Subgroup G} (T : TitsSystem G₀) (J : Set T.simple) :
     T.ambientParabolic J = (T.standardParabolic J).map G₀.subtype := by rfl
+
 /-- Membership characterization for `T.ambientParabolic J`. -/
 @[grind =] theorem mem_ambientParabolic_iff {G₀ : Subgroup G} (T : TitsSystem G₀)
     (J : Set T.simple) {g : G} :
     g ∈ T.ambientParabolic J ↔ ∃ hg : g ∈ G₀, (⟨g, hg⟩ : G₀) ∈ T.standardParabolic J := by
   rw [ambientParabolic_def, Subgroup.mem_map]
   exact ⟨fun ⟨⟨x, hx⟩, hp, hxeq⟩ ↦ hxeq ▸ ⟨hx, hp⟩, fun ⟨hg, hp⟩ ↦ ⟨⟨g, hg⟩, hp, rfl⟩⟩
+
 /-- An element `g₀ : G₀` lies in `T.ambientParabolic J` when coerced to `G` iff `g₀` lies in
 `T.standardParabolic J`. -/
 @[simp, grind =] theorem coe_mem_ambientParabolic_iff {G₀ : Subgroup G} (T : TitsSystem G₀)
     (J : Set T.simple) (g₀ : G₀) :
     (g₀ : G) ∈ T.ambientParabolic J ↔ g₀ ∈ T.standardParabolic J := by
   simp [mem_ambientParabolic_iff]
+
 /-- Every ambient standard parabolic `T.ambientParabolic J` is contained in `G₀`. -/
 theorem ambientParabolic_le {G₀ : Subgroup G} (T : TitsSystem G₀) (J : Set T.simple) :
     T.ambientParabolic J ≤ G₀ := fun _ hg ↦ ((T.mem_ambientParabolic_iff J).mp hg).1
+
 /-- At `J = ∅`, `T.ambientParabolic ∅` is the ambient image `ι_{G₀}(B₀)` of `T.subgroupB`. -/
 @[simp, grind =] theorem ambientParabolic_empty {G₀ : Subgroup G} (T : TitsSystem G₀) :
     T.ambientParabolic ∅ = T.subgroupB.map G₀.subtype := by
   rw [ambientParabolic_def, T.standardParabolic_empty]
+
 /-- At `J = Set.univ`, `T.ambientParabolic Set.univ` equals `G₀`. -/
 @[simp, grind =] theorem ambientParabolic_univ {G₀ : Subgroup G} (T : TitsSystem G₀) :
     T.ambientParabolic Set.univ = G₀ := by
   rw [ambientParabolic_def, T.standardParabolic_univ, Subgroup.map_top, Subgroup.range_subtype]
+
 /-- Monotonicity of `T.ambientParabolic` in `J : Set T.simple`. -/
 theorem ambientParabolic_monotone {G₀ : Subgroup G} (T : TitsSystem G₀) :
     Monotone T.ambientParabolic :=
@@ -116,17 +124,21 @@ theorem ambientParabolic_monotone {G₀ : Subgroup G} (T : TitsSystem G₀) :
 /-- The **Kottwitz component projection** `κ_J : G ⧸ P_J → G ⧸ G₀` sending `g P_J` to `g G₀`. -/
 noncomputable def kottwitzProj {G₀ : Subgroup G} (T : TitsSystem G₀) (J : Set T.simple) :
     G ⧸ T.ambientParabolic J → G ⧸ G₀ := Subgroup.quotientMapOfLE (T.ambientParabolic_le J)
+
 /-- Explicit quotient-map formula for `T.kottwitzProj J`. -/
 theorem kottwitzProj_def {G₀ : Subgroup G} (T : TitsSystem G₀) (J : Set T.simple) :
     T.kottwitzProj J = Subgroup.quotientMapOfLE (T.ambientParabolic_le J) := by rfl
+
 /-- `T.kottwitzProj J` sends the left coset of `g` to `g G₀`. -/
 @[simp, grind =] theorem kottwitzProj_mk {G₀ : Subgroup G} (T : TitsSystem G₀) (J : Set T.simple)
     (g : G) : T.kottwitzProj J (g : G ⧸ T.ambientParabolic J) = (g : G ⧸ G₀) := by rfl
+
 /-- `G`-equivariance of `T.kottwitzProj J` with respect to left translation on cosets. -/
 @[simp, grind =] theorem kottwitzProj_smul {G₀ : Subgroup G} (T : TitsSystem G₀) (J : Set T.simple)
     (h : G) (x : G ⧸ T.ambientParabolic J) :
     T.kottwitzProj J (h • x) = h • T.kottwitzProj J x := by
   induction x using QuotientGroup.induction_on with | H g => rfl
+
 /-- Surjectivity of the Kottwitz component projection `T.kottwitzProj J`. -/
 theorem kottwitzProj_surjective {G₀ : Subgroup G} (T : TitsSystem G₀) (J : Set T.simple) :
     Function.Surjective (T.kottwitzProj J) := by
@@ -142,6 +154,7 @@ noncomputable def kottwitzDoubleCosetProj {G₀ : Subgroup G} [G₀.Normal] (T :
     rw [QuotientGroup.mk_mul, QuotientGroup.mk_mul,
       (QuotientGroup.eq_one_iff p₁).mpr (T.ambientParabolic_le J hp₁),
       (QuotientGroup.eq_one_iff p₂).mpr (T.ambientParabolic_le K hp₂), one_mul, mul_one]
+
 /-- Explicit quotient-lift formula for `T.kottwitzDoubleCosetProj J K`. -/
 theorem kottwitzDoubleCosetProj_def {G₀ : Subgroup G} [G₀.Normal] (T : TitsSystem G₀)
     (J K : Set T.simple)
@@ -153,11 +166,13 @@ theorem kottwitzDoubleCosetProj_def {G₀ : Subgroup G} [G₀.Normal] (T : TitsS
           (QuotientGroup.eq_one_iff p₁).mpr (T.ambientParabolic_le J hp₁),
           (QuotientGroup.eq_one_iff p₂).mpr (T.ambientParabolic_le K hp₂), one_mul, mul_one]) := by
   rfl
+
 /-- `T.kottwitzDoubleCosetProj J K` sends `DoubleCoset.mk P_J P_K g` to `g G₀`. -/
 @[simp, grind =] theorem kottwitzDoubleCosetProj_mk {G₀ : Subgroup G} [G₀.Normal]
     (T : TitsSystem G₀) (J K : Set T.simple) (g : G) :
     T.kottwitzDoubleCosetProj J K
       (DoubleCoset.mk (T.ambientParabolic J) (T.ambientParabolic K) g) = (g : G ⧸ G₀) := by rfl
+
 /-- Surjectivity of the double-coset Kottwitz component map `T.kottwitzDoubleCosetProj J K`. -/
 theorem kottwitzDoubleCosetProj_surjective {G₀ : Subgroup G} [G₀.Normal] (T : TitsSystem G₀)
     (J K : Set T.simple) : Function.Surjective (T.kottwitzDoubleCosetProj J K) := by
@@ -171,6 +186,7 @@ private theorem map_subgroupCongr_topEquiv {G₀ Ω : Subgroup G} (hG : G₀ ⊔
   ext g; simp only [Subgroup.mem_map, Subgroup.mem_subgroupOf]
   refine ⟨fun ⟨x, hx, hxeq⟩ ↦ ?_, fun hg ↦ ⟨⟨g, by rw [sup_comm, hG]; trivial⟩, hg, rfl⟩⟩
   exact (hxeq : (x : G) = g) ▸ hx
+
 /-- **Abstract Kottwitz component isomorphism**: for `G₀ ◁ G` and `Ω ≤ G` with `G₀ ⊔ Ω = ⊤`,
 inclusion `Ω ↪ G` composed with `G ↠ G ⧸ G₀` induces `Ω ⧸ (Ω ∩ G₀) ≃* G ⧸ G₀`. -/
 noncomputable def kottwitzComponentMulEquiv {G₀ Ω : Subgroup G} [G₀.Normal] (hG : G₀ ⊔ Ω = ⊤) :
@@ -179,6 +195,7 @@ noncomputable def kottwitzComponentMulEquiv {G₀ Ω : Subgroup G} [G₀.Normal]
     QuotientGroup.congr (G₀.subgroupOf (Ω ⊔ G₀)) G₀
       ((MulEquiv.subgroupCongr (sup_comm Ω G₀ ▸ hG)).trans Subgroup.topEquiv)
       (map_subgroupCongr_topEquiv hG)
+
 /-- `kottwitzComponentMulEquiv` sends the coset of `ω : Ω` to `(ω : G) G₀`. -/
 @[simp, grind =] theorem kottwitzComponentMulEquiv_mk {G₀ Ω : Subgroup G} [G₀.Normal]
     (hG : G₀ ⊔ Ω = ⊤) (ω : Ω) :
@@ -188,6 +205,7 @@ noncomputable def kottwitzComponentMulEquiv {G₀ Ω : Subgroup G} [G₀.Normal]
       ((⟨(ω : G), Subgroup.mem_sup_left ω.2⟩ : (Ω ⊔ G₀ : Subgroup G)) :
         (Ω ⊔ G₀ : Subgroup G) ⧸ G₀.subgroupOf (Ω ⊔ G₀)) := rfl
   rw [h1, QuotientGroup.congr_mk]; rfl
+
 /-- Inverse of `kottwitzComponentMulEquiv` on `(ω : G) G₀` for `ω : Ω`. -/
 @[simp, grind =] theorem kottwitzComponentMulEquiv_symm_mk {G₀ Ω : Subgroup G} [G₀.Normal]
     (hG : G₀ ⊔ Ω = ⊤) (ω : Ω) :
@@ -220,11 +238,13 @@ noncomputable def kottwitzFiberEquiv {G₀ : Subgroup G} [G₀.Normal] (T : Tits
     rw [kottwitzProj_mk, eq_comm, QuotientGroup.eq] at hx
     exact ⟨((⟨ω⁻¹ * g, hx⟩ : G₀) : G₀ ⧸ T.standardParabolic J),
       Subtype.ext <| congrArg (fun z : G ↦ (z : G ⧸ T.ambientParabolic J)) (by group)⟩
+
 /-- `T.kottwitzFiberEquiv J ω` sends `g₀ P_J^0` to `(ω * g₀) P_J`. -/
 @[simp, grind =] theorem kottwitzFiberEquiv_mk {G₀ : Subgroup G} [G₀.Normal] (T : TitsSystem G₀)
     (J : Set T.simple) (ω : G) (g₀ : G₀) :
     (T.kottwitzFiberEquiv J ω (g₀ : G₀ ⧸ T.standardParabolic J)).1 =
       ((ω * (g₀ : G) : G) : G ⧸ T.ambientParabolic J) := by rfl
+
 /-- Inverse of `T.kottwitzFiberEquiv J ω` sends `g P_J` in the `ω G₀`-fiber to `(ω⁻¹ * g) P_J^0`. -/
 @[simp, grind =] theorem kottwitzFiberEquiv_symm_mk {G₀ : Subgroup G} [G₀.Normal]
     (T : TitsSystem G₀) (J : Set T.simple) (ω g : G)
@@ -235,6 +255,7 @@ noncomputable def kottwitzFiberEquiv {G₀ : Subgroup G} [G₀.Normal] (T : Tits
   apply (T.kottwitzFiberEquiv J ω).injective; ext1
   rw [Equiv.apply_symm_apply, kottwitzFiberEquiv_mk]
   exact congrArg (fun z : G ↦ (z : G ⧸ T.ambientParabolic J)) (by group)
+
 /-- `T.kottwitzFiberEquiv J ω` intertwines left multiplication by `h₀ : G₀` with left
 multiplication by `ω * (h₀ : G) * ω⁻¹ ∈ G₀` on `G ⧸ T.ambientParabolic J`. -/
 theorem kottwitzFiberEquiv_conj_smul {G₀ : Subgroup G} [G₀.Normal] (T : TitsSystem G₀)
@@ -246,6 +267,7 @@ theorem kottwitzFiberEquiv_conj_smul {G₀ : Subgroup G} [G₀.Normal] (T : Tits
     (((ω * (h₀ : G) * ω⁻¹) * (ω * (g₀ : G)) : G) : G ⧸ T.ambientParabolic J)
   exact congrArg (fun z : G ↦ (z : G ⧸ T.ambientParabolic J))
     (by simp only [Subgroup.coe_mul]; group)
+
 /-- At `ω = 1`, `T.kottwitzFiberEquiv J 1` is `G₀`-equivariant. -/
 theorem kottwitzFiberEquiv_one_smul {G₀ : Subgroup G} [G₀.Normal] (T : TitsSystem G₀)
     (J : Set T.simple) (h₀ : G₀) (q : G₀ ⧸ T.standardParabolic J) :
@@ -274,6 +296,7 @@ private theorem mul_omega_mem_doubleCoset_ambientParabolic_iff {G₀ : Subgroup 
     have hconj : ω⁻¹ * (p₂ : G) * ω ∈ T.ambientParabolic K := by
       simpa [mul_assoc] using (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hω) _).mp hp₂A
     exact ⟨(p₁ : G), hp₁A, ω⁻¹ * (p₂ : G) * ω, hconj, by simp only [Subgroup.coe_mul]; group⟩
+
 /-- If `P_J g P_K` lies in the double-coset Kottwitz fiber over `ω G₀`, then `g * ω⁻¹ ∈ G₀`. -/
 theorem mul_inv_mem_of_kottwitzDoubleCosetProj_eq {G₀ : Subgroup G} [G₀.Normal]
     (T : TitsSystem G₀) (J K : Set T.simple) {ω g : G}
@@ -314,6 +337,7 @@ noncomputable def kottwitzDoubleCosetFiberEquiv {G₀ : Subgroup G} [G₀.Normal
         ⟨g * ω⁻¹, T.mul_inv_mem_of_kottwitzDoubleCosetProj_eq J K hc⟩,
       Subtype.ext <| congrArg (DoubleCoset.mk (T.ambientParabolic J) (T.ambientParabolic K))
         (by group)⟩
+
 /-- `T.kottwitzDoubleCosetFiberEquiv J K hω` sends `P_J^0 g₀ P_K^0` to `P_J (g₀ * ω) P_K`. -/
 @[simp, grind =] theorem kottwitzDoubleCosetFiberEquiv_mk {G₀ : Subgroup G} [G₀.Normal]
     (T : TitsSystem G₀) (J K : Set T.simple) {ω : G}
@@ -321,6 +345,7 @@ noncomputable def kottwitzDoubleCosetFiberEquiv {G₀ : Subgroup G} [G₀.Normal
     (T.kottwitzDoubleCosetFiberEquiv J K hω
       (DoubleCoset.mk (T.standardParabolic J) (T.standardParabolic K) g₀)).1 =
       DoubleCoset.mk (T.ambientParabolic J) (T.ambientParabolic K) ((g₀ : G) * ω) := by rfl
+
 /-- Inverse of `T.kottwitzDoubleCosetFiberEquiv` sends `P_J g P_K` to `P_J^0 (g * ω⁻¹) P_K^0`. -/
 @[simp, grind =] theorem kottwitzDoubleCosetFiberEquiv_symm_mk {G₀ : Subgroup G} [G₀.Normal]
     (T : TitsSystem G₀) (J K : Set T.simple) {ω : G}
@@ -346,6 +371,7 @@ noncomputable def extendedParabolicDoubleCosetFiberEquiv {G₀ : Subgroup G} [G�
       {c : DoubleCoset.Quotient (T.ambientParabolic J : Set G) (T.ambientParabolic K) //
         T.kottwitzDoubleCosetProj J K c = (ω : G ⧸ G₀)} :=
   (T.parabolicDoubleCosetEquiv J K).trans (T.kottwitzDoubleCosetFiberEquiv J K hω)
+
 /-- Evaluation of `T.extendedParabolicDoubleCosetFiberEquiv J K hω` via `g₀ ∈ T.bruhatCell w`. -/
 theorem extendedParabolicDoubleCosetFiberEquiv_apply_mk {G₀ : Subgroup G} [G₀.Normal]
     (T : TitsSystem G₀) (J K : Set T.simple) {ω : G}
@@ -357,6 +383,7 @@ theorem extendedParabolicDoubleCosetFiberEquiv_apply_mk {G₀ : Subgroup G} [G�
       DoubleCoset.mk (T.ambientParabolic J) (T.ambientParabolic K) ((g₀ : G) * ω) := by
   rw [extendedParabolicDoubleCosetFiberEquiv, Equiv.trans_apply,
     T.parabolicDoubleCosetEquiv_apply_mk J K hg₀, kottwitzDoubleCosetFiberEquiv_mk]
+
 /-- Subgroup-indexed specialization of `extendedParabolicDoubleCosetFiberEquiv` for
 `Ω ≤ Subgroup.normalizer (T.ambientParabolic K : Set G)` and `ω : Ω`. -/
 noncomputable def extendedParabolicDoubleCosetFiberEquivOfSubgroup {G₀ Ω : Subgroup G} [G₀.Normal]
@@ -367,6 +394,7 @@ noncomputable def extendedParabolicDoubleCosetFiberEquivOfSubgroup {G₀ Ω : Su
       {c : DoubleCoset.Quotient (T.ambientParabolic J : Set G) (T.ambientParabolic K) //
         T.kottwitzDoubleCosetProj J K c = ((ω : G) : G ⧸ G₀)} :=
   T.extendedParabolicDoubleCosetFiberEquiv J K (hK ω.2)
+
 /-- Evaluation of `T.extendedParabolicDoubleCosetFiberEquivOfSubgroup J K hK ω` agrees with
 `T.extendedParabolicDoubleCosetFiberEquiv J K (hK ω.2)`. -/
 @[simp, grind =] theorem extendedParabolicDoubleCosetFiberEquivOfSubgroup_apply
@@ -402,11 +430,13 @@ noncomputable def prodDoubleCosetBotEquiv {G₀ Λ : Type*} [Group G₀] [Group 
         simp [hu₂, hv₂])
   left_inv := by rintro ⟨q, l⟩; induction q using Quotient.inductionOn with | h g₀ => rfl
   right_inv q := by induction q using Quotient.inductionOn with | h g => rfl
+
 /-- `prodDoubleCosetBotEquiv P Q` sends `(P g₀ Q, l)` to `(P × ⊥) (g₀, l) (Q × ⊥)`. -/
 @[simp, grind =] theorem prodDoubleCosetBotEquiv_mk {G₀ Λ : Type*} [Group G₀] [Group Λ]
     (P Q : Subgroup G₀) (g₀ : G₀) (l : Λ) :
     prodDoubleCosetBotEquiv P Q (DoubleCoset.mk P Q g₀, l) =
       DoubleCoset.mk (P.prod (⊥ : Subgroup Λ)) (Q.prod (⊥ : Subgroup Λ)) (g₀, l) := by rfl
+
 /-- Inverse of `prodDoubleCosetBotEquiv P Q` sends `(P × ⊥) (g₀, l) (Q × ⊥)` to `(P g₀ Q, l)`. -/
 @[simp, grind =] theorem prodDoubleCosetBotEquiv_symm_mk {G₀ Λ : Type*} [Group G₀] [Group Λ]
     (P Q : Subgroup G₀) (g₀ : G₀) (l : Λ) :
@@ -424,6 +454,7 @@ noncomputable def prodExtendedParabolicDoubleCosetEquiv {G₀ Λ : Type*} [Group
         ((T.standardParabolic K).prod (⊥ : Subgroup Λ)) :=
   ((T.parabolicDoubleCosetEquiv J K).prodCongr (Equiv.refl Λ)).trans
     (prodDoubleCosetBotEquiv (T.standardParabolic J) (T.standardParabolic K))
+
 /-- Evaluation of `T.prodExtendedParabolicDoubleCosetEquiv J K` via `g₀ ∈ T.bruhatCell w`. -/
 theorem prodExtendedParabolicDoubleCosetEquiv_apply_mk {G₀ Λ : Type*} [Group G₀] [Group Λ]
     (T : TitsSystem G₀) (J K : Set T.simple) {w : T.WeylGroup} {g₀ : G₀}
@@ -477,11 +508,13 @@ def incidencePointMap {A B : Type w} [CommRing A] [Algebra R A] [CommRing B] [Al
   ⟨(map f p.1.1, map f p.1.2), by
     rw [← incidenceLocus_eq_bot_iff, incidenceLocus_map,
       (incidenceLocus_eq_bot_iff p.1.1 p.1.2).mpr p.2, Ideal.map_bot]⟩
+
 /-- First Grassmannian component of `incidencePointMap f p`. -/
 @[simp, grind =] theorem incidencePointMap_fst {A B : Type w} [CommRing A] [Algebra R A]
     [CommRing B] [Algebra R B] (f : A →ₐ[R] B) {N : Type v} [AddCommGroup N] [Module R N]
     (p : {p : G(k₁, A ⊗[R] N; A) × G(k₂, A ⊗[R] N; A) // p.1.toSubmodule ≤ p.2.toSubmodule}) :
     (incidencePointMap f p).1.1 = map f p.1.1 := by rfl
+
 /-- Second Grassmannian component of `incidencePointMap f p`. -/
 @[simp, grind =] theorem incidencePointMap_snd {A B : Type w} [CommRing A] [Algebra R A]
     [CommRing B] [Algebra R B] (f : A →ₐ[R] B) {N : Type v} [AddCommGroup N] [Module R N]
@@ -510,6 +543,7 @@ def incidenceBaseChangePointEquiv {B : Type w} [CommRing B] [Algebra R B] [Algeb
   right_inv _ := Subtype.ext <| Prod.ext
     ((baseChangePointEquiv (R := R) (S := S)).apply_symm_apply _)
     ((baseChangePointEquiv (R := R) (S := S)).apply_symm_apply _)
+
 /-- First Grassmannian component of `incidenceBaseChangePointEquiv`. -/
 @[simp, grind =] theorem incidenceBaseChangePointEquiv_fst {B : Type w} [CommRing B] [Algebra R B]
     [Algebra S B] [IsScalarTower R S B]
@@ -517,6 +551,7 @@ def incidenceBaseChangePointEquiv {B : Type w} [CommRing B] [Algebra R B] [Algeb
       p.1.toSubmodule ≤ p.2.toSubmodule}) :
     (incidenceBaseChangePointEquiv (R := R) (S := S) p).1.1 =
       baseChangePointEquiv (R := R) (S := S) p.1.1 := by rfl
+
 /-- Second Grassmannian component of `incidenceBaseChangePointEquiv`. -/
 @[simp, grind =] theorem incidenceBaseChangePointEquiv_snd {B : Type w} [CommRing B] [Algebra R B]
     [Algebra S B] [IsScalarTower R S B]
@@ -524,18 +559,21 @@ def incidenceBaseChangePointEquiv {B : Type w} [CommRing B] [Algebra R B] [Algeb
       p.1.toSubmodule ≤ p.2.toSubmodule}) :
     (incidenceBaseChangePointEquiv (R := R) (S := S) p).1.2 =
       baseChangePointEquiv (R := R) (S := S) p.1.2 := by rfl
+
 /-- First Grassmannian component of `incidenceBaseChangePointEquiv.symm`. -/
 @[simp, grind =] theorem incidenceBaseChangePointEquiv_symm_fst {B : Type w} [CommRing B]
     [Algebra R B] [Algebra S B] [IsScalarTower R S B]
     (p : {p : G(k₁, B ⊗[R] M; B) × G(k₂, B ⊗[R] M; B) // p.1.toSubmodule ≤ p.2.toSubmodule}) :
     ((incidenceBaseChangePointEquiv (R := R) (S := S)).symm p).1.1 =
       (baseChangePointEquiv (R := R) (S := S)).symm p.1.1 := by rfl
+
 /-- Second Grassmannian component of `incidenceBaseChangePointEquiv.symm`. -/
 @[simp, grind =] theorem incidenceBaseChangePointEquiv_symm_snd {B : Type w} [CommRing B]
     [Algebra R B] [Algebra S B] [IsScalarTower R S B]
     (p : {p : G(k₁, B ⊗[R] M; B) × G(k₂, B ⊗[R] M; B) // p.1.toSubmodule ≤ p.2.toSubmodule}) :
     ((incidenceBaseChangePointEquiv (R := R) (S := S)).symm p).1.2 =
       (baseChangePointEquiv (R := R) (S := S)).symm p.1.2 := by rfl
+
 /-- Naturality of `incidenceBaseChangePointEquiv` along an `S`-algebra map `f : B →ₐ[S] B'`. -/
 @[simp, grind =] theorem map_incidenceBaseChangePointEquiv {B B' : Type w}
     [CommRing B] [Algebra R B] [Algebra S B] [IsScalarTower R S B]
@@ -559,14 +597,17 @@ noncomputable def flagPairBaseChangeProj :
     (flagPairSnd S (S ⊗[R] M) k₁ k₂ ≫ baseChangeProj R S M k₂)
     (by rw [Category.assoc, baseChangeProj_toSpec, flagPairFst_toSpec_assoc,
       Category.assoc, baseChangeProj_toSpec, flagPairSnd_toSpec_assoc])
+
 /-- Compatibility of `flagPairBaseChangeProj` with `flagPairFst` and `baseChangeProj`. -/
 @[reassoc (attr := simp)] theorem flagPairBaseChangeProj_fst :
     flagPairBaseChangeProj R S M k₁ k₂ ≫ flagPairFst R M k₁ k₂ =
       flagPairFst S (S ⊗[R] M) k₁ k₂ ≫ baseChangeProj R S M k₁ := pullback.lift_fst _ _ _
+
 /-- Compatibility of `flagPairBaseChangeProj` with `flagPairSnd` and `baseChangeProj`. -/
 @[reassoc (attr := simp)] theorem flagPairBaseChangeProj_snd :
     flagPairBaseChangeProj R S M k₁ k₂ ≫ flagPairSnd R M k₁ k₂ =
       flagPairSnd S (S ⊗[R] M) k₁ k₂ ≫ baseChangeProj R S M k₂ := pullback.lift_snd _ _ _
+
 /-- `flagPairBaseChangeProj` commutes with `flagPairToSpec` over `Spec S ⟶ Spec R`. -/
 @[reassoc (attr := simp)] theorem flagPairBaseChangeProj_toSpec :
     flagPairBaseChangeProj R S M k₁ k₂ ≫ flagPairToSpec R M k₁ k₂ =
@@ -638,24 +679,28 @@ noncomputable def incidenceFlagBaseChangeProj :
     (incidenceFlagSubschemeι S (S ⊗[R] M) k₁ k₂ ≫ flagPairBaseChangeProj R S M k₁ k₂)
     ((Scheme.IdealSheafData.ker_subschemeι _).trans_le
       (schemeIncidenceLocus_le_ker_subschemeι_flagPairBaseChangeProj R S M k₁ k₂))
+
 /-- Compatibility of `incidenceFlagBaseChangeProj` with the closed subscheme inclusions
 `incidenceFlagSubschemeι` and `flagPairBaseChangeProj`. -/
 @[reassoc (attr := simp)] theorem incidenceFlagBaseChangeProj_subschemeι :
     incidenceFlagBaseChangeProj R S M k₁ k₂ ≫ incidenceFlagSubschemeι R M k₁ k₂ =
       incidenceFlagSubschemeι S (S ⊗[R] M) k₁ k₂ ≫ flagPairBaseChangeProj R S M k₁ k₂ :=
   IsClosedImmersion.lift_fac _ _ _
+
 /-- Compatibility of `incidenceFlagBaseChangeProj` with `incidenceFlagFst` and `baseChangeProj`. -/
 @[reassoc (attr := simp)] theorem incidenceFlagBaseChangeProj_fst :
     incidenceFlagBaseChangeProj R S M k₁ k₂ ≫ incidenceFlagFst R M k₁ k₂ =
       incidenceFlagFst S (S ⊗[R] M) k₁ k₂ ≫ baseChangeProj R S M k₁ := by
   rw [incidenceFlagFst_def, ← Category.assoc, incidenceFlagBaseChangeProj_subschemeι,
     Category.assoc, flagPairBaseChangeProj_fst, ← Category.assoc, incidenceFlagSubschemeι_fst]
+
 /-- Compatibility of `incidenceFlagBaseChangeProj` with `incidenceFlagSnd` and `baseChangeProj`. -/
 @[reassoc (attr := simp)] theorem incidenceFlagBaseChangeProj_snd :
     incidenceFlagBaseChangeProj R S M k₁ k₂ ≫ incidenceFlagSnd R M k₁ k₂ =
       incidenceFlagSnd S (S ⊗[R] M) k₁ k₂ ≫ baseChangeProj R S M k₂ := by
   rw [incidenceFlagSnd_def, ← Category.assoc, incidenceFlagBaseChangeProj_subschemeι,
     Category.assoc, flagPairBaseChangeProj_snd, ← Category.assoc, incidenceFlagSubschemeι_snd]
+
 /-- `incidenceFlagBaseChangeProj` commutes with `incidenceFlagToSpec` over `Spec S ⟶ Spec R`. -/
 @[reassoc (attr := simp)] theorem incidenceFlagBaseChangeProj_toSpec :
     incidenceFlagBaseChangeProj R S M k₁ k₂ ≫ incidenceFlagToSpec R M k₁ k₂ =
@@ -688,11 +733,13 @@ noncomputable def incidenceFlagBaseChangeComparison :
       pullback (incidenceFlagToSpec R M k₁ k₂) (Spec.map (CommRingCat.ofHom (algebraMap R S))) :=
   pullback.lift (incidenceFlagBaseChangeProj R S M k₁ k₂)
     (incidenceFlagToSpec S (S ⊗[R] M) k₁ k₂) (incidenceFlagBaseChangeProj_toSpec R S M k₁ k₂)
+
 /-- First pullback projection of `incidenceFlagBaseChangeComparison` is
 `incidenceFlagBaseChangeProj`. -/
 @[reassoc (attr := simp)] theorem incidenceFlagBaseChangeComparison_fst :
     incidenceFlagBaseChangeComparison R S M k₁ k₂ ≫ pullback.fst _ _ =
       incidenceFlagBaseChangeProj R S M k₁ k₂ := pullback.lift_fst _ _ _
+
 /-- Second pullback projection of `incidenceFlagBaseChangeComparison` is `incidenceFlagToSpec`. -/
 @[reassoc (attr := simp)] theorem incidenceFlagBaseChangeComparison_snd :
     incidenceFlagBaseChangeComparison R S M k₁ k₂ ≫ pullback.snd _ _ =
@@ -732,6 +779,7 @@ private noncomputable def liftToIncidenceBaseChange {X : Scheme.{u}} [IsAffine X
       (Spec.map (CommRingCat.ofHom (algebraMap R S)))) :
     X ⟶ incidenceFlagScheme S (S ⊗[R] M) k₁ k₂ :=
   (exists_liftToIncidenceBaseChange R S M k₁ k₂ h).choose
+
 private theorem liftToIncidenceBaseChange_comparison {X : Scheme.{u}} [IsAffine X]
     (h : X ⟶ pullback (incidenceFlagToSpec R M k₁ k₂)
       (Spec.map (CommRingCat.ofHom (algebraMap R S)))) :
@@ -781,6 +829,7 @@ private theorem comp_incidenceFlagBaseChangeComparison_eq_iff {X : Scheme.{u}} [
 
 private noncomputable abbrev incidenceBaseChangeTarget : Scheme.{u} :=
   pullback (incidenceFlagToSpec R M k₁ k₂) (Spec.map (CommRingCat.ofHom (algebraMap R S)))
+
 private noncomputable def incidenceBaseChangeInv :
     incidenceBaseChangeTarget R S M k₁ k₂ ⟶ incidenceFlagScheme S (S ⊗[R] M) k₁ k₂ :=
   (incidenceBaseChangeTarget R S M k₁ k₂).affineCover.glueMorphisms
@@ -792,12 +841,14 @@ private noncomputable def incidenceBaseChangeInv :
         rw [← comp_incidenceFlagBaseChangeComparison_eq_iff R S M k₁ k₂,
           Category.assoc, Category.assoc, liftToIncidenceBaseChange_comparison,
           Category.assoc, Category.assoc, liftToIncidenceBaseChange_comparison, pullback.condition]
+
 private theorem incidenceBaseChangeInv_comparison :
     incidenceBaseChangeInv R S M k₁ k₂ ≫ incidenceFlagBaseChangeComparison R S M k₁ k₂ = 𝟙 _ :=
   (incidenceBaseChangeTarget R S M k₁ k₂).affineCover.hom_ext _ _ fun i ↦ by
     rw [Category.comp_id, ← Category.assoc, incidenceBaseChangeInv,
       (incidenceBaseChangeTarget R S M k₁ k₂).affineCover.ι_glueMorphisms,
       liftToIncidenceBaseChange_comparison]
+
 private theorem comparison_incidenceBaseChangeInv :
     incidenceFlagBaseChangeComparison R S M k₁ k₂ ≫ incidenceBaseChangeInv R S M k₁ k₂ = 𝟙 _ := by
   let X := incidenceFlagScheme S (S ⊗[R] M) k₁ k₂
@@ -820,25 +871,30 @@ noncomputable def incidenceFlagBaseChangeIso :
   inv := incidenceBaseChangeInv R S M k₁ k₂
   hom_inv_id := comparison_incidenceBaseChangeInv R S M k₁ k₂
   inv_hom_id := incidenceBaseChangeInv_comparison R S M k₁ k₂
+
 /-- The forward morphism of `incidenceFlagBaseChangeIso` is `incidenceFlagBaseChangeComparison`. -/
 @[simp] theorem incidenceFlagBaseChangeIso_hom :
     (incidenceFlagBaseChangeIso R S M k₁ k₂).hom =
       incidenceFlagBaseChangeComparison R S M k₁ k₂ := by rfl
+
 /-- Composing `(incidenceFlagBaseChangeIso R S M k₁ k₂).hom` with `pullback.fst` gives
 `incidenceFlagBaseChangeProj`. -/
 @[reassoc] theorem incidenceFlagBaseChangeIso_hom_fst :
     (incidenceFlagBaseChangeIso R S M k₁ k₂).hom ≫ pullback.fst _ _ =
       incidenceFlagBaseChangeProj R S M k₁ k₂ := pullback.lift_fst _ _ _
+
 /-- Composing `(incidenceFlagBaseChangeIso R S M k₁ k₂).hom` with `pullback.snd` gives
 `incidenceFlagToSpec`. -/
 @[reassoc] theorem incidenceFlagBaseChangeIso_hom_snd :
     (incidenceFlagBaseChangeIso R S M k₁ k₂).hom ≫ pullback.snd _ _ =
       incidenceFlagToSpec S (S ⊗[R] M) k₁ k₂ := pullback.lift_snd _ _ _
+
 /-- Composing `(incidenceFlagBaseChangeIso R S M k₁ k₂).inv` with `incidenceFlagBaseChangeProj`
 gives `pullback.fst`. -/
 @[reassoc (attr := simp)] theorem incidenceFlagBaseChangeIso_inv_fst :
     (incidenceFlagBaseChangeIso R S M k₁ k₂).inv ≫ incidenceFlagBaseChangeProj R S M k₁ k₂ =
       pullback.fst _ _ := by rw [← incidenceFlagBaseChangeIso_hom_fst, Iso.inv_hom_id_assoc]
+
 /-- Composing `(incidenceFlagBaseChangeIso R S M k₁ k₂).inv` with `incidenceFlagToSpec` gives
 `pullback.snd`. -/
 @[reassoc (attr := simp)] theorem incidenceFlagBaseChangeIso_inv_snd :
@@ -866,6 +922,7 @@ noncomputable def incidenceFlagQuotientFiberIso :
       pullback (incidenceFlagToSpec R M k₁ k₂)
         (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I))) :=
   incidenceFlagBaseChangeIso R (R ⧸ I) M k₁ k₂
+
 /-- The forward morphism of `incidenceFlagQuotientFiberIso` is
 `incidenceFlagBaseChangeComparison`. -/
 @[simp] theorem incidenceFlagQuotientFiberIso_hom :
@@ -891,6 +948,7 @@ theorem nonempty_incidenceFlagScheme_quotient_int (I : Ideal ℤ) [Nontrivial (�
         Category.comp_id])
   obtain ⟨pt⟩ := (inferInstance : Nonempty (Spec (.of (ℤ ⧸ I))))
   exact ⟨(φ ≫ (incidenceFlagQuotientFiberIso ℤ (Fin 3 → ℤ) I 2 1).inv) pt⟩
+
 /-- Concrete `[Nontrivial]` witness over `ℤ` and `ℤ ⧸ Ideal.span {(2 : ℤ)}` on `Fin 3 → ℤ` at
 `(k₁, k₂) = (2, 1)`. -/
 theorem nonempty_incidenceFlagScheme_quotient_fin_three_int :

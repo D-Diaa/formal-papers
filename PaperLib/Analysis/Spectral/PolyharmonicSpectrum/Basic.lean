@@ -87,16 +87,20 @@ section NegIteratedLaplacian
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 /-- Signed iterated Laplacian `(-Δ)^m u(x) = (-1)^m Δ^m u(x)` on `E`. -/
 def negIteratedLaplacian (m : ℕ) (u : E → ℝ) (x : E) : ℝ := (-1 : ℝ) ^ m * iteratedLaplacian m u x
+
 /-- Definitional expansion of `negIteratedLaplacian`. -/
 theorem negIteratedLaplacian_def (m : ℕ) (u : E → ℝ) (x : E) :
     negIteratedLaplacian m u x = (-1 : ℝ) ^ m * iteratedLaplacian m u x := by
   rw [negIteratedLaplacian]
+
 /-- The zeroth signed iterated Laplacian is evaluation at `x`. -/
 @[simp, grind =] theorem negIteratedLaplacian_zero (u : E → ℝ) (x : E) :
     negIteratedLaplacian 0 u x = u x := by simp [negIteratedLaplacian]
+
 /-- The first signed iterated Laplacian is `-Δ u x`. -/
 @[simp, grind =] theorem negIteratedLaplacian_one (u : E → ℝ) (x : E) :
     negIteratedLaplacian 1 u x = -Δ u x := by simp [negIteratedLaplacian]
+
 /-- Outside stepping law: `(-Δ)^{m+1} u = -Δ ((-Δ)^m u)`. -/
 theorem negIteratedLaplacian_succ (m : ℕ) (u : E → ℝ) (x : E) :
     negIteratedLaplacian (m + 1) u x = -Δ (negIteratedLaplacian m u) x := by
@@ -108,6 +112,7 @@ theorem negIteratedLaplacian_succ (m : ℕ) (u : E → ℝ) (x : E) :
   · have h : (-1 : ℝ) ^ (2 * k + 1) = -1 := Odd.neg_one_pow (odd_two_mul_add_one k)
     rw [show negIteratedLaplacian (2 * k + 1) u = -iteratedLaplacian (2 * k + 1) u from funext
       fun y ↦ by simp [negIteratedLaplacian_def, h], laplacian_neg, Pi.neg_apply, h, neg_one_mul]
+
 /-- Inside stepping law: `(-Δ)^{m+1} u = (-Δ)^m (-Δ u)`. -/
 theorem negIteratedLaplacian_succ' (m : ℕ) (u : E → ℝ) (x : E) :
     negIteratedLaplacian (m + 1) u x = negIteratedLaplacian m (-Δ u) x := by
@@ -121,6 +126,7 @@ private lemma coe_iterate_laplacianCLM (m : ℕ) (φ : 𝓓(Ω, ℝ)) :
   | zero => rfl
   | succ m ih => ext x; rw [Function.iterate_succ_apply', TestFunction.laplacianCLM_apply, ih,
       ← iteratedLaplacian_succ]
+
 private lemma iterate_clm_add_smul {V : Type*} [AddCommGroup V] [Module ℝ V] [TopologicalSpace V]
     (T : V →L[ℝ] V) (k : ℕ) : (∀ x y : V, T^[k] (x + y) = T^[k] x + T^[k] y) ∧
       (∀ (c : ℝ) (x : V), T^[k] (c • x) = c • T^[k] x) := by
@@ -128,20 +134,24 @@ private lemma iterate_clm_add_smul {V : Type*} [AddCommGroup V] [Module ℝ V] [
   | zero => exact ⟨fun _ _ ↦ rfl, fun _ _ ↦ rfl⟩
   | succ k ih => exact ⟨fun x y ↦ by simp only [Function.iterate_succ_apply', ih.1, map_add],
       fun c x ↦ by simp only [Function.iterate_succ_apply', ih.2, map_smul]⟩
+
 /-- The `m`-fold signed iterated Laplacian `(-Δ)^m` acting on `𝓓(Ω, ℝ)`. -/
 def negIteratedLaplacianTest (m : ℕ) : 𝓓(Ω, ℝ) →ₗ[ℝ] 𝓓(Ω, ℝ) where
   toFun φ := (-1 : ℝ) ^ m • ((LineDeriv.laplacianCLM ℝ E 𝓓(Ω, ℝ))^[m] φ)
   map_add' φ ψ := by rw [(iterate_clm_add_smul _ m).1, smul_add]
   map_smul' c φ := by rw [(iterate_clm_add_smul _ m).2, smul_comm, RingHom.id_apply]
+
 /-- Pointwise evaluation of `negIteratedLaplacianTest m φ` equals `negIteratedLaplacian m ⇑φ`. -/
 @[simp, grind =] theorem negIteratedLaplacianTest_apply (m : ℕ) (φ : 𝓓(Ω, ℝ)) (x : E) :
     negIteratedLaplacianTest m φ x = negIteratedLaplacian m (φ : E → ℝ) x := by
   change (-1 : ℝ) ^ m * ((LineDeriv.laplacianCLM ℝ E 𝓓(Ω, ℝ))^[m] φ) x = _
   rw [coe_iterate_laplacianCLM, negIteratedLaplacian_def]
+
 /-- Coercion of `negIteratedLaplacianTest m φ` as a function `E → ℝ`. -/
 theorem coe_negIteratedLaplacianTest (m : ℕ) (φ : 𝓓(Ω, ℝ)) :
     (negIteratedLaplacianTest m φ : E → ℝ) = negIteratedLaplacian m (φ : E → ℝ) :=
   funext (negIteratedLaplacianTest_apply m φ)
+
 /-- Directional derivatives on `𝓓(Ω, ℝ)` commute with `negIteratedLaplacianTest m`. -/
 theorem lineDerivCLM_negIteratedLaplacianTest (m : ℕ) (v : E) (φ : 𝓓(Ω, ℝ)) :
     TestFunction.lineDerivCLM ℝ v (negIteratedLaplacianTest m φ) =
@@ -191,6 +201,7 @@ private lemma integrable_polyharmonicGradInner {Ω : Opens E} (k : ℕ) (φ ψ :
   · rw [polyharmonicGradInner_two_mul, (hq q).self_of_nhds, Pi.zero_apply, zero_mul]
   · rw [polyharmonicGradInner_two_mul_add_one, show ∇ (iteratedLaplacian q (φ : E → ℝ)) x = 0 by
       rw [gradient, (hq q).fderiv_eq]; simp, inner_zero_left]
+
 omit [MeasurableSpace E] [BorelSpace E] in
 private lemma polyharmonicGradInner_smul_left {Ω : Opens E} (k : ℕ) (c : ℝ) (φ ψ : 𝓓(Ω, ℝ))
     (x : E) : polyharmonicGradInner k (⇑(c • φ)) (ψ : E → ℝ) x =
@@ -208,6 +219,7 @@ private lemma polyharmonicGradInner_smul_left {Ω : Opens E} (k : ℕ) (c : ℝ)
     rw [polyharmonicGradInner_two_mul_add_one, polyharmonicGradInner_two_mul_add_one, show
       ∇ (iteratedLaplacian q (⇑(c • φ))) x = c • ∇ (iteratedLaplacian q (φ : E → ℝ)) x by
       rw [gradient, FunLike.coe_smul, hsmul.fderiv_eq, hg]; rfl, inner_smul_left, conj_trivial]
+
 omit [MeasurableSpace E] [BorelSpace E] in
 private lemma polyharmonicGradInner_add_left_test {Ω : Opens E} (k : ℕ) (φ₁ φ₂ ψ : 𝓓(Ω, ℝ)) :
     (fun x ↦ polyharmonicGradInner k (⇑(φ₁ + φ₂)) (ψ : E → ℝ) x) = fun x ↦
@@ -215,6 +227,7 @@ private lemma polyharmonicGradInner_add_left_test {Ω : Opens E} (k : ℕ) (φ�
         polyharmonicGradInner k (φ₂ : E → ℝ) (ψ : E → ℝ) x := funext fun x ↦ by
   rw [FunLike.coe_add]; exact polyharmonicGradInner_add_left k
     (φ₁.contDiff.of_le (by simp)).contDiffAt (φ₂.contDiff.of_le (by simp)).contDiffAt
+
 /-- Order-`k` polyharmonic bilinear form `B_k(φ, ψ) = ∫ ⟨∇^k φ, ∇^k ψ⟩ dx` on `𝓓(Ω, ℝ)`. -/
 def polyharmonicTestForm (Ω : Opens E) (k : ℕ) : LinearMap.BilinForm ℝ 𝓓(Ω, ℝ) :=
   LinearMap.mk₂ ℝ (fun φ ψ ↦ ∫ x, polyharmonicGradInner k (φ : E → ℝ) (ψ : E → ℝ) x ∂volume)
@@ -235,23 +248,28 @@ def polyharmonicTestForm (Ω : Opens E) (k : ℕ) : LinearMap.BilinForm ℝ 𝓓
         c * polyharmonicGradInner k (φ : E → ℝ) (ψ : E → ℝ) x from funext fun x ↦ by
         rw [polyharmonicGradInner_comm, polyharmonicGradInner_smul_left k c ψ φ,
           polyharmonicGradInner_comm]]; exact integral_const_mul c _)
+
 /-- Definitional expansion of `polyharmonicTestForm`. -/
 theorem polyharmonicTestForm_def (Ω : Opens E) (k : ℕ) (φ ψ : 𝓓(Ω, ℝ)) : polyharmonicTestForm Ω k
     φ ψ = ∫ x, polyharmonicGradInner k (φ : E → ℝ) (ψ : E → ℝ) x ∂volume := by
   rw [polyharmonicTestForm]; rfl
+
 /-- Evaluation of `polyharmonicTestForm`. -/
 @[simp, grind =] theorem polyharmonicTestForm_apply (Ω : Opens E) (k : ℕ) (φ ψ : 𝓓(Ω, ℝ)) :
     polyharmonicTestForm Ω k φ ψ =
       ∫ x, polyharmonicGradInner k (φ : E → ℝ) (ψ : E → ℝ) x ∂volume :=
   polyharmonicTestForm_def Ω k φ ψ
+
 /-- Symmetry of `polyharmonicTestForm`. -/
 theorem polyharmonicTestForm_comm (Ω : Opens E) (k : ℕ) (φ ψ : 𝓓(Ω, ℝ)) :
     polyharmonicTestForm Ω k φ ψ = polyharmonicTestForm Ω k ψ φ :=
   integral_congr_ae (Eventually.of_forall fun x ↦ polyharmonicGradInner_comm k _ _ x)
+
 /-- Nonnegativity of the diagonal of `polyharmonicTestForm`. -/
 theorem polyharmonicTestForm_self_nonneg (Ω : Opens E) (k : ℕ) (φ : 𝓓(Ω, ℝ)) :
     0 ≤ polyharmonicTestForm Ω k φ φ := integral_nonneg fun x ↦ by
   rw [polyharmonicGradInner_self]; exact polyharmonicGradSq_nonneg k (φ : E → ℝ) x
+
 private lemma eq_zero_of_polyharmonicTestForm_zero {Ω : Opens E} (k : ℕ) (φ : 𝓓(Ω, ℝ))
     (h : polyharmonicTestForm Ω k φ φ = 0) : ∀ x : E, polyharmonicGradSq k (φ : E → ℝ) x = 0 := by
   have hint := (integrable_polyharmonicGradInner k φ φ).congr
@@ -262,6 +280,7 @@ private lemma eq_zero_of_polyharmonicTestForm_zero {Ω : Opens E} (k : ℕ) (φ 
   exact congrFun ((hcont.ae_eq_iff_eq volume continuous_const).mp ((integral_eq_zero_iff_of_nonneg
     (fun x ↦ polyharmonicGradSq_nonneg k _ x) hint).mp <| by
       simpa only [polyharmonicTestForm_apply, ← polyharmonicGradInner_self] using h))
+
 /-- The order-`0` polyharmonic form `B₀` is strictly positive definite on `𝓓(Ω, ℝ)`. -/
 theorem polyharmonicTestForm_zero_isPosDefOn (Ω : Opens E) :
     (polyharmonicTestForm Ω 0).IsPosDefOn ⊤ := fun φ _ hφne ↦
@@ -269,11 +288,13 @@ theorem polyharmonicTestForm_zero_isPosDefOn (Ω : Opens E) :
     ext x; have hx := eq_zero_of_polyharmonicTestForm_zero 0 φ h0 x
     rw [show (0 : ℕ) = 2 * 0 from rfl, polyharmonicGradSq_two_mul, iteratedLaplacian_zero] at hx
     exact sq_eq_zero_iff.mp hx)
+
 private lemma integral_laplacian_mul_test {Ω : Opens E} (α β : 𝓓(Ω, ℝ)) :
     ∫ x, Δ (α : E → ℝ) x * (β : E → ℝ) x ∂volume =
       ∫ x, (α : E → ℝ) x * Δ (β : E → ℝ) x ∂volume := by
   simpa only [smul_eq_mul] using (β.contDiff.contDiffOn.of_le (WithTop.coe_le_coe.2 le_top)
     ).integral_laplacian_smul_eq_integral_smul_laplacian (μ := volume) α
+
 private lemma integral_iteratedLaplacian_mul_test {Ω : Opens E} (q : ℕ) (α β : 𝓓(Ω, ℝ)) :
     ∫ x, iteratedLaplacian q (α : E → ℝ) x * (β : E → ℝ) x ∂volume =
       ∫ x, (α : E → ℝ) x * iteratedLaplacian q (β : E → ℝ) x ∂volume := by
@@ -289,6 +310,7 @@ private lemma integral_iteratedLaplacian_mul_test {Ω : Opens E} (q : ℕ) (α �
         rw [coe_iterate_laplacianCLM, TestFunction.laplacianCLM_apply], ih α Δβ]
     simp_rw [show (Δβ : E → ℝ) = Δ (β : E → ℝ) from funext (TestFunction.laplacianCLM_apply β),
       ← iteratedLaplacian_succ']
+
 /-- **Integration by parts**: `B_k(φ, ψ) = ∫ φ(x) (-Δ)^k ψ(x) dx`. -/
 theorem polyharmonicTestForm_eq_integral_mul_negIteratedLaplacian (Ω : Opens E) (k : ℕ)
     (φ ψ : 𝓓(Ω, ℝ)) : polyharmonicTestForm Ω k φ ψ =
@@ -320,6 +342,7 @@ theorem polyharmonicTestForm_eq_integral_mul_negIteratedLaplacian (Ω : Opens E)
       iteratedLaplacian_neg, Pi.neg_apply, ← iteratedLaplacian_succ, ← iteratedLaplacian_add,
       show q + (q + 1) = 2 * q + 1 by omega, negIteratedLaplacian_def,
       Odd.neg_one_pow (odd_two_mul_add_one q), neg_one_mul]
+
 /-- For `1 ≤ Module.finrank ℝ E`, `polyharmonicTestForm Ω k` is positive definite on `𝓓(Ω, ℝ)`. -/
 theorem polyharmonicTestForm_isPosDefOn (hdim : 1 ≤ Module.finrank ℝ E) (Ω : Opens E) (k : ℕ) :
     (polyharmonicTestForm Ω k).IsPosDefOn ⊤ := by
@@ -355,6 +378,7 @@ theorem polyharmonicTestForm_isPosDefOn (hdim : 1 ≤ Module.finrank ℝ E) (Ω 
       exact norm_eq_zero.mp (sq_eq_zero_iff.mp hx)
     exact hiter_zero q φ fun x ↦ by
       rw [← coe_iterate_laplacianCLM q φ, hq0, FunLike.coe_zero, Pi.zero_apply]
+
 /-- **Orthonormal-basis Bochner identity**: `∑ i, B_k(∂_{b_i} φ, ∂_{b_i} ψ) = B_{k+1}(φ, ψ)`. -/
 theorem sum_polyharmonicTestForm_lineDerivCLM {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ E)
     (Ω : Opens E) (k : ℕ) (φ ψ : 𝓓(Ω, ℝ)) :
@@ -392,11 +416,13 @@ theorem sum_polyharmonicTestForm_lineDerivCLM {ι : Type*} [Fintype ι] (b : Ort
   rw [← Finset.mul_sum, ← _root_.TauCeti.laplacian_eq_sum_fderiv_fderiv_apply b
       ((χ.contDiff.fderiv_right (by simp)).differentiable one_ne_zero x), neg_mul_eq_mul_neg,
     coe_negIteratedLaplacianTest, ← negIteratedLaplacian_succ]
+
 private lemma norm_sq_memLp_eq_integral {G : Type*} [NormedAddCommGroup G] [InnerProductSpace ℝ G]
     {g : E → G} (hg : MemLp g 2 (volume : Measure E)) :
     ‖hg.toLp g‖ ^ 2 = ∫ x, ‖g x‖ ^ 2 ∂volume := by
   rw [← real_inner_self_eq_norm_sq, L2.inner_def]; exact integral_congr_ae (hg.coeFn_toLp.mono
     fun x hx ↦ by dsimp only; rw [hx, real_inner_self_eq_norm_sq])
+
 private lemma sq_integral_inner_le_of_memLp {G : Type*} [NormedAddCommGroup G]
     [InnerProductSpace ℝ G] {f g : E → G} (hf : MemLp f 2 (volume : Measure E))
     (hg : MemLp g 2 (volume : Measure E)) :
@@ -407,6 +433,7 @@ private lemma sq_integral_inner_le_of_memLp {G : Type*} [NormedAddCommGroup G]
   have hsq : |∫ x, ⟪f x, g x⟫_ℝ ∂volume| ^ 2 ≤ (‖hf.toLp f‖ * ‖hg.toLp g‖) ^ 2 := pow_le_pow_left₀
     (abs_nonneg _) (hfg ▸ abs_real_inner_le_norm (hf.toLp f) (hg.toLp g)) 2
   rwa [sq_abs, mul_pow, norm_sq_memLp_eq_integral hf, norm_sq_memLp_eq_integral hg] at hsq
+
 /-- **Cauchy--Schwarz interpolation**:
 for `1 ≤ r`, `B_r(φ, φ)^2 ≤ B_{r-1}(φ, φ) * B_{r+1}(φ, φ)`. -/
 theorem polyharmonicTestForm_sq_le {Ω : Opens E} {r : ℕ} (hr : 1 ≤ r) (φ : 𝓓(Ω, ℝ)) :
@@ -454,9 +481,11 @@ section PrePolySobolevBase
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- Pre-completion inner product space for `H^p_0(Ω)`, carrying `𝓓(Ω, ℝ)`. -/
 def PrePolySobolev (Ω : Opens E) (_p : ℕ) : Type _ := 𝓓(Ω, ℝ)
+
 /-- Pointwise addition group structure on `PrePolySobolev Ω p` inherited from `𝓓(Ω, ℝ)`. -/
 instance (Ω : Opens E) (p : ℕ) : AddCommGroup (PrePolySobolev Ω p) :=
   inferInstanceAs (AddCommGroup 𝓓(Ω, ℝ))
+
 /-- Real scalar multiplication on `PrePolySobolev Ω p` inherited from `𝓓(Ω, ℝ)`. -/
 instance (Ω : Opens E) (p : ℕ) : Module ℝ (PrePolySobolev Ω p) :=
   inferInstanceAs (Module ℝ 𝓓(Ω, ℝ))
@@ -464,10 +493,13 @@ namespace PrePolySobolev
 variable {Ω : Opens E}
 /-- Identification of `𝓓(Ω, ℝ)` with `PrePolySobolev Ω p`. -/
 def toPre (p : ℕ) : 𝓓(Ω, ℝ) ≃ₗ[ℝ] PrePolySobolev Ω p := LinearEquiv.refl ℝ _
+
 /-- Identification of `PrePolySobolev Ω p` with `𝓓(Ω, ℝ)`. -/
 def ofPre (p : ℕ) : PrePolySobolev Ω p ≃ₗ[ℝ] 𝓓(Ω, ℝ) := (toPre p).symm
+
 @[simp] lemma toPre_ofPre (p : ℕ) (u : PrePolySobolev Ω p) : toPre p (ofPre p u) = u := by
   exact (toPre p).apply_symm_apply u
+
 @[simp] lemma ofPre_toPre (p : ℕ) (φ : 𝓓(Ω, ℝ)) : ofPre p (toPre p φ) = φ := by
   exact (toPre p).symm_apply_apply φ
 end PrePolySobolev
@@ -488,17 +520,21 @@ abbrev preInner : PreInnerProductSpace.Core ℝ (PrePolySobolev Ω p) where
   add_left u v w := by simp only [map_add, LinearMap.add_apply, Finset.sum_add_distrib]
   smul_left u v c := by
     simp only [map_smul, LinearMap.smul_apply, smul_eq_mul, conj_trivial, Finset.mul_sum]
+
 /-- Seminormed additive group structure on `PrePolySobolev Ω p` induced by `preInner`. -/
 instance : SeminormedAddCommGroup (PrePolySobolev Ω p) :=
   InnerProductSpace.Core.toSeminormedAddCommGroup (c := preInner)
+
 /-- Real inner product space structure on `PrePolySobolev Ω p` induced by `preInner`. -/
 instance : InnerProductSpace ℝ (PrePolySobolev Ω p) := InnerProductSpace.ofCore preInner
+
 /-- Evaluation of the inner product on `PrePolySobolev Ω p`. -/
 theorem inner_toPre (φ ψ : 𝓓(Ω, ℝ)) :
     ⟪toPre p φ, toPre p ψ⟫_ℝ = ∑ r ∈ Finset.range (p + 1), polyharmonicTestForm Ω r φ ψ := by
   change ∑ r ∈ Finset.range (p + 1), polyharmonicTestForm Ω r (ofPre p (toPre p φ))
     (ofPre p (toPre p ψ)) = _
   simp only [ofPre_toPre]
+
 private lemma norm_toPre_sq (φ : 𝓓(Ω, ℝ)) :
     ‖toPre p φ‖ ^ 2 = ∑ r ∈ Finset.range (p + 1), polyharmonicTestForm Ω r φ φ := by
   rw [← real_inner_self_eq_norm_sq, inner_toPre]
@@ -511,27 +547,33 @@ variable {Ω : Opens E}
 /-- Canonical dense linear inclusion `𝓓(Ω, ℝ) →ₗ[ℝ] H^p_0(Ω)`. -/
 def ofTestFunctionₗ (p : ℕ) : 𝓓(Ω, ℝ) →ₗ[ℝ] PolySobolevH0 Ω p :=
   UniformSpace.Completion.toComplL.toLinearMap ∘ₗ (PrePolySobolev.toPre p).toLinearMap
+
 /-- Evaluation of `ofTestFunctionₗ p` as a coercion into `UniformSpace.Completion`. -/
 theorem ofTestFunctionₗ_apply (p : ℕ) (φ : 𝓓(Ω, ℝ)) :
     ofTestFunctionₗ p φ = (PrePolySobolev.toPre p φ : PolySobolevH0 Ω p) := by
   rw [ofTestFunctionₗ]; rfl
+
 /-- Inner product of two test functions embedded in `H^p_0(Ω)`. -/
 @[simp] theorem inner_ofTestFunctionₗ (p : ℕ) (φ ψ : 𝓓(Ω, ℝ)) : ⟪ofTestFunctionₗ p φ,
     ofTestFunctionₗ p ψ⟫_ℝ = ∑ r ∈ Finset.range (p + 1), polyharmonicTestForm Ω r φ ψ := by
   rw [ofTestFunctionₗ_apply, ofTestFunctionₗ_apply, UniformSpace.Completion.inner_coe,
     PrePolySobolev.inner_toPre]
+
 /-- Squared `H^p_0(Ω)` norm of an embedded test function. -/
 theorem norm_ofTestFunctionₗ_sq (p : ℕ) (φ : 𝓓(Ω, ℝ)) :
     ‖ofTestFunctionₗ p φ‖ ^ 2 = ∑ r ∈ Finset.range (p + 1), polyharmonicTestForm Ω r φ φ := by
   rw [← real_inner_self_eq_norm_sq, inner_ofTestFunctionₗ]
+
 /-- Test functions have dense range in `H^p_0(Ω)`. -/
 theorem denseRange_ofTestFunctionₗ (Ω : Opens E) (p : ℕ) :
     DenseRange (ofTestFunctionₗ (Ω := Ω) p) := UniformSpace.Completion.denseRange_coe.comp
   (PrePolySobolev.toPre p).surjective.denseRange (UniformSpace.Completion.continuous_coe _)
+
 /-- Induction principle on `H^p_0(Ω)`. -/
 @[elab_as_elim] theorem induction_on {p : ℕ} {P : PolySobolevH0 Ω p → Prop} (w : PolySobolevH0 Ω p)
     (hp : IsClosed {w | P w}) (h : ∀ φ : 𝓓(Ω, ℝ), P (ofTestFunctionₗ p φ)) : P w :=
   (denseRange_ofTestFunctionₗ Ω p).induction_on w hp h
+
 /-- Canonical inclusion `𝓓(Ω, ℝ) →ₗ[ℝ] H^p_0(Ω)` is injective. -/
 theorem ofTestFunctionₗ_injective (p : ℕ) : Function.Injective (ofTestFunctionₗ (Ω := Ω) p) := by
   rw [injective_iff_map_eq_zero]; intro φ hφ
@@ -553,16 +595,20 @@ def toLowerLeL {r p : ℕ} (h : r ≤ p) : PolySobolevH0 Ω p →L[ℝ] PolySobo
         PrePolySobolev.norm_toPre_sq]
       exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono (Nat.succ_le_succ h))
         fun k _ _ ↦ polyharmonicTestForm_self_nonneg Ω k φ).fromCompletion
+
 /-- Continuous one-step forgetful embedding `H^{r+1}_0(Ω) →L[ℝ] H^r_0(Ω)`. -/
 def toLowerL (r : ℕ) : PolySobolevH0 Ω (r + 1) →L[ℝ] PolySobolevH0 Ω r := toLowerLeL (Nat.le_succ r)
+
 /-- Evaluation of `toLowerLeL` on embedded test functions. -/
 @[simp] theorem toLowerLeL_ofTestFunctionₗ {r p : ℕ} (h : r ≤ p) (φ : 𝓓(Ω, ℝ)) :
     toLowerLeL h (ofTestFunctionₗ p φ) = ofTestFunctionₗ r φ := by
   rw [toLowerLeL, ofTestFunctionₗ_apply, ContinuousLinearMap.fromCompletion_apply_coe]; rfl
+
 /-- Evaluation of `toLowerL` on embedded test functions. -/
 @[simp] theorem toLowerL_ofTestFunctionₗ (r : ℕ) (φ : 𝓓(Ω, ℝ)) :
     toLowerL r (ofTestFunctionₗ (r + 1) φ) = ofTestFunctionₗ r φ :=
   toLowerLeL_ofTestFunctionₗ (Nat.le_succ r) φ
+
 /-- Contractivity of `toLowerLeL`: `‖π_{r, p} w‖ ≤ ‖w‖`. -/
 theorem norm_toLowerLeL_le {r p : ℕ} (h : r ≤ p) (w : PolySobolevH0 Ω p) :
     ‖toLowerLeL h w‖ ≤ ‖w‖ := by
@@ -571,17 +617,21 @@ theorem norm_toLowerLeL_le {r p : ℕ} (h : r ≤ p) (w : PolySobolevH0 Ω p) :
     norm_ofTestFunctionₗ_sq, norm_ofTestFunctionₗ_sq]
   exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono (Nat.succ_le_succ h))
     fun k _ _ ↦ polyharmonicTestForm_self_nonneg Ω k φ
+
 /-- Contractivity of `toLowerL`: `‖toLowerL r w‖ ≤ ‖w‖`. -/
 theorem norm_toLowerL_le (r : ℕ) (w : PolySobolevH0 Ω (r + 1)) : ‖toLowerL r w‖ ≤ ‖w‖ :=
   norm_toLowerLeL_le (Nat.le_succ r) w
+
 /-- Reflexivity of `toLowerLeL`: `toLowerLeL (le_refl p) = id`. -/
 @[simp] theorem toLowerLeL_refl (p : ℕ) :
     toLowerLeL (Ω := Ω) (le_refl p) = ContinuousLinearMap.id ℝ (PolySobolevH0 Ω p) := by
   ext w; refine w.induction_on (isClosed_eq (by fun_prop) (by fun_prop)) fun φ ↦ by simp
+
 /-- Transitivity of `toLowerLeL`: `toLowerLeL h₁ (toLowerLeL h₂ w) = toLowerLeL (h₁.trans h₂) w`. -/
 theorem toLowerLeL_trans {r q p : ℕ} (h₁ : r ≤ q) (h₂ : q ≤ p) (w : PolySobolevH0 Ω p) :
     toLowerLeL h₁ (toLowerLeL h₂ w) = toLowerLeL (h₁.trans h₂) w :=
   w.induction_on (isClosed_eq (by fun_prop) (by fun_prop)) fun φ ↦ by simp
+
 private lemma integral_testFunctionLp_two_mul (φ ψ : 𝓓(Ω, ℝ)) :
     ∫ x in (Ω : Set E), ⟪testFunctionLp (mu := volume) (Omega := Ω) 2 φ x,
         testFunctionLp (mu := volume) (Omega := Ω) 2 ψ x⟫_ℝ ∂volume =
@@ -591,16 +641,19 @@ private lemma integral_testFunctionLp_two_mul (φ ψ : 𝓓(Ω, ℝ)) :
   filter_upwards [testFunctionLp_apply_ae (mu := volume) (Omega := Ω) 2 φ,
     testFunctionLp_apply_ae (mu := volume) (Omega := Ω) 2 ψ] with x hx hy
   rw [hx, hy, RCLike.inner_apply, conj_trivial, mul_comm]
+
 private lemma integral_sq_test (φ : 𝓓(Ω, ℝ)) :
     ∫ x, (φ : E → ℝ) x ^ 2 ∂volume = polyharmonicTestForm Ω 0 φ φ := by
   rw [polyharmonicTestForm_apply]; exact integral_congr_ae (Eventually.of_forall fun x ↦ by
     dsimp only; rw [polyharmonicGradInner_self, show (0 : ℕ) = 2 * 0 from rfl,
       polyharmonicGradSq_two_mul, iteratedLaplacian_zero])
+
 private lemma integral_norm_grad_sq_test (φ : 𝓓(Ω, ℝ)) :
     ∫ x, ‖∇ (φ : E → ℝ) x‖ ^ 2 ∂volume = polyharmonicTestForm Ω 1 φ φ := by
   rw [polyharmonicTestForm_apply]; exact integral_congr_ae (Eventually.of_forall fun x ↦ by
     dsimp only; rw [polyharmonicGradInner_self, show (1 : ℕ) = 2 * 0 + 1 from rfl,
       polyharmonicGradSq_two_mul_add_one, iteratedLaplacian_zero])
+
 private lemma inner_testFunctionLp_two (φ ψ : 𝓓(Ω, ℝ)) :
     ⟪testFunctionLp (mu := volume) (Omega := Ω) 2 φ,
       testFunctionLp (mu := volume) (Omega := Ω) 2 ψ⟫_ℝ = polyharmonicTestForm Ω 0 φ ψ := by
@@ -608,6 +661,7 @@ private lemma inner_testFunctionLp_two (φ ψ : 𝓓(Ω, ℝ)) :
   exact integral_congr_ae (Eventually.of_forall fun x ↦ by
     rw [show (0 : ℕ) = 2 * 0 from rfl, polyharmonicGradInner_two_mul, iteratedLaplacian_zero,
       iteratedLaplacian_zero])
+
 /-- Continuous value embedding `j_p : H^p_0(Ω) →L[ℝ] L²(Ω)`. -/
 def toLpL {p : ℕ} : PolySobolevH0 Ω p →L[ℝ] Lp ℝ 2 (volume.restrict (Ω : Set E)) :=
   (LinearMap.mkContinuous
@@ -619,11 +673,13 @@ def toLpL {p : ℕ} : PolySobolevH0 Ω p →L[ℝ] Lp ℝ 2 (volume.restrict (Ω
         ← real_inner_self_eq_norm_sq, inner_testFunctionLp_two, PrePolySobolev.norm_toPre_sq]
       exact Finset.single_le_sum (fun r _ ↦ polyharmonicTestForm_self_nonneg Ω r φ)
         (Finset.mem_range.mpr (Nat.zero_lt_succ p))).fromCompletion
+
 private lemma toLpL_ofTestFunctionₗ_eq (p : ℕ) (φ : 𝓓(Ω, ℝ)) :
     toLpL (ofTestFunctionₗ p φ) = testFunctionLp (mu := volume) (Omega := Ω) 2 φ := by
   simp only [toLpL, ofTestFunctionₗ_apply, ContinuousLinearMap.fromCompletion_apply_coe,
     LinearMap.mkContinuous_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     PrePolySobolev.ofPre_toPre, testFunctionLpₗ_apply]
+
 /-- Contractivity of `toLpL`: `‖j_p w‖ ≤ ‖w‖`. -/
 theorem norm_toLpL_le {p : ℕ} (w : PolySobolevH0 Ω p) : ‖toLpL w‖ ≤ ‖w‖ := by
   refine w.induction_on (isClosed_le (by fun_prop) (by fun_prop)) fun φ ↦ ?_
@@ -632,19 +688,23 @@ theorem norm_toLpL_le {p : ℕ} (w : PolySobolevH0 Ω p) : ‖toLpL w‖ ≤ ‖
     inner_ofTestFunctionₗ]
   exact Finset.single_le_sum (fun r _ ↦ polyharmonicTestForm_self_nonneg Ω r φ)
     (Finset.mem_range.mpr (Nat.zero_lt_succ p))
+
 /-- On `φ : 𝓓(Ω, ℝ)`, `toLpL (ofTestFunctionₗ p φ)` agrees a.e. on `Ω` with `φ`. -/
 theorem toLpL_ofTestFunctionₗ_ae_eq (p : ℕ) (φ : 𝓓(Ω, ℝ)) :
     toLpL (ofTestFunctionₗ p φ) =ᵐ[volume.restrict (Ω : Set E)] (φ : E → ℝ) := by
   rw [toLpL_ofTestFunctionₗ_eq]; exact testFunctionLp_apply_ae 2 φ
+
 /-- The `L²` inner product of two test functions via `toLpL` equals `B₀(φ, ψ)`. -/
 @[simp] theorem inner_toLpL_ofTestFunctionₗ (p : ℕ) (φ ψ : 𝓓(Ω, ℝ)) :
     ⟪toLpL (ofTestFunctionₗ p φ), toLpL (ofTestFunctionₗ p ψ)⟫_ℝ =
       polyharmonicTestForm Ω 0 φ ψ := by
   rw [toLpL_ofTestFunctionₗ_eq, toLpL_ofTestFunctionₗ_eq, inner_testFunctionLp_two]
+
 /-- Compatibility of `toLpL` with forgetful maps `toLowerLeL`: `j_r (π_{r, p} w) = j_p w`. -/
 @[simp] theorem toLpL_toLowerLeL {r p : ℕ} (h : r ≤ p) (w : PolySobolevH0 Ω p) :
     toLpL (toLowerLeL h w) = toLpL w := w.induction_on (isClosed_eq (by fun_prop) (by fun_prop))
   fun φ ↦ by rw [toLowerLeL_ofTestFunctionₗ, toLpL_ofTestFunctionₗ_eq, toLpL_ofTestFunctionₗ_eq]
+
 private lemma exists_inner_ofTestFunctionₗ_right (p : ℕ) (φ : 𝓓(Ω, ℝ)) :
     ∃ ψLp : Lp ℝ 2 (volume.restrict (Ω : Set E)), ∀ w : PolySobolevH0 Ω p,
       ⟪w, ofTestFunctionₗ p φ⟫_ℝ = ⟪toLpL w, ψLp⟫_ℝ := by
@@ -661,15 +721,18 @@ private lemma exists_inner_ofTestFunctionₗ_right (p : ℕ) (φ : 𝓓(Ω, ℝ)
   refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_); dsimp only
   rw [← Finset.mul_sum, show (ψ : E → ℝ) x = ∑ r ∈ Finset.range (p + 1),
     negIteratedLaplacian r (φ : E → ℝ) x by dsimp only [ψ]; simp [sum_apply]]
+
 /-- **Injectivity of `toLpL`**: `j_p : H^p_0(Ω) →L[ℝ] L²(Ω)` is injective. -/
 theorem toLpL_injective {p : ℕ} : Function.Injective (toLpL (Ω := Ω) (p := p)) := by
   refine (injective_iff_map_eq_zero toLpL).2 fun w hw ↦ ?_
   refine (denseRange_ofTestFunctionₗ Ω p).eq_zero_of_inner_left ℝ fun φ ↦ ?_
   obtain ⟨ψLp, hψ⟩ := exists_inner_ofTestFunctionₗ_right p φ; rw [hψ w, hw, inner_zero_left]
+
 /-- **Injectivity of `toLowerLeL`**: `π_{r, p} : H^p_0(Ω) →L[ℝ] H^r_0(Ω)` is injective. -/
 theorem toLowerLeL_injective {r p : ℕ} (h : r ≤ p) :
     Function.Injective (toLowerLeL (Ω := Ω) h) := fun _ _ huv ↦
   toLpL_injective (by rw [← toLpL_toLowerLeL h, huv, toLpL_toLowerLeL h])
+
 /-- **Injectivity of `toLowerL`**: `H^{r+1}_0(Ω) →L[ℝ] H^r_0(Ω)` is injective. -/
 theorem toLowerL_injective (r : ℕ) : Function.Injective (toLowerL (Ω := Ω) r) :=
   toLowerLeL_injective (Nat.le_succ r)
@@ -700,6 +763,7 @@ private lemma norm_w1p_ofTestFunctionₗ_sq (φ : 𝓓(Ω, ℝ)) :
       rw [hset, setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ by
         simp [_root_.TauCeti.gradient_of_notMem_tsupport fun h ↦ hx (φ.tsupport_subset h)],
         integral_norm_grad_sq_test]]
+
 private def toW1pOneCLM : PolySobolevH0 Ω 1 →L[ℝ] W1p (volume : Measure E) Ω 2 :=
   (LinearMap.mkContinuous ((W1p.ofTestFunctionₗ (volume : Measure E) Ω 2).comp
     (PrePolySobolev.ofPre 1).toLinearMap) 1 fun u ↦ by
@@ -708,11 +772,13 @@ private def toW1pOneCLM : PolySobolevH0 Ω 1 →L[ℝ] W1p (volume : Measure E) 
         LinearEquiv.coe_toLinearMap, PrePolySobolev.ofPre_toPre, PrePolySobolev.norm_toPre_sq,
         Finset.sum_range_succ, Finset.sum_range_one]
       exact (norm_w1p_ofTestFunctionₗ_sq φ).le).fromCompletion
+
 private lemma toW1pOneCLM_ofTestFunctionₗ (φ : 𝓓(Ω, ℝ)) :
     toW1pOneCLM (ofTestFunctionₗ 1 φ) = W1p.ofTestFunctionₗ (volume : Measure E) Ω 2 φ := by
   simp only [toW1pOneCLM, ofTestFunctionₗ_apply, ContinuousLinearMap.fromCompletion_apply_coe,
     LinearMap.mkContinuous_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     PrePolySobolev.ofPre_toPre]
+
 /-- **Isometric isomorphism `H^1_0(Ω) ≃ₗᵢ[ℝ] W^{1,2}_0(Ω)`**. -/
 def equivW1p0 : PolySobolevH0 Ω 1 ≃ₗᵢ[ℝ] W1p0 (volume : Measure E) Ω 2 :=
   let toW1p0One : PolySobolevH0 Ω 1 →L[ℝ] W1p0 (volume : Measure E) Ω 2 :=
@@ -737,32 +803,39 @@ def equivW1p0 : PolySobolevH0 Ω 1 ≃ₗᵢ[ℝ] W1p0 (volume : Measure E) Ω 2
     intro ε hε; obtain ⟨_, ⟨φ, rfl⟩, hdist⟩ := hu' ε hε
     exact ⟨⟨W1p.ofTestFunctionₗ volume Ω 2 φ, W1p.ofTestFunctionₗ_mem_w1p0Submodule φ⟩,
       ⟨ofTestFunctionₗ 1 φ, hto0 φ⟩, hdist⟩
+
 /-- Evaluation of `equivW1p0` on embedded test functions in `H^1_0(Ω)`. -/
 @[simp] theorem equivW1p0_ofTestFunctionₗ (φ : 𝓓(Ω, ℝ)) : equivW1p0 (ofTestFunctionₗ 1 φ) =
     ⟨W1p.ofTestFunctionₗ (volume : Measure E) Ω 2 φ,
       W1p.ofTestFunctionₗ_mem_w1p0Submodule φ⟩ := by
   apply Subtype.ext; rw [equivW1p0]; exact toW1pOneCLM_ofTestFunctionₗ φ
+
 /-- Canonical continuous embedding `H^p_0(Ω) →L[ℝ] W^{1,2}_0(Ω)` for `1 ≤ p`. -/
 def toW1p0L {p : ℕ} (hp : 1 ≤ p) : PolySobolevH0 Ω p →L[ℝ] W1p0 (volume : Measure E) Ω 2 :=
   equivW1p0.toLinearIsometry.toContinuousLinearMap.comp (toLowerLeL hp)
+
 /-- Evaluation of `toW1p0L` on embedded test functions. -/
 @[simp] theorem toW1p0L_ofTestFunctionₗ {p : ℕ} (hp : 1 ≤ p) (φ : 𝓓(Ω, ℝ)) :
     toW1p0L hp (ofTestFunctionₗ p φ) = ⟨W1p.ofTestFunctionₗ (volume : Measure E) Ω 2 φ,
       W1p.ofTestFunctionₗ_mem_w1p0Submodule φ⟩ := by
   rw [toW1p0L, ContinuousLinearMap.comp_apply, toLowerLeL_ofTestFunctionₗ]
   exact equivW1p0_ofTestFunctionₗ φ
+
 /-- Contractivity of `toW1p0L`: `‖toW1p0L hp w‖ ≤ ‖w‖`. -/
 theorem norm_toW1p0L_le {p : ℕ} (hp : 1 ≤ p) (w : PolySobolevH0 Ω p) : ‖toW1p0L hp w‖ ≤ ‖w‖ := by
   rw [toW1p0L, ContinuousLinearMap.comp_apply, LinearIsometry.coe_toContinuousLinearMap,
     LinearIsometryEquiv.coe_toLinearIsometry, equivW1p0.norm_map]; exact norm_toLowerLeL_le hp w
+
 /-- Injectivity of `toW1p0L` for `1 ≤ p`. -/
 theorem toW1p0L_injective {p : ℕ} (hp : 1 ≤ p) : Function.Injective (toW1p0L (Ω := Ω) hp) :=
   fun _ _ huv ↦ toLowerLeL_injective hp (equivW1p0.injective huv)
+
 /-- Compatibility of `toW1p0L` with `L²(Ω)`: `W1p0.valueL (toW1p0L hp w) = j_p w`. -/
 theorem valueL_toW1p0L {p : ℕ} (hp : 1 ≤ p) (w : PolySobolevH0 Ω p) :
     W1p0.valueL (toW1p0L hp w) = toLpL w := w.induction_on (isClosed_eq (by fun_prop) (by fun_prop))
   fun φ ↦ by rw [toW1p0L_ofTestFunctionₗ, W1p0.valueL_apply, W1p.value_ofTestFunctionₗ,
     toLpL_ofTestFunctionₗ_eq]
+
 /-- Simp-normal compatibility of `toW1p0L` with `L²(Ω)`. -/
 @[simp] theorem value_toW1p0L {p : ℕ} (hp : 1 ≤ p) (w : PolySobolevH0 Ω p) :
     W1p.value (toW1p0L hp w : W1p (volume : Measure E) Ω 2) = toLpL w := by
@@ -780,36 +853,44 @@ def energyForm {r p : ℕ} (hrp : r ≤ p) : PolySobolevH0 Ω p →L[ℝ] PolySo
       (toLowerLeL (Ω := Ω) hrp) (toLowerLeL (Ω := Ω) hrp) -
     (innerSL ℝ (E := PolySobolevH0 Ω m)).bilinearComp
       (toLowerLeL (Ω := Ω) (Nat.le_of_succ_le hrp)) (toLowerLeL (Ω := Ω) (Nat.le_of_succ_le hrp))
+
 /-- Evaluation of `energyForm` on embedded test functions recovers `polyharmonicTestForm`. -/
 @[simp] theorem energyForm_ofTestFunctionₗ {r p : ℕ} (hrp : r ≤ p) (φ ψ : 𝓓(Ω, ℝ)) :
     energyForm hrp (ofTestFunctionₗ p φ) (ofTestFunctionₗ p ψ) = polyharmonicTestForm Ω r φ ψ := by
   cases r <;> simp [energyForm, Finset.sum_range_succ]
+
 /-- Symmetry of `energyForm`. -/
 theorem energyForm_comm {r p : ℕ} (hrp : r ≤ p) (u v : PolySobolevH0 Ω p) :
     energyForm hrp u v = energyForm hrp v u := by cases r <;> simp [energyForm, real_inner_comm]
+
 /-- Nonnegativity of `energyForm` on the diagonal. -/
 theorem energyForm_self_nonneg {r p : ℕ} (hrp : r ≤ p) (u : PolySobolevH0 Ω p) :
     0 ≤ energyForm hrp u u := u.induction_on (isClosed_le continuous_const (by fun_prop))
   fun φ ↦ by rw [energyForm_ofTestFunctionₗ]; exact polyharmonicTestForm_self_nonneg Ω r φ
+
 /-- `energyForm hrp` is nonnegative on `⊤ : Submodule ℝ (PolySobolevH0 Ω p)`. -/
 theorem energyForm_isNonnegOn {r p : ℕ} (hrp : r ≤ p) :
     (energyForm (Ω := Ω) hrp).toBilinForm.IsNonnegOn ⊤ := fun u _ ↦ energyForm_self_nonneg hrp u
+
 /-- Compatibility of `energyForm` with forgetful maps `toLowerLeL`. -/
 @[simp] theorem energyForm_toLowerLeL {r q p : ℕ} (h : r ≤ q) (hq : q ≤ p)
     (u v : PolySobolevH0 Ω p) :
     energyForm h (toLowerLeL hq u) (toLowerLeL hq v) = energyForm (h.trans hq) u v := by
   cases r <;> simp only [energyForm, sub_apply, ContinuousLinearMap.bilinearComp_apply,
     toLowerLeL_trans]
+
 /-- The order-`0` energy form is the `L²(Ω)` inner product via `toLpL`. -/
 theorem energyForm_zero_eq_inner_toLpL {p : ℕ} (u v : PolySobolevH0 Ω p) :
     energyForm (Nat.zero_le p) u v = ⟪toLpL u, toLpL v⟫_ℝ :=
   u.induction_on (isClosed_eq (by fun_prop) (by fun_prop)) fun φ ↦
     v.induction_on (isClosed_eq (by fun_prop) (by fun_prop)) fun ψ ↦ by simp
+
 /-- The order-`0` energy form is strictly positive definite on `H^p_0(Ω)`. -/
 theorem energyForm_zero_isPosDefOn (Ω : Opens E) (p : ℕ) :
     (energyForm (Ω := Ω) (Nat.zero_le p)).toBilinForm.IsPosDefOn ⊤ := by
   intro u _ hune; change 0 < energyForm (Nat.zero_le p) u u; rw [energyForm_zero_eq_inner_toLpL]
   exact real_inner_self_pos.mpr fun h0 ↦ hune (toLpL_injective (by simpa using h0))
+
 /-- Decomposition of the `H^p_0(Ω)` inner product as the sum of the energy forms `B_r`. -/
 theorem inner_eq_sum_energyForm {p : ℕ} (u v : PolySobolevH0 Ω p) :
     ⟪u, v⟫_ℝ = ∑ r : Fin (p + 1), energyForm (Nat.le_of_lt_succ r.2) u v :=
@@ -817,6 +898,7 @@ theorem inner_eq_sum_energyForm {p : ℕ} (u v : PolySobolevH0 Ω p) :
     v.induction_on (isClosed_eq (by fun_prop) (by fun_prop)) fun ψ ↦ by
       simp only [inner_ofTestFunctionₗ, energyForm_ofTestFunctionₗ]
       exact (Fin.sum_univ_eq_sum_range (fun r ↦ polyharmonicTestForm Ω r φ ψ) (p + 1)).symm
+
 /-- Decomposition of `‖u‖^2` in `H^p_0(Ω)` as the sum of diagonal energies `B_r(u, u)`. -/
 theorem norm_sq_eq_sum_energyForm {p : ℕ} (u : PolySobolevH0 Ω p) :
     ‖u‖ ^ 2 = ∑ r : Fin (p + 1), energyForm (Nat.le_of_lt_succ r.2) u u := by
@@ -849,6 +931,7 @@ private lemma polyharmonicTestForm_lineDerivCLM_le (k : ℕ) (v : E) (φ : 𝓓(
     simp only [TestFunction.lineDerivCLM_smul, smul_apply, map_smul, LinearMap.smul_apply,
       smul_eq_mul]; ring
   exact hmul.le.trans (mul_le_mul_of_nonneg_left hsingle (sq_nonneg _))
+
 private lemma norm_ofTestFunctionₗ_lineDerivCLM_le (v : E) (r : ℕ) (φ : 𝓓(Ω, ℝ)) :
     ‖ofTestFunctionₗ r (TestFunction.lineDerivCLM ℝ v φ)‖ ≤ ‖v‖ * ‖ofTestFunctionₗ (r + 1) φ‖ := by
   rw [← sq_le_sq₀ (norm_nonneg _) (mul_nonneg (norm_nonneg v) (norm_nonneg _)), mul_pow,
@@ -857,6 +940,7 @@ private lemma norm_ofTestFunctionₗ_lineDerivCLM_le (v : E) (r : ℕ) (φ : �
   rw [← Finset.mul_sum]; refine mul_le_mul_of_nonneg_left ?_ (sq_nonneg _)
   conv_rhs => rw [Finset.sum_range_succ']
   exact le_add_of_nonneg_right (polyharmonicTestForm_self_nonneg Ω 0 φ)
+
 /-- Continuous directional derivative `∂_v : H^{r+1}_0(Ω) →L[ℝ] H^r_0(Ω)`. -/
 def partialDerivL (v : E) (r : ℕ) : PolySobolevH0 Ω (r + 1) →L[ℝ] PolySobolevH0 Ω r :=
   (LinearMap.mkContinuous ((ofTestFunctionₗ r).comp ((TestFunction.lineDerivCLM ℝ
@@ -867,29 +951,35 @@ def partialDerivL (v : E) (r : ℕ) : PolySobolevH0 Ω (r + 1) →L[ℝ] PolySob
         ← UniformSpace.Completion.norm_coe (PrePolySobolev.toPre (r + 1) φ),
         ← ofTestFunctionₗ_apply (r + 1) φ]
       exact norm_ofTestFunctionₗ_lineDerivCLM_le v r φ).fromCompletion
+
 /-- Evaluation of `partialDerivL` on embedded test functions. -/
 @[simp] theorem partialDerivL_ofTestFunctionₗ (v : E) (r : ℕ) (φ : 𝓓(Ω, ℝ)) :
     partialDerivL v r (ofTestFunctionₗ (r + 1) φ) =
       ofTestFunctionₗ r (TestFunction.lineDerivCLM ℝ v φ) := by
   rw [partialDerivL, ofTestFunctionₗ_apply, ContinuousLinearMap.fromCompletion_apply_coe]; rfl
+
 /-- Norm bound `‖∂_v w‖_{H^r} ≤ ‖v‖ ‖w‖_{H^{r+1}}`. -/
 theorem norm_partialDerivL_le (v : E) (r : ℕ) (w : PolySobolevH0 Ω (r + 1)) :
     ‖partialDerivL v r w‖ ≤ ‖v‖ * ‖w‖ := w.induction_on (isClosed_le (by fun_prop) (by fun_prop))
   fun φ ↦ by rw [partialDerivL_ofTestFunctionₗ]; exact norm_ofTestFunctionₗ_lineDerivCLM_le v r φ
+
 /-- Continuous directional derivative `∂_v : H^p_0(Ω) →L[ℝ] H^r_0(Ω)` for `r + 1 ≤ p`. -/
 def partialDerivLeL {r p : ℕ} (hp : r + 1 ≤ p) (v : E) :
     PolySobolevH0 Ω p →L[ℝ] PolySobolevH0 Ω r := (partialDerivL v r).comp (toLowerLeL hp)
+
 /-- Evaluation of `partialDerivLeL` on embedded test functions. -/
 @[simp] theorem partialDerivLeL_ofTestFunctionₗ {r p : ℕ} (hp : r + 1 ≤ p) (v : E)
     (φ : 𝓓(Ω, ℝ)) : partialDerivLeL hp v (ofTestFunctionₗ p φ) =
       ofTestFunctionₗ r (TestFunction.lineDerivCLM ℝ v φ) := by
   rw [partialDerivLeL, ContinuousLinearMap.comp_apply, toLowerLeL_ofTestFunctionₗ,
     partialDerivL_ofTestFunctionₗ]
+
 /-- Norm bound `‖partialDerivLeL hp v w‖_{H^r} ≤ ‖v‖ ‖w‖_{H^p}`. -/
 theorem norm_partialDerivLeL_le {r p : ℕ} (hp : r + 1 ≤ p) (v : E) (w : PolySobolevH0 Ω p) :
     ‖partialDerivLeL hp v w‖ ≤ ‖v‖ * ‖w‖ := by
   rw [partialDerivLeL, ContinuousLinearMap.comp_apply]; exact (norm_partialDerivL_le v r _).trans
     (mul_le_mul_of_nonneg_left (norm_toLowerLeL_le hp w) (norm_nonneg v))
+
 /-- **Orthonormal-basis Bochner identity on `H^{r+1}_0(Ω)`**:
 for `k ≤ r`, `∑ i, B_k(∂_{b_i} u, ∂_{b_i} w) = B_{k+1}(u, w)`. -/
 theorem sum_energyForm_partialDerivL {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ E)
@@ -900,6 +990,7 @@ theorem sum_energyForm_partialDerivL {ι : Type*} [Fintype ι] (b : OrthonormalB
     w.induction_on (isClosed_eq (by fun_prop) (by fun_prop)) fun ψ ↦ by
       simp only [partialDerivL_ofTestFunctionₗ, energyForm_ofTestFunctionₗ]
       exact sum_polyharmonicTestForm_lineDerivCLM b Ω k φ ψ
+
 /-- **Orthonormal-basis Bochner identity on `H^p_0(Ω)`**:
 for `k ≤ r` and `r + 1 ≤ p`, `∑ i, B_k(∂_{b_i} u, ∂_{b_i} w) = B_{k+1}(u, w)`. -/
 theorem sum_energyForm_partialDerivLeL {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ E)
@@ -919,6 +1010,7 @@ theorem energyForm_sq_le_pred_mul_succ {r p : ℕ} (hr : 1 ≤ r) (hrp : r + 1 �
       energyForm (by omega : r - 1 ≤ p) u u * energyForm hrp u u :=
   u.induction_on (isClosed_le (by fun_prop) (by fun_prop)) fun φ ↦ by
     simp only [energyForm_ofTestFunctionₗ]; exact polyharmonicTestForm_sq_le hr φ
+
 private lemma polyharmonicTestForm_zero_le_mul_one_of_subset_ball (hdim : 1 ≤ Module.finrank ℝ E)
     {c : E} {R : ℝ} (hΩ : (Ω : Set E) ⊆ Metric.ball c R) (φ : 𝓓(Ω, ℝ)) :
     polyharmonicTestForm Ω 0 φ φ ≤ (2 * R) ^ 2 * polyharmonicTestForm Ω 1 φ φ := by
@@ -966,6 +1058,7 @@ private lemma polyharmonicTestForm_zero_le_mul_one_of_subset_ball (hdim : 1 ≤ 
     rcases le_or_gt (2 * R) 0 with hR | hR
     · rw [max_eq_right hR, zero_pow two_ne_zero]; exact sq_nonneg _
     · rw [max_eq_left hR.le]) (polyharmonicTestForm_self_nonneg Ω 1 φ))
+
 /-- **First-order Poincaré inequality on `H^p_0(Ω)`** (`p ≥ 1`) for `Ω ⊆ Metric.ball c R`. -/
 theorem energyForm_zero_le_mul_one_of_subset_ball (hdim : 1 ≤ Module.finrank ℝ E)
     {c : E} {R : ℝ} (hΩ : (Ω : Set E) ⊆ Metric.ball c R) {p : ℕ} (hp : 1 ≤ p)
@@ -973,6 +1066,7 @@ theorem energyForm_zero_le_mul_one_of_subset_ball (hdim : 1 ≤ Module.finrank �
   u.induction_on (isClosed_le (by fun_prop) (by fun_prop)) fun φ ↦ by
     simp only [energyForm_ofTestFunctionₗ]; exact
       polyharmonicTestForm_zero_le_mul_one_of_subset_ball hdim hΩ φ
+
 private lemma energyForm_le_mul_succ_of_subset_ball (hdim : 1 ≤ Module.finrank ℝ E) {c : E} {R : ℝ}
     (hΩ : (Ω : Set E) ⊆ Metric.ball c R) {k p : ℕ} (hk : k + 1 ≤ p) (u : PolySobolevH0 Ω p) :
     energyForm (by omega : k ≤ p) u u ≤ (2 * R) ^ 2 * energyForm hk u u := by
@@ -984,6 +1078,7 @@ private lemma energyForm_le_mul_succ_of_subset_ball (hdim : 1 ≤ Module.finrank
     · rw [← h0]; exact mul_nonneg (sq_nonneg _) hnn_succ
     · have hmul := (energyForm_sq_le_pred_mul_succ (by omega : 1 ≤ m + 1) hk u).trans
         (mul_le_mul_of_nonneg_right (ih (by omega : m + 1 ≤ p)) hnn_succ); nlinarith
+
 private lemma energyForm_le_pow_add_mul_of_subset_ball (hdim : 1 ≤ Module.finrank ℝ E) {c : E}
     {R : ℝ} (hΩ : (Ω : Set E) ⊆ Metric.ball c R) {s d p : ℕ} (hsd : s + d ≤ p)
     (u : PolySobolevH0 Ω p) : energyForm (by omega : s ≤ p) u u ≤ (2 * R) ^ (2 * d) *
@@ -994,6 +1089,7 @@ private lemma energyForm_le_pow_add_mul_of_subset_ball (hdim : 1 ≤ Module.finr
     rw [mul_add, mul_one, pow_add, mul_assoc]; exact (ih (by omega : s + d ≤ p)).trans
       (mul_le_mul_of_nonneg_left (energyForm_le_mul_succ_of_subset_ball hdim hΩ hsd u)
         (by simpa only [pow_mul] using pow_nonneg (sq_nonneg (2 * R)) d))
+
 /-- **Higher-order Poincaré inequality on `H^p_0(Ω)`** for `Ω ⊆ Metric.ball c R`. -/
 theorem energyForm_le_pow_mul_of_subset_ball (hdim : 1 ≤ Module.finrank ℝ E) {c : E} {R : ℝ}
     (hΩ : (Ω : Set E) ⊆ Metric.ball c R) {r p : ℕ} (hrp : r ≤ p) (u : PolySobolevH0 Ω p) :
@@ -1002,6 +1098,7 @@ theorem energyForm_le_pow_mul_of_subset_ball (hdim : 1 ≤ Module.finrank ℝ E)
   have hcast : ∀ {a b : ℕ} (_ : a = b) (ha : a ≤ p) (hb : b ≤ p),
       energyForm ha u u = energyForm hb u u := by rintro a _ rfl ha _; rfl
   rwa [hcast (Nat.add_sub_of_le hrp) (by omega) (le_refl p)] at h
+
 /-- **Coercivity of `B_p` on `H^p_0(Ω)`** for bounded `Ω` when `1 ≤ dim E` and `1 ≤ p`. -/
 theorem isCoercive_energyForm_top {p : ℕ} (hp : 1 ≤ p) (hdim : 1 ≤ Module.finrank ℝ E)
     (hΩ : Bornology.IsBounded (Ω : Set E)) : IsCoercive (energyForm (Ω := Ω) (le_refl p)) := by
@@ -1013,6 +1110,7 @@ theorem isCoercive_energyForm_top {p : ℕ} (hp : 1 ≤ p) (hdim : 1 ≤ Module.
   rw [mul_assoc, ← sq, inv_mul_le_iff₀ hC_pos, norm_sq_eq_sum_energyForm, Finset.sum_mul]
   exact Finset.sum_le_sum fun r _ ↦ energyForm_le_pow_mul_of_subset_ball hdim
     (hR.trans (Metric.ball_subset_ball (le_max_left R 1))) (Nat.le_of_lt_succ r.2) u
+
 /-- **Strict positive definiteness of `B_r` on `H^p_0(Ω)`** (`r ≤ p`) on bounded domains. -/
 theorem isPosDefOn_energyForm_of_isBounded {r p : ℕ} (hrp : r ≤ p)
     (hdim : 1 ≤ Module.finrank ℝ E) (hΩ : Bornology.IsBounded (Ω : Set E)) :

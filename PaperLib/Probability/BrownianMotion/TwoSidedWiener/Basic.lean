@@ -143,28 +143,37 @@ theorem map_zero (ω : TwoSidedWienerPath) : ω 0 = 0 := ω.map_zero'
 
 /-- Zero path in `TwoSidedWienerPath`. -/
 instance instZero : Zero TwoSidedWienerPath := ⟨⟨0, rfl⟩⟩
+
 /-- `TwoSidedWienerPath` is inhabited by `0`. -/
 instance instInhabited : Inhabited TwoSidedWienerPath := ⟨0⟩
+
 /-- Pointwise addition of two-sided Wiener paths. -/
 instance instAdd : Add TwoSidedWienerPath :=
   ⟨fun ω₁ ω₂ ↦ ⟨ω₁.toContinuousMap + ω₂.toContinuousMap, by simp [ω₁.map_zero', ω₂.map_zero']⟩⟩
+
 /-- Pointwise negation of a two-sided Wiener path. -/
 instance instNeg : Neg TwoSidedWienerPath :=
   ⟨fun ω ↦ ⟨-ω.toContinuousMap, by simp [ω.map_zero']⟩⟩
+
 /-- Pointwise subtraction of two-sided Wiener paths. -/
 instance instSub : Sub TwoSidedWienerPath :=
   ⟨fun ω₁ ω₂ ↦ ⟨ω₁.toContinuousMap - ω₂.toContinuousMap, by simp [ω₁.map_zero', ω₂.map_zero']⟩⟩
+
 /-- Scalar multiplication on `TwoSidedWienerPath` by any continuous scalar action on `ℝ`. -/
 instance instSMul {R : Type*} [SMulZeroClass R ℝ] [ContinuousConstSMul R ℝ] :
     SMul R TwoSidedWienerPath :=
   ⟨fun c ω ↦ ⟨c • ω.toContinuousMap, by simp [ω.map_zero']⟩⟩
 
 @[simp, grind =] theorem zero_apply (t : ℝ) : (0 : TwoSidedWienerPath) t = 0 := rfl
+
 @[simp, grind =] theorem add_apply (ω₁ ω₂ : TwoSidedWienerPath) (t : ℝ) :
     (ω₁ + ω₂) t = ω₁ t + ω₂ t := rfl
+
 @[simp, grind =] theorem neg_apply (ω : TwoSidedWienerPath) (t : ℝ) : (-ω) t = -ω t := rfl
+
 @[simp, grind =] theorem sub_apply (ω₁ ω₂ : TwoSidedWienerPath) (t : ℝ) :
     (ω₁ - ω₂) t = ω₁ t - ω₂ t := rfl
+
 @[simp, grind =] theorem smul_apply {R : Type*} [SMulZeroClass R ℝ] [ContinuousConstSMul R ℝ]
     (c : R) (ω : TwoSidedWienerPath) (t : ℝ) : (c • ω) t = c • ω t := rfl
 
@@ -172,21 +181,26 @@ instance instSMul {R : Type*} [SMulZeroClass R ℝ] [ContinuousConstSMul R ℝ] 
 instance instAddCommGroup : AddCommGroup TwoSidedWienerPath :=
   DFunLike.coe_injective.addCommGroup _ rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl)
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 /-- Real vector space structure on `TwoSidedWienerPath`. -/
 instance instModule : Module ℝ TwoSidedWienerPath :=
   DFunLike.coe_injective.module ℝ ⟨⟨_, rfl⟩, fun _ _ ↦ rfl⟩ (fun _ _ ↦ rfl)
+
 /-- Addition on `TwoSidedWienerPath` is jointly continuous. -/
 instance instContinuousAdd : ContinuousAdd TwoSidedWienerPath :=
   ⟨continuous_induced_rng.mpr
     ((continuous_induced_dom.comp continuous_fst).add
       (continuous_induced_dom.comp continuous_snd))⟩
+
 /-- Scalar multiplication by `ℝ` on `TwoSidedWienerPath` is jointly continuous. -/
 instance instContinuousSMul : ContinuousSMul ℝ TwoSidedWienerPath :=
   ⟨continuous_induced_rng.mpr (continuous_fst.smul (continuous_induced_dom.comp continuous_snd))⟩
+
 /-- The canonical inclusion `toContinuousMap : TwoSidedWienerPath → C(ℝ, ℝ)` is continuous. -/
 @[continuity, fun_prop]
 theorem continuous_toContinuousMap : Continuous TwoSidedWienerPath.toContinuousMap :=
   continuous_induced_dom
+
 /-- `toContinuousMap : TwoSidedWienerPath → C(ℝ, ℝ)` is a closed topological embedding. -/
 theorem isClosedEmbedding_toContinuousMap :
     IsClosedEmbedding TwoSidedWienerPath.toContinuousMap where
@@ -198,33 +212,41 @@ theorem isClosedEmbedding_toContinuousMap :
       exact ⟨by rintro ⟨ω, rfl⟩; exact ω.map_zero', fun hf ↦ ⟨⟨f, hf⟩, rfl⟩⟩
     rw [hr]
     exact isClosed_singleton.preimage (ContinuousEvalConst.continuous_eval_const (F := C(ℝ, ℝ)) 0)
+
 /-- `TwoSidedWienerPath` is Hausdorff. -/
 instance instT2Space : T2Space TwoSidedWienerPath :=
   isClosedEmbedding_toContinuousMap.t2Space
+
 /-- `TwoSidedWienerPath` is second-countable. -/
 instance instSecondCountableTopology : SecondCountableTopology TwoSidedWienerPath :=
   TopologicalSpace.secondCountableTopology_induced TwoSidedWienerPath C(ℝ, ℝ)
     TwoSidedWienerPath.toContinuousMap
+
 /-- `toContinuousMap : TwoSidedWienerPath → C(ℝ, ℝ)` is a measurable embedding. -/
 theorem measurableEmbedding_toContinuousMap :
     MeasurableEmbedding TwoSidedWienerPath.toContinuousMap :=
   isClosedEmbedding_toContinuousMap.measurableEmbedding
+
 /-- Continuous evaluation instance for `TwoSidedWienerPath`. -/
 instance instContinuousEval : ContinuousEval TwoSidedWienerPath ℝ ℝ :=
   .of_continuous_forget (F := C(ℝ, ℝ)) continuous_toContinuousMap
+
 /-- Joint evaluation `(ω, t) ↦ ω t` is continuous on `TwoSidedWienerPath × ℝ`. -/
 @[continuity, fun_prop]
 theorem continuous_eval : Continuous (fun p : TwoSidedWienerPath × ℝ ↦ p.1 p.2) :=
   ContinuousEval.continuous_eval
+
 /-- Point evaluation `ω ↦ ω t` is continuous on `TwoSidedWienerPath`. -/
 @[continuity, fun_prop]
 theorem continuous_eval_const (t : ℝ) : Continuous (fun ω : TwoSidedWienerPath ↦ ω t) :=
   ContinuousEvalConst.continuous_eval_const t
+
 /-- A map into `TwoSidedWienerPath` is measurable iff its composition with `toContinuousMap` is
 measurable into `C(ℝ, ℝ)`. -/
 theorem measurable_iff_toContinuousMap {Z : Type*} [MeasurableSpace Z]
     {f : Z → TwoSidedWienerPath} : Measurable f ↔ Measurable (fun z ↦ (f z).toContinuousMap) :=
   measurableEmbedding_toContinuousMap.measurable_comp_iff.symm
+
 /-- A map into `TwoSidedWienerPath` is measurable iff all coordinate evaluations `z ↦ f z t`
 are measurable. -/
 theorem measurable_iff_eval {Z : Type*} [MeasurableSpace Z] {f : Z → TwoSidedWienerPath} :
@@ -239,6 +261,7 @@ end TwoSidedWienerPath
 theorem measurable_twoSidedWienerPath_eval (t : ℝ) :
     Measurable (fun ω : TwoSidedWienerPath ↦ ω t) :=
   (TwoSidedWienerPath.continuous_eval_const t).measurable
+
 /-- The canonical inclusion `toContinuousMap : TwoSidedWienerPath → C(ℝ, ℝ)` is Borel measurable. -/
 @[fun_prop]
 theorem measurable_toContinuousMap : Measurable TwoSidedWienerPath.toContinuousMap :=
@@ -907,35 +930,44 @@ instance instZeroHomClass : ZeroHomClass TemperedWienerPath ℝ ℝ where
 @[ext]
 theorem ext {ω₁ ω₂ : TemperedWienerPath} (h : ∀ t : ℝ, ω₁ t = ω₂ t) : ω₁ = ω₂ :=
   DFunLike.ext ω₁ ω₂ h
+
 /-- Coercion of `ω.toTwoSided : TwoSidedWienerPath` applied at `t : ℝ` equals `ω t`. -/
 @[simp, grind =]
 theorem toTwoSided_apply (ω : TemperedWienerPath) (t : ℝ) : ω.toTwoSided t = ω t := rfl
+
 /-- Every `ω : TemperedWienerPath` vanishes at `0`. -/
 @[simp, grind =]
 theorem map_zero (ω : TemperedWienerPath) : ω 0 = 0 := ω.toTwoSided.map_zero'
+
 /-- Membership of `ω.toTwoSided` in `temperedWienerSet`. -/
 theorem mem_temperedWienerSet (ω : TemperedWienerPath) : ω.toTwoSided ∈ temperedWienerSet :=
   ω.mem_temperedWienerSet'
+
 /-- The inclusion `toTwoSided : TemperedWienerPath → TwoSidedWienerPath` is continuous. -/
 @[continuity, fun_prop]
 theorem continuous_toTwoSided : Continuous TemperedWienerPath.toTwoSided :=
   continuous_induced_dom
+
 /-- The inclusion `toTwoSided : TemperedWienerPath → TwoSidedWienerPath` is measurable. -/
 @[fun_prop]
 theorem measurable_toTwoSided : Measurable TemperedWienerPath.toTwoSided :=
   continuous_toTwoSided.measurable
+
 /-- Range of `TemperedWienerPath.toTwoSided` equals `temperedWienerSet`. -/
 theorem range_toTwoSided : Set.range TemperedWienerPath.toTwoSided = temperedWienerSet := by
   ext ω
   exact ⟨by rintro ⟨x, rfl⟩; exact x.mem_temperedWienerSet', fun h ↦ ⟨⟨ω, h⟩, rfl⟩⟩
+
 /-- The inclusion `toTwoSided : TemperedWienerPath → TwoSidedWienerPath` is a measurable
 embedding. -/
 theorem measurableEmbedding_toTwoSided :
     MeasurableEmbedding TemperedWienerPath.toTwoSided :=
   Topology.IsEmbedding.measurableEmbedding ⟨⟨rfl⟩, toTwoSided_injective⟩
     (by rw [range_toTwoSided]; exact measurableSet_temperedWienerSet)
+
 /-- Zero path in `TemperedWienerPath`. -/
 instance instZero : Zero TemperedWienerPath := ⟨⟨0, zero_mem_temperedWienerSet⟩⟩
+
 /-- `TemperedWienerPath` is inhabited by the zero path. -/
 instance instInhabited : Inhabited TemperedWienerPath := ⟨0⟩
 
@@ -945,9 +977,11 @@ end TemperedWienerPath
 `twoSidedWienerMeasure` along `TemperedWienerPath.toTwoSided`. -/
 noncomputable def temperedWienerMeasure : Measure TemperedWienerPath :=
   twoSidedWienerMeasure.comap TemperedWienerPath.toTwoSided
+
 /-- Definitional expansion of `PaperLib.ProbabilityTheory.temperedWienerMeasure`. -/
 theorem temperedWienerMeasure_def :
     temperedWienerMeasure = twoSidedWienerMeasure.comap TemperedWienerPath.toTwoSided := by rfl
+
 /-- `temperedWienerMeasure` is a probability measure on `TemperedWienerPath`. -/
 instance isProbabilityMeasure_temperedWienerMeasure :
     IsProbabilityMeasure temperedWienerMeasure := by
@@ -959,23 +993,28 @@ instance isProbabilityMeasure_temperedWienerMeasure :
 /-- Restricted Wiener shift dynamical system on `TemperedWienerPath`. -/
 def temperedWienerShift (t : ℝ) (ω : TemperedWienerPath) : TemperedWienerPath :=
   ⟨wienerShift t ω.toTwoSided, wienerShift_mem_temperedWienerSet t ω.mem_temperedWienerSet'⟩
+
 /-- Definitional expansion of `PaperLib.ProbabilityTheory.temperedWienerShift`. -/
 theorem temperedWienerShift_def (t : ℝ) (ω : TemperedWienerPath) :
     temperedWienerShift t ω =
       ⟨wienerShift t ω.toTwoSided,
         wienerShift_mem_temperedWienerSet t ω.mem_temperedWienerSet'⟩ := by rfl
+
 /-- Pointwise evaluation of `temperedWienerShift t ω` at `s : ℝ`. -/
 @[simp, grind =]
 theorem temperedWienerShift_apply (t : ℝ) (ω : TemperedWienerPath) (s : ℝ) :
     temperedWienerShift t ω s = ω (s + t) - ω t := by rfl
+
 /-- Shifting by `0` is the identity on `TemperedWienerPath`. -/
 @[simp]
 theorem temperedWienerShift_zero (ω : TemperedWienerPath) : temperedWienerShift 0 ω = ω := by
   ext s; simp
+
 /-- Flow property of `temperedWienerShift`. -/
 theorem temperedWienerShift_add (s t : ℝ) (ω : TemperedWienerPath) :
     temperedWienerShift (s + t) ω = temperedWienerShift t (temperedWienerShift s ω) := by
   ext u; exact DFunLike.congr_fun (wienerShift_add s t ω.toTwoSided) u
+
 /-- Joint continuity of `(t, ω) ↦ temperedWienerShift t ω`. -/
 @[continuity, fun_prop]
 theorem continuous_temperedWienerShift_uncurry :
@@ -983,15 +1022,18 @@ theorem continuous_temperedWienerShift_uncurry :
   continuous_induced_rng.mpr
     (continuous_wienerShift_uncurry.comp
       (continuous_id.prodMap TemperedWienerPath.continuous_toTwoSided))
+
 /-- Joint Borel measurability of `(t, ω) ↦ temperedWienerShift t ω`. -/
 @[fun_prop]
 theorem measurable_temperedWienerShift_uncurry :
     Measurable (fun p : ℝ × TemperedWienerPath ↦ temperedWienerShift p.1 p.2) :=
   continuous_temperedWienerShift_uncurry.measurable
+
 /-- Borel measurability of `temperedWienerShift t` for each fixed `t : ℝ`. -/
 @[fun_prop]
 theorem measurable_temperedWienerShift (t : ℝ) : Measurable (temperedWienerShift t) :=
   measurable_temperedWienerShift_uncurry.comp (measurable_const.prodMk measurable_id)
+
 /-- **Measure preservation on the tempered subspace**: for every `t : ℝ`, `temperedWienerShift t`
 preserves `temperedWienerMeasure`. -/
 theorem measurePreserving_temperedWienerShift (t : ℝ) :

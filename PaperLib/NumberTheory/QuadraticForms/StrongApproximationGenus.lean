@@ -13,11 +13,22 @@ public import Mathlib.RingTheory.Ideal.Quotient.Operations
 public import Mathlib.SetTheory.Cardinal.Finite
 
 /-!
-# Strong Approximation for Special Unitary Groups and Shimura's Genus Partition
+# Unitary Matrix Groups, Transvection Lifting, and Abstract Double-Coset Genus Partitions
 
-Algebraic and local-global theory of unitary and special unitary groups of involution-Hermitian
-forms in rank `n ≥ 2`: Shimura's determinant-norm theorem, unitary transvections and split-place
-identifications, equivariant strong approximation, and Shimura's genus-to-ray-class partition.
+Algebraic theory of unitary and special unitary matrix groups of involution-Hermitian forms over
+commutative rings, ring-level transvection lifting, and abstract double-coset bijections modeled
+on Shimura's genus-to-ray-class partition:
+
+1. Involution-Hermitian Gram matrices, `unitaryUnitSubgroup`, `specialUnitaryUnitSubgroup`, the
+   determinant-norm law `normElem σ g.det = 1`, and diagonal semidirect decompositions.
+2. Hyperbolic swap Gram matrices, unitary transvections, the split-ring isomorphism
+   `GL_n(R) ≃ U_n(1, R × R)`, and ring-level lifting of transvections along surjective ring
+   homomorphisms and coprime ideals.
+3. Abstract group-theoretic double-coset spaces `Γ \ G_A / K` and bijections to ray-class
+   quotients `A_norm1 ⧸ (detHom(Γ) ⊔ detHom(K))` under a conjugate-stabilizer factorization
+   hypothesis, together with spinor-type quotients and uniform fiber divisibility.
+4. Concrete realizations over `ℤ[i]`, `ℤ[√-3]`, `ℚ[√-3]`, `ℚ[i]`, and `ZMod 3`, including a
+   definite `SU_2(I_2, ℤ[i])` mod-3 lifting obstruction.
 -/
 
 @[expose] public section
@@ -436,7 +447,7 @@ theorem exists_specialUnitary_mul_diagNormLift {n : ℕ} {E : Type*} [CommRing E
   · rw [Matrix.mul_assoc, (diagNormLift_mul_and_det n i₀ (σ g.det) g.det).1, mul_comm,
       ← normElem_def, hnorm, diagNormLift_one, Matrix.mul_one]
 
-/-! ### 2. Unitary transvections, hyperbolic planes, split places, and strong approximation -/
+/-! ### 2. Unitary transvections, hyperbolic planes, split rings, and transvection lifting -/
 
 /-- Skew-trace (`σ`-anti-invariant) predicate `c + σ c = 0` parameterizing unitary shears. -/
 def IsSkewTrace {E : Type*} [CommRing E] (σ : E →+* E) (c : E) : Prop := c + σ c = 0
@@ -809,8 +820,9 @@ theorem isSpecialUnitaryMatrix_splitUnitaryTransvection {R : Type*} [CommRing R]
       Matrix.det_transvection_of_ne i j hij c, Matrix.det_transvection_of_ne j i hij.symm (-c)]
     rfl
 
-/-- **Equivariant Transvection Lifting**: along surjective equivariant `π : O_E →+* Q` with
-`IsUnit (2 : Q)`, skew-trace hyperbolic transvections over `Q` lift globally to `O_E`. -/
+/-- Along a surjective equivariant ring homomorphism `π : O_E →+* Q` with `IsUnit (2 : Q)`, any
+skew-trace transvection over `Q` lifts to a special-unitary matrix for `hyperbolicSwapGram` over
+`O_E`. -/
 theorem exists_lift_unitaryTransvection_of_surjective {O_E Q : Type*} [CommRing O_E] [CommRing Q]
     {σ_O : O_E →+* O_E} (hσ_O : Function.Involutive σ_O) (σ_Q : Q →+* Q)
     {π : O_E →+* Q} (hπ : Function.Surjective π) (heq : ∀ x, π (σ_O x) = σ_Q (π x))
@@ -839,7 +851,8 @@ theorem exists_lift_unitaryTransvection_of_surjective {O_E Q : Type*} [CommRing 
   exact ⟨unitaryTransvection i j (x - σ_O x), isSpecialUnitaryMatrix_unitaryTransvection hij hc,
     (map_unitaryTransvection π i j (x - σ_O x)).trans (by rw [hπc])⟩
 
-/-- Chinese Remainder lifting of elementary transvections at coprime ideals `I, J` of `O_E`. -/
+/-- Chinese Remainder lifting of two elementary transvections modulo coprime ideals `I, J` of
+`O_E` to a matrix over `O_E` with determinant `1`. -/
 theorem exists_simultaneous_transvection_lift_of_coprime {O_E : Type*} [CommRing O_E]
     {I J : Ideal O_E} (hcop : IsCoprime I J) {n : ℕ} {i j : Fin n} (hij : i ≠ j)
     (q₁ : O_E ⧸ I) (q₂ : O_E ⧸ J) :
@@ -871,7 +884,9 @@ def elementaryTransvectionSubgroup (n : ℕ) (R : Type*) [CommRing R] :
     {u | ∃ i j : Fin n, i ≠ j ∧ ∃ c : R,
       (u : Matrix (Fin n) (Fin n) R) = unitaryTransvection i j c}
 
-/-- Every element of `elementaryTransvectionSubgroup n Q` has `det = 1` and lifts along `π`. -/
+/-- Along a surjective ring homomorphism `π : O_E →+* Q`, every element of
+`elementaryTransvectionSubgroup n Q` has `det = 1` and lifts to
+`elementaryTransvectionSubgroup n O_E`. -/
 theorem surjective_on_transvection_closure {O_E Q : Type*} [CommRing O_E] [CommRing Q]
     {π : O_E →+* Q} (hπ : Function.Surjective π) (n : ℕ)
     {u : (Matrix (Fin n) (Fin n) Q)ˣ} (hu : u ∈ elementaryTransvectionSubgroup n Q) :
@@ -895,8 +910,9 @@ theorem surjective_on_transvection_closure {O_E Q : Type*} [CommRing O_E] [CommR
     rw [hdx, mul_one] at hm
     exact ⟨hm, gx⁻¹, Subgroup.inv_mem _ hgx, by rw [map_inv, hmapx]⟩
 
-/-- **Strong Approximation Orbit-Collapse Criterion** (Shimura 1964, Theorem 5.24(i)): conjugate-
-stabilizer strong approximation on `S_A` collapses `γ₀ * s * g₁ * k₀` into `Γ g₁ K`. -/
+/-- Abstract double-coset collapse criterion on an arbitrary group `G_A`: if every `s ∈ S_A`
+factors as `γ * (g₁ * k * g₁⁻¹)` with `γ ∈ Γ ⊓ S_A` and `k ∈ K ⊓ S_A`, then any element of the
+form `γ₀ * s * g₁ * k₀` lies in the same `(Γ, K)`-double coset as `g₁`. -/
 theorem doubleCoset_eq_of_strongApprox {G_A : Type*} [Group G_A]
     (Γ K S_A : Subgroup G_A) {g₁ g₂ : G_A}
     (hSA : ∀ s ∈ S_A, ∃ γ ∈ Γ ⊓ S_A, ∃ k ∈ K ⊓ S_A, s = γ * (g₁ * k * g₁⁻¹))
@@ -909,7 +925,7 @@ theorem doubleCoset_eq_of_strongApprox {G_A : Type*} [Group G_A]
   rw [hs_eq]
   group
 
-/-! ### 3. Shimura's determinant-norm genus partition, spinor genera, and fiber divisibility -/
+/-! ### 3. Abstract double-coset genus partition, spinor-type quotients, and fiber divisibility -/
 
 /-- The left-right `(Γ, K)`-double-coset equivalence relation on `G_A`. -/
 def genusRel {G_A : Type*} [Group G_A] (Γ K : Subgroup G_A) (g₁ g₂ : G_A) : Prop :=
@@ -930,7 +946,7 @@ def genusSetoid {G_A : Type*} [Group G_A] (Γ K : Subgroup G_A) : Setoid G_A whe
     · rintro _ _ _ ⟨γ₁, hγ₁, k₁, hk₁, rfl⟩ ⟨γ₂, hγ₂, k₂, hk₂, rfl⟩
       exact ⟨γ₂ * γ₁, Γ.mul_mem hγ₂ hγ₁, k₁ * k₂, K.mul_mem hk₁ hk₂, by group⟩
 
-/-- The genus class space `Γ \ G_A / K` of global isometry classes inside a local genus. -/
+/-- The abstract double-coset quotient `Γ \ G_A / K` for subgroups `Γ, K ≤ G_A`. -/
 abbrev GenusClass {G_A : Type*} [Group G_A] (Γ K : Subgroup G_A) : Type _ :=
   Quotient (genusSetoid Γ K)
 
@@ -943,7 +959,7 @@ theorem genusMk_eq_iff {G_A : Type*} [Group G_A] (Γ K : Subgroup G_A) (g₁ g�
     (genusMk Γ K g₁ = genusMk Γ K g₂ ↔ genusRel Γ K g₁ g₂) ∧ Function.Surjective (genusMk Γ K) :=
   ⟨Quotient.eq (r := genusSetoid Γ K), Quotient.mk_surjective⟩
 
-/-- Denominator subgroup `det(Γ) ⊔ det(K)` inside the abelian norm-one idele group `A_norm1`. -/
+/-- Image subgroup `detHom(Γ) ⊔ detHom(K)` inside the codomain commutative group `A_norm1`. -/
 def rayDenomSubgroup {G_A A_norm1 : Type*} [Group G_A] [CommGroup A_norm1]
     (detHom : G_A →* A_norm1) (Γ K : Subgroup G_A) : Subgroup A_norm1 :=
   Γ.map detHom ⊔ K.map detHom
@@ -959,7 +975,8 @@ theorem mem_rayDenomSubgroup_iff {G_A A_norm1 : Type*} [Group G_A] [CommGroup A_
   · rintro ⟨γ, hγ, k, hk, rfl⟩
     exact ⟨detHom γ, ⟨γ, hγ, rfl⟩, detHom k, ⟨k, hk, rfl⟩, rfl⟩
 
-/-- Unitary ray class quotient `A_norm1 ⧸ (det(Γ) ⊔ det(K))`. -/
+/-- Abstract ray-class quotient `A_norm1 ⧸ (detHom(Γ) ⊔ detHom(K))` for a homomorphism
+`detHom : G_A →* A_norm1`. -/
 abbrev UnitaryRayClass {G_A A_norm1 : Type*} [Group G_A] [CommGroup A_norm1]
     (detHom : G_A →* A_norm1) (Γ K : Subgroup G_A) : Type _ :=
   A_norm1 ⧸ rayDenomSubgroup detHom Γ K
@@ -1021,8 +1038,9 @@ theorem injective_genusDetMap_iff {G_A A_norm1 : Type*} [Group G_A] [CommGroup A
       _ = γ₀ * (γ₁ * g₁ * k₁) * k₀ := by rw [hmid]
       _ = (γ₀ * γ₁) * g₁ * (k₁ * k₀) := by group
 
-/-- **Shimura's Genus Injectivity Theorem** (Shimura 1964, Theorem 5.24, Kirschmer 2016,
-Theorem 3.4.3): conjugate-stabilizer strong approximation implies injectivity of `genusDetMap`. -/
+/-- Abstract injectivity criterion for `genusDetMap`: if every `s ∈ detHom.ker` factors as
+`γ * (g * k * g⁻¹)` with `γ ∈ Γ ⊓ detHom.ker` and `k ∈ K ⊓ detHom.ker` for each `g : G_A`, then
+`genusDetMap detHom Γ K` is injective. -/
 theorem injective_genusDetMap_of_strongApprox {G_A A_norm1 : Type*} [Group G_A]
     [CommGroup A_norm1] (detHom : G_A →* A_norm1) (Γ K : Subgroup G_A)
     (hSA : ∀ g : G_A, ∀ s ∈ detHom.ker,
@@ -1033,8 +1051,8 @@ theorem injective_genusDetMap_of_strongApprox {G_A A_norm1 : Type*} [Group G_A]
   obtain ⟨γ, hγ, k, hk, rfl⟩ := hSA g s hs
   exact ⟨γ, hγ.1, k, hk.1, by group⟩
 
-/-- When `K` is normal in `G_A`, single-stabilizer strong approximation makes `genusDetMap`
-injective. -/
+/-- When `K` is normal in `G_A`, the factorization hypothesis
+`detHom.ker ⊆ (Γ ⊓ detHom.ker) * (K ⊓ detHom.ker)` implies injectivity of `genusDetMap`. -/
 theorem injective_genusDetMap_of_normal {G_A A_norm1 : Type*} [Group G_A] [CommGroup A_norm1]
     (detHom : G_A →* A_norm1) (Γ K : Subgroup G_A) [hK : K.Normal]
     (hSA : ∀ s ∈ detHom.ker, ∃ γ ∈ Γ ⊓ detHom.ker, ∃ k ∈ K ⊓ detHom.ker, s = γ * k) :
@@ -1046,8 +1064,9 @@ theorem injective_genusDetMap_of_normal {G_A A_norm1 : Type*} [Group G_A] [CommG
      by simpa [mul_assoc] using (inferInstance : detHom.ker.Normal).conj_mem k hk.2 g⁻¹⟩,
     by group⟩
 
-/-- **Shimura's Exact Genus-to-Ray-Class Bijection**: under surjectivity of `detHom` and strong
-approximation on `detHom.ker`, `GenusClass Γ K ≃ UnitaryRayClass detHom Γ K`. -/
+/-- Abstract double-coset bijection `GenusClass Γ K ≃ UnitaryRayClass detHom Γ K` for an
+arbitrary group `G_A`, assuming `detHom` is surjective and the conjugate-stabilizer factorization
+hypothesis `hSA` holds on `detHom.ker`. -/
 noncomputable def genusRayClassEquiv {G_A A_norm1 : Type*} [Group G_A] [CommGroup A_norm1]
     {detHom : G_A →* A_norm1} (hsurj : Function.Surjective detHom) (Γ K : Subgroup G_A)
     (hSA : ∀ g : G_A, ∀ s ∈ detHom.ker,
@@ -1153,21 +1172,27 @@ theorem card_genusClass_eq_mul_and_dvd {G_A A_norm1 : Type*} [Group G_A] [CommGr
 /-! ### 4. Closed higher-rank ground realizations and boundary counterexamples -/
 /-- Parameterized standard identity Gram matrix `I_n` in arbitrary rank `n`. -/
 def stdIdentityGram {E : Type*} [CommRing E] (n : ℕ) : Matrix (Fin n) (Fin n) E := 1
+
 /-- `stdIdentityGram n` is `σ`-Hermitian in every rank `n`. -/
 theorem isHermitianGram_stdIdentityGram {E : Type*} [CommRing E] (σ : E →+* E) (n : ℕ) :
     IsHermitianGram σ (stdIdentityGram (E := E) n) := conjTransposeMap_one σ
+
 /-- Gaussian integer conjugation `z ↦ star z` on `ℤ[i] = QuadraticAlgebra ℤ (-1) 0`. -/
 def gaussianConj : QuadraticAlgebra ℤ (-1) 0 →+* QuadraticAlgebra ℤ (-1) 0 :=
   starRingEnd (QuadraticAlgebra ℤ (-1) 0)
+
 /-- Reduction homomorphism `ℤ[i] →+* (ℤ/3ℤ)[i]` modulo `3`. -/
 def gaussianMod3Hom : QuadraticAlgebra ℤ (-1) 0 →+* QuadraticAlgebra (ZMod 3) (-1) 0 :=
   QuadraticAlgebra.mapRingHom (Int.castRingHom (ZMod 3)) (-1) 0
+
 /-- Non-diagonal positive-definite rank-2 Gaussian Hermitian Gram matrix `[[2, i], [-i, 2]]`. -/
 def gaussianRank2Gram : Matrix (Fin 2) (Fin 2) (QuadraticAlgebra ℤ (-1) 0) :=
   Matrix.of ![![⟨2, 0⟩, ⟨0, 1⟩], ![⟨0, -1⟩, ⟨2, 0⟩]]
+
 /-- Non-identity special-unitary symmetry `[[0, 1], [-1, 0]]` of `gaussianRank2Gram`. -/
 def gaussianSpecialUnitarySwap : Matrix (Fin 2) (Fin 2) (QuadraticAlgebra ℤ (-1) 0) :=
   Matrix.of ![![0, ⟨1, 0⟩], ![⟨-1, 0⟩, 0]]
+
 /-- Ground verification for `gaussianRank2Gram` (`det = 3`) and `gaussianSpecialUnitarySwap`. -/
 theorem isSpecialUnitaryMatrix_gaussianSpecialUnitarySwap :
     IsHermitianGram gaussianConj gaussianRank2Gram ∧ gaussianRank2Gram.det = ⟨3, 0⟩ ∧
@@ -1178,32 +1203,41 @@ theorem isSpecialUnitaryMatrix_gaussianSpecialUnitarySwap :
     decide
   · rw [IsUnitaryMatrix]
     decide
+
 /-- Closed rank-2 Hermitian Gram realization on `gaussianRank2Gram`. -/
 theorem isHermitianGram_gaussianRank2Gram : IsHermitianGram gaussianConj gaussianRank2Gram :=
   isSpecialUnitaryMatrix_gaussianSpecialUnitarySwap.1
+
 /-- Closed rank-2 special-unitary realization on `gaussianSpecialUnitarySwap`. -/
 theorem isSpecialUnitaryMatrix_gaussianRank2Swap :
     IsSpecialUnitaryMatrix gaussianConj gaussianRank2Gram gaussianSpecialUnitarySwap :=
   isSpecialUnitaryMatrix_gaussianSpecialUnitarySwap.2.2.1
+
 /-- Purely imaginary Gaussian skew-trace parameter `3i` in `ℤ[i]`. -/
 def gaussianSkewElem : QuadraticAlgebra ℤ (-1) 0 := ⟨0, 3⟩
+
 /-- Closed ground verification that `gaussianSkewElem` satisfies `IsSkewTrace`. -/
 theorem isSkewTrace_gaussianSkewElem : IsSkewTrace gaussianConj gaussianSkewElem := by
   rw [IsSkewTrace]
   decide
+
 /-- Purely imaginary Eisenstein skew-trace parameter `2√-3` in `ℤ[√-3]`. -/
 def eisensteinSkewElem : QuadraticAlgebra ℤ (-3) 0 := ⟨0, 2⟩
+
 /-- Closed ground verification that `eisensteinSkewElem` satisfies `IsSkewTrace`. -/
 theorem isSkewTrace_eisensteinSkewElem :
     IsSkewTrace (starRingEnd (QuadraticAlgebra ℤ (-3) 0)) eisensteinSkewElem := by
   rw [IsSkewTrace]
   decide
+
 /-- Indefinite rank-3 Gaussian Hermitian Gram matrix with hyperbolic plane on `(0, 2)`. -/
 def gaussianRank3Gram : Matrix (Fin 3) (Fin 3) (QuadraticAlgebra ℤ (-1) 0) :=
   hyperbolicSwapGram 3 0 2
+
 /-- Rank-3 infinite-order Gaussian special-unitary transvection with skew-trace parameter `3i`. -/
 def gaussianHyperbolicTransvection : Matrix (Fin 3) (Fin 3) (QuadraticAlgebra ℤ (-1) 0) :=
   unitaryTransvection (0 : Fin 3) (2 : Fin 3) gaussianSkewElem
+
 /-- `gaussianRank3Gram` (`det = -1`) and the infinite family generated by `3i` in `SU_3`. -/
 theorem isSpecialUnitaryMatrix_gaussianHyperbolicTransvection :
     IsHermitianGram gaussianConj gaussianRank3Gram ∧ gaussianRank3Gram.det = -1 ∧
@@ -1219,15 +1253,19 @@ theorem isSpecialUnitaryMatrix_gaussianHyperbolicTransvection :
   apply hmk
   simpa [unitaryTransvection, Matrix.transvection, Matrix.one_apply_ne h02, gaussianSkewElem] using
     congr_arg QuadraticAlgebra.im (congr_fun (congr_fun heq 0) 2)
+
 /-- Closed rank-3 Hermitian Gram realization on `gaussianRank3Gram`. -/
 theorem isHermitianGram_gaussianRank3Gram : IsHermitianGram gaussianConj gaussianRank3Gram :=
   isSpecialUnitaryMatrix_gaussianHyperbolicTransvection.1
+
 /-- Closed rank-3 special-unitary realization on `gaussianHyperbolicTransvection`. -/
 theorem isSpecialUnitaryMatrix_gaussianRank3Transvection :
     IsSpecialUnitaryMatrix gaussianConj gaussianRank3Gram gaussianHyperbolicTransvection :=
   isSpecialUnitaryMatrix_gaussianHyperbolicTransvection.2.2.1
+
 /-- Primitive Eisenstein cube root of unity `(-1 + √-3)/2` in `QuadraticAlgebra ℚ (-3) 0`. -/
 def eisensteinNormOneElem : QuadraticAlgebra ℚ (-3) 0 := ⟨-1 / 2, 1 / 2⟩
+
 /-- Rational Pythagorean norm-one element `(3 + 4i)/5` in `QuadraticAlgebra ℚ (-1) 0`. -/
 def pythagoreanNormOneElem : QuadraticAlgebra ℚ (-1) 0 := ⟨3 / 5, 4 / 5⟩
 
@@ -1299,9 +1337,11 @@ theorem not_surjective_specialUnitary_det_rank_one :
     (congr_arg (fun w : normOneSubgroup gaussianConj =>
       ((w : (QuadraticAlgebra ℤ (-1) 0)ˣ) : QuadraticAlgebra ℤ (-1) 0)) hu2)
   simp [ui] at him
+
 /-- Target special-unitary matrix over `(ℤ/3ℤ)[i]` with two non-zero entries in column `0`. -/
 def gaussianMod3Target : Matrix (Fin 2) (Fin 2) (QuadraticAlgebra (ZMod 3) (-1) 0) :=
   Matrix.of ![![⟨1, 1⟩, ⟨-1, 1⟩], ![⟨1, 1⟩, ⟨1, -1⟩]]
+
 /-- Definite obstruction: `gaussianMod3Target ∈ SU_2(I_2)` modulo `3` admits no global lift
 in `SU_2(I_2, ℤ[i])`. -/
 theorem not_strongApprox_definite_gaussian_rank_two :
@@ -1344,16 +1384,21 @@ theorem not_strongApprox_definite_gaussian_rank_two :
     simp only [Matrix.map_apply, h10, map_zero] at hm
     revert hm
     decide
+
 /-- Determinant homomorphism `GL_2(ZMod 3) →* (ZMod 3)ˣ` and kernel `SL_2(ZMod 3)`. -/
 def mod3GL2DetHom : (Matrix (Fin 2) (Fin 2) (ZMod 3))ˣ →* (ZMod 3)ˣ :=
   Units.map Matrix.detMonoidHom
+
 /-- Special linear subgroup `SL_2(ZMod 3) = ker mod3GL2DetHom`. -/
 def mod3SL2Subgroup : Subgroup (Matrix (Fin 2) (Fin 2) (ZMod 3))ˣ := mod3GL2DetHom.ker
+
 /-- Determinant homomorphism `GL_3(ZMod 3) →* (ZMod 3)ˣ` in rank `3`. -/
 def mod3GL3DetHom : (Matrix (Fin 3) (Fin 3) (ZMod 3))ˣ →* (ZMod 3)ˣ :=
   Units.map Matrix.detMonoidHom
+
 /-- Special linear subgroup `SL_3(ZMod 3) = ker mod3GL3DetHom`. -/
 def mod3SL3Subgroup : Subgroup (Matrix (Fin 3) (Fin 3) (ZMod 3))ˣ := mod3GL3DetHom.ker
+
 /-- Non-identity elementary shear unit in `GL_2(ZMod 3)`. -/
 def mod3Rank2Shear : (Matrix (Fin 2) (Fin 2) (ZMod 3))ˣ :=
   ⟨unitaryTransvection 0 1 1, unitaryTransvection 0 1 (-1),
@@ -1361,6 +1406,7 @@ def mod3Rank2Shear : (Matrix (Fin 2) (Fin 2) (ZMod 3))ˣ :=
       add_neg_cancel, unitaryTransvection_zero],
     by rw [(unitaryTransvection_mul_same (by decide : (0 : Fin 2) ≠ 1) (-1) 1).1,
       neg_add_cancel, unitaryTransvection_zero]⟩
+
 /-- Non-identity elementary shear unit in `GL_3(ZMod 3)`. -/
 def mod3Rank3Shear : (Matrix (Fin 3) (Fin 3) (ZMod 3))ˣ :=
   ⟨unitaryTransvection 0 2 1, unitaryTransvection 0 2 (-1),
@@ -1368,29 +1414,36 @@ def mod3Rank3Shear : (Matrix (Fin 3) (Fin 3) (ZMod 3))ˣ :=
       add_neg_cancel, unitaryTransvection_zero],
     by rw [(unitaryTransvection_mul_same (by decide : (0 : Fin 3) ≠ 2) (-1) 1).1,
       neg_add_cancel, unitaryTransvection_zero]⟩
+
 private theorem mem_ker_mod3Rank2Shear : mod3Rank2Shear ∈ mod3GL2DetHom.ker :=
   MonoidHom.mem_ker.mpr (Units.ext (by
     simpa [mod3GL2DetHom, mod3Rank2Shear] using
       (unitaryTransvection_mul_same (by decide : (0 : Fin 2) ≠ 1) (1 : ZMod 3) 0).2))
+
 private theorem mem_ker_mod3Rank3Shear : mod3Rank3Shear ∈ mod3GL3DetHom.ker :=
   MonoidHom.mem_ker.mpr (Units.ext (by
     simpa [mod3GL3DetHom, mod3Rank3Shear] using
       (unitaryTransvection_mul_same (by decide : (0 : Fin 3) ≠ 2) (1 : ZMod 3) 0).2))
+
 /-- Closed rank-2 genus equivalence between `1` and `mod3Rank2Shear`. -/
 theorem genusRel_mod3Rank2Shear : genusRel mod3SL2Subgroup mod3SL2Subgroup 1 mod3Rank2Shear :=
   ⟨mod3Rank2Shear, mem_ker_mod3Rank2Shear, 1, Subgroup.one_mem _, by group⟩
+
 /-- Closed rank-3 genus equivalence between `1` and `mod3Rank3Shear`. -/
 theorem genusRel_mod3Rank3Shear : genusRel mod3SL3Subgroup mod3SL3Subgroup 1 mod3Rank3Shear :=
   ⟨mod3Rank3Shear, mem_ker_mod3Rank3Shear, 1, Subgroup.one_mem _, by group⟩
+
 /-- Closed rank-2 spinor-genus equivalence between `1` and `mod3Rank2Shear` at trivial level. -/
 theorem spinorGenusRel_mod3Rank2Shear : spinorGenusRel mod3GL2DetHom ⊥ ⊥ 1 mod3Rank2Shear :=
   ⟨1, Subgroup.one_mem _, mod3Rank2Shear, mem_ker_mod3Rank2Shear, 1, Subgroup.one_mem _, by group⟩
+
 /-- Closed rank-3 spinor-genus equivalence between `1` and `mod3Rank3Shear` at trivial level. -/
 theorem spinorGenusRel_mod3Rank3Shear : spinorGenusRel mod3GL3DetHom ⊥ ⊥ 1 mod3Rank3Shear :=
   ⟨1, Subgroup.one_mem _, mod3Rank3Shear, mem_ker_mod3Rank3Shear, 1, Subgroup.one_mem _, by group⟩
 
-/-- Multi-fiber genus: for `G_A = GL_2(ZMod 3)` and `Γ = K = SL_2(ZMod 3)`, strong
-approximation holds yet `Nat.card (GenusClass ...) = 2 > 1`. -/
+/-- Finite-group example with `Nat.card (GenusClass ...) = 2 > 1`: for `G_A = GL_2(ZMod 3)` and
+`Γ = K = SL_2(ZMod 3)`, there exists `g_neg` with a distinct `genusDetMap` image and not
+`spinorGenusRel`-equivalent to `1`. -/
 theorem not_single_genus_fiber_of_nontrivial_ray_quotient :
     Nat.card (GenusClass mod3SL2Subgroup mod3SL2Subgroup) = 2 ∧
       ∃ g_neg : (Matrix (Fin 2) (Fin 2) (ZMod 3))ˣ,

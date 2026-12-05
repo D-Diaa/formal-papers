@@ -37,13 +37,19 @@ open PaperLib.Analysis.FunctionSpace.InnerFunctionRegularity
 open scoped ENNReal Interval
 
 private noncomputable abbrev M_h : ℕ := fineInnerNRad (1 / 2)
+
 private noncomputable abbrev N_h : ℕ := fineNSub (1 / 2)
+
 private noncomputable abbrev S_h : ℕ := fineNSub (1 / 2)
+
 private noncomputable abbrev r0_h : ℝ := fineCoreRadius (1 / 2)
 
 private lemma hS65 : 65 ≤ S_h := fineNSub_ge (ε := 1 / 2) (by norm_num) (by norm_num)
+
 private lemma hN65 : 65 ≤ N_h := hS65
+
 private lemma hN0 : 0 < N_h := by have := hN65; omega
+
 private lemma hS0 : 0 < S_h := by have := hS65; omega
 
 private noncomputable abbrev pcirc (r θ : ℝ) : ℂ :=

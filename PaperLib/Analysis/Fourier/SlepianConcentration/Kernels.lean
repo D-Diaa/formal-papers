@@ -48,9 +48,11 @@ namespace MeasureTheory
 
 private lemma norm_cexp_I_mul_ofReal (r : ℝ) : ‖Complex.exp (Complex.I * (r : ℂ))‖ = 1 := by
   rw [mul_comm, Complex.norm_exp_ofReal_mul_I]
+
 private lemma isFiniteMeasure_restrict_of_ne_top {α : Type*} [MeasurableSpace α] {μ : Measure α}
     {s : Set α} (hs : μ s ≠ ⊤) : IsFiniteMeasure (μ.restrict s) :=
   ⟨by rw [Measure.restrict_apply_univ]; exact hs.lt_top⟩
+
 private lemma setIntegral_const_ofReal {α : Type*} [MeasurableSpace α] {μ : Measure α}
     {s : Set α} (hs : μ s ≠ ⊤) (c : ℝ) :
     ∫ _x in s, (c : ℂ) ∂μ = ((μ.real s * c : ℝ) : ℂ) := by
@@ -71,25 +73,31 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 def slepianFreqKernel (K : Set E) (x x' : E) : ℂ :=
   (((2 * Real.pi) ^ (-(Module.finrank ℝ E : ℝ)) : ℝ) : ℂ) *
     ∫ k in K, Complex.exp (Complex.I * (⟪k, x - x'⟫_ℝ : ℂ))
+
 /-- Unfolding formula for `MeasureTheory.slepianFreqKernel`. -/
 theorem slepianFreqKernel_def (K : Set E) (x x' : E) :
     slepianFreqKernel K x x' = (((2 * Real.pi) ^ (-(Module.finrank ℝ E : ℝ)) : ℝ) : ℂ) *
       ∫ k in K, Complex.exp (Complex.I * (⟪k, x - x'⟫_ℝ : ℂ)) := by rfl
+
 /-- Dual spatial-domain Slepian kernel `(2π)^(-dim E) ∫_{x ∈ R} exp(-i ⟪x, k - k'⟫) dx`. -/
 def slepianSpaceKernel (R : Set E) (k k' : E) : ℂ :=
   (((2 * Real.pi) ^ (-(Module.finrank ℝ E : ℝ)) : ℝ) : ℂ) *
     ∫ x in R, Complex.exp (-Complex.I * (⟪x, k - k'⟫_ℝ : ℂ))
+
 /-- Unfolding formula for `MeasureTheory.slepianSpaceKernel`. -/
 theorem slepianSpaceKernel_def (R : Set E) (k k' : E) :
     slepianSpaceKernel R k k' = (((2 * Real.pi) ^ (-(Module.finrank ℝ E : ℝ)) : ℝ) : ℂ) *
       ∫ x in R, Complex.exp (-Complex.I * (⟪x, k - k'⟫_ℝ : ℂ)) := by rfl
+
 @[simp, grind =]
 theorem slepianFreqKernel_empty (x x' : E) : slepianFreqKernel (∅ : Set E) x x' = 0 := by
   simp [slepianFreqKernel_def]
+
 /-- The spatial Slepian kernel on the empty set vanishes everywhere. -/
 @[grind =]
 theorem slepianSpaceKernel_empty (k k' : E) : slepianSpaceKernel (∅ : Set E) k k' = 0 := by
   simp [slepianSpaceKernel_def]
+
 /-- Duality `slepianSpaceKernel R k k' = slepianFreqKernel R k' k` by swapping arguments. -/
 @[simp, grind =]
 theorem slepianSpaceKernel_eq_slepianFreqKernel_swap (R : Set E) (k k' : E) :
@@ -97,19 +105,23 @@ theorem slepianSpaceKernel_eq_slepianFreqKernel_swap (R : Set E) (k k' : E) :
   rw [slepianSpaceKernel_def, slepianFreqKernel_def]; congr 1
   refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
   dsimp only; rw [← neg_sub k k', inner_neg_right, Complex.ofReal_neg]; congr 1; ring
+
 /-- Difference-only dependence `slepianFreqKernel K x x' = slepianFreqKernel K (x - x') 0`. -/
 theorem slepianFreqKernel_eq_sub_zero (K : Set E) (x x' : E) :
     slepianFreqKernel K x x' = slepianFreqKernel K (x - x') 0 := by simp [slepianFreqKernel_def]
+
 /-- Right translation invariance of `slepianFreqKernel`. -/
 @[simp, grind =]
 theorem slepianFreqKernel_add_right (K : Set E) (x x' v : E) :
     slepianFreqKernel K (x + v) (x' + v) = slepianFreqKernel K x x' := by
   rw [slepianFreqKernel_def, slepianFreqKernel_def, add_sub_add_right_eq_sub]
+
 /-- Left translation invariance of `slepianFreqKernel`. -/
 @[simp, grind =]
 theorem slepianFreqKernel_add_left (K : Set E) (x x' v : E) :
     slepianFreqKernel K (v + x) (v + x') = slepianFreqKernel K x x' := by
   rw [slepianFreqKernel_def, slepianFreqKernel_def, add_sub_add_left_eq_sub]
+
 /-- **Hermitian conjugate symmetry**: swapping `x` and `x'` conjugates `slepianFreqKernel`. -/
 theorem slepianFreqKernel_swap (K : Set E) (x x' : E) :
     slepianFreqKernel K x' x = starRingEnd ℂ (slepianFreqKernel K x x') := by
@@ -117,12 +129,14 @@ theorem slepianFreqKernel_swap (K : Set E) (x x' : E) :
   congr 1; refine integral_congr_ae (Eventually.of_forall fun k ↦ ?_)
   dsimp only; rw [← Complex.exp_conj, ← neg_sub x x', inner_neg_right, Complex.ofReal_neg]
   congr 1; simp only [map_mul, Complex.conj_I, Complex.conj_ofReal]; ring
+
 /-- The character `k ↦ exp(i ⟪k, v⟫)` is integrable on every finite-volume set `K`. -/
 theorem integrableOn_cexp_inner_of_volume_ne_top {K : Set E} (hK : volume K ≠ ⊤) (v : E) :
     IntegrableOn (fun k : E ↦ Complex.exp (Complex.I * (⟪k, v⟫_ℝ : ℂ))) K volume := by
   have : IsFiniteMeasure (volume.restrict K) := isFiniteMeasure_restrict_of_ne_top hK
   exact Integrable.of_bound (by fun_prop) 1
     (Eventually.of_forall fun _ ↦ (norm_cexp_I_mul_ofReal _).le)
+
 /-- **Diagonal evaluation**: for `volume K ≠ ⊤`, `slepianFreqKernel K x x = (2π)^(-dim E) * |K|`. -/
 theorem slepianFreqKernel_self {K : Set E} (hK : volume K ≠ ⊤) (x : E) :
     slepianFreqKernel K x x =
@@ -131,11 +145,13 @@ theorem slepianFreqKernel_self {K : Set E} (hK : volume K ≠ ⊤) (x : E) :
   simp only [inner_zero_right, Complex.ofReal_zero, mul_zero, Complex.exp_zero]
   change _ * ∫ _k in K, ((1 : ℝ) : ℂ) = _
   rw [setIntegral_const_ofReal hK 1, mul_one, Complex.ofReal_mul]
+
 /-- **Diagonal trace identity** for finite-volume regions `R` and `K` in `E`. -/
 theorem integral_slepianFreqKernel_self {R K : Set E} (hR : volume R ≠ ⊤) (hK : volume K ≠ ⊤) :
     ∫ x in R, slepianFreqKernel K x x =
       (((2 * Real.pi) ^ (-(Module.finrank ℝ E : ℝ)) * volume.real R * volume.real K : ℝ) : ℂ) := by
   simp_rw [slepianFreqKernel_self hK]; rw [setIntegral_const_ofReal hR]; congr 1; ring
+
 /-- **Uniform pointwise bound** on `slepianFreqKernel K x x'` for `volume K ≠ ⊤`. -/
 theorem norm_slepianFreqKernel_le {K : Set E} (hK : volume K ≠ ⊤) (x x' : E) :
     ‖slepianFreqKernel K x x'‖ ≤ (2 * Real.pi) ^ (-(Module.finrank ℝ E : ℝ)) * volume.real K := by
@@ -146,6 +162,7 @@ theorem norm_slepianFreqKernel_le {K : Set E} (hK : volume K ≠ ⊤) (x x' : E)
   refine (integral_mono (integrableOn_cexp_inner_of_volume_ne_top hK (x - x')).norm
     (integrable_const (1 : ℝ)) fun _ ↦ (norm_cexp_I_mul_ofReal _).le).trans ?_
   rw [setIntegral_const, smul_eq_mul, mul_one]
+
 /-- **Joint continuity** of `(x, x') ↦ slepianFreqKernel K x x'` on `E × E`. -/
 @[fun_prop]
 theorem continuous_slepianFreqKernel (K : Set E) :
@@ -163,6 +180,7 @@ theorem continuous_slepianFreqKernel (K : Set E) :
     exact continuous_const.mul (continuous_of_dominated (bound := fun _ ↦ (1 : ℝ))
       (fun _ ↦ by fun_prop) (fun _ ↦ Eventually.of_forall fun _ ↦ (norm_cexp_I_mul_ofReal _).le)
       (integrable_const 1) (Eventually.of_forall fun _ ↦ by fun_prop))
+
 /-- **Hilbert–Schmidt square-integrability** on `(volume.restrict R).prod (volume.restrict R)`
 when `volume R ≠ ⊤` and `volume K ≠ ⊤`. -/
 theorem memLp_slepianFreqKernel {R K : Set E} (hR : volume R ≠ ⊤) (hK : volume K ≠ ⊤) :
@@ -188,16 +206,19 @@ theorem slepianFreqKernel_preimage_linearIsometryEquiv (U : E ≃ₗᵢ[ℝ] F) 
   rw [← U.measurePreserving.setIntegral_preimage_emb U.toHomeomorph.measurableEmbedding]
   refine integral_congr_ae (Eventually.of_forall fun k ↦ ?_); dsimp only
   rw [← map_sub, U.inner_map_map]
+
 /-- **Linear-isometry image equivariance** along `U : E ≃ₗᵢ[ℝ] F`. -/
 @[simp, grind =]
 theorem slepianFreqKernel_image_linearIsometryEquiv (U : E ≃ₗᵢ[ℝ] F) (K : Set E) (x x' : E) :
     slepianFreqKernel (U '' K) (U x) (U x') = slepianFreqKernel K x x' := by
   rw [← slepianFreqKernel_preimage_linearIsometryEquiv U (U '' K) x x', U.injective.preimage_image]
+
 /-- Orthogonal symmetry invariance when `U '' K = K` (`U : E ≃ₗᵢ[ℝ] E`). -/
 theorem slepianFreqKernel_map_linearIsometryEquiv_of_image_eq (U : E ≃ₗᵢ[ℝ] E) {K : Set E}
     (hK : U '' K = K) (x x' : E) :
     slepianFreqKernel K (U x) (U x') = slepianFreqKernel K x x' := by
   conv_lhs => rw [← hK]; exact slepianFreqKernel_image_linearIsometryEquiv U K x x'
+
 /-- **Orthogonal direct-sum factorization** on `WithLp 2 (E × F)` over `K₁ ×ˢ K₂`. -/
 theorem slepianFreqKernel_withLp_prod (K₁ : Set E) (K₂ : Set F) (x x' : WithLp 2 (E × F)) :
     slepianFreqKernel (WithLp.ofLp ⁻¹' (K₁ ×ˢ K₂)) x x' =
@@ -237,6 +258,7 @@ private lemma integral_neg_to_pos_cos_mul {Ω s : ℝ} (hs : s ≠ 0) :
       (by rw [one_mul, mul_div_cancel_right₀ _ hs])
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd
     (Continuous.intervalIntegrable (by fun_prop) (-Ω) Ω), neg_mul, Real.sin_neg]; ring
+
 private lemma integral_neg_to_pos_sin_mul (Ω s : ℝ) : ∫ ω in (-Ω)..Ω, Real.sin (ω * s) = 0 := by
   by_cases hs : s = 0
   · simp [hs]
@@ -272,6 +294,7 @@ theorem integral_Icc_cexp_eq_sinc {Ω : ℝ} (hΩ : 0 ≤ Ω) (t t' : ℝ) :
       integral_neg_to_pos_sin_mul, Complex.ofReal_zero, zero_mul, add_zero,
       Real.sinc_of_ne_zero (mul_ne_zero hΩ_pos.ne' hs)]
     push_cast; field_simp [Real.pi_ne_zero, hΩ_pos.ne', hs]
+
 /-- **1D Slepian kernel exact `sinc` formula** on `ℝ` (`0 ≤ Ω`). -/
 theorem slepianFreqKernel_Icc_eq_sinc {Ω : ℝ} (hΩ : 0 ≤ Ω) (t t' : ℝ) :
     slepianFreqKernel (Set.Icc (-Ω) Ω) t t' =
@@ -282,6 +305,7 @@ theorem slepianFreqKernel_Icc_eq_sinc {Ω : ℝ} (hΩ : 0 ≤ Ω) (t t' : ℝ) :
   refine integral_congr_ae (Eventually.of_forall fun ω ↦ ?_)
   dsimp only [RCLike.inner_apply]; simp only [starRingEnd_apply, star_trivial]
   congr 1; push_cast; ring
+
 /-- **1D Slepian kernel off-diagonal formula** on `ℝ` (`0 ≤ Ω`, `t ≠ t'`). -/
 theorem slepianFreqKernel_Icc_of_ne {Ω : ℝ} (hΩ : 0 ≤ Ω) {t t' : ℝ} (htt' : t ≠ t') :
     slepianFreqKernel (Set.Icc (-Ω) Ω) t t' =
@@ -292,10 +316,12 @@ theorem slepianFreqKernel_Icc_of_ne {Ω : ℝ} (hΩ : 0 ≤ Ω) {t t' : ℝ} (ht
   · simp
   · rw [Real.sinc_of_ne_zero (mul_ne_zero hΩ_pos.ne' hs)]
     field_simp [Real.pi_ne_zero, hΩ_pos.ne', hs]
+
 /-- **1D Slepian kernel diagonal evaluation** on `ℝ` (`0 ≤ Ω`). -/
 theorem slepianFreqKernel_Icc_self {Ω : ℝ} (hΩ : 0 ≤ Ω) (t : ℝ) :
     slepianFreqKernel (Set.Icc (-Ω) Ω) t t = ((Ω / Real.pi : ℝ) : ℂ) := by
   rw [slepianFreqKernel_Icc_eq_sinc hΩ, sub_self, mul_zero, Real.sinc_zero, mul_one]
+
 /-- **1D Slepian trace formula** over `[-T, T]` (`0 ≤ Ω`, `0 ≤ T`). -/
 theorem integral_slepianFreqKernel_Icc_self {Ω T : ℝ} (hΩ : 0 ≤ Ω) (hT : 0 ≤ T) :
     ∫ t in Set.Icc (-T) T, slepianFreqKernel (Set.Icc (-Ω) Ω) t t =
@@ -303,6 +329,7 @@ theorem integral_slepianFreqKernel_Icc_self {Ω T : ℝ} (hΩ : 0 ≤ Ω) (hT : 
   simp_rw [slepianFreqKernel_Icc_self hΩ]
   rw [setIntegral_const_ofReal measure_Icc_lt_top.ne, Measure.real, Real.volume_Icc,
     sub_neg_eq_add, ← two_mul, ENNReal.toReal_ofReal (by linarith)]; congr 1; ring
+
 private def euclideanFinOneEquiv : EuclideanSpace ℝ (Fin 1) ≃ₗᵢ[ℝ] ℝ where
   toFun x := x 0
   invFun t := WithLp.toLp 2 (fun _ ↦ t)
@@ -311,6 +338,7 @@ private def euclideanFinOneEquiv : EuclideanSpace ℝ (Fin 1) ≃ₗᵢ[ℝ] ℝ
   norm_map' x := by
     change ‖x 0‖ = ‖x‖
     rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), EuclideanSpace.norm_sq_eq, Fin.sum_univ_one]
+
 /-- Bridge identifying `slepianFreqKernel` on `EuclideanSpace ℝ (Fin 1)` for `{k | |k 0| ≤ Ω}`
 with `slepianFreqKernel (Set.Icc (-Ω) Ω)` on `ℝ`. -/
 theorem slepianFreqKernel_fin_one_abs_le_eq (Ω : ℝ) (x x' : EuclideanSpace ℝ (Fin 1)) :
@@ -319,12 +347,14 @@ theorem slepianFreqKernel_fin_one_abs_le_eq (Ω : ℝ) (x x' : EuclideanSpace �
   have hset : {k : EuclideanSpace ℝ (Fin 1) | |k 0| ≤ Ω} = euclideanFinOneEquiv ⁻¹' Icc (-Ω) Ω := by
     ext k; exact abs_le (a := k 0) (b := Ω)
   rw [hset, slepianFreqKernel_preimage_linearIsometryEquiv]; rfl
+
 /-- Exact `sinc` formula for `slepianFreqKernel` on `EuclideanSpace ℝ (Fin 1)` (`0 ≤ Ω`). -/
 theorem slepianFreqKernel_fin_one_abs_le_eq_sinc {Ω : ℝ} (hΩ : 0 ≤ Ω)
     (x x' : EuclideanSpace ℝ (Fin 1)) :
     slepianFreqKernel {k : EuclideanSpace ℝ (Fin 1) | |k 0| ≤ Ω} x x' =
       ((Ω / Real.pi * Real.sinc (Ω * (x 0 - x' 0)) : ℝ) : ℂ) := by
   rw [slepianFreqKernel_fin_one_abs_le_eq, slepianFreqKernel_Icc_eq_sinc hΩ]
+
 /-- Off-diagonal formula on `EuclideanSpace ℝ (Fin 1)` (`0 ≤ Ω`, `x ≠ x'`). -/
 theorem slepianFreqKernel_fin_one_abs_le_of_ne {Ω : ℝ} (hΩ : 0 ≤ Ω)
     {x x' : EuclideanSpace ℝ (Fin 1)} (hxx' : x ≠ x') :
@@ -332,6 +362,7 @@ theorem slepianFreqKernel_fin_one_abs_le_of_ne {Ω : ℝ} (hΩ : 0 ≤ Ω)
       ((Real.sin (Ω * (x 0 - x' 0)) / (Real.pi * (x 0 - x' 0)) : ℝ) : ℂ) := by
   have hx0 : x 0 ≠ x' 0 := fun h0 ↦ hxx' (by ext i; fin_cases i; exact h0)
   rw [slepianFreqKernel_fin_one_abs_le_eq, slepianFreqKernel_Icc_of_ne hΩ hx0]
+
 /-- Non-vacuity and sign-change benchmark for the 1D Slepian kernel on `[-π, π]`. -/
 theorem slepianFreqKernel_Icc_pi_benchmarks :
     slepianFreqKernel (Set.Icc (-Real.pi) Real.pi) (0 : ℝ) 0 = 1 ∧
@@ -364,6 +395,7 @@ private lemma integrable_indicator_Iic_norm (n : ℕ) (R : ℝ) :
   have : IsFiniteMeasure (volume.restrict (closedBall (0 : EuclideanSpace ℝ (Fin n)) R)) :=
     isFiniteMeasure_restrict_of_ne_top measure_closedBall_lt_top.ne
   exact integrable_const (1 : ℂ)
+
 private lemma setIntegral_closedBall_cexp_eq_indicator {n : ℕ} (R : ℝ)
     (ξ : EuclideanSpace ℝ (Fin n)) :
     (∫ k in closedBall (0 : EuclideanSpace ℝ (Fin n)) R, Complex.exp (Complex.I * (⟪k, ξ⟫_ℝ : ℂ))) =
@@ -373,6 +405,7 @@ private lemma setIntegral_closedBall_cexp_eq_indicator {n : ℕ} (R : ℝ)
   refine integral_congr_ae (Eventually.of_forall fun k ↦ ?_); dsimp only; by_cases hk : ‖k‖ ≤ R
   · rw [indicator_of_mem (by simpa using hk), indicator_of_mem hk, mul_one]
   · rw [indicator_of_notMem (by simpa using hk), indicator_of_notMem hk, mul_zero]
+
 private lemma setIntegral_Ioi_indicator_Iic_ofReal {R : ℝ} (hR : 0 ≤ R) (g : ℝ → ℝ) :
     (∫ r in Ioi (0 : ℝ), (Iic R).indicator (fun _ ↦ (1 : ℂ)) r * (g r : ℂ) * (r : ℂ)) =
       ((∫ r in (0 : ℝ)..R, r * g r : ℝ) : ℂ) := by
@@ -383,6 +416,7 @@ private lemma setIntegral_Ioi_indicator_Iic_ofReal {R : ℝ} (hR : 0 ≤ R) (g :
     · rw [indicator_of_notMem hr, indicator_of_notMem hr, zero_mul, zero_mul]
   rw [hcongr, setIntegral_indicator measurableSet_Iic, Ioi_inter_Iic,
     ← intervalIntegral.integral_of_le hR, intervalIntegral.integral_ofReal]
+
 /-- **2D disk Slepian kernel diagonal evaluation** (`0 ≤ K`). -/
 theorem slepianFreqKernel_closedBall_fin_two_self {K : ℝ} (hK : 0 ≤ K) (x : E2) :
     slepianFreqKernel (Metric.closedBall (0 : E2) K) x x = ((K ^ 2 / (4 * Real.pi) : ℝ) : ℂ) := by
@@ -393,6 +427,7 @@ theorem slepianFreqKernel_closedBall_fin_two_self {K : ℝ} (hK : 0 ≤ K) (x : 
   have hpow : (2 * π) ^ (-(((2 : ℕ) : ℝ))) = (4 * π ^ 2)⁻¹ := by
     rw [Real.rpow_neg (by positivity), Nat.cast_ofNat, Real.rpow_two]; ring
   rw [hvol, hpow]; congr 1; field_simp [Real.pi_ne_zero]
+
 /-- **2D disk Slepian kernel radial Hankel integral representation** (`0 ≤ K`). -/
 theorem slepianFreqKernel_closedBall_fin_two_eq_integral {K : ℝ} (hK : 0 ≤ K) (x x' : E2) :
     slepianFreqKernel (Metric.closedBall (0 : E2) K) x x' =
@@ -419,6 +454,7 @@ theorem slepianFreqKernel_closedBall_fin_two_eq_integral {K : ℝ} (hK : 0 ≤ K
     simp_rw [Real.rpow_one]
     rw [setIntegral_Ioi_indicator_Iic_ofReal hK (fun r ↦ Real.besselJ 0 (r * ‖x - x'‖)),
       ← Complex.ofReal_mul, ← Complex.ofReal_mul, ← mul_assoc, hpow2]
+
 /-- **2D disk Slepian kernel off-diagonal Airy–Bessel formula** (`0 ≤ K`, `x ≠ x'`). -/
 theorem slepianFreqKernel_closedBall_fin_two {K : ℝ} (hK : 0 ≤ K) {x x' : E2} (hxx' : x ≠ x') :
     slepianFreqKernel (Metric.closedBall (0 : E2) K) x x' =
@@ -435,12 +471,14 @@ theorem slepianFreqKernel_closedBall_fin_two {K : ℝ} (hK : 0 ≤ K) {x x' : E2
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd (Continuous.intervalIntegrable
     (continuous_id.mul (hcontJ0.comp (continuous_id.mul continuous_const))) 0 K)]
   simp only [zero_mul, zero_div, sub_zero]; field_simp [Real.pi_ne_zero, hs.ne']
+
 /-- Diagonal continuity limit of the 2D disk Slepian kernel as `x' → x` (`0 ≤ K`). -/
 theorem tendsto_slepianFreqKernel_closedBall_fin_two {K : ℝ} (hK : 0 ≤ K) (x : E2) :
     Tendsto (fun x' ↦ slepianFreqKernel (Metric.closedBall (0 : E2) K) x x')
       (𝓝 x) (𝓝 ((K ^ 2 / (4 * Real.pi) : ℝ) : ℂ)) := by
   rw [← slepianFreqKernel_closedBall_fin_two_self hK x]
   exact ((continuous_slepianFreqKernel _).comp (continuous_const.prodMk continuous_id)).tendsto x
+
 /-- Punctured-neighborhood diagonal limit of `K / (2π) * (J_1(K ‖x - x'‖) / ‖x - x'‖)` (`0 ≤ K`). -/
 theorem tendsto_besselJ_one_div_norm_fin_two {K : ℝ} (hK : 0 ≤ K) (x : E2) :
     Tendsto (fun x' : E2 ↦ K / (2 * Real.pi) * (Real.besselJ 1 (K * ‖x - x'‖) / ‖x - x'‖))
@@ -450,6 +488,7 @@ theorem tendsto_besselJ_one_div_norm_fin_two {K : ℝ} (hK : 0 ≤ K) (x : E2) :
   rw [Complex.ofReal_re] at h1; refine h1.congr' ?_
   filter_upwards [self_mem_nhdsWithin] with x' hx'; dsimp only [Function.comp_apply]
   rw [slepianFreqKernel_closedBall_fin_two hK (Ne.symm hx'), Complex.ofReal_re]
+
 /-- **2D disk Slepian trace formula** over any finite-area spatial region `R` (`0 ≤ K`). -/
 theorem integral_slepianFreqKernel_closedBall_fin_two_self {K : ℝ} (hK : 0 ≤ K)
     {R : Set E2} (hR : volume R ≠ ⊤) :
@@ -457,6 +496,7 @@ theorem integral_slepianFreqKernel_closedBall_fin_two_self {K : ℝ} (hK : 0 ≤
       ((K ^ 2 * volume.real R / (4 * Real.pi) : ℝ) : ℂ) := by
   simp_rw [slepianFreqKernel_closedBall_fin_two_self hK]
   rw [setIntegral_const_ofReal hR]; congr 1; ring
+
 /-- Non-vacuity and Airy dark-ring nodal benchmark for the 2D unit-disk Slepian kernel (`K = 1`). -/
 theorem slepianFreqKernel_closedBall_fin_two_benchmarks :
     0 < (slepianFreqKernel (Metric.closedBall (0 : E2) 1) 0 0).re ∧
@@ -483,6 +523,7 @@ private lemma integral_sinc_mul_sq_eq {k₀ s : ℝ} (hk₀ : 0 ≤ k₀) (hs : 
       ∫ k in (0 : ℝ)..k₀, Real.sin (k * s) * k / s := by
   refine intervalIntegral.integral_congr_ae ?_
   filter_upwards with k hk; rw [uIoc_of_le hk₀] at hk; field_simp [hk.1.ne', hs]
+
 /-- **3D ball Slepian kernel radial sinc integral representation** (`0 ≤ k₀`, `x ≠ x'`). -/
 theorem slepianFreqKernel_closedBall_fin_three_eq_integral {k₀ : ℝ} (hk₀ : 0 ≤ k₀)
     {x x' : E3} (hxx' : x ≠ x') :
@@ -498,6 +539,7 @@ theorem slepianFreqKernel_closedBall_fin_three_eq_integral {k₀ : ℝ} (hk₀ :
     integral_sinc_mul_sq_eq hk₀ hs, intervalIntegral.integral_div,
     intervalIntegral.integral_congr fun k _ ↦ mul_comm (Real.sin (k * s)) k]
   push_cast; ring
+
 /-- **3D ball Slepian kernel exact closed form** (`0 ≤ k₀`, `x ≠ x'`). -/
 theorem slepianFreqKernel_closedBall_fin_three {k₀ : ℝ} (hk₀ : 0 ≤ k₀)
     {x x' : E3} (hxx' : x ≠ x') :
@@ -520,6 +562,7 @@ theorem slepianFreqKernel_closedBall_fin_three {k₀ : ℝ} (hk₀ : 0 ≤ k₀)
   have hpref : (2 * π) ^ (-3 : ℤ) * (4 * π) = 1 / (2 * π ^ 2) := by
     rw [zpow_neg, zpow_ofNat]; field_simp [Real.pi_ne_zero]; ring
   rw [hpref]
+
 /-- **3D ball Slepian kernel diagonal evaluation** (`0 ≤ k₀`). -/
 theorem slepianFreqKernel_closedBall_fin_three_self {k₀ : ℝ} (hk₀ : 0 ≤ k₀) (x : E3) :
     slepianFreqKernel (Metric.closedBall (0 : E3) k₀) x x =
@@ -531,6 +574,7 @@ theorem slepianFreqKernel_closedBall_fin_three_self {k₀ : ℝ} (hk₀ : 0 ≤ 
   have hpow : (2 * π) ^ (-(((3 : ℕ) : ℝ))) = (8 * π ^ 3)⁻¹ := by
     rw [Real.rpow_neg (by positivity), Nat.cast_ofNat, Real.rpow_ofNat]; ring
   rw [hvol, hpow]; congr 1; field_simp [Real.pi_ne_zero]; ring
+
 /-- **3D ball Slepian trace formula** over any finite-volume spatial region `R` (`0 ≤ k₀`). -/
 theorem integral_slepianFreqKernel_closedBall_fin_three_self {k₀ : ℝ} (hk₀ : 0 ≤ k₀)
     {R : Set E3} (hR : volume R ≠ ⊤) :
@@ -538,6 +582,7 @@ theorem integral_slepianFreqKernel_closedBall_fin_three_self {k₀ : ℝ} (hk₀
       ((volume.real R / (6 * Real.pi ^ 2) * k₀ ^ 3 : ℝ) : ℂ) := by
   simp_rw [slepianFreqKernel_closedBall_fin_three_self hk₀]
   rw [setIntegral_const_ofReal hR]; congr 1; ring
+
 /-- **Rescaled spatial-ball wavenumber kernel** in 3D (`0 < k₀`, `0 ≤ r₀`, `u ≠ u'`). -/
 theorem integral_closedBall_fin_three_cexp_wavenumber {k₀ r₀ : ℝ} (hk₀ : 0 < k₀) (hr₀ : 0 ≤ r₀)
     {u u' : E3} (huu' : u ≠ u') :
@@ -597,11 +642,13 @@ theorem slepianFreqKernel_shell_eq_sub {k₁ k₀ : ℝ} (hk : k₁ ≤ k₀) (x
   rw [hunion] at hsplit
   rw [slepianFreqKernel_def, slepianFreqKernel_def, slepianFreqKernel_def, ← mul_sub]
   congr 1; rw [hsplit, ← hsp, add_sub_cancel_right]
+
 /-- Degenerate thin-shell vanishing (`k₁ = k₀`): volumetric Slepian kernel on a sphere is `0`. -/
 @[simp]
 theorem slepianFreqKernel_shell_same (k₀ : ℝ) (x x' : E3) :
     slepianFreqKernel {k : E3 | k₀ ≤ ‖k‖ ∧ ‖k‖ ≤ k₀} x x' = 0 := by
   rw [slepianFreqKernel_shell_eq_sub le_rfl, sub_self]
+
 /-- **3D spherical-shell Slepian kernel closed form** (`0 ≤ k₁`, `k₁ ≤ k₀`, `x ≠ x'`). -/
 theorem slepianFreqKernel_shell_of_ne {k₁ k₀ : ℝ} (hk₁ : 0 ≤ k₁) (hk : k₁ ≤ k₀)
     {x x' : E3} (hxx' : x ≠ x') :
@@ -615,12 +662,14 @@ theorem slepianFreqKernel_shell_of_ne {k₁ k₀ : ℝ} (hk₁ : 0 ≤ k₁) (hk
   rw [slepianFreqKernel_shell_eq_sub hk,
     slepianFreqKernel_closedBall_fin_three (hk₁.trans hk) hxx',
     slepianFreqKernel_closedBall_fin_three hk₁ hxx', ← Complex.ofReal_sub]
+
 /-- **3D spherical-shell Slepian kernel diagonal evaluation** (`0 ≤ k₁`, `k₁ ≤ k₀`). -/
 theorem slepianFreqKernel_shell_self {k₁ k₀ : ℝ} (hk₁ : 0 ≤ k₁) (hk : k₁ ≤ k₀) (x : E3) :
     slepianFreqKernel {k : E3 | k₁ ≤ ‖k‖ ∧ ‖k‖ ≤ k₀} x x =
       (((k₀ ^ 3 - k₁ ^ 3) / (6 * Real.pi ^ 2) : ℝ) : ℂ) := by
   rw [slepianFreqKernel_shell_eq_sub hk, slepianFreqKernel_closedBall_fin_three_self (hk₁.trans hk),
     slepianFreqKernel_closedBall_fin_three_self hk₁, ← Complex.ofReal_sub, sub_div]
+
 /-- **3D spherical-shell Slepian trace formula** (`0 ≤ k₁`, `k₁ ≤ k₀`, `volume R ≠ ⊤`). -/
 theorem integral_slepianFreqKernel_shell_self {k₁ k₀ : ℝ} (hk₁ : 0 ≤ k₁) (hk : k₁ ≤ k₀)
     {R : Set E3} (hR : volume R ≠ ⊤) :
@@ -637,17 +686,20 @@ def slepianSphereSurfaceKernel (k₀ : ℝ) (x x' : E3) : ℂ :=
     ∫ u : Metric.sphere (0 : E3) 1,
       ((k₀ ^ 2 : ℝ) : ℂ) * Complex.exp (Complex.I * (k₀ : ℂ) * (⟪(u : E3), x - x'⟫_ℝ : ℂ))
       ∂(volume : Measure E3).toSphere
+
 /-- Unfolding formula for `MeasureTheory.slepianSphereSurfaceKernel`. -/
 theorem slepianSphereSurfaceKernel_def (k₀ : ℝ) (x x' : E3) :
     slepianSphereSurfaceKernel k₀ x x' = ((2 * Real.pi) ^ (-3 : ℤ) : ℂ) *
       ∫ u : Metric.sphere (0 : E3) 1,
         ((k₀ ^ 2 : ℝ) : ℂ) * Complex.exp (Complex.I * (k₀ : ℂ) * (⟪(u : E3), x - x'⟫_ℝ : ℂ))
         ∂(volume : Measure E3).toSphere := by rfl
+
 private lemma toSphere_fin_three_real_univ :
     (volume : Measure E3).toSphere.real univ = 4 * π := by
   rw [Measure.toSphere_real_apply_univ, finrank_euclideanSpace_fin, Measure.real,
     EuclideanSpace.volume_ball_fin_three, ENNReal.ofReal_one, one_pow, one_mul,
     ENNReal.toReal_ofReal (by positivity)]; ring
+
 /-- **3D sphere-surface Helmholtz kernel `sinc` formula** for all `k₀ : ℝ` and `x, x'`. -/
 theorem slepianSphereSurfaceKernel_eq_sinc (k₀ : ℝ) (x x' : E3) :
     slepianSphereSurfaceKernel k₀ x x' =
@@ -700,11 +752,13 @@ theorem slepianSphereSurfaceKernel_of_ne (k₀ : ℝ) {x x' : E3} (hxx' : x ≠ 
   by_cases hk₀ : k₀ = 0
   · simp [hk₀]
   · rw [Real.sinc_of_ne_zero (mul_ne_zero hk₀ hs)]; field_simp [Real.pi_ne_zero, hk₀, hs]
+
 /-- **3D sphere-surface Helmholtz kernel diagonal evaluation**: `k₀^2 / (2π^2)`. -/
 @[simp, grind =]
 theorem slepianSphereSurfaceKernel_self (k₀ : ℝ) (x : E3) :
     slepianSphereSurfaceKernel k₀ x x = ((k₀ ^ 2 / (2 * Real.pi ^ 2) : ℝ) : ℂ) := by
   rw [slepianSphereSurfaceKernel_eq_sinc, sub_self, norm_zero, mul_zero, Real.sinc_zero, mul_one]
+
 /-- Joint continuity of `slepianSphereSurfaceKernel k₀`. -/
 @[fun_prop]
 theorem continuous_slepianSphereSurfaceKernel (k₀ : ℝ) :
@@ -713,6 +767,7 @@ theorem continuous_slepianSphereSurfaceKernel (k₀ : ℝ) :
       fun p ↦ ((k₀ ^ 2 / (2 * π ^ 2) * Real.sinc (k₀ * ‖p.1 - p.2‖) : ℝ) : ℂ) :=
     funext fun p ↦ slepianSphereSurfaceKernel_eq_sinc k₀ p.1 p.2
   rw [hfun]; fun_prop
+
 /-- **3D sphere-surface Helmholtz trace formula** over any finite-volume region `R`. -/
 theorem integral_slepianSphereSurfaceKernel_self (k₀ : ℝ) {R : Set E3} (hR : volume R ≠ ⊤) :
     ∫ x in R, slepianSphereSurfaceKernel k₀ x x =
@@ -755,11 +810,13 @@ theorem slepianFreqKernel_cuboid_eq_prod_sinc {d : ℕ} {a : Fin d → ℝ} (ha 
   rw [hind, integral_fintype_prod_volume_eq_prod, ← Finset.prod_mul_distrib]
   refine Finset.prod_congr rfl fun i _ ↦ ?_
   rw [integral_indicator measurableSet_Icc, integral_Icc_cexp_eq_sinc (ha i) (k i) (k' i)]
+
 /-- **3D cuboid Slepian kernel exact `sinc` product formula** (`∀ i, 0 ≤ a i`). -/
 theorem slepianFreqKernel_cuboid_fin_three {a : Fin 3 → ℝ} (ha : ∀ i, 0 ≤ a i) (k k' : E3) :
     slepianFreqKernel {x : E3 | ∀ i, |x i| ≤ a i} k k' =
       ∏ i : Fin 3, ((a i / Real.pi * Real.sinc (a i * (k i - k' i)) : ℝ) : ℂ) :=
   slepianFreqKernel_cuboid_eq_prod_sinc ha k k'
+
 /-- **3D cuboid Slepian kernel off-coordinate-hyperplane formula** (`∀ i, 0 ≤ a i`,
 `∀ i, k i ≠ k' i`). -/
 theorem slepianFreqKernel_cuboid_fin_three_of_ne {a : Fin 3 → ℝ} (ha : ∀ i, 0 ≤ a i)
@@ -790,6 +847,7 @@ private def euclideanFinThreeSplit : E3 ≃ₗᵢ[ℝ] WithLp 2 (EuclideanSpace 
     change ‖(WithLp.toLp 2 ![k 0, k 1] : EuclideanSpace ℝ (Fin 2))‖ ^ 2 + ‖k 2‖ ^ 2 = ‖k‖ ^ 2
     rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq, Fin.sum_univ_two, Fin.sum_univ_three]
     simp [add_assoc]
+
 private lemma cylinder_fin_three_eq_preimage {k₀ : ℝ} (hk₀ : 0 ≤ k₀) :
     {k : E3 | k 0 ^ 2 + k 1 ^ 2 ≤ k₀ ^ 2 ∧ |k 2| ≤ (2 / 3 : ℝ) * k₀} =
       euclideanFinThreeSplit ⁻¹' (WithLp.ofLp ⁻¹'
@@ -800,6 +858,7 @@ private lemma cylinder_fin_three_eq_preimage {k₀ : ℝ} (hk₀ : 0 ≤ k₀) :
   change k 0 ^ 2 + k 1 ^ 2 ≤ k₀ ^ 2 ↔ ‖(WithLp.toLp 2 ![k 0, k 1] : EuclideanSpace ℝ (Fin 2))‖ ≤ k₀
   rw [← sq_le_sq₀ (norm_nonneg _) hk₀, EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]
   simp [Real.norm_eq_abs, sq_abs]
+
 /-- **Separable product factorization** of the 3D cylinder Slepian kernel (`0 ≤ k₀`). -/
 theorem slepianFreqKernel_cylinder_fin_three_eq_mul {k₀ : ℝ} (hk₀ : 0 ≤ k₀) (x x' : E3) :
     slepianFreqKernel {k : E3 | k 0 ^ 2 + k 1 ^ 2 ≤ k₀ ^ 2 ∧ |k 2| ≤ (2 / 3 : ℝ) * k₀} x x' =
@@ -808,6 +867,7 @@ theorem slepianFreqKernel_cylinder_fin_three_eq_mul {k₀ : ℝ} (hk₀ : 0 ≤ 
         slepianFreqKernel (Set.Icc (-((2 / 3 : ℝ) * k₀)) ((2 / 3 : ℝ) * k₀)) (x 2) (x' 2) := by
   rw [cylinder_fin_three_eq_preimage hk₀, slepianFreqKernel_preimage_linearIsometryEquiv,
     slepianFreqKernel_withLp_prod]; rfl
+
 /-- Pointwise diagonal value `k₀^3 / (6π^2)` of the 3D equal-volume cylinder kernel (`0 ≤ k₀`). -/
 theorem slepianFreqKernel_cylinder_fin_three_self {k₀ : ℝ} (hk₀ : 0 ≤ k₀) (x : E3) :
     slepianFreqKernel {k : E3 | k 0 ^ 2 + k 1 ^ 2 ≤ k₀ ^ 2 ∧ |k 2| ≤ (2 / 3 : ℝ) * k₀} x x =
@@ -816,6 +876,7 @@ theorem slepianFreqKernel_cylinder_fin_three_self {k₀ : ℝ} (hk₀ : 0 ≤ k�
     slepianFreqKernel_closedBall_fin_two_self hk₀,
     slepianFreqKernel_Icc_self (by positivity : 0 ≤ (2 / 3 : ℝ) * k₀)]
   push_cast; field_simp [Real.pi_ne_zero]; ring
+
 /-- **3D equal-volume cylinder volume evaluation** (`0 ≤ k₀`):
 `volume.real = (4 / 3) * π * k₀^3`. -/
 theorem volume_real_cylinder_fin_three {k₀ : ℝ} (hk₀ : 0 ≤ k₀) :
@@ -835,6 +896,7 @@ theorem volume_real_cylinder_fin_three {k₀ : ℝ} (hk₀ : 0 ≤ k₀) :
     Real.rpow_neg (by positivity), Nat.cast_ofNat, Real.rpow_ofNat] at hdiag
   have hpi : (2 * π) ^ 3 ≠ 0 := by positivity
   field_simp [Real.pi_ne_zero, hpi] at hdiag ⊢; linarith
+
 /-- **Equal-volume identity** between the 3D cylinder and `Metric.closedBall 0 k₀` (`0 ≤ k₀`). -/
 theorem volume_real_cylinder_eq_closedBall_fin_three {k₀ : ℝ} (hk₀ : 0 ≤ k₀) :
     volume.real {k : E3 | k 0 ^ 2 + k 1 ^ 2 ≤ k₀ ^ 2 ∧ |k 2| ≤ (2 / 3 : ℝ) * k₀} =
@@ -842,6 +904,7 @@ theorem volume_real_cylinder_eq_closedBall_fin_three {k₀ : ℝ} (hk₀ : 0 ≤
   rw [volume_real_cylinder_fin_three hk₀, Measure.real,
     EuclideanSpace.volume_closedBall_fin_three, ← ENNReal.ofReal_pow hk₀,
     ← ENNReal.ofReal_mul (pow_nonneg hk₀ 3), ENNReal.toReal_ofReal (by positivity)]; ring
+
 /-- **Equal diagonal Slepian trace** of the 3D cylinder and the 3D solid ball (`0 ≤ k₀`). -/
 theorem integral_slepianFreqKernel_cylinder_eq_closedBall_fin_three {k₀ : ℝ} (hk₀ : 0 ≤ k₀)
     {R : Set E3} (hR : volume R ≠ ⊤) :
@@ -858,6 +921,7 @@ theorem integral_slepianFreqKernel_cylinder_eq_closedBall_fin_three {k₀ : ℝ}
       dsimp only; rw [slepianFreqKernel_cylinder_fin_three_self hk₀,
         slepianFreqKernel_closedBall_fin_three_self hk₀])
   exact ⟨heq.trans (integral_slepianFreqKernel_closedBall_fin_three_self hk₀ hR), heq⟩
+
 /-- Non-vacuity, sign-change, and cylinder-vs-ball anisotropy benchmarks in 3D (`k₀ = 1`). -/
 theorem slepianFreqKernel_fin_three_benchmarks :
     (0 < (slepianSphereSurfaceKernel 1 0 0).re ∧

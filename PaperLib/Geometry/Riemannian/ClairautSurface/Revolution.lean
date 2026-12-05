@@ -79,10 +79,13 @@ profile functions `f, h : ℝ → ℝ` rotated around the `z`-axis. -/
 theorem surfaceOfRevolution_def (f h : ℝ → ℝ) (p : ℝ²) :
     surfaceOfRevolution f h p =
       toLp 2 ![f (p 0) * Real.cos (p 1), f (p 0) * Real.sin (p 1), h (p 0)] := rfl
+
 @[simp, grind =] theorem surfaceOfRevolution_apply_zero (f h : ℝ → ℝ) (p : ℝ²) :
     surfaceOfRevolution f h p 0 = f (p 0) * Real.cos (p 1) := rfl
+
 @[simp, grind =] theorem surfaceOfRevolution_apply_one (f h : ℝ → ℝ) (p : ℝ²) :
     surfaceOfRevolution f h p 1 = f (p 0) * Real.sin (p 1) := rfl
+
 @[simp, grind =] theorem surfaceOfRevolution_apply_two (f h : ℝ → ℝ) (p : ℝ²) :
     surfaceOfRevolution f h p 2 = h (p 0) := rfl
 
@@ -244,6 +247,7 @@ theorem firstFundForm_surfaceOfRevolution_posDef {f h : ℝ → ℝ} {p : ℝ²}
 theorem revolutionDomain_def (u₁ u₂ : ℝ) :
     revolutionDomain u₁ u₂ =
       ⟨{q : Fin 2 → ℝ | q 0 ∈ Set.Ioo u₁ u₂}, isOpen_Ioo.preimage (continuous_apply 0)⟩ := rfl
+
 @[simp, grind =] theorem mem_revolutionDomain_iff (u₁ u₂ : ℝ) (q : Fin 2 → ℝ) :
     q ∈ revolutionDomain u₁ u₂ ↔ q 0 ∈ Set.Ioo u₁ u₂ := Iff.rfl
 
@@ -253,8 +257,10 @@ theorem revolutionDomain_def (u₁ u₂ : ℝ) :
 /-- Defining formula for `PaperLib.ParametricSurface.revolutionDiagWeights`. -/
 theorem revolutionDiagWeights_def (f : ℝ → ℝ) (q : Fin 2 → ℝ) :
     revolutionDiagWeights f q = ![1, f (q 0) ^ 2] := rfl
+
 @[simp, grind =] theorem revolutionDiagWeights_apply_zero (f : ℝ → ℝ) (q : Fin 2 → ℝ) :
     revolutionDiagWeights f q 0 = 1 := rfl
+
 @[simp, grind =] theorem revolutionDiagWeights_apply_one (f : ℝ → ℝ) (q : Fin 2 → ℝ) :
     revolutionDiagWeights f q 1 = f (q 0) ^ 2 := rfl
 
@@ -332,6 +338,7 @@ theorem revolutionMetric_chartMetric_eq_inner_fderiv {f h : ℝ → ℝ} {u₁ u
 
 /-- Defining formula for `PaperLib.ParametricSurface.axialDist`. -/
 theorem axialDist_def (f : ℝ → ℝ) (q : Fin 2 → ℝ) : axialDist f q = f (q 0) := rfl
+
 @[simp, grind =] theorem axialDist_apply (f : ℝ → ℝ) (q : Fin 2 → ℝ) :
     axialDist f q = f (q 0) := rfl
 
@@ -618,6 +625,7 @@ private lemma contMDiffOn_sphere_lift {γ : ℝ → revolutionDomain (-(Real.pi 
 theorem sphereMeridianCurve_def (s : ℝ) :
     sphereMeridianCurve s = if hs : s ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2) then ⟨![s, 0], hs⟩
       else ⟨![0, 0], ⟨neg_lt_zero.mpr (half_pos Real.pi_pos), half_pos Real.pi_pos⟩⟩ := rfl
+
 @[simp] theorem sphereMeridianCurve_coe_of_mem {s : ℝ}
     (hs : s ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2)) :
     (sphereMeridianCurve s : Fin 2 → ℝ) = ![s, 0] := by simp [sphereMeridianCurve_def, hs]
@@ -667,6 +675,7 @@ theorem isPseudoGeodesicCurveOn_sphereMeridianCurve :
 /-- Defining formula for `PaperLib.ParametricSurface.sphereEquatorCurve`. -/
 theorem sphereEquatorCurve_def (s : ℝ) : sphereEquatorCurve s =
     ⟨![0, s], ⟨neg_lt_zero.mpr (half_pos Real.pi_pos), half_pos Real.pi_pos⟩⟩ := rfl
+
 @[simp] theorem sphereEquatorCurve_coe (s : ℝ) : (sphereEquatorCurve s : Fin 2 → ℝ) = ![0, s] := rfl
 
 private lemma deriv_sphereEquatorCurve (s : ℝ) :
@@ -720,6 +729,7 @@ theorem isPseudoGeodesicCurveOn_sphereEquatorCurve (a b : ℝ) :
 theorem sphereLatitudeParallel_def (s : ℝ) : sphereLatitudeParallel s =
     ⟨![Real.pi / 4, √2 * s], ⟨by simp only [Matrix.cons_val_zero]; linarith [Real.pi_pos],
       by simp only [Matrix.cons_val_zero]; linarith [Real.pi_pos]⟩⟩ := rfl
+
 @[simp] theorem sphereLatitudeParallel_coe (s : ℝ) :
     (sphereLatitudeParallel s : Fin 2 → ℝ) = ![Real.pi / 4, √2 * s] := rfl
 

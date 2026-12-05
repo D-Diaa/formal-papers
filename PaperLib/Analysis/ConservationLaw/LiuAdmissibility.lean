@@ -214,9 +214,11 @@ variable {n : ℕ} {A B : Matrix (Fin n) (Fin n) ℝ} {c₂ : ℝ}
     IsMajdaPegoStrictlyStableAt A B c₂ ↔
       0 < c₂ ∧ ∀ (z : ℝ) (ζ : ℂ) (v : Fin n → ℂ),
         v ≠ 0 → viscousSymbolMatrix A B z *ᵥ v = ζ • v → ζ.re ≤ -c₂ * z ^ 2 := by rfl
+
 /-- Positivity of the Majda–Pego decay constant `c₂`. -/
 theorem IsMajdaPegoStrictlyStableAt.lowerBound_pos (h : IsMajdaPegoStrictlyStableAt A B c₂) :
     0 < c₂ := h.1
+
 /-- Spectral real-part dissipation bound $\mathrm{Re}(\zeta) \le -c_2 z^2$. -/
 theorem IsMajdaPegoStrictlyStableAt.re_eigval_le (h : IsMajdaPegoStrictlyStableAt A B c₂)
     {z : ℝ} {ζ : ℂ} {v : Fin n → ℂ} (hv : v ≠ 0)
@@ -345,19 +347,24 @@ variable {n : ℕ} {f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n
         Tendsto (deriv Φ) atTop (nhds 0) ∧
         ∀ ξ : ℝ, matrixAct (B (Φ ξ)) (deriv Φ ξ) = f (Φ ξ) - f uMinus - lam • (Φ ξ - uMinus) :=
   by rfl
+
 /-- $C^1$ regularity of a viscous shock profile. -/
 theorem IsViscousShockProfile.contDiff (h : IsViscousShockProfile f B uMinus uPlus lam Φ) :
     ContDiff ℝ 1 Φ := h.1
+
 /-- Left asymptotic state $\Phi(-\infty) = u_-$. -/
 theorem IsViscousShockProfile.tendsto_atBot (h : IsViscousShockProfile f B uMinus uPlus lam Φ) :
     Tendsto Φ atBot (nhds uMinus) := h.2.1
+
 /-- Right asymptotic state $\Phi(+\infty) = u_+$. -/
 theorem IsViscousShockProfile.tendsto_atTop (h : IsViscousShockProfile f B uMinus uPlus lam Φ) :
     Tendsto Φ atTop (nhds uPlus) := h.2.2.1
+
 /-- Vanishing derivative limit $\Phi'(\xi) \to 0$ as $\xi \to +\infty$. -/
 theorem IsViscousShockProfile.tendsto_deriv_atTop
     (h : IsViscousShockProfile f B uMinus uPlus lam Φ) :
     Tendsto (deriv Φ) atTop (nhds 0) := h.2.2.2.1
+
 /-- Integrated travelling-wave ODE $B(\Phi) \Phi' = f(\Phi) - f(u_-) - \lambda (\Phi - u_-)$. -/
 theorem IsViscousShockProfile.ode_eq (h : IsViscousShockProfile f B uMinus uPlus lam Φ) (ξ : ℝ) :
     matrixAct (B (Φ ξ)) (deriv Φ ξ) = f (Φ ξ) - f uMinus - lam • (Φ ξ - uMinus) := h.2.2.2.2 ξ
@@ -416,10 +423,13 @@ variable {n : ℕ} {f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n
     IsHugoniotCurveAt f uMinus I S σ ↔
       0 ∈ I ∧ S 0 = uMinus ∧
         ∀ s ∈ I, MeasureTheory.SatisfiesRankineHugoniot f (σ s) uMinus (S s) := by rfl
+
 /-- Parameter origin lies in `I`. -/
 theorem IsHugoniotCurveAt.zero_mem (h : IsHugoniotCurveAt f uMinus I S σ) : 0 ∈ I := h.1
+
 /-- Basepoint condition $S(0) = u_-$. -/
 theorem IsHugoniotCurveAt.apply_zero (h : IsHugoniotCurveAt f uMinus I S σ) : S 0 = uMinus := h.2.1
+
 /-- Rankine–Hugoniot jump condition along every point of the curve. -/
 theorem IsHugoniotCurveAt.rankineHugoniot (h : IsHugoniotCurveAt f uMinus I S σ) {s : ℝ}
     (hs : s ∈ I) : MeasureTheory.SatisfiesRankineHugoniot f (σ s) uMinus (S s) := h.2.2 s hs
@@ -450,13 +460,16 @@ variable {n : ℕ} {f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n
     SatisfiesLiuEConditionOnCurve f uMinus I S σ sPlus ↔
       IsHugoniotCurveAt f uMinus I S σ ∧ sPlus ∈ I ∧
         ∀ s ∈ I, MeasureTheory.StrictlyBetween 0 sPlus s → σ sPlus ≤ σ s := by rfl
+
 /-- Underlying Hugoniot curve of a Liu E-condition witness. -/
 theorem SatisfiesLiuEConditionOnCurve.isHugoniotCurveAt
     (h : SatisfiesLiuEConditionOnCurve f uMinus I S σ sPlus) :
     IsHugoniotCurveAt f uMinus I S σ := h.1
+
 /-- Terminal parameter membership $s_+ \in I$. -/
 theorem SatisfiesLiuEConditionOnCurve.sPlus_mem
     (h : SatisfiesLiuEConditionOnCurve f uMinus I S σ sPlus) : sPlus ∈ I := h.2.1
+
 /-- Speed monotonicity $\sigma(s_+) \le \sigma(s)$ for intermediate parameters $s$. -/
 theorem SatisfiesLiuEConditionOnCurve.speed_le
     (h : SatisfiesLiuEConditionOnCurve f uMinus I S σ sPlus) {s : ℝ} (hs : s ∈ I)

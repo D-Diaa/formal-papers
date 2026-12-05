@@ -45,9 +45,11 @@ namespace Complex
 
 /-- The Gamma ratio `Γ(c s + α) / Γ(c (1 - s) + α)` appearing in archimedean Tate `ρ`-factors. -/
 noncomputable def gammaRatio (c α : ℝ) (s : ℂ) : ℂ := Gamma (c * s + α) / Gamma (c * (1 - s) + α)
+
 /-- Unfolding lemma for `Complex.gammaRatio`. -/
 @[simp] theorem gammaRatio_apply (c α : ℝ) (s : ℂ) :
     gammaRatio c α s = Gamma (c * s + α) / Gamma (c * (1 - s) + α) := by rfl
+
 /-- For `c > 0` and `α ≥ 0`, `gammaRatio c α` is complex analytic on `{s : ℂ | 0 < s.re}`. -/
 theorem analyticOnNhd_gammaRatio {c α : ℝ} (hc : 0 < c) (hα : 0 ≤ α) :
     AnalyticOnNhd ℂ (gammaRatio c α) {s : ℂ | 0 < s.re} := by
@@ -62,16 +64,21 @@ theorem analyticOnNhd_gammaRatio {c α : ℝ} (hc : 0 < c) (hα : 0 ≤ α) :
   exact hnum.mul (((by simpa only [one_div] using differentiable_one_div_Gamma :
     Differentiable ℂ fun z : ℂ ↦ (Gamma z)⁻¹).comp (by fun_prop)).differentiableOn.analyticOnNhd
       hopen)
+
 private lemma mem_symmIcc {R τ : ℝ} (h2 : 2 ≤ |τ|) (hR : |τ| ≤ R) :
     τ ∈ Icc (-R) (-2) ∪ Icc 2 R := (le_total 0 τ).elim
   (fun h ↦ Or.inr ⟨by rwa [abs_of_nonneg h] at h2, by rwa [abs_of_nonneg h] at hR⟩)
   (fun h ↦ Or.inl ⟨by linarith [abs_of_nonpos h], by linarith [abs_of_nonpos h]⟩)
+
 private lemma ne_zero_of_mem_symmIcc {R τ : ℝ} (hτ : τ ∈ Icc (-R) (-2) ∪ Icc 2 R) : τ ≠ 0 := by
   rcases hτ with ⟨_, _⟩ | ⟨_, _⟩ <;> linarith
+
 private lemma add_mul_I_add_nat_ne_zero (a : ℝ) {b : ℝ} (hb : b ≠ 0) (k : ℕ) :
     (a : ℂ) + (b : ℂ) * I + k ≠ 0 := fun h ↦ hb (by simpa using congrArg Complex.im h)
+
 private lemma im_add_mul_I_ne_zero {σ τ : ℝ} (hτ : 2 ≤ |τ|) : ((σ : ℂ) + (τ : ℂ) * I).im ≠ 0 := by
   simpa using abs_pos.mp (by linarith : 0 < |τ|)
+
 private lemma continuousOn_polygamma_scaled (m : ℕ) (a : ℝ) {c : ℝ} (hc : 0 < c) (R : ℝ) :
     ContinuousOn (fun τ : ℝ ↦ polygamma m ((a : ℂ) + ((c * τ : ℝ) : ℂ) * I))
       (Icc (-R) (-2) ∪ Icc 2 R) := fun τ hτ ↦
@@ -79,9 +86,11 @@ private lemma continuousOn_polygamma_scaled (m : ℕ) (a : ℝ) {c : ℝ} (hc : 
     (mul_ne_zero hc.ne' (ne_zero_of_mem_symmIcc hτ)))).continuousAt.comp
     (f := fun t : ℝ ↦ (a : ℂ) + ((c * t : ℝ) : ℂ) * I)
     (by fun_prop : Continuous _).continuousAt).continuousWithinAt
+
 private lemma analyticOnNhd_iteratedDeriv {f : ℂ → ℂ} {V : Set ℂ}
     (hf : AnalyticOnNhd ℂ f V) (m : ℕ) : AnalyticOnNhd ℂ (iteratedDeriv m f) V := by
   induction m with | zero => simpa using hf | succ m ih => rw [iteratedDeriv_succ]; exact ih.deriv
+
 private lemma bound_of_symmIcc_and_tail {f w : ℝ → ℝ} {R C : ℝ} (hC : 0 < C)
     (hcont : ContinuousOn f (Icc (-R) (-2) ∪ Icc 2 R)) (hw_pos : ∀ τ, 2 ≤ |τ| → 0 < w τ)
     (hw_lo : ∃ δ > 0, ∀ τ, 2 ≤ |τ| → |τ| ≤ R → δ ≤ w τ) (htail : ∀ τ, R ≤ |τ| → f τ ≤ C * w τ) :
@@ -96,6 +105,7 @@ private lemma bound_of_symmIcc_and_tail {f w : ℝ → ℝ} {R C : ℝ} (hC : 0 
     exact h1.trans ((by nlinarith : max M 0 ≤ (max M 0 / δ + 1) * w τ).trans
       (mul_le_mul_of_nonneg_right (le_max_right _ _) hw.le))
   · exact (htail τ hgeR).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) hw.le)
+
 private lemma bound_log_of_symmIcc_and_tail {f : ℝ → ℝ} {R C : ℝ} (hC : 0 < C)
     (hcont : ContinuousOn f (Icc (-R) (-2) ∪ Icc 2 R))
     (htail : ∀ τ, R ≤ |τ| → f τ ≤ C * Real.log |τ|) :
@@ -103,6 +113,7 @@ private lemma bound_log_of_symmIcc_and_tail {f : ℝ → ℝ} {R C : ℝ} (hC : 
   have hl : 0 < Real.log 2 := Real.log_pos one_lt_two
   bound_of_symmIcc_and_tail hC hcont (fun _ h ↦ hl.trans_le (Real.log_le_log two_pos h))
     ⟨Real.log 2, hl, fun _ h _ ↦ Real.log_le_log two_pos h⟩ htail
+
 private lemma log_pow_le_const_mul_log_pow {τ : ℝ} (hτ : 2 ≤ |τ|) {j k : ℕ} (hjk : j ≤ k) :
     (Real.log |τ|) ^ j ≤ (1 / Real.log 2) ^ (k - j) * (Real.log |τ|) ^ k :=
   ((mul_one _).symm.trans_le (mul_le_mul_of_nonneg_left
@@ -110,6 +121,7 @@ private lemma log_pow_le_const_mul_log_pow {τ : ℝ} (hτ : 2 ≤ |τ|) {j k : 
     (pow_nonneg (Real.log_nonneg (by linarith)) j))).trans_eq (by
       rw [div_pow, one_div, inv_pow, mul_div_assoc', ← pow_add, Nat.add_sub_of_le hjk,
         div_eq_inv_mul])
+
 private lemma rpow_add_shift_bounds {e t₀ τ : ℝ} (hτ : max 2 (2 * |t₀| + 4) ≤ |τ|) :
     2 ≤ |τ + t₀| ∧ |τ + t₀| ≤ 2 * |τ| ∧
       min ((1 / 2 : ℝ) ^ e) ((2 : ℝ) ^ e) * |τ| ^ e ≤ |τ + t₀| ^ e ∧
@@ -131,6 +143,7 @@ private lemma rpow_add_shift_bounds {e t₀ τ : ℝ} (hτ : max 2 (2 * |t₀| +
       (mul_le_mul_of_nonneg_right (le_max_left _ _) hnn)
   · exact ((Real.rpow_le_rpow_of_nonpos (by linarith) hlo he).trans_eq hh.symm).trans
       (mul_le_mul_of_nonneg_right (le_max_right _ _) hnn)
+
 private lemma exists_iteratedDeriv_mul_vertical_bound {f g : ℂ → ℂ} {e₁ e₂ σ : ℝ} {d k : ℕ}
     (hfc : ∀ τ : ℝ, 2 ≤ |τ| → ContDiffAt ℂ k f (σ + τ * I))
     (hgc : ∀ τ : ℝ, 2 ≤ |τ| → ContDiffAt ℂ k g (σ + τ * I))
@@ -159,6 +172,7 @@ private lemma exists_iteratedDeriv_mul_vertical_bound {f g : ℂ → ℂ} {e₁ 
     (Cg j * |τ| ^ e₂ * (Real.log |τ|) ^ (k - j.val + d))).trans_eq (by
       rw [Real.rpow_add (by linarith), show k + d = j.val + (k - j.val + d) by omega, pow_add]
       ring)
+
 private lemma abs_arg_add_mul_I_le {a b : ℝ} (hb : b ≠ 0) (hab : |a| ≤ |b|) :
     |((a : ℂ) + (b : ℂ) * I).arg| ≤ π - π / 4 := by
   have hpos {t : ℝ} (ht : 0 < t) (hat : |a| ≤ t) : |((a : ℂ) + (t : ℂ) * I).arg| ≤ π - π / 4 := by
@@ -176,6 +190,7 @@ private lemma abs_arg_add_mul_I_le {a b : ℝ} (hb : b ≠ 0) (hab : |a| ≤ |b|
     · rw [hpi, abs_of_pos Real.pi_pos] at hbd; linarith [Real.pi_pos]
     · rwa [abs_neg]
   · exact hpos hgt (by rwa [abs_of_pos hgt] at hab)
+
 /-- Logarithmic vertical-line growth bound for `Complex.digamma`. -/
 theorem exists_norm_digamma_vertical_le (a : ℝ) :
     ∃ C > 0, ∀ b : ℝ, 2 ≤ |b| → ‖digamma (a + b * I)‖ ≤ C * Real.log |b| := by
@@ -214,6 +229,7 @@ theorem exists_norm_digamma_vertical_le (a : ℝ) :
   have hK := (mul_le_mul_of_nonneg_left (Real.log_le_log two_pos hb2)
     (div_nonneg (by positivity : 0 ≤ K) hlog2.le)).trans_eq' (div_mul_cancel₀ K hlog2.ne')
   dsimp only [K] at *; linarith
+
 /-- Uniform vertical-line boundedness for higher polygamma functions `ψ^{(m)}` (`m ≥ 1`). -/
 theorem exists_norm_polygamma_vertical_le (m : ℕ) (hm : 1 ≤ m) (a : ℝ) :
     ∃ C > 0, ∀ b : ℝ, 1 ≤ |b| → ‖polygamma m (a + b * I)‖ ≤ C := by
@@ -240,6 +256,7 @@ theorem exists_norm_polygamma_vertical_le (m : ℕ) (hm : 1 ≤ m) (a : ℝ) :
   rw [← (hasSum_polygamma hm (add_mul_I_add_nat_ne_zero a (abs_pos.mp (by linarith)))).tsum_eq]
   exact (((norm_tsum_le_tsum_norm (summable_norm_polygamma_series hm z)).trans_eq
     (tsum_congr hterm)).trans_eq (hns.sum_add_tsum_nat_add N).symm).trans (by linarith)
+
 private lemma iteratedDeriv_comp_affine {f : ℂ → ℂ} {V : Set ℂ} (hV : IsOpen V)
     (hf : AnalyticOnNhd ℂ f V) (a b : ℂ) (m : ℕ) : ∀ z : ℂ, a * z + b ∈ V →
       iteratedDeriv m (fun s ↦ f (a * s + b)) z = a ^ m * iteratedDeriv m f (a * z + b) := by
@@ -257,6 +274,7 @@ private lemma iteratedDeriv_comp_affine {f : ℂ → ℂ} {V : Set ℂ} (hV : Is
       simpa using ((hasDerivAt_id z).const_mul a).add_const b
     rw [iteratedDeriv_succ, hev.deriv_eq]
     exact (((hd_f.comp z hd_aff).const_mul (a ^ m)).deriv).trans (by ring)
+
 private lemma exists_norm_gammaRatio_vertical_bounds (c α σ : ℝ) (hc : 0 < c) :
     ∃ c₁ c₂ : ℝ, 0 < c₁ ∧ 0 < c₂ ∧ ∀ τ : ℝ, 2 ≤ |τ| →
       c₁ * |τ| ^ (2 * c * (σ - 1 / 2)) ≤ ‖gammaRatio c α (σ + τ * I)‖ ∧
@@ -304,6 +322,7 @@ private lemma exists_norm_gammaRatio_vertical_bounds (c α σ : ℝ) (hc : 0 < c
       abs_mul, abs_of_pos hc, Real.mul_rpow hc.le (by linarith), ← mul_assoc] at hlo hhi
     exact ⟨(mul_le_mul_of_nonneg_right (min_le_right _ _) hpow.le).trans hlo,
       hhi.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) hpow.le)⟩
+
 private lemma exists_norm_polygamma_scaled_log_le {c : ℝ} (hc : 0 < c) (m : ℕ) (a : ℝ) :
     ∃ C > 0, ∀ τ : ℝ, 2 ≤ |τ| →
       ‖polygamma m ((a : ℂ) + ((c * τ : ℝ) : ℂ) * I)‖ ≤ C * Real.log |τ| := by
@@ -331,6 +350,7 @@ private lemma exists_norm_polygamma_scaled_log_le {c : ℝ} (hc : 0 < c) (m : �
       (hbd (c * τ) (hsc hgeR)).trans ((mul_le_mul_of_nonneg_left
         (Real.log_le_log two_pos ((le_max_left _ _).trans hgeR)) (div_nonneg hC₀.le hlog2.le)
         ).trans_eq' (div_mul_cancel₀ C₀ hlog2.ne'))
+
 /-- **Higher-derivative vertical asymptotics for `Complex.gammaRatio`**. -/
 theorem exists_iteratedDeriv_gammaRatio_vertical_bound (c α σ : ℝ) (hc : 0 < c) (hα : 0 ≤ α)
     (hσ : 0 < σ) (k : ℕ) :
@@ -421,11 +441,13 @@ theorem exists_iteratedDeriv_gammaRatio_vertical_bound (c α σ : ℝ) (hc : 0 <
             (im_add_mul_I_ne_zero hτ)) hderiv_eq
         rw [Nat.succ_eq_add_one, iteratedDeriv_succ', hev.iteratedDeriv_eq k]
         simpa only [add_zero] using hbd τ hτ⟩
+
 /-- Vertical-line lower bound for `Complex.gammaRatio`. -/
 theorem exists_norm_gammaRatio_vertical_lower_bound (c α σ : ℝ) (hc : 0 < c) :
     ∃ C > 0, ∀ τ : ℝ, 2 ≤ |τ| → C * |τ| ^ (2 * c * (σ - 1 / 2)) ≤ ‖gammaRatio c α (σ + τ * I)‖ :=
   let ⟨c₁, _, hc₁, _, hbd⟩ := exists_norm_gammaRatio_vertical_bounds c α σ hc
   ⟨c₁, hc₁, fun τ hτ ↦ (hbd τ hτ).1⟩
+
 /-- Exact modulus identity for `gammaRatio 1 (1 / 2)` on the vertical line `Re s = 1`. -/
 theorem norm_gammaRatio_one_half_one_add_mul_I (τ : ℝ) :
     ‖gammaRatio 1 (1 / 2) (1 + τ * I)‖ = Real.sqrt (1 / 4 + τ ^ 2) := by
@@ -437,6 +459,7 @@ theorem norm_gammaRatio_one_half_one_add_mul_I (τ : ℝ) :
     norm_mul, norm_Gamma_sub_mul_I (1 / 2) τ,
     mul_div_cancel_right₀ _ (norm_ne_zero_iff.mpr (Gamma_ne_zero_of_re_pos (by simp))),
     Complex.norm_add_mul_I]; norm_num
+
 /-- Sharpness refutation: `gammaRatio 1 (1 / 2)` on `Re s = 1` grows linearly in `|τ|`. -/
 theorem not_exists_gammaRatio_one_half_bound_half :
     ¬ ∃ C : ℝ, ∀ τ : ℝ, 2 ≤ |τ| →
@@ -452,6 +475,7 @@ theorem not_exists_gammaRatio_one_half_bound_half :
     have : τ ^ 2 < (C * Real.sqrt τ) ^ 2 := by nlinarith [Real.sqrt_nonneg τ]
     rwa [mul_pow, Real.sq_sqrt hτpos.le] at this
   linarith [le_max_right 2 (C ^ 2 + 1), (show τ < C ^ 2 by nlinarith)]
+
 private lemma iteratedDeriv_const_mul_exp (A B : ℂ) (j : ℕ) (s : ℂ) :
     iteratedDeriv j (fun w : ℂ ↦ A * Complex.exp (B * w)) s = A * B ^ j * Complex.exp (B * s) := by
   induction j generalizing s with
@@ -460,6 +484,7 @@ private lemma iteratedDeriv_const_mul_exp (A B : ℂ) (j : ℕ) (s : ℂ) :
     rw [iteratedDeriv_succ, funext ih]
     exact ((((Complex.hasDerivAt_exp (B * s)).comp s
       (by simpa using (hasDerivAt_id s).const_mul B)).const_mul (A * B ^ j)).deriv).trans (by ring)
+
 /-- Vertical-line derivative composition with `A * exp (B * s)` (`B ∈ ℝ`) and shift `s + t₀ * I`. -/
 theorem exists_iteratedDeriv_exp_mul_shift_vertical_bound {f : ℂ → ℂ} {σ α t₀ : ℝ}
     (hσ : 0 < σ) (A : ℂ) (B : ℝ) (hf_an : AnalyticOnNhd ℂ f {s : ℂ | 0 < s.re})
@@ -523,6 +548,7 @@ theorem exists_iteratedDeriv_exp_mul_shift_vertical_bound {f : ℂ → ℂ} {σ 
     (fun _ _ ↦ (AnalyticAt.comp (g := f) (f := fun s : ℂ ↦ s + (t₀ : ℂ) * I)
       (hf_an _ (by simpa using hσ)) (analyticAt_id.add analyticAt_const)).contDiffAt)
     (fun j _ ↦ hexp_bd j) (fun j _ ↦ hshift_bd j)
+
 /-- Vertical-line derivative bound for finite products of analytic functions. -/
 theorem exists_iteratedDeriv_finset_prod_vertical_bound {ι : Type*} (S : Finset ι)
     (f : ι → ℂ → ℂ) (e : ι → ℝ) {σ : ℝ} (hσ : 0 < σ)
@@ -567,50 +593,70 @@ noncomputable def complexUnitsConj : ℂˣ →ₜ* ℂˣ where
   toMonoidHom := Units.map (starRingEnd ℂ : ℂ →* ℂ)
   continuous_toFun := Units.isEmbedding_val₀.continuous_iff.mpr <|
     Complex.continuous_conj.comp Units.continuous_val
+
 /-- Evaluation of `complexUnitsConj` in `ℂ`. -/
 @[simp] theorem coe_complexUnitsConj_apply (z : ℂˣ) :
     (complexUnitsConj z : ℂ) = starRingEnd ℂ (z : ℂ) := by rfl
+
 /-- Dual (functional-equation) quasicharacter of `ℝˣ`: `c ↦ |·|¹ * c⁻¹`. -/
 noncomputable def dualRealChar (c : ℝˣ →ₜ* ℂˣ) : ℝˣ →ₜ* ℂˣ := normCpowCharacter ℝ 1 * c⁻¹
+
 theorem dualRealChar_def (c : ℝˣ →ₜ* ℂˣ) : dualRealChar c = normCpowCharacter ℝ 1 * c⁻¹ := by rfl
+
 @[simp] theorem dualRealChar_apply (c : ℝˣ →ₜ* ℂˣ) (x : ℝˣ) :
     dualRealChar c x = normCpowCharacter ℝ 1 x * (c x)⁻¹ := by rfl
+
 /-- Pointwise complex-conjugate quasicharacter of `ℝˣ`. -/
 noncomputable def conjRealChar (c : ℝˣ →ₜ* ℂˣ) : ℝˣ →ₜ* ℂˣ := complexUnitsConj.comp c
+
 /-- Norm-power twist of a quasicharacter of `ℝˣ`: `χ ↦ χ * |·|^s`. -/
 noncomputable def twistRealChar (χ : ℝˣ →ₜ* ℂˣ) (s : ℂ) : ℝˣ →ₜ* ℂˣ := χ * normCpowCharacter ℝ s
+
 theorem twistRealChar_def (χ : ℝˣ →ₜ* ℂˣ) (s : ℂ) :
     twistRealChar χ s = χ * normCpowCharacter ℝ s := by rfl
+
 @[simp] theorem twistRealChar_apply (χ : ℝˣ →ₜ* ℂˣ) (s : ℂ) (x : ℝˣ) :
     twistRealChar χ s x = χ x * normCpowCharacter ℝ s x := by rfl
+
 /-- Dual (functional-equation) quasicharacter of `ℂˣ`: `c ↦ |·|_ℂ¹ * c⁻¹ = ‖·‖² * c⁻¹`. -/
 noncomputable def dualComplexChar (c : ℂˣ →ₜ* ℂˣ) : ℂˣ →ₜ* ℂˣ := normCpowCharacter ℂ 2 * c⁻¹
+
 theorem dualComplexChar_def (c : ℂˣ →ₜ* ℂˣ) :
     dualComplexChar c = normCpowCharacter ℂ 2 * c⁻¹ := by rfl
+
 @[simp] theorem dualComplexChar_apply (c : ℂˣ →ₜ* ℂˣ) (z : ℂˣ) :
     dualComplexChar c z = normCpowCharacter ℂ 2 z * (c z)⁻¹ := by rfl
+
 /-- Pointwise complex-conjugate quasicharacter of `ℂˣ`. -/
 noncomputable def conjComplexChar (c : ℂˣ →ₜ* ℂˣ) : ℂˣ →ₜ* ℂˣ := complexUnitsConj.comp c
+
 /-- Normalized norm-power twist of a quasicharacter of `ℂˣ`: `χ ↦ χ * |·|_ℂ^s = χ * ‖·‖^(2s)`. -/
 noncomputable def twistComplexChar (χ : ℂˣ →ₜ* ℂˣ) (s : ℂ) : ℂˣ →ₜ* ℂˣ :=
   χ * normCpowCharacter ℂ (2 * s)
+
 theorem twistComplexChar_def (χ : ℂˣ →ₜ* ℂˣ) (s : ℂ) :
     twistComplexChar χ s = χ * normCpowCharacter ℂ (2 * s) := by rfl
+
 @[simp] theorem twistComplexChar_apply (χ : ℂˣ →ₜ* ℂˣ) (s : ℂ) (z : ℂˣ) :
     twistComplexChar χ s z = χ z * normCpowCharacter ℂ (2 * s) z := by rfl
+
 /-- Evaluation of `conjRealChar` in `ℂ`. -/
 @[simp] theorem coe_conjRealChar_apply (c : ℝˣ →ₜ* ℂˣ) (x : ℝˣ) :
     (conjRealChar c x : ℂ) = starRingEnd ℂ (c x : ℂ) := by rfl
+
 /-- Evaluation of `conjComplexChar` in `ℂ`. -/
 @[simp] theorem coe_conjComplexChar_apply (c : ℂˣ →ₜ* ℂˣ) (z : ℂˣ) :
     (conjComplexChar c z : ℂ) = starRingEnd ℂ (c z : ℂ) := by rfl
+
 private lemma rpow_two_eq_one_imp {x : ℝ} (h : (2 : ℝ) ^ x = 1) : x = 0 :=
   (mul_eq_zero.mp (by simpa [Real.log_rpow two_pos] using congrArg Real.log h)).resolve_right
     (Real.log_pos one_lt_two).ne'
+
 private lemma star_ofReal_cpow {r : ℝ} (hr : 0 ≤ r) (a : ℂ) :
     starRingEnd ℂ ((r : ℂ) ^ a) = (r : ℂ) ^ (star a) := by
   simpa using (Complex.cpow_conj (r : ℂ) a
     (by rw [Complex.arg_ofReal_of_nonneg hr]; exact Real.pi_pos.ne)).symm
+
 /-- Effect of `dualRealChar` on `TauCeti.realUnitsCharacter a ε`. -/
 @[simp] theorem dualRealChar_realUnitsCharacter (a : ℂ) (ε : ZMod 2) :
     dualRealChar (realUnitsCharacter a ε) = realUnitsCharacter (1 - a) ε := by
@@ -620,6 +666,7 @@ private lemma star_ofReal_cpow {r : ℝ} (hr : 0 ≤ r) (a : ℂ) :
       realUnitsCharacter_zero_right, normCpowCharacter_zero]
   rw [dualRealChar, hinv, ← realUnitsCharacter_zero_right 1, ← realUnitsCharacter_add, zero_add,
     sub_eq_add_neg]
+
 /-- Effect of `conjRealChar` on `TauCeti.realUnitsCharacter a ε`. -/
 @[simp] theorem conjRealChar_realUnitsCharacter (a : ℂ) (ε : ZMod 2) :
     conjRealChar (realUnitsCharacter a ε) = realUnitsCharacter (star a) ε :=
@@ -627,28 +674,33 @@ private lemma star_ofReal_cpow {r : ℝ} (hr : 0 ≤ r) (a : ℂ) :
     rw [coe_conjRealChar_apply, coe_realUnitsCharacter_apply, coe_realUnitsCharacter_apply, map_mul,
       map_pow, star_ofReal_cpow (abs_nonneg _), show starRingEnd ℂ (SignType.sign (x : ℝ) : ℂ) =
         (SignType.sign (x : ℝ) : ℂ) by rcases lt_or_gt_of_ne x.ne_zero with h | h <;> simp [h]]
+
 /-- Effect of `twistRealChar` on `TauCeti.realUnitsCharacter a ε`. -/
 @[simp] theorem twistRealChar_realUnitsCharacter (a : ℂ) (ε : ZMod 2) (s : ℂ) :
     twistRealChar (realUnitsCharacter a ε) s = realUnitsCharacter (a + s) ε := by
   rw [twistRealChar, ← realUnitsCharacter_zero_right s, ← realUnitsCharacter_add, add_zero]
+
 /-- Parameter transformation of `realUnitsCharacterEquiv.symm` under `dualRealChar`. -/
 theorem realUnitsCharacterEquiv_symm_dual (c : ℝˣ →ₜ* ℂˣ) :
     toAdd (realUnitsCharacterEquiv.symm (dualRealChar c)) =
       (1 - (toAdd (realUnitsCharacterEquiv.symm c)).1,
         (toAdd (realUnitsCharacterEquiv.symm c)).2) :=
   let ⟨_, _, h⟩ := exists_eq_realUnitsCharacter c; by subst h; simp
+
 /-- Parameter transformation of `realUnitsCharacterEquiv.symm` under `conjRealChar`. -/
 theorem realUnitsCharacterEquiv_symm_conj (c : ℝˣ →ₜ* ℂˣ) :
     toAdd (realUnitsCharacterEquiv.symm (conjRealChar c)) =
       (star (toAdd (realUnitsCharacterEquiv.symm c)).1,
         (toAdd (realUnitsCharacterEquiv.symm c)).2) :=
   let ⟨_, _, h⟩ := exists_eq_realUnitsCharacter c; by subst h; simp
+
 /-- Parameter transformation of `realUnitsCharacterEquiv.symm` under `twistRealChar`. -/
 theorem realUnitsCharacterEquiv_symm_twist (χ : ℝˣ →ₜ* ℂˣ) (s : ℂ) :
     toAdd (realUnitsCharacterEquiv.symm (twistRealChar χ s)) =
       ((toAdd (realUnitsCharacterEquiv.symm χ)).1 + s,
         (toAdd (realUnitsCharacterEquiv.symm χ)).2) :=
   let ⟨_, _, h⟩ := exists_eq_realUnitsCharacter χ; by subst h; simp
+
 /-- A real quasicharacter `TauCeti.realUnitsCharacter a ε` is unitary iff `a.re = 0`. -/
 theorem realUnitsCharacter_unitary_iff (a : ℂ) (ε : ZMod 2) :
     (∀ x : ℝˣ, ‖(realUnitsCharacter a ε x : ℂ)‖ = 1) ↔ a.re = 0 :=
@@ -656,6 +708,7 @@ theorem realUnitsCharacter_unitary_iff (a : ℂ) (ε : ZMod 2) :
       have h2 := h (Units.mk0 (2 : ℝ) two_ne_zero); rw [norm_coe_realUnitsCharacter_apply] at h2
       simpa using h2),
     fun ha x ↦ by rw [norm_coe_realUnitsCharacter_apply, ha, Real.rpow_zero]⟩
+
 /-- Effect of `dualComplexChar` on `TauCeti.complexUnitsCharacter a k`. -/
 @[simp] theorem dualComplexChar_complexUnitsCharacter (a : ℂ) (k : ℤ) :
     dualComplexChar (complexUnitsCharacter a k) = complexUnitsCharacter (2 - a) (-k) := by
@@ -664,6 +717,7 @@ theorem realUnitsCharacter_unitary_iff (a : ℂ) (ε : ZMod 2) :
       add_neg_cancel, complexUnitsCharacter_zero_right, normCpowCharacter_zero]
   rw [dualComplexChar, hinv, ← complexUnitsCharacter_zero_right 2, ← complexUnitsCharacter_add,
     zero_add, sub_eq_add_neg]
+
 /-- Effect of `conjComplexChar` on `TauCeti.complexUnitsCharacter a k`. -/
 @[simp] theorem conjComplexChar_complexUnitsCharacter (a : ℂ) (k : ℤ) :
     conjComplexChar (complexUnitsCharacter a k) = complexUnitsCharacter (star a) (-k) :=
@@ -673,29 +727,34 @@ theorem realUnitsCharacter_unitary_iff (a : ℂ) (ε : ZMod 2) :
       show (starRingEnd ℂ) ((z : ℂ) / (‖(z : ℂ)‖ : ℂ)) = ((z : ℂ) / (‖(z : ℂ)‖ : ℂ))⁻¹ by
         rw [map_div₀, Complex.conj_ofReal, inv_div, div_eq_div_iff (by simp [z.ne_zero]) z.ne_zero,
           ← sq, ← ofReal_pow, ← normSq_eq_norm_sq, ← mul_conj, mul_comm], inv_zpow', zpow_neg]
+
 /-- Effect of `twistComplexChar` on `TauCeti.complexUnitsCharacter a k`. -/
 @[simp] theorem twistComplexChar_complexUnitsCharacter (a : ℂ) (k : ℤ) (s : ℂ) :
     twistComplexChar (complexUnitsCharacter a k) s = complexUnitsCharacter (a + 2 * s) k := by
   rw [twistComplexChar, ← complexUnitsCharacter_zero_right (2 * s), ← complexUnitsCharacter_add,
     add_zero]
+
 /-- Parameter transformation of `complexUnitsCharacterEquiv.symm` under `dualComplexChar`. -/
 theorem complexUnitsCharacterEquiv_symm_dual (c : ℂˣ →ₜ* ℂˣ) :
     toAdd (complexUnitsCharacterEquiv.symm (dualComplexChar c)) =
       (2 - (toAdd (complexUnitsCharacterEquiv.symm c)).1,
         -(toAdd (complexUnitsCharacterEquiv.symm c)).2) :=
   let ⟨_, _, h⟩ := exists_eq_complexUnitsCharacter c; by subst h; simp
+
 /-- Parameter transformation of `complexUnitsCharacterEquiv.symm` under `conjComplexChar`. -/
 theorem complexUnitsCharacterEquiv_symm_conj (c : ℂˣ →ₜ* ℂˣ) :
     toAdd (complexUnitsCharacterEquiv.symm (conjComplexChar c)) =
       (star (toAdd (complexUnitsCharacterEquiv.symm c)).1,
         -(toAdd (complexUnitsCharacterEquiv.symm c)).2) :=
   let ⟨_, _, h⟩ := exists_eq_complexUnitsCharacter c; by subst h; simp
+
 /-- Parameter transformation of `complexUnitsCharacterEquiv.symm` under `twistComplexChar`. -/
 theorem complexUnitsCharacterEquiv_symm_twist (χ : ℂˣ →ₜ* ℂˣ) (s : ℂ) :
     toAdd (complexUnitsCharacterEquiv.symm (twistComplexChar χ s)) =
       ((toAdd (complexUnitsCharacterEquiv.symm χ)).1 + 2 * s,
         (toAdd (complexUnitsCharacterEquiv.symm χ)).2) :=
   let ⟨_, _, h⟩ := exists_eq_complexUnitsCharacter χ; by subst h; simp
+
 /-- A complex quasicharacter `TauCeti.complexUnitsCharacter a k` is unitary iff `a.re = 0`. -/
 theorem complexUnitsCharacter_unitary_iff (a : ℂ) (k : ℤ) :
     (∀ z : ℂˣ, ‖(complexUnitsCharacter a k z : ℂ)‖ = 1) ↔ a.re = 0 :=
@@ -762,21 +821,25 @@ theorem complexUnitsCharacter_unitary_iff (a : ℂ) (k : ℤ) :
 noncomputable def localRhoReal (c : ℝˣ →ₜ* ℂˣ) : ℂ :=
   let p := toAdd (realUnitsCharacterEquiv.symm c)
   (Complex.I : ℂ) ^ p.2.val * (Gammaℝ (p.1 + p.2.val) / Gammaℝ (1 - p.1 + p.2.val))
+
 /-- Closed-form evaluation of `localRhoReal` on `TauCeti.realUnitsCharacter a ε`. -/
 @[simp] theorem localRhoReal_realUnitsCharacter (a : ℂ) (ε : ZMod 2) :
     localRhoReal (realUnitsCharacter a ε) =
       (Complex.I : ℂ) ^ ε.val * (Gammaℝ (a + ε.val) / Gammaℝ (1 - a + ε.val)) := by
   simp [localRhoReal]
+
 /-- The complex archimedean local Tate `ρ`-factor. -/
 noncomputable def localRhoComplex (c : ℂˣ →ₜ* ℂˣ) : ℂ :=
   let p := toAdd (complexUnitsCharacterEquiv.symm c)
   (Complex.I : ℂ) ^ p.2.natAbs * (Gammaℂ (p.1 / 2 + (p.2.natAbs : ℂ) / 2) /
     Gammaℂ (1 - p.1 / 2 + (p.2.natAbs : ℂ) / 2))
+
 /-- Closed-form evaluation of `localRhoComplex` on `TauCeti.complexUnitsCharacter a k`. -/
 @[simp] theorem localRhoComplex_complexUnitsCharacter (a : ℂ) (k : ℤ) :
     localRhoComplex (complexUnitsCharacter a k) = (Complex.I : ℂ) ^ k.natAbs *
       (Gammaℂ (a / 2 + (k.natAbs : ℂ) / 2) / Gammaℂ (1 - a / 2 + (k.natAbs : ℂ) / 2)) := by
   simp [localRhoComplex]
+
 /-- Conjugation invariance on `ℂˣ`: pulling back by conjugation preserves `localRhoComplex`. -/
 theorem localRhoComplex_comp_conj (c : ℂˣ →ₜ* ℂˣ) :
     localRhoComplex (c.comp complexUnitsConj) = localRhoComplex c := by
@@ -784,6 +847,7 @@ theorem localRhoComplex_comp_conj (c : ℂˣ →ₜ* ℂˣ) :
   rw [show (complexUnitsCharacter a k).comp complexUnitsConj = complexUnitsCharacter a (-k) from
       ContinuousMonoidHom.ext fun z ↦ complexUnitsCharacter_map_conj a k z,
     localRhoComplex_complexUnitsCharacter, localRhoComplex_complexUnitsCharacter, Int.natAbs_neg]
+
 private lemma complexUnitsChar_neg_one (a : ℂ) (k : ℤ) :
     (complexUnitsCharacter a k (-1) : ℂ) = (-1 : ℂ) ^ k.natAbs := by
   rw [coe_complexUnitsCharacter_apply]; simp only [Units.val_neg, Units.val_one, norm_neg,
@@ -791,6 +855,7 @@ private lemma complexUnitsChar_neg_one (a : ℂ) (k : ℤ) :
   rcases Int.natAbs_eq k with h | h <;> conv_lhs => rw [h]
   · exact zpow_natCast (-1 : ℂ) k.natAbs
   · rw [zpow_neg, zpow_natCast, ← inv_pow, inv_neg, inv_one]
+
 private lemma cpow_div_cpow_eq_cpow_mul_exp {r b : ℝ} (hr : 0 < r) {u v d s : ℂ}
     (h : u - v = d + (-(b : ℂ)) * s) : (r : ℂ) ^ u / (r : ℂ) ^ v =
       (r : ℂ) ^ d * Complex.exp (((-b * Real.log r : ℝ) : ℂ) * s) := by
@@ -798,12 +863,14 @@ private lemma cpow_div_cpow_eq_cpow_mul_exp {r b : ℝ} (hr : 0 < r) {u v d s : 
   rw [← Complex.cpow_sub _ _ hr0, h, Complex.cpow_add _ _ hr0,
     show (r : ℂ) ^ (-(b : ℂ) * s) = Complex.exp (((-b * Real.log r : ℝ) : ℂ) * s) by
       rw [Complex.cpow_def_of_ne_zero hr0, ← Complex.ofReal_log hr.le]; congr 1; push_cast; ring]
+
 private abbrev TwistBounds (f : ℂ → ℂ) (e : ℝ → ℝ) : Prop :=
   AnalyticOnNhd ℂ f {s : ℂ | 0 < s.re} ∧
   (∀ {σ : ℝ}, 0 < σ → ∀ k : ℕ, ∃ C > 0, ∀ τ : ℝ, 2 ≤ |τ| →
     ‖iteratedDeriv k f (σ + τ * I)‖ ≤ C * |τ| ^ e σ * (Real.log |τ|) ^ k) ∧
   (∀ σ : ℝ, ∃ T ≥ (2 : ℝ), ∃ C > 0, ∀ τ : ℝ, T ≤ |τ| → C * |τ| ^ e σ ≤ ‖f (σ + τ * I)‖) ∧
   (∀ {σ : ℝ}, 0 < σ → σ < 1 → ∃ C > 0, ∀ τ : ℝ, 2 ≤ |τ| → C * |τ| ^ e σ ≤ ‖f (σ + τ * I)‖)
+
 private lemma localRho_twist_pkg {f : ℂ → ℂ} {c α t₀ B : ℝ} {A : ℂ}
     (hc : 0 < c) (hα : 0 ≤ α) (hA : A ≠ 0)
     (hf : f = fun s ↦ A * Complex.exp ((B : ℂ) * s) * gammaRatio c α (s + (t₀ : ℂ) * I)) :
@@ -852,6 +919,7 @@ private lemma localRho_twist_pkg {f : ℂ → ℂ} {c α t₀ B : ℝ} {A : ℂ}
   exact (mul_le_mul_of_nonneg_right (min_le_right _ _) (Real.rpow_nonneg (abs_nonneg τ) _)).trans
     (((mul_le_mul_of_nonneg_left hpl (div_nonneg (hgp τ₀).le hrm.le)).trans_eq
       (div_mul_cancel₀ _ hrm.ne')).trans (hmin (abs_le.mp hleT)))
+
 private lemma localRhoReal_twist_pkg {χ : ℝˣ →ₜ* ℂˣ} (hχ : ∀ x : ℝˣ, ‖(χ x : ℂ)‖ = 1) :
     TwistBounds (fun s ↦ localRhoReal (twistRealChar χ s)) (fun σ ↦ σ - 1 / 2) := by
   obtain ⟨a, ε, rfl⟩ := exists_eq_realUnitsCharacter χ
@@ -871,6 +939,7 @@ private lemma localRhoReal_twist_pkg {χ : ℝˣ →ₜ* ℂˣ} (hχ : ∀ x : �
   simpa only [show ∀ σ : ℝ, 2 * (1 / 2 : ℝ) * (σ - 1 / 2) = σ - 1 / 2 by intro; ring] using
     localRho_twist_pkg (c := 1 / 2) (α := (ε.val : ℝ) / 2) (by norm_num) (by positivity)
       (mul_ne_zero (pow_ne_zero _ Complex.I_ne_zero) (by simp [Real.pi_ne_zero])) heq
+
 private lemma localRhoComplex_twist_pkg {χ : ℂˣ →ₜ* ℂˣ} (hχ : ∀ z : ℂˣ, ‖(χ z : ℂ)‖ = 1) :
     TwistBounds (fun s ↦ localRhoComplex (twistComplexChar χ s)) (fun σ ↦ 2 * (σ - 1 / 2)) := by
   obtain ⟨a, k, rfl⟩ := exists_eq_complexUnitsCharacter χ
@@ -893,6 +962,7 @@ private lemma localRhoComplex_twist_pkg {χ : ℂˣ →ₜ* ℂˣ} (hχ : ∀ z 
   simpa only [show ∀ σ : ℝ, 2 * (1 : ℝ) * (σ - 1 / 2) = 2 * (σ - 1 / 2) by intro; ring] using
     localRho_twist_pkg (c := 1) (α := (k.natAbs : ℝ) / 2) one_pos (by positivity)
       (mul_ne_zero (pow_ne_zero _ Complex.I_ne_zero) (by simp [Real.pi_ne_zero])) heq
+
 /-- Functional-equation duality identity for `localRhoReal`. -/
 theorem localRhoReal_mul_dual (c : ℝˣ →ₜ* ℂˣ)
     (h₁ : let p := toAdd (realUnitsCharacterEquiv.symm c); Gammaℝ (p.1 + p.2.val) ≠ 0)
@@ -905,6 +975,7 @@ theorem localRhoReal_mul_dual (c : ℝˣ →ₜ* ℂˣ)
     show (1 : ℂ) - (1 - a) + (ε.val : ℂ) = a + (ε.val : ℂ) by ring, mul_mul_mul_comm, ← mul_pow,
     Complex.I_mul_I, ← mul_div_mul_comm, mul_comm (Gammaℝ (1 - a + ε.val)),
     div_self (mul_ne_zero h₁ h₂), mul_one]
+
 /-- Convenience duality identity for a unitary real character twisted into `0 < Re s < 1`. -/
 theorem localRhoReal_twist_mul_dual {χ : ℝˣ →ₜ* ℂˣ} (hχ : ∀ x : ℝˣ, ‖(χ x : ℂ)‖ = 1)
     {s : ℂ} (hs0 : 0 < s.re) (hs1 : s.re < 1) :
@@ -919,6 +990,7 @@ theorem localRhoReal_twist_mul_dual {χ : ℝˣ →ₜ* ℂˣ} (hχ : ∀ x : �
   · exact Gammaℝ_ne_zero_of_re_pos (by
       simp only [add_re, sub_re, one_re, natCast_re, ha, zero_add]
       linarith [Nat.cast_nonneg (α := ℝ) ε.val])
+
 /-- Conjugation identity for `localRhoReal`, valid unconditionally for all `c : ℝˣ →ₜ* ℂˣ`. -/
 theorem star_localRhoReal (c : ℝˣ →ₜ* ℂˣ) :
     star (localRhoReal c) = (c (-1) : ℂ) * localRhoReal (conjRealChar c) := by
@@ -928,6 +1000,7 @@ theorem star_localRhoReal (c : ℝˣ →ₜ* ℂˣ) :
     Complex.star_def, Complex.conj_I, ← Gammaℝ_conj, ← Gammaℝ_conj]
   simp only [map_add, map_sub, map_one, map_natCast, ← Complex.star_def, ← mul_assoc, ← mul_pow,
     neg_one_mul]
+
 /-- Critical-line unitarity of `localRhoReal`. -/
 theorem norm_localRhoReal_half_add_mul_I {χ : ℝˣ →ₜ* ℂˣ} (hχ : ∀ x : ℝˣ, ‖(χ x : ℂ)‖ = 1)
     (t : ℝ) : ‖localRhoReal (twistRealChar χ (1 / 2 + (t : ℂ) * I))‖ = 1 := by
@@ -939,27 +1012,32 @@ theorem norm_localRhoReal_half_add_mul_I {χ : ℝˣ →ₜ* ℂˣ} (hχ : ∀ x
       by apply Complex.ext <;> simp [ha] <;> ring,
     Gammaℝ_conj, Complex.norm_conj, div_self (norm_ne_zero_iff.mpr
       (Gammaℝ_ne_zero_of_re_pos (by simp [ha]; linarith [Nat.cast_nonneg (α := ℝ) n])))]
+
 /-- Analyticity of `s ↦ localRhoReal (twistRealChar χ s)` on `{s : ℂ | 0 < s.re}`. -/
 theorem analyticOnNhd_localRhoReal_twist {χ : ℝˣ →ₜ* ℂˣ} (hχ : ∀ x : ℝˣ, ‖(χ x : ℂ)‖ = 1) :
     AnalyticOnNhd ℂ (fun s ↦ localRhoReal (twistRealChar χ s)) {s : ℂ | 0 < s.re} :=
   (localRhoReal_twist_pkg hχ).1
+
 /-- Higher-derivative vertical-line upper bound for `localRhoReal`. -/
 theorem exists_iteratedDeriv_localRhoReal_twist_bound {χ : ℝˣ →ₜ* ℂˣ}
     (hχ : ∀ x : ℝˣ, ‖(χ x : ℂ)‖ = 1) {σ : ℝ} (hσ : 0 < σ) (k : ℕ) :
     ∃ C > 0, ∀ τ : ℝ, 2 ≤ |τ| →
       ‖iteratedDeriv k (fun s ↦ localRhoReal (twistRealChar χ s)) (σ + τ * I)‖ ≤
         C * |τ| ^ (σ - 1 / 2) * (Real.log |τ|) ^ k := (localRhoReal_twist_pkg hχ).2.1 hσ k
+
 /-- Asymptotic vertical-line lower bound for `localRhoReal` for arbitrary `σ : ℝ`. -/
 theorem exists_norm_localRhoReal_twist_lower_bound {χ : ℝˣ →ₜ* ℂˣ}
     (hχ : ∀ x : ℝˣ, ‖(χ x : ℂ)‖ = 1) (σ : ℝ) : ∃ T ≥ (2 : ℝ), ∃ C > 0, ∀ τ : ℝ, T ≤ |τ| →
       C * |τ| ^ (σ - 1 / 2) ≤ ‖localRhoReal (twistRealChar χ (σ + τ * I))‖ :=
   (localRhoReal_twist_pkg hχ).2.2.1 σ
+
 /-- Full vertical-line lower bound (`2 ≤ |τ|`) for `localRhoReal` inside `0 < σ < 1`. -/
 theorem exists_norm_localRhoReal_twist_lower_bound_of_lt_one {χ : ℝˣ →ₜ* ℂˣ}
     (hχ : ∀ x : ℝˣ, ‖(χ x : ℂ)‖ = 1) {σ : ℝ} (hσ : 0 < σ) (hσ1 : σ < 1) :
     ∃ C > 0, ∀ τ : ℝ, 2 ≤ |τ| →
       C * |τ| ^ (σ - 1 / 2) ≤ ‖localRhoReal (twistRealChar χ (σ + τ * I))‖ :=
   (localRhoReal_twist_pkg hχ).2.2.2 hσ hσ1
+
 /-- Functional-equation duality identity for `localRhoComplex`. -/
 theorem localRhoComplex_mul_dual (c : ℂˣ →ₜ* ℂˣ)
     (h₁ : let p := toAdd (complexUnitsCharacterEquiv.symm c)
@@ -975,6 +1053,7 @@ theorem localRhoComplex_mul_dual (c : ℂˣ →ₜ* ℂˣ)
     show 1 - (2 - a) / 2 + (k.natAbs : ℂ) / 2 = a / 2 + (k.natAbs : ℂ) / 2 by ring,
     mul_mul_mul_comm, ← mul_pow, Complex.I_mul_I, ← mul_div_mul_comm,
     mul_comm (Gammaℂ (1 - a / 2 + (k.natAbs : ℂ) / 2)), div_self (mul_ne_zero h₁ h₂), mul_one]
+
 /-- Convenience duality identity for a unitary complex character twisted into `0 < Re s < 1`. -/
 theorem localRhoComplex_twist_mul_dual {χ : ℂˣ →ₜ* ℂˣ} (hχ : ∀ z : ℂˣ, ‖(χ z : ℂ)‖ = 1)
     {s : ℂ} (hs0 : 0 < s.re) (hs1 : s.re < 1) :
@@ -988,6 +1067,7 @@ theorem localRhoComplex_twist_mul_dual {χ : ℂˣ →ₜ* ℂˣ} (hχ : ∀ z :
       toAdd_ofAdd, Gammaℂ_def] <;>
     exact mul_ne_zero (mul_ne_zero two_ne_zero (by simp [Real.pi_ne_zero]))
       (Gamma_ne_zero_of_re_pos (by simp [ha]; linarith [abs_nonneg (k : ℝ)]))
+
 /-- Conjugation identity for `localRhoComplex`, valid unconditionally for all `c : ℂˣ →ₜ* ℂˣ`. -/
 theorem star_localRhoComplex (c : ℂˣ →ₜ* ℂˣ) :
     star (localRhoComplex c) = (c (-1) : ℂ) * localRhoComplex (conjComplexChar c) := by
@@ -997,6 +1077,7 @@ theorem star_localRhoComplex (c : ℂˣ →ₜ* ℂˣ) :
     complexUnitsChar_neg_one, Complex.star_def, Complex.conj_I, ← Gammaℂ_conj, ← Gammaℂ_conj]
   simp only [map_add, map_sub, map_one, map_div₀, map_natCast, map_ofNat, ← Complex.star_def,
     ← mul_assoc, ← mul_pow, neg_one_mul]
+
 /-- Critical-line unitarity of `localRhoComplex`. -/
 theorem norm_localRhoComplex_half_add_mul_I {χ : ℂˣ →ₜ* ℂˣ} (hχ : ∀ z : ℂˣ, ‖(χ z : ℂ)‖ = 1)
     (t : ℝ) : ‖localRhoComplex (twistComplexChar χ (1 / 2 + (t : ℂ) * I))‖ = 1 := by
@@ -1010,21 +1091,25 @@ theorem norm_localRhoComplex_half_add_mul_I {χ : ℂˣ →ₜ* ℂˣ} (hχ : �
     Gammaℂ_conj, Complex.norm_conj, Gammaℂ_def, div_self (norm_ne_zero_iff.mpr (mul_ne_zero
       (mul_ne_zero two_ne_zero (by simp [Real.pi_ne_zero]))
       (Gamma_ne_zero_of_re_pos (by simp [ha]; linarith [abs_nonneg (k : ℝ)]))))]
+
 /-- Analyticity of `s ↦ localRhoComplex (twistComplexChar χ s)` on `{s : ℂ | 0 < s.re}`. -/
 theorem analyticOnNhd_localRhoComplex_twist {χ : ℂˣ →ₜ* ℂˣ} (hχ : ∀ z : ℂˣ, ‖(χ z : ℂ)‖ = 1) :
     AnalyticOnNhd ℂ (fun s ↦ localRhoComplex (twistComplexChar χ s)) {s : ℂ | 0 < s.re} :=
   (localRhoComplex_twist_pkg hχ).1
+
 /-- Higher-derivative vertical-line upper bound for `localRhoComplex`. -/
 theorem exists_iteratedDeriv_localRhoComplex_twist_bound {χ : ℂˣ →ₜ* ℂˣ}
     (hχ : ∀ z : ℂˣ, ‖(χ z : ℂ)‖ = 1) {σ : ℝ} (hσ : 0 < σ) (k : ℕ) :
     ∃ C > 0, ∀ τ : ℝ, 2 ≤ |τ| →
       ‖iteratedDeriv k (fun s ↦ localRhoComplex (twistComplexChar χ s)) (σ + τ * I)‖ ≤
         C * |τ| ^ (2 * (σ - 1 / 2)) * (Real.log |τ|) ^ k := (localRhoComplex_twist_pkg hχ).2.1 hσ k
+
 /-- Asymptotic vertical-line lower bound for `localRhoComplex` for arbitrary `σ : ℝ`. -/
 theorem exists_norm_localRhoComplex_twist_lower_bound {χ : ℂˣ →ₜ* ℂˣ}
     (hχ : ∀ z : ℂˣ, ‖(χ z : ℂ)‖ = 1) (σ : ℝ) : ∃ T ≥ (2 : ℝ), ∃ C > 0, ∀ τ : ℝ, T ≤ |τ| →
       C * |τ| ^ (2 * (σ - 1 / 2)) ≤ ‖localRhoComplex (twistComplexChar χ (σ + τ * I))‖ :=
   (localRhoComplex_twist_pkg hχ).2.2.1 σ
+
 /-- Full vertical-line lower bound (`2 ≤ |τ|`) for `localRhoComplex` inside `0 < σ < 1`. -/
 theorem exists_norm_localRhoComplex_twist_lower_bound_of_lt_one {χ : ℂˣ →ₜ* ℂˣ}
     (hχ : ∀ z : ℂˣ, ‖(χ z : ℂ)‖ = 1) {σ : ℝ} (hσ : 0 < σ) (hσ1 : σ < 1) :

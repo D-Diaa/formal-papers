@@ -481,7 +481,7 @@ theorem isBalancedSkewPartition_compl_iff {G : SimpleGraph V} {A B : Set V} :
   simp only [IsBalancedSkewPartition, isSkewPartition_compl_iff, compl_compl]
   exact ⟨fun ⟨h1, h2, h3⟩ => ⟨h1, h3, h2⟩, fun ⟨h1, h2, h3⟩ => ⟨h1, h3, h2⟩⟩
 
-/-- The diamond graph `K₄ - e` on `Fin 4` admits a balanced skew partition. -/
+/-- There exists a graph on `Fin 4` admitting a balanced skew partition. -/
 theorem exists_balancedSkewPartition_diamond :
     ∃ (G : SimpleGraph (Fin 4)) (A B : Set (Fin 4)), IsBalancedSkewPartition G A B := by
   let G : SimpleGraph (Fin 4) :=
@@ -1224,7 +1224,7 @@ theorem IsMinimumImperfect.even_cliqueNum_of_twoJoin [Finite V] (G : SimpleGraph
     ha₁ hb₁ hnonadj₁ hrest₁ ha₂ hb₂ hnonadj₂ hrest₂
   exact ⟨(G.induce A₁).cliqueNum, by omega⟩
 
-/-! ## Section 5: Homogeneous Sets, Homogeneous Pairs, and Berge Odd Paths -/
+/-! ## Section 5: Homogeneous Sets -/
 
 /-- A *homogeneous set* in `G` is a proper vertex set of size at least `2` such that every
 outside vertex is either complete or anticomplete to it. -/

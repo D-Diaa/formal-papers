@@ -56,11 +56,13 @@ $p \mid a^n - 1$, and $p \nmid a^k - 1$ for all $0 < k < n$. -/
 @[expose]
 def IsZsigmondyPrime (a n p : ℕ) : Prop :=
   1 ≤ a ∧ 0 < n ∧ p.Prime ∧ p ∣ a ^ n - 1 ∧ ∀ k : ℕ, 0 < k → k < n → ¬ p ∣ a ^ k - 1
+
 /-- Characterization of `Nat.IsZsigmondyPrime` by primality, divisibility, and minimality. -/
 @[grind =] theorem isZsigmondyPrime_iff {a n p : ℕ} :
     IsZsigmondyPrime a n p ↔
       1 ≤ a ∧ 0 < n ∧ p.Prime ∧ p ∣ a ^ n - 1 ∧ ∀ k : ℕ, 0 < k → k < n → ¬ p ∣ a ^ k - 1 :=
   Iff.rfl
+
 /-- Decidability of `Nat.IsZsigmondyPrime` by bounded quantification over $k < n$. -/
 @[expose, instance_reducible]
 def instDecidableIsZsigmondyPrime (a n p : ℕ) : Decidable (IsZsigmondyPrime a n p) :=
@@ -75,11 +77,13 @@ $i \ge 2$, or $N = 6$ and $q = 2$. -/
 @[expose]
 def IsZsigmondyException (q N : ℕ) : Prop :=
   (N = 2 ∧ ∃ i : ℕ, 2 ≤ i ∧ q = 2 ^ i - 1) ∨ (N = 6 ∧ q = 2)
+
 /-- Characterization of `Nat.IsZsigmondyException` as Mersenne ($N = 2$) or $(2, 6)$. -/
 @[grind =] theorem isZsigmondyException_iff {q N : ℕ} :
     IsZsigmondyException q N ↔
       (N = 2 ∧ ∃ i : ℕ, 2 ≤ i ∧ q = 2 ^ i - 1) ∨ (N = 6 ∧ q = 2) :=
   Iff.rfl
+
 private lemma prime_pow_eq_two_iff {p a : ℕ} (hp : p.Prime) : p ^ a = 2 ↔ p = 2 ∧ a = 1 := by
   refine ⟨fun h ↦ ?_, fun ⟨hp2, ha1⟩ ↦ by rw [hp2, ha1, pow_one]⟩
   have ha0 : a ≠ 0 := by rintro rfl; simp at h
@@ -87,12 +91,14 @@ private lemma prime_pow_eq_two_iff {p a : ℕ} (hp : p.Prime) : p ^ a = 2 ↔ p 
     ((Nat.dvd_prime prime_two).mp (h ▸ dvd_pow_self p ha0)).resolve_left hp.ne_one
   refine ⟨hp2, ?_⟩; rw [hp2] at h; by_contra ha1
   have hge : 2 ^ 2 ≤ 2 ^ a := Nat.pow_le_pow_right (by decide : 0 < 2) (by omega); omega
+
 /-- For a prime $p$, $(p^a, N)$ is a Zsigmondy exception iff either $N = 2$ and $p^a = 2^i - 1$
 ($i \ge 2$) or $N = 6, p = 2, a = 1$. -/
 theorem isZsigmondyException_pow_iff {p a N : ℕ} (hp : p.Prime) :
     IsZsigmondyException (p ^ a) N ↔
       (N = 2 ∧ ∃ i : ℕ, 2 ≤ i ∧ p ^ a = 2 ^ i - 1) ∨ (N = 6 ∧ p = 2 ∧ a = 1) := by
   simp only [isZsigmondyException_iff, prime_pow_eq_two_iff hp]
+
 /-- Catalan–Mersenne rigidity: if a prime power $p^a$ equals $2^i - 1$ with $i \ge 2$, then
 $a = 1$. -/
 theorem eq_one_of_prime_pow_eq_two_pow_sub_one {p a i : ℕ} (hp : p.Prime) (hi : 2 ≤ i)
@@ -153,6 +159,7 @@ theorem eq_one_of_prime_pow_eq_two_pow_sub_one {p a i : ℕ} (hp : p.Prime) (hi 
   have hdvd_bad : 2 ^ (j + 1) ∣ 2 ^ j := (ZMod.natCast_eq_zero_iff _ _).mp hz
   have hle_bad := Nat.le_of_dvd h1j hdvd_bad
   rw [pow_succ] at hle_bad; omega
+
 /-- Sharp characterization of prime-power Zsigmondy exceptions: $(p^a, N)$ is exceptional iff
 $a = 1$ and either $N = 2$ with $p = 2^i - 1$ ($i \ge 2$) or $N = 6$ with $p = 2$. -/
 theorem isZsigmondyException_pow_iff_eq_one {p a N : ℕ} (hp : p.Prime) :
@@ -167,29 +174,36 @@ theorem isZsigmondyException_pow_iff_eq_one {p a N : ℕ} (hp : p.Prime) :
   · rintro ⟨rfl, ⟨rfl, i, hi, hp_eq⟩ | ⟨rfl, rfl⟩⟩
     · exact Or.inl ⟨rfl, i, hi, by rw [pow_one, hp_eq]⟩
     · exact Or.inr ⟨rfl, rfl, rfl⟩
+
 /-- No proper prime power $p^a$ ($a \ge 2$) is ever a Zsigmondy exception. -/
 theorem not_isZsigmondyException_pow_of_two_le {p a : ℕ} (hp : p.Prime) (ha : 2 ≤ a) (N : ℕ) :
     ¬ IsZsigmondyException (p ^ a) N := by
   rw [isZsigmondyException_pow_iff_eq_one hp]; rintro ⟨ha1, -⟩; omega
+
 /-- Concrete positive witness: $3$ is a Zsigmondy prime for $(2, 2)$. -/
 theorem isZsigmondyPrime_two_two_three : IsZsigmondyPrime 2 2 3 := by decide
+
 /-- Concrete exceptional witness: $(2, 6)$ satisfies `Nat.IsZsigmondyException`. -/
 theorem isZsigmondyException_two_six : IsZsigmondyException 2 6 := Or.inr ⟨rfl, rfl⟩
+
 /-- Concrete non-exceptional witness: $(2, 2)$ does not satisfy `Nat.IsZsigmondyException`. -/
 theorem not_isZsigmondyException_two_two : ¬ IsZsigmondyException 2 2 := by
   rintro (⟨-, i, hi, _⟩ | ⟨_, -⟩)
   · have hge : 4 ≤ 2 ^ i := Nat.pow_le_pow_right (by decide : 0 < 2) hi; omega
   · omega
+
 /-- Nontrivial positive witness for `Nat.IsZsigmondyPrime` with nontrivial `ZMod p`. -/
 theorem exists_nontrivial_isZsigmondyPrime :
     ∃ a n p : ℕ, Nontrivial (ZMod p) ∧ 2 ≤ a ∧ 2 ≤ n ∧ IsZsigmondyPrime a n p :=
   ⟨2, 2, 3, ZMod.nontrivial_iff.mpr (by decide), by decide, by decide,
     isZsigmondyPrime_two_two_three⟩
+
 /-- Nontrivial positive witness for `Nat.IsZsigmondyException` over nontrivial `ZMod` carriers. -/
 theorem exists_nontrivial_isZsigmondyException :
     ∃ q N : ℕ, Nontrivial (ZMod q) ∧ Nontrivial (ZMod N) ∧ IsZsigmondyException q N :=
   ⟨2, 6, ZMod.nontrivial_iff.mpr (by decide), ZMod.nontrivial_iff.mpr (by decide),
     isZsigmondyException_two_six⟩
+
 /-- Nontrivial negative witness for `Nat.IsZsigmondyException` over nontrivial `ZMod` carriers. -/
 theorem exists_nontrivial_not_isZsigmondyException :
     ∃ q N : ℕ, Nontrivial (ZMod q) ∧ Nontrivial (ZMod N) ∧ ¬ IsZsigmondyException q N :=
@@ -202,18 +216,24 @@ namespace IsZsigmondyPrime
 variable {a n p : ℕ}
 /-- A Zsigmondy prime for $(a, n)$ has $1 \le a$. -/
 theorem one_le (h : IsZsigmondyPrime a n p) : 1 ≤ a := h.1
+
 /-- A Zsigmondy prime for $(a, n)$ has $0 < n$. -/
 theorem pos (h : IsZsigmondyPrime a n p) : 0 < n := h.2.1
+
 /-- A Zsigmondy prime $p$ is prime. -/
 theorem prime (h : IsZsigmondyPrime a n p) : p.Prime := h.2.2.1
+
 /-- A Zsigmondy prime $p$ for $(a, n)$ divides $a^n - 1$. -/
 theorem dvd (h : IsZsigmondyPrime a n p) : p ∣ a ^ n - 1 := h.2.2.2.1
+
 /-- A Zsigmondy prime $p$ for $(a, n)$ divides no $a^k - 1$ with $0 < k < n$. -/
 theorem not_dvd_of_lt {k : ℕ} (h : IsZsigmondyPrime a n p) (hk0 : 0 < k) (hkn : k < n) :
     ¬ p ∣ a ^ k - 1 := h.2.2.2.2 k hk0 hkn
+
 /-- A Zsigmondy prime $p$ for $(a, n)$ does not divide the base $a$. -/
 theorem not_dvd_base (h : IsZsigmondyPrime a n p) : ¬ p ∣ a :=
   not_dvd_of_dvd_pow_sub_one h.prime h.pos h.one_le h.dvd
+
 /-- For any Zsigmondy prime $p$ for $(a, n)$, $(a : \mathrm{ZMod}\,p) \ne 0$. -/
 theorem natCast_ne_zero_zmod (h : IsZsigmondyPrime a n p) : (a : ZMod p) ≠ 0 :=
   mt (ZMod.natCast_eq_zero_iff a p).mp h.not_dvd_base
@@ -242,38 +262,48 @@ variable {a n p : ℕ}
 /-- If $p$ is a Zsigmondy prime for $(a, n)$, then `orderOf (a : ZMod p) = n`. -/
 theorem orderOf_eq (h : IsZsigmondyPrime a n p) : orderOf (a : ZMod p) = n :=
   (isZsigmondyPrime_iff_orderOf_eq_of_pos h.one_le h.pos h.prime).mp h
+
 /-- If $p$ is a Zsigmondy prime for $(a, n)$, then `(a : ZMod p)` is a primitive $n$-th root of
 unity. -/
 theorem isPrimitiveRoot (h : IsZsigmondyPrime a n p) : IsPrimitiveRoot (a : ZMod p) n :=
   IsPrimitiveRoot.iff_orderOf.mpr h.orderOf_eq
+
 /-- If $p$ is a Zsigmondy prime for $(a, n)$, then $p \mid a^m - 1 \iff n \mid m$. -/
 theorem dvd_pow_sub_one_iff_dvd {m : ℕ} (h : IsZsigmondyPrime a n p) :
     p ∣ a ^ m - 1 ↔ n ∣ m := by
   rw [ZMod.dvd_pow_sub_one_iff_orderOf_natCast_dvd h.one_le, h.orderOf_eq]
+
 /-- If $p$ is a Zsigmondy prime for $(a, n)$, then $n \mid p - 1$. -/
 theorem dvd_sub_one (h : IsZsigmondyPrime a n p) : n ∣ p - 1 :=
   h.prime.dvd_sub_one_of_primitive (a := a) (b := 1) h.pos (by simpa using h.dvd)
     (fun k hk0 hkn ↦ by simpa using h.not_dvd_of_lt hk0 hkn)
+
 /-- Every Zsigmondy prime $p$ for $(a, n)$ satisfies $n < p$. -/
 theorem lt_prime (h : IsZsigmondyPrime a n p) : n < p :=
   h.prime.exponent_lt_of_primitive (a := a) (b := 1) (by simpa using h.dvd)
     (fun k hk0 hkn ↦ by simpa using h.not_dvd_of_lt hk0 hkn)
+
 /-- If $p$ is a Zsigmondy prime for $(a, n)$ with $n \ge 2$, then $2 < p$. -/
 theorem two_lt_of_two_le (h : IsZsigmondyPrime a n p) (hn : 2 ≤ n) : 2 < p :=
   lt_of_le_of_lt hn h.lt_prime
+
 /-- If $p$ is a Zsigmondy prime for $(a, n)$ with $n \ge 2$, then $p \ne 2$. -/
 theorem ne_two_of_two_le (h : IsZsigmondyPrime a n p) (hn : 2 ≤ n) : p ≠ 2 :=
   (h.two_lt_of_two_le hn).ne'
+
 /-- Uniqueness of the exponent for a given base $a$ and Zsigmondy prime $p$. -/
 theorem eq_of_eq {n₁ n₂ : ℕ} (h₁ : IsZsigmondyPrime a n₁ p) (h₂ : IsZsigmondyPrime a n₂ p) :
     n₁ = n₂ := by rw [← h₁.orderOf_eq, ← h₂.orderOf_eq]
+
 /-- Zsigmondy primes for base $a$ at distinct exponents are distinct. -/
 theorem ne_of_ne {n₁ n₂ p₁ p₂ : ℕ} (h₁ : IsZsigmondyPrime a n₁ p₁) (h₂ : IsZsigmondyPrime a n₂ p₂)
     (hn : n₁ ≠ n₂) : p₁ ≠ p₂ := by rintro rfl; exact hn (h₁.eq_of_eq h₂)
+
 /-- Every Zsigmondy prime for $(2, m)$ satisfies $2 \le m$. -/
 theorem two_le_of_two {m : ℕ} (h : IsZsigmondyPrime 2 m p) : 2 ≤ m := by
   by_contra! hm; have hpos := h.pos; obtain rfl : m = 1 := by omega
   exact h.prime.not_dvd_one h.dvd
+
 /-- Every Zsigmondy prime for $(2, m)$ is odd ($p \ne 2$). -/
 theorem ne_two_of_two {m : ℕ} (h : IsZsigmondyPrime 2 m p) : p ≠ 2 :=
   h.ne_two_of_two_le h.two_le_of_two
@@ -346,6 +376,7 @@ theorem isZsigmondyPrime_two_pow_iff {j p : ℕ} (hj : 1 ≤ j) :
 theorem IsZsigmondyPrime.dvd_two_pow_add_one {j p : ℕ} (hj : 1 ≤ j)
     (h : IsZsigmondyPrime 2 (2 ^ j) p) : p ∣ 2 ^ (2 ^ (j - 1)) + 1 :=
   ((isZsigmondyPrime_two_pow_iff hj).mp h).2
+
 /-- If $p$ is a Zsigmondy prime for $(2, 2^j)$ ($j \ge 1$), then
 `(2 : ZMod p) ^ (2 ^ (j - 1)) = -1`. -/
 theorem IsZsigmondyPrime.two_pow_eq_neg_one {j p : ℕ} (hj : 1 ≤ j)
@@ -359,6 +390,7 @@ theorem not_isZsigmondyPrime_two_six (p : ℕ) : ¬ IsZsigmondyPrime 2 6 p := by
   rintro ⟨-, -, hp, hdvd, hnot⟩
   exact TauCeti.not_exists_prime_dvd_two_pow_six_sub_one_pow_six
     ⟨p, hp, by simpa using hdvd, fun k hk0 hkn ↦ by simpa using hnot k hk0 hkn⟩
+
 /-- Nontrivial negative witness for `Nat.IsZsigmondyPrime`: $7$ is prime and divides $2^6 - 1$
 with nontrivial `ZMod 7`, yet `¬ IsZsigmondyPrime 2 6 7`. -/
 theorem exists_nontrivial_not_isZsigmondyPrime :
@@ -437,6 +469,7 @@ theorem dvd_of_prime_dvd_cyclotomicEval_of_not_isZsigmondyPrime {a n p : ℕ} (h
   by_contra hpn
   have heq : ordCompl[p] n = n := (Nat.ordCompl_eq_self_iff_zero_or_not_dvd n hp).mpr (Or.inr hpn)
   exact hnot (heq ▸ isZsigmondyPrime_ordCompl_of_prime_dvd_cyclotomicEval ha hn hp hdvd)
+
 private lemma prime_le_of_dvd_of_ordCompl_lt {n p q : ℕ} (hn : n ≠ 0) (hq : q.Prime) (hqn : q ∣ n)
     (hlt : ordCompl[p] n < p) : q ≤ p := by
   rw [← Nat.ordProj_mul_ordCompl_eq_self n p] at hqn
@@ -470,6 +503,7 @@ theorem not_sq_dvd_cyclotomicEval {a n p : ℕ} (ha : 1 < a) (hn0 : n ≠ 0) (hn
   intro hsq; rw [padicValNat_def] at hval
   have h2le := (multiplicity_dvd_iff_le (cyclotomicEval_ne_zero ha)).mp hsq
   omega
+
 /-- Every Zsigmondy prime $p$ for $(a, n)$ divides `Nat.cyclotomicEval n a`. -/
 theorem IsZsigmondyPrime.dvd_cyclotomicEval {a n p : ℕ} (h : IsZsigmondyPrime a n p) :
     p ∣ cyclotomicEval n a := by
@@ -481,6 +515,7 @@ theorem IsZsigmondyPrime.dvd_cyclotomicEval {a n p : ℕ} (h : IsZsigmondyPrime 
   · exact hd_dvd
   · exact absurd (hd_dvd.trans (cyclotomicEval_dvd_pow_sub_one dvd_rfl h.one_le))
       (h.not_dvd_of_lt (Nat.pos_of_dvd_of_pos hdn h.pos) hd_lt)
+
 private lemma eq_prime_of_forall_prime_dvd_eq {C p : ℕ} (hC : 1 < C)
     (hunq : ∀ q : ℕ, q.Prime → q ∣ C → q = p) (hnsq : ¬ p ^ 2 ∣ C) : C = p := by
   have hp_eq : C.minFac = p := hunq C.minFac (Nat.minFac_prime hC.ne') (Nat.minFac_dvd C)
@@ -498,10 +533,12 @@ private lemma lt_two_pow_sub_one {p : ℕ} (hp : 2 ≤ p) : p < 2 ^ p - 1 := by
   induction p, hp using Nat.le_induction with
   | base => decide
   | succ p _ ih => rw [pow_succ]; omega
+
 private lemma three_mul_lt_two_pow_sub_one {p : ℕ} (hp : 5 ≤ p) : 3 * p < 2 ^ p - 1 := by
   induction p, hp using Nat.le_induction with
   | base => decide
   | succ p _ ih => rw [pow_succ]; omega
+
 private lemma lt_cyclotomicEval_two_of_dvd {m' p : ℕ} (hm' : 1 < m') (hp : p.Prime)
     (hdvd : p ∣ m') : p < cyclotomicEval (m' * p) 2 := by
   have hexp := congr_arg (Polynomial.eval (2 : ℤ))
@@ -512,6 +549,7 @@ private lemma lt_cyclotomicEval_two_of_dvd {m' p : ℕ} (hm' : 1 < m') (hp : p.P
   rw [Nat.cast_pow, Nat.cast_ofNat, hexp, show (2 : ℤ) = ((2 : ℕ) : ℤ) from rfl,
     ← cyclotomicEval_def] at hlt
   exact (lt_two_pow_sub_one hp.two_le).trans hlt
+
 private lemma lt_cyclotomicEval_two_of_not_dvd {m p : ℕ} (hm : 2 ≤ m) (hp : p.Prime)
     (hp5 : 5 ≤ p) (hndvd : ¬ p ∣ m) : p < cyclotomicEval (m * p) 2 := by
   have hexp := congr_arg (Polynomial.eval (2 : ℝ))
@@ -591,42 +629,52 @@ theorem exists_isZsigmondyPrime_two {m : ℕ} (hm : 2 ≤ m) (hne : m ≠ 6) :
 /-- Canonical choice of a Zsigmondy prime for $(a, n)$ when one exists, and $0$ otherwise. -/
 noncomputable def zsigmondyPrime (a n : ℕ) : ℕ := by
   classical exact if h : ∃ p, IsZsigmondyPrime a n p then h.choose else 0
+
 /-- Definitional unfolding of `Nat.zsigmondyPrime`. -/
 theorem zsigmondyPrime_def (a n : ℕ) [Decidable (∃ p, IsZsigmondyPrime a n p)] :
     zsigmondyPrime a n = if h : ∃ p, IsZsigmondyPrime a n p then h.choose else 0 := by
   rw [zsigmondyPrime]; split_ifs <;> rfl
+
 /-- Specification of `Nat.zsigmondyPrime` when a Zsigmondy prime exists. -/
 theorem isZsigmondyPrime_zsigmondyPrime {a n : ℕ} (h : ∃ p, IsZsigmondyPrime a n p) :
     IsZsigmondyPrime a n (zsigmondyPrime a n) := by
   rw [zsigmondyPrime]; simp only [h, ↓reduceDIte]; exact h.choose_spec
+
 /-- When no Zsigmondy prime for $(a, n)$ exists, `Nat.zsigmondyPrime a n = 0`. -/
 theorem zsigmondyPrime_eq_zero_of_not_exists {a n : ℕ} (h : ¬ ∃ p, IsZsigmondyPrime a n p) :
     zsigmondyPrime a n = 0 := by rw [zsigmondyPrime]; simp only [h, ↓reduceDIte]
+
 /-- When a Zsigmondy prime for $(a, n)$ exists, `Nat.zsigmondyPrime a n` is prime. -/
 theorem zsigmondyPrime_prime {a n : ℕ} (h : ∃ p, IsZsigmondyPrime a n p) :
     (zsigmondyPrime a n).Prime := (isZsigmondyPrime_zsigmondyPrime h).prime
+
 /-- `Nat.zsigmondyPrime a n` vanishes iff no Zsigmondy prime exists for $(a, n)$. -/
 @[simp, grind =] theorem zsigmondyPrime_eq_zero_iff {a n : ℕ} :
     zsigmondyPrime a n = 0 ↔ ¬ ∃ p, IsZsigmondyPrime a n p :=
   ⟨fun h0 hex ↦ (zsigmondyPrime_prime hex).ne_zero h0, zsigmondyPrime_eq_zero_of_not_exists⟩
+
 /-- When a Zsigmondy prime for $(a, n)$ exists, `Nat.zsigmondyPrime a n` divides $a^n - 1$. -/
 theorem zsigmondyPrime_dvd {a n : ℕ} (h : ∃ p, IsZsigmondyPrime a n p) :
     zsigmondyPrime a n ∣ a ^ n - 1 := (isZsigmondyPrime_zsigmondyPrime h).dvd
+
 /-- When a Zsigmondy prime for $(a, n)$ exists, `Nat.zsigmondyPrime a n` divides no $a^k - 1$ for
 $0 < k < n$. -/
 theorem zsigmondyPrime_not_dvd_of_lt {a n k : ℕ} (h : ∃ p, IsZsigmondyPrime a n p)
     (hk0 : 0 < k) (hkn : k < n) : ¬ zsigmondyPrime a n ∣ a ^ k - 1 :=
   (isZsigmondyPrime_zsigmondyPrime h).not_dvd_of_lt hk0 hkn
+
 /-- Distinct exponents admitting Zsigmondy primes for base $a$ yield distinct `Nat.zsigmondyPrime`
 values. -/
 theorem zsigmondyPrime_ne_of_ne {a n₁ n₂ : ℕ} (h₁ : ∃ p, IsZsigmondyPrime a n₁ p)
     (h₂ : ∃ p, IsZsigmondyPrime a n₂ p) (hn : n₁ ≠ n₂) :
     zsigmondyPrime a n₁ ≠ zsigmondyPrime a n₂ :=
   (isZsigmondyPrime_zsigmondyPrime h₁).ne_of_ne (isZsigmondyPrime_zsigmondyPrime h₂) hn
+
 /-- For $m \ge 2$ with $m \ne 6$, `Nat.zsigmondyPrime 2 m` is a Zsigmondy prime for $(2, m)$. -/
 theorem isZsigmondyPrime_zsigmondyPrime_two {m : ℕ} (hm : 2 ≤ m) (hne : m ≠ 6) :
     IsZsigmondyPrime 2 m (zsigmondyPrime 2 m) :=
   isZsigmondyPrime_zsigmondyPrime (exists_isZsigmondyPrime_two hm hne)
+
 /-- For distinct $m_1, m_2 \ge 2$ with $m_1, m_2 \ne 6$,
 `Nat.zsigmondyPrime 2 m₁ ≠ Nat.zsigmondyPrime 2 m₂`. -/
 theorem zsigmondyPrime_two_ne_of_ne {m₁ m₂ : ℕ} (hm₁ : 2 ≤ m₁) (hne₁ : m₁ ≠ 6)
@@ -634,11 +682,13 @@ theorem zsigmondyPrime_two_ne_of_ne {m₁ m₂ : ℕ} (hm₁ : 2 ≤ m₁) (hne�
     zsigmondyPrime 2 m₁ ≠ zsigmondyPrime 2 m₂ :=
   zsigmondyPrime_ne_of_ne (exists_isZsigmondyPrime_two hm₁ hne₁)
     (exists_isZsigmondyPrime_two hm₂ hne₂) hm
+
 private lemma lt_two_pow_pred {p : ℕ} (hp : 3 ≤ p) : p < 2 ^ (p - 1) := by
   obtain ⟨k, rfl⟩ : ∃ k, p = k + 3 := ⟨p - 3, by omega⟩
   induction k with
   | zero => decide
   | succ k ih => rw [show k + 1 + 3 - 1 = (k + 3 - 1) + 1 by omega, pow_succ]; omega
+
 private lemma prime_lt_cyclotomicEval_of_dvd {a n p : ℕ} (ha : 3 ≤ a) (hn : 3 ≤ n)
     (hp : p.Prime) (hpn : p ∣ n) : p < cyclotomicEval n a := by
   have htot_pos : 0 < n.totient := Nat.totient_pos.mpr (by omega)
@@ -690,6 +740,7 @@ theorem forall_not_isZsigmondyPrime_iff {a n : ℕ} (ha : 1 < a) (hn : 1 < n) :
     · refine iff_of_false (fun h ↦ ?_) (by simp [hn2, ha2])
       obtain ⟨p, hp⟩ := exists_isZsigmondyPrime_of_three_le (a := a) (n := n) (by omega) (by omega)
       exact h p hp
+
 /-- **Zsigmondy's theorem** (existential form): for $a > 1, n > 1$, $(a, n)$ admits a Zsigmondy
 prime iff neither $n = 2$ with $a = 2^k - 1$ ($k > 0$) nor $(a, n) = (2, 6)$. -/
 theorem exists_isZsigmondyPrime_iff {a n : ℕ} (ha : 1 < a) (hn : 1 < n) :
@@ -698,6 +749,7 @@ theorem exists_isZsigmondyPrime_iff {a n : ℕ} (ha : 1 < a) (hn : 1 < n) :
   classical
   rw [← not_iff_not, not_exists, Decidable.not_not]
   exact forall_not_isZsigmondyPrime_iff ha hn
+
 /-- **Zsigmondy's theorem** via `Nat.IsZsigmondyException`: for $q > 1, N > 1$, $(q, N)$ admits a
 Zsigmondy prime iff `¬ IsZsigmondyException q N`. -/
 theorem exists_isZsigmondyPrime_iff_not_isZsigmondyException {q N : ℕ} (hq : 1 < q)
@@ -707,11 +759,13 @@ theorem exists_isZsigmondyPrime_iff_not_isZsigmondyException {q N : ℕ} (hq : 1
     fun ⟨i, hi, hk⟩ ↦ ⟨i, by omega, hk⟩⟩) Iff.rfl)
   by_contra! hk1
   have hle : 2 ^ k ≤ 2 ^ 1 := Nat.pow_le_pow_right (by decide : 0 < 2) (by omega); omega
+
 /-- Forward implication of Zsigmondy's theorem: for $q > 1, N > 1$ with
 `¬ IsZsigmondyException q N`, $(q, N)$ admits a Zsigmondy prime. -/
 theorem exists_isZsigmondyPrime_of_not_isZsigmondyException {q N : ℕ} (hq : 1 < q) (hN : 1 < N)
     (hne : ¬ IsZsigmondyException q N) : ∃ r, IsZsigmondyPrime q N r :=
   (exists_isZsigmondyPrime_iff_not_isZsigmondyException hq hN).mpr hne
+
 /-- **Zsigmondy's theorem for prime powers** ($p$ prime, $a \ge 1$, $N > 1$): $(p^a, N)$ admits a
 Zsigmondy prime iff $(p^a, N)$ is not an $a = 1$ Mersenne or $(2, 6)$ exception. -/
 theorem exists_isZsigmondyPrime_pow_iff {p a N : ℕ} (hp : p.Prime) (ha : 1 ≤ a) (hN : 1 < N) :
@@ -719,10 +773,12 @@ theorem exists_isZsigmondyPrime_pow_iff {p a N : ℕ} (hp : p.Prime) (ha : 1 ≤
       ¬ (a = 1 ∧ ((N = 2 ∧ ∃ i : ℕ, 2 ≤ i ∧ p = 2 ^ i - 1) ∨ (N = 6 ∧ p = 2))) := by
   rw [exists_isZsigmondyPrime_iff_not_isZsigmondyException (Nat.one_lt_pow (by omega) hp.one_lt) hN,
     isZsigmondyException_pow_iff_eq_one hp]
+
 /-- Every proper prime power $p^a$ ($a \ge 2$) admits a Zsigmondy prime at every $N > 1$. -/
 theorem exists_isZsigmondyPrime_pow_of_two_le {p a N : ℕ} (hp : p.Prime) (ha : 2 ≤ a)
     (hN : 1 < N) : ∃ r, IsZsigmondyPrime (p ^ a) N r :=
   (exists_isZsigmondyPrime_pow_iff hp (by omega) hN).mpr fun ⟨ha1, _⟩ ↦ by omega
+
 private lemma zsigmondy_primeFactors_subset_biUnion_iff {a n : ℕ} (ha : 1 < a) (hn : 1 < n) :
     (a ^ n - 1).primeFactors ⊆ (Finset.Ioo 0 n).biUnion (fun k ↦ (a ^ k - 1).primeFactors) ↔
       (n = 2 ∧ ∃ k : ℕ, 0 < k ∧ a = 2 ^ k - 1) ∨ (n = 6 ∧ a = 2) := by
@@ -740,6 +796,7 @@ private lemma zsigmondy_primeFactors_subset_biUnion_iff {a n : ℕ} (ha : 1 < a)
     obtain ⟨k, hk0, hkn, hkdvd⟩ := hnot_p (by omega) hn_pos hp hdvd
     exact Finset.mem_biUnion.mpr
       ⟨k, Finset.mem_Ioo.mpr ⟨hk0, hkn⟩, Nat.mem_primeFactors.mpr ⟨hp, hkdvd, hne_zero hk0⟩⟩
+
 private lemma zsigmondy_setOf_prime_dvd_subset_iUnion_iff {a n : ℕ} (ha : 1 < a) (hn : 1 < n) :
     {p : ℕ | p.Prime ∧ p ∣ a ^ n - 1} ⊆
         (⋃ k ∈ Set.Ioo 0 n, {p : ℕ | p.Prime ∧ p ∣ a ^ k - 1}) ↔
@@ -765,6 +822,7 @@ theorem forall_not_isZsigmondyPrime_tfae {a n : ℕ} (ha : 1 < a) (hn : 1 < n) :
   tfae_have 2 ↔ 4 := zsigmondy_primeFactors_subset_biUnion_iff ha hn
   tfae_have 3 ↔ 4 := zsigmondy_setOf_prime_dvd_subset_iUnion_iff ha hn
   tfae_finish
+
 /-- Positive three-way `List.TFAE` formulation of Zsigmondy's theorem ($a > 1, n > 1$). -/
 theorem exists_isZsigmondyPrime_tfae {a n : ℕ} (ha : 1 < a) (hn : 1 < n) :
     List.TFAE [∃ p, IsZsigmondyPrime a n p,
@@ -777,12 +835,14 @@ theorem exists_isZsigmondyPrime_tfae {a n : ℕ} (ha : 1 < a) (hn : 1 < n) :
       ← exists_isZsigmondyPrime_iff ha hn,
       exists_isZsigmondyPrime_iff_not_isZsigmondyException ha hn]
   tfae_finish
+
 /-- Every Zsigmondy prime $p$ for $(a, 2n)$ ($n > 0$) divides $a^n + 1$. -/
 theorem IsZsigmondyPrime.dvd_pow_add_one_of_two_mul {a n p : ℕ} (hn : 0 < n)
     (h : IsZsigmondyPrime a (2 * n) p) : p ∣ a ^ n + 1 := by
   have hdvd : p ∣ (a ^ n + 1) * (a ^ n - 1) := by
     rw [← Nat.sq_sub_sq, one_pow, ← pow_mul, mul_comm n 2]; exact h.dvd
   exact (h.prime.dvd_mul.mp hdvd).resolve_right (h.not_dvd_of_lt hn (by omega))
+
 /-- **Zsigmondy's theorem for $a^n + 1$**: for $a > 1, n \ge 1$ with $(a, n) \ne (2, 3)$ and
 $(n = 1 \implies \forall k \ge 2, a \ne 2^k - 1)$, $(a, 2n)$ has a Zsigmondy prime dividing
 $a^n + 1$. -/
@@ -826,8 +886,10 @@ theorem pow_half_add_one_le_div_pow_sub_one {p b m : ℕ} (hp : 1 < p) (hb : 1 �
         _ = p ^ (b * k) + p ^ b := by rw [hmul_eq]
     omega
   exact (Nat.mul_le_mul_right (p ^ b - 1) (by omega)).trans hprod
+
 private lemma eq_one_of_dvd_prime_of_lt {b q : ℕ} (hq : q.Prime) (hdvd : b ∣ q) (hlt : b < q) :
     b = 1 := (hq.eq_one_or_self_of_dvd b hdvd).resolve_right hlt.ne
+
 private lemma mul_lt_sub_one_mul_pow_half_add_one_of_lt {p m r c : ℕ} (hc : 2 ≤ c) (hr : c ≤ r)
     (hbase : c * (2 * (m / 2) + 1) < (c - 1) * (p ^ (m / 2) + 1)) :
     r * m < (r - 1) * (p ^ (m / 2) + 1) := by
@@ -894,6 +956,7 @@ theorem mul_lt_sub_one_mul_div_pow_sub_one {p b m r : ℕ} (hp : p.Prime) (hb : 
         exact lt_of_lt_of_le
           (mul_lt_sub_one_mul_pow_half_add_one_of_lt (c := 5) (by decide) (by omega) h3)
           (Nat.mul_le_mul_left (r - 1) hquot)
+
 /-- Cast-quotient real ratio form of `Nat.mul_lt_sub_one_mul_div_pow_sub_one`: for prime $p$,
 $1 \le b < m$ with $b \mid m$, Zsigmondy prime $r$ for $(p, m)$, and
 $(p, m) \notin \{(2, 2), (2, 4), (2, 6)\}$, $m < (1 - 1 / r) ((p^m - 1) / (p^b - 1))$. -/
@@ -909,6 +972,7 @@ theorem natCast_lt_one_sub_inv_mul_div_pow_sub_one {p b m r : ℕ} (hp : p.Prime
   rw [Nat.cast_mul, Nat.cast_mul, Nat.cast_sub hr, Nat.cast_one] at hcast
   rw [one_sub_div hr_pos.ne', div_mul_eq_mul_div, lt_div_iff₀ hr_pos]
   linarith
+
 /-- Exact real-division form of `Nat.mul_lt_sub_one_mul_div_pow_sub_one`: for prime $p$,
 $1 \le b < m$ with $b \mid m$, Zsigmondy prime $r$ for $(p, m)$, and
 $(p, m) \notin \{(2, 2), (2, 4), (2, 6)\}$, $m < (1 - 1 / r) ((p^m - 1) / (p^b - 1))$ in

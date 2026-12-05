@@ -351,11 +351,16 @@ instance instInfSetSubQCycleSet : InfSet (SubQCycleSet X) where
 instance instInhabitedSubQCycleSet : Inhabited (SubQCycleSet X) where default := ⊥
 
 @[simp, grind =] theorem mem_bot {x : X} : x ∈ (⊥ : SubQCycleSet X) ↔ False := Iff.rfl
+
 @[simp] theorem coe_bot : ((⊥ : SubQCycleSet X) : Set X) = ∅ := rfl
+
 @[simp] theorem mem_top (x : X) : x ∈ (⊤ : SubQCycleSet X) := Set.mem_univ x
+
 @[simp] theorem coe_top : ((⊤ : SubQCycleSet X) : Set X) = Set.univ := rfl
+
 @[simp, grind =] theorem mem_inf {S T : SubQCycleSet X} {x : X} :
     x ∈ S ⊓ T ↔ x ∈ S ∧ x ∈ T := Iff.rfl
+
 @[simp, grind =] theorem mem_sInf {𝒮 : Set (SubQCycleSet X)} {x : X} :
     x ∈ sInf 𝒮 ↔ ∀ S ∈ 𝒮, x ∈ S := Set.mem_iInter₂
 
@@ -371,6 +376,7 @@ instance instCompleteLatticeSubQCycleSet : CompleteLattice (SubQCycleSet X) :=
 def closure (S : Set X) : SubQCycleSet X := sInf {T : SubQCycleSet X | S ⊆ T}
 
 theorem closure_def (S : Set X) : closure S = sInf {T : SubQCycleSet X | S ⊆ T} := rfl
+
 theorem subset_closure {S : Set X} : S ⊆ closure S := fun _ hx ↦ mem_sInf.mpr fun _ hT ↦ hT hx
 
 @[simp, grind =] theorem closure_le {S : Set X} {T : SubQCycleSet X} : closure S ≤ T ↔ S ⊆ T :=

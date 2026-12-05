@@ -59,51 +59,63 @@ every $f \in \mathcal{F}$ takes values in $\{0, 1\}$ and $\mathcal{F}$ is pointw
 ($f \le g$ or $g \le f$ for all $f, g \in \mathcal{F}$). -/
 @[expose] def IsBinaryChain (ℱ : Set (α → ℝ)) : Prop :=
   (∀ f ∈ ℱ, ∀ a : α, f a = 0 ∨ f a = 1) ∧ ∀ f ∈ ℱ, ∀ g ∈ ℱ, f ≤ g ∨ g ≤ f
+
 /-- Definitional expansion of `IsBinaryChain`. -/
 lemma isBinaryChain_def (ℱ : Set (α → ℝ)) :
     IsBinaryChain ℱ =
       ((∀ f ∈ ℱ, ∀ a : α, f a = 0 ∨ f a = 1) ∧ ∀ f ∈ ℱ, ∀ g ∈ ℱ, f ≤ g ∨ g ≤ f) := rfl
+
 /-- Characterization of `IsBinaryChain`. -/
 theorem isBinaryChain_iff {ℱ : Set (α → ℝ)} :
     IsBinaryChain ℱ ↔
       (∀ f ∈ ℱ, ∀ a : α, f a = 0 ∨ f a = 1) ∧ ∀ f ∈ ℱ, ∀ g ∈ ℱ, f ≤ g ∨ g ≤ f :=
   Iff.rfl
+
 /-- Every function in a binary chain takes values in $\{0, 1\}$. -/
 theorem IsBinaryChain.zero_or_one {ℱ : Set (α → ℝ)} (hℱ : IsBinaryChain ℱ) {f : α → ℝ}
     (hf : f ∈ ℱ) (a : α) : f a = 0 ∨ f a = 1 :=
   hℱ.1 f hf a
+
 /-- Any two functions in a binary chain are comparable pointwise. -/
 theorem IsBinaryChain.le_or_ge {ℱ : Set (α → ℝ)} (hℱ : IsBinaryChain ℱ) {f g : α → ℝ}
     (hf : f ∈ ℱ) (hg : g ∈ ℱ) : f ≤ g ∨ g ≤ f :=
   hℱ.2 f hf g hg
+
 /-- Every function in a binary chain is pointwise nonnegative. -/
 theorem IsBinaryChain.nonneg {ℱ : Set (α → ℝ)} (hℱ : IsBinaryChain ℱ) {f : α → ℝ}
     (hf : f ∈ ℱ) (a : α) : 0 ≤ f a := by
   rcases hℱ.zero_or_one hf a with h0 | h1 <;> linarith
+
 /-- Every function in a binary chain is pointwise bounded above by $1$. -/
 theorem IsBinaryChain.le_one {ℱ : Set (α → ℝ)} (hℱ : IsBinaryChain ℱ) {f : α → ℝ}
     (hf : f ∈ ℱ) (a : α) : f a ≤ 1 := by
   rcases hℱ.zero_or_one hf a with h0 | h1 <;> linarith
+
 /-- Every function in a binary chain satisfies $|f(a)| \le 1$. -/
 theorem IsBinaryChain.abs_le_one {ℱ : Set (α → ℝ)} (hℱ : IsBinaryChain ℱ) {f : α → ℝ}
     (hf : f ∈ ℱ) (a : α) : |f a| ≤ 1 :=
   (abs_of_nonneg (hℱ.nonneg hf a)).trans_le (hℱ.le_one hf a)
+
 /-- Every function in a binary chain satisfies pairwise oscillation $|f(a) - f(b)| \le 1$. -/
 theorem IsBinaryChain.abs_sub_le_one {ℱ : Set (α → ℝ)} (hℱ : IsBinaryChain ℱ) {f : α → ℝ}
     (hf : f ∈ ℱ) (a b : α) : |f a - f b| ≤ 1 :=
   abs_le.mpr ⟨by linarith [hℱ.nonneg hf a, hℱ.le_one hf b],
     by linarith [hℱ.le_one hf a, hℱ.nonneg hf b]⟩
+
 /-- Passing to a subclass $\mathcal{F} \subseteq \mathcal{G}$ preserves `IsBinaryChain`. -/
 theorem IsBinaryChain.mono {ℱ 𝒢 : Set (α → ℝ)} (hsub : ℱ ⊆ 𝒢) (h𝒢 : IsBinaryChain 𝒢) :
     IsBinaryChain ℱ :=
   ⟨fun f hf ↦ h𝒢.1 f (hsub hf), fun f hf g hg ↦ h𝒢.2 f (hsub hf) g (hsub hg)⟩
+
 /-- The empty class is a binary chain. -/
 theorem isBinaryChain_empty : IsBinaryChain (∅ : Set (α → ℝ)) := by simp [isBinaryChain_iff]
+
 /-- Every $\{0, 1\}$-valued singleton class is a binary chain. -/
 theorem isBinaryChain_singleton {f : α → ℝ} (hf : ∀ a : α, f a = 0 ∨ f a = 1) :
     IsBinaryChain ({f} : Set (α → ℝ)) := by
   simp only [isBinaryChain_iff, mem_singleton_iff, forall_eq]
   exact ⟨hf, Or.inl le_rfl⟩
+
 /-- Inserting the zero function preserves `IsBinaryChain`. -/
 theorem IsBinaryChain.insert_zero {ℱ : Set (α → ℝ)} (hℱ : IsBinaryChain ℱ) :
     IsBinaryChain (insert (0 : α → ℝ) ℱ) := by
@@ -115,6 +127,7 @@ theorem IsBinaryChain.insert_zero {ℱ : Set (α → ℝ)} (hℱ : IsBinaryChain
     · exact Or.inl fun a ↦ hℱ.nonneg hg a
     · exact Or.inr fun a ↦ hℱ.nonneg hf a
     · exact hℱ.le_or_ge hf hg
+
 /-- Inserting the constant-one function preserves `IsBinaryChain`. -/
 theorem IsBinaryChain.insert_one {ℱ : Set (α → ℝ)} (hℱ : IsBinaryChain ℱ) :
     IsBinaryChain (insert (1 : α → ℝ) ℱ) := by
@@ -126,6 +139,7 @@ theorem IsBinaryChain.insert_one {ℱ : Set (α → ℝ)} (hℱ : IsBinaryChain 
     · exact Or.inr fun a ↦ hℱ.le_one hg a
     · exact Or.inl fun a ↦ hℱ.le_one hf a
     · exact hℱ.le_or_ge hf hg
+
 /-- The indicator class of any inclusion chain of subsets is a binary chain. -/
 theorem isBinaryChain_image_indicator_of_chain {𝒞 : Set (Set α)}
     (hchain : ∀ C₁ ∈ 𝒞, ∀ C₂ ∈ 𝒞, C₁ ⊆ C₂ ∨ C₂ ⊆ C₁) :
@@ -147,24 +161,29 @@ $\alpha$. -/
 @[expose] def linearOrderUpsetIndicator (r : LinearOrder α) (y a : α) : ℝ :=
   let _ := Classical.propDecidable
   if @LT.lt α r.toLT y a then 1 else 0
+
 /-- Definitional expansion of `linearOrderUpsetIndicator`. -/
 lemma linearOrderUpsetIndicator_def (r : LinearOrder α) (y a : α) :
     linearOrderUpsetIndicator r y a =
       (let _ := Classical.propDecidable; if @LT.lt α r.toLT y a then 1 else 0) := rfl
+
 /-- Evaluation of `linearOrderUpsetIndicator` when $y < a$ under `r`. -/
 @[simp] theorem linearOrderUpsetIndicator_of_lt {r : LinearOrder α} {y a : α}
     (h : @LT.lt α r.toLT y a) : linearOrderUpsetIndicator r y a = 1 := by
   let _ := r
   simp [linearOrderUpsetIndicator_def, h]
+
 /-- Evaluation of `linearOrderUpsetIndicator` when $a \le y$ under `r`. -/
 @[simp] theorem linearOrderUpsetIndicator_of_le {r : LinearOrder α} {y a : α}
     (h : @LE.le α r.toLE a y) : linearOrderUpsetIndicator r y a = 0 := by
   let _ := r
   simp [linearOrderUpsetIndicator_def, not_lt_of_ge h]
+
 /-- Diagonal evaluation of `linearOrderUpsetIndicator` vanishes. -/
 theorem linearOrderUpsetIndicator_self (r : LinearOrder α) (y : α) :
     linearOrderUpsetIndicator r y y = 0 :=
   linearOrderUpsetIndicator_of_le (r.le_refl y)
+
 /-- `linearOrderUpsetIndicator` takes values only in $\{0, 1\}$. -/
 theorem linearOrderUpsetIndicator_zero_or_one (r : LinearOrder α) (y a : α) :
     linearOrderUpsetIndicator r y a = 0 ∨ linearOrderUpsetIndicator r y a = 1 := by
@@ -172,6 +191,7 @@ theorem linearOrderUpsetIndicator_zero_or_one (r : LinearOrder α) (y a : α) :
   rcases lt_or_ge y a with hlt | hle
   · exact Or.inr (linearOrderUpsetIndicator_of_lt hlt)
   · exact Or.inl (linearOrderUpsetIndicator_of_le hle)
+
 /-- `linearOrderUpsetIndicator` is antitone in the threshold parameter $y$. -/
 theorem linearOrderUpsetIndicator_antitone (r : LinearOrder α) {y₁ y₂ : α}
     (h : @LE.le α r.toLE y₁ y₂) :
@@ -183,6 +203,7 @@ theorem linearOrderUpsetIndicator_antitone (r : LinearOrder α) {y₁ y₂ : α}
       linearOrderUpsetIndicator_of_lt (lt_of_le_of_lt h hlt2)]
   · rw [linearOrderUpsetIndicator_of_le hle2]
     rcases linearOrderUpsetIndicator_zero_or_one r y₁ a with h0 | h1 <;> linarith
+
 /-- Any two upset threshold indicators under a common linear order are comparable pointwise. -/
 theorem linearOrderUpsetIndicator_le_or_ge (r : LinearOrder α) (y₁ y₂ : α) :
     linearOrderUpsetIndicator r y₁ ≤ linearOrderUpsetIndicator r y₂ ∨
@@ -191,6 +212,7 @@ theorem linearOrderUpsetIndicator_le_or_ge (r : LinearOrder α) (y₁ y₂ : α)
   rcases le_total y₁ y₂ with h12 | h21
   · exact Or.inr (linearOrderUpsetIndicator_antitone r h12)
   · exact Or.inl (linearOrderUpsetIndicator_antitone r h21)
+
 /-- The range of `linearOrderUpsetIndicator r` forms a binary chain. -/
 theorem isBinaryChain_range_linearOrderUpsetIndicator (r : LinearOrder α) :
     IsBinaryChain (Set.range (linearOrderUpsetIndicator r)) := by
@@ -199,29 +221,35 @@ theorem isBinaryChain_range_linearOrderUpsetIndicator (r : LinearOrder α) :
     exact linearOrderUpsetIndicator_zero_or_one r y a
   · rintro _ ⟨y₁, rfl⟩ _ ⟨y₂, rfl⟩
     exact linearOrderUpsetIndicator_le_or_ge r y₁ y₂
+
 /-- Strict downset threshold indicator $\mathbf{1}_{\{a < y\}}$ relative to a linear order `r` on
 $\alpha$. -/
 @[expose] def linearOrderDownsetIndicator (r : LinearOrder α) (y a : α) : ℝ :=
   let _ := Classical.propDecidable
   if @LT.lt α r.toLT a y then 1 else 0
+
 /-- Definitional expansion of `linearOrderDownsetIndicator`. -/
 lemma linearOrderDownsetIndicator_def (r : LinearOrder α) (y a : α) :
     linearOrderDownsetIndicator r y a =
       (let _ := Classical.propDecidable; if @LT.lt α r.toLT a y then 1 else 0) := rfl
+
 /-- Evaluation of `linearOrderDownsetIndicator` when $a < y$ under `r`. -/
 @[simp] theorem linearOrderDownsetIndicator_of_lt {r : LinearOrder α} {y a : α}
     (h : @LT.lt α r.toLT a y) : linearOrderDownsetIndicator r y a = 1 := by
   let _ := r
   simp [linearOrderDownsetIndicator_def, h]
+
 /-- Evaluation of `linearOrderDownsetIndicator` when $y \le a$ under `r`. -/
 @[simp] theorem linearOrderDownsetIndicator_of_le {r : LinearOrder α} {y a : α}
     (h : @LE.le α r.toLE y a) : linearOrderDownsetIndicator r y a = 0 := by
   let _ := r
   simp [linearOrderDownsetIndicator_def, not_lt_of_ge h]
+
 /-- Diagonal evaluation of `linearOrderDownsetIndicator` vanishes. -/
 theorem linearOrderDownsetIndicator_self (r : LinearOrder α) (y : α) :
     linearOrderDownsetIndicator r y y = 0 :=
   linearOrderDownsetIndicator_of_le (r.le_refl y)
+
 /-- `linearOrderDownsetIndicator` takes values only in $\{0, 1\}$. -/
 theorem linearOrderDownsetIndicator_zero_or_one (r : LinearOrder α) (y a : α) :
     linearOrderDownsetIndicator r y a = 0 ∨ linearOrderDownsetIndicator r y a = 1 := by
@@ -229,6 +257,7 @@ theorem linearOrderDownsetIndicator_zero_or_one (r : LinearOrder α) (y a : α) 
   rcases lt_or_ge a y with hlt | hle
   · exact Or.inr (linearOrderDownsetIndicator_of_lt hlt)
   · exact Or.inl (linearOrderDownsetIndicator_of_le hle)
+
 /-- `linearOrderDownsetIndicator` is monotone in the threshold parameter $y$. -/
 theorem linearOrderDownsetIndicator_monotone (r : LinearOrder α) {y₁ y₂ : α}
     (h : @LE.le α r.toLE y₁ y₂) :
@@ -240,6 +269,7 @@ theorem linearOrderDownsetIndicator_monotone (r : LinearOrder α) {y₁ y₂ : �
       linearOrderDownsetIndicator_of_lt (lt_of_lt_of_le hlt1 h)]
   · rw [linearOrderDownsetIndicator_of_le hle1]
     rcases linearOrderDownsetIndicator_zero_or_one r y₂ a with h0 | h1 <;> linarith
+
 /-- Any two downset threshold indicators under a common linear order are comparable pointwise. -/
 theorem linearOrderDownsetIndicator_le_or_ge (r : LinearOrder α) (y₁ y₂ : α) :
     linearOrderDownsetIndicator r y₁ ≤ linearOrderDownsetIndicator r y₂ ∨
@@ -248,6 +278,7 @@ theorem linearOrderDownsetIndicator_le_or_ge (r : LinearOrder α) (y₁ y₂ : �
   rcases le_total y₁ y₂ with h12 | h21
   · exact Or.inl (linearOrderDownsetIndicator_monotone r h12)
   · exact Or.inr (linearOrderDownsetIndicator_monotone r h21)
+
 /-- The range of `linearOrderDownsetIndicator r` forms a binary chain. -/
 theorem isBinaryChain_range_linearOrderDownsetIndicator (r : LinearOrder α) :
     IsBinaryChain (Set.range (linearOrderDownsetIndicator r)) := by
@@ -256,24 +287,28 @@ theorem isBinaryChain_range_linearOrderDownsetIndicator (r : LinearOrder α) :
     exact linearOrderDownsetIndicator_zero_or_one r y a
   · rintro _ ⟨y₁, rfl⟩ _ ⟨y₂, rfl⟩
     exact linearOrderDownsetIndicator_le_or_ge r y₁ y₂
+
 private lemma isBinaryChain_range_indicator_of_chain {S : α → Set α}
     (hS : ∀ y₁ y₂ : α, S y₁ ⊆ S y₂ ∨ S y₂ ⊆ S y₁) :
     IsBinaryChain (Set.range fun y : α ↦ (S y).indicator (1 : α → ℝ)) := by
   rw [← Set.image_univ]
   simpa only [Set.image_image] using isBinaryChain_image_indicator_of_chain (𝒞 := S '' Set.univ)
     (by rintro _ ⟨y₁, _, rfl⟩ _ ⟨y₂, _, rfl⟩; exact hS y₁ y₂)
+
 /-- Closed left half-ray indicators $\mathbf{1}_{(-\infty, y]}$ on any linear order form a binary
 chain. -/
 theorem isBinaryChain_range_indicator_Iic [LinearOrder α] :
     IsBinaryChain (Set.range fun y : α ↦ (Set.Iic y).indicator (1 : α → ℝ)) :=
   isBinaryChain_range_indicator_of_chain fun y₁ y₂ ↦
     (le_total y₁ y₂).imp Set.Iic_subset_Iic.mpr Set.Iic_subset_Iic.mpr
+
 /-- Open left half-ray indicators $\mathbf{1}_{(-\infty, y)}$ on any linear order form a binary
 chain. -/
 theorem isBinaryChain_range_indicator_Iio [LinearOrder α] :
     IsBinaryChain (Set.range fun y : α ↦ (Set.Iio y).indicator (1 : α → ℝ)) :=
   isBinaryChain_range_indicator_of_chain fun y₁ y₂ ↦
     (le_total y₁ y₂).imp Set.Iio_subset_Iio Set.Iio_subset_Iio
+
 /-- Open right half-ray indicators $\mathbf{1}_{(y, \infty)}$ on any linear order form a binary
 chain. -/
 theorem isBinaryChain_range_indicator_Ioi [LinearOrder α] :
@@ -294,6 +329,7 @@ theorem empiricalExpectation_nonneg_of_binary (x : κ → α) {f : α → ℝ}
   refine (empiricalExpectation_zero x).symm.trans_le (empiricalExpectation_mono fun i ↦ ?_)
   change (0 : ℝ) ≤ f (x i)
   rcases hf (x i) with h0 | h1 <;> linarith
+
 /-- Every $\{0, 1\}$-valued function has empirical expectation at most $1$. -/
 theorem empiricalExpectation_le_one_of_binary (x : κ → α) {f : α → ℝ}
     (hf : ∀ a : α, f a = 0 ∨ f a = 1) : empiricalExpectation x f ≤ 1 := by
@@ -302,6 +338,7 @@ theorem empiricalExpectation_le_one_of_binary (x : κ → α) {f : α → ℝ}
   · simpa only [empiricalExpectation_const] using
       empiricalExpectation_mono (x := x) (g := fun _ : α ↦ (1 : ℝ)) fun i ↦ by
         rcases hf (x i) with h0 | h1 <;> linarith
+
 /-- Along a comparable pair of $\{0, 1\}$-valued functions, squared empirical $L^2(\hat{P}_x)$
 distance equals the absolute difference of empirical expectations:
 $d_{2, x}(f, g)^2 = |\hat{P}_x(f) - \hat{P}_x(g)|$. -/
@@ -327,6 +364,7 @@ theorem empiricalL2Dist_sq_eq_abs_sub_empiricalExpectation (x : κ → α) {f g 
     have hemp_le : empiricalExpectation x g ≤ empiricalExpectation x f :=
       empiricalExpectation_mono fun i ↦ hle (x i)
     rw [hfun, empiricalExpectation_sub, abs_of_nonneg (sub_nonneg.mpr hemp_le)]
+
 /-- Every binary chain has empirical $L^2(\hat{P}_x)$ diameter at most $1$. -/
 theorem empiricalL2Dist_le_one_of_binaryChain (x : κ → α) {ℱ : Set (α → ℝ)}
     (hℱ : IsBinaryChain ℱ) {f g : α → ℝ} (hf : f ∈ ℱ) (hg : g ∈ ℱ) :
@@ -341,6 +379,7 @@ theorem empiricalL2Dist_le_one_of_binaryChain (x : κ → α) {ℱ : Set (α →
     exact abs_le.mpr ⟨by linarith, by linarith⟩
   have hsqrt := Real.sqrt_le_sqrt hsq
   rwa [Real.sqrt_sq (empiricalL2Dist_nonneg x f g), Real.sqrt_one] at hsqrt
+
 /-- **Empirical $L^2(\hat{P}_x)$ covering bound for arbitrary binary chains**: for any binary chain
 $\mathcal{F} \subseteq (\alpha \to \mathbb{R})$, sample $x : \kappa \to \alpha$, and radius
 $r > 0$,
@@ -407,6 +446,7 @@ theorem coveringNumber_toEmpiricalL2_le_of_isBinaryChain (x : κ → α) {ℱ : 
       (if h : (B j).Nonempty then ({toEmpiricalL2 x h.some} : Finset (EmpiricalL2 x))
         else ∅).card ≤ 1 := fun j ↦ by split_ifs <;> simp
   exact (Finset.sum_le_sum fun j _ ↦ hcard_j j).trans_eq (by simp [m, δ])
+
 /-- **Empirical $L^2(\hat{P}_x)$ covering bound for finite binary chains**:
 $N(r, \mathcal{F}, d_{2, x}) \le \lfloor 1 / r^2 \rfloor + 1$ in `ℕ∞` for $r > 0$. -/
 theorem coveringNumber_toEmpiricalL2_binaryChain_le (x : κ → α) {ℱ : Finset (α → ℝ)}
@@ -414,6 +454,7 @@ theorem coveringNumber_toEmpiricalL2_binaryChain_le (x : κ → α) {ℱ : Finse
     Metric.coveringNumber r (toEmpiricalL2 x '' (ℱ : Set (α → ℝ))) ≤
       ((Nat.floor (1 / (r : ℝ) ^ 2) + 1 : ℕ) : ℕ∞) :=
   coveringNumber_toEmpiricalL2_le_of_isBinaryChain x hℱ hr
+
 /-- **Dyadic empirical $L^2(\hat{P}_x)$ covering bound for arbitrary binary chains**:
 $N(2^{-k}, \mathcal{F}, d_{2, x}) \le 2^{2k} + 1$ in `ℕ∞` for every $k \in \mathbb{N}$. -/
 theorem coveringNumber_toEmpiricalL2_binaryChain_dyadic_le (x : κ → α) {ℱ : Set (α → ℝ)}
@@ -442,6 +483,7 @@ private lemma sum_Icc_add_two_div_two_pow (K : ℕ) :
     have hIcc : Finset.Icc 1 (n + 1) = insert (n + 1) (Finset.Icc 1 n) := by
       ext k; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
     rw [hIcc, Finset.sum_insert (by simp), ih]; push_cast; rw [pow_succ]; ring
+
 /-- Elementary dyadic entropy sum bound $\sum_{k=1}^K 2^{-k} \sqrt{\log(2(2^{2k} + 1))} \le 4$. -/
 theorem sum_dyadic_sqrt_log_binaryChain_le (K : ℕ) :
     (∑ k ∈ Finset.Icc 1 K, (1 / 2 ^ k : ℝ) * √(Real.log (2 * ((2 ^ (2 * k) + 1 : ℕ) : ℝ)))) ≤
@@ -550,6 +592,7 @@ private lemma expect_sup'_abs_normalizedRademacher_le_of_binaryChain_zero_mem
   have h2 : (1 / 2 ^ K : ℝ) * √(2 * Real.log (2 * S.card)) =
       √(2 * Real.log (2 * S.card)) * (1 / 2 : ℝ) ^ K := by rw [one_div_pow]; ring
   linarith
+
 /-- **Dimension-free empirical Rademacher chaining bound for finite binary chains**:
 for every finite binary chain $\mathcal{F} \subseteq (\alpha \to \mathbb{R})$, nonempty finite
 index type $\kappa$, and sample $x : \kappa \to \alpha$,
@@ -588,6 +631,7 @@ theorem absEmpiricalRademacherComplexity_le_of_binaryChain {α κ : Type*} [Fint
       (by ring)
   refine (absEmpiricalRademacherComplexity_mono (Finset.coe_subset.mpr (Finset.subset_insert 0 ℱ))
     ⟨1, fun g hg i ↦ hℱ₀_bin.abs_le_one (Finset.mem_coe.mpr hg) (x i)⟩).trans hℱ₀_rad
+
 /-- **Dimension-free empirical Rademacher chaining bound for arbitrary binary chains**:
 for every (possibly infinite or uncountable) binary chain $\mathcal{F} \subseteq (\alpha \to
 \mathbb{R})$, nonempty finite index type $\kappa$, and sample $x : \kappa \to \alpha$,
@@ -621,6 +665,7 @@ theorem IsBinaryChain.absEmpiricalRademacherComplexity_le {α κ : Type*} [Finty
   rw [absEmpiricalRademacherComplexity_eq_absRademacherComplexity, ← himg_eq,
     ← absEmpiricalRademacherComplexity_eq_absRademacherComplexity]
   exact absEmpiricalRademacherComplexity_le_of_binaryChain (hℱ.mono hℱ₀_sub) x
+
 /-- **Dimension-free population Rademacher chaining bound** for finite measurable binary chains. -/
 theorem absPopulationRademacherComplexity_le_of_binaryChain {α κ : Type*} [MeasurableSpace α]
     (P : Measure α) [IsProbabilityMeasure P] [Fintype κ] [Nonempty κ]
@@ -634,6 +679,7 @@ theorem absPopulationRademacherComplexity_le_of_binaryChain {α κ : Type*} [Mea
   refine (integral_mono (integrable_absEmpiricalRademacherComplexity_finset P hm hi)
     (integrable_const _) fun x ↦ absEmpiricalRademacherComplexity_le_of_binaryChain hℱ x).trans_eq
     (by rw [integral_const, probReal_univ, one_smul])
+
 /-- **Dimension-free expected empirical discrepancy bound for finite binary chains**:
 $$\mathbb{E}_{P^{\otimes \kappa}}\bigl[\|\hat{P}_X - P\|_{\mathcal{F}}\bigr] \le
 \frac{48}{\sqrt{|\kappa|}}.$$ -/
@@ -654,6 +700,7 @@ theorem integral_empiricalSupDiscrepancy_le_of_binaryChain {α κ : Type*} [Meas
         mul_le_mul_of_nonneg_left
           (absPopulationRademacherComplexity_le_of_binaryChain P hℱ hm) zero_le_two
     _ = 48 / √(Fintype.card κ : ℝ) := by ring
+
 /-- **Dimension-free expected empirical discrepancy bound for countable measurable binary chains**:
 $$\mathbb{E}_{P^{\otimes \kappa}}\bigl[\|\hat{P}_X - P\|_{\mathcal{F}}\bigr] \le
 \frac{48}{\sqrt{|\kappa|}}.$$ -/
@@ -696,6 +743,7 @@ private lemma integral_empiricalSupDiscrepancy_range_of_binaryChain {α κ : Typ
   refine (integral_empiricalSupDiscrepancy_finset_le P hne hm hi).trans ?_
   exact (mul_le_mul_of_nonneg_left (absPopulationRademacherComplexity_le_of_binaryChain P hbin hm)
     zero_le_two).trans_eq (by ring)
+
 /-- **Dimension-free expected empirical discrepancy over linear-order upset indicators** on a
 finite measurable singleton space $(\alpha, P)$ with arbitrary linear order `r`. -/
 theorem integral_empiricalSupDiscrepancy_linearOrderUpset_le {α κ : Type*}
@@ -705,6 +753,7 @@ theorem integral_empiricalSupDiscrepancy_linearOrderUpset_le {α κ : Type*}
         ∂Measure.pi (fun _ : κ ↦ P) ≤ 48 / √(Fintype.card κ : ℝ) :=
   integral_empiricalSupDiscrepancy_range_of_binaryChain P
     (isBinaryChain_range_linearOrderUpsetIndicator r)
+
 /-- **Dimension-free expected empirical discrepancy over linear-order downset indicators** on a
 finite measurable singleton space $(\alpha, P)$ with arbitrary linear order `r`. -/
 theorem integral_empiricalSupDiscrepancy_linearOrderDownset_le {α κ : Type*}
@@ -714,6 +763,7 @@ theorem integral_empiricalSupDiscrepancy_linearOrderDownset_le {α κ : Type*}
         ∂Measure.pi (fun _ : κ ↦ P) ≤ 48 / √(Fintype.card κ : ℝ) :=
   integral_empiricalSupDiscrepancy_range_of_binaryChain P
     (isBinaryChain_range_linearOrderDownsetIndicator r)
+
 /-- **Dimension-free expected empirical discrepancy over closed left half-rays**
 $\{\mathbf{1}_{(-\infty, y]} : y \in \alpha\}$ on a finite linearly ordered space $(\alpha, P)$. -/
 theorem integral_empiricalSupDiscrepancy_Iic_le {α κ : Type*}
@@ -734,6 +784,7 @@ private noncomputable def ratSeqDecreasingAbove (y : ℝ) :
     let h := exists_rat_btwn (lt_min prev.2.1 (lt_add_of_pos_right y (by positivity :
       (0 : ℝ) < 1 / (((n + 1 : ℕ) : ℝ) + 1))))
     ⟨h.choose, h.choose_spec.1, lt_of_lt_of_le h.choose_spec.2 (min_le_right _ _)⟩
+
 private lemma ratSeqDecreasingAbove_strictAnti (y : ℝ) :
     StrictAnti (fun n ↦ (ratSeqDecreasingAbove y n : ℚ)) :=
   strictAnti_nat_of_succ_lt fun n ↦ by
@@ -741,9 +792,11 @@ private lemma ratSeqDecreasingAbove_strictAnti (y : ℝ) :
       (lt_add_of_pos_right y (by positivity :
         (0 : ℝ) < 1 / (((n + 1 : ℕ) : ℝ) + 1))))).choose_spec.2
     exact Rat.cast_lt.mp (lt_of_lt_of_le hlt (min_le_left _ _))
+
 private lemma ratSeqDecreasingAbove_lt_add (y : ℝ) (n : ℕ) :
     ((ratSeqDecreasingAbove y n : ℚ) : ℝ) < y + 1 / ((n : ℝ) + 1) :=
   (ratSeqDecreasingAbove y n).2.2
+
 /-- **Dimension-free expected empirical discrepancy over real closed left half-rays**:
 for every Borel probability measure $P$ on $\mathbb{R}$ and nonempty finite index type $\kappa$,
 $$\mathbb{E}_{P^{\otimes \kappa}}\!\left[\sup_{y \in \mathbb{R}}

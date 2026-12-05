@@ -122,8 +122,11 @@ instance instNatCastQuadIntMod (D c : ℕ) : NatCast (QuadIntMod D c) := ⟨fun 
 instance instIntCastQuadIntMod (D c : ℕ) : IntCast (QuadIntMod D c) := ⟨fun n ↦ ⟨n, 0⟩⟩
 
 @[simp, grind =] theorem QuadIntMod.zero_re (D c : ℕ) : (0 : QuadIntMod D c).re = 0 := rfl
+
 @[simp, grind =] theorem QuadIntMod.zero_im (D c : ℕ) : (0 : QuadIntMod D c).im = 0 := rfl
+
 @[simp, grind =] theorem QuadIntMod.one_re (D c : ℕ) : (1 : QuadIntMod D c).re = 1 := rfl
+
 @[simp, grind =] theorem QuadIntMod.one_im (D c : ℕ) : (1 : QuadIntMod D c).im = 0 := rfl
 
 @[simp, grind =]
@@ -243,6 +246,7 @@ theorem ofZMod_injective {D c : ℕ} : Function.Injective (ofZMod (D := D) (c :=
 def QuadIntMod.omega (D c : ℕ) : QuadIntMod D c := ⟨0, 1⟩
 
 @[simp, grind =] theorem QuadIntMod.omega_re (D c : ℕ) : (QuadIntMod.omega D c).re = 0 := rfl
+
 @[simp, grind =] theorem QuadIntMod.omega_im (D c : ℕ) : (QuadIntMod.omega D c).im = 1 := rfl
 
 /-- In `QuadIntMod D c`, $\omega^2 = \omega - \lfloor (1 + D)/4 \rfloor$. -/

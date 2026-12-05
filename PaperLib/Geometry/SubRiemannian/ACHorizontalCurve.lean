@@ -109,15 +109,18 @@ private lemma exists_subdivision_mapsTo_of_continuousOn
     have hdiff : s i.succ - s i.castSucc = h := by
       dsimp only [s]; rw [Fin.val_succ, Fin.val_castSucc]; push_cast; ring
     linarith [hu.2]
+
 private lemma uIcc_cell_subset {N : ℕ} {s : Fin (N + 1) → ℝ} {a b : ℝ}
     (hs : Monotone s) (hs0 : s 0 = a) (hsN : s (Fin.last N) = b) (hab : a ≤ b) (i : Fin N) :
     uIcc (s i.castSucc) (s i.succ) ⊆ uIcc a b := by
   rw [uIcc_of_le (hs i.castSucc_le_succ), uIcc_of_le hab]
   exact fun _ ht ↦ ⟨hs0 ▸ (hs (Fin.zero_le _)).trans ht.1,
     ht.2.trans ((hs (Fin.le_last _)).trans hsN.le)⟩
+
 private lemma ae_mem_Ioo_of_mem_uIoc (a b : ℝ) :
     ∀ᵐ t, t ∈ uIoc a b → t ∈ Ioo (min a b) (max a b) :=
   (volume.ae_ne (max a b)).mono fun _ ht hmem ↦ ⟨hmem.1, lt_of_le_of_ne hmem.2 ht⟩
+
 private lemma eventuallyEq_of_eqOn_uIcc {α : Type*} {f g : ℝ → α} {a b t : ℝ}
     (h : EqOn f g (uIcc a b)) (ht : t ∈ Ioo (min a b) (max a b)) : f =ᶠ[𝓝 t] g :=
   eventually_of_mem (isOpen_Ioo.mem_nhds ht) fun _ hs ↦ h (Ioo_subset_Icc_self hs)
@@ -138,6 +141,7 @@ def IsAbsContCurveOn (I : ModelWithCorners ℝ E H) (γ : ℝ → M) (a b : ℝ)
   ContinuousOn γ (uIcc a b) ∧
     ∀ e ∈ atlas H M, ∀ c d, uIcc c d ⊆ uIcc a b → MapsTo γ (uIcc c d) e.source →
       AbsolutelyContinuousOnInterval (fun t ↦ I (e (γ t))) c d
+
 /-- Characterization of `PaperLib.Manifold.IsAbsContCurveOn`. -/
 @[grind =]
 theorem isAbsContCurveOn_iff :
@@ -145,9 +149,11 @@ theorem isAbsContCurveOn_iff :
       ContinuousOn γ (uIcc a b) ∧
         ∀ e ∈ atlas H M, ∀ c d, uIcc c d ⊆ uIcc a b → MapsTo γ (uIcc c d) e.source →
           AbsolutelyContinuousOnInterval (fun t ↦ I (e (γ t))) c d := by rfl
+
 /-- Every curve in `PaperLib.Manifold.IsAbsContCurveOn I γ a b` is continuous on `uIcc a b`. -/
 theorem IsAbsContCurveOn.continuousOn (hγ : IsAbsContCurveOn I γ a b) :
     ContinuousOn γ (uIcc a b) := hγ.1
+
 /-- Composing an absolutely continuous curve with `extChartAt I x₀` on a subinterval mapped into
 the chart source produces an `AbsolutelyContinuousOnInterval` curve in `E`. -/
 theorem IsAbsContCurveOn.comp_extChartAt (hγ : IsAbsContCurveOn I γ a b) (x₀ : M)
@@ -157,19 +163,23 @@ theorem IsAbsContCurveOn.comp_extChartAt (hγ : IsAbsContCurveOn I γ a b) (x₀
     simpa only [extChartAt_source] using hmap
   simpa only [Function.comp_def, extChartAt_coe] using
     hγ.2 (chartAt H x₀) (chart_mem_atlas H x₀) c d hcd hmap'
+
 /-- Monotonicity of `PaperLib.Manifold.IsAbsContCurveOn` under interval inclusion. -/
 theorem IsAbsContCurveOn.mono (hγ : IsAbsContCurveOn I γ a b) (hcd : uIcc c d ⊆ uIcc a b) :
     IsAbsContCurveOn I γ c d :=
   ⟨hγ.1.mono hcd, fun e he u v huv hmap ↦ hγ.2 e he u v (huv.trans hcd) hmap⟩
+
 /-- Symmetry of `PaperLib.Manifold.IsAbsContCurveOn` in the interval endpoints. -/
 theorem IsAbsContCurveOn.symm (hγ : IsAbsContCurveOn I γ a b) : IsAbsContCurveOn I γ b a :=
   hγ.mono (by rw [uIcc_comm])
+
 /-- Congruence of `PaperLib.Manifold.IsAbsContCurveOn` for curves agreeing on `uIcc a b`. -/
 theorem IsAbsContCurveOn.congr (hγ : IsAbsContCurveOn I γ a b) (hEq : EqOn γ γ' (uIcc a b)) :
     IsAbsContCurveOn I γ' a b :=
   ⟨hγ.1.congr fun _ ht ↦ (hEq ht).symm, fun e he u v huv hmap ↦
     (hγ.2 e he u v huv fun _ ht ↦ by rw [hEq (huv ht)]; exact hmap ht).congr
       fun _ ht ↦ by dsimp only; rw [hEq (huv ht)]⟩
+
 /-- Every curve is vacuously absolutely continuous on a degenerate singleton interval `[a, a]`. -/
 @[simp]
 theorem isAbsContCurveOn_refl (I : ModelWithCorners ℝ E H) (γ : ℝ → M) (a : ℝ) :
@@ -206,6 +216,7 @@ theorem IsAbsContCurveOn.trans (h₁ : IsAbsContCurveOn I γ a c) (h₂ : IsAbsC
       exact (h₁.2 e he u c hs₁
         (by rw [uIcc_of_le huc]; exact fun _ ht ↦ hmap ⟨ht.1, ht.2.trans hcv⟩)).trans
         (h₂.2 e he c v hs₂ (by rw [uIcc_of_le hcv]; exact fun _ ht ↦ hmap ⟨huc.trans ht.1, ht.2⟩))
+
 /-- Gluing two absolutely continuous curves agreeing at `c` gives an absolutely continuous curve. -/
 theorem IsAbsContCurveOn.glue {γ₁ γ₂ : ℝ → M} (h₁ : IsAbsContCurveOn I γ₁ a c)
     (h₂ : IsAbsContCurveOn I γ₂ c b) (hac : a ≤ c) (hcb : c ≤ b) (hc : γ₁ c = γ₂ c) :
@@ -223,6 +234,7 @@ def IsAEHorizontalCurveOn (I : ModelWithCorners ℝ E H)
     (D : ∀ x : M, Submodule ℝ (TangentSpace I x)) (γ : ℝ → M) (a b : ℝ) : Prop :=
   IsAbsContCurveOn I γ a b ∧
     ∀ᵐ t, t ∈ uIoc a b → MDifferentiableAt 𝓘(ℝ, ℝ) I γ t ∧ mfderiv 𝓘(ℝ, ℝ) I γ t 1 ∈ D (γ t)
+
 /-- Characterization of `PaperLib.Manifold.IsAEHorizontalCurveOn`. -/
 @[grind =]
 theorem isAEHorizontalCurveOn_iff :
@@ -230,24 +242,30 @@ theorem isAEHorizontalCurveOn_iff :
       IsAbsContCurveOn I γ a b ∧
         ∀ᵐ t, t ∈ uIoc a b →
           MDifferentiableAt 𝓘(ℝ, ℝ) I γ t ∧ mfderiv 𝓘(ℝ, ℝ) I γ t 1 ∈ D (γ t) := by rfl
+
 /-- Every a.e. horizontal curve is absolutely continuous on `uIcc a b`. -/
 theorem IsAEHorizontalCurveOn.isAbsContCurveOn (hγ : IsAEHorizontalCurveOn I D γ a b) :
     IsAbsContCurveOn I γ a b := hγ.1
+
 /-- Almost-everywhere differentiability and horizontality of `IsAEHorizontalCurveOn`. -/
 theorem IsAEHorizontalCurveOn.ae_horizontal (hγ : IsAEHorizontalCurveOn I D γ a b) :
     ∀ᵐ t, t ∈ uIoc a b → MDifferentiableAt 𝓘(ℝ, ℝ) I γ t ∧ mfderiv 𝓘(ℝ, ℝ) I γ t 1 ∈ D (γ t) :=
   hγ.2
+
 /-- Monotonicity of `PaperLib.Manifold.IsAEHorizontalCurveOn` under interval inclusion. -/
 theorem IsAEHorizontalCurveOn.mono (hγ : IsAEHorizontalCurveOn I D γ a b)
     (hcd : uIcc c d ⊆ uIcc a b) : IsAEHorizontalCurveOn I D γ c d :=
   ⟨hγ.1.mono hcd, hγ.2.mono fun _ ht hmem ↦ ht (uIoc_subset_uIoc_of_uIcc_subset_uIcc hcd hmem)⟩
+
 /-- Symmetry of `PaperLib.Manifold.IsAEHorizontalCurveOn` in the interval endpoints. -/
 theorem IsAEHorizontalCurveOn.symm (hγ : IsAEHorizontalCurveOn I D γ a b) :
     IsAEHorizontalCurveOn I D γ b a := hγ.mono (by rw [uIcc_comm])
+
 private lemma mem_D_of_eventuallyEq {f₁ f₂ : ℝ → M} {t : ℝ}
     (hgerm : f₁ =ᶠ[𝓝 t] f₂) (hhor : mfderiv 𝓘(ℝ, ℝ) I f₂ t 1 ∈ D (f₂ t)) :
     mfderiv 𝓘(ℝ, ℝ) I f₁ t 1 ∈ D (f₁ t) := by
   rw [hgerm.mfderiv_eq]; exact hgerm.eq_of_nhds.symm ▸ hhor
+
 /-- Congruence of `PaperLib.Manifold.IsAEHorizontalCurveOn` for curves agreeing on `uIcc a b`. -/
 theorem IsAEHorizontalCurveOn.congr (hγ : IsAEHorizontalCurveOn I D γ a b)
     (hEq : EqOn γ γ' (uIcc a b)) : IsAEHorizontalCurveOn I D γ' a b := by
@@ -255,11 +273,13 @@ theorem IsAEHorizontalCurveOn.congr (hγ : IsAEHorizontalCurveOn I D γ a b)
   filter_upwards [hγ.2, ae_mem_Ioo_of_mem_uIoc a b] with t ht hIoo hmem
   have hgerm : γ' =ᶠ[𝓝 t] γ := (eventuallyEq_of_eqOn_uIcc hEq (hIoo hmem)).symm
   exact ⟨(ht hmem).1.congr_of_eventuallyEq hgerm, mem_D_of_eventuallyEq hgerm (ht hmem).2⟩
+
 /-- Every curve is vacuously a.e. horizontal on a degenerate singleton interval `[a, a]`. -/
 @[simp]
 theorem isAEHorizontalCurveOn_refl (I : ModelWithCorners ℝ E H)
     (D : ∀ x : M, Submodule ℝ (TangentSpace I x)) (γ : ℝ → M) (a : ℝ) :
     IsAEHorizontalCurveOn I D γ a a := ⟨isAbsContCurveOn_refl I γ a, by simp⟩
+
 /-- Concatenation of `PaperLib.Manifold.IsAEHorizontalCurveOn` across adjacent intervals `[a, c]`
 and `[c, b]`. -/
 theorem IsAEHorizontalCurveOn.trans (h₁ : IsAEHorizontalCurveOn I D γ a c)
@@ -271,6 +291,7 @@ theorem IsAEHorizontalCurveOn.trans (h₁ : IsAEHorizontalCurveOn I D γ a c)
   rcases hmem with h | h
   · exact ht₁ (by rwa [uIoc_of_le hac])
   · exact ht₂ (by rwa [uIoc_of_le hcb])
+
 /-- Gluing two a.e. horizontal curves agreeing at `c` gives an a.e. horizontal curve on `[a, b]`. -/
 theorem IsAEHorizontalCurveOn.glue {γ₁ γ₂ : ℝ → M} (h₁ : IsAEHorizontalCurveOn I D γ₁ a c)
     (h₂ : IsAEHorizontalCurveOn I D γ₂ c b) (hac : a ≤ c) (hcb : c ≤ b) (hc : γ₁ c = γ₂ c) :
@@ -290,6 +311,7 @@ def subRiemannianSpeed (I : ModelWithCorners ℝ E H)
   if h : mfderiv 𝓘(ℝ, ℝ) I γ t 1 ∈ D (γ t) then
     Real.sqrt (g.inner (γ t) ⟨mfderiv 𝓘(ℝ, ℝ) I γ t 1, h⟩ ⟨mfderiv 𝓘(ℝ, ℝ) I γ t 1, h⟩)
   else 0
+
 /-- Definitional unfolding of `PaperLib.Manifold.subRiemannianSpeed`. -/
 lemma subRiemannianSpeed_def (I : ModelWithCorners ℝ E H)
     (D : ∀ x : M, Submodule ℝ (TangentSpace I x))
@@ -299,6 +321,7 @@ lemma subRiemannianSpeed_def (I : ModelWithCorners ℝ E H)
       if h : mfderiv 𝓘(ℝ, ℝ) I γ t 1 ∈ D (γ t) then
         Real.sqrt (g.inner (γ t) ⟨mfderiv 𝓘(ℝ, ℝ) I γ t 1, h⟩ ⟨mfderiv 𝓘(ℝ, ℝ) I γ t 1, h⟩)
       else 0 := by rfl
+
 /-- Evaluation of `PaperLib.Manifold.subRiemannianSpeed` when the velocity belongs to
 `D (γ t)`. -/
 theorem subRiemannianSpeed_of_mem {g : Bundle.RiemannianMetric (fun x : M ↦ D x)} {t : ℝ}
@@ -307,12 +330,14 @@ theorem subRiemannianSpeed_of_mem {g : Bundle.RiemannianMetric (fun x : M ↦ D 
       Real.sqrt (g.inner (γ t) ⟨mfderiv 𝓘(ℝ, ℝ) I γ t 1, h⟩ ⟨mfderiv 𝓘(ℝ, ℝ) I γ t 1, h⟩) := by
   classical
   simp [subRiemannianSpeed, h]
+
 /-- Evaluation of `PaperLib.Manifold.subRiemannianSpeed` to `0` when the velocity lies outside
 `D (γ t)`. -/
 theorem subRiemannianSpeed_of_not_mem {g : Bundle.RiemannianMetric (fun x : M ↦ D x)} {t : ℝ}
     (h : mfderiv 𝓘(ℝ, ℝ) I γ t 1 ∉ D (γ t)) : subRiemannianSpeed I D g γ t = 0 := by
   classical
   simp [subRiemannianSpeed, h]
+
 /-- Nonnegativity of `PaperLib.Manifold.subRiemannianSpeed`. -/
 theorem subRiemannianSpeed_nonneg (I : ModelWithCorners ℝ E H)
     (D : ∀ x : M, Submodule ℝ (TangentSpace I x))
@@ -322,6 +347,7 @@ theorem subRiemannianSpeed_nonneg (I : ModelWithCorners ℝ E H)
   by_cases h : mfderiv 𝓘(ℝ, ℝ) I γ t 1 ∈ D (γ t)
   · rw [subRiemannianSpeed_of_mem h]; exact Real.sqrt_nonneg _
   · rw [subRiemannianSpeed_of_not_mem h]
+
 /-- At any parameter `t` where `γ` is not manifold-differentiable, `subRiemannianSpeed` is `0`. -/
 theorem subRiemannianSpeed_of_not_mdifferentiableAt
     {g : Bundle.RiemannianMetric (fun x : M ↦ D x)} {t : ℝ}
@@ -338,23 +364,27 @@ def subRiemannianLength (I : ModelWithCorners ℝ E H)
     (D : ∀ x : M, Submodule ℝ (TangentSpace I x))
     (g : Bundle.RiemannianMetric (fun x : M ↦ D x)) (γ : ℝ → M) (a b : ℝ) : ℝ :=
   ∫ t in a..b, subRiemannianSpeed I D g γ t
+
 /-- Definitional unfolding of `PaperLib.Manifold.subRiemannianLength`. -/
 lemma subRiemannianLength_def (I : ModelWithCorners ℝ E H)
     (D : ∀ x : M, Submodule ℝ (TangentSpace I x))
     (g : Bundle.RiemannianMetric (fun x : M ↦ D x)) (γ : ℝ → M) (a b : ℝ) :
     subRiemannianLength I D g γ a b = ∫ t in a..b, subRiemannianSpeed I D g γ t := by rfl
+
 /-- Nonnegativity of `PaperLib.Manifold.subRiemannianLength` when `a ≤ b`. -/
 theorem subRiemannianLength_nonneg (I : ModelWithCorners ℝ E H)
     (D : ∀ x : M, Submodule ℝ (TangentSpace I x))
     (g : Bundle.RiemannianMetric (fun x : M ↦ D x)) (γ : ℝ → M) (hab : a ≤ b) :
     0 ≤ subRiemannianLength I D g γ a b :=
   intervalIntegral.integral_nonneg hab fun t _ ↦ subRiemannianSpeed_nonneg I D g γ t
+
 /-- Sub-Riemannian length over a degenerate singleton interval `[a, a]` is `0`. -/
 @[simp]
 theorem subRiemannianLength_self (I : ModelWithCorners ℝ E H)
     (D : ∀ x : M, Submodule ℝ (TangentSpace I x))
     (g : Bundle.RiemannianMetric (fun x : M ↦ D x)) (γ : ℝ → M) (a : ℝ) :
     subRiemannianLength I D g γ a a = 0 := intervalIntegral.integral_same
+
 /-- Congruence of `PaperLib.Manifold.subRiemannianLength` for curves agreeing on `uIcc a b`. -/
 theorem subRiemannianLength_congr {g : Bundle.RiemannianMetric (fun x : M ↦ D x)}
     (hEq : EqOn γ γ' (uIcc a b)) :
@@ -390,6 +420,7 @@ def IsSubRiemannianMinimizerOn (I : ModelWithCorners ℝ E H)
       IntervalIntegrable (subRiemannianSpeed I D g σ) volume a b →
       σ a = γ a → σ b = γ b →
       subRiemannianLength I D g γ a b ≤ subRiemannianLength I D g σ a b
+
 /-- Characterization of `PaperLib.Manifold.IsSubRiemannianMinimizerOn`. -/
 @[grind =]
 theorem isSubRiemannianMinimizerOn_iff {g : Bundle.RiemannianMetric (fun x : M ↦ D x)} :
@@ -400,19 +431,23 @@ theorem isSubRiemannianMinimizerOn_iff {g : Bundle.RiemannianMetric (fun x : M �
           IntervalIntegrable (subRiemannianSpeed I D g σ) volume a b →
           σ a = γ a → σ b = γ b →
           subRiemannianLength I D g γ a b ≤ subRiemannianLength I D g σ a b := by rfl
+
 /-- A sub-Riemannian length minimizer on `[a, b]` has ordered endpoints `a ≤ b`. -/
 theorem IsSubRiemannianMinimizerOn.le {g : Bundle.RiemannianMetric (fun x : M ↦ D x)}
     (hγ : IsSubRiemannianMinimizerOn I D g γ a b) : a ≤ b := hγ.1
+
 /-- Every sub-Riemannian length minimizer on `[a, b]` is a.e. horizontal on `[a, b]`. -/
 theorem IsSubRiemannianMinimizerOn.isAEHorizontalCurveOn
     {g : Bundle.RiemannianMetric (fun x : M ↦ D x)}
     (hγ : IsSubRiemannianMinimizerOn I D g γ a b) : IsAEHorizontalCurveOn I D γ a b := hγ.2.1
+
 /-- The sub-Riemannian speed of a length minimizer on `[a, b]` is interval integrable on
 `a..b`. -/
 theorem IsSubRiemannianMinimizerOn.intervalIntegrable
     {g : Bundle.RiemannianMetric (fun x : M ↦ D x)}
     (hγ : IsSubRiemannianMinimizerOn I D g γ a b) :
     IntervalIntegrable (subRiemannianSpeed I D g γ) volume a b := hγ.2.2.1
+
 /-- Length comparison for a sub-Riemannian length minimizer against any integrable a.e. horizontal
 competitor with matching endpoints. -/
 theorem IsSubRiemannianMinimizerOn.length_le

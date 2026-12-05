@@ -403,6 +403,7 @@ def head : ∀ {b : Γ.V}, 𝔸.AlternatingPath a b → 𝔸.vertexGroup a
 
 private theorem head_single_raw (g : 𝔸.vertexGroup a) :
     (single g : 𝔸.AlternatingPath a a).head = g := rfl
+
 private theorem head_cons_raw {b c : Γ.V} (p : 𝔸.AlternatingPath a b) (e : b ⟶ c)
     (g : 𝔸.vertexGroup c) : (cons p e g).head = p.head := rfl
 
@@ -426,6 +427,7 @@ def mulHead : ∀ {b : Γ.V}, 𝔸.AlternatingPath a b → 𝔸.vertexGroup a �
 
 private theorem mulHead_single_raw (g h : 𝔸.vertexGroup a) :
     (single g : 𝔸.AlternatingPath a a).mulHead h = single (h * g) := rfl
+
 private theorem mulHead_cons_raw {b c : Γ.V} (p : 𝔸.AlternatingPath a b) (e : b ⟶ c)
     (g : 𝔸.vertexGroup c) (h : 𝔸.vertexGroup a) :
     (cons p e g).mulHead h = cons (p.mulHead h) e g := rfl
@@ -488,6 +490,7 @@ def append {b : Γ.V} (p : 𝔸.AlternatingPath a b) :
 
 private theorem append_single_right_raw {b : Γ.V} (p : 𝔸.AlternatingPath a b)
     (h : 𝔸.vertexGroup b) : p.append (single h) = p.setLast (p.last * h) := rfl
+
 private theorem append_cons_raw {b c d : Γ.V} (p : 𝔸.AlternatingPath a b)
     (q : 𝔸.AlternatingPath b c) (e : c ⟶ d) (g : 𝔸.vertexGroup d) :
     p.append (cons q e g) = cons (p.append q) e g := rfl
@@ -597,6 +600,7 @@ def pow (p : 𝔸.AlternatingPath a a) : ℕ → 𝔸.AlternatingPath a a
   | n + 1 => (p.pow n).append p
 
 private theorem pow_zero_raw (p : 𝔸.AlternatingPath a a) : p.pow 0 = single 1 := rfl
+
 private theorem pow_succ_raw (p : 𝔸.AlternatingPath a a) (n : ℕ) :
     p.pow (n + 1) = (p.pow n).append p := rfl
 

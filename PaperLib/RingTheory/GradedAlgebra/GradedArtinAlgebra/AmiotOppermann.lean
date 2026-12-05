@@ -134,13 +134,17 @@ theorem gradingAut_def (s : kˣ) (a : Λ) :
 
 theorem gradingAut_apply_of_mem {i : ℤ} {a : Λ} (ha : a ∈ 𝒜 i) (s : kˣ) :
     gradingAut 𝒜 s a = (s ^ i : kˣ) • a := gradingScale_apply 𝒜 ha s
+
 @[simp, grind =] theorem gradingAut_one : gradingAut 𝒜 (1 : kˣ) = AlgEquiv.refl :=
   AlgEquiv.ext fun a ↦ LinearMap.congr_fun (gradingScale_one 𝒜) a
+
 @[simp, grind =] theorem gradingAut_mul (s t : kˣ) :
     gradingAut 𝒜 (s * t) = (gradingAut 𝒜 t).trans (gradingAut 𝒜 s) :=
   AlgEquiv.ext fun a ↦ (LinearMap.congr_fun (gradingScale_comp 𝒜 s t) a).symm
+
 @[simp, grind =] theorem gradingAut_symm (s : kˣ) : (gradingAut 𝒜 s).symm = gradingAut 𝒜 s⁻¹ :=
   AlgEquiv.ext fun _ ↦ (rfl)
+
 @[simp] theorem gradingAut_mem_iff {i : ℤ} {a : Λ} (s : kˣ) :
     gradingAut 𝒜 s a ∈ 𝒜 i ↔ a ∈ 𝒜 i :=
   have hfwd (u : kˣ) {x : Λ} (hx : x ∈ 𝒜 i) : gradingAut 𝒜 u x ∈ 𝒜 i :=
@@ -155,8 +159,10 @@ along `gradingAut 𝒜 s`. -/
 /-- Unfolded definition of `twistFunctor` as `ModuleCat.restrictScalars`. -/
 theorem twistFunctor_def (s : kˣ) :
     twistFunctor 𝒜 s = ModuleCat.restrictScalars (gradingAut 𝒜 s : Λ →+* Λ) := rfl
+
 @[simp] theorem twistFunctor_map_apply {M N : ModuleCat.{u} Λ} (s : kˣ) (f : M ⟶ N)
     (x : (twistFunctor 𝒜 s).obj M) : (twistFunctor 𝒜 s).map f x = f (show M from x) := rfl
+
 theorem twistFunctor_smul_def (s : kˣ) {M : ModuleCat.{u} Λ} (a : Λ)
     (m : (twistFunctor 𝒜 s).obj M) : a • m = gradingAut 𝒜 s a • (show M from m) := rfl
 
@@ -185,6 +191,7 @@ instance instLinearTwistFunctor (s : kˣ) : (twistFunctor 𝒜 s).Linear k where
 
 @[simp] theorem twistFunctorCompObjIso_hom_apply (s t : kˣ) (M : ModuleCat.{u} Λ) (x : M) :
     (twistFunctorCompObjIso 𝒜 s t M).hom x = x := rfl
+
 @[simp] theorem twistFunctorCompObjIso_inv_apply (s t : kˣ) (M : ModuleCat.{u} Λ) (x : M) :
     (twistFunctorCompObjIso 𝒜 s t M).inv x = x := rfl
 
@@ -203,15 +210,18 @@ and quasi-inverse `twistFunctor 𝒜 s⁻¹`. -/
 
 @[simp] theorem twistEquivalence_functor (s : kˣ) :
     (twistEquivalence 𝒜 s).functor = twistFunctor 𝒜 s := rfl
+
 @[simp] theorem twistEquivalence_inverse (s : kˣ) :
     (twistEquivalence 𝒜 s).inverse = twistFunctor 𝒜 s⁻¹ := rfl
 
 /-- `twistFunctor 𝒜 s` is an equivalence of categories (hence exact). -/
 noncomputable instance instIsEquivalenceTwistFunctor (s : kˣ) :
     (twistFunctor 𝒜 s).IsEquivalence := (twistEquivalence 𝒜 s).isEquivalence_functor
+
 /-- Exactness (preservation of finite limits) of `twistFunctor 𝒜 s`. -/
 noncomputable instance instPreservesFiniteLimitsTwistFunctor (s : kˣ) :
     PreservesFiniteLimits (twistFunctor 𝒜 s) := inferInstance
+
 /-- Exactness (preservation of finite colimits) of `twistFunctor 𝒜 s`. -/
 noncomputable instance instPreservesFiniteColimitsTwistFunctor (s : kˣ) :
     PreservesFiniteColimits (twistFunctor 𝒜 s) := inferInstance
@@ -236,6 +246,7 @@ instance instFiniteTwistFunctorObj (s : kˣ) (M : ModuleCat.{u} Λ) [Module.Fini
 
 @[simp] theorem twistFGFunctor_obj_obj (s : kˣ) (M : FGModuleCat.{u} Λ) :
     ((twistFGFunctor 𝒜 s).obj M).obj = (twistFunctor 𝒜 s).obj M.obj := rfl
+
 /-- Additivity of `twistFGFunctor 𝒜 s`. -/
 noncomputable instance instAdditiveTwistFGFunctor (s : kˣ) : (twistFGFunctor 𝒜 s).Additive := by
   unfold twistFGFunctor; infer_instance
@@ -255,8 +266,10 @@ noncomputable instance instAdditiveTwistFGFunctor (s : kˣ) : (twistFGFunctor �
 
 @[simp] theorem twistFGEquivalence_functor (s : kˣ) :
     (twistFGEquivalence 𝒜 s).functor = twistFGFunctor 𝒜 s := rfl
+
 @[simp] theorem twistFGEquivalence_inverse (s : kˣ) :
     (twistFGEquivalence 𝒜 s).inverse = twistFGFunctor 𝒜 s⁻¹ := rfl
+
 /-- `twistFGFunctor 𝒜 s` is an equivalence of categories. -/
 noncomputable instance instIsEquivalenceTwistFGFunctor (s : kˣ) :
     (twistFGFunctor 𝒜 s).IsEquivalence := (twistFGEquivalence 𝒜 s).isEquivalence_functor
@@ -270,6 +283,7 @@ theorem projective_twistFunctor_obj_iff (s : kˣ) (M : ModuleCat.{u} Λ) :
       ModuleCat.projective_of_categoryTheory_projective M,
     fun _ ↦ have := h.mpr (ModuleCat.projective_of_module_projective M);
       ModuleCat.projective_of_categoryTheory_projective _⟩
+
 /-- `twistFunctor 𝒜 s` preserves `Projective`. -/
 instance instProjectiveTwistFunctorObj (s : kˣ) (M : ModuleCat.{u} Λ) [Projective M] :
     Projective ((twistFunctor 𝒜 s).obj M) := (projective_twistFunctor_obj_iff 𝒜 s M).mpr ‹_›
@@ -282,6 +296,7 @@ instance instProjectiveTwistFunctorObj (s : kˣ) (M : ModuleCat.{u} Λ) [Project
         ((twistEquivalence 𝒜 s).unitIso.app M).symm,
     fun h ↦ Functor.indecomposable_obj_of_map_bijective (twistFunctor 𝒜 s) h
       ((twistEquivalence 𝒜 s).fullyFaithfulFunctor.map_bijective _ _)⟩
+
 @[simp] theorem isIndecomposableModule_twistFunctor_obj_iff (s : kˣ) (M : ModuleCat.{u} Λ) :
     TauCeti.IsIndecomposableModule Λ ((twistFunctor 𝒜 s).obj M) ↔
       TauCeti.IsIndecomposableModule Λ M := by

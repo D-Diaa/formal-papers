@@ -70,8 +70,11 @@ theorem torusGenA_def (i j : Fin 2) :
       | 0, 0 => (1 : ℤ) | 0, 1 => -1 | 1, 0 => -1 | 1, 1 => 2 := by rfl
 
 @[simp, grind =] theorem torusGenA_zero_zero : torusGenA 0 0 = 1 := by rfl
+
 @[simp, grind =] theorem torusGenA_zero_one : torusGenA 0 1 = -1 := by rfl
+
 @[simp, grind =] theorem torusGenA_one_zero : torusGenA 1 0 = -1 := by rfl
+
 @[simp, grind =] theorem torusGenA_one_one : torusGenA 1 1 = 2 := by rfl
 
 /-- The second standard generator $B = \begin{psmallmatrix} 1 & 1 \\ 1 & 2 \end{psmallmatrix} \in
@@ -86,8 +89,11 @@ theorem torusGenB_def (i j : Fin 2) :
       | 0, 0 => (1 : ℤ) | 0, 1 => 1 | 1, 0 => 1 | 1, 1 => 2 := by rfl
 
 @[simp, grind =] theorem torusGenB_zero_zero : torusGenB 0 0 = 1 := by rfl
+
 @[simp, grind =] theorem torusGenB_zero_one : torusGenB 0 1 = 1 := by rfl
+
 @[simp, grind =] theorem torusGenB_one_zero : torusGenB 1 0 = 1 := by rfl
+
 @[simp, grind =] theorem torusGenB_one_one : torusGenB 1 1 = 2 := by rfl
 
 @[simp] theorem trace_torusGenA : (torusGenA : Matrix (Fin 2) (Fin 2) ℤ).trace = 3 := by
@@ -634,6 +640,7 @@ theorem isCusp_def (ξ : OnePoint ℝ) :
     isCusp ξ ↔ ξ = (∞ : OnePoint ℝ) ∨ ∃ r : ℚ, ξ = (r : ℝ) := Iff.rfl
 
 @[simp] theorem isCusp_infty : isCusp (∞ : OnePoint ℝ) := Or.inl rfl
+
 @[simp] theorem isCusp_ratCast (r : ℚ) : isCusp ((r : ℝ) : OnePoint ℝ) := Or.inr ⟨r, rfl⟩
 
 /-- Negative witness: `√2` is not a rational cusp. -/

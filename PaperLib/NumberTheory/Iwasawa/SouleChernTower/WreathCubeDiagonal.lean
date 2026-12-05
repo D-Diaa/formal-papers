@@ -102,9 +102,12 @@ def neUniv (a : ℕ) : NEFinset a :=
 def zSign (n : ℕ) : ℤ := (-1 : ℤ) ^ n
 
 @[simp] theorem zSign_zero : zSign 0 = 1 := by simp [zSign]
+
 @[simp] theorem zSign_add (m n : ℕ) : zSign (m + n) = zSign m * zSign n := pow_add (-1 : ℤ) m n
+
 @[simp] theorem zSign_mul_self (n : ℕ) : zSign n * zSign n = 1 := by
   rw [← zSign_add, ← two_mul, zSign, pow_mul]; norm_num
+
 @[simp] theorem zSign_succ (n : ℕ) : zSign (n + 1) = -zSign n := by
   rw [zSign, pow_succ, mul_neg_one]; rfl
 

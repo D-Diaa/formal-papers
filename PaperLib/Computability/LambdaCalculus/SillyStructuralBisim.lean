@@ -37,38 +37,51 @@ variable {V : Type u} [DecidableEq V] [Infinite V]
 
 private theorem wm_root {r r' : Term V} (h : RootMult r r') : StepWeakMult r r' :=
   stepWeakMult_iff.mpr (WeakClosure.of_root h)
+
 private theorem wm_appL {t t' : Term V} (u : Term V) (h : StepWeakMult t t') :
     StepWeakMult (.app t u) (.app t' u) := stepWeakMult_iff.mpr ((stepWeakMult_iff.mp h).appL u)
+
 private theorem wm_appR (t : Term V) {u u' : Term V} (h : StepWeakMult u u') :
     StepWeakMult (.app t u) (.app t u') := stepWeakMult_iff.mpr ((stepWeakMult_iff.mp h).appR t)
+
 private theorem wm_esubL {t t' : Term V} (x : V) (u : Term V) (h : StepWeakMult t t') :
     StepWeakMult (.esub t x u) (.esub t' x u) :=
   stepWeakMult_iff.mpr ((stepWeakMult_iff.mp h).esubL x u)
+
 private theorem wm_esubR (t : Term V) (x : V) {u u' : Term V} (h : StepWeakMult u u') :
     StepWeakMult (.esub t x u) (.esub t x u') :=
   stepWeakMult_iff.mpr ((stepWeakMult_iff.mp h).esubR t x)
+
 private theorem we_root {r r' : Term V} (h : RootExp (fun _ => True) r r') : StepWeakExp r r' :=
   stepWeakExp_iff.mpr (WeakClosure.of_root h)
+
 private theorem we_appL {t t' : Term V} (u : Term V) (h : StepWeakExp t t') :
     StepWeakExp (.app t u) (.app t' u) := stepWeakExp_iff.mpr ((stepWeakExp_iff.mp h).appL u)
+
 private theorem we_appR (t : Term V) {u u' : Term V} (h : StepWeakExp u u') :
     StepWeakExp (.app t u) (.app t u') := stepWeakExp_iff.mpr ((stepWeakExp_iff.mp h).appR t)
+
 private theorem we_esubL {t t' : Term V} (x : V) (u : Term V) (h : StepWeakExp t t') :
     StepWeakExp (.esub t x u) (.esub t' x u) :=
   stepWeakExp_iff.mpr ((stepWeakExp_iff.mp h).esubL x u)
+
 private theorem we_esubR (t : Term V) (x : V) {u u' : Term V} (h : StepWeakExp u u') :
     StepWeakExp (.esub t x u) (.esub t x u') :=
   stepWeakExp_iff.mpr ((stepWeakExp_iff.mp h).esubR t x)
+
 private theorem sa_root {t u s : Term V} {x : V} (hxs : x ∉ s.fv) :
     StepStredApp (.app (.esub t x u) s) (.esub (.app t s) x u) :=
   StepStredApp.of_root (rootStredApp_iff.mpr ⟨t, u, s, x, hxs, rfl, rfl⟩)
+
 private theorem sn_root {a t u : Term V} {x y : V} (ha : IsAnswer a) (hya : y ∉ a.fv) :
     StepStredAns (.esub a x (.esub t y u)) (.esub (.esub a x t) y u) :=
   StepStredAns.of_root (rootStredAns_iff.mpr ⟨a, t, u, x, y, ha, hya, rfl, rfl⟩)
+
 private theorem esub_eq_esub_replace_rhs {t₁ t₂ u₁ u₂ : Term V} {x₁ x₂ : V}
     (h : Term.esub t₁ x₁ u₁ = Term.esub t₂ x₂ u₂) (w : Term V) :
     Term.esub t₁ x₁ w = Term.esub t₂ x₂ w :=
   Term.esub_eq_esub_iff.mpr ⟨rfl, (Term.esub_eq_esub_iff.mp h).2⟩
+
 private theorem esub_eq_swap_fresh {t₁ t₂ u₁ u₂ : Term V} {x₁ x₂ z : V}
     (h : Term.esub t₁ x₁ u₁ = Term.esub t₂ x₂ u₂) (hz₁ : z ∉ t₁.fv) (hz₂ : z ∉ t₂.fv) :
     t₁.swapVar x₁ z = t₂.swapVar x₂ z := by
@@ -77,6 +90,7 @@ private theorem esub_eq_swap_fresh {t₁ t₂ u₁ u₂ : Term V} {x₁ x₂ z :
   rcases (Term.esub_eq_esub_iff.mp h1).2 with ⟨_, heq⟩ | ⟨hne, _, _⟩
   · exact heq
   · exact False.elim (hne rfl)
+
 private theorem esub_eq_swap_plug_var {t u₁ u₂ : Term V} {W : WeakCtx V} {x y z : V}
     (h : Term.esub t x u₁ = Term.esub (W.plug (.var y)) y u₂)
     (hzt : z ∉ t.fv) (hzWy : z ∉ (W.plug (.var y)).fv) :
@@ -133,6 +147,7 @@ private theorem stepWeakMult_app_iff {t u t' : Term V} :
     StepWeakMult (.app t u) t' ↔ RootMult (.app t u) t' ∨
       (∃ t₁, StepWeakMult t t₁ ∧ t' = .app t₁ u) ∨ (∃ u₁, StepWeakMult u u₁ ∧ t' = .app t u₁) := by
   simpa only [stepWeakMult_iff] using (WeakClosure.app_iff (R := RootMult))
+
 private theorem stepWeakMult_esub_iff {t u t' : Term V} {x : V} :
     StepWeakMult (.esub t x u) t' ↔
       (∃ t₁, StepWeakMult t t₁ ∧ t' = .esub t₁ x u) ∨
@@ -142,6 +157,7 @@ private theorem stepWeakMult_esub_iff {t u t' : Term V} {x : V} :
   refine ⟨fun h => h.elim (fun hr => ?_) id, Or.inr⟩
   rcases rootMult_iff.mp hr with ⟨_, _, _, _, _, he, _⟩
   exact absurd he (Term.esub_ne_app _ _ _ _ _)
+
 private theorem stepWeakExp_app_iff {t u t' : Term V} :
     StepWeakExp (.app t u) t' ↔
       (∃ t₁, StepWeakExp t t₁ ∧ t' = .app t₁ u) ∨ (∃ u₁, StepWeakExp u u₁ ∧ t' = .app t u₁) := by
@@ -149,6 +165,7 @@ private theorem stepWeakExp_app_iff {t u t' : Term V} :
   refine ⟨fun h => h.elim (fun hr => ?_) id, Or.inr⟩
   rcases rootExp_iff.mp hr with ⟨_, _, _, _, _, _, he, _⟩
   exact absurd he (Term.app_ne_esub _ _ _ _ _)
+
 private theorem stepWeakExp_esub_iff {t u t' : Term V} {x : V} :
     StepWeakExp (.esub t x u) t' ↔ RootExp (fun _ => True) (.esub t x u) t' ∨
       (∃ t₁, StepWeakExp t t₁ ∧ t' = .esub t₁ x u) ∨
@@ -156,6 +173,7 @@ private theorem stepWeakExp_esub_iff {t u t' : Term V} {x : V} :
   rw [stepWeakExp_iff,
     WeakClosure.esub_iff (fun π _ _ h => h.perm π fun _ _ => trivial) (fun _ _ h => h.fv_subset)]
   simp only [stepWeakExp_iff]
+
 private theorem stepStredApp_flip_iff {a b : Term V} :
     StepStredApp a b ↔ WeakClosure (fun r' r => RootStredApp r r') b a := by
   rw [stepStredApp_iff, weakClosure_iff, weakClosure_iff]
@@ -243,10 +261,12 @@ private theorem isAnswer_not_stepWeakMult {a a' : Term V} (ha : IsAnswer a) :
     ¬ StepWeakMult a a' := fun h =>
   ((isNormalForm_stepWeakNonGC_iff_isAnswer ha.ofv_eq_empty).mpr ha) a'
     (stepWeakNonGC_iff.mpr (Or.inl h))
+
 private theorem isAnswer_not_stepWeakExp {a a' : Term V} (ha : IsAnswer a) :
     ¬ StepWeakExp a a' := fun h =>
   ((isNormalForm_stepWeakNonGC_iff_isAnswer ha.ofv_eq_empty).mpr ha) a'
     (stepWeakNonGC_iff.mpr (Or.inr h))
+
 private theorem isAnswer_not_weakCtx_var {a : Term V} (ha : IsAnswer a) (W : WeakCtx V)
     {x : V} (hxW : x ∉ W.capturedVars) : a ≠ W.plug (.var x) := by
   intro heq
@@ -288,10 +308,12 @@ private theorem rtg_mono {R₁ R₂ : Term V → Term V → Prop}
     (h : ∀ a b, R₁ a b → R₂ a b) {a b : Term V} (hab : Relation.ReflTransGen R₁ a b) :
     Relation.ReflTransGen R₂ a b := by
   induction hab with | refl => exact .refl | tail _ hbc ih => exact ih.tail (h _ _ hbc)
+
 omit [Infinite V] in
 private theorem reflTransGen_flip {S : Term V → Term V → Prop} {a b : Term V}
     (h : Relation.ReflTransGen (fun y x => S x y) b a) : Relation.ReflTransGen S a b := by
   induction h with | refl => exact .refl | tail _ hbc ih => exact .head hbc ih
+
 omit [Infinite V] in
 private theorem reflTransGen_bisim_left {S R : Term V → Term V → Prop}
     (hstep : ∀ a b a', S a b → R a a' → ∃ b', R b b' ∧ Relation.ReflTransGen S a' b')
@@ -302,6 +324,7 @@ private theorem reflTransGen_bisim_left {S R : Term V → Term V → Prop}
   | tail _ hbc ih =>
     rcases ih hr with ⟨m', hm', hs₁⟩; rcases hstep _ _ _ hbc hm' with ⟨t₂', ht₂', hs₂⟩
     exact ⟨t₂', ht₂', hs₁.trans hs₂⟩
+
 omit [Infinite V] in
 private theorem reflTransGen_bisim_right {S R : Term V → Term V → Prop}
     (hstep : ∀ a b b', S a b → R b b' → ∃ a', R a a' ∧ Relation.ReflTransGen S a' b')
@@ -312,11 +335,13 @@ private theorem reflTransGen_bisim_right {S R : Term V → Term V → Prop}
   | tail _ hbc ih =>
     rcases hstep _ _ _ hbc hr with ⟨m', hm', hs₂⟩; rcases ih hm' with ⟨t₁', ht₁', hs₁⟩
     exact ⟨t₁', ht₁', hs₁.trans hs₂⟩
+
 omit [Infinite V] in
 private theorem weakClosure_plug_rtg {R : Term V → Term V → Prop} (W : WeakCtx V)
     {a b : Term V} (h : Relation.ReflTransGen (WeakClosure R) a b) :
     Relation.ReflTransGen (WeakClosure R) (W.plug a) (W.plug b) := by
   induction h with | refl => exact .refl | tail _ hbc ih => exact ih.tail (hbc.plug W)
+
 private theorem weakClosure_fv_eq {R : Term V → Term V → Prop}
     (hfv : ∀ r r', R r r' → r'.fv = r.fv) {a b : Term V} (h : WeakClosure R a b) : b.fv = a.fv := by
   rcases weakClosure_iff.mp h with ⟨W, r, r', hr, rfl, rfl⟩
@@ -1220,6 +1245,7 @@ private theorem isStrongBisim_stred {R : Term V → Term V → Prop}
     rcases l2 _ _ _ hn hm' with ⟨b', hb', hn'⟩; exact ⟨b', hb', stred_iff.mpr ⟨m', ha', hn'⟩⟩
   · rcases stred_iff.mp hs with ⟨m, ha, hn⟩; rcases r2 _ _ _ hn hr with ⟨m', hm', hn'⟩
     rcases r1 _ _ _ ha hm' with ⟨a', ha', ha''⟩; exact ⟨a', ha', stred_iff.mpr ⟨m', ha'', hn'⟩⟩
+
 private theorem isStrongBisim_stredStar {R : Term V → Term V → Prop}
     (h : Relation.IsStrongBisimulation (Stred (V := V)) R) :
     Relation.IsStrongBisimulation (StredStar (V := V)) R := by
@@ -1231,6 +1257,7 @@ private theorem isStrongBisim_stredStar {R : Term V → Term V → Prop}
   · simpa only [stredStar_iff] using reflTransGen_bisim_right
       (fun a b b' s r => let ⟨a', ha', s'⟩ := hr a b b' s r; ⟨a', ha', .single s'⟩)
       (stredStar_iff.mp hs) hR
+
 private theorem isStrongBisim_nonGC {S : Term V → Term V → Prop}
     (hm : Relation.IsStrongBisimulation S StepWeakMult)
     (he : Relation.IsStrongBisimulation S StepWeakExp) :
@@ -1244,91 +1271,111 @@ private theorem isStrongBisim_nonGC {S : Term V → Term V → Prop}
   · rcases stepWeakNonGC_iff.mp h with h' | h'
     · rcases mr _ _ _ hs h' with ⟨a', ha', s'⟩; exact ⟨a', stepWeakNonGC_iff.mpr (.inl ha'), s'⟩
     · rcases er _ _ _ hs h' with ⟨a', ha', s'⟩; exact ⟨a', stepWeakNonGC_iff.mpr (.inr ha'), s'⟩
+
 /-- `Stred` is a strong bisimulation for `StepWeakMult`. -/
 theorem isStrongBisimulation_stred_stepWeakMult :
     Relation.IsStrongBisimulation (Stred (V := V)) StepWeakMult :=
   isStrongBisim_stred isStrongBisimulation_stredApp_stepWeakMult
     isStrongBisimulation_stredAns_stepWeakMult
+
 /-- `Stred` is a strong bisimulation for `StepWeakExp`. -/
 theorem isStrongBisimulation_stred_stepWeakExp :
     Relation.IsStrongBisimulation (Stred (V := V)) StepWeakExp :=
   isStrongBisim_stred isStrongBisimulation_stredApp_stepWeakExp
     isStrongBisimulation_stredAns_stepWeakExp
+
 /-- `Stred` is a strong bisimulation for `StepWeakNonGC`. -/
 theorem isStrongBisimulation_stred_stepWeakNonGC :
     Relation.IsStrongBisimulation (Stred (V := V)) StepWeakNonGC :=
   isStrongBisim_nonGC isStrongBisimulation_stred_stepWeakMult isStrongBisimulation_stred_stepWeakExp
+
 /-- Left-to-right strong bisimulation of `Stred` with respect to `StepWeakMult`. -/
 theorem Stred.bisim_stepWeakMult_left {t₁ t₂ t₁' : Term V}
     (hs : Stred t₁ t₂) (hm : StepWeakMult t₁ t₁') : ∃ t₂', StepWeakMult t₂ t₂' ∧ Stred t₁' t₂' :=
   (Relation.isStrongBisimulation_iff.mp isStrongBisimulation_stred_stepWeakMult).1 _ _ _ hs hm
+
 /-- Right-to-left strong bisimulation of `Stred` with respect to `StepWeakMult`. -/
 theorem Stred.bisim_stepWeakMult_right {t₁ t₂ t₂' : Term V}
     (hs : Stred t₁ t₂) (hm : StepWeakMult t₂ t₂') : ∃ t₁', StepWeakMult t₁ t₁' ∧ Stred t₁' t₂' :=
   (Relation.isStrongBisimulation_iff.mp isStrongBisimulation_stred_stepWeakMult).2 _ _ _ hs hm
+
 /-- Left-to-right strong bisimulation of `Stred` with respect to `StepWeakExp`. -/
 theorem Stred.bisim_stepWeakExp_left {t₁ t₂ t₁' : Term V}
     (hs : Stred t₁ t₂) (he : StepWeakExp t₁ t₁') : ∃ t₂', StepWeakExp t₂ t₂' ∧ Stred t₁' t₂' :=
   (Relation.isStrongBisimulation_iff.mp isStrongBisimulation_stred_stepWeakExp).1 _ _ _ hs he
+
 /-- Right-to-left strong bisimulation of `Stred` with respect to `StepWeakExp`. -/
 theorem Stred.bisim_stepWeakExp_right {t₁ t₂ t₂' : Term V}
     (hs : Stred t₁ t₂) (he : StepWeakExp t₂ t₂') : ∃ t₁', StepWeakExp t₁ t₁' ∧ Stred t₁' t₂' :=
   (Relation.isStrongBisimulation_iff.mp isStrongBisimulation_stred_stepWeakExp).2 _ _ _ hs he
+
 /-- Left-to-right strong bisimulation of `Stred` with respect to `StepWeakNonGC`. -/
 theorem Stred.bisim_stepWeakNonGC_left {t₁ t₂ t₁' : Term V}
     (hs : Stred t₁ t₂) (h : StepWeakNonGC t₁ t₁') : ∃ t₂', StepWeakNonGC t₂ t₂' ∧ Stred t₁' t₂' :=
   (Relation.isStrongBisimulation_iff.mp isStrongBisimulation_stred_stepWeakNonGC).1 _ _ _ hs h
+
 /-- Right-to-left strong bisimulation of `Stred` with respect to `StepWeakNonGC`. -/
 theorem Stred.bisim_stepWeakNonGC_right {t₁ t₂ t₂' : Term V}
     (hs : Stred t₁ t₂) (h : StepWeakNonGC t₂ t₂') : ∃ t₁', StepWeakNonGC t₁ t₁' ∧ Stred t₁' t₂' :=
   (Relation.isStrongBisimulation_iff.mp isStrongBisimulation_stred_stepWeakNonGC).2 _ _ _ hs h
+
 /-- `StredStar` is a strong bisimulation for `StepWeakMult`. -/
 theorem isStrongBisimulation_stredStar_stepWeakMult :
     Relation.IsStrongBisimulation (StredStar (V := V)) StepWeakMult :=
   isStrongBisim_stredStar isStrongBisimulation_stred_stepWeakMult
+
 /-- `StredStar` is a strong bisimulation for `StepWeakExp`. -/
 theorem isStrongBisimulation_stredStar_stepWeakExp :
     Relation.IsStrongBisimulation (StredStar (V := V)) StepWeakExp :=
   isStrongBisim_stredStar isStrongBisimulation_stred_stepWeakExp
+
 /-- `StredStar` is a strong bisimulation for `StepWeakNonGC`. -/
 theorem isStrongBisimulation_stredStar_stepWeakNonGC :
     Relation.IsStrongBisimulation (StredStar (V := V)) StepWeakNonGC :=
   isStrongBisim_stredStar isStrongBisimulation_stred_stepWeakNonGC
+
 /-- Left-to-right strong bisimulation of `StredStar` with respect to `StepWeakMult`. -/
 theorem StredStar.bisim_stepWeakMult_left {t₁ t₂ t₁' : Term V}
     (hs : StredStar t₁ t₂) (hm : StepWeakMult t₁ t₁') :
     ∃ t₂', StepWeakMult t₂ t₂' ∧ StredStar t₁' t₂' :=
   (Relation.isStrongBisimulation_iff.mp isStrongBisimulation_stredStar_stepWeakMult).1 _ _ _ hs hm
+
 /-- Right-to-left strong bisimulation of `StredStar` with respect to `StepWeakMult`. -/
 theorem StredStar.bisim_stepWeakMult_right {t₁ t₂ t₂' : Term V}
     (hs : StredStar t₁ t₂) (hm : StepWeakMult t₂ t₂') :
     ∃ t₁', StepWeakMult t₁ t₁' ∧ StredStar t₁' t₂' :=
   (Relation.isStrongBisimulation_iff.mp isStrongBisimulation_stredStar_stepWeakMult).2 _ _ _ hs hm
+
 /-- Left-to-right strong bisimulation of `StredStar` with respect to `StepWeakExp`. -/
 theorem StredStar.bisim_stepWeakExp_left {t₁ t₂ t₁' : Term V}
     (hs : StredStar t₁ t₂) (he : StepWeakExp t₁ t₁') :
     ∃ t₂', StepWeakExp t₂ t₂' ∧ StredStar t₁' t₂' :=
   (Relation.isStrongBisimulation_iff.mp isStrongBisimulation_stredStar_stepWeakExp).1 _ _ _ hs he
+
 /-- Right-to-left strong bisimulation of `StredStar` with respect to `StepWeakExp`. -/
 theorem StredStar.bisim_stepWeakExp_right {t₁ t₂ t₂' : Term V}
     (hs : StredStar t₁ t₂) (he : StepWeakExp t₂ t₂') :
     ∃ t₁', StepWeakExp t₁ t₁' ∧ StredStar t₁' t₂' :=
   (Relation.isStrongBisimulation_iff.mp isStrongBisimulation_stredStar_stepWeakExp).2 _ _ _ hs he
+
 /-- Left-to-right strong bisimulation of `StredStar` with respect to `StepWeakNonGC`. -/
 theorem StredStar.bisim_stepWeakNonGC_left {t₁ t₂ t₁' : Term V}
     (hs : StredStar t₁ t₂) (h : StepWeakNonGC t₁ t₁') :
     ∃ t₂', StepWeakNonGC t₂ t₂' ∧ StredStar t₁' t₂' :=
   (Relation.isStrongBisimulation_iff.mp isStrongBisimulation_stredStar_stepWeakNonGC).1 _ _ _ hs h
+
 /-- Right-to-left strong bisimulation of `StredStar` with respect to `StepWeakNonGC`. -/
 theorem StredStar.bisim_stepWeakNonGC_right {t₁ t₂ t₂' : Term V}
     (hs : StredStar t₁ t₂) (h : StepWeakNonGC t₂ t₂') :
     ∃ t₁', StepWeakNonGC t₁ t₁' ∧ StredStar t₁' t₂' :=
   (Relation.isStrongBisimulation_iff.mp isStrongBisimulation_stredStar_stepWeakNonGC).2 _ _ _ hs h
+
 /-- Length-preserving postponement of `StredStar` across `Relation.RelPow StepWeakNonGC n`. -/
 theorem StredStar.postpone_relPow_stepWeakNonGC {n : ℕ} {t₁ t₂ t₂' : Term V}
     (hs : StredStar t₁ t₂) (h : Relation.RelPow StepWeakNonGC n t₂ t₂') :
     ∃ t₁', Relation.RelPow StepWeakNonGC n t₁ t₁' ∧ StredStar t₁' t₂' :=
   isStrongBisimulation_stredStar_stepWeakNonGC.relPow_right hs h
+
 /-- Postponement of `StredStar` across `Relation.ReflTransGen StepWeakNonGC`. -/
 theorem StredStar.postpone_reflTransGen_stepWeakNonGC {t₁ t₂ t₂' : Term V}
     (hs : StredStar t₁ t₂) (h : Relation.ReflTransGen StepWeakNonGC t₂ t₂') :
@@ -1336,6 +1383,7 @@ theorem StredStar.postpone_reflTransGen_stepWeakNonGC {t₁ t₂ t₂' : Term V}
   rcases Relation.reflTransGen_iff_exists_relPow.mp h with ⟨n, hn⟩
   rcases hs.postpone_relPow_stepWeakNonGC hn with ⟨t₁', hpow, hs'⟩
   exact ⟨t₁', hpow.reflTransGen, hs'⟩
+
 /-- `StredStar` preserves and reflects answers (`IsAnswer`). -/
 theorem StredStar.isAnswer_iff {t₁ t₂ : Term V} (hs : StredStar t₁ t₂) :
     IsAnswer t₁ ↔ IsAnswer t₂ := by

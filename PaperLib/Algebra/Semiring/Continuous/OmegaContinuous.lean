@@ -77,39 +77,55 @@ variable {M K : Type*}
 /-- Algebraic difference preorder `natLe a b`, defined by `∃ c, a + c = b` (separate from `LE`
 to avoid `PartialOrder` diamonds on `MinTropical R`). -/
 @[expose] def natLe [Add M] (a b : M) : Prop := ∃ c : M, a + c = b
+
 theorem natLe_def [Add M] (a b : M) : natLe a b = ∃ c : M, a + c = b := rfl
+
 theorem natLe_iff_exists [Add M] {a b : M} : natLe a b ↔ ∃ c : M, a + c = b := Iff.rfl
+
 @[refl] theorem natLe_refl [AddZeroClass M] (a : M) : natLe a a := ⟨0, add_zero a⟩
+
 theorem natLe_trans [AddSemigroup M] {a b c : M} (hab : natLe a b) (hbc : natLe b c) :
     natLe a c := by
   obtain ⟨x, rfl⟩ := hab; obtain ⟨y, rfl⟩ := hbc; exact ⟨x + y, (add_assoc a x y).symm⟩
+
 @[simp] theorem zero_natLe [AddZeroClass M] (a : M) : natLe 0 a := ⟨a, zero_add a⟩
+
 theorem natLe_add_left [AddCommSemigroup M] (a b : M) : natLe a (b + a) := ⟨b, add_comm a b⟩
+
 theorem natLe_add_right [Add M] (a b : M) : natLe a (a + b) := ⟨b, rfl⟩
+
 theorem natLe.add [AddCommSemigroup M] {a₁ a₂ b₁ b₂ : M} (h₁ : natLe a₁ b₁) (h₂ : natLe a₂ b₂) :
     natLe (a₁ + a₂) (b₁ + b₂) := by
   obtain ⟨c₁, rfl⟩ := h₁; obtain ⟨c₂, rfl⟩ := h₂
   exact ⟨c₁ + c₂, (add_add_add_comm a₁ c₁ a₂ c₂).symm⟩
+
 theorem natLe.add_left [AddSemigroup M] (c : M) {a b : M} (h : natLe a b) : natLe (c + a) (c + b) :=
   by obtain ⟨d, rfl⟩ := h; exact ⟨d, add_assoc c a d⟩
+
 theorem natLe.add_right [AddCommSemigroup M] {a b : M} (h : natLe a b) (c : M) :
     natLe (a + c) (b + c) := by obtain ⟨d, rfl⟩ := h; exact ⟨d, (add_right_comm a d c).symm⟩
+
 theorem natLe.mul [NonUnitalNonAssocSemiring K] {a₁ a₂ b₁ b₂ : K} (h₁ : natLe a₁ b₁)
     (h₂ : natLe a₂ b₂) : natLe (a₁ * a₂) (b₁ * b₂) := by
   obtain ⟨c₁, rfl⟩ := h₁; obtain ⟨c₂, rfl⟩ := h₂
   exact ⟨a₁ * c₂ + c₁ * (a₂ + c₂), by rw [← add_assoc, ← mul_add, ← add_mul]⟩
+
 theorem natLe.mul_left [NonUnitalNonAssocSemiring K] (c : K) {a b : K} (h : natLe a b) :
     natLe (c * a) (c * b) := by obtain ⟨d, rfl⟩ := h; exact ⟨c * d, (mul_add c a d).symm⟩
+
 theorem natLe.mul_right [NonUnitalNonAssocSemiring K] {a b : K} (h : natLe a b) (c : K) :
     natLe (a * c) (b * c) := by obtain ⟨d, rfl⟩ := h; exact ⟨d * c, (add_mul a d c).symm⟩
+
 theorem natLe.pow [Semiring K] {a b : K} (h : natLe a b) : ∀ n : ℕ, natLe (a ^ n) (b ^ n)
   | 0 => by simpa using natLe_refl (1 : K)
   | n + 1 => by rw [pow_succ, pow_succ]; exact (natLe.pow h n).mul h
 
 @[simp, grind =] theorem natLe_iff_le [Add M] [LE M] [CanonicallyOrderedAdd M] {a b : M} :
     natLe a b ↔ a ≤ b := by simp only [natLe_iff_exists, le_iff_exists_add, eq_comm]
+
 theorem natLe_iff_add_eq_of_add_idem [AddSemigroup M] (h : ∀ x : M, x + x = x) {a b : M} :
     natLe a b ↔ a + b = b := ⟨by rintro ⟨c, rfl⟩; rw [← add_assoc, h a], fun hab ↦ ⟨b, hab⟩⟩
+
 theorem natLe_iff_add_eq [Semiring K] (h : (1 : K) + 1 = 1) {a b : K} :
     natLe a b ↔ a + b = b := natLe_iff_add_eq_of_add_idem fun x ↦ by
   rw [← one_mul x, ← add_mul, h, one_mul]
@@ -126,10 +142,12 @@ theorem sum_natLe_sum [AddCommMonoid M] {s : Finset ι} {f g : ι → M}
   induction s using Finset.induction_on with | empty => simp | insert a s ha ih =>
     rw [Finset.sum_insert ha, Finset.sum_insert ha]
     exact (h a (Finset.mem_insert_self a s)).add (ih fun i hi ↦ h i (Finset.mem_insert_of_mem hi))
+
 theorem natLe_sum_of_mem [AddCommMonoid M] {s : Finset ι} (f : ι → M) {i : ι}
     (hi : i ∈ s) : natLe (f i) (∑ j ∈ s, f j) := by
   classical
   exact ⟨∑ j ∈ s.erase i, f j, Finset.add_sum_erase s f hi⟩
+
 theorem sum_natLe_sum_of_subset [AddCommMonoid M] {s t : Finset ι}
     (hst : s ⊆ t) (f : ι → M) : natLe (∑ i ∈ s, f i) (∑ i ∈ t, f i) := by
   classical
@@ -149,14 +167,18 @@ theorem natLe_antisymm {K : Type*} [Semiring K] [NatOrderedSemiring K] {a b : K}
 
 @[simp, grind =] theorem natLe_zero_iff {K : Type*} [Semiring K] [NatOrderedSemiring K] {a : K} :
     natLe a 0 ↔ a = 0 := ⟨fun h ↦ natLe_antisymm h (zero_natLe a), fun h ↦ h ▸ natLe_refl (0 : K)⟩
+
 theorem NatOrderedSemiring.of_canonicallyOrderedAdd {K : Type*} [Semiring K] [PartialOrder K]
     [CanonicallyOrderedAdd K] : NatOrderedSemiring K :=
   ⟨fun hab hba ↦ le_antisymm (natLe_iff_le.mp hab) (natLe_iff_le.mp hba)⟩
+
 theorem NatOrderedSemiring.of_add_idem {K : Type*} [Semiring K] (h : ∀ x : K, x + x = x) :
     NatOrderedSemiring K := ⟨fun hab hba ↦ by
   rw [natLe_iff_add_eq_of_add_idem h] at hab hba; rw [← hba, add_comm, hab]⟩
+
 theorem NatOrderedSemiring.of_one_add_one {K : Type*} [Semiring K] (h : (1 : K) + 1 = 1) :
     NatOrderedSemiring K := .of_add_idem fun x ↦ by rw [← one_mul x, ← add_mul, h, one_mul]
+
 instance (priority := 50) NatOrderedSemiring.toIsZeroSumFree (K : Type*) [Semiring K]
     [NatOrderedSemiring K] : IsZeroSumFree K where
   eq_zero_of_add_eq_zero_left {_ b} hab := natLe_zero_iff.mp ⟨b, hab⟩
@@ -166,27 +188,36 @@ section MonotoneAntitone
 variable {M K : Type*}
 /-- A sequence `f : ℕ → M` is `NatMonotone` if `natLe (f n) (f (n + 1))` for all `n`. -/
 @[expose] def NatMonotone [Add M] (f : ℕ → M) : Prop := ∀ n : ℕ, natLe (f n) (f (n + 1))
+
 theorem natMonotone_def [Add M] (f : ℕ → M) :
     NatMonotone f = ∀ n : ℕ, natLe (f n) (f (n + 1)) := rfl
+
 @[simp] theorem natMonotone_const [AddZeroClass M] (c : M) :
     NatMonotone (fun _ : ℕ ↦ c) := fun _ ↦ natLe_refl c
+
 theorem NatMonotone.natLe_of_le [AddMonoid M] {f : ℕ → M} (hf : NatMonotone f) {m n : ℕ}
     (hmn : m ≤ n) : natLe (f m) (f n) := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hmn; clear hmn
   induction k with | zero => simpa using natLe_refl (f m) | succ k ih => exact natLe_trans ih (hf _)
+
 theorem NatMonotone.add [AddCommSemigroup M] {f g : ℕ → M} (hf : NatMonotone f)
     (hg : NatMonotone g) : NatMonotone (fun n ↦ f n + g n) := fun n ↦ (hf n).add (hg n)
+
 theorem NatMonotone.mul [NonUnitalNonAssocSemiring K] {f g : ℕ → K} (hf : NatMonotone f)
     (hg : NatMonotone g) : NatMonotone (fun n ↦ f n * g n) := fun n ↦ (hf n).mul (hg n)
+
 theorem NatMonotone.comp_add [Add M] {f : ℕ → M} (hf : NatMonotone f) (k : ℕ) :
     NatMonotone (fun n ↦ f (n + k)) := fun n ↦ by simpa [Nat.add_right_comm] using hf (n + k)
+
 @[simp, grind =] theorem natMonotone_iff_monotone [AddMonoid M] [Preorder M]
     [CanonicallyOrderedAdd M] {f : ℕ → M} : NatMonotone f ↔ Monotone f :=
   ⟨fun hf ↦ monotone_nat_of_le_succ fun n ↦ natLe_iff_le.mp (hf n),
     fun hf n ↦ natLe_iff_le.mpr (hf (Nat.le_succ n))⟩
+
 theorem natMonotone_partialSum [AddCommMonoid M] (a : ℕ → M) :
     NatMonotone (fun n ↦ ∑ i ∈ Finset.range (n + 1), a i) :=
   fun n ↦ ⟨a (n + 1), (Finset.sum_range_succ a (n + 1)).symm⟩
+
 private theorem exists_natSum_eq_of_natMonotone [AddCommMonoid M] {f : ℕ → M}
     (hf : NatMonotone f) : ∃ d : ℕ → M, ∀ n : ℕ, ∑ i ∈ Finset.range (n + 1), d i = f n := by
   classical
@@ -196,20 +227,27 @@ private theorem exists_natSum_eq_of_natMonotone [AddCommMonoid M] {f : ℕ → M
 
 /-- A sequence `f : ℕ → M` is `NatAntitone` if `natLe (f (n + 1)) (f n)` for all `n`. -/
 @[expose] def NatAntitone [Add M] (f : ℕ → M) : Prop := ∀ n : ℕ, natLe (f (n + 1)) (f n)
+
 theorem natAntitone_def [Add M] (f : ℕ → M) :
     NatAntitone f = ∀ n : ℕ, natLe (f (n + 1)) (f n) := rfl
+
 @[simp] theorem natAntitone_const [AddZeroClass M] (c : M) :
     NatAntitone (fun _ : ℕ ↦ c) := fun _ ↦ natLe_refl c
+
 theorem NatAntitone.natLe_of_le [AddMonoid M] {f : ℕ → M} (hf : NatAntitone f) {m n : ℕ}
     (hmn : m ≤ n) : natLe (f n) (f m) := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hmn; clear hmn
   induction k with | zero => simpa using natLe_refl (f m) | succ k ih => exact natLe_trans (hf _) ih
+
 theorem NatAntitone.add [AddCommSemigroup M] {f g : ℕ → M} (hf : NatAntitone f)
     (hg : NatAntitone g) : NatAntitone (fun n ↦ f n + g n) := fun n ↦ (hf n).add (hg n)
+
 theorem NatAntitone.mul [NonUnitalNonAssocSemiring K] {f g : ℕ → K} (hf : NatAntitone f)
     (hg : NatAntitone g) : NatAntitone (fun n ↦ f n * g n) := fun n ↦ (hf n).mul (hg n)
+
 theorem NatAntitone.comp_add [Add M] {f : ℕ → M} (hf : NatAntitone f) (k : ℕ) :
     NatAntitone (fun n ↦ f (n + k)) := fun n ↦ by simpa [Nat.add_right_comm] using hf (n + k)
+
 @[simp, grind =] theorem natAntitone_iff_antitone [AddMonoid M] [Preorder M]
     [CanonicallyOrderedAdd M] {f : ℕ → M} : NatAntitone f ↔ Antitone f :=
   ⟨fun hf ↦ antitone_nat_of_succ_le fun n ↦ natLe_iff_le.mp (hf n),
@@ -221,6 +259,7 @@ end MonotoneAntitone
   classical
   exact ⟨fun ⟨h, hh⟩ i ↦ ⟨h i, congrFun hh i⟩,
     fun h ↦ ⟨fun i ↦ (h i).choose, funext fun i ↦ (h i).choose_spec⟩⟩
+
 /-- Negative witness: `ℤ` is not a `NatOrderedSemiring`. -/
 theorem int_not_natOrderedSemiring : ¬ NatOrderedSemiring ℤ := fun h ↦
   one_ne_zero (h.natLe_antisymm ⟨-1, add_neg_cancel 1⟩ (zero_natLe 1))
@@ -254,6 +293,7 @@ namespace PaperLib.MinTropical
 open PaperLib.ContinuousSemiring
 @[expose] instance instNatOrderedSemiring {R : Type*} [LinearOrderedAddCommMonoidWithTop R] :
     NatOrderedSemiring (MinTropical R) := .of_add_idem MinTropical.add_self
+
 theorem natLe_iff_ge {R : Type*} [LinearOrderedAddCommMonoidWithTop R]
     {a b : MinTropical R} : natLe a b ↔ b ≤ a := by
   rw [natLe_iff_add_eq_of_add_idem MinTropical.add_self, MinTropical.add_eq_right_iff]
@@ -285,33 +325,43 @@ variable {K : Type*} [CommSemiring K] [OmegaContinuousSemiring K]
 
 /-- Countable infinite sum `∑' i : ℕ, a i` in an `OmegaContinuousSemiring`. -/
 @[expose] def omegaSum (a : ℕ → K) : K := omegaSup (fun n ↦ ∑ i ∈ Finset.range (n + 1), a i)
+
 theorem omegaSum_def (a : ℕ → K) :
     omegaSum a = omegaSup (fun n ↦ ∑ i ∈ Finset.range (n + 1), a i) := rfl
+
 /-- Kleene star `a* = ∑_{n=0}^∞ a^n` in an `OmegaContinuousSemiring`. -/
 @[expose] def kleeneStar (a : K) : K := omegaSum (fun n ↦ a ^ n)
+
 theorem kleeneStar_def (a : K) : kleeneStar a = omegaSum (fun n ↦ a ^ n) := rfl
 
 theorem omegaSup_unique {f : ℕ → K} (hf : NatMonotone f) {b : K} (hub : ∀ n : ℕ, natLe (f n) b)
     (hle : ∀ c : K, (∀ n : ℕ, natLe (f n) c) → natLe b c) : omegaSup f = b :=
   natLe_antisymm (omegaSup_le hf hub) (hle (omegaSup f) (le_omegaSup hf))
+
 theorem omegaSup_mono {f g : ℕ → K} (hf : NatMonotone f) (hg : NatMonotone g)
     (h : ∀ n : ℕ, natLe (f n) (g n)) : natLe (omegaSup f) (omegaSup g) :=
   omegaSup_le hf fun n ↦ natLe_trans (h n) (le_omegaSup hg n)
+
 @[simp] theorem omegaSup_const (c : K) : omegaSup (fun _ : ℕ ↦ c) = c :=
   omegaSup_unique (natMonotone_const c) (fun _ ↦ natLe_refl c) fun _ hc ↦ hc 0
+
 theorem omegaSup_eq_of_eventually_eq {f : ℕ → K} (hf : NatMonotone f) {c : K}
     (hc : ∃ N : ℕ, ∀ n ≥ N, f n = c) : omegaSup f = c := by
   obtain ⟨N, hN⟩ := hc; refine omegaSup_unique hf (fun n ↦ ?_) (fun b hb ↦ hN N le_rfl ▸ hb N)
   have hle : natLe (f n) (f (max n N)) := hf.natLe_of_le (le_max_left n N)
   rwa [hN (max n N) (le_max_right n N)] at hle
+
 theorem omegaSup_shift {f : ℕ → K} (hf : NatMonotone f) (k : ℕ) :
     omegaSup (fun n ↦ f (n + k)) = omegaSup f :=
   natLe_antisymm (omegaSup_le (hf.comp_add k) fun n ↦ le_omegaSup hf (n + k)) (omegaSup_le hf
     fun n ↦ natLe_trans (hf.natLe_of_le (Nat.le_add_right n k)) (le_omegaSup (hf.comp_add k) n))
+
 theorem mul_omegaSum (c : K) (a : ℕ → K) : c * omegaSum a = omegaSum (fun i ↦ c * a i) :=
   mul_omegaSum_axiom c a
+
 theorem omegaSum_mul (a : ℕ → K) (c : K) : omegaSum a * c = omegaSum (fun i ↦ a i * c) := by
   simpa only [mul_comm] using mul_omegaSum c a
+
 theorem omegaSum_partition (a : ℕ → K) (p : ℕ → ℕ) :
     omegaSum (fun j ↦ omegaSum (fun i ↦ if p i = j then a i else 0)) = omegaSum a :=
   omegaSum_partition_axiom a p
@@ -334,20 +384,25 @@ open OmegaContinuousSemiring
 variable {K : Type*} [CommSemiring K] [OmegaContinuousSemiring K]
 theorem natLe_omegaSum (a : ℕ → K) (i : ℕ) : natLe (a i) (omegaSum a) := by
   simpa using PaperLib.Finset.sum_natLe_omegaSum {i} a
+
 theorem omegaSum_le {a : ℕ → K} {b : K}
     (h : ∀ n : ℕ, natLe (∑ i ∈ Finset.range (n + 1), a i) b) : natLe (omegaSum a) b :=
   omegaSup_le (natMonotone_partialSum a) h
+
 theorem omegaSum_mono {a b : ℕ → K} (h : ∀ i : ℕ, natLe (a i) (b i)) :
     natLe (omegaSum a) (omegaSum b) := omegaSum_le fun n ↦
   natLe_trans (PaperLib.Finset.sum_natLe_sum fun i _ ↦ h i)
     (le_omegaSup (natMonotone_partialSum b) n)
+
 @[simp, grind =] theorem omegaSum_zero :
     omegaSum (fun _ : ℕ ↦ (0 : K)) = 0 := by simp [omegaSum_def]
+
 theorem omegaSum_eq_sum_of_support_subset {a : ℕ → K} {s : Finset ℕ} (h : ∀ i ∉ s, a i = 0) :
     omegaSum a = ∑ i ∈ s, a i :=
   omegaSup_eq_of_eventually_eq (natMonotone_partialSum a) ⟨s.sup id, fun _ hn ↦
     (_root_.Finset.sum_subset (fun _ hi ↦ _root_.Finset.mem_range.mpr (Nat.lt_succ_of_le
       ((_root_.Finset.le_sup (f := id) hi).trans hn))) fun i _ hi ↦ h i hi).symm⟩
+
 theorem omegaSum_equiv (σ : ℕ ≃ ℕ) (a : ℕ → K) : omegaSum (a ∘ σ) = omegaSum a := by
   refine natLe_antisymm (omegaSum_le fun n ↦ ?_) (omegaSum_le fun n ↦ ?_)
   · exact ((_root_.Finset.sum_image fun _ _ _ _ h ↦ σ.injective h).symm :
@@ -473,8 +528,10 @@ theorem mul_omegaSup (c : K) {f : ℕ → K} (hf : NatMonotone f) :
   obtain ⟨d, hd⟩ := exists_natSum_eq_of_natMonotone hf
   rw [(funext fun n ↦ (hd n).symm : f = fun n ↦ ∑ i ∈ Finset.range (n + 1), d i),
     mul_omegaSum_axiom]; congr 1; ext n; rw [Finset.mul_sum]
+
 theorem omegaSup_mul {f : ℕ → K} (hf : NatMonotone f) (c : K) :
     omegaSup f * c = omegaSup (fun n ↦ f n * c) := by simpa only [mul_comm] using mul_omegaSup c hf
+
 theorem omegaSup_add {f g : ℕ → K} (hf : NatMonotone f) (hg : NatMonotone g) :
     omegaSup f + omegaSup g = omegaSup (fun n ↦ f n + g n) := by
   obtain ⟨df, hdf⟩ := exists_natSum_eq_of_natMonotone hf
@@ -483,6 +540,7 @@ theorem omegaSup_add {f g : ℕ → K} (hf : NatMonotone f) (hg : NatMonotone g)
     (funext fun n ↦ (hdg n).symm : g = fun n ↦ ∑ i ∈ Finset.range (n + 1), dg i),
     ← omegaSum_def, ← omegaSum_def, omegaSum_add, omegaSum_def]
   congr 1; ext n; rw [Finset.sum_add_distrib]
+
 theorem add_omegaSup (c : K) {f : ℕ → K} (hf : NatMonotone f) :
     c + omegaSup f = omegaSup (fun n ↦ c + f n) := by
   conv_lhs => rw [← omegaSup_const c]; exact omegaSup_add (natMonotone_const c) hf
@@ -521,12 +579,16 @@ theorem omegaSup_mul_omegaSup {f g : ℕ → K} (hf : NatMonotone f) (hg : NatMo
 theorem one_add_mul_kleeneStar (a : K) : 1 + a * kleeneStar a = kleeneStar a := by
   rw [kleeneStar_def, mul_omegaSum, omegaSum_succ (fun n ↦ a ^ n), pow_zero]
   congr 2; ext n; rw [pow_succ']
+
 theorem kleeneStar_eq_one_add_kleeneStar_mul (a : K) : kleeneStar a = 1 + kleeneStar a * a := by
   rw [mul_comm (kleeneStar a) a, one_add_mul_kleeneStar]
+
 @[simp] theorem kleeneStar_zero : kleeneStar (0 : K) = 1 := by
   rw [← one_add_mul_kleeneStar 0, zero_mul, add_zero]
+
 theorem natLe_kleeneStar (a : K) (n : ℕ) : natLe (a ^ n) (kleeneStar a) :=
   natLe_omegaSum (fun k ↦ a ^ k) n
+
 theorem kleeneStar_least {a x : K} (h : natLe (1 + a * x) x) : natLe (kleeneStar a) x := by
   refine omegaSum_le fun n ↦ ?_; induction n with
   | zero => simpa using natLe_trans (natLe_add_right 1 (a * x)) h
@@ -547,23 +609,29 @@ and `omegaSup`. -/
 @[expose] def IsOmegaContinuous (f : A → K) : Prop :=
   (∀ ⦃a b : A⦄, natLe a b → natLe (f a) (f b)) ∧
     ∀ (c : ℕ → A), NatMonotone c → f (omegaSup c) = omegaSup (f ∘ c)
+
 theorem isOmegaContinuous_def (f : A → K) : IsOmegaContinuous f =
     ((∀ ⦃a b : A⦄, natLe a b → natLe (f a) (f b)) ∧
       ∀ (c : ℕ → A), NatMonotone c → f (omegaSup c) = omegaSup (f ∘ c)) := rfl
+
 @[grind =] theorem isOmegaContinuous_iff {f : A → K} : IsOmegaContinuous f ↔
     (∀ ⦃a b : A⦄, natLe a b → natLe (f a) (f b)) ∧
       ∀ (c : ℕ → A), NatMonotone c → f (omegaSup c) = omegaSup (f ∘ c) := Iff.rfl
+
 theorem IsOmegaContinuous.comp {f : B → K} {g : A → B} (hf : IsOmegaContinuous f)
     (hg : IsOmegaContinuous g) : IsOmegaContinuous (f ∘ g) :=
   ⟨fun _ _ h ↦ hf.1 (hg.1 h), fun c hc ↦ by
     change f (g (omegaSup c)) = omegaSup (f ∘ g ∘ c)
     rw [hg.2 c hc, hf.2 (g ∘ c) fun n ↦ hg.1 (hc n)]⟩
+
 theorem IsOmegaContinuous.const (c : K) : IsOmegaContinuous (fun _ : A ↦ c) :=
   ⟨fun _ _ _ ↦ natLe_refl c, fun _ _ ↦ (omegaSup_const c).symm⟩
+
 theorem IsOmegaContinuous.add {f g : A → K} (hf : IsOmegaContinuous f) (hg : IsOmegaContinuous g) :
     IsOmegaContinuous (fun x ↦ f x + g x) := ⟨fun _ _ h ↦ (hf.1 h).add (hg.1 h), fun c hc ↦ by
   simpa [Function.comp_def] using (congrArg₂ (· + ·) (hf.2 c hc) (hg.2 c hc)).trans
     (omegaSup_add (fun n ↦ hf.1 (hc n)) (fun n ↦ hg.1 (hc n)))⟩
+
 theorem IsOmegaContinuous.mul {f g : A → K} (hf : IsOmegaContinuous f) (hg : IsOmegaContinuous g) :
     IsOmegaContinuous (fun x ↦ f x * g x) := ⟨fun _ _ h ↦ (hf.1 h).mul (hg.1 h), fun c hc ↦ by
   simpa [Function.comp_def] using (congrArg₂ (· * ·) (hf.2 c hc) (hg.2 c hc)).trans
@@ -571,8 +639,10 @@ theorem IsOmegaContinuous.mul {f g : A → K} (hf : IsOmegaContinuous f) (hg : I
 end
 theorem IsOmegaContinuous.id (K : Type*) [CommSemiring K] [OmegaContinuousSemiring K] :
     IsOmegaContinuous (id : K → K) := ⟨fun _ _ h ↦ h, fun _ _ ↦ rfl⟩
+
 theorem IsOmegaContinuous.add_left {K : Type*} [CommSemiring K] [OmegaContinuousSemiring K]
     (c : K) : IsOmegaContinuous (c + ·) := (IsOmegaContinuous.const c).add (IsOmegaContinuous.id K)
+
 theorem IsOmegaContinuous.mul_left {K : Type*} [CommSemiring K] [OmegaContinuousSemiring K]
     (c : K) : IsOmegaContinuous (c * ·) := (IsOmegaContinuous.const c).mul (IsOmegaContinuous.id K)
 end IsOmegaContinuous
@@ -584,6 +654,7 @@ open PaperLib.ContinuousSemiring
 theorem map_natLe {K L : Type*} [Semiring K] [Semiring L] (φ : K →+* L) {a b : K}
     (h : natLe a b) : natLe (φ a) (φ b) := by
   obtain ⟨c, rfl⟩ := h; exact ⟨φ c, (map_add φ a c).symm⟩
+
 theorem natMonotone_comp {K L : Type*} [Semiring K] [Semiring L] (φ : K →+* L)
     {c : ℕ → K} (hc : NatMonotone c) : NatMonotone (φ ∘ c) := fun n ↦ map_natLe φ (hc n)
 end PaperLib.RingHom
@@ -598,10 +669,13 @@ variable {K L : Type*} [CommSemiring K] [OmegaContinuousSemiring K]
 /-- A semiring homomorphism `φ : K →+* L` is *`ω`-continuous* if it preserves `omegaSup`. -/
 @[expose] def IsOmegaContinuousHom (φ : K →+* L) : Prop :=
   ∀ (c : ℕ → K), NatMonotone c → φ (omegaSup c) = omegaSup (φ ∘ c)
+
 theorem isOmegaContinuousHom_def (φ : K →+* L) : IsOmegaContinuousHom φ =
     ∀ (c : ℕ → K), NatMonotone c → φ (omegaSup c) = omegaSup (φ ∘ c) := rfl
+
 @[grind =] theorem isOmegaContinuousHom_iff {φ : K →+* L} : IsOmegaContinuousHom φ ↔
     ∀ (c : ℕ → K), NatMonotone c → φ (omegaSup c) = omegaSup (φ ∘ c) := Iff.rfl
+
 theorem isOmegaContinuousHom_iff_omegaSum {φ : K →+* L} :
     IsOmegaContinuousHom φ ↔ ∀ a : ℕ → K, φ (omegaSum a) = omegaSum (φ ∘ a) := by
   constructor
@@ -610,17 +684,21 @@ theorem isOmegaContinuousHom_iff_omegaSum {φ : K →+* L} :
   · intro hφ c hc; obtain ⟨d, hd⟩ := exists_natSum_eq_of_natMonotone hc
     rw [(funext fun n ↦ (hd n).symm : c = fun n ↦ ∑ i ∈ Finset.range (n + 1), d i),
       ← omegaSum_def, hφ d, omegaSum_def]; congr 1; ext n; simp [map_sum]
+
 theorem IsOmegaContinuousHom.map_omegaSum {φ : K →+* L} (hφ : IsOmegaContinuousHom φ)
     (a : ℕ → K) : φ (omegaSum a) = omegaSum (φ ∘ a) := isOmegaContinuousHom_iff_omegaSum.mp hφ a
+
 theorem IsOmegaContinuousHom.map_kleeneStar {φ : K →+* L} (hφ : IsOmegaContinuousHom φ) (a : K) :
     φ (kleeneStar a) = kleeneStar (φ a) := by
   rw [kleeneStar_def, hφ.map_omegaSum, kleeneStar_def]; congr 1; ext n; simp
+
 theorem isOmegaContinuousHom_iff_isOmegaContinuous {φ : K →+* L} :
     IsOmegaContinuousHom φ ↔ IsOmegaContinuous φ :=
   ⟨fun h ↦ ⟨fun _ _ hab ↦ PaperLib.RingHom.map_natLe φ hab, h⟩, fun h ↦ h.2⟩
 end
 theorem IsOmegaContinuousHom.id (K : Type*) [CommSemiring K] [OmegaContinuousSemiring K] :
     IsOmegaContinuousHom (RingHom.id K) := fun _ _ ↦ rfl
+
 theorem IsOmegaContinuousHom.comp {K L M : Type*} [CommSemiring K] [OmegaContinuousSemiring K]
     [CommSemiring L] [OmegaContinuousSemiring L] [CommSemiring M] [OmegaContinuousSemiring M]
     {ψ : L →+* M} {φ : K →+* L} (hψ : IsOmegaContinuousHom ψ) (hφ : IsOmegaContinuousHom φ) :
@@ -671,6 +749,7 @@ private lemma omegaSum_option_eq {γ : Type*} (f g : ℕ → Option γ) (w : γ 
 /-- Sum of `v : α → K` over any countable type `α`, independent of enumeration. -/
 @[expose] noncomputable def omegaCountSum {α : Type*} [Countable α] (v : α → K) : K :=
   omegaSum fun n ↦ (@Encodable.decode₂ α (Classical.choice (nonempty_encodable α)) n).elim 0 v
+
 theorem omegaCountSum_def {α : Type*} [Countable α] (v : α → K) : omegaCountSum v =
     omegaSum fun n ↦ (@Encodable.decode₂ α (Classical.choice (nonempty_encodable α)) n).elim 0 v :=
   rfl
@@ -690,6 +769,7 @@ theorem omegaCountSum_eq_omegaSum_of_equiv {α : Type*} [Countable α] (e : ℕ 
   (omegaCountSum_eq_of_option (fun n ↦ some (e n)) v
     (fun _ _ _ hi hj ↦ e.injective (Option.some.inj (hi.trans hj.symm)))
     (fun c ↦ ⟨e.symm c, by simp⟩)).symm
+
 theorem omegaCountSum_eq_sum_of_support_subset {α : Type*} [Countable α] {v : α → K}
     {s : Finset α} (h : ∀ a ∉ s, v a = 0) : omegaCountSum v = ∑ a ∈ s, v a := by
   classical
@@ -702,14 +782,17 @@ theorem omegaCountSum_eq_sum_of_support_subset {α : Type*} [Countable α] {v : 
     | some a =>
       exact h a fun has ↦
         absurd (Finset.mem_image.mpr ⟨a, has, (@Encodable.decode₂_eq_some α eα i a).mp hd⟩) hi
+
 theorem omegaCountSum_add {α : Type*} [Countable α] (u v : α → K) :
     omegaCountSum u + omegaCountSum v = omegaCountSum (fun a ↦ u a + v a) := by
   rw [omegaCountSum_def, omegaCountSum_def, omegaSum_add, omegaCountSum_def]
   congr 1; ext n; cases @Encodable.decode₂ α (Classical.choice (nonempty_encodable α)) n <;> simp
+
 theorem mul_omegaCountSum {α : Type*} [Countable α] (c : K) (v : α → K) :
     c * omegaCountSum v = omegaCountSum (fun a ↦ c * v a) := by
   rw [omegaCountSum_def, mul_omegaSum, omegaCountSum_def]
   congr 1; ext n; cases @Encodable.decode₂ α (Classical.choice (nonempty_encodable α)) n <;> simp
+
 theorem omegaCountSum_mul {α : Type*} [Countable α] (v : α → K) (c : K) :
     omegaCountSum v * c = omegaCountSum (fun a ↦ v a * c) := by
   simpa only [mul_comm] using mul_omegaCountSum c v
@@ -830,29 +913,38 @@ variable {K : Type*} [CommSemiring K] [FullyOmegaContinuousSemiring K]
 @[expose] def IsOmegaCoContinuous (f : K → K) : Prop :=
   (∀ ⦃a b : K⦄, natLe a b → natLe (f a) (f b)) ∧
     ∀ (c : ℕ → K), NatAntitone c → f (omegaInf c) = omegaInf (f ∘ c)
+
 theorem isOmegaCoContinuous_def (f : K → K) : IsOmegaCoContinuous f =
     ((∀ ⦃a b : K⦄, natLe a b → natLe (f a) (f b)) ∧
       ∀ (c : ℕ → K), NatAntitone c → f (omegaInf c) = omegaInf (f ∘ c)) := rfl
+
 @[grind =] theorem isOmegaCoContinuous_iff {f : K → K} : IsOmegaCoContinuous f ↔
     (∀ ⦃a b : K⦄, natLe a b → natLe (f a) (f b)) ∧
       ∀ (c : ℕ → K), NatAntitone c → f (omegaInf c) = omegaInf (f ∘ c) := Iff.rfl
+
 theorem omegaInf_unique {f : ℕ → K} (hf : NatAntitone f) {b : K} (hlb : ∀ n : ℕ, natLe b (f n))
     (hge : ∀ c : K, (∀ n : ℕ, natLe c (f n)) → natLe c b) : omegaInf f = b :=
   natLe_antisymm (hge (omegaInf f) (omegaInf_le hf)) (le_omegaInf hf hlb)
+
 theorem omegaInf_mono {f g : ℕ → K} (hf : NatAntitone f) (hg : NatAntitone g)
     (h : ∀ n : ℕ, natLe (f n) (g n)) : natLe (omegaInf f) (omegaInf g) :=
   le_omegaInf hg fun n ↦ natLe_trans (omegaInf_le hf n) (h n)
+
 @[simp] theorem omegaInf_const (c : K) : omegaInf (fun _ : ℕ ↦ c) = c :=
   omegaInf_unique (natAntitone_const c) (fun _ ↦ natLe_refl c) fun _ hc ↦ hc 0
+
 theorem omegaInf_shift {f : ℕ → K} (hf : NatAntitone f) (k : ℕ) :
     omegaInf (fun n ↦ f (n + k)) = omegaInf f :=
   natLe_antisymm (le_omegaInf hf fun n ↦
     natLe_trans (omegaInf_le (hf.comp_add k) n) (hf.natLe_of_le (Nat.le_add_right n k)))
     (le_omegaInf (hf.comp_add k) fun n ↦ omegaInf_le hf (n + k))
+
 theorem omegaInf_add_right {f : ℕ → K} (hf : NatAntitone f) (c : K) :
     omegaInf f + c = omegaInf (fun n ↦ f n + c) := by simpa only [add_comm] using add_omegaInf c hf
+
 theorem omegaInf_mul_right {f : ℕ → K} (hf : NatAntitone f) (c : K) :
     omegaInf f * c = omegaInf (fun n ↦ f n * c) := by simpa only [mul_comm] using mul_omegaInf c hf
+
 theorem omegaInf_add {f g : ℕ → K} (hf : NatAntitone f) (hg : NatAntitone g) :
     omegaInf f + omegaInf g = omegaInf (fun n ↦ f n + g n) := by
   refine natLe_antisymm (le_omegaInf (hf.add hg) fun n ↦ (omegaInf_le hf n).add (omegaInf_le hg n))
@@ -863,6 +955,7 @@ theorem omegaInf_add {f g : ℕ → K} (hf : NatAntitone f) (hg : NatAntitone g)
     le_omegaInf (fun n ↦ (natLe_refl _).add (hg n)) fun n ↦ natLe_trans
       (omegaInf_le (hf.add hg) (max m n))
       ((hf.natLe_of_le (le_max_left m n)).add (hg.natLe_of_le (le_max_right m n)))
+
 theorem omegaInf_mul_omegaInf {f g : ℕ → K} (hf : NatAntitone f) (hg : NatAntitone g) :
     omegaInf f * omegaInf g = omegaInf (fun n ↦ f n * g n) := by
   refine natLe_antisymm (le_omegaInf (hf.mul hg) fun n ↦ (omegaInf_le hf n).mul (omegaInf_le hg n))
@@ -873,19 +966,24 @@ theorem omegaInf_mul_omegaInf {f g : ℕ → K} (hf : NatAntitone f) (hg : NatAn
     le_omegaInf (fun n ↦ (natLe_refl _).mul (hg n)) fun n ↦ natLe_trans
       (omegaInf_le (hf.mul hg) (max m n))
       ((hf.natLe_of_le (le_max_left m n)).mul (hg.natLe_of_le (le_max_right m n)))
+
 theorem IsOmegaCoContinuous.id : IsOmegaCoContinuous (id : K → K) := ⟨fun _ _ h ↦ h, fun _ _ ↦ rfl⟩
+
 theorem IsOmegaCoContinuous.comp {f g : K → K} (hf : IsOmegaCoContinuous f)
     (hg : IsOmegaCoContinuous g) : IsOmegaCoContinuous (f ∘ g) :=
   ⟨fun _ _ h ↦ hf.1 (hg.1 h), fun c hc ↦ by
     change f (g (omegaInf c)) = omegaInf (f ∘ g ∘ c)
     rw [hg.2 c hc, hf.2 (g ∘ c) fun n ↦ hg.1 (hc n)]⟩
+
 theorem IsOmegaCoContinuous.const (c : K) : IsOmegaCoContinuous (fun _ : K ↦ c) :=
   ⟨fun _ _ _ ↦ natLe_refl c, fun _ _ ↦ (omegaInf_const c).symm⟩
+
 theorem IsOmegaCoContinuous.add {f g : K → K} (hf : IsOmegaCoContinuous f)
     (hg : IsOmegaCoContinuous g) : IsOmegaCoContinuous (fun x ↦ f x + g x) :=
   ⟨fun _ _ h ↦ (hf.1 h).add (hg.1 h), fun c hc ↦ by
     simpa [Function.comp_def] using (congrArg₂ (· + ·) (hf.2 c hc) (hg.2 c hc)).trans
       (omegaInf_add (fun n ↦ hf.1 (hc n)) (fun n ↦ hg.1 (hc n)))⟩
+
 theorem IsOmegaCoContinuous.mul {f g : K → K} (hf : IsOmegaCoContinuous f)
     (hg : IsOmegaCoContinuous g) : IsOmegaCoContinuous (fun x ↦ f x * g x) :=
   ⟨fun _ _ h ↦ (hf.1 h).mul (hg.1 h), fun c hc ↦ by
@@ -929,10 +1027,13 @@ noncomputable instance instFullyOmegaContinuousSemiring :
 
 @[simp] theorem omegaSup_eq_iSup (f : ℕ → ℕ∞) :
     OmegaContinuousSemiring.omegaSup f = iSup f := rfl
+
 @[simp] theorem omegaInf_eq_iInf (f : ℕ → ℕ∞) :
     FullyOmegaContinuousSemiring.omegaInf f = iInf f := rfl
+
 theorem omegaSum_eq_iSup (a : ℕ → ℕ∞) :
     omegaSum a = ⨆ n : ℕ, ∑ i ∈ Finset.range (n + 1), a i := rfl
+
 theorem kleeneStar_of_ne_zero {a : ℕ∞} (ha : a ≠ 0) : kleeneStar a = ⊤ := by
   refine top_le_iff.mp (ENat.iSup_natCast ▸ iSup_le fun n ↦ ?_)
   have hsum : (n + 1 : ℕ∞) ≤ ∑ i ∈ Finset.range (n + 1), a ^ i :=
@@ -1021,14 +1122,17 @@ instance instOmegaContinuousSemiring {ι K : Type*} [CommSemiring K]
   omegaSum_partition_axiom a p := funext fun i ↦ by
     simpa [Finset.sum_apply, apply_ite (fun x : ι → K ↦ x i)] using
       OmegaContinuousSemiring.omegaSum_partition_axiom (fun n ↦ a n i) p
+
 @[simp, grind =] theorem omegaSup_apply {ι K : Type*} [CommSemiring K]
     [OmegaContinuousSemiring K] (f : ℕ → ι → K) (i : ι) :
     OmegaContinuousSemiring.omegaSup f i = OmegaContinuousSemiring.omegaSup (fun n ↦ f n i) := rfl
+
 @[simp, grind =] theorem omegaSum_apply {ι K : Type*} [CommSemiring K]
     [OmegaContinuousSemiring K] (a : ℕ → ι → K) (i : ι) :
     omegaSum a i = omegaSum (fun n ↦ a n i) := by
   change OmegaContinuousSemiring.omegaSup (fun n ↦ (∑ j ∈ Finset.range (n + 1), a j) i) = _
   simp [omegaSum_def]
+
 instance instFullyOmegaContinuousSemiring {ι K : Type*} [CommSemiring K]
     [FullyOmegaContinuousSemiring K] : FullyOmegaContinuousSemiring (ι → K) where
   omegaInf f i := FullyOmegaContinuousSemiring.omegaInf (fun n ↦ f n i)
@@ -1041,6 +1145,7 @@ instance instFullyOmegaContinuousSemiring {ι K : Type*} [CommSemiring K]
     FullyOmegaContinuousSemiring.add_omegaInf (c i) (fun k ↦ natLe_pi_iff.mp (hf k) i)
   mul_omegaInf c {_} hf := funext fun i ↦
     FullyOmegaContinuousSemiring.mul_omegaInf (c i) (fun k ↦ natLe_pi_iff.mp (hf k) i)
+
 @[simp, grind =] theorem omegaInf_apply {ι K : Type*} [CommSemiring K]
     [FullyOmegaContinuousSemiring K] (f : ℕ → ι → K) (i : ι) :
     FullyOmegaContinuousSemiring.omegaInf f i =
@@ -1064,6 +1169,7 @@ theorem natMonotone_iterate_zero {K : Type*} [Semiring K] {F : K → K}
     (hF : ∀ ⦃a b : K⦄, natLe a b → natLe (F a) (F b)) : NatMonotone (fun n ↦ F^[n] 0) := fun n ↦ by
   induction n with | zero => simp | succ n ih =>
     simp only [Function.iterate_succ_apply'] at ih ⊢; exact hF ih
+
 theorem natAntitone_iterate_top {K : Type*} [Semiring K] {t : K} {F : K → K}
     (hF : ∀ ⦃a b : K⦄, natLe a b → natLe (F a) (F b)) (ht : natLe (F t) t) :
     NatAntitone (fun n ↦ F^[n] t) := fun n ↦ by
@@ -1074,26 +1180,34 @@ section Lfp
 variable {K : Type*} [CommSemiring K] [OmegaContinuousSemiring K]
 /-- Least fixed point `sup_{n : ℕ} F^[n] 0` for `ω`-continuous endomorphisms. -/
 @[expose] def omegaLfp (F : K → K) : K := omegaSup (fun n ↦ F^[n] 0)
+
 theorem omegaLfp_def (F : K → K) : omegaLfp F = omegaSup (fun n ↦ F^[n] 0) := rfl
+
 theorem iterate_zero_natLe_omegaLfp {F : K → K}
     (hF : ∀ ⦃a b : K⦄, natLe a b → natLe (F a) (F b)) (n : ℕ) :
     natLe (F^[n] 0) (omegaLfp F) := le_omegaSup (natMonotone_iterate_zero hF) n
+
 theorem map_omegaLfp {F : K → K} (hF : IsOmegaContinuous F) : F (omegaLfp F) = omegaLfp F := by
   rw [omegaLfp_def, hF.2 _ (natMonotone_iterate_zero hF.1)]
   exact (funext fun n ↦ (Function.iterate_succ_apply' F n 0).symm :
     (F ∘ fun n ↦ F^[n] 0) = fun n ↦ F^[n + 1] 0) ▸ omegaSup_shift (natMonotone_iterate_zero hF.1) 1
+
 theorem omegaLfp_le {F : K → K} (hF : ∀ ⦃a b : K⦄, natLe a b → natLe (F a) (F b)) {x : K}
     (hx : natLe (F x) x) : natLe (omegaLfp F) x :=
   omegaSup_le (natMonotone_iterate_zero hF) fun n ↦ by
     induction n with | zero => exact zero_natLe x | succ n ih =>
       rw [Function.iterate_succ_apply']; exact natLe_trans (hF ih) hx
+
 theorem omegaLfp_least {F : K → K} (hF : ∀ ⦃a b : K⦄, natLe a b → natLe (F a) (F b)) {x : K}
     (hx : F x = x) : natLe (omegaLfp F) x := omegaLfp_le hF (by rw [hx])
+
 theorem natLe_omegaLfp_of_fix {F : K → K} (hF : IsOmegaContinuous F) {y : K}
     (hy : ∀ x : K, F x = x → natLe y x) : natLe y (omegaLfp F) := hy (omegaLfp F) (map_omegaLfp hF)
+
 theorem omegaLfp_unique {F : K → K} (hF : IsOmegaContinuous F) {x : K} (hfix : F x = x)
     (hleast : ∀ y : K, F y = y → natLe x y) : x = omegaLfp F :=
   natLe_antisymm (hleast (omegaLfp F) (map_omegaLfp hF)) (omegaLfp_least hF.1 hfix)
+
 /-- Sanity witness: `omegaLfp (fun x ↦ b + a * x) = kleeneStar a * b`. -/
 theorem omegaLfp_affine_eq (a b : K) : omegaLfp (fun x ↦ b + a * x) = kleeneStar a * b := by
   have hcont : IsOmegaContinuous (fun x ↦ b + a * x) :=
@@ -1116,25 +1230,31 @@ section Gfp
 variable {K : Type*} [CommSemiring K] [FullyOmegaContinuousSemiring K]
 /-- Greatest fixed point `inf_{n : ℕ} F^[n] t` from top `t` for `ω`-co-continuous maps. -/
 @[expose] def omegaGfp (t : K) (F : K → K) : K := omegaInf (fun n ↦ F^[n] t)
+
 theorem omegaGfp_def (t : K) (F : K → K) : omegaGfp t F = omegaInf (fun n ↦ F^[n] t) := rfl
+
 theorem omegaGfp_natLe_iterate {t : K} {F : K → K}
     (hF : ∀ ⦃a b : K⦄, natLe a b → natLe (F a) (F b)) (ht : natLe (F t) t) (n : ℕ) :
     natLe (omegaGfp t F) (F^[n] t) := omegaInf_le (natAntitone_iterate_top hF ht) n
+
 theorem map_omegaGfp {t : K} {F : K → K} (ht : natLe (F t) t) (hF : IsOmegaCoContinuous F) :
     F (omegaGfp t F) = omegaGfp t F := by
   rw [omegaGfp_def, hF.2 _ (natAntitone_iterate_top hF.1 ht)]
   exact (funext fun n ↦ (Function.iterate_succ_apply' F n t).symm :
     (F ∘ fun n ↦ F^[n] t) = fun n ↦ F^[n + 1] t) ▸
       omegaInf_shift (natAntitone_iterate_top hF.1 ht) 1
+
 theorem le_omegaGfp {t : K} (ht : ∀ a : K, natLe a t) {F : K → K}
     (hF : ∀ ⦃a b : K⦄, natLe a b → natLe (F a) (F b)) {x : K} (hx : natLe x (F x)) :
     natLe x (omegaGfp t F) :=
   le_omegaInf (natAntitone_iterate_top hF (ht (F t))) fun n ↦ by
     induction n with | zero => exact ht x | succ n ih =>
       rw [Function.iterate_succ_apply']; exact natLe_trans hx (hF ih)
+
 theorem omegaGfp_greatest {t : K} (ht : ∀ a : K, natLe a t) {F : K → K}
     (hF : ∀ ⦃a b : K⦄, natLe a b → natLe (F a) (F b)) {x : K} (hx : F x = x) :
     natLe x (omegaGfp t F) := le_omegaGfp ht hF (by rw [hx])
+
 theorem omegaGfp_unique {t : K} (ht : ∀ a : K, natLe a t) {F : K → K} (hF : IsOmegaCoContinuous F)
     {x : K} (hfix : F x = x) (hgreat : ∀ y : K, F y = y → natLe y x) : x = omegaGfp t F :=
   natLe_antisymm (omegaGfp_greatest ht hF.1 hfix)

@@ -387,9 +387,11 @@ section CadlagRiemannAndQuadraticVariation
 private lemma nnvolume_restrict_Iic_eq_Ioc_riem (t : ℝ≥0) :
     nnvolume.restrict (Iic t) = nnvolume.restrict (Set.Ioc 0 t) := by
   rw [← Set.Icc_bot, ← restrict_Ioc_eq_restrict_Icc]; rfl
+
 private lemma integral_Iic_eq_Ioc_riem {f : ℝ≥0 → ℝ} (t : ℝ≥0) :
     ∫ s in Iic t, f s ∂nnvolume = ∫ s in Set.Ioc 0 t, f s ∂nnvolume := by
   rw [nnvolume_restrict_Iic_eq_Ioc_riem]
+
 private lemma integrableOn_Iic_iff_Ioc_riem {f : ℝ≥0 → ℝ} (t : ℝ≥0) :
     IntegrableOn f (Iic t) nnvolume ↔ IntegrableOn f (Set.Ioc 0 t) nnvolume := by
   simp only [IntegrableOn, nnvolume_restrict_Iic_eq_Ioc_riem]

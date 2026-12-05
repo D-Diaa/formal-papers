@@ -58,17 +58,22 @@ section SatakePolynomials
 /-- The unramified rank-`n` Satake polynomial `∏ i : Fin n, (1 - C (α i) * X)` over `ℂ`. -/
 noncomputable def satakePoly {n : ℕ} (α : Fin n → ℂ) : Polynomial ℂ :=
   ∏ i : Fin n, (1 - C (α i) * X)
+
 /-- The `c`-twisted rank-`n` Satake polynomial `∏ i : Fin n, (1 - C (c * α i) * X)` over `ℂ`. -/
 noncomputable def twistedSatakePoly {n : ℕ} (c : ℂ) (α : Fin n → ℂ) : Polynomial ℂ :=
   ∏ i : Fin n, (1 - C (c * α i) * X)
+
 /-- The complex-conjugate contragredient Satake parameter tuple `fun i ↦ conj (α i)`. -/
 noncomputable def contragredientSatake {n : ℕ} (α : Fin n → ℂ) : Fin n → ℂ :=
   fun i ↦ starRingEnd ℂ (α i)
+
 /-- The `k`-th Newton power trace `∑ i : Fin n, (α i) ^ k` of a Satake parameter tuple. -/
 noncomputable def satakePowerTrace {n : ℕ} (k : ℕ) (α : Fin n → ℂ) : ℂ := ∑ i : Fin n, (α i) ^ k
+
 /-- Twisting `satakePoly` by `c` equals `satakePoly` applied to `c • α`. -/
 theorem twistedSatakePoly_eq_satakePoly_smul {n : ℕ} (c : ℂ) (α : Fin n → ℂ) :
     twistedSatakePoly c α = satakePoly (c • α) := rfl
+
 /-- Polynomial composition law `twistedSatakePoly c α = (satakePoly α).comp (C c * X)`. -/
 theorem twistedSatakePoly_eq_comp {n : ℕ} (c : ℂ) (α : Fin n → ℂ) :
     twistedSatakePoly c α = (satakePoly α).comp (C c * X) := by
@@ -76,35 +81,44 @@ theorem twistedSatakePoly_eq_comp {n : ℕ} (c : ℂ) (α : Fin n → ℂ) :
   refine Finset.prod_congr rfl fun i _ ↦ ?_
   rw [Polynomial.sub_comp, Polynomial.one_comp, Polynomial.mul_comp, Polynomial.C_comp,
     Polynomial.X_comp, ← mul_assoc, ← map_mul, mul_comm (α i) c]
+
 /-- Twisting a Satake polynomial by `1` is the identity. -/
 @[scoped simp] theorem twistedSatakePoly_one {n : ℕ} (α : Fin n → ℂ) :
     twistedSatakePoly 1 α = satakePoly α := by simp [twistedSatakePoly, satakePoly]
+
 /-- Multiplicative associativity of scalar twisting on Satake polynomials. -/
 theorem twistedSatakePoly_mul {n : ℕ} (c₁ c₂ : ℂ) (α : Fin n → ℂ) :
     twistedSatakePoly (c₁ * c₂) α = twistedSatakePoly c₁ (c₂ • α) := by
   simp [twistedSatakePoly, mul_assoc]
+
 /-- Every Satake polynomial evaluates to `1` at `X = 0`. -/
 @[scoped simp]
 theorem satakePoly_eval_zero {n : ℕ} (α : Fin n → ℂ) : (satakePoly α).eval 0 = 1 := by
   simp [satakePoly, Polynomial.eval_prod]
+
 /-- The constant coefficient of `satakePoly α` is `1`. -/
 @[scoped simp] theorem satakePoly_coeff_zero {n : ℕ} (α : Fin n → ℂ) : (satakePoly α).coeff 0 = 1 :=
   (Polynomial.coeff_zero_eq_eval_zero _).trans (satakePoly_eval_zero α)
+
 /-- Every Satake polynomial is nonzero in `ℂ[X]`. -/
 theorem satakePoly_ne_zero {n : ℕ} (α : Fin n → ℂ) : satakePoly α ≠ 0 := fun h ↦
   one_ne_zero ((satakePoly_coeff_zero α).symm.trans (by rw [h, Polynomial.coeff_zero]))
+
 private lemma natDegree_one_sub_C_mul_X_le (a : ℂ) : (1 - C a * X).natDegree ≤ 1 := by
   refine (Polynomial.natDegree_sub_le 1 (C a * X)).trans ?_
   simp only [Polynomial.natDegree_one, zero_le, sup_of_le_right]
   exact Polynomial.natDegree_mul_le.trans (by simp)
+
 /-- The degree of a rank-`n` Satake polynomial is at most `n`. -/
 theorem satakePoly_natDegree_le {n : ℕ} (α : Fin n → ℂ) : (satakePoly α).natDegree ≤ n :=
   (Polynomial.natDegree_prod_le Finset.univ fun i ↦ 1 - C (α i) * X).trans
     ((Finset.sum_le_sum fun i _ ↦ natDegree_one_sub_C_mul_X_le (α i)).trans (by simp))
+
 private lemma coeff_mul_one_sub_C_mul_X_succ (P : Polynomial ℂ) (a : ℂ) (k : ℕ) :
     (P * (1 - C a * X)).coeff (k + 1) = P.coeff (k + 1) - a * P.coeff k := by
   have hexp : P * (1 - C a * X) = P - C a * (P * X) := by ring
   rw [hexp, Polynomial.coeff_sub, Polynomial.coeff_C_mul, Polynomial.coeff_mul_X]
+
 /-- The linear coefficient of `satakePoly α` equals `- ∑ i, α i`. -/
 theorem satakePoly_coeff_one {n : ℕ} (α : Fin n → ℂ) :
     (satakePoly α).coeff 1 = - ∑ i : Fin n, α i := by
@@ -117,6 +131,7 @@ theorem satakePoly_coeff_one {n : ℕ} (α : Fin n → ℂ) :
       mul_one, Fin.sum_univ_castSucc]
     dsimp only [Function.comp_apply]
     ring
+
 /-- Twisting scales the linear trace coefficient of `satakePoly` by `c`. -/
 theorem twistedSatakePoly_coeff_one {n : ℕ} (c : ℂ) (α : Fin n → ℂ) :
     (twistedSatakePoly c α).coeff 1 = c * (satakePoly α).coeff 1 := by
@@ -137,6 +152,7 @@ theorem satakePoly_coeff_top {n : ℕ} (α : Fin n → ℂ) :
       ih (α ∘ Fin.castSucc), Fin.prod_univ_castSucc, pow_succ]
     dsimp only [Function.comp_apply]
     ring
+
 /-- Twisting scales the degree-`n` determinant coefficient of `satakePoly` by `c ^ n`. -/
 theorem twistedSatakePoly_coeff_top {n : ℕ} (c : ℂ) (α : Fin n → ℂ) :
     (twistedSatakePoly c α).coeff n = c ^ n * (satakePoly α).coeff n := by
@@ -144,6 +160,7 @@ theorem twistedSatakePoly_coeff_top {n : ℕ} (c : ℂ) (α : Fin n → ℂ) :
   simp only [Pi.smul_apply, smul_eq_mul, Finset.prod_mul_distrib, Finset.prod_const,
     Finset.card_univ, Fintype.card_fin]
   ring
+
 /-- When all Satake parameters are nonzero, `satakePoly α` has exact degree `n`. -/
 theorem satakePoly_natDegree_eq {n : ℕ} {α : Fin n → ℂ} (hα : ∀ i : Fin n, α i ≠ 0) :
     (satakePoly α).natDegree = n := by
@@ -157,6 +174,7 @@ theorem satakePoly_contragredientSatake {n : ℕ} (α : Fin n → ℂ) :
     satakePoly (contragredientSatake α) = Polynomial.map (starRingEnd ℂ) (satakePoly α) := by
   rw [satakePoly, satakePoly, Polynomial.map_prod]
   exact Finset.prod_congr rfl fun i _ ↦ by simp [contragredientSatake]
+
 /-- Twisting and contragredient conjugation commute on Satake polynomials. -/
 theorem twistedSatakePoly_contragredientSatake {n : ℕ} (c : ℂ) (α : Fin n → ℂ) :
     twistedSatakePoly (starRingEnd ℂ c) (contragredientSatake α) =
@@ -165,6 +183,7 @@ theorem twistedSatakePoly_contragredientSatake {n : ℕ} (c : ℂ) (α : Fin n �
     funext fun i ↦ by simp [contragredientSatake]
   rw [twistedSatakePoly_eq_satakePoly_smul, hsmul, satakePoly_contragredientSatake,
     ← twistedSatakePoly_eq_satakePoly_smul]
+
 /-- Twisting scales the `k`-th Newton power trace by `c ^ k`. -/
 theorem satakePowerTrace_smul {n : ℕ} (k : ℕ) (c : ℂ) (α : Fin n → ℂ) :
     satakePowerTrace k (c • α) = c ^ k * satakePowerTrace k α := by
@@ -173,8 +192,10 @@ theorem satakePowerTrace_smul {n : ℕ} (k : ℕ) (c : ℂ) (α : Fin n → ℂ)
 
 private noncomputable def multisetSatakePoly (s : Multiset ℂ) : Polynomial ℂ :=
   (s.map fun a ↦ 1 - C a * X).prod
+
 private noncomputable def multisetMonicPoly (s : Multiset ℂ) : Polynomial ℂ :=
   (s.map fun a ↦ X - C a).prod
+
 private lemma multisetSatakePoly_natDegree_le (s : Multiset ℂ) :
     (multisetSatakePoly s).natDegree ≤ s.card := by
   induction s using Multiset.induction_on with
@@ -261,17 +282,20 @@ theorem satakePoly_eq_iff_multiset_eq {n : ℕ} {α β : Fin n → ℂ} :
         Polynomial.coeff_eq_zero_of_natDegree_lt hgt_t]
   simpa only [multisetMonicPoly, Polynomial.roots_multiset_prod_X_sub_C] using
     congrArg Polynomial.roots hQeq
+
 /-- A `c`-twist preserves `satakePoly α` iff multiplication by `c` fixes the parameter multiset. -/
 theorem twistedSatakePoly_eq_iff_multiset_map_eq {n : ℕ} {c : ℂ} {α : Fin n → ℂ} :
     twistedSatakePoly c α = satakePoly α ↔
       Multiset.map (c * ·) (Multiset.map α Finset.univ.val) = Multiset.map α Finset.univ.val := by
   rw [twistedSatakePoly_eq_satakePoly_smul, satakePoly_eq_iff_multiset_eq, Multiset.map_map]
   rfl
+
 /-- Equality of rank-`n` Satake polynomials implies equality of all `k`-th Newton power traces. -/
 theorem satakePowerTrace_eq_of_satakePoly_eq {n : ℕ} {α β : Fin n → ℂ}
     (h : satakePoly α = satakePoly β) (k : ℕ) : satakePowerTrace k α = satakePowerTrace k β := by
   simpa [satakePowerTrace, Finset.sum_eq_multiset_sum, Function.comp_def] using
     congrArg (fun m : Multiset ℂ ↦ (m.map (· ^ k)).sum) (satakePoly_eq_iff_multiset_eq.mp h)
+
 /-- If `twistedSatakePoly c α = satakePoly α` and `satakePowerTrace k α ≠ 0`, then `c ^ k = 1`. -/
 theorem pow_eq_one_of_twistedSatakePoly_eq_of_satakePowerTrace_ne_zero {n k : ℕ} {c : ℂ}
     {α : Fin n → ℂ} (hpoly : twistedSatakePoly c α = satakePoly α)
@@ -280,11 +304,13 @@ theorem pow_eq_one_of_twistedSatakePoly_eq_of_satakePowerTrace_ne_zero {n k : �
     satakePowerTrace_eq_of_satakePoly_eq hpoly k
   rw [satakePowerTrace_smul] at heq
   exact mul_right_cancel₀ htr (heq.trans (one_mul (satakePowerTrace k α)).symm)
+
 /-- Nonvanishing trace `∑ i, α i ≠ 0` and self-twist equality force `c = 1`. -/
 theorem eq_one_of_twistedSatakePoly_eq_of_sum_ne_zero {n : ℕ} {c : ℂ} {α : Fin n → ℂ}
     (hpoly : twistedSatakePoly c α = satakePoly α) (hsum : ∑ i : Fin n, α i ≠ 0) : c = 1 := by
   have htr : satakePowerTrace 1 α ≠ 0 := by simpa [satakePowerTrace] using hsum
   simpa using pow_eq_one_of_twistedSatakePoly_eq_of_satakePowerTrace_ne_zero hpoly htr
+
 /-- Nonvanishing Satake parameters and `twistedSatakePoly c α = satakePoly α` force `c ^ n = 1`. -/
 theorem pow_eq_one_of_twistedSatakePoly_eq {n : ℕ} {c : ℂ} {α : Fin n → ℂ}
     (hα : ∀ i : Fin n, α i ≠ 0) (hpoly : twistedSatakePoly c α = satakePoly α) : c ^ n = 1 := by
@@ -402,6 +428,7 @@ structure UnramifiedSatakeFamily (V : Type*) (n : ℕ) where
 def UnramifiedSatakeFamily.params {V : Type*} {n : ℕ} (π : UnramifiedSatakeFamily V n) (v : V)
     (i : Fin n) : ℂ :=
   (π.torusParams v i : ℂ)
+
 /-- Nonvanishing of all local Satake parameters of `π`. -/
 theorem UnramifiedSatakeFamily.params_ne_zero {V : Type*} {n : ℕ} (π : UnramifiedSatakeFamily V n)
     (v : V) (i : Fin n) : π.params v i ≠ 0 :=
@@ -410,13 +437,16 @@ theorem UnramifiedSatakeFamily.params_ne_zero {V : Type*} {n : ℕ} (π : Unrami
 /-- Cofinite Satake equivalence relative to `S₀`: agreement of `satakePoly` outside `S ⊇ S₀`. -/
 def CofiniteSatakeEquiv {V : Type*} {n : ℕ} (S₀ : Finset V) (α β : V → Fin n → ℂ) : Prop :=
   ∃ S : Finset V, S₀ ⊆ S ∧ ∀ v ∉ S, satakePoly (α v) = satakePoly (β v)
+
 /-- Character twist `(χ ⋆ α) v i = χ (frob v) * α v i` along `frob : V → G`. -/
 def twistSatake {V G : Type*} {n : ℕ} [Monoid G] (frob : V → G) (χ : G →* ℂˣ)
     (α : V → Fin n → ℂ) : V → Fin n → ℂ := fun v i ↦ ((χ (frob v) : ℂˣ) : ℂ) * α v i
+
 /-- Twisting by `1` acts as the identity on parameter families. -/
 @[scoped simp] theorem twistSatake_one {V G : Type*} {n : ℕ} [Monoid G] (frob : V → G)
     (α : V → Fin n → ℂ) : twistSatake frob 1 α = α :=
   funext fun _ ↦ funext fun _ ↦ by simp [twistSatake]
+
 /-- Multiplicative associativity `(χ₁ * χ₂) ⋆ α = χ₁ ⋆ (χ₂ ⋆ α)`. -/
 theorem twistSatake_mul {V G : Type*} {n : ℕ} [Monoid G] (frob : V → G) (χ₁ χ₂ : G →* ℂˣ)
     (α : V → Fin n → ℂ) :
@@ -426,11 +456,13 @@ theorem twistSatake_mul {V G : Type*} {n : ℕ} [Monoid G] (frob : V → G) (χ�
 /-- Reflexivity of `CofiniteSatakeEquiv`. -/
 theorem CofiniteSatakeEquiv.refl {V : Type*} {n : ℕ} (S₀ : Finset V) (α : V → Fin n → ℂ) :
     CofiniteSatakeEquiv S₀ α α := ⟨S₀, Finset.Subset.refl S₀, fun _ _ ↦ rfl⟩
+
 /-- Symmetry of `CofiniteSatakeEquiv`. -/
 theorem CofiniteSatakeEquiv.symm {V : Type*} {n : ℕ} {S₀ : Finset V} {α β : V → Fin n → ℂ}
     (h : CofiniteSatakeEquiv S₀ α β) : CofiniteSatakeEquiv S₀ β α :=
   let ⟨S, hS₀, hS⟩ := h
   ⟨S, hS₀, fun v hv ↦ (hS v hv).symm⟩
+
 /-- `CofiniteSatakeEquiv S₀ α β` is equivalent to agreement in `Filter.cofinite`. -/
 theorem cofiniteSatakeEquiv_iff_eventually_cofinite {V : Type*} {n : ℕ} (S₀ : Finset V)
     (α β : V → Fin n → ℂ) :
@@ -441,12 +473,14 @@ theorem cofiniteSatakeEquiv_iff_eventually_cofinite {V : Type*} {n : ℕ} (S₀ 
     fun hfin ↦ ⟨S₀ ∪ hfin.toFinset, Finset.subset_union_left, fun v hv ↦ ?_⟩⟩
   by_contra hne
   exact hv (Finset.mem_union_right S₀ (hfin.mem_toFinset.mpr hne))
+
 /-- Transitivity of `CofiniteSatakeEquiv`. -/
 theorem CofiniteSatakeEquiv.trans {V : Type*} {n : ℕ} {S₀ : Finset V} {α β γ : V → Fin n → ℂ}
     (h₁ : CofiniteSatakeEquiv S₀ α β) (h₂ : CofiniteSatakeEquiv S₀ β γ) :
     CofiniteSatakeEquiv S₀ α γ := by
   rw [cofiniteSatakeEquiv_iff_eventually_cofinite] at h₁ h₂ ⊢
   exact h₁.mp (h₂.mono fun _ hβγ hαβ ↦ hαβ.trans hβγ)
+
 /-- `CofiniteSatakeEquiv S₀` is an equivalence relation on `V → Fin n → ℂ`. -/
 theorem equivalence_cofiniteSatakeEquiv {V : Type*} {n : ℕ} (S₀ : Finset V) :
     Equivalence (CofiniteSatakeEquiv (V := V) (n := n) S₀) :=
@@ -457,6 +491,7 @@ private lemma satakePoly_twistSatake_apply {V G : Type*} {n : ℕ} [Monoid G] (f
     satakePoly (twistSatake frob χ α v) =
       (satakePoly (α v)).comp (C ((χ (frob v) : ℂˣ) : ℂ) * X) :=
   twistedSatakePoly_eq_comp ((χ (frob v) : ℂˣ) : ℂ) (α v)
+
 /-- Twisting by `χ : G →* ℂˣ` preserves and reflects `CofiniteSatakeEquiv`. -/
 theorem cofiniteSatakeEquiv_twistSatake_congr {V G : Type*} {n : ℕ} [Monoid G] (frob : V → G)
     (S₀ : Finset V) (χ : G →* ℂˣ) (α β : V → Fin n → ℂ) :
@@ -484,13 +519,16 @@ def selfTwistSubgroup {V G : Type*} {n : ℕ} [Monoid G] (frob : V → G) (S₀ 
       have hinv : χ⁻¹ * χ = 1 := MonoidHom.ext fun g ↦ inv_mul_cancel (χ g)
       rw [← twistSatake_mul, hinv, twistSatake_one] at hc
       exact hc.symm⟩
+
 /-- Membership in `selfTwistSubgroup` is cofinite Satake equivalence of `χ ⋆ α` and `α`. -/
 @[scoped simp] theorem mem_selfTwistSubgroup_iff {V G : Type*} {n : ℕ} [Monoid G] {frob : V → G}
     {S₀ : Finset V} {α : V → Fin n → ℂ} {χ : G →* ℂˣ} :
     χ ∈ selfTwistSubgroup frob S₀ α ↔ CofiniteSatakeEquiv S₀ (twistSatake frob χ α) α := Iff.rfl
+
 /-- The nonvanishing-trace place support `{v : V | ∑ i : Fin n, α v i ≠ 0}` of `α`. -/
 def traceSupport {V : Type*} {n : ℕ} (α : V → Fin n → ℂ) : Set V :=
   {v : V | ∑ i : Fin n, α v i ≠ 0}
+
 /-- Membership in `traceSupport α` holds iff `∑ i, α v i ≠ 0`. -/
 @[scoped simp] theorem mem_traceSupport_iff {V : Type*} {n : ℕ} {α : V → Fin n → ℂ} {v : V} :
     v ∈ traceSupport α ↔ ∑ i : Fin n, α v i ≠ 0 := Iff.rfl
@@ -506,6 +544,7 @@ theorem cofiniteSatakeEquiv_twistSatake_iff {V G : Type*} {n : ℕ} [Monoid G] (
       (twistSatake frob χ₂ α),
     ← twistSatake_mul, ← twistSatake_mul, hinv, twistSatake_one]
   exact ⟨fun h ↦ h.symm, fun h ↦ h.symm⟩
+
 /-- Quotient-group formulation of twist separation modulo `selfTwistSubgroup`. -/
 theorem cofiniteSatakeEquiv_twistSatake_iff_quotient_eq {V G : Type*} {n : ℕ} [Monoid G]
     (frob : V → G) (S₀ : Finset V) (α : V → Fin n → ℂ) (χ₁ χ₂ : G →* ℂˣ) :
@@ -523,11 +562,13 @@ theorem apply_pow_eq_one_of_mem_selfTwistSubgroup {V G : Type*} {n : ℕ} [Monoi
   have hpoly : twistedSatakePoly ((χ g : ℂˣ) : ℂ) (π.params v) = satakePoly (π.params v) :=
     hfg ▸ hS v hvS
   exact Units.ext (by simpa using pow_eq_one_of_twistedSatakePoly_eq (π.params_ne_zero v) hpoly)
+
 /-- Exponent-`n` torsion theorem: under infinite Frobenius fibers, `χ ^ n = 1`. -/
 theorem pow_eq_one_of_mem_selfTwistSubgroup {V G : Type*} {n : ℕ} [Monoid G]
     {frob : V → G} (π : UnramifiedSatakeFamily V n) (hfrob : ∀ g : G, {v : V | frob v = g}.Infinite)
     {χ : G →* ℂˣ} (hχ : χ ∈ selfTwistSubgroup frob π.ramified π.params) : χ ^ n = 1 :=
   MonoidHom.ext fun g ↦ by simp [apply_pow_eq_one_of_mem_selfTwistSubgroup π hfrob hχ g]
+
 /-- In positive rank `n ≥ 1`, under infinite Frobenius fibers, `orderOf (χ g : ℂ) ∣ n`. -/
 theorem orderOf_apply_dvd_of_mem_selfTwistSubgroup {V G : Type*} {n : ℕ} [Monoid G]
     {frob : V → G} (π : UnramifiedSatakeFamily V n) (hn : 0 < n)
@@ -537,11 +578,13 @@ theorem orderOf_apply_dvd_of_mem_selfTwistSubgroup {V G : Type*} {n : ℕ} [Mono
   rcases hχ with ⟨S, _, hS⟩
   obtain ⟨v, hfg, hvS⟩ := (hfrob g).exists_notMem_finset S
   exact (orderOf_pos_and_dvd_of_twistedSatakePoly_eq hn (π.params_ne_zero v) (hfg ▸ hS v hvS)).2
+
 /-- Every `χ ∈ selfTwistSubgroup` under infinite Frobenius fibers satisfies `orderOf χ ∣ n`. -/
 theorem orderOf_dvd_of_mem_selfTwistSubgroup {V G : Type*} {n : ℕ} [Monoid G]
     {frob : V → G} (π : UnramifiedSatakeFamily V n) (hfrob : ∀ g : G, {v : V | frob v = g}.Infinite)
     {χ : G →* ℂˣ} (hχ : χ ∈ selfTwistSubgroup frob π.ramified π.params) : orderOf χ ∣ n :=
   orderOf_dvd_of_pow_eq_one (pow_eq_one_of_mem_selfTwistSubgroup π hfrob hχ)
+
 /-- The group exponent of `selfTwistSubgroup` divides the rank `n`. -/
 theorem exponent_selfTwistSubgroup_dvd {V G : Type*} {n : ℕ} [Monoid G]
     {frob : V → G} (π : UnramifiedSatakeFamily V n)
@@ -549,6 +592,7 @@ theorem exponent_selfTwistSubgroup_dvd {V G : Type*} {n : ℕ} [Monoid G]
     Monoid.exponent (selfTwistSubgroup frob π.ramified π.params) ∣ n :=
   Monoid.exponent_dvd_of_forall_pow_eq_one fun χ ↦ Subtype.ext
     (by simpa using pow_eq_one_of_mem_selfTwistSubgroup π hfrob χ.prop)
+
 /-- In rank `n = 1`, `selfTwistSubgroup` is trivial under infinite Frobenius fibers. -/
 theorem selfTwistSubgroup_eq_bot_of_rank_one {V G : Type*} [Monoid G]
     {frob : V → G} (π : UnramifiedSatakeFamily V 1)
@@ -561,6 +605,7 @@ private lemma hasEnoughRootsOfUnity_complex_of_ne_zero {m : ℕ} (hm : m ≠ 0) 
     HasEnoughRootsOfUnity ℂ m := by
   have hm_nz : NeZero m := ⟨hm⟩
   exact ⟨⟨_, Complex.isPrimitiveRoot_exp m hm⟩, rootsOfUnity.isCyclic ℂ m⟩
+
 private lemma card_dual_eq_fintype_card (G : Type*) [CommGroup G] [Fintype G] :
     Finite (G →* ℂˣ) ∧ Nat.card (G →* ℂˣ) = Fintype.card G := by
   have hexp_pos : 0 < Monoid.exponent G :=
@@ -568,6 +613,7 @@ private lemma card_dual_eq_fintype_card (G : Type*) [CommGroup G] [Fintype G] :
   have hroots := hasEnoughRootsOfUnity_complex_of_ne_zero hexp_pos.ne'
   exact ⟨by infer_instance,
     (CommGroup.card_monoidHom_of_hasEnoughRootsOfUnity G ℂ).trans Nat.card_eq_fintype_card⟩
+
 /-- When `G` is a finite commutative group, `selfTwistSubgroup frob S₀ α` is finite and its
 cardinality divides `Fintype.card G`. -/
 theorem finite_and_card_selfTwistSubgroup_dvd {V G : Type*} {n : ℕ} [CommGroup G] [Fintype G]
@@ -576,6 +622,7 @@ theorem finite_and_card_selfTwistSubgroup_dvd {V G : Type*} {n : ℕ} [CommGroup
       Nat.card (selfTwistSubgroup frob S₀ α) ∣ Fintype.card G := by
   obtain ⟨hfin, hcard_dual⟩ := card_dual_eq_fintype_card G
   exact ⟨Set.toFinite _, hcard_dual ▸ Subgroup.card_subgroup_dvd_card _⟩
+
 /-- If `G` is a finite commutative group whose order is coprime to `n`, and Frobenius fibers are
 infinite, then `selfTwistSubgroup` is trivial. -/
 theorem selfTwistSubgroup_eq_bot_of_coprime_card {V G : Type*} {n : ℕ} [CommGroup G] [Fintype G]
@@ -596,30 +643,36 @@ section RankinSelberg
 /-- Local unramified Rankin–Selberg trace coefficient `∑ i, ∑ j, α i * conj (β j)`. -/
 noncomputable def rankinSelbergTrace {n : ℕ} (α β : Fin n → ℂ) : ℂ :=
   ∑ i : Fin n, ∑ j : Fin n, α i * starRingEnd ℂ (β j)
+
 /-- Weighted finite-place Rankin–Selberg twist sum over `T : Finset V`. -/
 noncomputable def rankinSelbergTwistSum {V : Type*} {n : ℕ} (T : Finset V) (w : V → ℝ)
     (α β : V → Fin n → ℂ) : ℂ :=
   ∑ v ∈ T, (w v : ℂ) * rankinSelbergTrace (α v) (β v)
+
 /-- Factorization `rankinSelbergTrace α β = (∑ i, α i) * conj (∑ j, β j)`. -/
 theorem rankinSelbergTrace_eq_sum_mul_conj {n : ℕ} (α β : Fin n → ℂ) :
     rankinSelbergTrace α β = (∑ i : Fin n, α i) * starRingEnd ℂ (∑ j : Fin n, β j) := by
   rw [rankinSelbergTrace, map_sum, Finset.sum_mul]
   exact Finset.sum_congr rfl fun i _ ↦ (Finset.mul_sum _ _ _).symm
+
 /-- Self-Rankin–Selberg trace equals the squared norm `‖∑ i, α i‖ ^ 2`. -/
 theorem rankinSelbergTrace_self {n : ℕ} (α : Fin n → ℂ) :
     rankinSelbergTrace α α = ((‖∑ i : Fin n, α i‖ ^ 2 : ℝ) : ℂ) := by
   rw [rankinSelbergTrace_eq_sum_mul_conj, Complex.mul_conj, Complex.normSq_eq_norm_sq]
+
 /-- Nonnegativity of the real part of `rankinSelbergTrace α α`. -/
 theorem rankinSelbergTrace_self_re_nonneg {n : ℕ} (α : Fin n → ℂ) :
     0 ≤ (rankinSelbergTrace α α).re := by
   rw [rankinSelbergTrace_self, Complex.ofReal_re]
   exact sq_nonneg _
+
 /-- Left twist scaling `rankinSelbergTrace (c • α) α = c * ‖∑ i, α i‖ ^ 2`. -/
 theorem rankinSelbergTrace_smul_left_self {n : ℕ} (c : ℂ) (α : Fin n → ℂ) :
     rankinSelbergTrace (c • α) α = c * ((‖∑ i : Fin n, α i‖ ^ 2 : ℝ) : ℂ) := by
   rw [rankinSelbergTrace_eq_sum_mul_conj]
   simp only [Pi.smul_apply, smul_eq_mul, ← Finset.mul_sum, mul_assoc]
   rw [Complex.mul_conj, Complex.normSq_eq_norm_sq]
+
 /-- Bilinear twist scaling of `rankinSelbergTrace` under `(c₁ • α, c₂ • α)`. -/
 theorem rankinSelbergTrace_smul_smul {n : ℕ} (c₁ c₂ : ℂ) (α : Fin n → ℂ) :
     rankinSelbergTrace (c₁ • α) (c₂ • α) =
@@ -627,6 +680,7 @@ theorem rankinSelbergTrace_smul_smul {n : ℕ} (c₁ c₂ : ℂ) (α : Fin n →
   rw [rankinSelbergTrace_eq_sum_mul_conj, rankinSelbergTrace_eq_sum_mul_conj]
   simp only [Pi.smul_apply, smul_eq_mul, ← Finset.mul_sum, map_mul]
   ring
+
 /-- Norm bound on `rankinSelbergTrace (c₁ • α) (c₂ • α)` for unitary scalars `‖c₁‖ = ‖c₂‖ = 1`. -/
 theorem norm_rankinSelbergTrace_le {n : ℕ} {c₁ c₂ : ℂ} (hc₁ : ‖c₁‖ = 1) (hc₂ : ‖c₂‖ = 1)
     (α : Fin n → ℂ) :
@@ -634,6 +688,7 @@ theorem norm_rankinSelbergTrace_le {n : ℕ} {c₁ c₂ : ℂ} (hc₁ : ‖c₁�
   rw [rankinSelbergTrace_smul_smul, rankinSelbergTrace_self, norm_mul, norm_mul,
     Complex.norm_conj, hc₁, hc₂, mul_one, one_mul, Complex.ofReal_re, Complex.norm_real,
     Real.norm_of_nonneg (sq_nonneg _)]
+
 /-- Real-part Cauchy–Schwarz bound for unitary twists of `rankinSelbergTrace`. -/
 theorem re_rankinSelbergTrace_le {n : ℕ} {c₁ c₂ : ℂ} (hc₁ : ‖c₁‖ = 1) (hc₂ : ‖c₂‖ = 1)
     (α : Fin n → ℂ) :
@@ -780,6 +835,7 @@ theorem selfTwistSubgroup_eq_bot_of_infinite_traceSupport {V G : Type*} {n : ℕ
   eq_bot_iff.mpr fun χ ⟨S, _, hS⟩ ↦ Subgroup.mem_bot.mpr <| MonoidHom.ext fun g ↦ by
     obtain ⟨v, ⟨hfg, hv_tr⟩, hvS⟩ := (htrace g).exists_notMem_finset S
     exact Units.ext (eq_one_of_twistedSatakePoly_eq_of_sum_ne_zero (hfg ▸ hS v hvS) hv_tr)
+
 /-- Global twist injectivity under cofinal nonvanishing-trace Frobenius fibers. -/
 theorem eq_of_cofiniteSatakeEquiv_twistSatake {V G : Type*} {n : ℕ} [Monoid G]
     {frob : V → G} {S₀ : Finset V} {α : V → Fin n → ℂ}
@@ -788,6 +844,7 @@ theorem eq_of_cofiniteSatakeEquiv_twistSatake {V G : Type*} {n : ℕ} [Monoid G]
   inv_mul_eq_one.mp <| Subgroup.mem_bot.mp <|
     selfTwistSubgroup_eq_bot_of_infinite_traceSupport frob S₀ α htrace ▸
       (cofiniteSatakeEquiv_twistSatake_iff frob S₀ α χ₁ χ₂).mp heq
+
 /-- Over a number field `F`, intersecting a prime-ideal set of Dirichlet density `δ` with a
 density-`1` `traceSupport α` preserves Dirichlet density `δ`. -/
 theorem hasDirichletDensity_inter_traceSupport {F : Type*} [Field F] [NumberField F] {n : ℕ}
@@ -803,6 +860,7 @@ theorem hasDirichletDensity_inter_traceSupport {F : Type*} [Field F] [NumberFiel
   exact (NumberField.Set.hasDirichletDensity_iff_of_symmDiff
     (NumberField.Set.hasDirichletDensity_of_subset_of_subset (Set.empty_subset _) hsub
       NumberField.Set.hasDirichletDensity_empty hcompl0)).mpr hP
+
 /-- Number-field Dirichlet-density self-twist triviality under positive-density Frobenius fibers
 and density-`1` trace support. -/
 theorem selfTwistSubgroup_eq_bot_of_hasDirichletDensity {F G : Type*} [Field F] [NumberField F]
@@ -816,6 +874,7 @@ theorem selfTwistSubgroup_eq_bot_of_hasDirichletDensity {F G : Type*} [Field F] 
   obtain ⟨δ, hδ_pos, hFg⟩ := hfrob g
   exact hδ_pos.ne ((NumberField.Set.hasDirichletDensity_of_finite hfin).unique
     (hasDirichletDensity_inter_traceSupport hFg htr))
+
 /-- Number-field Dirichlet-density twist separation theorem: positive-density Frobenius fibers
 and density-`1` trace support uniquely determine any character twist `χ : G →* ℂˣ`. -/
 theorem eq_of_cofiniteSatakeEquiv_of_hasDirichletDensity {F G : Type*} [Field F] [NumberField F]
@@ -878,6 +937,7 @@ noncomputable def dirichletSelfTwistSubgroup {N n : ℕ} [NeZero N] (S₀ : Fins
         funext fun _ ↦ by simp [dirichletTwistSatake, ← mul_assoc, hprod]
       rw [twistedSatakePoly_eq_satakePoly_smul, hcancel] at hcomp
       exact hcomp.symm⟩
+
 /-- Membership in `dirichletSelfTwistSubgroup` is cofinite equivalence of `χ ⋆_Dir α` and `α`. -/
 @[scoped simp]
 theorem mem_dirichletSelfTwistSubgroup_iff {N n : ℕ} [NeZero N] {S₀ : Finset Nat.Primes}
@@ -891,16 +951,19 @@ def intToComplexMulChar {R : Type*} [CommMonoid R] (χ : MulChar R ℤ) : MulCha
   map_one' := by simp
   map_mul' a b := by simp
   map_nonunit' a ha := by simp [MulChar.map_nonunit χ ha]
+
 /-- Pointwise evaluation of `intToComplexMulChar`. -/
 @[scoped simp]
 theorem intToComplexMulChar_apply {R : Type*} [CommMonoid R] (χ : MulChar R ℤ) (a : R) :
     intToComplexMulChar χ a = (χ a : ℂ) := rfl
+
 /-- Unramified rank-`n` ideal-norm Satake family `𝔭 ↦ (N(𝔭)^0, …, N(𝔭)^(n-1))` over `F`. -/
 noncomputable def idealNormSatakeFamily (F : Type*) [Field F] [NumberField F] (n : ℕ) :
     UnramifiedSatakeFamily (HeightOneSpectrum (𝓞 F)) n where
   ramified := ∅
   torusParams 𝔭 i := Units.mk0 (((Ideal.absNorm 𝔭.asIdeal : ℕ) : ℂ) ^ (i : ℕ))
     (pow_ne_zero (i : ℕ) (Nat.cast_ne_zero.mpr (Ideal.absNorm_eq_zero_iff.not.mpr 𝔭.ne_bot)))
+
 /-- Canonical Artin Frobenius evaluation map `Spec₁(𝓞 F) → Gal(L/F)`. -/
 noncomputable def abelianFrobMap (F L : Type*) [Field F] [NumberField F] [Field L] [NumberField L]
     [Algebra F L] [IsGalois F L] (𝔭 : HeightOneSpectrum (𝓞 F)) : L ≃ₐ[F] L := by
@@ -947,12 +1010,14 @@ theorem cofiniteSatakeEquiv_dirichletTwistSatake_iff {N n : ℕ} [NeZero N] (S�
       funext fun _ ↦ by simp [dirichletTwistSatake, ← mul_assoc, hprod]
     rw [twistedSatakePoly_eq_satakePoly_smul, twistedSatakePoly_eq_satakePoly_smul, hl] at hcomp
     exact hcomp.symm
+
 private lemma infinite_primes_eq_unit_mod {N : ℕ} [NeZero N] (u : (ZMod N)ˣ) :
     {p : Nat.Primes | (p.val : ZMod N) = (u : ZMod N)}.Infinite := by
   have hinf := (Nat.infinite_setOfPred_prime_and_eq_mod u.isUnit).to_subtype
   exact Set.infinite_coe_iff.mp <| Infinite.of_injective
     (fun x : {p : ℕ | p.Prime ∧ (p : ZMod N) = (u : ZMod N)} ↦ ⟨⟨x.1, x.2.1⟩, x.2.2⟩)
     fun _ _ hxy ↦ Subtype.ext (congrArg (fun z ↦ z.1.val) hxy)
+
 /-- Every Dirichlet self-twist of an unramified rank-`n` Satake family satisfies `χ ^ n = 1`. -/
 theorem pow_eq_one_of_mem_dirichletSelfTwistSubgroup {N n : ℕ} [NeZero N]
     (π : UnramifiedSatakeFamily Nat.Primes n) {χ : DirichletCharacter ℂ N}
@@ -962,6 +1027,7 @@ theorem pow_eq_one_of_mem_dirichletSelfTwistSubgroup {N n : ℕ} [NeZero N]
   rw [MulChar.pow_apply_coe, MulChar.one_apply_coe]
   obtain ⟨p, hp_mod, hpS⟩ := (infinite_primes_eq_unit_mod u).exists_notMem_finset S
   exact pow_eq_one_of_twistedSatakePoly_eq (π.params_ne_zero p) (hp_mod ▸ hS p hpS)
+
 /-- The cardinality of `dirichletSelfTwistSubgroup S₀ α` divides `N.totient`. -/
 theorem card_dirichletSelfTwistSubgroup_dvd_totient {N n : ℕ} [NeZero N] (S₀ : Finset Nat.Primes)
     (α : Nat.Primes → Fin n → ℂ) :
@@ -973,6 +1039,7 @@ theorem card_dirichletSelfTwistSubgroup_dvd_totient {N n : ℕ} [NeZero N] (S₀
     hasEnoughRootsOfUnity_complex_of_ne_zero hexp_pos.ne'
   rw [← DirichletCharacter.card_eq_totient_of_hasEnoughRootsOfUnity ℂ N]
   exact Subgroup.card_subgroup_dvd_card (dirichletSelfTwistSubgroup (N := N) S₀ α)
+
 /-- Nonvanishing Satake trace outside `S₀` forces `dirichletSelfTwistSubgroup S₀ α = ⊥`. -/
 theorem dirichletSelfTwistSubgroup_eq_bot_of_traceSupport {N n : ℕ} [NeZero N]
     (S₀ : Finset Nat.Primes) (α : Nat.Primes → Fin n → ℂ)
@@ -984,6 +1051,7 @@ theorem dirichletSelfTwistSubgroup_eq_bot_of_traceSupport {N n : ℕ} [NeZero N]
   obtain ⟨p, hp_mod, hpS⟩ := (infinite_primes_eq_unit_mod u).exists_notMem_finset S
   exact eq_one_of_twistedSatakePoly_eq_of_sum_ne_zero (hp_mod ▸ hS p hpS)
     (htr p fun hr ↦ hpS (hS₀ hr))
+
 /-- Full Dirichlet-character twist separation under nonvanishing trace outside `S₀`. -/
 theorem eq_of_cofiniteSatakeEquiv_dirichletTwistSatake {N n : ℕ} [NeZero N]
     {S₀ : Finset Nat.Primes} {α : Nat.Primes → Fin n → ℂ}
@@ -993,6 +1061,7 @@ theorem eq_of_cofiniteSatakeEquiv_dirichletTwistSatake {N n : ℕ} [NeZero N]
   inv_mul_eq_one.mp <| Subgroup.mem_bot.mp <|
     dirichletSelfTwistSubgroup_eq_bot_of_traceSupport (N := N) S₀ α htr ▸
       (cofiniteSatakeEquiv_dirichletTwistSatake_iff S₀ α χ₁ χ₂).mp heq
+
 /-- In positive rank `n ≥ 1`, `idealNormSatakeFamily F n` has full trace support `Set.univ`. -/
 theorem traceSupport_idealNormSatakeFamily_eq_univ {F : Type*} [Field F] [NumberField F] {n : ℕ}
     (hn : 0 < n) : traceSupport (idealNormSatakeFamily F n).params = Set.univ := by
@@ -1010,12 +1079,14 @@ theorem traceSupport_idealNormSatakeFamily_eq_univ {F : Type*} [Field F] [Number
   simp only [idealNormSatakeFamily, UnramifiedSatakeFamily.params, Units.val_mk0, Complex.re_sum,
     ← Complex.ofReal_natCast, ← Complex.ofReal_pow, Complex.ofReal_re, Complex.zero_re] at hre
   exact hpos_sum.ne' hre
+
 /-- In positive rank `n ≥ 1`, `traceSupport (idealNormSatakeFamily F n).params` has density `1`. -/
 theorem hasDirichletDensity_traceSupport_idealNormSatakeFamily {F : Type*} [Field F]
     [NumberField F] {n : ℕ} (hn : 0 < n) :
     NumberField.Set.HasDirichletDensity (traceSupport (idealNormSatakeFamily F n).params) 1 := by
   rw [traceSupport_idealNormSatakeFamily_eq_univ hn]
   exact NumberField.Set.hasDirichletDensity_univ
+
 /-- For any finite abelian Galois extension `L / F` of number fields and `n ≥ 1`, the self-twist
 subgroup of `idealNormSatakeFamily F n` along `abelianFrobMap F L` is trivial. -/
 theorem selfTwistSubgroup_idealNormSatakeFamily_abelianGalois_eq_bot (F L : Type*) [Field F]
@@ -1047,14 +1118,18 @@ section ProducersAndSharpness
 
 /-- The rational prime `2 : Nat.Primes`. -/
 def primeTwo : Nat.Primes := ⟨2, Nat.prime_two⟩
+
 /-- The complex quadratic Dirichlet character modulo `4` attached to `ℚ(i) / ℚ`. -/
 def complexChiFour : DirichletCharacter ℂ 4 := intToComplexMulChar ZMod.χ₄
+
 /-- The even complex quadratic Dirichlet character modulo `8` attached to `ℚ(√2) / ℚ`. -/
 def complexChiEight : DirichletCharacter ℂ 8 := intToComplexMulChar ZMod.χ₈
+
 /-- Concrete rank-`2` non-CM Satake family `p ↦ ![p, 1]` with ramified locus `{2}`. -/
 noncomputable def genericRankTwoFamily : UnramifiedSatakeFamily Nat.Primes 2 where
   ramified := {primeTwo}
   torusParams p := ![Units.mk0 (p.val : ℂ) (Nat.cast_ne_zero.mpr p.prop.ne_zero), 1]
+
 /-- Concrete rank-`2` dihedral/CM Satake family `p ↦ ![p, 1]` on split primes `p ≡ 1 (mod 4)` and
 `p ↦ ![p, -p]` on primes `p ≢ 1 (mod 4)`, with ramified locus `{2}`. -/
 noncomputable def dihedralRankTwoFamily : UnramifiedSatakeFamily Nat.Primes 2 where
@@ -1072,6 +1147,7 @@ theorem complexChiFour_ne_one : complexChiFour ≠ 1 := fun h ↦ by
   change (ZMod.χ₄ 3 : ℂ) = (1 : DirichletCharacter ℂ 4) 3 at hval
   rw [hz, Int.cast_neg, Int.cast_one, h1] at hval
   exact (by norm_num : (-1 : ℂ) ≠ 1) hval
+
 /-- `complexChiFour` satisfies `complexChiFour ^ 2 = 1`. -/
 theorem complexChiFour_sq : complexChiFour ^ 2 = 1 := by
   ext u
@@ -1081,11 +1157,13 @@ theorem complexChiFour_sq : complexChiFour ^ 2 = 1 := by
     revert u
     decide
   exact mod_cast hsq
+
 private lemma prime_add_one_ne_zero (p : Nat.Primes) : (p.val : ℂ) + 1 ≠ 0 := fun h0 ↦ by
   have hre := congrArg Complex.re h0
   simp only [Complex.add_re, Complex.natCast_re, Complex.one_re, Complex.zero_re] at hre
   have hp_pos : (0 : ℝ) < p.val := Nat.cast_pos.mpr p.prop.pos
   linarith
+
 /-- For every modulus `N ≥ 1`, `genericRankTwoFamily` has trivial Dirichlet self-twist subgroup. -/
 theorem dirichletSelfTwistSubgroup_genericRankTwoFamily {N : ℕ} [NeZero N] :
     dirichletSelfTwistSubgroup (N := N) genericRankTwoFamily.ramified
@@ -1093,11 +1171,13 @@ theorem dirichletSelfTwistSubgroup_genericRankTwoFamily {N : ℕ} [NeZero N] :
   dirichletSelfTwistSubgroup_eq_bot_of_traceSupport _ _ fun p _ ↦ by
     simpa [mem_traceSupport_iff, Fin.sum_univ_two, genericRankTwoFamily,
       UnramifiedSatakeFamily.params] using prime_add_one_ne_zero p
+
 /-- For every `N ≥ 1`, `dirichletSelfTwistSubgroup` of `genericRankTwoFamily` has size `1`. -/
 theorem card_dirichletSelfTwistSubgroup_genericRankTwoFamily {N : ℕ} [NeZero N] :
     Nat.card (dirichletSelfTwistSubgroup (N := N) genericRankTwoFamily.ramified
       genericRankTwoFamily.params) = 1 :=
   dirichletSelfTwistSubgroup_genericRankTwoFamily (N := N) ▸ Subgroup.card_bot
+
 /-- `complexChiFour` does not preserve `genericRankTwoFamily` up to cofinite Satake equivalence. -/
 theorem not_cofiniteSatakeEquiv_genericRankTwo_chiFour :
     ¬ CofiniteSatakeEquiv genericRankTwoFamily.ramified
@@ -1129,6 +1209,7 @@ private lemma satakePoly_dihedralRankTwo_chiFour_of_ne_two {p : Nat.Primes} (hp 
       Matrix.cons_val_one, Matrix.cons_val_fin_one, Units.val_neg, Units.val_mk0]
     simp only [neg_one_mul, neg_neg, map_neg]
     ring
+
 /-- `complexChiFour` is a genuine nontrivial cofinite self-twist of `dihedralRankTwoFamily`. -/
 theorem cofiniteSatakeEquiv_dihedralRankTwo_chiFour :
     CofiniteSatakeEquiv dihedralRankTwoFamily.ramified
@@ -1136,6 +1217,7 @@ theorem cofiniteSatakeEquiv_dihedralRankTwo_chiFour :
       dihedralRankTwoFamily.params :=
   ⟨{primeTwo}, Finset.Subset.refl _, fun _ hp ↦
     satakePoly_dihedralRankTwo_chiFour_of_ne_two (Finset.notMem_singleton.mp hp)⟩
+
 /-- At modulus `4`, `dirichletSelfTwistSubgroup` of `dihedralRankTwoFamily` has cardinality `2`. -/
 theorem card_dirichletSelfTwistSubgroup_dihedralRankTwo_mod_four :
     Nat.card (dirichletSelfTwistSubgroup (N := 4) dihedralRankTwoFamily.ramified
@@ -1239,6 +1321,7 @@ theorem exists_ne_dirichletChar_cofiniteSatakeEquiv_rank_two :
   ⟨1, complexChiFour, complexChiFour_ne_one.symm,
     (cofiniteSatakeEquiv_dirichletTwistSatake_iff _ _ _ _).mpr
       (by simpa using cofiniteSatakeEquiv_dihedralRankTwo_chiFour)⟩
+
 /-- Sharpness 1 (Unit-character form): distinct characters `(ZMod 4)ˣ →* ℂˣ` yield cofinitely
 Satake-equivalent twists on `dihedralRankTwoFamily`. -/
 theorem exists_ne_unitHom_cofiniteSatakeEquiv_rank_two :

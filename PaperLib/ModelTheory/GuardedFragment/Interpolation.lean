@@ -71,23 +71,31 @@ def guardVocab : GFFormula L Var → Set (Σ n, L.Relations n)
   | .existsGuarded _ G φ => {⟨G.n, G.R⟩} ∪ φ.guardVocab
 
 @[simp, grind =] theorem guardVocab_top : (.top : GFFormula L Var).guardVocab = ∅ := rfl
+
 @[simp, grind =] theorem guardVocab_rel {n : ℕ} (R : L.Relations n) (ts : Fin n → Var) :
     (rel R ts).guardVocab = ∅ := rfl
+
 @[simp, grind =] theorem guardVocab_not (φ : GFFormula L Var) :
     (not φ).guardVocab = φ.guardVocab := rfl
+
 @[simp, grind =] theorem guardVocab_and (φ ψ : GFFormula L Var) :
     (and φ ψ).guardVocab = φ.guardVocab ∪ ψ.guardVocab := rfl
+
 @[simp, grind =] theorem guardVocab_existsGuarded (Y : Finset Var) (G : GFGuard L Var)
     (φ : GFFormula L Var) :
     (existsGuarded Y G φ).guardVocab = {⟨G.n, G.R⟩} ∪ φ.guardVocab := rfl
+
 @[simp, grind =] theorem guardVocab_bot : (bot : GFFormula L Var).guardVocab = ∅ := by
   rw [bot_def, guardVocab_not, guardVocab_top]
+
 @[simp, grind =] theorem guardVocab_or (φ ψ : GFFormula L Var) :
     (φ.or ψ).guardVocab = φ.guardVocab ∪ ψ.guardVocab := by
   rw [or_def, guardVocab_not, guardVocab_and, guardVocab_not, guardVocab_not]
+
 @[simp, grind =] theorem guardVocab_imp (φ ψ : GFFormula L Var) :
     (φ.imp ψ).guardVocab = φ.guardVocab ∪ ψ.guardVocab := by
   rw [imp_def, guardVocab_not, guardVocab_and, guardVocab_not]
+
 @[simp, grind =] theorem guardVocab_forallGuarded (Y : Finset Var) (G : GFGuard L Var)
     (φ : GFFormula L Var) :
     (forallGuarded Y G φ).guardVocab = {⟨G.n, G.R⟩} ∪ φ.guardVocab := by
@@ -96,12 +104,15 @@ def guardVocab : GFFormula L Var → Set (Σ n, L.Relations n)
 
 @[simp, grind =] theorem relVocab_bot : (bot : GFFormula L Var).relVocab = ∅ := by
   rw [bot_def, relVocab_not, relVocab_top]
+
 @[simp, grind =] theorem relVocab_or (φ ψ : GFFormula L Var) :
     (φ.or ψ).relVocab = φ.relVocab ∪ ψ.relVocab := by
   rw [or_def, relVocab_not, relVocab_and, relVocab_not, relVocab_not]
+
 @[simp, grind =] theorem relVocab_imp (φ ψ : GFFormula L Var) :
     (φ.imp ψ).relVocab = φ.relVocab ∪ ψ.relVocab := by
   rw [imp_def, relVocab_not, relVocab_and, relVocab_not]
+
 @[simp, grind =] theorem relVocab_forallGuarded (Y : Finset Var) (G : GFGuard L Var)
     (φ : GFFormula L Var) :
     (forallGuarded Y G φ).relVocab = {⟨G.n, G.R⟩} ∪ φ.relVocab := by
@@ -755,12 +766,16 @@ section ToGFAdm
 variable [DecidableEq V]
 
 @[simp, grind =] theorem toGFAdm_top : (.top : LFDFormula L V).toGFAdm = .top := rfl
+
 @[simp, grind =] theorem toGFAdm_rel {n : ℕ} (R : L.Relations n) (ts : Fin n → V) :
     (rel R ts).toGFAdm = .rel (.base R) ts := rfl
+
 @[simp, grind =] theorem toGFAdm_not (φ : LFDFormula L V) :
     (not φ).toGFAdm = .not φ.toGFAdm := rfl
+
 @[simp, grind =] theorem toGFAdm_and (φ ψ : LFDFormula L V) :
     (and φ ψ).toGFAdm = .and φ.toGFAdm ψ.toGFAdm := rfl
+
 @[simp, grind =] theorem toGFAdm_existsDep (X : Finset V) (φ : LFDFormula L V) :
     (existsDep X φ).toGFAdm = .existsGuarded (Finset.univ \ X) (admGFGuard L V) φ.toGFAdm := rfl
 

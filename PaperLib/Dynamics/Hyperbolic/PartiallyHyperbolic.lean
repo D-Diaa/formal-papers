@@ -1207,9 +1207,13 @@ private lemma trivializationAt_torus_apply (x₀ x : UnitAddTorus (Fin 2))
   rw [hmf_eq]; rfl
 
 private noncomputable def catPhi : ℝ := (1 + Real.sqrt 5) / 2
+
 private noncomputable def catLam : ℝ := (3 - Real.sqrt 5) / 2
+
 private noncomputable def catDenom : ℝ := 1 + catPhi ^ 2
+
 private noncomputable def catVecS : Fin 2 → ℝ := ![1, -catPhi]
+
 private noncomputable def catVecU : Fin 2 → ℝ := ![catPhi, 1]
 
 private lemma catLam_mem_Ioo : 0 < catLam ∧ catLam < 1 := by
@@ -1222,6 +1226,7 @@ private lemma catPhi_sq : catPhi ^ 2 = catPhi + 1 := by
   dsimp [catPhi]; nlinarith [hsq]
 
 private lemma catLam_eq : catLam = 2 - catPhi := by dsimp [catLam, catPhi]; ring
+
 private lemma catDenom_pos : 0 < catDenom := by dsimp [catDenom]; positivity
 
 private noncomputable def catProj : (Fin 2 → ℝ) →L[ℝ] (Fin 2 → ℝ) :=
@@ -1239,6 +1244,7 @@ private lemma catProj_comp_self : catProj.comp catProj = catProj := by
   fin_cases i <;> (dsimp; field_simp [catDenom_pos.ne']; dsimp [catDenom]; ring)
 
 private noncomputable def catMatR : Matrix (Fin 2) (Fin 2) ℝ := catMat.map ((↑) : ℤ → ℝ)
+
 private noncomputable def catInvMatR : Matrix (Fin 2) (Fin 2) ℝ := catInvMat.map ((↑) : ℤ → ℝ)
 
 private lemma catMatR_mulVec_catVecS : catMatR *ᵥ catVecS = catLam • catVecS := by

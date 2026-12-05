@@ -186,16 +186,22 @@ instance instCoeOutHDivAmbient (Ω : Opens (EuclideanSpace ℝ (Fin d))) :
   ⟨fun z ↦ z.toSubmodule.1⟩
 
 instance instZeroHDiv (Ω : Opens (EuclideanSpace ℝ (Fin d))) : Zero (HDiv Ω) := ⟨⟨0⟩⟩
+
 instance instAddHDiv (Ω : Opens (EuclideanSpace ℝ (Fin d))) : Add (HDiv Ω) :=
   ⟨fun x y ↦ ⟨x.toSubmodule + y.toSubmodule⟩⟩
+
 instance instNegHDiv (Ω : Opens (EuclideanSpace ℝ (Fin d))) : Neg (HDiv Ω) :=
   ⟨fun x ↦ ⟨-x.toSubmodule⟩⟩
+
 instance instSubHDiv (Ω : Opens (EuclideanSpace ℝ (Fin d))) : Sub (HDiv Ω) :=
   ⟨fun x y ↦ ⟨x.toSubmodule - y.toSubmodule⟩⟩
+
 instance instSMulNatHDiv (Ω : Opens (EuclideanSpace ℝ (Fin d))) : SMul ℕ (HDiv Ω) :=
   ⟨fun n x ↦ ⟨n • x.toSubmodule⟩⟩
+
 instance instSMulIntHDiv (Ω : Opens (EuclideanSpace ℝ (Fin d))) : SMul ℤ (HDiv Ω) :=
   ⟨fun n x ↦ ⟨n • x.toSubmodule⟩⟩
+
 instance instSMulRealHDiv (Ω : Opens (EuclideanSpace ℝ (Fin d))) : SMul ℝ (HDiv Ω) :=
   ⟨fun c x ↦ ⟨c • x.toSubmodule⟩⟩
 

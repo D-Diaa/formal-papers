@@ -113,8 +113,10 @@ noncomputable def stationaryVolterraTerm : ∀ n : ℕ, ((Fin n → ℝ) → ℝ
   | 0, K, _, _ => K Fin.elim0
   | n + 1, K, x, t =>
     ∫ s in 0..t, stationaryVolterraTerm n (fun u ↦ K (Fin.cons s u)) x t * x (t - s)
+
 @[simp, grind =] theorem stationaryVolterraTerm_zero (K : (Fin 0 → ℝ) → ℝ) (x : ℝ → ℝ) (t : ℝ) :
     stationaryVolterraTerm 0 K x t = K Fin.elim0 := by rfl
+
 @[simp, grind =] theorem stationaryVolterraTerm_succ (n : ℕ) (K : (Fin (n + 1) → ℝ) → ℝ)
     (x : ℝ → ℝ) (t : ℝ) : stationaryVolterraTerm (n + 1) K x t =
       ∫ s in 0..t, stationaryVolterraTerm n (fun u ↦ K (Fin.cons s u)) x t * x (t - s) := by rfl
@@ -122,12 +124,15 @@ noncomputable def stationaryVolterraTerm : ∀ n : ℕ, ((Fin n → ℝ) → ℝ
 /-- Finite partial sum of positive-degree stationary Fréchet–Volterra terms up to degree `N`. -/
 noncomputable def stationaryVolterraPartial (N : ℕ) (K : ∀ n, (Fin n → ℝ) → ℝ)
     (x : ℝ → ℝ) (t : ℝ) : ℝ := ∑ n ∈ Finset.Icc 1 N, stationaryVolterraTerm n (K n) x t
+
 theorem stationaryVolterraPartial_def (N : ℕ) (K : ∀ n, (Fin n → ℝ) → ℝ) (x : ℝ → ℝ) (t : ℝ) :
     stationaryVolterraPartial N K x t =
       ∑ n ∈ Finset.Icc 1 N, stationaryVolterraTerm n (K n) x t := by rfl
+
 @[simp, grind =] theorem stationaryVolterraPartial_zero (K : ∀ n, (Fin n → ℝ) → ℝ)
     (x : ℝ → ℝ) (t : ℝ) : stationaryVolterraPartial 0 K x t = 0 := by
   simp [stationaryVolterraPartial_def]
+
 theorem stationaryVolterraPartial_succ (N : ℕ) (K : ∀ n, (Fin n → ℝ) → ℝ) (x : ℝ → ℝ) (t : ℝ) :
     stationaryVolterraPartial (N + 1) K x t =
       stationaryVolterraPartial N K x t + stationaryVolterraTerm (N + 1) (K (N + 1)) x t := by
@@ -136,6 +141,7 @@ theorem stationaryVolterraPartial_succ (N : ℕ) (K : ∀ n, (Fin n → ℝ) →
 /-- Infinite series of positive-degree stationary Fréchet–Volterra terms. -/
 noncomputable def stationaryVolterraSeries (K : ∀ n, (Fin n → ℝ) → ℝ) (x : ℝ → ℝ) (t : ℝ) : ℝ :=
   ∑' n : ℕ, stationaryVolterraTerm (n + 1) (K (n + 1)) x t
+
 theorem stationaryVolterraSeries_def (K : ∀ n, (Fin n → ℝ) → ℝ) (x : ℝ → ℝ) (t : ℝ) :
     stationaryVolterraSeries K x t =
       ∑' n : ℕ, stationaryVolterraTerm (n + 1) (K (n + 1)) x t := by rfl
@@ -145,8 +151,10 @@ noncomputable def nonstationaryVolterraTerm : ∀ n : ℕ, (ℝ → (Fin n → �
   | 0, K, _, t => K t Fin.elim0
   | n + 1, K, x, t =>
     ∫ s in 0..t, nonstationaryVolterraTerm n (fun t' u ↦ K t' (Fin.cons s u)) x t * x s
+
 @[simp, grind =] theorem nonstationaryVolterraTerm_zero (K : ℝ → (Fin 0 → ℝ) → ℝ)
     (x : ℝ → ℝ) (t : ℝ) : nonstationaryVolterraTerm 0 K x t = K t Fin.elim0 := by rfl
+
 @[simp, grind =] theorem nonstationaryVolterraTerm_succ (n : ℕ) (K : ℝ → (Fin (n + 1) → ℝ) → ℝ)
     (x : ℝ → ℝ) (t : ℝ) : nonstationaryVolterraTerm (n + 1) K x t =
       ∫ s in 0..t, nonstationaryVolterraTerm n (fun t' u ↦ K t' (Fin.cons s u)) x t * x s := by
@@ -155,12 +163,15 @@ noncomputable def nonstationaryVolterraTerm : ∀ n : ℕ, (ℝ → (Fin n → �
 /-- Finite partial sum of positive-degree nonstationary Fréchet–Volterra terms up to degree `N`. -/
 noncomputable def nonstationaryVolterraPartial (N : ℕ) (K : ∀ n, ℝ → (Fin n → ℝ) → ℝ)
     (x : ℝ → ℝ) (t : ℝ) : ℝ := ∑ n ∈ Finset.Icc 1 N, nonstationaryVolterraTerm n (K n) x t
+
 theorem nonstationaryVolterraPartial_def (N : ℕ) (K : ∀ n, ℝ → (Fin n → ℝ) → ℝ)
     (x : ℝ → ℝ) (t : ℝ) : nonstationaryVolterraPartial N K x t =
       ∑ n ∈ Finset.Icc 1 N, nonstationaryVolterraTerm n (K n) x t := by rfl
+
 @[simp, grind =] theorem nonstationaryVolterraPartial_zero (K : ∀ n, ℝ → (Fin n → ℝ) → ℝ)
     (x : ℝ → ℝ) (t : ℝ) : nonstationaryVolterraPartial 0 K x t = 0 := by
   simp [nonstationaryVolterraPartial_def]
+
 theorem nonstationaryVolterraPartial_succ (N : ℕ) (K : ∀ n, ℝ → (Fin n → ℝ) → ℝ)
     (x : ℝ → ℝ) (t : ℝ) : nonstationaryVolterraPartial (N + 1) K x t =
       nonstationaryVolterraPartial N K x t + nonstationaryVolterraTerm (N + 1) (K (N + 1)) x t := by
@@ -170,6 +181,7 @@ theorem nonstationaryVolterraPartial_succ (N : ℕ) (K : ∀ n, ℝ → (Fin n �
 /-- Infinite series of positive-degree nonstationary Fréchet–Volterra terms. -/
 noncomputable def nonstationaryVolterraSeries (K : ∀ n, ℝ → (Fin n → ℝ) → ℝ)
     (x : ℝ → ℝ) (t : ℝ) : ℝ := ∑' n : ℕ, nonstationaryVolterraTerm (n + 1) (K (n + 1)) x t
+
 theorem nonstationaryVolterraSeries_def (K : ∀ n, ℝ → (Fin n → ℝ) → ℝ) (x : ℝ → ℝ) (t : ℝ) :
     nonstationaryVolterraSeries K x t =
       ∑' n : ℕ, nonstationaryVolterraTerm (n + 1) (K (n + 1)) x t := by rfl
@@ -178,60 +190,78 @@ section HierarchyProperties
 /-- Every positive-degree stationary Fréchet–Volterra term vanishes at `t = 0`. -/
 theorem stationaryVolterraTerm_at_zero {n : ℕ} (hn : 1 ≤ n) (K : (Fin n → ℝ) → ℝ) (x : ℝ → ℝ) :
     stationaryVolterraTerm n K x 0 = 0 := by cases n with | zero => omega | succ _ => simp
+
 @[simp, grind =] theorem stationaryVolterraPartial_at_zero (N : ℕ) (K : ∀ n, (Fin n → ℝ) → ℝ)
     (x : ℝ → ℝ) : stationaryVolterraPartial N K x 0 = 0 :=
   Finset.sum_eq_zero fun n hn ↦ stationaryVolterraTerm_at_zero (Finset.mem_Icc.mp hn).1 (K n) x
+
 @[simp, grind =] theorem stationaryVolterraSeries_at_zero (K : ∀ n, (Fin n → ℝ) → ℝ) (x : ℝ → ℝ) :
     stationaryVolterraSeries K x 0 = 0 := by simp [stationaryVolterraSeries_def]
+
 /-- Every positive-degree nonstationary Fréchet–Volterra term vanishes at `t = 0`. -/
 theorem nonstationaryVolterraTerm_at_zero {n : ℕ} (hn : 1 ≤ n)
     (K : ℝ → (Fin n → ℝ) → ℝ) (x : ℝ → ℝ) : nonstationaryVolterraTerm n K x 0 = 0 := by
   cases n with | zero => omega | succ _ => simp
+
 @[simp, grind =] theorem nonstationaryVolterraPartial_at_zero (N : ℕ)
     (K : ∀ n, ℝ → (Fin n → ℝ) → ℝ) (x : ℝ → ℝ) : nonstationaryVolterraPartial N K x 0 = 0 :=
   Finset.sum_eq_zero fun n hn ↦ nonstationaryVolterraTerm_at_zero (Finset.mem_Icc.mp hn).1 (K n) x
+
 @[simp, grind =] theorem nonstationaryVolterraSeries_at_zero (K : ∀ n, ℝ → (Fin n → ℝ) → ℝ)
     (x : ℝ → ℝ) : nonstationaryVolterraSeries K x 0 = 0 := by simp [nonstationaryVolterraSeries_def]
+
 @[simp, grind =] theorem stationaryVolterraTerm_zero_kernel (n : ℕ) (x : ℝ → ℝ) (t : ℝ) :
     stationaryVolterraTerm n 0 x t = 0 := by
   induction n with
   | zero => rfl
   | succ m ih => change ∫ s in 0..t, stationaryVolterraTerm m 0 x t * x (t - s) = 0; simp [ih]
+
 /-- Every positive-degree stationary Fréchet–Volterra term vanishes on the zero input signal. -/
 theorem stationaryVolterraTerm_zero_input {n : ℕ} (hn : 1 ≤ n) (K : (Fin n → ℝ) → ℝ) (t : ℝ) :
     stationaryVolterraTerm n K 0 t = 0 := by cases n with | zero => omega | succ _ => simp
+
 @[simp, grind =] theorem stationaryVolterraPartial_zero_kernel (N : ℕ) (x : ℝ → ℝ) (t : ℝ) :
     stationaryVolterraPartial N 0 x t = 0 := by simp [stationaryVolterraPartial_def]
+
 @[simp, grind =] theorem stationaryVolterraPartial_zero_input (N : ℕ) (K : ∀ n, (Fin n → ℝ) → ℝ)
     (t : ℝ) : stationaryVolterraPartial N K 0 t = 0 :=
   Finset.sum_eq_zero fun n hn ↦ stationaryVolterraTerm_zero_input (Finset.mem_Icc.mp hn).1 (K n) t
+
 @[simp, grind =] theorem stationaryVolterraSeries_zero_kernel (x : ℝ → ℝ) (t : ℝ) :
     stationaryVolterraSeries 0 x t = 0 := by
   simp only [stationaryVolterraSeries_def, Pi.zero_apply, stationaryVolterraTerm_zero_kernel,
     tsum_zero]
+
 @[simp, grind =] theorem stationaryVolterraSeries_zero_input (K : ∀ n, (Fin n → ℝ) → ℝ) (t : ℝ) :
     stationaryVolterraSeries K 0 t = 0 := by simp [stationaryVolterraSeries_def]
+
 @[simp, grind =] theorem nonstationaryVolterraTerm_zero_kernel (n : ℕ) (x : ℝ → ℝ) (t : ℝ) :
     nonstationaryVolterraTerm n 0 x t = 0 := by
   induction n with
   | zero => rfl
   | succ m ih => change ∫ s in 0..t, nonstationaryVolterraTerm m 0 x t * x s = 0; simp [ih]
+
 /-- Every positive-degree nonstationary Fréchet–Volterra term vanishes on the zero input signal. -/
 theorem nonstationaryVolterraTerm_zero_input {n : ℕ} (hn : 1 ≤ n)
     (K : ℝ → (Fin n → ℝ) → ℝ) (t : ℝ) : nonstationaryVolterraTerm n K 0 t = 0 := by
   cases n with | zero => omega | succ _ => simp
+
 @[simp, grind =] theorem nonstationaryVolterraPartial_zero_kernel (N : ℕ) (x : ℝ → ℝ) (t : ℝ) :
     nonstationaryVolterraPartial N 0 x t = 0 := by simp [nonstationaryVolterraPartial_def]
+
 @[simp, grind =] theorem nonstationaryVolterraPartial_zero_input (N : ℕ)
     (K : ∀ n, ℝ → (Fin n → ℝ) → ℝ) (t : ℝ) : nonstationaryVolterraPartial N K 0 t = 0 :=
   Finset.sum_eq_zero fun n hn ↦
     nonstationaryVolterraTerm_zero_input (Finset.mem_Icc.mp hn).1 (K n) t
+
 @[simp, grind =] theorem nonstationaryVolterraSeries_zero_kernel (x : ℝ → ℝ) (t : ℝ) :
     nonstationaryVolterraSeries 0 x t = 0 := by
   simp only [nonstationaryVolterraSeries_def, Pi.zero_apply, nonstationaryVolterraTerm_zero_kernel,
     tsum_zero]
+
 @[simp, grind =] theorem nonstationaryVolterraSeries_zero_input (K : ∀ n, ℝ → (Fin n → ℝ) → ℝ)
     (t : ℝ) : nonstationaryVolterraSeries K 0 t = 0 := by simp [nonstationaryVolterraSeries_def]
+
 /-- Degree-`n` scalar homogeneity of `stationaryVolterraTerm` in the input signal. -/
 theorem stationaryVolterraTerm_smul_input (n : ℕ) (K : (Fin n → ℝ) → ℝ) (c : ℝ)
     (x : ℝ → ℝ) (t : ℝ) :
@@ -244,6 +274,7 @@ theorem stationaryVolterraTerm_smul_input (n : ℕ) (K : (Fin n → ℝ) → ℝ
         (c * x (t - s))) = fun s ↦ c ^ (m + 1) *
           (stationaryVolterraTerm m (fun u ↦ K (Fin.cons s u)) x t * x (t - s)) from
         funext fun _ ↦ by ring, intervalIntegral.integral_const_mul]
+
 /-- Linear homogeneity of `stationaryVolterraTerm` in the kernel argument. -/
 theorem stationaryVolterraTerm_smul_kernel (n : ℕ) (c : ℝ) (K : (Fin n → ℝ) → ℝ)
     (x : ℝ → ℝ) (t : ℝ) :
@@ -255,6 +286,7 @@ theorem stationaryVolterraTerm_smul_kernel (n : ℕ) (c : ℝ) (K : (Fin n → �
     have hslice : ∀ s, (fun u ↦ (c • K) (Fin.cons s u)) = c • fun u ↦ K (Fin.cons s u) :=
       fun _ ↦ rfl
     simp_rw [hslice, ih, mul_assoc]; exact intervalIntegral.integral_const_mul _ _
+
 /-- Degree-`n` scalar homogeneity of `nonstationaryVolterraTerm` in the input signal. -/
 theorem nonstationaryVolterraTerm_smul_input (n : ℕ) (K : ℝ → (Fin n → ℝ) → ℝ) (c : ℝ)
     (x : ℝ → ℝ) (t : ℝ) : nonstationaryVolterraTerm n K (fun s ↦ c * x s) t =
@@ -267,6 +299,7 @@ theorem nonstationaryVolterraTerm_smul_input (n : ℕ) (K : ℝ → (Fin n → �
         (fun t' u ↦ K t' (Fin.cons s u)) x t * (c * x s)) = fun s ↦ c ^ (m + 1) *
           (nonstationaryVolterraTerm m (fun t' u ↦ K t' (Fin.cons s u)) x t * x s) from
         funext fun _ ↦ by ring, intervalIntegral.integral_const_mul]
+
 /-- Linear homogeneity of `nonstationaryVolterraTerm` in the kernel argument. -/
 theorem nonstationaryVolterraTerm_smul_kernel (n : ℕ) (c : ℝ) (K : ℝ → (Fin n → ℝ) → ℝ)
     (x : ℝ → ℝ) (t : ℝ) :
@@ -278,6 +311,7 @@ theorem nonstationaryVolterraTerm_smul_kernel (n : ℕ) (c : ℝ) (K : ℝ → (
     have hslice : ∀ s, (fun t' u ↦ (c • K) t' (Fin.cons s u)) =
         c • fun t' u ↦ K t' (Fin.cons s u) := fun _ ↦ rfl
     simp_rw [hslice, ih, mul_assoc]; exact intervalIntegral.integral_const_mul _ _
+
 /-- Parametric continuity of degree-`n` stationary Fréchet–Volterra operators over any topological
 parameter space `P`. -/
 theorem continuous_parametric_stationaryVolterraTerm (n : ℕ) {x : ℝ → ℝ} (hx : Continuous x) :
@@ -301,16 +335,19 @@ theorem continuous_parametric_stationaryVolterraTerm (n : ℕ) {x : ℝ → ℝ}
       (h_inner.comp ((continuous_fst.fst.prodMk continuous_snd).prodMk continuous_fst.snd)).mul
         (hx.comp (continuous_fst.snd.sub continuous_snd))
     exact intervalIntegral.continuous_parametric_intervalIntegral_of_continuous hΦ continuous_snd
+
 /-- For continuous `K` and continuous `x`, `stationaryVolterraTerm n K x` is continuous on `ℝ`. -/
 theorem continuous_stationaryVolterraTerm (n : ℕ) {K : (Fin n → ℝ) → ℝ} {x : ℝ → ℝ}
     (hK : Continuous K) (hx : Continuous x) : Continuous (stationaryVolterraTerm n K x) :=
   (continuous_parametric_stationaryVolterraTerm n hx (P := ℝ) (F := fun _ ↦ K)
     (hK.comp continuous_snd)).comp (continuous_id.prodMk continuous_id)
+
 /-- Finite stationary Fréchet–Volterra partial sums with continuous data are continuous on `ℝ`. -/
 theorem continuous_stationaryVolterraPartial (N : ℕ) {K : ∀ n, (Fin n → ℝ) → ℝ} {x : ℝ → ℝ}
     (hK : ∀ n ∈ Finset.Icc 1 N, Continuous (K n)) (hx : Continuous x) :
     Continuous (stationaryVolterraPartial N K x) :=
   continuous_sum_finset _ fun n hn ↦ continuous_stationaryVolterraTerm n (hK n hn) hx
+
 /-- Parametric continuity of degree-`n` nonstationary Fréchet–Volterra operators over any
 topological parameter space `P`. -/
 theorem continuous_parametric_nonstationaryVolterraTerm (n : ℕ) {x : ℝ → ℝ}
@@ -335,6 +372,7 @@ theorem continuous_parametric_nonstationaryVolterraTerm (n : ℕ) {x : ℝ → �
       (h_inner.comp ((continuous_fst.fst.prodMk continuous_snd).prodMk continuous_fst.snd)).mul
         (hx.comp continuous_snd)
     exact intervalIntegral.continuous_parametric_intervalIntegral_of_continuous hΦ continuous_snd
+
 /-- For jointly continuous `K` and continuous `x`, `nonstationaryVolterraTerm n K x` is continuous
 on `ℝ`. -/
 theorem continuous_nonstationaryVolterraTerm (n : ℕ) {K : ℝ → (Fin n → ℝ) → ℝ} {x : ℝ → ℝ}
@@ -342,12 +380,14 @@ theorem continuous_nonstationaryVolterraTerm (n : ℕ) {K : ℝ → (Fin n → �
     Continuous (nonstationaryVolterraTerm n K x) :=
   (continuous_parametric_nonstationaryVolterraTerm n hx (P := ℝ) (F := fun _ ↦ K)
     (hK.comp continuous_snd)).comp (continuous_id.prodMk continuous_id)
+
 /-- Finite nonstationary Fréchet–Volterra partial sums with continuous data are continuous on
 `ℝ`. -/
 theorem continuous_nonstationaryVolterraPartial (N : ℕ) {K : ∀ n, ℝ → (Fin n → ℝ) → ℝ}
     {x : ℝ → ℝ} (hK : ∀ n ∈ Finset.Icc 1 N, Continuous (K n).uncurry) (hx : Continuous x) :
     Continuous (nonstationaryVolterraPartial N K x) :=
   continuous_sum_finset _ fun n hn ↦ continuous_nonstationaryVolterraTerm n (hK n hn) hx
+
 private lemma nonstationaryVolterraTerm_congr_at_time (n : ℕ)
     (K₁ K₂ : ℝ → (Fin n → ℝ) → ℝ) {x : ℝ → ℝ} {t : ℝ} (h : ∀ u, K₁ t u = K₂ t u) :
     nonstationaryVolterraTerm n K₁ x t = nonstationaryVolterraTerm n K₂ x t := by
@@ -357,6 +397,7 @@ private lemma nonstationaryVolterraTerm_congr_at_time (n : ℕ)
     simp only [nonstationaryVolterraTerm_succ]; congr 1; ext s
     rw [ih (fun t' u ↦ K₁ t' (Fin.cons s u)) (fun t' u ↦ K₂ t' (Fin.cons s u))
       fun u ↦ h (Fin.cons s u)]
+
 /-- Stationarity bridge: every degree-`n` stationary convolution Volterra operator agrees with the
 nonstationary Volterra operator for the translation kernel `(t', u) ↦ K (fun i ↦ t' - u i)`. -/
 theorem stationaryVolterraTerm_eq_nonstationaryVolterraTerm (n : ℕ)
@@ -378,12 +419,14 @@ theorem stationaryVolterraTerm_eq_nonstationaryVolterraTerm (n : ℕ)
     rw [ih (fun u ↦ K (Fin.cons (t - r) u))]; congr 1
     exact nonstationaryVolterraTerm_congr_at_time m _ _ fun u ↦
       congrArg K (funext fun j ↦ Fin.cases rfl (fun _ ↦ rfl) j)
+
 /-- Stationarity bridge for finite Fréchet–Volterra partial sums. -/
 theorem stationaryVolterraPartial_eq_nonstationaryVolterraPartial (N : ℕ)
     (K : ∀ n, (Fin n → ℝ) → ℝ) (x : ℝ → ℝ) (t : ℝ) : stationaryVolterraPartial N K x t =
       nonstationaryVolterraPartial N (fun n t' u ↦ K n (fun i ↦ t' - u i)) x t := by
   simp only [stationaryVolterraPartial_def, nonstationaryVolterraPartial_def,
     stationaryVolterraTerm_eq_nonstationaryVolterraTerm]
+
 /-- Summability equivalence between stationary terms and translation-kernel nonstationary terms. -/
 theorem summable_stationaryVolterraTerm_iff_nonstationaryVolterraTerm
     (K : ∀ n, (Fin n → ℝ) → ℝ) (x : ℝ → ℝ) (t : ℝ) :
@@ -391,6 +434,7 @@ theorem summable_stationaryVolterraTerm_iff_nonstationaryVolterraTerm
       Summable (fun n ↦
         nonstationaryVolterraTerm (n + 1) (fun t' u ↦ K (n + 1) (fun i ↦ t' - u i)) x t) := by
   simp only [stationaryVolterraTerm_eq_nonstationaryVolterraTerm]
+
 /-- `HasSum` equivalence between stationary terms and translation-kernel nonstationary terms. -/
 theorem hasSum_stationaryVolterraTerm_iff_nonstationaryVolterraTerm
     (K : ∀ n, (Fin n → ℝ) → ℝ) (x : ℝ → ℝ) (t a : ℝ) :
@@ -398,12 +442,14 @@ theorem hasSum_stationaryVolterraTerm_iff_nonstationaryVolterraTerm
       HasSum (fun n ↦
         nonstationaryVolterraTerm (n + 1) (fun t' u ↦ K (n + 1) (fun i ↦ t' - u i)) x t) a := by
   simp only [stationaryVolterraTerm_eq_nonstationaryVolterraTerm]
+
 /-- Stationarity bridge for infinite Fréchet–Volterra series. -/
 theorem stationaryVolterraSeries_eq_nonstationaryVolterraSeries
     (K : ∀ n, (Fin n → ℝ) → ℝ) (x : ℝ → ℝ) (t : ℝ) : stationaryVolterraSeries K x t =
       nonstationaryVolterraSeries (fun n t' u ↦ K n (fun i ↦ t' - u i)) x t := by
   simp only [stationaryVolterraSeries_def, nonstationaryVolterraSeries_def,
     stationaryVolterraTerm_eq_nonstationaryVolterraTerm]
+
 /-- Causal time-shift equivariance: if `x s = 0` for all `s ≤ 0`, `0 ≤ τ`, and `0 ≤ t`, shifting
 the input by `τ` and evaluating at `t + τ` reproduces `stationaryVolterraTerm n K x t`. -/
 theorem stationaryVolterraTerm_shift_causal (n : ℕ) (K : (Fin n → ℝ) → ℝ) {x : ℝ → ℝ}
@@ -430,23 +476,27 @@ theorem stationaryVolterraTerm_shift_causal (n : ℕ) (K : (Fin n → ℝ) → �
           rcases hs1 with hle | hlt <;> linarith [hs2.1]
         simp [hs1, hs2, hx (t - s) hts]
       · simp [hs1, hs2]
+
 /-- Causal time-shift equivariance for finite Fréchet–Volterra partial sums. -/
 theorem stationaryVolterraPartial_shift_causal (N : ℕ) (K : ∀ n, (Fin n → ℝ) → ℝ) {x : ℝ → ℝ}
     (hx : ∀ s ≤ 0, x s = 0) {τ t : ℝ} (hτ : 0 ≤ τ) (ht : 0 ≤ t) :
     stationaryVolterraPartial N K (fun s ↦ x (s - τ)) (t + τ) =
       stationaryVolterraPartial N K x t := by
   simp only [stationaryVolterraPartial_def, stationaryVolterraTerm_shift_causal _ _ hx hτ ht]
+
 /-- Summability equivalence under causal time-shift. -/
 theorem summable_stationaryVolterraTerm_shift_causal_iff (K : ∀ n, (Fin n → ℝ) → ℝ) {x : ℝ → ℝ}
     (hx : ∀ s ≤ 0, x s = 0) {τ t : ℝ} (hτ : 0 ≤ τ) (ht : 0 ≤ t) :
     Summable (fun n ↦ stationaryVolterraTerm (n + 1) (K (n + 1)) (fun s ↦ x (s - τ)) (t + τ)) ↔
       Summable (fun n ↦ stationaryVolterraTerm (n + 1) (K (n + 1)) x t) := by
   simp only [stationaryVolterraTerm_shift_causal _ _ hx hτ ht]
+
 /-- Causal time-shift equivariance for infinite Fréchet–Volterra series. -/
 theorem stationaryVolterraSeries_shift_causal (K : ∀ n, (Fin n → ℝ) → ℝ) {x : ℝ → ℝ}
     (hx : ∀ s ≤ 0, x s = 0) {τ t : ℝ} (hτ : 0 ≤ τ) (ht : 0 ≤ t) :
     stationaryVolterraSeries K (fun s ↦ x (s - τ)) (t + τ) = stationaryVolterraSeries K x t := by
   simp only [stationaryVolterraSeries_def, stationaryVolterraTerm_shift_causal _ _ hx hτ ht]
+
 /-- Pre-shift causal silence: for `1 ≤ n`, if `x s = 0` for all `s ≤ 0` and `0 ≤ t ≤ τ`, then
 `stationaryVolterraTerm n K (fun s ↦ x (s - τ)) t = 0`. -/
 theorem stationaryVolterraTerm_shift_eq_zero_of_le {n : ℕ} (hn : 1 ≤ n)
@@ -463,12 +513,14 @@ theorem stationaryVolterraTerm_shift_eq_zero_of_le {n : ℕ} (hn : 1 ≤ n)
       · simp [hs, hx (t - s - τ) (by linarith [hs.1])]
       · simp [hs]
     simp [hzero]
+
 /-- Pre-shift causal silence for finite stationary Fréchet–Volterra partial sums on `[0, τ]`. -/
 theorem stationaryVolterraPartial_shift_eq_zero_of_le (N : ℕ) (K : ∀ n, (Fin n → ℝ) → ℝ)
     {x : ℝ → ℝ} (hx : ∀ s ≤ 0, x s = 0) {τ t : ℝ} (ht : 0 ≤ t) (htτ : t ≤ τ) :
     stationaryVolterraPartial N K (fun s ↦ x (s - τ)) t = 0 :=
   Finset.sum_eq_zero fun n hn ↦
     stationaryVolterraTerm_shift_eq_zero_of_le (Finset.mem_Icc.mp hn).1 (K n) hx ht htτ
+
 /-- Pre-shift causal silence for infinite stationary Fréchet–Volterra series on `[0, τ]`. -/
 theorem stationaryVolterraSeries_shift_eq_zero_of_le (K : ∀ n, (Fin n → ℝ) → ℝ)
     {x : ℝ → ℝ} (hx : ∀ s ≤ 0, x s = 0) {τ t : ℝ} (ht : 0 ≤ t) (htτ : t ≤ τ) :
@@ -484,16 +536,20 @@ end HierarchyProperties
 /-- First-order (linear) causal convolution Volterra operator `∫ s in 0..t, K₁ s * x (t - s)`. -/
 noncomputable def volterraConvLinear (K₁ : ℝ → ℝ) (x : ℝ → ℝ) (t : ℝ) : ℝ :=
   ∫ s in 0..t, K₁ s * x (t - s)
+
 theorem volterraConvLinear_def (K₁ : ℝ → ℝ) (x : ℝ → ℝ) :
     volterraConvLinear K₁ x = fun t ↦ ∫ s in 0..t, K₁ s * x (t - s) := by rfl
+
 theorem volterraConvLinear_apply (K₁ : ℝ → ℝ) (x : ℝ → ℝ) (t : ℝ) :
     volterraConvLinear K₁ x t = ∫ s in 0..t, K₁ s * x (t - s) := by rfl
 
 /-- Second-order homogeneous quadratic causal convolution Volterra operator. -/
 noncomputable def volterraConvBilinear (K₂ : ℝ → ℝ → ℝ) (x : ℝ → ℝ) (t : ℝ) : ℝ :=
   ∫ s₁ in 0..t, ∫ s₂ in 0..t, K₂ s₁ s₂ * x (t - s₁) * x (t - s₂)
+
 theorem volterraConvBilinear_def (K₂ : ℝ → ℝ → ℝ) (x : ℝ → ℝ) : volterraConvBilinear K₂ x =
     fun t ↦ ∫ s₁ in 0..t, ∫ s₂ in 0..t, K₂ s₁ s₂ * x (t - s₁) * x (t - s₂) := by rfl
+
 theorem volterraConvBilinear_apply (K₂ : ℝ → ℝ → ℝ) (x : ℝ → ℝ) (t : ℝ) :
     volterraConvBilinear K₂ x t =
       ∫ s₁ in 0..t, ∫ s₂ in 0..t, K₂ s₁ s₂ * x (t - s₁) * x (t - s₂) := by rfl
@@ -501,9 +557,11 @@ theorem volterraConvBilinear_apply (K₂ : ℝ → ℝ → ℝ) (x : ℝ → ℝ
 /-- Second-degree quadratic causal convolution Volterra operator. -/
 noncomputable def volterraConvQuad (K₁ : ℝ → ℝ) (K₂ : ℝ → ℝ → ℝ) (x : ℝ → ℝ) (t : ℝ) : ℝ :=
   volterraConvLinear K₁ x t + volterraConvBilinear K₂ x t
+
 theorem volterraConvQuad_def (K₁ : ℝ → ℝ) (K₂ : ℝ → ℝ → ℝ) (x : ℝ → ℝ) :
     volterraConvQuad K₁ K₂ x = fun t ↦ volterraConvLinear K₁ x t + volterraConvBilinear K₂ x t := by
   rfl
+
 theorem volterraConvQuad_apply (K₁ : ℝ → ℝ) (K₂ : ℝ → ℝ → ℝ) (x : ℝ → ℝ) (t : ℝ) :
     volterraConvQuad K₁ K₂ x t = volterraConvLinear K₁ x t + volterraConvBilinear K₂ x t := by
   rfl
@@ -511,79 +569,102 @@ theorem volterraConvQuad_apply (K₁ : ℝ → ℝ) (K₂ : ℝ → ℝ → ℝ)
 section ConvBasicAPI
 @[simp, grind =] theorem volterraConvLinear_zero_time (K₁ : ℝ → ℝ) (x : ℝ → ℝ) :
     volterraConvLinear K₁ x 0 = 0 := by simp [volterraConvLinear_apply]
+
 @[simp, grind =] theorem volterraConvLinear_zero_kernel (x : ℝ → ℝ) (t : ℝ) :
     volterraConvLinear 0 x t = 0 := by simp [volterraConvLinear_apply]
+
 @[simp, grind =] theorem volterraConvLinear_zero_input (K₁ : ℝ → ℝ) (t : ℝ) :
     volterraConvLinear K₁ 0 t = 0 := by simp [volterraConvLinear_apply]
+
 @[simp, grind =] theorem volterraConvLinear_smul_kernel (c : ℝ) (K₁ : ℝ → ℝ) (x : ℝ → ℝ) (t : ℝ) :
     volterraConvLinear (c • K₁) x t = c * volterraConvLinear K₁ x t := by
   simp only [volterraConvLinear_apply, Pi.smul_apply, smul_eq_mul, mul_assoc,
     intervalIntegral.integral_const_mul]
+
 theorem volterraConvLinear_mul_kernel (c : ℝ) (K₁ : ℝ → ℝ) (x : ℝ → ℝ) (t : ℝ) :
     volterraConvLinear (fun s ↦ c * K₁ s) x t = c * volterraConvLinear K₁ x t :=
   volterraConvLinear_smul_kernel c K₁ x t
+
 @[simp, grind =] theorem volterraConvLinear_neg_kernel (K₁ : ℝ → ℝ) (x : ℝ → ℝ) (t : ℝ) :
     volterraConvLinear (-K₁) x t = -volterraConvLinear K₁ x t := by
   simpa [neg_one_smul] using volterraConvLinear_smul_kernel (-1) K₁ x t
+
 theorem volterraConvLinear_smul_input (c : ℝ) (K₁ : ℝ → ℝ) (x : ℝ → ℝ) (t : ℝ) :
     volterraConvLinear K₁ (fun s ↦ c * x s) t = c * volterraConvLinear K₁ x t := by
   rw [volterraConvLinear_apply, volterraConvLinear_apply,
     show (fun s ↦ K₁ s * (c * x (t - s))) = fun s ↦ c * (K₁ s * x (t - s)) from
       funext fun _ ↦ by ring, intervalIntegral.integral_const_mul]
+
 @[simp, grind =] theorem volterraConvBilinear_zero_time (K₂ : ℝ → ℝ → ℝ) (x : ℝ → ℝ) :
     volterraConvBilinear K₂ x 0 = 0 := by simp [volterraConvBilinear_apply]
+
 @[simp, grind =] theorem volterraConvBilinear_zero_kernel (x : ℝ → ℝ) (t : ℝ) :
     volterraConvBilinear 0 x t = 0 := by simp [volterraConvBilinear_apply]
+
 @[simp, grind =] theorem volterraConvBilinear_zero_input (K₂ : ℝ → ℝ → ℝ) (t : ℝ) :
     volterraConvBilinear K₂ 0 t = 0 := by simp [volterraConvBilinear_apply]
+
 @[simp, grind =] theorem volterraConvBilinear_smul_kernel (c : ℝ) (K₂ : ℝ → ℝ → ℝ)
     (x : ℝ → ℝ) (t : ℝ) : volterraConvBilinear (c • K₂) x t = c * volterraConvBilinear K₂ x t := by
   simp only [volterraConvBilinear_apply, Pi.smul_apply, smul_eq_mul, mul_assoc,
     intervalIntegral.integral_const_mul]
+
 theorem volterraConvBilinear_mul_kernel (c : ℝ) (K₂ : ℝ → ℝ → ℝ) (x : ℝ → ℝ) (t : ℝ) :
     volterraConvBilinear (fun s₁ s₂ ↦ c * K₂ s₁ s₂) x t = c * volterraConvBilinear K₂ x t :=
   volterraConvBilinear_smul_kernel c K₂ x t
+
 @[simp, grind =] theorem volterraConvBilinear_neg_kernel (K₂ : ℝ → ℝ → ℝ) (x : ℝ → ℝ) (t : ℝ) :
     volterraConvBilinear (-K₂) x t = -volterraConvBilinear K₂ x t := by
   simpa [neg_one_smul] using volterraConvBilinear_smul_kernel (-1) K₂ x t
+
 theorem volterraConvBilinear_smul_input (c : ℝ) (K₂ : ℝ → ℝ → ℝ) (x : ℝ → ℝ) (t : ℝ) :
     volterraConvBilinear K₂ (fun s ↦ c * x s) t = c ^ 2 * volterraConvBilinear K₂ x t := by
   rw [volterraConvBilinear_apply, volterraConvBilinear_apply]
   have hmul : ∀ s₁, (fun s₂ ↦ K₂ s₁ s₂ * (c * x (t - s₁)) * (c * x (t - s₂))) =
       fun s₂ ↦ c ^ 2 * (K₂ s₁ s₂ * x (t - s₁) * x (t - s₂)) := fun _ ↦ funext fun _ ↦ by ring
   simp_rw [hmul, intervalIntegral.integral_const_mul]
+
 @[simp, grind =] theorem volterraConvQuad_zero_time (K₁ : ℝ → ℝ) (K₂ : ℝ → ℝ → ℝ) (x : ℝ → ℝ) :
     volterraConvQuad K₁ K₂ x 0 = 0 := by simp [volterraConvQuad_apply]
+
 @[simp, grind =] theorem volterraConvQuad_zero_kernel (x : ℝ → ℝ) (t : ℝ) :
     volterraConvQuad 0 0 x t = 0 := by simp [volterraConvQuad_apply]
+
 @[simp, grind =] theorem volterraConvQuad_zero_input (K₁ : ℝ → ℝ) (K₂ : ℝ → ℝ → ℝ) (t : ℝ) :
     volterraConvQuad K₁ K₂ 0 t = 0 := by simp [volterraConvQuad_apply]
+
 @[simp, grind =] theorem volterraConvQuad_smul_kernel (c : ℝ) (K₁ : ℝ → ℝ) (K₂ : ℝ → ℝ → ℝ)
     (x : ℝ → ℝ) (t : ℝ) :
     volterraConvQuad (c • K₁) (c • K₂) x t = c * volterraConvQuad K₁ K₂ x t := by
   rw [volterraConvQuad_apply, volterraConvQuad_apply, volterraConvLinear_smul_kernel,
     volterraConvBilinear_smul_kernel, mul_add]
+
 @[simp, grind =] theorem volterraConvQuad_neg_kernel (K₁ : ℝ → ℝ) (K₂ : ℝ → ℝ → ℝ)
     (x : ℝ → ℝ) (t : ℝ) : volterraConvQuad (-K₁) (-K₂) x t = -volterraConvQuad K₁ K₂ x t := by
   simpa [neg_one_smul] using volterraConvQuad_smul_kernel (-1) K₁ K₂ x t
+
 /-- Degree-`1` bridge from `stationaryVolterraTerm 1` to `volterraConvLinear`. -/
 theorem stationaryVolterraTerm_one_eq_volterraConvLinear (K : (Fin 1 → ℝ) → ℝ)
     (x : ℝ → ℝ) (t : ℝ) : stationaryVolterraTerm 1 K x t =
       volterraConvLinear (fun s ↦ K (Fin.cons s Fin.elim0)) x t := by rfl
+
 /-- Inverse degree-`1` bridge expressing `volterraConvLinear` as `stationaryVolterraTerm 1`. -/
 theorem volterraConvLinear_eq_stationaryVolterraTerm_one (K₁ : ℝ → ℝ) (x : ℝ → ℝ) (t : ℝ) :
     volterraConvLinear K₁ x t = stationaryVolterraTerm 1 (fun u ↦ K₁ (u 0)) x t := by rfl
+
 /-- Degree-`2` bridge from `stationaryVolterraTerm 2` to `volterraConvBilinear`. -/
 theorem stationaryVolterraTerm_two_eq_volterraConvBilinear (K : (Fin 2 → ℝ) → ℝ)
     (x : ℝ → ℝ) (t : ℝ) : stationaryVolterraTerm 2 K x t =
       volterraConvBilinear (fun s₁ s₂ ↦ K (Fin.cons s₁ (Fin.cons s₂ Fin.elim0))) x t := by
   simp only [stationaryVolterraTerm_succ, stationaryVolterraTerm_zero, volterraConvBilinear_apply]
   congr 1; ext s₁; rw [← intervalIntegral.integral_mul_const]; congr 1; ext s₂; ring
+
 /-- Inverse degree-`2` bridge expressing `volterraConvBilinear` as `stationaryVolterraTerm 2`. -/
 theorem volterraConvBilinear_eq_stationaryVolterraTerm_two (K₂ : ℝ → ℝ → ℝ)
     (x : ℝ → ℝ) (t : ℝ) :
     volterraConvBilinear K₂ x t = stationaryVolterraTerm 2 (fun u ↦ K₂ (u 0) (u 1)) x t := by
   rw [stationaryVolterraTerm_two_eq_volterraConvBilinear]; rfl
+
 /-- Second-order partial-sum bridge: `stationaryVolterraPartial 2` equals `volterraConvQuad`. -/
 theorem stationaryVolterraPartial_two_eq_volterraConvQuad (K : ∀ n, (Fin n → ℝ) → ℝ)
     (x : ℝ → ℝ) (t : ℝ) : stationaryVolterraPartial 2 K x t =
@@ -603,6 +684,7 @@ theorem continuous_volterraConvLinear {K₁ x : ℝ → ℝ} (hK₁ : Continuous
   rw [volterraConvLinear_def]
   exact intervalIntegral.continuous_parametric_intervalIntegral_of_continuous
     ((hK₁.comp continuous_snd).mul (hx.comp (continuous_fst.sub continuous_snd))) continuous_id
+
 private lemma continuous_inner_volterraConvBilinear {K₂ : ℝ → ℝ → ℝ} {x : ℝ → ℝ}
     (hK₂ : Continuous K₂.uncurry) (hx : Continuous x) :
     Continuous (fun p : ℝ × ℝ ↦ ∫ s₂ in 0..p.1, K₂ p.2 s₂ * x (p.1 - p.2) * x (p.1 - s₂)) :=
@@ -610,6 +692,7 @@ private lemma continuous_inner_volterraConvBilinear {K₂ : ℝ → ℝ → ℝ}
     (((hK₂.comp (continuous_fst.snd.prodMk continuous_snd)).mul
       (hx.comp (continuous_fst.fst.sub continuous_fst.snd))).mul
       (hx.comp (continuous_fst.fst.sub continuous_snd))) continuous_fst
+
 /-- For jointly continuous `K₂` and continuous `x`, `volterraConvBilinear K₂ x` is continuous on
 `ℝ`. -/
 theorem continuous_volterraConvBilinear {K₂ : ℝ → ℝ → ℝ} {x : ℝ → ℝ}
@@ -618,12 +701,14 @@ theorem continuous_volterraConvBilinear {K₂ : ℝ → ℝ → ℝ} {x : ℝ �
   rw [volterraConvBilinear_def]
   exact intervalIntegral.continuous_parametric_intervalIntegral_of_continuous
     (continuous_inner_volterraConvBilinear hK₂ hx) continuous_id
+
 /-- For continuous `K₁`, jointly continuous `K₂`, and continuous `x`, `volterraConvQuad K₁ K₂ x` is
 continuous on `ℝ`. -/
 theorem continuous_volterraConvQuad {K₁ : ℝ → ℝ} {K₂ : ℝ → ℝ → ℝ} {x : ℝ → ℝ}
     (hK₁ : Continuous K₁) (hK₂ : Continuous K₂.uncurry) (hx : Continuous x) :
     Continuous (volterraConvQuad K₁ K₂ x) :=
   (continuous_volterraConvLinear hK₁ hx).add (continuous_volterraConvBilinear hK₂ hx)
+
 /-- Additivity of `volterraConvLinear` in continuous kernels. -/
 theorem volterraConvLinear_add_kernel {K₁ K₁' x : ℝ → ℝ} (hK₁ : Continuous K₁)
     (hK₁' : Continuous K₁') (hx : Continuous x) (t : ℝ) :
@@ -635,6 +720,7 @@ theorem volterraConvLinear_add_kernel {K₁ K₁' x : ℝ → ℝ} (hK₁ : Cont
     show (fun s ↦ (K₁ + K₁') s * x (t - s)) =
       fun s ↦ K₁ s * x (t - s) + K₁' s * x (t - s) from funext fun _ ↦ add_mul _ _ _,
     intervalIntegral.integral_add (hc1.intervalIntegrable 0 t) (hc2.intervalIntegrable 0 t)]
+
 /-- Subtractivity of `volterraConvLinear` in continuous kernels. -/
 theorem volterraConvLinear_sub_kernel {K₁ K₁' x : ℝ → ℝ} (hK₁ : Continuous K₁)
     (hK₁' : Continuous K₁') (hx : Continuous x) (t : ℝ) :
@@ -642,6 +728,7 @@ theorem volterraConvLinear_sub_kernel {K₁ K₁' x : ℝ → ℝ} (hK₁ : Cont
       volterraConvLinear K₁ x t - volterraConvLinear K₁' x t := by
   rw [sub_eq_add_neg, volterraConvLinear_add_kernel hK₁ hK₁'.neg hx,
     volterraConvLinear_neg_kernel, sub_eq_add_neg]
+
 /-- Finite-sum linearity of `volterraConvLinear` in the kernel argument. -/
 theorem volterraConvLinear_sum_kernel {ι : Type*} (s : Finset ι) (f : ι → ℝ → ℝ) {x : ℝ → ℝ}
     (hf : ∀ i ∈ s, Continuous (f i)) (hx : Continuous x) (t : ℝ) :
@@ -655,6 +742,7 @@ theorem volterraConvLinear_sum_kernel {ι : Type*} (s : Finset ι) (f : ι → �
     rw [show (fun u ↦ f a u + ∑ i ∈ s', f i u) = f a + fun u ↦ ∑ i ∈ s', f i u from rfl,
       volterraConvLinear_add_kernel (hf a (Finset.mem_insert_self a s'))
         (continuous_sum_finset s' hs'_cont) hx, ih hs'_cont]
+
 /-- Additivity of `volterraConvBilinear` in jointly continuous kernels. -/
 theorem volterraConvBilinear_add_kernel {K₂ K₂' : ℝ → ℝ → ℝ} {x : ℝ → ℝ}
     (hK₂ : Continuous K₂.uncurry) (hK₂' : Continuous K₂'.uncurry) (hx : Continuous x) (t : ℝ) :
@@ -680,6 +768,7 @@ theorem volterraConvBilinear_add_kernel {K₂ K₂' : ℝ → ℝ → ℝ} {x : 
   have ho2 : Continuous (fun s₁ ↦ ∫ s₂ in 0..t, K₂' s₁ s₂ * x (t - s₁) * x (t - s₂)) :=
     (continuous_inner_volterraConvBilinear hK₂' hx).comp (continuous_const.prodMk continuous_id)
   exact intervalIntegral.integral_add (ho1.intervalIntegrable 0 t) (ho2.intervalIntegrable 0 t)
+
 /-- Subtractivity of `volterraConvBilinear` in jointly continuous kernels. -/
 theorem volterraConvBilinear_sub_kernel {K₂ K₂' : ℝ → ℝ → ℝ} {x : ℝ → ℝ}
     (hK₂ : Continuous K₂.uncurry) (hK₂' : Continuous K₂'.uncurry) (hx : Continuous x) (t : ℝ) :
@@ -688,6 +777,7 @@ theorem volterraConvBilinear_sub_kernel {K₂ K₂' : ℝ → ℝ → ℝ} {x : 
   have hneg : Continuous (-K₂').uncurry := hK₂'.neg
   rw [sub_eq_add_neg, volterraConvBilinear_add_kernel hK₂ hneg hx,
     volterraConvBilinear_neg_kernel, sub_eq_add_neg]
+
 /-- Finite-sum linearity of `volterraConvBilinear` in the kernel argument. -/
 theorem volterraConvBilinear_sum_kernel {ι : Type*} (s : Finset ι) (F : ι → ℝ → ℝ → ℝ)
     {x : ℝ → ℝ} (hF : ∀ i ∈ s, Continuous (F i).uncurry) (hx : Continuous x) (t : ℝ) :
@@ -706,6 +796,7 @@ theorem volterraConvBilinear_sum_kernel {ι : Type*} (s : Finset ι) (F : ι →
         F a + fun s₁ s₂ ↦ ∑ i ∈ s', F i s₁ s₂ from rfl,
       volterraConvBilinear_add_kernel (hF a (Finset.mem_insert_self a s')) hsum_cont hx,
       ih hs'_cont]
+
 /-- Additivity of `volterraConvQuad` in continuous kernels. -/
 theorem volterraConvQuad_add_kernel {K₁ K₁' : ℝ → ℝ} {K₂ K₂' : ℝ → ℝ → ℝ} {x : ℝ → ℝ}
     (hK₁ : Continuous K₁) (hK₁' : Continuous K₁') (hK₂ : Continuous K₂.uncurry)
@@ -714,6 +805,7 @@ theorem volterraConvQuad_add_kernel {K₁ K₁' : ℝ → ℝ} {K₂ K₂' : ℝ
       volterraConvQuad K₁ K₂ x t + volterraConvQuad K₁' K₂' x t := by
   rw [volterraConvQuad_apply, volterraConvQuad_apply, volterraConvQuad_apply,
     volterraConvLinear_add_kernel hK₁ hK₁' hx, volterraConvBilinear_add_kernel hK₂ hK₂' hx]; ring
+
 /-- Subtractivity of `volterraConvQuad` in continuous kernels. -/
 theorem volterraConvQuad_sub_kernel {K₁ K₁' : ℝ → ℝ} {K₂ K₂' : ℝ → ℝ → ℝ} {x : ℝ → ℝ}
     (hK₁ : Continuous K₁) (hK₁' : Continuous K₁') (hK₂ : Continuous K₂.uncurry)
@@ -722,6 +814,7 @@ theorem volterraConvQuad_sub_kernel {K₁ K₁' : ℝ → ℝ} {K₂ K₂' : ℝ
       volterraConvQuad K₁ K₂ x t - volterraConvQuad K₁' K₂' x t := by
   rw [volterraConvQuad_apply, volterraConvQuad_apply, volterraConvQuad_apply,
     volterraConvLinear_sub_kernel hK₁ hK₁' hx, volterraConvBilinear_sub_kernel hK₂ hK₂' hx]; ring
+
 /-- Separable product-kernel factorization: for `(s₁, s₂) ↦ f s₁ * g s₂`, `volterraConvBilinear`
 factors into `volterraConvLinear f x t * volterraConvLinear g x t`. -/
 theorem volterraConvBilinear_mul_eq (f g x : ℝ → ℝ) (t : ℝ) :
@@ -734,6 +827,7 @@ theorem volterraConvBilinear_mul_eq (f g x : ℝ → ℝ) (t : ℝ) :
         fun s₂ ↦ (f s₁ * x (t - s₁)) * (g s₂ * x (t - s₂)) from funext fun _ ↦ by ring,
       intervalIntegral.integral_const_mul]
   simp_rw [hinner, intervalIntegral.integral_mul_const]
+
 /-- Finite tensor-product expansion for `volterraConvBilinear`. -/
 theorem volterraConvBilinear_sum_mul_eq {ι κ : Type*} (I : Finset ι) (J : Finset κ)
     (C : ι → κ → ℝ) (f : ι → ℝ → ℝ) (g : κ → ℝ → ℝ) {x : ℝ → ℝ}
@@ -753,26 +847,34 @@ theorem volterraConvBilinear_sum_mul_eq {ι κ : Type*} (I : Finset ι) (J : Fin
   rw [show (fun s₁ s₂ ↦ C i j * f i s₁ * g j s₂) =
       fun s₁ s₂ ↦ C i j * (f i s₁ * g j s₂) from funext fun _ ↦ funext fun _ ↦ mul_assoc _ _ _,
     volterraConvBilinear_mul_kernel, volterraConvBilinear_mul_eq, mul_assoc]
+
 /-- Symmetrization `(K₂ s₁ s₂ + K₂ s₂ s₁) / 2` of a bivariate Volterra kernel. -/
 noncomputable def symmetrizeKernel (K₂ : ℝ → ℝ → ℝ) (s₁ s₂ : ℝ) : ℝ :=
   (K₂ s₁ s₂ + K₂ s₂ s₁) / 2
+
 theorem symmetrizeKernel_def (K₂ : ℝ → ℝ → ℝ) :
     symmetrizeKernel K₂ = fun s₁ s₂ ↦ (K₂ s₁ s₂ + K₂ s₂ s₁) / 2 := by rfl
+
 @[simp, grind =] theorem symmetrizeKernel_apply (K₂ : ℝ → ℝ → ℝ) (s₁ s₂ : ℝ) :
     symmetrizeKernel K₂ s₁ s₂ = (K₂ s₁ s₂ + K₂ s₂ s₁) / 2 := by rfl
+
 /-- `symmetrizeKernel K₂` is symmetric in its two arguments. -/
 theorem symmetrizeKernel_comm (K₂ : ℝ → ℝ → ℝ) (s₁ s₂ : ℝ) :
     symmetrizeKernel K₂ s₁ s₂ = symmetrizeKernel K₂ s₂ s₁ := by
   simp only [symmetrizeKernel_apply, add_comm]
+
 /-- A symmetric bivariate kernel is fixed by `symmetrizeKernel`. -/
 theorem symmetrizeKernel_eq_self {K₂ : ℝ → ℝ → ℝ} (hK : ∀ s₁ s₂, K₂ s₁ s₂ = K₂ s₂ s₁) :
     symmetrizeKernel K₂ = K₂ := by ext s₁ s₂; rw [symmetrizeKernel_apply, hK s₂ s₁]; ring
+
 @[simp, grind =] theorem symmetrizeKernel_idem (K₂ : ℝ → ℝ → ℝ) :
     symmetrizeKernel (symmetrizeKernel K₂) = symmetrizeKernel K₂ :=
   symmetrizeKernel_eq_self (symmetrizeKernel_comm K₂)
+
 /-- Joint continuity of `K₂` implies joint continuity of `symmetrizeKernel K₂`. -/
 theorem continuous_uncurry_symmetrizeKernel {K₂ : ℝ → ℝ → ℝ} (hK₂ : Continuous K₂.uncurry) :
     Continuous (symmetrizeKernel K₂).uncurry := (hK₂.add (hK₂.comp continuous_swap)).div_const 2
+
 /-- Fubini transpose invariance of `volterraConvBilinear` for jointly continuous `K₂` and
 continuous `x`. -/
 theorem volterraConvBilinear_swap {K₂ : ℝ → ℝ → ℝ} {x : ℝ → ℝ}
@@ -791,6 +893,7 @@ theorem volterraConvBilinear_swap {K₂ : ℝ → ℝ → ℝ} {x : ℝ → ℝ}
       ∫ s₁ in 0..t, ∫ s₂ in 0..t, F s₁ s₂ from rfl,
     intervalIntegral_intervalIntegral_swap hF_int]
   congr 1; ext s₂; congr 1; ext s₁; dsimp only [F]; ring
+
 /-- Kernel symmetrization invariance of `volterraConvBilinear`. -/
 theorem volterraConvBilinear_symmetrizeKernel {K₂ : ℝ → ℝ → ℝ} {x : ℝ → ℝ}
     (hK₂ : Continuous K₂.uncurry) (hx : Continuous x) (t : ℝ) :
@@ -800,11 +903,13 @@ theorem volterraConvBilinear_symmetrizeKernel {K₂ : ℝ → ℝ → ℝ} {x : 
   have hswap_cont : Continuous (fun s₁ s₂ ↦ K₂ s₂ s₁).uncurry := hK₂.comp continuous_swap
   rw [heq, volterraConvBilinear_smul_kernel, volterraConvBilinear_add_kernel hK₂ hswap_cont hx,
     volterraConvBilinear_swap hK₂ hx]; ring
+
 /-- Kernel symmetrization invariance of `volterraConvQuad`. -/
 theorem volterraConvQuad_symmetrizeKernel (K₁ : ℝ → ℝ) {K₂ : ℝ → ℝ → ℝ} {x : ℝ → ℝ}
     (hK₂ : Continuous K₂.uncurry) (hx : Continuous x) (t : ℝ) :
     volterraConvQuad K₁ (symmetrizeKernel K₂) x t = volterraConvQuad K₁ K₂ x t := by
   rw [volterraConvQuad_apply, volterraConvQuad_apply, volterraConvBilinear_symmetrizeKernel hK₂ hx]
+
 /-- Every jointly continuous skew-symmetric kernel is annihilated by `volterraConvBilinear`. -/
 theorem volterraConvBilinear_eq_zero_of_skew {S : ℝ → ℝ → ℝ} {x : ℝ → ℝ}
     (hS_cont : Continuous S.uncurry) (hx : Continuous x) (hS : ∀ s₁ s₂, S s₂ s₁ = -S s₁ s₂)
@@ -819,6 +924,7 @@ end ContinuityAndLinearity
 /-- Uniform residual norm `sup_{t ∈ [0, T]} |y t - volterraConvQuad K₁ K₂ x t|` on `[0, T]`. -/
 noncomputable def volterraQuadSupResidual (T : ℝ) (x y K₁ : ℝ → ℝ) (K₂ : ℝ → ℝ → ℝ) : ℝ :=
   sSup ((fun t ↦ |y t - volterraConvQuad K₁ K₂ x t|) '' Icc 0 T)
+
 theorem volterraQuadSupResidual_def (T : ℝ) (x y K₁ : ℝ → ℝ) (K₂ : ℝ → ℝ → ℝ) :
     volterraQuadSupResidual T x y K₁ K₂ =
       sSup ((fun t ↦ |y t - volterraConvQuad K₁ K₂ x t|) '' Icc 0 T) := by rfl
@@ -830,20 +936,24 @@ section ResidualProperties
   rcases lt_or_ge T 0 with hT | hT
   · simp [Icc_eq_empty (not_le.mpr hT)]
   · simp [nonempty_Icc.mpr hT]
+
 /-- Symmetrizing a jointly continuous second-order kernel preserves `volterraQuadSupResidual`. -/
 theorem volterraQuadSupResidual_symmetrizeKernel (T : ℝ) {x : ℝ → ℝ} (y K₁ : ℝ → ℝ)
     {K₂ : ℝ → ℝ → ℝ} (hK₂ : Continuous K₂.uncurry) (hx : Continuous x) :
     volterraQuadSupResidual T x y K₁ (symmetrizeKernel K₂) =
       volterraQuadSupResidual T x y K₁ K₂ := by
   simp only [volterraQuadSupResidual_def, volterraConvQuad_symmetrizeKernel K₁ hK₂ hx]
+
 /-- `volterraQuadSupResidual` is always nonnegative. -/
 theorem volterraQuadSupResidual_nonneg (T : ℝ) (x y K₁ : ℝ → ℝ) (K₂ : ℝ → ℝ → ℝ) :
     0 ≤ volterraQuadSupResidual T x y K₁ K₂ := by
   rw [volterraQuadSupResidual_def]; exact Real.sSup_nonneg fun _ ⟨_, _, h⟩ ↦ h ▸ abs_nonneg _
+
 private lemma continuous_volterraQuadResidualProfile {x y K₁ : ℝ → ℝ} {K₂ : ℝ → ℝ → ℝ}
     (hx : Continuous x) (hy : Continuous y) (hK₁ : Continuous K₁) (hK₂ : Continuous K₂.uncurry) :
     Continuous (fun t ↦ |y t - volterraConvQuad K₁ K₂ x t|) :=
   (hy.sub (continuous_volterraConvQuad hK₁ hK₂ hx)).abs
+
 /-- For `0 ≤ T` and continuous data, `volterraQuadSupResidual` is the greatest element of the
 residual image on `[0, T]`. -/
 theorem isGreatest_volterraQuadSupResidual {T : ℝ} (hT : 0 ≤ T) {x y K₁ : ℝ → ℝ}
@@ -854,6 +964,7 @@ theorem isGreatest_volterraQuadSupResidual {T : ℝ} (hT : 0 ≤ T) {x y K₁ : 
   have hcomp :=
     (isCompact_Icc (a := 0) (b := T)).image (continuous_volterraQuadResidualProfile hx hy hK₁ hK₂)
   exact ⟨hcomp.sSup_mem ((nonempty_Icc.mpr hT).image _), fun _ ha ↦ le_csSup hcomp.bddAbove ha⟩
+
 /-- For `0 ≤ T` and continuous data, the residual supremum is attained at some `t₀ ∈ [0, T]`. -/
 theorem exists_mem_Icc_eq_volterraQuadSupResidual {T : ℝ} (hT : 0 ≤ T) {x y K₁ : ℝ → ℝ}
     {K₂ : ℝ → ℝ → ℝ} (hx : Continuous x) (hy : Continuous y) (hK₁ : Continuous K₁)
@@ -861,12 +972,14 @@ theorem exists_mem_Icc_eq_volterraQuadSupResidual {T : ℝ} (hT : 0 ≤ T) {x y 
     ∃ t₀ ∈ Icc 0 T,
       |y t₀ - volterraConvQuad K₁ K₂ x t₀| = volterraQuadSupResidual T x y K₁ K₂ :=
   (isGreatest_volterraQuadSupResidual hT hx hy hK₁ hK₂).1
+
 /-- Pointwise residual upper bound on `[0, T]` whenever the residual image is bounded above. -/
 theorem le_volterraQuadSupResidual_of_mem_Icc {T t : ℝ} {x y K₁ : ℝ → ℝ} {K₂ : ℝ → ℝ → ℝ}
     (hbdd : BddAbove ((fun s ↦ |y s - volterraConvQuad K₁ K₂ x s|) '' Icc 0 T))
     (ht : t ∈ Icc 0 T) :
     |y t - volterraConvQuad K₁ K₂ x t| ≤ volterraQuadSupResidual T x y K₁ K₂ :=
   le_csSup hbdd (mem_image_of_mem _ ht)
+
 /-- Pointwise residual upper bound on `[0, T]` for continuous data. -/
 theorem abs_sub_volterraConvQuad_le_volterraQuadSupResidual {T t : ℝ} {x y K₁ : ℝ → ℝ}
     {K₂ : ℝ → ℝ → ℝ} (hx : Continuous x) (hy : Continuous y) (hK₁ : Continuous K₁)
@@ -874,18 +987,21 @@ theorem abs_sub_volterraConvQuad_le_volterraQuadSupResidual {T t : ℝ} {x y K�
     |y t - volterraConvQuad K₁ K₂ x t| ≤ volterraQuadSupResidual T x y K₁ K₂ :=
   le_volterraQuadSupResidual_of_mem_Icc
     (isCompact_Icc.image (continuous_volterraQuadResidualProfile hx hy hK₁ hK₂)).bddAbove ht
+
 /-- Initial-value lower bound `|y 0| ≤ volterraQuadSupResidual T x y K₁ K₂` under `BddAbove`. -/
 theorem le_volterraQuadSupResidual_at_zero_of_bddAbove {T : ℝ} (hT : 0 ≤ T)
     {x y K₁ : ℝ → ℝ} {K₂ : ℝ → ℝ → ℝ}
     (hbdd : BddAbove ((fun s ↦ |y s - volterraConvQuad K₁ K₂ x s|) '' Icc 0 T)) :
     |y 0| ≤ volterraQuadSupResidual T x y K₁ K₂ := by
   simpa using le_volterraQuadSupResidual_of_mem_Icc hbdd ⟨le_rfl, hT⟩
+
 /-- Initial-value lower bound `|y 0| ≤ volterraQuadSupResidual T x y K₁ K₂` for continuous data. -/
 theorem le_volterraQuadSupResidual_at_zero {T : ℝ} (hT : 0 ≤ T) {x y K₁ : ℝ → ℝ}
     {K₂ : ℝ → ℝ → ℝ} (hx : Continuous x) (hy : Continuous y) (hK₁ : Continuous K₁)
     (hK₂ : Continuous K₂.uncurry) : |y 0| ≤ volterraQuadSupResidual T x y K₁ K₂ :=
   le_volterraQuadSupResidual_at_zero_of_bddAbove hT
     (isCompact_Icc.image (continuous_volterraQuadResidualProfile hx hy hK₁ hK₂)).bddAbove
+
 /-- Upper-bound characterization of `volterraQuadSupResidual` on `[0, T]`. -/
 theorem volterraQuadSupResidual_le_iff {T M : ℝ} (hT : 0 ≤ T) {x y K₁ : ℝ → ℝ}
     {K₂ : ℝ → ℝ → ℝ} (hx : Continuous x) (hy : Continuous y) (hK₁ : Continuous K₁)
@@ -893,6 +1009,7 @@ theorem volterraQuadSupResidual_le_iff {T M : ℝ} (hT : 0 ≤ T) {x y K₁ : �
       ∀ t ∈ Icc 0 T, |y t - volterraConvQuad K₁ K₂ x t| ≤ M :=
   ⟨fun hle _ ht ↦ (abs_sub_volterraConvQuad_le_volterraQuadSupResidual hx hy hK₁ hK₂ ht).trans hle,
     fun hpt ↦ csSup_le ((nonempty_Icc.mpr hT).image _) fun _ ⟨t, ht, h⟩ ↦ h ▸ hpt t ht⟩
+
 /-- Zero-residual characterization of `volterraQuadSupResidual` on `[0, T]`. -/
 theorem volterraQuadSupResidual_eq_zero_iff {T : ℝ} (hT : 0 ≤ T) {x y K₁ : ℝ → ℝ}
     {K₂ : ℝ → ℝ → ℝ} (hx : Continuous x) (hy : Continuous y) (hK₁ : Continuous K₁)
@@ -925,6 +1042,7 @@ private lemma abs_sSup_abs_image_sub_le {f g : ℝ → ℝ} {T B : ℝ} (hT : 0 
     have h1 : |g t| ≤ |f t| + |f t - g t| :=
       (congrArg abs (by ring : g t = f t - (f t - g t))).trans_le (abs_sub _ _)
     linarith [le_csSup hbdd_f (mem_image_of_mem (fun s ↦ |f s|) ht), hfg t ht]
+
 /-- Pointwise kernel-perturbation bound for `volterraConvLinear` on `[0, T]`. -/
 theorem abs_volterraConvLinear_sub_le {T Mx E₁ t : ℝ} {x K₁ K₁' : ℝ → ℝ}
     (hx : Continuous x) (hK₁ : Continuous K₁) (hK₁' : Continuous K₁')
@@ -945,6 +1063,7 @@ theorem abs_volterraConvLinear_sub_le {T Mx E₁ t : ℝ} {x K₁ K₁' : ℝ �
       ≤ E₁ * Mx * t := hbound
     _ ≤ E₁ * Mx * T := mul_le_mul_of_nonneg_left ht.2 (mul_nonneg hE₁0 hMx0)
     _ = T * Mx * E₁ := by ring
+
 /-- Pointwise kernel-perturbation bound for `volterraConvBilinear` on `[0, T]`. -/
 theorem abs_volterraConvBilinear_sub_le {T Mx E₂ t : ℝ} {x : ℝ → ℝ} {K₂ K₂' : ℝ → ℝ → ℝ}
     (hx : Continuous x) (hK₂ : Continuous K₂.uncurry) (hK₂' : Continuous K₂'.uncurry)
@@ -980,6 +1099,7 @@ theorem abs_volterraConvBilinear_sub_le {T Mx E₂ t : ℝ} {x : ℝ → ℝ} {K
     _ = t ^ 2 * (Mx ^ 2 * E₂) := by ring
     _ ≤ T ^ 2 * (Mx ^ 2 * E₂) := mul_le_mul_of_nonneg_right ht2 (by positivity)
     _ = T ^ 2 * Mx ^ 2 * E₂ := by ring
+
 /-- Pointwise kernel-perturbation Lipschitz bound for `volterraConvQuad` on `[0, T]`. -/
 theorem abs_volterraConvQuad_sub_le {T Mx E₁ E₂ t : ℝ} {x K₁ K₁' : ℝ → ℝ}
     {K₂ K₂' : ℝ → ℝ → ℝ} (hx : Continuous x) (hK₁ : Continuous K₁) (hK₁' : Continuous K₁')
@@ -996,6 +1116,7 @@ theorem abs_volterraConvQuad_sub_le {T Mx E₁ E₂ t : ℝ} {x K₁ K₁' : ℝ
   exact (abs_add_le _ _).trans (add_le_add
     (abs_volterraConvLinear_sub_le hx hK₁ hK₁' hx_le hK₁_le ht)
     (abs_volterraConvBilinear_sub_le hx hK₂ hK₂' hx_le hK₂_le ht))
+
 /-- Uniform residual kernel-perturbation Lipschitz bound on `[0, T]`. -/
 theorem abs_volterraQuadSupResidual_sub_le {T Mx E₁ E₂ : ℝ} (hT : 0 ≤ T) {x y K₁ K₁' : ℝ → ℝ}
     {K₂ K₂' : ℝ → ℝ → ℝ} (hx : Continuous x) (hy : Continuous y) (hK₁ : Continuous K₁)
@@ -1009,6 +1130,7 @@ theorem abs_volterraQuadSupResidual_sub_le {T Mx E₁ E₂ : ℝ} (hT : 0 ≤ T)
   rw [show (y t - volterraConvQuad K₁ K₂ x t) - (y t - volterraConvQuad K₁' K₂' x t) =
       -(volterraConvQuad K₁ K₂ x t - volterraConvQuad K₁' K₂' x t) by ring, abs_neg]
   exact abs_volterraConvQuad_sub_le hx hK₁ hK₁' hK₂ hK₂' hx_le hK₁_le hK₂_le ht
+
 /-- Uniform residual bound when `y` equals `volterraConvQuad K₁ K₂ x` on `[0, T]`. -/
 theorem volterraQuadSupResidual_le_of_eqOn {T Mx E₁ E₂ : ℝ} (hT : 0 ≤ T) {x y K₁ K₁' : ℝ → ℝ}
     {K₂ K₂' : ℝ → ℝ → ℝ} (hx : Continuous x) (hK₁ : Continuous K₁) (hK₁' : Continuous K₁')
@@ -1020,6 +1142,7 @@ theorem volterraQuadSupResidual_le_of_eqOn {T Mx E₁ E₂ : ℝ} (hT : 0 ≤ T)
   refine csSup_le ((nonempty_Icc.mpr hT).image _) ?_
   rintro _ ⟨t, ht, rfl⟩; dsimp only; rw [hy_eq t ht]
   exact abs_volterraConvQuad_sub_le hx hK₁ hK₁' hK₂ hK₂' hx_le hK₁_le hK₂_le ht
+
 /-- Pointwise input-perturbation bound for `volterraConvLinear` on `[0, T]`. -/
 theorem abs_volterraConvLinear_sub_input_le {T M₁ δ t : ℝ} {x x' K₁ : ℝ → ℝ}
     (hx : Continuous x) (hx' : Continuous x') (hK₁ : Continuous K₁)
@@ -1043,6 +1166,7 @@ theorem abs_volterraConvLinear_sub_input_le {T M₁ δ t : ℝ} {x x' K₁ : ℝ
       ≤ M₁ * δ * t := hbound
     _ ≤ M₁ * δ * T := mul_le_mul_of_nonneg_left ht.2 (mul_nonneg hM₁0 hδ0)
     _ = T * M₁ * δ := by ring
+
 /-- Pointwise input-perturbation bound for `volterraConvBilinear` on `[0, T]`. -/
 theorem abs_volterraConvBilinear_sub_input_le {T Mx M₂ δ t : ℝ} {x x' : ℝ → ℝ}
     {K₂ : ℝ → ℝ → ℝ} (hx : Continuous x) (hx' : Continuous x') (hK₂ : Continuous K₂.uncurry)
@@ -1112,6 +1236,7 @@ theorem abs_volterraConvBilinear_sub_input_le {T Mx M₂ δ t : ℝ} {x x' : ℝ
     _ = t ^ 2 * (M₂ * (2 * Mx + δ) * δ) := by ring
     _ ≤ T ^ 2 * (M₂ * (2 * Mx + δ) * δ) := mul_le_mul_of_nonneg_right ht2 (by positivity)
     _ = T ^ 2 * M₂ * (2 * Mx + δ) * δ := by ring
+
 /-- Pointwise input-perturbation bound for `volterraConvQuad` on `[0, T]`. -/
 theorem abs_volterraConvQuad_sub_input_le {T Mx M₁ M₂ δ t : ℝ} {x x' K₁ : ℝ → ℝ}
     {K₂ : ℝ → ℝ → ℝ} (hx : Continuous x) (hx' : Continuous x') (hK₁ : Continuous K₁)
@@ -1127,6 +1252,7 @@ theorem abs_volterraConvQuad_sub_input_le {T Mx M₁ M₂ δ t : ℝ} {x x' K₁
   exact (abs_add_le _ _).trans (add_le_add
     (abs_volterraConvLinear_sub_input_le hx hx' hK₁ hx_diff hK₁_le ht)
     (abs_volterraConvBilinear_sub_input_le hx hx' hK₂ hx_diff hx_le hK₂_le ht))
+
 /-- Joint input/output perturbation bound for `volterraQuadSupResidual` on `[0, T]`. -/
 theorem abs_volterraQuadSupResidual_sub_input_output_le {T Mx M₁ M₂ δ : ℝ} (hT : 0 ≤ T)
     {x x' y y' K₁ : ℝ → ℝ} {K₂ : ℝ → ℝ → ℝ} (hx : Continuous x) (hx' : Continuous x')
@@ -1177,6 +1303,7 @@ private theorem volterraConvQuad_const_one_id_witness :
   have hy_cont : Continuous (fun t : ℝ ↦ t ^ 2 / 2 + t ^ 4 / 4) := by fun_prop
   exact (volterraQuadSupResidual_eq_zero_iff zero_le_one continuous_id hy_cont
     continuous_const continuous_const).mpr fun t _ ↦ (hquad t).symm
+
 /-- Skew-symmetric kernel witness: `S s₁ s₂ = s₁ - s₂` is nonzero at `(1, 0)` yet
 `volterraConvBilinear S x t = 0` for all continuous `x`. -/
 private theorem volterraConvBilinear_sub_kernel_skew_witness :
@@ -1185,6 +1312,7 @@ private theorem volterraConvBilinear_sub_kernel_skew_witness :
         volterraConvBilinear (fun s₁ s₂ ↦ s₁ - s₂) x t = 0 :=
   ⟨by norm_num, fun _ hx t ↦ volterraConvBilinear_eq_zero_of_skew
     (continuous_fst.sub continuous_snd) hx (fun s₁ s₂ ↦ (neg_sub s₁ s₂).symm) t⟩
+
 /-- Negative benchmark witness on `[0, 1]`: `y t = 1 + t` forces uniform residual `≥ 1 > 0` for
 all continuous `x, K₁, K₂`. -/
 theorem one_le_volterraQuadSupResidual_one_add_id {x K₁ : ℝ → ℝ} {K₂ : ℝ → ℝ → ℝ}
@@ -1194,6 +1322,7 @@ theorem one_le_volterraQuadSupResidual_one_add_id {x K₁ : ℝ → ℝ} {K₂ :
   have hy_cont : Continuous (fun t : ℝ ↦ 1 + t) := by fun_prop
   have hle := le_volterraQuadSupResidual_at_zero zero_le_one hx hy_cont hK₁ hK₂
   norm_num at hle; exact ⟨hle, by linarith⟩
+
 /-- Sharpness witness for causal time-shift equivariance without causality (`x = 1`). -/
 theorem stationaryVolterraTerm_one_shift_noncausal_ne :
     stationaryVolterraTerm 1 (fun _ ↦ 1) (fun s ↦ (fun _ : ℝ ↦ (1 : ℝ)) (s - 1)) (1 + 1) ≠

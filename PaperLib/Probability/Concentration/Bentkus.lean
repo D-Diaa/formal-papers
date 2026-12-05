@@ -109,13 +109,16 @@ private lemma integrable_and_integral_finset_sum {Ω ι : Type*} [MeasurableSpac
 
 private def binomPmf (n : ℕ) (p : unitInterval) (j : ℕ) : ℝ :=
   (n.choose j : ℝ) * (p : ℝ) ^ j * (1 - (p : ℝ)) ^ (n - j)
+
 private lemma binomPmf_nonneg (n : ℕ) (p : unitInterval) (j : ℕ) : 0 ≤ binomPmf n p j :=
   mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (pow_nonneg p.2.1 j))
     (pow_nonneg (sub_nonneg.mpr p.2.2) _)
+
 private lemma binomPmf_pos {n : ℕ} {p : unitInterval} (hp0 : 0 < (p : ℝ)) (hp1 : (p : ℝ) < 1)
     {j : ℕ} (hj : j ≤ n) : 0 < binomPmf n p j :=
   mul_pos (mul_pos (Nat.cast_pos.mpr (Nat.choose_pos hj)) (pow_pos hp0 j))
     (pow_pos (sub_pos.mpr hp1) _)
+
 private lemma binomPmf_eq_zero_of_lt {n j : ℕ} (h : n < j) (p : unitInterval) :
     binomPmf n p j = 0 := by simp [binomPmf, Nat.choose_eq_zero_of_lt h]
 
@@ -543,18 +546,23 @@ end iIndepFun
 /-- **Chernoff–Hoeffding binary-KL lower-tail `p`-value**. -/
 noncomputable def hoeffdingKLPValue (rHat α : ℝ) (n : ℕ) : ℝ :=
   Real.exp (-(n : ℝ) * InformationTheory.binaryKLDiv (min rHat α) α)
+
 /-- Defining formula for `hoeffdingKLPValue`. -/
 theorem hoeffdingKLPValue_def (rHat α : ℝ) (n : ℕ) : hoeffdingKLPValue rHat α n =
     Real.exp (-(n : ℝ) * InformationTheory.binaryKLDiv (min rHat α) α) := by rfl
+
 /-- **Bentkus `e`-binomial lower-tail `p`-value**. -/
 noncomputable def bentkusPValue (rHat : ℝ) (α : unitInterval) (n : ℕ) : ℝ :=
   Real.exp 1 * Bin(n, α).real (Set.Iic ⌈(n : ℝ) * rHat⌉₊)
+
 /-- Defining formula for `bentkusPValue`. -/
 theorem bentkusPValue_def (rHat : ℝ) (α : unitInterval) (n : ℕ) :
     bentkusPValue rHat α n = Real.exp 1 * Bin(n, α).real (Set.Iic ⌈(n : ℝ) * rHat⌉₊) := by rfl
+
 /-- **Combined Hoeffding–Bentkus lower-tail `p`-value**. -/
 noncomputable def hoeffdingBentkusPValue (rHat : ℝ) (α : unitInterval) (n : ℕ) : ℝ :=
   min (hoeffdingKLPValue rHat (α : ℝ) n) (bentkusPValue rHat α n)
+
 /-- Defining formula for `hoeffdingBentkusPValue`. -/
 theorem hoeffdingBentkusPValue_def (rHat : ℝ) (α : unitInterval) (n : ℕ) :
     hoeffdingBentkusPValue rHat α n =
@@ -564,20 +572,25 @@ theorem hoeffdingBentkusPValue_def (rHat : ℝ) (α : unitInterval) (n : ℕ) :
 @[simp, grind =]
 theorem hoeffdingKLPValue_zero_nat (rHat α : ℝ) : hoeffdingKLPValue rHat α 0 = 1 := by
   simp [hoeffdingKLPValue_def]
+
 /-- Strict positivity of `hoeffdingKLPValue`. -/
 theorem hoeffdingKLPValue_pos (rHat α : ℝ) (n : ℕ) : 0 < hoeffdingKLPValue rHat α n := by
   rw [hoeffdingKLPValue_def]; exact Real.exp_pos _
+
 /-- Nonnegativity of `hoeffdingKLPValue`. -/
 theorem hoeffdingKLPValue_nonneg (rHat α : ℝ) (n : ℕ) : 0 ≤ hoeffdingKLPValue rHat α n :=
   (hoeffdingKLPValue_pos rHat α n).le
+
 /-- Nonnegativity of `bentkusPValue`. -/
 theorem bentkusPValue_nonneg (rHat : ℝ) (α : unitInterval) (n : ℕ) :
     0 ≤ bentkusPValue rHat α n := by
   rw [bentkusPValue_def]; exact mul_nonneg (Real.exp_pos 1).le measureReal_nonneg
+
 /-- Nonnegativity of `hoeffdingBentkusPValue`. -/
 theorem hoeffdingBentkusPValue_nonneg (rHat : ℝ) (α : unitInterval) (n : ℕ) :
     0 ≤ hoeffdingBentkusPValue rHat α n :=
   le_min (hoeffdingKLPValue_nonneg rHat (α : ℝ) n) (bentkusPValue_nonneg rHat α n)
+
 /-- Above the target threshold (`α ≤ rHat`), `hoeffdingKLPValue rHat α n = 1`. -/
 theorem hoeffdingKLPValue_of_le {rHat α : ℝ} (h : α ≤ rHat) (n : ℕ) :
     hoeffdingKLPValue rHat α n = 1 := by
@@ -638,9 +651,11 @@ theorem measurable_hoeffdingKLPValue (α : ℝ) (n : ℕ) :
   exact Real.measurable_exp.comp (measurable_const.mul
     ((hm_min.mul (Real.measurable_log.comp (hm_min.div measurable_const))).add
       (hm_1min.mul (Real.measurable_log.comp (hm_1min.div measurable_const)))))
+
 /-- **Borel measurability of `bentkusPValue`**. -/
 theorem measurable_bentkusPValue (α : unitInterval) (n : ℕ) :
     Measurable (fun r ↦ bentkusPValue r α n) := (monotone_bentkusPValue α n).measurable
+
 /-- **Borel measurability of `hoeffdingBentkusPValue`**. -/
 theorem measurable_hoeffdingBentkusPValue (α : unitInterval) (n : ℕ) :
     Measurable (fun r ↦ hoeffdingBentkusPValue r α n) :=

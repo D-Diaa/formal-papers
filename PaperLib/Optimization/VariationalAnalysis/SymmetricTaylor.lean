@@ -67,21 +67,25 @@ namespace VariationalAnalysis
 
 private lemma toDual_eq_innerSL {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     [CompleteSpace H] (g : H) : InnerProductSpace.toDual ℝ H g = innerSL ℝ g := by ext v; rfl
+
 private lemma innerSL_toDual_symm {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     [CompleteSpace H] (ξ : H →L[ℝ] ℝ) :
     innerSL ℝ ((InnerProductSpace.toDual ℝ H).symm ξ) = ξ := by
   rw [← toDual_eq_innerSL, LinearIsometryEquiv.apply_symm_apply]
+
 private lemma locallyLipschitzOn_continuousAt {E F : Type*} [NormedAddCommGroup E]
     [NormedAddCommGroup F] {D : Set E} {f : E → F} (hD : IsOpen D) (hf : LocallyLipschitzOn D f)
     {x : E} (hx : x ∈ D) : ContinuousAt f x := by
   obtain ⟨_, U, hU, hlip⟩ := hf hx
   rw [hD.nhdsWithin_eq hx] at hU
   exact hlip.continuousOn.continuousAt hU
+
 private lemma hasFDerivAt_gradient_of_differentiableAt {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [CompleteSpace H] {φ : H → ℝ} {x : H}
     (hφ : DifferentiableAt ℝ φ x) : HasFDerivAt φ (innerSL ℝ (gradient φ x)) x := by
   have h := hφ.hasGradientAt
   rw [hasGradientAt_iff_hasFDerivAt, toDual_eq_innerSL] at h; exact h
+
 private lemma hasDerivAt_posPartSq (t : ℝ) :
     HasDerivAt (fun s : ℝ ↦ (max 0 s) ^ 2) (2 * max 0 t) t := by
   rcases lt_trichotomy t 0 with ht | rfl | ht
@@ -108,19 +112,24 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 `φ` is Fréchet differentiable on `D`, and `gradient φ` is locally Lipschitz on `D`. -/
 def IsC11On [CompleteSpace H] (D : Set H) (φ : H → ℝ) : Prop :=
   IsOpen D ∧ DifferentiableOn ℝ φ D ∧ LocallyLipschitzOn D (gradient φ)
+
 /-- Definitional unfolding of `VariationalAnalysis.IsC11On`. -/
 theorem isC11On_def [CompleteSpace H] (D : Set H) (φ : H → ℝ) :
     IsC11On D φ ↔ IsOpen D ∧ DifferentiableOn ℝ φ D ∧ LocallyLipschitzOn D (gradient φ) := Iff.rfl
+
 /-- Logical characterization of `VariationalAnalysis.IsC11On`. -/
 theorem isC11On_iff [CompleteSpace H] {D : Set H} {φ : H → ℝ} :
     IsC11On D φ ↔ IsOpen D ∧ DifferentiableOn ℝ φ D ∧ LocallyLipschitzOn D (gradient φ) := Iff.rfl
+
 /-- A real-valued function `φ : H → ℝ` belongs to `C^{1,1}(H)` (`IsC11 φ`) if `φ` is everywhere
 Fréchet differentiable and `gradient φ` is locally Lipschitz everywhere. -/
 def IsC11 [CompleteSpace H] (φ : H → ℝ) : Prop :=
   Differentiable ℝ φ ∧ LocallyLipschitz (gradient φ)
+
 /-- Definitional unfolding of `VariationalAnalysis.IsC11`. -/
 theorem isC11_def [CompleteSpace H] (φ : H → ℝ) :
     IsC11 φ ↔ Differentiable ℝ φ ∧ LocallyLipschitz (gradient φ) := Iff.rfl
+
 /-- Logical characterization of `VariationalAnalysis.IsC11`. -/
 theorem isC11_iff [CompleteSpace H] {φ : H → ℝ} :
     IsC11 φ ↔ Differentiable ℝ φ ∧ LocallyLipschitz (gradient φ) := Iff.rfl
@@ -133,14 +142,17 @@ variable [CompleteSpace H]
 theorem isC11_iff_isC11On_univ {φ : H → ℝ} : IsC11 φ ↔ IsC11On Set.univ φ := by
   simp only [isC11_iff, isC11On_iff, isOpen_univ, differentiableOn_univ, locallyLipschitzOn_univ,
     true_and]
+
 /-- Any `IsC11 φ` function satisfies `IsC11On D φ` on every open set `D`. -/
 theorem IsC11.isC11On {D : Set H} {φ : H → ℝ} (hφ : IsC11 φ) (hD : IsOpen D) : IsC11On D φ :=
   ⟨hD, hφ.1.differentiableOn, hφ.2.locallyLipschitzOn.mono (Set.subset_univ D)⟩
+
 /-- Constants belong to `IsC11On D` for any open set `D`. -/
 theorem isC11On_const {D : Set H} (hD : IsOpen D) (c : ℝ) : IsC11On D (fun _ ↦ c) := by
   refine ⟨hD, differentiableOn_const c, ?_⟩
   have h0 : gradient (fun _ : H ↦ c) = fun _ ↦ 0 := by ext x; simp [gradient]
   rw [h0]; exact fun x _ ↦ ⟨0, Set.univ, univ_mem, fun a _ b _ ↦ by simp⟩
+
 /-- Constants belong to `IsC11`. -/
 theorem isC11_const (c : ℝ) : IsC11 (fun _ : H ↦ c) :=
   isC11_iff_isC11On_univ.2 (isC11On_const isOpen_univ c)
@@ -192,9 +204,11 @@ theorem IsC11On.neg {D : Set H} {φ : H → ℝ} (hφ : IsC11On D φ) : IsC11On 
     locallyLipschitzOn_smul_of_locallyLipschitzOn (-1) hφ.2.2
   refine locallyLipschitzOn_congr_open hφ.1 hsm fun x _ ↦ ?_
   rw [neg_one_smul]; exact (TauCeti.gradient_neg (f := φ) (x := x)).symm
+
 /-- `IsC11` is closed under negation. -/
 theorem IsC11.neg {φ : H → ℝ} (hφ : IsC11 φ) : IsC11 (-φ) :=
   isC11_iff_isC11On_univ.2 (isC11_iff_isC11On_univ.1 hφ).neg
+
 /-- `IsC11On D` is closed under addition. -/
 theorem IsC11On.add {D : Set H} {φ₁ φ₂ : H → ℝ} (h₁ : IsC11On D φ₁) (h₂ : IsC11On D φ₂) :
     IsC11On D (φ₁ + φ₂) := by
@@ -203,15 +217,19 @@ theorem IsC11On.add {D : Set H} {φ₁ φ₂ : H → ℝ} (h₁ : IsC11On D φ�
     (locallyLipschitzOn_add_of_locallyLipschitzOn h₁.2.2 h₂.2.2) fun x hx ↦ ?_
   exact (TauCeti.gradient_add (h₁.2.1.differentiableAt (h₁.1.mem_nhds hx))
     (h₂.2.1.differentiableAt (h₁.1.mem_nhds hx))).symm
+
 /-- `IsC11` is closed under addition. -/
 theorem IsC11.add {φ₁ φ₂ : H → ℝ} (h₁ : IsC11 φ₁) (h₂ : IsC11 φ₂) : IsC11 (φ₁ + φ₂) :=
   isC11_iff_isC11On_univ.2 ((isC11_iff_isC11On_univ.1 h₁).add (isC11_iff_isC11On_univ.1 h₂))
+
 /-- `IsC11On D` is closed under subtraction. -/
 theorem IsC11On.sub {D : Set H} {φ₁ φ₂ : H → ℝ} (h₁ : IsC11On D φ₁) (h₂ : IsC11On D φ₂) :
     IsC11On D (φ₁ - φ₂) := by simpa [sub_eq_add_neg] using h₁.add h₂.neg
+
 /-- `IsC11` is closed under subtraction. -/
 theorem IsC11.sub {φ₁ φ₂ : H → ℝ} (h₁ : IsC11 φ₁) (h₂ : IsC11 φ₂) : IsC11 (φ₁ - φ₂) :=
   isC11_iff_isC11On_univ.2 ((isC11_iff_isC11On_univ.1 h₁).sub (isC11_iff_isC11On_univ.1 h₂))
+
 /-- `IsC11On D` is closed under scalar multiplication. -/
 theorem IsC11On.smul {D : Set H} (c : ℝ) {φ : H → ℝ} (hφ : IsC11On D φ) :
     IsC11On D (fun y ↦ c * φ y) := by
@@ -220,9 +238,11 @@ theorem IsC11On.smul {D : Set H} (c : ℝ) {φ : H → ℝ} (hφ : IsC11On D φ)
     (locallyLipschitzOn_smul_of_locallyLipschitzOn c hφ.2.2) fun x _ ↦ ?_
   change c • gradient φ x = gradient (c • φ) x
   rw [TauCeti.gradient_const_smul, starRingEnd_apply, star_trivial]
+
 /-- `IsC11` is closed under scalar multiplication. -/
 theorem IsC11.smul (c : ℝ) {φ : H → ℝ} (hφ : IsC11 φ) : IsC11 (fun y ↦ c * φ y) :=
   isC11_iff_isC11On_univ.2 ((isC11_iff_isC11On_univ.1 hφ).smul c)
+
 /-- Every `C²` function on an open set `D` belongs to `IsC11On D`. -/
 theorem IsC11On.of_contDiffOn {D : Set H} {φ : H → ℝ} (hD : IsOpen D)
     (hφ : ContDiffOn ℝ 2 φ D) : IsC11On D φ := by
@@ -231,6 +251,7 @@ theorem IsC11On.of_contDiffOn {D : Set H} {φ : H → ℝ} (hD : IsOpen D)
   have hgrad_c1 : ContDiffAt ℝ 1 (gradient φ) x := hc2.gradient_right (m := 1) (by norm_num)
   obtain ⟨K, U, hU, hlip⟩ := (hgrad_c1.hasStrictFDerivAt_fderiv one_ne_zero).exists_lipschitzOnWith
   exact ⟨K, U, nhdsWithin_le_nhds hU, hlip⟩
+
 /-- Every global `C²` function belongs to `IsC11`. -/
 theorem IsC11.of_contDiff {φ : H → ℝ} (hφ : ContDiff ℝ 2 φ) : IsC11 φ :=
   isC11_iff_isC11On_univ.2 (IsC11On.of_contDiffOn isOpen_univ hφ.contDiffOn)
@@ -241,15 +262,18 @@ end C11AlgebraComplete
 direction `v : H`, defined by `∂_S^2 φ(x)(v) := ∂_S ⟨v, ∇φ(·)⟩(x)`. -/
 noncomputable def secondOrderSymmetricSubdiff [CompleteSpace H] (φ : H → ℝ) (x v : H) : Set H :=
   innerSymmetricSubdiff (fun y ↦ (⟪v, gradient φ y⟫_ℝ : EReal)) x
+
 /-- Definitional unfolding of `VariationalAnalysis.secondOrderSymmetricSubdiff`. -/
 theorem secondOrderSymmetricSubdiff_def [CompleteSpace H] (φ : H → ℝ) (x v : H) :
     secondOrderSymmetricSubdiff φ x v =
       innerSymmetricSubdiff (fun y ↦ (⟪v, gradient φ y⟫_ℝ : EReal)) x := rfl
+
 /-- Membership characterization for `VariationalAnalysis.secondOrderSymmetricSubdiff`. -/
 @[simp, grind =]
 theorem mem_secondOrderSymmetricSubdiff_iff [CompleteSpace H] {φ : H → ℝ} {x v z : H} :
     z ∈ secondOrderSymmetricSubdiff φ x v ↔
       z ∈ innerSymmetricSubdiff (fun y ↦ (⟪v, gradient φ y⟫_ℝ : EReal)) x := Iff.rfl
+
 /-- At `v = 0`, `secondOrderSymmetricSubdiff φ x 0 = {0}`. -/
 @[simp]
 theorem secondOrderSymmetricSubdiff_zero_right [CompleteSpace H] (φ : H → ℝ) (x : H) :
@@ -296,6 +320,7 @@ theorem secondOrderSymmetricSubdiff_smul_right {D : Set H} {φ : H → ℝ}
     ext y; rw [real_inner_smul_left]
   rw [hfun]
   exact innerSymmetricSubdiff_coe_smul (isLocallyLipschitzAt_inner_gradient hφ hx v) c
+
 /-- Left homogeneity of the second-order symmetric subdifferential: for `φ ∈ C^{1,1}(D)` and
 `x ∈ D`, `∂_S^2 (c * φ)(x)(v) = c • ∂_S^2 φ(x)(v)` for all `c : ℝ` and `v : H`. -/
 theorem secondOrderSymmetricSubdiff_smul_left {D : Set H} {φ : H → ℝ}
@@ -309,12 +334,14 @@ theorem secondOrderSymmetricSubdiff_smul_left {D : Set H} {φ : H → ℝ}
       real_inner_smul_right]
   rw [secondOrderSymmetricSubdiff_def, innerSymmetricSubdiff_congr_nhds hev]
   exact innerSymmetricSubdiff_coe_smul (isLocallyLipschitzAt_inner_gradient hφ hx v) c
+
 /-- Nonemptiness of the second-order symmetric subdifferential: for `φ ∈ C^{1,1}(D)`, `x ∈ D`,
 and `v : H`, `secondOrderSymmetricSubdiff φ x v` is nonempty. -/
 theorem nonempty_secondOrderSymmetricSubdiff {D : Set H} {φ : H → ℝ}
     (hφ : IsC11On D φ) {x : H} (hx : x ∈ D) (v : H) :
     (secondOrderSymmetricSubdiff φ x v).Nonempty :=
   nonempty_innerSymmetricSubdiff_coe (isLocallyLipschitzAt_inner_gradient hφ hx v)
+
 /-- Compactness of the second-order symmetric subdifferential: for `φ ∈ C^{1,1}(D)`, `x ∈ D`,
 and `v : H`, `secondOrderSymmetricSubdiff φ x v` is compact. -/
 theorem isCompact_secondOrderSymmetricSubdiff {D : Set H} {φ : H → ℝ}
@@ -325,6 +352,7 @@ theorem isCompact_secondOrderSymmetricSubdiff {D : Set H} {φ : H → ℝ}
   exact (hK.isCompact_clarkeGradSubdiff).of_isClosed_subset
     (isClosed_innerSymmetricSubdiff _ x)
     (innerSymmetricSubdiff_coe_subset_clarkeGradSubdiff ⟨K, hK⟩)
+
 /-- Local boundedness of the second-order symmetric subdifferential: for `φ ∈ C^{1,1}(D)`,
 `x ∈ D`, and `v : H`, there is a neighborhood `U ∈ 𝓝 x` with `U ⊆ D` on which
 `⋃ y ∈ U, secondOrderSymmetricSubdiff φ y v` is bounded. -/
@@ -347,6 +375,7 @@ theorem exists_nhds_isBounded_biUnion_secondOrderSymmetricSubdiff {D : Set H} {�
     nlinarith [norm_nonneg v]
   have hcl := innerSymmetricSubdiff_coe_subset_clarkeGradSubdiff hlip_y.isLocallyLipschitzAt hz_mem
   simpa [Metric.mem_closedBall, dist_zero_right] using hlip_y.norm_le_of_mem_clarkeGradSubdiff hcl
+
 /-- Sequential graph closedness of the second-order symmetric subdifferential: if
 `φ ∈ C^{1,1}(D)`, `x ∈ D`, `xSeq k → x`, `zSeq k → z`, and
 `zSeq k ∈ secondOrderSymmetricSubdiff φ (xSeq k) v` for all `k`, then
@@ -431,14 +460,17 @@ section SecondOrderSymmMax
 `sup {⟪ξ, u⟫_ℝ | ξ ∈ secondOrderSymmetricSubdiff φ x u}`. -/
 noncomputable def secondOrderSymmMax [CompleteSpace H] (φ : H → ℝ) (x u : H) : ℝ :=
   sSup ((fun ξ ↦ ⟪ξ, u⟫_ℝ) '' secondOrderSymmetricSubdiff φ x u)
+
 /-- Definitional unfolding of `VariationalAnalysis.secondOrderSymmMax`. -/
 theorem secondOrderSymmMax_def [CompleteSpace H] (φ : H → ℝ) (x u : H) :
     secondOrderSymmMax φ x u =
       sSup ((fun ξ ↦ ⟪ξ, u⟫_ℝ) '' secondOrderSymmetricSubdiff φ x u) := rfl
+
 /-- At `u = 0`, `secondOrderSymmMax φ x 0 = 0`. -/
 @[simp]
 theorem secondOrderSymmMax_zero_right [CompleteSpace H] (φ : H → ℝ) (x : H) :
     secondOrderSymmMax φ x 0 = 0 := by simp [secondOrderSymmMax_def]
+
 /-- For `φ ∈ C^{1,1}(D)` and `x ∈ D` in finite dimensions, every `ξ ∈ ∂_S^2 φ(x)(u)` satisfies
 `⟪ξ, u⟫_ℝ ≤ secondOrderSymmMax φ x u`. -/
 theorem inner_le_secondOrderSymmMax_of_mem [FiniteDimensional ℝ H] {D : Set H} {φ : H → ℝ}
@@ -447,6 +479,7 @@ theorem inner_le_secondOrderSymmMax_of_mem [FiniteDimensional ℝ H] {D : Set H}
     ⟪ξ, u⟫_ℝ ≤ secondOrderSymmMax φ x u :=
   le_csSup ((isCompact_secondOrderSymmetricSubdiff hφ hx u).image
     (continuous_id.inner continuous_const)).bddAbove ⟨ξ, hξ, rfl⟩
+
 /-- **Attained directional support maximum**: for `φ ∈ C^{1,1}(D)` and `x ∈ D` in finite
 dimensions, there exists `ξStar ∈ ∂_S^2 φ(x)(u)` achieving
 `⟪ξStar, u⟫_ℝ = secondOrderSymmMax φ x u`. -/
@@ -461,6 +494,7 @@ theorem exists_mem_secondOrderSymmetricSubdiff_inner_eq_secondOrderSymmMax
     hne (continuous_id.inner continuous_const : Continuous fun ξ : H ↦ ⟪ξ, u⟫_ℝ).continuousOn
   exact ⟨ξStar, hξStar, le_antisymm (inner_le_secondOrderSymmMax_of_mem hφ hx hξStar)
     (csSup_le (hne.image _) (by rintro _ ⟨ξ, hξ, rfl⟩; exact hmax hξ)), fun ξ hξ ↦ hmax hξ⟩
+
 /-- Uniqueness characterization of `secondOrderSymmMax` by a maximizing element. -/
 theorem secondOrderSymmMax_eq_of_isMaxOn [CompleteSpace H] {φ : H → ℝ} {x u ξStar : H}
     (hξStar : ξStar ∈ secondOrderSymmetricSubdiff φ x u)
@@ -469,6 +503,7 @@ theorem secondOrderSymmMax_eq_of_isMaxOn [CompleteSpace H] {φ : H → ℝ} {x u
   le_antisymm (csSup_le ⟨⟪ξStar, u⟫_ℝ, ξStar, hξStar, rfl⟩
     (by rintro _ ⟨ξ, hξ, rfl⟩; exact hmax ξ hξ))
     (le_csSup ⟨⟪ξStar, u⟫_ℝ, by rintro _ ⟨ξ, hξ, rfl⟩; exact hmax ξ hξ⟩ ⟨ξStar, hξStar, rfl⟩)
+
 /-- For `C²` functions at `x`, `secondOrderSymmMax φ x u = ⟪TauCeti.hessianOperator φ x u, u⟫_ℝ`.
 -/
 theorem secondOrderSymmMax_eq_hessianOperator_of_contDiffAt [CompleteSpace H] {φ : H → ℝ} {x : H}
@@ -476,6 +511,7 @@ theorem secondOrderSymmMax_eq_hessianOperator_of_contDiffAt [CompleteSpace H] {�
     secondOrderSymmMax φ x u = ⟪TauCeti.hessianOperator φ x u, u⟫_ℝ := by
   rw [secondOrderSymmMax_def, secondOrderSymmetricSubdiff_eq_singleton_hessianOperator_of_contDiffAt
     hφ u, Set.image_singleton, csSup_singleton]
+
 /-- Coincidence with the Clarke directional derivative (`φ^{∘∘}` identity): for `φ ∈ C^{1,1}(D)`
 and `x ∈ D` in finite dimensions,
 `TauCeti.clarkeDirDeriv (fun y ↦ ⟪gradient φ y, u⟫_ℝ) x u = secondOrderSymmMax φ x u` and
@@ -563,12 +599,14 @@ theorem clarkeDirDeriv_inner_gradient_eq_secondOrderSymmMax [FiniteDimensional �
       · rintro ⟨ξ, hξ, rfl⟩; exact ⟨innerSL ℝ ξ, hξ, rfl⟩
     rw [himg]
   exact ⟨hdir_eq, hsSup_clarke⟩
+
 /-- The Clarke directional derivative of `y ↦ ⟪gradient φ y, u⟫_ℝ` in direction `u` equals
 `secondOrderSymmMax φ x u`. -/
 theorem clarkeDirDeriv_inner_gradient_eq [FiniteDimensional ℝ H]
     {D : Set H} {φ : H → ℝ} (hφ : IsC11On D φ) {x : H} (hx : x ∈ D) (u : H) :
     TauCeti.clarkeDirDeriv (fun y ↦ ⟪gradient φ y, u⟫_ℝ) x u = secondOrderSymmMax φ x u :=
   (clarkeDirDeriv_inner_gradient_eq_secondOrderSymmMax hφ hx u).1
+
 /-- The support maximum of the Clarke gradient subdifferential of `y ↦ ⟪gradient φ y, u⟫_ℝ` in
 direction `u` equals `secondOrderSymmMax φ x u`. -/
 theorem sSup_inner_clarkeGradSubdiff_eq_secondOrderSymmMax [FiniteDimensional ℝ H]
@@ -747,6 +785,7 @@ theorem IsC11On.exists_mem_openSegment_secondOrderSymmetricSubdiff_taylor {D : S
             inv_mul_eq_div]; field_simp [hc_pos.ne']
         rwa [h2] at h1'
       linarith
+
 /-- Global nonsmooth second-order Taylor's formula for `φ ∈ C^{1,1}(H)`. -/
 theorem IsC11.exists_mem_openSegment_secondOrderSymmetricSubdiff_taylor {φ : H → ℝ}
     (hφ : IsC11 φ) (a b : H) :
@@ -754,6 +793,7 @@ theorem IsC11.exists_mem_openSegment_secondOrderSymmetricSubdiff_taylor {φ : H 
       φ b - φ a - ⟪gradient φ a, b - a⟫_ℝ = (1 / 2 : ℝ) * ⟪zStar, b - a⟫_ℝ :=
   (hφ.isC11On isOpen_univ).exists_mem_openSegment_secondOrderSymmetricSubdiff_taylor
     (Set.subset_univ _)
+
 /-- Parabolic second-order limit lemma: if `φ ∈ C^{1,1}(D)`, `x₀ ∈ D`,
 `⟪gradient φ x₀, u⟫_ℝ = 0`, `0 < t k → 0`, and `w k → v`, then along a subsequence
 `(φ(x₀ + t_{σ(k)} u + ½ t_{σ(k)}^2 w_{σ(k)}) - φ(x₀)) / (½ t_{σ(k)}^2)` converges to
@@ -869,6 +909,7 @@ theorem IsC11On.exists_subseq_tendsto_parabolic_secondOrderSymmetricSubdiff {D :
       (𝓝 (⟪gradient φ x₀, v⟫_ℝ + ⟪ξ, u⟫_ℝ)) :=
     (hgrad_γ.inner (hw.comp hσ_mono.tendsto_atTop)).add (hξ_lim.inner tendsto_const_nhds)
   exact hlim_rhs.congr fun m ↦ by simpa [x, y, σ, add_assoc] using (heq (τ m)).symm
+
 /-- **Parabolic strict-descent corollary**: under `φ ∈ C^{1,1}(D)`, `x₀ ∈ D`,
 `⟪gradient φ x₀, u⟫_ℝ = 0`, `0 < t k → 0`, `w k → v`, and
 `⟪gradient φ x₀, v⟫_ℝ + secondOrderSymmMax φ x₀ u < 0`, eventually
@@ -901,13 +942,16 @@ section SecondOrderWitnesses
 `φ(t) = (max 0 t)^2 + (1 / 2) * (max 0 (-t))^2` on `ℝ`. -/
 noncomputable def asymQuad (t : ℝ) : ℝ :=
   (max 0 t) ^ 2 + (1 / 2 : ℝ) * (max 0 (-t)) ^ 2
+
 /-- Definitional unfolding of `VariationalAnalysis.asymQuad`. -/
 theorem asymQuad_def (t : ℝ) :
     asymQuad t = (max 0 t) ^ 2 + (1 / 2 : ℝ) * (max 0 (-t)) ^ 2 := rfl
+
 /-- Evaluation of `VariationalAnalysis.asymQuad`. -/
 @[simp, grind =]
 theorem asymQuad_apply (t : ℝ) :
     asymQuad t = (max 0 t) ^ 2 + (1 / 2 : ℝ) * (max 0 (-t)) ^ 2 := rfl
+
 /-- Exact gradient formula `gradient asymQuad t = 2 * max 0 t - max 0 (-t)`. -/
 theorem gradient_asymQuad (t : ℝ) :
     gradient asymQuad t = 2 * max 0 t - max 0 (-t) := by
@@ -926,6 +970,7 @@ theorem gradient_asymQuad (t : ℝ) :
   have hid : (InnerProductSpace.toDual ℝ ℝ).symm (ContinuousLinearMap.id ℝ ℝ) = 1 :=
     (InnerProductSpace.toDual ℝ ℝ).symm_apply_eq.2 (ContinuousLinearMap.ext fun v ↦ by simp)
   rw [hid, smul_eq_mul, mul_one]
+
 /-- `asymQuad` belongs to `IsC11` on `ℝ`, while `gradient asymQuad` is not differentiable at `0`.
 -/
 theorem isC11_asymQuad : IsC11 asymQuad ∧ ¬ DifferentiableAt ℝ (gradient asymQuad) 0 := by
@@ -969,6 +1014,7 @@ theorem isC11_asymQuad : IsC11 asymQuad ∧ ¬ DifferentiableAt ℝ (gradient as
     have h2 : deriv (fun t : ℝ ↦ 2 * max 0 t - max 0 (-t)) 0 = 1 :=
       tendsto_nhds_unique (hderiv.tendsto_slope_zero_left.congr' hev_l) tendsto_const_nhds
     linarith
+
 private lemma hasDerivAt_halfMulAbs (t : ℝ) :
     HasDerivAt (fun s : ℝ ↦ (1 / 2 : ℝ) * s * |s|) |t| t := by
   rcases lt_trichotomy t 0 with ht | rfl | ht
@@ -990,6 +1036,7 @@ private lemma hasDerivAt_halfMulAbs (t : ℝ) :
         change (1 / 2 : ℝ) * s * |s| = (1 / 2 : ℝ) * s ^ 2; rw [abs_of_pos hs]; ring
     exact (((hasDerivAt_pow 2 t).const_mul (1 / 2 : ℝ)).congr_of_eventuallyEq hloc).congr_deriv
       (by rw [abs_of_pos ht]; ring)
+
 /-- Exact second-order symmetric subdifferential of `asymQuad` at `0` in direction `1`:
 `secondOrderSymmetricSubdiff asymQuad 0 1 = Set.Icc 1 2` and
 `secondOrderSymmMax asymQuad 0 1 = 2`. -/
@@ -1058,17 +1105,21 @@ theorem secondOrderSymmetricSubdiff_asymQuad_zero :
     (le_csSup ?_ ⟨2, ⟨by norm_num, by norm_num⟩, by simp⟩)
   · rintro _ ⟨ξ, ⟨_, h2⟩, rfl⟩; simpa using h2
   · exact ⟨2, by rintro _ ⟨ξ, ⟨_, h2⟩, rfl⟩; simpa using h2⟩
+
 /-- Two-dimensional $C^{1,1} \setminus C^2$ saddle witness
 `Φ(x) = (1 / 2) * x 0 * |x 0| - (1 / 2) * x 1 * |x 1|` on `EuclideanSpace ℝ (Fin 2)`. -/
 noncomputable def saddleC11 (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   (1 / 2 : ℝ) * x 0 * |x 0| - (1 / 2 : ℝ) * x 1 * |x 1|
+
 /-- Definitional unfolding of `VariationalAnalysis.saddleC11`. -/
 theorem saddleC11_def (x : EuclideanSpace ℝ (Fin 2)) :
     saddleC11 x = (1 / 2 : ℝ) * x 0 * |x 0| - (1 / 2 : ℝ) * x 1 * |x 1| := rfl
+
 /-- Evaluation of `VariationalAnalysis.saddleC11`. -/
 @[simp, grind =]
 theorem saddleC11_apply (x : EuclideanSpace ℝ (Fin 2)) :
     saddleC11 x = (1 / 2 : ℝ) * x 0 * |x 0| - (1 / 2 : ℝ) * x 1 * |x 1| := rfl
+
 /-- Exact gradient formula `gradient saddleC11 x = WithLp.toLp 2 ![|x 0|, -|x 1|]`. -/
 theorem gradient_saddleC11 (x : EuclideanSpace ℝ (Fin 2)) :
     gradient saddleC11 x = WithLp.toLp 2 ![|x 0|, -|x 1|] := by
@@ -1088,6 +1139,7 @@ theorem gradient_saddleC11 (x : EuclideanSpace ℝ (Fin 2)) :
       EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_two]
     simp [p0, p1, smul_eq_mul]; ring
   rw [gradient, htot.fderiv, ← toDual_eq_innerSL, LinearIsometryEquiv.symm_apply_apply]
+
 /-- `saddleC11` belongs to `IsC11`, while `gradient saddleC11` is not differentiable at `0`. -/
 theorem isC11_saddleC11 :
     IsC11 saddleC11 ∧ ¬ DifferentiableAt ℝ (gradient saddleC11) 0 := by
@@ -1147,6 +1199,7 @@ theorem isC11_saddleC11 :
       tendsto_nhds_unique (hl.congr' (eventually_nhdsWithin_of_forall fun t (ht : t < 0) ↦ by
         simp [abs_of_neg ht, smul_eq_mul, ht.ne])) tendsto_const_nhds
     linarith
+
 /-- Exact second-order symmetric subdifferential of `-asymQuad` at `0` in direction `1`:
 `secondOrderSymmetricSubdiff (-asymQuad) 0 1 = Set.Icc (-2) (-1)`. -/
 theorem secondOrderSymmetricSubdiff_neg_asymQuad_zero :
@@ -1161,6 +1214,7 @@ theorem secondOrderSymmetricSubdiff_neg_asymQuad_zero :
   rw [hneg, secondOrderSymmetricSubdiff_asymQuad_zero.1]
   ext x; simp only [Set.mem_neg, Set.mem_Icc]
   constructor <;> rintro ⟨h1, h2⟩ <;> exact ⟨by linarith, by linarith⟩
+
 /-- At `0` in direction `e2 1 1`, `secondOrderSymmetricSubdiff saddleC11 0 (e2 1 1)` equals
 `innerSymmetricSubdiff (fun x ↦ (saddleCusp x : EReal)) 0`, hence is nonconvex and strictly
 contained in `clarkeGradSubdiff (fun x ↦ ⟪e2 1 1, gradient saddleC11 x⟫_ℝ) 0`. -/

@@ -66,9 +66,11 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 /-- Coordinate-free linear heat equation `∂ₜ u(t, x) = Δ u(t, x)` for `t > 0` and `x : E`. -/
 def IsHeatEquationSolution (u : ℝ → E → ℝ) : Prop :=
   ∀ t > 0, ∀ x : E, HasDerivAt (fun s ↦ u s x) (Δ (u t) x) t
+
 theorem isHeatEquationSolution_def (u : ℝ → E → ℝ) :
     IsHeatEquationSolution u =
       (∀ t > 0, ∀ x : E, HasDerivAt (fun s ↦ u s x) (Δ (u t) x) t) := rfl
+
 @[simp, grind =] theorem isHeatEquationSolution_iff {u : ℝ → E → ℝ} :
     IsHeatEquationSolution u ↔
       ∀ t > 0, ∀ x : E, HasDerivAt (fun s ↦ u s x) (Δ (u t) x) t := Iff.rfl
@@ -122,9 +124,11 @@ theorem exists_not_isHeatEquationSolution :
 `∂ₜ v(t, x) = Δ (v(t, ·)^p)(x)` for all `t > 0` and `x : E`. -/
 def IsPorousMediumSolution (p : ℝ) (v : ℝ → E → ℝ) : Prop :=
   ∀ t > 0, ∀ x : E, HasDerivAt (fun s ↦ v s x) (Δ (fun y ↦ (v t y) ^ p) x) t
+
 theorem isPorousMediumSolution_def (p : ℝ) (v : ℝ → E → ℝ) :
     IsPorousMediumSolution p v =
       (∀ t > 0, ∀ x : E, HasDerivAt (fun s ↦ v s x) (Δ (fun y ↦ (v t y) ^ p) x) t) := rfl
+
 @[simp, grind =] theorem isPorousMediumSolution_iff {p : ℝ} {v : ℝ → E → ℝ} :
     IsPorousMediumSolution p v ↔
       ∀ t > 0, ∀ x : E, HasDerivAt (fun s ↦ v s x) (Δ (fun y ↦ (v t y) ^ p) x) t := Iff.rfl
@@ -162,8 +166,10 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Measurabl
 
 /-- Real Euclidean convolution `(f ⋆ g)(x) = ∫ y, f y * g (x - y)` wrt Lebesgue measure. -/
 def densityConv (f g : E → ℝ) (x : E) : ℝ := (f ⋆ g) x
+
 theorem densityConv_def (f g : E → ℝ) (x : E) :
     densityConv f g x = ∫ y : E, f y * g (x - y) := rfl
+
 @[simp, grind =] theorem densityConv_apply (f g : E → ℝ) (x : E) :
     densityConv f g x = ∫ y : E, f y * g (x - y) := rfl
 

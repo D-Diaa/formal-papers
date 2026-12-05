@@ -117,6 +117,7 @@ variable {R : Type u} {M : Type w} [CommRing R] [AddCommGroup M] [Module R M]
 
 private theorem update_pair_zero {α : Type*} (u u' v : α) :
     Function.update ![u, v] 0 u' = ![u', v] := by ext i; fin_cases i <;> rfl
+
 private theorem update_pair_one {α : Type*} (u v v' : α) :
     Function.update ![u, v] 1 v' = ![u, v'] := by ext i; fin_cases i <;> rfl
 
@@ -202,20 +203,27 @@ variable {R L M}
 theorem symmSubmodule_toSubmodule :
     (symmSubmodule R L M : Submodule R (M ⊗[R] M)) =
       LinearMap.ker ((TensorProduct.comm R M M).toLinearMap - LinearMap.id) := by rfl
+
 theorem skewSubmodule_toSubmodule :
     (skewSubmodule R L M : Submodule R (M ⊗[R] M)) =
       LinearMap.ker ((TensorProduct.comm R M M).toLinearMap + LinearMap.id) := by rfl
+
 @[simp, grind =] theorem mem_symmSubmodule {t : M ⊗[R] M} :
     t ∈ symmSubmodule R L M ↔ TensorProduct.comm R M M t = t := sub_eq_zero
+
 @[simp, grind =] theorem mem_skewSubmodule {t : M ⊗[R] M} :
     t ∈ skewSubmodule R L M ↔ TensorProduct.comm R M M t = -t := add_eq_zero_iff_eq_neg
+
 theorem comm_coe_symm (s : symmSubmodule R L M) :
     TensorProduct.comm R M M (s : M ⊗[R] M) = s := mem_symmSubmodule.mp s.2
+
 theorem comm_coe_skew (s : skewSubmodule R L M) :
     TensorProduct.comm R M M (s : M ⊗[R] M) = -(s : M ⊗[R] M) := mem_skewSubmodule.mp s.2
+
 theorem tmul_add_tmul_mem_symmSubmodule (u v : M) :
     u ⊗ₜ[R] v + v ⊗ₜ[R] u ∈ symmSubmodule R L M := by
   rw [mem_symmSubmodule, map_add, TensorProduct.comm_tmul, TensorProduct.comm_tmul, add_comm]
+
 theorem tmul_sub_tmul_mem_skewSubmodule (u v : M) :
     u ⊗ₜ[R] v - v ⊗ₜ[R] u ∈ skewSubmodule R L M := by
   rw [mem_skewSubmodule, map_sub, TensorProduct.comm_tmul, TensorProduct.comm_tmul]; abel
@@ -247,6 +255,7 @@ variable {R L M}
 @[simp, grind =] theorem altIncl_ιMulti (v : Fin 2 → M) :
     altIncl R L M (exteriorPower.ιMulti R 2 v) = v 0 ⊗ₜ[R] v 1 - v 1 ⊗ₜ[R] v 0 :=
   exteriorPower.alternatingMapLinearEquiv_apply_ιMulti (altPair R M) v
+
 theorem altIncl_ιMulti_two (u v : M) :
     altIncl R L M (exteriorPower.ιMulti R 2 ![u, v]) = u ⊗ₜ[R] v - v ⊗ₜ[R] u :=
   altIncl_ιMulti ![u, v]
@@ -280,6 +289,7 @@ variable {R L M}
 
 @[simp, grind =] theorem coe_altToSkew (ω : ⋀[R]^2 M) :
     (altToSkew R L M ω : M ⊗[R] M) = altIncl R L M ω := by rfl
+
 theorem incl_comp_altToSkew :
     (skewSubmodule R L M).incl.comp (altToSkew R L M) = altIncl R L M := by ext ω; rfl
 
@@ -338,6 +348,7 @@ theorem altProj_comp_altIncl :
 @[simp] theorem altProj_altIncl (ω : ⋀[R]^2 M) :
     altProj R L M (altIncl R L M ω) = ω :=
   DFunLike.congr_fun (altProj_comp_altIncl (R := R) (L := L) (M := M)) ω
+
 theorem altIncl_injective : Function.Injective (altIncl R L M) :=
   Function.LeftInverse.injective (altProj_altIncl (R := R) (L := L) (M := M))
 
@@ -385,18 +396,23 @@ variable {R L M}
   change (⅟(2 : R) • (LinearMap.id (R := R) (M := M ⊗[R] M) +
     (TensorProduct.comm R M M).toLinearMap)) t = _
   simp [LinearMap.smul_apply, LinearMap.add_apply]
+
 @[simp, grind =] theorem coe_skewProj (t : M ⊗[R] M) :
     (skewProj R L M t : M ⊗[R] M) = ⅟(2 : R) • (t - TensorProduct.comm R M M t) := by
   change (⅟(2 : R) • (LinearMap.id (R := R) (M := M ⊗[R] M) -
     (TensorProduct.comm R M M).toLinearMap)) t = _
   simp [LinearMap.smul_apply, LinearMap.sub_apply]
+
 @[simp] theorem symmProj_coe (s : symmSubmodule R L M) : symmProj R L M (s : M ⊗[R] M) = s :=
   Subtype.ext (by rw [coe_symmProj, comm_coe_symm, invOf_two_smul_add_self])
+
 @[simp] theorem symmProj_coe_skew (a : skewSubmodule R L M) :
     symmProj R L M (a : M ⊗[R] M) = 0 :=
   Subtype.ext (by rw [coe_symmProj, comm_coe_skew, add_neg_cancel, smul_zero]; rfl)
+
 @[simp] theorem skewProj_coe (a : skewSubmodule R L M) : skewProj R L M (a : M ⊗[R] M) = a :=
   Subtype.ext (by rw [coe_skewProj, comm_coe_skew, sub_neg_eq_add, invOf_two_smul_add_self])
+
 @[simp] theorem skewProj_coe_symm (s : symmSubmodule R L M) :
     skewProj R L M (s : M ⊗[R] M) = 0 :=
   Subtype.ext (by rw [coe_skewProj, comm_coe_symm, sub_self, smul_zero]; rfl)
@@ -452,15 +468,20 @@ variable {R L M}
 
 @[simp, grind =] theorem exteriorSquareEquivSkewSubmodule_apply (ω : ⋀[R]^2 M) :
     exteriorSquareEquivSkewSubmodule R L M ω = altToSkew R L M ω := by rfl
+
 @[simp, grind =] theorem exteriorSquareEquivSkewSubmodule_symm_apply (s : skewSubmodule R L M) :
     (exteriorSquareEquivSkewSubmodule R L M).symm s = altProj R L M (s : M ⊗[R] M) := by rfl
+
 @[simp, grind =] theorem tensorEquivSymmProdSkew_apply (t : M ⊗[R] M) :
     tensorEquivSymmProdSkew R L M t = (symmProj R L M t, skewProj R L M t) := by rfl
+
 @[simp, grind =] theorem tensorEquivSymmProdSkew_symm_apply
     (p : symmSubmodule R L M × skewSubmodule R L M) :
     (tensorEquivSymmProdSkew R L M).symm p = (p.1 : M ⊗[R] M) + (p.2 : M ⊗[R] M) := by rfl
+
 @[simp, grind =] theorem tensorEquivSymmProdExteriorSquare_apply (t : M ⊗[R] M) :
     tensorEquivSymmProdExteriorSquare R L M t = (symmProj R L M t, altProj R L M t) := by rfl
+
 @[simp, grind =] theorem tensorEquivSymmProdExteriorSquare_symm_apply
     (p : symmSubmodule R L M × (⋀[R]^2 M)) :
     (tensorEquivSymmProdExteriorSquare R L M).symm p = (p.1 : M ⊗[R] M) + altIncl R L M p.2 := by
@@ -504,14 +525,17 @@ variable (R L M)
 /-- The swap involution on `oneCocycle R L (M ⊗[R] M)` induced by `TensorProduct.comm R M M`. -/
 def oneCocycleSwap : oneCocycle R L (M ⊗[R] M) →ₗ[R] oneCocycle R L (M ⊗[R] M) :=
   pushOneCocycle (swapHom R L M)
+
 /-- The swap involution on `firstCohomology R L (M ⊗[R] M)` induced by `TensorProduct.comm`. -/
 def swapFirstCohomology :
     firstCohomology R L (M ⊗[R] M) →ₗ[R] firstCohomology R L (M ⊗[R] M) :=
   pushFirstCohomology (swapHom R L M)
+
 /-- Pushforward of `1`-cocycles along the antisymmetrization map `altIncl R L M`. -/
 noncomputable def oneCocycleAltIncl :
     oneCocycle R L (⋀[R]^2 M) →ₗ[R] oneCocycle R L (M ⊗[R] M) :=
   pushOneCocycle (altIncl R L M)
+
 /-- Pushforward in first cohomology `H¹(L, ⋀² M) →ₗ[R] H¹(L, M ⊗ M)` induced by `altIncl`. -/
 noncomputable def firstCohomologyAltIncl :
     firstCohomology R L (⋀[R]^2 M) →ₗ[R] firstCohomology R L (M ⊗[R] M) :=
@@ -521,24 +545,30 @@ variable {R L M}
 
 @[simp, grind =] theorem oneCocycleSwap_apply (φ : oneCocycle R L (M ⊗[R] M)) (x : L) :
     (oneCocycleSwap R L M φ).1 x = TensorProduct.comm R M M (φ.1 x) := by rfl
+
 @[simp, grind =] theorem swapFirstCohomology_mk (φ : oneCocycle R L (M ⊗[R] M)) :
     swapFirstCohomology R L M (firstCohomologyMk R L (M ⊗[R] M) φ) =
       firstCohomologyMk R L (M ⊗[R] M) (oneCocycleSwap R L M φ) :=
   firstCohomologyLift_mk R L (M ⊗[R] M) _ _ φ
+
 @[simp] theorem swapFirstCohomology_swapFirstCohomology (c : firstCohomology R L (M ⊗[R] M)) :
     swapFirstCohomology R L M (swapFirstCohomology R L M c) = c := by
   obtain ⟨φ, rfl⟩ := firstCohomologyMk_surjective R L (M ⊗[R] M) c
   rw [swapFirstCohomology_mk, swapFirstCohomology_mk]
   exact congrArg (firstCohomologyMk R L (M ⊗[R] M)) (Subtype.ext (LinearMap.ext fun x ↦ by simp))
+
 theorem swapFirstCohomology_comp_self :
     (swapFirstCohomology R L M).comp (swapFirstCohomology R L M) = LinearMap.id :=
   LinearMap.ext swapFirstCohomology_swapFirstCohomology
+
 @[simp, grind =] theorem oneCocycleAltIncl_apply (φ : oneCocycle R L (⋀[R]^2 M)) (x : L) :
     (oneCocycleAltIncl R L M φ).1 x = altIncl R L M (φ.1 x) := by rfl
+
 @[simp, grind =] theorem firstCohomologyAltIncl_mk (φ : oneCocycle R L (⋀[R]^2 M)) :
     firstCohomologyAltIncl R L M (firstCohomologyMk R L (⋀[R]^2 M) φ) =
       firstCohomologyMk R L (M ⊗[R] M) (oneCocycleAltIncl R L M φ) :=
   firstCohomologyLift_mk R L (⋀[R]^2 M) _ _ φ
+
 @[simp] theorem swapFirstCohomology_firstCohomologyAltIncl (c : firstCohomology R L (⋀[R]^2 M)) :
     swapFirstCohomology R L M (firstCohomologyAltIncl R L M c) =
       -firstCohomologyAltIncl R L M c := by
@@ -557,6 +587,7 @@ variable (R L M)
 noncomputable def oneCocycleAltProj :
     oneCocycle R L (M ⊗[R] M) →ₗ[R] oneCocycle R L (⋀[R]^2 M) :=
   pushOneCocycle (altProj R L M)
+
 /-- Pushforward in first cohomology `H¹(L, M ⊗ M) →ₗ[R] H¹(L, ⋀² M)` induced by `altProj`. -/
 noncomputable def firstCohomologyAltProj :
     firstCohomology R L (M ⊗[R] M) →ₗ[R] firstCohomology R L (⋀[R]^2 M) :=
@@ -566,10 +597,12 @@ variable {R L M}
 
 @[simp, grind =] theorem oneCocycleAltProj_apply (φ : oneCocycle R L (M ⊗[R] M)) (x : L) :
     (oneCocycleAltProj R L M φ).1 x = altProj R L M (φ.1 x) := by rfl
+
 @[simp, grind =] theorem firstCohomologyAltProj_mk (φ : oneCocycle R L (M ⊗[R] M)) :
     firstCohomologyAltProj R L M (firstCohomologyMk R L (M ⊗[R] M) φ) =
       firstCohomologyMk R L (⋀[R]^2 M) (oneCocycleAltProj R L M φ) :=
   firstCohomologyLift_mk R L (M ⊗[R] M) _ _ φ
+
 @[simp] theorem firstCohomologyAltProj_firstCohomologyAltIncl
     (c : firstCohomology R L (⋀[R]^2 M)) :
     firstCohomologyAltProj R L M (firstCohomologyAltIncl R L M c) = c := by
@@ -577,10 +610,12 @@ variable {R L M}
   rw [firstCohomologyAltIncl_mk, firstCohomologyAltProj_mk]
   exact congrArg (firstCohomologyMk R L (⋀[R]^2 M))
     (Subtype.ext (LinearMap.ext fun x ↦ altProj_altIncl (R := R) (L := L) (M := M) (φ.1 x)))
+
 /-- `firstCohomologyAltProj` is a left inverse to `firstCohomologyAltIncl`. -/
 theorem firstCohomologyAltProj_comp_firstCohomologyAltIncl :
     (firstCohomologyAltProj R L M).comp (firstCohomologyAltIncl R L M) = LinearMap.id :=
   LinearMap.ext firstCohomologyAltProj_firstCohomologyAltIncl
+
 /-- When `2` is invertible in `R`, `H¹(L, ⋀² M) →ₗ[R] H¹(L, M ⊗ M)` is injective. -/
 theorem firstCohomologyAltIncl_injective :
     Function.Injective (firstCohomologyAltIncl R L M) :=
@@ -651,6 +686,7 @@ variable {R L M}
     (a : firstCohomology R L (⋀[R]^2 M)) :
     (firstCohomologyExteriorSquareEquivNegOneEigenspace R L M a :
         firstCohomology R L (M ⊗[R] M)) = firstCohomologyAltIncl R L M a := by rfl
+
 @[simp, grind =] theorem firstCohomologyExteriorSquareEquivNegOneEigenspace_symm_apply
     (c : LinearMap.ker (swapFirstCohomology R L M + LinearMap.id)) :
     (firstCohomologyExteriorSquareEquivNegOneEigenspace R L M).symm c =
@@ -724,19 +760,23 @@ variable {R L}
 
 @[simp, grind =] theorem cobracketOneCocycle_apply [LieCoalgebra R L] [LieBialgebra R L] (x : L) :
     (cobracketOneCocycle R L).1 x = LieCoalgebra.cobracket (R := R) x := by rfl
+
 @[simp, grind =] theorem coe_cobracketSkewOneCocycle_apply [LieCoalgebra R L] [LieBialgebra R L]
     (x : L) :
     ((cobracketSkewOneCocycle R L).1 x : L ⊗[R] L) = LieCoalgebra.cobracket (R := R) x := by rfl
+
 @[simp, grind =] theorem cobracketExteriorOneCocycle_apply [LieCoalgebra R L] [LieBialgebra R L]
     [Invertible (2 : R)] (x : L) :
     (cobracketExteriorOneCocycle R L).1 x =
       altProj R L L (LieCoalgebra.cobracket (R := R) x) := by rfl
+
 theorem altIncl_cobracketExteriorOneCocycle_apply [LieCoalgebra R L] [LieBialgebra R L]
     [Invertible (2 : R)] (x : L) :
     altIncl R L L ((cobracketExteriorOneCocycle R L).1 x) =
       LieCoalgebra.cobracket (R := R) x := by
   rw [cobracketExteriorOneCocycle_apply, altIncl_altProj, LieCoalgebra.comm_cobracket,
     sub_neg_eq_add, ← two_smul R, smul_smul, invOf_mul_self, one_smul]
+
 theorem oneCocycleAltIncl_cobracketExteriorOneCocycle [LieCoalgebra R L] [LieBialgebra R L]
     [Invertible (2 : R)] :
     oneCocycleAltIncl R L L (cobracketExteriorOneCocycle R L) = cobracketOneCocycle R L := by
@@ -1090,6 +1130,7 @@ theorem cobracket_affineLineCoboundary_ne_zero [Nontrivial R] :
 
 private theorem e0_eq_dilation :
     (LieCoalgebra.AffineLineDual.e₀ R : AffineLine R) = AffineLine.dilation R := by ext <;> simp
+
 private theorem e1_eq_translation :
     (LieCoalgebra.AffineLineDual.e₁ R : AffineLine R) = AffineLine.translation R := by ext <;> simp
 

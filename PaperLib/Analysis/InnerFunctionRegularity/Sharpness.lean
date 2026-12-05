@@ -34,12 +34,15 @@ open Filter Function MeasureTheory Metric Set Topology
 open scoped ENNReal ComplexConjugate
 
 private noncomputable abbrev ray (r θ : ℝ) : ℂ := (r : ℂ) * Complex.exp ((θ : ℂ) * Complex.I)
+
 private lemma norm_ray {r : ℝ} (hr : 0 ≤ r) (θ : ℝ) : ‖ray r θ‖ = r := by
   rw [ray, norm_mul, Complex.norm_real, Real.norm_of_nonneg hr,
     Complex.norm_exp_ofReal_mul_I, mul_one]
+
 private lemma volume_Ioc_two_pi :
     volume (Set.Ioc (0 : ℝ) (2 * Real.pi)) = ENNReal.ofReal (2 * Real.pi) := by
   rw [Real.volume_Ioc, sub_zero]
+
 private lemma eq_of_exp_ofReal_mul_I_eq {α β : ℝ}
     (hα0 : 0 < α) (hα2 : α ≤ 2 * Real.pi) (hβ0 : 0 < β) (hβ2 : β ≤ 2 * Real.pi)
     (hexp : Complex.exp ((α : ℂ) * Complex.I) = Complex.exp ((β : ℂ) * Complex.I)) : α = β := by
@@ -98,6 +101,7 @@ lemma exists_isDiskCarlesonSequence_of_finite {ι : Type*} [Finite ι] {z : ι �
     rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, ← ENNReal.ofReal_natCast,
       ← ENNReal.ofReal_mul (Nat.cast_nonneg _)]
     exact ENNReal.ofReal_le_ofReal (by nlinarith [hh.1])
+
 private noncomputable def quarterCircleSubarc (ε : ℝ) (k : Fin 4) : DiskCarlesonSubarc :=
   DiskCarlesonSubarc.circular (ε / 2) ((k.1 : ℝ) * Real.pi / 2) (((k.1 : ℝ) + 1) * Real.pi / 2)
 
@@ -231,23 +235,30 @@ section LacunarySchurSharpness
 $g(z) = \sum_{k=0}^\infty 2^{-(k+1)} z^{2^k - 1}$ on the unit disc. -/
 noncomputable def lacunaryDiskSchur (z : ℂ) : ℂ :=
   ∑' k : ℕ, (((2 : ℝ)⁻¹ ^ (k + 1) : ℝ) : ℂ) * z ^ (2 ^ k - 1)
+
 lemma lacunaryDiskSchur_def (z : ℂ) :
     lacunaryDiskSchur z = ∑' k : ℕ, (((2 : ℝ)⁻¹ ^ (k + 1) : ℝ) : ℂ) * z ^ (2 ^ k - 1) := rfl
+
 @[simp, grind =] lemma lacunaryDiskSchur_zero : lacunaryDiskSchur 0 = (2 : ℂ)⁻¹ := by
   rw [lacunaryDiskSchur_def, tsum_eq_single 0]
   · norm_num
   · intro k hk; have hlt : 1 < 2 ^ k := Nat.one_lt_two_pow hk; rw [zero_pow (by omega), mul_zero]
+
 private lemma strictMono_two_pow_sub_one : StrictMono (fun k : ℕ ↦ 2 ^ k - 1) := fun j k hjk ↦ by
   dsimp; have hj : 1 ≤ 2 ^ j := Nat.one_le_two_pow
   have hlt : 2 ^ j < 2 ^ k := Nat.pow_lt_pow_right one_lt_two hjk; omega
 
 private abbrev lacExp (k : ℕ) : ℕ := 2 ^ k - 1
+
 private abbrev lacDiff (j k : ℕ) : ℤ := (lacExp j : ℤ) - (lacExp k : ℤ)
+
 private noncomputable def lacunaryCoeff : ℕ → ℂ :=
   Function.extend lacExp (fun k : ℕ ↦ (((2 : ℝ)⁻¹ ^ (k + 1) : ℝ) : ℂ)) 0
+
 private lemma lacunaryCoeff_lacExp (k : ℕ) :
     lacunaryCoeff (lacExp k) = (((2 : ℝ)⁻¹ ^ (k + 1) : ℝ) : ℂ) :=
   strictMono_two_pow_sub_one.injective.extend_apply _ _ k
+
 private lemma lacunaryCoeff_eq_zero_of_forall_ne {n : ℕ} (hn : ∀ k : ℕ, lacExp k ≠ n) :
     lacunaryCoeff n = 0 := Function.extend_apply' _ _ _ fun ⟨k, hk⟩ ↦ hn k hk
 
@@ -381,9 +392,11 @@ private lemma setIntegral_cos_int_mul_Ioc (m : ℤ) :
       rw [show (m : ℝ) * (2 * Real.pi) = ((2 * m : ℤ) : ℝ) * Real.pi by push_cast; ring]
       exact Real.sin_int_mul_pi (2 * m)
     rw [hsin, mul_zero, Real.sin_zero, sub_self]
+
 private lemma diskRay_pow_eq (r θ : ℝ) (m : ℕ) :
     (ray r θ) ^ m = (r ^ m : ℂ) * Complex.exp (((m : ℝ) * θ : ℝ) * Complex.I) := by
   rw [ray, mul_pow, ← Complex.ofReal_pow, ← Complex.exp_nat_mul]; congr 2; push_cast; ring
+
 private lemma re_ofReal_mul_exp_ofReal_mul_I (a x : ℝ) :
     ((a : ℂ) * Complex.exp ((x : ℂ) * Complex.I)).re = a * Real.cos x := by
   rw [Complex.re_ofReal_mul, Complex.exp_ofReal_mul_I_re]
@@ -754,6 +767,7 @@ private lemma re_add_one_div_sub_one (z : ℂ) :
 lemma norm_atomicDiskSingularInner (z : ℂ) :
     ‖atomicDiskSingularInner z‖ = Real.exp ((‖z‖ ^ 2 - 1) / ‖z - 1‖ ^ 2) := by
   rw [atomicDiskSingularInner_apply, Complex.norm_exp, re_add_one_div_sub_one]
+
 private lemma ne_one_of_mem_ball_one {z : ℂ} (hz : z ∈ Metric.ball (0 : ℂ) 1) : z ≠ 1 := by
   rintro rfl; exact lt_irrefl (1 : ℝ) (by simpa using mem_ball_zero_iff.mp hz)
 
@@ -764,6 +778,7 @@ lemma norm_atomicDiskSingularInner_lt_one {z : ℂ} (hz : z ∈ Metric.ball (0 :
   have hz1 : ‖z‖ < 1 := mem_ball_zero_iff.mp hz
   exact div_neg_of_neg_of_pos (by nlinarith [norm_nonneg z])
     (sq_pos_of_pos (norm_sub_pos_iff.mpr (ne_one_of_mem_ball_one hz)))
+
 private lemma differentiableAt_atomicDiskSingularInner {z : ℂ} (hz : z ≠ 1) :
     DifferentiableAt ℂ atomicDiskSingularInner z := by
   rw [atomicDiskSingularInner_def]
@@ -818,6 +833,7 @@ theorem not_isDiskBlaschkeProductWithZeros_atomicDiskSingularInner {ι : Type*} 
 theorem not_exists_isDiskBlaschkeProductWithZeros_atomicDiskSingularInner :
     ¬ ∃ (ι : Type) (z : ι → ℂ), IsDiskBlaschkeProductWithZeros atomicDiskSingularInner z :=
   fun ⟨_, z, hB⟩ ↦ not_isDiskBlaschkeProductWithZeros_atomicDiskSingularInner z hB
+
 private lemma hasDerivAt_atomicDiskSingularInner {z : ℂ} (hz : z ≠ 1) :
     HasDerivAt atomicDiskSingularInner ((-2 / (z - 1) ^ 2) * atomicDiskSingularInner z) z := by
   have hsub : z - 1 ≠ 0 := sub_ne_zero.mpr hz
@@ -827,6 +843,7 @@ private lemma hasDerivAt_atomicDiskSingularInner {z : ℂ} (hz : z ≠ 1) :
     · rfl
     · change -2 / (z - 1) ^ 2 = ((1 + 0) * (z - 1) - (z + 1) * (1 - 0)) / (z - 1) ^ 2; ring
   rw [atomicDiskSingularInner_def]; simpa [atomicDiskSingularInner_apply, mul_comm] using hquot.cexp
+
 private lemma differentiableOn_deriv_atomicDiskSingularInner :
     DifferentiableOn ℂ (deriv atomicDiskSingularInner) (Metric.ball 0 1) := by
   refine DifferentiableOn.congr (fun z hz ↦ ?_)
@@ -836,12 +853,14 @@ private lemma differentiableOn_deriv_atomicDiskSingularInner :
     ((differentiableAt_id (x := z)).sub (differentiableAt_const (1 : ℂ))).pow 2
   exact (((differentiableAt_const (-2 : ℂ)).div hd_sub hne).mul
     (differentiableAt_atomicDiskSingularInner (ne_one_of_mem_ball_one hz))).differentiableWithinAt
+
 private lemma norm_deriv_atomicDiskSingularInner_le {z : ℂ} (hz : z ∈ Metric.ball (0 : ℂ) 1) :
     ‖deriv atomicDiskSingularInner z‖ ≤ 2 / ‖z - 1‖ ^ 2 := by
   rw [(hasDerivAt_atomicDiskSingularInner (ne_one_of_mem_ball_one hz)).deriv, norm_mul,
     norm_div, norm_neg, norm_ofNat, norm_pow]
   exact (mul_le_mul_of_nonneg_left (norm_atomicDiskSingularInner_lt_one hz).le
     (by positivity)).trans_eq (mul_one _)
+
 private lemma two_mul_sin_sq_le_norm_ray_sub_one_sq {r : ℝ} (hr : 1 / 2 ≤ r) (θ : ℝ) :
     2 * Real.sin (θ / 2) ^ 2 ≤ ‖ray r θ - 1‖ ^ 2 := by
   have hcos : 1 - Real.cos θ = 2 * Real.sin (θ / 2) ^ 2 := by
@@ -854,6 +873,7 @@ private lemma two_mul_sin_sq_le_norm_ray_sub_one_sq {r : ℝ} (hr : 1 / 2 ≤ r)
       Complex.exp_ofReal_mul_I_re, Complex.exp_ofReal_mul_I_im]
     linear_combination r ^ 2 * Real.sin_sq_add_cos_sq θ
   rw [hnorm, hcos]; nlinarith [sq_nonneg (r - 1), sq_nonneg (Real.sin (θ / 2))]
+
 private lemma norm_deriv_atomic_rpow_le_of_sin_ge {r θ u p : ℝ}
     (hr0 : 0 ≤ r) (hr_half : 1 / 2 ≤ r) (hr1 : r < 1) (hp₀ : 0 < p)
     (hu_pos : 0 < u) (hsin : u / Real.pi ≤ Real.sin (θ / 2)) :

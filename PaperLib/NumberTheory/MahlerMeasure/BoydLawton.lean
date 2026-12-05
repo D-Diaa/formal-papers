@@ -80,9 +80,11 @@ theorem volume_setOfPred_eval_fourier_eq_zero {Q : Polynomial ℂ} (hQ : Q ≠ 0
 /-- Univariate Gon–Oyanagi generalized logarithmic Mahler measure on `UnitAddCircle`. -/
 def genLogMahlerMeasure {ι : Type*} [Fintype ι] (Q : ι → Polynomial ℂ) : ℝ :=
   ∫ θ : UnitAddCircle, Real.log ((Finset.univ.sup fun j ↦ ‖(Q j).eval (fourier 1 θ)‖₊ : ℝ≥0) : ℝ)
+
 theorem genLogMahlerMeasure_def {ι : Type*} [Fintype ι] (Q : ι → Polynomial ℂ) :
     genLogMahlerMeasure Q = ∫ θ : UnitAddCircle,
       Real.log ((Finset.univ.sup fun j ↦ ‖(Q j).eval (fourier 1 θ)‖₊ : ℝ≥0) : ℝ) := rfl
+
 @[simp, grind =] theorem genLogMahlerMeasure_unique {ι : Type*} [Fintype ι] [Unique ι]
     (Q : ι → Polynomial ℂ) : genLogMahlerMeasure Q = (Q default).logMahlerMeasure := by
   rw [genLogMahlerMeasure, logMahlerMeasure_eq_integral_fourier, Finset.univ_unique]; simp
@@ -90,9 +92,11 @@ theorem genLogMahlerMeasure_def {ι : Type*} [Fintype ι] (Q : ι → Polynomial
 /-- Univariate Kurokawa–Lalín–Ochiai multiple higher Mahler measure on `UnitAddCircle`. -/
 def prodLogMahlerMeasure {ι : Type*} [Fintype ι] (Q : ι → Polynomial ℂ) : ℝ :=
   ∫ θ : UnitAddCircle, ∏ j : ι, Real.log ‖(Q j).eval (fourier 1 θ)‖
+
 theorem prodLogMahlerMeasure_def {ι : Type*} [Fintype ι] (Q : ι → Polynomial ℂ) :
     prodLogMahlerMeasure Q =
       ∫ θ : UnitAddCircle, ∏ j : ι, Real.log ‖(Q j).eval (fourier 1 θ)‖ := rfl
+
 @[simp, grind =] theorem prodLogMahlerMeasure_unique {ι : Type*} [Fintype ι] [Unique ι]
     (Q : ι → Polynomial ℂ) : prodLogMahlerMeasure Q = (Q default).logMahlerMeasure := by
   rw [prodLogMahlerMeasure, logMahlerMeasure_eq_integral_fourier]; simp_rw [Fintype.prod_unique]
@@ -162,10 +166,13 @@ variable {σ R : Type*} [Fintype σ] [CommSemiring R]
 powers in the Kronecker specialization of `P` along `r : σ → ℤ`. -/
 def clearedKroneckerShift (P : MvPolynomial σ R) (r : σ → ℤ) : ℕ :=
   ∑ i : σ, (-r i).toNat * P.degreeOf i
+
 theorem clearedKroneckerShift_def (P : MvPolynomial σ R) (r : σ → ℤ) :
     clearedKroneckerShift P r = ∑ i : σ, (-r i).toNat * P.degreeOf i := rfl
+
 @[simp, grind =] theorem clearedKroneckerShift_zero (r : σ → ℤ) :
     clearedKroneckerShift (0 : MvPolynomial σ R) r = 0 := by simp [clearedKroneckerShift]
+
 @[simp] theorem clearedKroneckerShift_natCast (P : MvPolynomial σ R) (r : σ → ℕ) :
     clearedKroneckerShift P (fun i ↦ (r i : ℤ)) = 0 :=
   Finset.sum_eq_zero fun i _ ↦ by
@@ -176,10 +183,12 @@ def clearedKroneckerSubst (P : MvPolynomial σ R) (r : σ → ℤ) : Polynomial 
   ∑ α ∈ P.support,
     Polynomial.monomial ((∑ i : σ, (α i : ℤ) * r i + (clearedKroneckerShift P r : ℤ)).toNat)
       (P.coeff α)
+
 theorem clearedKroneckerSubst_def (P : MvPolynomial σ R) (r : σ → ℤ) :
     clearedKroneckerSubst P r = ∑ α ∈ P.support,
       Polynomial.monomial ((∑ i : σ, (α i : ℤ) * r i + (clearedKroneckerShift P r : ℤ)).toNat)
         (P.coeff α) := rfl
+
 @[simp, grind =] theorem clearedKroneckerSubst_zero (r : σ → ℤ) :
     clearedKroneckerSubst (0 : MvPolynomial σ R) r = 0 := by simp [clearedKroneckerSubst]
 
@@ -815,9 +824,11 @@ variable {σ ι : Type*} [Fintype σ] [Fintype ι]
 /-- Gon–Oyanagi generalized logarithmic Mahler measure on `UnitAddTorus σ`. -/
 def genLogMahlerMeasure (P : ι → MvPolynomial σ ℂ) : ℝ :=
   ∫ θ : UnitAddTorus σ, Real.log ((Finset.univ.sup fun j ↦ ‖toUnitAddTorus σ (P j) θ‖₊ : ℝ≥0) : ℝ)
+
 theorem genLogMahlerMeasure_def (P : ι → MvPolynomial σ ℂ) :
     genLogMahlerMeasure P = ∫ θ : UnitAddTorus σ,
       Real.log ((Finset.univ.sup fun j ↦ ‖toUnitAddTorus σ (P j) θ‖₊ : ℝ≥0) : ℝ) := rfl
+
 @[simp, grind =] theorem genLogMahlerMeasure_unique [Unique ι] (P : ι → MvPolynomial σ ℂ) :
     genLogMahlerMeasure P = (P default).logMahlerMeasure := by
   rw [genLogMahlerMeasure, logMahlerMeasure_def, Finset.univ_unique]; simp
@@ -825,9 +836,11 @@ theorem genLogMahlerMeasure_def (P : ι → MvPolynomial σ ℂ) :
 /-- Kurokawa–Lalín–Ochiai multiple higher Mahler measure on `UnitAddTorus σ`. -/
 def prodLogMahlerMeasure (P : ι → MvPolynomial σ ℂ) : ℝ :=
   ∫ θ : UnitAddTorus σ, ∏ j : ι, Real.log ‖toUnitAddTorus σ (P j) θ‖
+
 theorem prodLogMahlerMeasure_def (P : ι → MvPolynomial σ ℂ) :
     prodLogMahlerMeasure P = ∫ θ : UnitAddTorus σ, ∏ j : ι, Real.log ‖toUnitAddTorus σ (P j) θ‖ :=
   rfl
+
 @[simp, grind =] theorem prodLogMahlerMeasure_unique [Unique ι] (P : ι → MvPolynomial σ ℂ) :
     prodLogMahlerMeasure P = (P default).logMahlerMeasure := by
   rw [prodLogMahlerMeasure, logMahlerMeasure_def]; simp_rw [Fintype.prod_unique]

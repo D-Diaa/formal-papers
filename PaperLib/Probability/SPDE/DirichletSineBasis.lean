@@ -58,10 +58,14 @@ namespace PaperLib.ProbabilityTheory
 section Basis1D
 
 private noncomputable def proj01 (ξ : ℝ) : unitInterval := Set.projIcc (0 : ℝ) 1 zero_le_one ξ
+
 private lemma continuous_proj01 : Continuous proj01 := continuous_projIcc (h := zero_le_one)
+
 private noncomputable def dirichletSineFun (k : ℕ) (ξ : ℝ) : ℝ := dirichletSineMode k (proj01 ξ)
+
 private lemma continuous_dirichletSineFun (k : ℕ) : Continuous (dirichletSineFun k) :=
   (continuous_dirichletSineMode k).comp continuous_proj01
+
 private lemma memLp_dirichletSineFun (k : ℕ) :
     MemLp (dirichletSineFun k) 2 (volume.restrict (Icc (0 : ℝ) 1)) :=
   MemLp.of_bound (continuous_dirichletSineFun k).aestronglyMeasurable (Real.sqrt 2)

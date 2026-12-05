@@ -16,16 +16,21 @@ import TauCeti.MeasureTheory.Integral.Pi
 import TauCeti.Probability.Distributions.Gaussian.IntegrationByParts
 
 /-!
-# Uniform Bulk Resolvent Moment Bounds for GOE via Gaussian Integration by Parts
+# Auxiliary Lemmas for GOE Resolvent Moment Bounds via Gaussian Integration by Parts
 
-For any fixed bulk energy `E ∈ (-2, 2)` and exponent `k ≥ 1`, this module proves a uniform
-in `N ≥ 1` moment bound on `Im m_{GOE(N)}(E + i / (N ρ_sc(E)))^k`:
+This module collects analytic, algebraic, and probabilistic ingredients for GOE resolvent
+estimates via Gaussian integration by parts:
 
-  `𝔼[(Im m_{GOE(N)}(bulkScaledZ E N 0 1))^k] ≤ C(E, k)` for all `N ≥ 1`.
-
-The proof uses Stein's Gaussian integration by parts directly on the upper-triangular GOE
-coordinates, exploiting the exact Ward-trace cancellation in `m + (z + m)⁻¹` and deterministic
-spectral trace bounds `|Tr(G^2)| ≤ N^2 ρ X`, `|Tr(G^3)| ≤ N^3 ρ^2 X`.
+- **Smooth cutoff functions**: `C¹` smoothstep `smoothStepOneTwo` and cutoff powers
+  `cutoffPow m x = φ(x) * x^m`, together with explicit derivatives and polynomial bounds.
+- **GOE coordinate decomposition and trace identities**: expansion of `gaussianEnsemble 1 N`
+  in the `Matrix.symmElementary` basis (`goeScale1`) and exact quadratic trace sums
+  `sum_goeScale1_sq_trace_symmElementary_mul_mul` and
+  `sum_goeScale1_sq_trace_symmElementary_mul_mul_trace`.
+- **Gaussian integration by parts and spectral trace bounds**: coordinate-wise Stein
+  integration by parts on `gaussianMatrixMeasure N` (real and complex) and deterministic
+  Hermitian resolvent bounds `‖Tr(G^2)‖ ≤ Im Tr(G) / Im z`, `‖Tr(G^3)‖ ≤ Im Tr(G) / (Im z)^2`,
+  and `‖Tr(G (Gᴴ)^2)‖ ≤ Im Tr(G) / (Im z)^2`.
 -/
 
 public section

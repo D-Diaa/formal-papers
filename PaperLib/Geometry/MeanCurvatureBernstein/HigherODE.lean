@@ -840,8 +840,11 @@ private lemma glueRadius_bounds {c : ℝ} (hc0 : 1 - glueRadius ≤ c) (hc1 : c 
   barrierSeriesW_bounds.choose_spec.2.2 hc0 hc1
 
 private noncomputable def glueC0 : ℝ := 1 - glueRadius / 4
+
 private noncomputable def glueC1 : ℝ := 1 - glueRadius / 2
+
 private noncomputable def glueC2 : ℝ := 1 - 3 * glueRadius / 4
+
 private noncomputable def glueT0 : ℝ := -Real.log glueC0
 
 private lemma glueC_bounds :

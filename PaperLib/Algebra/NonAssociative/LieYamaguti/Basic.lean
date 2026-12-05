@@ -159,10 +159,13 @@ variable {R : Type u} {G : Type v} [CommRing R] [AddCommGroup G] [Module R G]
 
 /-- Definitional equality for the binary bracket of `Algebra.trivial R G`. -/
 theorem trivial_bracket : (trivial R G).bracket = 0 := by rfl
+
 /-- Definitional equality for the ternary bracket of `Algebra.trivial R G`. -/
 theorem trivial_triple : (trivial R G).triple = 0 := by rfl
+
 /-- Evaluating the binary bracket of `Algebra.trivial R G` gives `0`. -/
 @[simp] theorem trivial_bracket_apply (x y : G) : (trivial R G).bracket x y = 0 := by rfl
+
 /-- Evaluating the ternary bracket of `Algebra.trivial R G` gives `0`. -/
 @[simp] theorem trivial_triple_apply (x y z : G) : (trivial R G).triple x y z = 0 := by rfl
 
@@ -197,11 +200,14 @@ variable {R : Type u} {G : Type v} [CommRing R] [LieRing G] [LieAlgebra R G]
 /-- Definitional equality for the binary bracket of `Algebra.ofLieAlgebra R G`. -/
 theorem ofLieAlgebra_bracket :
     (ofLieAlgebra R G).bracket = LieAlgebra.lieBracket R G := by rfl
+
 /-- Definitional equality for the ternary bracket of `Algebra.ofLieAlgebra R G`. -/
 theorem ofLieAlgebra_triple : (ofLieAlgebra R G).triple = 0 := by rfl
+
 /-- Evaluating the binary bracket of `Algebra.ofLieAlgebra R G` recovers `⁅x, y⁆`. -/
 @[simp] theorem ofLieAlgebra_bracket_apply (x y : G) :
     (ofLieAlgebra R G).bracket x y = ⁅x, y⁆ := by rfl
+
 /-- Evaluating the ternary bracket of `Algebra.ofLieAlgebra R G` gives `0`. -/
 @[simp] theorem ofLieAlgebra_triple_apply (x y z : G) :
     (ofLieAlgebra R G).triple x y z = 0 := by rfl
@@ -228,13 +234,16 @@ def ofLieTripleSystem (T : G →ₗ[R] G →ₗ[R] G →ₗ[R] G) (hT : LinearMa
 /-- Definitional equality for the binary bracket of `Algebra.ofLieTripleSystem T hT`. -/
 theorem ofLieTripleSystem_bracket (T : G →ₗ[R] G →ₗ[R] G →ₗ[R] G)
     (hT : LinearMap.IsLieTripleSystem T) : (ofLieTripleSystem T hT).bracket = 0 := by rfl
+
 /-- Definitional equality for the ternary bracket of `Algebra.ofLieTripleSystem T hT`. -/
 theorem ofLieTripleSystem_triple (T : G →ₗ[R] G →ₗ[R] G →ₗ[R] G)
     (hT : LinearMap.IsLieTripleSystem T) : (ofLieTripleSystem T hT).triple = T := by rfl
+
 /-- Evaluating the binary bracket of `Algebra.ofLieTripleSystem T hT` gives `0`. -/
 @[simp] theorem ofLieTripleSystem_bracket_apply (T : G →ₗ[R] G →ₗ[R] G →ₗ[R] G)
     (hT : LinearMap.IsLieTripleSystem T) (x y : G) :
     (ofLieTripleSystem T hT).bracket x y = 0 := by rfl
+
 /-- Evaluating the ternary bracket of `Algebra.ofLieTripleSystem T hT` recovers `T x y z`. -/
 @[simp] theorem ofLieTripleSystem_triple_apply (T : G →ₗ[R] G →ₗ[R] G →ₗ[R] G)
     (hT : LinearMap.IsLieTripleSystem T) (x y z : G) :
@@ -307,20 +316,26 @@ instance instLinearMapClass : LinearMapClass (Hom LY₁ LY₂) R G₁ G₂ where
 
 /-- The underlying function `f.toFun` of a `LieYamaguti.Hom` agrees with its coercion `⇑f`. -/
 @[simp] theorem toFun_eq_coe (f : Hom LY₁ LY₂) : f.toFun = ⇑f := rfl
+
 /-- Coercing `f : Hom LY₁ LY₂` via its underlying `R`-linear map gives the same function. -/
 @[simp, norm_cast] theorem coe_toLinearMap (f : Hom LY₁ LY₂) : ⇑(f : G₁ →ₗ[R] G₂) = f := rfl
+
 /-- Evaluating a constructed `LieYamaguti.Hom` agrees with its underlying linear map. -/
 @[simp] theorem mk_apply (f : G₁ →ₗ[R] G₂) (hb) (ht) (x : G₁) :
     (⟨f, hb, ht⟩ : Hom LY₁ LY₂) x = f x := rfl
+
 /-- The underlying `R`-linear map of a constructed `LieYamaguti.Hom` is `f`. -/
 @[simp] theorem toLinearMap_mk (f : G₁ →ₗ[R] G₂) (hb) (ht) :
     ((⟨f, hb, ht⟩ : Hom LY₁ LY₂) : G₁ →ₗ[R] G₂) = f := rfl
+
 /-- A Lie-Yamaguti algebra homomorphism preserves binary brackets. -/
 @[simp, grind =] theorem map_bracket (f : Hom LY₁ LY₂) (x y : G₁) :
     f (LY₁.bracket x y) = LY₂.bracket (f x) (f y) := f.map_bracket' x y
+
 /-- A Lie-Yamaguti algebra homomorphism preserves ternary brackets. -/
 @[simp, grind =] theorem map_triple (f : Hom LY₁ LY₂) (x y z : G₁) :
     f (LY₁.triple x y z) = LY₂.triple (f x) (f y) (f z) := f.map_triple' x y z
+
 /-- Two Lie-Yamaguti algebra homomorphisms agreeing pointwise are equal. -/
 @[ext] theorem ext {f g : Hom LY₁ LY₂} (h : ∀ x, f x = g x) : f = g := DFunLike.ext f g h
 
@@ -329,16 +344,20 @@ def id : Hom LY₁ LY₁ := ⟨LinearMap.id, fun _ _ ↦ rfl, fun _ _ _ ↦ rfl�
 
 /-- The identity `LieYamaguti.Hom` coerces to the identity function. -/
 @[simp, norm_cast] theorem coe_id : ⇑(id : Hom LY₁ LY₁) = _root_.id := by rfl
+
 /-- Applying `LieYamaguti.Hom.id` leaves every element unchanged. -/
 theorem id_apply (x : G₁) : (id : Hom LY₁ LY₁) x = x := by rfl
+
 /-- The underlying `R`-linear map of `LieYamaguti.Hom.id` is `LinearMap.id`. -/
 @[simp] theorem toLinearMap_id : ((id : Hom LY₁ LY₁) : G₁ →ₗ[R] G₁) = LinearMap.id := by rfl
 
 /-- The zero homomorphism between Lie-Yamaguti algebras. -/
 instance instZero : Zero (Hom LY₁ LY₂) :=
   ⟨{ toLinearMap := 0, map_bracket' := fun _ _ ↦ by simp, map_triple' := fun _ _ _ ↦ by simp }⟩
+
 /-- Applying the zero `LieYamaguti.Hom` yields `0`. -/
 @[simp] theorem zero_apply (x : G₁) : (0 : Hom LY₁ LY₂) x = 0 := by rfl
+
 /-- `LieYamaguti.Hom LY₁ LY₂` is inhabited by the zero homomorphism. -/
 instance instInhabited : Inhabited (Hom LY₁ LY₂) := ⟨0⟩
 
@@ -351,15 +370,20 @@ def comp (f : Hom LY₂ LY₃) (g : Hom LY₁ LY₂) : Hom LY₁ LY₃ where
 /-- Composition of `LieYamaguti.Hom`s coerces to function composition. -/
 @[simp, norm_cast] theorem coe_comp (f : Hom LY₂ LY₃) (g : Hom LY₁ LY₂) :
     ⇑(f.comp g) = f ∘ g := by rfl
+
 /-- Evaluating `f.comp g` at `x` yields `f (g x)`. -/
 theorem comp_apply (f : Hom LY₂ LY₃) (g : Hom LY₁ LY₂) (x : G₁) : f.comp g x = f (g x) := by rfl
+
 /-- The underlying `R`-linear map of `f.comp g` is the linear composition of `f` and `g`. -/
 @[simp] theorem toLinearMap_comp (f : Hom LY₂ LY₃) (g : Hom LY₁ LY₂) :
     (f.comp g : G₁ →ₗ[R] G₃) = (f : G₂ →ₗ[R] G₃).comp (g : G₁ →ₗ[R] G₂) := by rfl
+
 /-- Right-composing with `LieYamaguti.Hom.id` leaves a homomorphism unchanged. -/
 @[simp] theorem comp_id (f : Hom LY₁ LY₂) : f.comp id = f := by rfl
+
 /-- Left-composing with `LieYamaguti.Hom.id` leaves a homomorphism unchanged. -/
 @[simp] theorem id_comp (f : Hom LY₁ LY₂) : id.comp f = f := by rfl
+
 /-- Associativity of composition of Lie-Yamaguti algebra homomorphisms. -/
 theorem comp_assoc {G₄ : Type*} [AddCommGroup G₄] [Module R G₄] {LY₄ : Algebra R G₄}
     (f : Hom LY₃ LY₄) (g : Hom LY₂ LY₃) (h : Hom LY₁ LY₂) :
@@ -412,24 +436,32 @@ instance instLinearEquivClass : LinearEquivClass (Equiv LY₁ LY₂) R G₁ G₂
 
 /-- The underlying function `e.toFun` of a `LieYamaguti.Equiv` agrees with `⇑e`. -/
 @[simp] theorem toFun_eq_coe (e : Equiv LY₁ LY₂) : e.toFun = ⇑e := rfl
+
 /-- Coercing `e : Equiv LY₁ LY₂` via its underlying `LinearEquiv` gives the same function. -/
 @[simp, norm_cast] theorem coe_toLinearEquiv (e : Equiv LY₁ LY₂) : ⇑(e : G₁ ≃ₗ[R] G₂) = e := rfl
+
 /-- Coercing `e.toHom` to a function agrees with `⇑e`. -/
 @[simp] theorem coe_toHom (e : Equiv LY₁ LY₂) : ⇑e.toHom = e := by rfl
+
 /-- Evaluating `e.toHom` at `x` yields `e x`. -/
 theorem toHom_apply (e : Equiv LY₁ LY₂) (x : G₁) : e.toHom x = e x := by rfl
+
 /-- Evaluating a constructed `LieYamaguti.Equiv` agrees with its underlying linear equivalence. -/
 @[simp] theorem mk_apply (e : G₁ ≃ₗ[R] G₂) (hb) (ht) (x : G₁) :
     (⟨e, hb, ht⟩ : Equiv LY₁ LY₂) x = e x := rfl
+
 /-- The underlying `LinearEquiv` of a constructed `LieYamaguti.Equiv` is `e`. -/
 @[simp] theorem toLinearEquiv_mk (e : G₁ ≃ₗ[R] G₂) (hb) (ht) :
     ((⟨e, hb, ht⟩ : Equiv LY₁ LY₂) : G₁ ≃ₗ[R] G₂) = e := rfl
+
 /-- A Lie-Yamaguti algebra equivalence preserves binary brackets. -/
 @[simp, grind =] theorem map_bracket (e : Equiv LY₁ LY₂) (x y : G₁) :
     e (LY₁.bracket x y) = LY₂.bracket (e x) (e y) := e.map_bracket' x y
+
 /-- A Lie-Yamaguti algebra equivalence preserves ternary brackets. -/
 @[simp, grind =] theorem map_triple (e : Equiv LY₁ LY₂) (x y z : G₁) :
     e (LY₁.triple x y z) = LY₂.triple (e x) (e y) (e z) := e.map_triple' x y z
+
 /-- Two Lie-Yamaguti algebra equivalences agreeing pointwise are equal. -/
 @[ext] theorem ext {e₁ e₂ : Equiv LY₁ LY₂} (h : ∀ x, e₁ x = e₂ x) : e₁ = e₂ :=
   DFunLike.ext e₁ e₂ h
@@ -439,8 +471,10 @@ def refl : Equiv LY₁ LY₁ := ⟨LinearEquiv.refl R G₁, fun _ _ ↦ rfl, fun
 
 /-- Applying `LieYamaguti.Equiv.refl` leaves every element unchanged. -/
 @[simp] theorem refl_apply (x : G₁) : (refl : Equiv LY₁ LY₁) x = x := by rfl
+
 /-- The underlying `Hom` of `LieYamaguti.Equiv.refl` is `LieYamaguti.Hom.id`. -/
 @[simp] theorem toHom_refl : (refl : Equiv LY₁ LY₁).toHom = Hom.id := by rfl
+
 /-- `LieYamaguti.Equiv LY₁ LY₁` is inhabited by `refl`. -/
 instance instInhabited : Inhabited (Equiv LY₁ LY₁) := ⟨refl⟩
 
@@ -460,14 +494,18 @@ def symm (e : Equiv LY₁ LY₂) : Equiv LY₂ LY₁ where
 /-- Left-inverse cancellation `e.symm (e x) = x` for a `LieYamaguti.Equiv`. -/
 @[simp] theorem symm_apply_apply (e : Equiv LY₁ LY₂) (x : G₁) : e.symm (e x) = x :=
   e.toLinearEquiv.symm_apply_apply x
+
 /-- Right-inverse cancellation `e (e.symm x) = x` for a `LieYamaguti.Equiv`. -/
 @[simp] theorem apply_symm_apply (e : Equiv LY₁ LY₂) (x : G₂) : e (e.symm x) = x :=
   e.toLinearEquiv.apply_symm_apply x
+
 /-- The underlying `LinearEquiv` of `e.symm` is the inverse of the underlying `LinearEquiv`. -/
 @[simp] theorem toLinearEquiv_symm (e : Equiv LY₁ LY₂) :
     (e.symm : G₂ ≃ₗ[R] G₁) = (e : G₁ ≃ₗ[R] G₂).symm := by rfl
+
 /-- Double inversion of a `LieYamaguti.Equiv` recovers the original equivalence. -/
 @[simp] theorem symm_symm (e : Equiv LY₁ LY₂) : e.symm.symm = e := by rfl
+
 /-- The inverse of `LieYamaguti.Equiv.refl` is `LieYamaguti.Equiv.refl`. -/
 @[simp] theorem symm_refl : (refl : Equiv LY₁ LY₁).symm = refl := by rfl
 
@@ -481,16 +519,21 @@ def trans (e₁ : Equiv LY₁ LY₂) (e₂ : Equiv LY₂ LY₃) : Equiv LY₁ LY
 /-- Evaluating `e₁.trans e₂` at `x` yields `e₂ (e₁ x)`. -/
 @[simp] theorem trans_apply (e₁ : Equiv LY₁ LY₂) (e₂ : Equiv LY₂ LY₃) (x : G₁) :
     (e₁.trans e₂) x = e₂ (e₁ x) := by rfl
+
 /-- The underlying `Hom` of `e₁.trans e₂` is `e₂.toHom.comp e₁.toHom`. -/
 @[simp] theorem toHom_trans (e₁ : Equiv LY₁ LY₂) (e₂ : Equiv LY₂ LY₃) :
     (e₁.trans e₂).toHom = e₂.toHom.comp e₁.toHom := by rfl
+
 /-- Left-composing `LieYamaguti.Equiv.refl` with `e` yields `e`. -/
 @[simp] theorem refl_trans (e : Equiv LY₁ LY₂) : refl.trans e = e := by rfl
+
 /-- Right-composing `e` with `LieYamaguti.Equiv.refl` yields `e`. -/
 @[simp] theorem trans_refl (e : Equiv LY₁ LY₂) : e.trans refl = e := by rfl
+
 /-- Composing `e` with `e.symm` yields `LieYamaguti.Equiv.refl`. -/
 @[simp] theorem self_trans_symm (e : Equiv LY₁ LY₂) : e.trans e.symm = refl :=
   ext e.symm_apply_apply
+
 /-- Composing `e.symm` with `e` yields `LieYamaguti.Equiv.refl`. -/
 @[simp] theorem symm_trans_self (e : Equiv LY₁ LY₂) : e.symm.trans e = refl :=
   ext e.apply_symm_apply
@@ -579,10 +622,12 @@ variable {R L}
 /-- Definitional equality for the binary bracket of `LeftLeibnizAlgebra.toLieYamaguti R L`. -/
 theorem toLieYamaguti_bracket :
     (toLieYamaguti R L).bracket = bracketBil R L - (bracketBil R L).flip := by rfl
+
 /-- Evaluating the binary bracket of `LeftLeibnizAlgebra.toLieYamaguti R L` gives
 `⁅x, y⁆ - ⁅y, x⁆`. -/
 @[simp] theorem toLieYamaguti_bracket_apply (x y : L) :
     (toLieYamaguti R L).bracket x y = ⁅x, y⁆ - ⁅y, x⁆ := by rfl
+
 /-- Evaluating the ternary bracket of `LeftLeibnizAlgebra.toLieYamaguti R L` gives
 `-⁅⁅x, y⁆, z⁆`. -/
 @[simp] theorem toLieYamaguti_triple_apply (x y z : L) :
@@ -614,12 +659,15 @@ def toLieYamagutiHom (f : LeibnizHom R L₁ L₂) :
 /-- Applying `f.toLieYamagutiHom` evaluates `f` pointwise. -/
 @[simp] theorem toLieYamagutiHom_apply (f : LeibnizHom R L₁ L₂) (x : L₁) :
     f.toLieYamagutiHom x = f x := by rfl
+
 /-- The underlying `R`-linear map of `f.toLieYamagutiHom` is `(f : L₁ →ₗ[R] L₂)`. -/
 @[simp] theorem toLinearMap_toLieYamagutiHom (f : LeibnizHom R L₁ L₂) :
     (f.toLieYamagutiHom : L₁ →ₗ[R] L₂) = (f : L₁ →ₗ[R] L₂) := by rfl
+
 /-- `LeibnizHom.toLieYamagutiHom` sends `LeibnizHom.id` to `LieYamaguti.Hom.id`. -/
 @[simp] theorem toLieYamagutiHom_id :
     (LeibnizHom.id : LeibnizHom R L₁ L₁).toLieYamagutiHom = LieYamaguti.Hom.id := by rfl
+
 /-- `LeibnizHom.toLieYamagutiHom` preserves composition of homomorphisms. -/
 @[simp] theorem toLieYamagutiHom_comp
     {L₃ : Type w₁} [LeftLeibnizRing L₃] [LeftLeibnizAlgebra R L₃]
@@ -650,20 +698,25 @@ def toLieYamagutiEquiv (e : LeibnizEquiv R L₁ L₂) :
 /-- Applying `e.toLieYamagutiEquiv` evaluates `e` pointwise. -/
 @[simp] theorem toLieYamagutiEquiv_apply (e : LeibnizEquiv R L₁ L₂) (x : L₁) :
     e.toLieYamagutiEquiv x = e x := by rfl
+
 /-- The underlying `R`-linear equivalence of `e.toLieYamagutiEquiv` is `(e : L₁ ≃ₗ[R] L₂)`. -/
 @[simp] theorem toLinearEquiv_toLieYamagutiEquiv (e : LeibnizEquiv R L₁ L₂) :
     (e.toLieYamagutiEquiv : L₁ ≃ₗ[R] L₂) = (e : L₁ ≃ₗ[R] L₂) := by rfl
+
 /-- The underlying `LieYamaguti.Hom` of `e.toLieYamagutiEquiv` agrees with
 `e.toLeibnizHom.toLieYamagutiHom`. -/
 @[simp] theorem toHom_toLieYamagutiEquiv (e : LeibnizEquiv R L₁ L₂) :
     e.toLieYamagutiEquiv.toHom = e.toLeibnizHom.toLieYamagutiHom := by rfl
+
 /-- `LeibnizEquiv.toLieYamagutiEquiv` sends `LeibnizEquiv.refl` to `LieYamaguti.Equiv.refl`. -/
 @[simp] theorem toLieYamagutiEquiv_refl :
     (LeibnizEquiv.refl : LeibnizEquiv R L₁ L₁).toLieYamagutiEquiv =
       LieYamaguti.Equiv.refl := by rfl
+
 /-- `LeibnizEquiv.toLieYamagutiEquiv` commutes with inversion. -/
 @[simp] theorem toLieYamagutiEquiv_symm (e : LeibnizEquiv R L₁ L₂) :
     e.symm.toLieYamagutiEquiv = e.toLieYamagutiEquiv.symm := by rfl
+
 /-- `LeibnizEquiv.toLieYamagutiEquiv` preserves transitivity of equivalences. -/
 @[simp] theorem toLieYamagutiEquiv_trans
     {L₃ : Type w₁} [LeftLeibnizRing L₃] [LeftLeibnizAlgebra R L₃]
@@ -695,25 +748,38 @@ section AlgebraInstance
 variable {R : Type u}
 
 instance [Zero R] : Zero (ThreeDimLeibniz R) := ⟨⟨0⟩⟩
+
 instance [Zero R] : Inhabited (ThreeDimLeibniz R) := ⟨0⟩
+
 instance [Add R] : Add (ThreeDimLeibniz R) := ⟨fun x y ↦ ⟨x.coeff + y.coeff⟩⟩
+
 instance [Neg R] : Neg (ThreeDimLeibniz R) := ⟨fun x ↦ ⟨-x.coeff⟩⟩
+
 instance [Sub R] : Sub (ThreeDimLeibniz R) := ⟨fun x y ↦ ⟨x.coeff - y.coeff⟩⟩
+
 instance [SMul ℕ R] : SMul ℕ (ThreeDimLeibniz R) := ⟨fun n x ↦ ⟨n • x.coeff⟩⟩
+
 instance [SMul ℤ R] : SMul ℤ (ThreeDimLeibniz R) := ⟨fun z x ↦ ⟨z • x.coeff⟩⟩
+
 instance [SMul R R] : SMul R (ThreeDimLeibniz R) := ⟨fun r x ↦ ⟨r • x.coeff⟩⟩
 
 @[simp] theorem zero_coeff [Zero R] (k : Fin 3) : (0 : ThreeDimLeibniz R).coeff k = 0 := rfl
+
 @[simp] theorem add_coeff [Add R] (x y : ThreeDimLeibniz R) (k : Fin 3) :
     (x + y).coeff k = x.coeff k + y.coeff k := rfl
+
 @[simp] theorem neg_coeff [Neg R] (x : ThreeDimLeibniz R) (k : Fin 3) :
     (-x).coeff k = -x.coeff k := rfl
+
 @[simp] theorem sub_coeff [Sub R] (x y : ThreeDimLeibniz R) (k : Fin 3) :
     (x - y).coeff k = x.coeff k - y.coeff k := rfl
+
 @[simp] theorem nsmul_coeff [SMul ℕ R] (n : ℕ) (x : ThreeDimLeibniz R) (k : Fin 3) :
     (n • x).coeff k = n • x.coeff k := rfl
+
 @[simp] theorem zsmul_coeff [SMul ℤ R] (z : ℤ) (x : ThreeDimLeibniz R) (k : Fin 3) :
     (z • x).coeff k = z • x.coeff k := rfl
+
 @[simp] theorem smul_coeff [SMul R R] (r : R) (x : ThreeDimLeibniz R) (k : Fin 3) :
     (r • x).coeff k = r • x.coeff k := rfl
 
@@ -725,24 +791,36 @@ def ofCoords (x₀ x₁ x₂ : R) : ThreeDimLeibniz R :=
     | 2 => x₂⟩
 
 @[simp] theorem ofCoords_coeff_zero (x₀ x₁ x₂ : R) : (ofCoords x₀ x₁ x₂).coeff 0 = x₀ := by rfl
+
 @[simp] theorem ofCoords_coeff_one (x₀ x₁ x₂ : R) : (ofCoords x₀ x₁ x₂).coeff 1 = x₁ := by rfl
+
 @[simp] theorem ofCoords_coeff_two (x₀ x₁ x₂ : R) : (ofCoords x₀ x₁ x₂).coeff 2 = x₂ := by rfl
 
 /-- First canonical basis vector `e₀ = (1, 0, 0)`. -/
 def e0 [Zero R] [One R] : ThreeDimLeibniz R := ofCoords 1 0 0
+
 /-- Second canonical basis vector `e₁ = (0, 1, 0)`. -/
 def e1 [Zero R] [One R] : ThreeDimLeibniz R := ofCoords 0 1 0
+
 /-- Third canonical basis vector `e₂ = (0, 0, 1)`. -/
 def e2 [Zero R] [One R] : ThreeDimLeibniz R := ofCoords 0 0 1
 
 @[simp] theorem e0_coeff_zero [Zero R] [One R] : (e0 : ThreeDimLeibniz R).coeff 0 = 1 := by rfl
+
 @[simp] theorem e0_coeff_one [Zero R] [One R] : (e0 : ThreeDimLeibniz R).coeff 1 = 0 := by rfl
+
 @[simp] theorem e0_coeff_two [Zero R] [One R] : (e0 : ThreeDimLeibniz R).coeff 2 = 0 := by rfl
+
 @[simp] theorem e1_coeff_zero [Zero R] [One R] : (e1 : ThreeDimLeibniz R).coeff 0 = 0 := by rfl
+
 @[simp] theorem e1_coeff_one [Zero R] [One R] : (e1 : ThreeDimLeibniz R).coeff 1 = 1 := by rfl
+
 @[simp] theorem e1_coeff_two [Zero R] [One R] : (e1 : ThreeDimLeibniz R).coeff 2 = 0 := by rfl
+
 @[simp] theorem e2_coeff_zero [Zero R] [One R] : (e2 : ThreeDimLeibniz R).coeff 0 = 0 := by rfl
+
 @[simp] theorem e2_coeff_one [Zero R] [One R] : (e2 : ThreeDimLeibniz R).coeff 1 = 0 := by rfl
+
 @[simp] theorem e2_coeff_two [Zero R] [One R] : (e2 : ThreeDimLeibniz R).coeff 2 = 1 := by rfl
 
 private lemma ext_fin3 {x y : ThreeDimLeibniz R}
@@ -775,8 +853,10 @@ instance instBracket : Bracket (ThreeDimLeibniz R) (ThreeDimLeibniz R) where
       (x.coeff 0 * (y.coeff 0 + y.coeff 2))
 
 @[simp] theorem lie_coeff_zero (x y : ThreeDimLeibniz R) : (⁅x, y⁆).coeff 0 = 0 := by rfl
+
 @[simp] theorem lie_coeff_one (x y : ThreeDimLeibniz R) :
     (⁅x, y⁆).coeff 1 = x.coeff 1 * y.coeff 0 - x.coeff 0 * y.coeff 1 := by rfl
+
 @[simp] theorem lie_coeff_two (x y : ThreeDimLeibniz R) :
     (⁅x, y⁆).coeff 2 = x.coeff 0 * (y.coeff 0 + y.coeff 2) := by rfl
 
@@ -802,10 +882,12 @@ variable {R : Type u} [CommRing R]
 /-- Evaluation of the diagonal bracket `⁅e₀, e₀⁆ = e₂`. -/
 @[simp] theorem lie_e0_e0 : ⁅(e0 : ThreeDimLeibniz R), (e0 : ThreeDimLeibniz R)⁆ = e2 := by
   exact ext_fin3 (by simp) (by simp) (by simp)
+
 /-- Evaluation of the Kinyon–Weinstein binary bracket `[e₀, e₂] = e₂`. -/
 theorem toLieYamaguti_bracket_e0_e2 :
     (LeftLeibnizAlgebra.toLieYamaguti R (ThreeDimLeibniz R)).bracket e0 e2 = e2 := by
   exact ext_fin3 (by simp) (by simp) (by simp)
+
 /-- Evaluation of the Kinyon–Weinstein ternary bracket `{e₀, e₁, e₀} = e₁`. -/
 theorem toLieYamaguti_triple_e0_e1_e0 :
     (LeftLeibnizAlgebra.toLieYamaguti R (ThreeDimLeibniz R)).triple e0 e1 e0 = e1 := by
@@ -814,6 +896,7 @@ theorem toLieYamaguti_triple_e0_e1_e0 :
 /-- Over any nontrivial commutative ring `R`, `e1 : ThreeDimLeibniz R` is nonzero. -/
 theorem e1_ne_zero [Nontrivial R] : (e1 : ThreeDimLeibniz R) ≠ 0 := fun h ↦
   one_ne_zero (α := R) (by simpa using congrArg (fun x : ThreeDimLeibniz R ↦ x.coeff 1) h)
+
 /-- Over any nontrivial commutative ring `R`, `e2 : ThreeDimLeibniz R` is nonzero. -/
 theorem e2_ne_zero [Nontrivial R] : (e2 : ThreeDimLeibniz R) ≠ 0 := fun h ↦
   one_ne_zero (α := R) (by simpa using congrArg (fun x : ThreeDimLeibniz R ↦ x.coeff 2) h)

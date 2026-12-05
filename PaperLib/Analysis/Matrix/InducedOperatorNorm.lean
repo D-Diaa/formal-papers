@@ -796,19 +796,26 @@ theorem rowRMSNorm_transpose [Fintype m] (A : Matrix m n ℝ) (j : n) :
 
 @[simp] theorem colRMSNorm_nonneg [Fintype m] (A : Matrix m n ℝ) (j : n) :
     0 ≤ A.colRMSNorm j := by rw [colRMSNorm_eq_rmsVecNorm]; exact rmsVecNorm_nonneg _
+
 @[simp] theorem rowRMSNorm_nonneg [Fintype n] (A : Matrix m n ℝ) (i : m) :
     0 ≤ A.rowRMSNorm i := by rw [rowRMSNorm_eq_rmsVecNorm]; exact rmsVecNorm_nonneg _
+
 @[simp, grind =] theorem colRMSNorm_zero [Fintype m] (j : n) :
     (0 : Matrix m n ℝ).colRMSNorm j = 0 := by simp [colRMSNorm_def]
+
 @[simp, grind =] theorem rowRMSNorm_zero [Fintype n] (i : m) :
     (0 : Matrix m n ℝ).rowRMSNorm i = 0 := by simp [rowRMSNorm_def]
+
 @[simp, grind =] theorem colRMSNorm_neg [Fintype m] (A : Matrix m n ℝ) (j : n) :
     (-A).colRMSNorm j = A.colRMSNorm j := by simp [colRMSNorm_def]
+
 @[simp, grind =] theorem rowRMSNorm_neg [Fintype n] (A : Matrix m n ℝ) (i : m) :
     (-A).rowRMSNorm i = A.rowRMSNorm i := by simp [rowRMSNorm_def]
+
 @[simp, grind =] theorem colRMSNorm_smul [Fintype m] (c : ℝ) (A : Matrix m n ℝ) (j : n) :
     (c • A).colRMSNorm j = |c| * A.colRMSNorm j := by
   rw [colRMSNorm_def, colRMSNorm_def, colL2Norm_smul, mul_div_assoc]
+
 @[simp, grind =] theorem rowRMSNorm_smul [Fintype n] (c : ℝ) (A : Matrix m n ℝ) (i : m) :
     (c • A).rowRMSNorm i = |c| * A.rowRMSNorm i := by
   rw [rowRMSNorm_def, rowRMSNorm_def, rowL2Norm_smul, mul_div_assoc]
@@ -845,16 +852,20 @@ theorem maxRowRMSNorm_def [Fintype m] [Fintype n] (A : Matrix m n ℝ) :
 @[simp, grind =] theorem maxRowRMSNorm_transpose [Fintype m] [Fintype n] (A : Matrix m n ℝ) :
     Aᵀ.maxRowRMSNorm = A.maxColRMSNorm := by
   rw [maxRowRMSNorm_def, maxColRMSNorm_def, maxRowEuclideanNorm_transpose]
+
 @[simp, grind =] theorem maxColRMSNorm_transpose [Fintype m] [Fintype n] (A : Matrix m n ℝ) :
     Aᵀ.maxColRMSNorm = A.maxRowRMSNorm := by
   rw [maxColRMSNorm_def, maxRowRMSNorm_def, maxColEuclideanNorm_transpose]
 
 @[simp] theorem maxColRMSNorm_nonneg [Fintype m] [Fintype n] (A : Matrix m n ℝ) :
     0 ≤ A.maxColRMSNorm := div_nonneg (maxColEuclideanNorm_nonneg A) (Real.sqrt_nonneg _)
+
 @[simp] theorem maxRowRMSNorm_nonneg [Fintype m] [Fintype n] (A : Matrix m n ℝ) :
     0 ≤ A.maxRowRMSNorm := div_nonneg (maxRowEuclideanNorm_nonneg A) (Real.sqrt_nonneg _)
+
 @[simp, grind =] theorem maxColRMSNorm_zero [Fintype m] [Fintype n] :
     (0 : Matrix m n ℝ).maxColRMSNorm = 0 := by simp [maxColRMSNorm_def]
+
 @[simp, grind =] theorem maxRowRMSNorm_zero [Fintype m] [Fintype n] :
     (0 : Matrix m n ℝ).maxRowRMSNorm = 0 := by simp [maxRowRMSNorm_def]
 
@@ -941,6 +952,7 @@ theorem rmsToLinftyOpNorm_eq_card_mul_maxRowRMSNorm [Fintype m] [Fintype n] (A :
 
 @[simp] theorem rmsToLinftyOpNorm_nonneg [Fintype m] [Fintype n] (A : Matrix m n ℝ) :
     0 ≤ A.rmsToLinftyOpNorm := mul_nonneg (Real.sqrt_nonneg _) (maxRowEuclideanNorm_nonneg A)
+
 @[simp, grind =] theorem rmsToLinftyOpNorm_zero [Fintype m] [Fintype n] :
     (0 : Matrix m n ℝ).rmsToLinftyOpNorm = 0 := by simp [rmsToLinftyOpNorm_def]
 

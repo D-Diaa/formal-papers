@@ -57,17 +57,22 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- First coordinate partial derivative $\partial_u f(p) = Df(p)(e_0)$ of `f : ℝ² → E` at `p`. -/
 def partialU (f : ℝ² → E) (p : ℝ²) : E := fderiv ℝ f p (EuclideanSpace.single 0 1)
+
 /-- Second coordinate partial derivative $\partial_v f(p) = Df(p)(e_1)$ of `f : ℝ² → E` at `p`. -/
 def partialV (f : ℝ² → E) (p : ℝ²) : E := fderiv ℝ f p (EuclideanSpace.single 1 1)
+
 /-- Definitional unfolding of `WaveFront.partialU`. -/
 theorem partialU_def (f : ℝ² → E) (p : ℝ²) :
     partialU f p = fderiv ℝ f p (EuclideanSpace.single 0 1) := rfl
+
 /-- Definitional unfolding of `WaveFront.partialV`. -/
 theorem partialV_def (f : ℝ² → E) (p : ℝ²) :
     partialV f p = fderiv ℝ f p (EuclideanSpace.single 1 1) := rfl
+
 /-- `WaveFront.partialU` agrees with `ParametricSurface.paramTangent` at index `0`. -/
 theorem partialU_eq_paramTangent (f : ℝ² → ℝ³) (p : ℝ²) :
     partialU f p = ParametricSurface.paramTangent f p 0 := rfl
+
 /-- `WaveFront.partialV` agrees with `ParametricSurface.paramTangent` at index `1`. -/
 theorem partialV_eq_paramTangent (f : ℝ² → ℝ³) (p : ℝ²) :
     partialV f p = ParametricSurface.paramTangent f p 1 := rfl
@@ -100,12 +105,15 @@ theorem fderiv_ne_zero_iff_partialU_or_partialV (f : ℝ² → E) (p : ℝ²) :
 /-- `partialU` of a constant function vanishes. -/
 @[simp] theorem partialU_const (c : E) (p : ℝ²) :
     partialU (fun _ ↦ c) p = 0 := by simp [partialU_def]
+
 /-- `partialV` of a constant function vanishes. -/
 @[simp] theorem partialV_const (c : E) (p : ℝ²) :
     partialV (fun _ ↦ c) p = 0 := by simp [partialV_def]
+
 /-- Negation rule for `partialU`. -/
 @[simp] theorem partialU_neg (f : ℝ² → E) (p : ℝ²) :
     partialU (fun q ↦ -f q) p = -partialU f p := by simp [partialU_def, fderiv_fun_neg]
+
 /-- Negation rule for `partialV`. -/
 @[simp] theorem partialV_neg (f : ℝ² → E) (p : ℝ²) :
     partialV (fun q ↦ -f q) p = -partialV f p := by simp [partialV_def, fderiv_fun_neg]
@@ -115,46 +123,55 @@ theorem partialU_add {f g : ℝ² → E} {p : ℝ²}
     (hf : DifferentiableAt ℝ f p) (hg : DifferentiableAt ℝ g p) :
     partialU (fun q ↦ f q + g q) p = partialU f p + partialU g p := by
   simp [partialU_def, fderiv_fun_add hf hg]
+
 /-- Additivity of `partialV` at differentiable points. -/
 theorem partialV_add {f g : ℝ² → E} {p : ℝ²}
     (hf : DifferentiableAt ℝ f p) (hg : DifferentiableAt ℝ g p) :
     partialV (fun q ↦ f q + g q) p = partialV f p + partialV g p := by
   simp [partialV_def, fderiv_fun_add hf hg]
+
 /-- Subtraction rule for `partialU` at differentiable points. -/
 theorem partialU_sub {f g : ℝ² → E} {p : ℝ²}
     (hf : DifferentiableAt ℝ f p) (hg : DifferentiableAt ℝ g p) :
     partialU (fun q ↦ f q - g q) p = partialU f p - partialU g p := by
   simp [partialU_def, fderiv_fun_sub hf hg]
+
 /-- Subtraction rule for `partialV` at differentiable points. -/
 theorem partialV_sub {f g : ℝ² → E} {p : ℝ²}
     (hf : DifferentiableAt ℝ f p) (hg : DifferentiableAt ℝ g p) :
     partialV (fun q ↦ f q - g q) p = partialV f p - partialV g p := by
   simp [partialV_def, fderiv_fun_sub hf hg]
+
 /-- Scalar product rule for `partialU` at differentiable points. -/
 theorem partialU_smul {c : ℝ² → ℝ} {f : ℝ² → E} {p : ℝ²}
     (hc : DifferentiableAt ℝ c p) (hf : DifferentiableAt ℝ f p) :
     partialU (fun q ↦ c q • f q) p = partialU c p • f p + c p • partialU f p := by
   simp [partialU_def, fderiv_fun_smul hc hf, add_comm]
+
 /-- Scalar product rule for `partialV` at differentiable points. -/
 theorem partialV_smul {c : ℝ² → ℝ} {f : ℝ² → E} {p : ℝ²}
     (hc : DifferentiableAt ℝ c p) (hf : DifferentiableAt ℝ f p) :
     partialV (fun q ↦ c q • f q) p = partialV c p • f p + c p • partialV f p := by
   simp [partialV_def, fderiv_fun_smul hc hf, add_comm]
+
 /-- Product rule for `partialU` on real-valued functions. -/
 theorem partialU_mul {f g : ℝ² → ℝ} {p : ℝ²}
     (hf : DifferentiableAt ℝ f p) (hg : DifferentiableAt ℝ g p) :
     partialU (fun q ↦ f q * g q) p = partialU f p * g p + f p * partialU g p := by
   simpa [smul_eq_mul] using partialU_smul hf hg
+
 /-- Product rule for `partialV` on real-valued functions. -/
 theorem partialV_mul {f g : ℝ² → ℝ} {p : ℝ²}
     (hf : DifferentiableAt ℝ f p) (hg : DifferentiableAt ℝ g p) :
     partialV (fun q ↦ f q * g q) p = partialV f p * g p + f p * partialV g p := by
   simpa [smul_eq_mul] using partialV_smul hf hg
+
 /-- Inner-product Leibniz rule for `partialU`. -/
 theorem partialU_inner {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F]
     {f g : ℝ² → F} {p : ℝ²} (hf : DifferentiableAt ℝ f p) (hg : DifferentiableAt ℝ g p) :
     partialU (fun q ↦ ⟪f q, g q⟫) p = ⟪partialU f p, g p⟫ + ⟪f p, partialU g p⟫ := by
   rw [partialU_def, (hf.hasFDerivAt.inner ℝ hg.hasFDerivAt).fderiv]; simp [partialU_def, add_comm]
+
 /-- Inner-product Leibniz rule for `partialV`. -/
 theorem partialV_inner {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F]
     {f g : ℝ² → F} {p : ℝ²} (hf : DifferentiableAt ℝ f p) (hg : DifferentiableAt ℝ g p) :
@@ -193,6 +210,7 @@ private lemma hasDerivAt_comp_vert {f : ℝ² → E} {p : ℝ²} (hf : Different
 theorem partialU_eq_deriv {f : ℝ² → E} {p : ℝ²} (hf : DifferentiableAt ℝ f p) :
     partialU f p = deriv (fun u ↦ f (toLp 2 ![u, p 1])) (p 0) :=
   (hasDerivAt_comp_horiz hf).deriv.symm
+
 /-- At a differentiable point, `partialV f p` is the 1D derivative along `v ↦ f (p 0, v)`. -/
 theorem partialV_eq_deriv {f : ℝ² → E} {p : ℝ²} (hf : DifferentiableAt ℝ f p) :
     partialV f p = deriv (fun v ↦ f (toLp 2 ![p 0, v])) (p 1) :=
@@ -225,6 +243,7 @@ theorem partialU_cross3 {f g : ℝ² → ℝ³} {p : ℝ²}
     deriv_cross3 (hasDerivAt_comp_horiz hf).differentiableAt
       (hasDerivAt_comp_horiz hg).differentiableAt,
     ← partialU_eq_deriv hf, ← partialU_eq_deriv hg, toLp_fin2_self]
+
 /-- Cross-product Leibniz rule for `partialV` on `ℝ² → ℝ³`. -/
 theorem partialV_cross3 {f g : ℝ² → ℝ³} {p : ℝ²}
     (hf : DifferentiableAt ℝ f p) (hg : DifferentiableAt ℝ g p) :
@@ -234,6 +253,7 @@ theorem partialV_cross3 {f g : ℝ² → ℝ³} {p : ℝ²}
     deriv_cross3 (hasDerivAt_comp_vert hf).differentiableAt
       (hasDerivAt_comp_vert hg).differentiableAt,
     ← partialV_eq_deriv hf, ← partialV_eq_deriv hg, toLp_fin2_self]
+
 /-- Scalar triple-product Leibniz rule for `partialU` on `ℝ² → ℝ³`. -/
 theorem partialU_tripleProduct3 {f g h : ℝ² → ℝ³} {p : ℝ²}
     (hf : DifferentiableAt ℝ f p) (hg : DifferentiableAt ℝ g p) (hh : DifferentiableAt ℝ h p) :
@@ -243,6 +263,7 @@ theorem partialU_tripleProduct3 {f g h : ℝ² → ℝ³} {p : ℝ²}
   simp only [tripleProduct3_def]
   rw [partialU_inner hf (differentiableAt_cross3 hg hh), partialU_cross3 hg hh,
     inner_add_right, add_assoc]
+
 /-- Scalar triple-product Leibniz rule for `partialV` on `ℝ² → ℝ³`. -/
 theorem partialV_tripleProduct3 {f g h : ℝ² → ℝ³} {p : ℝ²}
     (hf : DifferentiableAt ℝ f p) (hg : DifferentiableAt ℝ g p) (hh : DifferentiableAt ℝ h p) :
@@ -257,14 +278,17 @@ theorem partialV_tripleProduct3 {f g h : ℝ² → ℝ³} {p : ℝ²}
 theorem _root_.ContDiffAt.partialU {f : ℝ² → E} {p : ℝ²} {m n : WithTop ℕ∞}
     (hf : ContDiffAt ℝ n f p) (hm : m + 1 ≤ n) : ContDiffAt ℝ m (partialU f) p :=
   (hf.fderiv_right hm).clm_apply contDiffAt_const
+
 /-- `partialV` lowers `ContDiffAt` regularity by at most one order. -/
 theorem _root_.ContDiffAt.partialV {f : ℝ² → E} {p : ℝ²} {m n : WithTop ℕ∞}
     (hf : ContDiffAt ℝ n f p) (hm : m + 1 ≤ n) : ContDiffAt ℝ m (partialV f) p :=
   (hf.fderiv_right hm).clm_apply contDiffAt_const
+
 /-- `partialU` lowers `ContDiffOn` regularity by at most one order on an open set. -/
 theorem _root_.ContDiffOn.partialU {f : ℝ² → E} {s : Set ℝ²} {m n : WithTop ℕ∞}
     (hf : ContDiffOn ℝ n f s) (hs : IsOpen s) (hm : m + 1 ≤ n) : ContDiffOn ℝ m (partialU f) s :=
   (hf.fderiv_of_isOpen hs hm).clm_apply contDiffOn_const
+
 /-- `partialV` lowers `ContDiffOn` regularity by at most one order on an open set. -/
 theorem _root_.ContDiffOn.partialV {f : ℝ² → E} {s : Set ℝ²} {m n : WithTop ℕ∞}
     (hf : ContDiffOn ℝ n f s) (hs : IsOpen s) (hm : m + 1 ≤ n) : ContDiffOn ℝ m (partialV f) s :=
@@ -293,6 +317,7 @@ theorem partialU_partialU_partialV_eq {f : ℝ² → E} {p : ℝ²} (hf : ContDi
     partialU (partialU (partialV f)) p = partialV (partialU (partialU f)) p := by
   rw [partialU_def, (partialU_partialV_eventuallyEq hf).fderiv_eq]
   exact partialU_partialV_eq_partialV_partialU (hf.partialU (m := 2) (by norm_num))
+
 /-- **Third-order Schwarz commutativity (`∂_u ∂_v ∂_v = ∂_v ∂_v ∂_u`).** -/
 theorem partialU_partialV_partialV_eq {f : ℝ² → E} {p : ℝ²} (hf : ContDiffAt ℝ 3 f p) :
     partialU (partialV (partialV f)) p = partialV (partialV (partialU f)) p := by
@@ -309,28 +334,36 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- Directional derivative $X(g)(p) = Dg(p)(X(p))$ along a planar vector field `X : ℝ² → ℝ²`. -/
 def dirDeriv (X : ℝ² → ℝ²) (g : ℝ² → E) (p : ℝ²) : E := fderiv ℝ g p (X p)
+
 /-- Iterated directional derivative $X^m g$ along a planar vector field `X : ℝ² → ℝ²`. -/
 def iterDirDeriv (X : ℝ² → ℝ²) : ℕ → (ℝ² → E) → (ℝ² → E)
   | 0, g => g
   | m + 1, g => dirDeriv X (iterDirDeriv X m g)
+
 /-- Definitional unfolding of `WaveFront.dirDeriv`. -/
 theorem dirDeriv_def (X : ℝ² → ℝ²) (g : ℝ² → E) (p : ℝ²) :
     dirDeriv X g p = fderiv ℝ g p (X p) := rfl
+
 /-- Coordinate expansion of `WaveFront.dirDeriv` in terms of `partialU` and `partialV`. -/
 theorem dirDeriv_eq_add (X : ℝ² → ℝ²) (g : ℝ² → E) (p : ℝ²) :
     dirDeriv X g p = X p 0 • partialU g p + X p 1 • partialV g p := by
   rw [dirDeriv_def, fderiv_eq_partialU_add_partialV]
+
 /-- Zero-th iterated directional derivative is the function itself. -/
 @[simp, grind =] theorem iterDirDeriv_zero (X : ℝ² → ℝ²) (g : ℝ² → E) :
     iterDirDeriv X 0 g = g := rfl
+
 /-- Inductive step of `WaveFront.iterDirDeriv`. -/
 @[simp, grind =] theorem iterDirDeriv_succ (X : ℝ² → ℝ²) (m : ℕ) (g : ℝ² → E) :
     iterDirDeriv X (m + 1) g = dirDeriv X (iterDirDeriv X m g) := rfl
+
 /-- First iterated directional derivative equals `dirDeriv`. -/
 theorem iterDirDeriv_one (X : ℝ² → ℝ²) (g : ℝ² → E) : iterDirDeriv X 1 g = dirDeriv X g := rfl
+
 /-- Second iterated directional derivative. -/
 theorem iterDirDeriv_two (X : ℝ² → ℝ²) (g : ℝ² → E) :
     iterDirDeriv X 2 g = dirDeriv X (dirDeriv X g) := rfl
+
 /-- Third iterated directional derivative. -/
 theorem iterDirDeriv_three (X : ℝ² → ℝ²) (g : ℝ² → E) :
     iterDirDeriv X 3 g = dirDeriv X (dirDeriv X (dirDeriv X g)) := rfl
@@ -338,16 +371,19 @@ theorem iterDirDeriv_three (X : ℝ² → ℝ²) (g : ℝ² → E) :
 /-- `dirDeriv` of a constant function vanishes. -/
 @[simp] theorem dirDeriv_const (X : ℝ² → ℝ²) (c : E) (p : ℝ²) :
     dirDeriv X (fun _ ↦ c) p = 0 := by simp [dirDeriv_def]
+
 /-- Additivity of `dirDeriv` at differentiable points. -/
 theorem dirDeriv_add {X : ℝ² → ℝ²} {f g : ℝ² → E} {p : ℝ²}
     (hf : DifferentiableAt ℝ f p) (hg : DifferentiableAt ℝ g p) :
     dirDeriv X (fun q ↦ f q + g q) p = dirDeriv X f p + dirDeriv X g p := by
   simp [dirDeriv_def, fderiv_fun_add hf hg]
+
 /-- Scalar product rule for `dirDeriv` at differentiable points. -/
 theorem dirDeriv_smul {X : ℝ² → ℝ²} {c : ℝ² → ℝ} {g : ℝ² → E} {p : ℝ²}
     (hc : DifferentiableAt ℝ c p) (hg : DifferentiableAt ℝ g p) :
     dirDeriv X (fun q ↦ c q • g q) p = dirDeriv X c p • g p + c p • dirDeriv X g p := by
   simp [dirDeriv_def, fderiv_fun_smul hc hg, add_comm]
+
 /-- Product rule for `dirDeriv` on real-valued functions. -/
 theorem dirDeriv_mul {X : ℝ² → ℝ²} {f g : ℝ² → ℝ} {p : ℝ²}
     (hf : DifferentiableAt ℝ f p) (hg : DifferentiableAt ℝ g p) :
@@ -584,11 +620,13 @@ section PlanarHessianAndJacobian
 def planarHessian (g : ℝ² → ℝ) (p : ℝ²) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦
     fderiv ℝ (fun q ↦ fderiv ℝ g q (EuclideanSpace.single j 1)) p (EuclideanSpace.single i 1)
+
 /-- Definitional unfolding of `WaveFront.planarHessian`. -/
 theorem planarHessian_def (g : ℝ² → ℝ) (p : ℝ²) :
     planarHessian g p = Matrix.of fun i j ↦
       fderiv ℝ (fun q ↦ fderiv ℝ g q (EuclideanSpace.single j 1)) p (EuclideanSpace.single i 1) :=
   rfl
+
 /-- Entrywise evaluation of `WaveFront.planarHessian`. -/
 @[simp, grind =] theorem planarHessian_apply (g : ℝ² → ℝ) (p : ℝ²) (i j : Fin 2) :
     planarHessian g p i j =
@@ -656,6 +694,7 @@ theorem planarHessian_mul_of_critical {μ g : ℝ² → ℝ} {p : ℝ²}
 \partial_u g_1 \partial_v g_0$ of `g : ℝ² → ℝ²` at `p`. -/
 def planarJacDet (g : ℝ² → ℝ²) (p : ℝ²) : ℝ :=
   partialU g p 0 * partialV g p 1 - partialU g p 1 * partialV g p 0
+
 /-- Definitional unfolding of `WaveFront.planarJacDet`. -/
 theorem planarJacDet_def (g : ℝ² → ℝ²) (p : ℝ²) :
     planarJacDet g p = partialU g p 0 * partialV g p 1 - partialU g p 1 * partialV g p 0 := rfl
@@ -737,6 +776,7 @@ theorem planarHessian_det_comp_of_critical {g : ℝ² → ℝ} {φ : ℝ² → �
 
 /-- Corank $2 - \mathrm{rank}(H_g(p))$ of the planar Hessian matrix of `g` at `p`. -/
 def planarHessianCorank (g : ℝ² → ℝ) (p : ℝ²) : ℕ := 2 - (planarHessian g p).rank
+
 /-- Definitional unfolding of `WaveFront.planarHessianCorank`. -/
 theorem planarHessianCorank_def (g : ℝ² → ℝ) (p : ℝ²) :
     planarHessianCorank g p = 2 - (planarHessian g p).rank := rfl
@@ -772,10 +812,12 @@ theorem planarHessianCorank_eq_zero_iff (g : ℝ² → ℝ) (p : ℝ²) :
     planarHessianCorank g p = 0 ↔ (planarHessian g p).det ≠ 0 := by
   have hle : (planarHessian g p).rank ≤ 2 := by simpa using (planarHessian g p).rank_le_height
   rw [planarHessianCorank_def, ← rank_fin2_eq_two_iff]; omega
+
 /-- `planarHessianCorank g p = 2` iff `planarHessian g p = 0`. -/
 theorem planarHessianCorank_eq_two_iff (g : ℝ² → ℝ) (p : ℝ²) :
     planarHessianCorank g p = 2 ↔ planarHessian g p = 0 := by
   rw [planarHessianCorank_def, ← rank_fin2_eq_zero_iff]; omega
+
 /-- `planarHessianCorank g p = 1` iff `planarHessian g p` is nonzero with vanishing determinant. -/
 theorem planarHessianCorank_eq_one_iff (g : ℝ² → ℝ) (p : ℝ²) :
     planarHessianCorank g p = 1 ↔ planarHessian g p ≠ 0 ∧ (planarHessian g p).det = 0 := by
@@ -791,6 +833,7 @@ theorem planarHessianCorank_eq_one_iff (g : ℝ² → ℝ) (p : ℝ²) :
 `fderiv ℝ g p ≠ 0`. -/
 def IsPlanarCorankOneAt (g : ℝ² → ℝ²) (p : ℝ²) : Prop :=
   planarJacDet g p = 0 ∧ fderiv ℝ g p ≠ 0
+
 /-- Characterization of `WaveFront.IsPlanarCorankOneAt`. -/
 @[simp, grind =] theorem isPlanarCorankOneAt_iff (g : ℝ² → ℝ²) (p : ℝ²) :
     IsPlanarCorankOneAt g p ↔ planarJacDet g p = 0 ∧ fderiv ℝ g p ≠ 0 := Iff.rfl
@@ -820,6 +863,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- Vertical Hadamard integral factor `∫ t in 0..1, partialV F (q 0, p 1 + t * (q 1 - p 1))`. -/
 def verticalFactor (F : ℝ² → E) (p q : ℝ²) : E :=
   ∫ t in (0 : ℝ)..1, partialV F (toLp 2 ![q 0, p 1 + t * (q 1 - p 1)])
+
 /-- Definitional unfolding of `WaveFront.verticalFactor`. -/
 theorem verticalFactor_def (F : ℝ² → E) (p q : ℝ²) :
     verticalFactor F p q =
@@ -907,20 +951,25 @@ section ContactOrder
 `1 ≤ i ≤ k` vanish at `t₀` while its `(k + 1)`-st derivative is nonzero. -/
 def HasAkSingularityAt (g : ℝ → ℝ) (t₀ : ℝ) (k : ℕ) : Prop :=
   (∀ i, 1 ≤ i → i ≤ k → iteratedDeriv i g t₀ = 0) ∧ iteratedDeriv (k + 1) g t₀ ≠ 0
+
 /-- Characterization of `WaveFront.HasAkSingularityAt`. -/
 @[simp, grind =] theorem hasAkSingularityAt_iff (g : ℝ → ℝ) (t₀ : ℝ) (k : ℕ) :
     HasAkSingularityAt g t₀ k ↔
       (∀ i, 1 ≤ i → i ≤ k → iteratedDeriv i g t₀ = 0) ∧ iteratedDeriv (k + 1) g t₀ ≠ 0 := Iff.rfl
+
 /-- Planar curve `α` and level set `F` have **exact `(k + 1)`-point contact** at `t₀`. -/
 def HasPointContactAt (α : ℝ → ℝ²) (F : ℝ² → ℝ) (t₀ : ℝ) (k : ℕ) : Prop :=
   (∀ i ≤ k, iteratedDeriv i (F ∘ α) t₀ = 0) ∧ iteratedDeriv (k + 1) (F ∘ α) t₀ ≠ 0
+
 /-- Characterization of `WaveFront.HasPointContactAt`. -/
 @[simp, grind =] theorem hasPointContactAt_iff (α : ℝ → ℝ²) (F : ℝ² → ℝ) (t₀ : ℝ) (k : ℕ) :
     HasPointContactAt α F t₀ k ↔
       (∀ i ≤ k, iteratedDeriv i (F ∘ α) t₀ = 0) ∧ iteratedDeriv (k + 1) (F ∘ α) t₀ ≠ 0 := Iff.rfl
+
 /-- Planar curve `α` and level set `F` have **at least `(k + 1)`-point contact** at `t₀`. -/
 def HasAtLeastPointContactAt (α : ℝ → ℝ²) (F : ℝ² → ℝ) (t₀ : ℝ) (k : ℕ) : Prop :=
   ∀ i ≤ k, iteratedDeriv i (F ∘ α) t₀ = 0
+
 /-- Characterization of `WaveFront.HasAtLeastPointContactAt`. -/
 @[simp, grind =] theorem hasAtLeastPointContactAt_iff (α : ℝ → ℝ²) (F : ℝ² → ℝ) (t₀ : ℝ) (k : ℕ) :
     HasAtLeastPointContactAt α F t₀ k ↔ ∀ i ≤ k, iteratedDeriv i (F ∘ α) t₀ = 0 := Iff.rfl
@@ -936,10 +985,12 @@ theorem hasPointContactAt_iff_hasAkSingularityAt (α : ℝ → ℝ²) (F : ℝ²
 /-- Exact point contact of order `k` implies at least contact of order `k`. -/
 theorem HasPointContactAt.hasAtLeastPointContactAt {α : ℝ → ℝ²} {F : ℝ² → ℝ} {t₀ : ℝ} {k : ℕ}
     (h : HasPointContactAt α F t₀ k) : HasAtLeastPointContactAt α F t₀ k := h.1
+
 /-- `HasAtLeastPointContactAt` is antitone in the contact order. -/
 theorem HasAtLeastPointContactAt.anti {α : ℝ → ℝ²} {F : ℝ² → ℝ} {t₀ : ℝ} {j k : ℕ}
     (h : HasAtLeastPointContactAt α F t₀ k) (hjk : j ≤ k) :
     HasAtLeastPointContactAt α F t₀ j := fun i hi ↦ h i (hi.trans hjk)
+
 /-- Exact contact order is unique: `HasPointContactAt α F t₀ k` precludes any other `j ≠ k`. -/
 theorem HasPointContactAt.not_hasPointContactAt_of_ne {α : ℝ → ℝ²} {F : ℝ² → ℝ} {t₀ : ℝ} {j k : ℕ}
     (h : HasPointContactAt α F t₀ k) (hne : j ≠ k) : ¬ HasPointContactAt α F t₀ j := fun hj ↦

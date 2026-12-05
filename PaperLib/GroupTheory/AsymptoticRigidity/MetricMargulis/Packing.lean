@@ -43,10 +43,12 @@ every closed ball $\overline{B}(x, 4)$ can be covered by at most $K$ closed unit
 $\overline{B}(y, 1)$. -/
 def HasBoundedFourOnePacking (X : Type*) [PseudoMetricSpace X] (K : ℝ) : Prop :=
   ∀ x : X, ∃ F : Set X, F.Finite ∧ (F.ncard : ℝ) ≤ K ∧ closedBall x 4 ⊆ ⋃ y ∈ F, closedBall y 1
+
 /-- Definitional unfolding of `Metric.HasBoundedFourOnePacking`. -/
 theorem hasBoundedFourOnePacking_def (X : Type*) [PseudoMetricSpace X] (K : ℝ) :
     HasBoundedFourOnePacking X K = (∀ x : X, ∃ F : Set X,
       F.Finite ∧ (F.ncard : ℝ) ≤ K ∧ closedBall x 4 ⊆ ⋃ y ∈ F, closedBall y 1) := rfl
+
 /-- A pseudometric space `X` has **uniform small-scale packing** $(K, r_0, D)$ if $K > 0$,
 $r_0 > 0$, $D \ge 0$, and for every $x \in X$, all radii $0 < r \le R \le r_0$, and every
 $r$-separated subset $Y \subseteq \overline{B}(x, R)$ ($\forall y_1 \ne y_2 \in Y,\
@@ -54,6 +56,7 @@ d(y_1, y_2) > r$), $Y$ is finite with $|Y| \le K (R / r)^D$. -/
 def HasUniformSmallScalePacking (X : Type*) [PseudoMetricSpace X] (K r₀ D : ℝ) : Prop :=
   0 < K ∧ 0 < r₀ ∧ 0 ≤ D ∧ ∀ (x : X) {r R : ℝ}, 0 < r → r ≤ R → R ≤ r₀ → ∀ Y : Set X,
     Y ⊆ closedBall x R → Y.Pairwise (r < dist · ·) → Y.Finite ∧ (Y.ncard : ℝ) ≤ K * (R / r) ^ D
+
 /-- Definitional unfolding of `Metric.HasUniformSmallScalePacking`. -/
 theorem hasUniformSmallScalePacking_def (X : Type*) [PseudoMetricSpace X] (K r₀ D : ℝ) :
     HasUniformSmallScalePacking X K r₀ D = (0 < K ∧ 0 < r₀ ∧ 0 ≤ D ∧
@@ -66,10 +69,12 @@ variable {X : Type*} [PseudoMetricSpace X]
 @[simp, grind =] theorem hasBoundedFourOnePacking_iff {K : ℝ} :
     HasBoundedFourOnePacking X K ↔ ∀ x : X, ∃ F : Set X,
       F.Finite ∧ (F.ncard : ℝ) ≤ K ∧ closedBall x 4 ⊆ ⋃ y ∈ F, closedBall y 1 := Iff.rfl
+
 /-- Monotonicity of `Metric.HasBoundedFourOnePacking` in $K_1 \le K_2$. -/
 theorem HasBoundedFourOnePacking.mono {K₁ K₂ : ℝ} (hK : K₁ ≤ K₂)
     (h : HasBoundedFourOnePacking X K₁) : HasBoundedFourOnePacking X K₂ := fun x ↦
   let ⟨F, hFfin, hFcard, hFcov⟩ := h x; ⟨F, hFfin, hFcard.trans hK, hFcov⟩
+
 /-- On any nonempty pseudometric space `X`, `Metric.HasBoundedFourOnePacking X K` forces
 $1 \le K$. -/
 theorem HasBoundedFourOnePacking.one_le [Nonempty X] {K : ℝ} (h : HasBoundedFourOnePacking X K) :
@@ -77,12 +82,14 @@ theorem HasBoundedFourOnePacking.one_le [Nonempty X] {K : ℝ} (h : HasBoundedFo
   obtain ⟨x₀⟩ := ‹Nonempty X›; obtain ⟨F, hFfin, hFcard, hFcov⟩ := h x₀
   obtain ⟨y, hyF, -⟩ := Set.mem_iUnion₂.mp (hFcov (mem_closedBall_self (by norm_num)))
   exact (Nat.one_le_cast.mpr ((Set.ncard_pos hFfin).mpr ⟨y, hyF⟩)).trans hFcard
+
 /-- Unfolding characterization of `Metric.HasUniformSmallScalePacking`. -/
 @[simp, grind =] theorem hasUniformSmallScalePacking_iff {K r₀ D : ℝ} :
     HasUniformSmallScalePacking X K r₀ D ↔ 0 < K ∧ 0 < r₀ ∧ 0 ≤ D ∧
       ∀ (x : X) {r R : ℝ}, 0 < r → r ≤ R → R ≤ r₀ → ∀ Y : Set X,
         Y ⊆ closedBall x R → Y.Pairwise (r < dist · ·) →
           Y.Finite ∧ (Y.ncard : ℝ) ≤ K * (R / r) ^ D := Iff.rfl
+
 /-- Maximal $r$-separated net covering: under `Metric.HasUniformSmallScalePacking X K r₀ D`, every
 closed ball $\overline{B}(x, R)$ ($0 < r \le R \le r_0$) is covered by at most $K (R / r)^D$ closed
 balls $\overline{B}(y, r)$ centered at a finite subset $F \subseteq \overline{B}(x, R)$. -/
@@ -109,6 +116,7 @@ theorem HasUniformSmallScalePacking.exists_closedBall_cover {K r₀ D : ℝ}
     · rw [dist_comm]; exact hz_not a ha
     · exact hF.prop.2 ha hb hab⟩
   exact hzF (hF.2 hins (Set.subset_insert z F) (Set.mem_insert z F))
+
 /-- Specializing `Metric.HasUniformSmallScalePacking` at $R = 4$ and $r = 1$ (when $r_0 \ge 4$)
 yields `Metric.HasBoundedFourOnePacking` with constant $K \cdot 4^D$. -/
 theorem HasUniformSmallScalePacking.hasBoundedFourOnePacking {K r₀ D : ℝ}
@@ -137,6 +145,7 @@ theorem hasBoundedFourOnePacking_real : HasBoundedFourOnePacking ℝ 4 := fun x 
       · by_cases h3 : t ≤ x + 2
         · exact ⟨x + 1, by simp [F], Real.closedBall_eq_Icc.symm ▸ ⟨by linarith, by linarith⟩⟩
         · exact ⟨x + 3, by simp [F], Real.closedBall_eq_Icc.symm ▸ ⟨by linarith, by linarith⟩⟩
+
 /-- Positive `[Nontrivial]` witness on $\mathbb{R}$: for $r_0 > 0$,
 `Metric.HasUniformSmallScalePacking ℝ 3 r₀ 1`. -/
 theorem hasUniformSmallScalePacking_real {r₀ : ℝ} (hr₀ : 0 < r₀) :
@@ -181,16 +190,21 @@ theorem hasUniformSmallScalePacking_real {r₀ : ℝ} (hr₀ : 0 < r₀) :
   have h1 : (1 : ℝ) ≤ R / r := (one_le_div hr).mpr hrR
   have hcast : (Y.ncard : ℝ) ≤ (⌊2 * R / r⌋₊ : ℝ) + 1 := by exact_mod_cast hcard_nat
   rw [Real.rpow_one]; linarith
+
 private structure DyadicStar where
   scale : ℕ
   idx : ℕ
   deriving DecidableEq
+
 private noncomputable def dyadicStarWeight (p : DyadicStar) : ℝ := 4 * (2 : ℝ)⁻¹ ^ p.scale
+
 private lemma dyadicStarWeight_pos (p : DyadicStar) : 0 < dyadicStarWeight p :=
   mul_pos (by norm_num) (pow_pos (by norm_num) p.scale)
+
 private lemma dyadicStarMax_pos (p q : DyadicStar) :
     0 < max (dyadicStarWeight p) (dyadicStarWeight q) :=
   (dyadicStarWeight_pos p).trans_le (le_max_left _ _)
+
 private noncomputable instance instMetricSpaceDyadicStar : MetricSpace DyadicStar where
   dist p q := if p = q then 0 else max (dyadicStarWeight p) (dyadicStarWeight q)
   dist_self p := by simp
@@ -211,23 +225,30 @@ private noncomputable instance instMetricSpaceDyadicStar : MetricSpace DyadicSta
               dyadicStarMax_pos p q])
   eq_of_dist_eq_zero {p q} h := by
     by_contra hpq; simp only [hpq, ↓reduceIte] at h; linarith [dyadicStarMax_pos p q]
+
 @[simp] private lemma dist_dyadicStar (p q : DyadicStar) :
     dist p q = if p = q then 0 else max (dyadicStarWeight p) (dyadicStarWeight q) := rfl
+
 private instance instNontrivialDyadicStar : Nontrivial DyadicStar := ⟨⟨0, 0⟩, ⟨0, 1⟩, by decide⟩
+
 private def dyadicStarFiber (k : ℕ) : Set DyadicStar := Set.range (DyadicStar.mk k)
+
 private lemma infinite_dyadicStarFiber (k : ℕ) : (dyadicStarFiber k).Infinite :=
   Set.infinite_range_of_injective fun _ _ h ↦ by injection h
+
 private lemma dyadicStarFiber_subset_closedBall (k : ℕ) :
     dyadicStarFiber k ⊆ closedBall ⟨k, 0⟩ (4 * (2 : ℝ)⁻¹ ^ k) := by
   rintro _ ⟨n, rfl⟩; rw [mem_closedBall, dist_dyadicStar]
   by_cases hn : (⟨k, n⟩ : DyadicStar) = ⟨k, 0⟩
   · simp only [hn, ↓reduceIte]; positivity
   · simp [hn, dyadicStarWeight]
+
 private lemma pairwise_dyadicStarFiber (k : ℕ) :
     (dyadicStarFiber k).Pairwise (2 * (2 : ℝ)⁻¹ ^ k < dist · ·) := by
   rintro _ ⟨m, rfl⟩ _ ⟨n, rfl⟩ hne
   have hpos : (0 : ℝ) < (2 : ℝ)⁻¹ ^ k := by positivity
   simp only [dist_dyadicStar, hne, ↓reduceIte, dyadicStarWeight, max_self]; linarith
+
 /-- Negative `[Nontrivial]` witness: there exists a nontrivial metric space failing
 `Metric.HasBoundedFourOnePacking X K` for every real constant $K$. -/
 theorem exists_not_hasBoundedFourOnePacking :
@@ -246,6 +267,7 @@ theorem exists_not_hasBoundedFourOnePacking :
     have hd2 : dist y v ≤ 1 := dist_comm v y ▸ mem_closedBall.mp hv.1
     linarith [dist_triangle u y v]
   exact infinite_dyadicStarFiber 0 ((hFfin.biUnion fun y _ ↦ (hsub y).finite).subset hcov0)
+
 /-- Negative `[Nontrivial]` witness: there exists a single nontrivial metric space failing
 `Metric.HasUniformSmallScalePacking X K r₀ D` for all $K, r_0, D \in \mathbb{R}$. -/
 theorem exists_not_hasUniformSmallScalePacking :
@@ -275,6 +297,7 @@ section ProperActionsAndAlmostStabilizers
 private lemma image_coe_preimage_closure {G : Type*} [Group G] (S : Set G) :
     (Subtype.val : Subgroup.closure S → G) '' ((Subtype.val : Subgroup.closure S → G) ⁻¹' S) = S :=
   Set.ext fun g ↦ ⟨fun ⟨_, hu, hgu⟩ ↦ hgu ▸ hu, fun hg ↦ ⟨⟨g, Subgroup.subset_closure hg⟩, hg, rfl⟩⟩
+
 private lemma isFiniteSymmGenSet_preimage_closure {G : Type*} [Group G] {S : Set G}
     (hfin : S.Finite) (h1 : (1 : G) ∈ S) (hinv : S⁻¹ = S) :
     Group.IsFiniteSymmGenSet ((Subtype.val : Subgroup.closure S → G) ⁻¹' S) := by
@@ -295,20 +318,25 @@ section SMulDefs
 d(\gamma \cdot x, x) \le R\}$. -/
 def orbitReturnSet (Γ : Type*) {X : Type*} [PseudoMetricSpace X] [SMul Γ X] (x : X) (R : ℝ) :
     Set Γ := {γ : Γ | dist (γ • x) x ≤ R}
+
 /-- Definitional unfolding of `MulAction.orbitReturnSet`. -/
 theorem orbitReturnSet_def (Γ : Type*) {X : Type*} [PseudoMetricSpace X] [SMul Γ X] (x : X)
     (R : ℝ) : orbitReturnSet Γ x R = {γ : Γ | dist (γ • x) x ≤ R} := rfl
+
 /-- An action of $\Gamma$ on a pseudometric space $X$ is **metrically proper** if
 `MulAction.orbitReturnSet Γ x R` is finite for every $x \in X$ and $R \in \mathbb{R}$. -/
 def IsMetricallyProperAction (Γ X : Type*) [PseudoMetricSpace X] [SMul Γ X] : Prop :=
   ∀ (x : X) (R : ℝ), (orbitReturnSet Γ x R).Finite
+
 /-- Definitional unfolding of `MulAction.IsMetricallyProperAction`. -/
 theorem isMetricallyProperAction_def (Γ X : Type*) [PseudoMetricSpace X] [SMul Γ X] :
     IsMetricallyProperAction Γ X = ∀ (x : X) (R : ℝ), (orbitReturnSet Γ x R).Finite := rfl
+
 /-- Open displacement generating set $S_\varepsilon(\Gamma, x) = \{\gamma \in \Gamma :
 d(\gamma \cdot x, x) < \varepsilon\}$. -/
 def almostStabilizerGenSet (Γ : Type*) {X : Type*} [PseudoMetricSpace X] [SMul Γ X] (ε : ℝ)
     (x : X) : Set Γ := {γ : Γ | dist (γ • x) x < ε}
+
 /-- Definitional unfolding of `MulAction.almostStabilizerGenSet`. -/
 theorem almostStabilizerGenSet_def (Γ : Type*) {X : Type*} [PseudoMetricSpace X] [SMul Γ X] (ε : ℝ)
     (x : X) : almostStabilizerGenSet Γ ε x = {γ : Γ | dist (γ • x) x < ε} := rfl
@@ -317,12 +345,15 @@ variable {Γ X : Type*} [PseudoMetricSpace X] [SMul Γ X]
 /-- Membership characterization for `MulAction.orbitReturnSet`. -/
 @[simp, grind =] theorem mem_orbitReturnSet_iff {x : X} {R : ℝ} {γ : Γ} :
     γ ∈ orbitReturnSet Γ x R ↔ dist (γ • x) x ≤ R := Iff.rfl
+
 /-- Monotonicity of `MulAction.orbitReturnSet` in $R_1 \le R_2$. -/
 theorem orbitReturnSet_mono {R₁ R₂ : ℝ} (hR : R₁ ≤ R₂) (x : X) :
     orbitReturnSet Γ x R₁ ⊆ orbitReturnSet Γ x R₂ := fun _ hγ ↦ hγ.trans hR
+
 /-- Unfolding characterization of `MulAction.IsMetricallyProperAction`. -/
 @[simp, grind =] theorem isMetricallyProperAction_iff :
     IsMetricallyProperAction Γ X ↔ ∀ (x : X) (R : ℝ), (orbitReturnSet Γ x R).Finite := Iff.rfl
+
 /-- Characterization of `MulAction.IsMetricallyProperAction` on nonnegative radii $R \ge 0$. -/
 theorem isMetricallyProperAction_iff_of_nonneg :
     IsMetricallyProperAction Γ X ↔ ∀ (x : X) {R : ℝ}, 0 ≤ R → (orbitReturnSet Γ x R).Finite := by
@@ -330,23 +361,29 @@ theorem isMetricallyProperAction_iff_of_nonneg :
   rcases le_or_gt 0 R with hR | hR
   · exact h x hR
   · exact Set.finite_empty.subset fun γ hγ ↦ False.elim ((not_lt_of_ge (dist_nonneg.trans hγ)) hR)
+
 /-- Under `MulAction.IsMetricallyProperAction`, `MulAction.orbitReturnSet Γ x R` is finite. -/
 theorem IsMetricallyProperAction.finite_orbitReturnSet (h : IsMetricallyProperAction Γ X) (x : X)
     (R : ℝ) : (orbitReturnSet Γ x R).Finite := h x R
+
 /-- Membership characterization for `MulAction.almostStabilizerGenSet`. -/
 @[simp, grind =] theorem mem_almostStabilizerGenSet_iff {ε : ℝ} {x : X} {γ : Γ} :
     γ ∈ almostStabilizerGenSet Γ ε x ↔ dist (γ • x) x < ε := Iff.rfl
+
 /-- When $\varepsilon \le 0$, `MulAction.almostStabilizerGenSet Γ ε x` is empty. -/
 theorem almostStabilizerGenSet_eq_empty_of_nonpos {ε : ℝ} (hε : ε ≤ 0) (x : X) :
     almostStabilizerGenSet Γ ε x = ∅ := by
   ext γ; simp only [mem_almostStabilizerGenSet_iff, mem_empty_iff_false, iff_false, not_lt]
   exact hε.trans dist_nonneg
+
 /-- At threshold $0$, `MulAction.almostStabilizerGenSet Γ 0 x` is empty. -/
 @[simp, grind =] theorem almostStabilizerGenSet_zero (x : X) :
     almostStabilizerGenSet Γ 0 x = ∅ := almostStabilizerGenSet_eq_empty_of_nonpos le_rfl x
+
 /-- Monotonicity of `MulAction.almostStabilizerGenSet` in $\varepsilon_1 \le \varepsilon_2$. -/
 theorem almostStabilizerGenSet_mono {ε₁ ε₂ : ℝ} (hε : ε₁ ≤ ε₂) (x : X) :
     almostStabilizerGenSet Γ ε₁ x ⊆ almostStabilizerGenSet Γ ε₂ x := fun _ hγ ↦ lt_of_lt_of_le hγ hε
+
 /-- Under `MulAction.IsMetricallyProperAction`, $S_\varepsilon(\Gamma, x)$ is finite. -/
 theorem IsMetricallyProperAction.finite_almostStabilizerGenSet (h : IsMetricallyProperAction Γ X)
     (ε : ℝ) (x : X) : (almostStabilizerGenSet Γ ε x).Finite :=
@@ -358,10 +395,12 @@ variable {Γ X : Type*} [Monoid Γ] [PseudoMetricSpace X] [MulAction Γ X]
 /-- For $R \ge 0$, $1 \in \Gamma$ belongs to `MulAction.orbitReturnSet Γ x R`. -/
 theorem one_mem_orbitReturnSet {R : ℝ} (hR : 0 ≤ R) (x : X) : (1 : Γ) ∈ orbitReturnSet Γ x R := by
   simpa only [mem_orbitReturnSet_iff, one_smul, dist_self] using hR
+
 /-- For $\varepsilon > 0$, $1 \in S_\varepsilon(\Gamma, x)$. -/
 theorem one_mem_almostStabilizerGenSet {ε : ℝ} (hε : 0 < ε) (x : X) :
     (1 : Γ) ∈ almostStabilizerGenSet Γ ε x := by
   simpa only [mem_almostStabilizerGenSet_iff, one_smul, dist_self] using hε
+
 /-- Iterated triangle-inequality displacement bound: if every $s \in S \subseteq \Gamma$ satisfies
 $d(s \cdot x, x) \le \delta$ under an isometric action, then every $w \in S^m$ satisfies
 $d(w \cdot x, x) \le m \delta$. -/
@@ -377,6 +416,7 @@ theorem dist_smul_le_of_mem_pow [IsIsometricSMul Γ X] {S : Set Γ} {x : X} {δ 
       _ = dist (s • x) x + dist (u • x) x := by rw [dist_smul]
       _ ≤ δ + (m : ℝ) * δ := add_le_add (hS s hs) (ih hu)
       _ = ((m + 1 : ℕ) : ℝ) * δ := by push_cast; ring
+
 /-- Every word $w \in S_\varepsilon(\Gamma, x)^m$ under an isometric action satisfies
 $d(w \cdot x, x) \le m \varepsilon$. -/
 theorem dist_smul_le_of_mem_pow_almostStabilizerGenSet [IsIsometricSMul Γ X] {ε : ℝ} {x : X}
@@ -388,10 +428,12 @@ section GroupSMulDefs
 \langle S_\varepsilon(\Gamma, x) \rangle \le \Gamma$ at threshold $\varepsilon$ and $x \in X$. -/
 def almostStabilizer (Γ : Type*) [Group Γ] {X : Type*} [PseudoMetricSpace X] [SMul Γ X] (ε : ℝ)
     (x : X) : Subgroup Γ := Subgroup.closure (almostStabilizerGenSet Γ ε x)
+
 /-- Definitional unfolding of `MulAction.almostStabilizer`. -/
 theorem almostStabilizer_def (Γ : Type*) [Group Γ] {X : Type*} [PseudoMetricSpace X] [SMul Γ X]
     (ε : ℝ) (x : X) :
     almostStabilizer Γ ε x = Subgroup.closure (almostStabilizerGenSet Γ ε x) := rfl
+
 /-- `MulAction.almostStabilizerGenSet` is contained in `MulAction.almostStabilizer`. -/
 theorem subset_almostStabilizer (Γ : Type*) [Group Γ] {X : Type*} [PseudoMetricSpace X] [SMul Γ X]
     (ε : ℝ) (x : X) : almostStabilizerGenSet Γ ε x ⊆ (almostStabilizer Γ ε x : Set Γ) :=
@@ -401,17 +443,21 @@ variable {Γ X : Type*} [Group Γ] [PseudoMetricSpace X] [SMul Γ X]
 /-- Membership characterization for `MulAction.almostStabilizer`. -/
 @[simp, grind =] theorem mem_almostStabilizer_iff {ε : ℝ} {x : X} {γ : Γ} :
     γ ∈ almostStabilizer Γ ε x ↔ γ ∈ Subgroup.closure (almostStabilizerGenSet Γ ε x) := Iff.rfl
+
 /-- Every element displacing $x$ by strictly less than $\varepsilon$ lies in
 `MulAction.almostStabilizer Γ ε x`. -/
 theorem mem_almostStabilizer_of_dist_lt {ε : ℝ} {x : X} {γ : Γ} (h : dist (γ • x) x < ε) :
     γ ∈ almostStabilizer Γ ε x := Subgroup.subset_closure h
+
 /-- When $\varepsilon \le 0$, `MulAction.almostStabilizer Γ ε x` is $\bot$. -/
 theorem almostStabilizer_eq_bot_of_nonpos {ε : ℝ} (hε : ε ≤ 0) (x : X) :
     almostStabilizer Γ ε x = ⊥ := by
   rw [almostStabilizer_def, almostStabilizerGenSet_eq_empty_of_nonpos hε, Subgroup.closure_empty]
+
 /-- At threshold $0$, `MulAction.almostStabilizer Γ 0 x` is trivial. -/
 @[simp, grind =] theorem almostStabilizer_zero (x : X) : almostStabilizer Γ 0 x = ⊥ :=
   almostStabilizer_eq_bot_of_nonpos le_rfl x
+
 /-- Monotonicity of `MulAction.almostStabilizer` in $\varepsilon_1 \le \varepsilon_2$. -/
 theorem almostStabilizer_mono {ε₁ ε₂ : ℝ} (hε : ε₁ ≤ ε₂) (x : X) :
     almostStabilizer Γ ε₁ x ≤ almostStabilizer Γ ε₂ x :=
@@ -423,6 +469,7 @@ variable {Γ X : Type*} [Group Γ] [PseudoMetricSpace X] [MulAction Γ X]
 /-- Restriction of `MulAction.IsMetricallyProperAction` to any subgroup $\Lambda \le \Gamma$. -/
 theorem IsMetricallyProperAction.subgroup (h : IsMetricallyProperAction Γ X) (Λ : Subgroup Γ) :
     IsMetricallyProperAction Λ X := fun x R ↦ (h x R).preimage Subtype.val_injective.injOn
+
 /-- Every point stabilizer $\Gamma_x$ of a metrically proper action is finite. -/
 theorem IsMetricallyProperAction.finite_stabilizer (h : IsMetricallyProperAction Γ X) (x : X) :
     (stabilizer Γ x : Set Γ).Finite :=
@@ -432,13 +479,16 @@ section Isometric
 variable [IsIsometricSMul Γ X]
 private lemma dist_inv_smul_self (γ : Γ) (x : X) : dist (γ⁻¹ • x) x = dist (γ • x) x := by
   rw [← dist_smul γ (γ⁻¹ • x) x, smul_inv_smul, dist_comm]
+
 /-- Under an isometric group action, `MulAction.orbitReturnSet Γ x R` is symmetric. -/
 @[simp, grind =] theorem inv_orbitReturnSet (x : X) (R : ℝ) :
     (orbitReturnSet Γ x R)⁻¹ = orbitReturnSet Γ x R := by ext γ; simp [dist_inv_smul_self]
+
 /-- Under an isometric group action, $S_\varepsilon(\Gamma, x)^{-1} = S_\varepsilon(\Gamma, x)$. -/
 @[simp, grind =] theorem inv_almostStabilizerGenSet (ε : ℝ) (x : X) :
     (almostStabilizerGenSet Γ ε x)⁻¹ = almostStabilizerGenSet Γ ε x := by
   ext γ; simp [dist_inv_smul_self]
+
 /-- Conjugation covariance $S_\varepsilon(\Gamma, g \cdot x) =
 (\mathrm{conj}\ g)(S_\varepsilon(\Gamma, x))$ under an isometric action. -/
 theorem almostStabilizerGenSet_smul (ε : ℝ) (g : Γ) (x : X) :
@@ -447,12 +497,14 @@ theorem almostStabilizerGenSet_smul (ε : ℝ) (g : Γ) (x : X) :
   refine ⟨fun hγ ↦ ⟨g⁻¹ * γ * g, ?_, by rw [MulAut.conj_apply]; group⟩, ?_⟩
   · rwa [← dist_smul g ((g⁻¹ * γ * g) • x) x, mul_smul, mul_smul, smul_inv_smul]
   · rintro ⟨h, hh, rfl⟩; rwa [MulAut.conj_apply, mul_smul, mul_smul, inv_smul_smul, dist_smul]
+
 /-- Conjugation covariance $\Gamma_\varepsilon(g \cdot x) =
 (\mathrm{conj}\ g)(\Gamma_\varepsilon(x))$ under an isometric action. -/
 theorem almostStabilizer_smul (ε : ℝ) (g : Γ) (x : X) :
     almostStabilizer Γ ε (g • x) = (almostStabilizer Γ ε x).map (MulAut.conj g).toMonoidHom := by
   rw [almostStabilizer_def, almostStabilizerGenSet_smul, almostStabilizer_def]
   exact (MonoidHom.map_closure (MulAut.conj g).toMonoidHom _).symm
+
 /-- For $\varepsilon > 0$ under a metrically proper isometric action, the preimage of
 $S_\varepsilon(\Gamma, x)$ in $\Gamma_\varepsilon(x)$ satisfies `Group.IsFiniteSymmGenSet`. -/
 theorem IsMetricallyProperAction.isFiniteSymmGenSet_preimage_almostStabilizer
@@ -461,6 +513,7 @@ theorem IsMetricallyProperAction.isFiniteSymmGenSet_preimage_almostStabilizer
       ((Subtype.val : almostStabilizer Γ ε x → Γ) ⁻¹' almostStabilizerGenSet Γ ε x) :=
   isFiniteSymmGenSet_preimage_closure (h.finite_almostStabilizerGenSet ε x)
     (one_mem_almostStabilizerGenSet hε x) (inv_almostStabilizerGenSet ε x)
+
 /-- Under a metrically proper isometric action, `MulAction.almostStabilizer Γ ε x` is finitely
 generated (`Group.FG`) for all $\varepsilon \in \mathbb{R}$ and $x \in X$. -/
 theorem IsMetricallyProperAction.fg_almostStabilizer (h : IsMetricallyProperAction Γ X) (ε : ℝ)
@@ -480,11 +533,13 @@ private def addCastMulAction (A : Type*) [AddGroup A] (castHom : A →+ ℝ) :
   mul_smul g h x := by
     change castHom (g * h).toAdd + x = castHom g.toAdd + (castHom h.toAdd + x)
     rw [toAdd_mul, map_add, add_assoc]
+
 private lemma addCastIsIsometricSMul (A : Type*) [AddGroup A] (castHom : A →+ ℝ) :
     @IsIsometricSMul (Multiplicative A) ℝ _ (addCastMulAction A castHom).toSMul :=
   let _ : MulAction (Multiplicative A) ℝ := addCastMulAction A castHom
   ⟨fun g ↦ Isometry.of_dist_eq fun x y ↦ by
     change dist (castHom g.toAdd + x) (castHom g.toAdd + y) = dist x y; simp [Real.dist_eq]⟩
+
 /-- Positive `[Nontrivial]` witness for `MulAction.IsMetricallyProperAction`: `Multiplicative ℤ`
 acting isometrically and metrically properly by integer translations on $\mathbb{R}$. -/
 theorem exists_isMetricallyProperAction :
@@ -502,6 +557,7 @@ theorem exists_isMetricallyProperAction :
   have hlo : ((-N : ℤ) : ℝ) < (g.toAdd : ℝ) := by
     dsimp [N]; push_cast; linarith [Int.lt_floor_add_one R]
   exact ⟨g.toAdd, ⟨(Int.cast_lt.mp hlo).le, (Int.cast_lt.mp hhi).le⟩, rfl⟩
+
 /-- Negative `[Nontrivial]` witness for `MulAction.IsMetricallyProperAction`: `Multiplicative ℚ`
 acting isometrically by rational translations on $\mathbb{R}$ is not metrically proper. -/
 theorem exists_not_isMetricallyProperAction :
@@ -549,6 +605,7 @@ private lemma exists_subset_mul_orbitReturnSet_of_orbit_cover {x : X} {r : ℝ} 
         rw [← dist_smul (pick y) (((pick y)⁻¹ * w) • x) x, mul_smul, smul_inv_smul, dist_comm]
     _ ≤ dist (w • x) y + dist y (pick y • x) := dist_triangle _ _ _
     _ ≤ 2 * r := by rw [dist_comm y]; linarith
+
 /-- Under `Metric.HasBoundedFourOnePacking X K` and `MulAction.IsMetricallyProperAction Γ X` for an
 isometric action on $X$, `MulAction.orbitReturnSet Γ x 2` is a finite $K$-approximate subgroup. -/
 theorem Metric.isApproximateSubgroup_orbitReturnSet_two {K : ℝ}
@@ -569,10 +626,12 @@ theorem Metric.isApproximateSubgroup_orbitReturnSet_two {K : ℝ}
   exact ⟨hprop x 2, isApproximateSubgroup_iff_exists_finite.mpr
     ⟨⟨1, h1⟩, h1, MulAction.inv_orbitReturnSet x 2, Z, hZfin,
       (Nat.cast_le.mpr hZY).trans hYcard, hZcov⟩⟩
+
 private lemma ncard_mul_le_ncard {G : Type*} [Group G] {U V : Set G} (hU : U.Finite)
     (hV : V.Finite) : (U * V).ncard ≤ U.ncard * V.ncard := by
   rw [← Set.image2_mul, ← Set.image_prod, ← Set.ncard_prod]
   exact Set.ncard_image_le (hU.prod hV)
+
 /-- Under `Metric.HasUniformSmallScalePacking X K r₀ D` and `MulAction.IsMetricallyProperAction Γ X`
 for an isometric action on $X$, whenever $0 < \varepsilon$ and $2 R_0 \varepsilon \le r_0$, the
 closed return set $B = \mathrm{orbitReturnSet}\ \Gamma\ x\ (2\varepsilon)$ is finite, contains $1$,

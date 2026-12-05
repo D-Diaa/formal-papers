@@ -124,10 +124,15 @@ theorem endoGen_def (n : ℕ) (x : X n) :
     endoGen n x = FreeNatCat.of (.inr ⟨n, x⟩) := rfl
 
 @[simp] theorem dom_endoLam (n : ℕ) : NatCat.dom (endoLam (X := X) n) = n := rfl
+
 @[simp] theorem cod_endoLam (n : ℕ) : NatCat.cod (endoLam (X := X) n) = n + 1 := rfl
+
 @[simp] theorem dom_endoRho (n : ℕ) : NatCat.dom (endoRho (X := X) n) = n + 1 := rfl
+
 @[simp] theorem cod_endoRho (n : ℕ) : NatCat.cod (endoRho (X := X) n) = n := rfl
+
 @[simp] theorem dom_endoGen (n : ℕ) (x : X n) : NatCat.dom (endoGen n x) = n := rfl
+
 @[simp] theorem cod_endoGen (n : ℕ) (x : X n) : NatCat.cod (endoGen n x) = n := rfl
 
 /-- Monoid homomorphism embedding words over `X n` into `EndMonoid (FreeNatCat endoSrc endoTgt) n`.

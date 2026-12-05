@@ -81,6 +81,7 @@ namespace RealLatticeTheta
 /-- One-dimensional Gaussian theta series $\theta_1(t) := \sum_{n \in \mathbb{Z}} \exp(-\pi t n^2)$
 associated to the standard unimodular lattice $\mathbb{Z} \subset \mathbb{R}$ at parameter $t$. -/
 noncomputable def rankOneTheta (t : ℝ) : ℝ := ∑' n : ℤ, Real.exp (-Real.pi * t * (n : ℝ) ^ 2)
+
 /-- Definitional unfolding of `rankOneTheta t`. -/
 lemma rankOneTheta_def (t : ℝ) :
     rankOneTheta t = ∑' n : ℤ, Real.exp (-Real.pi * t * (n : ℝ) ^ 2) := rfl
@@ -88,24 +89,28 @@ lemma rankOneTheta_def (t : ℝ) :
 /-- Smooth van der Geer–Schoof rank-one Arakelov $h^0$ theta invariant
 $h^0_\theta(d) := \log \theta_1(e^{-2d})$ of $\Lambda_{e^{-d}} = e^{-d}\mathbb{Z}$. -/
 noncomputable def thetaH0 (d : ℝ) : ℝ := Real.log (rankOneTheta (Real.exp (-2 * d)))
+
 /-- Definitional unfolding of `thetaH0 d`. -/
 lemma thetaH0_def (d : ℝ) : thetaH0 d = Real.log (rankOneTheta (Real.exp (-2 * d))) := rfl
 
 /-- Smooth rank-one Arakelov $h^1$ theta invariant $h^1_\theta(d) := h^0_\theta(-d)$ attached to
 the Euclidean dual lattice $\Lambda_{e^d} = e^d\mathbb{Z}$ of Arakelov degree $-d$. -/
 noncomputable def thetaH1 (d : ℝ) : ℝ := thetaH0 (-d)
+
 /-- Definitional unfolding of `thetaH1 d`. -/
 lemma thetaH1_def (d : ℝ) : thetaH1 d = thetaH0 (-d) := rfl
 
 /-- Smooth rank-one Arakelov theta Euler characteristic $\chi_\theta(d) := h^0_\theta(d) -
 h^1_\theta(d)$. -/
 noncomputable def thetaEulerChi (d : ℝ) : ℝ := thetaH0 d - thetaH1 d
+
 /-- Definitional unfolding of `thetaEulerChi d`. -/
 lemma thetaEulerChi_def (d : ℝ) : thetaEulerChi d = thetaH0 d - thetaH1 d := rfl
 
 /-- Discrete unit-ball section set $\{n \in \mathbb{Z} \mid |n e^{-d}| \le 1\}$ parameterizing
 $\Lambda_{e^{-d}} \cap [-1, 1]$. -/
 def discreteSectionSet (d : ℝ) : Set ℤ := {n : ℤ | |(n : ℝ) * Real.exp (-d)| ≤ 1}
+
 /-- Definitional unfolding of `discreteSectionSet d`. -/
 lemma discreteSectionSet_def (d : ℝ) :
     discreteSectionSet d = {n : ℤ | |(n : ℝ) * Real.exp (-d)| ≤ 1} := rfl
@@ -114,6 +119,7 @@ lemma discreteSectionSet_def (d : ℝ) :
 \mathbb{Z}$ realizing `discreteSectionSet d`. -/
 noncomputable def discreteSectionFinset (d : ℝ) : Finset ℤ :=
   Finset.Icc (-(⌊Real.exp d⌋₊ : ℤ)) (⌊Real.exp d⌋₊ : ℤ)
+
 /-- Definitional unfolding of `discreteSectionFinset d`. -/
 lemma discreteSectionFinset_def (d : ℝ) :
     discreteSectionFinset d = Finset.Icc (-(⌊Real.exp d⌋₊ : ℤ)) (⌊Real.exp d⌋₊ : ℤ) := rfl
@@ -121,32 +127,38 @@ lemma discreteSectionFinset_def (d : ℝ) :
 /-- Discrete unit-ball section count $N_{\mathrm{disc}}(d) := 2 \lfloor e^d \rfloor_+ + 1$ of
 $\Lambda_{e^{-d}} \cap [-1, 1]$. -/
 noncomputable def discreteSectionCount (d : ℝ) : ℕ := 2 * ⌊Real.exp d⌋₊ + 1
+
 /-- Definitional unfolding of `discreteSectionCount d`. -/
 lemma discreteSectionCount_def (d : ℝ) : discreteSectionCount d = 2 * ⌊Real.exp d⌋₊ + 1 := rfl
 
 /-- Gillet–Soulé discrete logarithmic $h^0$ invariant
 $\widehat{h}^0(d) := \log N_{\mathrm{disc}}(d)$ of $\Lambda_{e^{-d}}$ at Arakelov degree $d$. -/
 noncomputable def discreteLogH0 (d : ℝ) : ℝ := Real.log (discreteSectionCount d)
+
 /-- Definitional unfolding of `discreteLogH0 d`. -/
 lemma discreteLogH0_def (d : ℝ) : discreteLogH0 d = Real.log (discreteSectionCount d) := rfl
 
 /-- Gillet–Soulé discrete logarithmic $h^1$ invariant $\widehat{h}^1(d) := \widehat{h}^0(-d)$ of
 the dual rank-one lattice $\Lambda_{e^d}$. -/
 noncomputable def discreteLogH1 (d : ℝ) : ℝ := discreteLogH0 (-d)
+
 /-- Definitional unfolding of `discreteLogH1 d`. -/
 lemma discreteLogH1_def (d : ℝ) : discreteLogH1 d = discreteLogH0 (-d) := rfl
 
 /-- Gillet–Soulé discrete rank-one Euler characteristic
 $\widehat{\chi}(d) := \widehat{h}^0(d) - \widehat{h}^1(d)$. -/
 noncomputable def discreteEulerChi (d : ℝ) : ℝ := discreteLogH0 d - discreteLogH1 d
+
 /-- Definitional unfolding of `discreteEulerChi d`. -/
 lemma discreteEulerChi_def (d : ℝ) : discreteEulerChi d = discreteLogH0 d - discreteLogH1 d := rfl
 
 /-- Dualizing twice restores `thetaH0`: $h^1_\theta(-d) = h^0_\theta(d)$. -/
 @[simp] lemma thetaH1_neg (d : ℝ) : thetaH1 (-d) = thetaH0 d := by rw [thetaH1_def, neg_neg]
+
 /-- Skew-symmetry of `thetaEulerChi` under lattice duality $d \mapsto -d$. -/
 lemma thetaEulerChi_neg (d : ℝ) : thetaEulerChi (-d) = -thetaEulerChi d := by
   rw [thetaEulerChi_def, thetaEulerChi_def, thetaH1_neg, thetaH1_def, neg_sub]
+
 /-- Vanishing of `thetaEulerChi` at the self-dual unimodular lattice $d = 0$. -/
 lemma thetaEulerChi_zero : thetaEulerChi 0 = 0 := by
   rw [thetaEulerChi_def, thetaH1_def, neg_zero, sub_self]
@@ -154,6 +166,7 @@ lemma thetaEulerChi_zero : thetaEulerChi 0 = 0 := by
 /-- Dualizing twice restores `discreteLogH0`: $\widehat{h}^1(-d) = \widehat{h}^0(d)$. -/
 @[simp] lemma discreteLogH1_neg (d : ℝ) : discreteLogH1 (-d) = discreteLogH0 d := by
   rw [discreteLogH1_def, neg_neg]
+
 /-- Skew-symmetry of `discreteEulerChi` under lattice duality $d \mapsto -d$. -/
 @[simp] lemma discreteEulerChi_neg (d : ℝ) : discreteEulerChi (-d) = -discreteEulerChi d := by
   rw [discreteEulerChi_def, discreteEulerChi_def, discreteLogH1_neg, discreteLogH1_def, neg_sub]
@@ -162,12 +175,15 @@ lemma thetaEulerChi_zero : thetaEulerChi 0 = 0 := by
 cardinality $3$. -/
 @[simp] lemma discreteSectionCount_zero : discreteSectionCount 0 = 3 := by
   rw [discreteSectionCount_def, Real.exp_zero, Nat.floor_one]
+
 /-- At degree $d = 0$, $\widehat{h}^0(0) = \log 3$. -/
 @[simp] lemma discreteLogH0_zero : discreteLogH0 0 = Real.log 3 := by
   rw [discreteLogH0_def, discreteSectionCount_zero, Nat.cast_ofNat]
+
 /-- At degree $d = 0$, $\widehat{h}^1(0) = \log 3$. -/
 @[simp] lemma discreteLogH1_zero : discreteLogH1 0 = Real.log 3 := by
   rw [discreteLogH1_def, neg_zero, discreteLogH0_zero]
+
 /-- Vanishing of `discreteEulerChi` at degree $d = 0$. -/
 @[simp] lemma discreteEulerChi_zero : discreteEulerChi 0 = 0 := by
   rw [discreteEulerChi_def, discreteLogH0_zero, discreteLogH1_zero, sub_self]
@@ -421,6 +437,7 @@ theorem rankOneTheta_exp_neg_two_mul (d : ℝ) :
 /-- Strict positivity $0 < h^0_\theta(d)$ for every Arakelov degree $d \in \mathbb{R}$. -/
 theorem thetaH0_pos (d : ℝ) : 0 < thetaH0 d :=
   Real.log_pos (one_lt_rankOneTheta (Real.exp_pos (-2 * d)))
+
 /-- Strict positivity $0 < h^1_\theta(d)$ for every Arakelov degree $d \in \mathbb{R}$. -/
 theorem thetaH1_pos (d : ℝ) : 0 < thetaH1 d := thetaH0_pos (-d)
 
@@ -431,12 +448,14 @@ theorem strictMono_thetaH0 : StrictMono thetaH0 := by
   have hexp_lt : Real.exp (-2 * d₂) < Real.exp (-2 * d₁) := Real.exp_lt_exp.mpr (by linarith)
   exact Real.log_lt_log (rankOneTheta_pos (Real.exp_pos (-2 * d₁)))
     (rankOneTheta_lt_rankOneTheta (Real.exp_pos (-2 * d₂)) hexp_lt)
+
 /-- Non-strict monotonicity of `thetaH0`. -/
 theorem monotone_thetaH0 : Monotone thetaH0 := strictMono_thetaH0.monotone
 
 /-- Strict antitonicity of `thetaH1` across all Arakelov degrees $d \in \mathbb{R}$. -/
 theorem strictAnti_thetaH1 : StrictAnti thetaH1 :=
   fun _ _ hd ↦ strictMono_thetaH0 (neg_lt_neg hd)
+
 /-- Non-strict antitonicity of `thetaH1`. -/
 theorem antitone_thetaH1 : Antitone thetaH1 := strictAnti_thetaH1.antitone
 
@@ -454,12 +473,15 @@ theorem thetaH0_sub_thetaH1 (d : ℝ) : thetaH0 d - thetaH1 d = d := by
 /-- The smooth rank-one theta Euler characteristic coincides identically with the Arakelov degree:
 $\chi_\theta(d) = d$ for every $d \in \mathbb{R}$. -/
 @[simp] theorem thetaEulerChi_eq (d : ℝ) : thetaEulerChi d = d := thetaH0_sub_thetaH1 d
+
 /-- Strict lower bound $d < h^0_\theta(d)$ for every $d \in \mathbb{R}$. -/
 theorem lt_thetaH0 (d : ℝ) : d < thetaH0 d := by
   linarith [thetaH0_sub_thetaH1 d, thetaH1_pos d]
+
 /-- Combined strict lower bound $\max(d, 0) < h^0_\theta(d)$ for every $d \in \mathbb{R}$. -/
 theorem max_lt_thetaH0 (d : ℝ) : max d 0 < thetaH0 d :=
   max_lt (lt_thetaH0 d) (thetaH0_pos d)
+
 /-- Explicit upper bound $h^0_\theta(0) < \log 2$ at degree $d = 0$. -/
 theorem thetaH0_zero_lt_log_two : thetaH0 0 < Real.log 2 := by
   rw [thetaH0_def, mul_zero, Real.exp_zero]
@@ -470,13 +492,16 @@ theorem thetaH0_zero_lt_log_two : thetaH0 0 < Real.log 2 := by
 /-- Membership unfolding for `discreteSectionSet d`. -/
 lemma mem_discreteSectionSet_iff (d : ℝ) (n : ℤ) :
     n ∈ discreteSectionSet d ↔ |(n : ℝ) * Real.exp (-d)| ≤ 1 := Iff.rfl
+
 /-- Zero always belongs to `discreteSectionSet d`. -/
 @[simp] lemma zero_mem_discreteSectionSet (d : ℝ) : (0 : ℤ) ∈ discreteSectionSet d := by
   simp [discreteSectionSet_def]
+
 /-- Symmetry of `discreteSectionSet d` under integer negation $n \mapsto -n$. -/
 @[simp] lemma neg_mem_discreteSectionSet_iff (d : ℝ) (n : ℤ) :
     -n ∈ discreteSectionSet d ↔ n ∈ discreteSectionSet d := by
   simp only [mem_discreteSectionSet_iff, Int.cast_neg, neg_mul, abs_neg]
+
 /-- Equivalence between $|n e^{-d}| \le 1$ and $|n : \mathbb{R}| \le e^d$. -/
 lemma abs_mul_exp_neg_le_one_iff (d : ℝ) (n : ℤ) :
     |(n : ℝ) * Real.exp (-d)| ≤ 1 ↔ |(n : ℝ)| ≤ Real.exp d := by
@@ -490,6 +515,7 @@ theorem mem_discreteSectionSet_iff_natAbs_le_floor (d : ℝ) (n : ℤ) :
   have hcast : |(n : ℝ)| = (n.natAbs : ℝ) := by
     rw [← Int.cast_abs, Int.abs_eq_natAbs, Int.cast_natCast]
   rw [hcast, Nat.le_floor_iff (Real.exp_nonneg d)]
+
 /-- Characterization of `discreteSectionSet d` as the symmetric interval
 $-(\lfloor e^d \rfloor_+ : \mathbb{Z}) \le n \le (\lfloor e^d \rfloor_+ : \mathbb{Z})$. -/
 theorem mem_discreteSectionSet_iff_mem_Icc (d : ℝ) (n : ℤ) :
@@ -501,24 +527,29 @@ theorem mem_discreteSectionSet_iff_mem_Icc (d : ℝ) (n : ℤ) :
 @[simp] lemma zero_mem_discreteSectionFinset (d : ℝ) : (0 : ℤ) ∈ discreteSectionFinset d := by
   rw [discreteSectionFinset_def, Finset.mem_Icc]
   lia
+
 /-- Membership equivalence between `discreteSectionFinset d` and $|n e^{-d}| \le 1$. -/
 theorem mem_discreteSectionFinset_iff (d : ℝ) (n : ℤ) :
     n ∈ discreteSectionFinset d ↔ |(n : ℝ) * Real.exp (-d)| ≤ 1 := by
   rw [discreteSectionFinset_def, Finset.mem_Icc, ← mem_discreteSectionSet_iff_mem_Icc,
     mem_discreteSectionSet_iff]
+
 /-- The coercion of `discreteSectionFinset d` to `Set ℤ` equals `{n : ℤ | |n * e^{-d}| ≤ 1}`. -/
 @[simp] theorem coe_discreteSectionFinset (d : ℝ) :
     (discreteSectionFinset d : Set ℤ) = {n : ℤ | |(n : ℝ) * Real.exp (-d)| ≤ 1} := by
   ext n
   simpa only [Finset.mem_coe, Set.mem_ofPred_eq] using mem_discreteSectionFinset_iff d n
+
 /-- Equality `(discreteSectionFinset d : Set ℤ) = discreteSectionSet d`. -/
 lemma coe_discreteSectionFinset_eq_discreteSectionSet (d : ℝ) :
     (discreteSectionFinset d : Set ℤ) = discreteSectionSet d := coe_discreteSectionFinset d
+
 /-- Exact cardinality `(discreteSectionFinset d).card = 2 * ⌊Real.exp d⌋₊ + 1`. -/
 @[simp] theorem card_discreteSectionFinset (d : ℝ) :
     (discreteSectionFinset d).card = discreteSectionCount d := by
   rw [discreteSectionFinset_def, Int.card_Icc, discreteSectionCount_def]
   lia
+
 /-- Finiteness of the discrete unit-ball section set `{n : ℤ | |(n : ℝ) * Real.exp (-d)| ≤ 1}`. -/
 theorem discreteSectionSet_finite (d : ℝ) :
     {n : ℤ | |(n : ℝ) * Real.exp (-d)| ≤ 1}.Finite := by
@@ -553,9 +584,11 @@ noncomputable def discreteSectionEquiv (d : ℝ) :
 lemma val_discreteSectionEquiv_apply (d : ℝ)
     (x : {n : ℤ | |(n : ℝ) * Real.exp (-d)| ≤ 1}) :
     (discreteSectionEquiv d x).1 = (x.1 + (⌊Real.exp d⌋₊ : ℤ)).toNat := rfl
+
 /-- Inverse evaluation formula for `discreteSectionEquiv d`. -/
 lemma coe_discreteSectionEquiv_symm_apply (d : ℝ) (i : Fin (discreteSectionCount d)) :
     ((discreteSectionEquiv d).symm i : ℤ) = (i.1 : ℤ) - (⌊Real.exp d⌋₊ : ℤ) := rfl
+
 /-- Bijectivity of `discreteSectionEquiv d`. -/
 theorem discreteSectionEquiv_bijective (d : ℝ) : Function.Bijective (discreteSectionEquiv d) :=
   (discreteSectionEquiv d).bijective
@@ -564,11 +597,13 @@ theorem discreteSectionEquiv_bijective (d : ℝ) : Function.Bijective (discreteS
 theorem natCard_discreteSectionSet (d : ℝ) :
     Nat.card {n : ℤ | |(n : ℝ) * Real.exp (-d)| ≤ 1} = discreteSectionCount d := by
   rw [Nat.card_congr (discreteSectionEquiv d), Nat.card_fin]
+
 /-- Exact `Set.ncard` identity for `discreteSectionSet d`. -/
 @[simp] theorem ncard_discreteSectionSet_eq (d : ℝ) :
     (discreteSectionSet d).ncard = discreteSectionCount d := by
   rw [← coe_discreteSectionFinset_eq_discreteSectionSet d, Set.ncard_coe_finset,
     card_discreteSectionFinset]
+
 /-- Exact `Set.ncard` identity for `{n : ℤ | |(n : ℝ) * Real.exp (-d)| ≤ 1}`. -/
 theorem ncard_discreteSectionSet (d : ℝ) :
     {n : ℤ | |(n : ℝ) * Real.exp (-d)| ≤ 1}.ncard = discreteSectionCount d :=
@@ -578,6 +613,7 @@ theorem ncard_discreteSectionSet (d : ℝ) :
 theorem one_le_discreteSectionCount (d : ℝ) : 1 ≤ discreteSectionCount d := by
   rw [discreteSectionCount_def]
   lia
+
 /-- Positivity $0 < N_{\mathrm{disc}}(d)$ for every $d \in \mathbb{R}$. -/
 theorem discreteSectionCount_pos (d : ℝ) : 0 < discreteSectionCount d :=
   Nat.zero_lt_of_lt (one_le_discreteSectionCount d)
@@ -588,12 +624,14 @@ theorem monotone_discreteSectionCount : Monotone discreteSectionCount := by
   rw [discreteSectionCount_def, discreteSectionCount_def]
   have hfloor : ⌊Real.exp d₁⌋₊ ≤ ⌊Real.exp d₂⌋₊ := Nat.floor_mono (Real.exp_le_exp.mpr hd)
   lia
+
 /-- Monotonicity of `discreteLogH0` in the Arakelov degree $d$. -/
 theorem monotone_discreteLogH0 : Monotone discreteLogH0 := by
   intro d₁ d₂ hd
   rw [discreteLogH0_def, discreteLogH0_def]
   exact Real.log_le_log (Nat.cast_pos.mpr (discreteSectionCount_pos d₁))
     (Nat.cast_le.mpr (monotone_discreteSectionCount hd))
+
 /-- Antitonicity of `discreteLogH1` in the Arakelov degree $d$. -/
 theorem antitone_discreteLogH1 : Antitone discreteLogH1 :=
   fun _ _ hd ↦ monotone_discreteLogH0 (neg_le_neg hd)
@@ -603,6 +641,7 @@ theorem discreteLogH0_nonneg (d : ℝ) : 0 ≤ discreteLogH0 d := by
   rw [discreteLogH0_def]
   apply Real.log_nonneg
   exact_mod_cast one_le_discreteSectionCount d
+
 /-- Nonnegativity $0 \le \widehat{h}^1(d)$ for every $d \in \mathbb{R}$. -/
 theorem discreteLogH1_nonneg (d : ℝ) : 0 ≤ discreteLogH1 d := discreteLogH0_nonneg (-d)
 
@@ -611,12 +650,15 @@ $N_{\mathrm{disc}}(d) = 1$. -/
 theorem discreteSectionCount_eq_one_of_neg {d : ℝ} (hd : d < 0) : discreteSectionCount d = 1 := by
   have hfloor : ⌊Real.exp d⌋₊ = 0 := Nat.floor_eq_zero.mpr (Real.exp_lt_one_iff.mpr hd)
   rw [discreteSectionCount_def, hfloor, mul_zero, zero_add]
+
 /-- Vanishing $\widehat{h}^0(d) = 0$ for strictly negative Arakelov degree $d < 0$. -/
 theorem discreteLogH0_eq_zero_of_neg {d : ℝ} (hd : d < 0) : discreteLogH0 d = 0 := by
   rw [discreteLogH0_def, discreteSectionCount_eq_one_of_neg hd, Nat.cast_one, Real.log_one]
+
 /-- Vanishing $\widehat{h}^1(d) = 0$ for strictly positive Arakelov degree $d > 0$. -/
 theorem discreteLogH1_eq_zero_of_pos {d : ℝ} (hd : 0 < d) : discreteLogH1 d = 0 :=
   discreteLogH0_eq_zero_of_neg (neg_lt_zero.mpr hd)
+
 /-- For strictly positive Arakelov degree $d > 0$, $\widehat{\chi}(d) = \widehat{h}^0(d)$. -/
 theorem discreteEulerChi_eq_discreteLogH0_of_pos {d : ℝ} (hd : 0 < d) :
     discreteEulerChi d = discreteLogH0 d := by
@@ -636,11 +678,13 @@ theorem exists_ne_zero_mem_discreteSectionSet_iff (d : ℝ) :
     refine ⟨1, one_ne_zero, ?_⟩
     rw [abs_mul_exp_neg_le_one_iff, Int.cast_one, abs_one]
     exact Real.one_le_exp hd
+
 /-- Characterization $1 < N_{\mathrm{disc}}(d) \iff 0 \le d$. -/
 theorem one_lt_discreteSectionCount_iff (d : ℝ) : 1 < discreteSectionCount d ↔ 0 ≤ d := by
   rw [discreteSectionCount_def]
   have h1 : 1 < 2 * ⌊Real.exp d⌋₊ + 1 ↔ 1 ≤ ⌊Real.exp d⌋₊ := by lia
   rw [h1, Nat.one_le_floor_iff, Real.one_le_exp_iff]
+
 /-- Characterization $0 < \widehat{h}^0(d) \iff 0 \le d$. -/
 theorem discreteLogH0_pos_iff (d : ℝ) : 0 < discreteLogH0 d ↔ 0 ≤ d := by
   rw [discreteLogH0_def, Real.log_pos_iff (Nat.cast_nonneg _), Nat.one_lt_cast,
@@ -655,12 +699,14 @@ theorem exp_lt_discreteSectionCount (d : ℝ) : Real.exp d < (discreteSectionCou
   rw [discreteSectionCount_def]
   push_cast
   linarith
+
 /-- Universal strict lower bound $d < \widehat{h}^0(d)$ for every $d \in \mathbb{R}$. -/
 theorem lt_discreteLogH0 (d : ℝ) : d < discreteLogH0 d := by
   calc
     d = Real.log (Real.exp d) := (Real.log_exp d).symm
     _ < Real.log (discreteSectionCount d) :=
       Real.log_lt_log (Real.exp_pos d) (exp_lt_discreteSectionCount d)
+
 /-- Lower bound $\max(d, 0) \le \widehat{h}^0(d)$ for every $d \in \mathbb{R}$. -/
 theorem max_le_discreteLogH0 (d : ℝ) : max d 0 ≤ discreteLogH0 d :=
   max_le (lt_discreteLogH0 d).le (discreteLogH0_nonneg d)
@@ -691,12 +737,14 @@ theorem zero_lt_discreteEulerChi_sub_of_pos {d : ℝ} (hd : 0 < d) :
     0 < discreteEulerChi d - d := by
   rw [discreteEulerChi_eq_discreteLogH0_of_pos hd, sub_pos]
   exact lt_discreteLogH0 d
+
 /-- Nonnegativity $0 \le \widehat{\chi}(d) - d$ for every $d \ge 0$. -/
 theorem discreteEulerChi_sub_nonneg_of_nonneg {d : ℝ} (hd : 0 ≤ d) :
     0 ≤ discreteEulerChi d - d := by
   rcases eq_or_lt_of_le hd with rfl | hpos
   · simp
   · exact (zero_lt_discreteEulerChi_sub_of_pos hpos).le
+
 /-- Upper bound $\widehat{\chi}(d) - d \le \log 3$ for every $d \ge 0$. -/
 theorem discreteEulerChi_sub_le_log_three_of_nonneg {d : ℝ} (hd : 0 ≤ d) :
     discreteEulerChi d - d ≤ Real.log 3 := by

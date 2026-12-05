@@ -408,18 +408,24 @@ theorem doubleCosetRep_def (n : ℕ) (hn : 4 ≤ n) (i : Fin 7) :
           Equiv.swap ⟨n - 3, by omega⟩ ⟨n - 1, by omega⟩ := (rfl)
 
 @[simp] theorem doubleCosetRep_zero (n : ℕ) (hn : 4 ≤ n) : doubleCosetRep n hn 0 = 1 := (rfl)
+
 @[simp] theorem doubleCosetRep_one (n : ℕ) (hn : 4 ≤ n) :
     doubleCosetRep n hn 1 = Equiv.swap ⟨n - 2, by omega⟩ ⟨n - 1, by omega⟩ := (rfl)
+
 @[simp] theorem doubleCosetRep_two (n : ℕ) (hn : 4 ≤ n) :
     doubleCosetRep n hn 2 = Equiv.swap ⟨n - 3, by omega⟩ ⟨n - 2, by omega⟩ := (rfl)
+
 @[simp] theorem doubleCosetRep_three (n : ℕ) (hn : 4 ≤ n) :
     doubleCosetRep n hn 3 = Equiv.swap ⟨n - 3, by omega⟩ ⟨n - 1, by omega⟩ := (rfl)
+
 @[simp] theorem doubleCosetRep_four (n : ℕ) (hn : 4 ≤ n) :
     doubleCosetRep n hn 4 = Equiv.swap ⟨n - 3, by omega⟩ ⟨n - 2, by omega⟩ *
       Equiv.swap ⟨n - 2, by omega⟩ ⟨n - 1, by omega⟩ := (rfl)
+
 @[simp] theorem doubleCosetRep_five (n : ℕ) (hn : 4 ≤ n) :
     doubleCosetRep n hn 5 = Equiv.swap ⟨n - 3, by omega⟩ ⟨n - 1, by omega⟩ *
       Equiv.swap ⟨n - 1, by omega⟩ ⟨n - 2, by omega⟩ := (rfl)
+
 @[simp] theorem doubleCosetRep_six (n : ℕ) (hn : 4 ≤ n) :
     doubleCosetRep n hn 6 = Equiv.swap ⟨n - 4, by omega⟩ ⟨n - 2, by omega⟩ *
       Equiv.swap ⟨n - 3, by omega⟩ ⟨n - 1, by omega⟩ := (rfl)

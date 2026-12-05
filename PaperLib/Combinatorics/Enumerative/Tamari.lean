@@ -91,9 +91,11 @@ inductive RotationStep : BinaryTree Unit → BinaryTree Unit → Prop
 `BinaryTree.RotationStep`. -/
 @[expose] def TamariLE : BinaryTree Unit → BinaryTree Unit → Prop :=
   Relation.ReflTransGen RotationStep
+
 /-- Definitional expansion of `BinaryTree.TamariLE`. -/
 theorem tamariLE_def (t t' : BinaryTree Unit) :
     TamariLE t t' = Relation.ReflTransGen RotationStep t t' := rfl
+
 /-- One-step tree rotations preserve the number of internal nodes. -/
 theorem RotationStep.numNodes_eq {t t' : BinaryTree Unit} (h : RotationStep t t') :
     t.numNodes = t'.numNodes := by
@@ -101,34 +103,40 @@ theorem RotationStep.numNodes_eq {t t' : BinaryTree Unit} (h : RotationStep t t'
   | root A B C => simp [BinaryTree.numNodes, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]
   | left R _ ih => simp [BinaryTree.numNodes, ih]
   | right L _ ih => simp [BinaryTree.numNodes, ih]
+
 /-- The Tamari rotation relation preserves the number of internal nodes. -/
 theorem TamariLE.numNodes_eq {t t' : BinaryTree Unit} (h : TamariLE t t') :
     t.numNodes = t'.numNodes := by
   induction h with
   | refl => rfl
   | tail _ hstep ih => exact ih.trans hstep.numNodes_eq
+
 /-- Congruence of `BinaryTree.TamariLE` in the left subtree. -/
 theorem TamariLE.left {L L' : BinaryTree Unit} (R : BinaryTree Unit) (h : TamariLE L L') :
     TamariLE (L △ R) (L' △ R) := by
   induction h with
   | refl => exact .refl
   | tail _ hstep ih => exact ih.tail (.left R hstep)
+
 /-- Congruence of `BinaryTree.TamariLE` in the right subtree. -/
 theorem TamariLE.right (L : BinaryTree Unit) {R R' : BinaryTree Unit} (h : TamariLE R R') :
     TamariLE (L △ R) (L △ R') := by
   induction h with
   | refl => exact .refl
   | tail _ hstep ih => exact ih.tail (.right L hstep)
+
 /-- Simultaneous left- and right-subtree congruence of `BinaryTree.TamariLE`. -/
 theorem TamariLE.node {L L' R R' : BinaryTree Unit} (hL : TamariLE L L') (hR : TamariLE R R') :
     TamariLE (L △ R) (L' △ R') :=
   (hL.left R).trans (hR.right L')
+
 /-- Evaluation of `toPalloVec (l △ r)` on left-subtree indices `idx < l.numNodes`. -/
 theorem toPalloVec_node_apply_lt (l r : BinaryTree Unit) {idx : Fin (l △ r).numNodes}
     (hlt : idx.1 < l.numNodes) :
     (toPalloVec (l △ r)).1 idx = (toPalloVec l).1 ⟨idx.1, hlt⟩ := by
   rw [toPalloVec_node, PalloVec.val_cast_apply]
   exact PalloVec.val_igraft_of_lt (toPalloVec l) (toPalloVec r) hlt
+
 /-- Evaluation of `toPalloVec (l △ r)` at the root inorder index `idx = l.numNodes`. -/
 theorem toPalloVec_node_apply_eq (l r : BinaryTree Unit) {idx : Fin (l △ r).numNodes}
     (heq : idx.1 = l.numNodes) :
@@ -138,6 +146,7 @@ theorem toPalloVec_node_apply_eq (l r : BinaryTree Unit) {idx : Fin (l △ r).nu
   rw [toPalloVec_node, PalloVec.val_cast_apply]
   have hidx : idx.cast hh.symm = ⟨l.numNodes, by omega⟩ := Fin.ext heq
   rw [hidx, PalloVec.val_igraft_root]
+
 /-- Evaluation of `toPalloVec (l △ r)` on right-subtree indices `l.numNodes + 1 ≤ idx`. -/
 theorem toPalloVec_node_apply_gt (l r : BinaryTree Unit) {idx : Fin (l △ r).numNodes}
     (hgt : l.numNodes + 1 ≤ idx.1) :
@@ -145,6 +154,7 @@ theorem toPalloVec_node_apply_gt (l r : BinaryTree Unit) {idx : Fin (l △ r).nu
       have := idx.2; simp [BinaryTree.numNodes] at this; omega⟩ := by
   rw [toPalloVec_node, PalloVec.val_cast_apply]
   exact PalloVec.val_igraft_of_gt (toPalloVec l) (toPalloVec r) hgt
+
 private lemma toPalloVec_root_rotation_agree (A B C : BinaryTree Unit)
     {idx : Fin ((A △ B) △ C).numNodes} (hne : idx.1 ≠ A.numNodes + 1 + B.numNodes) :
     (PalloVec.cast (RotationStep.root A B C).numNodes_eq (toPalloVec (A △ (B △ C)))).1 idx =
@@ -223,6 +233,7 @@ theorem TamariLE.toPalloVec_le {t t' : BinaryTree Unit} (h : TamariLE t t') :
     have hcast := (PalloVec.cast hstep.numNodes_eq).monotone ih
     rw [PalloVec.cast_trans] at hcast
     exact hcast.trans hstep.toPalloVec_lt.le
+
 private lemma exists_rotationStep_of_target :
     ∀ (R A : BinaryTree Unit) (f : Fin (A △ R).numNodes → ℕ) (k' : ℕ)
       (hk' : k' < (A △ R).numNodes),
@@ -303,6 +314,7 @@ private lemma exists_rotationStep_of_target :
           dsimp only [fR] at hs
           refine hs.trans (le_of_eq (congrArg f (Fin.ext ?_)))
           change A.numNodes + 1 + (idx.1 - (A.numNodes + 1)) = idx.1; omega
+
 private lemma splitRoot_toPalloVec_node (A R : BinaryTree Unit) :
     PalloVec.splitRoot (PalloVec.cast (rfl : (A △ R).numNodes = (A.numNodes + R.numNodes) + 1)
       (toPalloVec (A △ R))) = ⟨A.numNodes, by omega⟩ := by
@@ -468,6 +480,7 @@ scoped instance instBoundedOrderTreesOfNumNodesEq (n : ℕ) :
 def treesOrderIsoPalloVec (n : ℕ) : BinaryTree.treesOfNumNodesEq n ≃o PalloVec n where
   toEquiv := treesEquivPalloVec n
   map_rel_iff' {t t'} := (tamariLE_iff_treesEquivPalloVec_le t t').symm
+
 /-- Underlying map of `BinaryTree.treesOrderIsoPalloVec`. -/
 @[simp] theorem treesOrderIsoPalloVec_apply {n : ℕ} (t : BinaryTree.treesOfNumNodesEq n) :
     treesOrderIsoPalloVec n t = treesEquivPalloVec n t := by rfl
@@ -483,12 +496,14 @@ theorem toDyckAreaVec_node_zero (l r : BinaryTree Unit)
   rw [toDyckAreaVec_node, DyckAreaVec.val_cast_apply]
   have hidx : idx.cast hh.symm = ⟨0, by omega⟩ := Fin.ext h0
   rw [hidx, DyckAreaVec.val_graft_zero_fin]
+
 /-- Evaluation of `toDyckAreaVec (l △ r)` on left-subtree indices `1 ≤ idx ≤ l.numNodes`. -/
 theorem toDyckAreaVec_node_of_le (l r : BinaryTree Unit) {idx : Fin (l △ r).numNodes}
     (h1 : 1 ≤ idx.1) (hle : idx.1 ≤ l.numNodes) :
     (toDyckAreaVec (l △ r)).1 idx = (toDyckAreaVec l).1 ⟨idx.1 - 1, by omega⟩ + 1 := by
   rw [toDyckAreaVec_node, DyckAreaVec.val_cast_apply]
   exact DyckAreaVec.val_graft_of_le (toDyckAreaVec l) (toDyckAreaVec r) h1 hle
+
 /-- Evaluation of `toDyckAreaVec (l △ r)` on right-subtree indices `l.numNodes + 1 ≤ idx`. -/
 theorem toDyckAreaVec_node_of_gt (l r : BinaryTree Unit) {idx : Fin (l △ r).numNodes}
     (hgt : l.numNodes + 1 ≤ idx.1) :
@@ -580,6 +595,7 @@ theorem RotationStep.toDyckAreaVec_lt {t t' : BinaryTree Unit} (h : RotationStep
     rw [h1, toDyckAreaVec_node]
     exact (DyckAreaVec.cast _).lt_iff_lt.mpr
       (DyckAreaVec.graft_lt_graft_right (toDyckAreaVec L) ih)
+
 /-- Every Tamari relation $t \le_{\mathrm{Tam}} t'$ preserves componentwise inequality of preorder
 area vectors `BinaryTree.toDyckAreaVec`. -/
 theorem TamariLE.toDyckAreaVec_le {t t' : BinaryTree Unit} (h : TamariLE t t') :
@@ -590,6 +606,7 @@ theorem TamariLE.toDyckAreaVec_le {t t' : BinaryTree Unit} (h : TamariLE t t') :
     have hcast := (DyckAreaVec.cast hstep.numNodes_eq).monotone ih
     rw [DyckAreaVec.cast_trans] at hcast
     exact hcast.trans hstep.toDyckAreaVec_lt.le
+
 /-- Every strict Tamari relation ($t \le_{\mathrm{Tam}} t'$ with $t \ne t'$) strictly increases
 the preorder area vector `BinaryTree.toDyckAreaVec`. -/
 theorem TamariLE.toDyckAreaVec_lt_of_ne {t t' : BinaryTree Unit} (h : TamariLE t t')
@@ -657,6 +674,7 @@ instance instBoundedOrderTamariDyckWord (n : ℕ) : BoundedOrder (TamariDyckWord
 def tamariDyckWordOrderIsoPalloVec (n : ℕ) : TamariDyckWord n ≃o PalloVec n where
   toEquiv := tamariDyckWordEquivPalloVec n
   map_rel_iff' := Iff.rfl
+
 /-- Underlying map of `DyckWord.tamariDyckWordOrderIsoPalloVec`. -/
 @[simp, grind =] theorem tamariDyckWordOrderIsoPalloVec_apply {n : ℕ} (x : TamariDyckWord n) :
     tamariDyckWordOrderIsoPalloVec n x = equivPalloVec n x.val := by rfl
@@ -669,6 +687,7 @@ namespace PalloVec
 \mathrm{Pallo}_n \xrightarrow{\sim} \mathrm{Area}_n$. -/
 def toDyckAreaVecEquiv (n : ℕ) : PalloVec n ≃ DyckAreaVec n :=
   (BinaryTree.treesEquivPalloVec n).symm.trans (BinaryTree.treesEquivDyckAreaVec n)
+
 /-- `toDyckAreaVecEquiv n` intertwines `treesEquivPalloVec n` with `treesEquivDyckAreaVec n`. -/
 theorem toDyckAreaVecEquiv_treesEquivPalloVec {n : ℕ}
     (t : BinaryTree.treesOfNumNodesEq n) :
@@ -682,6 +701,7 @@ theorem toDyckAreaVecEquiv_treesEquivPalloVec {n : ℕ}
 \mathrm{Kup}_n$ from Pallo bracket vectors to Kupisch sequences. -/
 def toKupischSeqEquiv (n : ℕ) : PalloVec n ≃ KupischSeq n :=
   (toDyckAreaVecEquiv n).trans (DyckAreaVec.orderIsoKupischSeq n).toEquiv
+
 /-- Evaluation of `PalloVec.toKupischSeqEquiv` via `DyckAreaVec.orderIsoKupischSeq`. -/
 @[simp, grind =] theorem toKupischSeqEquiv_apply {n : ℕ} (w : PalloVec n) :
     toKupischSeqEquiv n w = DyckAreaVec.orderIsoKupischSeq n (toDyckAreaVecEquiv n w) := by rfl
@@ -756,27 +776,36 @@ def toDyckAreaVecOrderIsoOfLeTwo {n : ℕ} (hn : n ≤ 2) : PalloVec n ≃o Dyck
           exact not_le_of_gt (strictMono_toDyckAreaVecEquiv 2 (bot_lt_top : (⊥ : PalloVec 2) < ⊤)) h
         · exact le_rfl
     | _ + 3 => omega
+
 /-- Underlying map of `PalloVec.toDyckAreaVecOrderIsoOfLeTwo`. -/
 @[simp, grind =] theorem toDyckAreaVecOrderIsoOfLeTwo_apply {n : ℕ} (hn : n ≤ 2) (w : PalloVec n) :
     toDyckAreaVecOrderIsoOfLeTwo hn w = toDyckAreaVecEquiv n w := by rfl
 
 /-- Pentagon element $p_1 = (0, 0, 0) \in \mathrm{Pallo}_3$. -/
 @[expose] def pentagonP1 : PalloVec 3 := mk ![0, 0, 0] (by decide)
+
 /-- Pentagon element $p_2 = (0, 0, 1) \in \mathrm{Pallo}_3$. -/
 @[expose] def pentagonP2 : PalloVec 3 := mk ![0, 0, 1] (by decide)
+
 /-- Pentagon element $p_3 = (0, 1, 0) \in \mathrm{Pallo}_3$. -/
 @[expose] def pentagonP3 : PalloVec 3 := mk ![0, 1, 0] (by decide)
+
 /-- Pentagon element $p_4 = (0, 0, 2) \in \mathrm{Pallo}_3$. -/
 @[expose] def pentagonP4 : PalloVec 3 := mk ![0, 0, 2] (by decide)
+
 /-- Pentagon element $p_5 = (0, 1, 2) \in \mathrm{Pallo}_3$. -/
 @[expose] def pentagonP5 : PalloVec 3 := mk ![0, 1, 2] (by decide)
+
 /-- Strict chain comparison $p_2 < p_4$ in the pentagon lattice `PalloVec 3`. -/
 theorem pentagonP2_lt_pentagonP4 : pentagonP2 < pentagonP4 := by
   rw [lt_iff]; exact ⟨by decide, ⟨2, by decide⟩, by decide⟩
+
 /-- Meet identity $p_2 \wedge p_3 = p_1$ in `PalloVec 3`. -/
 theorem pentagonP2_inf_pentagonP3 : pentagonP2 ⊓ pentagonP3 = pentagonP1 := by decide
+
 /-- Meet identity $p_4 \wedge p_3 = p_1$ in `PalloVec 3`. -/
 theorem pentagonP4_inf_pentagonP3 : pentagonP4 ⊓ pentagonP3 = pentagonP1 := by decide
+
 private lemma pentagon_eq_p5_of_ge {z : PalloVec 3} (h2 : pentagonP2 ≤ z) (h3 : pentagonP3 ≤ z) :
     z = pentagonP5 := by
   have hz0 : z.1 0 = 0 := val_zero z
@@ -791,10 +820,12 @@ private lemma pentagon_eq_p5_of_ge {z : PalloVec 3} (h2 : pentagonP2 ≤ z) (h3 
   · exact hz0
   · exact hz1
   · exact hz2
+
 /-- Join identity $p_2 \vee p_3 = p_5$ in `PalloVec 3`. -/
 theorem pentagonP2_sup_pentagonP3 : pentagonP2 ⊔ pentagonP3 = pentagonP5 :=
   le_antisymm (sup_le (by decide) (by decide))
     (pentagon_eq_p5_of_ge le_sup_left le_sup_right).symm.le
+
 /-- Join identity $p_4 \vee p_3 = p_5$ in `PalloVec 3`. -/
 theorem pentagonP4_sup_pentagonP3 : pentagonP4 ⊔ pentagonP3 = pentagonP5 :=
   le_antisymm (sup_le (by decide) (by decide))

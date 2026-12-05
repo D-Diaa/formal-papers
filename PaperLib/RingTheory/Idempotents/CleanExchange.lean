@@ -54,35 +54,44 @@ variable {R : Type*} [Semiring R]
 /-- An element `x` of a semiring `R` is *clean* if `x = e + u` for some idempotent `e : R` and unit
 `u : R` (`IsUnit u`). -/
 def IsCleanElem (x : R) : Prop := ∃ e u : R, IsIdempotentElem e ∧ IsUnit u ∧ x = e + u
+
 /-- Definitional equality for `Ring.IsCleanElem`. -/
 theorem isCleanElem_def (x : R) :
     IsCleanElem x = (∃ e u : R, IsIdempotentElem e ∧ IsUnit u ∧ x = e + u) := rfl
+
 /-- Unfolding equivalence for `Ring.IsCleanElem`. -/
 @[simp, grind =] theorem isCleanElem_iff {x : R} :
     IsCleanElem x ↔ ∃ e u : R, IsIdempotentElem e ∧ IsUnit u ∧ x = e + u := Iff.rfl
+
 /-- An element `x` of a semiring `R` is *strongly clean* if `x = e + u` for some commuting
 idempotent `e : R` and unit `u : R`. -/
 def IsStronglyCleanElem (x : R) : Prop :=
   ∃ e u : R, IsIdempotentElem e ∧ IsUnit u ∧ Commute e u ∧ x = e + u
+
 /-- Definitional equality for `Ring.IsStronglyCleanElem`. -/
 theorem isStronglyCleanElem_def (x : R) : IsStronglyCleanElem x =
       (∃ e u : R, IsIdempotentElem e ∧ IsUnit u ∧ Commute e u ∧ x = e + u) := rfl
+
 /-- Unfolding equivalence for `Ring.IsStronglyCleanElem`. -/
 @[simp, grind =] theorem isStronglyCleanElem_iff {x : R} : IsStronglyCleanElem x ↔
       ∃ e u : R, IsIdempotentElem e ∧ IsUnit u ∧ Commute e u ∧ x = e + u := Iff.rfl
+
 variable (R) in
 /-- A semiring `R` is *clean* (Nicholson) if every element of `R` is clean. -/
 class IsCleanRing : Prop where
   /-- Every element of `R` decomposes as the sum of an idempotent and a unit. -/
   isCleanElem : ∀ x : R, IsCleanElem x
+
 /-- Characterization of `Ring.IsCleanRing`. -/
 @[grind =] theorem isCleanRing_iff : IsCleanRing R ↔ ∀ x : R, IsCleanElem x :=
   ⟨fun h ↦ h.1, fun h ↦ ⟨h⟩⟩
+
 variable (R) in
 /-- A semiring `R` is *strongly clean* (Nicholson) if every element of `R` is strongly clean. -/
 class IsStronglyCleanRing : Prop where
   /-- Every element of `R` decomposes as the sum of a commuting idempotent and unit. -/
   isStronglyCleanElem : ∀ x : R, IsStronglyCleanElem x
+
 /-- Characterization of `Ring.IsStronglyCleanRing`. -/
 @[grind =]
 theorem isStronglyCleanRing_iff : IsStronglyCleanRing R ↔ ∀ x : R, IsStronglyCleanElem x :=
@@ -94,14 +103,17 @@ variable {R : Type*} [Ring R]
 `e : R` with `e ∈ Ideal.span {x}` and `1 - e ∈ Ideal.span {1 - x}` as left ideals of `R`. -/
 def IsExchangeElem (x : R) : Prop := ∃ e : R, IsIdempotentElem e ∧ e ∈ (Ideal.span {x} : Ideal R) ∧
     1 - e ∈ (Ideal.span {1 - x} : Ideal R)
+
 /-- Definitional equality for `Ring.IsExchangeElem`. -/
 theorem isExchangeElem_def (x : R) :
     IsExchangeElem x = (∃ e : R, IsIdempotentElem e ∧ e ∈ (Ideal.span {x} : Ideal R) ∧
       1 - e ∈ (Ideal.span {1 - x} : Ideal R)) := rfl
+
 /-- Unfolding equivalence for `Ring.IsExchangeElem`. -/
 @[simp, grind =] theorem isExchangeElem_iff {x : R} :
     IsExchangeElem x ↔ ∃ e : R, IsIdempotentElem e ∧ e ∈ (Ideal.span {x} : Ideal R) ∧
       1 - e ∈ (Ideal.span {1 - x} : Ideal R) := Iff.rfl
+
 /-- Elementwise multiplier characterization of `Ring.IsExchangeElem`. -/
 theorem isExchangeElem_iff_exists_mul {x : R} : IsExchangeElem x ↔
       ∃ e a b : R, IsIdempotentElem e ∧ a * x = e ∧ b * (1 - x) = 1 - e := by
@@ -111,12 +123,14 @@ theorem isExchangeElem_iff_exists_mul {x : R} : IsExchangeElem x ↔
     obtain ⟨b, hb⟩ := Ideal.mem_span_singleton'.mp h1x
     exact ⟨e, a, b, he, ha, hb⟩
   · exact ⟨e, he, Ideal.mem_span_singleton'.mpr ⟨a, ha⟩, Ideal.mem_span_singleton'.mpr ⟨b, hb⟩⟩
+
 variable (R) in
 /-- A ring `R` is an *exchange ring* (Warfield–Nicholson) if every element of `R` is an exchange
 element. -/
 class IsExchangeRing : Prop where
   /-- Every element `x : R` admits an idempotent `e ∈ R x` with `1 - e ∈ R(1 - x)`. -/
   isExchangeElem : ∀ x : R, IsExchangeElem x
+
 /-- Characterization of `Ring.IsExchangeRing`. -/
 @[grind =] theorem isExchangeRing_iff : IsExchangeRing R ↔ ∀ x : R, IsExchangeElem x :=
   ⟨fun h ↦ h.1, fun h ↦ ⟨h⟩⟩
@@ -135,20 +149,25 @@ theorem isStronglyCleanElem_iff_commute_self {x : R} : IsStronglyCleanElem x ↔
     rw [hsum]
     exact (Commute.refl e).add_right hcomm
   · refine ⟨e, x - e, he, hu, hcomm.sub_right (Commute.refl e), (add_sub_cancel e x).symm⟩
+
 /-- Every strongly clean element is clean. -/
 theorem IsStronglyCleanElem.isCleanElem {x : R} (hx : IsStronglyCleanElem x) : IsCleanElem x := by
   rcases hx with ⟨e, u, he, hu, _, hsum⟩
   exact ⟨e, u, he, hu, hsum⟩
+
 /-- Every unit of a ring is strongly clean (`u = 0 + u`). -/
 theorem isStronglyCleanElem_of_isUnit {u : R} (hu : IsUnit u) : IsStronglyCleanElem u :=
   ⟨0, u, IsIdempotentElem.zero, hu, Commute.zero_left u, (zero_add u).symm⟩
+
 /-- Zero is strongly clean in every ring. -/
 theorem isStronglyCleanElem_zero : IsStronglyCleanElem (0 : R) :=
   ⟨1, -1, IsIdempotentElem.one, isUnit_one.neg, (Commute.one_left 1).neg_right,
     (add_neg_cancel 1).symm⟩
+
 /-- One is strongly clean in every ring. -/
 theorem isStronglyCleanElem_one : IsStronglyCleanElem (1 : R) :=
   isStronglyCleanElem_of_isUnit isUnit_one
+
 /-- Every idempotent `e` of a ring `R` is strongly clean via `e = (1 - e) + (2 * e - 1)`. -/
 theorem _root_.IsIdempotentElem.isStronglyCleanElem {e : R} (he : IsIdempotentElem e) :
     IsStronglyCleanElem e := by
@@ -162,6 +181,7 @@ theorem _root_.IsIdempotentElem.isStronglyCleanElem {e : R} (he : IsIdempotentEl
         2 * ((1 - e) * e - e * (1 - e)) := by noncomm_ring
     exact sub_eq_zero.mp (by rw [key, he.one_sub_mul_self, he.mul_one_sub_self, sub_self, mul_zero])
   exact ⟨1 - e, 2 * e - 1, he.one_sub, hu, hcomm, by noncomm_ring⟩
+
 /-- Every nilpotent element `x` of a ring `R` is strongly clean via `x = 1 + (x - 1)`. -/
 theorem _root_.IsNilpotent.isStronglyCleanElem {x : R} (hx : IsNilpotent x) :
     IsStronglyCleanElem x := by
@@ -170,6 +190,7 @@ theorem _root_.IsNilpotent.isStronglyCleanElem {x : R} (hx : IsNilpotent x) :
     have hneg : -(1 - x) = x - 1 := neg_sub 1 x
     exact hneg ▸ h1.neg
   exact ⟨1, x - 1, IsIdempotentElem.one, hu, Commute.one_left (x - 1), (add_sub_cancel 1 x).symm⟩
+
 /-- Every element of the Jacobson radical `Ring.jacobson R` is strongly clean via `x = 1 + (x - 1)`.
 -/
 theorem isStronglyCleanElem_of_mem_jacobson {x : R} (hx : x ∈ Ring.jacobson R) :
@@ -178,31 +199,38 @@ theorem isStronglyCleanElem_of_mem_jacobson {x : R} (hx : x ∈ Ring.jacobson R)
     simpa [sub_eq_add_neg] using TauCeti.Ring.mem_jacobson_iff_isUnit_one_add_mul_left.mp hx (-1)
   have hu : IsUnit (x - 1) := (neg_sub 1 x) ▸ h1.neg
   exact ⟨1, x - 1, IsIdempotentElem.one, hu, Commute.one_left (x - 1), (add_sub_cancel 1 x).symm⟩
+
 /-- `Ring.IsStronglyCleanElem` is preserved under `x ↦ 1 - x`. -/
 theorem IsStronglyCleanElem.one_sub {x : R} (hx : IsStronglyCleanElem x) :
     IsStronglyCleanElem (1 - x) := by
   rcases hx with ⟨e, u, he, hu, hcomm, rfl⟩
   refine ⟨1 - e, -u, he.one_sub, hu.neg, ?_, by abel⟩
   exact ((Commute.one_left u).sub_left hcomm).neg_right
+
 /-- Equivalence of `Ring.IsStronglyCleanElem` at `1 - x` and `x`. -/
 theorem isStronglyCleanElem_one_sub_iff {x : R} :
     IsStronglyCleanElem (1 - x) ↔ IsStronglyCleanElem x :=
   ⟨fun h ↦ sub_sub_cancel 1 x ▸ h.one_sub, IsStronglyCleanElem.one_sub⟩
+
 /-- `Ring.IsCleanElem` is preserved under `x ↦ 1 - x`. -/
 theorem IsCleanElem.one_sub {x : R} (hx : IsCleanElem x) : IsCleanElem (1 - x) := by
   rcases hx with ⟨e, u, he, hu, rfl⟩
   exact ⟨1 - e, -u, he.one_sub, hu.neg, by abel⟩
+
 /-- Equivalence of `Ring.IsCleanElem` at `1 - x` and `x`. -/
 theorem isCleanElem_one_sub_iff {x : R} : IsCleanElem (1 - x) ↔ IsCleanElem x :=
   ⟨fun h ↦ sub_sub_cancel 1 x ▸ h.one_sub, IsCleanElem.one_sub⟩
+
 /-- `Ring.IsExchangeElem` is preserved under `x ↦ 1 - x`. -/
 theorem IsExchangeElem.one_sub {x : R} (hx : IsExchangeElem x) : IsExchangeElem (1 - x) := by
   rcases hx with ⟨e, he, hx1, hx2⟩
   refine ⟨1 - e, he.one_sub, hx2, ?_⟩
   simpa only [sub_sub_cancel] using hx1
+
 /-- Equivalence of `Ring.IsExchangeElem` at `1 - x` and `x`. -/
 theorem isExchangeElem_one_sub_iff {x : R} : IsExchangeElem (1 - x) ↔ IsExchangeElem x :=
   ⟨fun h ↦ sub_sub_cancel 1 x ▸ h.one_sub, IsExchangeElem.one_sub⟩
+
 /-- **Nicholson's clean-to-exchange implication**: every clean element `x = f + u` is an exchange
 element, witnessed by the conjugate idempotent `u⁻¹ (1 - f) u`. -/
 theorem IsCleanElem.isExchangeElem {x : R} (hx : IsCleanElem x) : IsExchangeElem x := by
@@ -230,21 +258,26 @@ theorem IsCleanElem.isExchangeElem {x : R} (hx : IsCleanElem x) : IsExchangeElem
       _ = -(↑u⁻¹ * (f * (1 - f))) + ↑u⁻¹ * f * u := by
           rw [mul_sub, neg_mul, neg_mul, sub_neg_eq_add, mul_assoc]
       _ = 1 - e := by rw [hf.mul_one_sub_self, mul_zero, neg_zero, zero_add, h1e]
+
 /-- Every strongly clean ring is a clean ring. -/
 instance (priority := 100) IsStronglyCleanRing.toIsCleanRing [IsStronglyCleanRing R] :
     IsCleanRing R := ⟨fun x ↦ (IsStronglyCleanRing.isStronglyCleanElem x).isCleanElem⟩
+
 /-- Every clean ring is an exchange ring. -/
 instance (priority := 100) IsCleanRing.toIsExchangeRing [IsCleanRing R] : IsExchangeRing R :=
   ⟨fun x ↦ (IsCleanRing.isCleanElem x).isExchangeElem⟩
+
 /-- Ring homomorphisms preserve strongly clean elements. -/
 theorem IsStronglyCleanElem.map (φ : R →+* S) {x : R} (hx : IsStronglyCleanElem x) :
     IsStronglyCleanElem (φ x) := by
   rcases hx with ⟨e, u, he, hu, hcomm, rfl⟩
   exact ⟨φ e, φ u, he.map φ, hu.map φ, hcomm.map φ, map_add φ e u⟩
+
 /-- Ring homomorphisms preserve clean elements. -/
 theorem IsCleanElem.map (φ : R →+* S) {x : R} (hx : IsCleanElem x) : IsCleanElem (φ x) := by
   rcases hx with ⟨e, u, he, hu, rfl⟩
   exact ⟨φ e, φ u, he.map φ, hu.map φ, map_add φ e u⟩
+
 /-- Ring homomorphisms preserve exchange elements. -/
 theorem IsExchangeElem.map (φ : R →+* S) {x : R} (hx : IsExchangeElem x) :
     IsExchangeElem (φ x) := by
@@ -253,17 +286,21 @@ theorem IsExchangeElem.map (φ : R →+* S) {x : R} (hx : IsExchangeElem x) :
   refine ⟨φ e, φ a, φ b, he.map φ, ?_, ?_⟩
   · rw [← map_mul, ha]
   · rw [← map_one φ, ← map_sub, ← map_mul, hb, map_sub, map_one]
+
 /-- Surjective ring homomorphisms preserve `Ring.IsStronglyCleanRing`. -/
 theorem IsStronglyCleanRing.of_surjective [IsStronglyCleanRing R] (φ : R →+* S)
     (hφ : Function.Surjective φ) : IsStronglyCleanRing S :=
   ⟨fun y ↦ let ⟨x, hx⟩ := hφ y; hx ▸ (IsStronglyCleanRing.isStronglyCleanElem x).map φ⟩
+
 /-- Surjective ring homomorphisms preserve `Ring.IsCleanRing`. -/
 theorem IsCleanRing.of_surjective [IsCleanRing R] (φ : R →+* S) (hφ : Function.Surjective φ) :
     IsCleanRing S := ⟨fun y ↦ let ⟨x, hx⟩ := hφ y; hx ▸ (IsCleanRing.isCleanElem x).map φ⟩
+
 /-- Surjective ring homomorphisms preserve `Ring.IsExchangeRing`. -/
 theorem IsExchangeRing.of_surjective [IsExchangeRing R] (φ : R →+* S)
     (hφ : Function.Surjective φ) : IsExchangeRing S :=
   ⟨fun y ↦ let ⟨x, hx⟩ := hφ y; hx ▸ (IsExchangeRing.isExchangeElem x).map φ⟩
+
 /-- In an abelian (`Ring.IsIdempotentCentral`) ring, every exchange element is strongly clean. -/
 theorem IsExchangeElem.isStronglyCleanElem [IsIdempotentCentral R] {x : R}
     (hx : IsExchangeElem x) : IsStronglyCleanElem x := by
@@ -292,6 +329,7 @@ theorem IsExchangeElem.isStronglyCleanElem [IsIdempotentCentral R] {x : R}
   refine ⟨f, u, he.one_sub, isUnit_iff_exists.mpr ⟨v, mul_eq_one_symm hvu, hvu⟩, ?_,
     (add_sub_cancel f x).symm⟩
   exact (h1ec u).symm
+
 /-- In an abelian (`Ring.IsIdempotentCentral`) ring, strongly clean, clean, and exchange coincide
 for every element. -/
 theorem isExchangeElem_tfae [IsIdempotentCentral R] (x : R) :
@@ -300,6 +338,7 @@ theorem isExchangeElem_tfae [IsIdempotentCentral R] (x : R) :
   tfae_have 2 → 3 := IsCleanElem.isExchangeElem
   tfae_have 3 → 1 := IsExchangeElem.isStronglyCleanElem
   tfae_finish
+
 /-- In an abelian (`Ring.IsIdempotentCentral`) ring, `IsStronglyCleanRing R`, `IsCleanRing R`, and
 `IsExchangeRing R` are equivalent. -/
 theorem isExchangeRing_tfae [IsIdempotentCentral R] :
@@ -317,21 +356,27 @@ namespace Matrix
 `Matrix (Fin 2) (Fin 2) ℤ` without being strongly clean. -/
 def intCleanNotStronglyCleanWitness : Matrix (Fin 2) (Fin 2) ℤ :=
   Matrix.of fun | 0, 0 => 4 | 0, 1 => 2 | 1, 0 => 1 | 1, 1 => 1
+
 /-- Definitional equality for `Matrix.intCleanNotStronglyCleanWitness`. -/
 theorem intCleanNotStronglyCleanWitness_def : intCleanNotStronglyCleanWitness =
       Matrix.of (fun | (0 : Fin 2), (0 : Fin 2) => 4 | 0, 1 => 2 | 1, 0 => 1 | 1, 1 => 1) := rfl
+
 /-- The `(0, 0)`-entry of `Matrix.intCleanNotStronglyCleanWitness` equals `4`. -/
 @[simp, grind =] theorem intCleanNotStronglyCleanWitness_apply_zero_zero :
     intCleanNotStronglyCleanWitness 0 0 = 4 := rfl
+
 /-- The `(0, 1)`-entry of `Matrix.intCleanNotStronglyCleanWitness` equals `2`. -/
 @[simp, grind =] theorem intCleanNotStronglyCleanWitness_apply_zero_one :
     intCleanNotStronglyCleanWitness 0 1 = 2 := rfl
+
 /-- The `(1, 0)`-entry of `Matrix.intCleanNotStronglyCleanWitness` equals `1`. -/
 @[simp, grind =] theorem intCleanNotStronglyCleanWitness_apply_one_zero :
     intCleanNotStronglyCleanWitness 1 0 = 1 := rfl
+
 /-- The `(1, 1)`-entry of `Matrix.intCleanNotStronglyCleanWitness` equals `1`. -/
 @[simp, grind =] theorem intCleanNotStronglyCleanWitness_apply_one_one :
     intCleanNotStronglyCleanWitness 1 1 = 1 := rfl
+
 /-- `Matrix.intCleanNotStronglyCleanWitness` is clean in `Matrix (Fin 2) (Fin 2) ℤ`, decomposing as
 `Matrix.single 0 0 1 + [[3, 2], [1, 1]]`. -/
 theorem isCleanElem_intCleanNotStronglyCleanWitness :
@@ -349,11 +394,13 @@ theorem isCleanElem_intCleanNotStronglyCleanWitness :
   refine ⟨E, U, hE, isUnit_iff_exists.mpr ⟨V, hUV, hVU⟩, ?_⟩
   ext i j
   fin_cases i <;> fin_cases j <;> simp [intCleanNotStronglyCleanWitness, E, U]
+
 /-- `Matrix.intCleanNotStronglyCleanWitness` is an exchange element in `Matrix (Fin 2) (Fin 2) ℤ`.
 -/
 theorem isExchangeElem_intCleanNotStronglyCleanWitness :
     Ring.IsExchangeElem intCleanNotStronglyCleanWitness :=
   isCleanElem_intCleanNotStronglyCleanWitness.isExchangeElem
+
 /-- `Matrix.intCleanNotStronglyCleanWitness` is *not* strongly clean in `Matrix (Fin 2) (Fin 2) ℤ`.
 -/
 theorem not_isStronglyCleanElem_intCleanNotStronglyCleanWitness :
@@ -420,6 +467,7 @@ theorem not_isStronglyCleanElem_intCleanNotStronglyCleanWitness :
       have hne : 0 < E 1 0 * E 1 0 := mul_self_pos.mpr hc
       omega
     linarith
+
 /-- Non-vacuous separation of `Ring.IsCleanElem` and `Ring.IsStronglyCleanElem` on the nontrivial
 ring `Matrix (Fin 2) (Fin 2) ℤ`. -/
 theorem exists_isCleanElem_and_not_isStronglyCleanElem_fin_two_int : ∃ M : Matrix (Fin 2) (Fin 2) ℤ,
@@ -431,6 +479,7 @@ namespace Int
 /-- In `ℤ`, `2 = 1 + 1` is strongly clean. -/
 theorem isStronglyCleanElem_two : Ring.IsStronglyCleanElem (2 : ℤ) :=
   ⟨1, 1, IsIdempotentElem.one, isUnit_one, Commute.one_left 1, by norm_num⟩
+
 /-- In `ℤ`, `-2` is not an exchange element (so negation does not preserve cleanness). -/
 theorem not_isExchangeElem_neg_two : ¬ Ring.IsExchangeElem (-2 : ℤ) := by
   rw [Ring.isExchangeElem_iff_exists_mul]
@@ -438,6 +487,7 @@ theorem not_isExchangeElem_neg_two : ¬ Ring.IsExchangeElem (-2 : ℤ) := by
   rcases IsIdempotentElem.iff_eq_zero_or_one.mp he with rfl | rfl
   · omega
   · omega
+
 /-- In `ℤ`, `3` is not an exchange element. -/
 theorem not_isExchangeElem_three : ¬ Ring.IsExchangeElem (3 : ℤ) := by
   rw [Ring.isExchangeElem_iff_exists_mul]
@@ -445,11 +495,14 @@ theorem not_isExchangeElem_three : ¬ Ring.IsExchangeElem (3 : ℤ) := by
   rcases IsIdempotentElem.iff_eq_zero_or_one.mp he with rfl | rfl
   · omega
   · omega
+
 /-- `ℤ` is not an exchange ring (hence neither clean nor strongly clean). -/
 theorem not_isExchangeRing : ¬ Ring.IsExchangeRing ℤ :=
   fun h ↦ not_isExchangeElem_three (h.isExchangeElem 3)
+
 /-- `ℤ` is not a clean ring. -/
 theorem not_isCleanRing : ¬ Ring.IsCleanRing ℤ := fun h ↦ not_isExchangeRing h.toIsExchangeRing
+
 /-- `ℤ` is not a strongly clean ring. -/
 theorem not_isStronglyCleanRing : ¬ Ring.IsStronglyCleanRing ℤ :=
   fun h ↦ not_isCleanRing h.toIsCleanRing
@@ -468,6 +521,7 @@ theorem IsExchangeElem.exists_isIdempotentElem_sub_mem_span {x : R} (hx : IsExch
   have key : (a - b) * (x - x ^ 2) = (a * x) * (1 - x) - (b * (1 - x)) * x := by noncomm_ring
   rw [key, ha, hb]
   noncomm_ring
+
 /-- **Corner hereditariness of exchange rings**: if `R` is an exchange ring and `e : R` is an
 idempotent, then the corner ring `he.Corner` (`e R e`) is also an exchange ring. -/
 theorem _root_.IsIdempotentElem.isExchangeRing_corner [IsExchangeRing R] {e : R}
@@ -525,6 +579,7 @@ theorem _root_.IsIdempotentElem.isExchangeRing_corner [IsExchangeRing R] {e : R}
         _ = e * ((1 - f) * e) := by rw [h2]
         _ = e * e - e * f * e := by noncomm_ring
         _ = e - e * f * e := by rw [he.eq]
+
 /-- **Nicholson's universal idempotent lifting**: over an exchange ring `R`, every idempotent in the
 target of any surjective ring homomorphism `φ : R →+* S` lifts to an idempotent of `R`. -/
 theorem IsExchangeRing.exists_isIdempotentElem_eq_of_surjective [IsExchangeRing R]
@@ -539,6 +594,7 @@ theorem IsExchangeRing.exists_isIdempotentElem_eq_of_surjective [IsExchangeRing 
   have hdiff : φ (f - x) = 0 := by
     rw [← hc, map_mul, hmap0, mul_zero]
   rwa [map_sub, sub_eq_zero] at hdiff
+
 private theorem lift_orthogonalIdempotents_fin {n : ℕ} :
     ∀ {R S : Type*} [Ring R] [Ring S] [IsExchangeRing R] (φ : R →+* S),
       Function.Surjective φ → ∀ {e : Fin n → S},
@@ -591,6 +647,7 @@ private theorem lift_orthogonalIdempotents_fin {n : ℕ} :
       | succ j =>
         have hj : (ψ (g j)).1 = (eTail j).1 := congr_arg Subtype.val (congr_fun hψg j)
         rw [hf₀'.val_cornerMap] at hj; exact hj
+
 /-- Over an exchange ring `R`, every finite family of orthogonal idempotents lifts along any
 surjective ring homomorphism `φ : R →+* S`. -/
 theorem IsExchangeRing.lift_orthogonalIdempotents_of_surjective [IsExchangeRing R]
@@ -602,6 +659,7 @@ theorem IsExchangeRing.lift_orthogonalIdempotents_of_surjective [IsExchangeRing 
   refine ⟨f' ∘ Fintype.equivFin I, hf'.embedding (Fintype.equivFin I).toEmbedding, ?_⟩
   ext i
   simpa using congr_fun hφf' (Fintype.equivFin I i)
+
 /-- Over an exchange ring `R`, every finite complete orthogonal family of idempotents lifts along
 any surjective ring homomorphism `φ : R →+* S` provided either `Nonempty I` or `Subsingleton R`. -/
 theorem IsExchangeRing.lift_completeOrthogonalIdempotents_of_surjective [IsExchangeRing R]
@@ -653,12 +711,14 @@ theorem IsExchangeRing.lift_completeOrthogonalIdempotents_of_surjective [IsExcha
     obtain ⟨x, hx⟩ := hφ (e i)
     have hx0 : (0 : R) = x := Subsingleton.elim _ _
     simp [hx0, hx]
+
 /-- Over an exchange ring `R`, every idempotent of `R ⧸ I` lifts to an idempotent of `R` for *every*
 two-sided ideal `I : Ideal R`. -/
 theorem IsExchangeRing.exists_isIdempotentElem_mk_eq [IsExchangeRing R]
     (I : Ideal R) [I.IsTwoSided] {e : R ⧸ I} (he : IsIdempotentElem e) :
     ∃ f : R, IsIdempotentElem f ∧ Ideal.Quotient.mk I f = e :=
   exists_isIdempotentElem_eq_of_surjective (Ideal.Quotient.mk I) Ideal.Quotient.mk_surjective he
+
 /-- Over an exchange ring `R`, every finite orthogonal family of idempotents in `R ⧸ I` lifts to an
 orthogonal family of idempotents in `R` for *every* two-sided ideal `I : Ideal R`. -/
 theorem IsExchangeRing.lift_orthogonalIdempotents_quotient [IsExchangeRing R]
@@ -666,6 +726,7 @@ theorem IsExchangeRing.lift_orthogonalIdempotents_quotient [IsExchangeRing R]
     (he : OrthogonalIdempotents e) :
     ∃ f : I₀ → R, OrthogonalIdempotents f ∧ Ideal.Quotient.mk I ∘ f = e :=
   lift_orthogonalIdempotents_of_surjective (Ideal.Quotient.mk I) Ideal.Quotient.mk_surjective he
+
 /-- Over an exchange ring `R`, every finite complete orthogonal family of idempotents in `R ⧸ I`
 lifts to `R` whenever `Nonempty I₀` or `Subsingleton R`. -/
 theorem IsExchangeRing.lift_completeOrthogonalIdempotents_quotient [IsExchangeRing R]
@@ -674,6 +735,7 @@ theorem IsExchangeRing.lift_completeOrthogonalIdempotents_quotient [IsExchangeRi
     ∃ f : I₀ → R, CompleteOrthogonalIdempotents f ∧ Ideal.Quotient.mk I ∘ f = e :=
   lift_completeOrthogonalIdempotents_of_surjective (Ideal.Quotient.mk I)
     Ideal.Quotient.mk_surjective he hI₀
+
 /-- Over an exchange ring `R`, every finite complete orthogonal family of idempotents in `R ⧸ I`
 lifts unconditionally whenever `I ≠ ⊤`. -/
 theorem IsExchangeRing.lift_completeOrthogonalIdempotents_quotient_of_ne_top [IsExchangeRing R]
@@ -710,6 +772,7 @@ theorem isCleanRing_iff_quotient_of_le_jacobson (I : Ideal R) [I.IsTwoSided]
     exact heq ▸ hubar
   exact ⟨e, x - e, he, (Ideal.Quotient.isUnit_mk_iff_of_le_jacobson hI).mp hsub_unit,
     (add_sub_cancel e x).symm⟩
+
 /-- **Nicholson's exchange radical theorem**: for any two-sided ideal `I ≤ Ring.jacobson R`, `R` is
 an exchange ring if and only if `R ⧸ I` is an exchange ring and idempotents lift modulo `I`. -/
 theorem isExchangeRing_iff_quotient_of_le_jacobson (I : Ideal R) [I.IsTwoSided]
@@ -761,6 +824,7 @@ theorem isExchangeRing_iff_quotient_of_le_jacobson (I : Ideal R) [I.IsTwoSided]
   refine ⟨e, ↑v⁻¹ * a₁, ↑v⁻¹ * b₁, he, ?_, ?_⟩
   · rw [mul_assoc, ← he₀u, ← mul_assoc]
   · rw [mul_assoc, ← h1e₀u, h1e, ← mul_assoc]
+
 /-- Every local ring is strongly clean. -/
 instance (priority := 100) _root_.IsLocalRing.isStronglyCleanRing [IsLocalRing R] :
     IsStronglyCleanRing R where
@@ -771,6 +835,7 @@ instance (priority := 100) _root_.IsLocalRing.isStronglyCleanRing [IsLocalRing R
     · have hu : IsUnit (x - 1) := (neg_sub 1 x) ▸ h1x.neg
       exact ⟨1, x - 1, IsIdempotentElem.one, hu, Commute.one_left (x - 1),
         (add_sub_cancel 1 x).symm⟩
+
 /-- **Characterization of local rings via cleanness**: a ring `R` is local if and only if `R` is
 nontrivial, clean, and has no idempotents other than `0` and `1`. -/
 theorem isLocalRing_iff_isCleanRing_and_idempotent_eq_zero_or_one :
@@ -791,9 +856,11 @@ theorem isLocalRing_iff_isCleanRing_and_idempotent_eq_zero_or_one :
         have hub : u + b = 0 := add_left_cancel (this.trans (add_zero 1).symm)
         exact eq_neg_of_add_eq_zero_right hub
       exact Or.inr (hb ▸ hu.neg)
+
 /-- Every Boolean ring is strongly clean (every element is idempotent). -/
 instance (priority := 100) _root_.BooleanRing.isStronglyCleanRing {B : Type*} [BooleanRing B] :
     IsStronglyCleanRing B := ⟨fun x ↦ (BooleanRing.isIdempotentElem x).isStronglyCleanElem⟩
+
 /-- Arbitrary direct products of strongly clean rings are strongly clean. -/
 instance instIsStronglyCleanRingPi {ι : Type*} {A : ι → Type*} [∀ i, Semiring (A i)]
     [∀ i, IsStronglyCleanRing (A i)] : IsStronglyCleanRing (∀ i, A i) where
@@ -806,6 +873,7 @@ instance instIsStronglyCleanRingPi {ι : Type*} {A : ι → Type*} [∀ i, Semir
     refine ⟨e, u, funext fun i ↦ (he i).eq, ⟨uUnit, rfl⟩, ?_, funext hsum⟩
     ext i
     exact (hcomm i).eq
+
 /-- Binary products of strongly clean rings are strongly clean. -/
 instance instIsStronglyCleanRingProd {A B : Type*} [Semiring A] [Semiring B]
     [IsStronglyCleanRing A] [IsStronglyCleanRing B] : IsStronglyCleanRing (A × B) where
@@ -814,6 +882,7 @@ instance instIsStronglyCleanRingProd {A B : Type*} [Semiring A] [Semiring B]
     obtain ⟨e₂, u₂, he₂, hu₂, hc₂, hs₂⟩ := IsStronglyCleanRing.isStronglyCleanElem x.2
     exact ⟨(e₁, e₂), (u₁, u₂), Prod.ext he₁.eq he₂.eq, Prod.isUnit_iff.mpr ⟨hu₁, hu₂⟩,
       Prod.ext hc₁.eq hc₂.eq, Prod.ext hs₁ hs₂⟩
+
 /-- Arbitrary direct products of clean rings are clean. -/
 instance instIsCleanRingPi {ι : Type*} {A : ι → Type*} [∀ i, Semiring (A i)]
     [∀ i, IsCleanRing (A i)] : IsCleanRing (∀ i, A i) where
@@ -824,6 +893,7 @@ instance instIsCleanRingPi {ι : Type*} {A : ι → Type*} [∀ i, Semiring (A i
         funext fun i ↦ by simp only [Pi.mul_apply, Pi.one_apply, ← hu' i, Units.mul_inv],
         funext fun i ↦ by simp only [Pi.mul_apply, Pi.one_apply, ← hu' i, Units.inv_mul]⟩
     exact ⟨e, u, funext fun i ↦ (he i).eq, ⟨uUnit, rfl⟩, funext hsum⟩
+
 /-- Binary products of clean rings are clean. -/
 instance instIsCleanRingProd {A B : Type*} [Semiring A] [Semiring B]
     [IsCleanRing A] [IsCleanRing B] : IsCleanRing (A × B) where
@@ -832,6 +902,7 @@ instance instIsCleanRingProd {A B : Type*} [Semiring A] [Semiring B]
     obtain ⟨e₂, u₂, he₂, hu₂, hs₂⟩ := IsCleanRing.isCleanElem x.2
     exact ⟨(e₁, e₂), (u₁, u₂), Prod.ext he₁.eq he₂.eq, Prod.isUnit_iff.mpr ⟨hu₁, hu₂⟩,
       Prod.ext hs₁ hs₂⟩
+
 /-- Arbitrary direct products of exchange rings are exchange rings. -/
 instance instIsExchangeRingPi {ι : Type*} {A : ι → Type*} [∀ i, Ring (A i)]
     [∀ i, IsExchangeRing (A i)] : IsExchangeRing (∀ i, A i) where
@@ -840,6 +911,7 @@ instance instIsExchangeRingPi {ι : Type*} {A : ι → Type*} [∀ i, Ring (A i)
       isExchangeElem_iff_exists_mul.mp (IsExchangeRing.isExchangeElem (x i))
     exact isExchangeElem_iff_exists_mul.mpr
       ⟨e, a, b, funext fun i ↦ (he i).eq, funext ha, funext hb⟩
+
 /-- Binary products of exchange rings are exchange rings. -/
 instance instIsExchangeRingProd {A B : Type*} [Ring A] [Ring B]
     [IsExchangeRing A] [IsExchangeRing B] : IsExchangeRing (A × B) where
@@ -851,6 +923,7 @@ instance instIsExchangeRingProd {A B : Type*} [Ring A] [Ring B]
     exact isExchangeElem_iff_exists_mul.mpr
       ⟨(e₁, e₂), (a₁, a₂), (b₁, b₂), Prod.ext he₁.eq he₂.eq, Prod.ext ha₁ ha₂,
         Prod.ext hb₁ hb₂⟩
+
 /-- Every semisimple ring is an exchange ring. -/
 instance (priority := 100) _root_.IsSemisimpleRing.isExchangeRing [IsSemisimpleRing R] :
     IsExchangeRing R where
@@ -894,12 +967,14 @@ instance (priority := 100) _root_.IsSemisimpleRing.isExchangeRing [IsSemisimpleR
       exact L₂.mul_mem_left e hdL₂
     have h0 : e - e * e = 0 := by rwa [hdisj.eq_bot, Submodule.mem_bot] at hed_mem
     exact (sub_eq_zero.mp h0).symm
+
 /-- **Nicholson's semiperfect exchange theorem**: every semiperfect ring (hence every left or right
 Artinian or semiprimary ring) is an exchange ring. -/
 instance (priority := 100) _root_.TauCeti.IsSemiperfectRing.isExchangeRing
     [TauCeti.IsSemiperfectRing R] : IsExchangeRing R :=
   (isExchangeRing_iff_quotient_of_le_jacobson (Ring.jacobson R) le_rfl).mpr
     ⟨inferInstance, fun e he ↦ TauCeti.IsSemiperfectRing.exists_isIdempotentElem_eq e he⟩
+
 /-- Every abelian semiperfect ring (in particular every commutative semiperfect ring) is strongly
 clean. -/
 theorem isStronglyCleanRing_of_isIdempotentCentral_of_isSemiperfectRing [IsIdempotentCentral R]
@@ -918,11 +993,13 @@ theorem empty_completeOrthogonalIdempotents_quotient_top_not_lift :
   refine ⟨CompleteOrthogonalIdempotents.of_subsingleton, fun ⟨f, hf⟩ ↦ ?_⟩
   have h01 : (0 : ZMod 2) = 1 := by simpa using hf.complete
   exact zero_ne_one h01
+
 /-- For every nonzero modulus `n : ℕ` (`[NeZero n]`), `ZMod n` is strongly clean (and hence clean
 and an exchange ring). -/
 instance isStronglyCleanRing (n : ℕ) [NeZero n] : Ring.IsStronglyCleanRing (ZMod n) := by
   have : IsArtinianRing (ZMod n) := inferInstance
   exact Ring.isStronglyCleanRing_of_isIdempotentCentral_of_isSemiperfectRing
+
 /-- Guard sharpness at `n = 0`: `ZMod 0` (`≃+* ℤ`) is *not* an exchange ring. -/
 theorem not_isExchangeRing_zero : ¬ Ring.IsExchangeRing (ZMod 0) := by
   intro h

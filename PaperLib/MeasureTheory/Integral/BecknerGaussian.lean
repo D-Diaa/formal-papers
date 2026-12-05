@@ -71,6 +71,7 @@ theorem becknerFactor_def (p : ℝ≥0∞) :
   unfold becknerFactor; rfl
 
 @[simp, grind =] theorem becknerFactor_one : becknerFactor 1 = 1 := by simp [becknerFactor_def]
+
 @[simp, grind =] theorem becknerFactor_top : becknerFactor ∞ = 1 := by simp [becknerFactor_def]
 
 theorem becknerFactor_of_le_one {p : ℝ≥0∞} (hp : p ≤ 1) : becknerFactor p = 1 := by

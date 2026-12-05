@@ -95,18 +95,24 @@ theorem axialSkew_apply (u v : EuclideanSpace ℝ (Fin 3)) :
     axialSkew u v = TauCeti.PDE.crossVec3 u v := rfl
 
 @[simp] theorem axialSkew_zero : axialSkew (0 : EuclideanSpace ℝ (Fin 3)) = 0 := by ext v; simp
+
 @[simp] theorem axialSkew_neg (u : EuclideanSpace ℝ (Fin 3)) :
     axialSkew (-u) = -axialSkew u := by ext v; simp [TauCeti.PDE.crossVec3_neg_left]
+
 theorem axialSkew_add (u₁ u₂ : EuclideanSpace ℝ (Fin 3)) :
     axialSkew (u₁ + u₂) = axialSkew u₁ + axialSkew u₂ := by
   ext v; simp [TauCeti.PDE.crossVec3_add_left]
+
 theorem axialSkew_sub (u₁ u₂ : EuclideanSpace ℝ (Fin 3)) :
     axialSkew (u₁ - u₂) = axialSkew u₁ - axialSkew u₂ := by
   ext v; simp [TauCeti.PDE.crossVec3_sub_left]
+
 theorem axialSkew_smul (c : ℝ) (u : EuclideanSpace ℝ (Fin 3)) :
     axialSkew (c • u) = c • axialSkew u := by
   ext v; simp [TauCeti.PDE.crossVec3_smul_left]
+
 theorem axialSkew_apply_self (u : EuclideanSpace ℝ (Fin 3)) : axialSkew u u = 0 := by simp
+
 @[simp] theorem adjoint_axialSkew (u : EuclideanSpace ℝ (Fin 3)) :
     (axialSkew u).adjoint = -axialSkew u := by
   apply ContinuousLinearMap.ext; intro x; apply ext_inner_right ℝ; intro y
@@ -189,8 +195,11 @@ namespace IsPosOrientedOrthonormalFrame
 variable {n₁ n₂ u : EuclideanSpace ℝ (Fin 3)}
 
 theorem norm_fst (h : IsPosOrientedOrthonormalFrame n₁ n₂ u) : ‖n₁‖ = 1 := h.1
+
 theorem norm_snd (h : IsPosOrientedOrthonormalFrame n₁ n₂ u) : ‖n₂‖ = 1 := h.2.1
+
 theorem inner_fst_snd (h : IsPosOrientedOrthonormalFrame n₁ n₂ u) : ⟪n₁, n₂⟫_ℝ = 0 := h.2.2.1
+
 theorem crossVec3_fst_snd (h : IsPosOrientedOrthonormalFrame n₁ n₂ u) :
     TauCeti.PDE.crossVec3 n₁ n₂ = u := h.2.2.2
 
@@ -879,9 +888,11 @@ section FrameConnectors
 /-- First frame connector `c₁(x) = (∇n(x))ᵀ n₁(x)`. -/
 def frameConnector₁ (n₁ n : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
     (x : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) := (fderiv ℝ n x).adjoint (n₁ x)
+
 /-- Definitional unfolding of `frameConnector₁`. -/
 theorem frameConnector₁_def (n₁ n : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)) :
     frameConnector₁ n₁ n = fun x ↦ (fderiv ℝ n x).adjoint (n₁ x) := rfl
+
 /-- Pointwise evaluation of `frameConnector₁`. -/
 @[simp, grind =]
 theorem frameConnector₁_apply (n₁ n : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
@@ -891,9 +902,11 @@ theorem frameConnector₁_apply (n₁ n : EuclideanSpace ℝ (Fin 3) → Euclide
 /-- Second frame connector `c₂(x) = (∇n(x))ᵀ n₂(x)`. -/
 def frameConnector₂ (n₂ n : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
     (x : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) := (fderiv ℝ n x).adjoint (n₂ x)
+
 /-- Definitional unfolding of `frameConnector₂`. -/
 theorem frameConnector₂_def (n₂ n : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)) :
     frameConnector₂ n₂ n = fun x ↦ (fderiv ℝ n x).adjoint (n₂ x) := rfl
+
 /-- Pointwise evaluation of `frameConnector₂`. -/
 @[simp, grind =]
 theorem frameConnector₂_apply (n₂ n : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
@@ -903,9 +916,11 @@ theorem frameConnector₂_apply (n₂ n : EuclideanSpace ℝ (Fin 3) → Euclide
 /-- Third (spin-connection) frame connector `d(x) = (∇n₁(x))ᵀ n₂(x)`. -/
 def frameConnector₃ (n₁ n₂ : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
     (x : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) := (fderiv ℝ n₁ x).adjoint (n₂ x)
+
 /-- Definitional unfolding of `frameConnector₃`. -/
 theorem frameConnector₃_def (n₁ n₂ : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)) :
     frameConnector₃ n₁ n₂ = fun x ↦ (fderiv ℝ n₁ x).adjoint (n₂ x) := rfl
+
 /-- Pointwise evaluation of `frameConnector₃`. -/
 @[simp, grind =]
 theorem frameConnector₃_apply (n₁ n₂ : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))

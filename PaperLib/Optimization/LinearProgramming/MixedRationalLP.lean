@@ -93,9 +93,13 @@ instance instFinEnumRel : FinEnum Rel :=
   | .gt, a, b => b < a
 
 @[simp] theorem Rel.eval_lt (a b : ℚ) : Rel.lt.eval a b ↔ a < b := Iff.rfl
+
 @[simp] theorem Rel.eval_le (a b : ℚ) : Rel.le.eval a b ↔ a ≤ b := Iff.rfl
+
 @[simp] theorem Rel.eval_eq (a b : ℚ) : Rel.eq.eval a b ↔ a = b := Iff.rfl
+
 @[simp] theorem Rel.eval_ge (a b : ℚ) : Rel.ge.eval a b ↔ b ≤ a := Iff.rfl
+
 @[simp] theorem Rel.eval_gt (a b : ℚ) : Rel.gt.eval a b ↔ b < a := Iff.rfl
 
 instance instDecidableRelEval (r : Rel) (a b : ℚ) : Decidable (r.eval a b) := by

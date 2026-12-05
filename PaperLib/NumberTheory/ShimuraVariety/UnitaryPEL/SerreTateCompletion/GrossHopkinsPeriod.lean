@@ -61,9 +61,11 @@ section PeriodDatum
 /-- The rigid-analytic open unit polydisc `{u : Fin m → K | ∀ i, ‖u i‖ < 1}`. -/
 @[expose] def openUnitPolydisc (K : Type*) [NormedField K] (m : ℕ) : Set (Fin m → K) :=
   {u | ∀ i : Fin m, ‖u i‖ < 1}
+
 /-- The origin `0` lies in `openUnitPolydisc K m`. -/
 theorem zero_mem_openUnitPolydisc (K : Type*) [NormedField K] (m : ℕ) :
     (0 : Fin m → K) ∈ openUnitPolydisc K m := fun _ ↦ by simp
+
 /-- Pure data-only carrier for a height-`h` Gross–Hopkins equivariant period bundle over a
 nontrivially normed field `K` with division-algebra ring `D`. All structural axioms are standalone
 `Prop` predicates. -/
@@ -77,6 +79,7 @@ structure GrossHopkinsPeriodBundle (K : Type*) [NontriviallyNormedField K]
   periodLift : (Fin (h - 1) → K) → (Fin h → K)
   /-- Cotangent-line automorphy factor `j : Dˣ → (Fin (h - 1) → K) → K`. -/
   automorphyFactor : Dˣ → (Fin (h - 1) → K) → K
+
 /-- Standard alias for `GrossHopkinsPeriodBundle`. -/
 abbrev GrossHopkinsPeriodDatum := @GrossHopkinsPeriodBundle
 variable {K : Type*} [NontriviallyNormedField K] {D : Type*} [Ring D] {h : ℕ}
@@ -85,29 +88,36 @@ variable {K : Type*} [NontriviallyNormedField K] {D : Type*} [Ring D] {h : ℕ}
     (U : Set (Fin (h - 1) → K)) : Prop :=
   (∀ g : Dˣ, ∀ u ∈ U, d.actSpace g u ∈ U) ∧ (∀ u ∈ U, d.actSpace 1 u = u) ∧
   (∀ g₁ g₂ : Dˣ, ∀ u ∈ U, d.actSpace (g₁ * g₂) u = d.actSpace g₁ (d.actSpace g₂ u))
+
 /-- `d.dieudonneRep` is a multiplicative representation `Dˣ → GL_h(K)`. -/
 @[expose] def IsDieudonneRep (d : GrossHopkinsPeriodDatum K D h) : Prop :=
   d.dieudonneRep 1 = 1 ∧
   ∀ g₁ g₂ : Dˣ, d.dieudonneRep (g₁ * g₂) = d.dieudonneRep g₁ * d.dieudonneRep g₂
+
 /-- `d.periodLift` is nonvanishing throughout `U`. -/
 @[expose] def IsNonvanishingOn (d : GrossHopkinsPeriodDatum K D h)
     (U : Set (Fin (h - 1) → K)) : Prop := ∀ u ∈ U, d.periodLift u ≠ 0
+
 /-- Lifted $D^\times$-equivariance via a nonvanishing cotangent automorphy factor on `U`. -/
 @[expose] def HasAutomorphyTransformation (d : GrossHopkinsPeriodDatum K D h)
     (U : Set (Fin (h - 1) → K)) : Prop :=
   ∀ g : Dˣ, ∀ u ∈ U, d.automorphyFactor g u ≠ 0 ∧
     d.periodLift (d.actSpace g u) =
       d.automorphyFactor g u • (d.dieudonneRep g).mulVec (d.periodLift u)
+
 private lemma dieudonneRep_mul_inv {d : GrossHopkinsPeriodDatum K D h}
     (hrep : IsDieudonneRep d) (g : Dˣ) : d.dieudonneRep g * d.dieudonneRep g⁻¹ = 1 := by
   rw [← hrep.2 g g⁻¹, mul_inv_cancel, hrep.1]
+
 private lemma dieudonneRep_inv_mul {d : GrossHopkinsPeriodDatum K D h}
     (hrep : IsDieudonneRep d) (g : Dˣ) : d.dieudonneRep g⁻¹ * d.dieudonneRep g = 1 := by
   rw [← hrep.2 g⁻¹ g, inv_mul_cancel, hrep.1]
+
 /-- Every matrix `d.dieudonneRep g` in a Dieudonné representation has nonzero determinant. -/
 theorem dieudonneRep_det_ne_zero {d : GrossHopkinsPeriodDatum K D h}
     (hrep : IsDieudonneRep d) (g : Dˣ) : (d.dieudonneRep g).det ≠ 0 :=
   Matrix.det_ne_zero_of_right_inverse (dieudonneRep_mul_inv hrep g)
+
 /-- The `K`-linear automorphism of `Fin h → K` induced by `d.dieudonneRep g`. -/
 @[expose] def dieudonneLinearEquiv (d : GrossHopkinsPeriodDatum K D h)
     (hrep : IsDieudonneRep d) (g : Dˣ) : (Fin h → K) ≃ₗ[K] (Fin h → K) :=
@@ -115,21 +125,25 @@ theorem dieudonneRep_det_ne_zero {d : GrossHopkinsPeriodDatum K D h}
     (Matrix.mulVecLin (d.dieudonneRep g⁻¹))
     (LinearMap.ext fun v ↦ by simp [Matrix.mulVec_mulVec, dieudonneRep_mul_inv hrep g])
     (LinearMap.ext fun v ↦ by simp [Matrix.mulVec_mulVec, dieudonneRep_inv_mul hrep g])
+
 @[simp] private lemma dieudonneLinearEquiv_apply (d : GrossHopkinsPeriodDatum K D h)
     (hrep : IsDieudonneRep d) (g : Dˣ) (v : Fin h → K) :
     dieudonneLinearEquiv d hrep g v = (d.dieudonneRep g).mulVec v := rfl
+
 /-- The projective linear action of `g : Dˣ` on `ℙ K (Fin h → K)` induced by `d.dieudonneRep`. -/
 @[expose] def projectiveDieudonneAction (d : GrossHopkinsPeriodDatum K D h)
     (hrep : IsDieudonneRep d) (g : Dˣ) :
     Projectivization K (Fin h → K) → Projectivization K (Fin h → K) :=
   Projectivization.map (dieudonneLinearEquiv d hrep g).toLinearMap
     (dieudonneLinearEquiv d hrep g).injective
+
 /-- The identity `1 : Dˣ` acts trivially on `ℙ K (Fin h → K)`. -/
 theorem projectiveDieudonneAction_one (d : GrossHopkinsPeriodDatum K D h)
     (hrep : IsDieudonneRep d) (x : Projectivization K (Fin h → K)) :
     projectiveDieudonneAction d hrep 1 x = x := by
   induction x using Projectivization.ind with
   | h v hv => simp [projectiveDieudonneAction, Projectivization.map_mk, hrep.1]
+
 /-- Multiplicativity of `projectiveDieudonneAction` on `ℙ K (Fin h → K)`. -/
 theorem projectiveDieudonneAction_mul (d : GrossHopkinsPeriodDatum K D h)
     (hrep : IsDieudonneRep d) (g₁ g₂ : Dˣ) (x : Projectivization K (Fin h → K)) :
@@ -138,6 +152,7 @@ theorem projectiveDieudonneAction_mul (d : GrossHopkinsPeriodDatum K D h)
   induction x using Projectivization.ind with
   | h v hv =>
     simp [projectiveDieudonneAction, Projectivization.map_mk, hrep.2, Matrix.mulVec_mulVec]
+
 /-- The Gross–Hopkins period map sending `u : Fin (h - 1) → K` to `[d.periodLift u]`. -/
 @[expose] def periodMap (d : GrossHopkinsPeriodDatum K D h) (u : Fin (h - 1) → K)
     (hu : d.periodLift u ≠ 0) : Projectivization K (Fin h → K) :=
@@ -197,12 +212,14 @@ section ProjectiveDifferential
 variable {K : Type*} [NontriviallyNormedField K] {D : Type*} [Ring D] {h : ℕ}
 private def mulVecCLM (M : Matrix (Fin h) (Fin h) K) : (Fin h → K) →L[K] (Fin h → K) :=
   ContinuousLinearMap.pi fun i ↦ ∑ j : Fin h, M i j • ContinuousLinearMap.proj (R := K) j
+
 private lemma mulVecCLM_apply (M : Matrix (Fin h) (Fin h) K) (v : Fin h → K) :
     mulVecCLM M v = M.mulVec v := by ext i; simp [mulVecCLM, Matrix.mulVec, dotProduct]
 
 /-- The canonical tangent space `Hom_K(K · v, K^h / (K · v))` to $\mathbb{P}^{h-1}(K)$ at `[v]`. -/
 abbrev ProjTangentSpace (K : Type*) [Field K] (h : ℕ) (v : Fin h → K) : Type _ :=
   (K ∙ v) →ₗ[K] ((Fin h → K) ⧸ (K ∙ v))
+
 private def spanSingletonEquiv {v : Fin h → K} (hv : v ≠ 0) : K ≃ₗ[K] (K ∙ v) :=
   LinearEquiv.ofBijective ((LinearMap.toSpanSingleton K (Fin h → K) v).codRestrict (K ∙ v)
       fun c ↦ Submodule.mem_span_singleton.mpr ⟨c, rfl⟩)
@@ -244,6 +261,7 @@ theorem finrank_projTangentSpace {v : Fin h → K} (hv : v ≠ 0) :
     projectiveDifferential hv L δ ⟨v, Submodule.mem_span_singleton_self v⟩ =
       Submodule.Quotient.mk (L δ) := by
   rw [← projTangentQuotEquiv_apply hv]; exact (projTangentQuotEquiv hv).apply_symm_apply _
+
 private lemma projDiff_eq_zero_iff {v : Fin h → K} (hv : v ≠ 0)
     (L : (Fin (h - 1) → K) →L[K] (Fin h → K)) (δ : Fin (h - 1) → K) :
     projectiveDifferential hv L δ = 0 ↔ ∃ c : K, c • v = L δ := by
@@ -507,34 +525,43 @@ variable {K : Type*} [CommRing K] [Algebra ℚ K]
 theorem ltDeformationGen_of_lt {R : Type*} [Ring R] {h : ℕ} (u : Fin (h - 1) → R) {i : ℕ}
     (hi0 : 0 < i) (hi : i < h) : ltDeformationGen h u i = u ⟨i - 1, by omega⟩ := by
   simp [ltDeformationGen, hi0.ne', hi]
+
 /-- Evaluation of `ltDeformationGen h u` at `i = h` (when `1 ≤ h`). -/
 theorem ltDeformationGen_self {R : Type*} [Ring R] {h : ℕ} (hh : 1 ≤ h) (u : Fin (h - 1) → R) :
     ltDeformationGen h u h = 1 := by simp [ltDeformationGen, show h ≠ 0 by omega]
+
 /-- Vanishing of `ltDeformationGen h u` above height `h`. -/
 theorem ltDeformationGen_of_gt {R : Type*} [Ring R] {h : ℕ} (u : Fin (h - 1) → R) {i : ℕ}
     (hi : h < i) : ltDeformationGen h u i = 0 := by
   simp [ltDeformationGen, show i ≠ 0 by omega, not_lt.mpr (le_of_lt hi), ne_of_gt hi]
+
 /-- Hazewinkel logarithm coefficients `m_n(v)` for `v : ℕ → K` over a `ℚ`-algebra `K`. -/
 @[expose] def ltLogCoeff (p : ℕ) (v : ℕ → K) : ℕ → K
   | 0 => 1
   | n + 1 => (p : ℚ)⁻¹ • ∑ i : Fin (n + 1), ltLogCoeff p v i.val * v (n + 1 - i.val) ^ (p ^ i.val)
+
 /-- Base case `ltLogCoeff p v 0 = 1`. -/
 @[simp] theorem ltLogCoeff_zero (p : ℕ) (v : ℕ → K) : ltLogCoeff p v 0 = 1 := by simp [ltLogCoeff]
+
 private lemma natCast_mul_ratInv_algebraMap {p : ℕ} (hp : p ≠ 0) :
     (p : K) * algebraMap ℚ K (p : ℚ)⁻¹ = 1 := by
   rw [show (p : K) = algebraMap ℚ K (p : ℚ) by simp, ← map_mul,
     mul_inv_cancel₀ (Nat.cast_ne_zero.mpr hp), map_one]
+
 private lemma ratInv_smul_natCast {p : ℕ} (hp : p ≠ 0) : ((p : ℚ)⁻¹ • (p : K)) = 1 := by
   rw [Algebra.smul_def, mul_comm, natCast_mul_ratInv_algebraMap hp]
+
 /-- Defining recursion for `ltLogCoeff` when `p ≠ 0`. -/
 theorem natCast_mul_ltLogCoeff_succ {p : ℕ} (hp : p ≠ 0) (v : ℕ → K) (n : ℕ) :
     (p : K) * ltLogCoeff p v (n + 1) =
       ∑ i ∈ Finset.range (n + 1), ltLogCoeff p v i * v (n + 1 - i) ^ (p ^ i) := by
   rw [ltLogCoeff, Algebra.smul_def, ← mul_assoc, natCast_mul_ratInv_algebraMap hp, one_mul,
     Fin.sum_univ_eq_sum_range (fun i ↦ ltLogCoeff p v i * v (n + 1 - i) ^ (p ^ i))]
+
 /-- Degree-`1` formula `ltLogCoeff p v 1 = (p : ℚ)⁻¹ • v 1`. -/
 theorem ltLogCoeff_one (p : ℕ) (v : ℕ → K) : ltLogCoeff p v 1 = (p : ℚ)⁻¹ • v 1 := by
   simp [ltLogCoeff]
+
 /-- The `k`-th rigid-analytic Gross–Hopkins period approximant `c_{k, r}(u) = p^k m_{kh + r}(u)`. -/
 @[expose] def grossHopkinsApprox (p h k : ℕ) (u : Fin (h - 1) → K) (r : Fin h) : K :=
   (p : K) ^ k * ltLogCoeff p (ltDeformationGen h u) (k * h + r.val)
@@ -844,6 +871,7 @@ theorem cauchySeq_grossHopkinsApprox [IsUltrametricDist K] [Algebra ℚ K] [Norm
 /-- The rigid-analytic Gross–Hopkins period vector `lim_{k → ∞} (p^k m_{kh + r}(u))_{r}`. -/
 @[expose] def grossHopkinsPeriodVec [Algebra ℚ K] (p h : ℕ) (u : Fin (h - 1) → K) : Fin h → K :=
   Filter.limUnder Filter.atTop (fun k ↦ grossHopkinsApprox p h k u)
+
 /-- Convergence of `grossHopkinsApprox p h k u` to `grossHopkinsPeriodVec p h u` when `K` is
 complete. -/
 theorem tendsto_grossHopkinsApprox [IsUltrametricDist K] [CompleteSpace K] [Algebra ℚ K]
@@ -852,16 +880,19 @@ theorem tendsto_grossHopkinsApprox [IsUltrametricDist K] [CompleteSpace K] [Alge
     Filter.Tendsto (fun k ↦ grossHopkinsApprox p h k u) Filter.atTop
       (𝓝 (grossHopkinsPeriodVec p h u)) :=
   tendsto_nhds_limUnder (cauchySeq_tendsto_of_complete (cauchySeq_grossHopkinsApprox hh hu))
+
 /-- At the CM origin `u = 0`, `grossHopkinsPeriodVec p h 0 = Pi.single 0 1`. -/
 theorem grossHopkinsPeriodVec_zero [Algebra ℚ K] {h : ℕ} (hh : 1 ≤ h) :
     grossHopkinsPeriodVec p h (0 : Fin (h - 1) → K) = Pi.single ⟨0, hh⟩ 1 := by
   rw [grossHopkinsPeriodVec, show (fun k ↦ grossHopkinsApprox p h k (0 : Fin (h - 1) → K)) =
     fun _ ↦ Pi.single ⟨0, hh⟩ (1 : K) from funext fun k ↦ grossHopkinsApprox_zero p hh k]
   exact tendsto_const_nhds.limUnder_eq
+
 /-- At the CM origin `u = 0`, `grossHopkinsPeriodVec p h 0 ≠ 0`. -/
 theorem grossHopkinsPeriodVec_zero_ne_zero [Algebra ℚ K] {h : ℕ} (hh : 1 ≤ h) :
     grossHopkinsPeriodVec p h (0 : Fin (h - 1) → K) ≠ 0 := by
   rw [grossHopkinsPeriodVec_zero hh]; intro h0; have := congrFun h0 ⟨0, hh⟩; simp at this
+
 /-- **Teichmüller CM equivariance of `grossHopkinsPeriodVec`** on `openUnitPolydisc K (h - 1)`. -/
 theorem grossHopkinsPeriodVec_teichmuller_equivariant [IsUltrametricDist K] [CompleteSpace K]
     [Algebra ℚ K] [NormedAlgebra ℚ_[p] K] {h : ℕ} (hh : 1 ≤ h) (ζ : Kˣ)
@@ -892,16 +923,19 @@ theorem grossHopkinsPeriodVec_teichmuller_equivariant [IsUltrametricDist K] [Com
   have ht1 := tendsto_pi_nhds.mp (tendsto_grossHopkinsApprox (p := p) hh hu') r
   exact tendsto_nhds_unique (by simpa only [happrox] using ht1)
     ((tendsto_pi_nhds.mp (tendsto_grossHopkinsApprox (p := p) hh hu) r).const_mul _)
+
 /-- The canonical Fréchet derivative of `grossHopkinsPeriodVec p h` at `u = 0`. -/
 @[expose] def canonicalOriginDeriv (F : Type*) [NontriviallyNormedField F] (p h : ℕ) :
     (Fin (h - 1) → F) →L[F] (Fin h → F) :=
   ContinuousLinearMap.pi fun r ↦
     if hr : r.val = 0 then 0
     else (p : F)⁻¹ • ContinuousLinearMap.proj (R := F) ⟨r.val - 1, by omega⟩
+
 /-- Evaluation of `canonicalOriginDeriv K p h` at `r = 0`. -/
 @[simp] theorem canonicalOriginDeriv_apply_zero (p : ℕ) {h : ℕ} (hh : 1 ≤ h)
     (δ : Fin (h - 1) → K) : canonicalOriginDeriv K p h δ ⟨0, hh⟩ = 0 := by
   simp [canonicalOriginDeriv]
+
 /-- Evaluation of `canonicalOriginDeriv K p h` at `r = k + 1`. -/
 @[simp] theorem canonicalOriginDeriv_apply_succ (p : ℕ) {h : ℕ} (δ : Fin (h - 1) → K)
     (k : Fin (h - 1)) : canonicalOriginDeriv K p h δ ⟨k.val + 1, by omega⟩ = (p : K)⁻¹ * δ k := by
@@ -1084,17 +1118,20 @@ theorem heightTwo_padic2_origin_period_eval :
     by rw [grossHopkinsPeriodVec_zero (by omega),
       wronskianMatrix_canonicalOriginDeriv_det (K := ℚ_[2]) (p := 2) (by omega)]; simp,
     hazewinkelGrossHopkins_differential_isom_at_origin (by omega)⟩
+
 private lemma norm_padicInt_unit {p : ℕ} [Fact p.Prime] (g : ℤ_[p]ˣ) : ‖(g.val : ℚ_[p])‖ = 1 := by
   have h1 : ‖(g.val : ℚ_[p])‖ ≤ 1 := PadicInt.norm_le_one g.val
   have h2 : ‖(g.inv : ℚ_[p])‖ ≤ 1 := PadicInt.norm_le_one g.inv
   have hmul : ‖(g.val : ℚ_[p])‖ * ‖(g.inv : ℚ_[p])‖ = 1 := by
     rw [← norm_mul, ← PadicInt.coe_mul, g.val_inv, PadicInt.coe_one, norm_one]
   nlinarith [norm_nonneg (g.val : ℚ_[p]), norm_nonneg (g.inv : ℚ_[p])]
+
 private lemma isOpen_openUnitPolydisc {K : Type*} [NormedField K] (m : ℕ) :
     IsOpen (openUnitPolydisc K m) := by
   rw [show openUnitPolydisc K m = ⋂ i : Fin m, {u : Fin m → K | ‖u i‖ < 1} by
     ext u; simp [openUnitPolydisc]]
   exact isOpen_iInter_of_finite fun i ↦ isOpen_lt (continuous_apply i).norm continuous_const
+
 private lemma norm_two_padic3 : ‖(2 : ℚ_[3])‖ = 1 := by
   have h2 : ‖(2 : ℚ_[3])‖ ≤ 1 := PadicInt.norm_le_one (2 : ℤ_[3])
   have h3 : ‖(-3 : ℚ_[3])‖ < 1 := by
@@ -1103,6 +1140,7 @@ private lemma norm_two_padic3 : ‖(2 : ℚ_[3])‖ = 1 := by
   have h1 : ‖(2 : ℚ_[3]) * 2 + (-3)‖ < 1 := (IsUltrametricDist.norm_add_le_max _ _).trans_lt
     (max_lt (by rw [norm_mul]; nlinarith [norm_nonneg (2 : ℚ_[3])]) h3)
   rw [show (2 : ℚ_[3]) * 2 + (-3) = 1 by norm_num, norm_one] at h1; exact lt_irrefl 1 h1
+
 /-- The `3`-adic integer `2` as an explicit unit in `ℤ_[3]ˣ`. -/
 @[expose] def padic3UnitTwo : ℤ_[3]ˣ :=
   let inv2 : ℤ_[3] := ⟨(2 : ℚ_[3])⁻¹, by
@@ -1110,8 +1148,10 @@ private lemma norm_two_padic3 : ‖(2 : ℚ_[3])‖ = 1 := by
   ⟨(2 : ℤ_[3]), inv2,
     Subtype.ext (by change (2 : ℚ_[3]) * (2 : ℚ_[3])⁻¹ = 1; exact mul_inv_cancel₀ (by norm_num)),
     Subtype.ext (by change (2 : ℚ_[3])⁻¹ * (2 : ℚ_[3]) = 1; exact inv_mul_cancel₀ (by norm_num))⟩
+
 private lemma padic3UnitTwo_coe : ((padic3UnitTwo.val : ℤ_[3]) : ℚ_[3]) = 2 := by
   rw [show padic3UnitTwo.val = ((2 : ℕ) : ℤ_[3]) from rfl, PadicInt.coe_natCast]; norm_num
+
 /-- Genuine height-`3` `GrossHopkinsPeriodDatum` over `ℚ_[3]` with `D = ℤ_[3]` acting on
 `openUnitPolydisc ℚ_[3] 2` via `(g · u) = (g u₀, g² u₁)`, Dieudonné representation
 `diag(g, g², g³)`, period lift `(1, u₀, u₁)`, and nontrivial automorphy factor `g⁻¹`. -/
@@ -1330,6 +1370,7 @@ theorem norm_grossHopkinsApprox_heightTwo_boundary_one {p : ℕ} [hp : Fact p.Pr
       IsUltrametricDist.norm_add_eq_max_of_norm_ne_norm
         (by rw [ihk.2, hnb_t]; exact ne_of_lt (pow_lt_pow_right₀ hp_gt1 (Nat.lt_succ_self _))),
       ihk.2, hnb_t, max_eq_right (pow_le_pow_right₀ hp_gt1.le (Nat.le_succ _))]
+
 /-- **Drop-one sharpness (polydisc boundary `‖u‖ = 1`)**: the height-`2` Gross–Hopkins period
 sequence diverges at `u = 1`, proving sharpness of `openUnitPolydisc K 1`. -/
 theorem not_convergent_grossHopkinsApprox_at_boundary_one {p : ℕ} [hp : Fact p.Prime] {K : Type*}

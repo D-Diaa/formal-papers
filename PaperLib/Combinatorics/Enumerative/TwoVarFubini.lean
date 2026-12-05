@@ -59,12 +59,14 @@ is `(ascPochhammer A k).eval alpha`. -/
     (∑ k ∈ Finset.range (m + 1),
       (ascPochhammer A k).eval alpha * degenerateStirlingSecond lam m k * x ^ k) *
     degenerateDescFactorial lam y (n - m)
+
 /-- Unfolding identity for `Combinatorics.twoVarDegFubiniPoly`. -/
 theorem twoVarDegFubiniPoly_def (lam alpha x y : A) (n : ℕ) :
     twoVarDegFubiniPoly lam alpha x y n = ∑ m ∈ Finset.range (n + 1), (n.choose m : A) *
       (∑ k ∈ Finset.range (m + 1),
         (ascPochhammer A k).eval alpha * degenerateStirlingSecond lam m k * x ^ k) *
       degenerateDescFactorial lam y (n - m) := rfl
+
 /-- Two-variable classical Fubini polynomial of order $\alpha$:
 $$F_n^{(\alpha)}(x, y) = \sum_{m=0}^{n} \binom{n}{m}
 \left(\sum_{k=0}^{m} \langle \alpha \rangle_k \genfrac{\{}{\}}{0pt}{}{m}{k} x^k\right)
@@ -75,22 +77,27 @@ over a commutative ring $A$. -/
     (∑ k ∈ Finset.range (m + 1),
       (ascPochhammer A k).eval alpha * (m.stirlingSecond k : A) * x ^ k) *
     y ^ (n - m)
+
 /-- Unfolding identity for `Combinatorics.twoVarFubiniPoly`. -/
 theorem twoVarFubiniPoly_def (alpha x y : A) (n : ℕ) :
     twoVarFubiniPoly alpha x y n = ∑ m ∈ Finset.range (n + 1), (n.choose m : A) *
       (∑ k ∈ Finset.range (m + 1),
         (ascPochhammer A k).eval alpha * (m.stirlingSecond k : A) * x ^ k) *
       y ^ (n - m) := rfl
+
 /-- At $\lambda = 0$, $F_{n,0}^{(\alpha)}(x, y) = F_n^{(\alpha)}(x, y)$. -/
 @[simp, grind =] theorem twoVarDegFubiniPoly_zero_left (alpha x y : A) (n : ℕ) :
     twoVarDegFubiniPoly (0 : A) alpha x y n = twoVarFubiniPoly alpha x y n := by
   simp [twoVarDegFubiniPoly_def, twoVarFubiniPoly_def]
+
 /-- Degree-zero evaluation $F_{0,\lambda}^{(\alpha)}(x, y) = 1$. -/
 @[simp, grind =] theorem twoVarDegFubiniPoly_zero (lam alpha x y : A) :
     twoVarDegFubiniPoly lam alpha x y 0 = 1 := by simp [twoVarDegFubiniPoly_def]
+
 /-- Degree-zero evaluation $F_0^{(\alpha)}(x, y) = 1$. -/
 @[simp, grind =] theorem twoVarFubiniPoly_zero (alpha x y : A) :
     twoVarFubiniPoly alpha x y 0 = 1 := by simp [twoVarFubiniPoly_def]
+
 /-- Specialization at $x = 0$: $F_{n,\lambda}^{(\alpha)}(0, y) = (y)_{n,\lambda}$. -/
 @[simp, grind =] theorem twoVarDegFubiniPoly_zero_fst (lam alpha y : A) (n : ℕ) :
     twoVarDegFubiniPoly lam alpha 0 y n = degenerateDescFactorial lam y n := by
@@ -101,11 +108,13 @@ theorem twoVarFubiniPoly_def (alpha x y : A) (n : ℕ) :
       degenerateDescFactorial lam y (n - (m + 1)) = 0 :=
     Finset.sum_eq_zero fun m _ ↦ by rw [Finset.sum_range_succ']; simp
   rw [htail, zero_add]; simp
+
 /-- Classical specialization at $x = 0$: $F_n^{(\alpha)}(0, y) = y^n$. -/
 @[simp, grind =] theorem twoVarFubiniPoly_zero_fst (alpha y : A) (n : ℕ) :
     twoVarFubiniPoly alpha 0 y n = y ^ n := by
   have h := twoVarDegFubiniPoly_zero_fst (0 : A) alpha y n
   rwa [twoVarDegFubiniPoly_zero_left, degenerateDescFactorial_zero_left] at h
+
 /-- Specialization at $y = 0$:
 $F_{n,\lambda}^{(\alpha)}(x, 0) =
 \sum_{k=0}^{n} \langle \alpha \rangle_k S_{2,\lambda}(n, k) x^k$. -/
@@ -122,6 +131,7 @@ $F_{n,\lambda}^{(\alpha)}(x, 0) =
     obtain ⟨d, hd⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n - m ≠ 0)
     rw [hd, degenerateDescFactorial_zero_arg_succ, mul_zero]
   rw [hfront, zero_add]; simp
+
 /-- Classical specialization at $y = 0$:
 $F_n^{(\alpha)}(x, 0) =
 \sum_{k=0}^{n} \langle \alpha \rangle_k \genfrac{\{}{\}}{0pt}{}{n}{k} x^k$. -/
@@ -131,16 +141,19 @@ $F_n^{(\alpha)}(x, 0) =
   have h := twoVarDegFubiniPoly_zero_snd (0 : A) alpha x n
   rw [twoVarDegFubiniPoly_zero_left] at h
   simpa only [degenerateStirlingSecond_zero_left] using h
+
 /-- At $\alpha = 1, y = 0$, $F_{n,\lambda}^{(1)}(x, 0) = F_{n,\lambda}(x)$. -/
 @[simp] theorem twoVarDegFubiniPoly_one_zero_snd (lam x : A) (n : ℕ) :
     twoVarDegFubiniPoly lam 1 x 0 n = degenerateFubiniPoly lam x n := by
   rw [twoVarDegFubiniPoly_zero_snd, degenerateFubiniPoly_def]
   exact Finset.sum_congr rfl fun k _ ↦ by rw [ascPochhammer_eval_one]
+
 /-- At $\alpha = 1, y = 0$, $F_n^{(1)}(x, 0) = F_n(x)$. -/
 @[simp] theorem twoVarFubiniPoly_one_zero_snd (x : A) (n : ℕ) :
     twoVarFubiniPoly 1 x 0 n = fubiniPoly x n := by
   have h := twoVarDegFubiniPoly_one_zero_snd (0 : A) x n
   rwa [twoVarDegFubiniPoly_zero_left, degenerateFubiniPoly_zero_left] at h
+
 /-- For natural-number order $r : \mathbb{N}$ and $y = 0$,
 $F_{n,\lambda}^{(r)}(x, 0) = F_{n,\lambda}^{(r)}(x)$. -/
 theorem twoVarDegFubiniPoly_natCast_zero_snd (r : ℕ) (lam x : A) (n : ℕ) :
@@ -164,6 +177,7 @@ theorem RingHom.map_twoVarDegFubiniPoly {A B : Type*} [CommRing A] [CommRing B] 
   refine Finset.sum_congr rfl fun m _ ↦ ?_
   congr 1; congr 1
   exact Finset.sum_congr rfl fun k _ ↦ by rw [← ascPochhammer_map f k, Polynomial.eval_map_apply]
+
 /-- Ring homomorphisms preserve `Combinatorics.twoVarFubiniPoly`. -/
 theorem RingHom.map_twoVarFubiniPoly {A B : Type*} [CommRing A] [CommRing B] (f : A →+* B)
     (alpha x y : A) (n : ℕ) :
@@ -185,16 +199,19 @@ representing $(1 - X)^{-\alpha}$ over any commutative $\mathbb{Q}$-algebra $R$. 
 @[expose] noncomputable def ascPochhammerSeries (R : Type*) [CommRing R] [Algebra ℚ R]
     (alpha : R) : R⟦X⟧ :=
   PowerSeries.mk fun k ↦ algebraMap ℚ R (1 / (k.factorial : ℚ)) * (ascPochhammer R k).eval alpha
+
 /-- Coefficient formula for `PowerSeries.ascPochhammerSeries`. -/
 @[simp, grind =] theorem coeff_ascPochhammerSeries {R : Type*} [CommRing R] [Algebra ℚ R]
     (alpha : R) (k : ℕ) :
     PowerSeries.coeff k (ascPochhammerSeries R alpha) =
       algebraMap ℚ R (1 / (k.factorial : ℚ)) * (ascPochhammer R k).eval alpha :=
   PowerSeries.coeff_mk _ _
+
 /-- Constant coefficient of `PowerSeries.ascPochhammerSeries`. -/
 @[simp] theorem constantCoeff_ascPochhammerSeries {R : Type*} [CommRing R] [Algebra ℚ R]
     (alpha : R) : PowerSeries.constantCoeff (ascPochhammerSeries R alpha) = 1 := by
   rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply, coeff_ascPochhammerSeries]; simp
+
 /-- For natural-number order $r : \mathbb{N}$, `PowerSeries.ascPochhammerSeries R r` equals
 `(PowerSeries.invOneSubPow R r).val`. -/
 theorem ascPochhammerSeries_natCast {R : Type*} [CommRing R] [Algebra ℚ R] (r : ℕ) :
@@ -212,6 +229,7 @@ theorem ascPochhammerSeries_natCast {R : Type*} [CommRing R] [Algebra ℚ R] (r 
   | succ r =>
     rw [PowerSeries.invOneSubPow_val_succ_eq_mk_add_choose, PowerSeries.coeff_mk,
       show r + 1 + k - 1 = r + k by omega, Nat.choose_symm_add]
+
 /-- Formal exponential generating series for two-variable higher-order degenerate Fubini
 polynomials
 $\bigl(1 - x(e_\lambda(X) - 1)\bigr)^{-\alpha} e_\lambda^y(X) =
@@ -276,6 +294,7 @@ theorem twoVarDegFubiniPoly_egf {R : Type*} [CommRing R] [Algebra ℚ R] (lam al
             (ascPochhammer R k).eval alpha * degenerateStirlingSecond lam m k * x ^ k) *
             degenerateDescFactorial lam y (n - m)) := by ring
     _ = _ := by rw [hq]; ring
+
 /-- Natural-number order form of the formal generating series via `PowerSeries.invOneSubPow`:
 `(invOneSubPow R r).val.subst (C x * (degExp lam 1 - 1)) * degExp lam y` is the formal EGF of
 $F_{n,\lambda}^{(r)}(x, y)$. -/
@@ -286,6 +305,7 @@ theorem invOneSubPow_subst_degExp_mul_degExp {R : Type*} [CommRing R] [Algebra �
       PowerSeries.mk fun n ↦ algebraMap ℚ R (1 / (n.factorial : ℚ)) *
         Combinatorics.twoVarDegFubiniPoly lam (r : R) x y n := by
   rw [← ascPochhammerSeries_natCast, twoVarDegFubiniPoly_egf]
+
 /-- Classical formal exponential generating series for two-variable higher-order Fubini
 polynomials:
 $(1 - x(e^X - 1))^{-\alpha} e^{yX} = \sum_{n=0}^{\infty} F_n^{(\alpha)}(x, y) \frac{X^n}{n!}$. -/
@@ -319,6 +339,7 @@ private lemma abs_degenerateDescFactorial_le (lam x : ℝ) (k : ℕ) :
               rw [abs_mul, abs_neg, abs_of_nonneg (Nat.cast_nonneg (α := ℝ) k)]; ring
     · have : 0 ≤ (j : ℝ) * |lam| := by positivity
       linarith [abs_nonneg x]
+
 private lemma degenerateStirlingSecond_nonneg_of_nonpos {lam : ℝ} (hlam : lam ≤ 0) (n k : ℕ) :
     0 ≤ degenerateStirlingSecond lam n k := by
   refine Finset.sum_nonneg fun m _ ↦ mul_nonneg ?_ (Nat.cast_nonneg _)
@@ -326,6 +347,7 @@ private lemma degenerateStirlingSecond_nonneg_of_nonpos {lam : ℝ} (hlam : lam 
   rw [mul_assoc, mul_comm (n.stirlingFirst m : ℝ), ← mul_assoc,
     show (-1 : ℝ) ^ (n - m) * lam ^ (n - m) = (-lam) ^ (n - m) by rw [← mul_pow]; congr 1; ring]
   exact mul_nonneg (pow_nonneg (neg_nonneg.mpr hlam) _) (Nat.cast_nonneg _)
+
 private lemma abs_degenerateStirlingSecond_le (lam : ℝ) (n k : ℕ) :
     |degenerateStirlingSecond lam n k| ≤ degenerateStirlingSecond (-|lam|) n k := by
   refine le_trans (Finset.abs_sum_le_sum_abs _ _) (Finset.sum_le_sum fun m _ ↦ ?_)
@@ -340,6 +362,7 @@ private lemma abs_degenerateStirlingSecond_le (lam : ℝ) (n k : ℕ) :
     linear_combination (n.stirlingFirst m : ℝ) * |lam| ^ (n - m) * hsq
   rw [hneg, abs_mul, abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul,
     abs_of_nonneg (Nat.cast_nonneg _), abs_pow]
+
 private lemma hasSum_degStirlingSecond_div_factorial (lam : ℝ) (k : ℕ) {t : ℝ}
     (ht : |lam * t| < 1) :
     HasSum (fun n : ℕ ↦ degenerateStirlingSecond lam n k * (t ^ n / (n.factorial : ℝ)))
@@ -363,6 +386,7 @@ private lemma hasSum_degStirlingSecond_div_factorial (lam : ℝ) (k : ℕ) {t : 
     exact hasSum_sum fun j _ ↦ (Real.hasSum_degenerateExp ht).mul_left _
   have hk0 : (k.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero k)
   simpa [mul_div_cancel_left₀ _ hk0] using hsum.div_const (k.factorial : ℝ)
+
 private lemma abs_degExp_sub_one_le (lam t : ℝ) (ht : |lam * t| < 1) :
     |Real.degenerateExp lam 1 t - 1| ≤ Real.degenerateExp (-|lam|) 1 |t| - 1 := by
   have h1 := hasSum_degStirlingSecond_div_factorial lam 1 ht
@@ -381,6 +405,7 @@ private lemma abs_degExp_sub_one_le (lam t : ℝ) (ht : |lam * t| < 1) :
             exact mul_le_mul_of_nonneg_right (abs_degenerateStirlingSecond_le lam n 1)
               (by positivity)) h2.summable
     _ = Real.degenerateExp (-|lam|) 1 |t| - 1 := h2.tsum_eq
+
 private lemma ascPochhammer_eval_nonneg (a : ℝ) (k : ℕ) : 0 ≤ (ascPochhammer ℝ k).eval |a| := by
   induction k with
   | zero => simp
@@ -388,6 +413,7 @@ private lemma ascPochhammer_eval_nonneg (a : ℝ) (k : ℕ) : 0 ≤ (ascPochhamm
     rw [ascPochhammer_succ_right, Polynomial.eval_mul, Polynomial.eval_add,
       Polynomial.eval_X, Polynomial.eval_natCast]
     exact mul_nonneg ih (add_nonneg (abs_nonneg a) (Nat.cast_nonneg _))
+
 private lemma abs_ascPochhammer_eval_le (a : ℝ) (k : ℕ) :
     |(ascPochhammer ℝ k).eval a| ≤ (ascPochhammer ℝ k).eval |a| := by
   induction k with
@@ -399,6 +425,7 @@ private lemma abs_ascPochhammer_eval_le (a : ℝ) (k : ℕ) :
     refine mul_le_mul ih ?_ (abs_nonneg _) (ascPochhammer_eval_nonneg a k)
     calc |a + (k : ℝ)| ≤ |a| + |(k : ℝ)| := abs_add_le _ _
       _ = |a| + (k : ℝ) := by rw [abs_of_nonneg (Nat.cast_nonneg (α := ℝ) k)]
+
 private lemma hasSum_ascPochhammer_mul_degExp_sub_one (lam a x t : ℝ)
     (hx : |x * (Real.degenerateExp lam 1 t - 1)| < 1) :
     HasSum (fun k : ℕ ↦ (ascPochhammer ℝ k).eval a * x ^ k *
@@ -428,12 +455,14 @@ private lemma hasSum_ascPochhammer_mul_degExp_sub_one (lam a x t : ℝ)
       (ascPochhammer ℝ k).eval a := by
     rw [← mul_assoc, ← pow_add, show k + k = 2 * k by omega, pow_mul]; norm_num
   rw [← h1, ← hch]; ring
+
 private lemma tsum_degStirling_row (c : ℕ → ℝ) (lam : ℝ) (n : ℕ) :
     ∑' k : ℕ, c k * degenerateStirlingSecond lam n k =
       ∑ k ∈ Finset.range (n + 1), c k * degenerateStirlingSecond lam n k :=
   tsum_eq_sum fun k hk ↦ by
     rw [degenerateStirlingSecond_eq_zero_of_lt lam (by simp only [Finset.mem_range] at hk; omega),
       mul_zero]
+
 private lemma hasSum_twoVarDegFubiniPoly_zero_snd (lam alpha x : ℝ) {t : ℝ}
     (ht : |lam * t| < 1) (hx : |x| * (Real.degenerateExp (-|lam|) 1 |t| - 1) < 1) :
     HasSum (fun n : ℕ ↦
@@ -509,6 +538,7 @@ private lemma hasSum_twoVarDegFubiniPoly_zero_snd (lam alpha x : ℝ) {t : ℝ}
   · intro k hk; dsimp only [f]
     rw [degenerateStirlingSecond_eq_zero_of_lt lam (by simp only [Finset.mem_range] at hk; omega),
       zero_mul, mul_zero]
+
 /-- Convergent real exponential generating function for two-variable higher-order degenerate Fubini
 polynomials: whenever $|\lambda t| < 1$ and $|x| (e_{-|\lambda|}(|t|) - 1) < 1$,
 $\sum_{n=0}^{\infty} F_{n,\lambda}^{(\alpha)}(x, y) \frac{t^n}{n!} =
@@ -558,6 +588,7 @@ theorem hasSum_twoVarDegFubiniPoly (lam alpha x y : ℝ) {t : ℝ} (ht : |lam * 
         ((t ^ m * t ^ (n - m)) * (1 / ((m.factorial : ℝ) * ((n - m).factorial : ℝ)))) := by
         ring
     _ = _ := by rw [← pow_add, Nat.add_sub_of_le hmn, hq]; ring
+
 /-- `tsum` form of `Real.hasSum_twoVarDegFubiniPoly`:
 $\bigl(1 - x(e_\lambda(t) - 1)\bigr)^{-\alpha} e_\lambda^y(t) =
 \sum_{n=0}^{\infty} F_{n,\lambda}^{(\alpha)}(x, y) \frac{t^n}{n!}$. -/
@@ -567,6 +598,7 @@ theorem tsum_twoVarDegFubiniPoly (lam alpha x y : ℝ) {t : ℝ} (ht : |lam * t|
       ∑' n : ℕ, Combinatorics.twoVarDegFubiniPoly lam alpha x y n *
         (t ^ n / (n.factorial : ℝ)) :=
   (hasSum_twoVarDegFubiniPoly lam alpha x y ht hx).tsum_eq.symm
+
 /-- Convergent real exponential generating function for two-variable classical Fubini polynomials:
 whenever $|x| (e^{|t|} - 1) < 1$,
 $\sum_{n=0}^{\infty} F_n^{(\alpha)}(x, y) \frac{t^n}{n!} =
@@ -578,11 +610,13 @@ theorem hasSum_twoVarFubiniPoly (alpha x y : ℝ) {t : ℝ} (hx : |x| * (Real.ex
   have h := hasSum_twoVarDegFubiniPoly (0 : ℝ) alpha x y (by norm_num : |(0 : ℝ) * t| < 1)
     (by simpa [Real.degenerateExp_zero_left] using hx)
   simpa [Real.degenerateExp_zero_left] using h
+
 /-- `tsum` form of `Real.hasSum_twoVarFubiniPoly`. -/
 theorem tsum_twoVarFubiniPoly (alpha x y : ℝ) {t : ℝ} (hx : |x| * (Real.exp |t| - 1) < 1) :
     (1 - x * (Real.exp t - 1)) ^ (-alpha) * Real.exp (y * t) =
       ∑' n : ℕ, Combinatorics.twoVarFubiniPoly alpha x y n * (t ^ n / (n.factorial : ℝ)) :=
   (hasSum_twoVarFubiniPoly alpha x y hx).tsum_eq.symm
+
 /-- Limit $\lim_{\lambda \to 0} F_{n,\lambda}^{(\alpha)}(x, y) = F_n^{(\alpha)}(x, y)$. -/
 theorem tendsto_twoVarDegFubiniPoly_zero (alpha x y : ℝ) (n : ℕ) :
     Filter.Tendsto (fun lam : ℝ ↦ Combinatorics.twoVarDegFubiniPoly lam alpha x y n) (𝓝 0)

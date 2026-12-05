@@ -73,10 +73,13 @@ theorem isSkewMotzkinWord_flatCons (γ : SkewMotzkinPath) :
 
 @[simp, grind =] theorem toList_flatCons (γ : SkewMotzkinPath) :
     (flatCons γ).toList = .flat :: γ.toList := rfl
+
 @[simp, grind =] theorem length_flatCons (γ : SkewMotzkinPath) :
     (flatCons γ).length = γ.length + 1 := by simp [length_def]
+
 @[simp, grind =] theorem semilength_flatCons (γ : SkewMotzkinPath) :
     (flatCons γ).semilength = γ.semilength := by simp [semilength_def]
+
 @[simp] theorem flatCons_ne_zero (γ : SkewMotzkinPath) : flatCons γ ≠ 0 := by
   simp [← toList_ne_nil_iff]
 
@@ -138,11 +141,14 @@ theorem isSkewMotzkinWord_archUD (α β : SkewMotzkinPath) :
 
 @[simp, grind =] theorem toList_archUD (α β : SkewMotzkinPath) :
     (archUD α β).toList = .up :: (α.toList ++ .down :: β.toList) := by simp [archUD]
+
 @[simp, grind =] theorem length_archUD (α β : SkewMotzkinPath) :
     (archUD α β).length = α.length + β.length + 2 := by simp [length_def]; omega
+
 @[simp, grind =] theorem semilength_archUD (α β : SkewMotzkinPath) :
     (archUD α β).semilength = α.semilength + β.semilength + 1 := by
   simp [semilength_def, List.count_append]
+
 @[simp] theorem archUD_ne_zero (α β : SkewMotzkinPath) : archUD α β ≠ 0 := by
   simp [← toList_ne_nil_iff]
 
@@ -196,10 +202,13 @@ theorem isSkewMotzkinWord_archUL (α : SkewMotzkinPath) (hα : α ≠ 0) :
 
 @[simp, grind =] theorem toList_archUL (α : SkewMotzkinPath) (hα : α ≠ 0) :
     (archUL α hα).toList = .up :: (α.toList ++ [.left]) := by simp [archUL]
+
 @[simp, grind =] theorem length_archUL (α : SkewMotzkinPath) (hα : α ≠ 0) :
     (archUL α hα).length = α.length + 2 := by simp [length_def]
+
 @[simp, grind =] theorem semilength_archUL (α : SkewMotzkinPath) (hα : α ≠ 0) :
     (archUL α hα).semilength = α.semilength + 1 := by simp [semilength_def, List.count_append]
+
 @[simp] theorem archUL_ne_zero (α : SkewMotzkinPath) (hα : α ≠ 0) : archUL α hα ≠ 0 := by
   simp [← toList_ne_nil_iff]
 
@@ -282,13 +291,16 @@ def archULF (α : SkewMotzkinPath) (hα : α ≠ 0) (γ : SkewMotzkinPath) : Ske
 @[simp, grind =] theorem toList_archULF (α : SkewMotzkinPath) (hα : α ≠ 0)
     (γ : SkewMotzkinPath) :
     (archULF α hα γ).toList = .up :: (α.toList ++ .left :: .flat :: γ.toList) := by simp [archULF]
+
 @[simp, grind =] theorem length_archULF (α : SkewMotzkinPath) (hα : α ≠ 0)
     (γ : SkewMotzkinPath) :
     (archULF α hα γ).length = α.length + γ.length + 3 := by simp [length_def]; omega
+
 @[simp, grind =] theorem semilength_archULF (α : SkewMotzkinPath) (hα : α ≠ 0)
     (γ : SkewMotzkinPath) :
     (archULF α hα γ).semilength = α.semilength + γ.semilength + 1 := by
   simp [semilength_def, List.count_append]
+
 @[simp] theorem archULF_ne_zero (α : SkewMotzkinPath) (hα : α ≠ 0) (γ : SkewMotzkinPath) :
     archULF α hα γ ≠ 0 := by simp [← toList_ne_nil_iff]
 
@@ -731,12 +743,16 @@ Motzkin path is uniquely `0`, `flatCons γ`, `archUD α β`, `archUL α hα`, or
 
 @[simp, grind =] theorem firstReturnEquiv_symm_inl :
     firstReturnEquiv.symm (Sum.inl ()) = 0 := rfl
+
 @[simp, grind =] theorem firstReturnEquiv_symm_flatCons (γ : SkewMotzkinPath) :
     firstReturnEquiv.symm (Sum.inr (Sum.inl γ)) = flatCons γ := rfl
+
 @[simp, grind =] theorem firstReturnEquiv_symm_archUD (α β : SkewMotzkinPath) :
     firstReturnEquiv.symm (Sum.inr (Sum.inr (Sum.inl (α, β)))) = archUD α β := rfl
+
 @[simp, grind =] theorem firstReturnEquiv_symm_archUL (α : {α : SkewMotzkinPath // α ≠ 0}) :
     firstReturnEquiv.symm (Sum.inr (Sum.inr (Sum.inr (Sum.inl α)))) = archUL α.1 α.2 := rfl
+
 @[simp, grind =] theorem firstReturnEquiv_symm_archULF
     (α : {α : SkewMotzkinPath // α ≠ 0}) (γ : SkewMotzkinPath) :
     firstReturnEquiv.symm (Sum.inr (Sum.inr (Sum.inr (Sum.inr (α, γ))))) =
@@ -744,15 +760,19 @@ Motzkin path is uniquely `0`, `flatCons γ`, `archUD α β`, `archUL α hα`, or
 
 @[simp, grind =] theorem firstReturnEquiv_zero :
     firstReturnEquiv 0 = Sum.inl () := (firstReturnEquiv.eq_symm_apply).mp rfl
+
 @[simp, grind =] theorem firstReturnEquiv_flatCons (γ : SkewMotzkinPath) :
     firstReturnEquiv (flatCons γ) = Sum.inr (Sum.inl γ) :=
   (firstReturnEquiv.eq_symm_apply).mp rfl
+
 @[simp, grind =] theorem firstReturnEquiv_archUD (α β : SkewMotzkinPath) :
     firstReturnEquiv (archUD α β) = Sum.inr (Sum.inr (Sum.inl (α, β))) :=
   (firstReturnEquiv.eq_symm_apply).mp rfl
+
 @[simp, grind =] theorem firstReturnEquiv_archUL (α : SkewMotzkinPath) (hα : α ≠ 0) :
     firstReturnEquiv (archUL α hα) = Sum.inr (Sum.inr (Sum.inr (Sum.inl ⟨α, hα⟩))) :=
   (firstReturnEquiv.eq_symm_apply).mp rfl
+
 @[simp, grind =] theorem firstReturnEquiv_archULF (α : SkewMotzkinPath) (hα : α ≠ 0)
     (γ : SkewMotzkinPath) :
     firstReturnEquiv (archULF α hα γ) = Sum.inr (Sum.inr (Sum.inr (Sum.inr (⟨α, hα⟩, γ)))) :=
@@ -811,9 +831,11 @@ termination_by P.length
 
 @[simp, grind =] theorem isSkewDyck_flatCons_iff (γ : SkewMotzkinPath) :
     (flatCons γ).IsSkewDyck ↔ False := iff_false_intro fun h ↦ h .flat List.mem_cons_self rfl
+
 @[simp, grind =] theorem isSkewDyck_archUD (α β : SkewMotzkinPath) :
     (archUD α β).IsSkewDyck ↔ α.IsSkewDyck ∧ β.IsSkewDyck := by
   simp [isSkewDyck_iff, or_imp, forall_and]
+
 @[simp, grind =] theorem isSkewDyck_archUL (α : SkewMotzkinPath) (hα : α ≠ 0) :
     (archUL α hα).IsSkewDyck ↔ α.IsSkewDyck := by
   simp only [isSkewDyck_iff, toList_archUL, List.mem_cons, List.mem_append]
@@ -822,28 +844,37 @@ termination_by P.length
     · decide
     · exact h s hs
     · rcases hmem with rfl | hmem <;> [decide; cases hmem]⟩
+
 @[simp, grind =] theorem isSkewDyck_archULF_iff (α : SkewMotzkinPath) (hα : α ≠ 0)
     (γ : SkewMotzkinPath) : (archULF α hα γ).IsSkewDyck ↔ False :=
   iff_false_intro fun h ↦ h .flat (by simp) rfl
+
 @[simp, grind =] theorem isMotzkin_flatCons (γ : SkewMotzkinPath) :
     (flatCons γ).IsMotzkin ↔ γ.IsMotzkin := by simp [isMotzkin_iff]
+
 @[simp, grind =] theorem isMotzkin_archUD (α β : SkewMotzkinPath) :
     (archUD α β).IsMotzkin ↔ α.IsMotzkin ∧ β.IsMotzkin := by
   simp [isMotzkin_iff, or_imp, forall_and]
+
 @[simp, grind =] theorem isMotzkin_archUL_iff (α : SkewMotzkinPath) (hα : α ≠ 0) :
     (archUL α hα).IsMotzkin ↔ False := iff_false_intro fun h ↦ h .left (by simp) rfl
+
 @[simp, grind =] theorem isMotzkin_archULF_iff (α : SkewMotzkinPath) (hα : α ≠ 0)
     (γ : SkewMotzkinPath) : (archULF α hα γ).IsMotzkin ↔ False :=
   iff_false_intro fun h ↦ h .left (by simp) rfl
+
 @[simp, grind =] theorem isDyck_flatCons_iff (γ : SkewMotzkinPath) :
     (flatCons γ).IsDyck ↔ False :=
   iff_false_intro fun h ↦ (isSkewDyck_flatCons_iff γ).mp h.isSkewDyck
+
 @[simp, grind =] theorem isDyck_archUD (α β : SkewMotzkinPath) :
     (archUD α β).IsDyck ↔ α.IsDyck ∧ β.IsDyck := by
   simp only [isDyck_iff_isMotzkin_and_isSkewDyck, isMotzkin_archUD, isSkewDyck_archUD]; tauto
+
 @[simp, grind =] theorem isDyck_archUL_iff (α : SkewMotzkinPath) (hα : α ≠ 0) :
     (archUL α hα).IsDyck ↔ False :=
   iff_false_intro fun h ↦ (isMotzkin_archUL_iff α hα).mp h.isMotzkin
+
 @[simp, grind =] theorem isDyck_archULF_iff (α : SkewMotzkinPath) (hα : α ≠ 0)
     (γ : SkewMotzkinPath) : (archULF α hα γ).IsDyck ↔ False :=
   iff_false_intro fun h ↦ (isMotzkin_archULF_iff α hα γ).mp h.isMotzkin

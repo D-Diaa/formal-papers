@@ -73,10 +73,15 @@ theorem edgePair_def (e : Fin 6) :
       | 3 => (1, 2) | 4 => (1, 3) | 5 => (2, 3) := by rfl
 
 @[simp, grind =] theorem edgePair_zero : edgePair 0 = (0, 1) := by rfl
+
 @[simp, grind =] theorem edgePair_one : edgePair 1 = (0, 2) := by rfl
+
 @[simp, grind =] theorem edgePair_two : edgePair 2 = (0, 3) := by rfl
+
 @[simp, grind =] theorem edgePair_three : edgePair 3 = (1, 2) := by rfl
+
 @[simp, grind =] theorem edgePair_four : edgePair 4 = (1, 3) := by rfl
+
 @[simp, grind =] theorem edgePair_five : edgePair 5 = (2, 3) := by rfl
 
 /-- For every edge index `e : Fin 6`, `(edgePair e).1 < (edgePair e).2`. -/
@@ -95,10 +100,15 @@ theorem complEdge_def (e : Fin 6) :
       | 0 => 5 | 1 => 4 | 2 => 3 | 3 => 2 | 4 => 1 | 5 => 0 := by rfl
 
 @[simp, grind =] theorem complEdge_zero : complEdge 0 = 5 := by rfl
+
 @[simp, grind =] theorem complEdge_one : complEdge 1 = 4 := by rfl
+
 @[simp, grind =] theorem complEdge_two : complEdge 2 = 3 := by rfl
+
 @[simp, grind =] theorem complEdge_three : complEdge 3 = 2 := by rfl
+
 @[simp, grind =] theorem complEdge_four : complEdge 4 = 1 := by rfl
+
 @[simp, grind =] theorem complEdge_five : complEdge 5 = 0 := by rfl
 
 /-- `complEdge` is an involution on `Fin 6`. -/

@@ -48,6 +48,7 @@ theorem map_powers_X_isUnit (hφ : PowerSeries.HasSubst φ) (hφu : IsUnit (φ :
   simp only [AlgHom.comp_apply, IsScalarTower.coe_toAlgHom', coe_algebraMap, map_pow,
     PowerSeries.substAlgHom_X]
   exact hφu.pow k
+
 /-- Localization substitution `f ↦ f(φ)` extending power-series substitution along
 `R⟦X⟧ → R⸨X⸩ = R⟦X⟧[X⁻¹]` for `φ : R⟦X⟧` with `HasSubst φ` and `IsUnit (φ : R⸨X⸩)`. -/
 noncomputable def ringSubstAlgHom (hφ : PowerSeries.HasSubst φ) (hφu : IsUnit (φ : R⸨X⸩)) :
@@ -55,6 +56,7 @@ noncomputable def ringSubstAlgHom (hφ : PowerSeries.HasSubst φ) (hφu : IsUnit
   IsLocalization.liftAlgHom (M := Submonoid.powers (PowerSeries.X : R⟦X⟧))
     (f := (IsScalarTower.toAlgHom R R⟦X⟧ R⸨X⸩).comp (PowerSeries.substAlgHom hφ))
     (map_powers_X_isUnit hφ hφu)
+
 /-- Definitional unfolding of `ringSubstAlgHom` as the localization lift of
 `PowerSeries.substAlgHom`. -/
 theorem ringSubstAlgHom_def (hφ : PowerSeries.HasSubst φ) (hφu : IsUnit (φ : R⸨X⸩)) :
@@ -62,6 +64,7 @@ theorem ringSubstAlgHom_def (hφ : PowerSeries.HasSubst φ) (hφu : IsUnit (φ :
       IsLocalization.liftAlgHom (M := Submonoid.powers (PowerSeries.X : R⟦X⟧))
         (f := (IsScalarTower.toAlgHom R R⟦X⟧ R⸨X⸩).comp (PowerSeries.substAlgHom hφ))
         (map_powers_X_isUnit hφ hφu) := by rfl
+
 /-- On embedded formal power series, `ringSubstAlgHom` evaluates as `PowerSeries.subst`. -/
 @[simp, grind =]
 theorem ringSubstAlgHom_coe (hφ : PowerSeries.HasSubst φ) (hφu : IsUnit (φ : R⸨X⸩)) (g : R⟦X⟧) :
@@ -69,6 +72,7 @@ theorem ringSubstAlgHom_coe (hφ : PowerSeries.HasSubst φ) (hφu : IsUnit (φ :
   rw [ringSubstAlgHom_def, IsLocalization.coe_liftAlgHom, ← coe_algebraMap,
     IsLocalization.lift_eq]
   simp [PowerSeries.coe_substAlgHom]
+
 /-- Uniqueness of localization lifts: any `R`-algebra endomorphism of `R⸨X⸩` agreeing with
 `PowerSeries.subst φ` on `R⟦X⟧` equals `ringSubstAlgHom hφ hφu`. -/
 theorem eq_ringSubstAlgHom_of_coe_eq (hφ : PowerSeries.HasSubst φ) (hφu : IsUnit (φ : R⸨X⸩))
@@ -79,10 +83,12 @@ theorem eq_ringSubstAlgHom_of_coe_eq (hφ : PowerSeries.HasSubst φ) (hφu : IsU
     (IsLocalization.ringHom_ext (Submonoid.powers (PowerSeries.X : R⟦X⟧)) ?_)
   ext g
   simp only [RingHom.comp_apply, RingHom.coe_coe, coe_algebraMap, hcoe, ringSubstAlgHom_coe]
+
 /-- `ringSubstAlgHom` maps `X = single 1 1` to `(φ : R⸨X⸩)`. -/
 theorem ringSubstAlgHom_single_one (hφ : PowerSeries.HasSubst φ) (hφu : IsUnit (φ : R⸨X⸩)) :
     ringSubstAlgHom hφ hφu (single 1 1) = (φ : R⸨X⸩) := by
   rw [← PowerSeries.coe_X, ringSubstAlgHom_coe, PowerSeries.subst_X hφ]
+
 /-- `ringSubstAlgHom` maps `singleUnit R n` to `hφu.unit ^ n`. -/
 @[simp, grind =] theorem units_map_ringSubstAlgHom_singleUnit (hφ : PowerSeries.HasSubst φ)
     (hφu : IsUnit (φ : R⸨X⸩)) (n : ℤ) :
@@ -90,6 +96,7 @@ theorem ringSubstAlgHom_single_one (hφ : PowerSeries.HasSubst φ) (hφu : IsUni
   have h1 : Units.map (ringSubstAlgHom hφ hφu : R⸨X⸩ →* R⸨X⸩) (singleUnit R 1) =
       hφu.unit := by ext1; simp [ringSubstAlgHom_single_one]
   rw [show singleUnit R n = singleUnit R 1 ^ n by simp, map_zpow, h1]
+
 /-- `ringSubstAlgHom` sends every monomial `single n a` (`n ∈ ℤ`, `a ∈ R`) to
 `C a * ↑(hφu.unit ^ n)`. -/
 @[simp, grind =]
@@ -103,23 +110,27 @@ theorem ringSubstAlgHom_single (hφ : PowerSeries.HasSubst φ) (hφu : IsUnit (�
     HahnSeries.ofPowerSeries_C]
   exact congrArg (HahnSeries.C a * ·)
     (congrArg Units.val (units_map_ringSubstAlgHom_singleUnit hφ hφu n))
+
 /-- On a monomial-shifted power series `X^n * g`, `ringSubstAlgHom` evaluates as `φ^n * g(φ)`. -/
 theorem ringSubstAlgHom_single_mul_coe (hφ : PowerSeries.HasSubst φ) (hφu : IsUnit (φ : R⸨X⸩))
     (n : ℤ) (g : R⟦X⟧) :
     ringSubstAlgHom hφ hφu (single n 1 * (g : R⸨X⸩)) =
       ((hφu.unit ^ n : R⸨X⸩ˣ) : R⸨X⸩) * ((g.subst φ : R⟦X⟧) : R⸨X⸩) := by
   rw [map_mul, ringSubstAlgHom_single, HahnSeries.C_one, one_mul, ringSubstAlgHom_coe]
+
 /-- Substituting `X` via `ringSubstAlgHom` is the identity `R`-algebra endomorphism of `R⸨X⸩`. -/
 @[simp, grind =] theorem ringSubstAlgHom_X :
     ringSubstAlgHom (R := R) PowerSeries.HasSubst.X'
       (by rw [PowerSeries.coe_X, ← val_singleUnit]; exact (singleUnit R 1).isUnit) =
       AlgHom.id R R⸨X⸩ :=
   (eq_ringSubstAlgHom_of_coe_eq _ _ fun g ↦ by simp).symm
+
 /-- `ringSubstAlgHom` for any series propositionally equal to `X` is the identity. -/
 theorem ringSubstAlgHom_eq_id_of_eq_X (hφ : PowerSeries.HasSubst φ) (hφu : IsUnit (φ : R⸨X⸩))
     (hX : φ = PowerSeries.X) :
     ringSubstAlgHom hφ hφu = AlgHom.id R R⸨X⸩ :=
   (eq_ringSubstAlgHom_of_coe_eq hφ hφu fun g ↦ by subst hX; simp).symm
+
 /-- Composition law for `ringSubstAlgHom`: substituting `φ` and then `ψ` equals substituting
 `φ(ψ)`. -/
 theorem ringSubstAlgHom_comp {ψ : R⟦X⟧} (hφ : PowerSeries.HasSubst φ) (hφu : IsUnit (φ : R⸨X⸩))
@@ -131,6 +142,7 @@ theorem ringSubstAlgHom_comp {ψ : R⟦X⟧} (hφ : PowerSeries.HasSubst φ) (h�
   eq_ringSubstAlgHom_of_coe_eq _ _ fun g ↦ by
     rw [AlgHom.comp_apply, ringSubstAlgHom_coe, ringSubstAlgHom_coe,
       PowerSeries.subst_comp_subst_apply hφ hψ]
+
 /-- Pointwise form of `ringSubstAlgHom_comp`. -/
 theorem ringSubstAlgHom_comp_apply {ψ : R⟦X⟧} (hφ : PowerSeries.HasSubst φ)
     (hφu : IsUnit (φ : R⸨X⸩)) (hψ : PowerSeries.HasSubst ψ) (hψu : IsUnit (ψ : R⸨X⸩)) (f : R⸨X⸩) :
@@ -139,6 +151,7 @@ theorem ringSubstAlgHom_comp_apply {ψ : R⟦X⟧} (hφ : PowerSeries.HasSubst �
         (by simpa [PowerSeries.coe_substAlgHom] using hφ.comp hψ)
         (by have hu := hφu.map (ringSubstAlgHom hψ hψu); rwa [ringSubstAlgHom_coe] at hu) f :=
   congr($(ringSubstAlgHom_comp hφ hφu hψ hψu) f)
+
 /-- Base-change naturality of `ringSubstAlgHom` along any ring homomorphism `ρ : R →+* S`. -/
 theorem mapRingHom_ringSubstAlgHom {S : Type*} [CommRing S] (ρ : R →+* S)
     (hφ : PowerSeries.HasSubst φ) (hφu : IsUnit (φ : R⸨X⸩))
@@ -156,6 +169,7 @@ theorem mapRingHom_ringSubstAlgHom {S : Type*} [CommRing S] (ρ : R →+* S)
       ringSubstAlgHom_coe, HahnSeries.mapRingHom_apply, HahnSeries.map_ofPowerSeries]
     exact congrArg (HahnSeries.ofPowerSeries ℤ S) (PowerSeries.map_subst (h := ρ) hφ g)
   exact congr($hhom f)
+
 /-- **Formal chain rule for `ringSubstAlgHom` over arbitrary commutative rings**:
 `D(σ_φ(f)) = σ_φ(Df) * Dφ`. -/
 theorem derivative_ringSubstAlgHom (hφ : PowerSeries.HasSubst φ) (hφu : IsUnit (φ : R⸨X⸩))
@@ -217,6 +231,7 @@ theorem derivative_ringSubstAlgHom (hφ : PowerSeries.HasSubst φ) (hφu : IsUni
   have hC : HahnSeries.C (f.order : R) = (f.order : R⸨X⸩) := by
     rw [HahnSeries.C_apply, single_zero_intCast]
   rw [hC]; ring
+
 /-- Logarithmic-derivative covariance under `ringSubstAlgHom`:
 `dlog (σ_φ(u)) = σ_φ(dlog u) * Dφ`. -/
 theorem dlog_map_ringSubstAlgHom (hφ : PowerSeries.HasSubst φ) (hφu : IsUnit (φ : R⸨X⸩))
@@ -229,6 +244,7 @@ theorem dlog_map_ringSubstAlgHom (hφ : PowerSeries.HasSubst φ) (hφu : IsUnit 
   change derivative R (ringSubstAlgHom hφ hφu (u : R⸨X⸩)) *
       ringSubstAlgHom hφ hφu (↑u⁻¹ : R⸨X⸩) = _
   rw [derivative_ringSubstAlgHom, dlog_def, map_mul]; ring
+
 /-- Over a field `K`, `ringSubstAlgHom` agrees identically with
 `TauCeti.LaurentSeries.substAlgHom`. -/
 theorem ringSubstAlgHom_eq_substAlgHom {K : Type*} [Field K] {φ : K⟦X⟧}
@@ -260,6 +276,7 @@ theorem isUnit_coe_toPowerSeries (φ : TauCeti.FormalCoordinate R) :
       (by simpa using _root_.LaurentSeries.coeff_coe_powerSeries φ.toPowerSeries 0 :
         (φ.toPowerSeries : R⸨X⸩).coeff 0 = _).trans φ.constantCoeff_toPowerSeries
     exact h0 ▸ IsNilpotent.zero
+
 /-- Ring-level formal coordinate substitution automorphism `σ_φ : R⸨X⸩ ≃ₐ[R] R⸨X⸩` over an
 arbitrary commutative ring `R`, with inverse `σ_{φ⁻¹}`. -/
 noncomputable def laurentSubstAlgEquiv (φ : TauCeti.FormalCoordinate R) : R⸨X⸩ ≃ₐ[R] R⸨X⸩ :=
@@ -270,37 +287,45 @@ noncomputable def laurentSubstAlgEquiv (φ : TauCeti.FormalCoordinate R) : R⸨X
         exact _root_.LaurentSeries.ringSubstAlgHom_eq_id_of_eq_X _ _ φ.toPowerSeries_inv_mul)
     (by rw [_root_.LaurentSeries.ringSubstAlgHom_comp]
         exact _root_.LaurentSeries.ringSubstAlgHom_eq_id_of_eq_X _ _ φ.toPowerSeries_mul_inv)
+
 /-- Definitional unfolding of `φ.laurentSubstAlgEquiv` via `ringSubstAlgHom`. -/
 theorem laurentSubstAlgEquiv_def (φ : TauCeti.FormalCoordinate R) (f : R⸨X⸩) :
     φ.laurentSubstAlgEquiv f =
       _root_.LaurentSeries.ringSubstAlgHom φ.hasSubst φ.isUnit_coe_toPowerSeries f := by rfl
+
 /-- Coercing `φ.laurentSubstAlgEquiv` to an `R`-algebra endomorphism recovers `ringSubstAlgHom`. -/
 @[simp, grind =] theorem coe_laurentSubstAlgEquiv (φ : TauCeti.FormalCoordinate R) :
     (φ.laurentSubstAlgEquiv : R⸨X⸩ →ₐ[R] R⸨X⸩) =
       _root_.LaurentSeries.ringSubstAlgHom φ.hasSubst φ.isUnit_coe_toPowerSeries := by rfl
+
 /-- On coerced power series, `φ.laurentSubstAlgEquiv` agrees with `φ.substAlgEquiv`. -/
 @[simp, grind =] theorem laurentSubstAlgEquiv_coe (φ : TauCeti.FormalCoordinate R) (g : R⟦X⟧) :
     φ.laurentSubstAlgEquiv (g : R⸨X⸩) = ((φ.substAlgEquiv g : R⟦X⟧) : R⸨X⸩) := by
   rw [laurentSubstAlgEquiv_def, _root_.LaurentSeries.ringSubstAlgHom_coe, substAlgEquiv_apply]
+
 /-- `laurentSubstAlgEquiv` sends `X = single 1 1` to `(φ.toPowerSeries : R⸨X⸩)`. -/
 theorem laurentSubstAlgEquiv_single_one (φ : TauCeti.FormalCoordinate R) :
     φ.laurentSubstAlgEquiv (single 1 1) = (φ.toPowerSeries : R⸨X⸩) :=
   _root_.LaurentSeries.ringSubstAlgHom_single_one φ.hasSubst φ.isUnit_coe_toPowerSeries
+
 /-- Action of `φ.laurentSubstAlgEquiv` on a monomial `a X^n`. -/
 @[simp, grind =]
 theorem laurentSubstAlgEquiv_single (φ : TauCeti.FormalCoordinate R) (n : ℤ) (a : R) :
     φ.laurentSubstAlgEquiv (single n a) =
       HahnSeries.C a * ((φ.isUnit_coe_toPowerSeries.unit ^ n : R⸨X⸩ˣ) : R⸨X⸩) :=
   _root_.LaurentSeries.ringSubstAlgHom_single φ.hasSubst φ.isUnit_coe_toPowerSeries n a
+
 /-- The inverse automorphism of `φ.laurentSubstAlgEquiv` is `φ⁻¹.laurentSubstAlgEquiv`. -/
 @[simp, grind =] theorem laurentSubstAlgEquiv_symm (φ : TauCeti.FormalCoordinate R) :
     φ.laurentSubstAlgEquiv.symm = φ⁻¹.laurentSubstAlgEquiv := by ext; rfl
+
 /-- Coordinate composition reverses order under Laurent substitution: `σ_{φ * ψ} = σ_ψ * σ_φ`. -/
 @[simp, grind =] theorem laurentSubstAlgEquiv_mul (φ ψ : TauCeti.FormalCoordinate R) :
     (φ * ψ).laurentSubstAlgEquiv = ψ.laurentSubstAlgEquiv * φ.laurentSubstAlgEquiv := by
   ext f
   rw [AlgEquiv.mul_apply, laurentSubstAlgEquiv_def, laurentSubstAlgEquiv_def,
     laurentSubstAlgEquiv_def, _root_.LaurentSeries.ringSubstAlgHom_comp_apply]
+
 /-- The identity formal coordinate `1` acts as the identity automorphism on `R⸨X⸩`. -/
 @[simp, grind =]
 theorem laurentSubstAlgEquiv_one : (1 : TauCeti.FormalCoordinate R).laurentSubstAlgEquiv = 1 := by
@@ -308,10 +333,12 @@ theorem laurentSubstAlgEquiv_one : (1 : TauCeti.FormalCoordinate R).laurentSubst
   rw [laurentSubstAlgEquiv_def,
     _root_.LaurentSeries.ringSubstAlgHom_eq_id_of_eq_X _ _ toPowerSeries_one,
     AlgHom.id_apply, AlgEquiv.one_apply]
+
 /-- Group-inverse law `(σ_φ)⁻¹ = σ_{φ⁻¹}` in `R⸨X⸩ ≃ₐ[R] R⸨X⸩`. -/
 @[grind =] theorem laurentSubstAlgEquiv_inv (φ : TauCeti.FormalCoordinate R) :
     φ⁻¹.laurentSubstAlgEquiv = (φ.laurentSubstAlgEquiv)⁻¹ :=
   (laurentSubstAlgEquiv_symm φ).symm
+
 /-- **Unconditional injectivity of the formal coordinate action** over any commutative ring `R`. -/
 theorem laurentSubstAlgEquiv_injective :
     Function.Injective (laurentSubstAlgEquiv (R := R)) := fun φ ψ h ↦
@@ -319,6 +346,7 @@ theorem laurentSubstAlgEquiv_injective :
     (laurentSubstAlgEquiv_single_one φ).symm.trans
       ((congrArg (fun e : R⸨X⸩ ≃ₐ[R] R⸨X⸩ ↦ e (single 1 1)) h).trans
         (laurentSubstAlgEquiv_single_one ψ))
+
 variable (R) in
 /-- Bundled group homomorphism `FormalCoordinate R →* (R⸨X⸩ ≃ₐ[R] R⸨X⸩)ᵐᵒᵖ` sending `φ` to
 `MulOpposite.op φ.laurentSubstAlgEquiv`. -/
@@ -327,14 +355,17 @@ noncomputable def laurentSubstAlgEquivHom :
   toFun φ := MulOpposite.op φ.laurentSubstAlgEquiv
   map_one' := by simp
   map_mul' φ ψ := by simp
+
 /-- Evaluating `laurentSubstAlgEquivHom R` at `φ` gives `MulOpposite.op φ.laurentSubstAlgEquiv`. -/
 @[simp, grind =] theorem laurentSubstAlgEquivHom_apply (φ : TauCeti.FormalCoordinate R) :
     laurentSubstAlgEquivHom R φ = MulOpposite.op φ.laurentSubstAlgEquiv := by rfl
+
 variable (R) in
 /-- `laurentSubstAlgEquivHom R` is unconditionally injective over every commutative ring `R`. -/
 theorem laurentSubstAlgEquivHom_injective :
     Function.Injective (laurentSubstAlgEquivHom R) :=
   MulOpposite.op_injective.comp laurentSubstAlgEquiv_injective
+
 /-- Base-change naturality of `laurentSubstAlgEquiv` along any ring homomorphism `ρ : R →+* S`. -/
 theorem mapRingHom_laurentSubstAlgEquiv {S : Type*} [CommRing S] (ρ : R →+* S)
     (φ : TauCeti.FormalCoordinate R) (f : R⸨X⸩) :
@@ -343,6 +374,7 @@ theorem mapRingHom_laurentSubstAlgEquiv {S : Type*} [CommRing S] (ρ : R →+* S
   _root_.LaurentSeries.mapRingHom_ringSubstAlgHom ρ φ.hasSubst φ.isUnit_coe_toPowerSeries
     (TauCeti.FormalCoordinate.map ρ φ).hasSubst
     (TauCeti.FormalCoordinate.map ρ φ).isUnit_coe_toPowerSeries (toPowerSeries_map ρ φ).symm f
+
 /-- Over a field `K`, `laurentSubstAlgEquiv` coincides with
 `TauCeti.LaurentSeries.substAlgEquiv`. -/
 theorem laurentSubstAlgEquiv_eq_substAlgEquiv {K : Type*} [Field K]
@@ -351,18 +383,21 @@ theorem laurentSubstAlgEquiv_eq_substAlgEquiv {K : Type*} [Field K]
   ext f
   rw [laurentSubstAlgEquiv_def, TauCeti.LaurentSeries.coe_substAlgEquiv,
     ← _root_.LaurentSeries.ringSubstAlgHom_eq_substAlgHom]
+
 /-- **Formal chain rule for `laurentSubstAlgEquiv`** over arbitrary commutative rings. -/
 theorem derivative_laurentSubstAlgEquiv (φ : TauCeti.FormalCoordinate R) (f : R⸨X⸩) :
     _root_.LaurentSeries.derivative R (φ.laurentSubstAlgEquiv f) =
       φ.laurentSubstAlgEquiv (_root_.LaurentSeries.derivative R f) *
         _root_.LaurentSeries.derivative R (φ.toPowerSeries : R⸨X⸩) :=
   _root_.LaurentSeries.derivative_ringSubstAlgHom φ.hasSubst φ.isUnit_coe_toPowerSeries f
+
 /-- Logarithmic-derivative covariance for `laurentSubstAlgEquiv`. -/
 theorem dlog_map_laurentSubstAlgEquiv (φ : TauCeti.FormalCoordinate R) (u : R⸨X⸩ˣ) :
     _root_.LaurentSeries.dlog (Units.map φ.laurentSubstAlgEquiv.toRingEquiv.toMonoidHom u) =
       φ.laurentSubstAlgEquiv (_root_.LaurentSeries.dlog u) *
         _root_.LaurentSeries.derivative R (φ.toPowerSeries : R⸨X⸩) :=
   _root_.LaurentSeries.dlog_map_ringSubstAlgHom φ.hasSubst φ.isUnit_coe_toPowerSeries u
+
 /-- Birkhoff factorization of a formal coordinate's Laurent unit: every
 `φ : TauCeti.FormalCoordinate R` satisfies
 `φ.isUnit_coe_toPowerSeries.unit = singleUnit R 1 * constUnit φ.linearCoeff * uPos` for a
@@ -391,6 +426,7 @@ theorem exists_posPrincipalUnit_isUnit_coe_toPowerSeries (φ : TauCeti.FormalCoo
         rw [single_mul_single, zero_add, Units.mul_inv, single_zero_one, one_mul]
     _ = single 1 1 * single 0 (φ.linearCoeff : R) *
           (single 0 (↑φ.linearCoeff⁻¹ : R) * (u0 : R⸨X⸩)) := by ring
+
 private theorem coeff_neg_one_coord_inv_mul_derivative (φ : TauCeti.FormalCoordinate R) :
     (((φ.isUnit_coe_toPowerSeries.unit ^ (-1 : ℤ) : R⸨X⸩ˣ) : R⸨X⸩) *
       _root_.LaurentSeries.derivative R (φ.toPowerSeries : R⸨X⸩)).coeff (-1) = 1 := by
@@ -404,6 +440,7 @@ private theorem coeff_neg_one_coord_inv_mul_derivative (φ : TauCeti.FormalCoord
     _root_.LaurentSeries.dlog_singleUnit, _root_.LaurentSeries.dlog_constUnit, add_zero,
     coeff_add, coeff_single_same, Int.cast_one,
     _root_.LaurentSeries.coeff_neg_one_dlog_coe_posPrincipalUnits, add_zero]
+
 private theorem coeff_neg_one_coord_zpow_neg_ge_two_mul_derivative
     (φ : TauCeti.FormalCoordinate R) (m : ℕ) :
     (((φ.isUnit_coe_toPowerSeries.unit ^ (-((m + 2 : ℕ) : ℤ)) : R⸨X⸩ˣ) : R⸨X⸩) *
@@ -470,6 +507,7 @@ private theorem coeff_neg_one_coord_zpow_neg_ge_two_mul_derivative
     nsmul_coeff_val_inv_pow_succ_add_coeff_X_mul_val_inv_pow_add_two_mul_derivative_eq_zero
       u 1 m
   simpa [w] using hzero
+
 /-- **Characteristic-free residue invariance under formal coordinate changes** over any
 commutative ring `R`: `[X⁻¹](σ_φ(f) * Dφ) = [X⁻¹] f`. -/
 theorem coeff_neg_one_laurentSubstAlgEquiv_mul_derivative (φ : TauCeti.FormalCoordinate R)
@@ -516,6 +554,7 @@ theorem coeff_neg_one_laurentSubstAlgEquiv_mul_derivative (φ : TauCeti.FormalCo
     coeff_sum]
   exact (Finset.sum_congr rfl fun x _ ↦ hmono x (fNeg.coeff x)).trans
     (by rw [← coeff_sum, ← hfNeg_sum]; simp [fNeg])
+
 /-- **Coordinate-change invariance of the Laurent residue pairing** over any commutative ring `R`:
 `Res(σ_φ(f) d(σ_φ(g))) = Res(f dg)`. -/
 @[simp, grind =]
@@ -538,9 +577,11 @@ variable {R : Type*} [CommRing R]
 defined via Hasse derivatives as the finite sum `∑_{k=0}^{N-1} c^k • hasseDeriv R k`. -/
 noncomputable def taylorShift {c : R} (hc : IsNilpotent c) : R⸨X⸩ →ₗ[R] R⸨X⸩ :=
   ∑ k ∈ Finset.range hc.choose, c ^ k • hasseDeriv R k
+
 /-- Definitional unfolding of `taylorShift hc` as a finite sum of scaled Hasse derivatives. -/
 theorem taylorShift_def {c : R} (hc : IsNilpotent c) :
     taylorShift hc = ∑ k ∈ Finset.range hc.choose, c ^ k • hasseDeriv R k := by rfl
+
 /-- Cutoff-independence of `taylorShift` for any `N : ℕ` satisfying `c ^ N = 0`. -/
 theorem taylorShift_eq_sum_of_pow_eq_zero {c : R} (hc : IsNilpotent c) {N : ℕ} (hN : c ^ N = 0)
     (f : R⸨X⸩) :
@@ -552,6 +593,7 @@ theorem taylorShift_eq_sum_of_pow_eq_zero {c : R} (hc : IsNilpotent c) {N : ℕ}
       rw [pow_eq_zero_of_le (not_lt.mp (Finset.mem_range.not.mp hkA)) hA, zero_smul]).symm
   rw [taylorShift_def, LinearMap.sum_apply]; simp only [LinearMap.smul_apply]
   exact (le_total hc.choose N).elim (fun h ↦ (hcut h hc.choose_spec).symm) fun h ↦ hcut h hN
+
 /-- Explicit coefficient formula for `taylorShift` with any cutoff `N` satisfying `c ^ N = 0`. -/
 theorem coeff_taylorShift_of_pow_eq_zero {c : R} (hc : IsNilpotent c) {N : ℕ} (hN : c ^ N = 0)
     (f : R⸨X⸩) (n : ℤ) :
@@ -559,11 +601,13 @@ theorem coeff_taylorShift_of_pow_eq_zero {c : R} (hc : IsNilpotent c) {N : ℕ} 
       ∑ k ∈ Finset.range N, c ^ k * (Ring.choose (n + k) k • f.coeff (n + k)) := by
   rw [taylorShift_eq_sum_of_pow_eq_zero hc hN, coeff_sum]
   exact Finset.sum_congr rfl fun k _ ↦ by rw [HahnSeries.coeff_smul, hasseDeriv_coeff, smul_eq_mul]
+
 /-- Explicit coefficient formula for `taylorShift`. -/
 @[simp, grind =] theorem coeff_taylorShift {c : R} (hc : IsNilpotent c) (f : R⸨X⸩) (n : ℤ) :
     (taylorShift hc f).coeff n =
       ∑ k ∈ Finset.range hc.choose, c ^ k * (Ring.choose (n + k) k • f.coeff (n + k)) :=
   coeff_taylorShift_of_pow_eq_zero hc hc.choose_spec f n
+
 /-- `taylorShift` is independent of the nilpotency proof `hc`. -/
 theorem taylorShift_congr {c₁ c₂ : R} (h : c₁ = c₂) (hc₁ : IsNilpotent c₁)
     (hc₂ : IsNilpotent c₂) :
@@ -572,11 +616,13 @@ theorem taylorShift_congr {c₁ c₂ : R} (h : c₁ = c₂) (hc₁ : IsNilpotent
   exact LinearMap.ext fun f ↦
     (taylorShift_eq_sum_of_pow_eq_zero hc₁ hc₂.choose_spec f).trans
       (taylorShift_eq_sum_of_pow_eq_zero hc₂ hc₂.choose_spec f).symm
+
 /-- At `c = 0`, `taylorShift` is the identity `R`-linear map on `R⸨X⸩`. -/
 @[simp, grind =] theorem taylorShift_zero (hc : IsNilpotent (0 : R)) :
     taylorShift hc = LinearMap.id := by
   ext f n
   rw [taylorShift_eq_sum_of_pow_eq_zero hc (pow_one (0 : R)), Finset.sum_range_one]; simp
+
 /-- `taylorShift` fixes all constants `algebraMap R R⸨X⸩ r`. -/
 @[simp, grind =] theorem taylorShift_algebraMap {c : R} (hc : IsNilpotent c) (r : R) :
     taylorShift hc (algebraMap R R⸨X⸩ r) = algebraMap R R⸨X⸩ r := by
@@ -586,9 +632,11 @@ theorem taylorShift_congr {c₁ c₂ : R} (h : c₁ = c₂) (hc₁ : IsNilpotent
   have hN : c ^ (hc.choose + 1) = 0 := pow_eq_zero_of_le (Nat.le_succ _) hc.choose_spec
   rw [halg, taylorShift_eq_sum_of_pow_eq_zero hc hN, Finset.sum_range_succ']
   simp [hasseDeriv_single]
+
 /-- `taylorShift` preserves `1`. -/
 @[simp, grind =] theorem taylorShift_one {c : R} (hc : IsNilpotent c) : taylorShift hc 1 = 1 := by
   simpa using taylorShift_algebraMap hc 1
+
 private theorem sum_sigma_antidiagonal_eq_product {M : Type*} [AddCommMonoid M] {N : ℕ}
     (F : ℕ → ℕ → M) (hzero1 : ∀ i j, N ≤ i → F i j = 0) (hzero2 : ∀ i j, N ≤ j → F i j = 0) :
     ∑ x ∈ (Finset.range (2 * N)).sigma Finset.HasAntidiagonal.antidiagonal, F x.2.1 x.2.2 =
@@ -607,6 +655,7 @@ private theorem sum_sigma_antidiagonal_eq_product {M : Type*} [AddCommMonoid M] 
     refine ⟨⟨i + j, (i, j)⟩, ?_, hne, rfl⟩
     simp only [Finset.mem_sigma, Finset.mem_range, Finset.HasAntidiagonal.mem_antidiagonal]
     exact ⟨by omega, trivial⟩
+
 /-- Multiplicativity of `taylorShift`, deduced from `hasseDeriv_mul`. -/
 theorem taylorShift_mul {c : R} (hc : IsNilpotent c) (f g : R⸨X⸩) :
     taylorShift hc (f * g) = taylorShift hc f * taylorShift hc g := by
@@ -635,6 +684,7 @@ theorem taylorShift_mul {c : R} (hc : IsNilpotent c) (f g : R⸨X⸩) :
     (N := N) (fun i j ↦ c ^ (i + j) • (hasseDeriv R i f * hasseDeriv R j g))
     (fun i j hi ↦ by rw [pow_eq_zero_of_le (by omega) hN, zero_smul])
     (fun i j hj ↦ by rw [pow_eq_zero_of_le (by omega) hN, zero_smul])
+
 /-- Nilpotent Taylor shift bundled as an `R`-algebra endomorphism `R⸨X⸩ →ₐ[R] R⸨X⸩`. -/
 noncomputable def taylorShiftAlgHom {c : R} (hc : IsNilpotent c) : R⸨X⸩ →ₐ[R] R⸨X⸩ where
   toFun := taylorShift hc
@@ -643,9 +693,11 @@ noncomputable def taylorShiftAlgHom {c : R} (hc : IsNilpotent c) : R⸨X⸩ →�
   map_zero' := (taylorShift hc).map_zero
   map_add' := (taylorShift hc).map_add
   commutes' := taylorShift_algebraMap hc
+
 /-- Applying `taylorShiftAlgHom hc` agrees with the linear map `taylorShift hc`. -/
 @[simp, grind =] theorem taylorShiftAlgHom_apply {c : R} (hc : IsNilpotent c) (f : R⸨X⸩) :
     taylorShiftAlgHom hc f = taylorShift hc f := by rfl
+
 /-- For `c : R` nilpotent, `(X + C c : R⸨X⸩)` is a unit in `R⸨X⸩`. -/
 theorem isUnit_coe_X_add_C {c : R} (hc : IsNilpotent c) :
     IsUnit ((PowerSeries.X + PowerSeries.C c : R⟦X⟧) : R⸨X⸩) := by
@@ -660,6 +712,7 @@ theorem isUnit_coe_X_add_C {c : R} (hc : IsNilpotent c) :
         rw [PowerSeries.coe_add, PowerSeries.coe_X, PowerSeries.coe_C, HahnSeries.C_apply,
           coeff_add, coeff_single_of_ne (by omega), coeff_single_same, zero_add]
       rwa [h0]
+
 private theorem coeff_subst_X_add_C {c : R} {N : ℕ} (hN : c ^ N = 0) (g : R⟦X⟧) (n : ℕ) :
     PowerSeries.coeff n (g.subst (PowerSeries.X + PowerSeries.C c)) =
       ∑ k ∈ Finset.range N, c ^ k * ((n + k).choose k : R) * PowerSeries.coeff (n + k) g := by
@@ -696,6 +749,7 @@ private theorem coeff_subst_X_add_C {c : R} {N : ℕ} (hN : c ^ N = 0) (g : R⟦
     by_cases hnm : n ≤ m
     · rw [ite_eq_left hnm, pow_eq_zero_of_le (by omega) hN, zero_mul, smul_zero]
     · rw [ite_eq_right hnm, smul_zero]
+
 /-- **Identity of nilpotent Taylor shifts with localization substitutions**:
 `taylorShiftAlgHom hc` coincides identically with `ringSubstAlgHom` at `X + C c`. -/
 theorem taylorShiftAlgHom_eq_ringSubstAlgHom {c : R} (hc : IsNilpotent c) :
@@ -719,6 +773,7 @@ theorem taylorShiftAlgHom_eq_ringSubstAlgHom {c : R} (hc : IsNilpotent c) :
         ⟨(Int.negSucc m + k).toNat, (Int.toNat_of_nonneg (not_lt.mp hlt)).symm⟩
       rw [hj, Ring.choose_natCast, Nat.choose_eq_zero_of_lt (by omega), Nat.cast_zero, zero_smul,
         mul_zero]
+
 /-- Composition of nilpotent Taylor shifts adds translation parameters:
 `τ_c ∘ τ_{c'} = τ_{c + c'}`. -/
 theorem taylorShift_comp_taylorShift {c c' : R} (hc : IsNilpotent c) (hc' : IsNilpotent c') :
@@ -739,6 +794,7 @@ theorem taylorShift_comp_taylorShift {c c' : R} (hc : IsNilpotent c) (hc' : IsNi
         (PowerSeries.HasSubst.X'.add (PowerSeries.HasSubst.C hc'))
         (PowerSeries.HasSubst.X'.add (PowerSeries.HasSubst.C hc)), hsub]
   exact LinearMap.ext fun f ↦ congr($halg f)
+
 /-- Nilpotent Taylor shift bundled as an `R`-algebra automorphism `R⸨X⸩ ≃ₐ[R] R⸨X⸩`, with inverse
 `τ_{-c}`. -/
 noncomputable def taylorShiftAlgEquiv {c : R} (hc : IsNilpotent c) : R⸨X⸩ ≃ₐ[R] R⸨X⸩ :=
@@ -753,20 +809,25 @@ noncomputable def taylorShiftAlgEquiv {c : R} (hc : IsNilpotent c) : R⸨X⸩ �
       have h0 := congr($(taylorShift_congr (neg_add_cancel c)
         ((Commute.all (-c) c).isNilpotent_add hc.neg hc) IsNilpotent.zero) f)
       simpa using h.trans h0)
+
 /-- Applying `taylorShiftAlgEquiv hc` agrees with the linear map `taylorShift hc`. -/
 @[simp, grind =] theorem taylorShiftAlgEquiv_apply {c : R} (hc : IsNilpotent c) (f : R⸨X⸩) :
     taylorShiftAlgEquiv hc f = taylorShift hc f := by rfl
+
 /-- The inverse automorphism of `taylorShiftAlgEquiv hc` is `taylorShiftAlgEquiv hc.neg`. -/
 @[simp, grind =] theorem taylorShiftAlgEquiv_symm {c : R} (hc : IsNilpotent c) :
     (taylorShiftAlgEquiv hc).symm = taylorShiftAlgEquiv hc.neg := by ext; rfl
+
 /-- The Taylor shift at `0` is the identity `R`-algebra automorphism `1`. -/
 @[simp, grind =] theorem taylorShiftAlgEquiv_zero (hc : IsNilpotent (0 : R)) :
     taylorShiftAlgEquiv hc = 1 := by ext; simp
+
 /-- Group law for nilpotent Taylor-shift automorphisms: `τ_{c + c'} = τ_c * τ_{c'}`. -/
 theorem taylorShiftAlgEquiv_add {c c' : R} (hc : IsNilpotent c) (hc' : IsNilpotent c') :
     taylorShiftAlgEquiv ((Commute.all c c').isNilpotent_add hc hc') =
       taylorShiftAlgEquiv hc * taylorShiftAlgEquiv hc' :=
   AlgEquiv.ext fun f ↦ (congr($(taylorShift_comp_taylorShift hc hc') f)).symm
+
 variable (R) in
 /-- Bundled group homomorphism `(nilradical R, +) →* (R⸨X⸩ ≃ₐ[R] R⸨X⸩)` sending `c ∈ nilradical R`
 to `taylorShiftAlgEquiv`. -/
@@ -782,10 +843,12 @@ noncomputable def nilradicalTaylorShiftHom :
         taylorShiftAlgEquiv ((Commute.all _ _).isNilpotent_add hx hy) :=
       AlgEquiv.ext fun f ↦ congr($(taylorShift_congr rfl hxy _) f)
     exact hcongr.trans (taylorShiftAlgEquiv_add hx hy)
+
 /-- Evaluating `nilradicalTaylorShiftHom R` at `c` gives the Taylor-shift automorphism for `c`. -/
 @[simp, grind =] theorem nilradicalTaylorShiftHom_apply (c : Multiplicative (nilradical R)) :
     nilradicalTaylorShiftHom R c =
       taylorShiftAlgEquiv (mem_nilradical.mp (Multiplicative.toAdd c).2) := by rfl
+
 variable (R) in
 /-- `nilradicalTaylorShiftHom R` is injective: `τ_c(X) = X + c` recovers `c`. -/
 theorem nilradicalTaylorShiftHom_injective :
@@ -804,6 +867,7 @@ theorem nilradicalTaylorShiftHom_injective :
     (nilradicalTaylorShiftHom R y (single 1 1)).coeff 0 at hX
   rw [nilradicalTaylorShiftHom_apply, nilradicalTaylorShiftHom_apply, heval hx, heval hy] at hX
   exact hX
+
 /-- Formal differentiation commutes with nilpotent Taylor shifts: `D ∘ τ_c = τ_c ∘ D`. -/
 theorem derivative_taylorShift {c : R} (hc : IsNilpotent c) (f : R⸨X⸩) :
     derivative R (taylorShift hc f) = taylorShift hc (derivative R f) := by
@@ -811,6 +875,7 @@ theorem derivative_taylorShift {c : R} (hc : IsNilpotent c) (f : R⸨X⸩) :
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [LinearMap.smul_apply, LinearMap.smul_apply, map_smul, derivative_apply, derivative_apply,
     hasseDeriv_comp, hasseDeriv_comp, add_comm 1 k, Nat.choose_symm_add]
+
 /-- Nilpotent Taylor shifts preserve the formal residue `[X⁻¹]`:
 `(taylorShift hc f).coeff (-1) = f.coeff (-1)`. -/
 theorem coeff_neg_one_taylorShift {c : R} (hc : IsNilpotent c) (f : R⸨X⸩) :

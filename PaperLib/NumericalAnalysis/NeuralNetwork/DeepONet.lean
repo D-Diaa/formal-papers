@@ -138,13 +138,19 @@ def IsSigmoidal (σ : ℝ → ℝ) : Prop :=
 
 theorem isSigmoidal_def (σ : ℝ → ℝ) : IsSigmoidal σ ↔
     StrictMono σ ∧ Differentiable ℝ σ ∧ Tendsto σ atTop (𝓝 1) ∧ Tendsto σ atBot (𝓝 0) := Iff.rfl
+
 theorem isSigmoidal_iff (σ : ℝ → ℝ) : IsSigmoidal σ ↔
     StrictMono σ ∧ Differentiable ℝ σ ∧ Tendsto σ atTop (𝓝 1) ∧ Tendsto σ atBot (𝓝 0) := Iff.rfl
+
 theorem IsSigmoidal.strictMono {σ : ℝ → ℝ} (h : IsSigmoidal σ) : StrictMono σ := h.1
+
 theorem IsSigmoidal.differentiable {σ : ℝ → ℝ} (h : IsSigmoidal σ) : Differentiable ℝ σ := h.2.1
+
 theorem IsSigmoidal.continuous {σ : ℝ → ℝ} (h : IsSigmoidal σ) : Continuous σ :=
   h.differentiable.continuous
+
 theorem IsSigmoidal.tendsto_atTop {σ : ℝ → ℝ} (h : IsSigmoidal σ) : Tendsto σ atTop (𝓝 1) := h.2.2.1
+
 theorem IsSigmoidal.tendsto_atBot {σ : ℝ → ℝ} (h : IsSigmoidal σ) : Tendsto σ atBot (𝓝 0) := h.2.2.2
 
 /-- A scalar activation `σ : ℝ → ℝ` is *bounded sigmoidal* if it is continuous, bounded above and
@@ -156,16 +162,22 @@ def IsBoundedSigmoidal (σ : ℝ → ℝ) : Prop :=
 theorem isBoundedSigmoidal_def (σ : ℝ → ℝ) : IsBoundedSigmoidal σ ↔
     Continuous σ ∧ BddAbove (Set.range σ) ∧ BddBelow (Set.range σ) ∧
       Tendsto σ atTop (𝓝 1) ∧ Tendsto σ atBot (𝓝 0) := Iff.rfl
+
 theorem isBoundedSigmoidal_iff (σ : ℝ → ℝ) : IsBoundedSigmoidal σ ↔
     Continuous σ ∧ BddAbove (Set.range σ) ∧ BddBelow (Set.range σ) ∧
       Tendsto σ atTop (𝓝 1) ∧ Tendsto σ atBot (𝓝 0) := Iff.rfl
+
 theorem IsBoundedSigmoidal.continuous {σ : ℝ → ℝ} (h : IsBoundedSigmoidal σ) : Continuous σ := h.1
+
 theorem IsBoundedSigmoidal.bddAbove {σ : ℝ → ℝ} (h : IsBoundedSigmoidal σ) :
     BddAbove (Set.range σ) := h.2.1
+
 theorem IsBoundedSigmoidal.bddBelow {σ : ℝ → ℝ} (h : IsBoundedSigmoidal σ) :
     BddBelow (Set.range σ) := h.2.2.1
+
 theorem IsBoundedSigmoidal.tendsto_atTop {σ : ℝ → ℝ} (h : IsBoundedSigmoidal σ) :
     Tendsto σ atTop (𝓝 1) := h.2.2.2.1
+
 theorem IsBoundedSigmoidal.tendsto_atBot {σ : ℝ → ℝ} (h : IsBoundedSigmoidal σ) :
     Tendsto σ atBot (𝓝 0) := h.2.2.2.2
 
@@ -235,8 +247,10 @@ section Architectures
 namespace SigmoidalNet
 /-- Number of scalar parameters `N_j * (n + 2)` of a `SigmoidalNet n N_j`. -/
 def paramCount {n N_j : ℕ} (_ : SigmoidalNet n N_j) : ℕ := N_j * (n + 2)
+
 theorem paramCount_def {n N_j : ℕ} (net : SigmoidalNet n N_j) :
     net.paramCount = N_j * (n + 2) := rfl
+
 @[simp, grind =] theorem paramCount_eq {n N_j : ℕ} (net : SigmoidalNet n N_j) :
     net.paramCount = N_j * (n + 2) := rfl
 
@@ -244,8 +258,10 @@ theorem paramCount_def {n N_j : ℕ} (net : SigmoidalNet n N_j) :
 noncomputable def eval {n N_j : ℕ} (net : SigmoidalNet n N_j) (σ : ℝ → ℝ)
     (t : EuclideanSpace ℝ (Fin n)) : ℝ :=
   ∑ j : Fin N_j, net.c j * σ (⟪net.w j, t⟫_ℝ + net.ζ j)
+
 theorem eval_def {n N_j : ℕ} (net : SigmoidalNet n N_j) (σ : ℝ → ℝ) :
     net.eval σ = fun t ↦ ∑ j : Fin N_j, net.c j * σ (⟪net.w j, t⟫_ℝ + net.ζ j) := rfl
+
 @[simp, grind =] theorem eval_apply {n N_j : ℕ} (net : SigmoidalNet n N_j) (σ : ℝ → ℝ)
     (t : EuclideanSpace ℝ (Fin n)) :
     net.eval σ t = ∑ j : Fin N_j, net.c j * σ (⟪net.w j, t⟫_ℝ + net.ζ j) := rfl
@@ -258,9 +274,11 @@ theorem continuous_eval {n N_j : ℕ} (net : SigmoidalNet n N_j) {σ : ℝ → �
 noncomputable def toContinuousMapOn {n N_j : ℕ} (net : SigmoidalNet n N_j)
     (K : Set (EuclideanSpace ℝ (Fin n))) {σ : ℝ → ℝ} (hσ : Continuous σ) : C(K, ℝ) :=
   ⟨fun t ↦ net.eval σ t.1, (net.continuous_eval hσ).comp continuous_subtype_val⟩
+
 theorem toContinuousMapOn_def {n N_j : ℕ} (net : SigmoidalNet n N_j)
     (K : Set (EuclideanSpace ℝ (Fin n))) {σ : ℝ → ℝ} (hσ : Continuous σ) :
     (net.toContinuousMapOn K hσ : K → ℝ) = fun t ↦ net.eval σ t.1 := rfl
+
 @[simp, grind =] theorem toContinuousMapOn_apply {n N_j : ℕ} (net : SigmoidalNet n N_j)
     (K : Set (EuclideanSpace ℝ (Fin n))) {σ : ℝ → ℝ} (hσ : Continuous σ) (t : K) :
     net.toContinuousMapOn K hσ t = net.eval σ t.1 := rfl
@@ -293,17 +311,21 @@ namespace SigmoidalFunctional
 /-- Number of scalar weight/bias parameters `N_k * (N_l + 2)` of a `SigmoidalFunctional`. -/
 def paramCount {E : Type*} {N_k N_l : ℕ} (_ : SigmoidalFunctional E N_k N_l) : ℕ :=
   N_k * (N_l + 2)
+
 theorem paramCount_def {E : Type*} {N_k N_l : ℕ} (G : SigmoidalFunctional E N_k N_l) :
     G.paramCount = N_k * (N_l + 2) := rfl
+
 @[simp, grind =] theorem paramCount_eq {E : Type*} {N_k N_l : ℕ}
     (G : SigmoidalFunctional E N_k N_l) : G.paramCount = N_k * (N_l + 2) := rfl
 
 /-- Evaluation of a `SigmoidalFunctional` at `x : E → ℝ` with activation `σ`. -/
 def eval {E : Type*} {N_k N_l : ℕ} (G : SigmoidalFunctional E N_k N_l) (σ : ℝ → ℝ) (x : E → ℝ) :
     ℝ := ∑ k : Fin N_k, G.C k * σ (∑ l : Fin N_l, G.w k l * x (G.s l) + G.θ k)
+
 theorem eval_def {E : Type*} {N_k N_l : ℕ} (G : SigmoidalFunctional E N_k N_l) (σ : ℝ → ℝ) :
     G.eval σ = fun x ↦ ∑ k : Fin N_k, G.C k * σ (∑ l : Fin N_l, G.w k l * x (G.s l) + G.θ k) :=
   rfl
+
 @[simp, grind =] theorem eval_apply {E : Type*} {N_k N_l : ℕ}
     (G : SigmoidalFunctional E N_k N_l) (σ : ℝ → ℝ) (x : E → ℝ) :
     G.eval σ x = ∑ k : Fin N_k, G.C k * σ (∑ l : Fin N_l, G.w k l * x (G.s l) + G.θ k) := rfl
@@ -334,8 +356,10 @@ namespace DeepONet
 /-- Number of scalar weight/bias parameters `N_j * (N_k * (N_l + 2) + n + 1)` of a `DeepONet`. -/
 def paramCount {E_X : Type*} {n N_j N_k N_l : ℕ} (_ : DeepONet E_X n N_j N_k N_l) : ℕ :=
   N_j * (N_k * (N_l + 2) + n + 1)
+
 theorem paramCount_def {E_X : Type*} {n N_j N_k N_l : ℕ} (D : DeepONet E_X n N_j N_k N_l) :
     D.paramCount = N_j * (N_k * (N_l + 2) + n + 1) := rfl
+
 @[simp, grind =] theorem paramCount_eq {E_X : Type*} {n N_j N_k N_l : ℕ}
     (D : DeepONet E_X n N_j N_k N_l) : D.paramCount = N_j * (N_k * (N_l + 2) + n + 1) := rfl
 
@@ -345,11 +369,13 @@ noncomputable def eval {E_X : Type*} {n N_j N_k N_l : ℕ} (D : DeepONet E_X n N
   ∑ j : Fin N_j, ∑ k : Fin N_k,
     D.α j k * σ (∑ l : Fin N_l, D.wBranch j k l * x (D.s l) + D.θ j k) *
       σ (⟪D.wTrunk j, t⟫_ℝ + D.ζ j)
+
 theorem eval_def {E_X : Type*} {n N_j N_k N_l : ℕ} (D : DeepONet E_X n N_j N_k N_l)
     (σ : ℝ → ℝ) (x : E_X → ℝ) :
     D.eval σ x = fun t ↦ ∑ j : Fin N_j, ∑ k : Fin N_k, D.α j k *
       σ (∑ l : Fin N_l, D.wBranch j k l * x (D.s l) + D.θ j k) * σ (⟪D.wTrunk j, t⟫_ℝ + D.ζ j) :=
   rfl
+
 @[simp, grind =] theorem eval_apply {E_X : Type*} {n N_j N_k N_l : ℕ}
     (D : DeepONet E_X n N_j N_k N_l) (σ : ℝ → ℝ) (x : E_X → ℝ)
     (t : EuclideanSpace ℝ (Fin n)) :

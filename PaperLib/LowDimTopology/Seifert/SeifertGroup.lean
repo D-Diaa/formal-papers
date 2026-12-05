@@ -339,10 +339,13 @@ variable {g r : ℕ} {b : ℤ} {ε δ : Fin g → ℤ} {α : Fin r → ℕ} {β 
 
 /-- First handle generator `a_i` of `OrientableSeifertGroup`. -/
 def a (i : Fin g) : OrientableSeifertGroup g r b ε δ α β := PresentedGroup.of (.a i)
+
 /-- Second handle generator `b_i` of `OrientableSeifertGroup`. -/
 def bGen (i : Fin g) : OrientableSeifertGroup g r b ε δ α β := PresentedGroup.of (.bGen i)
+
 /-- Exceptional meridian generator `x_j` of `OrientableSeifertGroup`. -/
 def x (j : Fin r) : OrientableSeifertGroup g r b ε δ α β := PresentedGroup.of (.x j)
+
 /-- Regular fiber generator `h` of `OrientableSeifertGroup`. -/
 def h : OrientableSeifertGroup g r b ε δ α β := PresentedGroup.of .h
 
@@ -550,8 +553,10 @@ variable {k r : ℕ} {b : ℤ} {η : Fin k → ℤ} {α : Fin r → ℕ} {β : F
 
 /-- Crosscap generator `v_i` of `NonorientableSeifertGroup`. -/
 def v (i : Fin k) : NonorientableSeifertGroup k r b η α β := PresentedGroup.of (.v i)
+
 /-- Exceptional meridian generator `x_j` of `NonorientableSeifertGroup`. -/
 def x (j : Fin r) : NonorientableSeifertGroup k r b η α β := PresentedGroup.of (.x j)
+
 /-- Regular fiber generator `h` of `NonorientableSeifertGroup`. -/
 def h : NonorientableSeifertGroup k r b η α β := PresentedGroup.of .h
 

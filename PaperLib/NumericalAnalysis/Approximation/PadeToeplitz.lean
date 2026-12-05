@@ -70,10 +70,13 @@ theorem isFrobeniusPadeApprox_iff (f : R⟦X⟧) (m n : ℕ) (P Q : R[X]) :
 
 theorem IsFrobeniusPadeApprox.natDegree_num_le {f : R⟦X⟧} {m n : ℕ} {P Q : R[X]}
     (h : IsFrobeniusPadeApprox f m n P Q) : P.natDegree ≤ m := h.1
+
 theorem IsFrobeniusPadeApprox.natDegree_den_le {f : R⟦X⟧} {m n : ℕ} {P Q : R[X]}
     (h : IsFrobeniusPadeApprox f m n P Q) : Q.natDegree ≤ n := h.2.1
+
 theorem IsFrobeniusPadeApprox.den_ne_zero {f : R⟦X⟧} {m n : ℕ} {P Q : R[X]}
     (h : IsFrobeniusPadeApprox f m n P Q) : Q ≠ 0 := h.2.2.1
+
 theorem IsFrobeniusPadeApprox.coeff_sub_eq_zero {f : R⟦X⟧} {m n : ℕ} {P Q : R[X]}
     (h : IsFrobeniusPadeApprox f m n P Q) {k : ℕ} (hk : k < m + n + 1) :
     ((Q : R⟦X⟧) * f - (P : R⟦X⟧)).coeff k = 0 := h.2.2.2 k hk
@@ -96,10 +99,13 @@ theorem isBakerPadeApprox_iff (f : R⟦X⟧) (m n : ℕ) (P Q : R[X]) :
 
 theorem IsBakerPadeApprox.natDegree_num_le {f : R⟦X⟧} {m n : ℕ} {P Q : R[X]}
     (h : IsBakerPadeApprox f m n P Q) : P.natDegree ≤ m := h.1
+
 theorem IsBakerPadeApprox.natDegree_den_le {f : R⟦X⟧} {m n : ℕ} {P Q : R[X]}
     (h : IsBakerPadeApprox f m n P Q) : Q.natDegree ≤ n := h.2.1
+
 theorem IsBakerPadeApprox.isUnit_eval_zero {f : R⟦X⟧} {m n : ℕ} {P Q : R[X]}
     (h : IsBakerPadeApprox f m n P Q) : IsUnit (Q.eval 0) := h.2.2.1
+
 theorem IsBakerPadeApprox.coeff_sub_eq_zero {f : R⟦X⟧} {m n : ℕ} {P Q : R[X]}
     (h : IsBakerPadeApprox f m n P Q) {k : ℕ} (hk : k < m + n + 1) :
     ((Q : R⟦X⟧) * f - (P : R⟦X⟧)).coeff k = 0 := h.2.2.2 k hk
@@ -203,16 +209,22 @@ variable {R : Type*}
 
 /-- Extension of a sequence `a : ℕ → R` to `ℤ` by `0` on negative integers. -/
 def seqCoeff [Zero R] (a : ℕ → R) (k : ℤ) : R := if 0 ≤ k then a k.toNat else 0
+
 theorem seqCoeff_def [Zero R] (a : ℕ → R) (k : ℤ) :
     seqCoeff a k = if 0 ≤ k then a k.toNat else 0 := rfl
+
 @[simp, grind =] theorem seqCoeff_of_nonneg [Zero R] (a : ℕ → R) {k : ℤ} (hk : 0 ≤ k) :
     seqCoeff a k = a k.toNat := ite_eq_left hk
+
 @[grind =] theorem seqCoeff_ofNat [Zero R] (a : ℕ → R) (k : ℕ) :
     seqCoeff a (k : ℤ) = a k := by simp [seqCoeff]
+
 @[simp, grind =] theorem seqCoeff_of_neg [Zero R] (a : ℕ → R) {k : ℤ} (hk : k < 0) :
     seqCoeff a k = 0 := ite_eq_right (not_le.mpr hk)
+
 @[simp] theorem seqCoeff_zero [Zero R] (k : ℤ) : seqCoeff (0 : ℕ → R) k = 0 := by
   simp [seqCoeff]
+
 @[simp] theorem seqCoeff_smul {S : Type*} [Zero R] [SMulZeroClass S R] (c : S) (a : ℕ → R)
     (k : ℤ) : seqCoeff (c • a) k = c • seqCoeff a k := by
   by_cases hk : 0 ≤ k <;> simp [seqCoeff, hk]
@@ -227,9 +239,11 @@ variable {R : Type*}
 `seqCoeff a (i - j)`. -/
 def padeCMatrix [Zero R] (a : ℕ → R) (m n : ℕ) : Matrix (Fin (m + 1)) (Fin (n + 1)) R :=
   Matrix.of fun (i : Fin (m + 1)) (j : Fin (n + 1)) ↦ seqCoeff a ((i.1 : ℤ) - (j.1 : ℤ))
+
 theorem padeCMatrix_def [Zero R] (a : ℕ → R) (m n : ℕ) : padeCMatrix a m n =
     Matrix.of fun (i : Fin (m + 1)) (j : Fin (n + 1)) ↦
       seqCoeff a ((i.1 : ℤ) - (j.1 : ℤ)) := rfl
+
 @[simp, grind =] theorem padeCMatrix_apply [Zero R] (a : ℕ → R) (m n : ℕ) (i : Fin (m + 1))
     (j : Fin (n + 1)) : padeCMatrix a m n i j = seqCoeff a ((i.1 : ℤ) - (j.1 : ℤ)) := rfl
 
@@ -238,9 +252,11 @@ theorem padeCMatrix_def [Zero R] (a : ℕ → R) (m n : ℕ) : padeCMatrix a m n
 def padeTMatrix [Zero R] (a : ℕ → R) (m n : ℕ) : Matrix (Fin n) (Fin (n + 1)) R :=
   Matrix.of fun (i : Fin n) (j : Fin (n + 1)) ↦
     seqCoeff a ((m + 1 : ℤ) + (i.1 : ℤ) - (j.1 : ℤ))
+
 theorem padeTMatrix_def [Zero R] (a : ℕ → R) (m n : ℕ) : padeTMatrix a m n =
     Matrix.of fun (i : Fin n) (j : Fin (n + 1)) ↦
       seqCoeff a ((m + 1 : ℤ) + (i.1 : ℤ) - (j.1 : ℤ)) := rfl
+
 @[simp, grind =] theorem padeTMatrix_apply [Zero R] (a : ℕ → R) (m n : ℕ) (i : Fin n)
     (j : Fin (n + 1)) :
     padeTMatrix a m n i j = seqCoeff a ((m + 1 : ℤ) + (i.1 : ℤ) - (j.1 : ℤ)) := rfl
@@ -248,9 +264,11 @@ theorem padeTMatrix_def [Zero R] (a : ℕ → R) (m n : ℕ) : padeTMatrix a m n
 /-- The `n × n` square Toeplitz matrix `A_m^{(n)}` with `(i, j)`-entry `seqCoeff a (m + i - j)`. -/
 def padeAMatrix [Zero R] (a : ℕ → R) (m n : ℕ) : Matrix (Fin n) (Fin n) R :=
   Matrix.of fun (i : Fin n) (j : Fin n) ↦ seqCoeff a ((m : ℤ) + (i.1 : ℤ) - (j.1 : ℤ))
+
 theorem padeAMatrix_def [Zero R] (a : ℕ → R) (m n : ℕ) : padeAMatrix a m n =
     Matrix.of fun (i : Fin n) (j : Fin n) ↦
       seqCoeff a ((m : ℤ) + (i.1 : ℤ) - (j.1 : ℤ)) := rfl
+
 @[simp, grind =] theorem padeAMatrix_apply [Zero R] (a : ℕ → R) (m n : ℕ) (i j : Fin n) :
     padeAMatrix a m n i j = seqCoeff a ((m : ℤ) + (i.1 : ℤ) - (j.1 : ℤ)) := rfl
 
@@ -389,9 +407,11 @@ noncomputable def padeDenVec (a : ℕ → K) (m n : ℕ) : Fin (n + 1) → K :=
   fun k : Fin (n + 1) ↦
     (-1 : K) ^ (k : ℕ) * ((padeTMatrix a m n).submatrix id k.succAbove).det /
       (padeAMatrix a m n).det
+
 theorem padeDenVec_def (a : ℕ → K) (m n : ℕ) : padeDenVec a m n = fun k : Fin (n + 1) ↦
     (-1 : K) ^ (k : ℕ) * ((padeTMatrix a m n).submatrix id k.succAbove).det /
       (padeAMatrix a m n).det := rfl
+
 @[simp, grind =] theorem padeDenVec_apply (a : ℕ → K) (m n : ℕ) (k : Fin (n + 1)) :
     padeDenVec a m n k = (-1 : K) ^ (k : ℕ) *
       ((padeTMatrix a m n).submatrix id k.succAbove).det / (padeAMatrix a m n).det := rfl
@@ -399,11 +419,14 @@ theorem padeDenVec_def (a : ℕ → K) (m n : ℕ) : padeDenVec a m n = fun k : 
 /-- Explicit Cramer–Toeplitz $[m/n]$-Padé denominator polynomial $Q_{mn} \in K[X]$. -/
 noncomputable def padeDenPoly (a : ℕ → K) (m n : ℕ) : K[X] :=
   ∑ k : Fin (n + 1), Polynomial.monomial (k : ℕ) (padeDenVec a m n k)
+
 theorem padeDenPoly_def (a : ℕ → K) (m n : ℕ) : padeDenPoly a m n =
     ∑ k : Fin (n + 1), Polynomial.monomial (k : ℕ) (padeDenVec a m n k) := rfl
+
 @[simp, grind =] theorem coeff_padeDenPoly (a : ℕ → K) (m n k : ℕ) :
     (padeDenPoly a m n).coeff k = if hk : k < n + 1 then padeDenVec a m n ⟨k, hk⟩ else 0 :=
   coeff_sum_monomial_fin (padeDenVec a m n) k
+
 theorem natDegree_padeDenPoly_le (a : ℕ → K) (m n : ℕ) :
     (padeDenPoly a m n).natDegree ≤ n :=
   Polynomial.natDegree_le_iff_coeff_eq_zero.mpr fun k hk ↦ by
@@ -412,17 +435,21 @@ theorem natDegree_padeDenPoly_le (a : ℕ → K) (m n : ℕ) :
 /-- Coefficient vector `C_m^{(n)} q` of the Cramer–Toeplitz $[m/n]$-Padé numerator of `a`. -/
 noncomputable def padeNumVec (a : ℕ → K) (m n : ℕ) : Fin (m + 1) → K :=
   padeCMatrix a m n *ᵥ padeDenVec a m n
+
 theorem padeNumVec_def (a : ℕ → K) (m n : ℕ) :
     padeNumVec a m n = padeCMatrix a m n *ᵥ padeDenVec a m n := rfl
 
 /-- Explicit Cramer–Toeplitz $[m/n]$-Padé numerator polynomial $P_{mn} \in K[X]$. -/
 noncomputable def padeNumPoly (a : ℕ → K) (m n : ℕ) : K[X] :=
   ∑ i : Fin (m + 1), Polynomial.monomial (i : ℕ) (padeNumVec a m n i)
+
 theorem padeNumPoly_def (a : ℕ → K) (m n : ℕ) : padeNumPoly a m n =
     ∑ i : Fin (m + 1), Polynomial.monomial (i : ℕ) (padeNumVec a m n i) := rfl
+
 @[simp, grind =] theorem coeff_padeNumPoly (a : ℕ → K) (m n k : ℕ) :
     (padeNumPoly a m n).coeff k = if hk : k < m + 1 then padeNumVec a m n ⟨k, hk⟩ else 0 :=
   coeff_sum_monomial_fin (padeNumVec a m n) k
+
 theorem natDegree_padeNumPoly_le (a : ℕ → K) (m n : ℕ) :
     (padeNumPoly a m n).natDegree ≤ m :=
   Polynomial.natDegree_le_iff_coeff_eq_zero.mpr fun k hk ↦ by

@@ -57,6 +57,7 @@ open scoped BigOperators ENNReal
 namespace ProbabilityTheory
 
 private lemma toENNReal_withTop_top : ENat.toENNReal (⊤ : WithTop ℕ) = ⊤ := ENat.toENNReal_top
+
 private lemma toENNReal_withTop_coe (n : ℕ) : ENat.toENNReal (n : WithTop ℕ) = n :=
   ENat.toENNReal_coe n
 

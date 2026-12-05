@@ -103,11 +103,14 @@ variable {L : Language.{u, v}}
 instance instSetLike : SetLike (EqTheory L) L.FinEquation where
   coe T := T.carrier
   coe_injective T₁ T₂ h := by cases T₁; cases T₂; congr
+
 /-- Partial order on `EqTheory L` by set inclusion of underlying equation sets. -/
 instance instPartialOrder : PartialOrder (EqTheory L) := .ofSetLike (EqTheory L)
 
 @[ext] lemma ext {T₁ T₂ : EqTheory L} (h : ∀ e, e ∈ T₁ ↔ e ∈ T₂) : T₁ = T₂ := SetLike.ext h
+
 lemma coe_inj {T₁ T₂ : EqTheory L} : (T₁ : Set L.FinEquation) = T₂ ↔ T₁ = T₂ := SetLike.coe_set_eq
+
 lemma derives_mem {T : EqTheory L} {e : L.FinEquation}
     (h : Derives (T : Set L.FinEquation) e.2.1 e.2.2) : e ∈ T := T.closed' h
 
@@ -124,18 +127,22 @@ equations derivable from `Φ`. -/
 
 lemma closure_def (Φ : Set L.FinEquation) :
     (closure Φ : Set L.FinEquation) = {e : L.FinEquation | Derives Φ e.2.1 e.2.2} := by rfl
+
 @[simp, grind =] lemma mem_closure_iff {Φ : Set L.FinEquation} {e : L.FinEquation} :
     e ∈ closure Φ ↔ Derives Φ e.2.1 e.2.2 := by rfl
 
 /-- Every set of finitary equations is contained in its equational closure. -/
 theorem subset_closure (Φ : Set L.FinEquation) : Φ ⊆ closure Φ := fun _ he ↦ Derives.of_mem_self he
+
 /-- Equational closure is monotone with respect to inclusion. -/
 theorem closure_mono {Φ Ψ : Set L.FinEquation} (h : Φ ⊆ Ψ) : closure Φ ≤ closure Ψ :=
   fun _ he ↦ he.mono h
+
 /-- Universal property of equational closure: `closure Φ ≤ T` iff `Φ ⊆ T`. -/
 @[simp, grind =] theorem closure_le {Φ : Set L.FinEquation} {T : EqTheory L} :
     closure Φ ≤ T ↔ Φ ⊆ T :=
   ⟨(subset_closure Φ).trans, fun h _ he ↦ T.derives_mem (he.mono h)⟩
+
 /-- Equational closure is idempotent on already closed equational theories. -/
 @[simp, grind =] theorem closure_coe (T : EqTheory L) :
     closure (T : Set L.FinEquation) = T :=
@@ -161,36 +168,47 @@ variable {L : Language.{u, v}}
 
 /-- The inconsistent (trivial) equational theory containing all finitary `L`-equations. -/
 instance instTop : Top (EqTheory L) := ⟨⟨Set.univ, fun _ _ ↦ trivial⟩⟩
+
 /-- The smallest equational theory `closure ∅`, consisting of all equations derivable from no
 axioms. -/
 instance instBot : Bot (EqTheory L) := ⟨closure ∅⟩
+
 /-- Binary meet (intersection) of equational theories. -/
 instance instMin : Min (EqTheory L) where
   min T₁ T₂ :=
     ⟨(T₁ : Set L.FinEquation) ∩ T₂, fun _ h ↦
       ⟨T₁.derives_mem (h.mono Set.inter_subset_left),
        T₂.derives_mem (h.mono Set.inter_subset_right)⟩⟩
+
 /-- Arbitrary meet (intersection) of a set of equational theories. -/
 instance instInfSet : InfSet (EqTheory L) where
   sInf S :=
     ⟨⋂ T ∈ S, (T : Set L.FinEquation), fun _ h ↦
       Set.mem_iInter₂.mpr fun T hT ↦
         T.derives_mem (h.mono (Set.biInter_subset_of_mem hT))⟩
+
 /-- Inhabited instance on `EqTheory L` via `⊥`. -/
 instance instInhabited : Inhabited (EqTheory L) := ⟨⊥⟩
 
 @[simp, norm_cast, grind =] lemma coe_top :
     ((⊤ : EqTheory L) : Set L.FinEquation) = Set.univ := by rfl
+
 @[simp] lemma mem_top (e : L.FinEquation) : e ∈ (⊤ : EqTheory L) := by trivial
+
 lemma bot_eq_closure_empty : (⊥ : EqTheory L) = closure ∅ := by rfl
+
 @[simp, grind =] lemma mem_bot_iff {e : L.FinEquation} :
     e ∈ (⊥ : EqTheory L) ↔ Derives (∅ : Set L.FinEquation) e.2.1 e.2.2 := by rfl
+
 @[simp, norm_cast, grind =] lemma coe_inf (T₁ T₂ : EqTheory L) :
     ((T₁ ⊓ T₂ : EqTheory L) : Set L.FinEquation) = (T₁ : Set L.FinEquation) ∩ T₂ := by rfl
+
 @[simp, grind =] lemma mem_inf {T₁ T₂ : EqTheory L} {e : L.FinEquation} :
     e ∈ T₁ ⊓ T₂ ↔ e ∈ T₁ ∧ e ∈ T₂ := by rfl
+
 @[simp, norm_cast, grind =] lemma coe_sInf (S : Set (EqTheory L)) :
     ((sInf S : EqTheory L) : Set L.FinEquation) = ⋂ T ∈ S, (T : Set L.FinEquation) := by rfl
+
 @[simp, grind =] lemma mem_sInf {S : Set (EqTheory L)} {e : L.FinEquation} :
     e ∈ sInf S ↔ ∀ T ∈ S, e ∈ T := by
   rw [← SetLike.mem_coe, coe_sInf, Set.mem_iInter₂]; rfl
@@ -310,6 +328,7 @@ theorem isCompactElement_closure_of_finite {Φ : Set L.FinEquation} (hΦ : Φ.Fi
 
 /-- The canonical two-variable collapsing equation `x₀ ≈ x₁` over `L`. -/
 @[expose] def collapseEquation (L : Language.{u, v}) : L.FinEquation := ⟨2, Term.var 0, Term.var 1⟩
+
 lemma collapseEquation_def (L : Language.{u, v}) :
     collapseEquation L = ⟨2, Term.var 0, Term.var 1⟩ := by rfl
 
@@ -365,6 +384,7 @@ variable {L : Language.{u, v}} {T : EqTheory L}
 
 /-- Coercion from `EqTheoryExt T` to `EqTheory L`. -/
 instance instCoeOut : CoeOut (EqTheoryExt T) (EqTheory L) := ⟨EqTheoryExt.val⟩
+
 @[ext] lemma ext {Θ₁ Θ₂ : EqTheoryExt T} (h : Θ₁.val = Θ₂.val) : Θ₁ = Θ₂ := by
   cases Θ₁; cases Θ₂; congr
 
@@ -402,15 +422,22 @@ instance instCompleteLattice : CompleteLattice (EqTheoryExt T) where
 instance instInhabited : Inhabited (EqTheoryExt T) := ⟨⊥⟩
 
 @[simp, grind =] lemma le_iff {Θ₁ Θ₂ : EqTheoryExt T} : Θ₁ ≤ Θ₂ ↔ Θ₁.val ≤ Θ₂.val := by rfl
+
 @[simp, grind =] lemma lt_iff {Θ₁ Θ₂ : EqTheoryExt T} : Θ₁ < Θ₂ ↔ Θ₁.val < Θ₂.val := by rfl
+
 @[simp, grind =] lemma val_top : (⊤ : EqTheoryExt T).val = ⊤ := by rfl
+
 @[simp, grind =] lemma val_bot : (⊥ : EqTheoryExt T).val = T := by rfl
+
 @[simp, grind =] lemma val_sup (Θ₁ Θ₂ : EqTheoryExt T) :
     (Θ₁ ⊔ Θ₂).val = Θ₁.val ⊔ Θ₂.val := by rfl
+
 @[simp, grind =] lemma val_inf (Θ₁ Θ₂ : EqTheoryExt T) :
     (Θ₁ ⊓ Θ₂).val = Θ₁.val ⊓ Θ₂.val := by rfl
+
 @[simp, grind =] lemma val_sSup (S : Set (EqTheoryExt T)) :
     (sSup S).val = T ⊔ sSup (EqTheoryExt.val '' S) := by rfl
+
 @[simp, grind =] lemma val_sInf (S : Set (EqTheoryExt T)) :
     (sInf S).val = sInf (EqTheoryExt.val '' S) := by rfl
 
@@ -425,6 +452,7 @@ instance instInhabited : Inhabited (EqTheoryExt T) := ⟨⊥⟩
 
 @[simp, grind =] lemma orderIsoIci_apply (Θ : EqTheoryExt T) :
     (orderIsoIci T Θ : EqTheory L) = Θ.val := by rfl
+
 @[simp, grind =] lemma orderIsoIci_symm_apply (Θ : Set.Ici T) :
     ((orderIsoIci T).symm Θ).val = Θ.1 := by rfl
 

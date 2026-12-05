@@ -172,14 +172,18 @@ theorem Schedule.restrict_def {T : ℕ} (H : ℕ) (hHT : H ≤ T) (x : Schedule 
 
 @[simp, grind =] theorem Schedule.restrict_pCharge {T : ℕ} (H : ℕ) (hHT : H ≤ T) (x : Schedule T)
     (t : Fin H) : (x.restrict H hHT).pCharge t = x.pCharge (Fin.castLE hHT t) := rfl
+
 @[simp, grind =] theorem Schedule.restrict_pDischarge {T : ℕ} (H : ℕ) (hHT : H ≤ T)
     (x : Schedule T) (t : Fin H) :
     (x.restrict H hHT).pDischarge t = x.pDischarge (Fin.castLE hHT t) := rfl
+
 @[simp, grind =] theorem Schedule.restrict_state {T : ℕ} (H : ℕ) (hHT : H ≤ T) (x : Schedule T)
     (t : Fin (H + 1)) :
     (x.restrict H hHT).state t = x.state (Fin.castLE (Nat.add_le_add_right hHT 1) t) := rfl
+
 @[simp] theorem Schedule.restrict_self {T : ℕ} (x : Schedule T) :
     x.restrict T le_rfl = x := by ext t <;> rfl
+
 @[simp] theorem Schedule.restrict_restrict {T H₁ H₂ : ℕ} (h₁ : H₁ ≤ H₂) (h₂ : H₂ ≤ T)
     (x : Schedule T) :
     (x.restrict H₂ h₂).restrict H₁ h₁ = x.restrict H₁ (h₁.trans h₂) := by ext t <;> rfl
@@ -196,10 +200,13 @@ theorem InfiniteSchedule.trunc_def (T : ℕ) (x : InfiniteSchedule) :
 
 @[simp, grind =] theorem InfiniteSchedule.trunc_pCharge (T : ℕ) (x : InfiniteSchedule)
     (t : Fin T) : (x.trunc T).pCharge t = x.pCharge t.1 := rfl
+
 @[simp, grind =] theorem InfiniteSchedule.trunc_pDischarge (T : ℕ) (x : InfiniteSchedule)
     (t : Fin T) : (x.trunc T).pDischarge t = x.pDischarge t.1 := rfl
+
 @[simp, grind =] theorem InfiniteSchedule.trunc_state (T : ℕ) (x : InfiniteSchedule)
     (t : Fin (T + 1)) : (x.trunc T).state t = x.state t.1 := rfl
+
 @[simp] theorem InfiniteSchedule.restrict_trunc {T : ℕ} (H : ℕ) (hHT : H ≤ T)
     (x : InfiniteSchedule) : (x.trunc T).restrict H hHT = x.trunc H := by ext t <;> rfl
 
@@ -223,16 +230,20 @@ theorem Schedule.splice_def {T₁ T₂ : ℕ} (x₁ : Schedule T₁) (x₂ : Sch
 @[simp, grind =] theorem Schedule.splice_pCharge_castAdd {T₁ T₂ : ℕ} (x₁ : Schedule T₁)
     (x₂ : Schedule T₂) (t : Fin T₁) : (x₁.splice x₂).pCharge (Fin.castAdd T₂ t) = x₁.pCharge t :=
   dite_eq_left t.2
+
 @[simp, grind =] theorem Schedule.splice_pCharge_natAdd {T₁ T₂ : ℕ} (x₁ : Schedule T₁)
     (x₂ : Schedule T₂) (t : Fin T₂) : (x₁.splice x₂).pCharge (Fin.natAdd T₁ t) = x₂.pCharge t := by
   simp [Schedule.splice, Fin.val_natAdd, show ¬ (T₁ + t.1 < T₁) by omega]
+
 @[simp, grind =] theorem Schedule.splice_pDischarge_castAdd {T₁ T₂ : ℕ} (x₁ : Schedule T₁)
     (x₂ : Schedule T₂) (t : Fin T₁) :
     (x₁.splice x₂).pDischarge (Fin.castAdd T₂ t) = x₁.pDischarge t := dite_eq_left t.2
+
 @[simp, grind =] theorem Schedule.splice_pDischarge_natAdd {T₁ T₂ : ℕ} (x₁ : Schedule T₁)
     (x₂ : Schedule T₂) (t : Fin T₂) :
     (x₁.splice x₂).pDischarge (Fin.natAdd T₁ t) = x₂.pDischarge t := by
   simp [Schedule.splice, Fin.val_natAdd, show ¬ (T₁ + t.1 < T₁) by omega]
+
 @[simp] theorem Schedule.splice_state_zero {T₁ T₂ : ℕ} (x₁ : Schedule T₁) (x₂ : Schedule T₂) :
     (x₁.splice x₂).state 0 = x₁.state 0 := by simp [Schedule.splice]
 
@@ -277,11 +288,14 @@ theorem Schedule.ofNetRate_def (dev : Device) (T : ℕ) (s0 : ℝ) (u : Fin T �
 @[simp, grind =] theorem Schedule.ofNetRate_pCharge (dev : Device) (T : ℕ) (s0 : ℝ)
     (u : Fin T → ℝ) (t : Fin T) :
     (Schedule.ofNetRate dev T s0 u).pCharge t = max (u t) 0 / dev.etaCharge := rfl
+
 @[simp, grind =] theorem Schedule.ofNetRate_pDischarge (dev : Device) (T : ℕ) (s0 : ℝ)
     (u : Fin T → ℝ) (t : Fin T) :
     (Schedule.ofNetRate dev T s0 u).pDischarge t = dev.etaDischarge * max (-u t) 0 := rfl
+
 @[simp, grind =] theorem Schedule.ofNetRate_state_zero (dev : Device) (T : ℕ) (s0 : ℝ)
     (u : Fin T → ℝ) : (Schedule.ofNetRate dev T s0 u).state 0 = s0 := rfl
+
 @[simp, grind =] theorem Schedule.ofNetRate_state_succ (dev : Device) (T : ℕ) (s0 : ℝ)
     (u : Fin T → ℝ) (t : Fin T) :
     (Schedule.ofNetRate dev T s0 u).state t.succ =
@@ -381,31 +395,39 @@ theorem isFeasible_iff (dev : Device) (T : ℕ) (x : Schedule T) :
 /-- Initial state projection for `IsFeasible`. -/
 theorem IsFeasible.state_zero {dev : Device} {T : ℕ} {x : Schedule T}
     (hx : IsFeasible dev T x) : x.state 0 = dev.sInit := IsFeasibleFrom.state_zero hx
+
 /-- State transition projection for `IsFeasible`. -/
 theorem IsFeasible.state_succ {dev : Device} {T : ℕ} {x : Schedule T} (hx : IsFeasible dev T x)
     (t : Fin T) : x.state t.succ = dev.rho * x.state t.castSucc +
       dev.dt * (dev.etaCharge * x.pCharge t - (1 / dev.etaDischarge) * x.pDischarge t) :=
   IsFeasibleFrom.state_succ hx t
+
 /-- Lower state bound projection for `IsFeasible`. -/
 theorem IsFeasible.sMin_le_state {dev : Device} {T : ℕ} {x : Schedule T} (hx : IsFeasible dev T x)
     (t : Fin T) : dev.sMin ≤ x.state t.succ := IsFeasibleFrom.sMin_le_state hx t
+
 /-- Upper state bound projection for `IsFeasible`. -/
 theorem IsFeasible.state_le_sMax {dev : Device} {T : ℕ} {x : Schedule T} (hx : IsFeasible dev T x)
     (t : Fin T) : x.state t.succ ≤ dev.sMax := IsFeasibleFrom.state_le_sMax hx t
+
 /-- Charging nonnegativity projection for `IsFeasible`. -/
 theorem IsFeasible.pCharge_nonneg {dev : Device} {T : ℕ} {x : Schedule T} (hx : IsFeasible dev T x)
     (t : Fin T) : 0 ≤ x.pCharge t := IsFeasibleFrom.pCharge_nonneg hx t
+
 /-- Charging upper-bound projection for `IsFeasible`. -/
 theorem IsFeasible.pCharge_le_max {dev : Device} {T : ℕ} {x : Schedule T} (hx : IsFeasible dev T x)
     (t : Fin T) : x.pCharge t ≤ dev.pChargeMax := IsFeasibleFrom.pCharge_le_max hx t
+
 /-- Discharging nonnegativity projection for `IsFeasible`. -/
 theorem IsFeasible.pDischarge_nonneg {dev : Device} {T : ℕ} {x : Schedule T}
     (hx : IsFeasible dev T x) (t : Fin T) : 0 ≤ x.pDischarge t :=
   IsFeasibleFrom.pDischarge_nonneg hx t
+
 /-- Discharging upper-bound projection for `IsFeasible`. -/
 theorem IsFeasible.pDischarge_le_max {dev : Device} {T : ℕ} {x : Schedule T}
     (hx : IsFeasible dev T x) (t : Fin T) : x.pDischarge t ≤ dev.pDischargeMax :=
   IsFeasibleFrom.pDischarge_le_max hx t
+
 /-- Complementarity projection for `IsFeasible`. -/
 theorem IsFeasible.complementarity {dev : Device} {T : ℕ} {x : Schedule T} (hx : IsFeasible dev T x)
     (t : Fin T) : x.pCharge t * x.pDischarge t = 0 := IsFeasibleFrom.complementarity hx t
@@ -462,6 +484,7 @@ theorem objective_def (dev : Device) (T : ℕ) (price : Fin T → ℝ) (x : Sche
 
 @[simp] theorem objective_zero (dev : Device) (price : Fin 0 → ℝ) (x : Schedule 0) :
     objective dev 0 price x = 0 := by simp [objective]
+
 @[simp] theorem objective_succ (dev : Device) (T : ℕ) (price : Fin (T + 1) → ℝ)
     (x : Schedule (T + 1)) : objective dev (T + 1) price x =
       dev.dt * price 0 * (x.pDischarge 0 - x.pCharge 0) + objective dev T (fun t ↦ price t.succ)
@@ -479,6 +502,7 @@ theorem infinitePartialObj_def (dev : Device) (price : ℕ → ℝ) (N : ℕ) (x
 
 @[simp] theorem infinitePartialObj_zero (dev : Device) (price : ℕ → ℝ) (x : InfiniteSchedule) :
     infinitePartialObj dev price 0 x = 0 := by simp [infinitePartialObj]
+
 @[simp] theorem infinitePartialObj_succ (dev : Device) (price : ℕ → ℝ) (N : ℕ)
     (x : InfiniteSchedule) : infinitePartialObj dev price (N + 1) x =
       infinitePartialObj dev price N x + dev.dt * price N * (x.pDischarge N - x.pCharge N) := by
@@ -683,15 +707,18 @@ theorem infiniteState_eq_sum (dev : Device) (x : InfiniteSchedule)
 private lemma splice_state_castAdd_castSucc {T₁ T₂ : ℕ} (x₁ : Schedule T₁) (x₂ : Schedule T₂)
     (t₁ : Fin T₁) : (x₁.splice x₂).state (Fin.castAdd T₂ t₁).castSucc = x₁.state t₁.castSucc :=
   Schedule.splice_state_left x₁ x₂ t₁.castSucc
+
 private lemma splice_state_castAdd_succ {T₁ T₂ : ℕ} (x₁ : Schedule T₁) (x₂ : Schedule T₂)
     (t₁ : Fin T₁) : (x₁.splice x₂).state (Fin.castAdd T₂ t₁).succ = x₁.state t₁.succ :=
   Schedule.splice_state_left x₁ x₂ t₁.succ
+
 private lemma splice_state_natAdd_castSucc {T₁ T₂ : ℕ} (x₁ : Schedule T₁) (x₂ : Schedule T₂)
     (hmatch : x₁.state (Fin.last T₁) = x₂.state 0) (t₂ : Fin T₂) :
     (x₁.splice x₂).state (Fin.natAdd T₁ t₂).castSucc = x₂.state t₂.castSucc := by
   rw [show (Fin.natAdd T₁ t₂).castSucc = ⟨T₁ + t₂.castSucc.1, by omega⟩ from
     Fin.ext (by simp [Fin.val_castSucc, Fin.val_natAdd])]
   exact Schedule.splice_state_add x₁ x₂ hmatch t₂.castSucc
+
 private lemma splice_state_natAdd_succ {T₁ T₂ : ℕ} (x₁ : Schedule T₁) (x₂ : Schedule T₂)
     (hmatch : x₁.state (Fin.last T₁) = x₂.state 0) (t₂ : Fin T₂) :
     (x₁.splice x₂).state (Fin.natAdd T₁ t₂).succ = x₂.state t₂.succ := by
@@ -776,12 +803,15 @@ instance instTopologicalSpaceInfiniteSchedule : TopologicalSpace InfiniteSchedul
 
 private lemma continuous_schedule_proj {T : ℕ} :
     Continuous (fun x : Schedule T ↦ (x.pCharge, x.pDischarge, x.state)) := continuous_induced_dom
+
 private lemma continuous_schedule_pCharge {T : ℕ} (t : Fin T) :
     Continuous (fun x : Schedule T ↦ x.pCharge t) :=
   (continuous_apply t).comp (continuous_fst.comp continuous_schedule_proj)
+
 private lemma continuous_schedule_pDischarge {T : ℕ} (t : Fin T) :
     Continuous (fun x : Schedule T ↦ x.pDischarge t) :=
   (continuous_apply t).comp (continuous_fst.comp (continuous_snd.comp continuous_schedule_proj))
+
 private lemma continuous_schedule_state {T : ℕ} (t : Fin (T + 1)) :
     Continuous (fun x : Schedule T ↦ x.state t) :=
   (continuous_apply t).comp (continuous_snd.comp (continuous_snd.comp continuous_schedule_proj))
@@ -789,13 +819,16 @@ private lemma continuous_schedule_state {T : ℕ} (t : Fin (T + 1)) :
 private lemma continuous_infiniteSchedule_proj :
     Continuous (fun x : InfiniteSchedule ↦ (x.pCharge, x.pDischarge, x.state)) :=
   continuous_induced_dom
+
 private lemma continuous_infiniteSchedule_pCharge (t : ℕ) :
     Continuous (fun x : InfiniteSchedule ↦ x.pCharge t) :=
   (continuous_apply t).comp (continuous_fst.comp continuous_infiniteSchedule_proj)
+
 private lemma continuous_infiniteSchedule_pDischarge (t : ℕ) :
     Continuous (fun x : InfiniteSchedule ↦ x.pDischarge t) :=
   (continuous_apply t).comp
     (continuous_fst.comp (continuous_snd.comp continuous_infiniteSchedule_proj))
+
 private lemma continuous_infiniteSchedule_state (t : ℕ) :
     Continuous (fun x : InfiniteSchedule ↦ x.state t) :=
   (continuous_apply t).comp
@@ -814,6 +847,7 @@ theorem continuous_objective (dev : Device) (T : ℕ) (price : Fin T → ℝ) :
 
 private lemma continuous_posPart_div (c : ℝ) : Continuous (fun r : ℝ ↦ max r 0 / c) :=
   (continuous_id.max continuous_const).div_const c
+
 private lemma continuous_mul_negPart (c : ℝ) : Continuous (fun r : ℝ ↦ c * max (-r) 0) :=
   continuous_const.mul (continuous_neg.max continuous_const)
 
@@ -951,6 +985,7 @@ theorem isCompact_feasibleFromSet_fixedEnd {dev : Device} (hc : 0 < dev.etaCharg
 private noncomputable def greedyMaintainStep (dev : Device) (s : ℝ) : ℝ :=
   max (-dev.pDischargeMax / dev.etaDischarge)
     (min (dev.etaCharge * dev.pChargeMax) ((dev.sMin - dev.rho * s) / dev.dt))
+
 private lemma greedyMaintainStep_bounds {dev : Device} (hdev : dev.Valid) (s : ℝ) :
     -dev.pDischargeMax / dev.etaDischarge ≤ greedyMaintainStep dev s ∧
       greedyMaintainStep dev s ≤ dev.etaCharge * dev.pChargeMax :=

@@ -124,8 +124,10 @@ section TorusCalculus
 /-- The `ℤ^k`-periodic lift of a real-valued function on `UnitAddTorus (Fin k)` to `Fin k → ℝ`. -/
 def torusLift {k : ℕ} (g : UnitAddTorus (Fin k) → ℝ) (y : Fin k → ℝ) : ℝ :=
   g fun i ↦ (y i : UnitAddCircle)
+
 theorem torusLift_def {k : ℕ} (g : UnitAddTorus (Fin k) → ℝ) :
     torusLift g = fun y ↦ g fun i ↦ (y i : UnitAddCircle) := by rfl
+
 @[simp, grind =]
 theorem torusLift_apply {k : ℕ} (g : UnitAddTorus (Fin k) → ℝ) (y : Fin k → ℝ) :
     torusLift g y = g fun i ↦ (y i : UnitAddCircle) := by rfl
@@ -139,9 +141,11 @@ theorem periodic_torusLift {k : ℕ} (g : UnitAddTorus (Fin k) → ℝ) (m : Fin
 def torusPartDeriv {k : ℕ} (g : UnitAddTorus (Fin k) → ℝ) (i : Fin k)
     (x : UnitAddTorus (Fin k)) : ℝ :=
   deriv (fun s : ℝ ↦ g (x + Pi.single i (s : UnitAddCircle))) 0
+
 theorem torusPartDeriv_def {k : ℕ} (g : UnitAddTorus (Fin k) → ℝ) (i : Fin k) :
     torusPartDeriv g i = fun x ↦ deriv (fun s : ℝ ↦ g (x + Pi.single i (s : UnitAddCircle))) 0 := by
   rfl
+
 @[simp, grind =]
 theorem torusPartDeriv_apply {k : ℕ} (g : UnitAddTorus (Fin k) → ℝ) (i : Fin k)
     (x : UnitAddTorus (Fin k)) :
@@ -880,8 +884,10 @@ section PeriodicChannel
 
 /-- Lift of a function on the periodic channel `ℝ × UnitAddCircle` to `ℝ × ℝ`. -/
 def channelLift (h : ℝ × UnitAddCircle → ℝ) (p : ℝ × ℝ) : ℝ := h (p.1, (p.2 : UnitAddCircle))
+
 theorem channelLift_def (h : ℝ × UnitAddCircle → ℝ) :
     channelLift h = fun p ↦ h (p.1, (p.2 : UnitAddCircle)) := by rfl
+
 @[simp, grind =]
 theorem channelLift_apply (h : ℝ × UnitAddCircle → ℝ) (p : ℝ × ℝ) :
     channelLift h p = h (p.1, (p.2 : UnitAddCircle)) := by rfl
@@ -894,8 +900,10 @@ theorem periodic_channelLift (h : ℝ × UnitAddCircle → ℝ) (x : ℝ) :
 /-- Axial (`x`) partial derivative of a function on the periodic channel `ℝ × UnitAddCircle`. -/
 def channelDerivX (h : ℝ × UnitAddCircle → ℝ) (p : ℝ × UnitAddCircle) : ℝ :=
   deriv (fun s : ℝ ↦ h (s, p.2)) p.1
+
 theorem channelDerivX_def (h : ℝ × UnitAddCircle → ℝ) :
     channelDerivX h = fun p ↦ deriv (fun s : ℝ ↦ h (s, p.2)) p.1 := by rfl
+
 @[simp, grind =]
 theorem channelDerivX_apply (h : ℝ × UnitAddCircle → ℝ) (p : ℝ × UnitAddCircle) :
     channelDerivX h p = deriv (fun s : ℝ ↦ h (s, p.2)) p.1 := by rfl
@@ -903,8 +911,10 @@ theorem channelDerivX_apply (h : ℝ × UnitAddCircle → ℝ) (p : ℝ × UnitA
 /-- Periodic (`y`) partial derivative of a function on the periodic channel `ℝ × UnitAddCircle`. -/
 def channelDerivY (h : ℝ × UnitAddCircle → ℝ) (p : ℝ × UnitAddCircle) : ℝ :=
   deriv (fun s : ℝ ↦ h (p.1, p.2 + (s : UnitAddCircle))) 0
+
 theorem channelDerivY_def (h : ℝ × UnitAddCircle → ℝ) :
     channelDerivY h = fun p ↦ deriv (fun s : ℝ ↦ h (p.1, p.2 + (s : UnitAddCircle))) 0 := by rfl
+
 @[simp, grind =]
 theorem channelDerivY_apply (h : ℝ × UnitAddCircle → ℝ) (p : ℝ × UnitAddCircle) :
     channelDerivY h p = deriv (fun s : ℝ ↦ h (p.1, p.2 + (s : UnitAddCircle))) 0 := by rfl
@@ -1196,13 +1206,16 @@ theorem sqrt_integral_pow_four_le_channel {v : ℝ × UnitAddCircle → ℝ}
 `ℝ × UnitAddCircle`. -/
 def channelTorusOneEquiv : ℝ × UnitAddTorus (Fin 1) ≃ᵐ ℝ × UnitAddCircle :=
   (MeasurableEquiv.refl ℝ).prodCongr (MeasurableEquiv.funUnique (Fin 1) UnitAddCircle)
+
 theorem channelTorusOneEquiv_def :
     channelTorusOneEquiv =
       (MeasurableEquiv.refl ℝ).prodCongr (MeasurableEquiv.funUnique (Fin 1) UnitAddCircle) := by
   rfl
+
 @[simp, grind =]
 theorem channelTorusOneEquiv_apply (p : ℝ × UnitAddTorus (Fin 1)) :
     channelTorusOneEquiv p = (p.1, p.2 0) := by rfl
+
 @[simp, grind =]
 theorem channelTorusOneEquiv_symm_apply (p : ℝ × UnitAddCircle) :
     channelTorusOneEquiv.symm p = (p.1, fun _ ↦ p.2) := by rfl
@@ -1295,8 +1308,10 @@ section Witnesses
 /-- First cosine harmonic `x ↦ cos(2π x₀)` on `UnitAddTorus (Fin 1)`, attaining sharp equality in
 the `L²` Poincaré–Wirtinger inequality. -/
 def firstHarmonicOne (x : UnitAddTorus (Fin 1)) : ℝ := (AddCircle.toCircle (x 0) : ℂ).re
+
 theorem firstHarmonicOne_def : firstHarmonicOne = fun x ↦ (AddCircle.toCircle (x 0) : ℂ).re := by
   rfl
+
 @[simp, grind =]
 theorem firstHarmonicOne_apply (x : UnitAddTorus (Fin 1)) :
     firstHarmonicOne x = (AddCircle.toCircle (x 0) : ℂ).re := by rfl
@@ -1398,7 +1413,9 @@ theorem integral_sub_integral_sq_eq_firstHarmonicOne :
 /-- Gaussian channel profile `(x, y) ↦ exp(-x²)` on `ℝ × UnitAddCircle`, serving as a nonzero
 witness for the `W^{1,1} ↪ L²` and `H¹ ↪ L⁴` channel Sobolev embeddings. -/
 def channelGaussian (p : ℝ × UnitAddCircle) : ℝ := Real.exp (-p.1 ^ 2)
+
 theorem channelGaussian_def : channelGaussian = fun p ↦ Real.exp (-p.1 ^ 2) := by rfl
+
 @[simp, grind =]
 theorem channelGaussian_apply (p : ℝ × UnitAddCircle) :
     channelGaussian p = Real.exp (-p.1 ^ 2) := by rfl

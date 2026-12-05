@@ -114,6 +114,7 @@ theorem exists_typesWith_inter_eq_singleton {s : Set (T.CompleteType α)} (hs : 
   exact ⟨p, hps, φ, (mem_typesWith_iff φ p).mp hpφ,
     Subset.antisymm ((inter_subset_inter_right s hsub).trans hsU.le)
       (singleton_subset_iff.mpr ⟨hps, hpφ⟩)⟩
+
 /-- Every nonempty, countable, closed `s : Set (T.CompleteType α)` has a point isolated in `s` by a
 formula `ψ : L.Formula α`. -/
 theorem exists_formula_typesWith_inter_eq_singleton {s : Set (T.CompleteType α)} (hs : IsClosed s)
@@ -122,6 +123,7 @@ theorem exists_formula_typesWith_inter_eq_singleton {s : Set (T.CompleteType α)
       Formula.equivSentence ψ ∈ p ∧ s ∩ T.typesWith (Formula.equivSentence ψ) = {p} := by
   obtain ⟨p, hps, φ, hpφ, hsφ⟩ := exists_typesWith_inter_eq_singleton hs hne hcnt
   exact ⟨p, hps, Formula.equivSentence.symm φ, by simpa using hpφ, by simpa using hsφ⟩
+
 /-- Every nonempty, countable, closed `s : Set (T.CompleteType (Fin n))` has a point isolated in `s`
 by `ψ : L.BoundedFormula Empty n`. -/
 theorem exists_boundedFormula_typesWith_inter_eq_singleton {n : ℕ}
@@ -156,14 +158,17 @@ namespace Theory.CompleteType
 noncomputable def comap (T : L.Theory) {α : Type w₁} {β : Type w₂} (f : α → β)
     (q : T.CompleteType β) : T.CompleteType α :=
   T.typeOf ((T.exists_modelType_is_realized_in q).choose_spec.choose ∘ f)
+
 /-- Definitional unfolding of `CompleteType.comap`. -/
 theorem comap_def (T : L.Theory) {α : Type w₁} {β : Type w₂} (f : α → β) (q : T.CompleteType β) :
     comap T f q = T.typeOf ((T.exists_modelType_is_realized_in q).choose_spec.choose ∘ f) := rfl
+
 @[simp, grind =] theorem formula_mem_comap (T : L.Theory) {α : Type w₁} {β : Type w₂} (f : α → β)
     (q : T.CompleteType β) (ψ : L.Formula α) :
     Formula.equivSentence ψ ∈ comap T f q ↔ Formula.equivSentence (ψ.relabel f) ∈ q := by
   have hv := (T.exists_modelType_is_realized_in q).choose_spec.choose_spec
   rw [comap, formula_mem_typeOf, ← Formula.realize_relabel, ← formula_mem_typeOf (T := T), hv]
+
 /-- `CompleteType.comap T f` is continuous with respect to the Stone topologies. -/
 theorem continuous_comap (T : L.Theory) {α : Type w₁} {β : Type w₂} (f : α → β) :
     Continuous (comap T f) := by
@@ -172,6 +177,7 @@ theorem continuous_comap (T : L.Theory) {α : Type w₁} {β : Type w₂} (f : �
   have hpre : comap T f ⁻¹' T.typesWith (Formula.equivSentence ψ) =
       T.typesWith (Formula.equivSentence (ψ.relabel f)) := Set.ext fun q ↦ formula_mem_comap T f q ψ
   exact hpre ▸ _root_.CompleteType.isOpen_typesWith _
+
 /-- Canonical Stone-space homeomorphism `T.CompleteType α ≃ₜ T.CompleteType β` along `e : α ≃ β`. -/
 noncomputable def reindexHomeomorph (T : L.Theory) {α : Type w₁} {β : Type w₂} (e : α ≃ β) :
     T.CompleteType α ≃ₜ T.CompleteType β where
@@ -191,15 +197,19 @@ noncomputable def reindexHomeomorph (T : L.Theory) {α : Type w₁} {β : Type w
     exact iff_of_eq (congrArg ψ.Realize (funext fun b ↦ congrArg v (e.apply_symm_apply b)))
   continuous_toFun := continuous_comap T e.symm
   continuous_invFun := continuous_comap T e
+
 /-- Explicit evaluation of `reindexHomeomorph T e` in terms of `CompleteType.comap`. -/
 theorem reindexHomeomorph_def (T : L.Theory) {α : Type w₁} {β : Type w₂} (e : α ≃ β)
     (p : T.CompleteType α) : reindexHomeomorph T e p = comap T e.symm p := rfl
+
 @[simp, grind =] theorem formula_mem_reindexHomeomorph (T : L.Theory) {α : Type w₁} {β : Type w₂}
     (e : α ≃ β) (p : T.CompleteType α) (ψ : L.Formula β) :
     Formula.equivSentence ψ ∈ reindexHomeomorph T e p ↔
       Formula.equivSentence (ψ.relabel e.symm) ∈ p := formula_mem_comap T e.symm p ψ
+
 @[simp] theorem reindexHomeomorph_symm (T : L.Theory) {α : Type w₁} {β : Type w₂} (e : α ≃ β) :
     (reindexHomeomorph T e).symm = reindexHomeomorph T e.symm := rfl
+
 @[simp] theorem reindexHomeomorph_refl (T : L.Theory) (α : Type w₁) :
     reindexHomeomorph T (_root_.Equiv.refl α) = Homeomorph.refl (T.CompleteType α) := by
   ext p; apply SetLike.ext; intro σ
@@ -213,14 +223,18 @@ end Theory.CompleteType
 namespace Theory
 /-- A theory `T : L.Theory` is *small* if `T.CompleteType (Fin n)` is countable for all `n : ℕ`. -/
 def IsSmall (T : L.Theory) : Prop := ∀ n : ℕ, Countable (T.CompleteType (Fin n))
+
 /-- Definitional equality for `FirstOrder.Language.Theory.IsSmall`. -/
 theorem isSmall_def (T : L.Theory) :
     T.IsSmall = ∀ n : ℕ, Countable (T.CompleteType (Fin n)) := rfl
+
 @[grind =] theorem isSmall_iff {T : L.Theory} :
     T.IsSmall ↔ ∀ n : ℕ, Countable (T.CompleteType (Fin n)) := Iff.rfl
+
 /-- Direct elimination of `Theory.IsSmall` at arity `n : ℕ`. -/
 theorem IsSmall.countable_completeType_fin {T : L.Theory} (hT : T.IsSmall) (n : ℕ) :
     Countable (T.CompleteType (Fin n)) := hT n
+
 @[simp, grind =] theorem isSmall_iff_countable_sigma {T : L.Theory} :
     T.IsSmall ↔ Countable (Σ n : ℕ, T.CompleteType (Fin n)) := by
   refine ⟨fun h ↦ @instCountableSigma ℕ (fun n ↦ T.CompleteType (Fin n)) inferInstance h,
@@ -229,12 +243,14 @@ theorem IsSmall.countable_completeType_fin {T : L.Theory} (hT : T.IsSmall) (n : 
       (fun p : T.CompleteType (Fin n) ↦ (⟨n, p⟩ : Σ k : ℕ, T.CompleteType (Fin k))) :=
     fun _ _ hpq ↦ eq_of_heq (Sigma.mk.inj hpq).2
   exact hinj.countable
+
 /-- If `T` is small, then `T.CompleteType α` is countable for every `[Finite α]`. -/
 theorem IsSmall.countable_completeType {T : L.Theory} (hT : T.IsSmall) (α : Type w) [Finite α] :
     Countable (T.CompleteType α) := by
   let e : α ≃ Fin (Nat.card α) := Finite.equivFin α
   have _ : Countable (T.CompleteType (Fin (Nat.card α))) := hT (Nat.card α)
   exact (CompleteType.reindexHomeomorph T e).injective.countable
+
 /-- Upward monotonicity of smallness along theory extensions `T₁ ⊆ T₂`. -/
 theorem IsSmall.mono {T₁ T₂ : L.Theory} (hsub : T₁ ⊆ T₂) (h₁ : T₁.IsSmall) : T₂.IsSmall := by
   intro n; have _ : Countable (T₁.CompleteType (Fin n)) := h₁ n
@@ -243,6 +259,7 @@ theorem IsSmall.mono {T₁ T₂ : L.Theory} (hsub : T₁ ⊆ T₂) (h₁ : T₁.
   have hinj : Function.Injective f := fun p q hpq ↦
     SetLike.ext (Set.ext_iff.mp (congrArg (CompleteType.toTheory (T := T₁)) hpq))
   exact hinj.countable
+
 /-- Over `[Countable L.Symbols]`, every small complete theory `T` admits a prime model. -/
 theorem IsSmall.exists_primeModel [Countable L.Symbols] {T : L.Theory} (hT : T.IsComplete)
     (hsmall : T.IsSmall) :
@@ -264,6 +281,7 @@ variable {L : Language.{u, v}} {M : Type w} [L.Structure M]
 theorem onTheory_lhomWithConstants_completeTheory_subset (A : Set M) :
     (L.lhomWithConstants A).onTheory (L.completeTheory M) ⊆ L[[A]].completeTheory M := by
   rintro _ ⟨φ, hφ, rfl⟩; exact (LHom.realize_onSentence M (L.lhomWithConstants A) φ).mpr hφ
+
 /-- Reduct satisfaction of `L.completeTheory M` for bundled models of `L[[A]].completeTheory M`. -/
 theorem model_reduct_completeTheory {A : Set M} (N₀ : (L[[A]].completeTheory M).ModelType) :
     @Theory.Model L N₀ ((L.lhomWithConstants A).reduct N₀) (L.completeTheory M) :=
@@ -271,6 +289,7 @@ theorem model_reduct_completeTheory {A : Set M} (N₀ : (L[[A]].completeTheory M
     (L.lhomWithConstants A) ((L.lhomWithConstants A).isExpansionOn_reduct N₀)
     (L.completeTheory M)).mp
     (Theory.Model.mono N₀.is_model (onTheory_lhomWithConstants_completeTheory_subset A))
+
 /-- Map sending an `m`-type over `L[[A]].completeTheory M` to a `(k + m)`-type over
 `L.completeTheory M` along `a : Fin k → A`. -/
 noncomputable def namedParamCompleteTypeMap {A : Set M} {k m : ℕ} (a : Fin k → A)
@@ -282,6 +301,7 @@ noncomputable def namedParamCompleteTypeMap {A : Set M} {k m : ℕ} (a : Fin k �
     (model_reduct_completeTheory hreal.choose)
     (Fin.addCases (fun i : Fin k ↦ (@Language.con L A (a i) : hreal.choose))
       hreal.choose_spec.choose)
+
 /-- Definitional unfolding of `namedParamCompleteTypeMap`. -/
 theorem namedParamCompleteTypeMap_def {A : Set M} {k m : ℕ} (a : Fin k → A)
     (p : (L[[A]].completeTheory M).CompleteType (Fin m)) :
@@ -292,6 +312,7 @@ theorem namedParamCompleteTypeMap_def {A : Set M} {k m : ℕ} (a : Fin k → A)
         (model_reduct_completeTheory hreal.choose)
         (Fin.addCases (fun i : Fin k ↦ (@Language.con L A (a i) : hreal.choose))
           hreal.choose_spec.choose) := rfl
+
 @[simp, grind =] theorem formula_mem_namedParamCompleteTypeMap {A : Set M} {k m : ℕ}
     (a : Fin k → A) (p : (L[[A]].completeTheory M).CompleteType (Fin m))
     (θ : L.Formula (Fin (k + m))) :
@@ -318,6 +339,7 @@ theorem namedParamCompleteTypeMap_def {A : Set M} {k m : ℕ} (a : Fin k → A)
   refine iff_of_eq (congrArg θ.Realize (funext fun idx ↦ ?_))
   exact idx.addCases (fun _ ↦ by simp [Function.comp_apply])
     (fun _ ↦ by simp [Function.comp_apply])
+
 /-- `namedParamCompleteTypeMap a` is continuous with respect to the Stone topologies. -/
 theorem continuous_namedParamCompleteTypeMap {A : Set M} {k m : ℕ} (a : Fin k → A) :
     Continuous (namedParamCompleteTypeMap (L := L) (M := M) (m := m) a) := by
@@ -330,6 +352,7 @@ theorem continuous_namedParamCompleteTypeMap {A : Set M} {k m : ℕ} (a : Fin k 
           (θ.relabel (Fin.addCases (Sum.inl ∘ a) Sum.inr)))) :=
     Set.ext fun p ↦ formula_mem_namedParamCompleteTypeMap a p θ
   exact hpre ▸ _root_.CompleteType.isOpen_typesWith _
+
 /-- When `a : Fin k → A` is surjective onto `A`, `namedParamCompleteTypeMap a` is injective. -/
 theorem namedParamCompleteTypeMap_injective {A : Set M} {k m : ℕ} {a : Fin k → A}
     (ha : Function.Surjective a) :
@@ -360,16 +383,19 @@ theorem namedParamCompleteTypeMap_injective {A : Set M} {k m : ℕ} {a : Fin k �
   have hm₁ := (formula_mem_namedParamCompleteTypeMap a p₁ θ).trans (hmem_iff p₁)
   have hm₂ := (formula_mem_namedParamCompleteTypeMap a p₂ θ).trans (hmem_iff p₂)
   rw [hp] at hm₁; exact hm₁.symm.trans hm₂
+
 /-- Injection from complete `m`-types over `Set.range a` (`a : Fin k → M`) into complete `(k + m)`
 types over `L.completeTheory M`. -/
 noncomputable def rangeCompleteTypeMap {k m : ℕ} (a : Fin k → M) :
     (L[[↑(Set.range a)]].completeTheory M).CompleteType (Fin m) →
       (L.completeTheory M).CompleteType (Fin (k + m)) :=
   namedParamCompleteTypeMap (fun i : Fin k ↦ (⟨a i, i, rfl⟩ : ↑(Set.range a)))
+
 /-- Definitional unfolding of `rangeCompleteTypeMap` via `namedParamCompleteTypeMap`. -/
 theorem rangeCompleteTypeMap_def {k m : ℕ} (a : Fin k → M) :
     rangeCompleteTypeMap (L := L) (m := m) a =
       namedParamCompleteTypeMap (fun i : Fin k ↦ (⟨a i, i, rfl⟩ : ↑(Set.range a))) := rfl
+
 @[simp, grind =] theorem formula_mem_rangeCompleteTypeMap {k m : ℕ} (a : Fin k → M)
     (p : (L[[↑(Set.range a)]].completeTheory M).CompleteType (Fin m))
     (θ : L.Formula (Fin (k + m))) :
@@ -377,10 +403,12 @@ theorem rangeCompleteTypeMap_def {k m : ℕ} (a : Fin k → M) :
       Formula.equivSentence (BoundedFormula.constantsVarsEquiv.symm
         (θ.relabel (Fin.addCases (fun i ↦ Sum.inl ⟨a i, i, rfl⟩) Sum.inr))) ∈ p :=
   formula_mem_namedParamCompleteTypeMap (fun i : Fin k ↦ (⟨a i, i, rfl⟩ : ↑(Set.range a))) p θ
+
 /-- `rangeCompleteTypeMap a` is injective for every finite tuple `a : Fin k → M`. -/
 theorem rangeCompleteTypeMap_injective {k m : ℕ} (a : Fin k → M) :
     Function.Injective (rangeCompleteTypeMap (L := L) (m := m) a) :=
   namedParamCompleteTypeMap_injective fun ⟨_, i, hi⟩ ↦ ⟨i, Subtype.ext hi⟩
+
 /-- Injection from complete $1$-types over `{c}` (`c : M`) into complete $2$-types over
 `L.completeTheory M`. -/
 noncomputable def singletonCompleteTypeMap (c : M) :
@@ -388,11 +416,13 @@ noncomputable def singletonCompleteTypeMap (c : M) :
       (L.completeTheory M).CompleteType (Fin 2) :=
   namedParamCompleteTypeMap (k := 1) (m := 1)
     (fun _ : Fin 1 ↦ (⟨c, mem_singleton c⟩ : ↑({c} : Set M)))
+
 /-- Definitional unfolding of `singletonCompleteTypeMap` via `namedParamCompleteTypeMap`. -/
 theorem singletonCompleteTypeMap_def (c : M) :
     singletonCompleteTypeMap (L := L) c =
       namedParamCompleteTypeMap (k := 1) (m := 1)
         (fun _ : Fin 1 ↦ (⟨c, mem_singleton c⟩ : ↑({c} : Set M))) := rfl
+
 @[simp, grind =] theorem formula_mem_singletonCompleteTypeMap (c : M)
     (p : (L[[({c} : Set M)]].completeTheory M).CompleteType (Fin 1)) (θ : L.Formula (Fin 2)) :
     Formula.equivSentence θ ∈ singletonCompleteTypeMap c p ↔
@@ -400,17 +430,20 @@ theorem singletonCompleteTypeMap_def (c : M) :
         (θ.relabel (Fin.addCases (fun _ : Fin 1 ↦ Sum.inl ⟨c, mem_singleton c⟩) Sum.inr))) ∈ p :=
   formula_mem_namedParamCompleteTypeMap (k := 1) (m := 1)
     (fun _ : Fin 1 ↦ (⟨c, mem_singleton c⟩ : ↑({c} : Set M))) p θ
+
 /-- `singletonCompleteTypeMap c` is injective for every element `c : M`. -/
 theorem singletonCompleteTypeMap_injective (c : M) :
     Function.Injective (singletonCompleteTypeMap (L := L) c) :=
   namedParamCompleteTypeMap_injective (k := 1) (m := 1)
     fun ⟨_, hx⟩ ↦ ⟨0, Subtype.ext (mem_singleton_iff.mp hx).symm⟩
+
 /-- If `(L.completeTheory M).CompleteType (Fin 2)` is countable, then for every `c : M`,
 `(L[[({c} : Set M)]].completeTheory M).CompleteType (Fin 1)` is countable. -/
 theorem countable_completeType_singleton_of_countable_fin_two
     (h : Countable ((L.completeTheory M).CompleteType (Fin 2))) (c : M) :
     Countable ((L[[({c} : Set M)]].completeTheory M).CompleteType (Fin 1)) :=
   have _ := h; (singletonCompleteTypeMap_injective (L := L) c).countable
+
 /-- Naming any finite set `A : Set M` of parameters preserves smallness of `L.completeTheory M`. -/
 theorem Theory.IsSmall.withConstants_of_finite (h : (L.completeTheory M).IsSmall) {A : Set M}
     (hA : A.Finite) : (L[[A]].completeTheory M).IsSmall := by
@@ -419,6 +452,7 @@ theorem Theory.IsSmall.withConstants_of_finite (h : (L.completeTheory M).IsSmall
   have _ : Countable ((L.completeTheory M).CompleteType (Fin (Nat.card A + m))) :=
     h (Nat.card A + m)
   exact (namedParamCompleteTypeMap_injective (L := L) (M := M) (m := m) e.surjective).countable
+
 /-- Naming a single parameter `c : M` preserves smallness of `L.completeTheory M`. -/
 theorem Theory.IsSmall.withConstants_singleton (h : (L.completeTheory M).IsSmall) (c : M) :
     (L[[({c} : Set M)]].completeTheory M).IsSmall :=
@@ -440,6 +474,7 @@ private lemma continuum_le_of_continuum_le_mul_aleph0 {κ : Cardinal.{w}}
     have hle : κ * ℵ₀ ≤ ℵ₀ :=
       (mul_le_mul' hfin.le le_rfl).trans (Cardinal.mul_eq_self le_rfl).le
     exact not_lt_of_ge (h.trans hle) Cardinal.aleph0_lt_continuum
+
 private lemma isomorphismSpectrum_aleph0_le_continuum_aux {L : Language.{u, v}}
     [Countable L.Symbols] (T : L.Theory) :
     PaperLib.FirstOrder.Language.Theory.isomorphismSpectrum T (ℵ₀ : Cardinal.{0}) ≤ 𝔠 :=
@@ -470,9 +505,11 @@ scoped instance instPolishSpace [Countable L.Symbols] [Countable α] :
     have hφ := congrFun hpq φ; dsimp only [f] at hφ
     by_cases hp : φ ∈ p <;> by_cases hq : φ ∈ q <;> simp_all
   exact (hcont.isClosedEmbedding hinj).polishSpace
+
 /-- Over `[Countable L.Symbols]` and `[Countable α]`, `#(T.CompleteType α) ≤ 𝔠`. -/
 theorem card_le_continuum [Countable L.Symbols] [Countable α] : #(T.CompleteType α) ≤ 𝔠 :=
   TauCeti.mk_le_continuum_of_secondCountableTopology (T.CompleteType α)
+
 /-- Over `[Countable L.Symbols]` and `[Countable α]`, any uncountable `T.CompleteType α` admits a
 continuous injection from Cantor space `ℕ → Bool`. -/
 theorem exists_nat_bool_injection_of_not_countable [Countable L.Symbols] [Countable α]
@@ -482,6 +519,7 @@ theorem exists_nat_bool_injection_of_not_countable [Countable L.Symbols] [Counta
     fun hc ↦ hunc (countable_univ_iff.mp hc)
   obtain ⟨f, _, hcf, hif⟩ := isClosed_univ.exists_nat_bool_injection_of_not_countable hunc_univ
   exact ⟨f, hcf, hif⟩
+
 /-- Over `[Countable L.Symbols]` and `[Countable α]`, if `¬ Countable (T.CompleteType α)`, then
 `#(T.CompleteType α) = 𝔠`. -/
 theorem card_eq_continuum_of_not_countable [Countable L.Symbols] [Countable α]
@@ -491,6 +529,7 @@ theorem card_eq_continuum_of_not_countable [Countable L.Symbols] [Countable α]
   simpa only [Cardinal.mk_arrow, Cardinal.mk_bool, Cardinal.mk_nat, Cardinal.two_power_aleph0,
     Cardinal.lift_continuum, Cardinal.lift_id'.{max u v w, 0}] using
     Cardinal.lift_mk_le_lift_mk_of_injective hf
+
 /-- Over `[Countable L.Symbols]` and `[Countable α]`, `T.CompleteType α` is countable or has
 cardinality `𝔠`. -/
 theorem countable_or_card_eq_continuum [Countable L.Symbols] [Countable α] :
@@ -508,14 +547,17 @@ variable {L : Language.{u, v}} {T : L.Theory}
 /-- Set of complete `α`-types over `T` realized in `S : CarrierModel T V`. -/
 def Theory.CarrierModel.realizedTypes {V : Type w} (S : CarrierModel T V) (α : Type w') :
     Set (T.CompleteType α) := @Theory.realizedTypes L T V S.1 S.nonempty S.is_model α
+
 /-- Definitional unfolding of `CarrierModel.realizedTypes`. -/
 theorem Theory.CarrierModel.realizedTypes_def {V : Type w} (S : CarrierModel T V) (α : Type w') :
     Theory.CarrierModel.realizedTypes S α =
       @Theory.realizedTypes L T V S.1 S.nonempty S.is_model α := rfl
+
 @[simp, grind =] theorem Theory.CarrierModel.mem_realizedTypes_iff {V : Type w}
     (S : CarrierModel T V) {α : Type w'} {p : T.CompleteType α} :
     p ∈ Theory.CarrierModel.realizedTypes S α ↔
       ∃ v : α → V, @Theory.typeOf L T α V S.1 S.nonempty S.is_model v = p := Iff.rfl
+
 /-- Isomorphic fixed-carrier models on `V` realize the same set of complete `α`-types. -/
 theorem Theory.CarrierModel.realizedTypes_eq_of_equiv {V : Type w} {S₁ S₂ : CarrierModel T V}
     (e : @Language.Equiv L V V S₁.1 S₂.1) (α : Type w') :
@@ -529,12 +571,14 @@ theorem Theory.CarrierModel.realizedTypes_eq_of_equiv {V : Type w} {S₁ S₂ : 
     exact @ElementaryEmbedding.map_formula L V V A.1 B.1
       (@Language.Equiv.toElementaryEmbedding L V V A.1 B.1 g) α ψ v
   exact Subset.antisymm (hsub e) (hsub (@Language.Equiv.symm L V V S₁.1 S₂.1 e))
+
 /-- Isomorphism-invariant set of complete `α`-types realized in `q : CarrierModelClasses T V`. -/
 def Theory.CarrierModelClasses.realizedTypes {V : Type w} (q : CarrierModelClasses T V)
     (α : Type w') : Set (T.CompleteType α) :=
   Quotient.lift (s := carrierModelIsoSetoid T V)
     (fun S ↦ Theory.CarrierModel.realizedTypes S α)
     (fun _ _ ⟨e⟩ ↦ Theory.CarrierModel.realizedTypes_eq_of_equiv e α) q
+
 /-- Definitional unfolding of `CarrierModelClasses.realizedTypes`. -/
 theorem Theory.CarrierModelClasses.realizedTypes_def {V : Type w} (q : CarrierModelClasses T V)
     (α : Type w') :
@@ -542,16 +586,19 @@ theorem Theory.CarrierModelClasses.realizedTypes_def {V : Type w} (q : CarrierMo
       Quotient.lift (s := carrierModelIsoSetoid T V)
         (fun S ↦ Theory.CarrierModel.realizedTypes S α)
         (fun _ _ ⟨e⟩ ↦ Theory.CarrierModel.realizedTypes_eq_of_equiv e α) q := rfl
+
 @[simp, grind =] theorem Theory.CarrierModelClasses.realizedTypes_mk {V : Type w}
     (S : CarrierModel T V) (α : Type w') :
     Theory.CarrierModelClasses.realizedTypes (CarrierModelClasses.mk S) α =
       Theory.CarrierModel.realizedTypes S α := rfl
+
 /-- Every class on `[Countable V]` realizes countably many `α`-types for `[Finite α]`. -/
 theorem Theory.CarrierModelClasses.countable_realizedTypes {V : Type w} [Countable V]
     {α : Type w'} [Finite α] (q : CarrierModelClasses T V) :
     (Theory.CarrierModelClasses.realizedTypes q α).Countable :=
   Quotient.inductionOn q fun S ↦
     Set.countable_range (@Theory.typeOf L T α V S.1 S.nonempty S.is_model)
+
 /-- On any countable `V : Type w`, each isomorphism class realizes at most `ℵ₀` complete
 `n`-types. -/
 theorem Theory.CarrierModelClasses.card_realizedTypes_fin_le_aleph0 {V : Type w} [Countable V]
@@ -560,6 +607,7 @@ theorem Theory.CarrierModelClasses.card_realizedTypes_fin_le_aleph0 {V : Type w}
   have _ : Countable (Theory.CarrierModelClasses.realizedTypes q (Fin n)) :=
     (Theory.CarrierModelClasses.countable_realizedTypes q).to_subtype
   exact Cardinal.mk_le_aleph0
+
 /-- Over `[Countable L.Symbols]`, if `T` is complete with an infinite model `M₀`, then every
 `p : T.CompleteType α` (`[Countable α]`) is realized in some `S : CarrierModel T ℕ`. -/
 theorem Theory.IsComplete.exists_carrierModel_nat_mem_realizedTypes [Countable L.Symbols]
@@ -593,6 +641,7 @@ theorem Theory.IsComplete.exists_carrierModel_nat_mem_realizedTypes [Countable L
   exact (@ElementaryEmbedding.map_formula L E ℕ _ SE
     (@Language.Equiv.toElementaryEmbedding L E ℕ _ SE e.inducedStructureEquiv) α ψ vE).trans
     (E.subtype.map_formula ψ vE).symm
+
 /-- Over `[Countable L.Symbols]`, if `T` is complete with an infinite model `M₀`, then the realized
 type sets of `CarrierModelClasses T ℕ` cover `T.CompleteType α` for every `[Countable α]`. -/
 theorem Theory.IsComplete.iUnion_realizedTypes_carrierModelClasses_nat [Countable L.Symbols]
@@ -602,6 +651,7 @@ theorem Theory.IsComplete.iUnion_realizedTypes_carrierModelClasses_nat [Countabl
   eq_univ_iff_forall.mpr fun p ↦
     let ⟨S, hpS⟩ := hT.exists_carrierModel_nat_mem_realizedTypes M₀ p
     mem_iUnion.mpr ⟨CarrierModelClasses.mk S, hpS⟩
+
 /-- Over `[Countable L.Symbols]`, if `T` is complete with an infinite model `M₀` and
 `¬ Countable (T.CompleteType (Fin n))`, then `isomorphismSpectrum T (ℵ₀ : Cardinal.{0}) = 𝔠`. -/
 theorem Theory.IsComplete.isomorphismSpectrum_aleph0_eq_continuum_of_not_countable_completeType
@@ -632,6 +682,7 @@ theorem Theory.IsComplete.isomorphismSpectrum_aleph0_eq_continuum_of_not_countab
       _ = isomorphismSpectrum T (ℵ₀ : Cardinal.{0}) * ℵ₀ := by
           rw [card_carrierModelClasses_eq_isomorphismSpectrum T Cardinal.mk_nat]
   exact continuum_le_of_continuum_le_mul_aleph0 hmul
+
 /-- Over `[Countable L.Symbols]`, if `T` is complete with an infinite model `M₀` and `¬ T.IsSmall`,
 then `isomorphismSpectrum T (ℵ₀ : Cardinal.{0}) = 𝔠`. -/
 theorem Theory.IsComplete.isomorphismSpectrum_aleph0_eq_continuum_of_not_isSmall
@@ -641,12 +692,14 @@ theorem Theory.IsComplete.isomorphismSpectrum_aleph0_eq_continuum_of_not_isSmall
   obtain ⟨n, hn⟩ : ∃ n : ℕ, ¬ Countable (T.CompleteType (Fin n)) :=
     by_contra fun hall ↦ hns fun n ↦ Classical.not_not.mp fun hn ↦ hall ⟨n, hn⟩
   exact hT.isomorphismSpectrum_aleph0_eq_continuum_of_not_countable_completeType M₀ hn
+
 /-- Existential infinite-model entry point for `¬ T.IsSmall → I(T, ℵ₀) = 𝔠`. -/
 theorem Theory.IsComplete.isomorphismSpectrum_aleph0_eq_continuum_of_exists_infinite
     [Countable L.Symbols] {T : L.Theory} (hT : T.IsComplete)
     (hinf : ∃ (M : Type w') (_ : L.Structure M), M ⊨ T ∧ Infinite M) (hns : ¬ T.IsSmall) :
     isomorphismSpectrum T (ℵ₀ : Cardinal.{0}) = 𝔠 :=
   let ⟨M, _, _, _⟩ := hinf; hT.isomorphismSpectrum_aleph0_eq_continuum_of_not_isSmall M hns
+
 /-- Spectrum-positivity entry point for `¬ T.IsSmall → I(T, ℵ₀) = 𝔠`. -/
 theorem Theory.IsComplete.isomorphismSpectrum_aleph0_eq_continuum_of_pos_of_not_isSmall
     [Countable L.Symbols] {T : L.Theory} (hT : T.IsComplete)
@@ -655,6 +708,7 @@ theorem Theory.IsComplete.isomorphismSpectrum_aleph0_eq_continuum_of_pos_of_not_
   obtain ⟨M, _, _, _, hMcard⟩ := isomorphismSpectrum_pos_iff_exists_structure.mp hpos
   have _ : Infinite M := Cardinal.infinite_iff.mpr (by rw [hMcard])
   exact hT.isomorphismSpectrum_aleph0_eq_continuum_of_not_isSmall M hns
+
 /-- For `[Infinite M]` over `[Countable L.Symbols]`, `¬ (L.completeTheory M).IsSmall` implies
 `isomorphismSpectrum (L.completeTheory M) (ℵ₀ : Cardinal.{0}) = 𝔠`. -/
 theorem isomorphismSpectrum_completeTheory_aleph0_eq_continuum_of_not_isSmall
@@ -662,12 +716,14 @@ theorem isomorphismSpectrum_completeTheory_aleph0_eq_continuum_of_not_isSmall
     (hns : ¬ (L.completeTheory M).IsSmall) :
     isomorphismSpectrum (L.completeTheory M) (ℵ₀ : Cardinal.{0}) = 𝔠 :=
   (completeTheory.isComplete L M).isomorphismSpectrum_aleph0_eq_continuum_of_not_isSmall M hns
+
 /-- Over `[Countable L.Symbols]`, if `T` is complete with an infinite model `M₀` and
 `isomorphismSpectrum T (ℵ₀ : Cardinal.{0}) < 𝔠`, then `T.IsSmall`. -/
 theorem Theory.IsComplete.isSmall_of_isomorphismSpectrum_aleph0_lt_continuum [Countable L.Symbols]
     {T : L.Theory} (hT : T.IsComplete) (M₀ : Type w') [L.Structure M₀] [M₀ ⊨ T] [Infinite M₀]
     (hlt : isomorphismSpectrum T (ℵ₀ : Cardinal.{0}) < 𝔠) : T.IsSmall :=
   by_contra fun hns ↦ hlt.ne (hT.isomorphismSpectrum_aleph0_eq_continuum_of_not_isSmall M₀ hns)
+
 /-- Spectrum-positivity contrapositive for `I(T, ℵ₀) < 𝔠 → T.IsSmall`. -/
 theorem Theory.IsComplete.isSmall_of_pos_of_isomorphismSpectrum_aleph0_lt_continuum
     [Countable L.Symbols] {T : L.Theory} (hT : T.IsComplete)
@@ -675,6 +731,7 @@ theorem Theory.IsComplete.isSmall_of_pos_of_isomorphismSpectrum_aleph0_lt_contin
     (hlt : isomorphismSpectrum T (ℵ₀ : Cardinal.{0}) < 𝔠) : T.IsSmall :=
   by_contra fun hns ↦
     hlt.ne (hT.isomorphismSpectrum_aleph0_eq_continuum_of_pos_of_not_isSmall hpos hns)
+
 /-- Over `[Countable L.Symbols]`, if `T` is complete with an infinite model `M₀` and
 `isomorphismSpectrum T (ℵ₀ : Cardinal.{0}) < 𝔠`, then `T.CompleteType (Fin 2)` is countable. -/
 theorem Theory.IsComplete.countable_completeType_fin_two_of_isomorphismSpectrum_aleph0_lt_continuum
@@ -682,6 +739,7 @@ theorem Theory.IsComplete.countable_completeType_fin_two_of_isomorphismSpectrum_
     [M₀ ⊨ T] [Infinite M₀] (hlt : isomorphismSpectrum T (ℵ₀ : Cardinal.{0}) < 𝔠) :
     Countable (T.CompleteType (Fin 2)) :=
   (hT.isSmall_of_isomorphismSpectrum_aleph0_lt_continuum M₀ hlt) 2
+
 /-- For `[Infinite M]` over `[Countable L.Symbols]`, `isomorphismSpectrum (L.completeTheory M) ℵ₀
 < 𝔠` implies `(L.completeTheory M).IsSmall`. -/
 theorem isSmall_completeTheory_of_isomorphismSpectrum_aleph0_lt_continuum [Countable L.Symbols]
@@ -689,6 +747,7 @@ theorem isSmall_completeTheory_of_isomorphismSpectrum_aleph0_lt_continuum [Count
     (hlt : isomorphismSpectrum (L.completeTheory M) (ℵ₀ : Cardinal.{0}) < 𝔠) :
     (L.completeTheory M).IsSmall :=
   (completeTheory.isComplete L M).isSmall_of_isomorphismSpectrum_aleph0_lt_continuum M hlt
+
 /-- For `[Infinite M]` over `[Countable L.Symbols]`, if
 `isomorphismSpectrum (L.completeTheory M) ℵ₀ < 𝔠`, then
 `(L[[({c} : Set M)]].completeTheory M).CompleteType (Fin 1)` is countable. -/
@@ -723,6 +782,7 @@ def reductCarrierModel {L : Language.{u, v}} {α : Type w} {T : L.Theory} {T' : 
     (@LHom.onTheory_model L L[[α]] V (@LHom.reduct L L[[α]] (L.lhomWithConstants α) V S.1) S.1
       (L.lhomWithConstants α) (@LHom.isExpansionOn_reduct L L[[α]] (L.lhomWithConstants α) V S.1)
       T).mp (Theory.Model.mono S.is_model hsub)⟩
+
 /-- Definitional unfolding of `reductCarrierModel`. -/
 theorem reductCarrierModel_def {L : Language.{u, v}} {α : Type w} {T : L.Theory}
     {T' : L[[α]].Theory} (hsub : (L.lhomWithConstants α).onTheory T ⊆ T') {V : Type w'}
@@ -734,10 +794,12 @@ theorem reductCarrierModel_def {L : Language.{u, v}} {α : Type w} {T : L.Theory
           (L.lhomWithConstants α)
           (@LHom.isExpansionOn_reduct L L[[α]] (L.lhomWithConstants α) V S.1) T).mp
           (Theory.Model.mono S.is_model hsub)⟩ := rfl
+
 @[simp, grind =] theorem reductCarrierModel_fst {L : Language.{u, v}} {α : Type w} {T : L.Theory}
     {T' : L[[α]].Theory} (hsub : (L.lhomWithConstants α).onTheory T ⊆ T') {V : Type w'}
     (S : CarrierModel T' V) :
     (reductCarrierModel hsub S).1 = @LHom.reduct L L[[α]] (L.lhomWithConstants α) V S.1 := rfl
+
 /-- Taking the `L`-reduct preserves first-order isomorphism on `V`. -/
 theorem nonempty_reduct_equiv_of_withConstants_equiv {L : Language.{u, v}} {α : Type w}
     {V : Type w'} {S₁ S₂ : L[[α]].Structure V} (h : Nonempty (@Language.Equiv L[[α]] V V S₁ S₂)) :
@@ -749,12 +811,14 @@ theorem nonempty_reduct_equiv_of_withConstants_equiv {L : Language.{u, v}} {α :
     (@Language.Equiv.toEquiv L[[α]] V V S₁ S₂ e)
     (fun f xs ↦ @Language.Equiv.map_fun' L[[α]] V V S₁ S₂ e _ (Sum.inl f) xs)
     (fun R xs ↦ @Language.Equiv.map_rel' L[[α]] V V S₁ S₂ e _ (Sum.inl R) xs)⟩
+
 /-- Canonical `L`-reduct map `CarrierModelClasses T' V → CarrierModelClasses T V`. -/
 def reductCarrierModelClasses {L : Language.{u, v}} {α : Type w} {T : L.Theory}
     {T' : L[[α]].Theory} (hsub : (L.lhomWithConstants α).onTheory T ⊆ T') {V : Type w'} :
     CarrierModelClasses T' V → CarrierModelClasses T V :=
   Quotient.map (sa := carrierModelIsoSetoid T' V) (sb := carrierModelIsoSetoid T V)
     (reductCarrierModel hsub) fun _ _ h ↦ nonempty_reduct_equiv_of_withConstants_equiv h
+
 /-- Definitional unfolding of `reductCarrierModelClasses`. -/
 theorem reductCarrierModelClasses_def {L : Language.{u, v}} {α : Type w} {T : L.Theory}
     {T' : L[[α]].Theory} (hsub : (L.lhomWithConstants α).onTheory T ⊆ T') {V : Type w'} :
@@ -762,6 +826,7 @@ theorem reductCarrierModelClasses_def {L : Language.{u, v}} {α : Type w} {T : L
       Quotient.map (sa := carrierModelIsoSetoid T' V) (sb := carrierModelIsoSetoid T V)
         (reductCarrierModel hsub) (fun _ _ h ↦ nonempty_reduct_equiv_of_withConstants_equiv h) :=
   rfl
+
 @[simp, grind =] theorem reductCarrierModelClasses_mk {L : Language.{u, v}} {α : Type w}
     {T : L.Theory} {T' : L[[α]].Theory} (hsub : (L.lhomWithConstants α).onTheory T ⊆ T')
     {V : Type w'} (S : CarrierModel T' V) :
@@ -784,6 +849,7 @@ private lemma reduct_inducedStructure_eq_of_equiv {L : Language.{u, v}} {α : Ty
   · funext n R xs; apply propext
     have hm := (@Language.Equiv.map_rel' L V V S_red S₀ e n R (g.symm ∘ xs)).symm
     exact hm.trans (iff_of_eq (congrArg (S₀.RelMap R) (funext fun i ↦ g.apply_symm_apply (xs i))))
+
 private lemma eq_of_reduct_eq_and_constants_eq {L : Language.{u, v}} {α : Type w} {V : Type w'}
     {S₁ S₂ : L[[α]].Structure V}
     (hred : @LHom.reduct L L[[α]] (L.lhomWithConstants α) V S₁ =
@@ -865,6 +931,7 @@ theorem isomorphismSpectrum_withConstants_aleph0_le_lift_mul_aleph0 {L : Languag
   have _ : Finite A := hA.to_subtype
   exact Theory.isomorphismSpectrum_aleph0_le_lift_mul_aleph0_of_onTheory_subset
     (onTheory_lhomWithConstants_completeTheory_subset A)
+
 /-- Same-universe countable spectrum bound under naming a finite set `A : Set M`. -/
 theorem isomorphismSpectrum_withConstants_aleph0_le_mul_aleph0 {L : Language.{u, v}} {M : Type u}
     [L.Structure M] {A : Set M} (hA : A.Finite) :
@@ -872,18 +939,21 @@ theorem isomorphismSpectrum_withConstants_aleph0_le_mul_aleph0 {L : Language.{u,
       isomorphismSpectrum (L.completeTheory M) (ℵ₀ : Cardinal.{0}) * ℵ₀ := by
   have h := isomorphismSpectrum_withConstants_aleph0_le_lift_mul_aleph0 (L := L) hA
   rwa [Cardinal.lift_id'.{u, v}] at h
+
 /-- Universe-polymorphic countable spectrum bound under naming a single parameter `c : M`. -/
 theorem isomorphismSpectrum_singleton_aleph0_le_lift_mul_aleph0 {L : Language.{u, v}} {M : Type w}
     [L.Structure M] (c : M) :
     isomorphismSpectrum (L[[({c} : Set M)]].completeTheory M) (ℵ₀ : Cardinal.{0}) ≤
       Cardinal.lift.{w} (isomorphismSpectrum (L.completeTheory M) (ℵ₀ : Cardinal.{0})) * ℵ₀ :=
   isomorphismSpectrum_withConstants_aleph0_le_lift_mul_aleph0 (finite_singleton c)
+
 /-- Same-universe countable spectrum bound under naming a single parameter `c : M`. -/
 theorem isomorphismSpectrum_singleton_aleph0_le_mul_aleph0 {L : Language.{u, v}} {M : Type u}
     [L.Structure M] (c : M) :
     isomorphismSpectrum (L[[({c} : Set M)]].completeTheory M) (ℵ₀ : Cardinal.{0}) ≤
       isomorphismSpectrum (L.completeTheory M) (ℵ₀ : Cardinal.{0}) * ℵ₀ :=
   isomorphismSpectrum_withConstants_aleph0_le_mul_aleph0 (finite_singleton c)
+
 /-- Over `[Countable L.Symbols]`, if `A : Set M` is finite and
 `isomorphismSpectrum (L[[A]].completeTheory M) ℵ₀ = 𝔠`, then
 `isomorphismSpectrum (L.completeTheory M) ℵ₀ = 𝔠`. -/
@@ -899,6 +969,7 @@ theorem isomorphismSpectrum_aleph0_eq_continuum_of_withConstants_finite {L : Lan
   have hcont : (𝔠 : Cardinal.{max (max u w) v}) =
       Cardinal.lift.{w} (𝔠 : Cardinal.{max u v}) := Cardinal.lift_continuum.symm
   rwa [hcont, Cardinal.lift_le] at hle
+
 /-- Over `[Countable L.Symbols]`, if
 `isomorphismSpectrum (L[[({c} : Set M)]].completeTheory M) ℵ₀ = 𝔠`, then
 `isomorphismSpectrum (L.completeTheory M) ℵ₀ = 𝔠`. -/
@@ -923,6 +994,7 @@ theorem isomorphismSpectrum_completeTheory_empty_nat_aleph0 :
   isomorphismSpectrum_eq_one_iff.mpr
     ⟨Cardinal.empty_theory_categorical ℵ₀ (Language.empty.completeTheory ℕ),
       ⟨Theory.ModelType.of (Language.empty.completeTheory ℕ) ℕ, Cardinal.mk_nat⟩⟩
+
 /-- `Language.empty.completeTheory ℕ` (`Nontrivial ℕ`, `Infinite ℕ`) is small. -/
 theorem isSmall_completeTheory_empty_nat : (Language.empty.completeTheory ℕ).IsSmall := by
   refine isSmall_completeTheory_of_isomorphismSpectrum_aleph0_lt_continuum ?_
@@ -939,11 +1011,13 @@ scoped instance instCountableSymbolsNatPredicateLanguage :
     Countable natPredicateLanguage.Symbols := by
   have _ : IsEmpty (Σ k, natPredicateLanguage.Functions k) := ⟨fun ⟨_, f⟩ ↦ Empty.elim f⟩
   exact @instCountableSum _ _ inferInstance inferInstance
+
 /-- Canonical `natPredicateLanguage`-structure on `Set ℕ` where `pred i` holds at `S` iff `i ∈ S`.
 -/
 @[instance_reducible]
 def natPredicateSetStructure : natPredicateLanguage.Structure (Set ℕ) where
   RelMap | .pred i => fun xs ↦ i ∈ xs 0
+
 @[simp, grind =] theorem relMap_natPredicateSetStructure (i : ℕ) (xs : Fin 1 → Set ℕ) :
     @Structure.RelMap natPredicateLanguage (Set ℕ) natPredicateSetStructure 1
       (NatPredicateRel.pred i) xs ↔ i ∈ xs 0 := Iff.rfl
@@ -969,15 +1043,18 @@ theorem not_countable_completeType_natPredicate_set_nat :
   obtain ⟨f, hf⟩ := exists_surjective_nat (Set ℕ)
   exact Function.cantor_injective (Function.surjInv hf)
     (Function.LeftInverse.injective (Function.rightInverse_surjInv hf))
+
 /-- `natPredicateLanguage.completeTheory (Set ℕ)` is not small. -/
 theorem not_isSmall_completeTheory_natPredicate_set_nat :
     ¬ (natPredicateLanguage.completeTheory (Set ℕ)).IsSmall :=
   fun h ↦ not_countable_completeType_natPredicate_set_nat (h 1)
+
 /-- The space of complete $1$-types of `Set ℕ` over `natPredicateLanguage` has cardinality `𝔠`. -/
 theorem card_completeType_natPredicate_set_nat :
     #((natPredicateLanguage.completeTheory (Set ℕ)).CompleteType (Fin 1)) = 𝔠 :=
   Theory.CompleteType.card_eq_continuum_of_not_countable
     not_countable_completeType_natPredicate_set_nat
+
 /-- `natPredicateLanguage.completeTheory (Set ℕ)` satisfies `isomorphismSpectrum ℵ₀ = 𝔠`. -/
 theorem isomorphismSpectrum_completeTheory_natPredicate_set_nat_aleph0 :
     isomorphismSpectrum (natPredicateLanguage.completeTheory (Set ℕ)) (ℵ₀ : Cardinal.{0}) = 𝔠 :=
@@ -998,6 +1075,7 @@ theorem exists_nontrivial_isSmall :
   let _ : Language.empty.Structure ℕ := Language.emptyStructure
   ⟨Language.empty, inferInstance, inferInstance, ℕ, inferInstance, inferInstance, inferInstance,
     isSmall_completeTheory_empty_nat, isomorphismSpectrum_completeTheory_empty_nat_aleph0⟩
+
 /-- Non-tautology witness: an infinite nontrivial structure over a countable relational signature
 whose complete theory is not small and satisfies `I(T, \aleph_0) = 𝔠`. -/
 theorem exists_nontrivial_not_isSmall :

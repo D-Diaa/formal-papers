@@ -116,15 +116,23 @@ instance instLT : LT RightBound where
   lt r₁ r₂ := r₁ ≤ r₂ ∧ ¬ r₂ ≤ r₁
 
 @[simp] lemma lt_leRel_lt (b₁ b₂ : ℝ) : (lt b₁ ≤ lt b₂) ↔ b₁ ≤ b₂ := Iff.rfl
+
 @[simp] lemma lt_leRel_le (b₁ b₂ : ℝ) : (lt b₁ ≤ le b₂) ↔ b₁ ≤ b₂ := Iff.rfl
+
 @[simp] lemma le_leRel_lt (b₁ b₂ : ℝ) : (le b₁ ≤ lt b₂) ↔ b₁ < b₂ := Iff.rfl
+
 @[simp] lemma le_leRel_le (b₁ b₂ : ℝ) : (le b₁ ≤ le b₂) ↔ b₁ ≤ b₂ := Iff.rfl
+
 @[simp] lemma any_leRel_top (r : RightBound) : r ≤ top := by cases r <;> trivial
+
 @[simp] lemma not_top_le_lt (b : ℝ) : ¬ (top ≤ lt b) := not_false
+
 @[simp] lemma not_top_le_le (b : ℝ) : ¬ (top ≤ le b) := not_false
+
 @[simp] lemma lt_lt_lt (b₁ b₂ : ℝ) : lt b₁ < lt b₂ ↔ b₁ < b₂ := by
   change (lt b₁ ≤ lt b₂ ∧ ¬ lt b₂ ≤ lt b₁) ↔ b₁ < b₂
   simp only [lt_leRel_lt]; exact lt_iff_le_not_ge.symm
+
 @[simp] lemma le_lt_le (b₁ b₂ : ℝ) : le b₁ < le b₂ ↔ b₁ < b₂ := by
   change (le b₁ ≤ le b₂ ∧ ¬ le b₂ ≤ le b₁) ↔ b₁ < b₂
   simp only [le_leRel_le]; exact lt_iff_le_not_ge.symm
@@ -257,10 +265,15 @@ def ici (a : ℝ) : PersistenceInterval :=
   ⟨a, .top, trivial⟩
 
 @[simp] lemma birth_closed (a b : ℝ) (hab : a ≤ b) : (closed a b hab).birth = a := rfl
+
 @[simp] lemma right_closed (a b : ℝ) (hab : a ≤ b) : (closed a b hab).right = .le b := rfl
+
 @[simp] lemma birth_ico (a b : ℝ) (hab : a < b) : (ico a b hab).birth = a := rfl
+
 @[simp] lemma right_ico (a b : ℝ) (hab : a < b) : (ico a b hab).right = .lt b := rfl
+
 @[simp] lemma birth_ici (a : ℝ) : (ici a).birth = a := rfl
+
 @[simp] lemma right_ici (a : ℝ) : (ici a).right = .top := rfl
 
 /-- Right endpoint of `I` in `WithTop ℝ`. -/
@@ -269,8 +282,10 @@ def death (I : PersistenceInterval) : WithTop ℝ :=
 
 @[simp] lemma death_closed (a b : ℝ) (hab : a ≤ b) :
     (closed a b hab).death = (b : WithTop ℝ) := rfl
+
 @[simp] lemma death_ico (a b : ℝ) (hab : a < b) :
     (ico a b hab).death = (b : WithTop ℝ) := rfl
+
 @[simp] lemma death_ici (a : ℝ) : (ici a).death = ⊤ := rfl
 
 /-- Underlying order-convex subset of `ℝ` cut out by `I`. -/

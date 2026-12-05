@@ -732,8 +732,10 @@ instance instMonoidWithZero (A : SAlgebra.{u}) : MonoidWithZero A.Obj1 where
 
 /-- Underlying value of $0 \in A.\mathrm{Obj1}$. -/
 @[simp, grind =] lemma zero_val (A : SAlgebra.{u}) : (0 : A.Obj1).val = A.zero 1 := rfl
+
 /-- Underlying value of $1 \in A.\mathrm{Obj1}$. -/
 @[simp, grind =] lemma one_val (A : SAlgebra.{u}) : (1 : A.Obj1).val = A.one := rfl
+
 /-- Underlying value of multiplication in `SAlgebra.Obj1`. -/
 @[simp, grind =] lemma mul_val (A : SAlgebra.{u}) (x y : A.Obj1) :
     (x * y).val = A.mul x.val y.val := rfl

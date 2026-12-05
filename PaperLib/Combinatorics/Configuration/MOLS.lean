@@ -57,14 +57,17 @@ def congr (L : LatinSquare α) (e : α ≃ β) : LatinSquare β where
   toFun x y := e (L (e.symm x) (e.symm y))
   row_bijective x := e.bijective.comp ((L.row_bijective (e.symm x)).comp e.symm.bijective)
   col_bijective y := e.bijective.comp ((L.col_bijective (e.symm y)).comp e.symm.bijective)
+
 /-- Definitional unfolding of `LatinSquare.congr`. -/
 lemma congr_def (L : LatinSquare α) (e : α ≃ β) :
     L.congr e =
       ⟨fun x y ↦ e (L (e.symm x) (e.symm y)),
         fun x ↦ e.bijective.comp ((L.row_bijective (e.symm x)).comp e.symm.bijective),
         fun y ↦ e.bijective.comp ((L.col_bijective (e.symm y)).comp e.symm.bijective)⟩ := rfl
+
 @[simp, grind =] lemma congr_apply (L : LatinSquare α) (e : α ≃ β) (x y : β) :
     L.congr e x y = e (L (e.symm x) (e.symm y)) := rfl
+
 /-- Transporting two orthogonal Latin squares along a common bijection preserves orthogonality. -/
 theorem Orthogonal.congr {L₁ L₂ : LatinSquare α} (h : L₁.Orthogonal L₂) (e : α ≃ β) :
     (L₁.congr e).Orthogonal (L₂.congr e) := by
@@ -75,23 +78,28 @@ theorem Orthogonal.congr {L₁ L₂ : LatinSquare α} (h : L₁.Orthogonal L₂)
     ext ⟨x, y⟩ <;> rfl
   rw [orthogonal_iff, hcomp]
   exact (e.prodCongr e).bijective.comp (h.comp (e.symm.prodCongr e.symm).bijective)
+
 /-- Reindexing and transporting a mutually orthogonal family along bijections preserves mutual
 orthogonality. -/
 theorem AreMutuallyOrthogonal.congr {F : ι → LatinSquare α} (hF : AreMutuallyOrthogonal F)
     (eι : ι' ≃ ι) (eα : α ≃ β) :
     AreMutuallyOrthogonal (fun k ↦ (F (eι k)).congr eα) :=
   fun _ _ hne ↦ (hF (eι.injective.ne hne)).congr eα
+
 /-- Existence of a complete set of `n - 1` mutually orthogonal Latin squares of order `n` on
 `Fin n`. -/
 def ExistsCompleteMOLS (n : ℕ) : Prop :=
   ∃ F : Fin (n - 1) → LatinSquare (Fin n), AreMutuallyOrthogonal F
+
 /-- Definitional unfolding of `LatinSquare.ExistsCompleteMOLS`. -/
 lemma existsCompleteMOLS_def (n : ℕ) :
     ExistsCompleteMOLS n =
       (∃ F : Fin (n - 1) → LatinSquare (Fin n), AreMutuallyOrthogonal F) := rfl
+
 @[simp, grind =] lemma existsCompleteMOLS_iff {n : ℕ} :
     ExistsCompleteMOLS n ↔
       ∃ F : Fin (n - 1) → LatinSquare (Fin n), AreMutuallyOrthogonal F := Iff.rfl
+
 /-- Any finite mutually orthogonal family of `|α| - 1` Latin squares on a finite carrier `α` yields
 `LatinSquare.ExistsCompleteMOLS (Fintype.card α)`. -/
 theorem existsCompleteMOLS_of_card_eq [Fintype α] [Fintype ι] {F : ι → LatinSquare α}
@@ -101,6 +109,7 @@ theorem existsCompleteMOLS_of_card_eq [Fintype α] [Fintype ι] {F : ι → Lati
   let eι : Fin (Fintype.card α - 1) ≃ ι :=
     (Fintype.equivFinOfCardEq (by omega : Fintype.card ι = Fintype.card α - 1)).symm
   exact ⟨fun k ↦ (F (eι k)).congr eα, hF.congr eι eα⟩
+
 /-- Every finite field `K` of cardinality `n` yields a complete set of `n - 1` mutually orthogonal
 Latin squares of order `n`. -/
 theorem existsCompleteMOLS_of_card_field {n : ℕ} (K : Type*) [Field K] [Finite K]
@@ -111,16 +120,19 @@ theorem existsCompleteMOLS_of_card_field {n : ℕ} (K : Type*) [Field K] [Finite
   rw [← hfn]
   exact existsCompleteMOLS_of_card_eq (areMutuallyOrthogonal_linearField K)
     (Fintype.card_eq_card_units_add_one K).symm
+
 /-- Every prime order `p` admits a complete set of `p - 1` mutually orthogonal Latin squares. -/
 theorem existsCompleteMOLS_of_prime {p : ℕ} (hp : p.Prime) : ExistsCompleteMOLS p := by
   have : Fact p.Prime := ⟨hp⟩
   exact existsCompleteMOLS_of_card_field (ZMod p) (Nat.card_zmod p)
+
 /-- Every nontrivial prime-power order `p ^ k` (`k ≠ 0`) admits a complete set of `p ^ k - 1`
 mutually orthogonal Latin squares. -/
 theorem existsCompleteMOLS_of_prime_pow {p k : ℕ} (hp : p.Prime) (hk : k ≠ 0) :
     ExistsCompleteMOLS (p ^ k) := by
   have : Fact p.Prime := ⟨hp⟩
   exact existsCompleteMOLS_of_card_field (GaloisField p k) (GaloisField.card p k hk)
+
 /-- For `n ≤ 1`, `Fin (n - 1)` is empty, so `LatinSquare.ExistsCompleteMOLS n` holds vacuously
 (explaining why `2 ≤ n` is sharp in the equivalence with finite affine and projective planes). -/
 theorem existsCompleteMOLS_of_le_one {n : ℕ} (hn : n ≤ 1) : ExistsCompleteMOLS n :=
@@ -157,12 +169,16 @@ def Iso.directionEquiv (e : Iso P₁ L₁ P₂ L₂) : Direction P₁ L₁ ≃ D
     obtain ⟨l, rfl⟩ := directionOf_surjective (P := P₂) d
     change directionOf P₂ (e.lineEquiv (e.lineEquiv.symm l)) = directionOf P₂ l
     rw [e.lineEquiv.apply_symm_apply]
+
 @[simp, grind =] lemma Iso.directionEquiv_directionOf (e : Iso P₁ L₁ P₂ L₂) (l : L₁) :
     e.directionEquiv (directionOf P₁ l) = directionOf P₂ (e.lineEquiv l) := rfl
+
 @[simp, grind =] lemma Iso.directionEquiv_symm_directionOf (e : Iso P₁ L₁ P₂ L₂) (l : L₂) :
     e.directionEquiv.symm (directionOf P₂ l) = directionOf P₁ (e.lineEquiv.symm l) := rfl
+
 @[simp, grind =] lemma Iso.directionEquiv_symm (e : Iso P₁ L₁ P₂ L₂) :
     e.directionEquiv.symm = e.symm.directionEquiv := rfl
+
 /-- An incidence isomorphism `e` between affine planes induces a canonical incidence isomorphism
 between their projective completions. -/
 def Iso.completionIso (e : Iso P₁ L₁ P₂ L₂) :
@@ -177,27 +193,36 @@ def Iso.completionIso (e : Iso P₁ L₁ P₂ L₂) :
     · exact Iff.rfl
     · change directionOf P₂ (e.lineEquiv l) = e.directionEquiv d ↔ directionOf P₁ l = d
       rw [← e.directionEquiv_directionOf l, e.directionEquiv.injective.eq_iff]
+
 /-- Definitional unfolding of `Configuration.Iso.completionIso`. -/
 lemma Iso.completionIso_def (e : Iso P₁ L₁ P₂ L₂) :
     e.completionIso =
       ⟨e.pointEquiv.sumCongr e.directionEquiv, Equiv.optionCongr e.lineEquiv,
         e.completionIso.mem_iff'⟩ := rfl
+
 @[simp, grind =] lemma Iso.completionIso_pointEquiv_inl (e : Iso P₁ L₁ P₂ L₂) (p : P₁) :
     e.completionIso.pointEquiv (Sum.inl p) = Sum.inl (e.pointEquiv p) := rfl
+
 @[simp, grind =] lemma Iso.completionIso_pointEquiv_inr (e : Iso P₁ L₁ P₂ L₂)
     (d : Direction P₁ L₁) :
     e.completionIso.pointEquiv (Sum.inr d) = Sum.inr (e.directionEquiv d) := rfl
+
 @[simp, grind =] lemma Iso.completionIso_pointEquiv_symm_inl (e : Iso P₁ L₁ P₂ L₂) (p : P₂) :
     e.completionIso.pointEquiv.symm (Sum.inl p) = Sum.inl (e.pointEquiv.symm p) := rfl
+
 @[simp, grind =] lemma Iso.completionIso_pointEquiv_symm_inr (e : Iso P₁ L₁ P₂ L₂)
     (d : Direction P₂ L₂) :
     e.completionIso.pointEquiv.symm (Sum.inr d) = Sum.inr (e.directionEquiv.symm d) := rfl
+
 @[simp, grind =] lemma Iso.completionIso_lineEquiv_some (e : Iso P₁ L₁ P₂ L₂) (l : L₁) :
     e.completionIso.lineEquiv (some l) = some (e.lineEquiv l) := rfl
+
 @[simp, grind =] lemma Iso.completionIso_lineEquiv_none (e : Iso P₁ L₁ P₂ L₂) :
     e.completionIso.lineEquiv none = none := rfl
+
 @[simp, grind =] lemma Iso.completionIso_lineEquiv_symm_some (e : Iso P₁ L₁ P₂ L₂) (l : L₂) :
     e.completionIso.lineEquiv.symm (some l) = some (e.lineEquiv.symm l) := rfl
+
 @[simp, grind =] lemma Iso.completionIso_lineEquiv_symm_none (e : Iso P₁ L₁ P₂ L₂) :
     e.completionIso.lineEquiv.symm none = none := rfl
 
@@ -219,15 +244,19 @@ def Iso.residualIso (e : Iso P₁ L₁ P₂ L₂) (l₀ : L₁) :
       left_inv := fun l ↦ Subtype.ext (e.lineEquiv.symm_apply_apply l.1)
       right_inv := fun l ↦ Subtype.ext (e.lineEquiv.apply_symm_apply l.1) }
   mem_iff' := e.mem_iff
+
 @[simp, grind =] lemma Iso.coe_residualIso_pointEquiv (e : Iso P₁ L₁ P₂ L₂) (l₀ : L₁)
     (p : ResidualPoint P₁ l₀) :
     ((e.residualIso l₀).pointEquiv p : P₂) = e.pointEquiv p.1 := rfl
+
 @[simp, grind =] lemma Iso.coe_residualIso_pointEquiv_symm (e : Iso P₁ L₁ P₂ L₂) (l₀ : L₁)
     (p : ResidualPoint P₂ (e.lineEquiv l₀)) :
     ((e.residualIso l₀).pointEquiv.symm p : P₁) = e.pointEquiv.symm p.1 := rfl
+
 @[simp, grind =] lemma Iso.coe_residualIso_lineEquiv (e : Iso P₁ L₁ P₂ L₂) (l₀ : L₁)
     (l : ResidualLine L₁ l₀) :
     ((e.residualIso l₀).lineEquiv l : L₂) = e.lineEquiv l.1 := rfl
+
 @[simp, grind =] lemma Iso.coe_residualIso_lineEquiv_symm (e : Iso P₁ L₁ P₂ L₂) (l₀ : L₁)
     (l : ResidualLine L₂ (e.lineEquiv l₀)) :
     ((e.residualIso l₀).lineEquiv.symm l : L₁) = e.lineEquiv.symm l.1 := rfl
@@ -254,6 +283,7 @@ theorem mkPoint_eq_of_parallel_residual {l₀ : L} {l₁ l₂ : ResidualLine L l
     have h₂ := HasPoints.mkPoint_ax (P := P) l₂.2
     exact (PartialLinear.eq_of_ne_line l₁.2 h₁.1 hq.1 h₁.2 hq₀).trans
       (PartialLinear.eq_of_ne_line l₂.2 h₂.1 hq.2 h₂.2 hq₀).symm
+
 /-- Canonical bijection between the parallel classes of the residual affine plane outside `l₀` and
 the points lying on `l₀`, sending `[l]` to the projective intersection of `l` with `l₀`. -/
 noncomputable def residualDirectionEquivPointsOn (l₀ : L) :
@@ -297,10 +327,12 @@ noncomputable def residualDirectionEquivPointsOn (l₀ : L) :
       fun e ↦ hp₀ (Eq.mp (congrArg (p₀ ∈ ·) e) (HasLines.mkLine_ax hne).1)
     have hmk := HasPoints.mkPoint_ax (P := P) hml₀
     exact PartialLinear.eq_of_ne_line hml₀ hmk.1 (HasLines.mkLine_ax hne).2 hmk.2 q.2
+
 @[simp, grind =] lemma coe_residualDirectionEquivPointsOn_directionOf (l₀ : L)
     (l : ResidualLine L l₀) :
     (residualDirectionEquivPointsOn l₀ (directionOf (ResidualPoint P l₀) l) : P) =
       HasPoints.mkPoint (P := P) l.2 := rfl
+
 /-- A point at infinity corresponding to direction `d` lies on a residual line `l` iff `l` has
 direction `d`. -/
 lemma mem_iff_eq_residualDirectionEquivPointsOn (l₀ : L)
@@ -321,6 +353,7 @@ lemma mem_iff_eq_residualDirectionEquivPointsOn (l₀ : L)
       exact heq ▸ hm.2
   · rw [← mkPoint_eq_of_parallel_residual hpar]
     exact (HasPoints.mkPoint_ax (P := P) l.2).1
+
 /-- Canonical incidence isomorphism between the projective completion of the residual affine plane
 at `l₀` and the original projective plane `(P, L)`, valid for arbitrary (finite or infinite)
 projective planes. -/
@@ -341,16 +374,21 @@ noncomputable def completionResidualIso (l₀ : L) :
     · exact Iff.rfl
     · exact iff_true_intro (residualDirectionEquivPointsOn l₀ d).2
     · exact mem_iff_eq_residualDirectionEquivPointsOn l₀ d l
+
 @[simp, grind =] lemma completionResidualIso_pointEquiv_inl (l₀ : L) (p : ResidualPoint P l₀) :
     (completionResidualIso l₀).pointEquiv (Sum.inl p) = p.1 := rfl
+
 @[simp, grind =] lemma completionResidualIso_pointEquiv_inr (l₀ : L)
     (d : Direction (ResidualPoint P l₀) (ResidualLine L l₀)) :
     (completionResidualIso l₀).pointEquiv (Sum.inr d) =
       (residualDirectionEquivPointsOn l₀ d : P) := rfl
+
 @[simp, grind =] lemma completionResidualIso_lineEquiv_some (l₀ : L) (l : ResidualLine L l₀) :
     (completionResidualIso l₀).lineEquiv (some l) = l.1 := rfl
+
 @[simp, grind =] lemma completionResidualIso_lineEquiv_none (l₀ : L) :
     (completionResidualIso l₀).lineEquiv none = l₀ := rfl
+
 @[simp, grind =] lemma completionResidualIso_lineEquiv_symm_self (l₀ : L) :
     (completionResidualIso l₀).lineEquiv.symm l₀ = none :=
   (completionResidualIso l₀).lineEquiv.symm_apply_eq.mpr rfl
@@ -382,15 +420,19 @@ def residualCompletionIso :
       · exact False.elim (hl rfl)
       · exact Iff.rfl
     · exact False.elim (hp trivial)
+
 @[simp, grind =] lemma residualCompletionIso_pointEquiv_inl (p : P)
     (hp : (Sum.inl p : CompletionPoint P L) ∉ (none : CompletionLine L)) :
     (residualCompletionIso (P := P) (L := L)).pointEquiv ⟨Sum.inl p, hp⟩ = p := rfl
+
 @[simp, grind =] lemma residualCompletionIso_pointEquiv_symm (p : P) :
     ((residualCompletionIso (P := P) (L := L)).pointEquiv.symm p : CompletionPoint P L) =
       Sum.inl p := rfl
+
 @[simp, grind =] lemma residualCompletionIso_lineEquiv_some (l : L)
     (hl : (some l : CompletionLine L) ≠ none) :
     (residualCompletionIso (P := P) (L := L)).lineEquiv ⟨some l, hl⟩ = l := rfl
+
 @[simp, grind =] lemma residualCompletionIso_lineEquiv_symm (l : L) :
     ((residualCompletionIso (P := P) (L := L)).lineEquiv.symm l : CompletionLine L) =
       some l := rfl
@@ -409,6 +451,7 @@ noncomputable def isoOfResidualIso (l₁ : L₁) (l₂ : L₂)
     (e : Iso (ResidualPoint P₁ l₁) (ResidualLine L₁ l₁)
       (ResidualPoint P₂ l₂) (ResidualLine L₂ l₂)) : Iso P₁ L₁ P₂ L₂ :=
   (completionResidualIso l₁).symm.trans (e.completionIso.trans (completionResidualIso l₂))
+
 /-- Definitional unfolding of `Configuration.isoOfResidualIso`. -/
 lemma isoOfResidualIso_def (l₁ : L₁) (l₂ : L₂)
     (e : Iso (ResidualPoint P₁ l₁) (ResidualLine L₁ l₁)
@@ -416,6 +459,7 @@ lemma isoOfResidualIso_def (l₁ : L₁) (l₂ : L₂)
     isoOfResidualIso l₁ l₂ e =
       (completionResidualIso l₁).symm.trans (e.completionIso.trans (completionResidualIso l₂)) :=
   rfl
+
 @[simp, grind =] lemma isoOfResidualIso_lineEquiv_self (l₁ : L₁) (l₂ : L₂)
     (e : Iso (ResidualPoint P₁ l₁) (ResidualLine L₁ l₁)
       (ResidualPoint P₂ l₂) (ResidualLine L₂ l₂)) :
@@ -424,6 +468,7 @@ lemma isoOfResidualIso_def (l₁ : L₁) (l₂ : L₂)
     (e.completionIso.lineEquiv ((completionResidualIso l₁).lineEquiv.symm l₁)) = l₂
   rw [completionResidualIso_lineEquiv_symm_self, Iso.completionIso_lineEquiv_none,
     completionResidualIso_lineEquiv_none]
+
 /-- If two projective planes have isomorphic residual affine planes, then the projective planes
 themselves are isomorphic. -/
 theorem nonempty_iso_of_residual_iso (l₁ : L₁) (l₂ : L₂)
@@ -447,6 +492,7 @@ inductive MOLSLine {α ι : Type*} (F : ι → LatinSquare α) : Type _
   | vertical (x : α)
   | horizontal (y : α)
   | symbol (k : ι) (c : α)
+
 /-- Explicit bijection identifying `Configuration.MOLSLine F` with `(α ⊕ α) ⊕ (ι × α)`. -/
 def MOLSLine.equivSumProd {α ι : Type*} (F : ι → LatinSquare α) :
     MOLSLine F ≃ (α ⊕ α) ⊕ (ι × α) where
@@ -460,35 +506,46 @@ def MOLSLine.equivSumProd {α ι : Type*} (F : ι → LatinSquare α) :
     | Sum.inr (k, c) => .symbol k c
   left_inv | .vertical _ => rfl | .horizontal _ => rfl | .symbol _ _ => rfl
   right_inv | Sum.inl (Sum.inl _) => rfl | Sum.inl (Sum.inr _) => rfl | Sum.inr (_, _) => rfl
+
 @[simp, grind =] lemma MOLSLine.equivSumProd_vertical {α ι : Type*} (F : ι → LatinSquare α)
     (x : α) : MOLSLine.equivSumProd F (.vertical x) = Sum.inl (Sum.inl x) := rfl
+
 @[simp, grind =] lemma MOLSLine.equivSumProd_horizontal {α ι : Type*} (F : ι → LatinSquare α)
     (y : α) : MOLSLine.equivSumProd F (.horizontal y) = Sum.inl (Sum.inr y) := rfl
+
 @[simp, grind =] lemma MOLSLine.equivSumProd_symbol {α ι : Type*} (F : ι → LatinSquare α)
     (k : ι) (c : α) : MOLSLine.equivSumProd F (.symbol k c) = Sum.inr (k, c) := rfl
+
 /-- `Configuration.MOLSLine F` is finite whenever `α` and `ι` are finite. -/
 instance instFiniteMOLSLine {α ι : Type*} (F : ι → LatinSquare α) [Finite α] [Finite ι] :
     Finite (MOLSLine F) :=
   Finite.of_equiv _ (MOLSLine.equivSumProd F).symm
+
 /-- Point-line incidence on `(α × α, Configuration.MOLSLine F)`. -/
 def molsMem {α ι : Type*} {F : ι → LatinSquare α} : MOLSLine F → α × α → Prop
   | .vertical x, p => p.1 = x
   | .horizontal y, p => p.2 = y
   | .symbol k c, p => F k p.1 p.2 = c
+
 /-- Canonical `Membership` instance on `(α × α, Configuration.MOLSLine F)`. -/
 instance instMembershipMOLSLine {α ι : Type*} (F : ι → LatinSquare α) :
     Membership (α × α) (MOLSLine F) := ⟨molsMem⟩
+
 @[simp, grind =] lemma mem_molsLine_vertical_iff {α ι : Type*} {F : ι → LatinSquare α}
     {p : α × α} {x : α} : p ∈ (MOLSLine.vertical x : MOLSLine F) ↔ p.1 = x := Iff.rfl
+
 @[simp, grind =] lemma mem_molsLine_horizontal_iff {α ι : Type*} {F : ι → LatinSquare α}
     {p : α × α} {y : α} : p ∈ (MOLSLine.horizontal y : MOLSLine F) ↔ p.2 = y := Iff.rfl
+
 @[simp, grind =] lemma mem_molsLine_symbol_iff {α ι : Type*} {F : ι → LatinSquare α}
     {p : α × α} {k : ι} {c : α} :
     p ∈ (MOLSLine.symbol k c : MOLSLine F) ↔ F k p.1 p.2 = c := Iff.rfl
+
 private def molsLineClass {α ι : Type*} {F : ι → LatinSquare α} : MOLSLine F → Bool ⊕ ι
   | .vertical _ => Sum.inl false
   | .horizontal _ => Sum.inl true
   | .symbol k _ => Sum.inr k
+
 private lemma molsLine_disjoint_of_same_class {α ι : Type*} {F : ι → LatinSquare α}
     {l₁ l₂ : MOLSLine F} (hcls : molsLineClass l₁ = molsLineClass l₂) (hne : l₁ ≠ l₂) :
     ∀ p : α × α, ¬ (p ∈ l₁ ∧ p ∈ l₂) := by
@@ -500,6 +557,7 @@ private lemma molsLine_disjoint_of_same_class {α ι : Type*} {F : ι → LatinS
   | .symbol k₁ _, .symbol k₂ _, hcls =>
     cases Sum.inr.inj hcls
     exact fun _ ⟨h₁, h₂⟩ ↦ hne (congrArg (MOLSLine.symbol k₁) (h₁.symm.trans h₂))
+
 private lemma molsLine_existsUnique_inter_of_ne_class {α ι : Type*} {F : ι → LatinSquare α}
     (hF : LatinSquare.AreMutuallyOrthogonal F) {l₁ l₂ : MOLSLine F}
     (hcls : molsLineClass l₁ ≠ molsLineClass l₂) :
@@ -531,6 +589,7 @@ private lemma molsLine_existsUnique_inter_of_ne_class {α ι : Type*} {F : ι �
       have hk : k₁ ≠ k₂ := fun e ↦ hcls (congrArg Sum.inr e)
       obtain ⟨p, hp, huniq⟩ := (hF hk).existsUnique (c₁, c₂)
       exact ⟨p, Prod.mk.inj hp, fun q ⟨h₁, h₂⟩ ↦ huniq q (Prod.ext h₁ h₂)⟩
+
 private lemma molsLine_eq_of_two_points {α ι : Type*} {F : ι → LatinSquare α}
     (hF : LatinSquare.AreMutuallyOrthogonal F) {p₁ p₂ : α × α} (hp : p₁ ≠ p₂)
     {l₁ l₂ : MOLSLine F} (h₁₁ : p₁ ∈ l₁) (h₂₁ : p₂ ∈ l₁) (h₁₂ : p₁ ∈ l₂) (h₂₂ : p₂ ∈ l₂) :
@@ -540,6 +599,7 @@ private lemma molsLine_eq_of_two_points {α ι : Type*} {F : ι → LatinSquare 
   · exact molsLine_disjoint_of_same_class hcls hne p₁ ⟨h₁₁, h₁₂⟩
   · obtain ⟨_, -, huniq⟩ := molsLine_existsUnique_inter_of_ne_class hF hcls
     exact hp ((huniq p₁ ⟨h₁₁, h₁₂⟩).trans (huniq p₂ ⟨h₂₁, h₂₂⟩).symm)
+
 private lemma molsLine_exists_symbol_join {α ι : Type*} [Fintype α] [Fintype ι]
     {F : ι → LatinSquare α} (hcard : Fintype.card ι + 1 = Fintype.card α)
     (hF : LatinSquare.AreMutuallyOrthogonal F) {x₁ y₁ x₂ y₂ : α}
@@ -564,6 +624,7 @@ private lemma molsLine_exists_symbol_join {α ι : Type*} [Fintype α] [Fintype 
     ⟨y₂, hy.symm⟩
   have hval : (F k).ldiv x₂ (F k x₁ y₁) = y₂ := congrArg Subtype.val hk
   exact ⟨k, ((F k).ldiv_eq_iff.mp hval).symm⟩
+
 /-- A complete family `F : ι → LatinSquare α` of `|α| - 1` mutually orthogonal Latin squares on a
 finite carrier `α` with `2 ≤ |α|` determines a combinatorial affine plane on
 `(α × α, Configuration.MOLSLine F)`. -/
@@ -611,6 +672,7 @@ theorem instAffinePlaneMOLS {α ι : Type*} [Fintype α] [Fintype ι] {F : ι �
     | horizontal _ => exact hab (h₁.trans h₂.symm)
     | symbol k _ => exact hab ((F k).row_injective a (h₁.trans h₂.symm))
   exact AffinePlane.of_playfair hjoin hpar hnc
+
 /-- The affine plane `(α × α, Configuration.MOLSLine F)` built from a complete MOLS family on `α`
 has order `Fintype.card α`. -/
 theorem affineOrder_mols {α ι : Type*} [Fintype α] {F : ι → LatinSquare α}
@@ -641,6 +703,7 @@ private lemma parallelProjMap_eq_iff_parallelThrough_eq {l : L} {d : Direction P
       (eq_parallelThrough_iff.mpr ⟨hmem, directionOf_parallelThrough q d⟩).symm
   · exact (eq_parallelProjMap_iff hd (p := q)).mpr
       (h ▸ mem_parallelThrough_parallelProjMap hd p)
+
 private lemma eq_of_parallelThrough_eq_of_ne_direction {d d' : Direction P L}
     (hd : d ≠ d') {p q : P}
     (h₁ : parallelThrough p d = parallelThrough q d)
@@ -650,6 +713,7 @@ private lemma eq_of_parallelThrough_eq_of_ne_direction {d d' : Direction P L}
   exact PartialLinear.eq_of_ne_line hne (mem_parallelThrough p d)
     (h₁ ▸ mem_parallelThrough q d) (mem_parallelThrough p d')
     (h₂ ▸ mem_parallelThrough q d')
+
 private noncomputable def latinSquareOfDirection {l₁ l₂ : L}
     (hnp : ¬ Parallel P l₁ l₂) (e₁ : {p : P // p ∈ l₁} ≃ Fin (AffinePlane.order P L))
     (e₂ : {p : P // p ∈ l₂} ≃ Fin (AffinePlane.order P L))
@@ -686,6 +750,7 @@ private noncomputable def latinSquareOfDirection {l₁ l₂ : L}
     have hp : φ (i₁, j) = φ (i₂, j) := eq_of_parallelThrough_eq_of_ne_direction hd₁ hproj
       ((hcol i₁).trans (hcol i₂).symm)
     exact (Prod.mk.inj (φ.injective hp)).1
+
 private lemma orthogonal_latinSquareOfDirection {l₁ l₂ : L}
     (hnp : ¬ Parallel P l₁ l₂) (e₁ : {p : P // p ∈ l₁} ≃ Fin (AffinePlane.order P L))
     (e₂ : {p : P // p ∈ l₂} ≃ Fin (AffinePlane.order P L))
@@ -703,6 +768,7 @@ private lemma orthogonal_latinSquareOfDirection {l₁ l₂ : L}
   have hd' : parallelThrough (φ (i₁, j₁)) d' = parallelThrough (φ (i₂, j₂)) d' :=
     (parallelProjMap_eq_iff_parallelThrough_eq hd₁').mp (e₁.injective h₂)
   exact φ.injective (eq_of_parallelThrough_eq_of_ne_direction hdd' hd hd')
+
 variable (P L) in
 /-- Every finite combinatorial affine plane of order `n` yields a complete set of `n - 1` mutually
 orthogonal Latin squares of order `n`. -/
@@ -740,12 +806,14 @@ theorem AffinePlane.exists_completeMOLS [Finite P] [Finite L] :
   refine ⟨fun k ↦ latinSquareOfDirection hnp e₁ e₂ (eD k).2.1 (eD k).2.2, fun j k hjk ↦ ?_⟩
   exact orthogonal_latinSquareOfDirection hnp e₁ e₂ (eD j).2.1 (eD j).2.2 (eD k).2.1 (eD k).2.2
     (Subtype.coe_ne_coe.mpr (eD.injective.ne hjk))
+
 variable (P L) in
 /-- Construct a complete family of `n - 1` mutually orthogonal Latin squares of order
 `n = AffinePlane.order P L` from any finite combinatorial affine plane `(P, L)`. -/
 noncomputable def AffinePlane.completeMOLS [Finite P] [Finite L] :
     Fin (AffinePlane.order P L - 1) → LatinSquare (Fin (AffinePlane.order P L)) :=
   (AffinePlane.exists_completeMOLS P L).choose
+
 variable (P L) in
 /-- The family `Configuration.AffinePlane.completeMOLS P L` consists of mutually orthogonal Latin
 squares. -/
@@ -763,28 +831,34 @@ section ExistenceAndTFAE
 def ExistsFiniteAffinePlane (n : ℕ) : Prop :=
   ∃ (P L : Type) (_ : Membership P L) (_ : Finite P) (_ : Finite L) (_ : AffinePlane P L),
     AffinePlane.order P L = n
+
 /-- Definitional unfolding of `Configuration.ExistsFiniteAffinePlane`. -/
 lemma existsFiniteAffinePlane_def (n : ℕ) :
     ExistsFiniteAffinePlane n =
       (∃ (P L : Type) (_ : Membership P L) (_ : Finite P) (_ : Finite L) (_ : AffinePlane P L),
         AffinePlane.order P L = n) := rfl
+
 @[simp, grind =] lemma existsFiniteAffinePlane_iff {n : ℕ} :
     ExistsFiniteAffinePlane n ↔
       ∃ (P L : Type) (_ : Membership P L) (_ : Finite P) (_ : Finite L) (_ : AffinePlane P L),
         AffinePlane.order P L = n := Iff.rfl
+
 /-- Existence of a finite combinatorial projective plane of order `n`. -/
 def ExistsFiniteProjectivePlane (n : ℕ) : Prop :=
   ∃ (P L : Type) (_ : Membership P L) (_ : Finite P) (_ : Finite L) (_ : ProjectivePlane P L),
     ProjectivePlane.order P L = n
+
 /-- Definitional unfolding of `Configuration.ExistsFiniteProjectivePlane`. -/
 lemma existsFiniteProjectivePlane_def (n : ℕ) :
     ExistsFiniteProjectivePlane n =
       (∃ (P L : Type) (_ : Membership P L) (_ : Finite P) (_ : Finite L)
         (_ : ProjectivePlane P L), ProjectivePlane.order P L = n) := rfl
+
 @[simp, grind =] lemma existsFiniteProjectivePlane_iff {n : ℕ} :
     ExistsFiniteProjectivePlane n ↔
       ∃ (P L : Type) (_ : Membership P L) (_ : Finite P) (_ : Finite L)
         (_ : ProjectivePlane P L), ProjectivePlane.order P L = n := Iff.rfl
+
 private lemma exists_fin_iso {P L : Type*} [Membership P L] [Finite P] [Finite L] :
     ∃ (m k : ℕ) (inst : Membership (Fin m) (Fin k)),
       Nonempty (@Iso P L (Fin m) (Fin k) _ inst) := by
@@ -797,6 +871,7 @@ private lemma exists_fin_iso {P L : Type*} [Membership P L] [Finite P] [Finite L
     ⟨fun l p ↦ eP.symm p ∈ eL.symm l⟩
   exact ⟨Fintype.card P, Fintype.card L, inst,
     ⟨⟨eP, eL, fun {p l} ↦ by change eP.symm (eP p) ∈ eL.symm (eL l) ↔ p ∈ l; simp⟩⟩⟩
+
 /-- Any finite affine plane in arbitrary universes witnesses
 `Configuration.ExistsFiniteAffinePlane (AffinePlane.order P L)`. -/
 theorem existsFiniteAffinePlane_of_affinePlane {P L : Type*} [Membership P L]
@@ -805,6 +880,7 @@ theorem existsFiniteAffinePlane_of_affinePlane {P L : Type*} [Membership P L]
   obtain ⟨m, k, inst, ⟨iso⟩⟩ := exists_fin_iso (P := P) (L := L)
   have hAff : AffinePlane (Fin m) (Fin k) := iso.affinePlane
   exact ⟨Fin m, Fin k, inst, inferInstance, inferInstance, hAff, iso.affineOrder_eq⟩
+
 /-- Any finite projective plane in arbitrary universes witnesses
 `Configuration.ExistsFiniteProjectivePlane (ProjectivePlane.order P L)`. -/
 theorem existsFiniteProjectivePlane_of_projectivePlane {P L : Type*} [Membership P L]
@@ -813,17 +889,20 @@ theorem existsFiniteProjectivePlane_of_projectivePlane {P L : Type*} [Membership
   obtain ⟨m, k, inst, ⟨iso⟩⟩ := exists_fin_iso (P := P) (L := L)
   let instPP : ProjectivePlane (Fin m) (Fin k) := iso.projectivePlane
   exact ⟨Fin m, Fin k, inst, inferInstance, inferInstance, instPP, iso.order_eq⟩
+
 /-- No finite affine plane has order less than `2`. -/
 theorem not_existsFiniteAffinePlane_of_lt_two {n : ℕ} (hn : n < 2) :
     ¬ ExistsFiniteAffinePlane n := by
   rintro ⟨P, L, _, _, _, _, rfl⟩
   exact absurd (AffinePlane.two_le_order (P := P) (L := L)) (not_le_of_gt hn)
+
 /-- No finite projective plane has order less than `2`. -/
 theorem not_existsFiniteProjectivePlane_of_lt_two {n : ℕ} (hn : n < 2) :
     ¬ ExistsFiniteProjectivePlane n := by
   rintro ⟨P, L, _, _, _, _, rfl⟩
   have h1 : 1 < ProjectivePlane.order P L := ProjectivePlane.one_lt_order P L
   omega
+
 /-- Unconditional equivalence between existence of a finite affine plane of order `n` and
 existence of a finite projective plane of order `n`, valid for all `n : ℕ`. -/
 theorem existsFiniteAffinePlane_iff_existsFiniteProjectivePlane (n : ℕ) :
@@ -838,6 +917,7 @@ theorem existsFiniteAffinePlane_iff_existsFiniteProjectivePlane (n : ℕ) :
     exact affineOrder_residual_eq (P := P) l₀ ▸
       existsFiniteAffinePlane_of_affinePlane
         (P := ResidualPoint P l₀) (L := ResidualLine L l₀)
+
 /-- For every `n ≥ 2`, a finite affine plane of order `n` exists if and only if a complete set of
 `n - 1` mutually orthogonal Latin squares of order `n` exists. -/
 theorem existsFiniteAffinePlane_iff_existsCompleteMOLS {n : ℕ} (hn : 2 ≤ n) :
@@ -852,6 +932,7 @@ theorem existsFiniteAffinePlane_iff_existsCompleteMOLS {n : ℕ} (hn : 2 ≤ n) 
     have hord : AffinePlane.order (Fin n × Fin n) (MOLSLine F) = n :=
       (affineOrder_mols (F := F)).trans (Fintype.card_fin n)
     exact hord ▸ existsFiniteAffinePlane_of_affinePlane (P := Fin n × Fin n) (L := MOLSLine F)
+
 /-- Three-way equivalence for every order `n ≥ 2`: existence of a finite affine plane of order `n`,
 existence of a finite projective plane of order `n`, and existence of a complete set of `n - 1`
 mutually orthogonal Latin squares of order `n`. -/
@@ -861,6 +942,7 @@ theorem tfae_exists_finiteAffinePlane_finiteProjectivePlane_completeMOLS {n : �
   tfae_have 1 ↔ 2 := existsFiniteAffinePlane_iff_existsFiniteProjectivePlane n
   tfae_have 1 ↔ 3 := existsFiniteAffinePlane_iff_existsCompleteMOLS hn
   tfae_finish
+
 /-- Every finite field `K` of cardinality `n` yields a finite affine plane of order `n`. -/
 theorem existsFiniteAffinePlane_of_card_field {n : ℕ} (K : Type*) [Field K] [Finite K]
     (hcard : Nat.card K = n) : ExistsFiniteAffinePlane n := by
@@ -868,25 +950,30 @@ theorem existsFiniteAffinePlane_of_card_field {n : ℕ} (K : Type*) [Field K] [F
   have hord : AffinePlane.order (K × K) (AffinePlaneLine K) = n :=
     (affineOrder_coord_eq_card K).trans hcard
   exact hord ▸ existsFiniteAffinePlane_of_affinePlane (P := K × K) (L := AffinePlaneLine K)
+
 /-- Every finite field `K` of cardinality `n` yields a finite projective plane of order `n`. -/
 theorem existsFiniteProjectivePlane_of_card_field {n : ℕ} (K : Type*) [Field K] [Finite K]
     (hcard : Nat.card K = n) : ExistsFiniteProjectivePlane n :=
   (existsFiniteAffinePlane_iff_existsFiniteProjectivePlane n).mp
     (existsFiniteAffinePlane_of_card_field K hcard)
+
 /-- Every prime order `p` admits a finite affine plane of order `p`. -/
 theorem existsFiniteAffinePlane_of_prime {p : ℕ} (hp : p.Prime) : ExistsFiniteAffinePlane p := by
   have : Fact p.Prime := ⟨hp⟩
   exact existsFiniteAffinePlane_of_card_field (ZMod p) (Nat.card_zmod p)
+
 /-- Every prime order `p` admits a finite projective plane of order `p`. -/
 theorem existsFiniteProjectivePlane_of_prime {p : ℕ} (hp : p.Prime) :
     ExistsFiniteProjectivePlane p :=
   (existsFiniteAffinePlane_iff_existsFiniteProjectivePlane p).mp
     (existsFiniteAffinePlane_of_prime hp)
+
 /-- Every nontrivial prime-power order `p ^ k` (`k ≠ 0`) admits a finite affine plane. -/
 theorem existsFiniteAffinePlane_of_prime_pow {p k : ℕ} (hp : p.Prime) (hk : k ≠ 0) :
     ExistsFiniteAffinePlane (p ^ k) := by
   have : Fact p.Prime := ⟨hp⟩
   exact existsFiniteAffinePlane_of_card_field (GaloisField p k) (GaloisField.card p k hk)
+
 /-- Every nontrivial prime-power order `p ^ k` (`k ≠ 0`) admits a finite projective plane. -/
 theorem existsFiniteProjectivePlane_of_prime_pow {p k : ℕ} (hp : p.Prime) (hk : k ≠ 0) :
     ExistsFiniteProjectivePlane (p ^ k) :=
@@ -902,18 +989,23 @@ section Witnesses
 /-- Positive witness: there exists a finite projective plane of order `2` (the Fano plane). -/
 theorem existsFiniteProjectivePlane_two : ExistsFiniteProjectivePlane 2 :=
   existsFiniteProjectivePlane_of_prime Nat.prime_two
+
 /-- Positive witness: there exists a finite projective plane of order `3`. -/
 theorem existsFiniteProjectivePlane_three : ExistsFiniteProjectivePlane 3 :=
   existsFiniteProjectivePlane_of_prime Nat.prime_three
+
 /-- Negative witness: there is no finite projective plane of order `1`. -/
 theorem not_existsFiniteProjectivePlane_one : ¬ ExistsFiniteProjectivePlane 1 :=
   not_existsFiniteProjectivePlane_of_lt_two (by decide)
+
 /-- Positive witness: there exists a finite affine plane of order `2`. -/
 theorem existsFiniteAffinePlane_two : ExistsFiniteAffinePlane 2 :=
   existsFiniteAffinePlane_of_prime Nat.prime_two
+
 /-- Positive witness: there exists a finite affine plane of order `3`. -/
 theorem existsFiniteAffinePlane_three : ExistsFiniteAffinePlane 3 :=
   existsFiniteAffinePlane_of_prime Nat.prime_three
+
 /-- Negative witness: there is no finite affine plane of order `1`. -/
 theorem not_existsFiniteAffinePlane_one : ¬ ExistsFiniteAffinePlane 1 :=
   not_existsFiniteAffinePlane_of_lt_two (by decide)
@@ -929,9 +1021,11 @@ section Witnesses
 /-- Positive witness: there exists a complete set of `1` MOLS of order `2`. -/
 theorem existsCompleteMOLS_two : ExistsCompleteMOLS 2 :=
   existsCompleteMOLS_of_prime Nat.prime_two
+
 /-- Positive witness: there exists a complete set of `2` MOLS of order `3`. -/
 theorem existsCompleteMOLS_three : ExistsCompleteMOLS 3 :=
   existsCompleteMOLS_of_prime Nat.prime_three
+
 /-- Sharpness witness for `2 ≤ n`: `ExistsCompleteMOLS 1` holds vacuously while neither a finite
 affine plane nor a finite projective plane of order `1` exists. -/
 theorem existsCompleteMOLS_one_and_not_plane :

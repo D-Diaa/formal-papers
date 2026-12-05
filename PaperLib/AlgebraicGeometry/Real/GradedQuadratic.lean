@@ -60,9 +60,11 @@ variable {σ R : Type*} [CommRing R]
 noncomputable def idealHomogeneousSubmodule (I : Ideal (MvPolynomial σ R)) (m : ℕ) :
     Submodule R (homogeneousSubmodule σ R m) :=
   (I.restrictScalars R).comap (homogeneousSubmodule σ R m).subtype
+
 theorem idealHomogeneousSubmodule_def (I : Ideal (MvPolynomial σ R)) (m : ℕ) :
     idealHomogeneousSubmodule I m =
       (I.restrictScalars R).comap (homogeneousSubmodule σ R m).subtype := rfl
+
 @[simp, grind =] theorem mem_idealHomogeneousSubmodule_iff (I : Ideal (MvPolynomial σ R)) (m : ℕ)
     (f : homogeneousSubmodule σ R m) :
     f ∈ idealHomogeneousSubmodule I m ↔ (f : MvPolynomial σ R) ∈ I := Iff.rfl
@@ -74,17 +76,22 @@ abbrev GradedQuotient (I : Ideal (MvPolynomial σ R)) (m : ℕ) : Type _ :=
 /-- The canonical $R$-linear quotient projection $\eta_m : S_m \to R_m = S_m / I_m$. -/
 noncomputable def mkGradedQuotient (I : Ideal (MvPolynomial σ R)) (m : ℕ) :
     homogeneousSubmodule σ R m →ₗ[R] GradedQuotient I m := (idealHomogeneousSubmodule I m).mkQ
+
 theorem mkGradedQuotient_def (I : Ideal (MvPolynomial σ R)) (m : ℕ) :
     mkGradedQuotient I m = (idealHomogeneousSubmodule I m).mkQ := rfl
+
 theorem mkGradedQuotient_apply (I : Ideal (MvPolynomial σ R)) (m : ℕ)
     (f : homogeneousSubmodule σ R m) : mkGradedQuotient I m f = Submodule.Quotient.mk f := rfl
+
 theorem mkGradedQuotient_surjective (I : Ideal (MvPolynomial σ R)) (m : ℕ) :
     Function.Surjective (mkGradedQuotient I m) :=
   Submodule.mkQ_surjective (idealHomogeneousSubmodule I m)
+
 @[simp, grind =] theorem mkGradedQuotient_eq_zero_iff (I : Ideal (MvPolynomial σ R)) (m : ℕ)
     (f : homogeneousSubmodule σ R m) :
     mkGradedQuotient I m f = 0 ↔ (f : MvPolynomial σ R) ∈ I :=
   Submodule.Quotient.mk_eq_zero (idealHomogeneousSubmodule I m)
+
 @[simp] theorem ker_mkGradedQuotient (I : Ideal (MvPolynomial σ R)) (m : ℕ) :
     LinearMap.ker (mkGradedQuotient I m) = idealHomogeneousSubmodule I m :=
   Submodule.ker_mkQ (idealHomogeneousSubmodule I m)
@@ -99,14 +106,17 @@ by pullback along $\eta_m : S_m \to R_m$. -/
 noncomputable def dualGradedQuotientEquivAnnihilator (I : Ideal (MvPolynomial σ R)) (m : ℕ) :
     Module.Dual R (GradedQuotient I m) ≃ₗ[R] (idealHomogeneousSubmodule I m).dualAnnihilator :=
   Submodule.dualQuotEquivDualAnnihilator (idealHomogeneousSubmodule I m)
+
 theorem dualGradedQuotientEquivAnnihilator_def (I : Ideal (MvPolynomial σ R)) (m : ℕ) :
     dualGradedQuotientEquivAnnihilator I m =
       Submodule.dualQuotEquivDualAnnihilator (idealHomogeneousSubmodule I m) := rfl
+
 @[simp, grind =]
 theorem coe_dualGradedQuotientEquivAnnihilator_apply (I : Ideal (MvPolynomial σ R)) (m : ℕ)
     (ℓ : Module.Dual R (GradedQuotient I m)) (f : homogeneousSubmodule σ R m) :
     ((dualGradedQuotientEquivAnnihilator I m ℓ :
         Module.Dual R (homogeneousSubmodule σ R m)) f) = ℓ (mkGradedQuotient I m f) := rfl
+
 @[simp, grind =]
 theorem dualGradedQuotientEquivAnnihilator_symm_mk (I : Ideal (MvPolynomial σ R)) (m : ℕ)
     (ψ : (idealHomogeneousSubmodule I m).dualAnnihilator) (f : homogeneousSubmodule σ R m) :
@@ -122,11 +132,14 @@ noncomputable def homogeneousMul (a b : ℕ) :
       map_smul' r g := Subtype.ext (mul_smul_comm r f.1 g.1) }
   map_add' f₁ f₂ := LinearMap.ext fun g ↦ Subtype.ext (add_mul f₁.1 f₂.1 g.1)
   map_smul' r f := LinearMap.ext fun g ↦ Subtype.ext (smul_mul_assoc r f.1 g.1)
+
 theorem homogeneousMul_def (a b : ℕ) (f : homogeneousSubmodule σ R a)
     (g : homogeneousSubmodule σ R b) : homogeneousMul a b f g = ⟨f.1 * g.1, f.2.mul g.2⟩ := rfl
+
 @[simp, grind =] theorem coe_homogeneousMul_apply (a b : ℕ) (f : homogeneousSubmodule σ R a)
     (g : homogeneousSubmodule σ R b) :
     (homogeneousMul a b f g : MvPolynomial σ R) = f.1 * g.1 := rfl
+
 theorem homogeneousMul_one_one_comm (f g : homogeneousSubmodule σ R 1) :
     homogeneousMul 1 1 f g = homogeneousMul 1 1 g f := Subtype.ext (mul_comm f.1 g.1)
 
@@ -153,10 +166,12 @@ noncomputable def gradedQuotientMul (I : Ideal (MvPolynomial σ R)) (a b : ℕ) 
       change mkGradedQuotient I (a + b) (homogeneousMul a b f g) = 0
       rw [mkGradedQuotient_eq_zero_iff, coe_homogeneousMul_apply]
       exact I.mul_mem_right g.1 hf
+
 @[simp, grind =] theorem gradedQuotientMul_mk (I : Ideal (MvPolynomial σ R)) (a b : ℕ)
     (f : homogeneousSubmodule σ R a) (g : homogeneousSubmodule σ R b) :
     gradedQuotientMul I a b (mkGradedQuotient I a f) (mkGradedQuotient I b g) =
       mkGradedQuotient I (a + b) (homogeneousMul a b f g) := rfl
+
 theorem gradedQuotientMul_one_one_comm (I : Ideal (MvPolynomial σ R))
     (p q : GradedQuotient I 1) :
     gradedQuotientMul I 1 1 p q = gradedQuotientMul I 1 1 q p := by
@@ -171,19 +186,24 @@ variable {σ R : Type*} [CommRing R]
 
 /-- The $i$-th variable $X_i \in S_1$ viewed in `MvPolynomial.homogeneousSubmodule σ R 1`. -/
 noncomputable def homogeneousVar (i : σ) : homogeneousSubmodule σ R 1 := ⟨X i, isHomogeneous_X R i⟩
+
 theorem homogeneousVar_def (i : σ) :
     homogeneousVar (R := R) i = ⟨X i, isHomogeneous_X R i⟩ := rfl
+
 @[simp, grind =] theorem coe_homogeneousVar (i : σ) :
     (homogeneousVar (R := R) i : MvPolynomial σ R) = X i := rfl
 
 /-- The degree-$2$ monomial $X_i X_j \in S_2$ in `MvPolynomial.homogeneousSubmodule σ R 2`. -/
 noncomputable def homogeneousVarPair (i j : σ) : homogeneousSubmodule σ R 2 :=
   homogeneousMul 1 1 (homogeneousVar (R := R) i) (homogeneousVar j)
+
 theorem homogeneousVarPair_def (i j : σ) :
     homogeneousVarPair (R := R) i j =
       homogeneousMul 1 1 (homogeneousVar (R := R) i) (homogeneousVar j) := rfl
+
 @[simp, grind =] theorem coe_homogeneousVarPair (i j : σ) :
     (homogeneousVarPair (R := R) i j : MvPolynomial σ R) = X i * X j := rfl
+
 theorem homogeneousVarPair_comm (i j : σ) :
     homogeneousVarPair (R := R) i j = homogeneousVarPair (R := R) j i :=
   homogeneousMul_one_one_comm (homogeneousVar i) (homogeneousVar j)
@@ -193,14 +213,18 @@ for a linear functional $\psi \in S_2^*$. -/
 noncomputable def inducedBilin (ψ : Module.Dual R (homogeneousSubmodule σ R 2)) :
     LinearMap.BilinForm R (homogeneousSubmodule σ R 1) :=
   LinearMap.compr₂ (homogeneousMul 1 1) ψ
+
 theorem inducedBilin_def (ψ : Module.Dual R (homogeneousSubmodule σ R 2)) :
     inducedBilin ψ = LinearMap.compr₂ (homogeneousMul 1 1) ψ := rfl
+
 @[simp, grind =] theorem inducedBilin_apply (ψ : Module.Dual R (homogeneousSubmodule σ R 2))
     (f g : homogeneousSubmodule σ R 1) :
     inducedBilin ψ f g = ψ (homogeneousMul 1 1 f g) := rfl
+
 theorem isSymm_inducedBilin (ψ : Module.Dual R (homogeneousSubmodule σ R 2)) :
     (inducedBilin ψ).IsSymm where
   eq f g := by rw [inducedBilin_apply, inducedBilin_apply, homogeneousMul_one_one_comm]
+
 theorem inducedBilin_symm (ψ : Module.Dual R (homogeneousSubmodule σ R 2))
     (f g : homogeneousSubmodule σ R 1) :
     inducedBilin ψ f g = inducedBilin ψ g f := (isSymm_inducedBilin ψ).eq f g
@@ -209,11 +233,14 @@ theorem inducedBilin_symm (ψ : Module.Dual R (homogeneousSubmodule σ R 2))
 $\psi \in S_2^*$. -/
 noncomputable def inducedQuad (ψ : Module.Dual R (homogeneousSubmodule σ R 2)) :
     QuadraticForm R (homogeneousSubmodule σ R 1) := (inducedBilin ψ).toQuadraticMap
+
 theorem inducedQuad_def (ψ : Module.Dual R (homogeneousSubmodule σ R 2)) :
     inducedQuad ψ = (inducedBilin ψ).toQuadraticMap := rfl
+
 @[simp, grind =] theorem inducedQuad_apply (ψ : Module.Dual R (homogeneousSubmodule σ R 2))
     (f : homogeneousSubmodule σ R 1) :
     inducedQuad ψ f = ψ (homogeneousMul 1 1 f f) := rfl
+
 /-- The associated $\sigma \times \sigma$ symmetric matrix $M(\psi)$ with $(i, j)$-entry
 $\psi(X_i X_j)$ for $\psi \in S_2^*$, packaged as an $R$-linear map. -/
 noncomputable def associatedMatrix :
@@ -221,8 +248,10 @@ noncomputable def associatedMatrix :
   toFun ψ := Matrix.of fun i j ↦ ψ (homogeneousVarPair i j)
   map_add' _ _ := by ext; simp
   map_smul' _ _ := by ext; simp
+
 theorem associatedMatrix_def (ψ : Module.Dual R (homogeneousSubmodule σ R 2)) :
     associatedMatrix ψ = Matrix.of fun i j ↦ ψ (homogeneousVarPair i j) := rfl
+
 @[simp, grind =] theorem associatedMatrix_apply (ψ : Module.Dual R (homogeneousSubmodule σ R 2))
     (i j : σ) : associatedMatrix ψ i j = ψ (homogeneousVarPair i j) := rfl
 
@@ -236,8 +265,10 @@ theorem isSymm_associatedMatrix (ψ : Module.Dual R (homogeneousSubmodule σ R 2
 $\psi \in S_2^*$. -/
 noncomputable def bilinKer (ψ : Module.Dual R (homogeneousSubmodule σ R 2)) :
     Submodule R (homogeneousSubmodule σ R 1) := LinearMap.ker (inducedBilin ψ)
+
 theorem bilinKer_def (ψ : Module.Dual R (homogeneousSubmodule σ R 2)) :
     bilinKer ψ = LinearMap.ker (inducedBilin ψ) := rfl
+
 @[simp, grind =] theorem mem_bilinKer_iff (ψ : Module.Dual R (homogeneousSubmodule σ R 2))
     (f : homogeneousSubmodule σ R 1) :
     f ∈ bilinKer ψ ↔ ∀ g : homogeneousSubmodule σ R 1, ψ (homogeneousMul 1 1 f g) = 0 := by
@@ -255,12 +286,15 @@ noncomputable def quotientInducedBilin {I : Ideal (MvPolynomial σ R)}
     (ℓ : Module.Dual R (GradedQuotient I 2)) :
     LinearMap.BilinForm R (homogeneousSubmodule σ R 1) :=
   inducedBilin (ℓ.comp (mkGradedQuotient I 2))
+
 theorem quotientInducedBilin_def {I : Ideal (MvPolynomial σ R)}
     (ℓ : Module.Dual R (GradedQuotient I 2)) :
     quotientInducedBilin ℓ = inducedBilin (ℓ.comp (mkGradedQuotient I 2)) := rfl
+
 @[simp, grind =] theorem quotientInducedBilin_apply {I : Ideal (MvPolynomial σ R)}
     (ℓ : Module.Dual R (GradedQuotient I 2)) (f g : homogeneousSubmodule σ R 1) :
     quotientInducedBilin ℓ f g = ℓ (mkGradedQuotient I 2 (homogeneousMul 1 1 f g)) := rfl
+
 theorem isSymm_quotientInducedBilin {I : Ideal (MvPolynomial σ R)}
     (ℓ : Module.Dual R (GradedQuotient I 2)) : (quotientInducedBilin ℓ).IsSymm :=
   isSymm_inducedBilin (ℓ.comp (mkGradedQuotient I 2))
@@ -271,12 +305,15 @@ noncomputable def quotientInducedQuad {I : Ideal (MvPolynomial σ R)}
     (ℓ : Module.Dual R (GradedQuotient I 2)) :
     QuadraticForm R (homogeneousSubmodule σ R 1) :=
   inducedQuad (ℓ.comp (mkGradedQuotient I 2))
+
 theorem quotientInducedQuad_def {I : Ideal (MvPolynomial σ R)}
     (ℓ : Module.Dual R (GradedQuotient I 2)) :
     quotientInducedQuad ℓ = inducedQuad (ℓ.comp (mkGradedQuotient I 2)) := rfl
+
 @[simp, grind =] theorem quotientInducedQuad_apply {I : Ideal (MvPolynomial σ R)}
     (ℓ : Module.Dual R (GradedQuotient I 2)) (f : homogeneousSubmodule σ R 1) :
     quotientInducedQuad ℓ f = ℓ (mkGradedQuotient I 2 (homogeneousMul 1 1 f f)) := rfl
+
 @[simp] theorem quotientInducedQuad_neg {I : Ideal (MvPolynomial σ R)}
     (ℓ : Module.Dual R (GradedQuotient I 2)) :
     quotientInducedQuad (-ℓ) = -quotientInducedQuad ℓ := by ext; simp
@@ -285,9 +322,11 @@ theorem quotientInducedQuad_def {I : Ideal (MvPolynomial σ R)}
 noncomputable def quotientQuadKer {I : Ideal (MvPolynomial σ R)}
     (ℓ : Module.Dual R (GradedQuotient I 2)) :
     Submodule R (homogeneousSubmodule σ R 1) := bilinKer (ℓ.comp (mkGradedQuotient I 2))
+
 theorem quotientQuadKer_def {I : Ideal (MvPolynomial σ R)}
     (ℓ : Module.Dual R (GradedQuotient I 2)) :
     quotientQuadKer ℓ = bilinKer (ℓ.comp (mkGradedQuotient I 2)) := rfl
+
 @[simp, grind =] theorem mem_quotientQuadKer_iff {I : Ideal (MvPolynomial σ R)}
     (ℓ : Module.Dual R (GradedQuotient I 2)) (f : homogeneousSubmodule σ R 1) :
     f ∈ quotientQuadKer ℓ ↔
@@ -300,11 +339,14 @@ $\ell \in R_2^*$, packaged as an $R$-linear map. -/
 noncomputable def quotientAssociatedMatrix (I : Ideal (MvPolynomial σ R)) :
     Module.Dual R (GradedQuotient I 2) →ₗ[R] Matrix σ σ R :=
   associatedMatrix.comp (mkGradedQuotient I 2).dualMap
+
 theorem quotientAssociatedMatrix_def (I : Ideal (MvPolynomial σ R)) :
     quotientAssociatedMatrix I = associatedMatrix.comp (mkGradedQuotient I 2).dualMap := rfl
+
 @[simp, grind =] theorem quotientAssociatedMatrix_apply (I : Ideal (MvPolynomial σ R))
     (ℓ : Module.Dual R (GradedQuotient I 2)) (i j : σ) :
     quotientAssociatedMatrix I ℓ i j = ℓ (mkGradedQuotient I 2 (homogeneousVarPair i j)) := rfl
+
 theorem associatedMatrix_comp_mkGradedQuotient (I : Ideal (MvPolynomial σ R))
     (ℓ : Module.Dual R (GradedQuotient I 2)) :
     associatedMatrix (ℓ.comp (mkGradedQuotient I 2)) = quotientAssociatedMatrix I ℓ := rfl
@@ -319,12 +361,15 @@ sending $([f], [g])$ to $\ell([f g])$. -/
 noncomputable def gradedQuotientBilin {I : Ideal (MvPolynomial σ R)}
     (ℓ : Module.Dual R (GradedQuotient I 2)) : LinearMap.BilinForm R (GradedQuotient I 1) :=
   LinearMap.compr₂ (gradedQuotientMul I 1 1) ℓ
+
 theorem gradedQuotientBilin_def {I : Ideal (MvPolynomial σ R)}
     (ℓ : Module.Dual R (GradedQuotient I 2)) :
     gradedQuotientBilin ℓ = LinearMap.compr₂ (gradedQuotientMul I 1 1) ℓ := rfl
+
 @[simp, grind =] theorem gradedQuotientBilin_apply {I : Ideal (MvPolynomial σ R)}
     (ℓ : Module.Dual R (GradedQuotient I 2)) (p q : GradedQuotient I 1) :
     gradedQuotientBilin ℓ p q = ℓ (gradedQuotientMul I 1 1 p q) := rfl
+
 theorem isSymm_gradedQuotientBilin {I : Ideal (MvPolynomial σ R)}
     (ℓ : Module.Dual R (GradedQuotient I 2)) : (gradedQuotientBilin ℓ).IsSymm where
   eq p q := by
@@ -335,20 +380,25 @@ $\ell \in R_2^*$, sending $[f] \in R_1$ to $\ell([f^2])$. -/
 noncomputable def gradedQuotientQuad {I : Ideal (MvPolynomial σ R)}
     (ℓ : Module.Dual R (GradedQuotient I 2)) : QuadraticForm R (GradedQuotient I 1) :=
   (gradedQuotientBilin ℓ).toQuadraticMap
+
 theorem gradedQuotientQuad_def {I : Ideal (MvPolynomial σ R)}
     (ℓ : Module.Dual R (GradedQuotient I 2)) :
     gradedQuotientQuad ℓ = (gradedQuotientBilin ℓ).toQuadraticMap := rfl
+
 @[simp, grind =] theorem gradedQuotientQuad_apply {I : Ideal (MvPolynomial σ R)}
     (ℓ : Module.Dual R (GradedQuotient I 2)) (p : GradedQuotient I 1) :
     gradedQuotientQuad ℓ p = ℓ (gradedQuotientMul I 1 1 p p) := rfl
+
 @[grind =] theorem gradedQuotientQuad_mk {I : Ideal (MvPolynomial σ R)}
     (ℓ : Module.Dual R (GradedQuotient I 2)) (f : homogeneousSubmodule σ R 1) :
     gradedQuotientQuad ℓ (mkGradedQuotient I 1 f) = quotientInducedQuad ℓ f := by
   rw [gradedQuotientQuad_apply, gradedQuotientMul_mk, quotientInducedQuad_apply]
+
 @[simp] theorem gradedQuotientQuad_comp_mkGradedQuotient {I : Ideal (MvPolynomial σ R)}
     (ℓ : Module.Dual R (GradedQuotient I 2)) :
     (gradedQuotientQuad ℓ).comp (mkGradedQuotient I 1) = quotientInducedQuad ℓ :=
   QuadraticMap.ext (gradedQuotientQuad_mk ℓ)
+
 @[simp] theorem gradedQuotientQuad_neg {I : Ideal (MvPolynomial σ R)}
     (ℓ : Module.Dual R (GradedQuotient I 2)) :
     gradedQuotientQuad (-ℓ) = -gradedQuotientQuad ℓ := by ext; simp
@@ -434,14 +484,18 @@ noncomputable def linearFormEquiv : (σ → R) ≃ₗ[R] homogeneousSubmodule σ
     apply Subtype.ext; dsimp only; rw [Submodule.coe_sum]
     exact (Finset.sum_congr rfl fun i _ ↦ by rw [Submodule.coe_smul, coe_homogeneousVar]).trans
       ((homogeneousComponent_one_eq_sum f.1).symm.trans (homogeneousComponent_eq_self f.2))
+
 @[simp, grind =] theorem linearFormEquiv_apply (v : σ → R) :
     linearFormEquiv v = ∑ i : σ, v i • homogeneousVar (R := R) i := rfl
+
 theorem coe_linearFormEquiv_apply (v : σ → R) :
     (linearFormEquiv v : MvPolynomial σ R) = ∑ i : σ, v i • X i := by
   rw [linearFormEquiv_apply, Submodule.coe_sum]
   exact Finset.sum_congr rfl fun i _ ↦ by rw [Submodule.coe_smul, coe_homogeneousVar]
+
 @[simp, grind =] theorem linearFormEquiv_symm_apply (f : homogeneousSubmodule σ R 1) (i : σ) :
     linearFormEquiv.symm f i = f.1.coeff (Finsupp.single i 1) := rfl
+
 theorem linearFormEquiv_single [DecidableEq σ] (i : σ) (r : R) :
     linearFormEquiv (Pi.single i r) = r • homogeneousVar i := by
   rw [linearFormEquiv_apply, Finset.sum_eq_single i]
@@ -514,11 +568,13 @@ noncomputable def kerQuotientMatrixEquivQuadKer
         ⟨linearFormEquiv.symm f, ?_, linearFormEquiv.apply_symm_apply f⟩⟩
       rwa [LinearMap.mem_ker, Matrix.mulVecLin_apply, ← linearFormEquiv_mem_bilinKer_iff,
         linearFormEquiv.apply_symm_apply])
+
 @[simp, grind =] theorem coe_kerQuotientMatrixEquivQuadKer_apply
     {I : Ideal (MvPolynomial σ R)} (ℓ : Module.Dual R (GradedQuotient I 2))
     (v : LinearMap.ker (quotientAssociatedMatrix I ℓ).mulVecLin) :
     (kerQuotientMatrixEquivQuadKer ℓ v : homogeneousSubmodule σ R 1) =
       linearFormEquiv v.1 := rfl
+
 @[simp, grind =] theorem coe_kerQuotientMatrixEquivQuadKer_symm_apply
     {I : Ideal (MvPolynomial σ R)} (ℓ : Module.Dual R (GradedQuotient I 2))
     (f : quotientQuadKer ℓ) :
@@ -533,8 +589,10 @@ variable {σ K : Type*} [Field K]
 $I \subseteq K[X_i : i \in \sigma]$ over a field $K$. -/
 def corankOneLocus (I : Ideal (MvPolynomial σ K)) :
     Set (Module.Dual K (GradedQuotient I 2)) := {ℓ | Module.finrank K (quotientQuadKer ℓ) = 1}
+
 theorem corankOneLocus_def (I : Ideal (MvPolynomial σ K)) :
     corankOneLocus I = {ℓ | Module.finrank K (quotientQuadKer ℓ) = 1} := rfl
+
 @[simp, grind =] theorem mem_corankOneLocus_iff (I : Ideal (MvPolynomial σ K))
     (ℓ : Module.Dual K (GradedQuotient I 2)) :
     ℓ ∈ corankOneLocus I ↔ Module.finrank K (quotientQuadKer ℓ) = 1 := Iff.rfl
@@ -569,10 +627,12 @@ $\mathrm{Mat}_{n \times n}(\mathbb{K})$ equipped with the elementwise supremum n
 noncomputable def entryCLM (i j : n) : Matrix n n 𝕜 →L[𝕜] 𝕜 :=
   (ContinuousLinearMap.proj (R := 𝕜) (φ := fun _ : n ↦ 𝕜) j).comp
     (ContinuousLinearMap.proj (R := 𝕜) (φ := fun _ : n ↦ (n → 𝕜)) i)
+
 theorem entryCLM_def (i j : n) :
     entryCLM (𝕜 := 𝕜) i j =
       (ContinuousLinearMap.proj (R := 𝕜) (φ := fun _ : n ↦ 𝕜) j).comp
         (ContinuousLinearMap.proj (R := 𝕜) (φ := fun _ : n ↦ (n → 𝕜)) i) := rfl
+
 @[simp, grind =] theorem entryCLM_apply (i j : n) (M : Matrix n n 𝕜) : entryCLM i j M = M i j := rfl
 end EntryCLM
 
@@ -584,6 +644,7 @@ variable {𝕜 n : Type*} [NontriviallyNormedField 𝕜] [Fintype n] [DecidableE
 $A \in \mathrm{Mat}_{n \times n}(\mathbb{K})$ under the elementwise supremum norm. -/
 noncomputable def jacobiDetCLM (A : Matrix n n 𝕜) : Matrix n n 𝕜 →L[𝕜] 𝕜 :=
   ∑ i : n, ∑ j : n, A.adjugate j i • entryCLM i j
+
 theorem jacobiDetCLM_def (A : Matrix n n 𝕜) :
     jacobiDetCLM A = ∑ i : n, ∑ j : n, A.adjugate j i • entryCLM i j := rfl
 
@@ -710,10 +771,12 @@ noncomputable def corankOneTangentSubspace {I : Ideal (MvPolynomial σ R)}
   zero_mem' _ _ := rfl
   smul_mem' c {μ} h g hg := by
     have e := h g hg; simp_all
+
 theorem corankOneTangentSubspace_def {I : Ideal (MvPolynomial σ R)}
     (ℓ : Module.Dual R (GradedQuotient I 2)) :
     (corankOneTangentSubspace ℓ : Set (Module.Dual R (GradedQuotient I 2))) =
       {μ | ∀ g ∈ quotientQuadKer ℓ, quotientInducedQuad μ g = 0} := rfl
+
 @[simp, grind =] theorem mem_corankOneTangentSubspace_iff {I : Ideal (MvPolynomial σ R)}
     (ℓ μ : Module.Dual R (GradedQuotient I 2)) :
     μ ∈ corankOneTangentSubspace ℓ ↔ ∀ g ∈ quotientQuadKer ℓ, quotientInducedQuad μ g = 0 := Iff.rfl
@@ -725,6 +788,7 @@ noncomputable def linearMulEvalMap (I : Ideal (MvPolynomial σ R))
   toFun μ i := μ (mkGradedQuotient I 2 (homogeneousMul 1 1 g (homogeneousVar i)))
   map_add' _ _ := by ext; simp
   map_smul' _ _ := by ext; simp
+
 @[simp, grind =] theorem linearMulEvalMap_apply (I : Ideal (MvPolynomial σ R))
     (g : homogeneousSubmodule σ R 1) (μ : Module.Dual R (GradedQuotient I 2)) (i : σ) :
     linearMulEvalMap I g μ i =

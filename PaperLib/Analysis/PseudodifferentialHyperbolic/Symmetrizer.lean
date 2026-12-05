@@ -48,6 +48,7 @@ private lemma clm_adjoint_eq_self_iff (T : V →L[ℂ] V) :
   rw [eq_comm, ContinuousLinearMap.eq_adjoint_iff]
   exact (LinearMap.isSymmetric_iff_inner_map_self_real (T : V →ₗ[ℂ] V)).trans
     (forall_congr' fun _ ↦ Complex.conj_eq_iff_im)
+
 private lemma clm_adjoint_eq_neg_iff (T : V →L[ℂ] V) :
     ContinuousLinearMap.adjoint T = -T ↔ ∀ v : V, (⟪T v, v⟫_ℂ).re = 0 := by
   have hI : ContinuousLinearMap.adjoint T = -T ↔
@@ -56,9 +57,11 @@ private lemma clm_adjoint_eq_neg_iff (T : V →L[ℂ] V) :
       Complex.conj_I, neg_smul]; refine ⟨fun h ↦ by rw [h, smul_neg, neg_neg], fun h ↦ ?_⟩
     simpa [smul_smul, Complex.I_mul_I] using congrArg (fun S : V →L[ℂ] V ↦ Complex.I • S) h
   rw [hI, clm_adjoint_eq_self_iff]; exact forall_congr' fun _ ↦ by simp [inner_smul_left]
+
 private lemma adjoint_smul_symbol (c : ℂ) (a : HomogeneousSymbol X E V V m) :
     (c • a).adjoint = star c • a.adjoint := by
   ext1; funext p; simp [map_smulₛₗ ContinuousLinearMap.adjoint]
+
 private lemma adjoint_fderiv_comm (a : HomogeneousSymbol X E V V m) {x : X} {ξ : E}
     (hξ : ξ ≠ 0) (q : X × E) :
     ContinuousLinearMap.adjoint (fderiv ℝ a.coefficient (x, ξ) q) =
@@ -71,26 +74,32 @@ private lemma adjoint_fderiv_comm (a : HomogeneousSymbol X E V V m) {x : X} {ξ 
 
 /-- A homogeneous symbol `a` on a complex Hilbert space `V` is *self-adjoint* if `a.adjoint = a`. -/
 def IsSelfAdjoint (a : HomogeneousSymbol X E V V m) : Prop := a.adjoint = a
+
 /-- Definitional unfolding of `IsSelfAdjoint`. -/
 lemma isSelfAdjoint_def (a : HomogeneousSymbol X E V V m) :
     a.IsSelfAdjoint ↔ a.adjoint = a := Iff.rfl
+
 /-- Pointwise characterization of self-adjoint homogeneous symbols. -/
 @[grind =] theorem isSelfAdjoint_iff {a : HomogeneousSymbol X E V V m} : a.IsSelfAdjoint ↔
     ∀ p : X × E, ContinuousLinearMap.adjoint (a.coefficient p) = a.coefficient p := by
   rw [isSelfAdjoint_def, HomogeneousSymbol.ext_iff, funext_iff]; simp
+
 /-- The adjoint of a self-adjoint homogeneous symbol equals itself. -/
 theorem IsSelfAdjoint.adjoint_eq {a : HomogeneousSymbol X E V V m} (ha : a.IsSelfAdjoint) :
     a.adjoint = a := ha
 
 /-- A homogeneous symbol `a` on `V` is *skew-adjoint* if `a.adjoint = -a`. -/
 def IsSkewAdjoint (a : HomogeneousSymbol X E V V m) : Prop := a.adjoint = -a
+
 /-- Definitional unfolding of `IsSkewAdjoint`. -/
 lemma isSkewAdjoint_def (a : HomogeneousSymbol X E V V m) :
     a.IsSkewAdjoint ↔ a.adjoint = -a := Iff.rfl
+
 /-- Pointwise characterization of skew-adjoint homogeneous symbols. -/
 @[grind =] theorem isSkewAdjoint_iff {a : HomogeneousSymbol X E V V m} : a.IsSkewAdjoint ↔
     ∀ p : X × E, ContinuousLinearMap.adjoint (a.coefficient p) = -a.coefficient p := by
   rw [isSkewAdjoint_def, HomogeneousSymbol.ext_iff, funext_iff]; simp
+
 /-- The adjoint of a skew-adjoint homogeneous symbol equals its negation. -/
 theorem IsSkewAdjoint.adjoint_eq {a : HomogeneousSymbol X E V V m} (ha : a.IsSkewAdjoint) :
     a.adjoint = -a := ha
@@ -100,6 +109,7 @@ theorem isSelfAdjoint_iff_im_inner_eq_zero {a : HomogeneousSymbol X E V V m} : a
     ∀ (x : X) (ξ : E) (v : V), (⟪a.coefficient (x, ξ) v, v⟫_ℂ).im = 0 := by
   rw [isSelfAdjoint_iff, Prod.forall]
   exact forall₂_congr fun x ξ ↦ clm_adjoint_eq_self_iff (a.coefficient (x, ξ))
+
 /-- **Quadratic characterization of skew-adjoint symbols**: `Re ⟪a(x, ξ) v, v⟫ = 0`. -/
 theorem isSkewAdjoint_iff_re_inner_eq_zero {a : HomogeneousSymbol X E V V m} : a.IsSkewAdjoint ↔
     ∀ (x : X) (ξ : E) (v : V), (⟪a.coefficient (x, ξ) v, v⟫_ℂ).re = 0 := by
@@ -113,6 +123,7 @@ theorem isSkewAdjoint_iff_re_inner_eq_zero {a : HomogeneousSymbol X E V V m} : a
     neg_smul, neg_inj]
   exact ⟨fun h ↦ by simpa [smul_smul] using congrArg ((-Complex.I) • ·) h,
     fun h ↦ by rw [h]⟩
+
 /-- Scalar multiplication by `Complex.I` carries skew-adjoint symbols to self-adjoint symbols. -/
 @[simp] theorem isSelfAdjoint_I_smul_iff {a : HomogeneousSymbol X E V V m} :
     (Complex.I • a).IsSelfAdjoint ↔ a.IsSkewAdjoint := by
@@ -123,9 +134,11 @@ theorem isSkewAdjoint_iff_re_inner_eq_zero {a : HomogeneousSymbol X E V V m} : a
 
 /-- The zero homogeneous symbol is self-adjoint. -/
 @[simp] theorem isSelfAdjoint_zero : (0 : HomogeneousSymbol X E V V m).IsSelfAdjoint := adjoint_zero
+
 /-- The zero homogeneous symbol is skew-adjoint. -/
 @[simp] theorem isSkewAdjoint_zero : (0 : HomogeneousSymbol X E V V m).IsSkewAdjoint := by
   rw [isSkewAdjoint_def, adjoint_zero, neg_zero]
+
 variable (X E V) in
 /-- The degree-zero identity homogeneous symbol is self-adjoint. -/
 @[simp] theorem isSelfAdjoint_id : (id X E V).IsSelfAdjoint := adjoint_id X E V
@@ -148,18 +161,22 @@ theorem not_isSelfAdjoint_I_smul_id [Nontrivial E] [Nontrivial V] :
 theorem IsSelfAdjoint.add {a b : HomogeneousSymbol X E V V m} (ha : a.IsSelfAdjoint)
     (hb : b.IsSelfAdjoint) : (a + b).IsSelfAdjoint := by
   rw [isSelfAdjoint_def, adjoint_add, ha.adjoint_eq, hb.adjoint_eq]
+
 /-- Negation preserves self-adjointness of homogeneous symbols. -/
 theorem IsSelfAdjoint.neg {a : HomogeneousSymbol X E V V m} (ha : a.IsSelfAdjoint) :
     (-a).IsSelfAdjoint := by rw [isSelfAdjoint_def, adjoint_neg, ha.adjoint_eq]
+
 /-- Differences of self-adjoint homogeneous symbols are self-adjoint. -/
 theorem IsSelfAdjoint.sub {a b : HomogeneousSymbol X E V V m} (ha : a.IsSelfAdjoint)
     (hb : b.IsSelfAdjoint) : (a - b).IsSelfAdjoint := by
   rw [isSelfAdjoint_def, adjoint_sub, ha.adjoint_eq, hb.adjoint_eq]
+
 /-- Real scalar multiplication preserves self-adjointness of homogeneous symbols. -/
 theorem IsSelfAdjoint.real_smul {a : HomogeneousSymbol X E V V m} (ha : a.IsSelfAdjoint) (r : ℝ) :
     (r • a).IsSelfAdjoint := by
   rw [show r • a = (r : ℂ) • a by ext1; funext p; ext v; rfl, isSelfAdjoint_def,
     adjoint_smul_symbol, Complex.star_def, Complex.conj_ofReal, ha.adjoint_eq]
+
 /-- Degree casting preserves self-adjointness of homogeneous symbols. -/
 theorem IsSelfAdjoint.castDegree {a : HomogeneousSymbol X E V V m} (ha : a.IsSelfAdjoint)
     (h : m = m') : (a.castDegree h).IsSelfAdjoint := by
@@ -169,18 +186,22 @@ theorem IsSelfAdjoint.castDegree {a : HomogeneousSymbol X E V V m} (ha : a.IsSel
 theorem IsSkewAdjoint.add {a b : HomogeneousSymbol X E V V m} (ha : a.IsSkewAdjoint)
     (hb : b.IsSkewAdjoint) : (a + b).IsSkewAdjoint := by
   rw [isSkewAdjoint_def, adjoint_add, ha.adjoint_eq, hb.adjoint_eq, neg_add]
+
 /-- Negation preserves skew-adjointness of homogeneous symbols. -/
 theorem IsSkewAdjoint.neg {a : HomogeneousSymbol X E V V m} (ha : a.IsSkewAdjoint) :
     (-a).IsSkewAdjoint := by rw [isSkewAdjoint_def, adjoint_neg, ha.adjoint_eq]
+
 /-- Differences of skew-adjoint homogeneous symbols are skew-adjoint. -/
 theorem IsSkewAdjoint.sub {a b : HomogeneousSymbol X E V V m} (ha : a.IsSkewAdjoint)
     (hb : b.IsSkewAdjoint) : (a - b).IsSkewAdjoint := by
   rw [isSkewAdjoint_def, adjoint_sub, ha.adjoint_eq, hb.adjoint_eq, neg_sub_neg, neg_sub]
+
 /-- Real scalar multiplication preserves skew-adjointness of homogeneous symbols. -/
 theorem IsSkewAdjoint.real_smul {a : HomogeneousSymbol X E V V m} (ha : a.IsSkewAdjoint) (r : ℝ) :
     (r • a).IsSkewAdjoint := by
   rw [show r • a = (r : ℂ) • a by ext1; funext p; ext v; rfl, isSkewAdjoint_def,
     adjoint_smul_symbol, Complex.star_def, Complex.conj_ofReal, ha.adjoint_eq, smul_neg]
+
 /-- Degree casting preserves skew-adjointness of homogeneous symbols. -/
 theorem IsSkewAdjoint.castDegree {a : HomogeneousSymbol X E V V m} (ha : a.IsSkewAdjoint)
     (h : m = m') : (a.castDegree h).IsSkewAdjoint := by
@@ -191,17 +212,20 @@ theorem IsSelfAdjoint.spatialDeriv {a : HomogeneousSymbol X E V V m} (ha : a.IsS
     (h : X) : (a.spatialDeriv h).IsSelfAdjoint := ext_of_ne_zero fun _ _ hξ ↦ by
   rw [coefficient_adjoint, coefficient_spatialDeriv_eq_fderiv _ _,
     adjoint_fderiv_comm a hξ (h, 0), ha.adjoint_eq]
+
 /-- Directional frequency derivatives preserve self-adjointness. -/
 theorem IsSelfAdjoint.frequencyDeriv {a : HomogeneousSymbol X E V V m} (ha : a.IsSelfAdjoint)
     (w : E) : (a.frequencyDeriv w).IsSelfAdjoint := ext_of_ne_zero fun _ _ hξ ↦ by
   rw [coefficient_adjoint, coefficient_frequencyDeriv_eq_fderiv _ _ hξ,
     adjoint_fderiv_comm a hξ (0, w), ha.adjoint_eq]
+
 /-- Directional spatial derivatives preserve skew-adjointness. -/
 theorem IsSkewAdjoint.spatialDeriv {a : HomogeneousSymbol X E V V m} (ha : a.IsSkewAdjoint)
     (h : X) : (a.spatialDeriv h).IsSkewAdjoint := ext_of_ne_zero fun _ _ hξ ↦ by
   rw [coefficient_adjoint, coefficient_spatialDeriv_eq_fderiv _ _,
     adjoint_fderiv_comm a hξ (h, 0), ha.adjoint_eq,
     ← coefficient_spatialDeriv_eq_fderiv _ _, neg_spatialDeriv, coefficient_neg, Pi.neg_apply]
+
 /-- Directional frequency derivatives preserve skew-adjointness. -/
 theorem IsSkewAdjoint.frequencyDeriv {a : HomogeneousSymbol X E V V m} (ha : a.IsSkewAdjoint)
     (w : E) : (a.frequencyDeriv w).IsSkewAdjoint := ext_of_ne_zero fun _ _ hξ ↦ by
@@ -218,6 +242,7 @@ theorem IsSkewAdjoint.commutator_castDegree {a : HomogeneousSymbol X E V V m'}
   isSkewAdjoint_iff.mpr fun p ↦ by
     simp [ContinuousLinearMap.adjoint_comp, isSkewAdjoint_iff.mp ha p, isSkewAdjoint_iff.mp hb p,
       neg_sub]
+
 /-- The commutator `a ∘ b - b ∘ a` of same-degree skew-adjoint symbols is skew-adjoint. -/
 theorem IsSkewAdjoint.commutator {a b : HomogeneousSymbol X E V V m} (ha : a.IsSkewAdjoint)
     (hb : b.IsSkewAdjoint) : (a.comp b - b.comp a).IsSkewAdjoint := by
@@ -250,10 +275,12 @@ variable {X E V : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [NormedAddCo
 @[simp, grind =] theorem coefficient_advectionSymbol_of_ne_zero (w : E) (x : X) {ξ : E}
     (hξ : ξ ≠ 0) : (advectionSymbol X V w).coefficient (x, ξ) =
       (Complex.I * (⟪ξ, w⟫_ℝ : ℂ)) • .id ℂ V := coefficient_mk'_of_ne_zero _ _ _ hξ
+
 /-- Pointwise evaluation of `advectionSymbol X V w` on `v : V`. -/
 @[simp] theorem coefficient_advectionSymbol_apply (w : E) (x : X) (ξ : E) (v : V) :
     (advectionSymbol X V w).coefficient (x, ξ) v =
       (Complex.I * (⟪ξ, w⟫_ℝ : ℂ)) • v := by by_cases hξ : ξ = 0 <;> simp [hξ]
+
 /-- For any `w ≠ 0` on a nontrivial space `V`, `advectionSymbol X V w` is nonzero. -/
 theorem advectionSymbol_ne_zero [Nontrivial V] {w : E} (hw : w ≠ 0) :
     advectionSymbol X V w ≠ 0 := by
@@ -274,6 +301,7 @@ theorem isSkewAdjoint_advectionSymbol (w : E) : (advectionSymbol X V w).IsSkewAd
   rw [isSkewAdjoint_iff]; rintro ⟨x, ξ⟩
   by_cases hξ : ξ = 0 <;>
     simp [hξ, map_smulₛₗ ContinuousLinearMap.adjoint, ContinuousLinearMap.adjoint_id, neg_smul]
+
 variable (E) in
 /-- The radial symbol `normRpow X E V m` is self-adjoint for every degree `m ∈ ℝ`. -/
 theorem isSelfAdjoint_normRpow (m : ℝ) : (normRpow X E V m).IsSelfAdjoint := by
@@ -283,10 +311,12 @@ theorem isSelfAdjoint_normRpow (m : ℝ) : (normRpow X E V m).IsSelfAdjoint := b
         ((‖ξ‖ ^ m : ℝ) : ℂ) • .id ℂ V := by ext v; rfl
     rw [coefficient_normRpow_of_ne_zero X V m hξ, hcoe, map_smulₛₗ ContinuousLinearMap.adjoint,
       ContinuousLinearMap.adjoint_id, Complex.conj_ofReal]
+
 variable (E) in
 /-- The radial dissipative symbol `-normRpow X E V 1` is self-adjoint of degree `1`. -/
 theorem isSelfAdjoint_neg_normRpow : (-normRpow X E V 1).IsSelfAdjoint :=
   (isSelfAdjoint_normRpow X E V 1).neg
+
 variable (E) in
 /-- On nontrivial spaces `E` and `V`, `-normRpow X E V 1` is not skew-adjoint. -/
 theorem not_isSkewAdjoint_neg_normRpow [Nontrivial E] [Nontrivial V] :
@@ -337,12 +367,14 @@ def IsHyperbolicSymmetrizer (R : HomogeneousSymbol X E V V 0)
   R.IsSelfAdjoint ∧ (∀ K : Set X, IsCompact K → ∃ c : ℝ, 0 < c ∧
     ∀ x ∈ K, ∀ ξ : E, ξ ≠ 0 → ∀ v : V,
       c * ‖v‖ ^ 2 ≤ (⟪R.coefficient (x, ξ) v, v⟫_ℂ).re) ∧ (R.comp L₁).IsSkewAdjoint
+
 /-- Definitional unfolding of `IsHyperbolicSymmetrizer`. -/
 lemma isHyperbolicSymmetrizer_def (R : HomogeneousSymbol X E V V 0)
     (L₁ : HomogeneousSymbol X E V V 1) : IsHyperbolicSymmetrizer R L₁ ↔ R.IsSelfAdjoint ∧
       (∀ K : Set X, IsCompact K → ∃ c : ℝ, 0 < c ∧ ∀ x ∈ K, ∀ ξ : E, ξ ≠ 0 →
         ∀ v : V, c * ‖v‖ ^ 2 ≤ (⟪R.coefficient (x, ξ) v, v⟫_ℂ).re) ∧
       (R.comp L₁).IsSkewAdjoint := Iff.rfl
+
 /-- Pointwise operator-equation characterization of `IsHyperbolicSymmetrizer`:
 `R(x, ξ) L₁(x, ξ) + L₁(x, ξ)† R(x, ξ) = 0`. -/
 @[simp, grind =] theorem isHyperbolicSymmetrizer_iff {R : HomogeneousSymbol X E V V 0}
@@ -373,6 +405,7 @@ theorem not_isHyperbolicSymmetrizer_zero [Nontrivial E] [Nontrivial V]
 /-- A degree-one symbol `L₁` is *symmetrizable hyperbolic* if it has a symmetrizer `R`. -/
 def IsSymmetrizableHyperbolic (L₁ : HomogeneousSymbol X E V V 1) : Prop :=
   ∃ R : HomogeneousSymbol X E V V 0, IsHyperbolicSymmetrizer R L₁
+
 /-- Characterization of `IsSymmetrizableHyperbolic` by existence of a symmetrizer. -/
 @[simp, grind =] theorem isSymmetrizableHyperbolic_iff {L₁ : HomogeneousSymbol X E V V 1} :
     L₁.IsSymmetrizableHyperbolic ↔ ∃ R, IsHyperbolicSymmetrizer R L₁ := Iff.rfl
@@ -388,6 +421,7 @@ theorem IsHyperbolicSymmetrizer.exists_isInvertible_and_norm_inverse_le
   obtain ⟨c, hc, hcoer⟩ := h.2.1 K hK
   exact ⟨c, hc, fun x hx ξ hξ ↦
     clm_isInvertible_and_norm_inverse_le _ hc (hcoer x hx ξ hξ)⟩
+
 /-- **Automatic ellipticity**: every Friedrichs–Kreiss hyperbolic symmetrizer `R` is elliptic. -/
 theorem IsHyperbolicSymmetrizer.isElliptic {R : HomogeneousSymbol X E V V 0}
     {L₁ : HomogeneousSymbol X E V V 1} (h : IsHyperbolicSymmetrizer R L₁) : R.IsElliptic :=
@@ -402,6 +436,7 @@ theorem IsSkewAdjoint.isHyperbolicSymmetrizer_id {L₁ : HomogeneousSymbol X E V
   · rw [coefficient_id hξ, ContinuousLinearMap.id_apply, one_mul,
       ← RCLike.re_to_complex, inner_self_eq_norm_sq (𝕜 := ℂ)]
   · rw [id_comp]; exact hL.castDegree (zero_add 1).symm
+
 /-- Every skew-adjoint homogeneous symbol `L₁` of degree `1` is symmetrizable hyperbolic. -/
 theorem IsSkewAdjoint.isSymmetrizableHyperbolic {L₁ : HomogeneousSymbol X E V V 1}
     (hL : L₁.IsSkewAdjoint) : L₁.IsSymmetrizableHyperbolic :=
@@ -456,12 +491,14 @@ noncomputable def jordanNilpotentSymbol :
     HomogeneousSymbol X E (EuclideanSpace ℂ (Fin 2)) (EuclideanSpace ℂ (Fin 2)) 1 :=
   (Complex.I • InnerProductSpace.rankOne ℂ (EuclideanSpace.single (0 : Fin 2) (1 : ℂ))
     (EuclideanSpace.single (1 : Fin 2) (1 : ℂ))) • normRpow X E (EuclideanSpace ℂ (Fin 2)) 1
+
 variable (X E) in
 /-- Definitional unfolding of `jordanNilpotentSymbol`. -/
 lemma jordanNilpotentSymbol_def : jordanNilpotentSymbol X E =
     (Complex.I • InnerProductSpace.rankOne ℂ (EuclideanSpace.single (0 : Fin 2) (1 : ℂ))
       (EuclideanSpace.single (1 : Fin 2) (1 : ℂ))) •
       normRpow X E (EuclideanSpace ℂ (Fin 2)) 1 := by rfl
+
 /-- Pointwise evaluation of `jordanNilpotentSymbol X E` on `v : EuclideanSpace ℂ (Fin 2)`. -/
 @[simp, grind =] theorem coefficient_jordanNilpotentSymbol_apply (x : X) (ξ : E)
     (v : EuclideanSpace ℂ (Fin 2)) : (jordanNilpotentSymbol X E).coefficient (x, ξ) v =
@@ -471,11 +508,13 @@ lemma jordanNilpotentSymbol_def : jordanNilpotentSymbol X E =
   · rw [jordanNilpotentSymbol_def]; ext i; fin_cases i <;>
       simp [hξ, InnerProductSpace.rankOne_apply, EuclideanSpace.inner_single_left,
         Complex.real_smul, mul_assoc, mul_left_comm]
+
 variable (X E) in
 /-- The Lax–Mizohata Jordan-block symbol satisfies `N₁ ∘ N₁ = 0`. -/
 @[simp] theorem jordanNilpotentSymbol_comp_self :
     (jordanNilpotentSymbol X E).comp (jordanNilpotentSymbol X E) = 0 := by
   ext1; funext ⟨x, ξ⟩; ext v i; simp [PiLp.single_apply]
+
 /-- Every eigenvalue of `jordanNilpotentSymbol X E` at any `(x, ξ)` is `0 ∈ i ℝ`. -/
 theorem eigenvalue_jordanNilpotentSymbol_eq_zero {x : X} {ξ : E}
     {v : EuclideanSpace ℂ (Fin 2)} (hv : v ≠ 0) {μ : ℂ}
@@ -486,6 +525,7 @@ theorem eigenvalue_jordanNilpotentSymbol_eq_zero {x : X} {ξ : E}
   rw [jordanNilpotentSymbol_comp_self, coefficient_zero, Pi.zero_apply, zero_apply,
     eq_comm, smul_eq_zero] at hsq
   exact sq_eq_zero_iff.mp (hsq.resolve_right hv)
+
 variable (X E) in
 /-- **Lax–Mizohata Jordan-block obstruction**: over nontrivial `E`, `jordanNilpotentSymbol X E`
 has eigenvalue `0` everywhere yet is *not* symmetrizable hyperbolic. -/
@@ -523,37 +563,47 @@ variable {X E : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [NormedAddComm
 /-- Complex scalar value `a(x, ξ)(1)` of a scalar symbol `a : HomogeneousSymbol X E ℂ ℂ d`. -/
 def scalarValue (a : HomogeneousSymbol X E ℂ ℂ d) (x : X) (ξ : E) : ℂ :=
   a.coefficient (x, ξ) 1
+
 /-- Definitional unfolding of `scalarValue`. -/
 lemma scalarValue_def (a : HomogeneousSymbol X E ℂ ℂ d) (x : X) (ξ : E) :
     scalarValue a x ξ = a.coefficient (x, ξ) 1 := by rfl
+
 /-- Real part `Re(a(x, ξ)(1))` of a scalar symbol `a : HomogeneousSymbol X E ℂ ℂ d`. -/
 def realScalarValue (a : HomogeneousSymbol X E ℂ ℂ d) (x : X) (ξ : E) : ℝ :=
   (a.coefficient (x, ξ) 1).re
+
 /-- Definitional unfolding of `realScalarValue`. -/
 lemma realScalarValue_def (a : HomogeneousSymbol X E ℂ ℂ d) (x : X) (ξ : E) :
     realScalarValue a x ξ = (a.coefficient (x, ξ) 1).re := by rfl
+
 /-- Every scalar homogeneous symbol has scalar value `0` at the zero covector `ξ = 0`. -/
 @[simp, grind =] theorem scalarValue_zero_covector (a : HomogeneousSymbol X E ℂ ℂ d) (x : X) :
     scalarValue a x 0 = 0 := by simp [scalarValue_def]
+
 /-- Every scalar homogeneous symbol has real scalar value `0` at the zero covector `ξ = 0`. -/
 @[simp, grind =] theorem realScalarValue_zero_covector (a : HomogeneousSymbol X E ℂ ℂ d)
     (x : X) : realScalarValue a x 0 = 0 := by simp [realScalarValue_def]
+
 /-- Every scalar homogeneous symbol acts on `ℂ` as multiplication by `scalarValue a x ξ`. -/
 theorem coefficient_eq_scalarValue_smul_id (a : HomogeneousSymbol X E ℂ ℂ d) (x : X) (ξ : E) :
     a.coefficient (x, ξ) = scalarValue a x ξ • ContinuousLinearMap.id ℂ ℂ := by
   ext; simp [scalarValue_def]
+
 /-- For a self-adjoint scalar symbol `a`, `(scalarValue a x ξ).im = 0`. -/
 theorem IsSelfAdjoint.im_scalarValue_eq_zero {a : HomogeneousSymbol X E ℂ ℂ d}
     (ha : a.IsSelfAdjoint) (x : X) (ξ : E) : (scalarValue a x ξ).im = 0 := by
   simpa [scalarValue_def] using isSelfAdjoint_iff_im_inner_eq_zero.mp ha x ξ 1
+
 /-- For a self-adjoint scalar symbol `a`, `scalarValue a x ξ = realScalarValue a x ξ`. -/
 theorem IsSelfAdjoint.scalarValue_eq_realScalarValue {a : HomogeneousSymbol X E ℂ ℂ d}
     (ha : a.IsSelfAdjoint) (x : X) (ξ : E) : scalarValue a x ξ = (realScalarValue a x ξ : ℂ) :=
   Complex.ext rfl (by simp [ha.im_scalarValue_eq_zero x ξ])
+
 /-- For a self-adjoint scalar symbol `a`, `conj (scalarValue a x ξ) = scalarValue a x ξ`. -/
 theorem IsSelfAdjoint.conj_scalarValue {a : HomogeneousSymbol X E ℂ ℂ d}
     (ha : a.IsSelfAdjoint) (x : X) (ξ : E) : conj (scalarValue a x ξ) = scalarValue a x ξ :=
   Complex.conj_eq_iff_im.mpr (ha.im_scalarValue_eq_zero x ξ)
+
 private lemma contDiffOn_scalarValue (a : HomogeneousSymbol X E ℂ ℂ d) :
     ContDiffOn ℝ ∞ (fun p : X × E ↦ scalarValue a p.1 p.2) {p | p.2 ≠ 0} :=
   ((ContinuousLinearMap.apply ℂ ℂ (1 : ℂ)).restrictScalars ℝ).contDiff.comp_contDiffOn
@@ -575,6 +625,7 @@ private lemma contDiffOn_complex_smul_clm {U : Set (X × E)} {c : X × E → ℂ
     change ((c p).im : ℂ) • (Complex.I • f p v) = _; rw [smul_smul]
   change c p • f p v = ((c p).re : ℝ) • f p v + ((c p).im : ℝ) • (Complex.I • f p v)
   rw [hre, him, ← add_smul, Complex.re_add_im]
+
 private lemma contDiffOn_list_prod {U : Set (X × E)} (l : List (X × E → W →L[ℂ] W))
     (hl : ∀ f ∈ l, ContDiffOn ℝ ∞ f U) :
     ContDiffOn ℝ ∞ (fun p ↦ (l.map fun f ↦ f p).prod) U := by
@@ -584,6 +635,7 @@ private lemma contDiffOn_list_prod {U : Set (X × E)} (l : List (X × E → W �
     let compR := (ContinuousLinearMap.compL ℂ W W W).bilinearRestrictScalars ℝ
     exact ((compR.contDiff.comp_contDiffOn (hl f List.mem_cons_self)).clm_apply
       (ih fun g hg ↦ hl g (List.mem_cons_of_mem f hg))).congr fun _ _ ↦ rfl
+
 private lemma list_ofFn_prod_eq_aeval {m : ℕ} (T : W →L[ℂ] W) (z : Fin m → ℂ) :
     (List.ofFn fun j : Fin m ↦ T - z j • .id ℂ W).prod =
       aeval T (∏ j : Fin m, (Polynomial.X - Polynomial.C (z j))) := by
@@ -592,6 +644,7 @@ private lemma list_ofFn_prod_eq_aeval {m : ℕ} (T : W →L[ℂ] W) (z : Fin m �
   | succ m ih =>
     rw [List.ofFn_succ, List.prod_cons, Fin.prod_univ_succ, map_mul, ← ih]
     simp [Algebra.algebraMap_eq_smul_one, ← ContinuousLinearMap.one_def]
+
 private lemma list_finRange_filter_prod_eq_aeval {m : ℕ} (T : W →L[ℂ] W) (z : Fin m → ℂ)
     (k : Fin m) : (((List.finRange m).filter (· ≠ k)).map fun j ↦
       (z k - z j)⁻¹ • (T - z j • .id ℂ W)).prod =
@@ -607,6 +660,7 @@ private lemma list_finRange_filter_prod_eq_aeval {m : ℕ} (T : W →L[ℂ] W) (
     ext j; simp [Finset.mem_erase]
   rw [h1, ← map_list_prod, Lagrange.basis, ← hset,
     List.prod_toFinset g ((List.nodup_finRange m).filter _)]
+
 private lemma x_sub_c_mul_lagrange_basis {m : ℕ} (z : Fin m → ℂ) (k : Fin m) :
     (Polynomial.X - Polynomial.C (z k)) * Lagrange.basis Finset.univ z k =
       Polynomial.C (Lagrange.nodalWeight Finset.univ z k) *
@@ -629,6 +683,7 @@ def IsStrictlyHyperbolicWith (A : HomogeneousSymbol X E V V 1) {m : ℕ}
     (∀ (x : X) (ξ : E), ξ ≠ 0 → Function.Injective fun k ↦ scalarValue (lam k) x ξ) ∧
     ∀ (x : X) (ξ : E), ξ ≠ 0 → (List.ofFn fun j : Fin m ↦
       A.coefficient (x, ξ) - scalarValue (lam j) x ξ • ContinuousLinearMap.id ℂ V).prod = 0
+
 /-- Definitional unfolding of `IsStrictlyHyperbolicWith`. -/
 lemma isStrictlyHyperbolicWith_def (A : HomogeneousSymbol X E V V 1) {m : ℕ}
     (lam : Fin m → HomogeneousSymbol X E ℂ ℂ 1) : A.IsStrictlyHyperbolicWith lam ↔
@@ -637,6 +692,7 @@ lemma isStrictlyHyperbolicWith_def (A : HomogeneousSymbol X E V V 1) {m : ℕ}
           Function.Injective fun k ↦ scalarValue (lam k) x ξ) ∧
         ∀ (x : X) (ξ : E), ξ ≠ 0 → (List.ofFn fun j : Fin m ↦
           A.coefficient (x, ξ) - scalarValue (lam j) x ξ • .id ℂ V).prod = 0 := Iff.rfl
+
 /-- Polynomial `aeval` characterization of `IsStrictlyHyperbolicWith`. -/
 @[simp, grind =] theorem isStrictlyHyperbolicWith_iff_aeval {A : HomogeneousSymbol X E V V 1}
     {m : ℕ} {lam : Fin m → HomogeneousSymbol X E ℂ ℂ 1} : A.IsStrictlyHyperbolicWith lam ↔
@@ -687,6 +743,7 @@ noncomputable def lagrangeProjector (A : HomogeneousSymbol X E V V 1) {m : ℕ}
       rw [hsub_t, smul_smul]; congr 1; set d := scalarValue (lam k) x ξ - scalarValue (lam j) x ξ
       calc (t : ℂ)⁻¹ * d⁻¹ * t = ((t : ℂ)⁻¹ * t) * d⁻¹ := by ring
         _ = d⁻¹ := by rw [inv_mul_cancel₀ ht0, one_mul])
+
 /-- Coefficient of `lagrangeProjector A lam hA k` at nonzero frequency `ξ ≠ 0`. -/
 @[simp, grind =] theorem coefficient_lagrangeProjector_of_ne_zero
     (A : HomogeneousSymbol X E V V 1) {m : ℕ} (lam : Fin m → HomogeneousSymbol X E ℂ ℂ 1)
@@ -694,6 +751,7 @@ noncomputable def lagrangeProjector (A : HomogeneousSymbol X E V V 1) {m : ℕ}
     (lagrangeProjector A lam hA k).coefficient (x, ξ) = aeval (A.coefficient (x, ξ))
       (Lagrange.basis Finset.univ (fun j : Fin m ↦ scalarValue (lam j) x ξ) k) :=
   coefficient_mk'_of_ne_zero _ _ _ hξ
+
 /-- Explicit ordered-product formula for `(lagrangeProjector A lam hA k)(x, ξ)` over `j ≠ k`. -/
 theorem coefficient_lagrangeProjector_eq_list_prod (A : HomogeneousSymbol X E V V 1) {m : ℕ}
     (lam : Fin m → HomogeneousSymbol X E ℂ ℂ 1) (hA : A.IsStrictlyHyperbolicWith lam)
@@ -719,6 +777,7 @@ theorem comp_lagrangeProjector (A : HomogeneousSymbol X E V V 1) {m : ℕ}
       (isStrictlyHyperbolicWith_iff_aeval.mp hA).2.2.2 x ξ hξ, mul_zero, sub_mul, smul_mul_assoc,
       one_mul, sub_eq_zero] at h1
     simpa [ContinuousLinearMap.mul_def, hξ] using h1
+
 /-- **Right eigenprojector identity**: `P_k(x, ξ) ∘ A(x, ξ) = λ_k(x, ξ) • P_k(x, ξ)`. -/
 theorem lagrangeProjector_comp (A : HomogeneousSymbol X E V V 1) {m : ℕ}
     (lam : Fin m → HomogeneousSymbol X E ℂ ℂ 1) (hA : A.IsStrictlyHyperbolicWith lam)
@@ -745,6 +804,7 @@ theorem sum_coefficient_lagrangeProjector (A : HomogeneousSymbol X E V V 1) {m :
   simp_rw [coefficient_lagrangeProjector_of_ne_zero A lam hA _ hξ]
   rw [← map_sum, Lagrange.sum_basis (hA.2.2.1 x ξ hξ).injOn huniv, map_one,
     ContinuousLinearMap.one_def]
+
 /-- **Spectral completeness (symbol form)**: `∑ k, lagrangeProjector A lam hA k = id X E V`. -/
 @[simp] theorem sum_lagrangeProjector (A : HomogeneousSymbol X E V V 1) {m : ℕ}
     (lam : Fin m → HomogeneousSymbol X E ℂ ℂ 1) (hA : A.IsStrictlyHyperbolicWith lam) :
@@ -775,6 +835,7 @@ theorem lagrangeProjector_comp_of_ne (A : HomogeneousSymbol X E V V 1) {m : ℕ}
     (isStrictlyHyperbolicWith_iff_aeval.mp hA).2.2.2 x ξ hξ
   rw [map_mul, map_mul, map_mul, hann, mul_zero, mul_zero] at h1
   simpa [ContinuousLinearMap.mul_def, hξ] using h1
+
 /-- **Idempotence of Lagrange projectors**: `P_k ∘ P_k = P_k`. -/
 @[simp] theorem lagrangeProjector_comp_self (A : HomogeneousSymbol X E V V 1) {m : ℕ}
     (lam : Fin m → HomogeneousSymbol X E ℂ ℂ 1) (hA : A.IsStrictlyHyperbolicWith lam)
@@ -807,23 +868,27 @@ noncomputable def gramSymmetrizer (A : HomogeneousSymbol X E V V 1) {m : ℕ}
     HomogeneousSymbol X E V V 0 :=
   ∑ k : Fin m, ((lagrangeProjector A lam hA k).adjoint.comp
     (lagrangeProjector A lam hA k)).castDegree (add_zero 0)
+
 /-- Definitional unfolding of `gramSymmetrizer`. -/
 lemma gramSymmetrizer_def (A : HomogeneousSymbol X E V V 1) {m : ℕ}
     (lam : Fin m → HomogeneousSymbol X E ℂ ℂ 1) (hA : A.IsStrictlyHyperbolicWith lam) :
     gramSymmetrizer A lam hA = ∑ k : Fin m,
       ((lagrangeProjector A lam hA k).adjoint.comp (lagrangeProjector A lam hA k)).castDegree
         (add_zero 0) := by rfl
+
 /-- Pointwise coefficient of `gramSymmetrizer A lam hA`: `∑ k, P_k(x, ξ)† ∘ P_k(x, ξ)`. -/
 @[simp, grind =] theorem coefficient_gramSymmetrizer (A : HomogeneousSymbol X E V V 1) {m : ℕ}
     (lam : Fin m → HomogeneousSymbol X E ℂ ℂ 1) (hA : A.IsStrictlyHyperbolicWith lam)
     (x : X) (ξ : E) : (gramSymmetrizer A lam hA).coefficient (x, ξ) = ∑ k : Fin m,
       (ContinuousLinearMap.adjoint ((lagrangeProjector A lam hA k).coefficient (x, ξ))).comp
         ((lagrangeProjector A lam hA k).coefficient (x, ξ)) := by simp [gramSymmetrizer_def]
+
 /-- Taylor's Gram symmetrizer `gramSymmetrizer A lam hA` is self-adjoint. -/
 theorem isSelfAdjoint_gramSymmetrizer (A : HomogeneousSymbol X E V V 1) {m : ℕ}
     (lam : Fin m → HomogeneousSymbol X E ℂ ℂ 1) (hA : A.IsStrictlyHyperbolicWith lam) :
     (gramSymmetrizer A lam hA).IsSelfAdjoint := by
   rw [isSelfAdjoint_iff]; rintro ⟨x, ξ⟩; simp [map_sum, ContinuousLinearMap.adjoint_comp]
+
 /-- The quadratic form `Re ⟪R_{A, λ}(x, ξ) v, v⟫` equals `∑ k, ‖P_k(x, ξ) v‖ ^ 2`. -/
 theorem re_inner_gramSymmetrizer_eq_sum_norm_sq (A : HomogeneousSymbol X E V V 1) {m : ℕ}
     (lam : Fin m → HomogeneousSymbol X E ℂ ℂ 1) (hA : A.IsStrictlyHyperbolicWith lam)
@@ -833,6 +898,7 @@ theorem re_inner_gramSymmetrizer_eq_sum_norm_sq (A : HomogeneousSymbol X E V V 1
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.adjoint_inner_left,
     ← RCLike.re_to_complex, inner_self_eq_norm_sq (𝕜 := ℂ)]
+
 /-- Universal coercivity `(1 / m) ‖v‖ ^ 2 ≤ Re ⟪R_{A, λ}(x, ξ) v, v⟫` (`ξ ≠ 0`). -/
 theorem inv_mul_norm_sq_le_re_inner_gramSymmetrizer (A : HomogeneousSymbol X E V V 1) {m : ℕ}
     (lam : Fin m → HomogeneousSymbol X E ℂ ℂ 1) (hA : A.IsStrictlyHyperbolicWith lam)
@@ -874,6 +940,7 @@ theorem isHyperbolicSymmetrizer_gramSymmetrizer (A : HomogeneousSymbol X E V V 1
     ContinuousLinearMap.adjoint_adjoint, ← ContinuousLinearMap.comp_assoc, hAP_adj,
     ContinuousLinearMap.smul_comp, ContinuousLinearMap.comp_assoc, hPA,
     ContinuousLinearMap.comp_smul]
+
 /-- Every strictly hyperbolic symbol `A` yields a symmetrizable symbol `Complex.I • A`. -/
 theorem IsStrictlyHyperbolicWith.isSymmetrizableHyperbolic_I_smul
     {A : HomogeneousSymbol X E V V 1} {m : ℕ} {lam : Fin m → HomogeneousSymbol X E ℂ ℂ 1}
@@ -899,6 +966,7 @@ theorem not_isStrictlyHyperbolicWith_neg_I_smul_jordanNilpotentSymbol [Nontrivia
 
 private noncomputable abbrev eVec (i : Fin 2) : EuclideanSpace ℂ (Fin 2) :=
   EuclideanSpace.single i 1
+
 variable (X E) in
 /-- The `2 × 2` upper-triangular degree-one symbol `A_asym(x, ξ)` on `EuclideanSpace ℂ (Fin 2)`
 sending `(v₀, v₁) ↦ (‖ξ‖ v₀ + ‖ξ‖ v₁, -‖ξ‖ v₁)` for `ξ ≠ 0`. -/
@@ -908,6 +976,7 @@ noncomputable def upperTriangularHyperbolicSymbol :
     InnerProductSpace.rankOne ℂ (eVec 0) (eVec 1) -
     InnerProductSpace.rankOne ℂ (eVec 1) (eVec 1)) •
     normRpow X E (EuclideanSpace ℂ (Fin 2)) 1
+
 variable (X E) in
 /-- Definitional unfolding of `upperTriangularHyperbolicSymbol`. -/
 lemma upperTriangularHyperbolicSymbol_def : upperTriangularHyperbolicSymbol X E =
@@ -918,6 +987,7 @@ lemma upperTriangularHyperbolicSymbol_def : upperTriangularHyperbolicSymbol X E 
       InnerProductSpace.rankOne ℂ (EuclideanSpace.single (1 : Fin 2) (1 : ℂ))
         (EuclideanSpace.single (1 : Fin 2) (1 : ℂ))) •
       normRpow X E (EuclideanSpace ℂ (Fin 2)) 1 := by rfl
+
 /-- Coordinatewise evaluation of `upperTriangularHyperbolicSymbol X E`. -/
 @[simp, grind =] theorem coefficient_upperTriangularHyperbolicSymbol_apply (x : X) (ξ : E)
     (v : EuclideanSpace ℂ (Fin 2)) (i : Fin 2) :
@@ -934,10 +1004,12 @@ variable (X E) in
 /-- Characteristic root family `(‖ξ‖, -‖ξ‖)` for `upperTriangularHyperbolicSymbol X E`. -/
 noncomputable def upperTriangularRoots : Fin 2 → HomogeneousSymbol X E ℂ ℂ 1 :=
   ![normRpow X E ℂ 1, -normRpow X E ℂ 1]
+
 variable (X E) in
 /-- Definitional unfolding of `upperTriangularRoots`. -/
 lemma upperTriangularRoots_def :
     upperTriangularRoots X E = ![normRpow X E ℂ 1, -normRpow X E ℂ 1] := by rfl
+
 /-- Pointwise scalar values `±‖ξ‖` of `upperTriangularRoots X E`. -/
 @[simp] theorem scalarValue_upperTriangularRoots (k : Fin 2) (x : X) (ξ : E) :
     scalarValue (upperTriangularRoots X E k) x ξ =
@@ -979,6 +1051,7 @@ variable (X E) in
 theorem isSymmetrizableHyperbolic_I_smul_upperTriangularHyperbolicSymbol :
     (Complex.I • upperTriangularHyperbolicSymbol X E).IsSymmetrizableHyperbolic :=
   (isStrictlyHyperbolicWith_upperTriangularHyperbolicSymbol X E).isSymmetrizableHyperbolic_I_smul
+
 variable (X E) in
 /-- **Strict separation witness**: over any nontrivial real inner product space `E`,
 `Complex.I • upperTriangularHyperbolicSymbol X E` is symmetrizable yet not skew-adjoint. -/

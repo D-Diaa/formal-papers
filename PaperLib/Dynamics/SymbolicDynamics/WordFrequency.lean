@@ -52,12 +52,14 @@ variable {A : Type*}
 def hammingCount (u v : List A) : ℕ := by
   classical
   exact ((Finset.range (min u.length v.length)).filter fun i ↦ u[i]? ≠ v[i]?).card
+
 /-- Definitional formula for `hammingCount` via `getElem?` below `min u.length v.length`. -/
 theorem hammingCount_def (u v : List A) : hammingCount u v =
     (by
       classical
       exact ((Finset.range (min u.length v.length)).filter fun i ↦ u[i]? ≠ v[i]?).card) :=
   rfl
+
 /-- Characterization of `hammingCount` using indexed `getElem` proofs. -/
 theorem hammingCount_eq_card_attach (u v : List A) : hammingCount u v = (by
     classical
@@ -79,21 +81,26 @@ theorem hammingCount_eq_card_attach (u v : List A) : hammingCount u v = (by
     have hv := (Finset.mem_range.mp hi).trans_le (min_le_right _ _)
     exact Finset.mem_filter.mpr ⟨hi, by
       simpa [List.getElem?_eq_getElem hu, List.getElem?_eq_getElem hv] using hmem⟩
+
 /-- Every word has zero Hamming count with itself. -/
 @[simp, grind =] theorem hammingCount_self (u : List A) : hammingCount u u = 0 := by
   classical
   simp [hammingCount_def]
+
 /-- `hammingCount` is symmetric for arbitrary words. -/
 theorem hammingCount_comm (u v : List A) : hammingCount u v = hammingCount v u := by
   classical
   rw [hammingCount_def, hammingCount_def, min_comm]; congr 1; ext i; simp [ne_comm]
+
 /-- `hammingCount u v` is bounded above by `min u.length v.length`. -/
 theorem hammingCount_le_min_length (u v : List A) : hammingCount u v ≤ min u.length v.length := by
   classical
   rw [hammingCount_def]; exact (Finset.card_filter_le _ _).trans (by simp)
+
 /-- `hammingCount u v` is bounded above by `u.length`. -/
 theorem hammingCount_le_length_left (u v : List A) : hammingCount u v ≤ u.length :=
   (hammingCount_le_min_length u v).trans (min_le_left _ _)
+
 /-- If `u` and `v` disagree at every coordinate below `min u.length v.length`, then
 `hammingCount u v = min u.length v.length`. -/
 theorem hammingCount_eq_min_length_of_forall_ne {u v : List A}
@@ -107,27 +114,34 @@ theorem hammingCount_eq_min_length_of_forall_ne {u v : List A}
   rw [List.getElem?_eq_getElem (him.trans_le (min_le_left _ _)),
     List.getElem?_eq_getElem (him.trans_le (min_le_right _ _)), ne_eq, Option.some.injEq]
   exact h i him
+
 /-- Normalized Hamming distance `(hammingCount u v : ℝ) / (u.length : ℝ)` on `List A`. -/
 def normHammingDist (u v : List A) : ℝ := (hammingCount u v : ℝ) / (u.length : ℝ)
+
 /-- Definitional formula for `normHammingDist`. -/
 theorem normHammingDist_def (u v : List A) :
     normHammingDist u v = (hammingCount u v : ℝ) / (u.length : ℝ) := rfl
+
 /-- The normalized Hamming distance from a word to itself is zero. -/
 @[simp, grind =] theorem normHammingDist_self (u : List A) : normHammingDist u u = 0 := by
   simp [normHammingDist_def]
+
 /-- Normalized Hamming distance is always non-negative. -/
 theorem normHammingDist_nonneg (u v : List A) : 0 ≤ normHammingDist u v :=
   div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
+
 /-- Normalized Hamming distance never exceeds `1`. -/
 theorem normHammingDist_le_one (u v : List A) : normHammingDist u v ≤ 1 := by
   rw [normHammingDist_def]; rcases eq_or_ne u.length 0 with h0 | hpos
   · simp [h0]
   · exact (div_le_one (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hpos))).mpr
       (Nat.cast_le.mpr (hammingCount_le_length_left u v))
+
 /-- Normalized Hamming distance is symmetric on words of equal length. -/
 theorem normHammingDist_comm_of_length_eq {u v : List A} (hlen : u.length = v.length) :
     normHammingDist u v = normHammingDist v u := by
   rw [normHammingDist_def, normHammingDist_def, hammingCount_comm, hlen]
+
 /-- Words of equal length agreeing outside one index `i₀` satisfy `hammingCount u v ≤ 1`. -/
 theorem hammingCount_le_one_of_eq_of_ne {u v : List A} (hlen : u.length = v.length) (i₀ : ℕ)
     (h : ∀ (i : ℕ) (hi : i < u.length), i ≠ i₀ → u[i] = v[i]'(hlen ▸ hi)) :
@@ -140,6 +154,7 @@ theorem hammingCount_le_one_of_eq_of_ne {u v : List A} (hlen : u.length = v.leng
   rw [Finset.mem_singleton]; by_contra hii₀; apply hne
   rw [List.getElem?_eq_getElem hiu, List.getElem?_eq_getElem (Finset.mem_range.mp hir)]
   exact congrArg some (h i hiu hii₀)
+
 /-- Single-letter modification bound: `normHammingDist u v ≤ 1 / (u.length : ℝ)`. -/
 theorem normHammingDist_le_one_div_of_eq_of_ne {u v : List A} (hlen : u.length = v.length) (i₀ : ℕ)
     (h : ∀ (i : ℕ) (hi : i < u.length), i ≠ i₀ → u[i] = v[i]'(hlen ▸ hi)) :
@@ -155,61 +170,76 @@ variable {A : Type*} [TopologicalSpace A]
 /-- The symbolic cylinder `[w]_X = {x : X | prefixWord x.1 w.length = w}` in `X : Subshift A ℕ`. -/
 def subshiftCylinder (X : Subshift A ℕ) (w : List A) : Set X :=
   {x : X | prefixWord x.1 w.length = w}
+
 /-- Definitional expansion of `Subshift.subshiftCylinder`. -/
 theorem subshiftCylinder_def (X : Subshift A ℕ) (w : List A) :
     X.subshiftCylinder w = {x : X | prefixWord x.1 w.length = w} := rfl
+
 /-- Membership in `X.subshiftCylinder w` holds iff `prefixWord x.1 w.length = w`. -/
 @[simp, grind =] theorem mem_subshiftCylinder_iff {X : Subshift A ℕ} {w : List A} {x : X} :
     x ∈ X.subshiftCylinder w ↔ prefixWord x.1 w.length = w := Iff.rfl
+
 /-- `X.subshiftCylinder w` is the preimage of `PiNat.wordCylinder w` under `Subtype.val`. -/
 theorem subshiftCylinder_eq_preimage_wordCylinder (X : Subshift A ℕ) (w : List A) :
     X.subshiftCylinder w = (Subtype.val : X → ℕ → A) ⁻¹' PiNat.wordCylinder w := by
   ext x; rw [mem_subshiftCylinder_iff, mem_preimage, mem_wordCylinder_iff_prefixWord]
+
 /-- The cylinder of the empty word `[]` is the entire subshift `Set.univ`. -/
 @[simp, grind =] theorem subshiftCylinder_nil (X : Subshift A ℕ) :
     X.subshiftCylinder [] = Set.univ := by ext x; simp
+
 /-- `X.subshiftCylinder w` is nonempty iff `w ∈ prefixLanguage (X : Set (ℕ → A))`. -/
 theorem subshiftCylinder_nonempty_iff {X : Subshift A ℕ} {w : List A} :
     (X.subshiftCylinder w).Nonempty ↔ w ∈ prefixLanguage (X : Set (ℕ → A)) :=
   ⟨fun ⟨x, hx⟩ ↦ ⟨x.1, x.2, hx⟩, fun ⟨y, hy, hw⟩ ↦ ⟨⟨y, hy⟩, hw⟩⟩
+
 /-- `X.subshiftCylinder w` is empty iff `w ∉ prefixLanguage (X : Set (ℕ → A))`. -/
 theorem subshiftCylinder_eq_empty_iff {X : Subshift A ℕ} {w : List A} :
     X.subshiftCylinder w = ∅ ↔ w ∉ prefixLanguage (X : Set (ℕ → A)) := by
   rw [← not_nonempty_iff_eq_empty, subshiftCylinder_nonempty_iff]
+
 /-- Over a discrete alphabet, every symbolic cylinder `[w]_X` is clopen in `X`. -/
 theorem isClopen_subshiftCylinder [DiscreteTopology A] (X : Subshift A ℕ) (w : List A) :
     IsClopen (X.subshiftCylinder w) :=
   subshiftCylinder_eq_preimage_wordCylinder X w ▸
     (PiNat.isClopen_wordCylinder w).preimage continuous_subtype_val
+
 /-- Over a discrete alphabet, every symbolic cylinder `[w]_X` is open in `X`. -/
 theorem isOpen_subshiftCylinder [DiscreteTopology A] (X : Subshift A ℕ) (w : List A) :
     IsOpen (X.subshiftCylinder w) := (X.isClopen_subshiftCylinder w).isOpen
+
 /-- Over a discrete alphabet, every symbolic cylinder `[w]_X` is closed in `X`. -/
 theorem isClosed_subshiftCylinder [DiscreteTopology A] (X : Subshift A ℕ) (w : List A) :
     IsClosed (X.subshiftCylinder w) := (X.isClopen_subshiftCylinder w).isClosed
+
 /-- Over a discrete alphabet, `[w]_X` is measurable in any `[OpensMeasurableSpace X]`. -/
 @[measurability] theorem measurableSet_subshiftCylinder [DiscreteTopology A] (X : Subshift A ℕ)
     [MeasurableSpace X] [OpensMeasurableSpace X] (w : List A) :
     MeasurableSet (X.subshiftCylinder w) := (X.isOpen_subshiftCylinder w).measurableSet
+
 /-- Prefix monotonicity: if `u <+: v`, then `[v]_X ⊆ [u]_X`. -/
 theorem subshiftCylinder_subset_of_isPrefix {X : Subshift A ℕ} {u v : List A} (huv : u <+: v) :
     X.subshiftCylinder v ⊆ X.subshiftCylinder u := by
   rw [subshiftCylinder_eq_preimage_wordCylinder, subshiftCylinder_eq_preimage_wordCylinder]
   exact preimage_mono huv.wordCylinder_subset
+
 /-- Intersection of two symbolic cylinders when `u <+: v`. -/
 theorem subshiftCylinder_inter_of_isPrefix_left {X : Subshift A ℕ} {u v : List A} (huv : u <+: v) :
     X.subshiftCylinder u ∩ X.subshiftCylinder v = X.subshiftCylinder v :=
   inter_eq_self_of_subset_right (X.subshiftCylinder_subset_of_isPrefix huv)
+
 /-- Intersection of two symbolic cylinders when `v <+: u`. -/
 theorem subshiftCylinder_inter_of_isPrefix_right {X : Subshift A ℕ} {u v : List A} (hvu : v <+: u) :
     X.subshiftCylinder u ∩ X.subshiftCylinder v = X.subshiftCylinder u :=
   inter_eq_self_of_subset_left (X.subshiftCylinder_subset_of_isPrefix hvu)
+
 /-- Two symbolic cylinders are disjoint whenever neither word is a prefix of the other. -/
 theorem disjoint_subshiftCylinder_of_not_isPrefix {X : Subshift A ℕ} {u v : List A}
     (huv : ¬ u <+: v) (hvu : ¬ v <+: u) : Disjoint (X.subshiftCylinder u) (X.subshiftCylinder v) :=
   disjoint_left.mpr fun _ hxu hxv ↦ by
     rw [subshiftCylinder_eq_preimage_wordCylinder, mem_preimage] at hxu hxv
     exact (PiNat.prefix_or_prefix_of_mem_wordCylinder hxu hxv).elim huv hvu
+
 /-- Trichotomy for `[u]_X ∩ [v]_X`: `[v]_X` if `u <+: v`, `[u]_X` if `v <+: u`, `∅` otherwise. -/
 theorem subshiftCylinder_inter (X : Subshift A ℕ) (u v : List A) :
     X.subshiftCylinder u ∩ X.subshiftCylinder v = (by
@@ -221,18 +251,21 @@ theorem subshiftCylinder_inter (X : Subshift A ℕ) (u v : List A) :
   · exact X.subshiftCylinder_inter_of_isPrefix_left huv
   · exact X.subshiftCylinder_inter_of_isPrefix_right hvu
   · exact (X.disjoint_subshiftCylinder_of_not_isPrefix huv hvu).eq_bot
+
 /-- Distinct words of the same length determine disjoint symbolic cylinders. -/
 theorem disjoint_subshiftCylinder_of_length_eq {X : Subshift A ℕ} {u v : List A}
     (hlen : u.length = v.length) (hne : u ≠ v) :
     Disjoint (X.subshiftCylinder u) (X.subshiftCylinder v) :=
   X.disjoint_subshiftCylinder_of_not_isPrefix (fun h ↦ hne (h.eq_of_length hlen))
     (fun h ↦ hne (h.eq_of_length hlen.symm).symm)
+
 /-- Pairwise disjointness of symbolic cylinders indexed by `{w : List A // w.length = M}`. -/
 theorem pairwise_disjoint_subshiftCylinder_length (X : Subshift A ℕ) (M : ℕ) :
     Pairwise fun u v : {w : List A // w.length = M} ↦
       Disjoint (X.subshiftCylinder u.1) (X.subshiftCylinder v.1) :=
   fun u v huv ↦ X.disjoint_subshiftCylinder_of_length_eq (u.2.trans v.2.symm)
     (Subtype.coe_ne_coe.mpr huv)
+
 /-- For every length `M : ℕ`, the cylinders `[w]_X` with `w.length = M` partition `X`. -/
 theorem iUnion_subshiftCylinder_length (X : Subshift A ℕ) (M : ℕ) :
     (⋃ w : {w : List A // w.length = M}, X.subshiftCylinder w.1) = Set.univ := by
@@ -248,6 +281,7 @@ def HasRightFeebleSpecificationOn (X : Subshift A ℕ) (G : Set (List A)) : Prop
     ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ u ∈ G, ∀ v ∈ prefixLanguage (X : Set (ℕ → A)), N ≤ v.length →
       ∃ s v' : List A, v'.length = v.length ∧ (s.length : ℝ) ≤ ε * (v.length : ℝ) ∧
         normHammingDist v v' < ε ∧ u ++ s ++ v' ∈ G
+
 /-- Definitional expansion of `Subshift.HasRightFeebleSpecificationOn`. -/
 theorem hasRightFeebleSpecificationOn_def (X : Subshift A ℕ) (G : Set (List A)) :
     X.HasRightFeebleSpecificationOn G =
@@ -255,6 +289,7 @@ theorem hasRightFeebleSpecificationOn_def (X : Subshift A ℕ) (G : Set (List A)
         ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ u ∈ G, ∀ v ∈ prefixLanguage (X : Set (ℕ → A)), N ≤ v.length →
           ∃ s v' : List A, v'.length = v.length ∧ (s.length : ℝ) ≤ ε * (v.length : ℝ) ∧
             normHammingDist v v' < ε ∧ u ++ s ++ v' ∈ G) := rfl
+
 /-- Unpacked characterization of `Subshift.HasRightFeebleSpecificationOn`. -/
 @[simp, grind =] theorem hasRightFeebleSpecificationOn_iff {X : Subshift A ℕ} {G : Set (List A)} :
     X.HasRightFeebleSpecificationOn G ↔
@@ -262,16 +297,20 @@ theorem hasRightFeebleSpecificationOn_def (X : Subshift A ℕ) (G : Set (List A)
         ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ u ∈ G, ∀ v ∈ prefixLanguage (X : Set (ℕ → A)), N ≤ v.length →
           ∃ s v' : List A, v'.length = v.length ∧ (s.length : ℝ) ≤ ε * (v.length : ℝ) ∧
             normHammingDist v v' < ε ∧ u ++ s ++ v' ∈ G := Iff.rfl
+
 /-- A subshift `X : Subshift A ℕ` has the **right feeble specification property** if it satisfies
 `HasRightFeebleSpecificationOn G` for some `G : Set (List A)`. -/
 def HasRightFeebleSpecification (X : Subshift A ℕ) : Prop :=
   ∃ G : Set (List A), X.HasRightFeebleSpecificationOn G
+
 /-- Definitional expansion of `Subshift.HasRightFeebleSpecification`. -/
 theorem hasRightFeebleSpecification_def (X : Subshift A ℕ) :
     X.HasRightFeebleSpecification = ∃ G : Set (List A), X.HasRightFeebleSpecificationOn G := rfl
+
 /-- Unpacked characterization of `Subshift.HasRightFeebleSpecification`. -/
 @[simp, grind =] theorem hasRightFeebleSpecification_iff {X : Subshift A ℕ} :
     X.HasRightFeebleSpecification ↔ ∃ G : Set (List A), X.HasRightFeebleSpecificationOn G := Iff.rfl
+
 /-- Over any nonempty alphabet `A`, `(⊤ : Subshift A ℕ).HasRightFeebleSpecificationOn Set.univ`. -/
 theorem hasRightFeebleSpecificationOn_top [Nonempty A] :
     (⊤ : Subshift A ℕ).HasRightFeebleSpecificationOn Set.univ :=
@@ -279,6 +318,7 @@ theorem hasRightFeebleSpecificationOn_top [Nonempty A] :
       prefixWord_prependWord w _⟩,
     ⟨[], trivial⟩, fun _ _ _ _ ↦ trivial, fun ε hε ↦ ⟨0, fun _ _ v _ _ ↦ ⟨[], v, rfl,
       by simpa using mul_nonneg hε.le (Nat.cast_nonneg _), by simpa using hε, trivial⟩⟩⟩
+
 /-- Over any nonempty alphabet `A`, `(⊤ : Subshift A ℕ)` has right feeble specification. -/
 theorem hasRightFeebleSpecification_top [Nonempty A] :
     (⊤ : Subshift A ℕ).HasRightFeebleSpecification := ⟨Set.univ, hasRightFeebleSpecificationOn_top⟩
@@ -295,6 +335,7 @@ private lemma hull_two_const_carrier :
   exact Subset.antisymm
     (Subshift.hull_le_iff (X := ⟨S, isClosed_singleton.union isClosed_singleton, hmaps⟩).mpr
       Subset.rfl) (Subshift.subset_hull S)
+
 /-- The two-point constant subshift on `Bool` does not have right feeble specification. -/
 theorem not_hasRightFeebleSpecification_two_const :
     ¬ (Subshift.hull ({Function.const ℕ false, Function.const ℕ true} :
@@ -338,6 +379,7 @@ theorem not_hasRightFeebleSpecification_two_const :
     rw [getElem_prefixWord] at hget; exact Bool.false_ne_true hget
   · obtain ⟨i, hi, hget⟩ := List.getElem_of_mem hsub₀
     rw [getElem_prefixWord] at hget; exact Bool.false_ne_true hget.symm
+
 /-- **Sharpness of `G.Nonempty` in `HasRightFeebleSpecificationOn`**: the two-point constant
 subshift on `Bool` satisfies the remaining specification clauses vacuously with `G = ∅`, admits two
 distinct shift-invariant Borel probability measures, yet `{⟨Function.const ℕ false, ...⟩}` is clopen
@@ -385,26 +427,31 @@ variable {A : Type*}
 def wordOccCountSeq (w : List A) (x : ℕ → A) (N : ℕ) : ℕ := by
   classical
   exact ((Finset.range N).filter fun j ↦ prefixWord (shift j x) w.length = w).card
+
 /-- Definitional expansion of `wordOccCountSeq`. -/
 theorem wordOccCountSeq_def (w : List A) (x : ℕ → A) (N : ℕ) : wordOccCountSeq w x N =
     (by
       classical
       exact ((Finset.range N).filter fun j ↦ prefixWord (shift j x) w.length = w).card) :=
   rfl
+
 /-- At horizon `0`, `wordOccCountSeq` vanishes. -/
 @[simp, grind =] theorem wordOccCountSeq_zero (w : List A) (x : ℕ → A) :
     wordOccCountSeq w x 0 = 0 := by
   classical
   simp [wordOccCountSeq_def]
+
 /-- The empty word `[]` occurs at every position `j < N`. -/
 @[simp, grind =] theorem wordOccCountSeq_nil (x : ℕ → A) (N : ℕ) :
     wordOccCountSeq ([] : List A) x N = N := by
   classical
   simp [wordOccCountSeq_def]
+
 /-- `wordOccCountSeq w x N` never exceeds `N`. -/
 theorem wordOccCountSeq_le (w : List A) (x : ℕ → A) (N : ℕ) : wordOccCountSeq w x N ≤ N := by
   classical
   rw [wordOccCountSeq_def]; exact (Finset.card_filter_le _ _).trans (by simp)
+
 /-- One-step recursion for `wordOccCountSeq`. -/
 theorem wordOccCountSeq_succ (w : List A) (x : ℕ → A) (N : ℕ) :
     wordOccCountSeq w x (N + 1) = wordOccCountSeq w x N +
@@ -414,6 +461,7 @@ theorem wordOccCountSeq_succ (w : List A) (x : ℕ → A) (N : ℕ) :
   classical
   simp [wordOccCountSeq_def, Finset.range_add_one, Finset.filter_insert, add_comm]
   split_ifs <;> simp [add_comm]
+
 /-- `wordOccCountSeq w x N` depends only on `prefixWord x (N + w.length)`. -/
 theorem wordOccCountSeq_eq_of_prefixWord_eq {w : List A} {x y : ℕ → A} {N : ℕ}
     (h : prefixWord x (N + w.length) = prefixWord y (N + w.length)) :
@@ -429,6 +477,7 @@ theorem wordOccCountSeq_eq_of_prefixWord_eq {w : List A} {x y : ℕ → A} {N : 
   rw [List.getElem?_eq_getElem (by simpa using hji), List.getElem?_eq_getElem (by simpa using hji),
     getElem_prefixWord, getElem_prefixWord] at hget
   simpa [shift_apply, add_comm j i] using Option.some.inj hget
+
 /-- Exact shift additivity of `wordOccCountSeq` across adjacent windows of lengths `M` and `K`. -/
 theorem wordOccCountSeq_add (w : List A) (x : ℕ → A) (M K : ℕ) :
     wordOccCountSeq w x (M + K) = wordOccCountSeq w x M + wordOccCountSeq w (shift M x) K := by
@@ -436,12 +485,14 @@ theorem wordOccCountSeq_add (w : List A) (x : ℕ → A) (M K : ℕ) :
   | zero => simp
   | succ K ih =>
     rw [← add_assoc, wordOccCountSeq_succ, ih, wordOccCountSeq_succ, add_assoc, shift_add M K x]
+
 /-- Factor occurrences `# {j < B.length + 1 - w.length | (B.drop j).take w.length = w}` of `w` in
 `B : List A` (`B.length` when `w = []`). -/
 def wordOccCountList (w B : List A) : ℕ := by
   classical
   exact if w = [] then B.length
     else ((Finset.range (B.length + 1 - w.length)).filter fun j ↦ (B.drop j).take w.length = w).card
+
 /-- Definitional expansion of `wordOccCountList`. -/
 theorem wordOccCountList_def (w B : List A) : wordOccCountList w B = (by
     classical
@@ -449,11 +500,13 @@ theorem wordOccCountList_def (w B : List A) : wordOccCountList w B = (by
       ((Finset.range (B.length + 1 - w.length)).filter fun j ↦
         (B.drop j).take w.length = w).card) :=
   rfl
+
 /-- The empty word `[]` has occurrence count `B.length` in `B`. -/
 @[simp, grind =] theorem wordOccCountList_nil (B : List A) :
     wordOccCountList ([] : List A) B = B.length := by
   classical
   simp [wordOccCountList_def]
+
 /-- Formula for `wordOccCountList w B` when `w ≠ []`. -/
 theorem wordOccCountList_eq_of_ne_nil {w : List A} (hw : w ≠ []) (B : List A) :
     wordOccCountList w B = (by
@@ -462,29 +515,34 @@ theorem wordOccCountList_eq_of_ne_nil {w : List A} (hw : w ≠ []) (B : List A) 
         fun j ↦ (B.drop j).take w.length = w).card) := by
   classical
   rw [wordOccCountList_def, ite_eq_right hw]
+
 /-- When `B.length < w.length`, `wordOccCountList w B = 0`. -/
 theorem wordOccCountList_eq_zero_of_lt {w B : List A} (h : B.length < w.length) :
     wordOccCountList w B = 0 := by
   classical
   rw [wordOccCountList_eq_of_ne_nil (List.length_pos_iff.mp (by omega)),
     show B.length + 1 - w.length = 0 by omega]; simp
+
 /-- For every non-empty word `w`, `wordOccCountList w B ≤ B.length + 1 - w.length`. -/
 theorem wordOccCountList_le_sub_of_ne_nil {w : List A} (hw : w ≠ []) (B : List A) :
     wordOccCountList w B ≤ B.length + 1 - w.length := by
   classical
   rw [wordOccCountList_eq_of_ne_nil hw]
   exact (Finset.card_filter_le _ _).trans (by simp)
+
 /-- `wordOccCountList w B` never exceeds `B.length`. -/
 theorem wordOccCountList_le_length (w B : List A) : wordOccCountList w B ≤ B.length := by
   by_cases hw : w = []; · subst hw; simp
   have := List.length_pos_iff.mpr hw
   exact (wordOccCountList_le_sub_of_ne_nil hw B).trans (by omega)
+
 private lemma drop_take_eq_prefixWord_of_prefixWord_eq {x : ℕ → A} {B : List A}
     (hpre : prefixWord x B.length = B) {j m : ℕ} (hjm : j + m ≤ B.length) :
     (B.drop j).take m = prefixWord (shift j x) m :=
   List.ext_getElem (by simp; omega) fun i hi₁ _ ↦ by
     rw [List.getElem_take, List.getElem_drop, getElem_prefixWord, shift_apply]
     simpa [add_comm j i] using ((prefixWord_eq_iff.mp hpre).2 (j + i) (by simp at hi₁; omega)).symm
+
 /-- Finite-prefix comparison: if `prefixWord (shift M x) B.length = B`, then
 `|(wordOccCountSeq w (shift M x) B.length : ℝ) - (wordOccCountList w B : ℝ)| ≤ w.length`. -/
 theorem abs_wordOccCountSeq_sub_wordOccCountList_le {w B : List A} {x : ℕ → A} {M : ℕ}
@@ -517,6 +575,7 @@ theorem abs_wordOccCountSeq_sub_wordOccCountList_le {w B : List A} {x : ℕ → 
   exact abs_le.mpr ⟨by linarith [Nat.cast_le (α := ℝ).mpr hle₁, Nat.cast_nonneg (α := ℝ) w.length],
     by linarith [show (wordOccCountSeq w (shift M x) B.length : ℝ) ≤
       (wordOccCountList w B : ℝ) + (w.length : ℝ) by exact_mod_cast hle₂]⟩
+
 /-- Finite-list concatenation bound for `wordOccCountList w (B₁ ++ B₂)`. -/
 theorem abs_wordOccCountList_append_sub_le (w B₁ B₂ : List A) :
     |(wordOccCountList w (B₁ ++ B₂) : ℝ) - (wordOccCountList w B₁ : ℝ) -
@@ -578,6 +637,7 @@ theorem abs_wordOccCountList_append_sub_le (w B₁ B₂ : List A) :
       (wordOccCountList w B₁ : ℝ) + (wordOccCountList w B₂ : ℝ) + (w.length : ℝ) := by
     exact_mod_cast hle
   exact abs_le.mpr ⟨by linarith [Nat.cast_nonneg (α := ℝ) w.length], by linarith⟩
+
 /-- Iterated block-concatenation bound for `wordOccCountList` across `Bs : List (List A)`. -/
 theorem abs_wordOccCountList_flatten_sub_sum_le (w : List A) (Bs : List (List A)) :
     |(wordOccCountList w Bs.flatten : ℝ) - ((Bs.map (wordOccCountList w)).sum : ℝ)| ≤
@@ -597,6 +657,7 @@ theorem abs_wordOccCountList_flatten_sub_sum_le (w : List A) (Bs : List (List A)
           (wordOccCountList w Bs.flatten : ℝ)) +
         ((wordOccCountList w Bs.flatten : ℝ) - ((Bs.map (wordOccCountList w)).sum : ℝ)) by ring]
     exact (abs_add_le _ _).trans (by linarith)
+
 /-- Hamming perturbation bound: for `v.length = v'.length` and `1 ≤ w.length`,
 `|(wordOccCountList w v : ℝ) - (wordOccCountList w v' : ℝ)| ≤ w.length * hammingCount v v'`. -/
 theorem abs_wordOccCountList_sub_le_mul_hammingCount {w v v' : List A}
@@ -653,14 +714,17 @@ variable {A : Type*} [TopologicalSpace A]
 def quasiRegularSet (X : Subshift A ℕ) : Set X :=
   {x : X | ∀ w ∈ prefixLanguage (X : Set (ℕ → A)),
     ∃ r : ℝ, Tendsto (fun N : ℕ ↦ (wordOccCountSeq w x.1 N : ℝ) / (N : ℝ)) atTop (𝓝 r)}
+
 /-- Definitional expansion of `Subshift.quasiRegularSet`. -/
 theorem quasiRegularSet_def (X : Subshift A ℕ) : X.quasiRegularSet =
     {x : X | ∀ w ∈ prefixLanguage (X : Set (ℕ → A)),
       ∃ r : ℝ, Tendsto (fun N : ℕ ↦ (wordOccCountSeq w x.1 N : ℝ) / (N : ℝ)) atTop (𝓝 r)} := rfl
+
 /-- Membership characterization for `Subshift.quasiRegularSet`. -/
 @[simp, grind =] theorem mem_quasiRegularSet_iff {X : Subshift A ℕ} {x : X} :
     x ∈ X.quasiRegularSet ↔ ∀ w ∈ prefixLanguage (X : Set (ℕ → A)),
       ∃ r : ℝ, Tendsto (fun N : ℕ ↦ (wordOccCountSeq w x.1 N : ℝ) / (N : ℝ)) atTop (𝓝 r) := Iff.rfl
+
 /-- Unconditional all-words characterization of `X.quasiRegularSet`. -/
 theorem mem_quasiRegularSet_iff_forall_list {X : Subshift A ℕ} {x : X} :
     x ∈ X.quasiRegularSet ↔ ∀ w : List A,
@@ -673,26 +737,31 @@ theorem mem_quasiRegularSet_iff_forall_list {X : Subshift A ℕ} {x : X} :
     rw [wordOccCountSeq_def, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
     exact fun j _ hjw ↦ hw ⟨shift j x.1, X.mapsTo j x.2, hjw⟩
   simp [hzero]
+
 /-- The set `G_ν` of **`ν`-generic points** of `X : Subshift A ℕ` with respect to `ν : Measure X`.
 -/
 def genericPoints (X : Subshift A ℕ) [MeasurableSpace X] (ν : Measure X) : Set X :=
   {x : X | ∀ w : List A, Tendsto (fun N : ℕ ↦ (wordOccCountSeq w x.1 N : ℝ) / (N : ℝ)) atTop
     (𝓝 (ν.real (X.subshiftCylinder w)))}
+
 /-- Definitional expansion of `Subshift.genericPoints`. -/
 theorem genericPoints_def (X : Subshift A ℕ) [MeasurableSpace X] (ν : Measure X) :
     X.genericPoints ν = {x : X | ∀ w : List A,
       Tendsto (fun N : ℕ ↦ (wordOccCountSeq w x.1 N : ℝ) / (N : ℝ)) atTop
         (𝓝 (ν.real (X.subshiftCylinder w)))} := rfl
+
 /-- Membership characterization for `X.genericPoints ν`. -/
 @[simp, grind =] theorem mem_genericPoints_iff {X : Subshift A ℕ} [MeasurableSpace X]
     {ν : Measure X} {x : X} : x ∈ X.genericPoints ν ↔ ∀ w : List A,
       Tendsto (fun N : ℕ ↦ (wordOccCountSeq w x.1 N : ℝ) / (N : ℝ)) atTop
         (𝓝 (ν.real (X.subshiftCylinder w))) := Iff.rfl
+
 /-- All-words membership characterization for `X.genericPoints ν`. -/
 theorem mem_genericPoints_iff_forall_list {X : Subshift A ℕ} [MeasurableSpace X]
     {ν : Measure X} {x : X} : x ∈ X.genericPoints ν ↔ ∀ w : List A,
       Tendsto (fun N : ℕ ↦ (wordOccCountSeq w x.1 N : ℝ) / (N : ℝ)) atTop
         (𝓝 (ν.real (X.subshiftCylinder w))) := Iff.rfl
+
 /-- Under `[IsProbabilityMeasure ν]`, `x ∈ X.genericPoints ν` holds iff empirical frequencies
 converge to `ν.real [w]_X` for all non-empty admissible words `w ∈ prefixLanguage X`. -/
 theorem mem_genericPoints_iff_forall_nonempty_admissible {X : Subshift A ℕ} [MeasurableSpace X]
@@ -713,10 +782,12 @@ theorem mem_genericPoints_iff_forall_nonempty_admissible {X : Subshift A ℕ} [M
       rw [wordOccCountSeq_def, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
       exact fun j _ hjw ↦ hw_mem ⟨shift j x.1, X.mapsTo j x.2, hjw⟩
     simp [hzero]
+
 /-- Every `ν`-generic point is quasi-regular: `X.genericPoints ν ⊆ X.quasiRegularSet`. -/
 theorem genericPoints_subset_quasiRegularSet (X : Subshift A ℕ) [MeasurableSpace X]
     (ν : Measure X) : X.genericPoints ν ⊆ X.quasiRegularSet :=
   fun _ hx w _ ↦ ⟨ν.real (X.subshiftCylinder w), hx w⟩
+
 /-- Over a discrete alphabet `A`, `x ↦ (wordOccCountSeq w x.1 N : ℝ) / (N : ℝ)` is continuous. -/
 theorem continuous_wordOccCountSeq_div [DiscreteTopology A] (X : Subshift A ℕ) (w : List A)
     (N : ℕ) : Continuous (fun x : X ↦ (wordOccCountSeq w x.1 N : ℝ) / (N : ℝ)) := by
@@ -726,6 +797,7 @@ theorem continuous_wordOccCountSeq_div [DiscreteTopology A] (X : Subshift A ℕ)
     with y hy
   rw [mem_subshiftCylinder_iff, length_prefixWord] at hy
   rw [wordOccCountSeq_eq_of_prefixWord_eq hy]
+
 /-- Over a countable discrete alphabet `A`, `X.quasiRegularSet` is $\boldsymbol{\Pi}^0_3(X)$. -/
 theorem isBoldfacePi0_three_quasiRegularSet [DiscreteTopology A] [Countable A]
     (X : Subshift A ℕ) : PaperLib.Descriptive.IsBoldfacePi0 3 X.quasiRegularSet := by
@@ -767,6 +839,7 @@ theorem isBoldfacePi0_three_quasiRegularSet [DiscreteTopology A] [Countable A]
   · rw [ite_eq_left h, PaperLib.Descriptive.isBoldfacePi0_one_iff]
     exact isClosed_le (((hf_cont w n).sub (hf_cont w m)).abs) continuous_const
   · rw [ite_eq_right h]; exact PaperLib.Descriptive.IsBoldfacePi0.univ
+
 /-- Over a countable discrete alphabet `A`, `X.genericPoints ν` is $\boldsymbol{\Pi}^0_3(X)$. -/
 theorem isBoldfacePi0_three_genericPoints [DiscreteTopology A] [Countable A]
     (X : Subshift A ℕ) [MeasurableSpace X] (ν : Measure X) :
@@ -818,6 +891,7 @@ private lemma isPiSystem_subshiftCylinders {A : Type*} [TopologicalSpace A] (X :
   · simp
   · simp
   · simp
+
 private lemma borel_eq_generateFrom_subshiftCylinders {A : Type*} [TopologicalSpace A]
     [DiscreteTopology A] [Countable A] (X : Subshift A ℕ) :
     borel X = MeasurableSpace.generateFrom
@@ -841,6 +915,7 @@ private lemma borel_eq_generateFrom_subshiftCylinders {A : Type*} [TopologicalSp
     (MeasurableSpace.generateFrom_le ?_)
   rintro s (hs | rfl); · exact MeasurableSpace.measurableSet_generateFrom hs
   exact @MeasurableSet.empty X (MeasurableSpace.generateFrom _)
+
 /-- **Measure uniqueness on non-empty admissible symbolic cylinders**: distinct Borel probability
 measures `μ ≠ ν` on `X : Subshift A ℕ` disagree on `[w]_X` for some non-empty admissible word `w`.
 -/
@@ -867,6 +942,7 @@ private lemma restrictShift_iterate_nat {A : Type*} [TopologicalSpace A]
   induction j with
   | zero => simp
   | succ j ih => rw [Function.iterate_succ_apply', ih, ← X.restrictShift_add]
+
 private lemma hasSum_measureReal_subshiftCylinder_length {A : Type*} [TopologicalSpace A]
     [DiscreteTopology A] [Countable A] (X : Subshift A ℕ) [MeasurableSpace X] [BorelSpace X]
     (ρ : Measure X) [IsProbabilityMeasure ρ] (M : ℕ) :
@@ -877,6 +953,7 @@ private lemma hasSum_measureReal_subshiftCylinder_length {A : Type*} [Topologica
       measure_univ]
   have htoReal := ENNReal.hasSum_toReal (htsum ▸ ENNReal.one_ne_top)
   rwa [← ENNReal.tsum_toReal_eq fun v ↦ measure_ne_top ρ _, htsum, ENNReal.toReal_one] at htoReal
+
 private lemma abs_sum_measureReal_mul_wordOccCountList_sub_le {A : Type*} [TopologicalSpace A]
     [DiscreteTopology A] (X : Subshift A ℕ) [MeasurableSpace X] [BorelSpace X]
     {ρ : Measure X} [IsProbabilityMeasure ρ] (hmp : MeasurePreserving (X.restrictShift 1) ρ ρ)
@@ -945,6 +1022,7 @@ private lemma abs_sum_measureReal_mul_wordOccCountList_sub_le {A : Type*} [Topol
   rw [show ρ.real (Aj ∩ U) - ρ.real Aj = -ρ.real (Aj ∩ Uᶜ) by linarith, abs_neg,
     abs_of_nonneg measureReal_nonneg]
   exact (measureReal_mono inter_subset_right).trans hcompl_le
+
 private lemma exists_glued_cycle_of_blocks {A : Type*} [TopologicalSpace A]
     {X : Subshift A ℕ} {G : Set (List A)} {ε : ℝ} {M : ℕ}
     (hglue : ∀ u ∈ G, ∀ v ∈ prefixLanguage (X : Set (ℕ → A)), v.length = M →
@@ -1001,6 +1079,7 @@ private lemma exists_glued_cycle_of_blocks {A : Type*} [TopologicalSpace A]
       have ht₃ := (abs_add_le _ _).trans (add_le_add ht₂ hs_nn)
       have ht₄ := (abs_add_le _ _).trans (add_le_add ht₃ hv_diff)
       exact (abs_add_le _ _).trans ((add_le_add ht₄ hih_w).trans (by nlinarith))
+
 private lemma abs_glued_freq_sub_weighted_avg_le {A : Type*} {B w : List A}
     {K_blk M W_max : ℕ} {ε η Sig : ℝ}
     (hK_pos : 1 ≤ K_blk) (hM_pos : 1 ≤ M) (hw_le_W : w.length ≤ W_max) (hε_pos : 0 < ε)
@@ -1045,6 +1124,7 @@ private lemma abs_glued_freq_sub_weighted_avg_le {A : Type*} {B w : List A}
   have hquarter : ((2 * (W_max : ℝ)) / (M : ℝ) + ε * ((W_max : ℝ) + 1)) + ε ≤ η / 4 := by
     linarith [h2W, hε_bound]
   exact (abs_add_le _ _).trans ((add_le_add hdiv₁ hdiv₂).trans (hquarter.trans (by linarith)))
+
 private lemma abs_weighted_avg_sub_measureReal_le {A : Type*} [TopologicalSpace A]
     [DiscreteTopology A] (X : Subshift A ℕ) [MeasurableSpace X] [BorelSpace X]
     {ρ : Measure X} [IsProbabilityMeasure ρ] (hmp : MeasurePreserving (X.restrictShift 1) ρ ρ)
@@ -1143,6 +1223,7 @@ private lemma abs_weighted_avg_sub_measureReal_le {A : Type*} [TopologicalSpace 
   have ht₂ := (abs_add_le _ _).trans (add_le_add hSig_KD hSig_DM)
   exact ((abs_add_le _ _).trans (add_le_add ht₂ hES_div_M)).trans
     (by linarith [hδ₁_le_eta, hS_div_D_eta, hW1, hδ₁_pos])
+
 /-- **Specification-cycle frequency approximation lemma**: over a countable discrete alphabet `A`,
 if `X : Subshift A ℕ` satisfies `X.HasRightFeebleSpecificationOn G` and `ρ` is a
 `X.restrictShift 1`-invariant Borel probability measure on `X`, then for every finite family `F` of

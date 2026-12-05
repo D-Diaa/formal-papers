@@ -156,42 +156,58 @@ namespace GaussianRat
 
 /-- Additive identity on `GaussianRat`. -/
 instance instZero : Zero GaussianRat := ⟨⟨0, 0⟩⟩
+
 /-- Multiplicative identity on `GaussianRat`. -/
 instance instOne : One GaussianRat := ⟨⟨1, 0⟩⟩
+
 /-- Addition on `GaussianRat`. -/
 instance instAdd : Add GaussianRat := ⟨fun z w ↦ ⟨z.re + w.re, z.im + w.im⟩⟩
+
 /-- Negation on `GaussianRat`. -/
 instance instNeg : Neg GaussianRat := ⟨fun z ↦ ⟨-z.re, -z.im⟩⟩
+
 /-- Subtraction on `GaussianRat`. -/
 instance instSub : Sub GaussianRat := ⟨fun z w ↦ ⟨z.re - w.re, z.im - w.im⟩⟩
+
 /-- Multiplication on `GaussianRat`. -/
 instance instMul : Mul GaussianRat :=
   ⟨fun z w ↦ ⟨z.re * w.re - z.im * w.im, z.re * w.im + z.im * w.re⟩⟩
+
 /-- Inversion on `GaussianRat`. -/
 instance instInv : Inv GaussianRat :=
   ⟨fun z ↦ ⟨z.re / (z.re ^ 2 + z.im ^ 2), -z.im / (z.re ^ 2 + z.im ^ 2)⟩⟩
+
 /-- Division on `GaussianRat`. -/
 instance instDiv : Div GaussianRat := ⟨fun z w ↦ z * w⁻¹⟩
+
 /-- Natural scalar multiplication on `GaussianRat`. -/
 instance instSMulNat : SMul ℕ GaussianRat := ⟨fun n z ↦ ⟨n • z.re, n • z.im⟩⟩
+
 /-- Integer scalar multiplication on `GaussianRat`. -/
 instance instSMulInt : SMul ℤ GaussianRat := ⟨fun n z ↦ ⟨n • z.re, n • z.im⟩⟩
+
 /-- Nonnegative rational scalar multiplication on `GaussianRat`. -/
 instance instSMulNNRat : SMul ℚ≥0 GaussianRat := ⟨fun q z ↦ ⟨(q : ℚ) * z.re, (q : ℚ) * z.im⟩⟩
+
 /-- Rational scalar multiplication on `GaussianRat`. -/
 instance instSMulRat : SMul ℚ GaussianRat := ⟨fun q z ↦ ⟨q * z.re, q * z.im⟩⟩
+
 /-- Canonical coercion `ℕ → GaussianRat`. -/
 instance instNatCast : NatCast GaussianRat := ⟨fun n ↦ ⟨n, 0⟩⟩
+
 /-- Canonical coercion `ℤ → GaussianRat`. -/
 instance instIntCast : IntCast GaussianRat := ⟨fun n ↦ ⟨n, 0⟩⟩
+
 /-- Canonical coercion `ℚ≥0 → GaussianRat`. -/
 instance instNNRatCast : NNRatCast GaussianRat := ⟨fun q ↦ ⟨q, 0⟩⟩
+
 /-- Canonical coercion `ℚ → GaussianRat`. -/
 instance instRatCast : RatCast GaussianRat := ⟨fun q ↦ ⟨q, 0⟩⟩
 
 /-- Natural power on `GaussianRat`. -/
 instance instPowNat : Pow GaussianRat ℕ :=
   ⟨fun z n ↦ Nat.rec 1 (fun _ acc ↦ acc * z) n⟩
+
 /-- Integer power on `GaussianRat`. -/
 instance instPowInt : Pow GaussianRat ℤ :=
   ⟨fun z n ↦ match n with
@@ -199,18 +215,31 @@ instance instPowInt : Pow GaussianRat ℤ :=
     | Int.negSucc k => (z ^ (k + 1))⁻¹⟩
 
 @[simp] theorem zero_re : (0 : GaussianRat).re = 0 := rfl
+
 @[simp] theorem zero_im : (0 : GaussianRat).im = 0 := rfl
+
 @[simp] theorem one_re : (1 : GaussianRat).re = 1 := rfl
+
 @[simp] theorem one_im : (1 : GaussianRat).im = 0 := rfl
+
 @[simp] theorem add_re (z w : GaussianRat) : (z + w).re = z.re + w.re := rfl
+
 @[simp] theorem add_im (z w : GaussianRat) : (z + w).im = z.im + w.im := rfl
+
 @[simp] theorem neg_re (z : GaussianRat) : (-z).re = -z.re := rfl
+
 @[simp] theorem neg_im (z : GaussianRat) : (-z).im = -z.im := rfl
+
 @[simp] theorem sub_re (z w : GaussianRat) : (z - w).re = z.re - w.re := rfl
+
 @[simp] theorem sub_im (z w : GaussianRat) : (z - w).im = z.im - w.im := rfl
+
 @[simp] theorem mul_re (z w : GaussianRat) : (z * w).re = z.re * w.re - z.im * w.im := rfl
+
 @[simp] theorem mul_im (z w : GaussianRat) : (z * w).im = z.re * w.im + z.im * w.re := rfl
+
 @[simp] theorem ratCast_re (q : ℚ) : (q : GaussianRat).re = q := rfl
+
 @[simp] theorem ratCast_im (q : ℚ) : (q : GaussianRat).im = 0 := rfl
 
 /-- Field structure on `GaussianRat`, pulled back from `ℂ`. -/
@@ -272,19 +301,25 @@ instance instField : Field GaussianRat :=
 instance instCountable : Countable GaussianRat :=
   Function.Injective.countable (f := fun z : GaussianRat ↦ (z.re, z.im))
     fun _ _ h ↦ GaussianRat.ext (congrArg Prod.fst h) (congrArg Prod.snd h)
+
 /-- Discrete topology on `GaussianRat`. -/
 instance instTopologicalSpace : TopologicalSpace GaussianRat := ⊥
+
 /-- `GaussianRat` carries the discrete topology. -/
 instance instDiscreteTopology : DiscreteTopology GaussianRat := ⟨rfl⟩
+
 /-- `GaussianRat` is a discrete topological additive group. -/
 instance instIsTopologicalAddGroup : IsTopologicalAddGroup GaussianRat where
   continuous_add := continuous_of_discreteTopology; continuous_neg := continuous_of_discreteTopology
+
 /-- `GaussianRat` is a discrete topological ring. -/
 instance instIsTopologicalRing : IsTopologicalRing GaussianRat where
   continuous_add := continuous_of_discreteTopology; continuous_mul := continuous_of_discreteTopology
   continuous_neg := continuous_of_discreteTopology
+
 /-- Discrete Borel measurable space on `GaussianRat`. -/
 instance instMeasurableSpace : MeasurableSpace GaussianRat := ⊤
+
 /-- `GaussianRat` is a Borel space for its discrete topology. -/
 instance instBorelSpace : BorelSpace GaussianRat := ⟨borel_eq_top_of_discrete.symm⟩
 
@@ -298,7 +333,9 @@ instance instBorelSpace : BorelSpace GaussianRat := ⟨borel_eq_top_of_discrete.
 
 /-- Definitional unfolding of `GaussianRat.toComplex`. -/
 theorem toComplex_def : (toComplex : GaussianRat → ℂ) = fun z ↦ ⟨z.re, z.im⟩ := rfl
+
 @[simp, grind =] theorem toComplex_apply (z : GaussianRat) : toComplex z = ⟨z.re, z.im⟩ := rfl
+
 /-- `GaussianRat.toComplex` is injective. -/
 theorem toComplex_injective : Function.Injective toComplex := fun _ _ h ↦
   GaussianRat.ext (Rat.cast_injective (congrArg Complex.re h))
@@ -318,14 +355,17 @@ theorem ext {u v : GaussianUnitCircle} (h : (u : GaussianRat) = (v : GaussianRat
 
 /-- Multiplicative identity on `GaussianUnitCircle`. -/
 instance instOne : One GaussianUnitCircle := ⟨⟨1, by simp⟩⟩
+
 /-- Multiplication on `GaussianUnitCircle`. -/
 instance instMul : Mul GaussianUnitCircle :=
   ⟨fun u v ↦ ⟨(u : GaussianRat) * (v : GaussianRat), by
     simp only [GaussianRat.mul_re, GaussianRat.mul_im]
     linear_combination (v.1.re ^ 2 + v.1.im ^ 2) * u.2 + v.2⟩⟩
+
 /-- Inversion on `GaussianUnitCircle`. -/
 instance instInv : Inv GaussianUnitCircle :=
   ⟨fun u ↦ ⟨⟨u.1.re, -u.1.im⟩, by simpa using u.2⟩⟩
+
 /-- Division on `GaussianUnitCircle`. -/
 instance instDiv : Div GaussianUnitCircle := ⟨fun u v ↦ u * v⁻¹⟩
 
@@ -341,10 +381,13 @@ instance instCommGroup : CommGroup GaussianUnitCircle where
   div_eq_mul_inv _ _ := rfl
 
 @[simp, norm_cast] theorem coe_one : ((1 : GaussianUnitCircle) : GaussianRat) = 1 := rfl
+
 @[simp, norm_cast] theorem coe_mul (u v : GaussianUnitCircle) :
     ((u * v : GaussianUnitCircle) : GaussianRat) = u * v := rfl
+
 @[simp] theorem coe_inv_re (u : GaussianUnitCircle) :
     ((u⁻¹ : GaussianUnitCircle) : GaussianRat).re = (u : GaussianRat).re := rfl
+
 @[simp] theorem coe_inv_im (u : GaussianUnitCircle) :
     ((u⁻¹ : GaussianUnitCircle) : GaussianRat).im = -(u : GaussianRat).im := rfl
 
@@ -394,12 +437,15 @@ namespace GaussianUnitCircle
 @[simp, grind =] theorem dualAct_apply_apply (u : GaussianUnitCircle) (d : GaussianDual)
     (z : GaussianRat) :
     dualAct u d (Multiplicative.ofAdd z) = d (Multiplicative.ofAdd ((u : GaussianRat) * z)) := rfl
+
 /-- Inverse of `GaussianUnitCircle.dualAct u` is `dualAct u⁻¹`. -/
 @[grind =] theorem dualAct_symm (u : GaussianUnitCircle) :
     (dualAct u).symm = dualAct u⁻¹ := by ext d z; rfl
+
 /-- Continuity of `GaussianUnitCircle.dualAct u`. -/
 @[continuity, fun_prop] theorem continuous_dualAct (u : GaussianUnitCircle) :
     Continuous (dualAct u) := (dualAct u).continuous
+
 /-- Measurability of `GaussianUnitCircle.dualAct u`. -/
 @[fun_prop] theorem measurable_dualAct (u : GaussianUnitCircle) :
     Measurable (dualAct u) := (continuous_dualAct u).measurable
@@ -417,11 +463,13 @@ end GaussianUnitCircle
 @[simp, grind =] theorem gaussianContChar_apply (ξ : ℂ) (z : GaussianRat) :
     gaussianContChar ξ (Multiplicative.ofAdd z) =
       Circle.exp (inner ℝ ξ (GaussianRat.toComplex z)) := rfl
+
 /-- The Euclidean-continuous character at `0 : ℂ` is `1`. -/
 @[grind =] theorem gaussianContChar_zero : gaussianContChar 0 = 1 :=
   PontryaginDual.ext fun z ↦ by
     rw [← ofAdd_toAdd z, gaussianContChar_apply, inner_zero_left, Circle.exp_zero,
       PontryaginDual.one_apply]
+
 /-- Additivity of `gaussianContChar` in the frequency parameter. -/
 @[grind =] theorem gaussianContChar_add (ξ η : ℂ) :
     gaussianContChar (ξ + η) = gaussianContChar ξ * gaussianContChar η :=
@@ -654,9 +702,11 @@ theorem dualAct_mem_z3Annihilator_iff (u : GaussianUnitCircle) {d : GaussianDual
 /-- Coercion of `dualActZ3Annihilator u d` to `GaussianDual`. -/
 @[simp, grind =] theorem coe_dualActZ3Annihilator (u : GaussianUnitCircle) (d : z3Annihilator) :
     (dualActZ3Annihilator u d : GaussianDual) = GaussianUnitCircle.dualAct u d := rfl
+
 /-- Continuity of `dualActZ3Annihilator u` on `z3Annihilator`. -/
 @[continuity, fun_prop] theorem continuous_dualActZ3Annihilator (u : GaussianUnitCircle) :
     Continuous (dualActZ3Annihilator u) := (dualActZ3Annihilator u).continuous
+
 /-- Measurability of `dualActZ3Annihilator u` on `z3Annihilator`. -/
 @[fun_prop] theorem measurable_dualActZ3Annihilator (u : GaussianUnitCircle) :
     Measurable (dualActZ3Annihilator u) := (continuous_dualActZ3Annihilator u).measurable

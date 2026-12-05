@@ -43,11 +43,13 @@ variable {c : ℝ} {hc : 0 < c} {X : Type*}
 
 /-- Canonical bijection forgetting the rescaled metric. -/
 def ofRescaled : RescaledSpace c hc X ≃ X := ⟨val, mk, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Canonical bijection equipping `X` with the rescaled metric. -/
 def toRescaled : X ≃ RescaledSpace c hc X := ofRescaled.symm
 
 @[simp] theorem ofRescaled_toRescaled (x : X) :
     (toRescaled (c := c) (hc := hc) x).ofRescaled = x := rfl
+
 @[simp] theorem toRescaled_ofRescaled (x : RescaledSpace c hc X) :
     toRescaled x.ofRescaled = x := rfl
 
@@ -59,10 +61,13 @@ def homeomorph [TopologicalSpace X] : RescaledSpace c hc X ≃ₜ X :=
 
 instance [TopologicalSpace X] [T0Space X] : T0Space (RescaledSpace c hc X) :=
   homeomorph.symm.t0Space
+
 instance [TopologicalSpace X] [T2Space X] : T2Space (RescaledSpace c hc X) :=
   homeomorph.symm.t2Space
+
 instance [TopologicalSpace X] [SecondCountableTopology X] :
     SecondCountableTopology (RescaledSpace c hc X) := homeomorph.secondCountableTopology
+
 instance [UniformSpace X] : UniformSpace (RescaledSpace c hc X) := .comap ofRescaled ‹_›
 
 /-- Uniform equivalence identifying `RescaledSpace c hc X` uniformly with `X`. -/
@@ -71,6 +76,7 @@ def uniformEquiv [UniformSpace X] : RescaledSpace c hc X ≃ᵤ X :=
 
 instance [UniformSpace X] [CompleteSpace X] : CompleteSpace (RescaledSpace c hc X) :=
   uniformEquiv.symm.completeSpace_iff.1 ‹_›
+
 instance [Bornology X] : Bornology (RescaledSpace c hc X) := .induced ofRescaled
 
 /-- Boundedness characterization for sets in `RescaledSpace c hc X`. -/
@@ -82,10 +88,12 @@ instance [Bornology X] : Bornology (RescaledSpace c hc X) := .induced ofRescaled
 
 instance [EDist X] : EDist (RescaledSpace c hc X) :=
   ⟨fun x y ↦ ENNReal.ofReal c * edist x.ofRescaled y.ofRescaled⟩
+
 instance [Dist X] : Dist (RescaledSpace c hc X) := ⟨fun x y ↦ c * dist x.ofRescaled y.ofRescaled⟩
 
 @[simp] theorem dist_def [Dist X] (x y : RescaledSpace c hc X) :
     dist x y = c * dist x.ofRescaled y.ofRescaled := rfl
+
 @[simp] theorem edist_def [EDist X] (x y : RescaledSpace c hc X) :
     edist x y = ENNReal.ofReal c * edist x.ofRescaled y.ofRescaled := rfl
 
@@ -114,7 +122,9 @@ instance [PseudoMetricSpace X] : PseudoMetricSpace (RescaledSpace c hc X) :=
       fun ⟨C, hC⟩ ↦ ⟨C / c, fun x hx y hy ↦ (le_div_iff₀' hc).2 (hC hx hy)⟩⟩
 
 instance [MetricSpace X] : MetricSpace (RescaledSpace c hc X) := .ofT0PseudoMetricSpace _
+
 instance [TopologicalSpace X] : MeasurableSpace (RescaledSpace c hc X) := borel _
+
 instance [TopologicalSpace X] : BorelSpace (RescaledSpace c hc X) := ⟨rfl⟩
 
 /-- Borel measurable equivalence between `X` and `RescaledSpace c hc X`. -/

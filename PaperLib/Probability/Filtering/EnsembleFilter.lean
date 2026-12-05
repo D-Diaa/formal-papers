@@ -58,10 +58,12 @@ variable {Z ny : Type*}
 /-- Quadratic Mahalanobis mismatch $\frac{1}{2}\langle H(z) - y, R^{-1}(H(z) - y)\rangle$. -/
 noncomputable def obsQuadraticForm [Fintype ny] (Rinv : Matrix ny ny ℝ) (H : Z → ny → ℝ)
     (y : ny → ℝ) (z : Z) : ℝ := (1 / 2 : ℝ) * dotProduct (H z - y) (Rinv.mulVec (H z - y))
+
 /-- Definitional unfolding of `obsQuadraticForm Rinv H y`. -/
 lemma obsQuadraticForm_def [Fintype ny] (Rinv : Matrix ny ny ℝ) (H : Z → ny → ℝ) (y : ny → ℝ) :
     obsQuadraticForm Rinv H y =
       fun z ↦ (1 / 2 : ℝ) * dotProduct (H z - y) (Rinv.mulVec (H z - y)) := rfl
+
 /-- Pointwise evaluation of `obsQuadraticForm Rinv H y z`. -/
 @[simp, grind =] lemma obsQuadraticForm_apply [Fintype ny] (Rinv : Matrix ny ny ℝ) (H : Z → ny → ℝ)
     (y : ny → ℝ) (z : Z) :
@@ -70,10 +72,12 @@ lemma obsQuadraticForm_def [Fintype ny] (Rinv : Matrix ny ny ℝ) (H : Z → ny 
 /-- Unnormalized Gaussian observation likelihood $\exp(-\mathcal{J}_{R^{-1}}(H, y, z))$. -/
 noncomputable def gaussianObsLikelihood [Fintype ny] (Rinv : Matrix ny ny ℝ) (H : Z → ny → ℝ)
     (y : ny → ℝ) (z : Z) : ℝ := Real.exp (-obsQuadraticForm Rinv H y z)
+
 /-- Definitional unfolding of `gaussianObsLikelihood Rinv H y`. -/
 lemma gaussianObsLikelihood_def [Fintype ny] (Rinv : Matrix ny ny ℝ) (H : Z → ny → ℝ)
     (y : ny → ℝ) :
     gaussianObsLikelihood Rinv H y = fun z ↦ Real.exp (-obsQuadraticForm Rinv H y z) := rfl
+
 /-- Pointwise evaluation of `gaussianObsLikelihood Rinv H y z`. -/
 @[simp, grind =] lemma gaussianObsLikelihood_apply [Fintype ny] (Rinv : Matrix ny ny ℝ)
     (H : Z → ny → ℝ) (y : ny → ℝ) (z : Z) :
@@ -96,15 +100,18 @@ theorem gaussianObsLikelihood_le_one [Fintype ny] {Rinv : Matrix ny ny ℝ} (hR 
 /-- $T$-step tempering schedule: $\tau_0 = 0$, $\tau_T = 1$, and $\tau$ strictly increasing. -/
 def IsTemperingSchedule (T : ℕ) (τ : Fin (T + 1) → ℝ) : Prop :=
   τ 0 = 0 ∧ τ (Fin.last T) = 1 ∧ StrictMono τ
+
 /-- Definitional characterization of `IsTemperingSchedule T τ`. -/
 @[simp, grind =] lemma isTemperingSchedule_iff (T : ℕ) (τ : Fin (T + 1) → ℝ) :
     IsTemperingSchedule T τ ↔ τ 0 = 0 ∧ τ (Fin.last T) = 1 ∧ StrictMono τ := Iff.rfl
 
 /-- Uniform $T$-step tempering sequence $\tau_r = r / T$ for $r \in \mathrm{Fin}(T + 1)$. -/
 noncomputable def uniformTemperingSchedule (T : ℕ) (r : Fin (T + 1)) : ℝ := (r.1 : ℝ) / (T : ℝ)
+
 /-- Definitional unfolding of `uniformTemperingSchedule T`. -/
 lemma uniformTemperingSchedule_def (T : ℕ) :
     uniformTemperingSchedule T = fun r : Fin (T + 1) ↦ (r.1 : ℝ) / (T : ℝ) := rfl
+
 /-- Pointwise evaluation of `uniformTemperingSchedule T r`. -/
 @[simp, grind =] lemma uniformTemperingSchedule_apply (T : ℕ) (r : Fin (T + 1)) :
     uniformTemperingSchedule T r = (r.1 : ℝ) / (T : ℝ) := rfl
@@ -132,9 +139,11 @@ theorem exists_not_isTemperingSchedule (T : ℕ) :
 /-- Artificial intermediate measure density $\mu_\tau(z) = L(z)^\tau\,p_0(z)$. -/
 noncomputable def artificialMeasureDensity (prior likelihood : Z → ℝ) (τ : ℝ) (z : Z) : ℝ :=
   (likelihood z) ^ τ * prior z
+
 /-- Definitional unfolding of `artificialMeasureDensity prior likelihood τ`. -/
 lemma artificialMeasureDensity_def (prior likelihood : Z → ℝ) (τ : ℝ) :
     artificialMeasureDensity prior likelihood τ = fun z ↦ (likelihood z) ^ τ * prior z := rfl
+
 /-- Pointwise evaluation of `artificialMeasureDensity prior likelihood τ z`. -/
 @[simp, grind =] lemma artificialMeasureDensity_apply (prior likelihood : Z → ℝ) (τ : ℝ) (z : Z) :
     artificialMeasureDensity prior likelihood τ z = (likelihood z) ^ τ * prior z := rfl
@@ -142,10 +151,12 @@ lemma artificialMeasureDensity_def (prior likelihood : Z → ℝ) (τ : ℝ) :
 /-- Incremental transition factor $L(z)^{\tau_{\mathrm{curr}} - \tau_{\mathrm{prev}}}$. -/
 noncomputable def intermediateLikelihoodFactor (likelihood : Z → ℝ) (τPrev τCurr : ℝ) (z : Z) : ℝ :=
   (likelihood z) ^ (τCurr - τPrev)
+
 /-- Definitional unfolding of `intermediateLikelihoodFactor likelihood τPrev τCurr`. -/
 lemma intermediateLikelihoodFactor_def (likelihood : Z → ℝ) (τPrev τCurr : ℝ) :
     intermediateLikelihoodFactor likelihood τPrev τCurr =
       fun z ↦ (likelihood z) ^ (τCurr - τPrev) := rfl
+
 /-- Pointwise evaluation of `intermediateLikelihoodFactor likelihood τPrev τCurr z`. -/
 @[simp, grind =] lemma intermediateLikelihoodFactor_apply (likelihood : Z → ℝ) (τPrev τCurr : ℝ)
     (z : Z) :
@@ -228,9 +239,11 @@ private lemma cast_sub_one_ne_zero (hN : 2 ≤ N) : (N : ℝ) - 1 ≠ 0 := (cast
 
 /-- Empirical ensemble mean $\bar{z}(x) = N^{-1} \sum_{i \in \mathrm{Fin}(N)} z_i(x)$. -/
 noncomputable def ensembleMean (z : Fin N → ι → ℝ) (x : ι) : ℝ := (N : ℝ)⁻¹ * ∑ i : Fin N, z i x
+
 /-- Definitional unfolding of `ensembleMean z`. -/
 lemma ensembleMean_def (z : Fin N → ι → ℝ) :
     ensembleMean z = fun x ↦ (N : ℝ)⁻¹ * ∑ i : Fin N, z i x := rfl
+
 /-- Pointwise evaluation of `ensembleMean z x`. -/
 @[simp, grind =] lemma ensembleMean_apply (z : Fin N → ι → ℝ) (x : ι) :
     ensembleMean z x = (N : ℝ)⁻¹ * ∑ i : Fin N, z i x := rfl
@@ -239,10 +252,12 @@ lemma ensembleMean_def (z : Fin N → ι → ℝ) :
 noncomputable def centeredEnsembleCov (z : Fin N → ι → ℝ) : Matrix ι ι ℝ :=
   Matrix.of fun x y ↦ (N : ℝ)⁻¹ * ∑ i : Fin N, (z i x - ensembleMean z x) *
     (z i y - ensembleMean z y)
+
 /-- Definitional unfolding of `centeredEnsembleCov z`. -/
 lemma centeredEnsembleCov_def (z : Fin N → ι → ℝ) :
     centeredEnsembleCov z = Matrix.of fun x y ↦ (N : ℝ)⁻¹ * ∑ i : Fin N,
       (z i x - ensembleMean z x) * (z i y - ensembleMean z y) := rfl
+
 /-- Entry `(x, y)` of `centeredEnsembleCov z`. -/
 @[simp, grind =] lemma centeredEnsembleCov_apply (z : Fin N → ι → ℝ) (x y : ι) :
     centeredEnsembleCov z x y =
@@ -251,9 +266,11 @@ lemma centeredEnsembleCov_def (z : Fin N → ι → ℝ) :
 /-- Ensemble anomaly matrix $A(z)_{x, i} = z_i(x) - \bar{z}(x)$ centered around `ensembleMean z`. -/
 noncomputable def ensembleAnomalyMatrix (z : Fin N → ι → ℝ) : Matrix ι (Fin N) ℝ :=
   Matrix.of fun x i ↦ z i x - ensembleMean z x
+
 /-- Definitional unfolding of `ensembleAnomalyMatrix z`. -/
 lemma ensembleAnomalyMatrix_def (z : Fin N → ι → ℝ) :
     ensembleAnomalyMatrix z = Matrix.of fun x i ↦ z i x - ensembleMean z x := rfl
+
 /-- Entry `(x, i)` of `ensembleAnomalyMatrix z`. -/
 @[simp, grind =] lemma ensembleAnomalyMatrix_apply (z : Fin N → ι → ℝ) (x : ι) (i : Fin N) :
     ensembleAnomalyMatrix z x i = z i x - ensembleMean z x := rfl
@@ -261,10 +278,12 @@ lemma ensembleAnomalyMatrix_def (z : Fin N → ι → ℝ) :
 /-- Bessel-corrected sample covariance matrix $P(z) = \frac{1}{N - 1} A(z) A(z)^\top$. -/
 noncomputable def ensembleCovarianceMatrix (z : Fin N → ι → ℝ) : Matrix ι ι ℝ :=
   ((N : ℝ) - 1)⁻¹ • (ensembleAnomalyMatrix z * (ensembleAnomalyMatrix z)ᵀ)
+
 /-- Definitional unfolding of `ensembleCovarianceMatrix z`. -/
 lemma ensembleCovarianceMatrix_def (z : Fin N → ι → ℝ) :
     ensembleCovarianceMatrix z =
       ((N : ℝ) - 1)⁻¹ • (ensembleAnomalyMatrix z * (ensembleAnomalyMatrix z)ᵀ) := rfl
+
 /-- Entry `(x, y)` of `ensembleCovarianceMatrix z`. -/
 @[simp, grind =] lemma ensembleCovarianceMatrix_apply (z : Fin N → ι → ℝ) (x y : ι) :
     ensembleCovarianceMatrix z x y = ((N : ℝ) - 1)⁻¹ *
@@ -344,9 +363,11 @@ theorem ensembleAnomalyMatrix_mulVec_ones (hN : 0 < N) (z : Fin N → ι → ℝ
 /-- Multiplicative ensemble inflation $\bar{z}(x) + \gamma(z_i(x) - \bar{z}(x))$. -/
 noncomputable def inflateEnsemble (γ : ℝ) (z : Fin N → ι → ℝ) (i : Fin N) (x : ι) : ℝ :=
   ensembleMean z x + γ * (z i x - ensembleMean z x)
+
 /-- Definitional unfolding of `inflateEnsemble γ z`. -/
 lemma inflateEnsemble_def (γ : ℝ) (z : Fin N → ι → ℝ) :
     inflateEnsemble γ z = fun i x ↦ ensembleMean z x + γ * (z i x - ensembleMean z x) := rfl
+
 /-- Pointwise evaluation of `inflateEnsemble γ z i x`. -/
 @[simp, grind =] lemma inflateEnsemble_apply (γ : ℝ) (z : Fin N → ι → ℝ) (i : Fin N) (x : ι) :
     inflateEnsemble γ z i x = ensembleMean z x + γ * (z i x - ensembleMean z x) := rfl
@@ -390,11 +411,13 @@ theorem lt_dotProduct_ensembleCovarianceMatrix_inflateEnsemble [Fintype ι] (hN 
 noncomputable def rejuvenationPerturbationMatrix (τ : ℝ) (zf : Fin N → ι → ℝ)
     (ξ : Matrix (Fin N) (Fin N) ℝ) : Matrix ι (Fin N) ℝ :=
   (τ / Real.sqrt ((N : ℝ) - 1)) • (ensembleAnomalyMatrix zf * ξ)
+
 /-- Definitional unfolding of `rejuvenationPerturbationMatrix τ zf ξ`. -/
 lemma rejuvenationPerturbationMatrix_def (τ : ℝ) (zf : Fin N → ι → ℝ)
     (ξ : Matrix (Fin N) (Fin N) ℝ) :
     rejuvenationPerturbationMatrix τ zf ξ =
       (τ / Real.sqrt ((N : ℝ) - 1)) • (ensembleAnomalyMatrix zf * ξ) := rfl
+
 /-- Entry `(x, j)` of `rejuvenationPerturbationMatrix τ zf ξ`. -/
 @[simp, grind =] lemma rejuvenationPerturbationMatrix_apply (τ : ℝ) (zf : Fin N → ι → ℝ)
     (ξ : Matrix (Fin N) (Fin N) ℝ) (x : ι) (j : Fin N) :
@@ -406,10 +429,12 @@ lemma rejuvenationPerturbationMatrix_def (τ : ℝ) (zf : Fin N → ι → ℝ)
 noncomputable def rejuvenateEnsemble (τ : ℝ) (za zf : Fin N → ι → ℝ)
     (ξ : Matrix (Fin N) (Fin N) ℝ) (j : Fin N) (x : ι) : ℝ :=
   za j x + rejuvenationPerturbationMatrix τ zf ξ x j
+
 /-- Definitional unfolding of `rejuvenateEnsemble τ za zf ξ`. -/
 lemma rejuvenateEnsemble_def (τ : ℝ) (za zf : Fin N → ι → ℝ) (ξ : Matrix (Fin N) (Fin N) ℝ) :
     rejuvenateEnsemble τ za zf ξ =
       fun j x ↦ za j x + rejuvenationPerturbationMatrix τ zf ξ x j := rfl
+
 /-- Pointwise evaluation of `rejuvenateEnsemble τ za zf ξ j x`. -/
 @[simp, grind =] lemma rejuvenateEnsemble_apply (τ : ℝ) (za zf : Fin N → ι → ℝ)
     (ξ : Matrix (Fin N) (Fin N) ℝ) (j : Fin N) (x : ι) :
@@ -490,10 +515,12 @@ open scoped Matrix
 noncomputable def esrfPrecisionMatrix {N : ℕ} {ny : Type*} [Fintype ny] (α : ℝ)
     (Rinv : Matrix ny ny ℝ) (HA : Matrix ny (Fin N) ℝ) : Matrix (Fin N) (Fin N) ℝ :=
   1 + ((1 - α) / ((N : ℝ) - 1)) • (HAᵀ * Rinv * HA)
+
 /-- Definitional unfolding of `esrfPrecisionMatrix α Rinv HA`. -/
 lemma esrfPrecisionMatrix_def {N : ℕ} {ny : Type*} [Fintype ny] (α : ℝ)
     (Rinv : Matrix ny ny ℝ) (HA : Matrix ny (Fin N) ℝ) :
     esrfPrecisionMatrix α Rinv HA = 1 + ((1 - α) / ((N : ℝ) - 1)) • (HAᵀ * Rinv * HA) := rfl
+
 /-- Entry `(i, j)` of `esrfPrecisionMatrix α Rinv HA`. -/
 @[simp, grind =] lemma esrfPrecisionMatrix_apply {N : ℕ} {ny : Type*} [Fintype ny] (α : ℝ)
     (Rinv : Matrix ny ny ℝ) (HA : Matrix ny (Fin N) ℝ) (i j : Fin N) :
@@ -503,6 +530,7 @@ lemma esrfPrecisionMatrix_def {N : ℕ} {ny : Type*} [Fintype ny] (α : ℝ)
 /-- Unbiased ensemble square root condition: $S^\top = S$, $M S^2 = I_\kappa$, and unit row sums. -/
 def IsUnbiasedEnsembleSquareRoot {κ : Type*} [Fintype κ] [DecidableEq κ]
     (M S : Matrix κ κ ℝ) : Prop := S.IsSymm ∧ M * (S * S) = 1 ∧ ∀ i : κ, ∑ j : κ, S i j = 1
+
 /-- Definitional characterization of `IsUnbiasedEnsembleSquareRoot M S`. -/
 @[simp, grind =] lemma isUnbiasedEnsembleSquareRoot_iff {κ : Type*} [Fintype κ] [DecidableEq κ]
     (M S : Matrix κ κ ℝ) : IsUnbiasedEnsembleSquareRoot M S ↔
@@ -658,12 +686,14 @@ noncomputable def esrfWeights {N : ℕ} {ny : Type*} [Fintype ny] (α : ℝ)
     (S : Matrix (Fin N) (Fin N) ℝ) (HA : Matrix ny (Fin N) ℝ) (Rinv : Matrix ny ny ℝ)
     (innovation : ny → ℝ) (i : Fin N) : ℝ :=
   (N : ℝ)⁻¹ - ((1 - α) / ((N : ℝ) - 1)) * ((S * S * HAᵀ * Rinv).mulVec innovation i)
+
 /-- Definitional unfolding of `esrfWeights α S HA Rinv innovation`. -/
 lemma esrfWeights_def {N : ℕ} {ny : Type*} [Fintype ny] (α : ℝ)
     (S : Matrix (Fin N) (Fin N) ℝ) (HA : Matrix ny (Fin N) ℝ) (Rinv : Matrix ny ny ℝ)
     (innovation : ny → ℝ) :
     esrfWeights α S HA Rinv innovation = fun i ↦ (N : ℝ)⁻¹ - ((1 - α) / ((N : ℝ) - 1)) *
       ((S * S * HAᵀ * Rinv).mulVec innovation i) := rfl
+
 /-- Pointwise evaluation of `esrfWeights α S HA Rinv innovation i`. -/
 @[simp, grind =] lemma esrfWeights_apply {N : ℕ} {ny : Type*} [Fintype ny] (α : ℝ)
     (S : Matrix (Fin N) (Fin N) ℝ) (HA : Matrix ny (Fin N) ℝ) (Rinv : Matrix ny ny ℝ)
@@ -676,11 +706,13 @@ noncomputable def esrfFilterCoeffs {N : ℕ} {ny : Type*} [Fintype ny] (α : ℝ
     (S : Matrix (Fin N) (Fin N) ℝ) (HA : Matrix ny (Fin N) ℝ) (Rinv : Matrix ny ny ℝ)
     (innovation : ny → ℝ) : Matrix (Fin N) (Fin N) ℝ :=
   Matrix.of fun i j ↦ esrfWeights α S HA Rinv innovation i - (N : ℝ)⁻¹ + S i j
+
 /-- Definitional unfolding of `esrfFilterCoeffs α S HA Rinv innovation`. -/
 lemma esrfFilterCoeffs_def {N : ℕ} {ny : Type*} [Fintype ny] (α : ℝ)
     (S : Matrix (Fin N) (Fin N) ℝ) (HA : Matrix ny (Fin N) ℝ) (Rinv : Matrix ny ny ℝ)
     (innovation : ny → ℝ) : esrfFilterCoeffs α S HA Rinv innovation =
       Matrix.of fun i j ↦ esrfWeights α S HA Rinv innovation i - (N : ℝ)⁻¹ + S i j := rfl
+
 /-- Entry `(i, j)` of `esrfFilterCoeffs α S HA Rinv innovation`. -/
 @[simp, grind =] lemma esrfFilterCoeffs_apply {N : ℕ} {ny : Type*} [Fintype ny] (α : ℝ)
     (S : Matrix (Fin N) (Fin N) ℝ) (HA : Matrix ny (Fin N) ℝ) (Rinv : Matrix ny ny ℝ)
@@ -690,10 +722,12 @@ lemma esrfFilterCoeffs_def {N : ℕ} {ny : Type*} [Fintype ny] (α : ℝ)
 /-- Linearly updated ESRF analysis ensemble $z_j^a(x) = \sum_{i=1}^N z_i^f(x)\,D_{ij}$. -/
 noncomputable def esrfAnalysisEnsemble {N : ℕ} {ι : Type*} (zf : Fin N → ι → ℝ)
     (D : Matrix (Fin N) (Fin N) ℝ) (j : Fin N) (x : ι) : ℝ := ∑ i : Fin N, zf i x * D i j
+
 /-- Definitional unfolding of `esrfAnalysisEnsemble zf D`. -/
 lemma esrfAnalysisEnsemble_def {N : ℕ} {ι : Type*} (zf : Fin N → ι → ℝ)
     (D : Matrix (Fin N) (Fin N) ℝ) :
     esrfAnalysisEnsemble zf D = fun j x ↦ ∑ i : Fin N, zf i x * D i j := rfl
+
 /-- Pointwise evaluation of `esrfAnalysisEnsemble zf D j x`. -/
 @[simp, grind =] lemma esrfAnalysisEnsemble_apply {N : ℕ} {ι : Type*} (zf : Fin N → ι → ℝ)
     (D : Matrix (Fin N) (Fin N) ℝ) (j : Fin N) (x : ι) :
@@ -882,9 +916,11 @@ theorem ensembleCovarianceMatrix_esrfAnalysisEnsemble_kalman_identity {N : ℕ} 
 /-- Normalized importance weights $w_i = \tilde{w}_i / \sum_{l \in \kappa} \tilde{w}_l$. -/
 noncomputable def normalizeWeights {κ : Type*} [Fintype κ] (wHat : κ → ℝ) (i : κ) : ℝ :=
   wHat i / ∑ l : κ, wHat l
+
 /-- Definitional unfolding of `normalizeWeights wHat`. -/
 lemma normalizeWeights_def {κ : Type*} [Fintype κ] (wHat : κ → ℝ) :
     normalizeWeights wHat = fun i ↦ wHat i / ∑ l : κ, wHat l := rfl
+
 /-- Pointwise evaluation of `normalizeWeights wHat i`. -/
 @[simp, grind =] lemma normalizeWeights_apply {κ : Type*} [Fintype κ] (wHat : κ → ℝ) (i : κ) :
     normalizeWeights wHat i = wHat i / ∑ l : κ, wHat l := rfl
@@ -892,6 +928,7 @@ lemma normalizeWeights_def {κ : Type*} [Fintype κ] (wHat : κ → ℝ) :
 /-- Kong's Effective Sample Size $\mathrm{ESS}(w) = (\sum_{i \in \kappa} w_i^2)^{-1}$. -/
 noncomputable def effectiveSampleSize {κ : Type*} [Fintype κ] (w : κ → ℝ) : ℝ :=
   (∑ i : κ, w i ^ 2)⁻¹
+
 /-- Evaluation of `effectiveSampleSize w` as $(\sum_{i \in \kappa} w_i^2)^{-1}$. -/
 @[simp, grind =] lemma effectiveSampleSize_apply {κ : Type*} [Fintype κ] (w : κ → ℝ) :
     effectiveSampleSize w = (∑ i : κ, w i ^ 2)⁻¹ := rfl
@@ -899,6 +936,7 @@ noncomputable def effectiveSampleSize {κ : Type*} [Fintype κ] (w : κ → ℝ)
 /-- Effective Sample Size tempering trigger predicate $\mathrm{ESS}(w) < \theta |\kappa|$. -/
 def IsESSTriggered {κ : Type*} [Fintype κ] (θ : ℝ) (w : κ → ℝ) : Prop :=
   effectiveSampleSize w < θ * (Fintype.card κ : ℝ)
+
 /-- Definitional characterization of `IsESSTriggered θ w`. -/
 @[simp, grind =] lemma isESSTriggered_iff {κ : Type*} [Fintype κ] (θ : ℝ) (w : κ → ℝ) :
     IsESSTriggered θ w ↔ effectiveSampleSize w < θ * (Fintype.card κ : ℝ) := Iff.rfl

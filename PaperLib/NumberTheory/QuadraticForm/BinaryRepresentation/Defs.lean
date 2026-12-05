@@ -60,16 +60,20 @@ theorem reprBound_def (f : BinaryQuadraticForm ℤ) (n : ℕ) :
 /-- Explicit formula for `reprBound` on a form `⟨a, b, c⟩`. -/
 @[simp, grind =] theorem reprBound_mk (a b c : ℤ) (n : ℕ) :
     (⟨a, b, c⟩ : BinaryQuadraticForm ℤ).reprBound n = |a| * (1 + |b|) * (n : ℤ) := by rfl
+
 /-- The representation bounding radius at `n = 0` is `0`. -/
 @[simp, grind =] theorem reprBound_zero_right (f : BinaryQuadraticForm ℤ) :
     f.reprBound 0 = 0 := by
   simp [reprBound_def]
+
 /-- The representation bounding radius of the zero form is `0`. -/
 @[simp, grind =] theorem reprBound_zero_left (n : ℕ) :
     (0 : BinaryQuadraticForm ℤ).reprBound n = 0 := by simp [reprBound_def]
+
 /-- Negating a form preserves its representation bounding radius. -/
 @[simp, grind =] theorem reprBound_neg (f : BinaryQuadraticForm ℤ) (n : ℕ) :
     (-f).reprBound n = f.reprBound n := by simp [reprBound_def]
+
 /-- Reflecting a form preserves its representation bounding radius. -/
 @[simp, grind =] theorem reprBound_reflected (f : BinaryQuadraticForm ℤ) (n : ℕ) :
     f.reflected.reprBound n = f.reprBound n := by simp [reprBound_def]
@@ -92,9 +96,11 @@ theorem searchBox_def (f : BinaryQuadraticForm ℤ) (n : ℕ) :
 @[simp, grind =] theorem mem_searchBox {f : BinaryQuadraticForm ℤ} {n : ℕ} {v : ℤ × ℤ} :
     v ∈ f.searchBox n ↔ |v.1| ≤ f.reprBound n ∧ |v.2| ≤ f.reprBound n := by
   simp [searchBox_def, abs_le]
+
 /-- At `n = 0`, the search box consists solely of `(0, 0)`. -/
 @[simp, grind =] theorem searchBox_zero_right (f : BinaryQuadraticForm ℤ) :
     f.searchBox 0 = {(0, 0)} := by ext ⟨x, y⟩; simp
+
 /-- Reflecting a form preserves `searchBox`. -/
 @[simp, grind =] theorem searchBox_reflected (f : BinaryQuadraticForm ℤ) (n : ℕ) :
     f.reflected.searchBox n = f.searchBox n := by simp [searchBox_def]
@@ -140,6 +146,7 @@ theorem reprCount_def (f : BinaryQuadraticForm ℤ) (n : ℕ) :
 @[simp, grind =] theorem reprCount_zero_right (f : BinaryQuadraticForm ℤ) :
     f.reprCount 0 = 1 := by
   simp [reprCount_def]
+
 /-- For `n > 0`, the zero form has representation count `0`. -/
 @[simp, grind =] theorem reprCount_zero_left_of_pos {n : ℕ} (hn : 0 < n) :
     (0 : BinaryQuadraticForm ℤ).reprCount n = 0 := by
@@ -170,9 +177,11 @@ theorem discrParity_def (D : ℤ) : discrParity D = if D % 4 = 0 then 0 else 1 :
 
 /-- The discriminant parity of `0` is `0`. -/
 @[simp, grind =] theorem discrParity_zero : discrParity 0 = 0 := by rfl
+
 /-- Any multiple of `4` has discriminant parity `0`. -/
 @[simp, grind =] theorem discrParity_four_mul (k : ℤ) : discrParity (4 * k) = 0 := by
   simp [discrParity_def]
+
 /-- `discrParity D` is idempotent: `discrParity D ^ 2 = discrParity D`. -/
 @[simp, grind =] theorem discrParity_sq (D : ℤ) : discrParity D ^ 2 = discrParity D := by
   rw [discrParity_def]; split_ifs <;> norm_num
@@ -197,6 +206,7 @@ theorem discrParam_def (D : ℤ) : discrParam D = (D - discrParity D) / 4 := by 
 
 /-- The discriminant parameter of `0` is `0`. -/
 @[simp, grind =] theorem discrParam_zero : discrParam 0 = 0 := by rfl
+
 /-- The discriminant parameter of `4 * k` is `k`. -/
 @[simp, grind =] theorem discrParam_four_mul (k : ℤ) : discrParam (4 * k) = k := by
   rw [discrParam_def, discrParity_four_mul, sub_zero]; omega
@@ -215,6 +225,7 @@ theorem normPoly_def (D r : ℤ) : normPoly D r = r ^ 2 + discrParity D * r - di
 /-- Evaluating `normPoly D` at `0` gives `-discrParam D`. -/
 @[simp, grind =] theorem normPoly_zero_right (D : ℤ) : normPoly D 0 = -discrParam D := by
   simp [normPoly_def]
+
 /-- Evaluating `normPoly 0` at `r` gives `r ^ 2`. -/
 @[simp, grind =] theorem normPoly_zero_left (r : ℤ) : normPoly 0 r = r ^ 2 := by
   simp [normPoly_def]
@@ -236,9 +247,11 @@ theorem modRootFinset_def (D : ℤ) (p : ℕ) :
 /-- Membership in `modRootFinset D p` means `r < p` and `(p : ℤ) ∣ normPoly D r`. -/
 @[simp, grind =] theorem mem_modRootFinset {D : ℤ} {p r : ℕ} :
     r ∈ modRootFinset D p ↔ r < p ∧ (p : ℤ) ∣ normPoly D r := by simp [modRootFinset_def]
+
 /-- At `p = 0`, `modRootFinset D 0` is empty. -/
 @[simp, grind =] theorem modRootFinset_zero (D : ℤ) : modRootFinset D 0 = ∅ := by
   simp [modRootFinset_def]
+
 /-- At `p = 1`, `modRootFinset D 1` is `{0}`. -/
 @[simp, grind =] theorem modRootFinset_one (D : ℤ) : modRootFinset D 1 = {0} := by ext r; simp
 
@@ -253,12 +266,15 @@ theorem primeNormForm_def (D : ℤ) (p : ℕ) (r : ℤ) :
 /-- The leading coefficient of `primeNormForm D p r` is `(p : ℤ)`. -/
 @[simp, grind =] theorem primeNormForm_a (D : ℤ) (p : ℕ) (r : ℤ) :
     (primeNormForm D p r).a = (p : ℤ) := by rfl
+
 /-- The middle coefficient of `primeNormForm D p r` is `2 * r + discrParity D`. -/
 @[simp, grind =] theorem primeNormForm_b (D : ℤ) (p : ℕ) (r : ℤ) :
     (primeNormForm D p r).b = 2 * r + discrParity D := by rfl
+
 /-- The third coefficient of `primeNormForm D p r` is `normPoly D r / (p : ℤ)`. -/
 @[simp, grind =] theorem primeNormForm_c (D : ℤ) (p : ℕ) (r : ℤ) :
     (primeNormForm D p r).c = normPoly D r / (p : ℤ) := by rfl
+
 /-- Evaluating `primeNormForm D 0 r` yields `⟨0, 2 * r + discrParity D, 0⟩`. -/
 @[simp, grind =] theorem primeNormForm_zero (D : ℤ) (r : ℤ) :
     primeNormForm D 0 r = ⟨0, 2 * r + discrParity D, 0⟩ := by simp [primeNormForm_def]
@@ -282,6 +298,7 @@ properly `SL(2, ℤ)`-equivalent to `primeNormForm f.discrim p r`. -/
       r ∈ modRootFinset f.discrim p ∧
         ∃ γ : SL(2, ℤ), γ • f = primeNormForm f.discrim p r := by
   rw [equivModRootFinset_def]; exact @Finset.mem_filter ℕ _ (Classical.decPred _) _ _
+
 /-- At `p = 0`, `f.equivModRootFinset 0` is empty. -/
 @[simp, grind =] theorem equivModRootFinset_zero (f : BinaryQuadraticForm ℤ) :
     f.equivModRootFinset 0 = ∅ := by ext r; simp
@@ -308,6 +325,7 @@ theorem orderUnitCount_def (D : ℤ) :
 
 /-- The unit count at discriminant `-3` is `6`. -/
 @[simp, grind =] theorem orderUnitCount_neg_three : orderUnitCount (-3) = 6 := by rfl
+
 /-- The unit count at discriminant `-4` is `4`. -/
 @[simp, grind =] theorem orderUnitCount_neg_four : orderUnitCount (-4) = 4 := by rfl
 

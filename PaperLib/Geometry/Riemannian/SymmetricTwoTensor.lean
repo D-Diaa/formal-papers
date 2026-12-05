@@ -56,8 +56,10 @@ instance instFunLike : FunLike (SymmetricTwoTensor W) W (W → ℝ) where
 /-- Evaluating the underlying bilinear form agrees with applying the symmetric two-tensor. -/
 @[simp] theorem toBilinForm_apply (S : SymmetricTwoTensor W) (u v : W) :
     S.toBilinForm u v = S u v := rfl
+
 /-- The underlying bilinear form of a `SymmetricTwoTensor W` is symmetric. -/
 theorem isSymm (S : SymmetricTwoTensor W) : S.toBilinForm.IsSymm := S.isSymm'
+
 /-- Symmetry of evaluation: `S u v = S v u`. -/
 theorem comm (S : SymmetricTwoTensor W) (u v : W) : S u v = S v u := S.isSymm'.eq u v
 
@@ -65,39 +67,50 @@ theorem comm (S : SymmetricTwoTensor W) (u v : W) : S u v = S v u := S.isSymm'.e
 theorem map_add_left (S : SymmetricTwoTensor W) (u₁ u₂ v : W) :
     S (u₁ + u₂) v = S u₁ v + S u₂ v := by
   simp only [← toBilinForm_apply, map_add, LinearMap.add_apply]
+
 /-- Right additivity of evaluation on `SymmetricTwoTensor W`. -/
 theorem map_add_right (S : SymmetricTwoTensor W) (u v₁ v₂ : W) :
     S u (v₁ + v₂) = S u v₁ + S u v₂ := by simp only [← toBilinForm_apply, map_add]
+
 /-- Left real scalar homogeneity of evaluation on `SymmetricTwoTensor W`. -/
 theorem map_smul_left (S : SymmetricTwoTensor W) (c : ℝ) (u v : W) :
     S (c • u) v = c * S u v := by
   simp only [← toBilinForm_apply, map_smul, LinearMap.smul_apply, smul_eq_mul]
+
 /-- Right real scalar homogeneity of evaluation on `SymmetricTwoTensor W`. -/
 theorem map_smul_right (S : SymmetricTwoTensor W) (c : ℝ) (u v : W) :
     S u (c • v) = c * S u v := by simp only [← toBilinForm_apply, map_smul, smul_eq_mul]
+
 /-- Left zero evaluation on `SymmetricTwoTensor W`. -/
 @[simp] theorem map_zero_left (S : SymmetricTwoTensor W) (v : W) :
     S 0 v = 0 := by simp only [← toBilinForm_apply, map_zero, LinearMap.zero_apply]
+
 /-- Right zero evaluation on `SymmetricTwoTensor W`. -/
 @[simp] theorem map_zero_right (S : SymmetricTwoTensor W) (u : W) : S u 0 = 0 := by
   simp only [← toBilinForm_apply, map_zero]
+
 /-- Left negation evaluation on `SymmetricTwoTensor W`. -/
 @[simp] theorem map_neg_left (S : SymmetricTwoTensor W) (u v : W) :
     S (-u) v = -S u v := by simp only [← toBilinForm_apply, map_neg, LinearMap.neg_apply]
+
 /-- Right negation evaluation on `SymmetricTwoTensor W`. -/
 @[simp] theorem map_neg_right (S : SymmetricTwoTensor W) (u v : W) : S u (-v) = -S u v := by
   simp only [← toBilinForm_apply, map_neg]
+
 /-- Left subtraction evaluation on `SymmetricTwoTensor W`. -/
 theorem map_sub_left (S : SymmetricTwoTensor W) (u₁ u₂ v : W) :
     S (u₁ - u₂) v = S u₁ v - S u₂ v := by
   simp only [← toBilinForm_apply, map_sub, LinearMap.sub_apply]
+
 /-- Right subtraction evaluation on `SymmetricTwoTensor W`. -/
 theorem map_sub_right (S : SymmetricTwoTensor W) (u v₁ v₂ : W) :
     S u (v₁ - v₂) = S u v₁ - S u v₂ := by simp only [← toBilinForm_apply, map_sub]
+
 /-- Left finite-sum evaluation on `SymmetricTwoTensor W`. -/
 theorem map_sum_left {ι : Type*} (S : SymmetricTwoTensor W) (s : Finset ι) (f : ι → W)
     (v : W) : S (∑ i ∈ s, f i) v = ∑ i ∈ s, S (f i) v := by
   simp only [← toBilinForm_apply, map_sum, LinearMap.sum_apply]
+
 /-- Right finite-sum evaluation on `SymmetricTwoTensor W`. -/
 theorem map_sum_right {ι : Type*} (S : SymmetricTwoTensor W) (u : W) (s : Finset ι)
     (f : ι → W) : S u (∑ i ∈ s, f i) = ∑ i ∈ s, S u (f i) := by
@@ -138,29 +151,37 @@ instance instModule : Module ℝ (SymmetricTwoTensor W) where
 
 /-- Underlying bilinear form of `0 : SymmetricTwoTensor W`. -/
 @[simp] theorem toBilinForm_zero : (0 : SymmetricTwoTensor W).toBilinForm = 0 := rfl
+
 /-- Underlying bilinear form of `S + T`. -/
 @[simp] theorem toBilinForm_add (S T : SymmetricTwoTensor W) :
     (S + T).toBilinForm = S.toBilinForm + T.toBilinForm := rfl
+
 /-- Underlying bilinear form of `-S`. -/
 @[simp] theorem toBilinForm_neg (S : SymmetricTwoTensor W) :
     (-S).toBilinForm = -S.toBilinForm := rfl
+
 /-- Underlying bilinear form of `S - T`. -/
 @[simp] theorem toBilinForm_sub (S T : SymmetricTwoTensor W) :
     (S - T).toBilinForm = S.toBilinForm - T.toBilinForm := rfl
+
 /-- Underlying bilinear form of `c • S`. -/
 @[simp] theorem toBilinForm_smul (c : ℝ) (S : SymmetricTwoTensor W) :
     (c • S).toBilinForm = c • S.toBilinForm := rfl
 
 /-- Pointwise evaluation of `0 : SymmetricTwoTensor W`. -/
 @[simp, grind =] theorem zero_apply (u v : W) : (0 : SymmetricTwoTensor W) u v = 0 := rfl
+
 /-- Pointwise evaluation of `S + T`. -/
 @[simp, grind =] theorem add_apply (S T : SymmetricTwoTensor W) (u v : W) :
     (S + T) u v = S u v + T u v := rfl
+
 /-- Pointwise evaluation of `S - T`. -/
 @[simp, grind =] theorem sub_apply (S T : SymmetricTwoTensor W) (u v : W) :
     (S - T) u v = S u v - T u v := rfl
+
 /-- Pointwise evaluation of `-S`. -/
 @[simp, grind =] theorem neg_apply (S : SymmetricTwoTensor W) (u v : W) : (-S) u v = -S u v := rfl
+
 /-- Pointwise evaluation of `c • S`. -/
 @[simp, grind =] theorem smul_apply (c : ℝ) (S : SymmetricTwoTensor W) (u v : W) :
     (c • S) u v = c * S u v := rfl
@@ -253,17 +274,21 @@ instance instFiniteDimensional : FiniteDimensional ℝ (SymmetricTwoTensor W) :=
 /-- Unfolding formula for the Hilbert–Schmidt inner product on `SymmetricTwoTensor W`. -/
 theorem inner_def (S T : SymmetricTwoTensor W) :
     ⟪S, T⟫_ℝ = LinearMap.BilinForm.hilbertSchmidtInner S.toBilinForm T.toBilinForm := rfl
+
 /-- Synonym for `inner_def` identifying `⟪S, T⟫_ℝ` with `hilbertSchmidtInner`. -/
 theorem inner_eq_hilbertSchmidtInner (S T : SymmetricTwoTensor W) :
     ⟪S, T⟫_ℝ = LinearMap.BilinForm.hilbertSchmidtInner S.toBilinForm T.toBilinForm := rfl
+
 /-- Orthonormal-basis formula for the Hilbert–Schmidt inner product on `SymmetricTwoTensor W`. -/
 theorem inner_eq_sum {ι : Type*} [Fintype ι] (S T : SymmetricTwoTensor W)
     (b : OrthonormalBasis ι ℝ W) : ⟪S, T⟫_ℝ = ∑ i, ∑ j, S (b i) (b j) * T (b i) (b j) := by
   rw [inner_def, LinearMap.BilinForm.hilbertSchmidtInner_eq_sum _ _ b]; rfl
+
 /-- Squared Hilbert–Schmidt norm formula `‖S‖ ^ 2 = hilbertSchmidtNormSq S.toBilinForm`. -/
 theorem norm_sq_eq_hilbertSchmidtNormSq (S : SymmetricTwoTensor W) :
     ‖S‖ ^ 2 = LinearMap.BilinForm.hilbertSchmidtNormSq S.toBilinForm := by
   rw [← real_inner_self_eq_norm_sq, inner_def, LinearMap.BilinForm.hilbertSchmidtNormSq_def]
+
 /-- Orthonormal-basis formula for the squared Hilbert–Schmidt norm on `SymmetricTwoTensor W`. -/
 theorem norm_sq_eq_sum {ι : Type*} [Fintype ι] (S : SymmetricTwoTensor W)
     (b : OrthonormalBasis ι ℝ W) : ‖S‖ ^ 2 = ∑ i, ∑ j, (S (b i) (b j)) ^ 2 := by
@@ -289,9 +314,11 @@ def metricTwoTensor : SymmetricTwoTensor W where
 /-- Definitional unfolding of `metricTwoTensor W`. -/
 theorem metricTwoTensor_def :
     metricTwoTensor W = ⟨innerₗ W, LinearMap.BilinForm.isSymm_iff.mpr isSymm_inner⟩ := by rfl
+
 /-- Pointwise evaluation of `metricTwoTensor W`: `g u v = ⟪u, v⟫_ℝ`. -/
 @[simp, grind =] theorem metricTwoTensor_apply (u v : W) :
     metricTwoTensor W u v = ⟪u, v⟫_ℝ := by rfl
+
 /-- Underlying bilinear form of `metricTwoTensor W`. -/
 @[simp] theorem toBilinForm_metricTwoTensor :
     (metricTwoTensor W).toBilinForm = innerₗ W := by rfl
@@ -313,9 +340,11 @@ def traceMap : SymmetricTwoTensor W →ₗ[ℝ] ℝ :=
 /-- Definitional unfolding of `traceMap W`. -/
 theorem traceMap_def :
     traceMap W = TauCeti.bilinFormTrace.comp (SymmetricTwoTensor.toBilinFormLinear W) := by rfl
+
 /-- Evaluation of `traceMap W` in terms of `TauCeti.bilinFormTrace`. -/
 @[simp] theorem traceMap_apply (S : SymmetricTwoTensor W) :
     traceMap W S = TauCeti.bilinFormTrace S.toBilinForm := by rfl
+
 /-- Orthonormal-basis formula for the trace functional on `SymmetricTwoTensor W`. -/
 theorem traceMap_eq_sum {ι : Type*} [Fintype ι] (S : SymmetricTwoTensor W)
     (b : OrthonormalBasis ι ℝ W) : traceMap W S = ∑ i, S (b i) (b i) := by
@@ -345,6 +374,7 @@ def tracelessSubspace : Submodule ℝ (SymmetricTwoTensor W) := LinearMap.ker (t
 /-- Definitional unfolding of `tracelessSubspace W`. -/
 theorem tracelessSubspace_def :
     tracelessSubspace W = LinearMap.ker (traceMap W) := by rfl
+
 /-- Membership characterization for `tracelessSubspace W`. -/
 @[simp, grind =] theorem mem_tracelessSubspace_iff {S : SymmetricTwoTensor W} :
     S ∈ tracelessSubspace W ↔ traceMap W S = 0 := by rfl
@@ -620,17 +650,21 @@ theorem toEnd_apply_eq_sum {ι : Type*} [Fintype ι] (S : SymmetricTwoTensor W)
 /-- `toEnd` maps `0 : SymmetricTwoTensor W` to `0`. -/
 @[simp] theorem toEnd_zero : (0 : SymmetricTwoTensor W).toEnd = 0 := by
   ext u; refine ext_inner_right ℝ fun v ↦ by simp
+
 /-- `toEnd` preserves addition. -/
 @[simp] theorem toEnd_add (S₁ S₂ : SymmetricTwoTensor W) :
     (S₁ + S₂).toEnd = S₁.toEnd + S₂.toEnd := by
   ext u; refine ext_inner_right ℝ fun v ↦ by simp [inner_add_left]
+
 /-- `toEnd` preserves subtraction. -/
 @[simp] theorem toEnd_sub (S₁ S₂ : SymmetricTwoTensor W) :
     (S₁ - S₂).toEnd = S₁.toEnd - S₂.toEnd := by
   ext u; refine ext_inner_right ℝ fun v ↦ by simp [inner_sub_left]
+
 /-- `toEnd` preserves negation. -/
 @[simp] theorem toEnd_neg (S : SymmetricTwoTensor W) : (-S).toEnd = -S.toEnd := by
   ext u; refine ext_inner_right ℝ fun v ↦ by simp
+
 /-- `toEnd` preserves scalar multiplication. -/
 @[simp] theorem toEnd_smul (c : ℝ) (S : SymmetricTwoTensor W) :
     (c • S).toEnd = c • S.toEnd := by
@@ -691,12 +725,14 @@ def symActionQuad (S : SymmetricTwoTensor W)
 /-- Zero law in the first argument of `symActionQuad`. -/
 @[simp] theorem symActionQuad_zero_left (T : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] ℝ) :
     symActionQuad (0 : SymmetricTwoTensor W) T = 0 := by ext u v w z; simp
+
 /-- Additivity in the first argument of `symActionQuad`. -/
 theorem symActionQuad_add_left (S₁ S₂ : SymmetricTwoTensor W)
     (T : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] ℝ) :
     symActionQuad (S₁ + S₂) T = symActionQuad S₁ T + symActionQuad S₂ T := by
   ext u v w z; simp only [symActionQuad_apply, SymmetricTwoTensor.toEnd_add, LinearMap.add_apply,
     map_add]; ring
+
 /-- Scalar homogeneity in the first argument of `symActionQuad`. -/
 @[simp] theorem symActionQuad_smul_left (c : ℝ) (S : SymmetricTwoTensor W)
     (T : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] ℝ) :
@@ -704,19 +740,23 @@ theorem symActionQuad_add_left (S₁ S₂ : SymmetricTwoTensor W)
   ext u v w z
   simp only [symActionQuad_apply, SymmetricTwoTensor.toEnd_smul, LinearMap.smul_apply, map_smul,
     smul_eq_mul]; ring
+
 /-- Zero law in the second argument of `symActionQuad`. -/
 @[simp] theorem symActionQuad_zero_right (S : SymmetricTwoTensor W) :
     symActionQuad S (0 : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] ℝ) = 0 := by ext u v w z; simp
+
 /-- Additivity in the second argument of `symActionQuad`. -/
 theorem symActionQuad_add_right (S : SymmetricTwoTensor W)
     (T₁ T₂ : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] ℝ) :
     symActionQuad S (T₁ + T₂) = symActionQuad S T₁ + symActionQuad S T₂ := by
   ext u v w z; simp only [symActionQuad_apply, LinearMap.add_apply]; ring
+
 /-- Scalar homogeneity in the second argument of `symActionQuad`. -/
 @[simp] theorem symActionQuad_smul_right (c : ℝ) (S : SymmetricTwoTensor W)
     (T : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] ℝ) :
     symActionQuad S (c • T) = c • symActionQuad S T := by
   ext u v w z; simp only [symActionQuad_apply, LinearMap.smul_apply, smul_eq_mul]; ring
+
 /-- Action of `metricTwoTensor W` on any quadrilinear form multiplies it by `4`. -/
 @[simp] theorem symActionQuad_metricTwoTensor (T : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] ℝ) :
     symActionQuad (metricTwoTensor W) T = (4 : ℝ) • T := by
@@ -789,6 +829,7 @@ section EuclideanThreeWitness
 theorem finrank_symmetricTwoTensor_euclideanThree :
     Module.finrank ℝ (SymmetricTwoTensor (EuclideanSpace ℝ (Fin 3))) = 6 := by
   rw [finrank_symmetricTwoTensor, finrank_euclideanSpace_fin]
+
 /-- Dimension of traceless symmetric two-tensors on `EuclideanSpace ℝ (Fin 3)` equals `5`. -/
 theorem finrank_tracelessSubspace_euclideanThree :
     Module.finrank ℝ (tracelessSubspace (EuclideanSpace ℝ (Fin 3))) = 5 := by
@@ -808,11 +849,13 @@ def euclideanThreeTracelessForm : SymmetricTwoTensor (EuclideanSpace ℝ (Fin 3)
 /-- Coordinate formula for `euclideanThreeTracelessForm`. -/
 @[simp] theorem euclideanThreeTracelessForm_apply (u v : EuclideanSpace ℝ (Fin 3)) :
     euclideanThreeTracelessForm u v = u 0 * v 0 - u 1 * v 1 + u 0 * v 1 + u 1 * v 0 := by rfl
+
 /-- `euclideanThreeTracelessForm` belongs to the traceless subspace `S₀²(ℝ³)`. -/
 theorem euclideanThreeTracelessForm_mem_tracelessSubspace :
     euclideanThreeTracelessForm ∈ tracelessSubspace (EuclideanSpace ℝ (Fin 3)) := by
   rw [mem_tracelessSubspace_iff, traceMap_eq_sum _ _ (EuclideanSpace.basisFun (Fin 3) ℝ)]
   simp [Fin.sum_univ_three]
+
 /-- `euclideanThreeTracelessForm` has squared Hilbert–Schmidt norm `4` (hence is nonzero). -/
 theorem norm_sq_euclideanThreeTracelessForm : ‖euclideanThreeTracelessForm‖ ^ 2 = 4 := by
   rw [SymmetricTwoTensor.norm_sq_eq_sum _ (EuclideanSpace.basisFun (Fin 3) ℝ)]

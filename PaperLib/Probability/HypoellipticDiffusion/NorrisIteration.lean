@@ -85,9 +85,12 @@ def nestedLeft (t : ℝ≥0) (j : ℕ) : ℝ≥0 := (nestedInterval t j).fst
 def nestedRight (t : ℝ≥0) (j : ℕ) : ℝ≥0 := (nestedInterval t j).snd
 
 @[simp] lemma nestedLeft_zero (t : ℝ≥0) : nestedLeft t 0 = 0 := rfl
+
 @[simp] lemma nestedRight_zero (t : ℝ≥0) : nestedRight t 0 = t := rfl
+
 @[simp] lemma nestedLeft_succ (t : ℝ≥0) (j : ℕ) :
     nestedLeft t (j + 1) = midLeft (nestedLeft t j) (nestedRight t j) := rfl
+
 @[simp] lemma nestedRight_succ (t : ℝ≥0) (j : ℕ) :
     nestedRight t (j + 1) = midRight (nestedLeft t j) (nestedRight t j) := rfl
 

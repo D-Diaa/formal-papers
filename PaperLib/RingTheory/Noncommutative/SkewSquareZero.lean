@@ -117,6 +117,7 @@ arbitrary (possibly noncommutative) semiring `R`. -/
 
 /-- Definitional characterization of `TrivSqZeroExt.fstRingHom`. -/
 theorem fstRingHom_def : ⇑(fstRingHom (R := R)) = fst := rfl
+
 @[simp, grind =] theorem fstRingHom_apply (x : _root_.TrivSqZeroExt R R) :
     fstRingHom x = x.fst := rfl
 
@@ -129,6 +130,7 @@ arbitrary (possibly noncommutative) semiring `R`. -/
 
 /-- Definitional characterization of `TrivSqZeroExt.inlRingHom`. -/
 theorem inlRingHom_def : ⇑(inlRingHom (R := R)) = inl := rfl
+
 @[simp, grind =] theorem inlRingHom_apply (r : R) : inlRingHom r = inl r := rfl
 
 /-- The canonical inclusion `TrivSqZeroExt.inlRingHom` is injective. -/
@@ -562,8 +564,11 @@ variable {R : Type*} [CommRing R] {σ : R →+* R} {M : Type*}
 @[expose] def inr (m : M) : SkewTrivSqZeroExt σ M := ⟨0, m⟩
 
 @[simp, grind =] theorem fst_inl [Zero M] (r : R) : (inl (σ := σ) (M := M) r).fst = r := rfl
+
 @[simp, grind =] theorem snd_inl [Zero M] (r : R) : (inl (σ := σ) (M := M) r).snd = 0 := rfl
+
 @[simp, grind =] theorem fst_inr (m : M) : (inr (σ := σ) m).fst = 0 := rfl
+
 @[simp, grind =] theorem snd_inr (m : M) : (inr (σ := σ) m).snd = m := rfl
 
 /-- The canonical base-ring inclusion `SkewTrivSqZeroExt.inl` is injective. -/
@@ -615,22 +620,33 @@ instance instAddCommGroup : AddCommGroup (SkewTrivSqZeroExt σ M) where
     (SubNegMonoid.zsmul_neg' _ _)
 
 @[simp, grind =] theorem fst_zero : (0 : SkewTrivSqZeroExt σ M).fst = 0 := rfl
+
 @[simp, grind =] theorem snd_zero : (0 : SkewTrivSqZeroExt σ M).snd = 0 := rfl
+
 @[simp, grind =] theorem fst_add (x y : SkewTrivSqZeroExt σ M) : (x + y).fst = x.fst + y.fst := rfl
+
 @[simp, grind =] theorem snd_add (x y : SkewTrivSqZeroExt σ M) : (x + y).snd = x.snd + y.snd := rfl
+
 @[simp, grind =] theorem fst_neg (x : SkewTrivSqZeroExt σ M) : (-x).fst = -x.fst := rfl
+
 @[simp, grind =] theorem snd_neg (x : SkewTrivSqZeroExt σ M) : (-x).snd = -x.snd := rfl
+
 @[simp, grind =] theorem fst_sub (x y : SkewTrivSqZeroExt σ M) : (x - y).fst = x.fst - y.fst := rfl
+
 @[simp, grind =] theorem snd_sub (x y : SkewTrivSqZeroExt σ M) : (x - y).snd = x.snd - y.snd := rfl
+
 @[simp, grind =] theorem inl_zero : (inl 0 : SkewTrivSqZeroExt σ M) = 0 := rfl
+
 @[simp, grind =] theorem inr_zero : (inr 0 : SkewTrivSqZeroExt σ M) = 0 := rfl
 
 @[simp, grind =] theorem inl_add (r₁ r₂ : R) :
     (inl (r₁ + r₂) : SkewTrivSqZeroExt σ M) = inl r₁ + inl r₂ :=
   SkewTrivSqZeroExt.ext rfl (add_zero 0).symm
+
 @[simp, grind =] theorem inr_add (m₁ m₂ : M) :
     (inr (m₁ + m₂) : SkewTrivSqZeroExt σ M) = inr m₁ + inr m₂ :=
   SkewTrivSqZeroExt.ext (add_zero 0).symm rfl
+
 @[simp, grind =] theorem inl_fst_add_inr_snd_eq (x : SkewTrivSqZeroExt σ M) :
     inl x.fst + inr x.snd = x := SkewTrivSqZeroExt.ext (add_zero x.fst) (zero_add x.snd)
 
@@ -686,22 +702,33 @@ instance instRing : Ring (SkewTrivSqZeroExt σ M) where
   intCast_negSucc n := SkewTrivSqZeroExt.ext (Int.cast_negSucc n) neg_zero.symm
 
 @[simp, grind =] theorem fst_one : (1 : SkewTrivSqZeroExt σ M).fst = 1 := rfl
+
 @[simp, grind =] theorem snd_one : (1 : SkewTrivSqZeroExt σ M).snd = 0 := rfl
+
 @[simp, grind =] theorem fst_mul (x y : SkewTrivSqZeroExt σ M) : (x * y).fst = x.fst * y.fst := rfl
+
 @[simp, grind =] theorem snd_mul (x y : SkewTrivSqZeroExt σ M) :
     (x * y).snd = σ x.fst • y.snd + y.fst • x.snd := rfl
+
 @[simp, grind =] theorem fst_natCast (n : ℕ) : (n : SkewTrivSqZeroExt σ M).fst = n := rfl
+
 @[simp, grind =] theorem snd_natCast (n : ℕ) : (n : SkewTrivSqZeroExt σ M).snd = 0 := rfl
+
 @[simp, grind =] theorem fst_intCast (z : ℤ) : (z : SkewTrivSqZeroExt σ M).fst = z := rfl
+
 @[simp, grind =] theorem snd_intCast (z : ℤ) : (z : SkewTrivSqZeroExt σ M).snd = 0 := rfl
+
 @[simp, grind =] theorem inl_one : (inl 1 : SkewTrivSqZeroExt σ M) = 1 := rfl
 
 @[simp, grind =] theorem inl_mul (r₁ r₂ : R) :
     (inl (r₁ * r₂) : SkewTrivSqZeroExt σ M) = inl r₁ * inl r₂ := by ext <;> simp
+
 @[simp, grind =] theorem inr_mul_inr (m₁ m₂ : M) :
     (inr m₁ * inr m₂ : SkewTrivSqZeroExt σ M) = 0 := by ext <;> simp
+
 @[simp, grind =] theorem inl_mul_inr (r : R) (m : M) :
     (inl r * inr m : SkewTrivSqZeroExt σ M) = inr (σ r • m) := by ext <;> simp
+
 @[simp, grind =] theorem inr_mul_inl (m : M) (r : R) :
     (inr m * inl r : SkewTrivSqZeroExt σ M) = inr (r • m) := by ext <;> simp
 
@@ -727,6 +754,7 @@ theorem fstRingHom_def : ⇑(fstRingHom σ M) = fst := rfl
 
 @[simp, grind =] theorem fstRingHom_apply (x : SkewTrivSqZeroExt σ M) :
     fstRingHom σ M x = x.fst := rfl
+
 @[simp, grind =] theorem fstRingHom_comp_inlRingHom :
     (fstRingHom σ M).comp (inlRingHom σ M) = RingHom.id R := RingHom.ext fun _ ↦ rfl
 
@@ -760,11 +788,14 @@ theorem ringEquivTrivSqZeroExt_def (x : SkewTrivSqZeroExt (RingHom.id R) M) :
 
 @[simp, grind =] theorem fst_ringEquivTrivSqZeroExt_apply (x : SkewTrivSqZeroExt (RingHom.id R) M) :
     (ringEquivTrivSqZeroExt R M x).fst = x.fst := rfl
+
 @[simp, grind =] theorem snd_ringEquivTrivSqZeroExt_apply (x : SkewTrivSqZeroExt (RingHom.id R) M) :
     (ringEquivTrivSqZeroExt R M x).snd = x.snd := rfl
+
 @[simp, grind =] theorem fst_ringEquivTrivSqZeroExt_symm_apply
     (y : _root_.TrivSqZeroExt R M) :
     ((ringEquivTrivSqZeroExt R M).symm y).fst = y.fst := rfl
+
 @[simp, grind =] theorem snd_ringEquivTrivSqZeroExt_symm_apply
     (y : _root_.TrivSqZeroExt R M) :
     ((ringEquivTrivSqZeroExt R M).symm y).snd = y.snd := rfl
@@ -986,6 +1017,7 @@ section NoncommWitness
 
 /-- Definitional formula for `SkewTrivSqZeroExt.swapIntProdRingHom`. -/
 theorem swapIntProdRingHom_def (p : ℤ × ℤ) : swapIntProdRingHom p = (p.2, p.1) := rfl
+
 @[simp, grind =] theorem swapIntProdRingHom_apply (p : ℤ × ℤ) :
     swapIntProdRingHom p = (p.2, p.1) := rfl
 

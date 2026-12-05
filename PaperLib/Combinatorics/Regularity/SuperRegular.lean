@@ -723,20 +723,28 @@ local notation "Arr" => Matrix.BipartiteFlowArrow m n
 
 private lemma arr_sum_src_row (i : Fin m) (g : Arr .source (.row i) → M) :
     ∑ e, g e = g PUnit.unit := Fintype.sum_eq_single PUnit.unit fun ⟨⟩ h ↦ (h rfl).elim
+
 private lemma arr_sum_row_col (i : Fin m) (j : Fin n) (g : Arr (.row i) (.col j) → M) :
     ∑ e, g e = g PUnit.unit := Fintype.sum_eq_single PUnit.unit fun ⟨⟩ h ↦ (h rfl).elim
+
 private lemma arr_sum_col_sink (j : Fin n) (g : Arr (.col j) .sink → M) :
     ∑ e, g e = g PUnit.unit := Fintype.sum_eq_single PUnit.unit fun ⟨⟩ h ↦ (h rfl).elim
+
 private lemma arr_sum_src_col (j : Fin n) (g : Arr .source (.col j) → M) :
     ∑ e, g e = 0 := Fintype.sum_eq_zero g fun e ↦ nomatch e
+
 private lemma arr_sum_src_sink (g : Arr .source .sink → M) :
     ∑ e, g e = 0 := Fintype.sum_eq_zero g fun e ↦ nomatch e
+
 private lemma arr_sum_row_row (i i' : Fin m) (g : Arr (.row i) (.row i') → M) :
     ∑ e, g e = 0 := Fintype.sum_eq_zero g fun e ↦ nomatch e
+
 private lemma arr_sum_row_sink (i : Fin m) (g : Arr (.row i) .sink → M) :
     ∑ e, g e = 0 := Fintype.sum_eq_zero g fun e ↦ nomatch e
+
 private lemma arr_sum_col_row (j : Fin n) (i : Fin m) (g : Arr (.col j) (.row i) → M) :
     ∑ e, g e = 0 := Fintype.sum_eq_zero g fun e ↦ nomatch e
+
 private lemma arr_sum_col_col (j j' : Fin n) (g : Arr (.col j) (.col j') → M) :
     ∑ e, g e = 0 := Fintype.sum_eq_zero g fun e ↦ nomatch e
 

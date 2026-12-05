@@ -66,18 +66,22 @@ variable (R : Type*) [CommSemiring R]
   toFun v i := if i = j then v i else 0
   map_add' u v := funext fun i ↦ by simp only [Pi.add_apply]; split_ifs <;> simp
   map_smul' c v := funext fun i ↦ by simp only [Pi.smul_apply, RingHom.id_apply]; split_ifs <;> simp
+
 /-- Definitional unfolding of `polyEndE R j`. -/
 lemma polyEndE_def {I : Type*} [DecidableEq I] {n : ℕ} (j : Fin n → I) :
     polyEndE R j = ⟨⟨fun v i ↦ if i = j then v i else 0, (polyEndE R j).map_add'⟩,
       (polyEndE R j).map_smul'⟩ := (rfl)
+
 /-- Coordinate evaluation of `polyEndE R j v` at a residue word `i`. -/
 @[simp, grind =] lemma polyEndE_apply {I : Type*} [DecidableEq I] {n : ℕ} (j : Fin n → I)
     (v : (Fin n → I) → MvPolynomial (Fin n) R) (i : Fin n → I) :
     polyEndE R j v i = if i = j then v i else 0 := (rfl)
+
 /-- `polyEndE R j v` equals the single-sector vector `Pi.single j (v j)`. -/
 lemma polyEndE_apply_eq_single {I : Type*} [DecidableEq I] {n : ℕ} (j : Fin n → I)
     (v : (Fin n → I) → MvPolynomial (Fin n) R) : polyEndE R j v = Pi.single j (v j) :=
   funext fun i ↦ by rw [polyEndE_apply, Pi.single_apply]; split_ifs with h <;> simp [h]
+
 /-- Action of `polyEndE R j` on a single weight-sector summand `Pi.single i f`. -/
 @[simp, grind =] theorem polyEndE_single {I : Type*} [DecidableEq I] {n : ℕ} (j i : Fin n → I)
     (f : MvPolynomial (Fin n) R) :
@@ -97,6 +101,7 @@ lemma polyEndE_apply_eq_single {I : Type*} [DecidableEq I] {n : ℕ} (j : Fin n 
   map_add' f g := LinearMap.ext fun v ↦ funext fun j ↦ add_mul f g (v j)
   commutes' c := LinearMap.ext fun v ↦ funext fun j ↦ by
     change MvPolynomial.C c * v j = c • v j; rw [Algebra.smul_def, MvPolynomial.algebraMap_eq]
+
 /-- Definitional unfolding of `polyEndMul R I n`. -/
 lemma polyEndMul_def (I : Type*) (n : ℕ) :
     polyEndMul R I n =
@@ -105,10 +110,12 @@ lemma polyEndMul_def (I : Type*) (n : ℕ) :
         (polyEndMul R I n).map_one'⟩, (polyEndMul R I n).map_mul'⟩,
         (polyEndMul R I n).map_zero', (polyEndMul R I n).map_add'⟩,
         (polyEndMul R I n).commutes'⟩ := (rfl)
+
 /-- Coordinate evaluation of `polyEndMul R I n g v` at a residue word `j`. -/
 @[simp, grind =] lemma polyEndMul_apply {I : Type*} {n : ℕ} (g : MvPolynomial (Fin n) R)
     (v : (Fin n → I) → MvPolynomial (Fin n) R) (j : Fin n → I) :
     polyEndMul R I n g v j = g * v j := (rfl)
+
 /-- Action of `polyEndMul R I n g` on a single weight-sector summand `Pi.single i f`. -/
 @[simp, grind =] lemma polyEndMul_single {I : Type*} [DecidableEq I] {n : ℕ}
     (g : MvPolynomial (Fin n) R) (i : Fin n → I) (f : MvPolynomial (Fin n) R) :
@@ -120,32 +127,39 @@ componentwise by multiplication by `MvPolynomial.X k`. -/
 noncomputable def polyEndY {I : Type*} {n : ℕ} (k : Fin n) :
     Module.End R ((Fin n → I) → MvPolynomial (Fin n) R) :=
   polyEndMul R I n (MvPolynomial.X k)
+
 /-- Definitional unfolding of `polyEndY R k`. -/
 lemma polyEndY_def {I : Type*} {n : ℕ} (k : Fin n) :
     polyEndY R (I := I) k = polyEndMul R I n (MvPolynomial.X k) := (rfl)
+
 /-- Coordinate evaluation of `polyEndY R k v` at a residue word `i`. -/
 @[simp, grind =] lemma polyEndY_apply {I : Type*} {n : ℕ} (k : Fin n)
     (v : (Fin n → I) → MvPolynomial (Fin n) R) (i : Fin n → I) :
     polyEndY R k v i = MvPolynomial.X k * v i := (rfl)
+
 /-- Action of `polyEndY R k` on a single weight-sector summand `Pi.single i f`. -/
 @[simp, grind =] theorem polyEndY_single {I : Type*} [DecidableEq I] {n : ℕ} (k : Fin n)
     (i : Fin n → I) (f : MvPolynomial (Fin n) R) :
     polyEndY R k (Pi.single i f) = Pi.single i (MvPolynomial.X k * f) :=
   polyEndMul_single R (MvPolynomial.X k) i f
+
 /-- Completeness relation `∑ i, polyEndE R i = 1` on `(Fin n → I) → MvPolynomial (Fin n) R`. -/
 theorem polyEndE_sum {I : Type*} [Fintype I] [DecidableEq I] (n : ℕ) :
     (∑ i : Fin n → I, polyEndE R i) = 1 := LinearMap.ext fun v ↦ funext fun j ↦ by simp
+
 /-- Idempotency and orthogonality `polyEndE R i * polyEndE R j = δ_{i, j} polyEndE R i`. -/
 theorem polyEndE_mul_polyEndE {I : Type*} [DecidableEq I] {n : ℕ} (i j : Fin n → I) :
     polyEndE R i * polyEndE R j = if i = j then polyEndE R i else 0 :=
   LinearMap.ext fun v ↦ funext fun k ↦ by
     simp only [mul_apply_eq_comp, polyEndE_apply]
     by_cases hij : i = j <;> split_ifs <;> simp_all
+
 /-- Commutation `polyEndY R k * polyEndE R i = polyEndE R i * polyEndY R k`. -/
 theorem polyEndY_mul_polyEndE {I : Type*} [DecidableEq I] {n : ℕ} (k : Fin n) (i : Fin n → I) :
     polyEndY R k * polyEndE R i = polyEndE R i * polyEndY R k :=
   LinearMap.ext fun v ↦ funext fun j ↦ by
     simp only [mul_apply_eq_comp, polyEndY_apply, polyEndE_apply]; split_ifs <;> simp
+
 /-- Dot commutation `polyEndY R k * polyEndY R l = polyEndY R l * polyEndY R k`. -/
 theorem polyEndY_mul_polyEndY {I : Type*} {n : ℕ} (k l : Fin n) :
     polyEndY R (I := I) k * polyEndY R l = polyEndY R l * polyEndY R k :=
@@ -176,6 +190,7 @@ with respect to a linear order on `I` and parameter matrix `Q`. -/
     simp only [Pi.add_apply]; split_ifs <;> simp only [map_add, mul_add]; abel
   map_smul' c v := funext fun j ↦ by
     simp only [Pi.smul_apply, RingHom.id_apply]; split_ifs <;> simp
+
 /-- Definitional unfolding of `polyEndPsi R Q r`. -/
 lemma polyEndPsi_def (r : Fin (n - 1)) :
     polyEndPsi R Q r = ⟨⟨fun v j ↦
@@ -186,6 +201,7 @@ lemma polyEndPsi_def (r : Fin (n - 1)) :
           (Q (j (strand r)) (j (strandSucc r))) *
           MvPolynomial.rename (transposition r) (v (permAct (transposition r) j)),
       (polyEndPsi R Q r).map_add'⟩, (polyEndPsi R Q r).map_smul'⟩ := (rfl)
+
 /-- Coordinate evaluation of `polyEndPsi R Q r v` at a residue word `j`. -/
 @[simp, grind =] lemma polyEndPsi_apply (r : Fin (n - 1))
     (v : (Fin n → I) → MvPolynomial (Fin n) R) (j : Fin n → I) :
@@ -241,12 +257,14 @@ lemma polyEndPsi_def (r : Fin (n - 1)) :
     polyEndPsi R Q r (Pi.single i f) =
       Pi.single i (-PaperLib.MvPolynomial.adjDividedDiff R r f) := by
   simp [polyEndPsi_single, h]
+
 /-- Increasing crossing action `Ψ_r(f · 1_i) = s_r(f) · 1_{s_r · i}` when `i_r < i_{r+1}`. -/
 @[grind =] theorem polyEndPsi_single_of_lt (r : Fin (n - 1)) {i : Fin n → I}
     (h : i (strand r) < i (strandSucc r)) (f : MvPolynomial (Fin n) R) :
     polyEndPsi R Q r (Pi.single i f) =
       Pi.single (permAct (transposition r) i) (MvPolynomial.rename (transposition r) f) := by
   simp [polyEndPsi_single, h.ne, h]
+
 /-- Decreasing crossing action when `i_{r+1} < i_r`. -/
 @[grind =] theorem polyEndPsi_single_of_gt (r : Fin (n - 1)) {i : Fin n → I}
     (h : i (strandSucc r) < i (strand r)) (f : MvPolynomial (Fin n) R) :
@@ -261,15 +279,18 @@ private lemma polyEndPsi_apply_congr (r : Fin (n - 1))
     (hj' : u (permAct (transposition r) j) = v (permAct (transposition r) j)) :
     polyEndPsi R Q r u j = polyEndPsi R Q r v j := by
   rw [polyEndPsi_apply, polyEndPsi_apply, hj, hj']
+
 private lemma rename_perm_self {σ : Type*} {π : Equiv.Perm σ} (hπ : π * π = 1)
     (f : MvPolynomial σ R) : MvPolynomial.rename π (MvPolynomial.rename π f) = f := by
   have hcomp : (π ∘ π : σ → σ) = id := funext fun x ↦ by change (π * π) x = x; rw [hπ]; rfl
   rw [MvPolynomial.rename_rename, hcomp, MvPolynomial.rename_id_apply]
+
 private lemma swapDividedDiff_congr {σ : Type*} [DecidableEq σ] {a a' b b' : σ}
     (ha : a = a') (hb : b = b') (hab : a ≠ b) (hab' : a' ≠ b') (f : MvPolynomial σ R) :
     PaperLib.MvPolynomial.swapDividedDiff hab f =
       PaperLib.MvPolynomial.swapDividedDiff hab' f := by
   subst ha hb; rfl
+
 private lemma rename_perm_adjDividedDiff (π : Equiv.Perm (Fin n)) (r : Fin (n - 1)) {a b : Fin n}
     (ha : π (strand r) = a) (hb : π (strandSucc r) = b) (hab : a ≠ b)
     (f : MvPolynomial (Fin n) R) :
@@ -278,6 +299,7 @@ private lemma rename_perm_adjDividedDiff (π : Equiv.Perm (Fin n)) (r : Fin (n -
   rw [PaperLib.MvPolynomial.adjDividedDiff_apply,
     PaperLib.MvPolynomial.rename_perm_swapDividedDiff]
   exact swapDividedDiff_congr R ha hb _ _ _
+
 private lemma rename_comp_adjDividedDiff {r s : Fin (n - 1)}
     (ha : transposition r (transposition s (strand r)) = strand s)
     (hb : transposition r (transposition s (strandSucc r)) = strandSucc s)
@@ -292,45 +314,56 @@ private lemma rename_comp_adjDividedDiff {r s : Fin (n - 1)}
       (transposition r * transposition s : Equiv.Perm _) from rfl,
     rename_perm_adjDividedDiff R (transposition r * transposition s) r ha hb
       (strand_ne_strandSucc s), PaperLib.MvPolynomial.adjDividedDiff_apply]
+
 private lemma transposition_strand_of_distant {r t : Fin (n - 1)}
     (hrt : (r : ℕ) + 2 ≤ t ∨ (t : ℕ) + 2 ≤ r) : transposition t (strand r) = strand r := by
   rw [transposition_eq_swap]
   exact Equiv.swap_apply_of_ne_of_ne (by simp [Fin.ext_iff]; omega) (by simp [Fin.ext_iff]; omega)
+
 private lemma transposition_strandSucc_of_distant {r t : Fin (n - 1)}
     (hrt : (r : ℕ) + 2 ≤ t ∨ (t : ℕ) + 2 ≤ r) : transposition t (strandSucc r) = strandSucc r := by
   rw [transposition_eq_swap]
   exact Equiv.swap_apply_of_ne_of_ne (by simp [Fin.ext_iff]; omega) (by simp [Fin.ext_iff]; omega)
+
 @[simp] private lemma inv_transposition (r : Fin (n - 1)) :
     (transposition r)⁻¹ = transposition r := inv_eq_of_mul_eq_one_right (transposition_mul_self r)
+
 @[simp] private lemma transposition_braidLeft_strand0 (r : Fin (n - 2)) :
     transposition (braidLeftIdx r) (braidStrand0 r) = braidStrand1 r := by
   rw [← strand_braidLeftIdx, ← strandSucc_braidLeftIdx]; exact transposition_apply_strand _
+
 @[simp] private lemma transposition_braidLeft_strand1 (r : Fin (n - 2)) :
     transposition (braidLeftIdx r) (braidStrand1 r) = braidStrand0 r := by
   rw [← strand_braidLeftIdx, ← strandSucc_braidLeftIdx]; exact transposition_apply_strandSucc _
+
 @[simp] private lemma transposition_braidLeft_strand2 (r : Fin (n - 2)) :
     transposition (braidLeftIdx r) (braidStrand2 r) = braidStrand2 r := by
   rw [transposition_eq_swap, strand_braidLeftIdx, strandSucc_braidLeftIdx]
   exact Equiv.swap_apply_of_ne_of_ne (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
+
 @[simp] private lemma transposition_braidRight_strand0 (r : Fin (n - 2)) :
     transposition (braidRightIdx r) (braidStrand0 r) = braidStrand0 r := by
   rw [transposition_eq_swap, strand_braidRightIdx, strandSucc_braidRightIdx]
   exact Equiv.swap_apply_of_ne_of_ne (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
+
 @[simp] private lemma transposition_braidRight_strand1 (r : Fin (n - 2)) :
     transposition (braidRightIdx r) (braidStrand1 r) = braidStrand2 r := by
   rw [← strand_braidRightIdx, ← strandSucc_braidRightIdx]; exact transposition_apply_strand _
+
 @[simp] private lemma transposition_braidRight_strand2 (r : Fin (n - 2)) :
     transposition (braidRightIdx r) (braidStrand2 r) = braidStrand1 r := by
   rw [← strand_braidRightIdx, ← strandSucc_braidRightIdx]; exact transposition_apply_strandSucc _
 
 private noncomputable def pairFactor (u v : MvPolynomial (Fin n) R) (x y : I) :
     MvPolynomial (Fin n) R := if x < y then 1 else evalPair u v (Q y x)
+
 private lemma rename_pairFactor (π : Equiv.Perm (Fin n)) (u v : MvPolynomial (Fin n) R) (x y : I) :
     MvPolynomial.rename π (pairFactor R Q u v x y) =
       pairFactor R Q (MvPolynomial.rename π u) (MvPolynomial.rename π v) x y := by
   dsimp only [pairFactor]; split_ifs
   · exact map_one _
   · exact PaperLib.QuiverHecke.map_evalPair (MvPolynomial.rename (R := R) π) u v (Q y x)
+
 private lemma adjDividedDiff_mul_mul_of_swap (s : Fin (n - 1)) {p q : MvPolynomial (Fin n) R}
     (hp : MvPolynomial.rename (transposition s) p = q)
     (hq : MvPolynomial.rename (transposition s) q = p) (g : MvPolynomial (Fin n) R) :
@@ -341,6 +374,7 @@ private lemma adjDividedDiff_mul_mul_of_swap (s : Fin (n - 1)) {p q : MvPolynomi
   rw [← mul_assoc, PaperLib.MvPolynomial.adjDividedDiff_apply,
     PaperLib.MvPolynomial.swapDividedDiff_mul_of_rename_swap_eq (strand_ne_strandSucc s) hinv,
     ← PaperLib.MvPolynomial.adjDividedDiff_apply, mul_assoc]
+
 private lemma polyEndPsi_single_of_ne (r : Fin (n - 1)) {i : Fin n → I}
     (h : i (strand r) ≠ i (strandSucc r)) (f : MvPolynomial (Fin n) R) :
     polyEndPsi R Q r (Pi.single i f) =
@@ -721,6 +755,7 @@ noncomputable def polyRep (n : ℕ) :
     (polyEndPsi_polyEndY_sub_mul_polyEndE R Q) (polyEndPsi_sq_mul_polyEndE R Q)
     (fun _ _ hrt ↦ polyEndPsi_mul_polyEndPsi_of_distant R Q hrt)
     (polyEndPsi_braid_mul_polyEndE R Q)
+
 /-- Definitional unfolding of `polyRep R Q n`. -/
 lemma polyRep_def (n : ℕ) :
     polyRep R Q n = lift (polyEndE R) (polyEndY R) (polyEndPsi R Q)
@@ -729,12 +764,15 @@ lemma polyRep_def (n : ℕ) :
       (polyEndPsi_polyEndY_sub_mul_polyEndE R Q) (polyEndPsi_sq_mul_polyEndE R Q)
       (fun _ _ hrt ↦ polyEndPsi_mul_polyEndPsi_of_distant R Q hrt)
       (polyEndPsi_braid_mul_polyEndE R Q) := (rfl)
+
 /-- `polyRep` sends every weight idempotent `e R Q j` to `polyEndE R j`. -/
 @[simp, grind =] theorem polyRep_e {n : ℕ} (j : Fin n → I) :
     polyRep R Q n (e R Q j) = polyEndE R j := lift_e _ _ _ _ _ _ _ _ _ _ _ _ j
+
 /-- `polyRep` sends every polynomial dot generator `y R Q k` to `polyEndY R k`. -/
 @[simp, grind =] theorem polyRep_y {n : ℕ} (k : Fin n) :
     polyRep R Q n (y R Q k) = polyEndY R k := lift_y _ _ _ _ _ _ _ _ _ _ _ _ k
+
 /-- `polyRep` sends every crossing generator `psi R Q r` to `polyEndPsi R Q r`. -/
 @[simp, grind =] theorem polyRep_psi {n : ℕ} (r : Fin (n - 1)) :
     polyRep R Q n (psi R Q r) = polyEndPsi R Q r := lift_psi _ _ _ _ _ _ _ _ _ _ _ _ r
@@ -771,13 +809,16 @@ variable (R : Type*) [CommRing R] {I : Type*} [Fintype I] [DecidableEq I]
 /-- Commutative dot subalgebra of `QuiverHeckeAlgebra R Q n` generated by `Set.range (y R Q)`. -/
 def dotSubalgebra (n : ℕ) : Subalgebra R (QuiverHeckeAlgebra R Q n) :=
   Algebra.adjoin R (Set.range (y R Q : Fin n → QuiverHeckeAlgebra R Q n))
+
 /-- Definitional unfolding of `dotSubalgebra R Q n`. -/
 lemma dotSubalgebra_def (n : ℕ) :
     dotSubalgebra R Q n =
       Algebra.adjoin R (Set.range (y R Q : Fin n → QuiverHeckeAlgebra R Q n)) := (rfl)
+
 /-- Every dot generator `y R Q k` lies in `dotSubalgebra R Q n`. -/
 theorem y_mem_dotSubalgebra {n : ℕ} (k : Fin n) : y R Q k ∈ dotSubalgebra R Q n :=
   Algebra.subset_adjoin ⟨k, rfl⟩
+
 /-- `dotSubalgebra R Q n` is multiplicatively commutative by `y_mul_y`. -/
 instance instIsMulCommutativeDotSubalgebra (n : ℕ) :
     IsMulCommutative (dotSubalgebra R Q n) := by
@@ -788,24 +829,29 @@ instance instIsMulCommutativeDotSubalgebra (n : ℕ) :
 noncomputable def dotAlgHom (n : ℕ) : MvPolynomial (Fin n) R →ₐ[R] QuiverHeckeAlgebra R Q n :=
   (dotSubalgebra R Q n).val.comp (MvPolynomial.aeval fun k : Fin n ↦
     (⟨y R Q k, y_mem_dotSubalgebra R Q k⟩ : dotSubalgebra R Q n))
+
 /-- Definitional unfolding of `dotAlgHom R Q n`. -/
 lemma dotAlgHom_def (n : ℕ) :
     dotAlgHom R Q n = (dotSubalgebra R Q n).val.comp (MvPolynomial.aeval fun k : Fin n ↦
       (⟨y R Q k, y_mem_dotSubalgebra R Q k⟩ : dotSubalgebra R Q n)) := (rfl)
+
 /-- `dotAlgHom R Q n` sends `MvPolynomial.X k` to the dot generator `y R Q k`. -/
 @[simp, grind =] theorem dotAlgHom_X {n : ℕ} (k : Fin n) :
     dotAlgHom R Q n (MvPolynomial.X k) = y R Q k := by
   change (dotSubalgebra R Q n).val (MvPolynomial.aeval _ (MvPolynomial.X k)) = y R Q k
   rw [MvPolynomial.aeval_X]; rfl
+
 /-- `dotAlgHom R Q n` sends `MvPolynomial.C c` to `algebraMap R (QuiverHeckeAlgebra R Q n) c`. -/
 @[grind =] theorem dotAlgHom_C (n : ℕ) (c : R) :
     dotAlgHom R Q n (MvPolynomial.C c) = algebraMap R (QuiverHeckeAlgebra R Q n) c := by
   change (dotSubalgebra R Q n).val (MvPolynomial.aeval _ (MvPolynomial.C c)) = _
   rw [MvPolynomial.aeval_C]; rfl
+
 /-- Uniqueness of `dotAlgHom R Q n` on coordinate generators `MvPolynomial.X k`. -/
 theorem dotAlgHom_unique {n : ℕ} (φ : MvPolynomial (Fin n) R →ₐ[R] QuiverHeckeAlgebra R Q n)
     (hX : ∀ k : Fin n, φ (MvPolynomial.X k) = y R Q k) : φ = dotAlgHom R Q n :=
   MvPolynomial.algHom_ext fun k ↦ (hX k).trans (dotAlgHom_X R Q k).symm
+
 /-- Every element in the image of `dotAlgHom R Q n` commutes with `e R Q i`. -/
 theorem commute_dotAlgHom_e {n : ℕ} (f : MvPolynomial (Fin n) R) (i : Fin n → I) :
     Commute (dotAlgHom R Q n f) (e R Q i) := by
@@ -821,20 +867,25 @@ sending `f ↦ dotAlgHom R Q n f * e R Q i`. -/
   toFun f := dotAlgHom R Q n f * e R Q i
   map_add' f g := by rw [map_add, add_mul]
   map_smul' c f := by rw [map_smul, smul_mul_assoc, RingHom.id_apply]
+
 /-- Definitional unfolding of `dotSectorMap R Q i`. -/
 lemma dotSectorMap_def {n : ℕ} (i : Fin n → I) :
     dotSectorMap R Q i = ⟨⟨fun f ↦ dotAlgHom R Q n f * e R Q i, (dotSectorMap R Q i).map_add'⟩,
       (dotSectorMap R Q i).map_smul'⟩ := (rfl)
+
 /-- Evaluation of `dotSectorMap R Q i` on a polynomial `f`. -/
 @[simp, grind =] lemma dotSectorMap_apply {n : ℕ} (i : Fin n → I) (f : MvPolynomial (Fin n) R) :
     dotSectorMap R Q i f = dotAlgHom R Q n f * e R Q i := (rfl)
+
 /-- `dotSectorMap R Q i` sends `1` to the weight idempotent `e R Q i`. -/
 @[grind =] theorem dotSectorMap_one {n : ℕ} (i : Fin n → I) :
     dotSectorMap R Q i 1 = e R Q i := by rw [dotSectorMap_apply, map_one, one_mul]
+
 /-- `dotSectorMap R Q i` sends `MvPolynomial.X k` to `y R Q k * e R Q i`. -/
 @[grind =] theorem dotSectorMap_X {n : ℕ} (i : Fin n → I) (k : Fin n) :
     dotSectorMap R Q i (MvPolynomial.X k) = y R Q k * e R Q i := by
   rw [dotSectorMap_apply, dotAlgHom_X]
+
 /-- Multiplicativity `dotSectorMap R Q i (f * g) = dotSectorMap R Q i f * dotSectorMap R Q i g`
 inside the `e(i)`-sector. -/
 @[grind =] theorem dotSectorMap_mul {n : ℕ} (i : Fin n → I) (f g : MvPolynomial (Fin n) R) :

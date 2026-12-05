@@ -45,12 +45,15 @@ open scoped PowerSeries.WithPiTopology
 
 private lemma two_mul_tri (n : ℕ) : 2 * (n * (n + 1) / 2) = n * (n + 1) :=
   Nat.mul_div_cancel' (even_iff_two_dvd.mp (Nat.even_mul_succ_self n))
+
 private lemma two_mul_tri_pred (n : ℕ) : 2 * (n * (n - 1) / 2) = n * (n - 1) := by
   rcases n with _ | m; · rfl
   rw [Nat.add_sub_cancel, Nat.mul_comm (m + 1) m]; exact two_mul_tri m
+
 private lemma le_tri (n : ℕ) : n ≤ n * (n + 1) / 2 := by
   have h := two_mul_tri n; rcases n with _ | m; · simp
   nlinarith
+
 private lemma neg_one_pow_natAbs_eq_zpow {K : Type*} [DivisionRing K] (k : ℤ) :
     (-1 : K) ^ k.natAbs = (-1 : K) ^ k := by
   cases k with
@@ -68,14 +71,18 @@ section GordonModCond
 /-- Congruence condition selecting positive integers $j \equiv 0, \pm i \pmod{2 r + 1}$. -/
 def GordonModCond (r i j : ℕ) : Prop :=
   0 < j ∧ ((2 * r + 1 ∣ j) ∨ j ≡ i [MOD 2 * r + 1] ∨ j + i ≡ 0 [MOD 2 * r + 1])
+
 /-- Decidability of `PowerSeries.GordonModCond`. -/
 instance instDecidableGordonModCond (r i j : ℕ) : Decidable (GordonModCond r i j) := by
   unfold GordonModCond; infer_instance
+
 /-- Definitional characterization of `PowerSeries.GordonModCond`. -/
 @[grind =] theorem gordonModCond_iff (r i j : ℕ) : GordonModCond r i j ↔
     0 < j ∧ ((2 * r + 1 ∣ j) ∨ j ≡ i [MOD 2 * r + 1] ∨ j + i ≡ 0 [MOD 2 * r + 1]) := Iff.rfl
+
 /-- `0` never satisfies `PowerSeries.GordonModCond`. -/
 @[simp] theorem gordonModCond_zero (r i : ℕ) : ¬ GordonModCond r i 0 := by simp [GordonModCond]
+
 /-- For `r = 1, i = 1`, `GordonModCond 1 1 j` holds if and only if `0 < j`. -/
 @[simp, grind =] theorem gordonModCond_one_one (j : ℕ) : GordonModCond 1 1 j ↔ 0 < j := by
   simp only [GordonModCond, Nat.ModEq, Nat.dvd_iff_mod_eq_zero]
@@ -105,6 +112,7 @@ private lemma gordonExp_ofNat (r i n : ℕ) :
     show (2 * (r : ℤ) + 1) * (n : ℤ) * ((n : ℤ) + 1) = 2 * ((2 * (r : ℤ) + 1) * m) by
       linear_combination (2 * (r : ℤ) + 1) * hmz,
     Int.mul_ediv_cancel_left _ (by norm_num)]; push_cast; ring
+
 private lemma gordonExp_negSucc (r i n : ℕ) :
     (2 * (r : ℤ) + 1) * Int.negSucc n * (Int.negSucc n + 1) / 2 - (i : ℤ) * Int.negSucc n =
       (((2 * r + 1) * (n * (n + 1) / 2) + i * (n + 1) : ℕ) : ℤ) := by
@@ -147,27 +155,33 @@ section GordonProduct
 /-- Modulus-filtered infinite Gordon product $\prod_{C_{r,i}(j)} (1 - X^j)$ in `R⟦X⟧`. -/
 noncomputable def gordonProduct (R : Type*) [CommRing R] (r i : ℕ) : R⟦X⟧ := mk fun n ↦ coeff n
   (∏ m ∈ Finset.range n, if GordonModCond r i (m + 1) then (1 - (X : R⟦X⟧) ^ (m + 1)) else 1)
+
 /-- Definitional formula for `PowerSeries.gordonProduct`. -/
 theorem gordonProduct_def (R : Type*) [CommRing R] (r i : ℕ) : gordonProduct R r i = mk fun n ↦
     coeff n (∏ m ∈ Finset.range n,
       if GordonModCond r i (m + 1) then (1 - (X : R⟦X⟧) ^ (m + 1)) else 1) := rfl
+
 /-- Coefficient extraction for `PowerSeries.gordonProduct`. -/
 theorem coeff_gordonProduct (R : Type*) [CommRing R] (r i n : ℕ) : coeff n (gordonProduct R r i) =
     coeff n (∏ m ∈ Finset.range n,
       if GordonModCond r i (m + 1) then (1 - (X : R⟦X⟧) ^ (m + 1)) else 1) := coeff_mk n _
+
 /-- The constant coefficient of `gordonProduct R r i` is `1`. -/
 @[simp, grind =] theorem constantCoeff_gordonProduct (R : Type*) [CommRing R] (r i : ℕ) :
     constantCoeff (gordonProduct R r i) = 1 := by
   rw [← coeff_zero_eq_constantCoeff, coeff_gordonProduct]; simp
+
 /-- `gordonProduct R r i` is a unit in `R⟦X⟧`. -/
 theorem isUnit_gordonProduct (R : Type*) [CommRing R] (r i : ℕ) :
     IsUnit (gordonProduct R r i) := by
   rw [isUnit_iff_constantCoeff, constantCoeff_gordonProduct]; exact isUnit_one
+
 /-- Ring homomorphisms commute with `PowerSeries.gordonProduct`. -/
 @[simp] theorem map_gordonProduct {R S : Type*} [CommRing R] [CommRing S] (φ : R →+* S)
     (r i : ℕ) : map φ (gordonProduct R r i) = gordonProduct S r i := by
   ext n; rw [coeff_map, coeff_gordonProduct, coeff_gordonProduct, ← coeff_map, map_prod]
   congr 1; refine Finset.prod_congr rfl fun _ _ ↦ ?_; split_ifs <;> simp
+
 /-- Convergence of the modulus-filtered infinite product defining `PowerSeries.gordonProduct`. -/
 theorem hasProd_gordonProduct (R : Type*) [CommRing R] [TopologicalSpace R] (r i : ℕ) :
     HasProd (fun m : ℕ ↦ if GordonModCond r i (m + 1) then (1 - (X : R⟦X⟧) ^ (m + 1)) else 1)
@@ -177,16 +191,19 @@ theorem hasProd_gordonProduct (R : Type*) [CommRing R] [TopologicalSpace R] (r i
     · rw [sub_sub_cancel_left]
       exact dvd_neg.mpr (pow_dvd_pow (X : R⟦X⟧) (by rw [Finset.mem_range] at hm; omega))
     · simp
+
 /-- Multipliability of the factors of `PowerSeries.gordonProduct`. -/
 theorem multipliable_gordonProduct (R : Type*) [CommRing R] [TopologicalSpace R] (r i : ℕ) :
     Multipliable fun m : ℕ ↦
       if GordonModCond r i (m + 1) then (1 - (X : R⟦X⟧) ^ (m + 1)) else 1 :=
   (hasProd_gordonProduct R r i).multipliable
+
 /-- `tprod` representation of `PowerSeries.gordonProduct` over a Hausdorff ring. -/
 theorem gordonProduct_eq_tprod (R : Type*) [CommRing R] [TopologicalSpace R] [T2Space R]
     (r i : ℕ) : gordonProduct R r i =
       ∏' m : ℕ, if GordonModCond r i (m + 1) then (1 - (X : R⟦X⟧) ^ (m + 1)) else 1 :=
   (hasProd_gordonProduct R r i).tprod_eq.symm
+
 /-- For `r = 1, i = 1`, `gordonProduct R 1 1` coincides with `PowerSeries.pentagonalSeries R`. -/
 @[simp] theorem gordonProduct_one_one (R : Type*) [CommRing R] :
     gordonProduct R 1 1 = pentagonalSeries R := by
@@ -326,6 +343,7 @@ theorem gordonProduct_eq_tprod_triple (R : Type*) [CommRing R] [TopologicalSpace
         (1 - (X : R⟦X⟧) ^ ((2 * r + 1) * m + i)) *
         (1 - (X : R⟦X⟧) ^ ((2 * r + 1) * (m + 1) - i)) :=
   (hasProd_gordon_triple R hi1 hir).tprod_eq.symm
+
 /-- Bilateral series expansion of `PowerSeries.gordonProduct` for `1 ≤ i ≤ r`. -/
 theorem gordonProduct_eq_tsum_bilateral (R : Type*) [CommRing R] [TopologicalSpace R] [T2Space R]
     {r i : ℕ} (hi1 : 1 ≤ i) (hir : i ≤ r) : gordonProduct R r i = ∑' k : ℤ, (-1 : R⟦X⟧) ^ k.natAbs *
@@ -350,6 +368,7 @@ theorem gordonProduct_eq_tsum_bilateral (R : Type*) [CommRing R] [TopologicalSpa
         omega, show i + (2 * r + 1) * m = (2 * r + 1) * m + i by omega]; ring
   simp_rw [hfac] at hp; rw [(hasProd_gordon_triple R hi1 hir).unique hp]
   exact tsum_congr fun k ↦ jacobiTerm_gordon R hir k
+
 private lemma summable_gordon_bilateral (R : Type*) [CommRing R] [TopologicalSpace R]
     {r i : ℕ} (hi1 : 1 ≤ i) (hir : i ≤ r) : Summable fun j : ℤ ↦ (-1 : R⟦X⟧) ^ j.natAbs *
       (X : R⟦X⟧) ^ (((2 * (r : ℤ) + 1) * j * (j + 1) / 2 - (i : ℤ) * j).toNat) :=
@@ -358,6 +377,7 @@ private lemma summable_gordon_bilateral (R : Type*) [CommRing R] [TopologicalSpa
       constantCoeff (-((X : R⟦X⟧) ^ (2 * r + 1 - i))) = 0)
     (by rw [map_neg, map_pow, constantCoeff_X, zero_pow (by omega), neg_zero])).congr
     fun j ↦ jacobiTerm_gordon R hir j
+
 /-- Exact coefficient of `gordonProduct R r i` at a Gordon bilateral exponent for `1 ≤ i ≤ r`. -/
 theorem coeff_gordonProduct_gordonExp (R : Type*) [CommRing R] {r i : ℕ} (hi1 : 1 ≤ i)
     (hir : i ≤ r) (k : ℤ) :
@@ -374,6 +394,7 @@ theorem coeff_gordonProduct_gordonExp (R : Type*) [CommRing R] {r i : ℕ} (hi1 
       fun heq ↦ hjk (gordonExp_toNat_injective hi1 hir heq)
     rw [show (-1 : R⟦X⟧) ^ j.natAbs = C ((-1 : R) ^ j.natAbs) by simp, coeff_C_mul_X_pow]
     simp [hne.symm]
+
 /-- Vanishing of coefficients of `gordonProduct R r i` outside the Gordon bilateral exponents. -/
 theorem coeff_gordonProduct_eq_zero (R : Type*) [CommRing R] {r i n : ℕ} (hi1 : 1 ≤ i)
     (hir : i ≤ r) (hn : ∀ k : ℤ, ((2 * (r : ℤ) + 1) * k * (k + 1) / 2 - (i : ℤ) * k).toNat ≠ n) :
@@ -394,14 +415,17 @@ section DistinctModPartitions
 /-- Finset of partitions of `n` into distinct parts all satisfying `GordonModCond r i`. -/
 def distinctModPartitions (r i n : ℕ) : Finset (Nat.Partition n) :=
   Finset.univ.filter fun p : Nat.Partition n ↦ p.parts.Nodup ∧ ∀ m ∈ p.parts, GordonModCond r i m
+
 /-- Definitional formula for `PowerSeries.distinctModPartitions`. -/
 theorem distinctModPartitions_def (r i n : ℕ) : distinctModPartitions r i n =
     Finset.univ.filter fun p : Nat.Partition n ↦
       p.parts.Nodup ∧ ∀ m ∈ p.parts, GordonModCond r i m := rfl
+
 /-- Membership characterization for `PowerSeries.distinctModPartitions`. -/
 @[simp, grind =] theorem mem_distinctModPartitions {r i n : ℕ} {p : Nat.Partition n} :
     p ∈ distinctModPartitions r i n ↔ p.parts.Nodup ∧ ∀ m ∈ p.parts, GordonModCond r i m := by
   simp [distinctModPartitions_def]
+
 /-- Combinatorial expansion of `PowerSeries.gordonProduct` over `distinctModPartitions`. -/
 theorem coeff_gordonProduct_eq_sum_distinctModPartitions (R : Type*) [CommRing R] (r i n : ℕ) :
     coeff n (gordonProduct R r i) = ∑ p ∈ distinctModPartitions r i n, (-1 : R) ^ p.parts.card := by
@@ -645,6 +669,7 @@ section FormalAndrewsGordon
 def andrewsGordonExp (r i : ℕ) (d : Fin (r - 1) → ℕ) : ℕ :=
   (∑ m : Fin (r - 1), QCalculus.suffixSum d m ^ 2) +
     ∑ m ∈ Finset.univ.filter (fun m : Fin (r - 1) ↦ i - 1 ≤ m.1), QCalculus.suffixSum d m
+
 /-- Definitional formula for `PowerSeries.andrewsGordonExp`. -/
 theorem andrewsGordonExp_def (r i : ℕ) (d : Fin (r - 1) → ℕ) : andrewsGordonExp r i d =
     (∑ m : Fin (r - 1), QCalculus.suffixSum d m ^ 2) +
@@ -668,22 +693,27 @@ private lemma constantCoeff_qPochhammer_X (R : Type*) [CommRing R] (k : ℕ) :
 noncomputable def andrewsGordonTerm (R : Type*) [CommRing R] (r i : ℕ) (d : Fin (r - 1) → ℕ) :
     R⟦X⟧ := X ^ andrewsGordonExp r i d *
   ∏ m : Fin (r - 1), invOfUnit (QAnalogue.qPochhammer (X : R⟦X⟧) X (d m)) 1
+
 /-- Definitional formula for `PowerSeries.andrewsGordonTerm`. -/
 theorem andrewsGordonTerm_def (R : Type*) [CommRing R] (r i : ℕ) (d : Fin (r - 1) → ℕ) :
     andrewsGordonTerm R r i d = X ^ andrewsGordonExp r i d *
       ∏ m : Fin (r - 1), invOfUnit (QAnalogue.qPochhammer (X : R⟦X⟧) X (d m)) 1 := rfl
+
 /-- Formal `(r - 1)`-fold Andrews--Gordon power series in `R⟦X⟧` over any commutative ring `R`. -/
 noncomputable def andrewsGordonSum (R : Type*) [CommRing R] (r i : ℕ) : R⟦X⟧ := mk fun n ↦ coeff n
   (∑ d ∈ Fintype.piFinset (fun _ : Fin (r - 1) ↦ Finset.range (n + 1)), andrewsGordonTerm R r i d)
+
 /-- Definitional formula for `PowerSeries.andrewsGordonSum`. -/
 theorem andrewsGordonSum_def (R : Type*) [CommRing R] (r i : ℕ) : andrewsGordonSum R r i =
     mk fun n ↦ coeff n (∑ d ∈ Fintype.piFinset (fun _ : Fin (r - 1) ↦ Finset.range (n + 1)),
       andrewsGordonTerm R r i d) := rfl
+
 /-- Coefficient extraction for `PowerSeries.andrewsGordonSum`. -/
 @[simp, grind =] theorem coeff_andrewsGordonSum (R : Type*) [CommRing R] (r i n : ℕ) :
     coeff n (andrewsGordonSum R r i) = coeff n
       (∑ d ∈ Fintype.piFinset (fun _ : Fin (r - 1) ↦ Finset.range (n + 1)),
         andrewsGordonTerm R r i d) := coeff_mk n _
+
 /-- The constant coefficient of `andrewsGordonSum R r i` is `1`. -/
 @[simp, grind =] theorem constantCoeff_andrewsGordonSum (R : Type*) [CommRing R] (r i : ℕ) :
     constantCoeff (andrewsGordonSum R r i) = 1 := by

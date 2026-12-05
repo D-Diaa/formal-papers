@@ -184,6 +184,7 @@ theorem applyGeometricCuts_def {g : ℕ} (Φ : MulAut (FreeGroup (Fin g)))
 /-- Applying the empty list of geometric Whitehead cuts leaves `Φ` unchanged. -/
 @[simp, grind =] theorem applyGeometricCuts_nil {g : ℕ} (Φ : MulAut (FreeGroup (Fin g))) :
     applyGeometricCuts Φ [] = Φ := rfl
+
 /-- Cons recursion rule for `FreeGroup.applyGeometricCuts`. -/
 @[simp, grind =] theorem applyGeometricCuts_cons {g : ℕ} (Φ : MulAut (FreeGroup (Fin g)))
     (c : GeometricCut g) (cs : List (GeometricCut g)) :
@@ -218,6 +219,7 @@ theorem geometricCutStepNorms_def {g : ℕ} (Φ : MulAut (FreeGroup (Fin g)))
 /-- The empty cut sequence visits no intermediate `FreeGroup.roseNorm` steps. -/
 @[simp, grind =] theorem geometricCutStepNorms_nil {g : ℕ} (Φ : MulAut (FreeGroup (Fin g))) :
     geometricCutStepNorms Φ [] = [] := rfl
+
 /-- Cons recursion rule for `FreeGroup.geometricCutStepNorms`. -/
 @[simp, grind =] theorem geometricCutStepNorms_cons {g : ℕ} (Φ : MulAut (FreeGroup (Fin g)))
     (c : GeometricCut g) (cs : List (GeometricCut g)) :
@@ -240,6 +242,7 @@ theorem geometricCutStepNorms_append {g : ℕ} (Φ : MulAut (FreeGroup (Fin g)))
 
 private def invCut {g : ℕ} (c : GeometricCut g) : GeometricCut g :=
   ⟨(insert (SignedGen.bar c.1.2) (c.1.1.erase c.1.2), SignedGen.bar c.1.2), c.2.inv_cut⟩
+
 private def mapCut {g : ℕ} (σ : Equiv.Perm (Fin g)) (ε : Fin g → Bool) (c : GeometricCut g) :
     GeometricCut g :=
   ⟨(c.1.1.map (signedPermLetter σ ε).toEmbedding, signedPermLetter σ ε c.1.2),

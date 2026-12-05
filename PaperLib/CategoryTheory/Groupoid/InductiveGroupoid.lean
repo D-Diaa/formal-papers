@@ -83,6 +83,7 @@ def IsOrderedGroupoid (𝒢 : PartialGroupoid G) [PartialOrder G] : Prop :=
   (∀ ⦃x y u v : G⦄ (hxy : 𝒢.Comp x y) (huv : 𝒢.Comp u v),
     x ≤ u → y ≤ v → 𝒢.mul x y hxy ≤ 𝒢.mul u v huv) ∧
   (∀ (x e : G), 𝒢.IsIdentity e → e ≤ 𝒢.dom x → ∃! y : G, y ≤ x ∧ 𝒢.dom y = e)
+
 /-- Definitional unfolding of `IsOrderedGroupoid`. -/
 lemma isOrderedGroupoid_def (𝒢 : PartialGroupoid G) [PartialOrder G] :
     𝒢.IsOrderedGroupoid =
@@ -91,6 +92,7 @@ lemma isOrderedGroupoid_def (𝒢 : PartialGroupoid G) [PartialOrder G] :
           x ≤ u → y ≤ v → 𝒢.mul x y hxy ≤ 𝒢.mul u v huv) ∧
         (∀ (x e : G), 𝒢.IsIdentity e → e ≤ 𝒢.dom x →
           ∃! y : G, y ≤ x ∧ 𝒢.dom y = e)) := rfl
+
 /-- Simp characterization of `IsOrderedGroupoid`. -/
 @[simp, grind =] theorem isOrderedGroupoid_iff {𝒢 : PartialGroupoid G} [PartialOrder G] :
     𝒢.IsOrderedGroupoid ↔
@@ -104,23 +106,29 @@ variable {𝒢 : PartialGroupoid G} [PartialOrder G] (hOG : 𝒢.IsOrderedGroupo
 include hOG
 /-- Inversion is order-preserving in an ordered groupoid. -/
 lemma inv_mono {x y : G} (h : x ≤ y) : 𝒢.inv x ≤ 𝒢.inv y := hOG.1 h
+
 /-- Inversion preserves and reflects the order in an ordered groupoid. -/
 theorem inv_le_inv_iff {x y : G} : 𝒢.inv x ≤ 𝒢.inv y ↔ x ≤ y :=
   ⟨fun h ↦ by simpa only [𝒢.inv_inv] using hOG.inv_mono h, hOG.inv_mono⟩
+
 /-- Partial multiplication is monotone on composable pairs. -/
 lemma mul_mono {x y u v : G} (hxy : 𝒢.Comp x y) (huv : 𝒢.Comp u v) (hxu : x ≤ u) (hyv : y ≤ v) :
     𝒢.mul x y hxy ≤ 𝒢.mul u v huv := hOG.2.1 hxy huv hxu hyv
+
 /-- The domain map `d` is monotone in an ordered groupoid. -/
 theorem dom_mono {x y : G} (h : x ≤ y) : 𝒢.dom x ≤ 𝒢.dom y := by
   simpa only [𝒢.mul_inv_self] using
     hOG.mul_mono (𝒢.comp_inv_self x) (𝒢.comp_inv_self y) (hOG.inv_mono h) h
+
 /-- The range map `r` is monotone in an ordered groupoid. -/
 theorem ran_mono {x y : G} (h : x ≤ y) : 𝒢.ran x ≤ 𝒢.ran y := by
   simpa only [𝒢.mul_self_inv] using
     hOG.mul_mono (𝒢.comp_self_inv x) (𝒢.comp_self_inv y) h (hOG.inv_mono h)
+
 /-- Existence and uniqueness of restrictions for `e ≤ d(x)`. -/
 lemma existsUnique_restrict (x e : G) (he : 𝒢.IsIdentity e) (hle : e ≤ 𝒢.dom x) :
     ∃! y : G, y ≤ x ∧ 𝒢.dom y = e := hOG.2.2 x e he hle
+
 /-- Any element below an identity in an ordered groupoid is itself an identity. -/
 theorem isIdentity_of_le {x e : G} (hxe : x ≤ e) (he : 𝒢.IsIdentity e) : 𝒢.IsIdentity x := by
   have hd : 𝒢.dom x ≤ 𝒢.dom e := hOG.dom_mono hxe
@@ -128,37 +136,46 @@ theorem isIdentity_of_le {x e : G} (hxe : x ≤ e) (he : 𝒢.IsIdentity e) : �
   have h1 := hu x ⟨hxe, rfl⟩
   have h2 := hu (𝒢.dom x) ⟨𝒢.dom_eq_of_isIdentity he ▸ hd, 𝒢.dom_dom x⟩
   exact (h1.trans h2.symm) ▸ 𝒢.isIdentity_dom x
+
 /-- Unique *restriction* `(x | e)` of `x` to an identity `e ≤ d(x)`. -/
 noncomputable def restrict (x e : G) (he : 𝒢.IsIdentity e) (hle : e ≤ 𝒢.dom x) : G :=
   Classical.choose (hOG.existsUnique_restrict x e he hle)
+
 /-- `restrict x e ≤ x`. -/
 theorem restrict_le (x e : G) (he : 𝒢.IsIdentity e) (hle : e ≤ 𝒢.dom x) :
     hOG.restrict x e he hle ≤ x :=
   (Classical.choose_spec (hOG.existsUnique_restrict x e he hle)).1.1
+
 /-- `d(restrict x e) = e`. -/
 @[simp, grind =] theorem dom_restrict (x e : G) (he : 𝒢.IsIdentity e) (hle : e ≤ 𝒢.dom x) :
     𝒢.dom (hOG.restrict x e he hle) = e :=
   (Classical.choose_spec (hOG.existsUnique_restrict x e he hle)).1.2
+
 /-- Uniqueness of restriction: any `y ≤ x` with `d(y) = e` equals `restrict x e`. -/
 theorem restrict_unique {x y e : G} (he : 𝒢.IsIdentity e) (hle : e ≤ 𝒢.dom x)
     (hyx : y ≤ x) (hyd : 𝒢.dom y = e) : y = hOG.restrict x e he hle :=
   (Classical.choose_spec (hOG.existsUnique_restrict x e he hle)).2 y ⟨hyx, hyd⟩
+
 /-- Congruence for `restrict` along an equality `e₁ = e₂`. -/
 lemma restrict_congr {x e₁ e₂ : G} (h : e₁ = e₂) (he₁ : 𝒢.IsIdentity e₁) (hle₁ : e₁ ≤ 𝒢.dom x)
     (he₂ : 𝒢.IsIdentity e₂) (hle₂ : e₂ ≤ 𝒢.dom x) :
     hOG.restrict x e₁ he₁ hle₁ = hOG.restrict x e₂ he₂ hle₂ := by subst h; rfl
+
 /-- Any `y ≤ x` equals `restrict x (d(y))`. -/
 theorem eq_restrict_of_le {x y : G} (hyx : y ≤ x) :
     y = hOG.restrict x (𝒢.dom y) (𝒢.isIdentity_dom y) (hOG.dom_mono hyx) :=
   hOG.restrict_unique (𝒢.isIdentity_dom y) (hOG.dom_mono hyx) hyx rfl
+
 /-- Restricting `x` to its own domain yields `x`. -/
 @[simp, grind =] theorem restrict_dom (x : G) :
     hOG.restrict x (𝒢.dom x) (𝒢.isIdentity_dom x) le_rfl = x :=
   (hOG.restrict_unique (𝒢.isIdentity_dom x) le_rfl le_rfl rfl).symm
+
 /-- Restricting an identity `g` to an identity `e ≤ d(g)` yields `e`. -/
 theorem restrict_of_isIdentity {g e : G} (hg : 𝒢.IsIdentity g) (he : 𝒢.IsIdentity e)
     (hle : e ≤ 𝒢.dom g) : hOG.restrict g e he hle = e :=
   (hOG.restrict_unique he hle (𝒢.dom_eq_of_isIdentity hg ▸ hle) (𝒢.dom_eq_of_isIdentity he)).symm
+
 /-- Iterated restriction collapses: `(x | e) | f = x | f`. -/
 theorem restrict_restrict {x e f : G} (he : 𝒢.IsIdentity e) (hf : 𝒢.IsIdentity f)
     (hle : e ≤ 𝒢.dom x) (hfe : f ≤ e) :
@@ -166,6 +183,7 @@ theorem restrict_restrict {x e f : G} (he : 𝒢.IsIdentity e) (hf : 𝒢.IsIden
       hOG.restrict x f hf (hfe.trans hle) :=
   hOG.restrict_unique hf (hfe.trans hle)
     ((hOG.restrict_le _ f hf _).trans (hOG.restrict_le x e he hle)) (hOG.dom_restrict _ f hf _)
+
 /-- Restriction is monotone in both arguments. -/
 theorem restrict_mono {x₁ x₂ e₁ e₂ : G} (he₁ : 𝒢.IsIdentity e₁) (he₂ : 𝒢.IsIdentity e₂)
     (hle₁ : e₁ ≤ 𝒢.dom x₁) (hle₂ : e₂ ≤ 𝒢.dom x₂) (hx : x₁ ≤ x₂) (he : e₁ ≤ e₂) :
@@ -174,48 +192,58 @@ theorem restrict_mono {x₁ x₂ e₁ e₂ : G} (he₁ : 𝒢.IsIdentity e₁) (
     hOG.restrict_unique he₁ (he.trans hle₂) ((hOG.restrict_le x₁ e₁ he₁ hle₁).trans hx)
       (hOG.dom_restrict x₁ e₁ he₁ hle₁)
   rw [h1, ← hOG.restrict_restrict he₂ he₁ hle₂ he]; exact hOG.restrict_le _ _ he₁ _
+
 /-- Unique *corestriction* `(e | x) := (x⁻¹ | e)⁻¹` of `x` to an identity `e ≤ r(x)`. -/
 noncomputable def corestrict (x e : G) (he : 𝒢.IsIdentity e) (hle : e ≤ 𝒢.ran x) : G :=
   𝒢.inv (hOG.restrict (𝒢.inv x) e he (by rw [𝒢.dom_inv]; exact hle))
+
 /-- `corestrict x e ≤ x`. -/
 theorem corestrict_le (x e : G) (he : 𝒢.IsIdentity e) (hle : e ≤ 𝒢.ran x) :
     hOG.corestrict x e he hle ≤ x := by
   simpa only [corestrict, 𝒢.inv_inv] using
     hOG.inv_mono (hOG.restrict_le (𝒢.inv x) e he (by rw [𝒢.dom_inv]; exact hle))
+
 /-- `r(corestrict x e) = e`. -/
 @[simp, grind =] theorem ran_corestrict (x e : G) (he : 𝒢.IsIdentity e) (hle : e ≤ 𝒢.ran x) :
     𝒢.ran (hOG.corestrict x e he hle) = e := by
   simp only [corestrict, 𝒢.ran_inv, dom_restrict]
+
 /-- Uniqueness of corestriction: any `y ≤ x` with `r(y) = e` equals `corestrict x e`. -/
 theorem corestrict_unique {x y e : G} (he : 𝒢.IsIdentity e) (hle : e ≤ 𝒢.ran x)
     (hyx : y ≤ x) (hyr : 𝒢.ran y = e) : y = hOG.corestrict x e he hle := by
   have hinv := hOG.restrict_unique he (by rw [𝒢.dom_inv]; exact hle) (hOG.inv_mono hyx)
     (by rw [𝒢.dom_inv, hyr])
   simpa only [corestrict, 𝒢.inv_inv] using congrArg 𝒢.inv hinv
+
 /-- Existence and uniqueness of corestrictions for `e ≤ r(x)` (Lawson `(OG3')`). -/
 theorem existsUnique_corestrict (x e : G) (he : 𝒢.IsIdentity e) (hle : e ≤ 𝒢.ran x) :
     ∃! y : G, y ≤ x ∧ 𝒢.ran y = e :=
   ⟨hOG.corestrict x e he hle, ⟨hOG.corestrict_le x e he hle, hOG.ran_corestrict x e he hle⟩,
     fun _ ⟨hyx, hyr⟩ ↦ hOG.corestrict_unique he hle hyx hyr⟩
+
 /-- Inversion swaps `restrict` and `corestrict`: `(x | e)⁻¹ = (e | x⁻¹)`. -/
 theorem inv_restrict (x e : G) (he : 𝒢.IsIdentity e) (hle : e ≤ 𝒢.dom x) :
     𝒢.inv (hOG.restrict x e he hle) =
       hOG.corestrict (𝒢.inv x) e he (by rw [𝒢.ran_inv]; exact hle) :=
   hOG.corestrict_unique he (by rw [𝒢.ran_inv]; exact hle)
     (hOG.inv_mono (hOG.restrict_le x e he hle)) (by rw [𝒢.ran_inv, hOG.dom_restrict])
+
 /-- Inversion swaps `corestrict` and `restrict`: `(e | x)⁻¹ = (x⁻¹ | e)`. -/
 theorem inv_corestrict (x e : G) (he : 𝒢.IsIdentity e) (hle : e ≤ 𝒢.ran x) :
     𝒢.inv (hOG.corestrict x e he hle) =
       hOG.restrict (𝒢.inv x) e he (by rw [𝒢.dom_inv]; exact hle) := by
   simp only [corestrict, 𝒢.inv_inv]
+
 /-- Corestricting `x` to its own range yields `x`. -/
 @[simp, grind =] theorem corestrict_ran (x : G) :
     hOG.corestrict x (𝒢.ran x) (𝒢.isIdentity_ran x) le_rfl = x :=
   (hOG.corestrict_unique (𝒢.isIdentity_ran x) le_rfl le_rfl rfl).symm
+
 /-- Corestricting an identity `g` to an identity `e ≤ r(g)` yields `e`. -/
 theorem corestrict_of_isIdentity {g e : G} (hg : 𝒢.IsIdentity g) (he : 𝒢.IsIdentity e)
     (hle : e ≤ 𝒢.ran g) : hOG.corestrict g e he hle = e :=
   (hOG.corestrict_unique he hle (𝒢.ran_eq_of_isIdentity hg ▸ hle) (𝒢.ran_eq_of_isIdentity he)).symm
+
 /-- Iterated corestriction collapses: `f | (e | x) = f | x`. -/
 theorem corestrict_corestrict {x e f : G} (he : 𝒢.IsIdentity e) (hf : 𝒢.IsIdentity f)
     (hle : e ≤ 𝒢.ran x) (hfe : f ≤ e) :
@@ -224,6 +252,7 @@ theorem corestrict_corestrict {x e f : G} (he : 𝒢.IsIdentity e) (hf : 𝒢.Is
   hOG.corestrict_unique hf (hfe.trans hle)
     ((hOG.corestrict_le _ f hf _).trans (hOG.corestrict_le x e he hle))
     (hOG.ran_corestrict _ f hf _)
+
 /-- Corestriction is monotone in both arguments. -/
 theorem corestrict_mono {x₁ x₂ e₁ e₂ : G} (he₁ : 𝒢.IsIdentity e₁) (he₂ : 𝒢.IsIdentity e₂)
     (hle₁ : e₁ ≤ 𝒢.ran x₁) (hle₂ : e₂ ≤ 𝒢.ran x₂) (hx : x₁ ≤ x₂) (he : e₁ ≤ e₂) :
@@ -232,18 +261,21 @@ theorem corestrict_mono {x₁ x₂ e₁ e₂ : G} (he₁ : 𝒢.IsIdentity e₁)
     hOG.corestrict_unique he₁ (he.trans hle₂) ((hOG.corestrict_le x₁ e₁ he₁ hle₁).trans hx)
       (hOG.ran_corestrict x₁ e₁ he₁ hle₁)
   rw [h1, ← hOG.corestrict_corestrict he₂ he₁ hle₂ he]; exact hOG.corestrict_le _ _ he₁ _
+
 /-- Restriction equals corestriction to its own range. -/
 theorem corestrict_ran_restrict (x e : G) (he : 𝒢.IsIdentity e) (hle : e ≤ 𝒢.dom x) :
     hOG.corestrict x (𝒢.ran (hOG.restrict x e he hle)) (𝒢.isIdentity_ran _)
       (hOG.ran_mono (hOG.restrict_le x e he hle)) = hOG.restrict x e he hle :=
   (hOG.corestrict_unique (𝒢.isIdentity_ran _)
     (hOG.ran_mono (hOG.restrict_le x e he hle)) (hOG.restrict_le x e he hle) rfl).symm
+
 /-- Corestriction equals restriction to its own domain. -/
 theorem restrict_dom_corestrict (x f : G) (hf : 𝒢.IsIdentity f) (hle : f ≤ 𝒢.ran x) :
     hOG.restrict x (𝒢.dom (hOG.corestrict x f hf hle)) (𝒢.isIdentity_dom _)
       (hOG.dom_mono (hOG.corestrict_le x f hf hle)) = hOG.corestrict x f hf hle :=
   (hOG.restrict_unique (𝒢.isIdentity_dom _)
     (hOG.dom_mono (hOG.corestrict_le x f hf hle)) (hOG.corestrict_le x f hf hle) rfl).symm
+
 /-- Restriction of a composable product: `(x * y) | e = (x | r(y | e)) * (y | e)`. -/
 theorem restrict_mul {x y e : G} (hxy : 𝒢.Comp x y) (he : 𝒢.IsIdentity e)
     (hle : e ≤ 𝒢.dom (𝒢.mul x y hxy)) :
@@ -256,6 +288,7 @@ theorem restrict_mul {x y e : G} (hxy : 𝒢.Comp x y) (he : 𝒢.IsIdentity e)
   exact hOG.restrict_unique he hle
     (hOG.mul_mono _ hxy (hOG.restrict_le x _ _ _) (hOG.restrict_le y _ _ _))
     (by rw [𝒢.dom_mul]; exact hOG.dom_restrict y e he _)
+
 /-- Corestriction of a composable product: `e | (x * y) = (e | x) * (d(e | x) | y)`. -/
 theorem corestrict_mul {x y e : G} (hxy : 𝒢.Comp x y) (he : 𝒢.IsIdentity e)
     (hle : e ≤ 𝒢.ran (𝒢.mul x y hxy)) :
@@ -277,12 +310,14 @@ def IsInductiveGroupoid (𝒢 : PartialGroupoid G) [PartialOrder G] : Prop :=
     ∀ e f : G, 𝒢.IsIdentity e → 𝒢.IsIdentity f →
       ∃ m : G, 𝒢.IsIdentity m ∧ m ≤ e ∧ m ≤ f ∧
         ∀ u : G, 𝒢.IsIdentity u → u ≤ e → u ≤ f → u ≤ m
+
 /-- Definitional unfolding of `IsInductiveGroupoid`. -/
 lemma isInductiveGroupoid_def (𝒢 : PartialGroupoid G) [PartialOrder G] :
     𝒢.IsInductiveGroupoid =
       (𝒢.IsOrderedGroupoid ∧ ∀ e f : G, 𝒢.IsIdentity e → 𝒢.IsIdentity f →
         ∃ m : G, 𝒢.IsIdentity m ∧ m ≤ e ∧ m ≤ f ∧
           ∀ u : G, 𝒢.IsIdentity u → u ≤ e → u ≤ f → u ≤ m) := rfl
+
 /-- Simp characterization of `IsInductiveGroupoid`. -/
 @[simp, grind =] theorem isInductiveGroupoid_iff {𝒢 : PartialGroupoid G} [PartialOrder G] :
     𝒢.IsInductiveGroupoid ↔
@@ -295,23 +330,29 @@ variable {𝒢 : PartialGroupoid G} [PartialOrder G] (hI : 𝒢.IsInductiveGroup
 include hI
 /-- Underlying `IsOrderedGroupoid` proof of an inductive groupoid. -/
 lemma toIsOrderedGroupoid : 𝒢.IsOrderedGroupoid := hI.1
+
 /-- Binary meet `e ∧ f` of two identities in an inductive groupoid. -/
 noncomputable def idemInf (e f : G) (he : 𝒢.IsIdentity e) (hf : 𝒢.IsIdentity f) : G :=
   Classical.choose (hI.2 e f he hf)
+
 /-- `idemInf e f` is an identity of `𝒢`. -/
 @[simp] theorem idemInf_isIdentity (e f : G) (he : 𝒢.IsIdentity e) (hf : 𝒢.IsIdentity f) :
     𝒢.IsIdentity (hI.idemInf e f he hf) := (Classical.choose_spec (hI.2 e f he hf)).1
+
 /-- `idemInf e f ≤ e`. -/
 theorem idemInf_le_left (e f : G) (he : 𝒢.IsIdentity e) (hf : 𝒢.IsIdentity f) :
     hI.idemInf e f he hf ≤ e := (Classical.choose_spec (hI.2 e f he hf)).2.1
+
 /-- `idemInf e f ≤ f`. -/
 theorem idemInf_le_right (e f : G) (he : 𝒢.IsIdentity e) (hf : 𝒢.IsIdentity f) :
     hI.idemInf e f he hf ≤ f := (Classical.choose_spec (hI.2 e f he hf)).2.2.1
+
 /-- Universal lower-bound property of `idemInf` in all of `G`. -/
 theorem le_idemInf {e f u : G} (he : 𝒢.IsIdentity e) (hf : 𝒢.IsIdentity f)
     (hue : u ≤ e) (huf : u ≤ f) : u ≤ hI.idemInf e f he hf :=
   (Classical.choose_spec (hI.2 e f he hf)).2.2.2 u (hI.toIsOrderedGroupoid.isIdentity_of_le hue he)
     hue huf
+
 /-- Uniqueness of the binary meet of two identities. -/
 theorem idemInf_unique {e f m : G} (he : 𝒢.IsIdentity e) (hf : 𝒢.IsIdentity f)
     (hme : m ≤ e) (hmf : m ≤ f) (hglb : ∀ u : G, 𝒢.IsIdentity u → u ≤ e → u ≤ f → u ≤ m) :
@@ -319,11 +360,13 @@ theorem idemInf_unique {e f m : G} (he : 𝒢.IsIdentity e) (hf : 𝒢.IsIdentit
   le_antisymm (hI.le_idemInf he hf hme hmf)
     (hglb _ (hI.idemInf_isIdentity e f he hf)
       (hI.idemInf_le_left e f he hf) (hI.idemInf_le_right e f he hf))
+
 /-- Commutativity of `idemInf`. -/
 theorem idemInf_comm {e f : G} (he : 𝒢.IsIdentity e) (hf : 𝒢.IsIdentity f) :
     hI.idemInf e f he hf = hI.idemInf f e hf he :=
   le_antisymm (hI.le_idemInf hf he (hI.idemInf_le_right e f he hf) (hI.idemInf_le_left e f he hf))
     (hI.le_idemInf he hf (hI.idemInf_le_right f e hf he) (hI.idemInf_le_left f e hf he))
+
 /-- Associativity of `idemInf`. -/
 theorem idemInf_assoc {e f g : G} (he : 𝒢.IsIdentity e) (hf : 𝒢.IsIdentity f)
     (hg : 𝒢.IsIdentity g) :
@@ -338,23 +381,28 @@ theorem idemInf_assoc {e f g : G} (he : 𝒢.IsIdentity e) (hf : 𝒢.IsIdentity
       (hI.le_idemInf he hf (hI.idemInf_le_left e _ he _)
         ((hI.idemInf_le_right e _ he _).trans (hI.idemInf_le_left f g hf hg)))
       ((hI.idemInf_le_right e _ he _).trans (hI.idemInf_le_right f g hf hg)))
+
 /-- Idempotence of `idemInf`. -/
 @[simp, grind =] theorem idemInf_idem {e : G} (he : 𝒢.IsIdentity e) : hI.idemInf e e he he = e :=
   le_antisymm (hI.idemInf_le_left e e he he) (hI.le_idemInf he he le_rfl le_rfl)
+
 /-- If `e ≤ f`, then `idemInf e f = e`. -/
 theorem idemInf_eq_left_of_le {e f : G} (he : 𝒢.IsIdentity e) (hf : 𝒢.IsIdentity f) (hle : e ≤ f) :
     hI.idemInf e f he hf = e :=
   le_antisymm (hI.idemInf_le_left e f he hf) (hI.le_idemInf he hf le_rfl hle)
+
 /-- If `f ≤ e`, then `idemInf e f = f`. -/
 theorem idemInf_eq_right_of_le {e f : G} (he : 𝒢.IsIdentity e) (hf : 𝒢.IsIdentity f) (hle : f ≤ e) :
     hI.idemInf e f he hf = f :=
   (hI.idemInf_comm he hf).trans (hI.idemInf_eq_left_of_le hf he hle)
+
 /-- `idemInf` is monotone in both arguments. -/
 theorem idemInf_mono {e₁ e₂ f₁ f₂ : G} (he₁ : 𝒢.IsIdentity e₁) (he₂ : 𝒢.IsIdentity e₂)
     (hf₁ : 𝒢.IsIdentity f₁) (hf₂ : 𝒢.IsIdentity f₂) (he : e₁ ≤ e₂) (hf : f₁ ≤ f₂) :
     hI.idemInf e₁ f₁ he₁ hf₁ ≤ hI.idemInf e₂ f₂ he₂ hf₂ :=
   hI.le_idemInf he₂ hf₂ ((hI.idemInf_le_left e₁ f₁ he₁ hf₁).trans he)
     ((hI.idemInf_le_right e₁ f₁ he₁ hf₁).trans hf)
+
 /-- The map `e ↦ r(x | e)` preserves binary meets of identities below `d(x)`. -/
 theorem ran_restrict_idemInf (x : G) {e₁ e₂ : G} (he₁ : 𝒢.IsIdentity e₁) (he₂ : 𝒢.IsIdentity e₂)
     (hle₁ : e₁ ≤ 𝒢.dom x) (hle₂ : e₂ ≤ 𝒢.dom x) :
@@ -402,6 +450,7 @@ variable {S : Type u} [InverseSemigroup S]
     (ofInverseSemigroup S).mul s t h = s * t :=
   (ofInverseSemigroup S).mul_eq_of_mul?_eq_some
     (ofInverseSemigroup_mul?_of_eq (ofInverseSemigroup_comp_iff.mp h)) h
+
 /-- `ofInverseSemigroup S` is an ordered groupoid for any `PartialOrder S` matching `NaturalLE`. -/
 theorem ofInverseSemigroup_isOrderedGroupoid_of_le_iff [PartialOrder S]
     (hle : ∀ a b : S, a ≤ b ↔ NaturalLE a b) : (ofInverseSemigroup S).IsOrderedGroupoid := by
@@ -426,6 +475,7 @@ theorem ofInverseSemigroup_isOrderedGroupoid_of_le_iff [PartialOrder S]
     calc y = x * star y * y := naturalLE_iff.mp ((hle y x).mp hyx)
       _ = x * (star y * y) := _root_.mul_assoc x (star y) y
       _ = x * e := by rw [hy_dom]
+
 /-- `ofInverseSemigroup S` is an inductive groupoid for any order matching `NaturalLE`. -/
 theorem ofInverseSemigroup_isInductiveGroupoid_of_le_iff [PartialOrder S]
     (hle : ∀ a b : S, a ≤ b ↔ NaturalLE a b) : (ofInverseSemigroup S).IsInductiveGroupoid := by
@@ -436,6 +486,7 @@ theorem ofInverseSemigroup_isInductiveGroupoid_of_le_iff [PartialOrder S]
   exact ⟨e * f, ofInverseSemigroup_isIdentity_iff.mpr (mul_mem_idempotents he' hf'),
     (hle _ _).mpr h1, (hle _ _).mpr h2,
     fun u _ hue huf ↦ (hle _ _).mpr (h3 u ((hle _ _).mp hue) ((hle _ _).mp huf))⟩
+
 /-- Explicit formula for `restrict` in `ofInverseSemigroup S`: `(x | e) = x * e`. -/
 theorem ofInverseSemigroup_restrict_eq [PartialOrder S]
     (hle : ∀ a b : S, a ≤ b ↔ NaturalLE a b) (x e : S)
@@ -453,6 +504,7 @@ theorem ofInverseSemigroup_restrict_eq [PartialOrder S]
   calc e * star x * (x * e) = e * ((star x * x) * e) := by simp only [_root_.mul_assoc]
     _ = e * e := by rw [← he_eq]
     _ = e := mem_idempotents_iff.mp he'
+
 /-- Explicit formula for `corestrict` in `ofInverseSemigroup S`: `(f | x) = f * x`. -/
 theorem ofInverseSemigroup_corestrict_eq [PartialOrder S]
     (hle : ∀ a b : S, a ≤ b ↔ NaturalLE a b) (x f : S)
@@ -467,6 +519,7 @@ theorem ofInverseSemigroup_corestrict_eq [PartialOrder S]
     simpa only [IsOrderedGroupoid.corestrict, ofInverseSemigroup_inv] using
       congrArg (ofInverseSemigroup S).inv h1
   rw [hc, star_mul, hf_star, star_star]
+
 /-- Explicit formula for `idemInf` in `ofInverseSemigroup S`: `e ∧ f = e * f`. -/
 theorem ofInverseSemigroup_idemInf_eq [PartialOrder S]
     (hle : ∀ a b : S, a ≤ b ↔ NaturalLE a b) (e f : S)
@@ -483,10 +536,12 @@ end OfInverseSemigroup
 theorem ofInverseSemigroup_isOrderedGroupoid (S : Type u) [InverseSemigroup S] :
     @IsOrderedGroupoid S (ofInverseSemigroup S) (naturalPartialOrder S) :=
   @ofInverseSemigroup_isOrderedGroupoid_of_le_iff S _ (naturalPartialOrder S) fun _ _ ↦ Iff.rfl
+
 /-- `ofInverseSemigroup S` equipped with `naturalPartialOrder S` is an inductive groupoid. -/
 theorem ofInverseSemigroup_isInductiveGroupoid (S : Type u) [InverseSemigroup S] :
     @IsInductiveGroupoid S (ofInverseSemigroup S) (naturalPartialOrder S) :=
   @ofInverseSemigroup_isInductiveGroupoid_of_le_iff S _ (naturalPartialOrder S) fun _ _ ↦ Iff.rfl
+
 /-- Every `Pseudogroup P` induces an inductive groupoid under its global `PartialOrder`. -/
 theorem ofInverseSemigroup_isInductiveGroupoid_of_pseudogroup (P : Type u) [Pseudogroup P] :
     (ofInverseSemigroup P).IsInductiveGroupoid :=
@@ -509,6 +564,7 @@ noncomputable def pseudoproduct (x y : G) : G :=
     (hI.toIsOrderedGroupoid.corestrict y e he (hI.idemInf_le_right _ _ _ _))
     (𝒢.comp_iff_dom_eq_ran.mpr ((hI.toIsOrderedGroupoid.dom_restrict x e he _).trans
       (hI.toIsOrderedGroupoid.ran_corestrict y e he _).symm))
+
 /-- Definitional unfolding of `pseudoproduct`. -/
 lemma pseudoproduct_def (x y : G) :
     hI.pseudoproduct x y =
@@ -518,6 +574,7 @@ lemma pseudoproduct_def (x y : G) :
         (hI.toIsOrderedGroupoid.corestrict y e he (hI.idemInf_le_right _ _ _ _))
         (𝒢.comp_iff_dom_eq_ran.mpr ((hI.toIsOrderedGroupoid.dom_restrict x e he _).trans
           (hI.toIsOrderedGroupoid.ran_corestrict y e he _).symm)) := rfl
+
 /-- Domain of a pseudoproduct: `d(x ⊗ y) = d((d(x) ∧ r(y)) | y)`. -/
 lemma dom_pseudoproduct (x y : G) :
     𝒢.dom (hI.pseudoproduct x y) =
@@ -525,6 +582,7 @@ lemma dom_pseudoproduct (x y : G) :
         (hI.idemInf (𝒢.dom x) (𝒢.ran y) (𝒢.isIdentity_dom x) (𝒢.isIdentity_ran y))
         (hI.idemInf_isIdentity _ _ _ _) (hI.idemInf_le_right _ _ _ _)) := by
   simp only [pseudoproduct_def, 𝒢.dom_mul]
+
 /-- Range of a pseudoproduct: `r(x ⊗ y) = r(x | (d(x) ∧ r(y)))`. -/
 lemma ran_pseudoproduct (x y : G) :
     𝒢.ran (hI.pseudoproduct x y) =
@@ -532,6 +590,7 @@ lemma ran_pseudoproduct (x y : G) :
         (hI.idemInf (𝒢.dom x) (𝒢.ran y) (𝒢.isIdentity_dom x) (𝒢.isIdentity_ran y))
         (hI.idemInf_isIdentity _ _ _ _) (hI.idemInf_le_left _ _ _ _)) := by
   simp only [pseudoproduct_def, 𝒢.ran_mul]
+
 /-- On composable pairs, `pseudoproduct` coincides with `𝒢.mul`. -/
 theorem pseudoproduct_eq_mul {x y : G} (hxy : 𝒢.Comp x y) :
     hI.pseudoproduct x y = 𝒢.mul x y hxy := by
@@ -540,6 +599,7 @@ theorem pseudoproduct_eq_mul {x y : G} (hxy : 𝒢.Comp x y) :
   exact mul_eq_of_eq _ hxy
     (hI.toIsOrderedGroupoid.restrict_unique _ _ le_rfl he_eq.symm).symm
     (hI.toIsOrderedGroupoid.corestrict_unique _ _ le_rfl (hd.symm.trans he_eq.symm)).symm
+
 /-- Inversion is anti-multiplicative for `pseudoproduct`: `(x ⊗ y)⁻¹ = y⁻¹ ⊗ x⁻¹`. -/
 theorem inv_pseudoproduct (x y : G) :
     𝒢.inv (hI.pseudoproduct x y) = hI.pseudoproduct (𝒢.inv y) (𝒢.inv x) := by
@@ -560,6 +620,7 @@ theorem inv_pseudoproduct (x y : G) :
       (by rw [𝒢.dom_inv, hOG.ran_corestrict]; exact hef))
     (hOG.corestrict_unique _ _ (by rw [hOG.inv_restrict]; exact hOG.corestrict_le _ _ _ _)
       (by rw [𝒢.ran_inv, hOG.dom_restrict]; exact hef))
+
 /-- Associativity of `pseudoproduct`: `(x ⊗ y) ⊗ z = x ⊗ (y ⊗ z)`. -/
 theorem pseudoproduct_assoc (x y z : G) :
     hI.pseudoproduct (hI.pseudoproduct x y) z = hI.pseudoproduct x (hI.pseudoproduct y z) := by
@@ -665,6 +726,7 @@ theorem pseudoproduct_assoc (x y z : G) :
       = 𝒢.mul (𝒢.mul a b hab) c (𝒢.comp_mul_left hab hbc) := mul_eq_of_eq _ _ hLHS rfl
     _ = 𝒢.mul a (𝒢.mul b c hbc) (𝒢.comp_mul_right hab hbc) := (𝒢.mul_assoc hab hbc).symm
     _ = hI.pseudoproduct x (hI.pseudoproduct y z) := (mul_eq_of_eq _ _ ha_rhs hRHS).symm
+
 /-- On two identities `e, f`, the pseudoproduct equals their binary meet `e ∧ f`. -/
 theorem pseudoproduct_of_isIdentity {e f : G} (he : 𝒢.IsIdentity e) (hf : 𝒢.IsIdentity f) :
     hI.pseudoproduct e f = hI.idemInf e f he hf := by
@@ -685,6 +747,7 @@ theorem pseudoproduct_of_isIdentity {e f : G} (he : 𝒢.IsIdentity e) (hf : �
   have hm_id := hI.idemInf_isIdentity e f he hf
   exact (mul_eq_of_eq _ (𝒢.comp_of_isIdentity_self hm_id) h1 h2).trans
     (𝒢.mul_left_of_isIdentity hm_id _)
+
 /-- An element is idempotent under `pseudoproduct` iff it is an identity of `𝒢`. -/
 theorem pseudoproduct_self_eq_iff {x : G} : hI.pseudoproduct x x = x ↔ 𝒢.IsIdentity x := by
   let hOG := hI.toIsOrderedGroupoid
@@ -702,11 +765,13 @@ theorem pseudoproduct_self_eq_iff {x : G} : hI.pseudoproduct x x = x ↔ 𝒢.Is
   have hcomp : 𝒢.Comp x x := 𝒢.comp_iff_dom_eq_ran.mpr (hdx.trans hrx.symm)
   rw [hI.pseudoproduct_eq_mul hcomp] at hx
   exact 𝒢.isIdentity_iff_mul?_self_eq_some.mpr ((𝒢.mul?_eq_some hcomp).trans (congrArg some hx))
+
 /-- `(x ⊗ x⁻¹) ⊗ x = x` in every inductive groupoid. -/
 theorem pseudoproduct_inv_pseudoproduct (x : G) :
     hI.pseudoproduct (hI.pseudoproduct x (𝒢.inv x)) x = x := by
   rw [hI.pseudoproduct_eq_mul (𝒢.comp_self_inv x), 𝒢.mul_self_inv,
     hI.pseudoproduct_eq_mul (𝒢.comp_ran x), 𝒢.mul_ran]
+
 /-- Right pseudoproduct with an identity `e` is restriction to `d(x) ∧ e`. -/
 theorem pseudoproduct_of_right_isIdentity (x : G) {e : G} (he : 𝒢.IsIdentity e) :
     hI.pseudoproduct x e =
@@ -726,6 +791,7 @@ theorem pseudoproduct_of_right_isIdentity (x : G) {e : G} (he : 𝒢.IsIdentity 
     (mul_eq_of_eq _ (𝒢.comp_dom x') rfl (hce.trans (hOG.dom_restrict x m _ _).symm)).trans
       (𝒢.mul_dom x')
   exact hmul.trans (hOG.restrict_congr hm _ _ _ _)
+
 /-- Canonical `InverseSemigroup` structure on an inductive groupoid `(G, 𝒢, ≤)` with multiplication
 `pseudoproduct` and involution `𝒢.inv`. -/
 @[instance_reducible] noncomputable def toInverseSemigroup : InverseSemigroup G where
@@ -741,10 +807,12 @@ theorem pseudoproduct_of_right_isIdentity (x : G) {e : G} (he : 𝒢.IsIdentity 
     change hI.pseudoproduct e f = hI.pseudoproduct f e
     rw [hI.pseudoproduct_of_isIdentity he' hf', hI.pseudoproduct_of_isIdentity hf' he',
       hI.idemInf_comm he' hf']
+
 /-- Idempotents of `hI.toInverseSemigroup` are precisely the identities of `𝒢`. -/
 theorem mem_idempotents_toInverseSemigroup_iff {x : G} :
     x ∈ @idempotents G hI.toInverseSemigroup.toSemigroup ↔ 𝒢.IsIdentity x :=
   hI.pseudoproduct_self_eq_iff
+
 /-- **Order round-trip**: the natural partial order of `toInverseSemigroup` agrees with `≤`. -/
 theorem naturalLE_toInverseSemigroup_iff {x y : G} :
     @NaturalLE G hI.toInverseSemigroup x y ↔ x ≤ y := by
@@ -758,6 +826,7 @@ theorem naturalLE_toInverseSemigroup_iff {x y : G} :
   have hinf := hI.idemInf_eq_right_of_le (𝒢.isIdentity_dom y) (𝒢.isIdentity_dom x)
     (hI.toIsOrderedGroupoid.dom_mono hxy)
   exact hI.toIsOrderedGroupoid.restrict_unique _ _ hxy hinf.symm
+
 /-- **Groupoid round-trip**: `ofInverseSemigroup` of `toInverseSemigroup` strictly recovers `𝒢`. -/
 theorem ofInverseSemigroup_toInverseSemigroup_eq :
     @ofInverseSemigroup G hI.toInverseSemigroup = 𝒢 := by
@@ -802,22 +871,27 @@ variable {G₁ : Type u} {G₂ : Type v} {G₃ : Type w}
 def IsOrderedHom (𝒢₁ : PartialGroupoid G₁) [PartialOrder G₁]
     (𝒢₂ : PartialGroupoid G₂) [PartialOrder G₂] (φ : G₁ → G₂) : Prop :=
   𝒢₁.IsHom 𝒢₂ φ ∧ Monotone φ
+
 /-- Definitional unfolding of `IsOrderedHom`. -/
 lemma isOrderedHom_def (𝒢₁ : PartialGroupoid G₁) [PartialOrder G₁]
     (𝒢₂ : PartialGroupoid G₂) [PartialOrder G₂] (φ : G₁ → G₂) :
     𝒢₁.IsOrderedHom 𝒢₂ φ = (𝒢₁.IsHom 𝒢₂ φ ∧ Monotone φ) := rfl
+
 /-- Simp characterization of `IsOrderedHom`. -/
 @[simp, grind =] theorem isOrderedHom_iff {𝒢₁ : PartialGroupoid G₁} [PartialOrder G₁]
     {𝒢₂ : PartialGroupoid G₂} [PartialOrder G₂] {φ : G₁ → G₂} :
     𝒢₁.IsOrderedHom 𝒢₂ φ ↔ 𝒢₁.IsHom 𝒢₂ φ ∧ Monotone φ := Iff.rfl
+
 /-- The identity map is an ordered groupoid homomorphism. -/
 lemma isOrderedHom_id (𝒢 : PartialGroupoid G₁) [PartialOrder G₁] : 𝒢.IsOrderedHom 𝒢 id :=
   ⟨isHom_id 𝒢, monotone_id⟩
+
 /-- Composition of ordered groupoid homomorphisms. -/
 lemma IsOrderedHom.comp {𝒢₁ : PartialGroupoid G₁} [PartialOrder G₁]
     {𝒢₂ : PartialGroupoid G₂} [PartialOrder G₂] {𝒢₃ : PartialGroupoid G₃} [PartialOrder G₃]
     {φ : G₁ → G₂} {ψ : G₂ → G₃} (hψ : 𝒢₂.IsOrderedHom 𝒢₃ ψ) (hφ : 𝒢₁.IsOrderedHom 𝒢₂ φ) :
     𝒢₁.IsOrderedHom 𝒢₃ (ψ ∘ φ) := ⟨hψ.1.comp hφ.1, hψ.2.comp hφ.2⟩
+
 /-- Ordered groupoid homomorphisms preserve restrictions. -/
 theorem IsOrderedHom.map_restrict {𝒢₁ : PartialGroupoid G₁} [PartialOrder G₁]
     {𝒢₂ : PartialGroupoid G₂} [PartialOrder G₂]
@@ -827,6 +901,7 @@ theorem IsOrderedHom.map_restrict {𝒢₁ : PartialGroupoid G₁} [PartialOrder
       h₂.restrict (φ x) (φ e) (hφ.1.map_isIdentity he) (hφ.1.map_dom x ▸ hφ.2 hle) :=
   h₂.restrict_unique (hφ.1.map_isIdentity he) (hφ.1.map_dom x ▸ hφ.2 hle)
     (hφ.2 (h₁.restrict_le x e he hle)) (by rw [← hφ.1.map_dom, h₁.dom_restrict])
+
 /-- Ordered groupoid homomorphisms preserve corestrictions. -/
 theorem IsOrderedHom.map_corestrict {𝒢₁ : PartialGroupoid G₁} [PartialOrder G₁]
     {𝒢₂ : PartialGroupoid G₂} [PartialOrder G₂]
@@ -846,6 +921,7 @@ def IsInductiveHom (𝒢₁ : PartialGroupoid G₁) [PartialOrder G₁]
     ∀ (hφ : 𝒢₁.IsHom 𝒢₂ φ) (e f : G₁) (he : 𝒢₁.IsIdentity e) (hf : 𝒢₁.IsIdentity f),
       φ (h₁.idemInf e f he hf) =
         h₂.idemInf (φ e) (φ f) (hφ.map_isIdentity he) (hφ.map_isIdentity hf)
+
 /-- Definitional unfolding of `IsInductiveHom`. -/
 lemma isInductiveHom_def (𝒢₁ : PartialGroupoid G₁) [PartialOrder G₁]
     (𝒢₂ : PartialGroupoid G₂) [PartialOrder G₂]
@@ -854,6 +930,7 @@ lemma isInductiveHom_def (𝒢₁ : PartialGroupoid G₁) [PartialOrder G₁]
       ∀ (hφ : 𝒢₁.IsHom 𝒢₂ φ) (e f : G₁) (he : 𝒢₁.IsIdentity e) (hf : 𝒢₁.IsIdentity f),
         φ (h₁.idemInf e f he hf) =
           h₂.idemInf (φ e) (φ f) (hφ.map_isIdentity he) (hφ.map_isIdentity hf)) := rfl
+
 /-- Simp characterization of `IsInductiveHom`. -/
 @[simp, grind =] theorem isInductiveHom_iff {𝒢₁ : PartialGroupoid G₁} [PartialOrder G₁]
     {𝒢₂ : PartialGroupoid G₂} [PartialOrder G₂]
@@ -862,16 +939,19 @@ lemma isInductiveHom_def (𝒢₁ : PartialGroupoid G₁) [PartialOrder G₁]
       ∀ (hφ : 𝒢₁.IsHom 𝒢₂ φ) (e f : G₁) (he : 𝒢₁.IsIdentity e) (hf : 𝒢₁.IsIdentity f),
         φ (h₁.idemInf e f he hf) =
           h₂.idemInf (φ e) (φ f) (hφ.map_isIdentity he) (hφ.map_isIdentity hf) := Iff.rfl
+
 /-- Extract `IsHom` from `IsInductiveHom`. -/
 lemma IsInductiveHom.toIsHom {𝒢₁ : PartialGroupoid G₁} [PartialOrder G₁]
     {𝒢₂ : PartialGroupoid G₂} [PartialOrder G₂] {h₁ : 𝒢₁.IsInductiveGroupoid}
     {h₂ : 𝒢₂.IsInductiveGroupoid} {φ : G₁ → G₂} (h : 𝒢₁.IsInductiveHom 𝒢₂ h₁ h₂ φ) :
     𝒢₁.IsHom 𝒢₂ φ := h.1.1
+
 /-- Extract `Monotone` from `IsInductiveHom`. -/
 lemma IsInductiveHom.monotone {𝒢₁ : PartialGroupoid G₁} [PartialOrder G₁]
     {𝒢₂ : PartialGroupoid G₂} [PartialOrder G₂] {h₁ : 𝒢₁.IsInductiveGroupoid}
     {h₂ : 𝒢₂.IsInductiveGroupoid} {φ : G₁ → G₂} (h : 𝒢₁.IsInductiveHom 𝒢₂ h₁ h₂ φ) :
     Monotone φ := h.1.2
+
 /-- Meet-preservation projection of `IsInductiveHom`. -/
 lemma IsInductiveHom.map_idemInf {𝒢₁ : PartialGroupoid G₁} [PartialOrder G₁]
     {𝒢₂ : PartialGroupoid G₂} [PartialOrder G₂] {h₁ : 𝒢₁.IsInductiveGroupoid}
@@ -880,9 +960,11 @@ lemma IsInductiveHom.map_idemInf {𝒢₁ : PartialGroupoid G₁} [PartialOrder 
     φ (h₁.idemInf e f he hf) =
       h₂.idemInf (φ e) (φ f) (h.toIsHom.map_isIdentity he) (h.toIsHom.map_isIdentity hf) :=
   h.2 h.1.1 e f he hf
+
 /-- The identity map is an inductive groupoid homomorphism. -/
 lemma isInductiveHom_id (𝒢 : PartialGroupoid G₁) [PartialOrder G₁] (hI : 𝒢.IsInductiveGroupoid) :
     𝒢.IsInductiveHom 𝒢 hI hI id := ⟨isOrderedHom_id 𝒢, fun _ _ _ _ _ ↦ rfl⟩
+
 /-- Composition of inductive groupoid homomorphisms. -/
 lemma IsInductiveHom.comp {𝒢₁ : PartialGroupoid G₁} [PartialOrder G₁]
     {𝒢₂ : PartialGroupoid G₂} [PartialOrder G₂] {𝒢₃ : PartialGroupoid G₃} [PartialOrder G₃]
@@ -961,6 +1043,7 @@ theorem isMulHom_iff_isInductiveHom {S : Type u} {T : Type v}
   rw [isInductiveHom_iff_map_pseudoproduct]
   refine forall₂_congr fun x y ↦ ?_
   rw [ofInverseSemigroup_pseudoproduct_eq hS, ofInverseSemigroup_pseudoproduct_eq hT]
+
 /-- Equivalence `(S →ₙ* T) ≃ {φ // IsInductiveHom ... φ}` for compatible partial orders. -/
 def mulHomEquivInductiveHomOfLe {S : Type u} {T : Type v}
     [InverseSemigroup S] [PartialOrder S] (hS : ∀ a b : S, a ≤ b ↔ NaturalLE a b)
@@ -972,6 +1055,7 @@ def mulHomEquivInductiveHomOfLe {S : Type u} {T : Type v}
   invFun φ := ⟨φ.1, (isMulHom_iff_isInductiveHom hS hT).mpr φ.2⟩
   left_inv _ := rfl
   right_inv _ := rfl
+
 /-- Equivalence `(S →ₙ* T) ≃ {φ // IsInductiveHom ... φ}` using natural partial orders. -/
 def mulHomEquivInductiveHom (S : Type u) (T : Type v) [InverseSemigroup S] [InverseSemigroup T] :
     (S →ₙ* T) ≃ {φ : S → T //
@@ -980,11 +1064,13 @@ def mulHomEquivInductiveHom (S : Type u) (T : Type v) [InverseSemigroup S] [Inve
         (ofInverseSemigroup_isInductiveGroupoid S) (ofInverseSemigroup_isInductiveGroupoid T) φ} :=
   @mulHomEquivInductiveHomOfLe S T _ (naturalPartialOrder S) (fun _ _ ↦ Iff.rfl)
     _ (naturalPartialOrder T) (fun _ _ ↦ Iff.rfl)
+
 /-- Forward evaluation of `mulHomEquivInductiveHomOfLe`. -/
 @[simp, grind =] lemma mulHomEquivInductiveHomOfLe_apply {S : Type u} {T : Type v}
     [InverseSemigroup S] [PartialOrder S] (hS : ∀ a b : S, a ≤ b ↔ NaturalLE a b)
     [InverseSemigroup T] [PartialOrder T] (hT : ∀ a b : T, a ≤ b ↔ NaturalLE a b)
     (f : S →ₙ* T) (s : S) : (mulHomEquivInductiveHomOfLe hS hT f).1 s = f s := rfl
+
 /-- Inverse evaluation of `mulHomEquivInductiveHomOfLe`. -/
 @[simp, grind =] lemma mulHomEquivInductiveHomOfLe_symm_apply {S : Type u} {T : Type v}
     [InverseSemigroup S] [PartialOrder S] (hS : ∀ a b : S, a ≤ b ↔ NaturalLE a b)
@@ -993,6 +1079,7 @@ def mulHomEquivInductiveHom (S : Type u) (T : Type v) [InverseSemigroup S] [Inve
       (ofInverseSemigroup_isInductiveGroupoid_of_le_iff hS)
       (ofInverseSemigroup_isInductiveGroupoid_of_le_iff hT) φ}) (s : S) :
     (mulHomEquivInductiveHomOfLe hS hT).symm φ s = φ.1 s := rfl
+
 /-- Equivalence `(S →* T) ≃ {φ // IsInductiveHom ... φ ∧ φ 1 = 1}` for inverse monoids. -/
 def monoidHomEquivUnitalInductiveHomOfLe {S : Type u} {T : Type v}
     [InverseMonoid S] [PartialOrder S] (hS : ∀ a b : S, a ≤ b ↔ NaturalLE a b)
@@ -1004,6 +1091,7 @@ def monoidHomEquivUnitalInductiveHomOfLe {S : Type u} {T : Type v}
   invFun φ := ⟨⟨φ.1, φ.2.2⟩, (isMulHom_iff_isInductiveHom hS hT).mpr φ.2.1⟩
   left_inv _ := rfl
   right_inv _ := rfl
+
 /-- Equivalence `(S →* T) ≃ {φ // IsInductiveHom ... φ ∧ φ 1 = 1}` using natural partial orders. -/
 def monoidHomEquivUnitalInductiveHom (S : Type u) (T : Type v)
     [InverseMonoid S] [InverseMonoid T] :
@@ -1014,11 +1102,13 @@ def monoidHomEquivUnitalInductiveHom (S : Type u) (T : Type v)
         (ofInverseSemigroup_isInductiveGroupoid T) φ ∧ φ 1 = 1} :=
   @monoidHomEquivUnitalInductiveHomOfLe S T _ (naturalPartialOrder S) (fun _ _ ↦ Iff.rfl)
     _ (naturalPartialOrder T) (fun _ _ ↦ Iff.rfl)
+
 /-- Forward evaluation of `monoidHomEquivUnitalInductiveHomOfLe`. -/
 @[simp, grind =] lemma monoidHomEquivUnitalInductiveHomOfLe_apply {S : Type u} {T : Type v}
     [InverseMonoid S] [PartialOrder S] (hS : ∀ a b : S, a ≤ b ↔ NaturalLE a b)
     [InverseMonoid T] [PartialOrder T] (hT : ∀ a b : T, a ≤ b ↔ NaturalLE a b)
     (f : S →* T) (s : S) : (monoidHomEquivUnitalInductiveHomOfLe hS hT f).1 s = f s := rfl
+
 /-- Inverse evaluation of `monoidHomEquivUnitalInductiveHomOfLe`. -/
 @[simp, grind =] lemma monoidHomEquivUnitalInductiveHomOfLe_symm_apply {S : Type u} {T : Type v}
     [InverseMonoid S] [PartialOrder S] (hS : ∀ a b : S, a ≤ b ↔ NaturalLE a b)

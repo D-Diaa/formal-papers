@@ -44,7 +44,9 @@ namespace AlgebraicGeometry.TiltStability
 
 /-- The open parabolic upper half-plane `U = {(b, w) ∈ ℝ² | b² / 2 < w}` above `w = b² / 2`. -/
 def parabolicRegion : Set (ℝ × ℝ) := {p | p.1 ^ 2 / 2 < p.2}
+
 lemma parabolicRegion_def : parabolicRegion = {p : ℝ × ℝ | p.1 ^ 2 / 2 < p.2} := rfl
+
 @[simp, grind =] lemma mem_parabolicRegion_iff {p : ℝ × ℝ} :
     p ∈ parabolicRegion ↔ p.1 ^ 2 / 2 < p.2 := Iff.rfl
 
@@ -54,8 +56,11 @@ lemma parabolicRegion_upward {b w₁ w₂ : ℝ} (h : (b, w₁) ∈ parabolicReg
 
 /-- Primary projection `Π(v) = (v₁ / v₀, v₂ / v₀)` of `v : Fin 4 → ℝ` into the `(b, w)`-plane. -/
 noncomputable def parabolicProj (v : Fin 4 → ℝ) : ℝ × ℝ := (v 1 / v 0, v 2 / v 0)
+
 lemma parabolicProj_def (v : Fin 4 → ℝ) : parabolicProj v = (v 1 / v 0, v 2 / v 0) := rfl
+
 @[simp, grind =] lemma parabolicProj_fst (v : Fin 4 → ℝ) : (parabolicProj v).1 = v 1 / v 0 := rfl
+
 @[simp, grind =] lemma parabolicProj_snd (v : Fin 4 → ℝ) : (parabolicProj v).2 = v 2 / v 0 := rfl
 
 /-- For `v 0 ≠ 0`, `parabolicProj v ∈ parabolicRegion` iff `bogomolovDisc v < 0`. -/
@@ -82,10 +87,13 @@ theorem parabolicProj_notMem_parabolicRegion_iff {v : Fin 4 → ℝ} (hv0 : v 0 
 
 /-- Secondary projection `Π'(v) = (2 v₂ / v₁, 3 v₃ / v₁)` of `v : Fin 4 → ℝ` into `ℝ × ℝ`. -/
 noncomputable def parabolicSecondaryProj (v : Fin 4 → ℝ) : ℝ × ℝ := (2 * v 2 / v 1, 3 * v 3 / v 1)
+
 lemma parabolicSecondaryProj_def (v : Fin 4 → ℝ) :
     parabolicSecondaryProj v = (2 * v 2 / v 1, 3 * v 3 / v 1) := rfl
+
 @[simp, grind =] lemma parabolicSecondaryProj_fst (v : Fin 4 → ℝ) :
     (parabolicSecondaryProj v).1 = 2 * v 2 / v 1 := rfl
+
 @[simp, grind =] lemma parabolicSecondaryProj_snd (v : Fin 4 → ℝ) :
     (parabolicSecondaryProj v).2 = 3 * v 3 / v 1 := rfl
 
@@ -95,19 +103,24 @@ lemma parabolicSecondaryProj_def (v : Fin 4 → ℝ) :
 `↑((v 2 - w * v 0) / (v 1 - b * v 0))` otherwise. -/
 noncomputable def parabolicSlope (b w : ℝ) (v : Fin 4 → ℝ) : WithTop ℝ :=
   if v 1 - b * v 0 = 0 then ⊤ else ↑((v 2 - w * v 0) / (v 1 - b * v 0))
+
 lemma parabolicSlope_def (b w : ℝ) (v : Fin 4 → ℝ) :
     parabolicSlope b w v =
       if v 1 - b * v 0 = 0 then ⊤ else ↑((v 2 - w * v 0) / (v 1 - b * v 0)) := rfl
+
 @[simp, grind =] lemma parabolicSlope_eq_top_iff {b w : ℝ} {v : Fin 4 → ℝ} :
     parabolicSlope b w v = ⊤ ↔ v 1 - b * v 0 = 0 := by
   rw [parabolicSlope_def]; split_ifs with h
   · exact ⟨fun _ ↦ h, fun _ ↦ rfl⟩
   · exact ⟨fun htop ↦ (WithTop.coe_ne_top htop).elim, fun h0 ↦ (h h0).elim⟩
+
 lemma parabolicSlope_ne_top_iff {b w : ℝ} {v : Fin 4 → ℝ} :
     parabolicSlope b w v ≠ ⊤ ↔ v 1 - b * v 0 ≠ 0 := parabolicSlope_eq_top_iff.not
+
 lemma parabolicSlope_of_ne_zero {b w : ℝ} {v : Fin 4 → ℝ} (h : v 1 - b * v 0 ≠ 0) :
     parabolicSlope b w v = ↑((v 2 - w * v 0) / (v 1 - b * v 0)) := by
   simp only [parabolicSlope_def, h, ↓reduceIte]
+
 lemma parabolicSlope_of_pos {b w : ℝ} {v : Fin 4 → ℝ} (h : 0 < v 1 - b * v 0) :
     parabolicSlope b w v = ↑((v 2 - w * v 0) / (v 1 - b * v 0)) := parabolicSlope_of_ne_zero h.ne'
 
@@ -291,8 +304,10 @@ noncomputable def parabolicTwist (t : ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
 
 lemma parabolicTwist_def (t : ℝ) (p : ℝ × ℝ) :
     parabolicTwist t p = (p.1 - t, p.2 - t * p.1 + t ^ 2 / 2) := rfl
+
 @[simp, grind =] lemma parabolicTwist_fst (t : ℝ) (p : ℝ × ℝ) :
     (parabolicTwist t p).1 = p.1 - t := rfl
+
 @[simp, grind =] lemma parabolicTwist_snd (t : ℝ) (p : ℝ × ℝ) :
     (parabolicTwist t p).2 = p.2 - t * p.1 + t ^ 2 / 2 := rfl
 
@@ -856,9 +871,13 @@ private def chernVec (v0 v1 v2 v3 : ℝ) : Fin 4 → ℝ
   | ⟨0, _⟩ => v0 | ⟨1, _⟩ => v1 | ⟨2, _⟩ => v2 | ⟨3, _⟩ => v3
 
 @[simp] private lemma chernVec_zero (a b c d : ℝ) : chernVec a b c d 0 = a := rfl
+
 @[simp] private lemma chernVec_one (a b c d : ℝ) : chernVec a b c d 1 = b := rfl
+
 @[simp] private lemma chernVec_two (a b c d : ℝ) : chernVec a b c d 2 = c := rfl
+
 @[simp] private lemma chernVec_three (a b c d : ℝ) : chernVec a b c d 3 = d := rfl
+
 @[simp] private lemma bogomolovDisc_chernVec (a b c d : ℝ) :
     bogomolovDisc (chernVec a b c d) = b ^ 2 - 2 * a * c := rfl
 

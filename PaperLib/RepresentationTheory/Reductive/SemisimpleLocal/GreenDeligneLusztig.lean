@@ -68,33 +68,41 @@ section DegreePolynomials
 /-- Order polynomial `q^(n.choose 2) * ∏_{i=1}^n (q^i - ε^i)` of `GL_n` (`1`) and `U_n` (`-1`). -/
 @[expose] noncomputable def glUnitaryOrderPoly (ε : ℤ) (n : ℕ) : Polynomial ℤ :=
   X ^ (n.choose 2) * ∏ i ∈ Finset.Icc 1 n, (X ^ i - C (ε ^ i))
+
 /-- Semisimple (`p'`-part) order polynomial `∏_{i=1}^n (q^i - ε^i)` for `GL_n` and `U_n`. -/
 @[expose] noncomputable def glUnitarySemisimplePartPoly (ε : ℤ) (n : ℕ) : Polynomial ℤ :=
   ∏ i ∈ Finset.Icc 1 n, (X ^ i - C (ε ^ i))
+
 /-- `n`-cycle torus order polynomial `q^n - ε^n` (Coxeter for `GL_n` & odd-`n` `U_n`). -/
 @[expose] noncomputable def coxeterTorusOrderPoly (ε : ℤ) (n : ℕ) : Polynomial ℤ :=
   X ^ n - C (ε ^ n)
+
 /-- Degree polynomial `∏_{i=1}^{n-1} (q^i - ε^i)` (cuspidal for `GL_n` & odd-`n` `U_n`). -/
 @[expose] noncomputable def greenCuspidalDegPoly (ε : ℤ) (n : ℕ) : Polynomial ℤ :=
   ∏ i ∈ Finset.Icc 1 (n - 1), (X ^ i - C (ε ^ i))
+
 /-- Factoring the semisimple order polynomial as `greenCuspidalDegPoly * coxeterTorusOrderPoly`. -/
 theorem greenCuspidalDegPoly_mul_coxeterTorusOrderPoly (ε : ℤ) {n : ℕ} (hn : 1 ≤ n) :
     greenCuspidalDegPoly ε n * coxeterTorusOrderPoly ε n = glUnitarySemisimplePartPoly ε n := by
   unfold greenCuspidalDegPoly coxeterTorusOrderPoly glUnitarySemisimplePartPoly
   cases n with | zero => omega | succ m =>
     rw [Nat.add_sub_cancel, Finset.prod_Icc_succ_top (by omega)]
+
 private lemma monic_X_pow_sub_C {i : ℕ} (hi : 1 ≤ i) (c : ℤ) : (X ^ i - C c : Polynomial ℤ).Monic :=
   Polynomial.monic_X_pow_sub <|
     Polynomial.degree_C_le.trans_lt (by exact_mod_cast (by omega : 0 < i))
+
 private lemma sum_Icc_eq_choose_two (n : ℕ) : ∑ i ∈ Finset.Icc 1 (n - 1), i = n.choose 2 := by
   induction n with | zero => simp | succ m ih =>
     cases m with | zero => simp | succ k =>
       change ∑ i ∈ Finset.Icc 1 (k + 1), i = (k + 2).choose 2
       rw [Finset.sum_Icc_succ_top (by omega), show ∑ i ∈ Finset.Icc 1 k, i = (k + 1).choose 2
         from ih, Nat.choose_succ_succ (k + 1) 1, Nat.choose_one_right, add_comm]
+
 /-- The cuspidal degree polynomial `greenCuspidalDegPoly ε n` is monic. -/
 @[simp] theorem greenCuspidalDegPoly_monic (ε : ℤ) (n : ℕ) : (greenCuspidalDegPoly ε n).Monic :=
   Polynomial.monic_prod_of_monic _ _ fun _ hi ↦ monic_X_pow_sub_C (Finset.mem_Icc.mp hi).1 _
+
 /-- The degree of `greenCuspidalDegPoly ε n` is `n.choose 2`. -/
 @[simp] theorem greenCuspidalDegPoly_natDegree (ε : ℤ) (n : ℕ) :
     (greenCuspidalDegPoly ε n).natDegree = n.choose 2 := by
@@ -104,6 +112,7 @@ private lemma sum_Icc_eq_choose_two (n : ℕ) : ∑ i ∈ Finset.Icc 1 (n - 1), 
       rw [Polynomial.natDegree_sub_eq_left_of_natDegree_lt
         (by rw [Polynomial.natDegree_C, Polynomial.natDegree_X_pow]; omega),
         Polynomial.natDegree_X_pow], sum_Icc_eq_choose_two]
+
 /-- For `q ≥ 2` and `ε ∈ {1, -1}`, `(greenCuspidalDegPoly ε n).eval q > 0`. -/
 theorem greenCuspidalDegPoly_eval_pos {ε q : ℤ} (hε : ε = 1 ∨ ε = -1) (hq : 2 ≤ q) (n : ℕ) :
     0 < (greenCuspidalDegPoly ε n).eval q := by
@@ -116,6 +125,7 @@ theorem greenCuspidalDegPoly_eval_pos {ε q : ℤ} (hε : ε = 1 ∨ ε = -1) (h
     rcases Nat.even_or_odd i with ⟨k, rfl⟩ | ⟨k, rfl⟩ <;>
       [rw [← two_mul, pow_mul]; rw [pow_add, pow_mul]] <;> norm_num
   omega
+
 /-- **Ennola duality**: `(-1)^(n.choose 2)` times `GL_n` at `-q` equals `U_n` at `q`. -/
 theorem greenCuspidalDegPoly_ennolaDuality (n : ℕ) (q : ℤ) :
     (greenCuspidalDegPoly (-1) n).eval q =
@@ -151,14 +161,17 @@ theorem card_generalLinearGroup_eq_orderPoly (F : Type*) [Field F] [Fintype F] (
     (fun _ _ _ _ h ↦ Fin.ext (by omega))
     (fun b hb ↦ ⟨⟨n - b, by simp only [Finset.mem_Icc] at hb; omega⟩, Finset.mem_univ _,
       by simp only [Finset.mem_Icc] at hb; dsimp only; omega⟩) (fun _ _ ↦ by simp)
+
 private lemma hermConj_one {n : ℕ} {E : Type*} [Field E] (σ : E ≃+* E) :
     ((1 : Matrix (Fin n) (Fin n) E).map σ)ᵀ = 1 := by
   ext i j; simp only [Matrix.transpose_apply, Matrix.map_apply, Matrix.one_apply]
   by_cases h : j = i <;> [subst h; skip] <;> simp [Ne.symm, *]
+
 private lemma hermConj_mul {n : ℕ} {E : Type*} [Field E] (σ : E ≃+* E)
     (A B : Matrix (Fin n) (Fin n) E) : ((A * B).map σ)ᵀ = (B.map σ)ᵀ * (A.map σ)ᵀ := by
   ext i j; simp only [Matrix.transpose_apply, Matrix.map_apply, Matrix.mul_apply, map_sum, map_mul]
   exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
+
 /-- The finite unitary group `U_n(E, σ)` of `A ∈ GL_n(E)` satisfying `(A.map σ)ᵀ * A = 1`. -/
 @[expose] def finiteUnitaryGroup (n : ℕ) {E : Type*} [Field E] (σ : E ≃+* E) :
     Subgroup (GL (Fin n) E) where
@@ -175,6 +188,7 @@ private lemma hermConj_mul {n : ℕ} {E : Type*} [Field E] (σ : E ≃+* E)
     rw [show ((A⁻¹ : GL (Fin n) E).1.map σ)ᵀ = A.1 by
       rw [← Matrix.mul_one ((A⁻¹ : GL (Fin n) E).1.map σ)ᵀ, ← hA, ← Matrix.mul_assoc, h2,
         Matrix.one_mul], hmul]
+
 /-- Exact order `|U_1(E, σ)| = q + 1` for `|E| = q^2` (`q ≥ 2`) and `σ(x) = x^q`. -/
 theorem card_finiteUnitaryGroup_one {E : Type*} [Field E] [Fintype E] (σ : E ≃+* E) (q : ℕ)
     (hq : 2 ≤ q) (hcard : Fintype.card E = q ^ 2) (hσ : ∀ x : E, σ x = x ^ q) :
@@ -226,11 +240,13 @@ theorem card_finiteUnitaryGroup_one {E : Type*} [Field E] [Fintype E] (σ : E �
     [FiniteDimensional F E] : Subgroup (GL (Fin (Module.finrank F E)) F) :=
   (Units.map ((LinearMap.toMatrixAlgEquiv (Module.finBasis F E)).toMonoidHom.comp
     (Algebra.lmul F E).toMonoidHom)).range
+
 /-- The Coxeter maximal torus `coxeterTorusGL F E` is commutative. -/
 theorem isMulCommutative_coxeterTorusGL (F E : Type*) [Field F] [Field E] [Algebra F E]
     [FiniteDimensional F E] : IsMulCommutative (coxeterTorusGL F E) := by
   refine ⟨⟨fun a b ↦ ?_⟩⟩; rcases a.2 with ⟨x, hx⟩; rcases b.2 with ⟨y, hy⟩; apply Subtype.ext
   rw [Subgroup.coe_mul, Subgroup.coe_mul, ← hx, ← hy, ← map_mul, ← map_mul, mul_comm x y]
+
 /-- Exact order of `coxeterTorusGL F E ≤ GL_n(F)`: `|T| = q^n - 1` (`q = |F|`, `n = [E : F]`). -/
 @[simp] theorem card_coxeterTorusGL (F E : Type*) [Field F] [Fintype F] [Field E] [Finite E]
     [Algebra F E] : Nat.card (coxeterTorusGL F E) = Fintype.card F ^ Module.finrank F E - 1 := by
@@ -244,6 +260,7 @@ theorem isMulCommutative_coxeterTorusGL (F E : Type*) [Field F] [Field E] [Algeb
   rw [Nat.card_congr (Equiv.ofBijective (fun x ↦ (⟨φ x, ⟨x, rfl⟩⟩ : coxeterTorusGL F E))
       ⟨fun _ _ h ↦ hinj (congrArg Subtype.val h), fun ⟨_, x, hx⟩ ↦ ⟨x, Subtype.ext hx⟩⟩).symm,
     Nat.card_eq_fintype_card, Fintype.card_units, Module.card_eq_pow_finrank (K := F) (V := E)]
+
 private lemma not_dvd_pow_sub_sign {p k i : ℕ} (hp : p.Prime) (hk : 1 ≤ k) (hi : 1 ≤ i)
     {ε : ℤ} (hε : ε = 1 ∨ ε = -1) : ¬ (p : ℤ) ∣ ((p ^ k : ℕ) : ℤ) ^ i - ε ^ i := fun hdvd ↦ by
   have hp_pow : (p : ℤ) ∣ ((p ^ k : ℕ) : ℤ) ^ i :=
@@ -256,6 +273,7 @@ private lemma not_dvd_pow_sub_sign {p k i : ℕ} (hp : p.Prime) (hk : 1 ≤ k) (
     · rw [pow_add, pow_mul] at hp_eps; exact dvd_neg.mp (by simpa using hp_eps)
   have hp2 : (2 : ℤ) ≤ (p : ℤ) := by exact_mod_cast hp.two_le
   have := Int.le_of_dvd zero_lt_one h1; omega
+
 private lemma prime_dvd_finset_prod_int {p : ℕ} (hp : p.Prime) {ι : Type*}
     (s : Finset ι) (f : ι → ℤ) (h : (p : ℤ) ∣ ∏ i ∈ s, f i) : ∃ i ∈ s, (p : ℤ) ∣ f i := by
   classical
@@ -302,6 +320,7 @@ theorem greenDeligneLusztig_cuspidal_character_deg {G : Type*} [Group G] [Finite
   rw [hidx_nat, Nat.ordCompl_self_pow_mul D.toNat (k * n.choose 2) hp,
     (Nat.ordCompl_eq_self_iff_zero_or_not_dvd D.toNat hp).mpr (Or.inr hp_ndvd),
     Int.toNat_of_nonneg (le_of_lt hD_pos), hD_eq]
+
 /-- Unconditional specialization of `greenDeligneLusztig_cuspidal_character_deg` to `GL_n(F)`. -/
 theorem greenDeligneLusztig_cuspidal_character_deg_gl (F E : Type*) [Field F] [Fintype F]
     [Field E] [Finite E] [Algebra F E] (hn : 1 ≤ Module.finrank F E) :
@@ -328,9 +347,11 @@ private lemma card_filter_mem_eq_natCard {α : Type*} [Fintype α] (S : Set α)
 /-- The Hermitian class-function inner product `⟨f, h⟩_G = |G|⁻¹ ∑_g conj(f g) * h g`. -/
 @[expose] noncomputable def dlClassInnerProd {G : Type*} [Fintype G] (f h : G → ℂ) : ℂ :=
   (Fintype.card G : ℂ)⁻¹ * ∑ g : G, starRingEnd ℂ (f g) * h g
+
 /-- Conjugation invariance predicate (`f (x g x⁻¹) = f g`). -/
 @[expose] def IsDLClassFn {G : Type*} [Group G] (f : G → ℂ) : Prop :=
   ∀ x g : G, f (x * g * x⁻¹) = f g
+
 private lemma star_hom_complexUnits {T : Type*} [Group T] [Finite T] (θ : T →* ℂˣ) (t : T) :
     starRingEnd ℂ (θ t : ℂ) = ((θ t)⁻¹ : ℂˣ) := by
   let _ : Fintype T := Fintype.ofFinite T
@@ -342,10 +363,12 @@ private lemma star_hom_complexUnits {T : Type*} [Group T] [Finite T] (θ : T →
     ((by rw [Complex.mul_conj, Complex.normSq_eq_norm_sq, hnorm]; norm_num :
         (θ t : ℂ) * starRingEnd ℂ (θ t : ℂ) = 1).trans
       (by exact_mod_cast (Units.mul_inv (θ t)).symm))
+
 private lemma sum_hom_complexUnits_self {T : Type*} [Group T] [Fintype T] (θ : T →* ℂˣ) :
     ∑ t : T, starRingEnd ℂ (θ t : ℂ) * (θ t : ℂ) = (Fintype.card T : ℂ) := by
   simp_rw [star_hom_complexUnits, ← Units.val_mul, inv_mul_cancel, Units.val_one,
     Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one]
+
 private lemma sum_hom_complexUnits_ne {T : Type*} [Group T] [Fintype T] {θ₁ θ₂ : T →* ℂˣ}
     (hne : θ₁ ≠ θ₂) : ∑ t : T, starRingEnd ℂ (θ₁ t : ℂ) * (θ₂ t : ℂ) = 0 := by
   simp_rw [star_hom_complexUnits, ← Units.val_mul]
@@ -363,12 +386,15 @@ private lemma sum_hom_complexUnits_ne {T : Type*} [Group T] [Fintype T] {θ₁ �
 
 /-- `p`-regular (`p`-semisimple) element predicate: `p ∤ orderOf g`. -/
 @[expose] def IsPRegularElem (p : ℕ) {G : Type*} [Group G] (g : G) : Prop := ¬ p ∣ orderOf g
+
 /-- `p`-unipotent (`p`-element) predicate: `ordCompl[p] (orderOf g) = 1`. -/
 @[expose] def IsPUnipotentElem (p : ℕ) {G : Type*} [Group G] (g : G) : Prop :=
   ordCompl[p] (orderOf g) = 1
+
 /-- The `p`-regular (`p`-semisimple) part of `g` in the `p`-Jordan decomposition. -/
 @[expose] noncomputable def pRegularPart (p : ℕ) {G : Type*} [Group G] (g : G) : G :=
   let a := ordProj[p] (orderOf g); let b := ordCompl[p] (orderOf g); g ^ ((a : ℤ) * Nat.gcdA a b)
+
 /-- The `p`-unipotent (`p`-power order) part of `g` in the `p`-Jordan decomposition. -/
 @[expose] noncomputable def pUnipotentPart (p : ℕ) {G : Type*} [Group G] (g : G) : G :=
   let a := ordProj[p] (orderOf g); let b := ordCompl[p] (orderOf g); g ^ ((b : ℤ) * Nat.gcdB a b)
@@ -422,6 +448,7 @@ theorem pJordan_decomp_spec {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.P
   have hs_eq : s' = pRegularPart p g :=
     inv_mul_eq_one.mp (orderOf_eq_one_iff.mp (by rw [hr, hr0, pow_zero]))
   exact ⟨hs_eq, mul_left_cancel (by rw [← hg, hs_eq, ← hmul])⟩
+
 private lemma pJordan_conj {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime) (x g : G) :
     pRegularPart p (x * g * x⁻¹) = x * pRegularPart p g * x⁻¹ ∧
     pUnipotentPart p (x * g * x⁻¹) = x * pUnipotentPart p g * x⁻¹ := by
@@ -440,14 +467,17 @@ private lemma pJordan_conj {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Pr
 /-- Transporter `{n ∈ G | n T₁ n⁻¹ = T₂}` between subgroups `T₁, T₂ ≤ G`. -/
 @[expose] def dlTorusTransporter {G : Type*} [Group G] (T₁ T₂ : Subgroup G) : Set G :=
   {n : G | ∀ g : G, g ∈ T₁ ↔ n * g * n⁻¹ ∈ T₂}
+
 /-- Character transporter `{n ∈ G | n T₁ n⁻¹ = T₂ ∧ ∀ t ∈ T₁, θ₂ (n t n⁻¹) = θ₁ t}`. -/
 @[expose] def dlCharTransporter {G : Type*} [Group G] (T₁ : Subgroup G) (θ₁ : T₁ →* ℂˣ)
     (T₂ : Subgroup G) (θ₂ : T₂ →* ℂˣ) : Set G :=
   {n : G | ∃ hn : n ∈ dlTorusTransporter T₁ T₂,
     ∀ t : T₁, θ₂ ⟨n * t * n⁻¹, (hn t.1).mp t.2⟩ = θ₁ t}
+
 /-- General-position predicate: `dlCharTransporter T θ T θ ⊆ T`. -/
 @[expose] def IsDLGeneralPosition {G : Type*} [Group G] (T : Subgroup G) (θ : T →* ℂˣ) : Prop :=
   ∀ n ∈ dlCharTransporter T θ T θ, n ∈ T
+
 /-- Unipotent Green-function orthogonality on centralizers `C_G(s)` for subgroups `T₁, T₂`. -/
 @[expose] def IsGreenFnOrthogonal (p : ℕ) {G : Type*} [Group G] [Fintype G]
     (Q : Subgroup G → Subgroup G → G → ℂ) (T₁ T₂ : Subgroup G) : Prop :=
@@ -460,6 +490,7 @@ private lemma pJordan_conj {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Pr
         starRingEnd ℂ (Q H T₁' u) * Q H T₂' u =
       (Nat.card H : ℂ) * (Nat.card ↥((H : Set G) ∩ dlTorusTransporter T₁' T₂') : ℂ) /
         ((Nat.card T₁ : ℂ) * (Nat.card T₂ : ℂ))
+
 /-- Deligne--Lusztig virtual character `R_{T, θ}` attached to `Q`, `T`, and `θ`. -/
 @[expose] noncomputable def deligneLusztigChar (p : ℕ) {G : Type*} [Group G] [Fintype G]
     (Q : Subgroup G → Subgroup G → G → ℂ) (T : Subgroup G) (θ : T →* ℂˣ) (g : G) : ℂ :=
@@ -468,13 +499,16 @@ private lemma pJordan_conj {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Pr
       (fun hx ↦ Q (Subgroup.centralizer ({pRegularPart p g} : Set G))
         (T.map (MulAut.conj x).toMonoidHom) (pUnipotentPart p g) *
         (θ ⟨x⁻¹ * pRegularPart p g * x, hx⟩ : ℂ)) (fun _ ↦ 0)
+
 private noncomputable def extChar {G : Type*} [Group G] (T : Subgroup G) (θ : T →* ℂˣ) (g : G) :
     ℂ := @dite ℂ (g ∈ T) (Classical.propDecidable _) (fun h ↦ (θ ⟨g, h⟩ : ℂ)) (fun _ ↦ 0)
+
 private lemma mem_conj_subgroup_iff {G : Type*} [Group G] (H : Subgroup G) (x z : G) :
     z ∈ H.map (MulAut.conj x).toMonoidHom ↔ x⁻¹ * z * x ∈ H :=
   ⟨fun ⟨w, hw, hwz⟩ ↦ by
     have hwz' : x * w * x⁻¹ = z := hwz; rw [show x⁻¹ * z * x = w by rw [← hwz']; group]; exact hw,
    fun hz ↦ ⟨x⁻¹ * z * x, hz, by change x * (x⁻¹ * z * x) * x⁻¹ = z; group⟩⟩
+
 private lemma conj_centralizer_singleton {G : Type*} [Group G] (y s : G) :
     (Subgroup.centralizer ({s} : Set G)).map (MulAut.conj y).toMonoidHom =
       Subgroup.centralizer ({y * s * y⁻¹} : Set G) := by
@@ -482,12 +516,14 @@ private lemma conj_centralizer_singleton {G : Type*} [Group G] (y s : G) :
     forall_eq]
   exact ⟨fun h ↦ by rw [show y * s * y⁻¹ * z = y * (s * (y⁻¹ * z * y)) * y⁻¹ by group, h]; group,
     fun h ↦ by rw [show s * (y⁻¹ * z * y) = y⁻¹ * (y * s * y⁻¹ * z) * y by group, h]; group⟩
+
 private lemma card_conj_subgroup {G : Type*} [Group G] (H : Subgroup G) (y : G) :
     Nat.card (H.map (MulAut.conj y).toMonoidHom) = Nat.card H :=
   (Nat.card_congr (Equiv.ofBijective
     (fun w : H ↦ (⟨MulAut.conj y w.1, ⟨w.1, w.2, rfl⟩⟩ : H.map (MulAut.conj y).toMonoidHom))
     ⟨fun _ _ h ↦ Subtype.ext ((MulAut.conj y).injective (congrArg Subtype.val h)),
      fun ⟨_, w, hw, hz⟩ ↦ ⟨⟨w, hw⟩, Subtype.ext hz⟩⟩)).symm
+
 private lemma mem_dlTorusTransporter_conj_iff {G : Type*} [Group G] (T₁ T₂ : Subgroup G)
     (x y h : G) : h ∈ dlTorusTransporter (T₁.map (MulAut.conj x).toMonoidHom)
       (T₂.map (MulAut.conj y).toMonoidHom) ↔ y⁻¹ * h * x ∈ dlTorusTransporter T₁ T₂ :=
@@ -541,6 +577,7 @@ theorem deligneLusztigChar_one {G : Type*} [Group G] [Fintype G]
       · exact absurd (hx1.symm ▸ T.one_mem) hmem,
     Finset.sum_const, Finset.card_univ, nsmul_eq_mul, Subgroup.card_top, Nat.card_eq_fintype_card,
     inv_mul_cancel_left₀ (by exact_mod_cast Fintype.card_ne_zero)]
+
 /-- Regular semisimple trace evaluation for `R_{T, θ}` (Deligne--Lusztig, Cor 7.2; Carter 7.5.3). -/
 theorem deligneLusztigChar_regularSemisimple {G : Type*} [Group G] [Fintype G] {p : ℕ}
     (hp : p.Prime) (Q : Subgroup G → Subgroup G → G → ℂ) (T : Subgroup G) (θ : T →* ℂˣ)
@@ -765,6 +802,7 @@ theorem greenRegularCharacters_orthogonality {G : Type*} [Group G] [Fintype G] {
       rwa [show n₀ * (n₀⁻¹ * z * n₀) * n₀⁻¹ = z by group] at h1
     rw [show Nat.card T₂ = Nat.card T₁ by rw [← hmap, card_conj_subgroup]]; field_simp [hGne, hT₁ne]
   · rw [Set.not_nonempty_iff_eq_empty.mp hct, Nat.card_eq_fintype_card]; simp
+
 /-- Disjointness of Deligne--Lusztig characters for non-conjugate pairs `(T₁, θ₁), (T₂, θ₂)`. -/
 theorem greenRegularCharacters_orthogonality_of_not_conjugate {G : Type*} [Group G] [Fintype G]
     {p : ℕ} (hp : p.Prime) (Q : Subgroup G → Subgroup G → G → ℂ) (T₁ T₂ : Subgroup G)
@@ -772,6 +810,7 @@ theorem greenRegularCharacters_orthogonality_of_not_conjugate {G : Type*} [Group
     (θ₁ : T₁ →* ℂˣ) (θ₂ : T₂ →* ℂˣ) (hdisj : dlCharTransporter T₁ θ₁ T₂ θ₂ = ∅) :
     dlClassInnerProd (deligneLusztigChar p Q T₁ θ₁) (deligneLusztigChar p Q T₂ θ₂) = 0 := by
   rw [greenRegularCharacters_orthogonality hp Q T₁ T₂ hT₁ss hQorth θ₁ θ₂, hdisj]; simp
+
 /-- Irreducibility norm-one criterion: `θ` in general position implies `⟨R_{T,θ}, R_{T,θ}⟩ = 1`. -/
 theorem greenRegularCharacters_norm_sq_eq_one_of_generalPosition {G : Type*} [Group G] [Fintype G]
     {p : ℕ} (hp : p.Prime) (Q : Subgroup G → Subgroup G → G → ℂ)
@@ -797,16 +836,19 @@ section SymmetricInvariantSubspaceDensity
 /-- The set `C_k(d) ⊆ S_d` of permutations preserving some `k`-element subset of `Fin d`. -/
 @[expose] def permInvariantSubsetSet (d k : ℕ) : Finset (Equiv.Perm (Fin d)) :=
   Finset.univ.filter fun σ ↦ ∃ A : Finset (Fin d), A.card = k ∧ ∀ x ∈ A, σ x ∈ A
+
 /-- The coordinate subspace `{v : Fin d → K | ∀ i ∉ A, v i = 0}` supported on `A ⊆ Fin d`. -/
 @[expose] def permCoordSubmodule (K : Type*) [Field K] {d : ℕ} (A : Finset (Fin d)) :
     Submodule K (Fin d → K) where
   carrier := {v | ∀ i, i ∉ A → v i = 0}; zero_mem' _ _ := rfl
   add_mem' ha hb i hi := by simp [ha i hi, hb i hi]
   smul_mem' _ _ ha i hi := by simp [ha i hi]
+
 /-- The permutation operator `P_σ : (Fin d → K) →ₗ[K] (Fin d → K)`, `(P_σ v) i = v (σ⁻¹ i)`. -/
 @[expose] def permCoordLinearMap (K : Type*) [Field K] {d : ℕ} (σ : Equiv.Perm (Fin d)) :
     (Fin d → K) →ₗ[K] (Fin d → K) where
   toFun v i := v (σ⁻¹ i); map_add' _ _ := rfl; map_smul' _ _ := rfl
+
 private lemma perm_inv_mem_iff {α : Type*} {σ : Equiv.Perm α} {A : Finset α}
     (hA : ∀ x ∈ A, σ x ∈ A) (x : α) : σ x ∈ A ↔ x ∈ A := by
   classical
@@ -837,6 +879,7 @@ theorem mem_permInvariantSubsetSet_iff_exists_invariant_coordSubmodule (K : Type
   have h0 := hsub v (fun i hi ↦ by simp only [v, ite_eq_right_iff]; rintro rfl; exact absurd hx hi)
     (σ x) hnot
   change v (σ⁻¹ (σ x)) = 0 at h0; simp [v] at h0
+
 private lemma permInvariantSubsetSet_compl (d k : ℕ) (hk : k ≤ d) :
     permInvariantSubsetSet d k = permInvariantSubsetSet d (d - k) := by
   ext σ; simp only [permInvariantSubsetSet, Finset.mem_filter, Finset.mem_univ, true_and]
@@ -844,12 +887,14 @@ private lemma permInvariantSubsetSet_compl (d k : ℕ) (hk : k ≤ d) :
     Finset.mem_compl.mpr fun hm ↦ Finset.mem_compl.mp hx ((perm_inv_mem_iff hAi x).mp hm)
   exact ⟨fun ⟨A, hAc, hAi⟩ ↦ ⟨Aᶜ, by rw [Finset.card_compl, Fintype.card_fin, hAc], hcomp A hAi⟩,
     fun ⟨A, hAc, hAi⟩ ↦ ⟨Aᶜ, by rw [Finset.card_compl, Fintype.card_fin, hAc]; omega, hcomp A hAi⟩⟩
+
 private lemma minimalPeriod_pos_and_le {d : ℕ} (hd : 0 < d) (σ : Equiv.Perm (Fin d)) :
     1 ≤ Function.minimalPeriod σ ⟨0, hd⟩ ∧ Function.minimalPeriod σ ⟨0, hd⟩ ≤ d := by
   have hper : Function.IsPeriodicPt σ (orderOf σ) ⟨0, hd⟩ := by
     change (σ ^ orderOf σ) ⟨0, hd⟩ = ⟨0, hd⟩; rw [pow_orderOf_eq_one]; rfl
   exact ⟨hper.minimalPeriod_pos (orderOf_pos_iff.mpr (isOfFinOrder_of_finite σ)),
     (Function.minimalPeriod_le_card (f := σ) (x := ⟨0, hd⟩)).trans_eq (Fintype.card_fin d)⟩
+
 private lemma orbit_subset_or_disjoint {d ℓ : ℕ} (hd : 0 < d) {σ : Equiv.Perm (Fin d)}
     (hmp : Function.minimalPeriod σ ⟨0, hd⟩ = ℓ) {A : Finset (Fin d)} (hAinv : ∀ x ∈ A, σ x ∈ A) :
     (⟨0, hd⟩ ∈ A → ℓ ≤ A.card) ∧
@@ -871,6 +916,7 @@ private lemma orbit_subset_or_disjoint {d ℓ : ℕ} (hd : 0 < d) {σ : Equiv.Pe
     rcases Finset.mem_image.mp hx with ⟨i, _, rfl⟩; exact hnot i hA
   have hle : (orb ∪ A).card ≤ d := by simpa using Finset.card_le_univ (orb ∪ A)
   rw [Finset.card_union_of_disjoint hdisj, horb] at hle; exact ⟨hnot, hle⟩
+
 private lemma firstCycle_slice_cards {d ℓ : ℕ} (hd : 0 < d) (hℓ : 1 ≤ ℓ) (hℓd : ℓ ≤ d) :
     (Finset.univ.filter fun σ : Equiv.Perm (Fin d) ↦
       Function.minimalPeriod σ ⟨0, hd⟩ = ℓ).card = (d - 1).factorial ∧
@@ -1092,6 +1138,7 @@ theorem permInvariantSubset_density_le_two_thirds {d k : ℕ} (hd : 2 ≤ d) (hk
   have hnat : (3 * (permInvariantSubsetSet d k).card : ℚ) ≤ (2 * d.factorial : ℚ) := by
     exact_mod_cast card_permInvariantSubsetSet_le d k hd hk1 hkd
   linarith
+
 /-- The set `C_s(d) ⊆ S_d` of permutations preserving a block decomposition of type `s`. -/
 @[expose] noncomputable def permInvariantPartitionSet (d : ℕ) (s : Nat.Partition d) :
     Finset (Equiv.Perm (Fin d)) :=
@@ -1099,6 +1146,7 @@ theorem permInvariantSubset_density_le_two_thirds {d k : ℕ} (hd : 2 ≤ d) (hk
     ∃ B : List (Finset (Fin d)), B.Pairwise Disjoint ∧ (∀ x : Fin d, ∃ A ∈ B, x ∈ A) ∧
       (∀ A ∈ B, ∀ x ∈ A, σ x ∈ A) ∧ (B.map Finset.card : Multiset ℕ) = s.parts
   let _ := Classical.decPred P; Finset.univ.filter P
+
 /-- Sharp invariant-subspace density bound: `|C_s(d)| / d! ≤ 2 / 3` for nontrivial `s`. -/
 theorem permInvariantPartition_density_le_two_thirds {d : ℕ} (s : Nat.Partition d)
     (hs : 2 ≤ s.parts.card) :
@@ -1129,12 +1177,16 @@ section GroundWitnessesAndSharpness
 /-- The Coxeter maximal torus `T_e ≤ GL_2(𝔽_2)` of order `3 = 2^2 - 1`. -/
 @[expose] def gl2F2CoxeterTorus : Subgroup (GL (Fin 2) (ZMod 2)) :=
   Subgroup.zpowers ⟨!![0, 1; 1, 1], !![1, 1; 1, 0], by decide, by decide⟩
+
 /-- Explicit Green function on `GL_2(𝔽_2)` for `gl2F2CoxeterTorus`. -/
 @[expose] noncomputable def gl2F2GreenFn (H _T' : Subgroup (GL (Fin 2) (ZMod 2)))
     (u : GL (Fin 2) (ZMod 2)) : ℂ :=
   let _ := Classical.propDecidable (H = ⊤); if H = ⊤ then if u = 1 then -1 else 1 else 1
+
 private def gl2C : GL (Fin 2) (ZMod 2) := ⟨!![0, 1; 1, 1], !![1, 1; 1, 0], by decide, by decide⟩
+
 private def gl2W : GL (Fin 2) (ZMod 2) := ⟨!![0, 1; 1, 0], !![0, 1; 1, 0], by decide, by decide⟩
+
 private lemma gl2F2_exhaust (g : GL (Fin 2) (ZMod 2)) :
     g = 1 ∨ g = gl2C ∨ g = gl2C ^ 2 ∨ g = gl2W ∨ g = gl2C * gl2W ∨ g = gl2C ^ 2 * gl2W := by
   have hd : g.1.det = 1 := (by decide : ∀ a b : ZMod 2, a * b = 1 → a = 1) _ _
@@ -1142,6 +1194,7 @@ private lemma gl2F2_exhaust (g : GL (Fin 2) (ZMod 2)) :
   have hM : ∀ M : Matrix (Fin 2) (Fin 2) (ZMod 2), M.det = 1 → M = 1 ∨ M = gl2C.1 ∨
       M = (gl2C ^ 2).1 ∨ M = gl2W.1 ∨ M = (gl2C * gl2W).1 ∨ M = (gl2C ^ 2 * gl2W).1 := by decide
   simp only [Units.ext_iff]; exact hM g.1 hd
+
 private lemma mem_gl2F2CoxeterTorus_iff (g : GL (Fin 2) (ZMod 2)) :
     g ∈ gl2F2CoxeterTorus ↔ g = 1 ∨ g = gl2C ∨ g = gl2C ^ 2 := by
   refine ⟨fun hg ↦ ?_, fun h ↦ by rcases h with rfl | rfl | rfl <;>
@@ -1154,6 +1207,7 @@ private lemma mem_gl2F2CoxeterTorus_iff (g : GL (Fin 2) (ZMod 2)) :
   rcases gl2F2_exhaust (gl2C ^ m) with h | h | h | h | h | h <;>
     try (rw [h] at h3; exact absurd h3 (by decide))
   exacts [Or.inl h, Or.inr (Or.inl h), Or.inr (Or.inr h)]
+
 private lemma gl2F2CoxeterTorus_normal (z : GL (Fin 2) (ZMod 2)) :
     gl2F2CoxeterTorus.map (MulAut.conj z).toMonoidHom = gl2F2CoxeterTorus ∧
     z ∈ dlTorusTransporter gl2F2CoxeterTorus gl2F2CoxeterTorus := by
@@ -1164,19 +1218,23 @@ private lemma gl2F2CoxeterTorus_normal (z : GL (Fin 2) (ZMod 2)) :
   refine ⟨?_, htr⟩; ext w; rw [mem_conj_subgroup_iff]
   exact ⟨fun h ↦ by simpa [show z * (z⁻¹ * w * z) * z⁻¹ = w by group] using (htr _).mp h,
     fun h ↦ (htr _).mpr (by simpa [show z * (z⁻¹ * w * z) * z⁻¹ = w by group] using h)⟩
+
 private lemma card_gl2F2 : Fintype.card (GL (Fin 2) (ZMod 2)) = 6 := by
   rw [← Finset.card_univ, show (Finset.univ : Finset (GL (Fin 2) (ZMod 2))) =
     {1, gl2C, gl2C ^ 2, gl2W, gl2C * gl2W, gl2C ^ 2 * gl2W} by
     ext g; simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton, true_iff]
     exact gl2F2_exhaust g]; decide
+
 private lemma card_gl2F2CoxeterTorus : Nat.card gl2F2CoxeterTorus = 3 := by
   classical
   rw [Nat.card_eq_fintype_card, Fintype.card_of_subtype {1, gl2C, gl2C ^ 2}
     (fun g ↦ by simp [mem_gl2F2CoxeterTorus_iff])]; decide
+
 private lemma gl2F2CoxeterTorus_ne_top : gl2F2CoxeterTorus ≠ ⊤ := fun htop ↦ by
   have h1 : Nat.card gl2F2CoxeterTorus = 6 := by
     rw [htop, Subgroup.card_top, Nat.card_eq_fintype_card, card_gl2F2]
   have h2 := card_gl2F2CoxeterTorus; omega
+
 private lemma isPRegularElem_gl2F2CoxeterTorus :
     ∀ t ∈ gl2F2CoxeterTorus, IsPRegularElem 2 t := fun t ht h2 ↦ by
   have h3 : t ^ 3 = 1 := by
@@ -1246,6 +1304,7 @@ theorem gl2F2_greenRegularCharacters_orthogonality (θ₁ θ₂ : gl2F2CoxeterTo
   have h := greenRegularCharacters_orthogonality Nat.prime_two gl2F2GreenFn gl2F2CoxeterTorus
     gl2F2CoxeterTorus isPRegularElem_gl2F2CoxeterTorus isGreenFnOrthogonal_gl2F2 θ₁ θ₂
   rw [h, card_gl2F2CoxeterTorus]; norm_num
+
 /-- Zero-binder ground witness: orders of `GL_2(𝔽_2)`, `GL_3(𝔽_2)`, `GL_2(𝔽_3)` and degrees. -/
 theorem gdl_groundWitness_order_and_cuspidal_deg :
     Nat.card (GL (Fin 2) (ZMod 2)) = 6 ∧ Nat.card (GL (Fin 3) (ZMod 2)) = 168 ∧
@@ -1258,6 +1317,7 @@ theorem gdl_groundWitness_order_and_cuspidal_deg :
     exact_mod_cast h
   refine ⟨hgl 2 2 6 ?_, hgl 2 3 168 ?_, hgl 3 2 48 ?_, ?_, ?_, ?_, ?_⟩ <;>
     simp [glUnitaryOrderPoly, greenCuspidalDegPoly, Finset.prod_Icc_succ_top]
+
 /-- Zero-binder ground witness: exact `C_k(d)` counts and sharp `2/3` at `(3, 1)` & `(2, 1) ⊢ 3`. -/
 theorem gdl_groundWitness_symInvariantSubspace_sharp :
     (permInvariantSubsetSet 2 1).card = 1 ∧ (permInvariantSubsetSet 3 1).card = 4 ∧
@@ -1283,6 +1343,7 @@ theorem gdl_groundWitness_symInvariantSubspace_sharp :
       · rw [List.mem_singleton.mp hB'] at hx ⊢; exact hAinv x hx
   exact ⟨by decide, h31, by rw [h31]; norm_num [Nat.factorial], by decide,
     by rw [heq, h31]; norm_num [Nat.factorial]⟩
+
 /-- Drop-one counterexample: trivial partition `indiscrete d` (`d ≥ 1`) has density `1 > 2/3`. -/
 theorem gdl_dropOne_trivialPartition_density_gt_two_thirds {d : ℕ} (hd : 1 ≤ d) : (2 : ℚ) / 3 <
     ((permInvariantPartitionSet d (Nat.Partition.indiscrete d)).card : ℚ) / (d.factorial : ℚ) := by
@@ -1295,6 +1356,7 @@ theorem gdl_dropOne_trivialPartition_density_gt_two_thirds {d : ℕ} (hd : 1 ≤
       show d ≠ 0 by omega]
   rw [hall, Finset.card_univ, Fintype.card_perm, Fintype.card_fin,
     div_self (by exact_mod_cast (Nat.factorial_pos d).ne')]; norm_num
+
 /-- Drop-one counterexample: `θ = 1` on `gl2F2CoxeterTorus` fails general position, norm `2 ≠ 1`. -/
 theorem gdl_dropOne_nonRegularChar_norm_sq_ne_one :
     ¬ IsDLGeneralPosition gl2F2CoxeterTorus 1 ∧
@@ -1307,6 +1369,7 @@ theorem gdl_dropOne_nonRegularChar_norm_sq_ne_one :
   rw [gl2F2_greenRegularCharacters_orthogonality 1 1, hct,
     show Nat.card (Set.univ : Set (GL (Fin 2) (ZMod 2))) = 6 by
       rw [← card_filter_mem_eq_natCard]; simp [card_gl2F2]]; norm_num
+
 /-- Drop-one counterexample for `deligneLusztigChar_regularSemisimple`: at `1 ∈ GL_2(𝔽_2)`, `hss`
 and `hQtt` hold, `hreg` fails, and `R_{T_e, 1}(1) = -1 ≠ 2` (the Weyl-group sum). -/
 theorem gdl_dropOne_nonRegularElem_trace_ne_weylSum :
@@ -1339,6 +1402,7 @@ theorem gdl_dropOne_nonRegularElem_trace_ne_weylSum :
       gl2F2CoxeterTorus then ((1 : gl2F2CoxeterTorus →* ℂˣ) _ : ℂ) else 0) = 1 by
       simp [(gl2F2CoxeterTorus_normal n).2],
     Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one, card_gl2F2]; norm_num
+
 /-- Drop-one counterexample: at `q = 1`, `(greenCuspidalDegPoly 1 2).eval 1 = 0`. -/
 theorem gdl_dropOne_degPoly_not_pos_at_one : ¬ (0 < (greenCuspidalDegPoly 1 2).eval 1) := by
   unfold greenCuspidalDegPoly; simp

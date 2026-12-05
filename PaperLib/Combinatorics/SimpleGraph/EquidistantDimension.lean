@@ -151,6 +151,7 @@ def Iso.emptyBisectorGraphCongr {G : SimpleGraph V} {H : SimpleGraph W} (e : G �
 
 @[simp] lemma Iso.emptyBisectorGraphCongr_apply {G : SimpleGraph V} {H : SimpleGraph W}
     (e : G ≃g H) (u : V) : Iso.emptyBisectorGraphCongr e u = e u := rfl
+
 @[simp] lemma Iso.emptyBisectorGraphCongr_symm {G : SimpleGraph V} {H : SimpleGraph W}
     (e : G ≃g H) : (Iso.emptyBisectorGraphCongr e).symm = Iso.emptyBisectorGraphCongr e.symm := rfl
 

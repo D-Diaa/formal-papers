@@ -34,23 +34,32 @@ open scoped MonoidAlgebra Pointwise
 open TauCeti
 
 private abbrev Mat (n : ℕ) (R : Type*) := Matrix (Fin n) (Fin n) R
+
 private abbrev UGL (n : ℕ) (R : Type*) [CommRing R] := upperUnitriangularGroup (Fin n) R
+
 private abbrev BGL (n : ℕ) (R : Type*) [CommRing R] := upperTriangularGroup (Fin n) R
+
 private abbrev tU {R : Type*} [CommRing R] {n : ℕ} {i j : Fin n} (hij : i < j) (x : R) :=
   transvectionUpper hij x
+
 private abbrev pGL {R : Type*} [CommRing R] {n : ℕ} (w : Equiv.Perm (Fin n)) :=
   permutationGL (k := R) w
+
 private abbrev glTau {R : Type*} [CommRing R] {n : ℕ} (g : GL (Fin n) R) := glAntiInvolution g
+
 private theorem tMem {R : Type*} [CommRing R] {n : ℕ} {i j : Fin n} (hij : i < j) (x : R) :
     transvectionUnit (Fin.ne_of_lt hij) x ∈ UGL n R := transvectionUnit_mem_upperUnitriangular hij x
+
 private theorem tEq {R : Type*} [CommRing R] {n : ℕ} {a b a' b' : Fin n} (h1 : a ≠ b) (h2 : a' ≠ b')
     {x y : R} (ha : a = a') (hb : b = b') (hxy : x = y) :
     transvectionUnit h1 x = transvectionUnit h2 y := transvectionUnit_eq_of_eq h1 h2 ha hb hxy
+
 private theorem mVan {R : Type*} [CommRing R] {n : ℕ} {u v : UGL n R} {d : ℕ}
     (hu : ∀ r s : Fin n, r < s → s.1 - r.1 < d → (u.1 : Mat n R) r s = 0)
     {i j : Fin n} (hij : i < j) (hdiff : j.1 - i.1 ≤ d) :
     (((u * v : UGL n R).1 : Mat n R) i j) = (u.1 : Mat n R) i j + (v.1 : Mat n R) i j :=
   upperUnitriangular_mul_apply_of_vanish_lt hu hij hdiff
+
 private theorem sSumT {R : Type*} [CommRing R] {n : ℕ} {i j : Fin n} (hij : i < j) (x : R) :
     superDiagSum (tU hij x) = if j.1 = i.1 + 1 then x else 0 := superDiagSum_transvectionUpper hij x
 
@@ -61,23 +70,28 @@ variable {n : ℕ} {E : Type*}
 /-- A field automorphism `σ : E ≃+* E` is a field involution if `σ² = id` and `σ ≠ id`. -/
 @[expose] def IsFieldInvolution [Field E] (σ : E ≃+* E) : Prop :=
   (∀ x : E, σ (σ x) = x) ∧ ∃ x : E, σ x ≠ x
+
 /-- The unitary twisted Frobenius endomorphism `F_σ(g) = w₀ ((g^σ)⁻¹)ᵀ w₀⁻¹` on `GL_n(E)`. -/
 @[expose] def unitaryTwistedFrobenius [CommRing E] (σ : E ≃+* E) :
     GL (Fin n) E →* GL (Fin n) E where
   toFun g := glAntiInvolution ((Matrix.GeneralLinearGroup.map σ.toRingHom g)⁻¹)
   map_one' := by rw [map_one, inv_one, glAntiInvolution_one]
   map_mul' g h := by simp [map_mul, mul_inv_rev, glAntiInvolution_mul]
+
 /-- The finite unitary group `U_n(σ) = GL_n(E)^{F_σ}` preserving the antidiagonal Hermitian form. -/
 @[expose] def finiteUnitaryGroup (n : ℕ) {E : Type*} [CommRing E] (σ : E ≃+* E) :
     Subgroup (GL (Fin n) E) :=
   (unitaryTwistedFrobenius σ).eqLocus (MonoidHom.id _)
+
 /-- Membership in `finiteUnitaryGroup n σ` holds iff `g` is fixed by `unitaryTwistedFrobenius σ`. -/
 @[simp] theorem mem_finiteUnitaryGroup_iff [CommRing E] (σ : E ≃+* E) (g : GL (Fin n) E) :
     g ∈ finiteUnitaryGroup n σ ↔ unitaryTwistedFrobenius σ g = g := Iff.rfl
+
 /-- The maximal unipotent subgroup `U_n^+(σ) = U_n(E) ∩ U_n(σ)` of `U_n(σ)`. -/
 @[expose] def unitaryUpperUnitriangular (n : ℕ) {E : Type*} [CommRing E] (σ : E ≃+* E) :
     Subgroup (finiteUnitaryGroup n σ) :=
   (upperUnitriangularGroup (Fin n) E).subgroupOf (finiteUnitaryGroup n σ)
+
 /-- A character `ψ` of `U_n^+(σ)` is generic if for every `F_σ`-orbit of simple roots
 `{i, (i+1).rev}`, `ψ` is nontrivial on elements supported on that orbit's superdiagonal entries. -/
 @[expose] def IsGenericUnitaryChar [CommRing E] {σ : E ≃+* E}
@@ -87,26 +101,35 @@ variable {n : ℕ} {E : Type*}
       ((u.1 : GL (Fin n) E) : Matrix (Fin n) (Fin n) E) k ⟨k.1 + 1, hk⟩ = 0) ∧ ψ u ≠ 1
 
 private abbrev UFG (n : ℕ) {E : Type*} [CommRing E] (σ : E ≃+* E) := finiteUnitaryGroup n σ
+
 private abbrev UU (n : ℕ) {E : Type*} [CommRing E] (σ : E ≃+* E) := unitaryUpperUnitriangular n σ
+
 private abbrev uFrob [CommRing E] (σ : E ≃+* E) := unitaryTwistedFrobenius (n := n) σ
+
 private abbrev gMap [CommRing E] (σ : E ≃+* E) :=
   Matrix.GeneralLinearGroup.map (n := Fin n) σ.toRingHom
+
 private def uuToU [CommRing E] (σ : E ≃+* E) : UU n σ →* UGL n E :=
   MonoidHom.mk' (fun u ↦ ⟨u.1.1, u.2⟩) fun _ _ ↦ rfl
+
 private theorem uuToU_inj [CommRing E] (σ : E ≃+* E) : Function.Injective (uuToU (n := n) σ) :=
   fun _ _ h ↦ Subtype.ext (Subtype.ext (congrArg (fun x : UGL n E ↦ x.1) h))
+
 private theorem map_glTau [CommRing E] (σ : E ≃+* E) (g : GL (Fin n) E) :
     gMap σ (glTau g) = glTau (gMap σ g) :=
   Units.ext (by ext i j; simp [gMap, glAntiInvolution_apply])
+
 private theorem uFrob_apply [CommRing E] (σ : E ≃+* E) (g : GL (Fin n) E) (i j : Fin n) :
     ((uFrob σ g : GL (Fin n) E) : Mat n E) i j =
       (((gMap σ g)⁻¹ : GL (Fin n) E) : Mat n E) j.rev i.rev := glAntiInvolution_apply _ i j
+
 private theorem uFrob_glTau [CommRing E] (σ : E ≃+* E) (g : GL (Fin n) E) :
     uFrob σ (glTau g) = glTau (uFrob σ g) := by
   have hinv (h : GL (Fin n) E) : glTau h⁻¹ = (glTau h)⁻¹ := Units.ext rfl
   simp only [uFrob, unitaryTwistedFrobenius, MonoidHom.coe_mk, OneHom.coe_mk,
     show Matrix.GeneralLinearGroup.map σ.toRingHom (glTau g) = glTau (gMap σ g) from
       map_glTau σ g, hinv, glAntiInvolution_involutive]
+
 private theorem mem_unitary_iff_anti_mul [CommRing E] (σ : E ≃+* E) (g : GL (Fin n) E) :
     g ∈ UFG n σ ↔ ((g : Mat n E).map σ).antitranspose * (g : Mat n E) = 1 := by
   have h1 : ((gMap σ g : GL (Fin n) E) : Mat n E).antitranspose *
@@ -117,6 +140,7 @@ private theorem mem_unitary_iff_anti_mul [CommRing E] (σ : E ≃+* E) (g : GL (
       Matrix.antitranspose_one]
   exact ⟨fun h ↦ by rwa [show glTau ((gMap σ g)⁻¹) = g from h] at h1, fun h ↦
     Units.ext ((glTau (gMap σ g)).isUnit.mul_left_cancel (h1.trans h.symm))⟩
+
 /-- Membership in `finiteUnitaryGroup n σ` is equivalent to preserving the antidiagonal Hermitian
 form `J = permutationGL Fin.revPerm`, i.e., `(g^σ)ᵀ J g = J`. -/
 theorem mem_finiteUnitaryGroup_iff_hermitian [CommRing E] (σ : E ≃+* E) (g : GL (Fin n) E) :
@@ -144,6 +168,7 @@ theorem mem_finiteUnitaryGroup_iff_hermitian [CommRing E] (σ : E ≃+* E) (g : 
       rw [show (GM.map σ).transpose * JM * GM = JM * ((JM * (GM.map σ).transpose * JM) * GM) by
         simp only [← Matrix.mul_assoc, hJ2, Matrix.one_mul], hJ_anti, h, Matrix.mul_one],
     fun h ↦ by rw [← hJ_anti, Matrix.mul_assoc, Matrix.mul_assoc, ← Matrix.mul_assoc _ JM, h, hJ2]⟩
+
 private theorem uFrob_diagGL [CommRing E] (σ : E ≃+* E) (d : Fin n → Eˣ) :
     uFrob σ (diagGL d) = diagGL (fun i ↦ (Units.map σ.toMonoidHom (d i.rev))⁻¹) := by
   apply Units.ext; ext i j
@@ -152,14 +177,17 @@ private theorem uFrob_diagGL [CommRing E] (σ : E ≃+* E) (d : Fin n → Eˣ) :
   by_cases hij : i = j
   · subst hij; simp
   · simp [hij, Fin.rev_injective.ne (Ne.symm hij)]
+
 private theorem diagGL_mem_UFG [Field E] {σ : E ≃+* E} {d : Fin n → Eˣ}
     (hd : ∀ i, σ (d i.rev) * d i = 1) : diagGL d ∈ UFG n σ := by
   change uFrob σ (diagGL d) = diagGL d; rw [uFrob_diagGL]
   refine congrArg diagGL (funext fun i ↦ Units.ext ?_)
   rw [Units.val_inv_eq_inv_val]; exact inv_eq_of_mul_eq_one_right (hd i)
+
 private def uTau [CommRing E] (σ : E ≃+* E) (x : UFG n σ) : UFG n σ :=
   ⟨glTau x.1, by
     change uFrob σ (glTau x.1) = glTau x.1; rw [uFrob_glTau, show uFrob σ x.1 = x.1 from x.2]⟩
+
 private theorem uFrob_permGL [CommRing E] (σ : E ≃+* E) (w : Equiv.Perm (Fin n)) :
     uFrob σ (pGL w) = pGL (Fin.revPerm * w * Fin.revPerm) := by
   apply Units.ext; ext i j
@@ -172,6 +200,7 @@ private theorem uFrob_permGL [CommRing E] (σ : E ≃+* E) (w : Equiv.Perm (Fin 
     simp only [Equiv.Perm.mul_apply, Fin.revPerm_apply, Equiv.Perm.inv_def]
     exact ⟨fun h ↦ by rw [h, Equiv.apply_symm_apply, Fin.rev_rev],
       fun h ↦ by rw [h, Fin.rev_rev, Equiv.symm_apply_apply]⟩]
+
 private theorem uFrob_mem_B [Field E] (σ : E ≃+* E) {b : GL (Fin n) E} (hb : b ∈ BGL n E) :
     uFrob σ b ∈ BGL n E := UpperTriangularGroup.mem_iff.mpr fun _ _ hji ↦ by
   rw [uFrob_apply]
@@ -179,23 +208,27 @@ private theorem uFrob_mem_B [Field E] (σ : E ≃+* E) {b : GL (Fin n) E} (hb : 
     rw [gMap, ← UpperTriangularGroup.coe_map σ.toRingHom ⟨b, hb⟩]
     exact (UpperTriangularGroup.map _ _).2
   exact UpperTriangularGroup.mem_iff.mp (inv_mem hm) (Fin.rev_lt_rev.mpr hji)
+
 private theorem uFrob_mem_U [CommRing E] (σ : E ≃+* E) {u : GL (Fin n) E} (hu : u ∈ UGL n E) :
     uFrob σ u ∈ UGL n E := glAntiInvolution_mem_upperUnitriangular <| inv_mem <| by
   rw [UpperUnitriangularGroup.mem_iff, Matrix.isUpperUnitriangular_def] at hu ⊢
   exact ⟨fun _ _ hji ↦ by change σ _ = 0; rw [hu.1 hji, map_zero],
     fun i ↦ by change σ _ = 1; rw [hu.2 i, map_one]⟩
+
 private def fixedSubfield [Field E] (σ : E ≃+* E) : Subfield E where
   carrier := {x : E | σ x = x}; zero_mem' := map_zero σ; one_mem' := map_one σ
   add_mem' hx hy := by change σ _ = _; rw [map_add, hx, hy]
   neg_mem' hx := by change σ _ = _; rw [map_neg, hx]
   mul_mem' hx hy := by change σ _ = _; rw [map_mul, hx, hy]
   inv_mem' _ hx := by change σ _ = _; rw [map_inv₀, hx]
+
 private theorem exists_skew_unit [Field E] {σ : E ≃+* E} (hσ : IsFieldInvolution σ) :
     ∃ δ : Eˣ, σ δ = -δ := by
   obtain ⟨x, hx⟩ := hσ.2; by_cases h2 : (2 : E) = 0
   · exact ⟨1, by rw [Units.val_one, map_one]; exact (neg_eq_iff_add_eq_zero.mpr (by
       rwa [one_add_one_eq_two])).symm⟩
   · exact ⟨Units.mk0 (x - σ x) (sub_ne_zero.mpr hx.symm), by simp [map_sub, hσ.1]⟩
+
 private theorem trace_surj [Field E] {σ : E ≃+* E} (hσ : IsFieldInvolution σ) {a : E}
     (ha : σ a = a) : ∃ x : E, x + σ x = a := by
   have hex : ∃ y : E, y + σ y ≠ 0 := by
@@ -207,6 +240,7 @@ private theorem trace_surj [Field E] {σ : E ≃+* E} (hσ : IsFieldInvolution �
   obtain ⟨y, hy⟩ := hex; have ht : σ (y + σ y) = y + σ y := by rw [map_add, hσ.1, add_comm]
   exact ⟨a * (y + σ y)⁻¹ * y, by
     rw [map_mul, map_mul, ha, map_inv₀, ht, ← mul_add, mul_assoc, inv_mul_cancel₀ hy, mul_one]⟩
+
 private theorem sub_sigma_surj [Field E] {σ : E ≃+* E} (hσ : IsFieldInvolution σ) {a : E}
     (ha : σ a = -a) : ∃ x : E, x - σ x = a := by
   obtain ⟨δ, hδ⟩ := exists_skew_unit hσ; obtain ⟨y, hy⟩ := trace_surj hσ (a := (δ : E)⁻¹ * a)
@@ -214,6 +248,7 @@ private theorem sub_sigma_surj [Field E] {σ : E ≃+* E} (hσ : IsFieldInvoluti
   exact ⟨(δ : E) * y, by
     rw [map_mul, hδ, neg_mul, sub_neg_eq_add, ← mul_add, hy]
     exact mul_inv_cancel_left₀ (Units.ne_zero δ) a⟩
+
 private theorem norm_surj [Field E] [Finite E] {σ : E ≃+* E} (hσ : IsFieldInvolution σ) {a : Eˣ}
     (ha : σ a = a) : ∃ x : Eˣ, x * Units.map σ.toMonoidHom x = a := by
   let _ := Fintype.ofFinite E
@@ -248,6 +283,7 @@ private theorem norm_surj [Field E] [Finite E] {σ : E ≃+* E} (hσ : IsFieldIn
       (by rw [mul_comm, h1, ← h2])) (Nat.card_pos_iff.mpr ⟨⟨1, one_mem _⟩, inferInstance⟩)
   change a ∈ Nm.range; rw [Subgroup.eq_of_le_of_card_ge hle hcard]
   exact Units.ext (by rw [hφv, ha, Units.val_one, mul_inv_cancel₀ (Units.ne_zero a)])
+
 private theorem unitary_bruhat [Field E] {σ : E ≃+* E} (hσ : IsFieldInvolution σ) (g : UFG n σ) :
     ∃ (w : Equiv.Perm (Fin n)) (d : Fin n → Eˣ) (u₁ u₂ : UU n σ),
       (∀ i, w i.rev = (w i).rev) ∧ (∀ i, σ (d i.rev) * d i = 1) ∧
@@ -332,6 +368,7 @@ private theorem unitary_bruhat [Field E] {σ : E ≃+* E} (hσ : IsFieldInvoluti
     calc g.1 = j * (pGL w * diagGL d₂) * u₂_gl := by rw [hgb]; simp only [u₂_gl]; group
       _ = _ := by rw [show pGL (R := E) w * diagGL d₂ = diagGL d * pGL w by
         rw [← permutationGL_mul_diagGL_mul_inv, inv_mul_cancel_right]]
+
 private theorem uFrob_tUnit [CommRing E] (σ : E ≃+* E) {i j : Fin n} (hij : i ≠ j) (x : E) :
     uFrob σ (transvectionUnit hij x) = transvectionUnit (Fin.rev_injective.ne hij.symm) (-σ x) := by
   have hm : gMap σ (transvectionUnit hij x) = transvectionUnit hij (σ x) := Units.ext <| by
@@ -350,11 +387,13 @@ private theorem uFrob_tUnit [CommRing E] (σ : E ≃+* E) {i j : Fin n} (hij : i
     ⟨fun ⟨ha, hb⟩ ↦ ⟨by rw [hb, Fin.rev_rev], by rw [ha, Fin.rev_rev]⟩,
      fun ⟨ha, hb⟩ ↦ ⟨by rw [← hb, Fin.rev_rev], by rw [← ha, Fin.rev_rev]⟩⟩
   simp only [Matrix.add_apply, Matrix.one_apply, Matrix.single_apply, h1, h2]
+
 private def uAntiDiag [CommRing E] {σ : E ≃+* E} (i : Fin n) (hi : i < i.rev) (x : E)
     (hx : x + σ x = 0) : UU n σ :=
   ⟨⟨transvectionUnit (Fin.ne_of_lt hi) x, by
     change uFrob σ (transvectionUnit _ x) = transvectionUnit _ x; rw [uFrob_tUnit]
     exact tEq _ _ (Fin.rev_rev i) rfl (eq_neg_of_add_eq_zero_left hx).symm⟩, tMem hi x⟩
+
 private def uPair [CommRing E] {σ : E ≃+* E} (hσ : ∀ z, σ (σ z) = z) (i j : Fin n) (hij : i < j)
     (hsum : i.1 + j.1 + 1 < n) (hj : j ≠ j.rev) (x : E) : UU n σ :=
   have hrev : j.rev < i.rev := Fin.rev_lt_rev.mpr hij
@@ -364,6 +403,7 @@ private def uPair [CommRing E] {σ : E ≃+* E} (hσ : ∀ z, σ (σ z) = z) (i 
       transvectionUnit_comm _ _ (by rw [Fin.rev_rev]; exact hir) (by rw [Fin.rev_rev]; exact hj)]
     exact congrArg₂ (· * ·) (tEq _ _ (Fin.rev_rev i) (Fin.rev_rev j) (by simp [hσ])) rfl⟩,
     mul_mem (tMem hij x) (tMem hrev (-σ x))⟩
+
 private def uTriple [Field E] {σ : E ≃+* E} (hσ : ∀ z, σ (σ z) = z) (i j : Fin n) (hij : i < j)
     (hj : j = j.rev) (x y : E) (hy : y + σ y = x * σ x) : UU n σ :=
   have hrev : j < i.rev := hj.symm ▸ Fin.rev_lt_rev.mpr hij
@@ -395,12 +435,14 @@ private def uTriple [Field E] {σ : E ≃+* E} (hσ : ∀ z, σ (σ z) = z) (i j
     change t2 * t1 * _ = t1 * t2 * _; rw [hswap, mul_assoc, ← transvectionUnit_add,
       show x * σ x + -σ y = y by linear_combination -hy]⟩,
     mul_mem (mul_mem (tMem hij x) (tMem hrev (-σ x))) (tMem hi_lt y)⟩
+
 private noncomputable def uOffDiag [Field E] {σ : E ≃+* E} (hσ : IsFieldInvolution σ)
     (i j : Fin n) (hij : i < j) (hsum : i.1 + j.1 + 1 < n) (x : E) : UU n σ :=
   if hj : j = j.rev then
     have hy := trace_surj hσ (a := x * σ x) (by rw [map_mul, hσ.1, mul_comm])
     uTriple hσ.1 i j hij hj x hy.choose hy.choose_spec
   else uPair hσ.1 i j hij hsum hj x
+
 private theorem uOffDiag_apply_le [Field E] {σ : E ≃+* E} (hσ : IsFieldInvolution σ)
     {i j : Fin n} (hij : i < j) (hsum : i.1 + j.1 + 1 < n) (x : E) {r s : Fin n}
     (hrs : r < s) (hdiff : s.1 - r.1 ≤ j.1 - i.1) :
@@ -436,6 +478,7 @@ private theorem uOffDiag_apply_le [Field E] {σ : E ≃+* E} (hσ : IsFieldInvol
     change ((tU hij x * tU hrev (-σ x) : UGL n E).1 : Mat n E) r s = _
     rw [mVan (ht_van i j hij le_rfl x) hrs hdiff]
     simp [coe_transvectionUnit_eq_one_add_single, Matrix.single_apply, Fin.ne_of_lt hrs]
+
 private theorem uOffDiag_vanish_lt [Field E] {σ : E ≃+* E} (hσ : IsFieldInvolution σ)
     {i j : Fin n} (hij : i < j) (hsum : i.1 + j.1 + 1 < n) (x : E) {r s : Fin n}
     (hrs : r < s) (hlt : s.1 - r.1 < j.1 - i.1) :
@@ -443,10 +486,12 @@ private theorem uOffDiag_vanish_lt [Field E] {σ : E ≃+* E} (hσ : IsFieldInvo
   rw [uOffDiag_apply_le hσ hij hsum x hrs hlt.le]
   simp [show ¬(i = r ∧ j = s) by rintro ⟨rfl, rfl⟩; omega,
     show ¬(j.rev = r ∧ i.rev = s) by rintro ⟨rfl, rfl⟩; simp [Fin.val_rev] at hlt; omega]
+
 private theorem uAntiDiag_apply [CommRing E] {σ : E ≃+* E} {i : Fin n} (hi : i < i.rev) (x : E)
     (hx : x + σ x = 0) {r s : Fin n} (hrs : r < s) :
     ((uAntiDiag i hi x hx).1.1 : Mat n E) r s = if i = r ∧ i.rev = s then x else 0 := by
   simp [uAntiDiag, coe_transvectionUnit_eq_one_add_single, Matrix.single_apply, Fin.ne_of_lt hrs]
+
 private theorem unitary_vanish_mirror [CommRing E] {σ : E ≃+* E} {u : UU n σ} {d : ℕ} (hd : 1 ≤ d)
     (hu : ∀ r s : Fin n, r < s → s.1 - r.1 < d → (u.1.1 : Mat n E) r s = 0)
     {i j : Fin n} (hij : i < j) (hdiff : j.1 - i.1 = d) :
@@ -471,6 +516,7 @@ private theorem unitary_vanish_mirror [CommRing E] {σ : E ≃+* E} {u : UU n σ
       · have hkj' : k < j := lt_of_le_of_ne (not_lt.mp h2) hkj
         rw [hu k.rev i.rev (Fin.rev_lt_rev.mpr (lt_of_le_of_ne (not_lt.mp h1) (Ne.symm hki)))
           (by simp only [Fin.val_rev]; have : k.1 < j.1 := hkj'; omega), map_zero, zero_mul]
+
 private theorem unitary_peel_ge2 [Field E] {σ : E ≃+* E} (hσ : IsFieldInvolution σ)
     (φ : UU n σ →* ℂˣ) (d : ℕ) (hd : 2 ≤ d) (u : UU n σ)
     (hu : ∀ r s : Fin n, r < s → s.1 - r.1 < d → (u.1.1 : Mat n E) r s = 0)
@@ -648,6 +694,7 @@ private theorem unitary_peel_ge2 [Field E] {σ : E ≃+* E} (hσ : IsFieldInvolu
           rintro ⟨_, h⟩; have := congrArg Fin.val h; simp [k, Fin.val_rev] at this; omega
         simp [h1, h2]
       · simp
+
 private theorem unitary_hom_eq_one_of_vanish_superDiag [Field E] {σ : E ≃+* E}
     (hσ : IsFieldInvolution σ) (φ : UU n σ →* ℂˣ) (u : UU n σ)
     (hu : ∀ (i : Fin n) (hi : i.1 + 1 < n), (u.1.1 : Mat n E) i ⟨i.1 + 1, hi⟩ = 0) : φ u = 1 :=
@@ -655,6 +702,7 @@ private theorem unitary_hom_eq_one_of_vanish_superDiag [Field E] {σ : E ≃+* E
     (fun d v hd _ hv hex ↦ unitary_peel_ge2 hσ φ d hd v hv hex) u fun r s hrs hlt ↦ by
       have : r.1 < s.1 := hrs; have hr : r.1 + 1 < n := by have := s.2; omega
       have hs : s = ⟨r.1 + 1, hr⟩ := Fin.ext (by dsimp; omega); subst hs; exact hu r hr
+
 private theorem unitary_hom_eq_one_of_vanish_simple [Field E] {σ : E ≃+* E}
     (hσ : IsFieldInvolution σ) (φ : UU n σ →* ℂˣ)
     (h1 : ∀ (i : Fin n) (hi : i.1 + 1 < n) (hsum : i.1 + (i.1 + 1) + 1 < n) (x : E),
@@ -709,6 +757,7 @@ private theorem unitary_hom_eq_one_of_vanish_simple [Field E] {σ : E ≃+* E}
           simp [show ¬(i = r ∧ i.rev = s) by rintro ⟨rfl, rfl⟩; rw [hjeq] at h0; exact hnz h0]
         · change ((uAntiDiag i hlt_r _ hx).1.1 : Mat n E) i j + (v.1.1 : Mat n E) i j = 0
           rw [uAntiDiag_apply hlt_r _ hx hij]; simp [hjeq]) u fun _ _ _ h ↦ by omega
+
 private theorem superDiagSum_skew [Field E] {σ : E ≃+* E} (u : UU n σ) :
     σ (superDiagSum (uuToU σ u)) = -superDiagSum (uuToU σ u) := by
   rw [superDiagSum_eq_sum, map_sum, ← Finset.sum_neg_distrib]
@@ -718,9 +767,11 @@ private theorem superDiagSum_skew [Field E] {σ : E ≃+* E} (u : UU n σ) :
   rw [show i.1.rev = ⟨(revShiftEquiv n i).1.1 + 1, (revShiftEquiv n i).2⟩ from
     Fin.ext (by simp only [Fin.val_rev, revShiftEquiv_coe]; have := i.2; omega)] at hm
   exact (eq_neg_of_add_eq_zero_left (by rwa [add_comm] at hm)).symm
+
 private theorem skewDivMem [Field E] {σ : E ≃+* E} (hσ : IsFieldInvolution σ) {δ : Eˣ}
     (hδ : σ δ = -δ) (z : E) : (δ : E)⁻¹ * (z - σ z) ∈ fixedSubfield σ := by
   change σ _ = _; rw [map_mul, map_inv₀, hδ, map_sub, hσ.1, inv_neg]; ring
+
 private theorem exists_skewDiv_eq [Field E] {σ : E ≃+* E} (hσ : IsFieldInvolution σ) {δ : Eˣ}
     (hδ : σ δ = -δ) (t : fixedSubfield σ) :
     ∃ x : E, (⟨(δ : E)⁻¹ * (x - σ x), skewDivMem hσ hδ x⟩ : fixedSubfield σ) = t := by
@@ -728,6 +779,7 @@ private theorem exists_skewDiv_eq [Field E] {σ : E ≃+* E} (hσ : IsFieldInvol
     (by rw [map_mul, hδ, show σ t.1 = t.1 from t.2, neg_mul])
   exact ⟨x, Subtype.ext (by
     change (δ : E)⁻¹ * _ = t.1; rw [hx, inv_mul_cancel_left₀ (Units.ne_zero δ)])⟩
+
 private def unitaryStd [Field E] {σ : E ≃+* E} {δ : Eˣ} (hδ : σ δ = -δ)
     (χF : AddChar (fixedSubfield σ) ℂ) : UU n σ →* ℂˣ :=
   MonoidHom.mk' (fun u ↦ addCharToUnits χF ⟨(δ : E)⁻¹ * superDiagSum (uuToU σ u), by
@@ -737,19 +789,23 @@ private def unitaryStd [Field E] {σ : E ≃+* E} {δ : Eˣ} (hδ : σ δ = -δ)
       change (δ : E)⁻¹ * superDiagSum (uuToU σ (u * v)) =
         (δ : E)⁻¹ * superDiagSum (uuToU σ u) + (δ : E)⁻¹ * superDiagSum (uuToU σ v)
       rw [map_mul, superDiagSum_mul, mul_add]
+
 private theorem unitaryStd_val_of_sum [Field E] {σ : E ≃+* E} {δ : Eˣ} (hδ : σ δ = -δ)
     (χF : AddChar (fixedSubfield σ) ℂ) (u : UU n σ) (t : fixedSubfield σ)
     (ht : (δ : E)⁻¹ * superDiagSum (uuToU σ u) = t.1) : (unitaryStd hδ χF u : ℂ) = χF t :=
   congrArg χF (Subtype.ext ht)
+
 private theorem unitaryStd_uTau [Field E] {σ : E ≃+* E} {δ : Eˣ} (hδ : σ δ = -δ)
     (χF : AddChar (fixedSubfield σ) ℂ) (u : UU n σ) :
     unitaryStd hδ χF ⟨uTau σ u.1, glAntiInvolution_mem_upperUnitriangular u.2⟩ =
       unitaryStd hδ χF u := Units.ext <| congrArg χF <| Subtype.ext <|
   congrArg ((δ : E)⁻¹ * ·) (superDiagSum_glAntiInvolution (uuToU σ u))
+
 private theorem superDiagSum_conj_uu [CommRing E] {σ : E ≃+* E} (m : UFG n σ) (u : UU n σ)
     {hu : m.1 * u.1.1 * m.1⁻¹ ∈ UGL n E} {hu' : m * u.1 * m⁻¹ ∈ UU n σ} :
     superDiagSum (uuToU σ ⟨m * u.1 * m⁻¹, hu'⟩) = superDiagSum ⟨m.1 * u.1.1 * m.1⁻¹, hu⟩ :=
   congrArg superDiagSum (Subtype.ext rfl)
+
 private theorem conj_monomial_uOffDiag [Field E] {σ : E ≃+* E} (hσ : IsFieldInvolution σ)
     {d : Fin n → Eˣ} {w : Equiv.Perm (Fin n)} (hw : ∀ i, w i.rev = (w i).rev)
     (hd : ∀ i, σ (d i.rev) * d i = 1) {i j : Fin n} (hij : i < j) (hsum : i.1 + j.1 + 1 < n)
@@ -817,6 +873,7 @@ private theorem conj_monomial_uOffDiag [Field E] {σ : E ≃+* E} (hσ : IsField
     by_cases hst : (w j).1 = (w i).1 + 1
     · simp only [hst, hstep_iff.mpr hst, ↓reduceIte]; rw [hcr]; ring
     · simp only [hst, mt hstep_iff.mp hst, ↓reduceIte, add_zero]
+
 private theorem conj_monomial_uAntiDiag [Field E] {σ : E ≃+* E} {d : Fin n → Eˣ}
     {w : Equiv.Perm (Fin n)} (hw : ∀ i, w i.rev = (w i).rev) {i : Fin n} (hi : i < i.rev)
     (hlt : w i < (w i).rev) (x : E) (hx : x + σ x = 0) :
@@ -829,6 +886,7 @@ private theorem conj_monomial_uAntiDiag [Field E] {σ : E ≃+* E} {d : Fin n �
     change m * transvectionUnit _ x * m⁻¹ = _; rw [conj_monomial_transvectionUnit]
     exact tEq _ _ rfl (hw i) (by rw [hw i])
   exact ⟨hcm ▸ tMem hlt _, by rw [show (⟨_, _⟩ : UGL n E) = tU hlt _ from Subtype.ext hcm, sSumT]⟩
+
 private theorem superDiagSum_uOffDiag [Field E] {σ : E ≃+* E} (hσ : IsFieldInvolution σ)
     {i : Fin n} (hi : i.1 + 1 < n) (hsum : i.1 + (i.1 + 1) + 1 < n) (x : E) :
     superDiagSum (uuToU σ (uOffDiag hσ i ⟨i.1 + 1, hi⟩ (Nat.lt_succ_self i.1) hsum x)) =
@@ -837,6 +895,7 @@ private theorem superDiagSum_uOffDiag [Field E] {σ : E ≃+* E} (hσ : IsFieldI
     (show i < ⟨i.1 + 1, hi⟩ from Nat.lt_succ_self i.1) hsum (Nat.lt_succ_self i.1) x
   rw [show uuToU σ _ = ⟨(diagGL 1 * pGL 1) * _ * (diagGL 1 * pGL 1)⁻¹, hu0⟩ from
     Subtype.ext (by simp [uuToU]), hs0]; simp
+
 private theorem superDiagSum_uAntiDiag [Field E] {σ : E ≃+* E} {i : Fin n} (hi : i < i.rev)
     (hstep : i.rev.1 = i.1 + 1) (x : E) (hx : x + σ x = 0) :
     superDiagSum (uuToU σ (uAntiDiag i hi x hx)) = x := by
@@ -845,6 +904,7 @@ private theorem superDiagSum_uAntiDiag [Field E] {σ : E ≃+* E} {i : Fin n} (h
     Subtype.ext (by simp [uuToU]), hs0]
   simp only [Equiv.Perm.one_apply, hstep, ↓reduceIte, Pi.one_apply, Units.val_one, one_mul, inv_one,
     mul_one]
+
 private theorem unitary_bruhat_step_lt [Field E] {σ : E ≃+* E} (hσ : IsFieldInvolution σ)
     {δ : Eˣ} (hδ : σ δ = -δ) {χF : AddChar (fixedSubfield σ) ℂ} (hχF : χF ≠ 1)
     {d : Fin n → Eˣ} {w : Equiv.Perm (Fin n)} (hw_rev : ∀ i, w i.rev = (w i).rev)
@@ -888,6 +948,7 @@ private theorem unitary_bruhat_step_lt [Field E] {σ : E ≃+* E} (hσ : IsField
     rw [← hsub, map_sub]; ring)
   have hm := congrArg χF hadd; rw [AddChar.map_add_eq_mul, h1, hy] at hm
   exact mul_right_cancel₀ (addCharToUnits χF _).ne_zero (hm.trans (one_mul _).symm)
+
 private theorem unitary_bruhat_support [Field E] [Finite E] {σ : E ≃+* E} (hσ : IsFieldInvolution σ)
     {δ : Eˣ} (hδ : σ δ = -δ) {χF : AddChar (fixedSubfield σ) ℂ} (hχF : χF ≠ 1) (g : UFG n σ) :
     (∃ u₁ u₂ : UU n σ, (u₁ : UFG n σ) * g = g * u₂ ∧
@@ -958,6 +1019,7 @@ private theorem unitary_bruhat_support [Field E] [Finite E] {σ : E ≃+* E} (h�
         inv_eq_of_mul_eq_one_right (by simpa [Fin.rev_rev] using hd_u (w i).rev)]
       exact congrArg Units.val h2
   · exact Or.inl hgt
+
 /-- **Commutativity of the Gelfand--Graev Hecke algebra for `U_n(𝔽_q)`**. -/
 theorem commute_endGelfandGraev_unitary [Field E] [Finite E] {σ : E ≃+* E}
     (hσ : IsFieldInvolution σ) (ψ : unitaryUpperUnitriangular n σ →* ℂˣ)
@@ -1178,6 +1240,7 @@ theorem commute_endGelfandGraev_unitary [Field E] [Finite E] {σ : E ≃+* E}
       Subtype.ext (by simp [uuToU, T]), hs1]
     simp only [Equiv.Perm.one_apply, hstep, ↓reduceIte, hti, htir, hxt]
     field_simp [Units.ne_zero δ]
+
 /-- **Gelfand--Graev multiplicity one for `U_n(𝔽_q)`**: every irreducible complex representation
 `π` satisfies `dim_ℂ Hom_G(Γ_ψ, π) ≤ 1` for every generic unipotent character `ψ`. -/
 theorem gelfandGraev_multiplicity_one_unitary.{u, v} {n : ℕ} {E : Type u} [Field E] [Finite E]
@@ -1236,6 +1299,7 @@ theorem isFieldInvolution_galoisField_sq (p : ℕ) [Fact p.Prime] :
       ((Polynomial.card_roots' P).trans ((Polynomial.natDegree_sub_le _ _).trans
         (by simp [Polynomial.natDegree_X, hp.one_le])))
   have h2 : 2 ≤ p := hp.two_le; nlinarith
+
 private theorem gelfandGraev_u_f2_aux (n : ℕ) (hn : 2 ≤ n) :
     let σ := frobeniusEquiv (GaloisField 2 2) 2
     ∃ ψ : unitaryUpperUnitriangular n σ →* ℂˣ, IsGenericUnitaryChar ψ ∧
@@ -1286,6 +1350,7 @@ private theorem gelfandGraev_u_f2_aux (n : ℕ) (hn : 2 ≤ n) :
     fun V _ _ π _ ↦ gelfandGraev_multiplicity_one_unitary hσ (unitaryStd hδ χF) hgen V π,
     finrank_intertwiningMap_gelfandGraev_trivial_eq_zero _ _ ?_⟩
   obtain ⟨u, _, hu⟩ := hgen ⟨0, by omega⟩ (by dsimp; omega); exact ⟨u, hu⟩
+
 /-- Concrete ground evaluation for `U_2(𝔽_2)` (over `𝔽_4 / 𝔽_2`): exhibits a generic unipotent
 character `ψ`, verifies multiplicity one for all irreducibles, and shows Whittaker dimension `0`
 on the trivial representation. -/
@@ -1300,6 +1365,7 @@ theorem gelfandGraev_u2_f2 :
         (gelfandGraevRep (unitaryUpperUnitriangular 2 σ) ψ)
         (Representation.trivial ℂ (finiteUnitaryGroup 2 σ) ℂ)) = 0 :=
   gelfandGraev_u_f2_aux 2 le_rfl
+
 /-- Concrete ground evaluation for `U_3(𝔽_2)` (over `𝔽_4 / 𝔽_2`): exhibits a generic unipotent
 character `ψ`, verifies multiplicity one for all irreducibles, and shows Whittaker dimension `0`
 on the trivial representation. -/
@@ -1314,6 +1380,7 @@ theorem gelfandGraev_u3_f2 :
         (gelfandGraevRep (unitaryUpperUnitriangular 3 σ) ψ)
         (Representation.trivial ℂ (finiteUnitaryGroup 3 σ) ℂ)) = 0 :=
   gelfandGraev_u_f2_aux 3 (by decide)
+
 /-- Drop-one sharpness for `U_2(𝔽_3)` (over `𝔽_9 / 𝔽_3`): dropping genericity (`ψ = 1`) breaks
 multiplicity one. -/
 theorem not_gelfandGraev_multiplicity_one_u2_f3_trivial :

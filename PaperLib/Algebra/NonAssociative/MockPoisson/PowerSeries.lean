@@ -61,30 +61,38 @@ variable {R A : Type*} [CommRing R] [AddCommGroup A] [Module R A]
 `D (M x y) = M (D x) y + M x (D y)` for all `x, y : A`. -/
 def IsBilDeriv (M : A →ₗ[R] A →ₗ[R] A) (D : A →ₗ[R] A) : Prop :=
   ∀ x y : A, D (M x y) = M (D x) y + M x (D y)
+
 /-- Definitional unfolding of `PaperLib.LinearMap.IsBilDeriv`. -/
 theorem isBilDeriv_def (M : A →ₗ[R] A →ₗ[R] A) (D : A →ₗ[R] A) :
     IsBilDeriv M D = ∀ x y : A, D (M x y) = M (D x) y + M x (D y) := by rfl
+
 /-- Characterization of `PaperLib.LinearMap.IsBilDeriv`. -/
 @[grind =] theorem isBilDeriv_iff {M : A →ₗ[R] A →ₗ[R] A} {D : A →ₗ[R] A} :
     IsBilDeriv M D ↔ ∀ x y : A, D (M x y) = M (D x) y + M x (D y) := by rfl
+
 /-- Leibniz rule `D (M x y) = M (D x) y + M x (D y)` for a bilinear derivation `D`. -/
 theorem IsBilDeriv.map_mul {M : A →ₗ[R] A →ₗ[R] A} {D : A →ₗ[R] A}
     (hD : IsBilDeriv M D) (x y : A) : D (M x y) = M (D x) y + M x (D y) := hD x y
+
 /-- The zero endomorphism is a bilinear derivation for any `M`. -/
 theorem isBilDeriv_zero (M : A →ₗ[R] A →ₗ[R] A) : IsBilDeriv M (0 : A →ₗ[R] A) :=
   fun _ _ ↦ by simp
+
 /-- Closure of `PaperLib.LinearMap.IsBilDeriv` under addition. -/
 theorem IsBilDeriv.add {M : A →ₗ[R] A →ₗ[R] A} {D₁ D₂ : A →ₗ[R] A}
     (h₁ : IsBilDeriv M D₁) (h₂ : IsBilDeriv M D₂) : IsBilDeriv M (D₁ + D₂) :=
   fun x y ↦ by simp only [LinearMap.add_apply, h₁ x y, h₂ x y, map_add]; abel
+
 /-- Closure of `PaperLib.LinearMap.IsBilDeriv` under negation. -/
 theorem IsBilDeriv.neg {M : A →ₗ[R] A →ₗ[R] A} {D : A →ₗ[R] A}
     (hD : IsBilDeriv M D) : IsBilDeriv M (-D) :=
   fun x y ↦ by simp only [LinearMap.neg_apply, hD x y, map_neg]; abel
+
 /-- Closure of `PaperLib.LinearMap.IsBilDeriv` under subtraction. -/
 theorem IsBilDeriv.sub {M : A →ₗ[R] A →ₗ[R] A} {D₁ D₂ : A →ₗ[R] A}
     (h₁ : IsBilDeriv M D₁) (h₂ : IsBilDeriv M D₂) : IsBilDeriv M (D₁ - D₂) :=
   fun x y ↦ by simp only [LinearMap.sub_apply, h₁ x y, h₂ x y, map_sub]; abel
+
 /-- Closure of `PaperLib.LinearMap.IsBilDeriv` under scalar multiplication. -/
 theorem IsBilDeriv.smul {M : A →ₗ[R] A →ₗ[R] A} {D : A →ₗ[R] A}
     (hD : IsBilDeriv M D) (r : R) : IsBilDeriv M (r • D) :=
@@ -94,9 +102,11 @@ theorem IsBilDeriv.smul {M : A →ₗ[R] A →ₗ[R] A} {D : A →ₗ[R] A}
 `x ∈ S` and `y ∈ S`. -/
 def IsBilSubalg (M : A →ₗ[R] A →ₗ[R] A) (S : Submodule R A) : Prop :=
   ∀ x ∈ S, ∀ y ∈ S, M x y ∈ S
+
 /-- Definitional unfolding of `PaperLib.LinearMap.IsBilSubalg`. -/
 theorem isBilSubalg_def (M : A →ₗ[R] A →ₗ[R] A) (S : Submodule R A) :
     IsBilSubalg M S = ∀ x ∈ S, ∀ y ∈ S, M x y ∈ S := by rfl
+
 /-- Characterization of `PaperLib.LinearMap.IsBilSubalg`. -/
 @[grind =] theorem isBilSubalg_iff {M : A →ₗ[R] A →ₗ[R] A} {S : Submodule R A} :
     IsBilSubalg M S ↔ ∀ x ∈ S, ∀ y ∈ S, M x y ∈ S := by rfl
@@ -107,10 +117,12 @@ def restrictBil (M : A →ₗ[R] A →ₗ[R] A) {S : Submodule R A} (hS : IsBilS
   LinearMap.mk₂ R (fun x y ↦ ⟨M x.1 y.1, hS x.1 x.2 y.1 y.2⟩)
     (fun _ _ _ ↦ Subtype.ext (by simp)) (fun _ _ _ ↦ Subtype.ext (by simp))
     (fun _ _ _ ↦ Subtype.ext (by simp)) (fun _ _ _ ↦ Subtype.ext (by simp))
+
 /-- Definitional subtype formula for `PaperLib.LinearMap.restrictBil`. -/
 theorem restrictBil_def (M : A →ₗ[R] A →ₗ[R] A) {S : Submodule R A} (hS : IsBilSubalg M S)
     (x y : S) : restrictBil M hS x y = ⟨M x.1 y.1, isBilSubalg_iff.mp hS x.1 x.2 y.1 y.2⟩ := by
   rfl
+
 /-- Coercion to `A` of `PaperLib.LinearMap.restrictBil M hS x y` recovers `M x y`. -/
 @[simp, grind =] theorem restrictBil_apply (M : A →ₗ[R] A →ₗ[R] A) {S : Submodule R A}
     (hS : IsBilSubalg M S) (x y : S) : ((restrictBil M hS x y : S) : A) = M x y := by rfl
@@ -119,24 +131,31 @@ theorem restrictBil_def (M : A →ₗ[R] A →ₗ[R] A) {S : Submodule R A} (hS 
 `M y x ∈ I` for all `x : A` and `y ∈ I`. -/
 def IsBilIdeal (M : A →ₗ[R] A →ₗ[R] A) (I : Submodule R A) : Prop :=
   ∀ x : A, ∀ y ∈ I, M x y ∈ I ∧ M y x ∈ I
+
 /-- Definitional unfolding of `PaperLib.LinearMap.IsBilIdeal`. -/
 theorem isBilIdeal_def (M : A →ₗ[R] A →ₗ[R] A) (I : Submodule R A) :
     IsBilIdeal M I = ∀ x : A, ∀ y ∈ I, M x y ∈ I ∧ M y x ∈ I := by rfl
+
 /-- Characterization of `PaperLib.LinearMap.IsBilIdeal`. -/
 @[grind =] theorem isBilIdeal_iff {M : A →ₗ[R] A →ₗ[R] A} {I : Submodule R A} :
     IsBilIdeal M I ↔ ∀ x : A, ∀ y ∈ I, M x y ∈ I ∧ M y x ∈ I := by rfl
+
 /-- Left ideal absorption `M x y ∈ I` for `y ∈ I`. -/
 theorem IsBilIdeal.mul_mem_left {M : A →ₗ[R] A →ₗ[R] A} {I : Submodule R A}
     (hI : IsBilIdeal M I) (x : A) {y : A} (hy : y ∈ I) : M x y ∈ I := (hI x y hy).1
+
 /-- Right ideal absorption `M x y ∈ I` for `x ∈ I`. -/
 theorem IsBilIdeal.mul_mem_right {M : A →ₗ[R] A →ₗ[R] A} {I : Submodule R A}
     (hI : IsBilIdeal M I) {x : A} (y : A) (hx : x ∈ I) : M x y ∈ I := (hI y x hx).2
+
 /-- Every bilinear ideal for `M` is a bilinear subalgebra for `M`. -/
 theorem IsBilIdeal.isBilSubalg {M : A →ₗ[R] A →ₗ[R] A} {I : Submodule R A}
     (hI : IsBilIdeal M I) : IsBilSubalg M I := fun x _ _ hy ↦ hI.mul_mem_left x hy
+
 /-- The zero submodule `⊥` is a bilinear ideal for any `M`. -/
 theorem isBilIdeal_bot (M : A →ₗ[R] A →ₗ[R] A) : IsBilIdeal M ⊥ := fun _ y hy ↦ by
   rw [Submodule.mem_bot] at hy; subst hy; simp
+
 /-- The whole module `⊤` is a bilinear ideal for any `M`. -/
 theorem isBilIdeal_top (M : A →ₗ[R] A →ₗ[R] A) : IsBilIdeal M ⊤ :=
   fun _ _ _ ↦ ⟨Submodule.mem_top, Submodule.mem_top⟩
@@ -150,6 +169,7 @@ def quotientBil (M : A →ₗ[R] A →ₗ[R] A) {I : Submodule R A} (hI : IsBilI
     fun x hx ↦ by
       ext y; change I.mkQ (M x y) = 0
       rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]; exact hI.mul_mem_right y hx
+
 /-- Definitional `Submodule.liftQ` decomposition of `PaperLib.LinearMap.quotientBil`. -/
 theorem quotientBil_def (M : A →ₗ[R] A →ₗ[R] A) {I : Submodule R A} (hI : IsBilIdeal M I) :
     quotientBil M hI =
@@ -159,11 +179,13 @@ theorem quotientBil_def (M : A →ₗ[R] A →ₗ[R] A) {I : Submodule R A} (hI 
         fun x hx ↦ by
           ext y; change I.mkQ (M x y) = 0; rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
           exact hI.mul_mem_right y hx := by rfl
+
 /-- Evaluation of `PaperLib.LinearMap.quotientBil` on `Submodule.Quotient.mk` cosets. -/
 @[simp, grind =] theorem quotientBil_mk (M : A →ₗ[R] A →ₗ[R] A) {I : Submodule R A}
     (hI : IsBilIdeal M I) (x y : A) :
     quotientBil M hI (Submodule.Quotient.mk x) (Submodule.Quotient.mk y) =
       Submodule.Quotient.mk (M x y) := by rfl
+
 /-- Evaluation of `PaperLib.LinearMap.quotientBil` on `I.mkQ` quotient cosets. -/
 @[grind =] theorem quotientBil_mk_mk (M : A →ₗ[R] A →ₗ[R] A)
     {I : Submodule R A} (hI : IsBilIdeal M I) (x y : A) :
@@ -254,22 +276,27 @@ def powerSeries (M : A →ₗ[R] A →ₗ[R] A) : ℕ → Submodule R A
   | 1 => ⊤
   | n + 2 =>
     ⨆ i : Fin (n + 1), Submodule.map₂ M (powerSeries M (i.1 + 1)) (powerSeries M (n + 1 - i.1))
+
 /-- Zeroth term `powerSeries M 0 = ⊤`. -/
 @[simp, grind =] theorem powerSeries_zero (M : A →ₗ[R] A →ₗ[R] A) : powerSeries M 0 = ⊤ := by
   rw [powerSeries]
+
 /-- First term `powerSeries M 1 = ⊤`. -/
 @[simp, grind =] theorem powerSeries_one (M : A →ₗ[R] A →ₗ[R] A) : powerSeries M 1 = ⊤ := by
   rw [powerSeries]
+
 /-- Recursive formula for `powerSeries M (n + 2)`. -/
 theorem powerSeries_add_two (M : A →ₗ[R] A →ₗ[R] A) (n : ℕ) :
     powerSeries M (n + 2) = ⨆ i : Fin (n + 1),
       Submodule.map₂ M (powerSeries M (i.1 + 1)) (powerSeries M (n + 1 - i.1)) := by
   rw [powerSeries]
+
 /-- Characterization of `powerSeries M n` for `2 ≤ n` as a supremum over `Finset.Ico 1 n`. -/
 theorem powerSeries_eq_iSup (M : A →ₗ[R] A →ₗ[R] A) {n : ℕ} (hn : 2 ≤ n) :
     powerSeries M n =
       ⨆ i ∈ Finset.Ico 1 n, Submodule.map₂ M (powerSeries M i) (powerSeries M (n - i)) :=
   series_eq_iSup (powerSeries M) (Submodule.map₂ M) (powerSeries_add_two M) hn
+
 /-- Second term `powerSeries M 2 = Submodule.map₂ M ⊤ ⊤`. -/
 @[simp, grind =] theorem powerSeries_two (M : A →ₗ[R] A →ₗ[R] A) :
     powerSeries M 2 = Submodule.map₂ M ⊤ ⊤ := by
@@ -290,9 +317,11 @@ theorem powerSeries_succ_le (M : A →ₗ[R] A →ₗ[R] A) (n : ℕ) :
     powerSeries M (n + 1) ≤ powerSeries M n :=
   series_succ_le (powerSeries M) (Submodule.map₂ M) (fun hp hq ↦ Submodule.map₂_le_map₂ hp hq)
     (powerSeries_zero M) (powerSeries_one M) (fun _ ↦ powerSeries_eq_iSup M) n
+
 /-- The power series `powerSeries M` is antitone on `ℕ`. -/
 theorem powerSeries_antitone (M : A →ₗ[R] A →ₗ[R] A) : Antitone (powerSeries M) :=
   antitone_nat_of_succ_le (powerSeries_succ_le M)
+
 /-- Once `powerSeries M m = ⊥`, every higher term `powerSeries M n` (`m ≤ n`) also vanishes. -/
 theorem powerSeries_eq_bot_of_le {M : A →ₗ[R] A →ₗ[R] A} {m n : ℕ} (h : m ≤ n)
     (hm : powerSeries M m = ⊥) : powerSeries M n = ⊥ :=
@@ -333,22 +362,28 @@ theorem powerSeries_three_eq_sup (M : A →ₗ[R] A →ₗ[R] A) :
 bilinear subalgebra for both `M` and `B`. -/
 def IsTwoOpSubalgebra (M B : A →ₗ[R] A →ₗ[R] A) (S : Submodule R A) : Prop :=
   IsBilSubalg M S ∧ IsBilSubalg B S
+
 /-- Definitional unfolding of `PaperLib.LinearMap.IsTwoOpSubalgebra`. -/
 theorem isTwoOpSubalgebra_def (M B : A →ₗ[R] A →ₗ[R] A) (S : Submodule R A) :
     IsTwoOpSubalgebra M B S = (IsBilSubalg M S ∧ IsBilSubalg B S) := by rfl
+
 /-- Characterization of `PaperLib.LinearMap.IsTwoOpSubalgebra`. -/
 @[simp, grind =] theorem isTwoOpSubalgebra_iff {M B : A →ₗ[R] A →ₗ[R] A} {S : Submodule R A} :
     IsTwoOpSubalgebra M B S ↔ IsBilSubalg M S ∧ IsBilSubalg B S := by rfl
+
 /-- First-operator subalgebra property of a two-operator subalgebra. -/
 theorem IsTwoOpSubalgebra.isBilSubalg_left {M B : A →ₗ[R] A →ₗ[R] A} {S : Submodule R A}
     (hS : IsTwoOpSubalgebra M B S) : IsBilSubalg M S := hS.1
+
 /-- Second-operator subalgebra property of a two-operator subalgebra. -/
 theorem IsTwoOpSubalgebra.isBilSubalg_right {M B : A →ₗ[R] A →ₗ[R] A} {S : Submodule R A}
     (hS : IsTwoOpSubalgebra M B S) : IsBilSubalg B S := hS.2
+
 /-- Closure under `M` in a two-operator subalgebra. -/
 theorem IsTwoOpSubalgebra.mul_mem {M B : A →ₗ[R] A →ₗ[R] A} {S : Submodule R A}
     (hS : IsTwoOpSubalgebra M B S) {x y : A} (hx : x ∈ S) (hy : y ∈ S) : M x y ∈ S :=
   hS.1 x hx y hy
+
 /-- Closure under `B` in a two-operator subalgebra. -/
 theorem IsTwoOpSubalgebra.bracket_mem {M B : A →ₗ[R] A →ₗ[R] A} {S : Submodule R A}
     (hS : IsTwoOpSubalgebra M B S) {x y : A} (hx : x ∈ S) (hy : y ∈ S) : B x y ∈ S :=
@@ -358,24 +393,31 @@ theorem IsTwoOpSubalgebra.bracket_mem {M B : A →ₗ[R] A →ₗ[R] A} {S : Sub
 ideal for both `M` and `B`. -/
 def IsTwoOpIdeal (M B : A →ₗ[R] A →ₗ[R] A) (I : Submodule R A) : Prop :=
   IsBilIdeal M I ∧ IsBilIdeal B I
+
 /-- Definitional unfolding of `PaperLib.LinearMap.IsTwoOpIdeal`. -/
 theorem isTwoOpIdeal_def (M B : A →ₗ[R] A →ₗ[R] A) (I : Submodule R A) :
     IsTwoOpIdeal M B I = (IsBilIdeal M I ∧ IsBilIdeal B I) := by rfl
+
 /-- Characterization of `PaperLib.LinearMap.IsTwoOpIdeal`. -/
 @[simp, grind =] theorem isTwoOpIdeal_iff {M B : A →ₗ[R] A →ₗ[R] A} {I : Submodule R A} :
     IsTwoOpIdeal M B I ↔ IsBilIdeal M I ∧ IsBilIdeal B I := by rfl
+
 /-- First-operator ideal property of a two-operator ideal. -/
 theorem IsTwoOpIdeal.isBilIdeal_left {M B : A →ₗ[R] A →ₗ[R] A} {I : Submodule R A}
     (hI : IsTwoOpIdeal M B I) : IsBilIdeal M I := hI.1
+
 /-- Second-operator ideal property of a two-operator ideal. -/
 theorem IsTwoOpIdeal.isBilIdeal_right {M B : A →ₗ[R] A →ₗ[R] A} {I : Submodule R A}
     (hI : IsTwoOpIdeal M B I) : IsBilIdeal B I := hI.2
+
 /-- Every two-operator ideal is a two-operator subalgebra. -/
 theorem IsTwoOpIdeal.isTwoOpSubalgebra {M B : A →ₗ[R] A →ₗ[R] A} {I : Submodule R A}
     (hI : IsTwoOpIdeal M B I) : IsTwoOpSubalgebra M B I := ⟨hI.1.isBilSubalg, hI.2.isBilSubalg⟩
+
 /-- The zero submodule `⊥` is a two-operator ideal for any `(M, B)`. -/
 theorem isTwoOpIdeal_bot (M B : A →ₗ[R] A →ₗ[R] A) : IsTwoOpIdeal M B ⊥ :=
   ⟨isBilIdeal_bot M, isBilIdeal_bot B⟩
+
 /-- The whole module `⊤` is a two-operator ideal for any `(M, B)`. -/
 theorem isTwoOpIdeal_top (M B : A →ₗ[R] A →ₗ[R] A) : IsTwoOpIdeal M B ⊤ :=
   ⟨isBilIdeal_top M, isBilIdeal_top B⟩
@@ -390,12 +432,15 @@ def mixedSeries (M B : A →ₗ[R] A →ₗ[R] A) : ℕ → Submodule R A
     ⨆ i : Fin (n + 1),
       Submodule.map₂ M (mixedSeries M B (i.1 + 1)) (mixedSeries M B (n + 1 - i.1)) ⊔
         Submodule.map₂ B (mixedSeries M B (i.1 + 1)) (mixedSeries M B (n + 1 - i.1))
+
 /-- Zeroth term `mixedSeries M B 0 = ⊤`. -/
 @[simp, grind =] theorem mixedSeries_zero (M B : A →ₗ[R] A →ₗ[R] A) :
     mixedSeries M B 0 = ⊤ := by rw [mixedSeries]
+
 /-- First term `mixedSeries M B 1 = ⊤`. -/
 @[simp, grind =] theorem mixedSeries_one (M B : A →ₗ[R] A →ₗ[R] A) :
     mixedSeries M B 1 = ⊤ := by rw [mixedSeries]
+
 /-- Recursive formula for `mixedSeries M B (n + 2)`. -/
 theorem mixedSeries_add_two (M B : A →ₗ[R] A →ₗ[R] A) (n : ℕ) :
     mixedSeries M B (n + 2) =
@@ -403,6 +448,7 @@ theorem mixedSeries_add_two (M B : A →ₗ[R] A →ₗ[R] A) (n : ℕ) :
         Submodule.map₂ M (mixedSeries M B (i.1 + 1)) (mixedSeries M B (n + 1 - i.1)) ⊔
           Submodule.map₂ B (mixedSeries M B (i.1 + 1)) (mixedSeries M B (n + 1 - i.1)) := by
   rw [mixedSeries]
+
 /-- Characterization of `mixedSeries M B n` for `2 ≤ n` as a supremum over `Finset.Ico 1 n`. -/
 theorem mixedSeries_eq_iSup (M B : A →ₗ[R] A →ₗ[R] A) {n : ℕ} (hn : 2 ≤ n) :
     mixedSeries M B n =
@@ -441,9 +487,11 @@ theorem mixedSeries_succ_le (M B : A →ₗ[R] A →ₗ[R] A) (n : ℕ) :
   series_succ_le (mixedSeries M B) (fun P Q ↦ Submodule.map₂ M P Q ⊔ Submodule.map₂ B P Q)
     (fun hp hq ↦ sup_le_sup (Submodule.map₂_le_map₂ hp hq) (Submodule.map₂_le_map₂ hp hq))
     (mixedSeries_zero M B) (mixedSeries_one M B) (fun _ ↦ mixedSeries_eq_iSup M B) n
+
 /-- The mixed power series `mixedSeries M B` is antitone on `ℕ`. -/
 theorem mixedSeries_antitone (M B : A →ₗ[R] A →ₗ[R] A) : Antitone (mixedSeries M B) :=
   antitone_nat_of_succ_le (mixedSeries_succ_le M B)
+
 /-- Once `mixedSeries M B m = ⊥`, every higher term `mixedSeries M B n` (`m ≤ n`) also vanishes. -/
 theorem mixedSeries_eq_bot_of_le {M B : A →ₗ[R] A →ₗ[R] A} {m n : ℕ} (h : m ≤ n)
     (hm : mixedSeries M B m = ⊥) : mixedSeries M B n = ⊥ :=
@@ -482,10 +530,12 @@ def twoOpAnnihilator (M B : A →ₗ[R] A →ₗ[R] A) : Submodule R A where
     obtain ⟨ha1, ha2, ha3, ha4⟩ := ha x; obtain ⟨hb1, hb2, hb3, hb4⟩ := hb x
     simp [ha1, ha2, ha3, ha4, hb1, hb2, hb3, hb4]
   smul_mem' r a ha x := by obtain ⟨ha1, ha2, ha3, ha4⟩ := ha x; simp [ha1, ha2, ha3, ha4]
+
 /-- Definitional carrier equality for `PaperLib.LinearMap.twoOpAnnihilator`. -/
 theorem twoOpAnnihilator_def (M B : A →ₗ[R] A →ₗ[R] A) :
     (twoOpAnnihilator M B : Set A) =
       {z : A | ∀ x : A, M x z = 0 ∧ M z x = 0 ∧ B x z = 0 ∧ B z x = 0} := by rfl
+
 /-- Membership characterization for `PaperLib.LinearMap.twoOpAnnihilator`. -/
 @[grind =] theorem mem_twoOpAnnihilator_iff {M B : A →ₗ[R] A →ₗ[R] A} {z : A} :
     z ∈ twoOpAnnihilator M B ↔ ∀ x : A, M x z = 0 ∧ M z x = 0 ∧ B x z = 0 ∧ B z x = 0 := by

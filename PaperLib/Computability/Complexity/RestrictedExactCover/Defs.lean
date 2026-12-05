@@ -487,8 +487,11 @@ theorem occIndices_eq (φ : CNF ℕ) (v : ℕ) : occIndices φ v =
     (List.range φ.length).filter fun i => decide (v ∈ ((φ.getD i []).map Prod.fst)) := rfl
 
 @[simp] theorem gadgetCount_one : gadgetCount 1 = 2 := rfl
+
 @[simp] theorem gadgetCount_two : gadgetCount 2 = 1 := rfl
+
 @[simp] theorem gadgetCount_three : gadgetCount 3 = 3 := rfl
+
 theorem gadgetCount_val (s : ℕ) : gadgetCount s =
     if s = 1 then 2 else if s = 2 then 1 else if s = 3 then 3 else 0 := rfl
 
@@ -510,6 +513,7 @@ theorem varClauses_eq (_m base : ℕ) (occ : List ℕ) : varClauses _m base occ 
     else [] := rfl
 
 @[simp] theorem gadgetPrefix_zero (φ : CNF ℕ) (vs : List ℕ) : gadgetPrefix φ vs 0 = 0 := rfl
+
 @[simp] theorem gadgetPrefix_succ (φ : CNF ℕ) (vs : List ℕ) (k : ℕ) :
     gadgetPrefix φ vs (k + 1) =
       gadgetPrefix φ vs k + gadgetCount (occIndices φ (vs.getD k 0)).length := rfl

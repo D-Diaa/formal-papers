@@ -56,8 +56,11 @@ private lemma exp_two_pi_I_mul_eq_iff {t₁ t₂ : ℝ} :
 
 /-- Radial projection of `z : ℂ` onto the unit circle, sending `0` to `1`. -/
 noncomputable def argProj (z : ℂ) : ℂ := if z = 0 then 1 else z / ‖z‖
+
 lemma argProj_def (z : ℂ) : argProj z = if z = 0 then 1 else z / ‖z‖ := rfl
+
 @[simp, grind =] lemma argProj_zero : argProj 0 = 1 := by simp [argProj_def]
+
 lemma argProj_of_ne_zero {z : ℂ} (hz : z ≠ 0) : argProj z = z / ‖z‖ := by simp [argProj_def, hz]
 
 @[simp, grind =]
@@ -87,8 +90,10 @@ lemma argProj_exp_mul_I (θ : ℝ) : argProj (Complex.exp (θ * I)) = Complex.ex
 (the half-open parameter interval `[a, a + len)` under `t ↦ exp (2 * π * I * t)`). -/
 def circleArc (a len : ℝ) : Set ℂ :=
   {ζ : ℂ | ∃ t ∈ Ico a (a + len), ζ = Complex.exp (2 * Real.pi * I * t)}
+
 lemma circleArc_def (a len : ℝ) :
     circleArc a len = {ζ : ℂ | ∃ t ∈ Ico a (a + len), ζ = Complex.exp (2 * Real.pi * I * t)} := rfl
+
 @[simp, grind =] lemma mem_circleArc_iff {a len : ℝ} {ζ : ℂ} :
     ζ ∈ circleArc a len ↔ ∃ t ∈ Ico a (a + len), ζ = Complex.exp (2 * Real.pi * I * t) := Iff.rfl
 
@@ -151,8 +156,10 @@ lemma circleArc_len_one (a : ℝ) : circleArc a 1 = sphere (0 : ℂ) 1 := by
 radial condition `1 - ‖z‖ ≤ len`. -/
 def carlesonSquare (a len : ℝ) : Set ℂ :=
   {z ∈ ball (0 : ℂ) 1 | argProj z ∈ circleArc a len ∧ 1 - ‖z‖ ≤ len}
+
 lemma carlesonSquare_def (a len : ℝ) :
     carlesonSquare a len = {z ∈ ball (0 : ℂ) 1 | argProj z ∈ circleArc a len ∧ 1 - ‖z‖ ≤ len} := rfl
+
 @[simp, grind =] lemma mem_carlesonSquare_iff {a len : ℝ} {z : ℂ} :
     z ∈ carlesonSquare a len ↔
       z ∈ ball (0 : ℂ) 1 ∧ argProj z ∈ circleArc a len ∧ 1 - ‖z‖ ≤ len := Iff.rfl
@@ -198,10 +205,12 @@ lemma diskArea_carlesonSquare_eq_strict (a len : ℝ) :
 /-- The $\rho$-top half $T_\rho(I)$ of the Carleson square `carlesonSquare a len`. -/
 def carlesonTopHalf (ρ a len : ℝ) : Set ℂ :=
   {z ∈ ball (0 : ℂ) 1 | argProj z ∈ circleArc a len ∧ (1 - ρ) * len < 1 - ‖z‖ ∧ 1 - ‖z‖ ≤ len}
+
 lemma carlesonTopHalf_def (ρ a len : ℝ) :
     carlesonTopHalf ρ a len =
       {z ∈ ball (0 : ℂ) 1 |
         argProj z ∈ circleArc a len ∧ (1 - ρ) * len < 1 - ‖z‖ ∧ 1 - ‖z‖ ≤ len} := rfl
+
 @[simp, grind =] lemma mem_carlesonTopHalf_iff {ρ a len : ℝ} {z : ℂ} :
     z ∈ carlesonTopHalf ρ a len ↔
       z ∈ ball (0 : ℂ) 1 ∧ argProj z ∈ circleArc a len ∧
@@ -476,10 +485,12 @@ lemma circleArc_add_int (a : ℝ) (k : ℤ) (len : ℝ) :
 
 /-- Starting turn of the circle arc centered at `argProj z` of normalized length `1 - ‖z‖`. -/
 noncomputable def pointArcStart (z : ℂ) : ℝ := argTurn z - (1 - ‖z‖) / 2
+
 lemma pointArcStart_def (z : ℂ) : pointArcStart z = argTurn z - (1 - ‖z‖) / 2 := rfl
 
 /-- The normalized circle arc $I_z$ centered at `argProj z` of length `1 - ‖z‖`. -/
 noncomputable def pointArc (z : ℂ) : Set ℂ := circleArc (pointArcStart z) (1 - ‖z‖)
+
 lemma pointArc_def (z : ℂ) : pointArc z = circleArc (pointArcStart z) (1 - ‖z‖) := rfl
 
 /-- Every `z ∈ ball 0 1` belongs to the `1 / 2`-top half of its associated arc `pointArc z`. -/
@@ -494,9 +505,11 @@ lemma mem_carlesonTopHalf_pointArc {z : ℂ} (hz : z ∈ ball (0 : ℂ) 1) :
 def IsUnionOfTopHalves (Ω : Set ℂ) : Prop :=
   ∃ S : Set (ℝ × ℝ), (∀ p ∈ S, 0 < p.2 ∧ p.2 ≤ 1) ∧
     Ω = ⋃ p ∈ S, carlesonTopHalf (1 / 2) p.1 p.2
+
 lemma isUnionOfTopHalves_def (Ω : Set ℂ) :
     IsUnionOfTopHalves Ω = (∃ S : Set (ℝ × ℝ), (∀ p ∈ S, 0 < p.2 ∧ p.2 ≤ 1) ∧
       Ω = ⋃ p ∈ S, carlesonTopHalf (1 / 2) p.1 p.2) := rfl
+
 @[simp, grind =] lemma isUnionOfTopHalves_iff {Ω : Set ℂ} :
     IsUnionOfTopHalves Ω ↔ ∃ S : Set (ℝ × ℝ), (∀ p ∈ S, 0 < p.2 ∧ p.2 ≤ 1) ∧
       Ω = ⋃ p ∈ S, carlesonTopHalf (1 / 2) p.1 p.2 := Iff.rfl
@@ -550,18 +563,21 @@ theorem isUnionOfTopHalves_iff_exists_centers {Ω : Set ℂ} :
 `α + k / 2 ^ n` with normalized length `2⁻¹ ^ n`. -/
 noncomputable def dyadicArc (α : ℝ) (n k : ℕ) : Set ℂ :=
   circleArc (α + (k : ℝ) / (2 : ℝ) ^ n) ((2 : ℝ)⁻¹ ^ n)
+
 lemma dyadicArc_def (α : ℝ) (n k : ℕ) :
     dyadicArc α n k = circleArc (α + (k : ℝ) / (2 : ℝ) ^ n) ((2 : ℝ)⁻¹ ^ n) := rfl
 
 /-- Carleson square associated with `dyadicArc α n k`. -/
 noncomputable def dyadicSquare (α : ℝ) (n k : ℕ) : Set ℂ :=
   carlesonSquare (α + (k : ℝ) / (2 : ℝ) ^ n) ((2 : ℝ)⁻¹ ^ n)
+
 lemma dyadicSquare_def (α : ℝ) (n k : ℕ) :
     dyadicSquare α n k = carlesonSquare (α + (k : ℝ) / (2 : ℝ) ^ n) ((2 : ℝ)⁻¹ ^ n) := rfl
 
 /-- $\rho$-top half associated with `dyadicArc α n k`. -/
 noncomputable def dyadicTopHalf (α ρ : ℝ) (n k : ℕ) : Set ℂ :=
   carlesonTopHalf ρ (α + (k : ℝ) / (2 : ℝ) ^ n) ((2 : ℝ)⁻¹ ^ n)
+
 lemma dyadicTopHalf_def (α ρ : ℝ) (n k : ℕ) :
     dyadicTopHalf α ρ n k = carlesonTopHalf ρ (α + (k : ℝ) / (2 : ℝ) ^ n) ((2 : ℝ)⁻¹ ^ n) := rfl
 
@@ -724,6 +740,7 @@ lemma dyadicGen_radial_spec {z : ℂ} (hz : z ∈ ball (0 : ℂ) 1) :
 top half in $\mathcal{D}(\alpha)$ containing `z ∈ ball 0 1`. -/
 noncomputable def dyadicIdx (α : ℝ) (z : ℂ) : ℕ :=
   ⌊(argTurn z - α - ⌊argTurn z - α⌋) * (2 : ℝ) ^ dyadicGen z⌋₊
+
 lemma dyadicIdx_def (α : ℝ) (z : ℂ) :
     dyadicIdx α z = ⌊(argTurn z - α - ⌊argTurn z - α⌋) * (2 : ℝ) ^ dyadicGen z⌋₊ := rfl
 
@@ -829,9 +846,11 @@ tree depth from the least common dyadic ancestor of $\mathcal{I}_z$ and $\mathca
 deeper generation. -/
 noncomputable def dyadicHyperbolicDist (α : ℝ) (z ζ : ℂ) : ℝ :=
   ((max (dyadicGen z) (dyadicGen ζ) - dyadicLCAGen α z ζ : ℕ) : ℝ)
+
 lemma dyadicHyperbolicDist_def (α : ℝ) (z ζ : ℂ) :
     dyadicHyperbolicDist α z ζ =
       ((max (dyadicGen z) (dyadicGen ζ) - dyadicLCAGen α z ζ : ℕ) : ℝ) := rfl
+
 lemma dyadicHyperbolicDist_nonneg (α : ℝ) (z ζ : ℂ) : 0 ≤ dyadicHyperbolicDist α z ζ :=
   Nat.cast_nonneg _
 
@@ -907,10 +926,12 @@ theorem dyadicHyperbolicDist_le_two_of_mem_dyadicTopHalf_three_quarters {α : �
 /-- A subset `Ω ⊆ ℂ` is a union of dyadic `1 / 2`-top halves in $\mathcal{D}(\alpha)$. -/
 def IsUnionOfDyadicTopHalves (α : ℝ) (Ω : Set ℂ) : Prop :=
   ∃ G : Set (ℕ × ℕ), (∀ p ∈ G, p.2 < 2 ^ p.1) ∧ Ω = ⋃ p ∈ G, dyadicTopHalf α (1 / 2) p.1 p.2
+
 lemma isUnionOfDyadicTopHalves_def (α : ℝ) (Ω : Set ℂ) :
     IsUnionOfDyadicTopHalves α Ω =
       (∃ G : Set (ℕ × ℕ), (∀ p ∈ G, p.2 < 2 ^ p.1) ∧
         Ω = ⋃ p ∈ G, dyadicTopHalf α (1 / 2) p.1 p.2) := rfl
+
 @[simp, grind =] lemma isUnionOfDyadicTopHalves_iff {α : ℝ} {Ω : Set ℂ} :
     IsUnionOfDyadicTopHalves α Ω ↔
       ∃ G : Set (ℕ × ℕ), (∀ p ∈ G, p.2 < 2 ^ p.1) ∧

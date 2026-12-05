@@ -44,17 +44,20 @@ private lemma sum_sub_succ_castSucc {N : ℕ} (p : Fin (N + 1) → ℝ) :
       Finset.sum_congr rfl fun _ _ ↦ by simp only [Function.comp_apply, Fin.succ_castSucc]
     rw [hcongr, ih (p ∘ Fin.castSucc), Function.comp_apply, Function.comp_apply,
       Fin.castSucc_zero, Fin.succ_last]; ring
+
 /-- Telescoping partition-of-unity identity $\sum_{i \in \mathrm{Fin}\,M} a_i = 1$. -/
 theorem sum_fifScaleCoeff_eq_one {M : ℕ} [NeZero M] {p : Fin (M + 1) → ℝ} (hp : StrictMono p) :
     (∑ i : Fin M, fifScaleCoeff p i) = 1 := by
   have hne : p (Fin.last M) - p 0 ≠ 0 := (sub_pos.mpr (hp (Fin.lt_def.mpr (NeZero.pos M)))).ne'
   simp_rw [fifScaleCoeff_apply]; rw [← Finset.sum_div, sum_sub_succ_castSucc p, div_self hne]
+
 /-- Denominator positivity $1 - \sum_{i \in \mathrm{Fin}\,M} a_i \alpha_i > 0$. -/
 theorem one_sub_sum_fifScaleCoeff_mul_pos {M : ℕ} [NeZero M] {p : Fin (M + 1) → ℝ}
     {α : Fin M → ℝ} (hp : StrictMono p) (hα : IsRBVerticallyContractive α) :
     0 < 1 - ∑ i : Fin M, fifScaleCoeff p i * α i :=
   one_sub_sum_mul_pos_of_abs_lt_one (fun i ↦ (fifScaleCoeff_pos hp i).le)
     (sum_fifScaleCoeff_eq_one hp) hα.abs_lt_one
+
 /-- Affine subinterval substitution $\int_{p_i}^{p_{i+1}} g(t)\,dt =
 a_i \int_{p_0}^{p_M} g(S_i(t))\,dt$ under `StrictMono p`. -/
 theorem intervalIntegral_fifSubMap {M : ℕ} {p : Fin (M + 1) → ℝ} (hp : StrictMono p) (g : ℝ → ℝ)
@@ -71,6 +74,7 @@ theorem intervalIntegral_fifSubMap {M : ℕ} {p : Fin (M + 1) → ℝ} (hp : Str
     rw [← fifSubMap_apply, fifSubMap_last hp i]
   rw [h_left, h_right] at hcomp; simp_rw [fifSubMap_apply]
   rw [hcomp, ← mul_assoc, mul_inv_cancel₀ hscale, one_mul]
+
 /-- Additivity of interval integrals across consecutive nodes $p_0 \le \dots \le p_M$. -/
 theorem sum_intervalIntegral_Icc_eq {M : ℕ} {p : Fin (M + 1) → ℝ} (hp : Monotone p) {g : ℝ → ℝ}
     (hg : ContinuousOn g (Icc (p 0) (p (Fin.last M)))) :
@@ -93,6 +97,7 @@ theorem sum_intervalIntegral_Icc_eq {M : ℕ} {p : Fin (M + 1) → ℝ} (hp : Mo
     exact intervalIntegral.integral_add_adjacent_intervals
       ((hg.mono hsub1).intervalIntegrable_of_Icc (hp' (Fin.zero_le _)))
       ((hg.mono hsub2).intervalIntegrable_of_Icc (hp (Fin.castSucc_le_succ _)))
+
 /-- Subinterval integral identity for a continuous solution $\psi$ of
 $\psi(S_i(t)) = \alpha_i \psi(t) + V_i(t)$ on $[p_0, p_M]$. -/
 theorem intervalIntegral_subinterval_eq_of_functional_eq {M : ℕ} {p : Fin (M + 1) → ℝ}
@@ -111,6 +116,7 @@ theorem intervalIntegral_subinterval_eq_of_functional_eq {M : ℕ} {p : Fin (M +
     refine intervalIntegral.integral_congr ?_; rw [uIcc_of_le hle]; exact fun t ht ↦ hfunc i t ht
   rw [h_congr, intervalIntegral.integral_add ((hψ.intervalIntegrable_of_Icc hle).const_mul (α i))
       ((hV i).intervalIntegrable_of_Icc hle), intervalIntegral.integral_const_mul]; ring
+
 /-- Linear definite-integral identity
 $(1 - \sum_{i \in \mathrm{Fin}\,M} a_i \alpha_i) \int_{p_0}^{p_M} \psi(t)\,dt =
 \sum_{i \in \mathrm{Fin}\,M} a_i \int_{p_0}^{p_M} V_i(t)\,dt$. -/
@@ -131,6 +137,7 @@ theorem one_sub_sum_fifScaleCoeff_mul_intervalIntegral_eq {M : ℕ} {p : Fin (M 
         = ∑ i : Fin M, ∫ t in p i.castSucc..p i.succ, ψ t := hsum.symm
       _ = _ := by simp_rw [hterm, Finset.sum_add_distrib, ← Finset.sum_mul]
   linarith
+
 /-- Exact closed-form definite integral for any continuous solution $\psi$ of
 $\psi(S_i(t)) = \alpha_i \psi(t) + V_i(t)$ on $[p_0, p_M]$. -/
 theorem intervalIntegral_eq_div_of_functional_eq {M : ℕ} [NeZero M] {p : Fin (M + 1) → ℝ}
@@ -144,6 +151,7 @@ theorem intervalIntegral_eq_div_of_functional_eq {M : ℕ} [NeZero M] {p : Fin (
         (1 - ∑ i : Fin M, fifScaleCoeff p i * α i) := by
   rw [eq_div_iff (one_sub_sum_fifScaleCoeff_mul_pos hp hα).ne', mul_comm]
   exact one_sub_sum_fifScaleCoeff_mul_intervalIntegral_eq hp hV hψ hfunc
+
 /-- Exact closed-form definite integral of `Dynamics.univariateFIF` over $[p_0, p_M]$. -/
 theorem intervalIntegral_univariateFIF_eq_div {M : ℕ} [NeZero M] {p q : Fin (M + 1) → ℝ}
     {α : Fin M → ℝ} {V : Fin M → ℝ → ℝ} (hp : StrictMono p) (hα : IsRBVerticallyContractive α)
@@ -173,6 +181,7 @@ theorem setIntegral_image_affine_eq (μ : Measure E) [μ.IsAddHaarMeasure] {D : 
     fun _ _ ↦ (A.hasFDerivAt.add_const b).hasFDerivWithinAt
   rw [integral_image_eq_integral_abs_det_fderiv_smul μ hD hfderiv h_inj g]
   simp_rw [smul_eq_mul, integral_const_mul]
+
 /-- Subdomain Haar set-integral identity for $f(A u + b) = \alpha f(u) + Q(u)$ on $D$. -/
 theorem setIntegral_subdomain_eq_of_functional_eq (μ : Measure E) [μ.IsAddHaarMeasure] {D : Set E}
     (hD : MeasurableSet D) (A : E →L[ℝ] E) (b : E) (h_inj : InjOn (fun u ↦ A u + b) D)
@@ -183,6 +192,7 @@ theorem setIntegral_subdomain_eq_of_functional_eq (μ : Measure E) [μ.IsAddHaar
   rw [setIntegral_image_affine_eq μ hD A b h_inj f,
     setIntegral_congr_fun hD fun u hu ↦ hfunc u hu,
     integral_add (hf.const_mul α) hQ, integral_const_mul]; ring
+
 /-- Linear Haar set-integral identity across an almost-disjoint affine partition
 $D = \bigcup_{n \in \iota} (A_n(\cdot) + b_n)(D)$. -/
 theorem one_sub_sum_abs_det_mul_setIntegral_eq [Fintype ι] (μ : Measure E) [μ.IsAddHaarMeasure]
@@ -212,6 +222,7 @@ theorem one_sub_sum_abs_det_mul_setIntegral_eq [Fintype ι] (μ : Measure E) [μ
     calc ∫ u in D, f u ∂μ = ∑ n : ι, ∫ x in (fun u ↦ A n u + b n) '' D, f x ∂μ := hsum
       _ = _ := by simp_rw [hterm, Finset.sum_add_distrib, ← Finset.sum_mul]
   linarith
+
 /-- Partition-of-unity identity $\sum_{n \in \iota} |\det A_n| = 1$ for an almost-disjoint affine
 partition of a measurable set $D \subseteq E$ with $0 < \mu(D) < \top$. -/
 theorem sum_abs_det_eq_one_of_affine_partition [Fintype ι] (μ : Measure E) [μ.IsAddHaarMeasure]
@@ -229,6 +240,7 @@ theorem sum_abs_det_eq_one_of_affine_partition [Fintype ι] (μ : Measure E) [μ
   have hreal_ne : μ.real D ≠ 0 := (measureReal_ne_zero_iff (h := hD_ne_top)).mpr hD_pos.ne'
   rcases mul_eq_zero.mp hlin with hsub | hreal; · linarith
   exact absurd hreal hreal_ne
+
 /-- Denominator positivity $1 - \sum_{n \in \iota} |\det A_n| \alpha_n > 0$ across an
 almost-disjoint affine partition of $D$ ($0 < \mu(D) < \top$) when $|\alpha_n| < 1$. -/
 theorem one_sub_sum_abs_det_mul_pos [Fintype ι] (μ : Measure E) [μ.IsAddHaarMeasure] {D : Set E}
@@ -241,6 +253,7 @@ theorem one_sub_sum_abs_det_mul_pos [Fintype ι] (μ : Measure E) [μ.IsAddHaarM
   one_sub_sum_mul_pos_of_abs_lt_one (fun _ ↦ abs_nonneg _)
     (sum_abs_det_eq_one_of_affine_partition μ hD hD_pos hD_ne_top A b h_inj h_meas_sub h_union
       h_disj) hα
+
 /-- Haar set-integral quotient formula when $1 - \sum_{n \in \iota} |\det A_n| \alpha_n \ne 0$. -/
 theorem setIntegral_eq_div_of_ne_zero [Fintype ι] (μ : Measure E) [μ.IsAddHaarMeasure]
     {D : Set E} (hD : MeasurableSet D) (A : ι → E →L[ℝ] E) (b : ι → E)
@@ -256,6 +269,7 @@ theorem setIntegral_eq_div_of_ne_zero [Fintype ι] (μ : Measure E) [μ.IsAddHaa
       (∑ n : ι, |(A n).det| * (∫ u in D, Q n u ∂μ)) / (1 - ∑ n : ι, |(A n).det| * α n) := by
   rw [eq_div_iff h_denom, mul_comm]
   exact one_sub_sum_abs_det_mul_setIntegral_eq μ hD A b h_inj h_meas_sub h_union h_disj hf hQ hfunc
+
 /-- Exact closed-form Haar set-integral formula across an almost-disjoint affine partition of a
 measurable set $D \subseteq E$ with $0 < \mu(D) < \top$ under $|\alpha_n| < 1$. -/
 theorem setIntegral_eq_div_of_functional_eq [Fintype ι] (μ : Measure E) [μ.IsAddHaarMeasure]
@@ -271,6 +285,7 @@ theorem setIntegral_eq_div_of_functional_eq [Fintype ι] (μ : Measure E) [μ.Is
       (∑ n : ι, |(A n).det| * (∫ u in D, Q n u ∂μ)) / (1 - ∑ n : ι, |(A n).det| * α n) :=
   setIntegral_eq_div_of_ne_zero μ hD A b h_inj h_meas_sub h_union h_disj hf hQ hfunc
     (one_sub_sum_abs_det_mul_pos μ hD hD_pos hD_ne_top A b h_inj h_meas_sub h_union h_disj hα).ne'
+
 /-- Closed-form Haar set integral of `hcompat.fif hα` for any compatible, vertically contractive
 real-valued Read–Bajraktarević tuple on a finite-dimensional real normed space $E$ with
 $\mu(D) \ne 0$ whose subdomain maps $L_n$ agree on $D$ with $A_n(\cdot) + b_n$, are injective on

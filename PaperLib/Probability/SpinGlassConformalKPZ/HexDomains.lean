@@ -121,39 +121,55 @@ theorem bdryOrbitLen_eq_of_cycle {D : Finset (ℤ × ℤ)} {N : ℕ} {γ : ℕ �
 
 /-- 0th CCW directed dual edge around face `p : ℤ × ℤ` (with `hexLeft = p`). -/
 def hexEdge0 (p : ℤ × ℤ) : HexDirEdge := (((p.1 - 1, p.2 - 1), true), 0)
+
 /-- 1st CCW directed dual edge around face `p : ℤ × ℤ` (with `hexLeft = p`). -/
 def hexEdge1 (p : ℤ × ℤ) : HexDirEdge := (((p.1, p.2 - 1), false), 1)
+
 /-- 2nd CCW directed dual edge around face `p : ℤ × ℤ` (with `hexLeft = p`). -/
 def hexEdge2 (p : ℤ × ℤ) : HexDirEdge := (((p.1, p.2), true), 1)
+
 /-- 3rd CCW directed dual edge around face `p : ℤ × ℤ` (with `hexLeft = p`). -/
 def hexEdge3 (p : ℤ × ℤ) : HexDirEdge := (((p.1, p.2), false), 2)
+
 /-- 4th CCW directed dual edge around face `p : ℤ × ℤ` (with `hexLeft = p`). -/
 def hexEdge4 (p : ℤ × ℤ) : HexDirEdge := (((p.1 - 1, p.2), true), 2)
+
 /-- 5th CCW directed dual edge around face `p : ℤ × ℤ` (with `hexLeft = p`). -/
 def hexEdge5 (p : ℤ × ℤ) : HexDirEdge := (((p.1 - 1, p.2 - 1), false), 0)
 
 @[simp] theorem hexLeft_hexEdge0 (p : ℤ × ℤ) : hexLeft (hexEdge0 p) = p := by
   cases p; simp [hexEdge0, hexLeft_def]
+
 @[simp] theorem hexRight_hexEdge0 (p : ℤ × ℤ) : hexRight (hexEdge0 p) = (p.1, p.2 - 1) := by
   cases p; simp [hexEdge0, hexRight_def]
+
 @[simp] theorem hexLeft_hexEdge1 (p : ℤ × ℤ) : hexLeft (hexEdge1 p) = p := by
   cases p; simp [hexEdge1, hexLeft_def]
+
 @[simp] theorem hexRight_hexEdge1 (p : ℤ × ℤ) : hexRight (hexEdge1 p) = (p.1 + 1, p.2) := by
   cases p; simp [hexEdge1, hexRight_def]
+
 @[simp] theorem hexLeft_hexEdge2 (p : ℤ × ℤ) : hexLeft (hexEdge2 p) = p := by
   cases p; simp [hexEdge2, hexLeft_def]
+
 @[simp] theorem hexRight_hexEdge2 (p : ℤ × ℤ) : hexRight (hexEdge2 p) = (p.1 + 1, p.2 + 1) := by
   cases p; simp [hexEdge2, hexRight_def]
+
 @[simp] theorem hexLeft_hexEdge3 (p : ℤ × ℤ) : hexLeft (hexEdge3 p) = p := by
   cases p; simp [hexEdge3, hexLeft_def]
+
 @[simp] theorem hexRight_hexEdge3 (p : ℤ × ℤ) : hexRight (hexEdge3 p) = (p.1, p.2 + 1) := by
   cases p; simp [hexEdge3, hexRight_def]
+
 @[simp] theorem hexLeft_hexEdge4 (p : ℤ × ℤ) : hexLeft (hexEdge4 p) = p := by
   cases p; simp [hexEdge4, hexLeft_def]
+
 @[simp] theorem hexRight_hexEdge4 (p : ℤ × ℤ) : hexRight (hexEdge4 p) = (p.1 - 1, p.2) := by
   cases p; simp [hexEdge4, hexRight_def]
+
 @[simp] theorem hexLeft_hexEdge5 (p : ℤ × ℤ) : hexLeft (hexEdge5 p) = p := by
   cases p; simp [hexEdge5, hexLeft_def]
+
 @[simp] theorem hexRight_hexEdge5 (p : ℤ × ℤ) : hexRight (hexEdge5 p) = (p.1 - 1, p.2 - 1) := by
   cases p; simp [hexEdge5, hexRight_def]
 
@@ -540,10 +556,13 @@ theorem isFourArcCorners_hexRhombus (n : ℕ) :
 
 /-- Bottom boundary face set of `hexRhombus n`. -/
 def rhombusBottom (n : ℕ) : Finset (ℤ × ℤ) := (hexRhombus n).filter fun p ↦ p.2 = 0
+
 /-- Right boundary face set of `hexRhombus n`. -/
 def rhombusRight (n : ℕ) : Finset (ℤ × ℤ) := (hexRhombus n).filter fun p ↦ p.1 = n
+
 /-- Top boundary face set of `hexRhombus n`. -/
 def rhombusTop (n : ℕ) : Finset (ℤ × ℤ) := (hexRhombus n).filter fun p ↦ p.2 = n
+
 /-- Left boundary face set of `hexRhombus n`. -/
 def rhombusLeft (n : ℕ) : Finset (ℤ × ℤ) := (hexRhombus n).filter fun p ↦ p.1 = 0
 
@@ -1081,10 +1100,13 @@ theorem isFourArcCorners_hexRect {w : ℕ} (hw : 1 ≤ w) (m : ℕ) :
 
 /-- Bottom boundary face set of `hexRect w m`. -/
 def rectBottom (w m : ℕ) : Finset (ℤ × ℤ) := (hexRect w m).filter fun p ↦ p.2 = 0
+
 /-- Right boundary face set of `hexRect w m`. -/
 def rectRight (w m : ℕ) : Finset (ℤ × ℤ) := (hexRect w m).filter fun p ↦ 2 * w - 1 ≤ 2 * p.1 - p.2
+
 /-- Top boundary face set of `hexRect w m`. -/
 def rectTop (w m : ℕ) : Finset (ℤ × ℤ) := (hexRect w m).filter fun p ↦ p.2 = 2 * m
+
 /-- Left boundary face set of `hexRect w m`. -/
 def rectLeft (w m : ℕ) : Finset (ℤ × ℤ) := (hexRect w m).filter fun p ↦ 2 * p.1 - p.2 ≤ 1
 

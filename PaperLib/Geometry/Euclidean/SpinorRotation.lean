@@ -218,8 +218,11 @@ def pureQuatOfVec (v : Fin 3 → ℝ) : ℍ[ℝ] := ⟨0, v 2, v 0, v 1⟩
 theorem pureQuatOfVec_def (v : Fin 3 → ℝ) : pureQuatOfVec v = ⟨0, v 2, v 0, v 1⟩ := (rfl)
 
 @[simp, grind =] theorem pureQuatOfVec_re (v : Fin 3 → ℝ) : (pureQuatOfVec v).re = 0 := (rfl)
+
 @[simp, grind =] theorem pureQuatOfVec_imI (v : Fin 3 → ℝ) : (pureQuatOfVec v).imI = v 2 := (rfl)
+
 @[simp, grind =] theorem pureQuatOfVec_imJ (v : Fin 3 → ℝ) : (pureQuatOfVec v).imJ = v 0 := (rfl)
+
 @[simp, grind =] theorem pureQuatOfVec_imK (v : Fin 3 → ℝ) : (pureQuatOfVec v).imK = v 1 := (rfl)
 
 /-- Extracts the 3D coordinate vector `(q.imJ, q.imK, q.imI)` of a quaternion `q`. -/

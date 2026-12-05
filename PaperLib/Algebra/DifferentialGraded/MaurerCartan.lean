@@ -793,8 +793,10 @@ private def mcWitnessPiece (R : Type uR) [CommRing R] (p : ℤ) :
 
 private lemma mem_mcWitnessPiece_zero {R : Type uR} [CommRing R] {z : mcWitnessCarrier R} :
     z ∈ mcWitnessPiece R 0 ↔ z.snd.2 = 0 := Iff.rfl
+
 private lemma mem_mcWitnessPiece_one {R : Type uR} [CommRing R] {z : mcWitnessCarrier R} :
     z ∈ mcWitnessPiece R 1 ↔ z.fst = 0 ∧ z.snd.1 = 0 ∧ z.snd.2.2 = 0 := Iff.rfl
+
 private lemma mem_mcWitnessPiece_two {R : Type uR} [CommRing R] {z : mcWitnessCarrier R} :
     z ∈ mcWitnessPiece R 2 ↔ z.fst = 0 ∧ z.snd.1 = 0 ∧ z.snd.2.1 = 0 := Iff.rfl
 

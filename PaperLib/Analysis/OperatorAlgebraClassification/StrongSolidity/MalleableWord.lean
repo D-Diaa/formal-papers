@@ -6,19 +6,19 @@ import Mathlib.Analysis.Normed.Algebra.Exponential
 import Mathlib.Analysis.InnerProductSpace.Orthonormal
 
 /-!
-# Popa's Free Malleable Deformation on $L(\mathbb{F}_2 * \mathbb{F}_2)$
+# Popa's Free Malleable Deformation: Word-Level Construction on $L(\mathbb{F}_2 * \mathbb{F}_2)$
 
-This module constructs Popa's free malleable deformation $\{\alpha_t\}_{t \in \mathbb{R}}$ on
+This module develops the word-level ingredients for Popa's free malleable deformation on
 $L(\widetilde{G}) = L(\mathbb{F}_2 * \mathbb{F}_2)$ fixing the right free factor
 $H = L(\iota_R(\mathbb{F}_2))$ and shifting each left generator $g_b \mapsto g_b \exp(t a_b)$:
-- `deformHom t`: group homomorphism $\widetilde{G} \to \mathcal{U}(L(\widetilde{G}))$ with
-  vanishing trace on all nontrivial words (`groupTrace_deformHom_eq_zero`);
-- `deformU t : Htilde Bool Bool ≃ₗᵢ[ℂ] Htilde Bool Bool` and `deformAut t`: trace-preserving
-  $*$-automorphisms of $L(\widetilde{G})$ implementing $\alpha_t$ on $L^2(\widetilde{G})$ for both
-  left and right actions (`deformU_apply_left`, `deformU_apply_right`) with $L^2$-continuity as
-  $t \to 0$ (`deformAut_L2_tendsto_zero`);
-- `norm_sq_embLProj_deformU_embLIso_le`: the uniform spectral-gap decay estimate on the
-  left-factor projection $e_M \circ \alpha_t \circ \iota$.
+- `skewGen`, `uExp`, and `uTau`: skew-adjoint generators $a_b \in H$, one-parameter unitary groups
+  $u_b(t) = \exp(t a_b) \in H$, and vacuum-expectation bounds (`norm_uTau_le_of_abs_le`,
+  `inner_uExp_mul_uExp_of_ne`);
+- `prodPairs` and `embLProj_prodPairs_reduced`: support-shift lemmas and left-factor projection
+  identities for alternating words of left letters and elements of $H$;
+- `deformHom t` and `parseDeform t`: the group homomorphism
+  $\widetilde{G} \to \mathcal{U}(L(\widetilde{G}))$ with vanishing trace on all nontrivial words
+  (`groupTrace_deformHom_eq_zero`).
 -/
 
 @[expose] public section

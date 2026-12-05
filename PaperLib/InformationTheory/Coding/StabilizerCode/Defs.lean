@@ -80,7 +80,9 @@ structure PauliOp (ι : Type*) where
 namespace PauliOp
 
 private lemma zmod2_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by revert a; decide
+
 private lemma zmod4_cases (α : ZMod 4) : α = 0 ∨ α = 1 ∨ α = 2 ∨ α = 3 := by revert α; decide
+
 private lemma zmod_two_add_self (a : ZMod 2) : a + a = 0 := by revert a; decide
 
 section Basic
@@ -99,22 +101,31 @@ def equivTuple : PauliOp ι ≃ ZMod 4 × (ι → ZMod 2) × (ι → ZMod 2) whe
   invFun t := ⟨t.1, t.2.1, t.2.2⟩
   left_inv _ := rfl
   right_inv _ := rfl
+
 @[simp, grind =] theorem equivTuple_apply (P : PauliOp ι) :
     P.equivTuple = (P.phase, P.xVec, P.zVec) := by rfl
+
 @[simp, grind =] theorem equivTuple_symm_apply (t : ZMod 4 × (ι → ZMod 2) × (ι → ZMod 2)) :
     equivTuple.symm t = ⟨t.1, t.2.1, t.2.2⟩ := by rfl
 
 /-- Identity Pauli operator `⟨0, 0, 0⟩`. -/
 instance instOne : One (PauliOp ι) := ⟨⟨0, 0, 0⟩⟩
+
 @[simp] theorem phase_one : (1 : PauliOp ι).phase = 0 := by rfl
+
 @[simp] theorem xVec_one : (1 : PauliOp ι).xVec = 0 := by rfl
+
 @[simp] theorem zVec_one : (1 : PauliOp ι).zVec = 0 := by rfl
 
 /-- Central sign-flip Pauli operator `-I = ⟨2, 0, 0⟩`. -/
 def negOne : PauliOp ι := ⟨2, 0, 0⟩
+
 theorem negOne_def : (negOne : PauliOp ι) = ⟨2, 0, 0⟩ := by rfl
+
 @[simp] theorem phase_negOne : (negOne : PauliOp ι).phase = 2 := by rfl
+
 @[simp] theorem xVec_negOne : (negOne : PauliOp ι).xVec = 0 := by rfl
+
 @[simp] theorem zVec_negOne : (negOne : PauliOp ι).zVec = 0 := by rfl
 
 theorem negOne_ne_one : (negOne : PauliOp ι) ≠ 1 := by
@@ -122,27 +133,41 @@ theorem negOne_ne_one : (negOne : PauliOp ι) ≠ 1 := by
 
 /-- Pure $X$-type Pauli operator `⟨0, x, 0⟩`. -/
 def pauliX (x : ι → ZMod 2) : PauliOp ι := ⟨0, x, 0⟩
+
 theorem pauliX_def (x : ι → ZMod 2) : pauliX x = ⟨0, x, 0⟩ := by rfl
+
 @[simp] theorem phase_pauliX (x : ι → ZMod 2) : (pauliX x).phase = 0 := by rfl
+
 @[simp] theorem xVec_pauliX (x : ι → ZMod 2) : (pauliX x).xVec = x := by rfl
+
 @[simp] theorem zVec_pauliX (x : ι → ZMod 2) : (pauliX x).zVec = 0 := by rfl
+
 @[simp] theorem pauliX_zero : pauliX (0 : ι → ZMod 2) = 1 := by rfl
 
 /-- Pure $Z$-type Pauli operator `⟨0, 0, z⟩`. -/
 def pauliZ (z : ι → ZMod 2) : PauliOp ι := ⟨0, 0, z⟩
+
 theorem pauliZ_def (z : ι → ZMod 2) : pauliZ z = ⟨0, 0, z⟩ := by rfl
+
 @[simp] theorem phase_pauliZ (z : ι → ZMod 2) : (pauliZ z).phase = 0 := by rfl
+
 @[simp] theorem xVec_pauliZ (z : ι → ZMod 2) : (pauliZ z).xVec = 0 := by rfl
+
 @[simp] theorem zVec_pauliZ (z : ι → ZMod 2) : (pauliZ z).zVec = z := by rfl
+
 @[simp] theorem pauliZ_zero : pauliZ (0 : ι → ZMod 2) = 1 := by rfl
 
 /-- Binary symplectic vector `q ↦ (P.xVec q, P.zVec q)` of a Pauli operator. -/
 def symplecticVec (P : PauliOp ι) : ι → ZMod 2 × ZMod 2 := fun q ↦ (P.xVec q, P.zVec q)
+
 theorem symplecticVec_def (P : PauliOp ι) :
     P.symplecticVec = fun q ↦ (P.xVec q, P.zVec q) := by rfl
+
 @[simp, grind =] theorem symplecticVec_apply (P : PauliOp ι) (q : ι) :
     P.symplecticVec q = (P.xVec q, P.zVec q) := by rfl
+
 @[simp] theorem symplecticVec_one : (1 : PauliOp ι).symplecticVec = 0 := by ext q <;> rfl
+
 @[simp] theorem symplecticVec_negOne : (negOne : PauliOp ι).symplecticVec = 0 := by ext q <;> rfl
 
 end Basic
@@ -155,9 +180,11 @@ variable {ι : Type*} [Fintype ι]
 denotes local $I, X, Z, Y = i X Z$ respectively. -/
 def ofLocalFactors (α : ZMod 4) (f : ι → ZMod 2 × ZMod 2) : PauliOp ι :=
   ⟨α + ∑ q : ι, (((f q).1 * (f q).2).val : ZMod 4), fun q ↦ (f q).1, fun q ↦ (f q).2⟩
+
 theorem ofLocalFactors_def (α : ZMod 4) (f : ι → ZMod 2 × ZMod 2) :
     ofLocalFactors α f =
       ⟨α + ∑ q : ι, (((f q).1 * (f q).2).val : ZMod 4), fun q ↦ (f q).1, fun q ↦ (f q).2⟩ := by rfl
+
 @[simp] theorem symplecticVec_ofLocalFactors (α : ZMod 4) (f : ι → ZMod 2 × ZMod 2) :
     (ofLocalFactors α f).symplecticVec = f := by ext q <;> rfl
 
@@ -167,8 +194,10 @@ def localFactorsEquiv : ZMod 4 × (ι → ZMod 2 × ZMod 2) ≃ PauliOp ι where
   invFun P := (P.phase - ∑ q : ι, ((P.xVec q * P.zVec q).val : ZMod 4), P.symplecticVec)
   left_inv p := by ext <;> simp [ofLocalFactors]
   right_inv P := by ext <;> simp [ofLocalFactors]
+
 @[simp, grind =] theorem localFactorsEquiv_apply (p : ZMod 4 × (ι → ZMod 2 × ZMod 2)) :
     localFactorsEquiv p = ofLocalFactors p.1 p.2 := by rfl
+
 @[simp, grind =] theorem localFactorsEquiv_symm_apply (P : PauliOp ι) :
     localFactorsEquiv.symm P =
       (P.phase - ∑ q : ι, ((P.xVec q * P.zVec q).val : ZMod 4), P.symplecticVec) := by rfl
@@ -182,20 +211,28 @@ theorem bijective_uncurry_ofLocalFactors :
 instance instMul : Mul (PauliOp ι) where
   mul P Q := ⟨P.phase + Q.phase + 2 * ((∑ q : ι, P.zVec q * Q.xVec q).val : ZMod 4),
     P.xVec + Q.xVec, P.zVec + Q.zVec⟩
+
 @[simp] theorem phase_mul (P Q : PauliOp ι) :
     (P * Q).phase = P.phase + Q.phase + 2 * ((∑ q : ι, P.zVec q * Q.xVec q).val : ZMod 4) := by rfl
+
 @[simp] theorem xVec_mul (P Q : PauliOp ι) : (P * Q).xVec = P.xVec + Q.xVec := by rfl
+
 @[simp] theorem zVec_mul (P Q : PauliOp ι) : (P * Q).zVec = P.zVec + Q.zVec := by rfl
+
 @[simp] theorem symplecticVec_mul (P Q : PauliOp ι) :
     (P * Q).symplecticVec = P.symplecticVec + Q.symplecticVec := by ext q <;> rfl
 
 /-- Inversion of multi-qubit Pauli operators. -/
 instance instInv : Inv (PauliOp ι) where
   inv P := ⟨-P.phase + 2 * ((∑ q : ι, P.zVec q * P.xVec q).val : ZMod 4), P.xVec, P.zVec⟩
+
 @[simp] theorem phase_inv (P : PauliOp ι) :
     P⁻¹.phase = -P.phase + 2 * ((∑ q : ι, P.zVec q * P.xVec q).val : ZMod 4) := by rfl
+
 @[simp] theorem xVec_inv (P : PauliOp ι) : P⁻¹.xVec = P.xVec := by rfl
+
 @[simp] theorem zVec_inv (P : PauliOp ι) : P⁻¹.zVec = P.zVec := by rfl
+
 @[simp] theorem symplecticVec_inv (P : PauliOp ι) : P⁻¹.symplecticVec = P.symplecticVec := by
   ext q <;> rfl
 
@@ -214,11 +251,13 @@ def toMatrix (P : PauliOp ι) : Matrix (ι → ZMod 2) (ι → ZMod 2) ℂ :=
     if u = v + P.xVec then
       (Complex.I ^ P.phase.val) * ∏ q : ι, ((-1 : ℂ) ^ (P.zVec q * v q).val)
     else 0
+
 theorem toMatrix_def (P : PauliOp ι) :
     P.toMatrix = Matrix.of fun u v ↦
       if u = v + P.xVec then
         (Complex.I ^ P.phase.val) * ∏ q : ι, ((-1 : ℂ) ^ (P.zVec q * v q).val)
       else 0 := by rfl
+
 @[simp, grind =] theorem toMatrix_apply (P : PauliOp ι) (u v : ι → ZMod 2) :
     P.toMatrix u v =
       if u = v + P.xVec then
@@ -380,6 +419,7 @@ theorem mul_self_eq_one_or_negOne (P : PauliOp ι) : P * P = 1 ∨ P * P = negOn
 `ι → ZMod 2 × ZMod 2`. -/
 def symplecticInner (u v : ι → ZMod 2 × ZMod 2) : ZMod 2 :=
   ∑ q : ι, ((u q).1 * (v q).2 + (u q).2 * (v q).1)
+
 theorem symplecticInner_def (u v : ι → ZMod 2 × ZMod 2) :
     symplecticInner u v = ∑ q : ι, ((u q).1 * (v q).2 + (u q).2 * (v q).1) := by rfl
 
@@ -402,6 +442,7 @@ def symplecticBilin : LinearMap.BilinForm (ZMod 2) (ι → ZMod 2 × ZMod 2) :=
       simp only [symplecticInner, Pi.smul_apply, Prod.smul_fst, Prod.smul_snd, smul_eq_mul,
         Finset.mul_sum]
       exact Finset.sum_congr rfl fun _ _ ↦ by ring)
+
 @[simp] theorem symplecticBilin_apply (u v : ι → ZMod 2 × ZMod 2) :
     symplecticBilin u v = symplecticInner u v := by rfl
 
@@ -409,6 +450,7 @@ theorem symplecticInner_comm (u v : ι → ZMod 2 × ZMod 2) :
     symplecticInner u v = symplecticInner v u := Finset.sum_congr rfl fun _ _ ↦ by ring
 
 theorem isSymm_symplecticBilin : (symplecticBilin (ι := ι)).IsSymm := ⟨symplecticInner_comm⟩
+
 theorem isRefl_symplecticBilin : (symplecticBilin (ι := ι)).IsRefl := isSymm_symplecticBilin.isRefl
 
 /-- The binary symplectic form on `ι → ZMod 2 × ZMod 2` is nondegenerate. -/
@@ -443,8 +485,10 @@ theorem commute_iff_symplecticInner_eq_zero (P Q : PauliOp ι) :
 /-- Support of a Pauli operator: coordinates where `xVec q ≠ 0 ∨ zVec q ≠ 0`. -/
 def support (P : PauliOp ι) : Finset ι :=
   Finset.univ.filter fun q ↦ P.xVec q ≠ 0 ∨ P.zVec q ≠ 0
+
 theorem support_def (P : PauliOp ι) :
     P.support = Finset.univ.filter fun q ↦ P.xVec q ≠ 0 ∨ P.zVec q ≠ 0 := by rfl
+
 @[simp, grind =] theorem mem_support_iff {P : PauliOp ι} {q : ι} :
     q ∈ P.support ↔ P.xVec q ≠ 0 ∨ P.zVec q ≠ 0 := by simp [support]
 
@@ -456,6 +500,7 @@ theorem mem_support_iff_symplecticVec_ne_zero {P : PauliOp ι} {q : ι} :
 
 /-- Pauli weight: number of coordinates in `P.support`. -/
 def weight (P : PauliOp ι) : ℕ := P.support.card
+
 theorem weight_def (P : PauliOp ι) : P.weight = P.support.card := by rfl
 
 /-- Pauli weight equals the quaternary Hamming weight of `P.symplecticVec`. -/
@@ -507,6 +552,7 @@ theorem support_mul_subset (P Q : PauliOp ι) : (P * Q).support ⊆ P.support �
 /-- Computational-basis $\mathbb{C}$-linear operator of `P` on `QubitHilbert ι`. -/
 def toLin (P : PauliOp ι) : QubitHilbert ι →ₗ[ℂ] QubitHilbert ι :=
   Matrix.toEuclideanLin P.toMatrix
+
 theorem toLin_def (P : PauliOp ι) : P.toLin = Matrix.toEuclideanLin P.toMatrix := by rfl
 
 /-- `PauliOp.toMatrix` preserves multiplication: `(P * Q).toMatrix = P.toMatrix * Q.toMatrix`. -/
@@ -687,8 +733,10 @@ def codeSubspace (C : StabilizerCode ι) : Submodule ℂ (QubitHilbert ι) where
   add_mem' hψ hφ P hP := by rw [map_add, hψ P hP, hφ P hP]
   zero_mem' P _ := map_zero P.toLin
   smul_mem' _ _ hψ P hP := by rw [map_smul, hψ P hP]
+
 theorem codeSubspace_def (C : StabilizerCode ι) :
     (C.codeSubspace : Set (QubitHilbert ι)) = {ψ | ∀ P ∈ C.stabilizer, P.toLin ψ = ψ} := by rfl
+
 @[simp, grind =] theorem mem_codeSubspace_iff {C : StabilizerCode ι} {ψ : QubitHilbert ι} :
     ψ ∈ C.codeSubspace ↔ ∀ P ∈ C.stabilizer, P.toLin ψ = ψ := by exact Iff.rfl
 
@@ -704,9 +752,11 @@ def symplecticSubspace (C : StabilizerCode ι) : Submodule (ZMod 2) (ι → ZMod
     rcases PauliOp.zmod2_cases c with rfl | rfl
     · simpa using ⟨1, C.stabilizer.one_mem, PauliOp.symplecticVec_one⟩
     · simpa using ⟨P, hP, rfl⟩
+
 theorem symplecticSubspace_def (C : StabilizerCode ι) :
     (C.symplecticSubspace : Set (ι → ZMod 2 × ZMod 2)) =
       PauliOp.symplecticVec '' (C.stabilizer : Set (PauliOp ι)) := by rfl
+
 @[simp, grind =] theorem mem_symplecticSubspace_iff {C : StabilizerCode ι}
     {v : ι → ZMod 2 × ZMod 2} :
     v ∈ C.symplecticSubspace ↔ ∃ P ∈ C.stabilizer, P.symplecticVec = v := by exact Iff.rfl
@@ -728,6 +778,7 @@ theorem natCard_stabilizer (C : StabilizerCode ι) :
 /-- Number of logical qubits `k = |ι| - finrank (ZMod 2) C.symplecticSubspace`. -/
 def numLogicalQubits (C : StabilizerCode ι) : ℕ :=
   Fintype.card ι - Module.finrank (ZMod 2) C.symplecticSubspace
+
 theorem numLogicalQubits_def (C : StabilizerCode ι) :
     C.numLogicalQubits = Fintype.card ι - Module.finrank (ZMod 2) C.symplecticSubspace := by rfl
 
@@ -802,6 +853,7 @@ theorem finrank_codeSubspace (C : StabilizerCode ι) :
 /-- Centralizer subgroup `C_{PauliOp ι}(C.stabilizer)` of logical and stabilizer Pauli operators. -/
 def centralizer (C : StabilizerCode ι) : Subgroup (PauliOp ι) :=
   Subgroup.centralizer (C.stabilizer : Set (PauliOp ι))
+
 theorem centralizer_def (C : StabilizerCode ι) :
     C.centralizer = Subgroup.centralizer (C.stabilizer : Set (PauliOp ι)) := by rfl
 
@@ -830,6 +882,7 @@ theorem mem_centralizer_iff_mem_orthogonal {C : StabilizerCode ι} {L : PauliOp 
 vector lies outside `C.symplecticSubspace`. -/
 def IsNontrivialLogical (C : StabilizerCode ι) (L : PauliOp ι) : Prop :=
   L ∈ C.centralizer ∧ L.symplecticVec ∉ C.symplecticSubspace
+
 theorem isNontrivialLogical_def (C : StabilizerCode ι) (L : PauliOp ι) :
     C.IsNontrivialLogical L ↔
       L ∈ C.centralizer ∧ L.symplecticVec ∉ C.symplecticSubspace := by exact Iff.rfl
@@ -880,12 +933,14 @@ theorem exists_isNontrivialLogical_iff (C : StabilizerCode ι) :
 /-- Extended minimum distance valued in `ℕ∞` (`⊤` when `numLogicalQubits = 0`). -/
 def minDistENat (C : StabilizerCode ι) : ℕ∞ :=
   ⨅ (L : PauliOp ι) (_ : C.IsNontrivialLogical L), (L.weight : ℕ∞)
+
 theorem minDistENat_def (C : StabilizerCode ι) :
     C.minDistENat = ⨅ (L : PauliOp ι) (_ : C.IsNontrivialLogical L), (L.weight : ℕ∞) := by rfl
 
 /-- Natural-valued minimum distance (`sInf` of nontrivial logical Pauli weights). -/
 def minDist (C : StabilizerCode ι) : ℕ :=
   sInf {w : ℕ | ∃ L, C.IsNontrivialLogical L ∧ L.weight = w}
+
 theorem minDist_def (C : StabilizerCode ι) :
     C.minDist = sInf {w : ℕ | ∃ L, C.IsNontrivialLogical L ∧ L.weight = w} := by rfl
 
@@ -934,8 +989,10 @@ theorem minDistENat_eq_coe_minDist {C : StabilizerCode ι} (hk : 0 < C.numLogica
 support contained in `M`. -/
 def IsCorrectable (C : StabilizerCode ι) (M : Finset ι) : Prop :=
   ¬ ∃ L, C.IsNontrivialLogical L ∧ L.support ⊆ M
+
 theorem isCorrectable_def (C : StabilizerCode ι) (M : Finset ι) :
     C.IsCorrectable M ↔ ¬ ∃ L, C.IsNontrivialLogical L ∧ L.support ⊆ M := by exact Iff.rfl
+
 @[simp, grind =] theorem isCorrectable_iff {C : StabilizerCode ι} {M : Finset ι} :
     C.IsCorrectable M ↔ ∀ L, C.IsNontrivialLogical L → ¬ L.support ⊆ M := by simp [IsCorrectable]
 

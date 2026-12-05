@@ -20,6 +20,7 @@ open Set Metric Topology Filter Complex
 open scoped Real
 
 private lemma sqrt3_pos_hp : 0 < Real.sqrt 3 := Real.sqrt_pos.mpr (by norm_num)
+
 private lemma sqrt3_sq_hp : Real.sqrt 3 * Real.sqrt 3 = 3 := Real.mul_self_sqrt (by norm_num)
 
 /-! ### Section 1: Straight-line planarity and Voronoi segment geometry -/

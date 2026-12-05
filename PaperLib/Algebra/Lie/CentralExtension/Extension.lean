@@ -358,6 +358,7 @@ theorem isExtension {p : E →ₗ⁅R⁆ L} (hp : p.IsCentralExtension) :
 
 @[simp, grind =] theorem toExtension_incl {p : E →ₗ⁅R⁆ L} (hp : p.IsCentralExtension) :
     hp.toExtension.incl = p.ker.incl := by rfl
+
 @[simp, grind =] theorem toExtension_proj {p : E →ₗ⁅R⁆ L} (hp : p.IsCentralExtension) :
     hp.toExtension.proj = p := by rfl
 

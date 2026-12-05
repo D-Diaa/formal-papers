@@ -33,38 +33,50 @@ namespace Polynomial
 section Helpers
 
 private abbrev betaW (a b x : ℝ) : ℝ := x ^ (a - 1) * (1 - x) ^ (b - 1)
+
 private abbrev unitBox (N : ℕ) : Set (Fin N → ℝ) := Set.univ.pi fun _ ↦ Icc 0 1
+
 private abbrev selbergW (a b : ℝ) {N : ℕ} (x : Fin N → ℝ) : ℝ :=
   (∏ i : Fin N, ∏ j ∈ Ioi i, (x i - x j) ^ 2) * ∏ i : Fin N, betaW a b (x i)
+
 private abbrev poch (k : ℕ) (z : ℝ) : ℝ := (ascPochhammer ℝ k).eval z
+
 private lemma gamma_ne {x : ℝ} (hx : 0 < x) : Real.Gamma x ≠ 0 := (Real.Gamma_pos_of_pos hx).ne'
+
 private lemma gamma_add_two_mul {a b : ℝ} {n : ℕ} (h : a + b + 2 * (n : ℝ) - 1 ≠ 0) :
     Real.Gamma (a + b + 2 * n) = (a + b + 2 * n - 1) * Real.Gamma (a + b + 2 * n - 1) := by
   simpa [sub_add_cancel] using Real.Gamma_add_one h
+
 private lemma neg_one_pow_sub {K : Type*} [Ring K] {j n : ℕ} (h : j ≤ n) :
     (-1 : K) ^ n * (-1 : K) ^ j = (-1 : K) ^ (n - j) := by
   rw [← pow_add, show n + j = (n - j) + 2 * j by omega, pow_add, pow_mul]; simp
+
 private lemma factorial_mul_ringChoose {K : Type*} [Field K] [CharZero K] (r : K) (n : ℕ) :
     (n ! : K) * Ring.choose (r + n - 1) n = (ascPochhammer K n).eval r := by
   have h1 : (n ! : K) * Ring.multichoose r n = (ascPochhammer ℕ n).smeval r := by
     simpa [nsmul_eq_mul] using Ring.factorial_nsmul_multichoose_eq_ascPochhammer r n
   rwa [Ring.multichoose_eq, ascPochhammer_smeval_eq_eval] at h1
+
 private lemma ascPochhammer_eval_eq_prod {K : Type*} [CommSemiring K] (r : K) (n : ℕ) :
     (ascPochhammer K n).eval r = ∏ k ∈ range n, (r + k) := by
   induction n with
   | zero => simp
   | succ n ih => simp [ascPochhammer_succ_right, ih, prod_range_succ]
+
 private lemma poch_pos {r : ℝ} (hr : 0 < r) (n : ℕ) : 0 < poch n r := by
   rw [poch, ascPochhammer_eval_eq_prod]
   exact prod_pos fun k _ ↦ by linarith [Nat.cast_nonneg (α := ℝ) k]
+
 private lemma poch_eq_gamma_div {r : ℝ} (hr : 0 < r) (n : ℕ) :
     poch n r = Real.Gamma (r + n) / Real.Gamma r :=
   (Real.Gamma_add_nat_div_Gamma_eq r (fun k _ ↦ by linarith [Nat.cast_nonneg (α := ℝ) k])).symm
+
 private lemma ringChoose_eq_gamma_div {r x : ℝ} (hr : 0 < r) (n : ℕ) (hx : x = r + n - 1) :
     Ring.choose x n = Real.Gamma (r + n) / ((n ! : ℝ) * Real.Gamma r) := by
   subst hx; have h1 := factorial_mul_ringChoose r n
   rw [show (ascPochhammer ℝ n).eval r = poch n r from rfl, poch_eq_gamma_div hr n] at h1
   field_simp [gamma_ne hr] at h1 ⊢; linear_combination h1
+
 private lemma ringChoose_pos_of_pos {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (n : ℕ) :
     0 < Ring.choose (a + b + 2 * n - 2) n := by
   cases n with
@@ -74,6 +86,7 @@ private lemma ringChoose_pos_of_pos {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (n : �
     rw [ringChoose_eq_gamma_div (r := a + b + n) (by linarith) (n + 1) (by push_cast; ring)]
     exact div_pos (Real.Gamma_pos_of_pos (by linarith))
       (mul_pos (by positivity) (Real.Gamma_pos_of_pos (by linarith)))
+
 private lemma rpow_half_sq {t p : ℝ} (ht : 0 ≤ t) : (t ^ (p / 2)) ^ 2 = t ^ p := by
   rcases eq_or_lt_of_le ht with rfl | ht0
   · by_cases hp : p = 0
@@ -81,6 +94,7 @@ private lemma rpow_half_sq {t p : ℝ} (ht : 0 ≤ t) : (t ^ (p / 2)) ^ 2 = t ^ 
     · rw [Real.zero_rpow (div_ne_zero hp two_ne_zero), zero_pow two_ne_zero, Real.zero_rpow hp]
   · rw [← Real.rpow_natCast (t ^ (p / 2)) 2, ← Real.rpow_mul ht0.le, Nat.cast_ofNat,
       div_mul_cancel₀ _ two_ne_zero]
+
 private lemma iteratedDeriv_rpow_of_pos (p : ℝ) :
     ∀ (k : ℕ) {x : ℝ}, 0 < x →
       iteratedDeriv k (fun t : ℝ ↦ t ^ p) x = (k ! : ℝ) * Ring.choose p k * x ^ (p - k) := by
@@ -99,6 +113,7 @@ private lemma iteratedDeriv_rpow_of_pos (p : ℝ) :
         (Filter.eventually_of_mem (eventually_gt_nhds hx) fun _ ht ↦ ih ht),
       ((Real.hasDerivAt_rpow_const (Or.inl hx.ne')).const_mul _).deriv,
       show p - ((k + 1 : ℕ) : ℝ) = p - k - 1 by push_cast; ring, hch]; ring
+
 private lemma integral_Icc_pow_mul_betaWeight {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (m : ℕ) :
     ∫ x in Icc (0 : ℝ) 1, x ^ m * betaW a b x = ProbabilityTheory.beta (a + m) b := by
   rw [integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le zero_le_one,
@@ -116,9 +131,11 @@ variable (K : Type*) [Field K] [CharZero K]
 /-- The `n`-th shifted Jacobi polynomial `P_n^{(b - 1, a - 1)}(2 X - 1) ∈ K[X]` on `[0, 1]`. -/
 def shiftedJacobiPoly (a b : K) (n : ℕ) : K[X] :=
   (jacobiPoly K (b - 1) (a - 1) n).comp (C 2 * X - 1)
+
 /-- Definitional formula for `shiftedJacobiPoly`. -/
 theorem shiftedJacobiPoly_def (a b : K) (n : ℕ) :
     shiftedJacobiPoly K a b n = (jacobiPoly K (b - 1) (a - 1) n).comp (C 2 * X - 1) := by rfl
+
 @[simp] theorem shiftedJacobiPoly_zero (a b : K) : shiftedJacobiPoly K a b 0 = 1 := by
   simp [shiftedJacobiPoly_def]
 
@@ -186,16 +203,19 @@ theorem natDegree_shiftedJacobiPoly_of_pos {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
 /-- Monic shifted Jacobi polynomial on `[0, 1]`. -/
 def monicShiftedJacobiPoly (a b : K) (n : ℕ) : K[X] :=
   C ((shiftedJacobiPoly K a b n).coeff n)⁻¹ * shiftedJacobiPoly K a b n
+
 /-- Definitional formula for `monicShiftedJacobiPoly`. -/
 theorem monicShiftedJacobiPoly_def (a b : K) (n : ℕ) :
     monicShiftedJacobiPoly K a b n =
       C ((shiftedJacobiPoly K a b n).coeff n)⁻¹ * shiftedJacobiPoly K a b n := by rfl
+
 /-- Exact degree of `monicShiftedJacobiPoly K a b n` when top coeff is nonzero. -/
 theorem natDegree_monicShiftedJacobiPoly {a b : K} {n : ℕ}
     (hc : (shiftedJacobiPoly K a b n).coeff n ≠ 0) :
     (monicShiftedJacobiPoly K a b n).natDegree = n := by
   rw [monicShiftedJacobiPoly_def, natDegree_C_mul (inv_ne_zero hc),
     le_antisymm (natDegree_shiftedJacobiPoly_le K a b n) (le_natDegree_of_ne_zero hc)]
+
 /-- `monicShiftedJacobiPoly K a b n` is monic when `(shiftedJacobiPoly K a b n).coeff n ≠ 0`. -/
 theorem monic_monicShiftedJacobiPoly {a b : K} {n : ℕ}
     (hc : (shiftedJacobiPoly K a b n).coeff n ≠ 0) : (monicShiftedJacobiPoly K a b n).Monic := by
@@ -211,14 +231,17 @@ section RealOrthogonality
 def shiftedJacobiNormSq (a b : ℝ) (n : ℕ) : ℝ :=
   Ring.choose (a + b + 2 * n - 2) n *
     (Real.Gamma (n + a) * Real.Gamma (n + b) / Real.Gamma (a + b + 2 * n))
+
 /-- Definitional formula for `shiftedJacobiNormSq`. -/
 theorem shiftedJacobiNormSq_def (a b : ℝ) (n : ℕ) :
     shiftedJacobiNormSq a b n = Ring.choose (a + b + 2 * n - 2) n *
       (Real.Gamma (n + a) * Real.Gamma (n + b) / Real.Gamma (a + b + 2 * n)) := by rfl
+
 /-- Pole-free `L²([0, 1], x^(a-1)(1-x)^(b-1) dx)` squared norm of `monicShiftedJacobiPoly`. -/
 def monicShiftedJacobiNormSq (a b : ℝ) (n : ℕ) : ℝ :=
   (Real.Gamma (n + a) * Real.Gamma (n + b)) /
     (Ring.choose (a + b + 2 * n - 2) n * Real.Gamma (a + b + 2 * n))
+
 /-- Definitional formula for `monicShiftedJacobiNormSq`. -/
 theorem monicShiftedJacobiNormSq_def (a b : ℝ) (n : ℕ) :
     monicShiftedJacobiNormSq a b n = (Real.Gamma (n + a) * Real.Gamma (n + b)) /
@@ -465,15 +488,18 @@ section DiagonalKernel
 /-- Diagonal Christoffel–Darboux kernel of degree `< N` for shifted Jacobi polynomials. -/
 def shiftedJacobiDiagKernel (N : ℕ) (a b x : ℝ) : ℝ :=
   ∑ n ∈ range N, (shiftedJacobiNormSq a b n)⁻¹ * ((shiftedJacobiPoly ℝ a b n).eval x) ^ 2
+
 /-- Definitional formula for `shiftedJacobiDiagKernel`. -/
 theorem shiftedJacobiDiagKernel_def (N : ℕ) (a b x : ℝ) :
     shiftedJacobiDiagKernel N a b x = ∑ n ∈ range N,
       (shiftedJacobiNormSq a b n)⁻¹ * ((shiftedJacobiPoly ℝ a b n).eval x) ^ 2 := by rfl
+
 /-- Nonnegativity of `shiftedJacobiDiagKernel N a b x` for `0 < a` and `0 < b`. -/
 theorem shiftedJacobiDiagKernel_nonneg (N : ℕ) {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (x : ℝ) :
     0 ≤ shiftedJacobiDiagKernel N a b x :=
   shiftedJacobiDiagKernel_def N a b x ▸ sum_nonneg fun n _ ↦
     mul_nonneg (inv_nonneg.mpr (shiftedJacobiNormSq_pos ha hb n).le) (sq_nonneg _)
+
 private lemma iterate_derivative_X_pow (m n : ℕ) :
     (derivative^[n] (X ^ m : ℝ[X])) = C ((m.descFactorial n : ℕ) : ℝ) * X ^ (m - n) := by
   induction n with
@@ -481,6 +507,7 @@ private lemma iterate_derivative_X_pow (m n : ℕ) :
   | succ n ih =>
     rw [Function.iterate_succ_apply', ih, derivative_C_mul, derivative_X_pow,
       Nat.descFactorial_succ, Nat.cast_mul, map_mul, Nat.sub_sub]; ring
+
 private lemma poch_eq_zero_of_le {m k i : ℕ} (hmi : m ≤ i) (hik : i < m + k) :
     poch k ((m : ℝ) - i) = 0 := by
   rw [poch, ascPochhammer_eval_eq_prod]
@@ -699,11 +726,13 @@ theorem det_eval_monic_eq_vandermonde {R : Type*} [CommRing R] {N : ℕ}
 def orthonormalShiftedJacobiFun (a b : ℝ) (n : ℕ) : ℝ → ℝ :=
   indicator (Icc 0 1) fun x ↦ x ^ ((a - 1) / 2) * (1 - x) ^ ((b - 1) / 2) *
     (shiftedJacobiPoly ℝ a b n).eval x / Real.sqrt (shiftedJacobiNormSq a b n)
+
 /-- Definitional formula for `orthonormalShiftedJacobiFun`. -/
 theorem orthonormalShiftedJacobiFun_def (a b : ℝ) (n : ℕ) :
     orthonormalShiftedJacobiFun a b n = indicator (Icc 0 1) fun x ↦
       x ^ ((a - 1) / 2) * (1 - x) ^ ((b - 1) / 2) *
         (shiftedJacobiPoly ℝ a b n).eval x / Real.sqrt (shiftedJacobiNormSq a b n) := by rfl
+
 private lemma orthoFun_mul_eq (a b : ℝ) (m n : ℕ) (x : ℝ) :
     orthonormalShiftedJacobiFun a b m x * orthonormalShiftedJacobiFun a b n x =
       indicator (Icc 0 1) (fun x ↦

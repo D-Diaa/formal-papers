@@ -41,35 +41,45 @@ namespace Matrix
 
 /-- The single-qubit Pauli bit-flip matrix `X = [[0, 1], [1, 0]]` on `Fin 2`. -/
 def qubitPauliX : Matrix (Fin 2) (Fin 2) ℂ := Matrix.of ![![0, 1], ![1, 0]]
+
 theorem qubitPauliX_def : qubitPauliX = Matrix.of ![![0, 1], ![1, 0]] := by rfl
 
 /-- The single-qubit Pauli phase-flip matrix `Z = [[1, 0], [0, -1]]` on `Fin 2`. -/
 def qubitPauliZ : Matrix (Fin 2) (Fin 2) ℂ := Matrix.of ![![1, 0], ![0, -1]]
+
 theorem qubitPauliZ_def : qubitPauliZ = Matrix.of ![![1, 0], ![0, -1]] := by rfl
 
 /-- The single-qubit Clifford phase gate `S = [[1, 0], [0, i]]` on `Fin 2`. -/
 def qubitPhaseS : Matrix (Fin 2) (Fin 2) ℂ := Matrix.of ![![1, 0], ![0, Complex.I]]
+
 theorem qubitPhaseS_def : qubitPhaseS = Matrix.of ![![1, 0], ![0, Complex.I]] := by rfl
 
 /-- The single-qubit Hadamard gate `H = (√2)⁻¹ • [[1, 1], [1, -1]]` on `Fin 2`. -/
 def qubitHadamard : Matrix (Fin 2) (Fin 2) ℂ :=
   (Real.sqrt 2 : ℂ)⁻¹ • Matrix.of ![![1, 1], ![1, -1]]
+
 theorem qubitHadamard_def :
     qubitHadamard = (Real.sqrt 2 : ℂ)⁻¹ • Matrix.of ![![1, 1], ![1, -1]] := by rfl
 
 private def hadamardCore : Matrix (Fin 2) (Fin 2) ℂ := Matrix.of ![![1, 1], ![1, -1]]
+
 private lemma qubitHadamard_eq_smul_core :
     qubitHadamard = (Real.sqrt 2 : ℂ)⁻¹ • hadamardCore := by rfl
+
 private lemma inv_sqrt_two_mul_self :
     (Real.sqrt 2 : ℂ)⁻¹ * (Real.sqrt 2 : ℂ)⁻¹ = (2 : ℂ)⁻¹ := by
   rw [← mul_inv]; congr 1; norm_cast; exact Real.mul_self_sqrt (by norm_num)
+
 private lemma hadamardCore_conjTranspose : hadamardCoreᴴ = hadamardCore := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [hadamardCore]
+
 private lemma hadamardCore_mul_self :
     hadamardCore * hadamardCore = (2 : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [hadamardCore] <;> norm_num
+
 private lemma qubitHadamard_conjTranspose : qubitHadamardᴴ = qubitHadamard := by
   rw [qubitHadamard_eq_smul_core, conjTranspose_smul, hadamardCore_conjTranspose]; simp
+
 private lemma qubitHadamard_conj_eq (M : Matrix (Fin 2) (Fin 2) ℂ) :
     qubitHadamard * M * qubitHadamardᴴ = (2 : ℂ)⁻¹ • (hadamardCore * M * hadamardCore) := by
   rw [qubitHadamard_conjTranspose, qubitHadamard_eq_smul_core, smul_mul_assoc, mul_smul_comm,
@@ -100,17 +110,21 @@ theorem qubitHadamard_mem_unitaryGroup : qubitHadamard ∈ Matrix.unitaryGroup (
 
 private def pauliBasis : Fin 4 → Matrix (Fin 2) (Fin 2) ℂ
   | 0 => 1 | 1 => qubitPauliX | 2 => qubitPauliZ | 3 => Complex.I • (qubitPauliX * qubitPauliZ)
+
 private lemma pauliBasis_zero : pauliBasis 0 = 1 := rfl
+
 private abbrev pauliTraceless (i : Fin 3) : Matrix (Fin 2) (Fin 2) ℂ := pauliBasis i.succ
 
 private lemma trace_pauliBasis (a : Fin 4) :
     (pauliBasis a).trace = if a = 0 then 2 else 0 := by
   fin_cases a <;> simp [pauliBasis, qubitPauliX, qubitPauliZ, Matrix.trace, Fin.sum_univ_two]
+
 private lemma trace_pauliBasis_mul (a b : Fin 4) :
     (pauliBasis a * pauliBasis b).trace = if a = b then 2 else 0 := by
   fin_cases a <;> fin_cases b <;>
     simp [pauliBasis, qubitPauliX, qubitPauliZ, Matrix.trace, Fin.sum_univ_two] <;>
     norm_num [Complex.I_sq]
+
 private lemma eq_sum_pauliBasis (A : Matrix (Fin 2) (Fin 2) ℂ) :
     A = ∑ a : Fin 4, ((2 : ℂ)⁻¹ * (pauliBasis a * A).trace) • pauliBasis a := by
   ext i j; fin_cases i <;> fin_cases j <;>
@@ -119,6 +133,7 @@ private lemma eq_sum_pauliBasis (A : Matrix (Fin 2) (Fin 2) ℂ) :
 
 private def pauliGate : Fin 4 → Matrix (Fin 2) (Fin 2) ℂ
   | 0 => 1 | 1 => qubitPauliX | 2 => qubitPauliZ | 3 => qubitPauliX * qubitPauliZ
+
 private lemma pauliGate_mem_unitaryGroup (p : Fin 4) : pauliGate p ∈ unitaryGroup (Fin 2) ℂ := by
   fin_cases p <;> first
     | exact Submonoid.one_mem _
@@ -128,24 +143,32 @@ private lemma pauliGate_mem_unitaryGroup (p : Fin 4) : pauliGate p ∈ unitaryGr
 
 private def pauliSignInt (p m : Fin 4) : ℤ :=
   (![![1, 1, 1, 1], ![1, 1, -1, -1], ![1, -1, 1, -1], ![1, -1, -1, 1]] : Fin 4 → Fin 4 → ℤ) p m
+
 private def pauliSign (p m : Fin 4) : ℂ := (pauliSignInt p m : ℂ)
+
 private lemma pauliSign_sq (p m : Fin 4) : pauliSign p m * pauliSign p m = 1 := by
   fin_cases p <;> fin_cases m <;> norm_num [pauliSign, pauliSignInt]
+
 private lemma pauliSign_ne_zero (p m : Fin 4) : pauliSign p m ≠ 0 := by
   intro hz; have h := pauliSign_sq p m; rw [hz, zero_mul] at h; exact zero_ne_one h
+
 private lemma pauliSign_zero_left (m : Fin 4) : pauliSign 0 m = 1 := by
   fin_cases m <;> norm_num [pauliSign, pauliSignInt]
+
 private lemma pauliSign_three_left (m : Fin 4) :
     pauliSign 3 m = pauliSign 1 m * pauliSign 2 m := by
   fin_cases m <;> norm_num [pauliSign, pauliSignInt]
+
 private lemma pauliGate_conj_pauliBasis (p m : Fin 4) :
     pauliGate p * pauliBasis m * (pauliGate p)ᴴ = pauliSign p m • pauliBasis m := by
   fin_cases p <;> fin_cases m <;> ext i j <;> fin_cases i <;> fin_cases j <;>
     simp [pauliGate, pauliBasis, pauliSign, pauliSignInt, qubitPauliX, qubitPauliZ,
       vecMul, vecHead, vecTail]
+
 private lemma pauliSignInt_eq_iff :
     ∀ p₁ p₂ : Fin 4, pauliSignInt p₁ 1 = pauliSignInt p₂ 1 →
       pauliSignInt p₁ 2 = pauliSignInt p₂ 2 → p₁ = p₂ := by decide
+
 private lemma pauliGate_injective : Function.Injective pauliGate := by
   intro p₁ p₂ h
   have h1 := congr_arg (fun M ↦ M 0 1)
@@ -159,6 +182,7 @@ private def cliffordCoset : Fin 6 → Matrix (Fin 2) (Fin 2) ℂ
   | 0 => 1 | 1 => qubitHadamard | 2 => qubitPhaseS
   | 3 => qubitHadamard * qubitPhaseS | 4 => qubitPhaseS * qubitHadamard
   | 5 => qubitHadamard * qubitPhaseS * qubitHadamard
+
 private lemma cliffordCoset_mem_unitaryGroup (c : Fin 6) :
     cliffordCoset c ∈ unitaryGroup (Fin 2) ℂ := by
   fin_cases c <;> first
@@ -179,8 +203,11 @@ private structure IsSignedPauliPerm (U : Matrix (Fin 2) (Fin 2) ℂ)
 
 private lemma isSignedPauliPerm_one : IsSignedPauliPerm 1 1 (fun _ ↦ 1) :=
   ⟨fun _ ↦ by simp, fun _ ↦ mul_one 1, by simp⟩
+
 private lemma swap_zero_one_two : Equiv.swap (0 : Fin 3) 1 2 = 2 := by decide
+
 private lemma swap_zero_two_one : Equiv.swap (0 : Fin 3) 2 1 = 1 := by decide
+
 private lemma swap_one_two_zero : Equiv.swap (1 : Fin 3) 2 0 = 0 := by decide
 
 private lemma isSignedPauliPerm_hadamard :
@@ -191,6 +218,7 @@ private lemma isSignedPauliPerm_hadamard :
           qubitPauliZ] <;> ring,
     fun i ↦ by fin_cases i <;> norm_num,
     by simp [Fin.prod_univ_three, Equiv.Perm.sign_swap (by decide : (0 : Fin 3) ≠ 1)]⟩
+
 private lemma isSignedPauliPerm_phaseS :
     IsSignedPauliPerm qubitPhaseS (Equiv.swap 0 2) ![1, 1, -1] :=
   ⟨fun i ↦ by
@@ -199,6 +227,7 @@ private lemma isSignedPauliPerm_phaseS :
           qubitPauliZ, vecMul, vecHead, vecTail],
     fun i ↦ by fin_cases i <;> norm_num,
     by simp [Fin.prod_univ_three, Equiv.Perm.sign_swap (by decide : (0 : Fin 3) ≠ 2)]⟩
+
 private lemma IsSignedPauliPerm.mul {U V : Matrix (Fin 2) (Fin 2) ℂ}
     {σ τ : Equiv.Perm (Fin 3)} {α β : Fin 3 → ℂ}
     (hU : IsSignedPauliPerm U σ α) (hV : IsSignedPauliPerm V τ β) :
@@ -218,13 +247,16 @@ private def cliffordPerm : Fin 6 → Equiv.Perm (Fin 3)
   | 0 => 1 | 1 => Equiv.swap 0 1 | 2 => Equiv.swap 0 2
   | 3 => Equiv.swap 0 1 * Equiv.swap 0 2 | 4 => Equiv.swap 0 2 * Equiv.swap 0 1
   | 5 => Equiv.swap 0 1 * Equiv.swap 0 2 * Equiv.swap 0 1
+
 private abbrev baseSign : Fin 3 → ℂ := ![1, 1, -1]
+
 private def cliffordSign : Fin 6 → Fin 3 → ℂ
   | 0 => fun _ ↦ 1 | 1 => baseSign | 2 => baseSign
   | 3 => fun i ↦ baseSign i * baseSign (Equiv.swap 0 2 i)
   | 4 => fun i ↦ baseSign i * baseSign (Equiv.swap 0 1 i)
   | 5 => fun i ↦ baseSign i * (baseSign (Equiv.swap 0 1 i) *
       baseSign (Equiv.swap 0 2 (Equiv.swap 0 1 i)))
+
 private lemma isSignedPauliPerm_cliffordCoset (c : Fin 6) :
     IsSignedPauliPerm (cliffordCoset c) (cliffordPerm c) (cliffordSign c) := by
   fin_cases c <;> first
@@ -235,18 +267,24 @@ private lemma isSignedPauliPerm_cliffordCoset (c : Fin 6) :
     | exact isSignedPauliPerm_phaseS.mul isSignedPauliPerm_hadamard
     | exact (isSignedPauliPerm_hadamard.mul isSignedPauliPerm_phaseS).mul
         isSignedPauliPerm_hadamard
+
 private lemma cliffordSign_ne_zero (c : Fin 6) (i : Fin 3) : cliffordSign c i ≠ 0 := by
   intro hz; have h := (isSignedPauliPerm_cliffordCoset c).sq i
   rw [hz, zero_mul] at h; exact zero_ne_one h
+
 private lemma cliffordPerm_injective : Function.Injective cliffordPerm := by decide
+
 private lemma cliffordPerm_bijective : Function.Bijective cliffordPerm :=
   (Fintype.bijective_iff_injective_and_card cliffordPerm).mpr ⟨cliffordPerm_injective, by decide⟩
+
 private def cliffordPermEquiv : Fin 6 ≃ Equiv.Perm (Fin 3) :=
   Equiv.ofBijective cliffordPerm cliffordPerm_bijective
+
 private lemma cliffordPermEquiv_apply (c : Fin 6) : cliffordPermEquiv c = cliffordPerm c := by rfl
 
 private def cliffordGate (cp : Fin 6 × Fin 4) : Matrix (Fin 2) (Fin 2) ℂ :=
   cliffordCoset cp.1 * pauliGate cp.2
+
 private lemma cliffordGate_conj_traceless (c : Fin 6) (p : Fin 4) (i : Fin 3) :
     cliffordGate (c, p) * pauliTraceless i * (cliffordGate (c, p))ᴴ =
       (pauliSign p i.succ * cliffordSign c i) • pauliTraceless (cliffordPerm c i) := by
@@ -257,6 +295,7 @@ private lemma cliffordGate_conj_traceless (c : Fin 6) (p : Fin 4) (i : Fin 3) :
           rw [pauliGate_conj_pauliBasis, mul_smul_comm, smul_mul_assoc]
     _ = (pauliSign p i.succ * cliffordSign c i) • pauliTraceless (cliffordPerm c i) := by
           rw [(isSignedPauliPerm_cliffordCoset c).conj i, smul_smul]
+
 private lemma cliffordGate_injective : Function.Injective cliffordGate := by
   rintro ⟨c₁, p₁⟩ ⟨c₂, p₂⟩ h
   have htr (i : Fin 3) :
@@ -279,6 +318,7 @@ private lemma cliffordGate_injective : Function.Injective cliffordGate := by
     exact Int.cast_injective (mul_right_cancel₀ (cliffordSign_ne_zero c₁ i)
       (mul_right_cancel₀ (by norm_num : (2 : ℂ) ≠ 0) hi))
   rw [pauliSignInt_eq_iff p₁ p₂ (hsign 0) (hsign 1)]
+
 private lemma cliffordCoset_injective : Function.Injective cliffordCoset := fun c₁ c₂ h ↦
   (Prod.ext_iff.mp (cliffordGate_injective (by simp [cliffordGate, pauliGate, h] :
     cliffordGate (c₁, 0) = cliffordGate (c₂, 0)))).1
@@ -377,6 +417,7 @@ private lemma empiricalTwirl_pauliFour_pauliBasis (a : Fin 4) :
   simp only [Function.Embedding.coeFn_mk, pauliGate_conj_pauliBasis, ← Finset.sum_smul,
     Fin.sum_univ_four, Fintype.card_fin, smul_smul]
   fin_cases a <;> norm_num [pauliSign, pauliSignInt, pauliBasis]
+
 private lemma map_sum_of_add {ι α β : Type*} [AddCommMonoid α] [AddCommMonoid β]
     (L : α → β) (h0 : L 0 = 0) (hadd : ∀ x y, L (x + y) = L x + L y)
     (s : Finset ι) (f : ι → α) : L (∑ i ∈ s, f i) = ∑ i ∈ s, L (f i) := by
@@ -433,9 +474,11 @@ theorem not_isUnitaryDesign_two_pauliFour : ¬ IsUnitaryDesign 2 pauliFour := by
 
 private def pauliString {k : ℕ} (s : Fin k → Fin 4) :
     Matrix (Fin k → Fin 2) (Fin k → Fin 2) ℂ := piKronecker fun r : Fin k ↦ pauliBasis (s r)
+
 private lemma piKronecker_smul {k : ℕ} (c : Fin k → ℂ) (M : Fin k → Matrix (Fin 2) (Fin 2) ℂ) :
     piKronecker (fun r ↦ c r • M r) = (∏ r : Fin k, c r) • piKronecker M := by
   ext σ τ; simp [piKronecker_apply, Finset.prod_mul_distrib]
+
 private lemma single_pi_eq_sum_pauliString {k : ℕ} (α β : Fin k → Fin 2) :
     (Matrix.single α β (1 : ℂ) : Matrix (Fin k → Fin 2) (Fin k → Fin 2) ℂ) =
       ∑ s : Fin k → Fin 4,
@@ -461,6 +504,7 @@ private lemma single_pi_eq_sum_pauliString {k : ℕ} (α β : Fin k → Fin 2) :
     have he := congr_arg (fun M ↦ M (σ r) (τ r)) (eq_sum_pauliBasis (Matrix.single (α r) (β r) 1))
     rw [Matrix.sum_apply] at he; simpa only [Matrix.smul_apply, smul_eq_mul] using he
   rw [hsingle]; simp_rw [hcoord, Fintype.prod_sum, Finset.prod_mul_distrib]
+
 private lemma eq_of_pauliString_eq {k : ℕ} {S : Finset (Matrix (Fin 2) (Fin 2) ℂ)}
     (hs : ∀ s : Fin k → Fin 4, empiricalTensorTwirl S k (pauliString s) =
       haarTensorTwirl k (pauliString s))
@@ -488,6 +532,7 @@ private lemma piKronecker_conj_mul {k : ℕ} (A B : Matrix (Fin 2) (Fin 2) ℂ)
         (piKronecker (fun _ : Fin k ↦ B) * O * (piKronecker (fun _ : Fin k ↦ B))ᴴ) *
         (piKronecker (fun _ : Fin k ↦ A))ᴴ := by
   simp only [← piKronecker_mul, piKronecker_conjTranspose, conjTranspose_mul, Matrix.mul_assoc]
+
 private lemma empiricalTensorTwirl_singleQubitClifford_eq (k : ℕ)
     (O : Matrix (Fin k → Fin 2) (Fin k → Fin 2) ℂ) :
     empiricalTensorTwirl singleQubitClifford k O =
@@ -498,6 +543,7 @@ private lemma empiricalTensorTwirl_singleQubitClifford_eq (k : ℕ)
     Fintype.sum_prod_type]
   simp only [Function.Embedding.coeFn_mk, cliffordGate, piKronecker_conj_mul, Finset.mul_sum,
     Finset.sum_mul, smul_smul]; congr 1; norm_num
+
 private lemma pauliGate_piKronecker_conj_pauliString {k : ℕ} (p : Fin 4) (s : Fin k → Fin 4) :
     piKronecker (fun _ : Fin k ↦ pauliGate p) * pauliString s *
         (piKronecker (fun _ : Fin k ↦ pauliGate p))ᴴ =
@@ -506,10 +552,12 @@ private lemma pauliGate_piKronecker_conj_pauliString {k : ℕ} (p : Fin 4) (s : 
     show (fun r : Fin k ↦ pauliGate p * pauliBasis (s r) * (pauliGate p)ᴴ) =
         fun r : Fin k ↦ pauliSign p (s r) • pauliBasis (s r) from
       funext fun r ↦ pauliGate_conj_pauliBasis p (s r), piKronecker_smul]
+
 private lemma prod_pauliSign_dichotomy {k : ℕ} (p : Fin 4) (s : Fin k → Fin 4) :
     (∏ r : Fin k, pauliSign p (s r)) = 1 ∨ (∏ r : Fin k, pauliSign p (s r)) = -1 :=
   mul_self_eq_one_iff.mp (by
     rw [← Finset.prod_mul_distrib]; exact Finset.prod_eq_one fun r _ ↦ pauliSign_sq p (s r))
+
 private lemma empiricalTensorTwirl_pauliFour_pauliString {k : ℕ} (s : Fin k → Fin 4) :
     empiricalTensorTwirl pauliFour k (pauliString s) =
       ((4 : ℂ)⁻¹ * ((1 + ∏ r : Fin k, pauliSign 1 (s r)) *
@@ -522,6 +570,7 @@ private lemma empiricalTensorTwirl_pauliFour_pauliString {k : ℕ} (s : Fin k �
       (∏ r : Fin k, pauliSign 1 (s r)) * (∏ r : Fin k, pauliSign 2 (s r)) := by
     simp_rw [pauliSign_three_left, Finset.prod_mul_distrib]
   rw [h0, h3]; congr 1; norm_num; ring
+
 private lemma haarTensorTwirl_pauliString_eq_zero_of_sign_neg {k : ℕ} {p : Fin 4}
     {s : Fin k → Fin 4} (hp : (∏ r : Fin k, pauliSign p (s r)) = -1) :
     haarTensorTwirl k (pauliString s) = 0 := by
@@ -535,6 +584,7 @@ private lemma haarTensorTwirl_pauliString_eq_zero_of_sign_neg {k : ℕ} {p : Fin
 private def permMatrix (π : Equiv.Perm (Fin 3)) :
     Matrix (Fin 3 → Fin 2) (Fin 3 → Fin 2) ℂ :=
   Matrix.of fun σ τ ↦ if σ = τ ∘ π then 1 else 0
+
 private lemma piKronecker_mul_permMatrix (V : Matrix (Fin 2) (Fin 2) ℂ) (π : Equiv.Perm (Fin 3)) :
     piKronecker (fun _ : Fin 3 ↦ V) * permMatrix π =
       permMatrix π * piKronecker (fun _ : Fin 3 ↦ V) := by
@@ -547,6 +597,7 @@ private lemma piKronecker_mul_permMatrix (V : Matrix (Fin 2) (Fin 2) ℂ) (π : 
   rw [Finset.sum_ite_eq' Finset.univ (τ ∘ π), Finset.sum_ite_eq' Finset.univ (σ ∘ π.symm)]
   simp only [Finset.mem_univ, ↓reduceIte, Function.comp_apply]
   simpa only [Equiv.symm_apply_apply] using Equiv.prod_comp π fun r ↦ V (σ (π.symm r)) (τ r)
+
 private lemma haarTensorTwirl_permMatrix (π : Equiv.Perm (Fin 3)) :
     haarTensorTwirl 3 (permMatrix π) = permMatrix π := by
   rw [haarTensorTwirl_def]
@@ -563,10 +614,13 @@ private lemma haarTensorTwirl_permMatrix (π : Equiv.Perm (Fin 3)) :
   rw [hcongr, MeasureTheory.integral_const]; simp
 
 private def pairString (r₀ i : Fin 3) : Fin 3 → Fin 4 := fun r ↦ if r = r₀ then 0 else i.succ
+
 private def otherSwap : Fin 3 → Equiv.Perm (Fin 3)
   | 0 => Equiv.swap 1 2 | 1 => Equiv.swap 0 2 | 2 => Equiv.swap 0 1
+
 private def pairSum (r₀ : Fin 3) : Matrix (Fin 3 → Fin 2) (Fin 3 → Fin 2) ℂ :=
   ∑ j : Fin 3, pauliString (pairString r₀ j)
+
 private lemma sum_pauliTraceless_mul_entry (a₁ b₁ a₂ b₂ : Fin 2) :
     (∑ j : Fin 3, pauliTraceless j a₁ b₁ * pauliTraceless j a₂ b₂) =
       2 * (if a₁ = b₂ ∧ a₂ = b₁ then (1 : ℂ) else 0) -
@@ -574,9 +628,11 @@ private lemma sum_pauliTraceless_mul_entry (a₁ b₁ a₂ b₂ : Fin 2) :
   fin_cases a₁ <;> fin_cases b₁ <;> fin_cases a₂ <;> fin_cases b₂ <;>
     simp [Fin.sum_univ_three, pauliTraceless, pauliBasis, qubitPauliX, qubitPauliZ] <;>
     norm_num [Complex.I_sq]
+
 private lemma fun_fin_three_eq_iff {α : Type*} (f g : Fin 3 → α) :
     f = g ↔ f 0 = g 0 ∧ f 1 = g 1 ∧ f 2 = g 2 :=
   ⟨fun h ↦ by simp [h], fun ⟨h0, h1, h2⟩ ↦ by ext r; fin_cases r <;> assumption⟩
+
 private lemma pairSum_eq_permMatrix (r₀ : Fin 3) :
     pairSum r₀ = (2 : ℂ) • permMatrix (otherSwap r₀) - 1 := by
   ext σ τ; rw [pairSum, Matrix.sum_apply, Matrix.sub_apply, Matrix.smul_apply]
@@ -610,6 +666,7 @@ private lemma pairSum_eq_permMatrix (r₀ : Fin 3) :
     simp_rw [hp, ← Finset.mul_sum, sum_pauliTraceless_mul_entry, otherSwap, swap_zero_one_two,
       Equiv.swap_apply_left, Equiv.swap_apply_right]
     by_cases h2 : σ 2 = τ 2 <;> simp [h2]
+
 private lemma haarTensorTwirl_pairSum (r₀ : Fin 3) :
     haarTensorTwirl 3 (pairSum r₀) = pairSum r₀ := by
   have hsub : (2 : ℂ) • permMatrix (otherSwap r₀) - 1 =
@@ -617,6 +674,7 @@ private lemma haarTensorTwirl_pairSum (r₀ : Fin 3) :
     simp [sub_eq_add_neg]
   rw [pairSum_eq_permMatrix, hsub, haarTensorTwirl_add, haarTensorTwirl_smul,
     haarTensorTwirl_smul, haarTensorTwirl_permMatrix, haarTensorTwirl_one]
+
 private lemma cliffordCoset_conj_pairString (c : Fin 6) (r₀ i : Fin 3) :
     piKronecker (fun _ : Fin 3 ↦ cliffordCoset c) * pauliString (pairString r₀ i) *
         (piKronecker (fun _ : Fin 3 ↦ cliffordCoset c))ᴴ =
@@ -635,6 +693,7 @@ private lemma cliffordCoset_conj_pairString (c : Fin 6) (r₀ i : Fin 3) :
     have hsq := (isSignedPauliPerm_cliffordCoset c).sq i
     fin_cases r₀ <;> simp [Fin.prod_univ_three, hsq]
   rw [hfun, piKronecker_smul, hprod, one_smul]
+
 private lemma empiricalTensorTwirl_cliffordSix_pairString (r₀ i : Fin 3) :
     empiricalTensorTwirl cliffordSix 3 (pauliString (pairString r₀ i)) =
       (3 : ℂ)⁻¹ • pairSum r₀ := by
@@ -645,6 +704,7 @@ private lemma empiricalTensorTwirl_cliffordSix_pairString (r₀ i : Fin 3) :
     fin_cases i <;> simp [pairSum, Fin.sum_univ_six, Fin.sum_univ_three, cliffordPerm,
       swap_zero_one_two, swap_zero_two_one, two_smul] <;> abel
   rw [hsum, smul_smul]; norm_num
+
 private lemma haarTensorTwirl_pairString (r₀ i : Fin 3) :
     haarTensorTwirl 3 (pauliString (pairString r₀ i)) = (3 : ℂ)⁻¹ • pairSum r₀ := by
   have heq0 (j : Fin 3) : haarTensorTwirl 3 (pauliString (pairString r₀ j)) =
@@ -664,17 +724,23 @@ private lemma haarTensorTwirl_pairString (r₀ i : Fin 3) :
     _ = (3 : ℂ)⁻¹ • pairSum r₀ := by rw [← hsum]
 
 private def permString (π : Equiv.Perm (Fin 3)) : Fin 3 → Fin 4 := fun r ↦ (π r).succ
+
 private def altPauliThree : Matrix (Fin 3 → Fin 2) (Fin 3 → Fin 2) ℂ :=
   ∑ π : Equiv.Perm (Fin 3), ((Equiv.Perm.sign π : ℤ) : ℂ) • pauliString (permString π)
+
 private def cycle012 : Equiv.Perm (Fin 3) := Equiv.swap 0 2 * Equiv.swap 0 1
+
 private def cycle021 : Equiv.Perm (Fin 3) := Equiv.swap 0 1 * Equiv.swap 0 2
+
 private def realTracelessInt : Fin 3 → Fin 2 → Fin 2 → ℤ
   | 0 => ![![0, 1], ![1, 0]] | 1 => ![![1, 0], ![0, -1]] | 2 => ![![0, -1], ![1, 0]]
+
 private lemma pauliTraceless_apply (i : Fin 3) (a b : Fin 2) :
     pauliTraceless i a b = (if i = 2 then Complex.I else 1) * (realTracelessInt i a b : ℂ) := by
   fin_cases i <;> fin_cases a <;> fin_cases b <;>
     simp [pauliTraceless, pauliBasis, realTracelessInt, qubitPauliX, qubitPauliZ,
       vecHead, vecTail]
+
 private lemma pauliString_permString_apply (π : Equiv.Perm (Fin 3)) (σ τ : Fin 3 → Fin 2) :
     pauliString (permString π) σ τ =
       Complex.I * ↑(realTracelessInt (π 0) (σ 0) (τ 0) *
@@ -686,6 +752,7 @@ private lemma pauliString_permString_apply (π : Equiv.Perm (Fin 3)) (σ τ : Fi
   have hI : (∏ r : Fin 3, if π r = 2 then Complex.I else 1) = Complex.I := by
     rw [Equiv.prod_comp π fun i : Fin 3 ↦ if i = 2 then Complex.I else 1]; simp
   rw [hI]; simp [Fin.prod_univ_three]
+
 private lemma altPauliThree_int_eq :
     ∀ a₀ a₁ a₂ b₀ b₁ b₂ : Fin 2,
       (∑ c : Fin 6, (Equiv.Perm.sign (cliffordPerm c) : ℤ) *
@@ -694,6 +761,7 @@ private lemma altPauliThree_int_eq :
           realTracelessInt (cliffordPerm c 2) a₂ b₂)) =
       2 * ((if a₀ = b₁ ∧ a₁ = b₂ ∧ a₂ = b₀ then 1 else 0) -
            (if a₀ = b₂ ∧ a₁ = b₀ ∧ a₂ = b₁ then 1 else 0)) := by decide
+
 private lemma altPauliThree_eq_permMatrix :
     altPauliThree = (2 * Complex.I) • (permMatrix cycle012 - permMatrix cycle021) := by
   ext σ τ
@@ -723,6 +791,7 @@ private lemma altPauliThree_eq_permMatrix :
         rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun _ _ ↦ by ring
     _ = 2 * Complex.I * ((if σ 0 = τ 1 ∧ σ 1 = τ 2 ∧ σ 2 = τ 0 then 1 else 0) -
           if σ 0 = τ 2 ∧ σ 1 = τ 0 ∧ σ 2 = τ 1 then 1 else 0) := by rw [hint]; ring
+
 private lemma haarTensorTwirl_altPauliThree :
     haarTensorTwirl 3 altPauliThree = altPauliThree := by
   have hrw : (2 * Complex.I) • (permMatrix cycle012 - permMatrix cycle021) =
@@ -743,9 +812,11 @@ private lemma cliffordCoset_conj_permString (c : Fin 6) (π₀ : Equiv.Perm (Fin
   rw [pauliString, pauliString, piKronecker_conjTranspose, piKronecker_mul, piKronecker_mul,
     hfun, piKronecker_smul, Equiv.prod_comp π₀ fun i ↦ cliffordSign c i,
     (isSignedPauliPerm_cliffordCoset c).prod_eq_sign]
+
 private lemma sign_cast_sq (π : Equiv.Perm (Fin 3)) :
     ((Equiv.Perm.sign π : ℤ) : ℂ) * ((Equiv.Perm.sign π : ℤ) : ℂ) = 1 := by
   rcases Int.units_eq_one_or (Equiv.Perm.sign π) with h | h <;> simp [h]
+
 private lemma empiricalTensorTwirl_cliffordSix_permString (π₀ : Equiv.Perm (Fin 3)) :
     empiricalTensorTwirl cliffordSix 3 (pauliString (permString π₀)) =
       (6 : ℂ)⁻¹ • ((Equiv.Perm.sign π₀ : ℤ) : ℂ) • altPauliThree := by
@@ -772,6 +843,7 @@ private lemma empiricalTensorTwirl_cliffordSix_permString (π₀ : Equiv.Perm (F
     rw [map_mul, Units.val_mul, Int.cast_mul, smul_smul]; congr 1
     rcases Int.units_eq_one_or (Equiv.Perm.sign π₀) with h | h <;> simp [h]
   rw [hsum1, hsum2]; norm_num
+
 private lemma haarTensorTwirl_permString (π₀ : Equiv.Perm (Fin 3)) :
     haarTensorTwirl 3 (pauliString (permString π₀)) =
       (6 : ℂ)⁻¹ • ((Equiv.Perm.sign π₀ : ℤ) : ℂ) • altPauliThree := by
@@ -807,6 +879,7 @@ private lemma classify_pauli_invariant_string_int :
       (a₀ = 0 ∧ a₁ = 0 ∧ a₂ = 0) ∨
         (∃ r₀ i : Fin 3, ![a₀, a₁, a₂] = pairString r₀ i) ∨
         (∃ c : Fin 6, ![a₀, a₁, a₂] = permString (cliffordPerm c)) := by decide
+
 private lemma classify_pauli_invariant_string {s : Fin 3 → Fin 4}
     (h1 : (∏ r : Fin 3, pauliSign 1 (s r)) = 1) (h2 : (∏ r : Fin 3, pauliSign 2 (s r)) = 1) :
     s = (fun _ ↦ 0) ∨ (∃ r₀ i : Fin 3, s = pairString r₀ i) ∨

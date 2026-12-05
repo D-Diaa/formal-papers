@@ -1183,25 +1183,43 @@ namespace NonAssocPlane
 variable {R : Type u} [CommRing R]
 
 instance : Zero (NonAssocPlane R) := ⟨⟨0, 0⟩⟩
+
 instance : Add (NonAssocPlane R) := ⟨fun u v ↦ ⟨u.fst + v.fst, u.snd + v.snd⟩⟩
+
 instance : Neg (NonAssocPlane R) := ⟨fun u ↦ ⟨-u.fst, -u.snd⟩⟩
+
 instance : Sub (NonAssocPlane R) := ⟨fun u v ↦ ⟨u.fst - v.fst, u.snd - v.snd⟩⟩
+
 instance : SMul ℕ (NonAssocPlane R) := ⟨fun n u ↦ ⟨n • u.fst, n • u.snd⟩⟩
+
 instance : SMul ℤ (NonAssocPlane R) := ⟨fun z u ↦ ⟨z • u.fst, z • u.snd⟩⟩
+
 instance : SMul R (NonAssocPlane R) := ⟨fun r u ↦ ⟨r * u.fst, r * u.snd⟩⟩
+
 instance : Mul (NonAssocPlane R) := ⟨fun u v ↦ ⟨0, u.snd * v.fst⟩⟩
 
 @[simp] theorem zero_fst : (0 : NonAssocPlane R).fst = 0 := rfl
+
 @[simp] theorem zero_snd : (0 : NonAssocPlane R).snd = 0 := rfl
+
 @[simp] theorem add_fst (u v : NonAssocPlane R) : (u + v).fst = u.fst + v.fst := rfl
+
 @[simp] theorem add_snd (u v : NonAssocPlane R) : (u + v).snd = u.snd + v.snd := rfl
+
 @[simp] theorem neg_fst (u : NonAssocPlane R) : (-u).fst = -u.fst := rfl
+
 @[simp] theorem neg_snd (u : NonAssocPlane R) : (-u).snd = -u.snd := rfl
+
 @[simp] theorem sub_fst (u v : NonAssocPlane R) : (u - v).fst = u.fst - v.fst := rfl
+
 @[simp] theorem sub_snd (u v : NonAssocPlane R) : (u - v).snd = u.snd - v.snd := rfl
+
 @[simp] theorem smul_fst (r : R) (u : NonAssocPlane R) : (r • u).fst = r * u.fst := rfl
+
 @[simp] theorem smul_snd (r : R) (u : NonAssocPlane R) : (r • u).snd = r * u.snd := rfl
+
 @[simp] theorem mul_fst (u v : NonAssocPlane R) : (u * v).fst = 0 := rfl
+
 @[simp] theorem mul_snd (u v : NonAssocPlane R) : (u * v).snd = u.snd * v.fst := rfl
 
 instance instAddCommGroup : AddCommGroup (NonAssocPlane R) where

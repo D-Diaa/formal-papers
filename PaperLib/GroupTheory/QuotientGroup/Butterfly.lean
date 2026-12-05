@@ -40,15 +40,18 @@ variable {G : Type*} [Group G]
 /-- A pair `(H, K)` of subgroups of `G` is a *normal step* (`H ⊴ K`) if `H ≤ K` and `H` viewed
 inside `K` via `H.subgroupOf K` is normal in `K`. -/
 def IsNormalStep (H K : Subgroup G) : Prop := H ≤ K ∧ (H.subgroupOf K).Normal
+
 /-- Definitional characterization of `Subgroup.IsNormalStep`. -/
 @[simp, grind =] theorem isNormalStep_iff {H K : Subgroup G} :
     IsNormalStep H K ↔ H ≤ K ∧ (H.subgroupOf K).Normal := Iff.rfl
 
 /-- Underlying inclusion `H ≤ K` of `IsNormalStep H K`. -/
 theorem IsNormalStep.le {H K : Subgroup G} (h : IsNormalStep H K) : H ≤ K := h.1
+
 /-- Relative normality `(H.subgroupOf K).Normal` extracted from `IsNormalStep H K`. -/
 theorem IsNormalStep.normal_subgroupOf {H K : Subgroup G} (h : IsNormalStep H K) :
     (H.subgroupOf K).Normal := h.2
+
 /-- If `H ⊴ K`, then `K` normalizes `H` (`K ≤ normalizer H`). -/
 theorem IsNormalStep.le_normalizer {H K : Subgroup G} (h : IsNormalStep H K) :
     K ≤ normalizer H := (normal_subgroupOf_iff_le_normalizer h.1).mp h.2
@@ -68,9 +71,11 @@ theorem isNormalStep_iff_forall_conj_mem {H K : Subgroup G} :
 /-- Every subgroup is a normal step inside itself (`H ⊴ H`). -/
 theorem isNormalStep_refl (H : Subgroup G) : IsNormalStep H H :=
   isNormalStep_iff_le_normalizer.mpr ⟨le_rfl, le_normalizer⟩
+
 /-- The trivial subgroup `⊥` is a normal step in every subgroup `K ≤ G`. -/
 theorem isNormalStep_bot (K : Subgroup G) : IsNormalStep (⊥ : Subgroup G) K :=
   ⟨bot_le, inferInstance⟩
+
 /-- Any normal subgroup `H` of `G` contained in `K` forms a normal step `H ⊴ K`. -/
 theorem Normal.isNormalStep {H K : Subgroup G} (hH : H.Normal) (hHK : H ≤ K) :
     IsNormalStep H K := ⟨hHK, @normal_subgroupOf G _ K H hH⟩
@@ -106,6 +111,7 @@ variable {G : Type*} [Group G]
 /-- Forgetful injection from `SubnormalSeries G` to its underlying `RelSeries`. -/
 theorem toRelSeries_injective :
     Function.Injective (toRelSeries (G := G)) := fun _ _ h ↦ SubnormalSeries.ext h
+
 /-- Two subnormal series are equal if and only if their underlying `RelSeries` are equal. -/
 @[simp, grind =] theorem toRelSeries_inj {s₁ s₂ : SubnormalSeries G} :
     s₁.toRelSeries = s₂.toRelSeries ↔ s₁ = s₂ := toRelSeries_injective.eq_iff
@@ -124,6 +130,7 @@ theorem ext_of_length_eq {s₁ s₂ : SubnormalSeries G} (hlen : s₁.length = s
 
 /-- The initial term `s 0` of any subnormal series `s` is `⊥`. -/
 @[simp, grind =] theorem apply_zero (s : SubnormalSeries G) : s 0 = ⊥ := s.head_eq_bot
+
 /-- The final term `s (Fin.last s.length)` of any subnormal series `s` is `⊤`. -/
 @[simp, grind =] theorem apply_last (s : SubnormalSeries G) : s (Fin.last s.length) = ⊤ :=
   s.last_eq_top
@@ -162,10 +169,12 @@ variable (G) in
 /-- The canonical `1`-step subnormal series `⊥ ⊴ ⊤` of any group `G`. -/
 def botTop : SubnormalSeries G :=
   ⟨⟨1, ![⊥, ⊤], fun i ↦ by fin_cases i; exact isNormalStep_bot ⊤⟩, rfl, rfl⟩
+
 variable (G) in
 /-- Definitional unfolding of `SubnormalSeries.botTop`. -/
 theorem botTop_def :
     botTop G = ⟨⟨1, ![⊥, ⊤], fun i ↦ by fin_cases i; exact isNormalStep_bot ⊤⟩, rfl, rfl⟩ := rfl
+
 /-- The canonical `⊥ ⊴ ⊤` subnormal series has length `1`. -/
 @[simp, grind =] theorem length_botTop : (botTop G).length = 1 := rfl
 
@@ -176,6 +185,7 @@ instance instInhabited : Inhabited (SubnormalSeries G) := ⟨botTop G⟩
 /-- The `i`-th factor group `s (i.succ) / s (i.castSucc)` of a subnormal series `s`. -/
 def Factor (s : SubnormalSeries G) (i : Fin s.length) : Type _ :=
   ↥(s (Fin.succ i)) ⧸ (s (Fin.castSucc i)).subgroupOf (s (Fin.succ i))
+
 /-- Definitional unfolding of `SubnormalSeries.Factor`. -/
 theorem factor_def (s : SubnormalSeries G) (i : Fin s.length) :
     s.Factor i = (↥(s (Fin.succ i)) ⧸ (s (Fin.castSucc i)).subgroupOf (s (Fin.succ i))) := rfl
@@ -188,6 +198,7 @@ instance instGroupFactor (s : SubnormalSeries G) (i : Fin s.length) : Group (s.F
 strictly monotone index map `f : Fin (s.length + 1) → Fin (s'.length + 1)`. -/
 def IsRefinement (s s' : SubnormalSeries G) : Prop :=
   ∃ f : Fin (s.length + 1) → Fin (s'.length + 1), StrictMono f ∧ ∀ i, s' (f i) = s i
+
 /-- Definitional characterization of `SubnormalSeries.IsRefinement`. -/
 @[simp, grind =] theorem isRefinement_iff {s s' : SubnormalSeries G} :
     s.IsRefinement s' ↔
@@ -197,11 +208,13 @@ def IsRefinement (s s' : SubnormalSeries G) : Prop :=
 /-- Every subnormal series refines itself via the identity index map. -/
 theorem IsRefinement.refl (s : SubnormalSeries G) : s.IsRefinement s :=
   ⟨id, strictMono_id, fun _ ↦ rfl⟩
+
 /-- Refinement of subnormal series is transitive. -/
 theorem IsRefinement.trans {s₁ s₂ s₃ : SubnormalSeries G}
     (h₁₂ : s₁.IsRefinement s₂) (h₂₃ : s₂.IsRefinement s₃) : s₁.IsRefinement s₃ := by
   obtain ⟨f, hf, hfeq⟩ := h₁₂; obtain ⟨g, hg, hgeq⟩ := h₂₃
   exact ⟨g ∘ f, hg.comp hf, fun i ↦ (hgeq (f i)).trans (hfeq i)⟩
+
 /-- If `s'` refines `s`, every subgroup appearing in `s` appears in `s'`. -/
 theorem IsRefinement.range_subset {s s' : SubnormalSeries G} (h : s.IsRefinement s') :
     Set.range s ⊆ Set.range s' := by
@@ -218,6 +231,7 @@ theorem IsRefinement.length_le {s s' : SubnormalSeries G} (h : s.IsRefinement s'
 indices pairing isomorphic factor groups. -/
 def Equivalent (s₁ s₂ : SubnormalSeries G) : Prop :=
   ∃ σ : Fin s₁.length ≃ Fin s₂.length, ∀ i, Nonempty (s₁.Factor i ≃* s₂.Factor (σ i))
+
 /-- Definitional characterization of `SubnormalSeries.Equivalent`. -/
 @[simp, grind =] theorem equivalent_iff {s₁ s₂ : SubnormalSeries G} :
     s₁.Equivalent s₂ ↔
@@ -227,11 +241,13 @@ def Equivalent (s₁ s₂ : SubnormalSeries G) : Prop :=
 /-- Equivalence of subnormal series is reflexive. -/
 theorem Equivalent.refl (s : SubnormalSeries G) : s.Equivalent s :=
   ⟨Equiv.refl (Fin s.length), fun i ↦ ⟨MulEquiv.refl (s.Factor i)⟩⟩
+
 /-- Equivalence of subnormal series is symmetric. -/
 theorem Equivalent.symm {s₁ s₂ : SubnormalSeries G} (h : s₁.Equivalent s₂) :
     s₂.Equivalent s₁ := by
   obtain ⟨σ, hφ⟩ := h
   exact ⟨σ.symm, fun j ↦ let ⟨e⟩ := hφ (σ.symm j); ⟨(σ.apply_symm_apply j ▸ e).symm⟩⟩
+
 /-- Equivalence of subnormal series is transitive. -/
 theorem Equivalent.trans {s₁ s₂ s₃ : SubnormalSeries G}
     (h₁₂ : s₁.Equivalent s₂) (h₂₃ : s₂.Equivalent s₃) : s₁.Equivalent s₃ := by
@@ -352,12 +368,14 @@ def butterflySpineHom {A' A B' B : Subgroup G} (hA : IsNormalStep A' A) (hB : Is
     ↥(A ⊓ B) →* ↥(A' ⊔ (A ⊓ B)) ⧸ (A' ⊔ (A ⊓ B')).subgroupOf (A' ⊔ (A ⊓ B)) :=
   have := (isNormalStep_sup_inf_right hA hB).normal_subgroupOf
   (mk' ((A' ⊔ (A ⊓ B')).subgroupOf (A' ⊔ (A ⊓ B)))).comp (inclusion le_sup_right)
+
 /-- Definitional unfolding of `QuotientGroup.butterflySpineHom`. -/
 theorem butterflySpineHom_def {A' A B' B : Subgroup G}
     (hA : IsNormalStep A' A) (hB : IsNormalStep B' B) :
     butterflySpineHom hA hB =
       have := (isNormalStep_sup_inf_right hA hB).normal_subgroupOf
       (mk' ((A' ⊔ (A ⊓ B')).subgroupOf (A' ⊔ (A ⊓ B)))).comp (inclusion le_sup_right) := rfl
+
 /-- Evaluating `QuotientGroup.butterflySpineHom` on an element `x : A ⊓ B`. -/
 @[simp, grind =] theorem butterflySpineHom_apply {A' A B' B : Subgroup G}
     (hA : IsNormalStep A' A) (hB : IsNormalStep B' B) (x : ↥(A ⊓ B)) :
@@ -394,6 +412,7 @@ noncomputable def butterflySpineLeftMulEquiv {A' A B' B : Subgroup G}
   have := (isNormalStep_butterfly_spine hA hB).normal_subgroupOf
   have := (isNormalStep_sup_inf_right hA hB).normal_subgroupOf
   liftEquiv _ (butterflySpineHom_surjective hA hB) (ker_butterflySpineHom hA hB).symm
+
 /-- Evaluating `QuotientGroup.butterflySpineLeftMulEquiv` on a coset representative `x ∈ A ⊓ B`. -/
 @[simp, grind =] theorem butterflySpineLeftMulEquiv_mk {A' A B' B : Subgroup G}
     (hA : IsNormalStep A' A) (hB : IsNormalStep B' B) {x : G} (hx : x ∈ A ⊓ B) :
@@ -433,6 +452,7 @@ noncomputable def zassenhausButterflyMulEquiv {A' A B' B : Subgroup G}
     (butterflySpineLeftMulEquiv hB hA)).trans
     (equivQuotientSubgroupOfOfEq
       (congrArg (B' ⊔ ·) (inf_comm B A')) (congrArg (B' ⊔ ·) (inf_comm B A)))
+
 /-- Definitional unfolding of `QuotientGroup.zassenhausButterflyMulEquiv`. -/
 theorem zassenhausButterflyMulEquiv_def {A' A B' B : Subgroup G}
     (hA : IsNormalStep A' A) (hB : IsNormalStep B' B) :
@@ -727,9 +747,11 @@ namespace Subgroup
 
 /-- The order-`2` reflection subgroup `S₀ = ⟨sr 0⟩` of `DihedralGroup 4`. -/
 def dihedralFourReflSubgroup : Subgroup (DihedralGroup 4) := zpowers (DihedralGroup.sr 0)
+
 /-- Definitional unfolding of `Subgroup.dihedralFourReflSubgroup`. -/
 theorem dihedralFourReflSubgroup_def :
     dihedralFourReflSubgroup = zpowers (DihedralGroup.sr 0) := rfl
+
 /-- Membership criterion for `Subgroup.dihedralFourReflSubgroup`. -/
 @[simp, grind =] theorem mem_dihedralFourReflSubgroup_iff {g : DihedralGroup 4} :
     g ∈ dihedralFourReflSubgroup ↔ g = 1 ∨ g = DihedralGroup.sr 0 :=
@@ -738,6 +760,7 @@ theorem dihedralFourReflSubgroup_def :
 /-- The order-`4` Klein four-subgroup `V = ⟨r 2, sr 0⟩` of `DihedralGroup 4`. -/
 def dihedralFourKleinSubgroup : Subgroup (DihedralGroup 4) :=
   closure {DihedralGroup.r 2, DihedralGroup.sr 0}
+
 /-- Definitional unfolding of `Subgroup.dihedralFourKleinSubgroup`. -/
 theorem dihedralFourKleinSubgroup_def :
     dihedralFourKleinSubgroup = closure {DihedralGroup.r 2, DihedralGroup.sr 0} := rfl
@@ -800,12 +823,14 @@ def dihedralFourSubnormalSeries : SubnormalSeries (DihedralGroup 4) :=
   ⟨⟨3, ![⊥, dihedralFourReflSubgroup, dihedralFourKleinSubgroup, ⊤], fun i ↦ by
       fin_cases i; exacts [isNormalStep_bot _, isNormalStep_dihedralFourRefl_klein,
         isNormalStep_dihedralFourKlein_top]⟩, rfl, rfl⟩
+
 /-- Definitional unfolding of `Subgroup.dihedralFourSubnormalSeries`. -/
 theorem dihedralFourSubnormalSeries_def :
     dihedralFourSubnormalSeries =
       ⟨⟨3, ![⊥, dihedralFourReflSubgroup, dihedralFourKleinSubgroup, ⊤], fun i ↦ by
           fin_cases i; exacts [isNormalStep_bot _, isNormalStep_dihedralFourRefl_klein,
             isNormalStep_dihedralFourKlein_top]⟩, rfl, rfl⟩ := rfl
+
 /-- The subnormal series `Subgroup.dihedralFourSubnormalSeries` has length `3`. -/
 @[simp, grind =] theorem length_dihedralFourSubnormalSeries :
     dihedralFourSubnormalSeries.length = 3 := rfl

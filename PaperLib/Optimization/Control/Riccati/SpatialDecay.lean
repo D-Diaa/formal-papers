@@ -57,6 +57,7 @@ section KKTOperator
 private lemma l2_opNorm_tr_real {m n : Type*} [Fintype m] [DecidableEq m] [Fintype n]
     [DecidableEq n] (M : Matrix m n ℝ) : ‖Mᵀ‖ = ‖M‖ := by
   rw [← conjTranspose_eq_transpose_of_trivial, l2_opNorm_conjTranspose]
+
 /-- Horizon-`N` graph-partitioned symmetric LQR Karush–Kuhn–Tucker (KKT) saddle-point matrix. -/
 def lqrKKTMatrix {V : Type*} [DecidableEq V] {ι κ : V → Type*} [∀ i, DecidableEq (ι i)]
     (A : Matrix (Σ i : V, ι i) (Σ j : V, ι j) ℝ)
@@ -78,6 +79,7 @@ def lqrKKTMatrix {V : Type*} [DecidableEq V] {ι κ : V → Type*} [∀ i, Decid
       (if k = k' then -(1 : Matrix (Σ i : V, ι i) (Σ j : V, ι j) ℝ) ⟨i, a⟩ ⟨j, c⟩ else 0) +
         if k'.1 + 1 = k.1 then A ⟨i, a⟩ ⟨j, c⟩ else 0
   | ⟨_, Sum.inr (Sum.inr _)⟩, ⟨_, Sum.inr (Sum.inr _)⟩ => 0
+
 /-- Symmetry of `lqrKKTMatrix A B Q R N` whenever `Q` and `R` are symmetric. -/
 theorem isSymm_lqrKKTMatrix {V : Type*} [DecidableEq V] {ι κ : V → Type*} [∀ i, DecidableEq (ι i)]
     {A : Matrix (Σ i : V, ι i) (Σ j : V, ι j) ℝ} {B : Matrix (Σ i : V, ι i) (Σ j : V, κ j) ℝ}

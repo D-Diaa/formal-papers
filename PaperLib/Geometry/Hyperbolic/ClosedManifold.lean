@@ -251,6 +251,7 @@ theorem not_isCyclic_of_one_le (M : ClosedHypManifold m) (hm : 1 ≤ m) : ¬ IsC
 
 /-- The rank $\mathrm{rank}(M) = \mathrm{rank}(\pi_1(M))$ of a closed hyperbolic manifold. -/
 noncomputable def rank (M : ClosedHypManifold m) : ℕ := Group.rank M.subgroup
+
 theorem rank_def (M : ClosedHypManifold m) : M.rank = Group.rank M.subgroup := rfl
 
 /-- Every closed hyperbolic manifold has rank at least `1`. -/
@@ -269,8 +270,10 @@ $x \in \mathbb{H}^{m+1}$, $\langle \{\gamma \in \Gamma \mid d(x, \gamma \cdot x)
 \rangle$ is cyclic. -/
 def IsMargulisNumber (M : ClosedHypManifold m) (δ : ℝ) : Prop :=
   Metric.IsMargulisNumber (X := HypSpace m) M.subgroup δ
+
 theorem isMargulisNumber_def (M : ClosedHypManifold m) (δ : ℝ) :
     M.IsMargulisNumber δ = Metric.IsMargulisNumber (X := HypSpace m) M.subgroup δ := rfl
+
 @[simp, grind =] theorem isMargulisNumber_iff {M : ClosedHypManifold m} {δ : ℝ} :
     M.IsMargulisNumber δ ↔ 0 < δ ∧ ∀ x : HypSpace m,
       IsCyclic (Subgroup.closure {γ ∈ M.subgroup | dist x (γ • x) ≤ δ}) := Iff.rfl
@@ -319,6 +322,7 @@ theorem isMargulisNumber_of_lt_margulisConstant (M : ClosedHypManifold m) {ε : 
 $\Gamma$. -/
 noncomputable def injRadius (M : ClosedHypManifold m) : ℝ :=
   (1 / 2) * sInf {ℓ : ℝ | ∃ γ ∈ M.subgroup, γ ≠ 1 ∧ ℓ = translationLength γ}
+
 theorem injRadius_def (M : ClosedHypManifold m) : M.injRadius =
     (1 / 2) * sInf {ℓ : ℝ | ∃ γ ∈ M.subgroup, γ ≠ 1 ∧ ℓ = translationLength γ} := rfl
 
@@ -345,6 +349,7 @@ theorem le_injRadius_of_forall {M : ClosedHypManifold m} {r : ℝ}
 \mathbb{H}^{m+1}$. -/
 noncomputable def maxEmbeddedBallRadius (M : ClosedHypManifold m) : ℝ :=
   sSup {r : ℝ | 0 ≤ r ∧ ∃ x : HypSpace m, ∀ γ ∈ M.subgroup, γ ≠ 1 → 2 * r ≤ dist x (γ • x)}
+
 theorem maxEmbeddedBallRadius_def (M : ClosedHypManifold m) : M.maxEmbeddedBallRadius =
     sSup {r : ℝ | 0 ≤ r ∧ ∃ x : HypSpace m, ∀ γ ∈ M.subgroup, γ ≠ 1 → 2 * r ≤ dist x (γ • x)} := rfl
 
@@ -385,8 +390,10 @@ theorem maxEmbeddedBallRadius_nonneg (M : ClosedHypManifold m) : 0 ≤ M.maxEmbe
 conjugate in $O^+(m + 1, 1)$. -/
 def IsIsometricTo (M N : ClosedHypManifold m) : Prop :=
   ∃ g : OrthochronousLorentz (HypVec m), conjSubgroup g M.subgroup = N.subgroup
+
 theorem isIsometricTo_def (M N : ClosedHypManifold m) : M.IsIsometricTo N =
     (∃ g : OrthochronousLorentz (HypVec m), conjSubgroup g M.subgroup = N.subgroup) := rfl
+
 @[simp, grind =] theorem isIsometricTo_iff {M N : ClosedHypManifold m} : M.IsIsometricTo N ↔
     ∃ g : OrthochronousLorentz (HypVec m), conjSubgroup g M.subgroup = N.subgroup := Iff.rfl
 
@@ -508,18 +515,21 @@ variable {m : ℕ}
 /-- Rank of an isometry class of closed hyperbolic $(m + 1)$-manifolds. -/
 noncomputable def rank : IsometryClass m → ℕ :=
   Quotient.lift ClosedHypManifold.rank fun _ _ h ↦ h.rank_eq
+
 @[simp, grind =] theorem rank_mk (M : ClosedHypManifold m) :
     rank (Quotient.mk (ClosedHypManifold.isometrySetoid m) M) = M.rank := rfl
 
 /-- Injectivity radius of an isometry class of closed hyperbolic $(m + 1)$-manifolds. -/
 noncomputable def injRadius : IsometryClass m → ℝ :=
   Quotient.lift ClosedHypManifold.injRadius fun _ _ h ↦ h.injRadius_eq
+
 @[simp, grind =] theorem injRadius_mk (M : ClosedHypManifold m) :
     injRadius (Quotient.mk (ClosedHypManifold.isometrySetoid m) M) = M.injRadius := rfl
 
 /-- Maximal embedded ball radius of an isometry class of closed hyperbolic $(m + 1)$-manifolds. -/
 noncomputable def maxEmbeddedBallRadius : IsometryClass m → ℝ :=
   Quotient.lift ClosedHypManifold.maxEmbeddedBallRadius fun _ _ h ↦ h.maxEmbeddedBallRadius_eq
+
 @[simp, grind =] theorem maxEmbeddedBallRadius_mk (M : ClosedHypManifold m) :
     maxEmbeddedBallRadius (Quotient.mk (ClosedHypManifold.isometrySetoid m) M) =
       M.maxEmbeddedBallRadius := rfl
@@ -556,10 +566,12 @@ def IsFiniteSheetedCover (M_cov M : ClosedHypManifold m) : Prop :=
   ∃ g : OrthochronousLorentz (HypVec m),
     conjSubgroup g M_cov.subgroup ≤ M.subgroup ∧
       (conjSubgroup g M_cov.subgroup).relIndex M.subgroup ≠ 0
+
 theorem isFiniteSheetedCover_def (M_cov M : ClosedHypManifold m) : IsFiniteSheetedCover M_cov M =
     (∃ g : OrthochronousLorentz (HypVec m),
       conjSubgroup g M_cov.subgroup ≤ M.subgroup ∧
         (conjSubgroup g M_cov.subgroup).relIndex M.subgroup ≠ 0) := rfl
+
 @[simp, grind =] theorem isFiniteSheetedCover_iff {M_cov M : ClosedHypManifold m} :
     IsFiniteSheetedCover M_cov M ↔
       ∃ g : OrthochronousLorentz (HypVec m),
@@ -572,10 +584,12 @@ def IsDoubleCover (M_cov M : ClosedHypManifold m) : Prop :=
   ∃ g : OrthochronousLorentz (HypVec m),
     conjSubgroup g M_cov.subgroup ≤ M.subgroup ∧
       (conjSubgroup g M_cov.subgroup).relIndex M.subgroup = 2
+
 theorem isDoubleCover_def (M_cov M : ClosedHypManifold m) : IsDoubleCover M_cov M =
     (∃ g : OrthochronousLorentz (HypVec m),
       conjSubgroup g M_cov.subgroup ≤ M.subgroup ∧
         (conjSubgroup g M_cov.subgroup).relIndex M.subgroup = 2) := rfl
+
 @[simp, grind =] theorem isDoubleCover_iff {M_cov M : ClosedHypManifold m} :
     IsDoubleCover M_cov M ↔
       ∃ g : OrthochronousLorentz (HypVec m),
@@ -590,12 +604,14 @@ def IsCyclicCover (M_cov M : ClosedHypManifold m) : Prop :=
       (conjSubgroup g M_cov.subgroup).relIndex M.subgroup ≠ 0 ∧
       ∃ _ : ((conjSubgroup g M_cov.subgroup).subgroupOf M.subgroup).Normal,
         IsCyclic (M.subgroup ⧸ (conjSubgroup g M_cov.subgroup).subgroupOf M.subgroup)
+
 theorem isCyclicCover_def (M_cov M : ClosedHypManifold m) : IsCyclicCover M_cov M =
     (∃ g : OrthochronousLorentz (HypVec m),
       conjSubgroup g M_cov.subgroup ≤ M.subgroup ∧
         (conjSubgroup g M_cov.subgroup).relIndex M.subgroup ≠ 0 ∧
         ∃ _ : ((conjSubgroup g M_cov.subgroup).subgroupOf M.subgroup).Normal,
           IsCyclic (M.subgroup ⧸ (conjSubgroup g M_cov.subgroup).subgroupOf M.subgroup)) := rfl
+
 @[simp, grind =] theorem isCyclicCover_iff {M_cov M : ClosedHypManifold m} :
     IsCyclicCover M_cov M ↔
       ∃ g : OrthochronousLorentz (HypVec m),
@@ -609,8 +625,10 @@ theorem isCyclicCover_def (M_cov M : ClosedHypManifold m) : IsCyclicCover M_cov 
 finite-sheeted cover. -/
 def IsCommensurable (M N : ClosedHypManifold m) : Prop :=
   ∃ P : ClosedHypManifold m, IsFiniteSheetedCover P M ∧ IsFiniteSheetedCover P N
+
 theorem isCommensurable_def (M N : ClosedHypManifold m) : IsCommensurable M N =
     (∃ P : ClosedHypManifold m, IsFiniteSheetedCover P M ∧ IsFiniteSheetedCover P N) := rfl
+
 @[simp, grind =] theorem isCommensurable_iff {M N : ClosedHypManifold m} : IsCommensurable M N ↔
     ∃ P : ClosedHypManifold m, IsFiniteSheetedCover P M ∧ IsFiniteSheetedCover P N := Iff.rfl
 
@@ -618,8 +636,10 @@ theorem isCommensurable_def (M N : ClosedHypManifold m) : IsCommensurable M N =
 finite-sheeted cyclic cover. -/
 def IsCyclicCommensurable (M N : ClosedHypManifold m) : Prop :=
   ∃ P : ClosedHypManifold m, IsCyclicCover P M ∧ IsCyclicCover P N
+
 theorem isCyclicCommensurable_def (M N : ClosedHypManifold m) : IsCyclicCommensurable M N =
     (∃ P : ClosedHypManifold m, IsCyclicCover P M ∧ IsCyclicCover P N) := rfl
+
 @[simp, grind =] theorem isCyclicCommensurable_iff {M N : ClosedHypManifold m} :
     IsCyclicCommensurable M N ↔
       ∃ P : ClosedHypManifold m, IsCyclicCover P M ∧ IsCyclicCover P N := Iff.rfl

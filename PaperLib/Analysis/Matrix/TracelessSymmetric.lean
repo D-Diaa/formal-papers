@@ -116,9 +116,13 @@ instance : SMul ℝ (QTensorSpace n) :=
     rw [Matrix.trace_smul, A.trace_eq_zero, smul_zero]⟩⟩
 
 @[simp, grind =] theorem val_zero : (0 : QTensorSpace n).val = 0 := rfl
+
 @[simp, grind =] theorem val_add (A B : QTensorSpace n) : (A + B).val = A.val + B.val := rfl
+
 @[simp, grind =] theorem val_neg (A : QTensorSpace n) : (-A).val = -A.val := rfl
+
 @[simp, grind =] theorem val_sub (A B : QTensorSpace n) : (A - B).val = A.val - B.val := rfl
+
 @[simp, grind =] theorem val_smul (c : ℝ) (A : QTensorSpace n) : (c • A).val = c • A.val := rfl
 
 /-- Additive commutative group structure on `QTensorSpace n`. -/
@@ -148,6 +152,7 @@ def valLinearMap (n : ℕ) : QTensorSpace n →ₗ[ℝ] Matrix (Fin n) (Fin n) �
   map_smul' _ _ := rfl
 
 theorem valLinearMap_def (n : ℕ) (Q : QTensorSpace n) : valLinearMap n Q = Q.val := rfl
+
 @[simp, grind =] theorem valLinearMap_apply (Q : QTensorSpace n) : valLinearMap n Q = Q.val := rfl
 
 @[simp]
@@ -345,12 +350,16 @@ theorem equivEuclideanFive_def (Q : QTensorSpace 3) :
 
 @[simp, grind =] theorem equivEuclideanFive_zero (Q : QTensorSpace 3) :
     equivEuclideanFive Q 0 = (Q.val 0 0 - Q.val 1 1) / Real.sqrt 2 := rfl
+
 @[simp, grind =] theorem equivEuclideanFive_one (Q : QTensorSpace 3) :
     equivEuclideanFive Q 1 = (3 / Real.sqrt 6) * Q.val 2 2 := rfl
+
 @[simp, grind =] theorem equivEuclideanFive_two (Q : QTensorSpace 3) :
     equivEuclideanFive Q 2 = Real.sqrt 2 * Q.val 0 1 := rfl
+
 @[simp, grind =] theorem equivEuclideanFive_three (Q : QTensorSpace 3) :
     equivEuclideanFive Q 3 = Real.sqrt 2 * Q.val 0 2 := rfl
+
 @[simp, grind =] theorem equivEuclideanFive_four (Q : QTensorSpace 3) :
     equivEuclideanFive Q 4 = Real.sqrt 2 * Q.val 1 2 := rfl
 
@@ -531,14 +540,19 @@ def conj (U : Matrix.orthogonalGroup (Fin n) ℝ) (Q : QTensorSpace n) : QTensor
 
 theorem conj_def (U : Matrix.orthogonalGroup (Fin n) ℝ) (Q : QTensorSpace n) :
     (Q.conj U).val = U.1 * Q.val * U.1ᵀ := rfl
+
 @[simp, grind =] theorem conj_val (U : Matrix.orthogonalGroup (Fin n) ℝ) (Q : QTensorSpace n) :
     (Q.conj U).val = U.1 * Q.val * U.1ᵀ := rfl
+
 @[simp] theorem conj_one (Q : QTensorSpace n) : Q.conj 1 = Q := by ext i j; simp [conj_val]
+
 theorem conj_mul (U V : Matrix.orthogonalGroup (Fin n) ℝ) (Q : QTensorSpace n) :
     Q.conj (U * V) = (Q.conj V).conj U := by
   ext i j; simp only [conj_val, Submonoid.coe_mul, Matrix.transpose_mul, Matrix.mul_assoc]
+
 @[simp] theorem conj_inv_conj (U : Matrix.orthogonalGroup (Fin n) ℝ) (Q : QTensorSpace n) :
     (Q.conj U).conj U⁻¹ = Q := by rw [← conj_mul, inv_mul_cancel, conj_one]
+
 @[simp] theorem conj_conj_inv (U : Matrix.orthogonalGroup (Fin n) ℝ) (Q : QTensorSpace n) :
     (Q.conj U⁻¹).conj U = Q := by rw [← conj_mul, mul_inv_cancel, conj_one]
 
@@ -574,6 +588,7 @@ def conjLIE (U : Matrix.orthogonalGroup (Fin n) ℝ) : QTensorSpace n ≃ₗᵢ[
 
 @[simp, grind =] theorem conjLIE_apply (U : Matrix.orthogonalGroup (Fin n) ℝ)
     (Q : QTensorSpace n) : conjLIE U Q = Q.conj U := rfl
+
 @[simp] theorem conjLIE_symm_apply (U : Matrix.orthogonalGroup (Fin n) ℝ)
     (Q : QTensorSpace n) : (conjLIE U).symm Q = Q.conj U⁻¹ := rfl
 

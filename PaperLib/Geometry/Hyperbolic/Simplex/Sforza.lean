@@ -64,18 +64,30 @@ theorem isSymm_sforzaAngleMatrix : (sforzaAngleMatrix G t).IsSymm := Matrix.isSy
 
 @[simp, grind =] theorem sforzaAngleMatrix_diag (i : Fin 4) : sforzaAngleMatrix G t i i = 1 := by
   fin_cases i <;> rfl
+
 @[simp, grind =] theorem sforzaAngleMatrix_zero_one : sforzaAngleMatrix G t 0 1 = G 0 1 := by rfl
+
 @[simp, grind =] theorem sforzaAngleMatrix_one_zero : sforzaAngleMatrix G t 1 0 = G 0 1 := by rfl
+
 @[simp, grind =] theorem sforzaAngleMatrix_zero_two : sforzaAngleMatrix G t 0 2 = G 0 2 := by rfl
+
 @[simp, grind =] theorem sforzaAngleMatrix_two_zero : sforzaAngleMatrix G t 2 0 = G 0 2 := by rfl
+
 @[simp, grind =] theorem sforzaAngleMatrix_zero_three : sforzaAngleMatrix G t 0 3 = G 0 3 := by rfl
+
 @[simp, grind =] theorem sforzaAngleMatrix_three_zero : sforzaAngleMatrix G t 3 0 = G 0 3 := by rfl
+
 @[simp, grind =] theorem sforzaAngleMatrix_one_two : sforzaAngleMatrix G t 1 2 = G 1 2 := by rfl
+
 @[simp, grind =] theorem sforzaAngleMatrix_two_one : sforzaAngleMatrix G t 2 1 = G 1 2 := by rfl
+
 @[simp, grind =] theorem sforzaAngleMatrix_one_three : sforzaAngleMatrix G t 1 3 = G 1 3 := by rfl
+
 @[simp, grind =] theorem sforzaAngleMatrix_three_one : sforzaAngleMatrix G t 3 1 = G 1 3 := by rfl
+
 @[simp, grind =] theorem sforzaAngleMatrix_two_three :
     sforzaAngleMatrix G t 2 3 = -Real.cos t := by rfl
+
 @[simp, grind =] theorem sforzaAngleMatrix_three_two :
     sforzaAngleMatrix G t 3 2 = -Real.cos t := by rfl
 
@@ -758,9 +770,13 @@ def oppPairSwapPerm : Equiv.Perm (Fin 4) := Equiv.swap 0 2 * Equiv.swap 1 3
 theorem oppPairSwapPerm_def : oppPairSwapPerm = Equiv.swap 0 2 * Equiv.swap 1 3 := by rfl
 
 @[simp, grind =] theorem oppPairSwapPerm_zero : oppPairSwapPerm 0 = 2 := by rfl
+
 @[simp, grind =] theorem oppPairSwapPerm_one : oppPairSwapPerm 1 = 3 := by rfl
+
 @[simp, grind =] theorem oppPairSwapPerm_two : oppPairSwapPerm 2 = 0 := by rfl
+
 @[simp, grind =] theorem oppPairSwapPerm_three : oppPairSwapPerm 3 = 1 := by rfl
+
 @[simp, grind =] theorem oppPairSwapPerm_symm : oppPairSwapPerm.symm = oppPairSwapPerm := by
   ext i; fin_cases i <;> rfl
 
@@ -783,24 +799,36 @@ theorem isSymm_sforzaEdge34Matrix : (sforzaEdge34Matrix G t).IsSymm :=
 
 @[simp, grind =] theorem sforzaEdge34Matrix_diag (i : Fin 4) : sforzaEdge34Matrix G t i i = 1 := by
   fin_cases i <;> rfl
+
 @[simp, grind =] theorem sforzaEdge34Matrix_zero_one :
     sforzaEdge34Matrix G t 0 1 = -Real.cos t := by rfl
+
 @[simp, grind =] theorem sforzaEdge34Matrix_one_zero :
     sforzaEdge34Matrix G t 1 0 = -Real.cos t := by rfl
+
 @[simp, grind =] theorem sforzaEdge34Matrix_zero_two : sforzaEdge34Matrix G t 0 2 = G 0 2 := by rfl
+
 @[simp, grind =] theorem sforzaEdge34Matrix_two_zero : sforzaEdge34Matrix G t 2 0 = G 0 2 := by rfl
+
 @[simp, grind =] theorem sforzaEdge34Matrix_zero_three :
     sforzaEdge34Matrix G t 0 3 = G 0 3 := by rfl
+
 @[simp, grind =] theorem sforzaEdge34Matrix_three_zero :
     sforzaEdge34Matrix G t 3 0 = G 0 3 := by rfl
+
 @[simp, grind =] theorem sforzaEdge34Matrix_one_two : sforzaEdge34Matrix G t 1 2 = G 1 2 := by rfl
+
 @[simp, grind =] theorem sforzaEdge34Matrix_two_one : sforzaEdge34Matrix G t 2 1 = G 1 2 := by rfl
+
 @[simp, grind =] theorem sforzaEdge34Matrix_one_three :
     sforzaEdge34Matrix G t 1 3 = G 1 3 := by rfl
+
 @[simp, grind =] theorem sforzaEdge34Matrix_three_one :
     sforzaEdge34Matrix G t 3 1 = G 1 3 := by rfl
+
 @[simp, grind =] theorem sforzaEdge34Matrix_two_three :
     sforzaEdge34Matrix G t 2 3 = G 2 3 := by rfl
+
 @[simp, grind =] theorem sforzaEdge34Matrix_three_two :
     sforzaEdge34Matrix G t 3 2 = G 2 3 := by rfl
 

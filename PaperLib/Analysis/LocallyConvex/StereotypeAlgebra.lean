@@ -378,9 +378,13 @@ section RingAndStar
 variable {B : Type v} [Ring B]
 
 instance instZero : Zero (NilpotentJetAlgebra m B) := ⟨⟨0⟩⟩
+
 instance instOne : One (NilpotentJetAlgebra m B) := ⟨⟨fun k ↦ if k = 0 then 1 else 0⟩⟩
+
 instance instAdd : Add (NilpotentJetAlgebra m B) := ⟨fun x y ↦ ⟨x.coeff + y.coeff⟩⟩
+
 instance instNeg : Neg (NilpotentJetAlgebra m B) := ⟨fun x ↦ ⟨-x.coeff⟩⟩
+
 instance instSub : Sub (NilpotentJetAlgebra m B) := ⟨fun x y ↦ ⟨x.coeff - y.coeff⟩⟩
 
 instance instMul : Mul (NilpotentJetAlgebra m B) :=

@@ -103,60 +103,76 @@ variable {P : Measure Ω} {G : Ω → Measure X} {α : Measure X}
 /-- The sample-space measure of a gamma random measure is a probability measure. -/
 theorem IsGammaRandomMeasure.isProbabilityMeasure (h : IsGammaRandomMeasure P G α) :
     IsProbabilityMeasure P := h.1
+
 /-- A gamma random measure is Giry-measurable. -/
 @[fun_prop] theorem IsGammaRandomMeasure.measurable (h : IsGammaRandomMeasure P G α) :
     Measurable G := h.2.1
+
 /-- The base measure of a gamma random measure has nonzero total mass. -/
 theorem IsGammaRandomMeasure.base_univ_ne_zero (h : IsGammaRandomMeasure P G α) : α univ ≠ 0 :=
   h.2.2.1.1
+
 /-- The base measure of a gamma random measure has finite total mass. -/
 theorem IsGammaRandomMeasure.base_univ_lt_top (h : IsGammaRandomMeasure P G α) : α univ < ∞ :=
   h.2.2.1.2
+
 /-- The base measure of a gamma random measure is a finite measure. -/
 theorem IsGammaRandomMeasure.isFiniteMeasure_base (h : IsGammaRandomMeasure P G α) :
     IsFiniteMeasure α := ⟨h.base_univ_lt_top⟩
+
 /-- The base measure of a gamma random measure is nonzero. -/
 theorem IsGammaRandomMeasure.neZero_base (h : IsGammaRandomMeasure P G α) : NeZero α :=
   ⟨fun h0 ↦ h.base_univ_ne_zero (by simp [h0])⟩
+
 /-- The real total base mass `α.real Set.univ` is strictly positive. -/
 theorem IsGammaRandomMeasure.real_univ_pos (h : IsGammaRandomMeasure P G α) : 0 < α.real univ :=
   ENNReal.toReal_pos h.base_univ_ne_zero h.base_univ_lt_top.ne
+
 /-- Almost every realization of a gamma random measure is a finite measure. -/
 theorem IsGammaRandomMeasure.ae_isFiniteMeasure (h : IsGammaRandomMeasure P G α) :
     ∀ᵐ ω ∂P, IsFiniteMeasure (G ω) := h.2.2.2.1
+
 /-- Every measurable set of zero base measure has zero random mass almost surely. -/
 theorem IsGammaRandomMeasure.ae_apply_eq_zero (h : IsGammaRandomMeasure P G α) {B : Set X}
     (hB : MeasurableSet B) (hαB : α B = 0) : ∀ᵐ ω ∂P, G ω B = 0 := h.2.2.2.2.1 B hB hαB
+
 /-- Every measurable set of zero base measure has zero real-valued random mass almost surely. -/
 theorem IsGammaRandomMeasure.ae_real_apply_eq_zero (h : IsGammaRandomMeasure P G α) {B : Set X}
     (hB : MeasurableSet B) (hαB : α B = 0) : (fun ω ↦ (G ω).real B) =ᵐ[P] 0 :=
   (h.ae_apply_eq_zero hB hαB).mono fun _ hω ↦ by simp [measureReal_def, hω]
+
 /-- A gamma random measure is completely random. -/
 theorem IsGammaRandomMeasure.isCompletelyRandomMeasure (h : IsGammaRandomMeasure P G α) :
     IsCompletelyRandomMeasure P G := h.2.2.2.2.2.1
+
 /-- On any measurable set `B` with `0 < α.real B`, `(G ω).real B` has law
 `gammaMeasure (α.real B) 1`. -/
 theorem IsGammaRandomMeasure.hasLaw_real_apply (h : IsGammaRandomMeasure P G α) {B : Set X}
     (hB : MeasurableSet B) (hpos : 0 < α.real B) :
     HasLaw (fun ω ↦ (G ω).real B) (gammaMeasure (α.real B) 1) P := h.2.2.2.2.2.2 B hB hpos
+
 /-- The total real mass `ω ↦ (G ω).real Set.univ` has law `gammaMeasure (α.real Set.univ) 1`. -/
 theorem IsGammaRandomMeasure.hasLaw_univ (h : IsGammaRandomMeasure P G α) :
     HasLaw (fun ω ↦ (G ω).real univ) (gammaMeasure (α.real univ) 1) P :=
   h.hasLaw_real_apply MeasurableSet.univ h.real_univ_pos
+
 /-- Almost every realization of a gamma random measure has strictly positive real total mass. -/
 theorem IsGammaRandomMeasure.ae_real_univ_pos (h : IsGammaRandomMeasure P G α) :
     ∀ᵐ ω ∂P, 0 < (G ω).real univ :=
   (ae_map_iff h.hasLaw_univ.aemeasurable measurableSet_Ioi).mp
     (h.hasLaw_univ.map_eq ▸ ae_pos_gammaMeasure (α.real univ) 1)
+
 /-- Almost every realization of a gamma random measure has strictly positive total mass. -/
 theorem IsGammaRandomMeasure.ae_univ_pos (h : IsGammaRandomMeasure P G α) :
     ∀ᵐ ω ∂P, 0 < G ω univ :=
   h.ae_real_univ_pos.mono fun _ hω ↦ pos_iff_ne_zero.mpr fun h0 ↦
     hω.ne' (by simp [measureReal_def, h0])
+
 /-- Almost every realization of a gamma random measure assigns finite mass to any set `B`. -/
 theorem IsGammaRandomMeasure.ae_apply_ne_top (h : IsGammaRandomMeasure P G α) (B : Set X) :
     ∀ᵐ ω ∂P, G ω B ≠ ⊤ :=
   h.ae_isFiniteMeasure.mono fun ω hω ↦ by let _ := hω; exact measure_ne_top (G ω) B
+
 /-- For every measurable set `A`, the real evaluation `ω ↦ (G ω).real A` is measurable. -/
 @[fun_prop] theorem IsGammaRandomMeasure.measurable_real_apply (h : IsGammaRandomMeasure P G α)
     {A : Set X} (hA : MeasurableSet A) : Measurable fun ω ↦ (G ω).real A :=
@@ -505,26 +521,32 @@ variable {Ω X Y : Type*} [MeasurableSpace Ω] [MeasurableSpace X] [MeasurableSp
 
 /-- Normalization of a measure by its total mass: `normalizeMeasure μ = (μ Set.univ)⁻¹ • μ`. -/
 def normalizeMeasure (μ : Measure X) : Measure X := (μ univ)⁻¹ • μ
+
 /-- Defining equation for `ProbabilityTheory.normalizeMeasure`. -/
 theorem normalizeMeasure_def (μ : Measure X) : normalizeMeasure μ = (μ univ)⁻¹ • μ := rfl
+
 /-- Set evaluation formula for `ProbabilityTheory.normalizeMeasure`. -/
 @[simp, grind =] theorem normalizeMeasure_apply (μ : Measure X) (A : Set X) :
     normalizeMeasure μ A = (μ univ)⁻¹ * μ A := by
   rw [normalizeMeasure_def, smul_apply, smul_eq_mul]
+
 /-- Real-valued set evaluation formula for `ProbabilityTheory.normalizeMeasure`. -/
 theorem normalizeMeasure_real_apply (μ : Measure X) (A : Set X) :
     (normalizeMeasure μ).real A = μ.real A / μ.real univ := by
   rw [measureReal_def, normalizeMeasure_apply, ENNReal.toReal_mul, ENNReal.toReal_inv,
     ← measureReal_def, ← measureReal_def, div_eq_mul_inv, mul_comm]
+
 /-- A finite nonzero measure normalizes to a probability measure. -/
 theorem isProbabilityMeasure_normalizeMeasure {μ : Measure X} (h0 : μ univ ≠ 0)
     (htop : μ univ < ∞) : IsProbabilityMeasure (normalizeMeasure μ) :=
   ⟨by rw [normalizeMeasure_apply, ENNReal.inv_mul_cancel h0 htop.ne]⟩
+
 /-- Normalization `μ ↦ normalizeMeasure μ` is Giry-measurable on `Measure X`. -/
 @[fun_prop] theorem measurable_normalizeMeasure : Measurable (normalizeMeasure (X := X)) :=
   Measure.measurable_of_measurable_coe _ fun s hs ↦ by
     simp_rw [normalizeMeasure_apply]
     exact ((Measure.measurable_coe .univ).inv).mul (Measure.measurable_coe hs)
+
 /-- Scaling by a finite nonzero scalar leaves `normalizeMeasure` invariant. -/
 theorem normalizeMeasure_smul {c : ℝ≥0∞} (hc0 : c ≠ 0) (hctop : c ≠ ∞) (μ : Measure X) :
     normalizeMeasure (c • μ) = normalizeMeasure μ := by
@@ -532,10 +554,12 @@ theorem normalizeMeasure_smul {c : ℝ≥0∞} (hc0 : c ≠ 0) (hctop : c ≠ �
   rw [normalizeMeasure_apply, normalizeMeasure_apply, smul_apply, smul_apply, smul_eq_mul,
     smul_eq_mul, ENNReal.mul_inv (Or.inl hc0) (Or.inl hctop), mul_comm c⁻¹, mul_assoc,
     ← mul_assoc c⁻¹, ENNReal.inv_mul_cancel hc0 hctop, one_mul]
+
 /-- Normalization leaves probability measures unchanged. -/
 @[simp, grind =] theorem normalizeMeasure_of_isProbabilityMeasure (μ : Measure X)
     [IsProbabilityMeasure μ] : normalizeMeasure μ = μ := by
   ext A _; simp [normalizeMeasure_apply]
+
 /-- Normalization commutes with pushforward along any measurable map. -/
 theorem normalizeMeasure_map {q : X → Y} (hq : Measurable q) (μ : Measure X) :
     normalizeMeasure (μ.map q) = (normalizeMeasure μ).map q := by

@@ -56,9 +56,11 @@ variable {n m : ℕ}
 /-- The open Finsler unit ball (indicatrix interior) `{y | F y < 1}`. -/
 def indicatrixBall (F : EuclideanSpace ℝ (Fin n) → ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
   {y | F y < 1}
+
 /-- Definitional formula for `indicatrixBall`. -/
 theorem indicatrixBall_def (F : EuclideanSpace ℝ (Fin n) → ℝ) :
     indicatrixBall F = {y | F y < 1} := rfl
+
 /-- Membership characterization for `indicatrixBall`. -/
 @[simp, grind =] theorem mem_indicatrixBall {F : EuclideanSpace ℝ (Fin n) → ℝ}
     {y : EuclideanSpace ℝ (Fin n)} : y ∈ indicatrixBall F ↔ F y < 1 := Iff.rfl
@@ -66,9 +68,11 @@ theorem indicatrixBall_def (F : EuclideanSpace ℝ (Fin n) → ℝ) :
 /-- Lebesgue volume `ω_n` of the Euclidean unit ball in `ℝⁿ`. -/
 noncomputable def unitBallVolume (n : ℕ) : ℝ :=
   (volume : Measure (EuclideanSpace ℝ (Fin n))).real (Metric.ball 0 1)
+
 /-- Definitional formula for `unitBallVolume`. -/
 theorem unitBallVolume_def (n : ℕ) : unitBallVolume n =
     (volume : Measure (EuclideanSpace ℝ (Fin n))).real (Metric.ball 0 1) := rfl
+
 /-- Exact Gamma-function formula for the Euclidean unit ball volume `ω_n`. -/
 theorem unitBallVolume_eq (n : ℕ) :
     unitBallVolume n = Real.sqrt Real.pi ^ n / Real.Gamma ((n : ℝ) / 2 + 1) := by
@@ -82,16 +86,20 @@ theorem unitBallVolume_eq (n : ℕ) :
     simp only [Fintype.card_fin, ENNReal.ofReal_one, one_pow, one_mul] at h
     rw [unitBallVolume_def, Measure.real, h, ENNReal.toReal_ofReal
       (div_nonneg (pow_nonneg (Real.sqrt_nonneg _) _) (Real.Gamma_pos_of_pos (by positivity)).le)]
+
 /-- `ω_n > 0` for all `n : ℕ`. -/
 theorem unitBallVolume_pos (n : ℕ) : 0 < unitBallVolume n := by
   rw [unitBallVolume_eq]
   exact div_pos (pow_pos (Real.sqrt_pos.mpr Real.pi_pos) _) (Real.Gamma_pos_of_pos (by positivity))
+
 /-- `ω_n ≠ 0` for all `n : ℕ`. -/
 theorem unitBallVolume_ne_zero (n : ℕ) : unitBallVolume n ≠ 0 := (unitBallVolume_pos n).ne'
+
 /-- In dimension `2`, `unitBallVolume 2 = π`. -/
 theorem unitBallVolume_two : unitBallVolume 2 = Real.pi := by
   rw [unitBallVolume_eq, show ((2 : ℕ) : ℝ) / 2 + 1 = (1 : ℕ) + 1 by norm_num,
     Real.sq_sqrt Real.pi_nonneg, Real.Gamma_nat_eq_factorial]; simp
+
 /-- In dimension `3`, `unitBallVolume 3 = 4 / 3 * π`. -/
 theorem unitBallVolume_three : unitBallVolume 3 = 4 / 3 * Real.pi := by
   rw [unitBallVolume_def, Measure.real, EuclideanSpace.volume_ball_fin_three, ENNReal.ofReal_one,
@@ -100,13 +108,16 @@ theorem unitBallVolume_three : unitBallVolume 3 = 4 / 3 * Real.pi := by
 /-- The **Busemann--Hausdorff volume density** `σ_BH(F) = ω_n / Vol(B_F)`. -/
 noncomputable def busemannHausdorffSigma (F : EuclideanSpace ℝ (Fin n) → ℝ) : ℝ :=
   unitBallVolume n / (volume : Measure (EuclideanSpace ℝ (Fin n))).real (indicatrixBall F)
+
 /-- Definitional formula for `busemannHausdorffSigma`. -/
 theorem busemannHausdorffSigma_def (F : EuclideanSpace ℝ (Fin n) → ℝ) :
     busemannHausdorffSigma F = unitBallVolume n /
       (volume : Measure (EuclideanSpace ℝ (Fin n))).real (indicatrixBall F) := rfl
+
 /-- Nonnegativity of `busemannHausdorffSigma`. -/
 theorem busemannHausdorffSigma_nonneg (F : EuclideanSpace ℝ (Fin n) → ℝ) :
     0 ≤ busemannHausdorffSigma F := div_nonneg (unitBallVolume_pos n).le ENNReal.toReal_nonneg
+
 /-- For the Euclidean norm, `busemannHausdorffSigma (fun y ↦ ‖y‖) = 1`. -/
 theorem busemannHausdorffSigma_norm :
     busemannHausdorffSigma (fun y : EuclideanSpace ℝ (Fin n) ↦ ‖y‖) = 1 := by
@@ -120,11 +131,13 @@ theorem inducedBHJetDensity_eq_busemannHausdorffSigma
     (p : EuclideanSpace ℝ (Fin m)) (z : Matrix (Fin m) (Fin n) ℝ) :
     inducedBHJetDensity F p z =
       busemannHausdorffSigma (fun y ↦ F p (WithLp.toLp 2 (z.mulVec y.ofLp))) := rfl
+
 /-- Bridge to `ShenMeanCurvature.minkowskiBHJetDensity`. -/
 theorem minkowskiBHJetDensity_eq_busemannHausdorffSigma
     (F₀ : EuclideanSpace ℝ (Fin m) → ℝ) (z : Matrix (Fin m) (Fin n) ℝ) :
     minkowskiBHJetDensity F₀ z =
       busemannHausdorffSigma (fun y ↦ F₀ (WithLp.toLp 2 (z.mulVec y.ofLp))) := rfl
+
 /-- Pulling back a Finsler metric along `φ` gives the induced BH 1-jet density at `(φ x, Dφ_x)`. -/
 theorem pullback_busemannHausdorffSigma_eq_inducedBHJetDensity
     (φ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
@@ -137,15 +150,19 @@ theorem pullback_busemannHausdorffSigma_eq_inducedBHJetDensity
 /-- The **dual Minkowski norm** `F*(ξ) = sup {⟪ξ, y⟫ | F y = 1}` (on `(ℝⁿ)* ≅ ℝⁿ`). -/
 noncomputable def dualNorm (F : EuclideanSpace ℝ (Fin n) → ℝ)
     (ξ : EuclideanSpace ℝ (Fin n)) : ℝ := sSup ((fun y ↦ ⟪ξ, y⟫) '' {y | F y = 1})
+
 /-- Definitional formula for `dualNorm`. -/
 theorem dualNorm_def (F : EuclideanSpace ℝ (Fin n) → ℝ) (ξ : EuclideanSpace ℝ (Fin n)) :
     dualNorm F ξ = sSup ((fun y ↦ ⟪ξ, y⟫) '' {y | F y = 1}) := rfl
+
 /-- The dual (co-unit) open ball `B*_F = {ξ | F*(ξ) < 1}`. -/
 def dualIndicatrixBall (F : EuclideanSpace ℝ (Fin n) → ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
   {ξ | dualNorm F ξ < 1}
+
 /-- Definitional formula for `dualIndicatrixBall`. -/
 theorem dualIndicatrixBall_def (F : EuclideanSpace ℝ (Fin n) → ℝ) :
     dualIndicatrixBall F = {ξ | dualNorm F ξ < 1} := rfl
+
 /-- Membership characterization for `dualIndicatrixBall`. -/
 @[simp, grind =] theorem mem_dualIndicatrixBall {F : EuclideanSpace ℝ (Fin n) → ℝ}
     {ξ : EuclideanSpace ℝ (Fin n)} : ξ ∈ dualIndicatrixBall F ↔ dualNorm F ξ < 1 := Iff.rfl
@@ -153,23 +170,29 @@ theorem dualIndicatrixBall_def (F : EuclideanSpace ℝ (Fin n) → ℝ) :
 /-- The **Holmes--Thompson volume density** `σ_HT(F) = Vol(B*_F) / ω_n`. -/
 noncomputable def holmesThompsonSigma (F : EuclideanSpace ℝ (Fin n) → ℝ) : ℝ :=
   (volume : Measure (EuclideanSpace ℝ (Fin n))).real (dualIndicatrixBall F) / unitBallVolume n
+
 /-- Definitional formula for `holmesThompsonSigma`. -/
 theorem holmesThompsonSigma_def (F : EuclideanSpace ℝ (Fin n) → ℝ) :
     holmesThompsonSigma F = (volume : Measure (EuclideanSpace ℝ (Fin n))).real
       (dualIndicatrixBall F) / unitBallVolume n := rfl
+
 /-- Nonnegativity of `holmesThompsonSigma`. -/
 theorem holmesThompsonSigma_nonneg (F : EuclideanSpace ℝ (Fin n) → ℝ) :
     0 ≤ holmesThompsonSigma F := div_nonneg ENNReal.toReal_nonneg (unitBallVolume_pos n).le
+
 /-- Integral form of the Holmes--Thompson volume density: `ω_n⁻¹ ∫_{B_F} det(g_{ij}(y)) dy`. -/
 noncomputable def holmesThompsonIntegralSigma (F : EuclideanSpace ℝ (Fin n) → ℝ) : ℝ :=
   (unitBallVolume n)⁻¹ * ∫ y in indicatrixBall F, (fundamentalMatrix F y).det
+
 /-- Definitional formula for `holmesThompsonIntegralSigma`. -/
 theorem holmesThompsonIntegralSigma_def (F : EuclideanSpace ℝ (Fin n) → ℝ) :
     holmesThompsonIntegralSigma F =
       (unitBallVolume n)⁻¹ * ∫ y in indicatrixBall F, (fundamentalMatrix F y).det := rfl
+
 /-- The **Legendre map** `ℒ_F(y) = ∇(½ F²)(y)` on `EuclideanSpace ℝ (Fin n)`. -/
 noncomputable def legendreMap (F : EuclideanSpace ℝ (Fin n) → ℝ)
     (y : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) := gradient (halfSq F) y
+
 /-- Definitional formula for `legendreMap`. -/
 theorem legendreMap_def (F : EuclideanSpace ℝ (Fin n) → ℝ) (y : EuclideanSpace ℝ (Fin n)) :
     legendreMap F y = gradient (halfSq F) y := rfl
@@ -668,6 +691,7 @@ section AlphaBetaDeterminant
 noncomputable def alphaBetaT (n : ℕ) (b : ℝ) (φ : ℝ → ℝ) (s : ℝ) : ℝ :=
   φ s * (φ s - s * deriv φ s) ^ (n - 2) *
     (φ s - s * deriv φ s + (b ^ 2 - s ^ 2) * deriv (deriv φ) s)
+
 /-- Definitional formula for `alphaBetaT`. -/
 theorem alphaBetaT_def (n : ℕ) (b : ℝ) (φ : ℝ → ℝ) (s : ℝ) : alphaBetaT n b φ s =
     φ s * (φ s - s * deriv φ s) ^ (n - 2) *

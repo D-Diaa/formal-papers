@@ -32,6 +32,7 @@ namespace YoungDiagram
 /-- The Durfee square side length `durfeeLen μ` of a Young diagram `μ`, counting the diagonal cells
 `(i, i) ∈ μ` (equivalently `i < μ.rowLen i`). -/
 def durfeeLen (μ : YoungDiagram) : ℕ := (μ.cells.filter fun c ↦ c.1 = c.2).card
+
 theorem durfeeLen_def (μ : YoungDiagram) :
     μ.durfeeLen = (μ.cells.filter fun c ↦ c.1 = c.2).card := (rfl)
 
@@ -108,15 +109,19 @@ theorem durfeeLen_mono {μ ν : YoungDiagram} (h : μ ≤ ν) : μ.durfeeLen ≤
 
 /-- The `i`-th Frobenius arm length `a_i(μ) = μ.rowLen i - (i + 1)` for `i : Fin μ.durfeeLen`. -/
 def frobArm (μ : YoungDiagram) (i : Fin μ.durfeeLen) : ℕ := μ.rowLen i.val - (i.val + 1)
+
 theorem frobArm_def (μ : YoungDiagram) (i : Fin μ.durfeeLen) :
     μ.frobArm i = μ.rowLen i.val - (i.val + 1) := (rfl)
+
 @[simp, grind =] theorem frobArm_apply (μ : YoungDiagram) (i : Fin μ.durfeeLen) :
     μ.frobArm i = μ.rowLen i.val - (i.val + 1) := (rfl)
 
 /-- The `i`-th Frobenius leg length `b_i(μ) = μ.colLen i - (i + 1)` for `i : Fin μ.durfeeLen`. -/
 def frobLeg (μ : YoungDiagram) (i : Fin μ.durfeeLen) : ℕ := μ.colLen i.val - (i.val + 1)
+
 theorem frobLeg_def (μ : YoungDiagram) (i : Fin μ.durfeeLen) :
     μ.frobLeg i = μ.colLen i.val - (i.val + 1) := (rfl)
+
 @[simp, grind =] theorem frobLeg_apply (μ : YoungDiagram) (i : Fin μ.durfeeLen) :
     μ.frobLeg i = μ.colLen i.val - (i.val + 1) := (rfl)
 
@@ -358,6 +363,7 @@ def equivFrobenius :
 
 @[simp] theorem equivFrobenius_fst (μ : YoungDiagram) : (equivFrobenius μ).1 = μ.durfeeLen := by
   rfl
+
 @[simp] theorem equivFrobenius_symm_apply
     (x : Σ l : ℕ, {p : (Fin l → ℕ) × (Fin l → ℕ) // StrictAnti p.1 ∧ StrictAnti p.2}) :
     equivFrobenius.symm x = ofFrobenius x.2.1.1 x.2.1.2 x.2.2.1 x.2.2.2 := by rfl
@@ -402,6 +408,7 @@ theorem isNearBalanced_of_transpose_eq {μ : YoungDiagram} (hμ : μ.transpose =
 (`μ.frobArm i = μ.frobLeg i`). -/
 def balancedHookCount (μ : YoungDiagram) : ℕ :=
   (Finset.univ.filter fun i : Fin μ.durfeeLen ↦ μ.frobArm i = μ.frobLeg i).card
+
 theorem balancedHookCount_def (μ : YoungDiagram) :
     μ.balancedHookCount =
       (Finset.univ.filter fun i : Fin μ.durfeeLen ↦ μ.frobArm i = μ.frobLeg i).card := (rfl)

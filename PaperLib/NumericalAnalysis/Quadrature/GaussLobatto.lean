@@ -208,22 +208,30 @@ def gaussLobatto3Unit (f : ℝ → F) : F := gaussLobatto3 f 0 1
 
 theorem gaussLobatto3_def (f : ℝ → F) (a b : ℝ) :
     gaussLobatto3 f a b = ((b - a) / 6 : ℝ) • (f a + (4 : ℝ) • f ((a + b) / 2) + f b) := rfl
+
 theorem gaussLobatto3Unit_def (f : ℝ → F) : gaussLobatto3Unit f = gaussLobatto3 f 0 1 := rfl
+
 @[simp, grind =] theorem gaussLobatto3_self (f : ℝ → F) (a : ℝ) : gaussLobatto3 f a a = 0 := by
   simp [gaussLobatto3_def]
+
 @[simp, grind =] theorem gaussLobatto3_zero (a b : ℝ) :
     gaussLobatto3 (fun _ ↦ (0 : F)) a b = 0 := by simp [gaussLobatto3_def]
+
 @[simp] theorem gaussLobatto3_const (c : F) (a b : ℝ) :
     gaussLobatto3 (fun _ ↦ c) a b = (b - a) • c := by rw [gaussLobatto3_def]; module
+
 theorem gaussLobatto3_add (f g : ℝ → F) (a b : ℝ) :
     gaussLobatto3 (fun t ↦ f t + g t) a b = gaussLobatto3 f a b + gaussLobatto3 g a b := by
   simp only [gaussLobatto3_def]; module
+
 theorem gaussLobatto3_smul (c : ℝ) (f : ℝ → F) (a b : ℝ) :
     gaussLobatto3 (fun t ↦ c • f t) a b = c • gaussLobatto3 f a b := by
   simp only [gaussLobatto3_def]; module
+
 @[simp] theorem gaussLobatto3_neg (f : ℝ → F) (a b : ℝ) :
     gaussLobatto3 (fun t ↦ -f t) a b = -gaussLobatto3 f a b := by
   simp only [gaussLobatto3_def]; module
+
 theorem gaussLobatto3_sub (f g : ℝ → F) (a b : ℝ) :
     gaussLobatto3 (fun t ↦ f t - g t) a b = gaussLobatto3 f a b - gaussLobatto3 g a b := by
   simp only [gaussLobatto3_def]; module
@@ -251,18 +259,24 @@ theorem gaussLobatto3Unit_eq (f : ℝ → F) :
 
 @[simp, grind =] theorem gaussLobatto3Unit_zero :
     gaussLobatto3Unit (fun _ ↦ (0 : F)) = 0 := gaussLobatto3_zero 0 1
+
 @[simp] theorem gaussLobatto3Unit_const (c : F) : gaussLobatto3Unit (fun _ ↦ c) = c := by
   rw [gaussLobatto3Unit_def, gaussLobatto3_const, sub_zero, one_smul]
+
 theorem gaussLobatto3Unit_add (f g : ℝ → F) :
     gaussLobatto3Unit (fun t ↦ f t + g t) = gaussLobatto3Unit f + gaussLobatto3Unit g :=
   gaussLobatto3_add f g 0 1
+
 theorem gaussLobatto3Unit_smul (c : ℝ) (f : ℝ → F) :
     gaussLobatto3Unit (fun t ↦ c • f t) = c • gaussLobatto3Unit f := gaussLobatto3_smul c f 0 1
+
 @[simp] theorem gaussLobatto3Unit_neg (f : ℝ → F) :
     gaussLobatto3Unit (fun t ↦ -f t) = -gaussLobatto3Unit f := gaussLobatto3_neg f 0 1
+
 theorem gaussLobatto3Unit_sub (f g : ℝ → F) :
     gaussLobatto3Unit (fun t ↦ f t - g t) = gaussLobatto3Unit f - gaussLobatto3Unit g :=
   gaussLobatto3_sub f g 0 1
+
 theorem gaussLobatto3Unit_pi_apply {ι : Type*} (f : ℝ → ι → F) (i : ι) :
     gaussLobatto3Unit f i = gaussLobatto3Unit (fun t ↦ f t i) := gaussLobatto3_pi_apply f 0 1 i
 
@@ -314,10 +328,13 @@ def gaussLobatto3PeanoKernel (s : ℝ) : ℝ :=
 theorem gaussLobatto3PeanoKernel_def (s : ℝ) :
     gaussLobatto3PeanoKernel s =
       if s ≤ 1 / 2 then s ^ 3 * (3 * s - 2) / 72 else (1 - s) ^ 3 * (3 * (1 - s) - 2) / 72 := rfl
+
 @[simp, grind =] theorem gaussLobatto3PeanoKernel_zero : gaussLobatto3PeanoKernel 0 = 0 := by
   rw [gaussLobatto3PeanoKernel_def]; norm_num
+
 @[simp, grind =] theorem gaussLobatto3PeanoKernel_one : gaussLobatto3PeanoKernel 1 = 0 := by
   rw [gaussLobatto3PeanoKernel_def]; norm_num
+
 theorem gaussLobatto3PeanoKernel_half :
     gaussLobatto3PeanoKernel (1 / 2) = -(1 / 1152) := by
   rw [gaussLobatto3PeanoKernel_def]; norm_num
@@ -459,17 +476,22 @@ theorem weightedTaylorQuad3_eq_gaussLobatto3Unit (ψ : ℝ → ℝ) :
 
 @[simp, grind =] theorem weightedTaylorQuad3_zero :
     weightedTaylorQuad3 (fun _ ↦ 0) = 0 := by simp [weightedTaylorQuad3_def]
+
 @[simp] theorem weightedTaylorQuad3_const (c : ℝ) :
     weightedTaylorQuad3 (fun _ ↦ c) = c / 2 := by rw [weightedTaylorQuad3_def]; ring
+
 theorem weightedTaylorQuad3_add (ψ φ : ℝ → ℝ) :
     weightedTaylorQuad3 (fun s ↦ ψ s + φ s) = weightedTaylorQuad3 ψ + weightedTaylorQuad3 φ := by
   simp only [weightedTaylorQuad3_def]; ring
+
 theorem weightedTaylorQuad3_sub (ψ φ : ℝ → ℝ) :
     weightedTaylorQuad3 (fun s ↦ ψ s - φ s) = weightedTaylorQuad3 ψ - weightedTaylorQuad3 φ := by
   simp only [weightedTaylorQuad3_def]; ring
+
 theorem weightedTaylorQuad3_smul (c : ℝ) (ψ : ℝ → ℝ) :
     weightedTaylorQuad3 (fun s ↦ c * ψ s) = c * weightedTaylorQuad3 ψ := by
   simp only [weightedTaylorQuad3_def]; ring
+
 @[simp] theorem weightedTaylorQuad3_neg (ψ : ℝ → ℝ) :
     weightedTaylorQuad3 (fun s ↦ -ψ s) = -weightedTaylorQuad3 ψ := by
   simp only [weightedTaylorQuad3_def]; ring
@@ -490,10 +512,13 @@ def weightedTaylorQuad3PeanoKernel (s : ℝ) : ℝ :=
 theorem weightedTaylorQuad3PeanoKernel_def (s : ℝ) :
     weightedTaylorQuad3PeanoKernel s =
       if s ≤ 1 / 2 then s ^ 2 * (s ^ 2 - 4 * s + 2) / 24 else (1 - s) ^ 4 / 24 := rfl
+
 @[simp, grind =] theorem weightedTaylorQuad3PeanoKernel_zero :
     weightedTaylorQuad3PeanoKernel 0 = 0 := by rw [weightedTaylorQuad3PeanoKernel_def]; norm_num
+
 @[simp, grind =] theorem weightedTaylorQuad3PeanoKernel_one :
     weightedTaylorQuad3PeanoKernel 1 = 0 := by rw [weightedTaylorQuad3PeanoKernel_def]; norm_num
+
 theorem weightedTaylorQuad3PeanoKernel_half :
     weightedTaylorQuad3PeanoKernel (1 / 2) = 1 / 384 := by
   rw [weightedTaylorQuad3PeanoKernel_def]; norm_num
@@ -617,15 +642,19 @@ def hermiteTwoPointResidual (u₀ u₁ g₀ g₁ h₀ h₁ : ℝ) : ℝ :=
 theorem hermiteTwoPointEval_def (u₀ g₀ h₀ g₁ h₁ : ℝ) :
     hermiteTwoPointEval u₀ g₀ h₀ g₁ h₁ =
       u₀ + (1 / 2 : ℝ) * (g₀ + g₁) + (1 / 12 : ℝ) * (h₀ - h₁) := rfl
+
 theorem hermiteTwoPointResidual_def (u₀ u₁ g₀ g₁ h₀ h₁ : ℝ) :
     hermiteTwoPointResidual u₀ u₁ g₀ g₁ h₀ h₁ =
       u₁ - hermiteTwoPointEval u₀ g₀ h₀ g₁ h₁ := rfl
+
 theorem hermiteTwoPointResidual_eq_sub (u₀ u₁ g₀ g₁ h₀ h₁ : ℝ) :
     hermiteTwoPointResidual u₀ u₁ g₀ g₁ h₀ h₁ =
       (u₁ - u₀) - (1 / 2 : ℝ) * (g₀ + g₁) - (1 / 12 : ℝ) * (h₀ - h₁) := by
   rw [hermiteTwoPointResidual_def, hermiteTwoPointEval_def]; ring
+
 @[simp, grind =] theorem hermiteTwoPointEval_zero : hermiteTwoPointEval 0 0 0 0 0 = 0 := by
   simp [hermiteTwoPointEval_def]
+
 @[simp, grind =] theorem hermiteTwoPointResidual_zero :
     hermiteTwoPointResidual 0 0 0 0 0 0 = 0 := by simp [hermiteTwoPointResidual_def]
 

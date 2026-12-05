@@ -54,25 +54,31 @@ variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 def IsHorizontallyWeaklyConformalWith (L : E →L[ℝ] F) (lam : ℝ) : Prop :=
   0 ≤ lam ∧ (lam = 0 → L = 0) ∧ (0 < lam →
     Surjective L ∧ ∀ u ∈ L.kerᗮ, ∀ v ∈ L.kerᗮ, ⟪L u, L v⟫_ℝ = lam ^ 2 * ⟪u, v⟫_ℝ)
+
 /-- Definitional unfolding of `ContinuousLinearMap.IsHorizontallyWeaklyConformalWith`. -/
 theorem isHorizontallyWeaklyConformalWith_def (L : E →L[ℝ] F) (lam : ℝ) :
     L.IsHorizontallyWeaklyConformalWith lam = (0 ≤ lam ∧ (lam = 0 → L = 0) ∧ (0 < lam →
       Surjective L ∧ ∀ u ∈ L.kerᗮ, ∀ v ∈ L.kerᗮ, ⟪L u, L v⟫_ℝ = lam ^ 2 * ⟪u, v⟫_ℝ)) := by
   rw [IsHorizontallyWeaklyConformalWith]
+
 /-- Equivalence characterization of `ContinuousLinearMap.IsHorizontallyWeaklyConformalWith`. -/
 @[grind =] theorem isHorizontallyWeaklyConformalWith_iff :
     L.IsHorizontallyWeaklyConformalWith lam ↔ 0 ≤ lam ∧ (lam = 0 → L = 0) ∧ (0 < lam →
       Surjective L ∧ ∀ u ∈ L.kerᗮ, ∀ v ∈ L.kerᗮ, ⟪L u, L v⟫_ℝ = lam ^ 2 * ⟪u, v⟫_ℝ) := by
   rw [IsHorizontallyWeaklyConformalWith]
+
 /-- Nonnegativity of the dilation `lam`. -/
 theorem IsHorizontallyWeaklyConformalWith.nonneg (h : L.IsHorizontallyWeaklyConformalWith lam) :
     0 ≤ lam := h.1
+
 /-- Vanishing of `L` when `lam = 0`. -/
 theorem IsHorizontallyWeaklyConformalWith.eq_zero_of_eq_zero
     (h : L.IsHorizontallyWeaklyConformalWith lam) (h0 : lam = 0) : L = 0 := h.2.1 h0
+
 /-- Surjectivity of `L` when `0 < lam`. -/
 theorem IsHorizontallyWeaklyConformalWith.surjective_of_pos
     (h : L.IsHorizontallyWeaklyConformalWith lam) (hpos : 0 < lam) : Surjective L := (h.2.2 hpos).1
+
 /-- Horizontal inner-product scaling by `lam ^ 2` on `L.kerᗮ` for every dilation `lam`. -/
 theorem IsHorizontallyWeaklyConformalWith.inner_map_map
     (h : L.IsHorizontallyWeaklyConformalWith lam) {u v : E} (hu : u ∈ L.kerᗮ) (hv : v ∈ L.kerᗮ) :
@@ -80,49 +86,63 @@ theorem IsHorizontallyWeaklyConformalWith.inner_map_map
   rcases h.nonneg.eq_or_lt with rfl | hpos
   · simp [h.eq_zero_of_eq_zero rfl]
   · exact (h.2.2 hpos).2 u hu v hv
+
 /-- Horizontal norm scaling by `lam` on `L.kerᗮ`. -/
 theorem IsHorizontallyWeaklyConformalWith.norm_map (h : L.IsHorizontallyWeaklyConformalWith lam)
     {u : E} (hu : u ∈ L.kerᗮ) : ‖L u‖ = lam * ‖u‖ := by
   have hsq : ‖L u‖ ^ 2 = (lam * ‖u‖) ^ 2 := by
     rw [← real_inner_self_eq_norm_sq, h.inner_map_map hu hu, real_inner_self_eq_norm_sq, mul_pow]
   nlinarith [norm_nonneg (L u), mul_nonneg h.nonneg (norm_nonneg u)]
+
 /-- `L` is **horizontally weakly conformal** if it admits some real dilation `lam`. -/
 def IsHorizontallyWeaklyConformal (L : E →L[ℝ] F) : Prop :=
   ∃ lam : ℝ, L.IsHorizontallyWeaklyConformalWith lam
+
 /-- Definitional unfolding of `ContinuousLinearMap.IsHorizontallyWeaklyConformal`. -/
 theorem isHorizontallyWeaklyConformal_def (L : E →L[ℝ] F) : L.IsHorizontallyWeaklyConformal =
     ∃ lam : ℝ, L.IsHorizontallyWeaklyConformalWith lam := by rw [IsHorizontallyWeaklyConformal]
+
 /-- Existential characterization of `ContinuousLinearMap.IsHorizontallyWeaklyConformal`. -/
 @[grind =] theorem isHorizontallyWeaklyConformal_iff : L.IsHorizontallyWeaklyConformal ↔
     ∃ lam : ℝ, L.IsHorizontallyWeaklyConformalWith lam := by rw [IsHorizontallyWeaklyConformal]
+
 /-- `L` is **horizontally conformal with dilation** `lam` (`0 < lam`). -/
 def IsHorizontallyConformalWith (L : E →L[ℝ] F) (lam : ℝ) : Prop :=
   L.IsHorizontallyWeaklyConformalWith lam ∧ 0 < lam
+
 /-- Definitional unfolding of `ContinuousLinearMap.IsHorizontallyConformalWith`. -/
 theorem isHorizontallyConformalWith_def (L : E →L[ℝ] F) (lam : ℝ) : L.IsHorizontallyConformalWith
     lam = (L.IsHorizontallyWeaklyConformalWith lam ∧ 0 < lam) := by rw [IsHorizontallyConformalWith]
+
 /-- Conjunction characterization of `ContinuousLinearMap.IsHorizontallyConformalWith`. -/
 @[grind =] theorem isHorizontallyConformalWith_iff : L.IsHorizontallyConformalWith lam ↔
     L.IsHorizontallyWeaklyConformalWith lam ∧ 0 < lam := by rw [IsHorizontallyConformalWith]
+
 /-- Characterization of `IsHorizontallyConformalWith` via `0 < lam`, surjectivity, and `L.kerᗮ`. -/
 theorem isHorizontallyConformalWith_iff_surjective_and_inner :
     L.IsHorizontallyConformalWith lam ↔ 0 < lam ∧ Surjective L ∧
       ∀ u ∈ L.kerᗮ, ∀ v ∈ L.kerᗮ, ⟪L u, L v⟫_ℝ = lam ^ 2 * ⟪u, v⟫_ℝ :=
   ⟨fun ⟨h, hp⟩ ↦ ⟨hp, h.surjective_of_pos hp, fun _ hu _ hv ↦ h.inner_map_map hu hv⟩,
     fun ⟨hp, hs, hi⟩ ↦ ⟨⟨hp.le, fun h0 ↦ absurd h0 hp.ne', fun _ ↦ ⟨hs, hi⟩⟩, hp⟩⟩
+
 /-- Strict positivity of the dilation of a horizontally conformal linear map. -/
 theorem IsHorizontallyConformalWith.pos (h : L.IsHorizontallyConformalWith lam) : 0 < lam := h.2
+
 /-- Surjectivity of a horizontally conformal linear map. -/
 theorem IsHorizontallyConformalWith.surjective (h : L.IsHorizontallyConformalWith lam) :
     Surjective L := h.1.surjective_of_pos h.2
+
 /-- `L` is **horizontally conformal** if it is horizontally conformal with some positive `lam`. -/
 def IsHorizontallyConformal (L : E →L[ℝ] F) : Prop := ∃ lam : ℝ, L.IsHorizontallyConformalWith lam
+
 /-- Definitional unfolding of `ContinuousLinearMap.IsHorizontallyConformal`. -/
 theorem isHorizontallyConformal_def (L : E →L[ℝ] F) : L.IsHorizontallyConformal =
     ∃ lam : ℝ, L.IsHorizontallyConformalWith lam := by rw [IsHorizontallyConformal]
+
 /-- Existential characterization of `ContinuousLinearMap.IsHorizontallyConformal`. -/
 @[grind =] theorem isHorizontallyConformal_iff : L.IsHorizontallyConformal ↔
     ∃ lam : ℝ, L.IsHorizontallyConformalWith lam := by rw [IsHorizontallyConformal]
+
 /-- When `L.ker = ⊥` and `0 < lam`, `IsHorizontallyConformalWith` is global scaling by `lam ^ 2`. -/
 theorem isHorizontallyConformalWith_of_ker_eq_bot_iff (hker : L.ker = ⊥) (hlam : 0 < lam) :
     L.IsHorizontallyConformalWith lam ↔
@@ -131,6 +151,7 @@ theorem isHorizontallyConformalWith_of_ker_eq_bot_iff (hker : L.ker = ⊥) (hlam
   have horth : L.kerᗮ = ⊤ := by rw [hker, Submodule.bot_orthogonal_eq_top]
   exact ⟨fun ⟨_, hs, hi⟩ ↦ ⟨hs, fun u v ↦ hi u (by simp [horth]) v (by simp [horth])⟩,
     fun ⟨hs, hi⟩ ↦ ⟨hlam, hs, fun u _ v _ ↦ hi u v⟩⟩
+
 /-- When `L.ker = ⊥`, horizontal conformality coincides with `Surjective L ∧ IsConformalMap L`. -/
 theorem isHorizontallyConformal_of_ker_eq_bot_iff (hker : L.ker = ⊥) :
     L.IsHorizontallyConformal ↔ Surjective L ∧ IsConformalMap L := by
@@ -155,6 +176,7 @@ theorem comp_adjoint_eq_smul_id_iff_inner_adjoint :
   refine ⟨fun h w₁ w₂ ↦ ?_, fun h ↦ ext fun w₂ ↦ ext_inner_left ℝ fun w₁ ↦ ?_⟩
   · rw [adjoint_inner_left, ← comp_apply, h]; simp [real_inner_smul_right]
   · rw [comp_apply, ← adjoint_inner_left, h w₁ w₂]; simp [real_inner_smul_right]
+
 /-- Rescaling a horizontally weakly conformal map (`0 < lam`) by `lam⁻¹` is a partial isometry. -/
 theorem IsHorizontallyWeaklyConformalWith.isPartialIsometry_inv_smul
     (h : L.IsHorizontallyWeaklyConformalWith lam) (hpos : 0 < lam) :
@@ -165,6 +187,7 @@ theorem IsHorizontallyWeaklyConformalWith.isPartialIsometry_inv_smul
   intro u hu; rw [hker] at hu
   rw [smul_apply, norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hpos.le), h.norm_map hu,
     inv_mul_cancel_left₀ hpos.ne']
+
 /-- Unconditional forward adjoint operator identity `L ∘L L† = (lam ^ 2) • id`. -/
 theorem IsHorizontallyWeaklyConformalWith.comp_adjoint_eq
     (h : L.IsHorizontallyWeaklyConformalWith lam) :
@@ -181,11 +204,13 @@ theorem IsHorizontallyWeaklyConformalWith.comp_adjoint_eq
     have hm := congrArg ((lam ^ 2) • ·) happ
     rw [smul_smul, show lam ^ 2 * (lam⁻¹ * lam⁻¹) = 1 by field_simp [hpos.ne']] at hm
     simpa only [comp_apply, smul_apply, id_apply, one_smul] using hm
+
 /-- Forward adjoint inner-product identity `⟪L† w₁, L† w₂⟫_ℝ = lam ^ 2 * ⟪w₁, w₂⟫_ℝ`. -/
 theorem IsHorizontallyWeaklyConformalWith.inner_adjoint_adjoint
     (h : L.IsHorizontallyWeaklyConformalWith lam) (w₁ w₂ : F) :
     ⟪adjoint L w₁, adjoint L w₂⟫_ℝ = lam ^ 2 * ⟪w₁, w₂⟫_ℝ :=
   comp_adjoint_eq_smul_id_iff_inner_adjoint.mp h.comp_adjoint_eq w₁ w₂
+
 /-- Unconditional forward adjoint norm scaling `‖L† w‖ = lam * ‖w‖`. -/
 theorem IsHorizontallyWeaklyConformalWith.norm_adjoint
     (h : L.IsHorizontallyWeaklyConformalWith lam) (w : F) : ‖adjoint L w‖ = lam * ‖w‖ := by
@@ -193,6 +218,7 @@ theorem IsHorizontallyWeaklyConformalWith.norm_adjoint
     rw [← real_inner_self_eq_norm_sq, h.inner_adjoint_adjoint w w, real_inner_self_eq_norm_sq,
       mul_pow]
   nlinarith [norm_nonneg (adjoint L w), mul_nonneg h.nonneg (norm_nonneg w)]
+
 /-- **Adjoint operator characterization:** for `0 ≤ lam`, `L ∘L L† = (lam ^ 2) • id`. -/
 theorem isHorizontallyWeaklyConformalWith_iff_comp_adjoint (hlam : 0 ≤ lam) :
     L.IsHorizontallyWeaklyConformalWith lam ↔
@@ -227,24 +253,28 @@ theorem isHorizontallyWeaklyConformalWith_iff_comp_adjoint (hlam : 0 ≤ lam) :
       have hm := congrArg ((lam ^ 2) • ·) hadj_u
       rw [smul_smul, show lam ^ 2 * (lam⁻¹ * lam⁻¹) = 1 by field_simp [hpos.ne'], one_smul] at hm
       rw [← adjoint_inner_left, hm, real_inner_smul_left]
+
 /-- **Adjoint inner-product characterization** on `F` for `0 ≤ lam`. -/
 theorem isHorizontallyWeaklyConformalWith_iff_inner_adjoint (hlam : 0 ≤ lam) :
     L.IsHorizontallyWeaklyConformalWith lam ↔
       ∀ w₁ w₂ : F, ⟪adjoint L w₁, adjoint L w₂⟫_ℝ = lam ^ 2 * ⟪w₁, w₂⟫_ℝ :=
   (isHorizontallyWeaklyConformalWith_iff_comp_adjoint hlam).trans
     comp_adjoint_eq_smul_id_iff_inner_adjoint
+
 /-- Adjoint inner-product characterization of `IsHorizontallyConformalWith` for `0 < lam`. -/
 theorem isHorizontallyConformalWith_iff_inner_adjoint (hlam : 0 < lam) :
     L.IsHorizontallyConformalWith lam ↔
       ∀ w₁ w₂ : F, ⟪adjoint L w₁, adjoint L w₂⟫_ℝ = lam ^ 2 * ⟪w₁, w₂⟫_ℝ := by
   rw [isHorizontallyConformalWith_iff, isHorizontallyWeaklyConformalWith_iff_inner_adjoint hlam.le,
     and_iff_left hlam]
+
 /-- **Uniqueness of horizontal dilation.** When `F` is nontrivial, `L` determines `lam` uniquely. -/
 theorem IsHorizontallyWeaklyConformalWith.unique [Nontrivial F]
     (h₁ : L.IsHorizontallyWeaklyConformalWith lam₁)
     (h₂ : L.IsHorizontallyWeaklyConformalWith lam₂) : lam₁ = lam₂ := by
   obtain ⟨w, hw⟩ := exists_ne (0 : F)
   exact mul_right_cancel₀ (norm_ne_zero_iff.mpr hw) (by rw [← h₁.norm_adjoint w, h₂.norm_adjoint w])
+
 /-- **Partial-isometry bridge:** dilation `1` coincides with surjective partial isometries. -/
 theorem isHorizontallyWeaklyConformalWith_one_iff :
     L.IsHorizontallyWeaklyConformalWith 1 ↔ Surjective L ∧ L.IsPartialIsometry := by
@@ -253,11 +283,13 @@ theorem isHorizontallyWeaklyConformalWith_one_iff :
     fun ⟨hsurj, hpi⟩ ↦ isHorizontallyWeaklyConformalWith_iff.mpr
       ⟨zero_le_one, by norm_num, fun _ ↦ ⟨hsurj, fun u hu v _ ↦ ?_⟩⟩⟩
   rw [one_pow, one_mul, ← adjoint_inner_left, hpi.adjoint_apply_apply hu]
+
 /-- Horizontal conformality with dilation `1` coincides with being a surjective partial isometry. -/
 theorem isHorizontallyConformalWith_one_iff :
     L.IsHorizontallyConformalWith 1 ↔ Surjective L ∧ L.IsPartialIsometry := by
   rw [isHorizontallyConformalWith_iff, isHorizontallyWeaklyConformalWith_one_iff,
     and_iff_left one_pos]
+
 /-- **Multiplicativity of dilation under linear composition.** -/
 theorem IsHorizontallyWeaklyConformalWith.comp {L₁ : E →L[ℝ] F} {L₂ : F →L[ℝ] G}
     (h₂ : L₂.IsHorizontallyWeaklyConformalWith lam₂)
@@ -267,10 +299,12 @@ theorem IsHorizontallyWeaklyConformalWith.comp {L₁ : E →L[ℝ] F} {L₂ : F 
   intro w₁ w₂
   rw [adjoint_comp, comp_apply, comp_apply, h₁.inner_adjoint_adjoint, h₂.inner_adjoint_adjoint]
   ring
+
 /-- Multiplicativity of positive dilations under linear composition. -/
 theorem IsHorizontallyConformalWith.comp {L₁ : E →L[ℝ] F} {L₂ : F →L[ℝ] G}
     (h₂ : L₂.IsHorizontallyConformalWith lam₂) (h₁ : L₁.IsHorizontallyConformalWith lam₁) :
     (L₂.comp L₁).IsHorizontallyConformalWith (lam₂ * lam₁) := ⟨h₂.1.comp h₁.1, mul_pos h₂.2 h₁.2⟩
+
 private theorem isHorizontallyWeaklyConformalWith_conj_equiv
     {E' F' : Type*} [NormedAddCommGroup E'] [InnerProductSpace ℝ E'] [CompleteSpace E']
     [NormedAddCommGroup F'] [InnerProductSpace ℝ F'] [CompleteSpace F']
@@ -316,13 +350,16 @@ variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteD
 /-- Canonical **horizontal dilation** `√((finrank ℝ F)⁻¹ * ∑ i, ‖L (bE i)‖ ^ 2)` of `L`. -/
 noncomputable def horizontalDilation (L : E →L[ℝ] F) : ℝ :=
   Real.sqrt ((Module.finrank ℝ F : ℝ)⁻¹ * ∑ i, ‖L (stdOrthonormalBasis ℝ E i)‖ ^ 2)
+
 /-- Definitional unfolding of `ContinuousLinearMap.horizontalDilation`. -/
 theorem horizontalDilation_def (L : E →L[ℝ] F) : L.horizontalDilation =
     Real.sqrt ((Module.finrank ℝ F : ℝ)⁻¹ * ∑ i, ‖L (stdOrthonormalBasis ℝ E i)‖ ^ 2) := by
   rw [horizontalDilation]
+
 /-- Nonnegativity of `ContinuousLinearMap.horizontalDilation`. -/
 @[simp] theorem horizontalDilation_nonneg (L : E →L[ℝ] F) : 0 ≤ L.horizontalDilation :=
   Real.sqrt_nonneg _
+
 /-- The zero operator has zero horizontal dilation. -/
 @[simp, grind =] theorem horizontalDilation_zero : (0 : E →L[ℝ] F).horizontalDilation = 0 := by
   simp [horizontalDilation_def]
@@ -353,6 +390,7 @@ theorem isHorizontallyWeaklyConformalWith_iff_orthonormalBasis_adjoint
       real_inner_smul_right, hite, horth]
     rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun j _ ↦ ?_
     rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun k _ ↦ by split_ifs <;> ring
+
 /-- **Bilinear trace scaling.** Summing `B (L (bE i)) (L (bE i))` over an orthonormal basis `bE`
 of `E` scales the trace `∑ j, B (bF j) (bF j)` over an orthonormal basis `bF` of `F` by `lam ^
 2`. -/
@@ -379,6 +417,7 @@ theorem IsHorizontallyWeaklyConformalWith.sum_bilinear_map_apply
   rw [hcol, Finset.sum_eq_single j (fun k _ hkj ↦ ?_) (fun hj ↦ absurd (Finset.mem_univ j) hj)]
   · rw [real_inner_self_eq_norm_sq, bF.orthonormal.1 j, one_pow, mul_one]
   · rw [bF.orthonormal.2 hkj.symm, mul_zero, zero_smul]
+
 /-- **Hilbert–Schmidt norm identity:** `∑ i, ‖L (bE i)‖ ^ 2 = (finrank ℝ F : ℝ) * lam ^ 2`. -/
 theorem IsHorizontallyWeaklyConformalWith.sum_norm_map_sq {ι : Type*} [Fintype ι]
     (h : L.IsHorizontallyWeaklyConformalWith lam) (bE : OrthonormalBasis ι ℝ E) :
@@ -397,12 +436,14 @@ theorem IsHorizontallyWeaklyConformalWith.sum_norm_map_sq {ι : Type*} [Fintype 
     rw [bE.sum_inner_mul_inner, real_inner_self_eq_norm_sq, h.norm_adjoint, bF.orthonormal.1 j,
       mul_one]
   simp [hcol]
+
 /-- When `F` is nontrivial, the dilation of `L` equals `L.horizontalDilation`. -/
 theorem IsHorizontallyWeaklyConformalWith.eq_horizontalDilation [Nontrivial F]
     (h : L.IsHorizontallyWeaklyConformalWith lam) : lam = L.horizontalDilation := by
   have hfin : (Module.finrank ℝ F : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Module.finrank_pos.ne')
   rw [horizontalDilation_def, h.sum_norm_map_sq (stdOrthonormalBasis ℝ E),
     inv_mul_cancel_left₀ hfin, Real.sqrt_sq h.nonneg]
+
 /-- `L` is horizontally weakly conformal iff it has dilation `L.horizontalDilation`. -/
 theorem isHorizontallyWeaklyConformal_iff_horizontalDilation :
     L.IsHorizontallyWeaklyConformal ↔ L.IsHorizontallyWeaklyConformalWith L.horizontalDilation := by
@@ -410,6 +451,7 @@ theorem isHorizontallyWeaklyConformal_iff_horizontalDilation :
   rcases subsingleton_or_nontrivial F with _ | _
   · obtain rfl : L = 0 := Subsingleton.elim L 0; simp [isHorizontallyWeaklyConformalWith_iff]
   · exact h.eq_horizontalDilation ▸ h
+
 /-- When `F` is nontrivial, `IsHorizontallyConformal` uses dilation `L.horizontalDilation`. -/
 theorem isHorizontallyConformal_iff_horizontalDilation [Nontrivial F] :
     L.IsHorizontallyConformal ↔ L.IsHorizontallyConformalWith L.horizontalDilation :=
@@ -433,37 +475,45 @@ is differentiable at `x` and `mfderiv I J φ x` is horizontally weakly conformal
 `c`. -/
 def IsHorizontallyWeaklyConformalAtWith (φ : M → N) (c : ℝ) (x : M) : Prop :=
   MDifferentiableAt I J φ x ∧ (mfderiv I J φ x).IsHorizontallyWeaklyConformalWith c
+
 /-- Definitional unfolding of `TauCeti.IsHorizontallyWeaklyConformalAtWith`. -/
 theorem isHorizontallyWeaklyConformalAtWith_def (φ : M → N) (c : ℝ) (x : M) :
     IsHorizontallyWeaklyConformalAtWith I J φ c x =
       (MDifferentiableAt I J φ x ∧ (mfderiv I J φ x).IsHorizontallyWeaklyConformalWith c) := by
   rw [IsHorizontallyWeaklyConformalAtWith]
+
 /-- Equivalence characterization of `TauCeti.IsHorizontallyWeaklyConformalAtWith`. -/
 @[grind =] theorem isHorizontallyWeaklyConformalAtWith_iff :
     IsHorizontallyWeaklyConformalAtWith I J φ c x ↔
       MDifferentiableAt I J φ x ∧ (mfderiv I J φ x).IsHorizontallyWeaklyConformalWith c := by
   rw [IsHorizontallyWeaklyConformalAtWith]
+
 /-- Differentiability at `x` from `IsHorizontallyWeaklyConformalAtWith`. -/
 theorem IsHorizontallyWeaklyConformalAtWith.mdifferentiableAt
     (h : IsHorizontallyWeaklyConformalAtWith I J φ c x) : MDifferentiableAt I J φ x := h.1
+
 /-- Linear horizontal weak conformality of `mfderiv` at `x`. -/
 theorem IsHorizontallyWeaklyConformalAtWith.isHorizontallyWeaklyConformalWith_mfderiv
     (h : IsHorizontallyWeaklyConformalAtWith I J φ c x) :
     (mfderiv I J φ x).IsHorizontallyWeaklyConformalWith c := h.2
+
 variable (I J) in
 /-- `φ : M → N` is **horizontally weakly conformal with dilation** `lam : M → ℝ` everywhere. -/
 def IsHorizontallyWeaklyConformalWith (φ : M → N) (lam : M → ℝ) : Prop :=
   ∀ x : M, IsHorizontallyWeaklyConformalAtWith I J φ (lam x) x
+
 /-- Definitional unfolding of `TauCeti.IsHorizontallyWeaklyConformalWith`. -/
 theorem isHorizontallyWeaklyConformalWith_def (φ : M → N) (lam : M → ℝ) :
     IsHorizontallyWeaklyConformalWith I J φ lam =
       ∀ x : M, IsHorizontallyWeaklyConformalAtWith I J φ (lam x) x := by
   rw [IsHorizontallyWeaklyConformalWith]
+
 /-- Pointwise characterization of `TauCeti.IsHorizontallyWeaklyConformalWith`. -/
 @[grind =] theorem isHorizontallyWeaklyConformalWith_iff :
     IsHorizontallyWeaklyConformalWith I J φ lam ↔
       ∀ x : M, IsHorizontallyWeaklyConformalAtWith I J φ (lam x) x := by
   rw [IsHorizontallyWeaklyConformalWith]
+
 /-- Characterization via `MDifferentiable` and pointwise linear horizontal weak conformality. -/
 theorem isHorizontallyWeaklyConformalWith_iff_mdifferentiable_and_mfderiv :
     IsHorizontallyWeaklyConformalWith I J φ lam ↔
@@ -471,38 +521,47 @@ theorem isHorizontallyWeaklyConformalWith_iff_mdifferentiable_and_mfderiv :
         ∀ x : M, (mfderiv I J φ x).IsHorizontallyWeaklyConformalWith (lam x) := by
   rw [isHorizontallyWeaklyConformalWith_iff]
   exact ⟨fun h ↦ ⟨fun x ↦ (h x).1, fun x ↦ (h x).2⟩, fun ⟨hd, hm⟩ x ↦ ⟨hd x, hm x⟩⟩
+
 /-- Pointwise differentiability of a horizontally weakly conformal map. -/
 theorem IsHorizontallyWeaklyConformalWith.mdifferentiableAt
     (h : IsHorizontallyWeaklyConformalWith I J φ lam) (x : M) : MDifferentiableAt I J φ x := (h x).1
+
 /-- Pointwise linear horizontal weak conformality of `mfderiv`. -/
 theorem IsHorizontallyWeaklyConformalWith.isHorizontallyWeaklyConformalWith_mfderiv
     (h : IsHorizontallyWeaklyConformalWith I J φ lam) (x : M) :
     (mfderiv I J φ x).IsHorizontallyWeaklyConformalWith (lam x) := (h x).2
+
 variable (I J) in
 /-- `φ : M → N` is **horizontally weakly conformal** if it admits some dilation `lam : M → ℝ`. -/
 def IsHorizontallyWeaklyConformal (φ : M → N) : Prop :=
   ∃ lam : M → ℝ, IsHorizontallyWeaklyConformalWith I J φ lam
+
 /-- Definitional unfolding of `TauCeti.IsHorizontallyWeaklyConformal`. -/
 theorem isHorizontallyWeaklyConformal_def (φ : M → N) : IsHorizontallyWeaklyConformal I J φ =
       ∃ lam : M → ℝ, IsHorizontallyWeaklyConformalWith I J φ lam := by
   rw [IsHorizontallyWeaklyConformal]
+
 /-- Existential characterization of `TauCeti.IsHorizontallyWeaklyConformal`. -/
 @[grind =] theorem isHorizontallyWeaklyConformal_iff : IsHorizontallyWeaklyConformal I J φ ↔
       ∃ lam : M → ℝ, IsHorizontallyWeaklyConformalWith I J φ lam := by
   rw [IsHorizontallyWeaklyConformal]
+
 variable (I J) in
 /-- `φ : M → N` is **horizontally conformal with dilation** `lam` (`C^∞` and `∀ x, 0 < lam x`). -/
 def IsHorizontallyConformalWith (φ : M → N) (lam : M → ℝ) : Prop :=
   ContMDiff I J ∞ φ ∧ IsHorizontallyWeaklyConformalWith I J φ lam ∧ ∀ x : M, 0 < lam x
+
 /-- Definitional unfolding of `TauCeti.IsHorizontallyConformalWith`. -/
 theorem isHorizontallyConformalWith_def (φ : M → N) (lam : M → ℝ) :
     IsHorizontallyConformalWith I J φ lam =
       (ContMDiff I J ∞ φ ∧ IsHorizontallyWeaklyConformalWith I J φ lam ∧ ∀ x : M, 0 < lam x) := by
   rw [IsHorizontallyConformalWith]
+
 /-- Conjunction characterization of `TauCeti.IsHorizontallyConformalWith`. -/
 @[grind =] theorem isHorizontallyConformalWith_iff : IsHorizontallyConformalWith I J φ lam ↔
       ContMDiff I J ∞ φ ∧ IsHorizontallyWeaklyConformalWith I J φ lam ∧ ∀ x : M, 0 < lam x := by
   rw [IsHorizontallyConformalWith]
+
 /-- Characterization via `ContMDiff` and pointwise `IsHorizontallyConformalWith` of `mfderiv`. -/
 theorem isHorizontallyConformalWith_iff_contMDiff_and_mfderiv :
     IsHorizontallyConformalWith I J φ lam ↔
@@ -510,20 +569,25 @@ theorem isHorizontallyConformalWith_iff_contMDiff_and_mfderiv :
   rw [isHorizontallyConformalWith_iff, isHorizontallyWeaklyConformalWith_iff]
   exact ⟨fun ⟨hc, hw, hp⟩ ↦ ⟨hc, fun x ↦ ⟨(hw x).2, hp x⟩⟩,
     fun ⟨hc, hm⟩ ↦ ⟨hc, fun x ↦ ⟨(hc x).mdifferentiableAt (by simp), (hm x).1⟩, fun x ↦ (hm x).2⟩⟩
+
 /-- Smoothness (`C^∞`) of a horizontally conformal map. -/
 theorem IsHorizontallyConformalWith.contMDiff (h : IsHorizontallyConformalWith I J φ lam) :
     ContMDiff I J ∞ φ := h.1
+
 /-- Underlying `IsHorizontallyWeaklyConformalWith` of a horizontally conformal map. -/
 theorem IsHorizontallyConformalWith.isHorizontallyWeaklyConformalWith
     (h : IsHorizontallyConformalWith I J φ lam) : IsHorizontallyWeaklyConformalWith I J φ lam :=
   h.2.1
+
 /-- Strict positivity of the dilation function `lam`. -/
 theorem IsHorizontallyConformalWith.pos (h : IsHorizontallyConformalWith I J φ lam) (x : M) :
     0 < lam x := h.2.2 x
+
 /-- Pointwise surjectivity of `mfderiv` for a horizontally conformal map. -/
 theorem IsHorizontallyConformalWith.surjective_mfderiv
     (h : IsHorizontallyConformalWith I J φ lam) (x : M) : Surjective (mfderiv I J φ x) :=
   (h.2.1.isHorizontallyWeaklyConformalWith_mfderiv x).surjective_of_pos (h.2.2 x)
+
 /-- Pointwise horizontal norm scaling of `mfderiv` for a horizontally conformal map. -/
 theorem IsHorizontallyConformalWith.norm_mfderiv (h : IsHorizontallyConformalWith I J φ lam) (x : M)
     {u : TangentSpace I x} (hu : u ∈ (mfderiv I J φ x).kerᗮ) : ‖mfderiv I J φ x u‖ = lam x * ‖u‖ :=
@@ -562,11 +626,13 @@ theorem IsHorizontallyWeaklyConformalAtWith.comp {c₁ c₂ : ℝ}
     mfderiv_comp x hψ.mdifferentiableAt hφ.mdifferentiableAt ▸
       hψ.isHorizontallyWeaklyConformalWith_mfderiv.comp
         hφ.isHorizontallyWeaklyConformalWith_mfderiv⟩
+
 /-- **Multiplicativity of dilation under manifold composition** (`fun x ↦ μ (φ x) * lam x`). -/
 theorem IsHorizontallyWeaklyConformalWith.comp (hψ : IsHorizontallyWeaklyConformalWith J K ψ μ)
     (hφ : IsHorizontallyWeaklyConformalWith I J φ lam) :
     IsHorizontallyWeaklyConformalWith I K (ψ ∘ φ) (fun x ↦ μ (φ x) * lam x) :=
   fun x ↦ (hψ (φ x)).comp (hφ x)
+
 /-- Multiplicativity of positive dilations under smooth horizontally conformal composition. -/
 theorem IsHorizontallyConformalWith.comp (hψ : IsHorizontallyConformalWith J K ψ μ)
     (hφ : IsHorizontallyConformalWith I J φ lam) :
@@ -584,6 +650,7 @@ theorem mgradient_comp_eq_mfderiv_adjoint
       ContinuousLinearMap.adjoint (mfderiv I J φ x) (Manifold.mgradient J u (φ x)) :=
   ext_inner_right ℝ fun w ↦ by
     rw [Manifold.inner_mgradient_comp hu hφ, ContinuousLinearMap.adjoint_inner_left]
+
 /-- **Manifold gradient inner-product pullback:** scaling gradient inner products by `lam x ^ 2`. -/
 theorem IsHorizontallyWeaklyConformalWith.inner_mgradient_comp
     (hφ : IsHorizontallyWeaklyConformalWith I J φ lam)
@@ -612,6 +679,7 @@ theorem mfderiv_isHorizontallyWeaklyConformalWith_iff :
       simpa using Manifold.inner_tangentSpace_vectorSpace
         ((NormedSpace.fromTangentSpace (𝕜 := ℝ) (f x)).symm w₁)
         ((NormedSpace.fromTangentSpace (𝕜 := ℝ) (f x)).symm w₂))
+
 /-- Flat-space characterization of `IsHorizontallyWeaklyConformalWith` via `fderiv`. -/
 theorem isHorizontallyWeaklyConformalWith_modelSpace_iff :
     IsHorizontallyWeaklyConformalWith 𝓘(ℝ, V₁) 𝓘(ℝ, V₂) f lam ↔
@@ -658,6 +726,7 @@ theorem IsHorizontallyWeaklyConformalWith.contMDiff_dilation_sq
   dsimp only [W]
   rw [(h.isHorizontallyWeaklyConformalWith_mfderiv y).inner_adjoint_adjoint,
     real_inner_self_eq_norm_sq, (huOrth (φ y) hy).1 i₀, one_pow, mul_one]
+
 /-- **Smoothness of positive dilation `lam`.** -/
 theorem IsHorizontallyWeaklyConformalWith.contMDiff_dilation_of_pos
     (h : IsHorizontallyWeaklyConformalWith I J φ lam) (hφ : ContMDiff I J ∞ φ)
@@ -665,10 +734,12 @@ theorem IsHorizontallyWeaklyConformalWith.contMDiff_dilation_of_pos
   fun x ↦ ((Real.contDiffAt_sqrt (pow_ne_zero 2 (hpos x).ne')).comp_contMDiffAt (I := I)
     (f := fun y : M ↦ lam y ^ 2) (h.contMDiff_dilation_sq hφ x)).congr_of_eventuallyEq
       (Filter.Eventually.of_forall fun y ↦ (Real.sqrt_sq (hpos y).le).symm)
+
 /-- Smoothness of `lam ^ 2` for a horizontally conformal map (`Nontrivial F`). -/
 theorem IsHorizontallyConformalWith.contMDiff_dilation_sq
     (h : IsHorizontallyConformalWith I J φ lam) : ContMDiff I 𝓘(ℝ) ∞ (fun x ↦ lam x ^ 2) :=
   h.isHorizontallyWeaklyConformalWith.contMDiff_dilation_sq h.contMDiff
+
 /-- Smoothness of `lam` for a horizontally conformal map (`Nontrivial F`). -/
 theorem IsHorizontallyConformalWith.contMDiff_dilation
     (h : IsHorizontallyConformalWith I J φ lam) : ContMDiff I 𝓘(ℝ) ∞ lam :=
@@ -679,6 +750,7 @@ theorem IsHorizontallyConformalWith.isSubmersion [I.Boundaryless]
     (h : IsHorizontallyConformalWith I J φ lam) : Manifold.IsSubmersion I J ∞ φ :=
   (h.contMDiff.isSubmersionOfComplement_of_surjective_mfderiv (by simp)
     h.surjective_mfderiv).isSubmersion
+
 /-- Every Riemannian submersion is horizontally conformal with constant dilation `1`. -/
 theorem IsRiemannianSubmersion.isHorizontallyConformalWith_one (h : IsRiemannianSubmersion I J φ) :
     IsHorizontallyConformalWith I J φ 1 := by
@@ -686,6 +758,7 @@ theorem IsRiemannianSubmersion.isHorizontallyConformalWith_one (h : IsRiemannian
   refine ⟨h.isSubmersion.contMDiff, fun x ↦ ?_⟩
   rw [Pi.one_apply, ContinuousLinearMap.isHorizontallyConformalWith_one_iff]
   exact ⟨h.isSubmersion.surjective_mfderiv (by simp) x, h.isPartialIsometry_mfderiv x⟩
+
 /-- **Riemannian-submersion bridge at dilation `1`** on boundaryless smooth Riemannian manifolds. -/
 theorem isHorizontallyConformalWith_one_iff_isRiemannianSubmersion [I.Boundaryless] :
     IsHorizontallyConformalWith I J φ 1 ↔ IsRiemannianSubmersion I J φ :=
@@ -707,14 +780,17 @@ private def withMetricTangentEquiv
       rwa [hp] at h)
   continuous_toFun := (mfderiv I I WithMetric.ofWithMetric p).continuous
   continuous_invFun := (mfderiv I I (WithMetric.toWithMetric g) p.ofWithMetric).continuous
+
 private theorem withMetricTangentEquiv_coe
     (g : ContMDiffRiemannianMetric I ∞ E (fun x : M ↦ TangentSpace I x)) (p : WithMetric g) :
     (withMetricTangentEquiv g p : TangentSpace I p →L[ℝ] TangentSpace I p.ofWithMetric) =
       mfderiv I I WithMetric.ofWithMetric p := rfl
+
 private theorem withMetricTangentEquiv_apply
     (g : ContMDiffRiemannianMetric I ∞ E (fun x : M ↦ TangentSpace I x)) (p : WithMetric g)
     (v : TangentSpace I p) :
     withMetricTangentEquiv g p v = mfderiv I I WithMetric.ofWithMetric p v := rfl
+
 private theorem withMetricTangentEquiv_symm_apply
     (g : ContMDiffRiemannianMetric I ∞ E (fun x : M ↦ TangentSpace I x)) (p : WithMetric g)
     (v : TangentSpace I p.ofWithMetric) : (withMetricTangentEquiv g p).symm v =
@@ -819,6 +895,7 @@ theorem isHorizontallyConformalWith_iff_isRiemannianSubmersion_rescale
       (hpt p'.ofWithMetric).mp (hm (WithMetric.toWithMetric g p'.ofWithMetric))
   · simpa only [Function.comp_apply, WithMetric.toWithMetric_ofWithMetric g p] using
       (hpt p.ofWithMetric).mpr (hm (WithMetric.toWithMetric g' p.ofWithMetric))
+
 /-- **Riemannian-submersion rescaling theorem.** For smooth Riemannian manifolds (`Nontrivial F`,
 boundaryless `M`), `IsHorizontallyConformalWith I J φ lam` makes `lam ^ 2` smooth and turns `φ`
 into a Riemannian submersion on `WithMetric (g.rescale (fun x ↦ lam x ^ 2) ...)`. -/
@@ -847,6 +924,7 @@ private theorem complex_inner_mul_left (w u v : ℂ) : ⟪w * u, w * v⟫_ℝ = 
   have h3 : ‖w * v‖ ^ 2 = (‖w‖ * ‖v‖) ^ 2 := by rw [norm_mul]
   rw [mul_add, norm_add_sq_real, mul_pow, norm_add_sq_real] at h1
   rw [mul_pow] at h2 h3; linarith
+
 /-- **Positive witness:** `z ↦ z ^ 2` on `ℂ` has non-constant horizontal dilation `z ↦ 2 * ‖z‖`. -/
 theorem isHorizontallyWeaklyConformalWith_complexSq :
     IsHorizontallyWeaklyConformalWith 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ)
@@ -871,6 +949,7 @@ theorem isHorizontallyWeaklyConformalWith_complexSq :
         smul_eq_mul]
       rw [mul_comm u, mul_comm v, complex_inner_mul_left ((2 : ℂ) * z) u v, norm_mul,
         Complex.norm_two]
+
 /-- `z ↦ z ^ 2` on `ℂ` fails `IsHorizontallyConformalWith` for every dilation `lam` at `0`. -/
 theorem not_isHorizontallyConformalWith_complexSq (lam : ℂ → ℝ) :
     ¬ IsHorizontallyConformalWith 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (fun z : ℂ ↦ z ^ 2) lam := fun h ↦ by
@@ -879,24 +958,29 @@ theorem not_isHorizontallyConformalWith_complexSq (lam : ℂ → ℝ) :
     (h.isHorizontallyWeaklyConformalWith.isHorizontallyWeaklyConformalWith_mfderiv 0).unique
       (isHorizontallyWeaklyConformalWith_complexSq.isHorizontallyWeaklyConformalWith_mfderiv 0)
   have hpos := h.pos 0; simp only [norm_zero, mul_zero] at huniq; linarith
+
 /-- **Positive nontrivial-kernel witness:** `Prod.fst : ℝ × ℝ → ℝ` has horizontal dilation `1`. -/
 theorem isHorizontallyConformalWith_fst :
     IsHorizontallyConformalWith (𝓘(ℝ, ℝ).prod 𝓘(ℝ, ℝ)) 𝓘(ℝ, ℝ) (@Prod.fst ℝ ℝ) 1 :=
   isHorizontallyConformalWith_one_iff_isRiemannianSubmersion.mpr isRiemannianSubmersion_fst
+
 /-- Planar anisotropic linear map `(x, y) ↦ (2 * x, y)` on `EuclideanSpace ℝ (Fin 2)`. -/
 def planarAnisotropicMap : EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace ℝ (Fin 2) :=
   ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin 2)) +
     (innerSL ℝ (EuclideanSpace.single (0 : Fin 2) (1 : ℝ))).smulRight
       (EuclideanSpace.single (0 : Fin 2) (1 : ℝ))
+
 /-- Definitional unfolding of `TauCeti.planarAnisotropicMap`. -/
 theorem planarAnisotropicMap_def :
     planarAnisotropicMap = ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin 2)) +
       (innerSL ℝ (EuclideanSpace.single (0 : Fin 2) (1 : ℝ))).smulRight
         (EuclideanSpace.single (0 : Fin 2) (1 : ℝ)) := by rw [planarAnisotropicMap]
+
 /-- Evaluation of `TauCeti.planarAnisotropicMap` on a planar vector. -/
 @[simp, grind =] theorem planarAnisotropicMap_apply (v : EuclideanSpace ℝ (Fin 2)) :
     planarAnisotropicMap v = v + ⟪EuclideanSpace.single (0 : Fin 2) (1 : ℝ), v⟫_ℝ •
       EuclideanSpace.single (0 : Fin 2) (1 : ℝ) := by simp [planarAnisotropicMap_def]
+
 /-- **Negative witness:** `planarAnisotropicMap` fails horizontal weak conformality. -/
 theorem not_isHorizontallyWeaklyConformal_planarAnisotropicMap :
     ¬ planarAnisotropicMap.IsHorizontallyWeaklyConformal ∧

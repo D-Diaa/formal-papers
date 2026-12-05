@@ -39,20 +39,25 @@ noncomputable def spectralProjectorPow [DecidableEq ι] [Fintype κ] [DecidableE
     (U₀ : Matrix ι κ ℝ) (d : κ → ℝ) : ℕ → Matrix ι ι ℝ
   | 0 => 1 - U₀ * U₀ᵀ
   | s + 1 => U₀ * Matrix.diagonal (fun i ↦ (d i)⁻¹ ^ (s + 1)) * U₀ᵀ
+
 /-- Definitional expansion of `Matrix.spectralProjectorPow`. -/
 theorem spectralProjectorPow_def [DecidableEq ι] [Fintype κ] [DecidableEq κ]
     (U₀ : Matrix ι κ ℝ) (d : κ → ℝ) (s : ℕ) : spectralProjectorPow U₀ d s = match s with
       | 0 => 1 - U₀ * U₀ᵀ
       | k + 1 => U₀ * Matrix.diagonal (fun i ↦ (d i)⁻¹ ^ (k + 1)) * U₀ᵀ := by rfl
+
 @[simp, grind =] theorem spectralProjectorPow_zero [DecidableEq ι] [Fintype κ] [DecidableEq κ]
     (U₀ : Matrix ι κ ℝ) (d : κ → ℝ) : spectralProjectorPow U₀ d 0 = 1 - U₀ * U₀ᵀ := by rfl
+
 @[simp, grind =] theorem spectralProjectorPow_succ [DecidableEq ι] [Fintype κ] [DecidableEq κ]
     (U₀ : Matrix ι κ ℝ) (d : κ → ℝ) (s : ℕ) : spectralProjectorPow U₀ d (s + 1) =
       U₀ * Matrix.diagonal (fun i ↦ (d i)⁻¹ ^ (s + 1)) * U₀ᵀ := by rfl
+
 @[simp] theorem transpose_spectralProjectorPow [DecidableEq ι] [Fintype κ] [DecidableEq κ]
     (U₀ : Matrix ι κ ℝ) (d : κ → ℝ) (s : ℕ) :
     (spectralProjectorPow U₀ d s)ᵀ = spectralProjectorPow U₀ d s := by
   cases s <;> simp [transpose_sub, transpose_mul, Matrix.mul_assoc]
+
 /-- Every `spectralProjectorPow U₀ d s` is Hermitian. -/
 theorem isHermitian_spectralProjectorPow [DecidableEq ι] [Fintype κ] [DecidableEq κ]
     (U₀ : Matrix ι κ ℝ) (d : κ → ℝ) (s : ℕ) : (spectralProjectorPow U₀ d s).IsHermitian := by
@@ -67,6 +72,7 @@ theorem spectralProjectorPow_zero_mul_self {U₀ : Matrix ι κ ℝ} (hU₀ : U�
       hU₀, Matrix.mul_one]
   simp only [spectralProjectorPow_zero, sub_mul, mul_sub, Matrix.one_mul, Matrix.mul_one, hP,
     sub_self, sub_zero]
+
 /-- When `U₀ᵀ * U₀ = 1`, `spectralProjectorPow U₀ d 0` annihilates positive indices on the right. -/
 theorem spectralProjectorPow_zero_mul_succ {U₀ : Matrix ι κ ℝ} (hU₀ : U₀ᵀ * U₀ = 1)
     (d : κ → ℝ) (s : ℕ) : spectralProjectorPow U₀ d 0 * spectralProjectorPow U₀ d (s + 1) = 0 := by
@@ -74,11 +80,13 @@ theorem spectralProjectorPow_zero_mul_succ {U₀ : Matrix ι κ ℝ} (hU₀ : U�
   rw [show U₀ * U₀ᵀ * (U₀ * Matrix.diagonal (fun i ↦ (d i)⁻¹ ^ (s + 1)) * U₀ᵀ) =
       U₀ * (U₀ᵀ * U₀) * Matrix.diagonal (fun i ↦ (d i)⁻¹ ^ (s + 1)) * U₀ᵀ by
     simp only [Matrix.mul_assoc], hU₀, Matrix.mul_one, sub_self]
+
 /-- When `U₀ᵀ * U₀ = 1`, positive-index terms annihilate `spectralProjectorPow U₀ d 0`. -/
 theorem spectralProjectorPow_succ_mul_zero {U₀ : Matrix ι κ ℝ} (hU₀ : U₀ᵀ * U₀ = 1)
     (d : κ → ℝ) (s : ℕ) : spectralProjectorPow U₀ d (s + 1) * spectralProjectorPow U₀ d 0 = 0 := by
   simpa only [transpose_mul, transpose_spectralProjectorPow, transpose_zero] using
     congrArg transpose (spectralProjectorPow_zero_mul_succ hU₀ d s)
+
 /-- Multiplicative law for positive-index `spectralProjectorPow` terms when `U₀ᵀ * U₀ = 1`. -/
 theorem spectralProjectorPow_succ_mul_succ {U₀ : Matrix ι κ ℝ} (hU₀ : U₀ᵀ * U₀ = 1)
     (d : κ → ℝ) (a b : ℕ) : spectralProjectorPow U₀ d (a + 1) * spectralProjectorPow U₀ d (b + 1) =
@@ -90,6 +98,7 @@ theorem spectralProjectorPow_succ_mul_succ {U₀ : Matrix ι κ ℝ} (hU₀ : U�
         Matrix.diagonal (fun i ↦ (d i)⁻¹ ^ (b + 1))) * U₀ᵀ by simp only [Matrix.mul_assoc],
     hU₀, Matrix.mul_one, diagonal_mul_diagonal]
   congr 2; exact congrArg Matrix.diagonal (funext fun i ↦ by rw [← pow_add]; ring_nf)
+
 /-- Power identity `spectralProjectorPow U₀ d (s + 1) = (spectralProjectorPow U₀ d 1) ^ (s + 1)`. -/
 theorem spectralProjectorPow_succ_eq_pow {U₀ : Matrix ι κ ℝ} (hU₀ : U₀ᵀ * U₀ = 1)
     (d : κ → ℝ) (s : ℕ) :
@@ -97,11 +106,13 @@ theorem spectralProjectorPow_succ_eq_pow {U₀ : Matrix ι κ ℝ} (hU₀ : U₀
   induction s with
   | zero => rw [pow_one]
   | succ k ih => rw [pow_succ, ← ih, spectralProjectorPow_succ_mul_succ hU₀ d k 0]
+
 /-- Spectral norm bound at `s = 0`: `spectralNorm (spectralProjectorPow U₀ d 0) ≤ 1`. -/
 theorem spectralNorm_spectralProjectorPow_zero_le {U₀ : Matrix ι κ ℝ} (hU₀ : U₀ᵀ * U₀ = 1)
     (d : κ → ℝ) : spectralNorm (spectralProjectorPow U₀ d 0) ≤ 1 := by
   rw [spectralProjectorPow_zero]
   exact (isOrthonormalCols_iff.mpr hU₀).spectralNorm_one_sub_mul_transpose_self_le_one
+
 /-- Spectral norm bound at `s + 1` when `0 < Δ` and `∀ i, Δ ≤ |d i|`. -/
 theorem spectralNorm_spectralProjectorPow_succ_le {U₀ : Matrix ι κ ℝ} (hU₀ : U₀ᵀ * U₀ = 1)
     {d : κ → ℝ} {Δ : ℝ} (hΔ : 0 < Δ) (hd : ∀ i, Δ ≤ |d i|) (s : ℕ) :
@@ -121,6 +132,7 @@ theorem spectralNorm_spectralProjectorPow_succ_le {U₀ : Matrix ι κ ℝ} (hU�
     rw [abs_pow, abs_inv]
     exact pow_le_pow_left₀ (inv_nonneg.mpr (abs_nonneg _)) (inv_anti₀ hΔ (hd i)) (s + 1)) 2)
     (sq_nonneg _)
+
 /-- Unified spectral norm bound `spectralNorm (spectralProjectorPow U₀ d s) ≤ Δ⁻¹ ^ s`. -/
 theorem spectralNorm_spectralProjectorPow_le {U₀ : Matrix ι κ ℝ} (hU₀ : U₀ᵀ * U₀ = 1)
     {d : κ → ℝ} {Δ : ℝ} (hΔ : 0 < Δ) (hd : ∀ i, Δ ≤ |d i|) (s : ℕ) :
@@ -140,24 +152,28 @@ def spectralSeriesTerm (P_neg : ℕ → Matrix ι ι ℝ) (E : Matrix ι ι ℝ)
   ∑ α ∈ Finset.univ.filter (fun α : Fin (k + 1) → Fin (k + 1) ↦ ∑ j, (α j : ℕ) = k),
     (-1 : ℝ) ^ ((Finset.univ.filter fun j ↦ (α j : ℕ) ≠ 0).card + 1) •
       Fin.foldl k (fun acc j ↦ acc * E * P_neg (α j.succ)) (P_neg (α 0))
+
 /-- Definitional expansion of `Matrix.spectralSeriesTerm`. -/
 theorem spectralSeriesTerm_def (P_neg : ℕ → Matrix ι ι ℝ) (E : Matrix ι ι ℝ) (k : ℕ) :
     spectralSeriesTerm P_neg E k =
       ∑ α ∈ Finset.univ.filter (fun α : Fin (k + 1) → Fin (k + 1) ↦ ∑ j, (α j : ℕ) = k),
         (-1 : ℝ) ^ ((Finset.univ.filter fun j ↦ (α j : ℕ) ≠ 0).card + 1) •
           Fin.foldl k (fun acc j ↦ acc * E * P_neg (α j.succ)) (P_neg (α 0)) := by rfl
+
 @[simp] theorem spectralSeriesTerm_zero (P_neg : ℕ → Matrix ι ι ℝ) (E : Matrix ι ι ℝ) :
     spectralSeriesTerm P_neg E 0 = -(P_neg 0) := by
   rw [spectralSeriesTerm_def, Finset.sum_eq_single (fun _ : Fin 1 ↦ (0 : Fin 1))]
   · simp
   · intro α _ hα; exfalso; apply hα; ext j; fin_cases j; simp [Subsingleton.elim (α 0) (0 : Fin 1)]
   · intro hmem; exfalso; exact hmem (by simp)
+
 private lemma sum_fin_two_fun {M : Type*} [AddCommMonoid M] (f : (Fin 2 → Fin 2) → M) :
     ∑ α : Fin 2 → Fin 2, f α = f ![0, 0] + f ![0, 1] + f ![1, 0] + f ![1, 1] := by
   let e : (Fin 2 → Fin 2) ≃ Fin 2 × Fin 2 := ⟨fun α ↦ (α 0, α 1), fun p ↦ ![p.1, p.2],
       fun α ↦ by ext i; fin_cases i <;> rfl, fun ⟨_, _⟩ ↦ rfl⟩
   rw [Fintype.sum_equiv e f (fun p ↦ f (e.symm p)) (fun α ↦ congrArg f (e.left_inv α).symm)]
   simp [Fintype.sum_prod_type, Fin.sum_univ_two, e, add_assoc]
+
 private lemma sum_fin_three_fun {M : Type*} [AddCommMonoid M] (f : (Fin 3 → Fin 3) → M) :
     ∑ α : Fin 3 → Fin 3, f α = ∑ a : Fin 3, ∑ b : Fin 3, ∑ c : Fin 3, f ![a, b, c] := by
   let e : (Fin 3 → Fin 3) ≃ Fin 3 × Fin 3 × Fin 3 :=
@@ -165,6 +181,7 @@ private lemma sum_fin_three_fun {M : Type*} [AddCommMonoid M] (f : (Fin 3 → Fi
       fun α ↦ by ext i; fin_cases i <;> rfl, fun ⟨_, _, _⟩ ↦ rfl⟩
   rw [Fintype.sum_equiv e f (fun p ↦ f (e.symm p)) (fun α ↦ congrArg f (e.left_inv α).symm)]
   simp only [Fintype.sum_prod_type]; rfl
+
 /-- Degree-`1` series term: `P_neg 1 * E * P_neg 0 + P_neg 0 * E * P_neg 1`. -/
 theorem spectralSeriesTerm_one (P_neg : ℕ → Matrix ι ι ℝ) (E : Matrix ι ι ℝ) :
     spectralSeriesTerm P_neg E 1 = P_neg 1 * E * P_neg 0 + P_neg 0 * E * P_neg 1 := by
@@ -175,6 +192,7 @@ theorem spectralSeriesTerm_one (P_neg : ℕ → Matrix ι ι ℝ) (E : Matrix ι
   simp only [Fin.sum_univ_two, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Fin.val_zero,
     Fin.val_one, Nat.reduceAdd, OfNat.ofNat_ne_one, ↓reduceIte, hc.1, hc.2, Fin.foldl_succ,
     Fin.foldl_zero, Fin.succ_zero_eq_one]; norm_num; rw [add_comm]
+
 /-- Degree-`2` series term: explicit 6-term second-order expansion. -/
 theorem spectralSeriesTerm_two (P_neg : ℕ → Matrix ι ι ℝ) (E : Matrix ι ι ℝ) :
     spectralSeriesTerm P_neg E 2 =
@@ -193,6 +211,7 @@ theorem spectralSeriesTerm_two (P_neg : ℕ → Matrix ι ι ℝ) (E : Matrix ι
     Matrix.cons_val_two, Fin.val_zero, Fin.val_one, Fin.val_two, Nat.reduceAdd, zero_add, add_zero,
     hc.1, hc.2.1, hc.2.2.1, hc.2.2.2.1, hc.2.2.2.2.1, hc.2.2.2.2.2, Fin.foldl_succ, Fin.foldl_zero,
     Fin.succ_zero_eq_one, Fin.succ_one_eq_two]; norm_num; abel_nf
+
 private lemma fin_foldl_smul_general (c : ℝ) (E : Matrix ι ι ℝ) (k : ℕ)
     (f : Fin (k + 1) → Matrix ι ι ℝ) : Fin.foldl k (fun acc j ↦ acc * (c • E) * f j.succ) (f 0) =
       c ^ k • Fin.foldl k (fun acc j ↦ acc * E * f j.succ) (f 0) := by
@@ -207,28 +226,33 @@ private lemma fin_foldl_smul_general (c : ℝ) (E : Matrix ι ι ℝ) (k : ℕ)
         f (Fin.last m).succ)
     rw [ih', Matrix.mul_smul, Matrix.smul_mul, Matrix.smul_mul, Matrix.smul_mul, smul_smul,
       ← pow_succ' c m]
+
 /-- Degree-`k` scalar homogeneity of `Matrix.spectralSeriesTerm`. -/
 theorem spectralSeriesTerm_smul (P_neg : ℕ → Matrix ι ι ℝ) (c : ℝ) (E : Matrix ι ι ℝ) (k : ℕ) :
     spectralSeriesTerm P_neg (c • E) k = c ^ k • spectralSeriesTerm P_neg E k := by
   rw [spectralSeriesTerm_def, spectralSeriesTerm_def, Finset.smul_sum]
   exact Finset.sum_congr rfl fun α _ ↦ by
     rw [fin_foldl_smul_general c E k (fun j ↦ P_neg (α j)), smul_comm]
+
 /-- Negation scaling of `Matrix.spectralSeriesTerm`. -/
 theorem spectralSeriesTerm_neg (P_neg : ℕ → Matrix ι ι ℝ) (E : Matrix ι ι ℝ) (k : ℕ) :
     spectralSeriesTerm P_neg (-E) k = (-1 : ℝ) ^ k • spectralSeriesTerm P_neg E k := by
   rw [show -E = (-1 : ℝ) • E by simp, spectralSeriesTerm_smul]
+
 private lemma mul_fin_foldl_assoc (A E B : Matrix ι ι ℝ) (m : ℕ) (g : Fin m → Matrix ι ι ℝ) :
     A * E * Fin.foldl m (fun acc j ↦ acc * E * g j) B =
       Fin.foldl m (fun acc j ↦ acc * E * g j) (A * E * B) := by
   induction m generalizing B with
   | zero => simp
   | succ k ih => simpa only [Fin.foldl_succ, mul_assoc] using ih (B * E * g 0) (fun j ↦ g j.succ)
+
 private lemma fin_foldl_ext {α : Type*} : ∀ (n : ℕ) {f₁ f₂ : α → Fin n → α} {b₁ b₂ : α},
       b₁ = b₂ → (∀ a i, f₁ a i = f₂ a i) → Fin.foldl n f₁ b₁ = Fin.foldl n f₂ b₂
   | 0, _, _, _, _, hb, _ => hb
   | k + 1, _, _, _, _, hb, hf => by
     rw [Fin.foldl_succ, Fin.foldl_succ]
     exact fin_foldl_ext k (by rw [hb, hf]) fun a i ↦ hf a i.succ
+
 private lemma transpose_fin_foldl (k : ℕ) (E : Matrix ι ι ℝ) (f : Fin (k + 1) → Matrix ι ι ℝ) :
     (Fin.foldl k (fun acc j ↦ acc * E * f j.succ) (f 0))ᵀ =
       Fin.foldl k (fun acc j ↦ acc * Eᵀ * (f (Fin.rev j.succ))ᵀ) (f (Fin.rev 0))ᵀ := by
@@ -243,6 +267,7 @@ private lemma transpose_fin_foldl (k : ℕ) (E : Matrix ι ι ℝ) (f : Fin (k +
     symm; rw [Fin.foldl_succ, show (Fin.last m).succ = Fin.rev (0 : Fin (m + 2)) by ext; simp]
     refine fin_foldl_ext m rfl fun _ j ↦ ?_
     congr 2; apply congrArg f; ext; simp [Fin.val_rev, Fin.val_castSucc]
+
 /-- General transpose identity for `Matrix.spectralSeriesTerm`. -/
 theorem transpose_spectralSeriesTerm_eq (P_neg : ℕ → Matrix ι ι ℝ) (E : Matrix ι ι ℝ) (k : ℕ) :
     (spectralSeriesTerm P_neg E k)ᵀ = spectralSeriesTerm (fun s ↦ (P_neg s)ᵀ) Eᵀ k := by
@@ -266,6 +291,7 @@ theorem transpose_spectralSeriesTerm_eq (P_neg : ℕ → Matrix ι ι ℝ) (E : 
   split_ifs
   · rw [transpose_smul, transpose_fin_foldl k E (fun j ↦ P_neg (α j))]
   · simp
+
 /-- Symmetry of `spectralSeriesTerm` when every `P_neg s` and `E` are symmetric. -/
 theorem transpose_spectralSeriesTerm {P_neg : ℕ → Matrix ι ι ℝ}
     (hP : ∀ s, (P_neg s)ᵀ = P_neg s) {E : Matrix ι ι ℝ} (hE : Eᵀ = E) (k : ℕ) :
@@ -281,8 +307,10 @@ private lemma toEuclideanLin_mul_apply {m n p : Type*} [Fintype n] [DecidableEq 
     [Fintype p] [DecidableEq p] (A : Matrix m n ℝ) (B : Matrix n p ℝ) (x : EuclideanSpace ℝ p) :
     (A * B).toEuclideanLin x = A.toEuclideanLin (B.toEuclideanLin x) := by
   ext i; simp [toLpLin_apply, Matrix.mulVec_mulVec]
+
 private lemma toEuclideanLin_one_apply {ι : Type*} [Fintype ι] [DecidableEq ι]
     (x : EuclideanSpace ℝ ι) : (1 : Matrix ι ι ℝ).toEuclideanLin x = x := by ext i; simp
+
 private lemma finrank_range_of_orthonormal {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq κ]
     {U : Matrix ι κ ℝ} (hU : Uᵀ * U = 1) :
     Module.finrank ℝ (LinearMap.range U.toEuclideanLin) = Fintype.card κ := by
@@ -291,6 +319,7 @@ private lemma finrank_range_of_orthonormal {ι κ : Type*} [Fintype ι] [Fintype
   have h1 := congrArg Uᵀ.toEuclideanLin h
   rwa [← toEuclideanLin_mul_apply, ← toEuclideanLin_mul_apply, hU,
     toEuclideanLin_one_apply, toEuclideanLin_one_apply] at h1
+
 private lemma continuousOn_sum {α E : Type*} [TopologicalSpace E] [AddCommMonoid E]
     [ContinuousAdd E] (s : Finset α) (f : α → ℂ → E) (U : Set ℂ)
     (hf : ∀ a ∈ s, ContinuousOn (f a) U) : ContinuousOn (fun z ↦ ∑ a ∈ s, f a z) U := by
@@ -300,6 +329,7 @@ private lemma continuousOn_sum {α E : Type*} [TopologicalSpace E] [AddCommMonoi
     rw [show (fun z ↦ ∑ x ∈ insert a s, f x z) = fun z ↦ f a z + ∑ x ∈ s, f x z by
       ext z; exact Finset.sum_insert ha]
     exact (hf a (Finset.mem_insert_self a s)).add (ih fun b hb ↦ hf b (Finset.mem_insert_of_mem hb))
+
 private lemma differentiableOn_sum {α E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     (s : Finset α) (f : α → ℂ → E) (U : Set ℂ) (hf : ∀ a ∈ s, DifferentiableOn ℂ (f a) U) :
     DifferentiableOn ℂ (fun z ↦ ∑ a ∈ s, f a z) U := by
@@ -309,8 +339,10 @@ private lemma differentiableOn_sum {α E : Type*} [NormedAddCommGroup E] [Normed
     rw [show (fun z ↦ ∑ x ∈ insert a s, f x z) = fun z ↦ f a z + ∑ x ∈ s, f x z by
       ext z; exact Finset.sum_insert ha]
     exact (hf a (Finset.mem_insert_self a s)).add (ih fun b hb ↦ hf b (Finset.mem_insert_of_mem hb))
+
 private noncomputable def complexifyVec {ι : Type*} (v : EuclideanSpace ℝ ι) : EuclideanSpace ℂ ι :=
   WithLp.toLp 2 fun i ↦ (v.ofLp i : ℂ)
+
 private lemma norm_complexifyVec {ι : Type*} [Fintype ι] (u : EuclideanSpace ℝ ι) :
     ‖complexifyVec u‖ = ‖u‖ := (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp <| by
     rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq]
@@ -320,28 +352,36 @@ variable {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq
 private noncomputable def realMatToCLM (M : Matrix ι ι ℝ) :
     EuclideanSpace ℂ ι →L[ℂ] EuclideanSpace ℂ ι :=
   Matrix.toEuclideanCLM (n := ι) (𝕜 := ℂ) (M.map (algebraMap ℝ ℂ))
+
 private lemma realMatToCLM_one : realMatToCLM (1 : Matrix ι ι ℝ) = 1 := by
   rw [realMatToCLM, show (1 : Matrix ι ι ℝ).map (algebraMap ℝ ℂ) = 1 by
     ext i j; simp [Matrix.one_apply]; split_ifs <;> simp, map_one]
+
 private lemma realMatToCLM_add (A B : Matrix ι ι ℝ) :
     realMatToCLM (A + B) = realMatToCLM A + realMatToCLM B := by
   rw [realMatToCLM, realMatToCLM, realMatToCLM, ← map_add]; congr 1; ext; simp
+
 private lemma realMatToCLM_sub (A B : Matrix ι ι ℝ) :
     realMatToCLM (A - B) = realMatToCLM A - realMatToCLM B := by
   rw [realMatToCLM, realMatToCLM, realMatToCLM, ← map_sub]; congr 1; ext; simp
+
 private lemma realMatToCLM_mul (A B : Matrix ι ι ℝ) :
     realMatToCLM (A * B) = realMatToCLM A * realMatToCLM B := by
   rw [realMatToCLM, realMatToCLM, realMatToCLM, ← map_mul]; congr 1; ext; simp [Matrix.mul_apply]
+
 private lemma realMatToCLM_smul (c : ℝ) (A : Matrix ι ι ℝ) :
     realMatToCLM (c • A) = (c : ℂ) • realMatToCLM A := by
   rw [realMatToCLM, realMatToCLM, ← map_smul]; congr 1; ext; simp
+
 private lemma realMatToCLM_sum {α : Type*} (s : Finset α) (f : α → Matrix ι ι ℝ) :
     realMatToCLM (∑ x ∈ s, f x) = ∑ x ∈ s, realMatToCLM (f x) := by
   rw [realMatToCLM]; simp_rw [realMatToCLM]; rw [← map_sum]; congr 1; ext; simp [Matrix.sum_apply]
+
 private lemma realMatToCLM_complexifyVec (M : Matrix ι ι ℝ) (v : EuclideanSpace ℝ ι) :
     realMatToCLM M (complexifyVec v) = complexifyVec (M.toEuclideanLin v) := by
   ext; simp only [realMatToCLM, complexifyVec, Matrix.mulVec, dotProduct, toLpLin_apply]
   push_cast; rfl
+
 private lemma norm_realMatToCLM (M : Matrix ι ι ℝ) : ‖realMatToCLM M‖ = spectralNorm M := by
   have hpyth : ∀ u v : EuclideanSpace ℝ ι,
       ‖complexifyVec u + Complex.I • complexifyVec v‖ ^ 2 = ‖u‖ ^ 2 + ‖v‖ ^ 2 := fun u v ↦ by
@@ -369,9 +409,11 @@ private lemma norm_realMatToCLM (M : Matrix ι ι ℝ) : ‖realMatToCLM M‖ = 
   have hr := pow_le_pow_left₀ (norm_nonneg _) (norm_toEuclideanLin_le_spectralNorm M xr) 2
   have hi := pow_le_pow_left₀ (norm_nonneg _) (norm_toEuclideanLin_le_spectralNorm M xi) 2
   rw [mul_pow] at hr hi; exact add_le_add hr hi
+
 private noncomputable def resolventZeroMat (U₀ : Matrix ι κ ℝ) (d : κ → ℝ) (z : ℂ) : Matrix ι ι ℂ :=
   let U₀c : Matrix ι κ ℂ := U₀.map (algebraMap ℝ ℂ)
   z⁻¹ • (1 - U₀c * U₀cᴴ) + U₀c * Matrix.diagonal (fun i ↦ (z - (d i : ℂ))⁻¹) * U₀cᴴ
+
 private lemma toCLM_mul_diag_conjTranspose (U₀c : Matrix ι κ ℂ) (f : κ → ℂ) :
     Matrix.toEuclideanCLM (n := ι) (𝕜 := ℂ) (U₀c * Matrix.diagonal f * U₀cᴴ) = ∑ i : κ, f i •
       Matrix.toEuclideanCLM (n := ι) (𝕜 := ℂ) (U₀c * Matrix.single i i (1 : ℂ) * U₀cᴴ) := by
@@ -382,6 +424,7 @@ private lemma toCLM_mul_diag_conjTranspose (U₀c : Matrix ι κ ℂ) (f : κ �
       ite_and, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte, Finset.sum_ite_eq']
     exact Finset.sum_congr rfl fun _ _ ↦ by ring
   rw [hmat, map_sum]; exact Finset.sum_congr rfl fun _ _ ↦ map_smul _ _ _
+
 private lemma resolventZeroMat_mul_sub {U₀ : Matrix ι κ ℝ} (hU₀ : U₀ᵀ * U₀ = 1) (d : κ → ℝ)
     {z : ℂ} (hz0 : z ≠ 0) (hzd : ∀ i, z ≠ (d i : ℂ)) :
     Matrix.toEuclideanCLM (n := ι) (𝕜 := ℂ) (resolventZeroMat U₀ d z) *
@@ -416,6 +459,7 @@ private lemma resolventZeroMat_mul_sub {U₀ : Matrix ι κ ℝ} (hU₀ : U₀�
       Matrix.toEuclideanCLM (n := ι) (𝕜 := ℂ) (z • 1 - A₀.map (algebraMap ℝ ℂ)) by
     simp only [realMatToCLM, map_sub, map_smul, map_one],
     ← map_mul, mul_eq_one_comm.mp hMR, map_one]
+
 private lemma norm_toEuclideanCLM_resolventZeroMat_le {U₀ : Matrix ι κ ℝ} (hU₀ : U₀ᵀ * U₀ = 1)
     {d : κ → ℝ} {Δ : ℝ} (hΔ : 0 < Δ) (hd : ∀ i, Δ ≤ |d i|) {z : ℂ}
     (hz : z ∈ sphere (0 : ℂ) (Δ / 2)) :
@@ -476,6 +520,7 @@ end FixedIndex
 private def polyRem {R : Type*} [Ring R] [Module ℂ R] : ℕ → R → R → R → ℂ → R
   | 0, _, B, _, _ => B
   | k + 1, A, B, E, c => ((A + c • B) * E) * polyRem k A B E c + (B * E) * ((A * E) ^ k * A)
+
 private lemma polyRem_spec {R : Type*} [Ring R] [Module ℂ R] [IsScalarTower ℂ R R]
     [SMulCommClass ℂ R R] (A B E : R) (c : ℂ) :
     ∀ k : ℕ, ((A + c • B) * E) ^ k * (A + c • B) = (A * E) ^ k * A + c • polyRem k A B E c
@@ -483,6 +528,7 @@ private lemma polyRem_spec {R : Type*} [Ring R] [Module ℂ R] [IsScalarTower �
   | k + 1 => by
     rw [pow_succ', mul_assoc, polyRem_spec A B E c k, polyRem, mul_add, mul_smul_comm, add_mul,
       smul_mul_assoc, add_mul, smul_mul_assoc, pow_succ', smul_add]; simp only [mul_assoc]; abel
+
 private lemma differentiableOn_polyRem {Op : Type*} [NormedRing Op] [NormedAlgebra ℂ Op]
     (A B : ℂ → Op) (E : Op) (c : ℂ → ℂ) {s : Set ℂ}
     (hA : DifferentiableOn ℂ A s) (hB : DifferentiableOn ℂ B s) (hc : DifferentiableOn ℂ c s) :
@@ -491,6 +537,7 @@ private lemma differentiableOn_polyRem {Op : Type*} [NormedRing Op] [NormedAlgeb
   | k + 1 =>
     (((hA.add (hc.smul hB)).mul_const E).mul (differentiableOn_polyRem A B E c hA hB hc k)).add
       ((hB.mul_const E).mul (((hA.mul_const E).pow k).mul hA))
+
 private lemma complex_mul_inv_sub_eq (z w : ℂ) (hw : w ≠ 0) (hzw : z ≠ w) : ∀ k : ℕ,
     z * (z - w)⁻¹ =
       -(∑ j ∈ Finset.range k, z ^ (j + 1) * w⁻¹ ^ (j + 1)) + z ^ (k + 1) * w⁻¹ ^ k * (z - w)⁻¹
@@ -504,6 +551,7 @@ private lemma complex_mul_inv_sub_eq (z w : ℂ) (hw : w ≠ 0) (hzw : z ≠ w) 
           rw [pow_succ w⁻¹ k, pow_succ z (k + 1)]; ring
       _ = -(z ^ (k + 1) * w⁻¹ ^ (k + 1)) + z ^ (k + 1 + 1) * w⁻¹ ^ (k + 1) * (z - w)⁻¹ := by
           rw [mul_inv_cancel₀ (sub_ne_zero.mpr hzw), mul_one]
+
 private lemma sum_mul_pow_mul_sum {R : Type*} [Ring R] {K : ℕ} (f : Fin (K + 1) → R) (E : R) :
     ∀ m : ℕ, ((∑ s : Fin (K + 1), f s) * E) ^ m * (∑ s : Fin (K + 1), f s) =
       ∑ α : Fin (m + 1) → Fin (K + 1), Fin.foldl m (fun acc j ↦ acc * E * f (α j.succ)) (f (α 0))
@@ -530,6 +578,7 @@ private lemma sum_mul_pow_mul_sum {R : Type*} [Ring R] {K : ℕ} (f : Fin (K + 1
       show Fin.snoc (α := fun _ ↦ Fin (K + 1)) α s (Fin.last m).succ = s by
         rw [Fin.succ_last, Fin.snoc_last]]
     congr 2; refine fin_foldl_ext m rfl fun _ j ↦ ?_; rw [← Fin.castSucc_succ, Fin.snoc_castSucc]
+
 private lemma fin_foldl_smul_complex {Op : Type*} [Ring Op] [Module ℂ Op]
     [IsScalarTower ℂ Op Op] [SMulCommClass ℂ Op Op] (E : Op) :
     ∀ (m : ℕ) (c : Fin (m + 1) → ℂ) (g : Fin (m + 1) → Op),
@@ -544,6 +593,7 @@ private lemma fin_foldl_smul_complex {Op : Type*} [Ring Op] [Module ℂ Op]
         (c 0 • g 0)) * E * (c (Fin.last m).succ • g (Fin.last m).succ) = _
     rw [ih, smul_mul_assoc, mul_smul_comm, smul_mul_assoc, ← smul_assoc, smul_eq_mul]
     congr 1; simp [mul_comm]
+
 private lemma two_pi_I_inv_mul_circleIntegral_inv_pow_mul_pow {R : ℝ} (hR : 0 < R) (k S : ℕ) :
     (2 * (Real.pi : ℂ) * Complex.I)⁻¹ * ∮ z in C(0, R), (z ^ (k + 1))⁻¹ * z ^ S =
       if S = k then 1 else 0 := by
@@ -558,6 +608,7 @@ private lemma two_pi_I_inv_mul_circleIntegral_inv_pow_mul_pow {R : ℝ} (hR : 0 
     rw [circleIntegral.integral_sub_center_inv 0 hR.ne',
       inv_mul_cancel₀ (by simp [Real.pi_ne_zero, Complex.I_ne_zero])]; simp
   · rw [circleIntegral.integral_sub_zpow_of_ne (by omega) 0 0 R, mul_zero]; simp [hSk]
+
 private lemma realMatToCLM_fin_foldl {ι : Type*} [Fintype ι] [DecidableEq ι] (E : Matrix ι ι ℝ) :
     ∀ (m : ℕ) (f : Fin (m + 1) → Matrix ι ι ℝ),
       realMatToCLM (Fin.foldl m (fun acc j ↦ acc * E * f j.succ) (f 0)) =
@@ -570,6 +621,7 @@ private lemma realMatToCLM_fin_foldl {ι : Type*} [Fintype ι] [DecidableEq ι] 
     simp only [Fin.castSucc_zero, Fin.castSucc_succ] at ih
     change realMatToCLM ((Fin.foldl m (fun acc j ↦ acc * E * f j.castSucc.succ) (f 0)) * E *
         f (Fin.last m).succ) = _; rw [realMatToCLM_mul, realMatToCLM_mul, ih]
+
 private lemma circleIntegral_resolventZero_pow {ι κ : Type*} [Fintype ι] [DecidableEq ι]
     [Fintype κ] [DecidableEq κ] (U₀ : Matrix ι κ ℝ) {d : κ → ℝ} {Δ : ℝ} (hΔ : 0 < Δ)
     (hd : ∀ i, Δ ≤ |d i|) (E : Matrix ι ι ℝ) (k : ℕ) : -((2 * (Real.pi : ℂ) * Complex.I)⁻¹ •
@@ -714,6 +766,7 @@ private lemma circleIntegral_resolventZero_pow {ι κ : Type*} [Fintype ι] [Dec
   · simp only [mul_one, realMatToCLM_smul, Complex.ofReal_pow, Complex.ofReal_neg,
       Complex.ofReal_one]; congr 1; rw [pow_succ']; ring
   · simp
+
 private lemma opNorm_pow_le_clm {ι : Type*} [Fintype ι]
     (T : EuclideanSpace ℂ ι →L[ℂ] EuclideanSpace ℂ ι) : ∀ k : ℕ, ‖T ^ k‖ ≤ ‖T‖ ^ k
   | 0 => by
@@ -722,6 +775,7 @@ private lemma opNorm_pow_le_clm {ι : Type*} [Fintype ι]
   | k + 1 => by
     rw [pow_succ, pow_succ]; exact (norm_mul_le _ _).trans
       (mul_le_mul_of_nonneg_right (opNorm_pow_le_clm T k) (norm_nonneg T))
+
 private lemma norm_two_pi_I_inv_circleIntegral_le {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℂ E] {R : ℝ} (C : ℝ) (hR : 0 < R) {f : ℂ → E}
     (hf : ∀ z ∈ sphere (0 : ℂ) R, ‖f z‖ ≤ C) :
@@ -732,6 +786,7 @@ private lemma norm_two_pi_I_inv_circleIntegral_le {E : Type*} [NormedAddCommGrou
         mul_le_mul_of_nonneg_left (circleIntegral.norm_integral_le_of_norm_le_const hR.le hf)
           (by positivity)
     _ = R * C := by have hpi := Real.pi_ne_zero; field_simp
+
 private lemma circleIntegral_sub_inv_of_lt_norm {w : ℂ} {R : ℝ} (hR : 0 < R) (hw : R < ‖w‖) :
     (∮ z in C(0, R), (z - w)⁻¹) = 0 := by
   have hsub : closedBall (0 : ℂ) R ⊆ ball (0 : ℂ) ‖w‖ := fun z hz ↦ by
@@ -747,21 +802,25 @@ section HermitianRiesz
 variable {ι κ' : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ'] [DecidableEq κ']
 private noncomputable def eigenRankOne {A : Matrix ι ι ℝ} (hA : A.IsHermitian) (j : ι) :
     Matrix ι ι ℝ := of fun a b ↦ (hA.eigenvectorBasis j).ofLp a * (hA.eigenvectorBasis j).ofLp b
+
 private lemma toEuclideanLin_eigenRankOne {A : Matrix ι ι ℝ} (hA : A.IsHermitian) (j : ι)
     (x : EuclideanSpace ℝ ι) : (eigenRankOne hA j).toEuclideanLin x =
       ⟪hA.eigenvectorBasis j, x⟫_ℝ • hA.eigenvectorBasis j := by
   ext a; simp only [eigenRankOne, toLpLin_apply, Matrix.mulVec, dotProduct, of_apply,
     PiLp.smul_apply, smul_eq_mul, PiLp.inner_apply, RCLike.inner_apply, conj_trivial,
     Finset.sum_mul]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 private lemma sum_eigenRankOne {A : Matrix ι ι ℝ} (hA : A.IsHermitian) :
     ∑ j : ι, eigenRankOne hA j = 1 := by
   apply Matrix.toEuclideanLin.injective; ext1 x; simp only [map_sum, LinearMap.sum_apply,
     toEuclideanLin_eigenRankOne, toEuclideanLin_one_apply]; exact hA.eigenvectorBasis.sum_repr' x
+
 private lemma mul_eigenRankOne {A : Matrix ι ι ℝ} (hA : A.IsHermitian) (j : ι) :
     A * eigenRankOne hA j = hA.eigenvalues j • eigenRankOne hA j := by
   apply Matrix.toEuclideanLin.injective; ext1 x; rw [toEuclideanLin_mul_apply,
     toEuclideanLin_eigenRankOne, map_smul, hA.toEuclideanLin_eigenvectorBasis, map_smul,
     LinearMap.smul_apply, toEuclideanLin_eigenRankOne, smul_comm]; rfl
+
 private lemma proj_eq_sum_eigenRankOne {A : Matrix ι ι ℝ} (hA : A.IsHermitian) (Ω : Set ℝ)
     [DecidablePred fun j : ι ↦ hA.eigenvalues j ∈ Ω] {Uhat : Matrix ι κ' ℝ}
     (hUhat : Uhatᵀ * Uhat = 1) (hrange : LinearMap.range Uhat.toEuclideanLin =
@@ -792,6 +851,7 @@ private lemma proj_eq_sum_eigenRankOne {A : Matrix ι ι ℝ} (hA : A.IsHermitia
       (by rw [show x - y = z by rw [hxyz]; abel]; exact hz)
   rw [hproj, map_sum, LinearMap.sum_apply]
   exact (Finset.sum_congr rfl fun j _ ↦ toEuclideanLin_eigenRankOne hA j x).symm
+
 private lemma riesz_circleIntegral_hermitian {A : Matrix ι ι ℝ} (hA : A.IsHermitian) {r : ℝ}
     (hr : 0 < r) {R : ℂ → EuclideanSpace ℂ ι →L[ℂ] EuclideanSpace ℂ ι}
     (hRM : ∀ z ∈ sphere (0 : ℂ) r, R z * (z • 1 - realMatToCLM A) = 1)
@@ -905,6 +965,7 @@ theorem spectralNorm_spectralSeriesTerm_le {U₀ : Matrix ι κ ℝ} (hU₀ : U�
   exact (norm_mul_le _ _).trans <|
     (mul_le_mul_of_nonneg_right (opNorm_pow_le_clm _ k) (norm_nonneg _)).trans <|
       mul_le_mul (pow_le_pow_left₀ (norm_nonneg _) hRE k) hR₀ (norm_nonneg _) (by positivity)
+
 /-- Perturbation series expansion and `K₀`-th order remainder bound `2 * (2 * ‖E‖ / Δ) ^ (K₀ + 1)`
 for symmetric spectral projectors when `Eᵀ = E` and `spectralNorm E ≤ Δ / 4`. -/
 theorem spectralNorm_spectralProjector_sub_sum_le {U₀ : Matrix ι κ ℝ} (hU₀ : U₀ᵀ * U₀ = 1)
@@ -1009,6 +1070,7 @@ theorem spectralNorm_spectralProjector_sub_sum_le {U₀ : Matrix ι κ ℝ} (hU�
     (mul_le_mul_of_nonneg_right (opNorm_pow_le_clm _ _) (norm_nonneg _)).trans <|
       mul_le_mul (pow_le_pow_left₀ (norm_nonneg _) (hTz_le z hz) _) hRz (norm_nonneg _)
         (by positivity)
+
 /-- First-order (`K₀ = 1`) specialization of `Matrix.spectralNorm_spectralProjector_sub_sum_le`. -/
 theorem spectralNorm_spectralProjector_sub_firstOrder_le {U₀ : Matrix ι κ ℝ} (hU₀ : U₀ᵀ * U₀ = 1)
     {d : κ → ℝ} {Δ : ℝ} (hΔ : 0 < Δ) (hd : ∀ i, Δ ≤ |d i|) {E : Matrix ι ι ℝ} (hE : Eᵀ = E)
@@ -1019,6 +1081,7 @@ theorem spectralNorm_spectralProjector_sub_firstOrder_le {U₀ : Matrix ι κ �
       (Uhat * Uhatᵀ - (U₀ * U₀ᵀ + spectralSeriesTerm (spectralProjectorPow U₀ d) E 1)) ≤
       2 * (2 * spectralNorm E / Δ) ^ 2 := by
   simpa using spectralNorm_spectralProjector_sub_sum_le hU₀ hΔ hd hE hE_norm hUhat hrange 1
+
 /-- Second-order (`K₀ = 2`) specialization of `Matrix.spectralNorm_spectralProjector_sub_sum_le`. -/
 theorem spectralNorm_spectralProjector_sub_secondOrder_le {U₀ : Matrix ι κ ℝ} (hU₀ : U₀ᵀ * U₀ = 1)
     {d : κ → ℝ} {Δ : ℝ} (hΔ : 0 < Δ) (hd : ∀ i, Δ ≤ |d i|) {E : Matrix ι ι ℝ} (hE : Eᵀ = E)
@@ -1035,6 +1098,7 @@ theorem spectralNorm_spectralProjector_sub_secondOrder_le {U₀ : Matrix ι κ �
         spectralSeriesTerm (spectralProjectorPow U₀ d) E 2 by
     rw [show Finset.Icc (1 : ℕ) 2 = {1, 2} by decide, Finset.sum_pair (by decide)], ← add_assoc]
     at h
+
 /-- Invariant-subspace norm-separation characterization of `{μ : ℝ | r ≤ |μ|}`. -/
 theorem range_toEuclideanLin_eq_pointSpectralSubspace_of_invariant_sep
     {A : Matrix ι ι ℝ} (hA_symm : Aᵀ = A) {Uhat : Matrix ι κ' ℝ} (hUhat : Uhatᵀ * Uhat = 1)
@@ -1122,6 +1186,7 @@ theorem range_toEuclideanLin_eq_pointSpectralSubspace_of_invariant_sep
         (sq_pos_of_ne_zero hj₀_ne)
     have hsq := pow_le_pow_left₀ (by positivity) hlow_w₂ 2; rw [mul_pow] at hsq; linarith
   rw [show w = w₁ + w₂ by simp [w₂], hw₂0, add_zero]; exact hw₁V
+
 /-- Perturbation series expansion and remainder bound under invariant-subspace norm separation. -/
 theorem spectralNorm_spectralProjector_sub_sum_le_of_invariant_sep
     {U₀ : Matrix ι κ ℝ} (hU₀ : U₀ᵀ * U₀ = 1) {d : κ → ℝ} {Δ : ℝ} (hΔ : 0 < Δ)
@@ -1138,6 +1203,7 @@ theorem spectralNorm_spectralProjector_sub_sum_le_of_invariant_sep
     (range_toEuclideanLin_eq_pointSpectralSubspace_of_invariant_sep
       (by simp [transpose_add, transpose_mul, Matrix.mul_assoc, hE]) hUhat hinv
       (half_pos hΔ) hlow hhigh) K₀
+
 /-- Weyl-separation bridge for an orthonormal eigenvector matrix `Uhat : Matrix ι κ ℝ`. -/
 theorem range_toEuclideanLin_eq_pointSpectralSubspace_of_top_eigenvectors
     {U₀ : Matrix ι κ ℝ} (hU₀ : U₀ᵀ * U₀ = 1) {d : κ → ℝ} {Δ : ℝ} (hΔ : 0 < Δ)
@@ -1216,6 +1282,7 @@ theorem range_toEuclideanLin_eq_pointSpectralSubspace_of_top_eigenvectors
         d_hat j • EuclideanSpace.single j 1 by ext k; simp [toLpLin_apply], map_smul]; rfl
   exact Submodule.eq_of_le_of_finrank_eq hle
     ((finrank_range_of_orthonormal hUhat).trans hdim_V.symm)
+
 /-- Perturbation series expansion and remainder bound for orthonormal eigenvectors `Uhat`. -/
 theorem spectralNorm_spectralProjector_sub_sum_le_of_top_eigenvectors
     {U₀ : Matrix ι κ ℝ} (hU₀ : U₀ᵀ * U₀ = 1) {d : κ → ℝ} {Δ : ℝ} (hΔ : 0 < Δ)
@@ -1238,12 +1305,14 @@ private lemma spectralNorm_one_fin2 : spectralNorm (1 : Matrix (Fin 2) (Fin 2) �
     rw [toEuclideanLin_one_apply, one_mul]) ?_
   simpa [toEuclideanLin_one_apply, PiLp.norm_single] using norm_toEuclideanLin_le_spectralNorm
     (1 : Matrix (Fin 2) (Fin 2) ℝ) (PiLp.single 2 (0 : Fin 2) (1 : ℝ))
+
 private lemma fin2_col_unit {a b : ℝ} (h : a ^ 2 + b ^ 2 = 1) :
     (Matrix.of ![![a], ![b]] : Matrix (Fin 2) (Fin 1) ℝ)ᵀ * Matrix.of ![![a], ![b]] = 1 := by
   ext i j; fin_cases i; fin_cases j
   simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.of_apply, Matrix.one_apply,
     Fin.sum_univ_two, Fin.isValue, Fin.zero_eta, Matrix.cons_val_zero, Matrix.cons_val_one,
     ↓reduceIte]; nlinarith
+
 private lemma fin2_traceless_symm_norm {a b c : ℝ} (hc : 0 ≤ c) (h : a ^ 2 + b ^ 2 = c ^ 2) :
     spectralNorm (Matrix.of ![![a, b], ![b, -a]] : Matrix (Fin 2) (Fin 2) ℝ) = c := by
   let M : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![a, b], ![b, -a]]
@@ -1254,6 +1323,7 @@ private lemma fin2_traceless_symm_norm {a b c : ℝ} (hc : 0 ≤ c) (h : a ^ 2 +
     rw [← spectralNorm_transpose_mul_self, hsq, spectralNorm_smul, spectralNorm_one_fin2,
       abs_of_nonneg (sq_nonneg c), mul_one]
   nlinarith [spectralNorm_nonneg M]
+
 /-- Concrete `2 × 2` symmetric Pythagorean witness (`63^2 + 16^2 = 65^2`) with non-zero first-
 and second-order Xia perturbation series terms and certified remainder bounds. -/
 theorem xia_symmetric_fin_two_positive_witness :
@@ -1297,6 +1367,7 @@ theorem xia_symmetric_fin_two_positive_witness :
     simp [hE_eq] at h
   · have h := congrFun (congrFun h0 0) 0; rw [spectralSeriesTerm_two, hP0, hPs 0, hPs 1] at h
     simp [hE_eq] at h
+
 /-- Sharpness witness on `Fin 2`: when `E = diag(-1, 1)` violates `spectralNorm E ≤ Δ / 4`
 for `Δ = 1`, `S₁(E) = S₂(E) = 0` and the truncated expansion misses `Uhat * Uhatᵀ` by norm `1`. -/
 theorem xia_symmetric_sharpness_fin_two_witness :

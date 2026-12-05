@@ -74,38 +74,46 @@ variable {V₂ P₂ : Type*} [NormedAddCommGroup V₂] [InnerProductSpace ℝ V�
 the orthogonal projection of `p` onto the affine span of the facet opposite vertex `i`. -/
 noncomputable def pedalPoint {n : ℕ} [NeZero n] (s : Simplex ℝ P n) (i : Fin (n + 1)) (p : P) : P :=
   (s.faceOpposite i).orthogonalProjectionSpan p
+
 /-- Definitional unfolding of `Affine.Simplex.pedalPoint`. -/
 theorem pedalPoint_def {n : ℕ} [NeZero n] (s : Simplex ℝ P n) (i : Fin (n + 1)) (p : P) :
     s.pedalPoint i p = (s.faceOpposite i).orthogonalProjectionSpan p := rfl
+
 /-- Projecting vertex `s.points i` onto its opposite facet yields `s.altitudeFoot i`. -/
 @[simp] theorem pedalPoint_vertex_eq_altitudeFoot {n : ℕ} [NeZero n] (s : Simplex ℝ P n)
     (i : Fin (n + 1)) : s.pedalPoint i (s.points i) = s.altitudeFoot i := rfl
+
 /-- Reindexing a simplex permutes its pedal points contravariantly along the index equivalence. -/
 @[simp] theorem pedalPoint_reindex {m n : ℕ} [NeZero m] [NeZero n] (s : Simplex ℝ P n)
     (e : Fin (n + 1) ≃ Fin (m + 1)) (i : Fin (m + 1)) (p : P) :
     (s.reindex e).pedalPoint i p = s.pedalPoint (e.symm i) p :=
   orthogonalProjectionSpan_congr (s.range_faceOpposite_reindex e i) rfl
+
 /-- The `i`-th pedal point lies in the affine span of `(s.faceOpposite i).points`. -/
 theorem pedalPoint_mem_affineSpan_faceOpposite {n : ℕ} [NeZero n] (s : Simplex ℝ P n)
     (i : Fin (n + 1)) (p : P) :
     s.pedalPoint i p ∈ affineSpan ℝ (Set.range (s.faceOpposite i).points) :=
   orthogonalProjection_mem p
+
 /-- The `i`-th pedal point lies in `affineSpan ℝ (s.points '' {i}ᶜ)`. -/
 @[simp] theorem pedalPoint_mem_affineSpan_image_compl {n : ℕ} [NeZero n] (s : Simplex ℝ P n)
     (i : Fin (n + 1)) (p : P) : s.pedalPoint i p ∈ affineSpan ℝ (s.points '' {i}ᶜ) := by
   rw [← s.range_faceOpposite_points]
   exact s.pedalPoint_mem_affineSpan_faceOpposite i p
+
 /-- Every pedal point of `s` lies in the affine span of the vertices of `s`. -/
 theorem pedalPoint_mem_affineSpan {n : ℕ} [NeZero n] (s : Simplex ℝ P n) (i : Fin (n + 1))
     (p : P) : s.pedalPoint i p ∈ affineSpan ℝ (Set.range s.points) :=
   mem_of_le_of_mem (affineSpan_mono ℝ (Set.image_subset_range _ _))
     (s.pedalPoint_mem_affineSpan_image_compl i p)
+
 /-- The displacement from `s.pedalPoint i p` to `p` is orthogonal to the opposite facet span. -/
 theorem vsub_pedalPoint_mem_direction_orthogonal {n : ℕ} [NeZero n] (s : Simplex ℝ P n)
     (i : Fin (n + 1)) (p : P) :
     p -ᵥ s.pedalPoint i p ∈ (affineSpan ℝ (s.points '' {i}ᶜ)).directionᗮ := by
   rw [← s.range_faceOpposite_points]
   exact vsub_orthogonalProjection_mem_direction_orthogonal _ p
+
 /-- Unique orthogonal characterization of `s.pedalPoint i p`: a point `q` equals `s.pedalPoint i p`
 if and only if `q` lies in `affineSpan ℝ (s.points '' {i}ᶜ)` and `p -ᵥ q` is orthogonal to the
 direction of that facet span. -/
@@ -116,6 +124,7 @@ theorem eq_pedalPoint_iff {n : ℕ} [NeZero n] (s : Simplex ℝ P n) (i : Fin (n
         p -ᵥ q ∈ (affineSpan ℝ (s.points '' {i}ᶜ)).directionᗮ := by
   rw [eq_comm, pedalPoint_def, orthogonalProjectionSpan, coe_orthogonalProjection_eq_iff_mem,
     s.range_faceOpposite_points]
+
 /-- `s.pedalPoint i p` equals `p` if and only if `p` lies in `affineSpan ℝ (s.points '' {i}ᶜ)`. -/
 @[simp] theorem pedalPoint_eq_self_iff {n : ℕ} [NeZero n] (s : Simplex ℝ P n) (i : Fin (n + 1))
     {p : P} : s.pedalPoint i p = p ↔ p ∈ affineSpan ℝ (s.points '' {i}ᶜ) := by
@@ -174,65 +183,80 @@ private lemma finset_compl_singleton_eq_pair {i j k : Fin 3} (hji : j ≠ i) (hk
 other than `t.points i`. -/
 noncomputable def sideline (t : Triangle ℝ P) (i : Fin 3) : AffineSubspace ℝ P :=
   affineSpan ℝ (t.points '' {i}ᶜ)
+
 /-- Definitional unfolding of `Affine.Triangle.sideline`. -/
 theorem sideline_def (t : Triangle ℝ P) (i : Fin 3) :
     t.sideline i = affineSpan ℝ (t.points '' {i}ᶜ) := rfl
+
 /-- Direction submodule of `t.sideline i`. -/
 theorem direction_sideline (t : Triangle ℝ P) (i : Fin 3) :
     (t.sideline i).direction = vectorSpan ℝ (t.points '' {i}ᶜ) :=
   direction_affineSpan ℝ _
+
 /-- Every vertex `t.points j` with `j ≠ i` lies on `t.sideline i`. -/
 theorem mem_sideline_of_ne (t : Triangle ℝ P) {i j : Fin 3} (hj : j ≠ i) :
     t.points j ∈ t.sideline i :=
   subset_affineSpan ℝ _ ⟨j, hj, rfl⟩
+
 /-- Every triangle sideline is nonempty. -/
 instance instNonemptySideline (t : Triangle ℝ P) (i : Fin 3) : Nonempty (t.sideline i) :=
   ⟨⟨t.points (i + 1), t.mem_sideline_of_ne (by fin_cases i <;> decide)⟩⟩
+
 /-- The direction of every triangle sideline is finite-dimensional. -/
 instance instFiniteDimensionalDirectionSideline (t : Triangle ℝ P) (i : Fin 3) :
     FiniteDimensional ℝ (t.sideline i).direction := by
   rw [direction_sideline]
   exact FiniteDimensional.span_of_finite ℝ ((Set.toFinite _).vsub (Set.toFinite _))
+
 /-- The direction of every triangle sideline admits an orthogonal projection. -/
 instance instHasOrthogonalProjectionDirectionSideline (t : Triangle ℝ P) (i : Fin 3) :
     (t.sideline i).direction.HasOrthogonalProjection := inferInstance
+
 /-- The `i`-th pedal point of `p` lies on `t.sideline i`. -/
 @[simp] theorem pedalPoint_mem_sideline (t : Triangle ℝ P) (i : Fin 3) (p : P) :
     t.pedalPoint i p ∈ t.sideline i :=
   t.pedalPoint_mem_affineSpan_image_compl i p
+
 /-- The displacement `p -ᵥ t.pedalPoint i p` is orthogonal to `(t.sideline i).direction`. -/
 theorem vsub_pedalPoint_mem_sideline_direction_orthogonal (t : Triangle ℝ P) (i : Fin 3) (p : P) :
     p -ᵥ t.pedalPoint i p ∈ (t.sideline i).directionᗮ :=
   t.vsub_pedalPoint_mem_direction_orthogonal i p
+
 /-- Sideline-form orthogonal characterization of `t.pedalPoint i p`. -/
 theorem eq_pedalPoint_sideline_iff (t : Triangle ℝ P) (i : Fin 3) (p : P) {q : P} :
     q = t.pedalPoint i p ↔ q ∈ t.sideline i ∧ p -ᵥ q ∈ (t.sideline i).directionᗮ :=
   t.eq_pedalPoint_iff i p
+
 /-- `t.pedalPoint i p = p` if and only if `p ∈ t.sideline i`. -/
 theorem pedalPoint_eq_self_sideline_iff (t : Triangle ℝ P) (i : Fin 3) {p : P} :
     t.pedalPoint i p = p ↔ p ∈ t.sideline i :=
   t.pedalPoint_eq_self_iff i
+
 /-- Vertex `t.points i` never lies on its opposite sideline `t.sideline i`. -/
 @[simp] theorem notMem_sideline_self (t : Triangle ℝ P) (i : Fin 3) :
     t.points i ∉ t.sideline i := by
   have h := t.independent.notMem_affineSpan_sdiff i Set.univ
   have hs : (Set.univ \ {i} : Set (Fin 3)) = {i}ᶜ := by ext x; simp
   rwa [hs] at h
+
 /-- Vertex `t.points j` lies on `t.sideline i` if and only if `j ≠ i`. -/
 @[simp, grind =] theorem mem_sideline_iff_ne (t : Triangle ℝ P) (i j : Fin 3) :
     t.points j ∈ t.sideline i ↔ j ≠ i := by
   refine ⟨fun h hj ↦ ?_, t.mem_sideline_of_ne⟩
   subst hj
   exact t.notMem_sideline_self j h
+
 /-- For pairwise distinct indices `i, j, k : Fin 3`, `t.sideline i` equals the affine line
 `line[ℝ, t.points j, t.points k]`. -/
 theorem sideline_eq_line (t : Triangle ℝ P) {i j k : Fin 3} (hji : j ≠ i) (hki : k ≠ i)
     (hjk : j ≠ k) : t.sideline i = line[ℝ, t.points j, t.points k] := by
   rw [sideline_def, compl_singleton_eq_pair hji hki hjk, Set.image_pair]
+
 /-- Mapping a triangle by an affine isometry maps each sideline via `f.toAffineMap`. -/
 theorem sideline_map (t : Triangle ℝ P) (f : P →ᵃⁱ[ℝ] P₂) (i : Fin 3) :
     sideline (t.map f.toAffineMap f.injective) i = (t.sideline i).map f.toAffineMap := by
   rw [sideline_def, sideline_def, AffineSubspace.map_span, Simplex.map_points, Set.image_comp]
+
 /-- Every sideline of a triangle has one-dimensional direction. -/
 @[simp] theorem finrank_direction_sideline (t : Triangle ℝ P) (i : Fin 3) :
     Module.finrank ℝ (t.sideline i).direction = 1 := by
@@ -260,21 +284,26 @@ theorem iInter_sideline_eq_empty (t : Triangle ℝ P) :
 pedal points on the sidelines of `t` (the Simson line when `p ∈ t.circumsphere`). -/
 noncomputable def simsonLine (t : Triangle ℝ P) (p : P) : AffineSubspace ℝ P :=
   affineSpan ℝ (Set.range fun i : Fin 3 ↦ t.pedalPoint i p)
+
 /-- Definitional unfolding of `Affine.Triangle.simsonLine`. -/
 theorem simsonLine_def (t : Triangle ℝ P) (p : P) :
     t.simsonLine p = affineSpan ℝ (Set.range fun i : Fin 3 ↦ t.pedalPoint i p) := rfl
+
 /-- Each pedal point `t.pedalPoint i p` belongs to `t.simsonLine p`. -/
 @[simp] theorem pedalPoint_mem_simsonLine (t : Triangle ℝ P) (p : P) (i : Fin 3) :
     t.pedalPoint i p ∈ t.simsonLine p :=
   mem_affineSpan ℝ (Set.mem_range_self i)
+
 /-- Every `t.simsonLine p` is nonempty. -/
 instance instNonemptySimsonLine (t : Triangle ℝ P) (p : P) : Nonempty (t.simsonLine p) :=
   ⟨⟨t.pedalPoint 0 p, t.pedalPoint_mem_simsonLine p 0⟩⟩
+
 /-- The direction of `t.simsonLine p` is finite-dimensional. -/
 instance instFiniteDimensionalDirectionSimsonLine (t : Triangle ℝ P) (p : P) :
     FiniteDimensional ℝ (t.simsonLine p).direction := by
   rw [simsonLine_def, direction_affineSpan]
   exact FiniteDimensional.span_of_finite ℝ ((Set.finite_range _).vsub (Set.finite_range _))
+
 /-- The direction of `t.simsonLine p` admits an orthogonal projection. -/
 instance instHasOrthogonalProjectionDirectionSimsonLine (t : Triangle ℝ P) (p : P) :
     (t.simsonLine p).direction.HasOrthogonalProjection := inferInstance
@@ -651,28 +680,35 @@ theorem angleBisectorVec_ne_zero (t : Triangle ℝ P) (i : Fin 3) :
 /-- The interior angle-bisector affine line of a triangle `t` at vertex `i`. -/
 noncomputable def angleBisectorLine (t : Triangle ℝ P) (i : Fin 3) : AffineSubspace ℝ P :=
   AffineSubspace.mk' (t.points i) (ℝ ∙ t.angleBisectorVec i)
+
 /-- Definitional unfolding of `Affine.Triangle.angleBisectorLine`. -/
 theorem angleBisectorLine_def (t : Triangle ℝ P) (i : Fin 3) :
     t.angleBisectorLine i = AffineSubspace.mk' (t.points i) (ℝ ∙ t.angleBisectorVec i) := rfl
+
 /-- Direction submodule of `t.angleBisectorLine i`. -/
 @[simp] theorem direction_angleBisectorLine (t : Triangle ℝ P) (i : Fin 3) :
     (t.angleBisectorLine i).direction = (ℝ ∙ t.angleBisectorVec i) :=
   direction_mk' (t.points i) _
+
 /-- Vertex `t.points i` lies on `t.angleBisectorLine i`. -/
 @[simp] theorem mem_angleBisectorLine_self (t : Triangle ℝ P) (i : Fin 3) :
     t.points i ∈ t.angleBisectorLine i :=
   self_mem_mk' (t.points i) _
+
 /-- Every `t.angleBisectorLine i` is nonempty, witnessed by `t.points i`. -/
 instance instNonemptyAngleBisectorLine (t : Triangle ℝ P) (i : Fin 3) :
     Nonempty (t.angleBisectorLine i) :=
   ⟨⟨t.points i, t.mem_angleBisectorLine_self i⟩⟩
+
 /-- The direction of `t.angleBisectorLine i` is finite-dimensional. -/
 instance instFiniteDimensionalDirectionAngleBisectorLine (t : Triangle ℝ P) (i : Fin 3) :
     FiniteDimensional ℝ (t.angleBisectorLine i).direction := by
   rw [direction_angleBisectorLine]; infer_instance
+
 /-- The direction of `t.angleBisectorLine i` admits an orthogonal projection. -/
 instance instHasOrthogonalProjectionDirectionAngleBisectorLine (t : Triangle ℝ P) (i : Fin 3) :
     (t.angleBisectorLine i).direction.HasOrthogonalProjection := inferInstance
+
 /-- Every interior angle-bisector line of a triangle has one-dimensional direction. -/
 @[simp] theorem finrank_direction_angleBisectorLine (t : Triangle ℝ P) (i : Fin 3) :
     Module.finrank ℝ (t.angleBisectorLine i).direction = 1 := by
@@ -837,7 +873,9 @@ theorem unitCircleRightVertices_def :
     unitCircleRightVertices = ![(1 : ℂ), Complex.I, -1] := rfl
 
 @[simp, grind =] theorem unitCircleRightVertices_zero : unitCircleRightVertices 0 = 1 := rfl
+
 @[simp, grind =] theorem unitCircleRightVertices_one : unitCircleRightVertices 1 = Complex.I := rfl
+
 @[simp, grind =] theorem unitCircleRightVertices_two : unitCircleRightVertices 2 = -1 := rfl
 
 /-- The triple `![1, I, -1]` in `ℂ` is affinely independent over `ℝ`. -/
@@ -872,12 +910,15 @@ theorem affineIndependent_unitCircleRightVertices :
 -/
 def unitCircleRightTriangle : Affine.Triangle ℝ ℂ :=
   ⟨unitCircleRightVertices, affineIndependent_unitCircleRightVertices⟩
+
 /-- Definitional unfolding of `EuclideanGeometry.unitCircleRightTriangle`. -/
 theorem unitCircleRightTriangle_def :
     unitCircleRightTriangle =
       ⟨unitCircleRightVertices, affineIndependent_unitCircleRightVertices⟩ := rfl
+
 @[simp] theorem unitCircleRightTriangle_points :
     unitCircleRightTriangle.points = unitCircleRightVertices := rfl
+
 /-- The circumcenter of `unitCircleRightTriangle` is `0 : ℂ`. -/
 @[simp] theorem circumcenter_unitCircleRightTriangle :
     unitCircleRightTriangle.circumcenter = 0 := by
@@ -890,21 +931,25 @@ theorem unitCircleRightTriangle_def :
       (mem_affineSpan ℝ (Set.mem_range_self 0)) (mem_affineSpan ℝ (Set.mem_range_self 2))
   refine (unitCircleRightTriangle.eq_circumcenter_of_dist_eq h0_mem (r := 1) fun i ↦ ?_).symm
   fin_cases i <;> simp
+
 /-- The circumradius of `unitCircleRightTriangle` is `1`. -/
 @[simp] theorem circumradius_unitCircleRightTriangle :
     unitCircleRightTriangle.circumradius = 1 := by
   rw [← unitCircleRightTriangle.dist_circumcenter_eq_circumradius 0,
     circumcenter_unitCircleRightTriangle]
   simp
+
 /-- A complex number `z : ℂ` lies on `unitCircleRightTriangle.circumsphere` iff `‖z‖ = 1`. -/
 @[simp, grind =] theorem mem_circumsphere_unitCircleRightTriangle_iff {z : ℂ} :
     z ∈ unitCircleRightTriangle.circumsphere ↔ ‖z‖ = 1 := by
   change dist z unitCircleRightTriangle.circumsphere.center =
     unitCircleRightTriangle.circumsphere.radius ↔ ‖z‖ = 1
   simp
+
 /-- Positive circumcircle witness: `-I` belongs to `unitCircleRightTriangle.circumsphere`. -/
 theorem neg_I_mem_circumsphere_unitCircleRightTriangle :
     -Complex.I ∈ unitCircleRightTriangle.circumsphere := by simp
+
 /-- Positive planar Wallace-Simson benchmark: the pedal points of `-I` on `unitCircleRightTriangle`
 are collinear over `ℝ`. -/
 theorem collinear_pedalPoint_unitCircleRightTriangle_neg_I :
@@ -912,6 +957,7 @@ theorem collinear_pedalPoint_unitCircleRightTriangle_neg_I :
   have := fact_finrank_real_complex
   exact (unitCircleRightTriangle.collinear_pedalPoint_iff_mem_circumsphere (-Complex.I)).mpr
     neg_I_mem_circumsphere_unitCircleRightTriangle
+
 /-- The Simson line of `-I` with respect to `unitCircleRightTriangle` has direction dimension `1`.
 -/
 theorem finrank_direction_simsonLine_unitCircleRightTriangle_neg_I :
@@ -919,6 +965,7 @@ theorem finrank_direction_simsonLine_unitCircleRightTriangle_neg_I :
   have := fact_finrank_real_complex
   exact Affine.Triangle.finrank_direction_simsonLine_of_mem_circumsphere
     neg_I_mem_circumsphere_unitCircleRightTriangle
+
 /-- Negative circumcircle witness: `0 : ℂ` does not lie on `unitCircleRightTriangle.circumsphere`.
 -/
 theorem zero_notMem_circumsphere_unitCircleRightTriangle :

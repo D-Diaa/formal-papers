@@ -21,25 +21,32 @@ open scoped ComplexConjugate ENNReal Matrix Matrix.Norms.L2Operator NNReal
 namespace ProbabilityTheory
 section CoreHelpers
 private abbrev msc (z : ℂ) : ℂ := resolventTransform (semicircleReal 0 1) z
+
 private abbrev sD (z : ℂ) : ℂ := semicircleStabilityDenom 0 1 z
+
 private abbrev avgG {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ) (z : ℂ) : ℂ :=
   ((N : ℂ)⁻¹) * ∑ i : Fin N, (A - z • 1)⁻¹ i i
+
 private abbrev errG {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ) (z : ℂ) (i j : Fin N) : ℂ :=
   (A - z • 1)⁻¹ i j - (if i = j then msc z else 0)
+
 private abbrev insRC {Ω : Type*} {N : ℕ} (H : Ω → Matrix (Fin N) (Fin N) ℂ) (i : Fin N)
     (ω ω' : Ω) : Matrix (Fin N) (Fin N) ℂ :=
   insertRowCol i (zeroRowsCols (H ω) {i}) (fun a ↦ (H ω' a i).re)
+
 private lemma norm_avg_le {N : ℕ} (hN : 0 < N) (f : Fin N → ℂ) {C : ℝ} (hC : ∀ i, ‖f i‖ ≤ C) :
     ‖((N : ℂ)⁻¹) * ∑ i : Fin N, f i‖ ≤ C := by
   have hNp : (0 : ℝ) < N := Nat.cast_pos.mpr hN; rw [norm_mul, norm_inv, Complex.norm_natCast]
   exact (mul_le_mul_of_nonneg_left ((norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ hC i))
     (by positivity)).trans (by rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin,
       nsmul_eq_mul, inv_mul_cancel_left₀ hNp.ne'])
+
 private lemma sum_subtype_ne_eq_erase {N : ℕ} {α : Type*} [AddCommMonoid α] (i : Fin N)
     (f : Fin N → α) : ∑ k : {x // x ≠ i}, f k.1 = ∑ k ∈ Finset.univ.erase i, f k :=
   Finset.sum_nbij (fun k ↦ k.1) (fun k _ ↦ Finset.mem_erase.mpr ⟨k.2, Finset.mem_univ _⟩)
     (fun _ _ _ _ h ↦ Subtype.ext h)
     (fun k hk ↦ ⟨⟨k, (Finset.mem_erase.mp hk).1⟩, Finset.mem_univ _, rfl⟩) (fun _ _ ↦ rfl)
+
 /-- Uniform lower bounds on `‖m_sc(E + i η)‖` and `Im m_sc(E + i η) / η` on `|E| ≤ E₀, η ≤ η_t`. -/
 theorem strongLocal_norm_msc_ge_and_im_div {E₀ η_t E η : ℝ} (hE : |E| ≤ E₀) (hη : 0 < η)
     (hηl : η ≤ η_t) : (E₀ + η_t + 1)⁻¹ ≤ ‖resolventTransform (semicircleReal 0 1) (⟨E, η⟩ : ℂ)‖ ∧
@@ -63,6 +70,7 @@ theorem strongLocal_norm_msc_ge_and_im_div {E₀ η_t E η : ℝ} (hE : |E| ≤ 
   simp only [add_im, neg_im, Complex.inv_im, Complex.normSq_eq_norm_sq, z] at him
   rw [le_div_iff₀ hη]; field_simp [(sq_pos_of_pos (norm_pos_iff.mpr hne)).ne'] at him
   nlinarith [im_resolventTransform_semicircleReal_pos (z := z) hη]
+
 /-- Antitonicity of `η ↦ Im m_sc(E + i η) / η` for `0 < η`. -/
 theorem strongLocal_im_msc_div_im_anti (E : ℝ) {η₁ η₂ : ℝ} (hη₁ : 0 < η₁) (hle : η₁ ≤ η₂) :
     (resolventTransform (semicircleReal 0 1) (⟨E, η₂⟩ : ℂ)).im / η₂ ≤
@@ -83,6 +91,7 @@ theorem strongLocal_im_msc_div_im_anti (E : ℝ) {η₁ η₂ : ℝ} (hη₁ : 0
   exact integral_mono (hrew η₂ (hη₁.trans_le hle)).2 (hrew η₁ hη₁).2 fun x ↦ inv_anti₀
     (add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_pos hη₁))
     (add_le_add_right (pow_le_pow_left₀ hη₁.le hle 2) _)
+
 private lemma norm_errG_high_im {N : ℕ} {A : Matrix (Fin N) (Fin N) ℂ} (hA : A.IsHermitian)
     {R E η : ℝ} (hR : 0 ≤ R) (hAl : ‖A‖ ≤ R) (hη1 : 1 ≤ η) (i j : Fin N) :
     ‖errG A ⟨E, η⟩ i j‖ ≤ (R + 1) / η ^ 2 := by
@@ -129,6 +138,7 @@ private lemma norm_errG_high_im {N : ℕ} {A : Matrix (Fin N) (Fin N) ℂ} (hA :
     exact (show ‖(A - z • 1)⁻¹ i j‖ ≤ R / η ^ 2 by
       simpa [Matrix.sub_apply, Matrix.one_apply_ne hij] using hent).trans
       (div_le_div_of_nonneg_right (by linarith) (sq_nonneg _))
+
 /-- Entrywise and averaged resolvent-error Lipschitz transfer in the upper half-plane. -/
 theorem strongLocal_resolvent_lip_transfer {N : ℕ} (hN : 0 < N) {A : Matrix (Fin N) (Fin N) ℂ}
     (hA : A.IsHermitian) {ηm δ : ℝ} (hηm : 0 < ηm) (hδ : 0 ≤ δ) {z₁ z₂ : ℂ} (hz₁ : ηm ≤ z₁.im)
@@ -170,6 +180,7 @@ theorem strongLocal_resolvent_lip_transfer {N : ℕ} (hN : 0 < N) {A : Matrix (F
     exact (norm_sub_le _ _).trans (by
       have := norm_avg_le hN (fun i ↦ ((A - z₂ • 1)⁻¹ - (A - z₁ • 1)⁻¹) i i) fun i ↦
         (Matrix.norm_apply_le_l2_opNorm _ i i).trans hGl; rw [mul_div_assoc]; linarith)
+
 /-- Sharp quadratic semicircle residual bound from uniform and averaged Schur-error bounds. -/
 theorem strongLocal_avg_residual_le_of_schur {N : ℕ} (hN : 0 < N) {A : Matrix (Fin N) (Fin N) ℂ}
     (hA : A.IsHermitian) {S : Matrix (Fin N) (Fin N) ℝ} (hSs : ∀ i j, S i j = S j i)
@@ -278,11 +289,13 @@ section SharpSchurTransfer
 private def schurA {N : ℕ} (S : Matrix (Fin N) (Fin N) ℝ) (z : ℂ) (i : Fin N)
     (M : Matrix (Fin N) (Fin N) ℂ) : ℂ :=
   -z - ∑ k ∈ Finset.univ.erase i, (S i k : ℂ) * twMinorRes₁ M {i} z k k
+
 private def schurY {N : ℕ} (S : Matrix (Fin N) (Fin N) ℝ) (z : ℂ) (i : Fin N)
     (M : Matrix (Fin N) (Fin N) ℂ) : ℂ :=
   M i i - (∑ k ∈ Finset.univ.erase i, (star (M k i) * M k i - (S i k : ℂ)) *
     twMinorRes₁ M {i} z k k) - ∑ k ∈ Finset.univ.erase i,
     ∑ l ∈ (Finset.univ.erase i).erase k, star (M k i) * twMinorRes₁ M {i} z k l * M l i
+
 private lemma norm_inv_schurA_le {N : ℕ} {S : Matrix (Fin N) (Fin N) ℝ} (hSn : ∀ a b, 0 ≤ S a b)
     {M : Matrix (Fin N) (Fin N) ℂ} (hMh : M.IsHermitian) {z : ℂ} (hz : 0 < z.im) (i : Fin N) :
     schurA S z i M ≠ 0 ∧ ‖(schurA S z i M)⁻¹‖ ≤ z.im⁻¹ := by
@@ -297,6 +310,7 @@ private lemma norm_inv_schurA_le {N : ℕ} {S : Matrix (Fin N) (Fin N) ℝ} (hSn
   refine ⟨fun h0 ↦ by rw [h0, zero_im] at him; linarith, ?_⟩
   rw [norm_inv]; exact inv_anti₀ hz ((by linarith [neg_le_abs (schurA S z i M).im] :
     z.im ≤ |(schurA S z i M).im|).trans (Complex.abs_im_le_norm _))
+
 private lemma schurY_identities {N : ℕ} (S : Matrix (Fin N) (Fin N) ℝ)
     {M : Matrix (Fin N) (Fin N) ℂ} (hMh : M.IsHermitian) {z : ℂ} (hz : z.im ≠ 0) (i : Fin N) :
     ((M - z • 1)⁻¹ i i)⁻¹ = schurA S z i M + schurY S z i M ∧
@@ -333,6 +347,7 @@ private lemma schurY_identities {N : ℕ} (S : Matrix (Fin N) (Fin N) ℝ)
           (star (M k i) * M k i - (S i k : ℂ)) * twMinorRes₁ M {i} z k k), hsp] at h1
     dsimp only [schurA, schurY]; linear_combination h1 - hlin
   exact ⟨h2, by dsimp only [schurA] at h2; linear_combination h2 - h1 + hsp + hlin⟩
+
 private lemma norm_flucRow_le_of_good {Ω : Type*} [MeasurableSpace Ω] {N : ℕ}
     {H : Ω → Matrix (Fin N) (Fin N) ℂ} {P : Measure Ω} [IsProbabilityMeasure P]
     {Gm : Set (Matrix (Fin N) (Fin N) ℂ)} (hGm : MeasurableSet Gm)
@@ -356,6 +371,7 @@ private lemma norm_flucRow_le_of_good {Ω : Type*} [MeasurableSpace Ω] {N : ℕ
       rw [integral_add (integrable_const _) ((integrable_const _).indicator hBm), integral_const,
         probReal_univ, one_smul, integral_indicator_const _ hBm, smul_eq_mul, mul_comm]))
   exact (norm_sub_le _ _).trans (by linarith [hg (H ω) hω])
+
 private lemma condExpRow_schurY_eq_zero {Ω : Type*} [MeasurableSpace Ω] {N : ℕ}
     {H : Ω → Matrix (Fin N) (Fin N) ℂ} {P : Measure Ω} {c₁ c₂ c₃ B : ℝ}
     (hW : IsAsymptoticWignerMatrix H P c₁ c₂ c₃) (hreal : IsRealSymmetricEnsemble H)
@@ -453,6 +469,7 @@ private lemma condExpRow_schurY_eq_zero {Ω : Type*} [MeasurableSpace Ω] {N : �
   have h12 : Integrable (fun ω' ↦ H ω' i i - f2 ω') P := hI1.sub hs2
   rw [goeCondExpR_def, integral_congr_ae (ae_of_all P fun ω' ↦ hrew ω'),
     integral_sub h12 hs3, integral_sub hI1 hs2, hmean i i, hf2, hf3]; simp
+
 private lemma avg_goeWignerSchurError_le_of_flucRow_sharp {Ω : Type*} [MeasurableSpace Ω] {N : ℕ}
     (hN : 0 < N) {H : Ω → Matrix (Fin N) (Fin N) ℂ} {P : Measure Ω} {c₁ c₂ c₃ B M₀ Λ₀ Ψ : ℝ}
     (hW : IsAsymptoticWignerMatrix H P c₁ c₂ c₃) (hreal : IsRealSymmetricEnsemble H)
@@ -812,6 +829,7 @@ private lemma avg_goeWignerSchurError_le_of_flucRow_sharp {Ω : Type*} [Measurab
       exact Finset.sum_congr rfl fun i _ ↦ by dsimp only [Cc, Cp]; ring,
       mul_add, inv_mul_cancel_left₀ hNp.ne', mul_left_comm]
   linarith [(norm_add_le _ _).trans (add_le_add hmain hrem)]
+
 private lemma exp_bernstein_le_div_forty {a b r : ℝ} (ha : 0 ≤ a) (hb : 0 < b) (hr : 1 ≤ r) :
     Real.exp (-(r * (a + b)) ^ 2 / (36 * a ^ 2 + 3 * b * (r * (a + b)))) ≤ Real.exp (-r / 40) := by
   refine Real.exp_le_exp.mpr ?_; rw [neg_div, neg_div]; refine neg_le_neg ?_
@@ -822,6 +840,7 @@ private lemma exp_bernstein_le_div_forty {a b r : ℝ} (ha : 0 ≤ a) (hb : 0 < 
   nlinarith [sq_nonneg u, mul_le_mul_of_nonneg_right hr (sq_nonneg u),
     show (r * (a + b)) ^ 2 = r ^ 2 * u ^ 2 by dsimp only [u]; ring,
     show 3 * b * (r * (a + b)) = 3 * r * (b * u) by dsimp only [u]; ring]
+
 private lemma strong_conc_threshold_ge {N : ℕ} (hN : 0 < N) {c₂ B M₀ Γ η r : ℝ}
     (hc₂ : 0 < c₂) (hB : 0 ≤ B) (hB1 : B ≤ 1) (hM₀ : 1 ≤ M₀) (hΓ0 : 0 ≤ Γ) (hΓ2 : Γ ≤ 2)
     (hη : 0 < η) (hNη : 1 ≤ (N : ℝ) * η) (hr : 1 ≤ r) :
@@ -908,6 +927,7 @@ private lemma strong_conc_threshold_ge {N : ℕ} (hN : 0 < N) {c₂ B M₀ Γ η
   have h9 : r * B ≤ K * B := by
     have := mul_le_mul_of_nonneg_right hr12 hB; linarith [mul_le_mul_of_nonneg_right hKr2 hB]
   dsimp only [toff]; rw [hsq3]; linarith
+
 /-- Pointwise conditional concentration for Schur errors and off-diagonal resolvent entries. -/
 theorem strongLocal_point_bad_le {Ω : Type*} [MeasurableSpace Ω] {N : ℕ} (hN : 0 < N)
     {H : Ω → Matrix (Fin N) (Fin N) ℂ} {P : Measure Ω} {c₁ c₂ c₃ B M₀ Λ r : ℝ}

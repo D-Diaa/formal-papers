@@ -37,14 +37,18 @@ namespace Order
 
 private lemma mem_upperBounds_singleton {Q : Type*} [Preorder Q] {a u : Q} :
     u ∈ upperBounds ({a} : Set Q) ↔ a ≤ u := by simp
+
 private lemma mem_lowerBounds_singleton {Q : Type*} [Preorder Q] {a l : Q} :
     l ∈ lowerBounds ({a} : Set Q) ↔ l ≤ a := by simp
+
 private lemma mem_upperBounds_pair {Q : Type*} [Preorder Q] {a b u : Q} :
     u ∈ upperBounds ({a, b} : Set Q) ↔ a ≤ u ∧ b ≤ u := by
   simp [upperBounds_insert, upperBounds_singleton]
+
 private lemma mem_lowerBounds_pair {Q : Type*} [Preorder Q] {a b l : Q} :
     l ∈ lowerBounds ({a, b} : Set Q) ↔ l ≤ a ∧ l ≤ b := by
   simp [lowerBounds_insert, lowerBounds_singleton]
+
 private lemma upperBounds_lowerBounds_upperBounds {Q : Type*} [Preorder Q] (s : Set Q) :
     upperBounds (lowerBounds (upperBounds s)) = upperBounds s :=
   Subset.antisymm (upperBounds_mono_set (subset_lowerBounds_upperBounds s))
@@ -86,6 +90,7 @@ private lemma upperBounds_lowerBounds_subset_insert (x y z : P) :
   · exact htz.symm ▸ (mem_upperBounds_pair.mp hyz).2
   · exact (mem_lowerBounds_pair.mp htxy).1.trans (mem_upperBounds_pair.mp hxz).1
   · exact (mem_lowerBounds_pair.mp htxy).2.trans (mem_upperBounds_pair.mp hyz).1
+
 private lemma lowerBounds_upperBounds_subset_insert (x y z : P) :
     lowerBounds (upperBounds (lowerBounds {x, z} ∪ lowerBounds {y, z})) ⊆
       lowerBounds (insert z (upperBounds {x, y})) := by
@@ -95,6 +100,7 @@ private lemma lowerBounds_upperBounds_subset_insert (x y z : P) :
   · exact htz.symm ▸ (mem_lowerBounds_pair.mp hlyz).2
   · exact (mem_lowerBounds_pair.mp hlxz).1.trans (mem_upperBounds_pair.mp htxy).1
   · exact (mem_lowerBounds_pair.mp hlyz).1.trans (mem_upperBounds_pair.mp htxy).2
+
 private lemma lowerBounds_distrib_of_isDistribPoset (h : IsDistribPoset P) (x y z : P) :
     lowerBounds (insert z (upperBounds {x, y})) =
       lowerBounds (upperBounds (lowerBounds {x, z} ∪ lowerBounds {y, z})) := by
@@ -120,6 +126,7 @@ private lemma lowerBounds_distrib_of_isDistribPoset (h : IsDistribPoset P) (x y 
     · exact hu (Or.inl htxz)
   rw [h x z u] at hu_ins
   exact hu_ins hw_xu_zu
+
 private lemma isDistribPoset_orderDual_iff_lowerBounds :
     IsDistribPoset Pᵒᵈ ↔
       ∀ x y z : P,
@@ -127,6 +134,7 @@ private lemma isDistribPoset_orderDual_iff_lowerBounds :
           lowerBounds (upperBounds (lowerBounds {x, z} ∪ lowerBounds {y, z})) :=
   ⟨fun h x y z ↦ Set.ext fun w ↦ Set.ext_iff.mp (h (toDual x) (toDual y) (toDual z)) (toDual w),
     fun h x y z ↦ Set.ext fun w ↦ Set.ext_iff.mp (h (ofDual x) (ofDual y) (ofDual z)) (ofDual w)⟩
+
 /-- Dual characterization of Larmerová–Rachůnek distributivity: `P` is a distributive poset if and
 only if `lowerBounds (insert z (upperBounds {x, y}))` equals
 `lowerBounds (upperBounds (lowerBounds {x, z} ∪ lowerBounds {y, z}))` for all `x y z : P`. -/
@@ -140,10 +148,12 @@ theorem isDistribPoset_iff_lowerBounds :
   ext w
   exact Set.ext_iff.mp (lowerBounds_distrib_of_isDistribPoset hd (toDual x) (toDual y) (toDual z))
     (toDual w)
+
 /-- Self-duality of Larmerová–Rachůnek distributive posets: if `P` is a distributive poset, then
 its order dual `Pᵒᵈ` is also a distributive poset. -/
 theorem IsDistribPoset.orderDual (h : IsDistribPoset P) : IsDistribPoset Pᵒᵈ :=
   isDistribPoset_orderDual_iff_lowerBounds.mpr (isDistribPoset_iff_lowerBounds.mp h)
+
 /-- The order dual `Pᵒᵈ` is a distributive poset if and only if `P` is a distributive poset. -/
 @[simp] theorem isDistribPoset_orderDual_iff : IsDistribPoset Pᵒᵈ ↔ IsDistribPoset P :=
   ⟨fun h ↦ h.orderDual, fun h ↦ h.orderDual⟩
@@ -176,18 +186,21 @@ elements, and making `a`, `b`, `c` pairwise incomparable. -/
   | .bot, _ => True
   | _, .top => True
   | x, y => x = y
+
 /-- Partial order structure on the five-element diamond poset `Order.ModularDiamondPoset`. -/
 instance instPartialOrder : PartialOrder ModularDiamondPoset where
   le := leRel
   le_refl x := by cases x <;> trivial
   le_trans x y z hxy hyz := by cases x <;> cases y <;> cases z <;> simp_all [leRel]
   le_antisymm x y hxy hyx := by cases x <;> cases y <;> simp_all [leRel]
+
 /-- Bounded order structure on `Order.ModularDiamondPoset` with bottom `.bot` and top `.top`. -/
 instance instBoundedOrder : BoundedOrder ModularDiamondPoset where
   bot := .bot
   bot_le x := by cases x <;> trivial
   top := .top
   le_top x := by cases x <;> trivial
+
 /-- `Order.ModularDiamondPoset` is nontrivial, witnessed by `.bot ≠ .top`. -/
 instance instNontrivial : Nontrivial ModularDiamondPoset := ⟨⟨.bot, .top, by decide⟩⟩
 end ModularDiamondPoset
@@ -224,11 +237,13 @@ pseudocomplemented quadruple if `zero` is the least element of `P` and for every
 is the greatest element `y : P` satisfying `lowerBounds {x, y} = {zero}`. -/
 def IsPseudocomplementedQuadruple (star : P → P) (zero : P) : Prop :=
   (∀ x : P, zero ≤ x) ∧ ∀ x : P, IsGreatest {y : P | lowerBounds {x, y} = {zero}} (star x)
+
 /-- Unfolding equivalence for `Order.IsPseudocomplementedQuadruple`. -/
 @[grind =] theorem isPseudocomplementedQuadruple_iff :
     IsPseudocomplementedQuadruple star zero ↔
       (∀ x : P, zero ≤ x) ∧
         ∀ x : P, IsGreatest {y : P | lowerBounds {x, y} = {zero}} (star x) := Iff.rfl
+
 /-- Unfolding equation for `Order.IsPseudocomplementedQuadruple`. -/
 theorem isPseudocomplementedQuadruple_def (star : P → P) (zero : P) :
     IsPseudocomplementedQuadruple star zero =
@@ -242,11 +257,13 @@ Stone quadruple if `(star, zero)` is a pseudocomplemented quadruple and
 def IsStoneQuadruple (star : P → P) (zero : P) : Prop :=
   IsPseudocomplementedQuadruple star zero ∧
     ∀ x : P, upperBounds {star x, star (star x)} = {star zero}
+
 /-- Unfolding equivalence for `Order.IsStoneQuadruple`. -/
 @[grind =] theorem isStoneQuadruple_iff :
     IsStoneQuadruple star zero ↔
       IsPseudocomplementedQuadruple star zero ∧
         ∀ x : P, upperBounds {star x, star (star x)} = {star zero} := Iff.rfl
+
 /-- Unfolding equation for `Order.IsStoneQuadruple`. -/
 theorem isStoneQuadruple_def (star : P → P) (zero : P) :
     IsStoneQuadruple star zero =
@@ -279,11 +296,13 @@ global top `star zero`. -/
 theorem IsPseudocomplementedQuadruple.isDirectedOrder
     (h : IsPseudocomplementedQuadruple star zero) : IsDirectedOrder P :=
   ⟨fun a b ↦ ⟨star zero, h.le_star_zero a, h.le_star_zero b⟩⟩
+
 /-- Every poset admitting a pseudocomplemented quadruple `(star, zero)` is directed below, with
 global bottom `zero`. -/
 theorem IsPseudocomplementedQuadruple.isCodirectedOrder
     (h : IsPseudocomplementedQuadruple star zero) : IsCodirectedOrder P :=
   ⟨fun a b ↦ ⟨zero, h.1 a, h.1 b⟩⟩
+
 /-- In a pseudocomplemented quadruple `(star, zero)`, `star` is antitone. -/
 theorem IsPseudocomplementedQuadruple.antitone (h : IsPseudocomplementedQuadruple star zero) :
     Antitone star := by
@@ -294,6 +313,7 @@ theorem IsPseudocomplementedQuadruple.antitone (h : IsPseudocomplementedQuadrupl
   refine ⟨fun ⟨hzx, hzsy⟩ ↦ ?_, by rintro rfl; exact ⟨h.1 x, h.1 (star y)⟩⟩
   have hzy : z ∈ lowerBounds {y, star y} := mem_lowerBounds_pair.mpr ⟨hzx.trans hxy, hzsy⟩
   rwa [(h.2 y).1, mem_singleton_iff] at hzy
+
 /-- In a pseudocomplemented quadruple `(star, zero)`, `x ≤ star (star x)` holds for every `x`. -/
 theorem IsPseudocomplementedQuadruple.le_star_star (h : IsPseudocomplementedQuadruple star zero)
     (x : P) : x ≤ star (star x) := by
@@ -301,6 +321,7 @@ theorem IsPseudocomplementedQuadruple.le_star_star (h : IsPseudocomplementedQuad
   change lowerBounds {star x, x} = {zero}
   rw [pair_comm]
   exact (h.2 x).1
+
 /-- In a pseudocomplemented quadruple `(star, zero)`, `star (star (star x)) = star x` holds for
 every `x`. -/
 theorem IsPseudocomplementedQuadruple.star_star_star (h : IsPseudocomplementedQuadruple star zero)
@@ -312,11 +333,13 @@ end PseudocomplementedQuadruple
 `star x` is the greatest element `y : P` satisfying `lowerBounds {x, y} = {⊥}`. -/
 def IsPseudocomplementedPoset (P : Type*) [PartialOrder P] [OrderBot P] (star : P → P) : Prop :=
   ∀ x : P, IsGreatest {y : P | lowerBounds {x, y} = {⊥}} (star x)
+
 /-- Unfolding equivalence for `Order.IsPseudocomplementedPoset`. -/
 @[grind =] theorem isPseudocomplementedPoset_iff {P : Type*} [PartialOrder P] [OrderBot P]
     {star : P → P} :
     IsPseudocomplementedPoset P star ↔
       ∀ x : P, IsGreatest {y : P | lowerBounds {x, y} = {⊥}} (star x) := Iff.rfl
+
 /-- Unfolding equation for `Order.IsPseudocomplementedPoset`. -/
 theorem isPseudocomplementedPoset_def (P : Type*) [PartialOrder P] [OrderBot P] (star : P → P) :
     IsPseudocomplementedPoset P star =
@@ -327,11 +350,13 @@ theorem isPseudocomplementedPoset_def (P : Type*) [PartialOrder P] [OrderBot P] 
 by `star` and `upperBounds {star x, star (star x)} = {star ⊥}` holds for every `x : P`. -/
 def IsStonePoset (P : Type*) [PartialOrder P] [OrderBot P] (star : P → P) : Prop :=
   IsPseudocomplementedPoset P star ∧ ∀ x : P, upperBounds {star x, star (star x)} = {star ⊥}
+
 /-- Unfolding equivalence for `Order.IsStonePoset`. -/
 @[grind =] theorem isStonePoset_iff {P : Type*} [PartialOrder P] [OrderBot P] {star : P → P} :
     IsStonePoset P star ↔
       IsPseudocomplementedPoset P star ∧
         ∀ x : P, upperBounds {star x, star (star x)} = {star ⊥} := Iff.rfl
+
 /-- Unfolding equation for `Order.IsStonePoset`. -/
 theorem isStonePoset_def (P : Type*) [PartialOrder P] [OrderBot P] (star : P → P) :
     IsStonePoset P star =
@@ -345,6 +370,7 @@ variable {P : Type*} [PartialOrder P] [OrderBot P] {star : P → P}
 @[simp] theorem isPseudocomplementedQuadruple_bot_iff :
     IsPseudocomplementedQuadruple star (⊥ : P) ↔ IsPseudocomplementedPoset P star :=
   and_iff_right (fun _ ↦ bot_le)
+
 /-- Specialization of `Order.IsStoneQuadruple` at `zero = ⊥`. -/
 @[simp] theorem isStoneQuadruple_bot_iff :
     IsStoneQuadruple star (⊥ : P) ↔ IsStonePoset P star :=
@@ -375,23 +401,28 @@ theorem lowerBounds_pair_eq_singleton_bot_iff_isGLB {x y : P} :
 theorem IsPseudocomplementedPoset.isGLB_star (h : IsPseudocomplementedPoset P star) (x : P) :
     IsGLB {x, star x} ⊥ :=
   lowerBounds_pair_eq_singleton_bot_iff_isGLB.mp (h x).1
+
 /-- In a pseudocomplemented poset with bottom `⊥`, `star ⊥` is the top element of `P`. -/
 theorem IsPseudocomplementedPoset.isTop_star_bot (h : IsPseudocomplementedPoset P star) :
     IsTop (star (⊥ : P)) :=
   (isPseudocomplementedQuadruple_bot_iff.mpr h).le_star_zero
+
 /-- Every pseudocomplemented poset is directed above, with top element `star ⊥`. -/
 theorem IsPseudocomplementedPoset.isDirectedOrder (h : IsPseudocomplementedPoset P star) :
     IsDirectedOrder P :=
   (isPseudocomplementedQuadruple_bot_iff.mpr h).isDirectedOrder
+
 /-- Pseudocomplementation on a poset with bottom `⊥` is antitone. -/
 theorem IsPseudocomplementedPoset.antitone (h : IsPseudocomplementedPoset P star) :
     Antitone star :=
   (isPseudocomplementedQuadruple_bot_iff.mpr h).antitone
+
 /-- Double-pseudocomplement inflation: `x ≤ star (star x)` holds for every `x` in a
 pseudocomplemented poset. -/
 theorem IsPseudocomplementedPoset.le_star_star (h : IsPseudocomplementedPoset P star) (x : P) :
     x ≤ star (star x) :=
   (isPseudocomplementedQuadruple_bot_iff.mpr h).le_star_star x
+
 /-- Triple-pseudocomplement reduction: `star (star (star x)) = star x` holds for every `x` in a
 pseudocomplemented poset. -/
 theorem IsPseudocomplementedPoset.star_star_star (h : IsPseudocomplementedPoset P star) (x : P) :

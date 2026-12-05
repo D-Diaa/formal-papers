@@ -58,6 +58,7 @@ variable {E ι : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 $\mathbb{Z}$ by an $\mathbb{R}$-basis $b$ of a real inner product space $E$. -/
 noncomputable def covectorSpanLattice (b : Module.Basis ι ℝ E) : Submodule ℤ E :=
   Submodule.span ℤ (Set.range b)
+
 /-- Definitional unfolding of `covectorSpanLattice` as `Submodule.span ℤ (Set.range b)`. -/
 theorem covectorSpanLattice_def (b : Module.Basis ι ℝ E) :
     covectorSpanLattice b = Submodule.span ℤ (Set.range b) := rfl
@@ -121,25 +122,30 @@ variable {E ι : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Finite
 theorem hermiteDefectBound_def :
     hermiteDefectBound E =
       2 * ((Module.finrank ℝ E).factorial : ℝ) / CovectorVolume.unitBallVolume E := rfl
+
 /-- On a zero-dimensional inner product space, `hermiteDefectBound E = 2`. -/
 @[scoped simp] theorem hermiteDefectBound_subsingleton [Subsingleton E] :
     hermiteDefectBound E = 2 := by
   rw [hermiteDefectBound_def, Module.finrank_zero_of_subsingleton,
     CovectorVolume.unitBallVolume_subsingleton]
   norm_num
+
 /-- Strict positivity of `hermiteDefectBound E` in every finite dimension. -/
 theorem hermiteDefectBound_pos : 0 < hermiteDefectBound E :=
   div_pos (mul_pos zero_lt_two (Nat.cast_pos.mpr (Nat.factorial_pos _)))
     CovectorVolume.unitBallVolume_pos
+
 /-- Covolume identity $\mathrm{covol}(\mathrm{covectorSpanLattice}\,b) = \sqrt{\det G(b)}$. -/
 theorem covolume_covectorSpanLattice_eq_sqrt_det_gram [Fintype ι] [DecidableEq ι]
     (b : Module.Basis ι ℝ E) :
     ZLattice.covolume (covectorSpanLattice b) = Real.sqrt (Matrix.gram ℝ b).det :=
   CovectorVolume.covolume_span_eq_sqrt_det_gram b
+
 /-- Lattice determinant identity $\det(\mathrm{covectorSpanLattice}\,b) = \det G(b)$. -/
 theorem det_covectorSpanLattice_eq_det_gram [Fintype ι] [DecidableEq ι] (b : Module.Basis ι ℝ E) :
     ZLattice.det (covectorSpanLattice b) = (Matrix.gram ℝ b).det :=
   CovectorVolume.det_span_eq_det_gram b
+
 /-- Hadamard factorization `covolume (covectorSpanLattice b) = basisNormProd b /
 orthogonalityDefect b`. -/
 theorem covolume_covectorSpanLattice_eq_div_orthogonalityDefect [Fintype ι] [DecidableEq ι]
@@ -256,9 +262,11 @@ variable {E ι : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- Positive coordinate norm weights $w_b(i) := \lVert b_i \rVert$ of an $\mathbb{R}$-basis $b$. -/
 noncomputable def basisNormWeight (b : Module.Basis ι ℝ E) : ι → ℝ := fun i ↦ ‖b i‖
+
 /-- Coordinatewise evaluation `basisNormWeight b i = ‖b i‖`. -/
 @[scoped simp] theorem basisNormWeight_apply (b : Module.Basis ι ℝ E) (i : ι) :
     basisNormWeight b i = ‖b i‖ := rfl
+
 /-- Every coordinate weight `basisNormWeight b i` is strictly positive. -/
 theorem basisNormWeight_pos (b : Module.Basis ι ℝ E) (i : ι) : 0 < basisNormWeight b i :=
   CovectorVolume.norm_basis_pos b i
@@ -277,11 +285,13 @@ variable {E ι : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Fintyp
     basisNormWeight o.toBasis = fun _ ↦ 1 := by
   ext i
   rw [basisNormWeight_apply, OrthonormalBasis.coe_toBasis, o.norm_eq_one]
+
 /-- `weightedCovolume (basisNormWeight b)` coincides with `basisNormProd b`. -/
 theorem weightedCovolume_basisNormWeight (b : Module.Basis ι ℝ E) :
     CovectorVolume.weightedCovolume (basisNormWeight b) = CovectorVolume.basisNormProd b := by
   rw [CovectorVolume.weightedCovolume_def, CovectorVolume.basisNormProd_def]
   rfl
+
 /-- Exact agreement `covolLog w = weightedArithChi w` between `NormDistortion` and
 `LogCardCovolume`. -/
 theorem covolLog_eq_weightedArithChi (w : ι → ℝ) :
@@ -291,12 +301,15 @@ theorem covolLog_eq_weightedArithChi (w : ι → ℝ) :
 /-- Induced Euclidean norm $\lVert \sum_i c_i b_i \rVert$ on $c \in \iota \to \mathbb{Z}$. -/
 noncomputable def basisLatticeNorm (b : Module.Basis ι ℝ E) (c : ι → ℤ) : ℝ :=
   ‖∑ i, (c i : ℝ) • b i‖
+
 /-- Definitional unfolding of `basisLatticeNorm`. -/
 theorem basisLatticeNorm_def (b : Module.Basis ι ℝ E) (c : ι → ℤ) :
     basisLatticeNorm b c = ‖∑ i, (c i : ℝ) • b i‖ := rfl
+
 /-- `basisLatticeNorm b` vanishes at the zero coordinate vector. -/
 @[scoped simp] theorem basisLatticeNorm_zero (b : Module.Basis ι ℝ E) : basisLatticeNorm b 0 = 0 :=
   by simp [basisLatticeNorm_def]
+
 /-- Symmetry of `basisLatticeNorm b` under coordinate negation. -/
 @[scoped simp] theorem basisLatticeNorm_neg (b : Module.Basis ι ℝ E) (c : ι → ℤ) :
     basisLatticeNorm b (-c) = basisLatticeNorm b c := by
@@ -305,9 +318,11 @@ theorem basisLatticeNorm_def (b : Module.Basis ι ℝ E) (c : ι → ℤ) :
     rw [← Finset.sum_neg_distrib]
     exact Finset.sum_congr rfl fun _ _ ↦ by simp [neg_smul]
   rw [hsum, norm_neg]
+
 /-- Nonnegativity of `basisLatticeNorm b c`. -/
 theorem basisLatticeNorm_nonneg (b : Module.Basis ι ℝ E) (c : ι → ℤ) : 0 ≤ basisLatticeNorm b c :=
   norm_nonneg _
+
 /-- Positive definiteness `basisLatticeNorm b c = 0 ↔ c = 0`. -/
 theorem basisLatticeNorm_eq_zero_iff (b : Module.Basis ι ℝ E) (c : ι → ℤ) :
     basisLatticeNorm b c = 0 ↔ c = 0 := by
@@ -315,6 +330,7 @@ theorem basisLatticeNorm_eq_zero_iff (b : Module.Basis ι ℝ E) (c : ι → ℤ
   exact ⟨fun h0 ↦ funext fun i ↦ Int.cast_eq_zero.mp
     (Fintype.linearIndependent_iff.mp b.linearIndependent (fun j ↦ (c j : ℝ)) h0 i),
     fun hc ↦ by simp [hc]⟩
+
 /-- On an orthonormal basis $o$, `basisLatticeNorm o.toBasis` equals `l2LatticeNorm` of its unit
 weights. -/
 theorem basisLatticeNorm_orthonormalBasis (o : OrthonormalBasis ι ℝ E) (c : ι → ℤ) :
@@ -350,6 +366,7 @@ noncomputable def basisSmallCoordFinset [DecidableEq ι] (b : Module.Basis ι �
     Finset (ι → ℤ) :=
   CovectorVolume.distortedBallFinset (basisNormWeight b) (basisLatticeNorm b)
     (Real.sqrt (Fintype.card ι : ℝ) * CovectorVolume.orthogonalityDefect b)⁻¹ R
+
 /-- Definitional unfolding of `basisSmallCoordFinset`. -/
 theorem basisSmallCoordFinset_def [DecidableEq ι] (b : Module.Basis ι ℝ E) (R : ℝ) :
     basisSmallCoordFinset b R =
@@ -551,16 +568,20 @@ section BabaiCovolumeAndWeightedBridge
 /-- Positive diagonal Gram–Schmidt weight vector $d_B(i) := (B.\mathrm{diag}\,i : \mathbb{R})$. -/
 def triangularDiagWeight {n : ℕ} (B : CovectorVolume.TriangularGramBasis n) : Fin n → ℝ :=
   fun i ↦ (B.diag i : ℝ)
+
 /-- Coordinatewise evaluation of `triangularDiagWeight`. -/
 @[scoped simp] theorem triangularDiagWeight_apply {n : ℕ}
     (B : CovectorVolume.TriangularGramBasis n) (i : Fin n) :
     triangularDiagWeight B i = (B.diag i : ℝ) := rfl
+
 /-- On `triangularStandardGramBasis n`, `triangularDiagWeight` is identically $1$. -/
 @[scoped simp] theorem triangularDiagWeight_standard (n : ℕ) :
     triangularDiagWeight (CovectorVolume.triangularStandardGramBasis n) = fun _ ↦ 1 := rfl
+
 /-- Strict positivity of every coordinate of `triangularDiagWeight B`. -/
 theorem triangularDiagWeight_pos {n : ℕ} (B : CovectorVolume.TriangularGramBasis n) (i : Fin n) :
     0 < triangularDiagWeight B i := (B.diag i).2
+
 /-- `weightedCovolume (triangularDiagWeight B)` coincides with `triangularCovolume B.toMatrix`. -/
 theorem weightedCovolume_triangularDiagWeight {n : ℕ} (B : CovectorVolume.TriangularGramBasis n) :
     CovectorVolume.weightedCovolume (triangularDiagWeight B) =
@@ -568,6 +589,7 @@ theorem weightedCovolume_triangularDiagWeight {n : ℕ} (B : CovectorVolume.Tria
   rw [CovectorVolume.weightedCovolume_def, CovectorVolume.triangularCovolume_def]
   exact Finset.prod_congr rfl fun i _ ↦ by
     rw [triangularDiagWeight_apply, CovectorVolume.TriangularGramBasis.diag_toMatrix]
+
 /-- `weightedArithChi (triangularDiagWeight B)` equals $-\log \det(B.\mathrm{toMatrix})$. -/
 theorem weightedArithChi_triangularDiagWeight {n : ℕ} (B : CovectorVolume.TriangularGramBasis n) :
     CovectorVolume.weightedArithChi (triangularDiagWeight B) = -Real.log B.toMatrix.det := by
@@ -934,15 +956,19 @@ section ConcreteProducersAndSeparation
 /-- `covectorSpanLattice (stdBasis n)` coincides with `stdLattice n`. -/
 @[scoped simp] theorem covectorSpanLattice_stdBasis (n : ℕ) :
     covectorSpanLattice (CovectorVolume.stdBasis n) = CovectorVolume.stdLattice n := rfl
+
 /-- `covectorSpanLattice (diagBasis w hw)` coincides with `diagLattice w hw`. -/
 @[scoped simp] theorem covectorSpanLattice_diagBasis {n : ℕ} (w : Fin n → ℝ) (hw : ∀ i, 0 < w i) :
     covectorSpanLattice (CovectorVolume.diagBasis w hw) = CovectorVolume.diagLattice w hw := rfl
+
 /-- `covectorSpanLattice hexagonalBasis` coincides with `hexagonalLattice`. -/
 @[scoped simp] theorem covectorSpanLattice_hexagonalBasis :
     covectorSpanLattice CovectorVolume.hexagonalBasis = CovectorVolume.hexagonalLattice := rfl
+
 /-- `covectorSpanLattice (shearBasis t)` coincides with `shearLattice t`. -/
 @[scoped simp] theorem covectorSpanLattice_shearBasis (t : ℝ) :
     covectorSpanLattice (CovectorVolume.shearBasis t) = CovectorVolume.shearLattice t := rfl
+
 /-- Agreement between `covectorSpanLattice (stdBasis n)` and `minimaStandardLattice n`. -/
 theorem covectorSpanLattice_stdBasis_eq_minimaStandardLattice (n : ℕ) :
     covectorSpanLattice (CovectorVolume.stdBasis n) = CovectorVolume.minimaStandardLattice n := rfl

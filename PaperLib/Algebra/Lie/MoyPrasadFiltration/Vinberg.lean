@@ -813,8 +813,10 @@ theorem sl2WeightSubmodule_def (α : ℤ) :
 
 @[simp, grind =]
 theorem sl2WeightSubmodule_neg_two : sl2WeightSubmodule (-2) = Submodule.span ℚ {sl2F} := rfl
+
 @[simp, grind =]
 theorem sl2WeightSubmodule_zero : sl2WeightSubmodule 0 = Submodule.span ℚ {sl2H} := rfl
+
 @[simp, grind =]
 theorem sl2WeightSubmodule_two : sl2WeightSubmodule 2 = Submodule.span ℚ {sl2E} := rfl
 
@@ -928,6 +930,7 @@ def sl2QuarterPairing : ℤ →+ ℝ where
 
 /-- Explicit formula for `sl2QuarterPairing`. -/
 theorem sl2QuarterPairing_def (α : ℤ) : sl2QuarterPairing α = (α : ℝ) / 4 := rfl
+
 @[simp, grind =]
 theorem sl2QuarterPairing_apply (α : ℤ) : sl2QuarterPairing α = (α : ℝ) / 4 := rfl
 

@@ -62,10 +62,12 @@ section TiltedStepLaw
 $\Lambda_\mu^{\mathrm{Lap}}(\theta)^{-1} e^{\theta x}\,\mathrm{d}\Lambda_\mu(x)$. -/
 def brwTiltedStepLaw (μ : Measure (ℕ → WithBot ℝ)) (θ : ℝ) : Measure ℝ :=
   (brwLaplace μ θ)⁻¹ • (brwIntensity μ).withDensity (fun x ↦ ENNReal.ofReal (Real.exp (θ * x)))
+
 /-- Definitional unfolding of `PaperLib.ProbabilityTheory.brwTiltedStepLaw`. -/
 theorem brwTiltedStepLaw_def (μ : Measure (ℕ → WithBot ℝ)) (θ : ℝ) :
     brwTiltedStepLaw μ θ = (brwLaplace μ θ)⁻¹ •
       (brwIntensity μ).withDensity (fun x ↦ ENNReal.ofReal (Real.exp (θ * x))) := by rfl
+
 /-- When $0 < \Lambda_\mu^{\mathrm{Lap}}(\theta) < \infty$, `brwTiltedStepLaw μ θ` is a
 probability measure on $\mathbb{R}$. -/
 theorem isProbabilityMeasure_brwTiltedStepLaw {μ : Measure (ℕ → WithBot ℝ)} {θ : ℝ}
@@ -75,6 +77,7 @@ theorem isProbabilityMeasure_brwTiltedStepLaw {μ : Measure (ℕ → WithBot ℝ
     rw [brwTiltedStepLaw_def, smul_apply, smul_eq_mul,
       withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ, ← brwLaplace_def]
     exact ENNReal.inv_mul_cancel h0 htop
+
 /-- Lebesgue integration against `PaperLib.ProbabilityTheory.brwTiltedStepLaw`. -/
 theorem lintegral_brwTiltedStepLaw (μ : Measure (ℕ → WithBot ℝ)) (θ : ℝ) {h : ℝ → ℝ≥0∞}
     (hh : Measurable h) :
@@ -82,6 +85,7 @@ theorem lintegral_brwTiltedStepLaw (μ : Measure (ℕ → WithBot ℝ)) (θ : �
       (brwLaplace μ θ)⁻¹ * ∫⁻ x, ENNReal.ofReal (Real.exp (θ * x)) * h x ∂(brwIntensity μ) := by
   rw [brwTiltedStepLaw_def, lintegral_smul_measure, smul_eq_mul,
     lintegral_withDensity_eq_lintegral_mul _ ((measurable_const_mul θ).exp.ennreal_ofReal) hh]; rfl
+
 /-- Bochner integration against `PaperLib.ProbabilityTheory.brwTiltedStepLaw`. -/
 theorem integral_brwTiltedStepLaw (μ : Measure (ℕ → WithBot ℝ)) (θ : ℝ) (h : ℝ → ℝ) :
     ∫ x, h x ∂(brwTiltedStepLaw μ θ) =
@@ -450,6 +454,7 @@ theorem finite_brwPos_Ici_of_lintegral_exp_lt_top {ω : List ℕ → ℕ → Wit
     have hax : a ≤ x := by simpa [hpos] using hu
     simpa [hpos] using ENNReal.ofReal_le_ofReal (Real.exp_le_exp.mpr
       (mul_le_mul_of_nonneg_left hax hθ.le))
+
 /-- Under $\int e^{\theta x}\,\mathrm{d}Z_n(x) < \infty$ ($\theta > 0$), $M_n(\omega) < +\infty$. -/
 theorem brwMax_lt_top_of_lintegral_exp_lt_top {ω : List ℕ → ℕ → WithBot ℝ} {n : ℕ} {θ : ℝ}
     (hθ : 0 < θ) (hfin : ∫⁻ x, ENNReal.ofReal (Real.exp (θ * x)) ∂(brwCountMeasure ω n) < ⊤) :
@@ -473,6 +478,7 @@ theorem brwMax_lt_top_of_lintegral_exp_lt_top {ω : List ℕ → ℕ → WithBot
         (add_pos_of_nonneg_of_pos ENNReal.toReal_nonneg zero_lt_one), Real.log_exp] at hreal
       exact (le_inv_mul_iff₀ hθ).mpr hreal
     simpa [hpos] using EReal.coe_le_coe_iff.mpr hx
+
 /-- Attainment of `PaperLib.ProbabilityTheory.brwMax` under
 $\int e^{\theta x}\,\mathrm{d}Z_n(x) < \infty$
 ($\theta > 0$) when $M_n(\omega) \ne -\infty$. -/
@@ -505,6 +511,7 @@ theorem exists_brwPos_eq_brwMax_of_lintegral_exp_lt_top {ω : List ℕ → ℕ �
         | bot => simp [f, hpu]
         | coe x => rw [hpu, WithBot.coe_lt_coe] at hu_lt; simp [f, hpu, h0, hu_lt.le]
       exact hfu_le.trans (humax u₀ (hSfin.mem_toFinset.mpr (by simp [S, h0])))
+
 /-- Under $\int e^{\theta x}\,\mathrm{d}Z_n(x) < \infty$ ($\theta > 0$), $Z_n(\{M_n(\omega)\}) <
 \infty$. -/
 theorem brwCountMeasure_singleton_brwMax_lt_top {ω : List ℕ → ℕ → WithBot ℝ} {n : ℕ} {θ : ℝ}
@@ -547,10 +554,12 @@ section LegendreAndCramer
 \in [-\infty, +\infty]$ (`EReal`) of the BRW log-Laplace function. -/
 def brwLegendre (μ : Measure (ℕ → WithBot ℝ)) (x : ℝ) : EReal :=
   sSup ((fun θ : ℝ ↦ (θ : EReal) * (x : EReal) - brwLogLaplace μ θ) '' Ici 0)
+
 /-- Definitional unfolding of `PaperLib.ProbabilityTheory.brwLegendre`. -/
 theorem brwLegendre_def (μ : Measure (ℕ → WithBot ℝ)) (x : ℝ) :
     brwLegendre μ x =
       sSup ((fun θ : ℝ ↦ (θ : EReal) * (x : EReal) - brwLogLaplace μ θ) '' Ici 0) := by rfl
+
 /-- Pointwise Legendre lower bound for any $\theta \ge 0$. -/
 theorem le_brwLegendre {μ : Measure (ℕ → WithBot ℝ)} {θ : ℝ} (hθ : 0 ≤ θ) (x : ℝ) :
     (θ : EReal) * (x : EReal) - brwLogLaplace μ θ ≤ brwLegendre μ x := le_sSup ⟨θ, hθ, rfl⟩
@@ -560,6 +569,7 @@ theorem monotone_brwLegendre (μ : Measure (ℕ → WithBot ℝ)) : Monotone (br
   intro x y hxy; rw [brwLegendre_def]; refine sSup_le ?_; rintro _ ⟨θ, hθ, rfl⟩; dsimp only
   exact (EReal.sub_le_sub (mul_le_mul_of_nonneg_left (EReal.coe_le_coe_iff.mpr hxy)
     (EReal.coe_nonneg.mpr hθ)) le_rfl).trans (le_brwLegendre hθ y)
+
 /-- `PaperLib.ProbabilityTheory.brwLegendre` $\mu$ is lower semicontinuous on $\mathbb{R}$. -/
 theorem lowerSemicontinuous_brwLegendre (μ : Measure (ℕ → WithBot ℝ)) :
     LowerSemicontinuous (brwLegendre μ) := by
@@ -581,6 +591,7 @@ theorem lowerSemicontinuous_brwLegendre (μ : Measure (ℕ → WithBot ℝ)) :
         fun x ↦ ((θ * x - c : ℝ) : EReal) from funext fun x ↦ by
       simp [← EReal.coe_mul, ← EReal.coe_sub]]
     exact continuous_coe_real_ereal.comp ((continuous_const.mul continuous_id).sub continuous_const)
+
 /-- Convexity combination inequality for `PaperLib.ProbabilityTheory.brwLegendre` (`a + b = 1`). -/
 theorem brwLegendre_combo_le (μ : Measure (ℕ → WithBot ℝ)) {x y : ℝ} {a b : ℝ≥0} (hab : a + b = 1) :
     brwLegendre μ ((a : ℝ) * x + (b : ℝ) * y) ≤
@@ -615,6 +626,7 @@ theorem brwLegendre_combo_le (μ : Measure (ℕ → WithBot ℝ)) {x y : ℝ} {a
         (EReal.coe_nonneg.mpr a.coe_nonneg))
       (mul_le_mul_of_nonneg_left (by simpa [hψ] using le_brwLegendre (μ := μ) hθ y)
         (EReal.coe_nonneg.mpr b.coe_nonneg))
+
 /-- The real epigraph `{(x, r) : brwLegendre μ x ≤ (r : EReal)}` is convex over `ℝ`. -/
 theorem convex_real_epigraph_brwLegendre (μ : Measure (ℕ → WithBot ℝ)) :
     Convex ℝ {p : ℝ × ℝ | brwLegendre μ p.1 ≤ (p.2 : EReal)} := by
@@ -627,6 +639,7 @@ theorem convex_real_epigraph_brwLegendre (μ : Measure (ℕ → WithBot ℝ)) :
         add_le_add (mul_le_mul_of_nonneg_left hx₁ (EReal.coe_nonneg.mpr ha))
           (mul_le_mul_of_nonneg_left hx₂ (EReal.coe_nonneg.mpr hb))
     _ = ((a * r₁ + b * r₂ : ℝ) : EReal) := by norm_cast
+
 /-- When $\Lambda_\mu(\mathbb{R}) \le 1$, `brwLegendre μ x ≥ 0` everywhere on $\mathbb{R}$. -/
 theorem brwLegendre_nonneg_of_brwLaplace_zero_le_one {μ : Measure (ℕ → WithBot ℝ)}
     (hle : brwLaplace μ 0 ≤ 1) (x : ℝ) : 0 ≤ brwLegendre μ x := by
@@ -858,18 +871,23 @@ section Witnesses
 
 /-- Dead offspring displacement law $\delta_{(\perp, \perp, \dots)}$ on `ℕ → WithBot ℝ`. -/
 def deadBRWLaw : Measure (ℕ → WithBot ℝ) := Measure.dirac (fun _ ↦ ⊥)
+
 instance instIsProbabilityMeasureDeadBRWLaw : IsProbabilityMeasure deadBRWLaw := by
   rw [deadBRWLaw]; infer_instance
+
 /-- The dead BRW law has zero intensity measure. -/
 @[simp, grind =] theorem brwIntensity_deadBRWLaw : brwIntensity deadBRWLaw = 0 := by
   ext A hA; rw [brwIntensity_apply _ hA, deadBRWLaw, lintegral_dirac,
     brwOffspringMeasure_apply _ hA]; simp
+
 /-- The dead BRW law has Laplace transform `0`. -/
 @[simp, grind =] theorem brwLaplace_deadBRWLaw (θ : ℝ) : brwLaplace deadBRWLaw θ = 0 := by
   rw [brwLaplace_def, brwIntensity_deadBRWLaw]; simp
+
 /-- The dead BRW law has log-Laplace transform `⊥` ($-\infty$). -/
 @[simp, grind =] theorem brwLogLaplace_deadBRWLaw (θ : ℝ) : brwLogLaplace deadBRWLaw θ = ⊥ := by
   rw [brwLogLaplace_def, brwLaplace_deadBRWLaw, ENNReal.log_zero]
+
 /-- The dead BRW law induces offspring count law $\delta_0$. -/
 @[simp, grind =] theorem brwOffspringCountLaw_deadBRWLaw :
     brwOffspringCountLaw deadBRWLaw = Measure.dirac 0 := by
@@ -880,12 +898,14 @@ instance instIsProbabilityMeasureDeadBRWLaw : IsProbabilityMeasure deadBRWLaw :=
   have h0 : brwOffspringMeasure (fun _ : ℕ ↦ (⊥ : WithBot ℝ)) Set.univ = 0 := by
     rw [brwOffspringMeasure_apply _ MeasurableSet.univ]; simp
   simp [h0]
+
 /-- The dead BRW law has Legendre transform `⊤` ($+\infty$) everywhere. -/
 @[simp, grind =] theorem brwLegendre_deadBRWLaw (x : ℝ) : brwLegendre deadBRWLaw x = ⊤ := by
   have h0 := le_brwLegendre (μ := deadBRWLaw) le_rfl x
   rw [brwLogLaplace_deadBRWLaw, EReal.coe_zero, zero_mul, sub_eq_add_neg, EReal.neg_bot,
     zero_add] at h0
   exact eq_top_iff.mpr h0
+
 /-- On the all-dead configuration, `brwMax` equals `⊥` ($-\infty$) for every $n \ge 1$. -/
 theorem brwMax_dead_config {n : ℕ} (hn : 0 < n) : brwMax (fun _ _ ↦ (⊥ : WithBot ℝ)) n = ⊥ := by
   cases n with
@@ -895,10 +915,13 @@ theorem brwMax_dead_config {n : ℕ} (hn : 0 < n) : brwMax (fun _ _ ↦ (⊥ : W
 /-- Deterministic binary offspring displacements `(a, b, ⊥, ⊥, ...)` on `ℕ → WithBot ℝ`. -/
 def binaryBRWSteps (a b : ℝ) : ℕ → WithBot ℝ
   | 0 => (a : WithBot ℝ) | 1 => (b : WithBot ℝ) | _ + 2 => ⊥
+
 /-- Deterministic binary branching random walk law $\delta_{(a, b, \perp, \dots)}$. -/
 def binaryBRWLaw (a b : ℝ) : Measure (ℕ → WithBot ℝ) := Measure.dirac (binaryBRWSteps a b)
+
 instance instIsProbabilityMeasureBinaryBRWLaw (a b : ℝ) :
     IsProbabilityMeasure (binaryBRWLaw a b) := by rw [binaryBRWLaw]; infer_instance
+
 /-- The offspring measure of `binaryBRWSteps a b` is $\delta_a + \delta_b$. -/
 @[simp, grind =] theorem brwOffspringMeasure_binaryBRWSteps (a b : ℝ) :
     brwOffspringMeasure (binaryBRWSteps a b) = Measure.dirac a + Measure.dirac b := by
@@ -911,6 +934,7 @@ instance instIsProbabilityMeasureBinaryBRWLaw (a b : ℝ) :
       · exact (h2.2 rfl).elim
       · simp [binaryBRWSteps]]
   simp [binaryBRWSteps]
+
 /-- The offspring count law of `binaryBRWLaw a b` is $\delta_2$. -/
 @[simp, grind =] theorem brwOffspringCountLaw_binaryBRWLaw (a b : ℝ) :
     brwOffspringCountLaw (binaryBRWLaw a b) = Measure.dirac 2 := by
@@ -919,22 +943,26 @@ instance instIsProbabilityMeasureBinaryBRWLaw (a b : ℝ) :
       measurable_brwOffspringMeasure)).nat_floor
   rw [brwOffspringCountLaw_def, binaryBRWLaw, Measure.map_dirac' hm,
     brwOffspringMeasure_binaryBRWSteps]; norm_num
+
 /-- Intensity measure of `binaryBRWLaw a b` is $\delta_a + \delta_b$. -/
 @[simp, grind =] theorem brwIntensity_binaryBRWLaw (a b : ℝ) :
     brwIntensity (binaryBRWLaw a b) = Measure.dirac a + Measure.dirac b := by
   ext A hA; rw [brwIntensity_apply _ hA, binaryBRWLaw, lintegral_dirac,
     brwOffspringMeasure_binaryBRWSteps]
+
 /-- Laplace transform of `binaryBRWLaw a b` is $e^{\theta a} + e^{\theta b}$. -/
 @[simp, grind =] theorem brwLaplace_binaryBRWLaw (a b θ : ℝ) :
     brwLaplace (binaryBRWLaw a b) θ = ENNReal.ofReal (Real.exp (θ * a) + Real.exp (θ * b)) := by
   rw [brwLaplace_def, brwIntensity_binaryBRWLaw, lintegral_add_measure, lintegral_dirac,
     lintegral_dirac, ENNReal.ofReal_add (Real.exp_pos _).le (Real.exp_pos _).le]
+
 /-- Log-Laplace transform of `binaryBRWLaw a b` is $\log(e^{\theta a} + e^{\theta b})$. -/
 @[simp, grind =] theorem brwLogLaplace_binaryBRWLaw (a b θ : ℝ) :
     brwLogLaplace (binaryBRWLaw a b) θ =
       (Real.log (Real.exp (θ * a) + Real.exp (θ * b)) : EReal) := by
   rw [brwLogLaplace_def, brwLaplace_binaryBRWLaw,
     ENNReal.log_ofReal_of_pos (add_pos (Real.exp_pos _) (Real.exp_pos _))]
+
 /-- At $\theta = 0$, the tilted step law of `binaryBRWLaw a b` is $\frac{1}{2}\delta_a +
 \frac{1}{2}\delta_b$. -/
 @[simp, grind =] theorem brwTiltedStepLaw_binaryBRWLaw_zero (a b : ℝ) :
@@ -943,6 +971,7 @@ instance instIsProbabilityMeasureBinaryBRWLaw (a b : ℝ) :
   have h2 : brwLaplace (binaryBRWLaw a b) 0 = 2 := by rw [brwLaplace_binaryBRWLaw]; norm_num
   ext A hA; rw [brwTiltedStepLaw_def, h2, smul_apply, smul_eq_mul, withDensity_apply _ hA,
     brwIntensity_binaryBRWLaw]; simp [Measure.dirac_apply' _ hA, mul_add, one_div]
+
 /-- Explicit Many-to-One additive martingale mean witness on `binaryBRWLaw a b`. -/
 theorem lintegral_exp_brwCountMeasure_binaryBRWLaw (a b θ : ℝ) (n : ℕ) :
     ∫⁻ ω, (∫⁻ x, ENNReal.ofReal (Real.exp (θ * x)) ∂(brwCountMeasure ω n))
@@ -950,6 +979,7 @@ theorem lintegral_exp_brwCountMeasure_binaryBRWLaw (a b θ : ℝ) (n : ℕ) :
       ENNReal.ofReal ((Real.exp (θ * a) + Real.exp (θ * b)) ^ n) := by
   rw [lintegral_exp_brwCountMeasure, brwLaplace_binaryBRWLaw,
     ENNReal.ofReal_pow (add_pos (Real.exp_pos _) (Real.exp_pos _)).le]
+
 /-- Supercritical separation witness: for `binaryBRWLaw 1 (-1)`, `brwLegendre` takes a strictly
 negative value $-\log 2 < 0$ at $x = -2$. -/
 theorem brwLegendre_binaryBRWLaw_symm_neg :
@@ -964,13 +994,16 @@ theorem brwLegendre_binaryBRWLaw_symm_neg :
     have hlog := Real.log_le_log (by norm_num) hge2; linarith
   · have h0 := le_brwLegendre (μ := binaryBRWLaw 1 (-1)) le_rfl (-2)
     rw [brwLogLaplace_binaryBRWLaw] at h0; simpa [one_add_one_eq_two] using h0
+
 /-- Subcritical half-branching law $\frac{1}{2}\delta_{(\perp, \dots)} +
 \frac{1}{2}\delta_{(1, \perp, \dots)}$. -/
 def subcritBRWLaw : Measure (ℕ → WithBot ℝ) :=
   (1 / 2 : ℝ≥0∞) • Measure.dirac (fun _ ↦ ⊥) +
     (1 / 2 : ℝ≥0∞) • Measure.dirac (fun k ↦ if k = 0 then (1 : WithBot ℝ) else ⊥)
+
 instance instIsProbabilityMeasureSubcritBRWLaw : IsProbabilityMeasure subcritBRWLaw where
   measure_univ := by simp [subcritBRWLaw, ENNReal.inv_two_add_inv_two]
+
 /-- Intensity measure of `subcritBRWLaw` is $\frac{1}{2}\delta_1$. -/
 @[simp, grind =] theorem brwIntensity_subcritBRWLaw :
     brwIntensity subcritBRWLaw = (1 / 2 : ℝ≥0∞) • Measure.dirac 1 := by
@@ -981,6 +1014,7 @@ instance instIsProbabilityMeasureSubcritBRWLaw : IsProbabilityMeasure subcritBRW
       (if k = 0 then (1 : WithBot ℝ) else ⊥)) = A.indicator 1 1 := by
     rw [tsum_eq_single 0 fun k hk ↦ by simp [hk]]; simp [← WithBot.coe_one]
   simp [h1, Measure.dirac_apply' _ hA]
+
 /-- Subcritical Cramér-bridge witness: `brwLaplace subcritBRWLaw 0 = 1 / 2 ≤ 1`. -/
 theorem brwLegendre_subcritBRWLaw (x : ℝ) :
     brwLegendre subcritBRWLaw x = (cramerRatePos id (brwIntensity subcritBRWLaw) x : EReal) := by

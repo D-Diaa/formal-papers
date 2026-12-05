@@ -44,12 +44,17 @@ open scoped Topology.Homotopy unitInterval
 namespace PaperLib.NumberTheory.Iwasawa.SouleChernTower.MooreConeSmash
 
 private abbrev S1 : Type := Metric.sphere (0 : EuclideanSpace ℝ (Fin 2)) 1
+
 private abbrev S2 : Type := Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1
+
 private abbrev MC (k d : ℕ) : Type :=
   ReducedMappingCone (sphereDegreeMap k d) (sphereDegreeMap_northPole k d)
+
 private abbrev mcBase (k d : ℕ) : MC k d :=
   ReducedMappingCone.basepoint (sphereDegreeMap k d) (sphereDegreeMap_northPole k d)
+
 private abbrev SMC (k d : ℕ) : Type := ReducedSuspension (MC k d) (mcBase k d)
+
 private abbrev smcBase (k d : ℕ) : SMC k d := ReducedSuspension.basepoint (mcBase k d)
 
 private abbrev toCMap {A B : Type*} [TopologicalSpace A] [TopologicalSpace B] (e : A ≃ₜ B) :

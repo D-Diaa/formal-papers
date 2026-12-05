@@ -379,10 +379,13 @@ instance instPartialOrder : PartialOrder (Chain n) where
   le_antisymm _ _ h1 h2 := Chain.ext (le_antisymm h1 h2)
 
 instance instZero : Zero (Chain n) := ⟨⟨0, Nat.zero_le n⟩⟩
+
 instance instOne : One (Chain n) := ⟨⟨n, le_rfl⟩⟩
 
 @[simp] theorem zero_val : (0 : Chain n).val = 0 := by rfl
+
 @[simp] theorem one_val : (1 : Chain n).val = n := by rfl
+
 theorem le_def {x y : Chain n} : x ≤ y ↔ x.val ≤ y.val := by rfl
 
 /-- Equivalence between `Chain n` and `Fin (n + 1)`. -/
@@ -530,9 +533,11 @@ instance instPartialOrder : PartialOrder (SimplicialInterval u) where
   le_antisymm _ _ h1 h2 := ext fun i ↦ le_antisymm (h1 i) (h2 i)
 
 instance instZero : Zero (SimplicialInterval u) := ⟨⟨0, fun _ ↦ Nat.zero_le _⟩⟩
+
 instance instOne : One (SimplicialInterval u) := ⟨⟨u, fun _ ↦ le_rfl⟩⟩
 
 @[simp] theorem zero_apply (i : Fin r) : (0 : SimplicialInterval u) i = 0 := by rfl
+
 @[simp] theorem one_apply (i : Fin r) : (1 : SimplicialInterval u) i = u i := by rfl
 
 theorem le_iff_forall {x y : SimplicialInterval u} :

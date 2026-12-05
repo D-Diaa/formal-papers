@@ -79,6 +79,7 @@ namespace PaperLib.InformationTheory
 section ReverseHypercontractivity
 
 private def fstTuple {n : ℕ} {α β : Type*} (xy : Fin n → α × β) : Fin n → α := fun i ↦ (xy i).1
+
 private def sndTuple {n : ℕ} {α β : Type*} (xy : Fin n → α × β) : Fin n → β := fun i ↦ (xy i).2
 
 private lemma fst_pos_of_prod_pos {α β : Type*} {p : PMF (α × β)}

@@ -74,39 +74,54 @@ variable {X Y Z : Type*} [LE X] [LE Y] [LE Z]
 /-- Compose `μ₁ : X ≃o Yᵒᵈ` and `μ₂ : Y ≃o Zᵒᵈ` into `X ≃o Z`. -/
 def antiCompAnti (μ₁ : X ≃o Yᵒᵈ) (μ₂ : Y ≃o Zᵒᵈ) : X ≃o Z :=
   μ₁.trans (μ₂.dual.trans (OrderIso.dualDual Z).symm)
+
 theorem antiCompAnti_def (μ₁ : X ≃o Yᵒᵈ) (μ₂ : Y ≃o Zᵒᵈ) :
     antiCompAnti μ₁ μ₂ = μ₁.trans (μ₂.dual.trans (OrderIso.dualDual Z).symm) := (rfl)
+
 @[simp, grind =] theorem antiCompAnti_apply (μ₁ : X ≃o Yᵒᵈ) (μ₂ : Y ≃o Zᵒᵈ) (x : X) :
     antiCompAnti μ₁ μ₂ x = OrderDual.ofDual (μ₂ (OrderDual.ofDual (μ₁ x))) := (rfl)
+
 @[simp, grind =] theorem antiCompAnti_symm_apply (μ₁ : X ≃o Yᵒᵈ) (μ₂ : Y ≃o Zᵒᵈ) (z : Z) :
     (antiCompAnti μ₁ μ₂).symm z = μ₁.symm (OrderDual.toDual (μ₂.symm (OrderDual.toDual z))) := (rfl)
 
 /-- Precompose an order anti-isomorphism `μ : Y ≃o Zᵒᵈ` with `α : X ≃o Y`. -/
 def isoCompAnti (α : X ≃o Y) (μ : Y ≃o Zᵒᵈ) : X ≃o Zᵒᵈ := α.trans μ
+
 theorem isoCompAnti_def (α : X ≃o Y) (μ : Y ≃o Zᵒᵈ) : isoCompAnti α μ = α.trans μ := (rfl)
+
 @[simp, grind =] theorem isoCompAnti_apply (α : X ≃o Y) (μ : Y ≃o Zᵒᵈ) (x : X) :
     isoCompAnti α μ x = μ (α x) := (rfl)
+
 @[simp, grind =] theorem isoCompAnti_symm_apply (α : X ≃o Y) (μ : Y ≃o Zᵒᵈ) (z : Zᵒᵈ) :
     (isoCompAnti α μ).symm z = α.symm (μ.symm z) := (rfl)
 
 /-- Postcompose an order anti-isomorphism `μ : X ≃o Yᵒᵈ` with `β : Y ≃o Z`. -/
 def antiCompIso (μ : X ≃o Yᵒᵈ) (β : Y ≃o Z) : X ≃o Zᵒᵈ := μ.trans β.dual
+
 theorem antiCompIso_def (μ : X ≃o Yᵒᵈ) (β : Y ≃o Z) : antiCompIso μ β = μ.trans β.dual := (rfl)
+
 @[simp, grind =] theorem antiCompIso_apply (μ : X ≃o Yᵒᵈ) (β : Y ≃o Z) (x : X) :
     antiCompIso μ β x = OrderDual.toDual (β (OrderDual.ofDual (μ x))) := (rfl)
+
 @[simp, grind =] theorem antiCompIso_symm_apply (μ : X ≃o Yᵒᵈ) (β : Y ≃o Z) (z : Zᵒᵈ) :
     (antiCompIso μ β).symm z = μ.symm (OrderDual.toDual (β.symm (OrderDual.ofDual z))) := (rfl)
 
 /-- Invert `μ : X ≃o Yᵒᵈ` to `Y ≃o Xᵒᵈ` via `y ↦ OrderDual.toDual (μ.symm (OrderDual.toDual y))`. -/
 def antiSymm (μ : X ≃o Yᵒᵈ) : Y ≃o Xᵒᵈ := (OrderIso.dualDual Y).trans μ.symm.dual
+
 theorem antiSymm_def (μ : X ≃o Yᵒᵈ) : antiSymm μ = (OrderIso.dualDual Y).trans μ.symm.dual := (rfl)
+
 @[simp, grind =] theorem antiSymm_apply (μ : X ≃o Yᵒᵈ) (y : Y) :
     antiSymm μ y = OrderDual.toDual (μ.symm (OrderDual.toDual y)) := (rfl)
+
 @[simp, grind =] theorem antiSymm_symm_apply (μ : X ≃o Yᵒᵈ) (x : Xᵒᵈ) :
     (antiSymm μ).symm x = OrderDual.ofDual (μ (OrderDual.ofDual x)) := (rfl)
+
 @[simp] theorem antiSymm_antiSymm (μ : X ≃o Yᵒᵈ) : antiSymm (antiSymm μ) = μ := by ext y; simp
+
 @[simp] theorem antiCompAnti_antiSymm (μ : X ≃o Yᵒᵈ) :
     antiCompAnti μ (antiSymm μ) = OrderIso.refl X := by ext x; simp
+
 @[simp] theorem antiSymm_antiCompAnti (μ : X ≃o Yᵒᵈ) :
     antiCompAnti (antiSymm μ) μ = OrderIso.refl Y := by ext y; simp
 end AntiIso
@@ -188,16 +203,21 @@ section PosetInvolution
 /-- An order anti-automorphism `μ : X ≃o Xᵒᵈ` is a *poset involution* if `μ (μ x) = x`. -/
 def IsPosetInvolution {X : Type*} [LE X] (μ : X ≃o Xᵒᵈ) : Prop :=
   ∀ x : X, OrderDual.ofDual (μ (OrderDual.ofDual (μ x))) = x
+
 theorem isPosetInvolution_def {X : Type*} [LE X] (μ : X ≃o Xᵒᵈ) :
     IsPosetInvolution μ = ∀ x : X, OrderDual.ofDual (μ (OrderDual.ofDual (μ x))) = x := (rfl)
+
 @[grind =] theorem isPosetInvolution_iff {X : Type*} [LE X] {μ : X ≃o Xᵒᵈ} :
     IsPosetInvolution μ ↔ ∀ x : X, OrderDual.ofDual (μ (OrderDual.ofDual (μ x))) = x := Iff.rfl
+
 theorem isPosetInvolution_iff_antiCompAnti_eq_refl {X : Type*} [LE X] {μ : X ≃o Xᵒᵈ} :
     IsPosetInvolution μ ↔ OrderIso.antiCompAnti μ μ = OrderIso.refl X :=
   ⟨fun h ↦ OrderIso.ext (funext fun x ↦ by simp [h x]),
    fun h x ↦ by simpa using DFunLike.congr_fun h x⟩
+
 theorem IsPosetInvolution.apply_apply {X : Type*} [LE X] {μ : X ≃o Xᵒᵈ}
     (hμ : IsPosetInvolution μ) (x : X) : OrderDual.ofDual (μ (OrderDual.ofDual (μ x))) = x := hμ x
+
 theorem IsPosetInvolution.symm_toDual {X : Type*} [LE X] {μ : X ≃o Xᵒᵈ}
     (hμ : IsPosetInvolution μ) (x : X) : μ.symm (OrderDual.toDual x) = OrderDual.ofDual (μ x) :=
   μ.injective <| by rw [μ.apply_symm_apply]; exact congrArg OrderDual.toDual (hμ x).symm
@@ -356,35 +376,48 @@ def conj (u : Aˣ) : A ≃ₐ[K] A where
   commutes' r := by rw [← Algebra.commutes r (u : A), mul_assoc, u.mul_inv, mul_one]
 
 theorem conj_def (u : Aˣ) (x : A) : conj (K := K) u x = (u : A) * x * (↑u⁻¹ : A) := (rfl)
+
 @[simp, grind =] theorem conj_apply (u : Aˣ) (x : A) :
     conj (K := K) u x = (u : A) * x * (↑u⁻¹ : A) := (rfl)
+
 @[simp, grind =] theorem conj_symm_apply (u : Aˣ) (x : A) :
     (conj (K := K) u).symm x = (↑u⁻¹ : A) * x * (u : A) := (rfl)
+
 @[simp] theorem conj_one : conj (K := K) (1 : Aˣ) = 1 := by ext x; simp
+
 theorem conj_mul (u v : Aˣ) : conj (K := K) (u * v) = conj u * conj v := by ext x; simp [mul_assoc]
+
 theorem conj_inv (u : Aˣ) : conj (K := K) u⁻¹ = (conj u)⁻¹ := by ext x; simp
 
 /-- Group homomorphism `Aˣ →* (A ≃ₐ[K] A)` sending `u` to `AlgEquiv.conj u`. -/
 def conjHom : Aˣ →* (A ≃ₐ[K] A) := ⟨⟨conj (K := K), conj_one⟩, conj_mul⟩
+
 theorem conjHom_def : (conjHom (K := K) (A := A) : Aˣ → A ≃ₐ[K] A) = conj (K := K) := (rfl)
+
 @[simp, grind =] theorem conjHom_apply (u : Aˣ) : conjHom (K := K) u = conj u := (rfl)
+
 theorem conj_unitsMap (φ : A ≃ₐ[K] A) (u : Aˣ) :
     conj (K := K) (Units.map φ.toAlgHom.toMonoidHom u) = φ * conj u * φ⁻¹ := by ext x; simp
 
 variable (K A) in
 /-- Subgroup of inner `K`-algebra automorphisms inside `A ≃ₐ[K] A`. -/
 def innerSubgroup : Subgroup (A ≃ₐ[K] A) := (conjHom (K := K) (A := A)).range
+
 variable (K A) in
 theorem innerSubgroup_def : innerSubgroup K A = (conjHom (K := K) (A := A)).range := (rfl)
+
 @[grind =] theorem mem_innerSubgroup_iff {φ : A ≃ₐ[K] A} :
     φ ∈ innerSubgroup K A ↔ ∃ u : Aˣ, conj (K := K) u = φ := Iff.rfl
 
 /-- Predicate asserting that a `K`-algebra automorphism `φ : A ≃ₐ[K] A` is inner. -/
 def IsInner (φ : A ≃ₐ[K] A) : Prop := φ ∈ innerSubgroup K A
+
 theorem isInner_def (φ : A ≃ₐ[K] A) : IsInner φ = (φ ∈ innerSubgroup K A) := (rfl)
+
 @[grind =] theorem isInner_iff {φ : A ≃ₐ[K] A} :
     IsInner φ ↔ ∃ u : Aˣ, φ = conj (K := K) u := by
   simp [IsInner, mem_innerSubgroup_iff, eq_comm]
+
 theorem isInner_conj (u : Aˣ) : IsInner (conj (K := K) u) := ⟨u, rfl⟩
 
 /-- The inner automorphism subgroup is normal in `A ≃ₐ[K] A`. -/
@@ -422,19 +455,25 @@ variable {K A B C : Type*} [CommSemiring K] [Semiring A] [Semiring B] [Semiring 
 /-- Compose `φ₁ : A ≃ₐ[K] Bᵐᵒᵖ` and `φ₂ : B ≃ₐ[K] Cᵐᵒᵖ` into `A ≃ₐ[K] C`. -/
 def antiCompAnti (φ₁ : A ≃ₐ[K] Bᵐᵒᵖ) (φ₂ : B ≃ₐ[K] Cᵐᵒᵖ) : A ≃ₐ[K] C :=
   φ₁.trans ((AlgEquiv.op φ₂).trans (AlgEquiv.opOp K C).symm)
+
 theorem antiCompAnti_def (φ₁ : A ≃ₐ[K] Bᵐᵒᵖ) (φ₂ : B ≃ₐ[K] Cᵐᵒᵖ) :
     antiCompAnti φ₁ φ₂ = φ₁.trans ((AlgEquiv.op φ₂).trans (AlgEquiv.opOp K C).symm) := (rfl)
+
 @[simp, grind =] theorem antiCompAnti_apply (φ₁ : A ≃ₐ[K] Bᵐᵒᵖ) (φ₂ : B ≃ₐ[K] Cᵐᵒᵖ) (a : A) :
     antiCompAnti φ₁ φ₂ a = (φ₂ (φ₁ a).unop).unop := (rfl)
+
 @[simp, grind =] theorem antiCompAnti_symm_apply (φ₁ : A ≃ₐ[K] Bᵐᵒᵖ) (φ₂ : B ≃ₐ[K] Cᵐᵒᵖ) (c : C) :
     (antiCompAnti φ₁ φ₂).symm c = φ₁.symm (MulOpposite.op (φ₂.symm (MulOpposite.op c))) := (rfl)
 
 /-- Invert `φ : A ≃ₐ[K] Bᵐᵒᵖ` to `B ≃ₐ[K] Aᵐᵒᵖ` sending `b ↦ op (φ.symm (op b))`. -/
 def antiSymm (φ : A ≃ₐ[K] Bᵐᵒᵖ) : B ≃ₐ[K] Aᵐᵒᵖ := (AlgEquiv.opOp K B).trans (AlgEquiv.op φ.symm)
+
 theorem antiSymm_def (φ : A ≃ₐ[K] Bᵐᵒᵖ) :
     antiSymm φ = (AlgEquiv.opOp K B).trans (AlgEquiv.op φ.symm) := (rfl)
+
 @[simp, grind =] theorem antiSymm_apply (φ : A ≃ₐ[K] Bᵐᵒᵖ) (b : B) :
     antiSymm φ b = MulOpposite.op (φ.symm (MulOpposite.op b)) := (rfl)
+
 @[simp, grind =] theorem antiSymm_symm_apply (φ : A ≃ₐ[K] Bᵐᵒᵖ) (a : Aᵐᵒᵖ) :
     (antiSymm φ).symm a = (φ a.unop).unop := (rfl)
 end AntiIsoHelpers
@@ -445,15 +484,20 @@ variable {K A : Type*} [CommSemiring K] [Semiring A] [Algebra K A]
 /-- A `K`-algebra anti-automorphism `φ : A ≃ₐ[K] Aᵐᵒᵖ` is an *involution* if applying `φ` twice
 returns `x` for all `x : A`. -/
 def IsInvolution (φ : A ≃ₐ[K] Aᵐᵒᵖ) : Prop := ∀ x : A, (φ (φ x).unop).unop = x
+
 theorem isInvolution_def (φ : A ≃ₐ[K] Aᵐᵒᵖ) :
     IsInvolution φ = ∀ x : A, (φ (φ x).unop).unop = x := (rfl)
+
 @[grind =] theorem isInvolution_iff {φ : A ≃ₐ[K] Aᵐᵒᵖ} :
     IsInvolution φ ↔ ∀ x : A, (φ (φ x).unop).unop = x := Iff.rfl
+
 theorem isInvolution_iff_antiAutSq_eq_refl {φ : A ≃ₐ[K] Aᵐᵒᵖ} :
     IsInvolution φ ↔ φ.antiAutSq = AlgEquiv.refl :=
   ⟨fun h ↦ AlgEquiv.ext fun x ↦ by simp [h x], fun h x ↦ by simpa using DFunLike.congr_fun h x⟩
+
 theorem IsInvolution.apply_apply {φ : A ≃ₐ[K] Aᵐᵒᵖ} (hφ : IsInvolution φ) (x : A) :
     (φ (φ x).unop).unop = x := hφ x
+
 theorem IsInvolution.symm_op_eq {φ : A ≃ₐ[K] Aᵐᵒᵖ} (hφ : IsInvolution φ) (x : A) :
     φ.symm (MulOpposite.op x) = (φ x).unop :=
   φ.injective <| by rw [φ.apply_symm_apply]; exact MulOpposite.unop_injective (hφ x).symm
@@ -468,14 +512,19 @@ def antiAutUnit (φ : A ≃ₐ[K] Aᵐᵒᵖ) (u : Aˣ) : Aˣ where
 theorem antiAutUnit_def (φ : A ≃ₐ[K] Aᵐᵒᵖ) (u : Aˣ) :
     (antiAutUnit φ u : A) = (φ (u : A)).unop ∧
       (↑(antiAutUnit φ u)⁻¹ : A) = (φ (↑u⁻¹ : A)).unop := ⟨rfl, rfl⟩
+
 @[simp, grind =] theorem val_antiAutUnit (φ : A ≃ₐ[K] Aᵐᵒᵖ) (u : Aˣ) :
     (antiAutUnit φ u : A) = (φ (u : A)).unop := (rfl)
+
 @[simp, grind =] theorem val_inv_antiAutUnit (φ : A ≃ₐ[K] Aᵐᵒᵖ) (u : Aˣ) :
     (↑(antiAutUnit φ u)⁻¹ : A) = (φ (↑u⁻¹ : A)).unop := (rfl)
+
 theorem antiAutUnit_mul (φ : A ≃ₐ[K] Aᵐᵒᵖ) (u v : Aˣ) :
     antiAutUnit φ (u * v) = antiAutUnit φ v * antiAutUnit φ u := by ext; simp
+
 theorem antiAutUnit_inv (φ : A ≃ₐ[K] Aᵐᵒᵖ) (u : Aˣ) :
     antiAutUnit φ u⁻¹ = (antiAutUnit φ u)⁻¹ := by ext; simp
+
 theorem IsInvolution.antiAutUnit_antiAutUnit {φ : A ≃ₐ[K] Aᵐᵒᵖ} (hφ : IsInvolution φ) (u : Aˣ) :
     antiAutUnit φ (antiAutUnit φ u) = u := Units.ext (hφ (u : A))
 
@@ -580,17 +629,22 @@ variable {R S T M N P : Type*} [Semiring R] [Semiring S] [Semiring T]
 `V (op r₂ • (r₁ • m)) = op (β r₂) • (β r₁ • V m)`. -/
 def IsSemilinear (β : R →+* S) (V : M →+ N) : Prop :=
   ∀ (r₁ r₂ : R) (m : M), V (MulOpposite.op r₂ • (r₁ • m)) = MulOpposite.op (β r₂) • (β r₁ • V m)
+
 theorem isSemilinear_def (β : R →+* S) (V : M →+ N) :
     IsSemilinear β V = ∀ (r₁ r₂ : R) (m : M),
       V (MulOpposite.op r₂ • (r₁ • m)) = MulOpposite.op (β r₂) • (β r₁ • V m) := (rfl)
+
 @[grind =] theorem isSemilinear_iff {β : R →+* S} {V : M →+ N} :
     IsSemilinear β V ↔ ∀ (r₁ r₂ : R) (m : M),
       V (MulOpposite.op r₂ • (r₁ • m)) = MulOpposite.op (β r₂) • (β r₁ • V m) := Iff.rfl
+
 theorem IsSemilinear.map_smul_left {β : R →+* S} {V : M →+ N} (hV : IsSemilinear β V)
     (r : R) (m : M) : V (r • m) = β r • V m := by simpa using hV r 1 m
+
 theorem IsSemilinear.map_op_smul_right {β : R →+* S} {V : M →+ N} (hV : IsSemilinear β V)
     (r : R) (m : M) : V (MulOpposite.op r • m) = MulOpposite.op (β r) • V m := by
   simpa using hV 1 r m
+
 theorem IsSemilinear.of_left_right {β : R →+* S} {V : M →+ N}
     (hleft : ∀ (r : R) (m : M), V (r • m) = β r • V m)
     (hright : ∀ (r : R) (m : M), V (MulOpposite.op r • m) = MulOpposite.op (β r) • V m) :
@@ -601,17 +655,22 @@ theorem IsSemilinear.of_left_right {β : R →+* S} {V : M →+ N}
 def IsAntiSemilinear (β : R →+* Sᵐᵒᵖ) (V : M →+ N) : Prop :=
   ∀ (r₁ r₂ : R) (m : M),
     V (MulOpposite.op r₂ • (r₁ • m)) = MulOpposite.op (β r₁).unop • ((β r₂).unop • V m)
+
 theorem isAntiSemilinear_def (β : R →+* Sᵐᵒᵖ) (V : M →+ N) :
     IsAntiSemilinear β V = ∀ (r₁ r₂ : R) (m : M),
       V (MulOpposite.op r₂ • (r₁ • m)) = MulOpposite.op (β r₁).unop • ((β r₂).unop • V m) := (rfl)
+
 @[grind =] theorem isAntiSemilinear_iff {β : R →+* Sᵐᵒᵖ} {V : M →+ N} :
     IsAntiSemilinear β V ↔ ∀ (r₁ r₂ : R) (m : M),
       V (MulOpposite.op r₂ • (r₁ • m)) = MulOpposite.op (β r₁).unop • ((β r₂).unop • V m) := Iff.rfl
+
 theorem IsAntiSemilinear.map_smul_left {β : R →+* Sᵐᵒᵖ} {V : M →+ N} (hV : IsAntiSemilinear β V)
     (r : R) (m : M) : V (r • m) = MulOpposite.op (β r).unop • V m := by simpa using hV r 1 m
+
 theorem IsAntiSemilinear.map_op_smul_right {β : R →+* Sᵐᵒᵖ} {V : M →+ N}
     (hV : IsAntiSemilinear β V) (r : R) (m : M) : V (MulOpposite.op r • m) = (β r).unop • V m := by
   simpa using hV 1 r m
+
 theorem IsAntiSemilinear.of_left_right [SMulCommClass S Sᵐᵒᵖ N] {β : R →+* Sᵐᵒᵖ} {V : M →+ N}
     (hleft : ∀ (r : R) (m : M), V (r • m) = MulOpposite.op (β r).unop • V m)
     (hright : ∀ (r : R) (m : M), V (MulOpposite.op r • m) = (β r).unop • V m) :
@@ -698,6 +757,7 @@ def inner (m : M) : TauCeti.BimoduleDerivation K A M where
     abel
 
 theorem inner_def (m : M) (a : A) : inner K (A := A) m a = a • m - MulOpposite.op a • m := (rfl)
+
 @[simp, grind =] theorem inner_apply (m : M) (a : A) :
     inner K (A := A) m a = a • m - MulOpposite.op a • m := (rfl)
 
@@ -712,6 +772,7 @@ def innerLinearMap : M →ₗ[K] TauCeti.BimoduleDerivation K A M where
     rw [smul_sub, smul_comm a c m, smul_comm (MulOpposite.op a) c m]
 
 theorem innerLinearMap_def (m : M) : innerLinearMap K (A := A) m = inner K m := (rfl)
+
 @[simp, grind =] theorem innerLinearMap_apply (m : M) :
     innerLinearMap K (A := A) m = inner K m := (rfl)
 
@@ -719,9 +780,11 @@ variable (A M) in
 /-- Submodule of inner `K`-bimodule derivations inside `BimoduleDerivation K A M`. -/
 def innerSubmodule : Submodule K (TauCeti.BimoduleDerivation K A M) :=
   LinearMap.range (innerLinearMap K (A := A) (M := M))
+
 variable (A M) in
 theorem innerSubmodule_def :
     innerSubmodule K A M = LinearMap.range (innerLinearMap K (A := A) (M := M)) := (rfl)
+
 @[grind =] theorem mem_innerSubmodule_iff {D : TauCeti.BimoduleDerivation K A M} :
     D ∈ innerSubmodule K A M ↔ ∃ m : M, inner K m = D := Iff.rfl
 end Inner
@@ -806,9 +869,11 @@ theorem peirceConjUnit_def :
       1 + inr (2 • (MulOpposite.op E.fst • E.snd) - E.snd) ∧
     (((peirceConjUnit E hE)⁻¹ : (TrivSqZeroExt R M)ˣ) : TrivSqZeroExt R M) =
       1 + inr (E.snd - 2 • (MulOpposite.op E.fst • E.snd)) := ⟨rfl, rfl⟩
+
 @[simp, grind =] theorem val_peirceConjUnit :
     (peirceConjUnit E hE : TrivSqZeroExt R M) =
       1 + inr (2 • (MulOpposite.op E.fst • E.snd) - E.snd) := (rfl)
+
 @[simp, grind =] theorem val_inv_peirceConjUnit :
     (((peirceConjUnit E hE)⁻¹ : (TrivSqZeroExt R M)ˣ) : TrivSqZeroExt R M) =
       1 + inr (E.snd - 2 • (MulOpposite.op E.fst • E.snd)) := (rfl)
@@ -862,14 +927,19 @@ def algEquivOfSemilinear : TrivSqZeroExt R M ≃ₐ[K] TrivSqZeroExt S N where
 
 theorem algEquivOfSemilinear_def (x : TrivSqZeroExt R M) :
     algEquivOfSemilinear η T hT x = inl (η x.fst) + inr (T x.snd) := (rfl)
+
 @[simp, grind =] theorem fst_algEquivOfSemilinear (x : TrivSqZeroExt R M) :
     (algEquivOfSemilinear η T hT x).fst = η x.fst := by simp [algEquivOfSemilinear_def]
+
 @[simp, grind =] theorem snd_algEquivOfSemilinear (x : TrivSqZeroExt R M) :
     (algEquivOfSemilinear η T hT x).snd = T x.snd := by simp [algEquivOfSemilinear_def]
+
 @[simp, grind =] theorem algEquivOfSemilinear_inl (r : R) :
     algEquivOfSemilinear η T hT (inl r) = inl (η r) := by ext <;> simp
+
 @[simp, grind =] theorem algEquivOfSemilinear_inr (m : M) :
     algEquivOfSemilinear η T hT (inr m) = inr (T m) := by ext <;> simp
+
 @[simp] theorem algEquivOfSemilinear_symm :
     (algEquivOfSemilinear η T hT).symm = algEquivOfSemilinear η.symm T.symm hT.symm_alg :=
   AlgEquiv.ext fun y ↦ (algEquivOfSemilinear η T hT).injective <| by ext <;> simp
@@ -900,18 +970,23 @@ def antiAlgEquivOfAntiSemilinear : TrivSqZeroExt R M ≃ₐ[K] (TrivSqZeroExt S 
 theorem antiAlgEquivOfAntiSemilinear_def (x : TrivSqZeroExt R M) :
     antiAlgEquivOfAntiSemilinear φ L hL x =
       MulOpposite.op (inl (φ x.fst).unop + inr (L x.snd)) := (rfl)
+
 @[simp, grind =] theorem fst_unop_antiAlgEquivOfAntiSemilinear (x : TrivSqZeroExt R M) :
     (antiAlgEquivOfAntiSemilinear φ L hL x).unop.fst = (φ x.fst).unop := by
   simp [antiAlgEquivOfAntiSemilinear_def]
+
 @[simp, grind =] theorem snd_unop_antiAlgEquivOfAntiSemilinear (x : TrivSqZeroExt R M) :
     (antiAlgEquivOfAntiSemilinear φ L hL x).unop.snd = L x.snd := by
   simp [antiAlgEquivOfAntiSemilinear_def]
+
 @[simp, grind =] theorem antiAlgEquivOfAntiSemilinear_inl (r : R) :
     antiAlgEquivOfAntiSemilinear φ L hL (inl r) = MulOpposite.op (inl (φ r).unop) :=
   MulOpposite.unop_injective <| by ext <;> simp
+
 @[simp, grind =] theorem antiAlgEquivOfAntiSemilinear_inr (m : M) :
     antiAlgEquivOfAntiSemilinear φ L hL (inr m) = MulOpposite.op (inr (L m)) :=
   MulOpposite.unop_injective <| by ext <;> simp
+
 @[simp, grind =] theorem antiAlgEquivOfAntiSemilinear_symm_op (y : TrivSqZeroExt S N) :
     (antiAlgEquivOfAntiSemilinear φ L hL).symm (MulOpposite.op y) =
       inl (φ.symm (MulOpposite.op y.fst)) + inr (L.symm y.snd) := (rfl)
@@ -939,9 +1014,11 @@ def conjBimodule (u : Rˣ) : M ≃ₗ[K] M where
 
 theorem conjBimodule_def (u : Rˣ) (m : M) :
     conjBimodule K (M := M) u m = (u : R) • (MulOpposite.op (↑u⁻¹ : R) • m) := (rfl)
+
 variable {K} in
 @[simp, grind =] theorem conjBimodule_apply (u : Rˣ) (m : M) :
     conjBimodule K (M := M) u m = (u : R) • (MulOpposite.op (↑u⁻¹ : R) • m) := (rfl)
+
 variable {K} in
 @[simp, grind =] theorem conjBimodule_symm_apply (u : Rˣ) (m : M) :
     (conjBimodule K (M := M) u).symm m = (↑u⁻¹ : R) • (MulOpposite.op (u : R) • m) := (rfl)
@@ -987,20 +1064,27 @@ def derivationAut (D : TauCeti.BimoduleDerivation K R M) :
 
 theorem derivationAut_def (D : TauCeti.BimoduleDerivation K R M) (x : TrivSqZeroExt R M) :
     derivationAut D x = inl x.fst + inr (x.snd + D x.fst) := (rfl)
+
 @[simp, grind =] theorem fst_derivationAut (D : TauCeti.BimoduleDerivation K R M)
     (x : TrivSqZeroExt R M) : (derivationAut D x).fst = x.fst := by simp [derivationAut_def]
+
 @[simp, grind =] theorem snd_derivationAut (D : TauCeti.BimoduleDerivation K R M)
     (x : TrivSqZeroExt R M) : (derivationAut D x).snd = x.snd + D x.fst := by
   simp [derivationAut_def]
+
 @[simp, grind =] theorem derivationAut_inl (D : TauCeti.BimoduleDerivation K R M) (r : R) :
     derivationAut D (inl r) = inl r + inr (D r) := by ext <;> simp
+
 @[simp, grind =] theorem derivationAut_inr (D : TauCeti.BimoduleDerivation K R M) (m : M) :
     derivationAut D (inr m) = inr m := by ext <;> simp
+
 @[simp] theorem derivationAut_zero :
     derivationAut (0 : TauCeti.BimoduleDerivation K R M) = AlgEquiv.refl := by ext x <;> simp
+
 theorem derivationAut_add (D₁ D₂ : TauCeti.BimoduleDerivation K R M) :
     derivationAut (D₁ + D₂) = (derivationAut D₁).trans (derivationAut D₂) := by
   ext x <;> simp [add_assoc]
+
 @[simp] theorem derivationAut_symm (D : TauCeti.BimoduleDerivation K R M) :
     (derivationAut D).symm = derivationAut (-D) :=
   AlgEquiv.ext fun x ↦ (derivationAut D).injective <| by ext <;> simp
@@ -1077,6 +1161,7 @@ def fstAlgEquiv : R ≃ₐ[K] S where
 
 @[simp, grind =] theorem fstAlgEquiv_apply (r : R) :
     fstAlgEquiv Ψ hΨ hΨ_symm r = (Ψ (inl r)).fst := (rfl)
+
 @[simp, grind =] theorem fstAlgEquiv_symm_apply (s : S) :
     (fstAlgEquiv Ψ hΨ hΨ_symm).symm s = (Ψ.symm (inl s)).fst := (rfl)
 
@@ -1096,6 +1181,7 @@ def sndLinearEquiv : M ≃ₗ[K] N where
 
 @[simp, grind =] theorem sndLinearEquiv_apply (m : M) :
     sndLinearEquiv Ψ hΨ hΨ_symm m = (Ψ (inr m)).snd := (rfl)
+
 @[simp, grind =] theorem sndLinearEquiv_symm_apply (n : N) :
     (sndLinearEquiv Ψ hΨ hΨ_symm).symm n = (Ψ.symm (inr n)).snd := (rfl)
 
@@ -1169,6 +1255,7 @@ def fstAntiAlgEquiv : R ≃ₐ[K] Sᵐᵒᵖ where
 
 @[simp, grind =] theorem unop_fstAntiAlgEquiv_apply (r : R) :
     (fstAntiAlgEquiv Φ hΦ hΦ_symm r).unop = (Φ (inl r)).unop.fst := (rfl)
+
 @[simp, grind =] theorem fstAntiAlgEquiv_symm_op_apply (s : S) :
     (fstAntiAlgEquiv Φ hΦ hΦ_symm).symm (MulOpposite.op s) =
       (Φ.symm (MulOpposite.op (inl s))).fst := (rfl)
@@ -1190,6 +1277,7 @@ def sndAntiLinearEquiv : M ≃ₗ[K] N where
 
 @[simp, grind =] theorem sndAntiLinearEquiv_apply (m : M) :
     sndAntiLinearEquiv Φ hΦ hΦ_symm m = (Φ (inr m)).unop.snd := (rfl)
+
 @[simp, grind =] theorem sndAntiLinearEquiv_symm_apply (n : N) :
     (sndAntiLinearEquiv Φ hΦ hΦ_symm).symm n = (Φ.symm (MulOpposite.op (inr n))).snd := (rfl)
 

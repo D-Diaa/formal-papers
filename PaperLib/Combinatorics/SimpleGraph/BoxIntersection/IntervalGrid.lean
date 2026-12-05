@@ -107,9 +107,11 @@ variable {n : ℕ} {G : SimpleGraph (Fin n)}
     · exact absurd h (R.left_ne_right u v)
     · exact absurd h.symm (R.left_ne_right v u)
     · exact congrArg Sum.inr (R.right_injective h)
+
 @[simp] lemma endpointSumEquiv_inl (R : IntervalGridRepr G) (v : Fin n) :
     R.endpointSumEquiv (Sum.inl v) = R.left v := by
   simp [endpointSumEquiv]
+
 @[simp] lemma endpointSumEquiv_inr (R : IntervalGridRepr G) (v : Fin n) :
     R.endpointSumEquiv (Sum.inr v) = R.right v := by
   simp [endpointSumEquiv]

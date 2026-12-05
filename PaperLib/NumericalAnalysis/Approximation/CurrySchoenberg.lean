@@ -78,18 +78,22 @@ theorem currySchoenberg_def (k : ℕ → ℝ) (q i : ℕ) :
     currySchoenberg k q i = fun x ↦
       if k (i + q + 1) = k i then 0
       else (((q + 1 : ℕ) : ℝ) / (k (i + q + 1) - k i)) * BSpline.basis k q i x := rfl
+
 @[simp, grind =] theorem currySchoenberg_apply (k : ℕ → ℝ) (q i : ℕ) (x : ℝ) :
     currySchoenberg k q i x =
       if k (i + q + 1) = k i then 0
       else (((q + 1 : ℕ) : ℝ) / (k (i + q + 1) - k i)) * BSpline.basis k q i x := rfl
+
 /-- Pointwise vanishing of `BSpline.currySchoenberg k q i x` when `k (i + q + 1) = k i`. -/
 theorem currySchoenberg_of_eq {k : ℕ → ℝ} {q i : ℕ} (h : k (i + q + 1) = k i) (x : ℝ) :
     currySchoenberg k q i x = 0 := by rw [currySchoenberg_apply, ite_eq_left h]
+
 /-- Scaling formula for `BSpline.currySchoenberg k q i x` when `k (i + q + 1) ≠ k i`. -/
 theorem currySchoenberg_of_ne {k : ℕ → ℝ} {q i : ℕ} (h : k (i + q + 1) ≠ k i) (x : ℝ) :
     currySchoenberg k q i x =
       (((q + 1 : ℕ) : ℝ) / (k (i + q + 1) - k i)) * BSpline.basis k q i x := by
   rw [currySchoenberg_apply, ite_eq_right h]
+
 /-- Explicit step-function formula for a degree-`0` Curry–Schoenberg B-spline. -/
 theorem currySchoenberg_zero_apply (k : ℕ → ℝ) (i : ℕ) (x : ℝ) :
     currySchoenberg k 0 i x =
@@ -127,20 +131,24 @@ theorem mem_Ico_of_currySchoenberg_ne_zero {k : ℕ → ℝ} (hk : Monotone k) {
 theorem currySchoenberg_eq_zero_of_lt {k : ℕ → ℝ} (hk : Monotone k) {q i : ℕ} {x : ℝ}
     (hx : x < k i) : currySchoenberg k q i x = 0 := by
   by_contra hne; exact not_le_of_gt hx (mem_Ico_of_currySchoenberg_ne_zero hk hne).1
+
 /-- Vanishing of `BSpline.currySchoenberg k q i x` for `k (i + q + 1) ≤ x` on monotone `k`. -/
 theorem currySchoenberg_eq_zero_of_le {k : ℕ → ℝ} (hk : Monotone k) {q i : ℕ} {x : ℝ}
     (hx : k (i + q + 1) ≤ x) : currySchoenberg k q i x = 0 := by
   by_contra hne; exact not_lt_of_ge hx (mem_Ico_of_currySchoenberg_ne_zero hk hne).2
+
 /-- Vanishing of `BSpline.currySchoenberg k q i x` outside `Set.Ico (k i) (k (i + q + 1))`. -/
 theorem currySchoenberg_eq_zero_of_notMem {k : ℕ → ℝ} (hk : Monotone k) {q i : ℕ} {x : ℝ}
     (hx : x ∉ Set.Ico (k i) (k (i + q + 1))) : currySchoenberg k q i x = 0 := by
   by_contra hne; exact hx (mem_Ico_of_currySchoenberg_ne_zero hk hne)
+
 /-- Borel measurability of `BSpline.currySchoenberg k q i` for every `k : ℕ → ℝ` and `q, i : ℕ`. -/
 theorem measurable_currySchoenberg (k : ℕ → ℝ) (q i : ℕ) : Measurable (currySchoenberg k q i) := by
   rw [currySchoenberg_def]
   by_cases h : k (i + q + 1) = k i
   · simp [h, measurable_const]
   · simp only [h, ↓reduceIte]; exact (measurable_basis k q i).const_mul _
+
 /-- Interval integrability of `BSpline.currySchoenberg k q i` over `[a, b]` on monotone `k`. -/
 theorem intervalIntegrable_currySchoenberg {k : ℕ → ℝ} (hk : Monotone k) (q i : ℕ) (a b : ℝ) :
     IntervalIntegrable (currySchoenberg k q i) MeasureTheory.volume a b := by
@@ -181,9 +189,11 @@ theorem exists_currySchoenberg_ne_zero_iff {k : ℕ → ℝ} (hk : Monotone k) (
 /-! ### 2. Exact B-Spline Derivative Telescoping and Open-Knot Specializations -/
 
 private def extendKnot (k : ℕ → ℝ) (z : ℤ) : ℝ := if z < 0 then k 0 else k z.toNat
+
 private lemma monotone_extendKnot {k : ℕ → ℝ} (hk : Monotone k) : Monotone (extendKnot k) := by
   intro a b hab; dsimp only [extendKnot]
   split_ifs <;> first | exact le_rfl | exact hk (Nat.zero_le _) | omega | exact hk (by omega)
+
 private lemma extendKnot_natCast (k : ℕ → ℝ) (n : ℕ) : extendKnot k (n : ℤ) = k n := by
   simp [extendKnot]
 
@@ -210,6 +220,7 @@ private def localKnot (k : ℕ → ℝ) (p i : ℕ) (x : ℝ) (z : ℤ) : ℝ :=
   if z < (i : ℤ) then min (k i) (x - 1)
   else if z ≤ ((i + p + 2 : ℕ) : ℤ) then k z.toNat
   else max (k (i + p + 2)) (x + 1)
+
 private lemma monotone_localKnot {k : ℕ → ℝ} (hk : Monotone k) (p i : ℕ) (x : ℝ) :
     Monotone (localKnot k p i x) := by
   intro a b hab; dsimp only [localKnot]
@@ -223,6 +234,7 @@ private lemma monotone_localKnot {k : ℕ → ℝ} (hk : Monotone k) (p i : ℕ)
   · omega
   · omega
   · exact le_rfl
+
 private lemma localKnot_eq_extendKnot {k : ℕ → ℝ} {p i : ℕ} {x : ℝ} {z : ℤ}
     (hz : z ∈ Finset.Icc (i : ℤ) ((i + p + 2 : ℕ) : ℤ)) :
     localKnot k p i x z = extendKnot k z := by
@@ -300,26 +312,31 @@ theorem deriv_basis_succ_eq_sub_currySchoenberg {k : ℕ → ℝ} (hk : Monotone
 /-- Function-level vanishing `currySchoenberg k q i = 0` when `k i = k (i + q + 1)`. -/
 theorem currySchoenberg_eq_zero_of_knot_eq {k : ℕ → ℝ} {q i : ℕ} (h : k i = k (i + q + 1)) :
     currySchoenberg k q i = 0 := funext fun x ↦ currySchoenberg_of_eq h.symm x
+
 /-- Left-endpoint vanishing `currySchoenberg k p 0 = 0` when `k 0 = k (p + 1)`. -/
 theorem currySchoenberg_zero_of_clamped_left {k : ℕ → ℝ} {p : ℕ} (h0 : k 0 = k (p + 1)) :
     currySchoenberg k p 0 = 0 := currySchoenberg_eq_zero_of_knot_eq (by simpa using h0)
+
 /-- Right-hand derivative specialization for `basis k (p + 1) 0` when `k 0 = k (p + 1)`. -/
 theorem hasDerivWithinAt_Ici_basis_succ_zero_eq_neg_currySchoenberg {k : ℕ → ℝ} (hk : Monotone k)
     {p : ℕ} (h0 : k 0 = k (p + 1)) (x : ℝ) :
     HasDerivWithinAt (BSpline.basis k (p + 1) 0) (-currySchoenberg k p 1 x) (Set.Ici x) x := by
   have hd := hasDerivWithinAt_Ici_basis_succ_eq_sub_currySchoenberg hk p 0 x
   rwa [currySchoenberg_of_eq (by simpa using h0.symm) x, zero_sub] at hd
+
 /-- Two-sided `HasDerivAt` specialization for `basis k (p + 1) 0` when `k 0 = k (p + 1)`. -/
 theorem hasDerivAt_basis_succ_zero_eq_neg_currySchoenberg {k : ℕ → ℝ} (hk : Monotone k) {p : ℕ}
     (h0 : k 0 = k (p + 1)) {x : ℝ} (hx : ∀ j ∈ Finset.Icc 0 (p + 2), x ≠ k j) :
     HasDerivAt (BSpline.basis k (p + 1) 0) (-currySchoenberg k p 1 x) x := by
   have hd := hasDerivAt_basis_succ_eq_sub_currySchoenberg hk (p := p) (i := 0) (by simpa using hx)
   rwa [currySchoenberg_of_eq (by simpa using h0.symm) x, zero_sub] at hd
+
 /-- Pointwise `deriv` specialization for `basis k (p + 1) 0` when `k 0 = k (p + 1)`. -/
 theorem deriv_basis_succ_zero_eq_neg_currySchoenberg {k : ℕ → ℝ} (hk : Monotone k) {p : ℕ}
     (h0 : k 0 = k (p + 1)) {x : ℝ} (hx : ∀ j ∈ Finset.Icc 0 (p + 2), x ≠ k j) :
     deriv (BSpline.basis k (p + 1) 0) x = -currySchoenberg k p 1 x :=
   (hasDerivAt_basis_succ_zero_eq_neg_currySchoenberg hk h0 hx).deriv
+
 /-- Right-hand derivative specialization for `basis k (p + 1) (N - 1)` when `1 ≤ N` and
 `k N = k (N + p + 1)`. -/
 theorem hasDerivWithinAt_Ici_basis_succ_pred_eq_currySchoenberg {k : ℕ → ℝ} (hk : Monotone k)
@@ -328,6 +345,7 @@ theorem hasDerivWithinAt_Ici_basis_succ_pred_eq_currySchoenberg {k : ℕ → ℝ
       (currySchoenberg k p (N - 1) x) (Set.Ici x) x := by
   have hd := hasDerivWithinAt_Ici_basis_succ_eq_sub_currySchoenberg hk p (N - 1) x
   rwa [Nat.sub_add_cancel hN_pos, currySchoenberg_of_eq hN.symm x, sub_zero] at hd
+
 /-- Two-sided `HasDerivAt` specialization for `basis k (p + 1) (N - 1)` when `1 ≤ N` and
 `k N = k (N + p + 1)`. -/
 theorem hasDerivAt_basis_succ_pred_eq_currySchoenberg {k : ℕ → ℝ} (hk : Monotone k) {p N : ℕ}
@@ -337,6 +355,7 @@ theorem hasDerivAt_basis_succ_pred_eq_currySchoenberg {k : ℕ → ℝ} (hk : Mo
   have hd := hasDerivAt_basis_succ_eq_sub_currySchoenberg hk (p := p) (i := N - 1)
     (by rwa [show N - 1 + p + 2 = N + p + 1 by omega])
   rwa [Nat.sub_add_cancel hN_pos, currySchoenberg_of_eq hN.symm x, sub_zero] at hd
+
 /-- Pointwise `deriv` specialization for `basis k (p + 1) (N - 1)` when `1 ≤ N` and
 `k N = k (N + p + 1)`. -/
 theorem deriv_basis_succ_pred_eq_currySchoenberg {k : ℕ → ℝ} (hk : Monotone k) {p N : ℕ}
@@ -372,6 +391,7 @@ theorem hasDerivWithinAt_Ici_sum_basis_succ_eq_sum_currySchoenberg {k : ℕ → 
     (hasDerivWithinAt_Ici_basis_succ_eq_sub_currySchoenberg hk p i x).const_mul (c i)
   rwa [sum_mul_sub_eq_sum_Icc_diff hN_pos (currySchoenberg_of_eq (by simpa using h0.symm) x)
     (currySchoenberg_of_eq hN.symm x)] at hd
+
 /-- Two-sided `HasDerivAt` telescoping for a degree-`(p + 1)` B-spline expansion on an open knot
 sequence away from `k j` (`0 ≤ j ≤ N + p + 1`). -/
 theorem hasDerivAt_sum_basis_succ_eq_sum_currySchoenberg {k : ℕ → ℝ} (hk : Monotone k) {p N : ℕ}
@@ -385,6 +405,7 @@ theorem hasDerivAt_sum_basis_succ_eq_sum_currySchoenberg {k : ℕ → ℝ} (hk :
         have := Finset.mem_range.mp hi; have := (Finset.mem_Icc.mp hj).2; omega⟩)).const_mul (c i)
   rwa [sum_mul_sub_eq_sum_Icc_diff hN_pos (currySchoenberg_of_eq (by simpa using h0.symm) x)
     (currySchoenberg_of_eq hN.symm x)] at hd
+
 /-- Pointwise `deriv` telescoping for a degree-`(p + 1)` B-spline expansion on an open knot
 sequence away from `k j` (`0 ≤ j ≤ N + p + 1`). -/
 theorem deriv_sum_basis_succ_eq_sum_currySchoenberg {k : ℕ → ℝ} (hk : Monotone k) {p N : ℕ}
@@ -393,6 +414,7 @@ theorem deriv_sum_basis_succ_eq_sum_currySchoenberg {k : ℕ → ℝ} (hk : Mono
     deriv (fun y ↦ ∑ i ∈ Finset.range N, c i * BSpline.basis k (p + 1) i y) x =
       ∑ i ∈ Finset.Icc 1 (N - 1), (c i - c (i - 1)) * currySchoenberg k p i x :=
   (hasDerivAt_sum_basis_succ_eq_sum_currySchoenberg hk hN_pos h0 hN c hx).deriv
+
 /-- Among `i ≤ N` on an open knot configuration, `currySchoenberg k p i` is nonvanishing iff
 `i ∈ Finset.Icc 1 (N - 1)`. -/
 theorem exists_currySchoenberg_ne_zero_iff_mem_Icc {k : ℕ → ℝ} (hk : Monotone k) {p N : ℕ}
@@ -406,6 +428,7 @@ theorem exists_currySchoenberg_ne_zero_iff_mem_Icc {k : ℕ → ℝ} (hk : Monot
   · rcases eq_or_lt_of_le hi with rfl | hiN
     · exact absurd hlt (by linarith)
     · exact ⟨hi1, by omega⟩
+
 /-- Exact count `N - 1` of active Curry–Schoenberg spline indices in `Finset.range (N + 1)` for a
 degree-`(p + 1)` open knot configuration with `1 ≤ N`. -/
 theorem card_active_currySchoenberg_eq {k : ℕ → ℝ} {p N : ℕ} (hN_pos : 1 ≤ N)
@@ -422,6 +445,7 @@ theorem card_active_currySchoenberg_eq {k : ℕ → ℝ} {p N : ℕ} (hN_pos : 1
       · exact absurd hlt (by linarith)
       · exact ⟨hi1, by omega⟩
   rw [hfilt, Nat.card_Icc]; omega
+
 /-- On an open knot configuration with `k N = k (N + p + 1)` and `k i < k (i + p + 1)` for
 `1 ≤ i ≤ N - 1`, all `N - 1` active Curry–Schoenberg splines integrate to `1` over `[k 0, k N]`. -/
 theorem integral_currySchoenberg_open_eq_one {k : ℕ → ℝ} (hk : Monotone k) {p N : ℕ}
@@ -430,6 +454,7 @@ theorem integral_currySchoenberg_open_eq_one {k : ℕ → ℝ} (hk : Monotone k)
     ∫ x in k 0..k N, currySchoenberg k p i x = 1 :=
   integral_currySchoenberg_of_subset hk (hact i hi1 hi2) (hk (Nat.zero_le i))
     ((hk (by omega : i + p + 1 ≤ N + p + 1)).trans hN.symm.le)
+
 /-- The sum of the integrals over `[k 0, k N]` of `currySchoenberg k p i` across `0 ≤ i ≤ N` on an
 open knot configuration (`1 ≤ N`) equals `N - 1`. -/
 theorem sum_integral_currySchoenberg_open_eq {k : ℕ → ℝ} (hk : Monotone k) {p N : ℕ}
@@ -449,11 +474,13 @@ theorem sum_integral_currySchoenberg_open_eq {k : ℕ → ℝ} (hk : Monotone k)
       integral_currySchoenberg_open_eq_one hk hN hact
         (Finset.mem_Icc.mp hi).1 (Finset.mem_Icc.mp hi).2,
     Finset.sum_const, Nat.card_Icc, show N - 1 + 1 - 1 = N - 1 by omega, nsmul_eq_mul, mul_one]
+
 /-- Left-endpoint vanishing `currySchoenberg k p 0 = 0` on `IsSimpleOpenKnot k (p + 1) m a b`. -/
 theorem IsSimpleOpenKnot.currySchoenberg_zero {k : ℕ → ℝ} {p m : ℕ} {a b : ℝ}
     (hk : IsSimpleOpenKnot k (p + 1) m a b) : currySchoenberg k p 0 = 0 :=
   currySchoenberg_zero_of_clamped_left
     ((hk.left_clamped (Nat.zero_le _)).trans (hk.left_clamped le_rfl).symm)
+
 /-- Right-endpoint vanishing `currySchoenberg k p (numBasis (p + 1) m) = 0` on
 `IsSimpleOpenKnot k (p + 1) m a b`. -/
 theorem IsSimpleOpenKnot.currySchoenberg_numBasis {k : ℕ → ℝ} {p m : ℕ} {a b : ℝ}
@@ -461,6 +488,7 @@ theorem IsSimpleOpenKnot.currySchoenberg_numBasis {k : ℕ → ℝ} {p m : ℕ} 
   rw [numBasis_def]
   exact currySchoenberg_eq_zero_of_knot_eq
     ((hk.right_clamped le_rfl).trans (hk.right_clamped (by omega)).symm)
+
 /-- Unit integral over `[a, b]` for every active Curry–Schoenberg spline
 (`1 ≤ i ≤ numBasis (p + 1) m - 1`) on `IsSimpleOpenKnot k (p + 1) m a b`. -/
 theorem IsSimpleOpenKnot.integral_currySchoenberg_eq_one {k : ℕ → ℝ} {p m : ℕ} {a b : ℝ}
@@ -487,11 +515,14 @@ noncomputable def greville (k : ℕ → ℝ) (p i : ℕ) : ℝ :=
 
 theorem greville_def (k : ℕ → ℝ) (p i : ℕ) :
     greville k p i = if p = 0 then k i else (∑ j ∈ Finset.Icc 1 p, k (i + j)) / (p : ℝ) := rfl
+
 @[simp, grind =] theorem greville_zero (k : ℕ → ℝ) (i : ℕ) : greville k 0 i = k i := rfl
+
 /-- Knot-average formula for `BSpline.greville k p i` when `0 < p`. -/
 theorem greville_of_pos (k : ℕ → ℝ) {p : ℕ} (hp : 0 < p) (i : ℕ) :
     greville k p i = (∑ j ∈ Finset.Icc 1 p, k (i + j)) / (p : ℝ) := by
   rw [greville_def, ite_eq_right hp.ne']
+
 /-- Evaluation of `BSpline.greville` at degree `1`: `greville k 1 i = k (i + 1)`. -/
 theorem greville_one (k : ℕ → ℝ) (i : ℕ) : greville k 1 i = k (i + 1) := by
   rw [greville_of_pos k Nat.one_pos, Finset.Icc_self, Finset.sum_singleton, Nat.cast_one, div_one]
@@ -520,11 +551,13 @@ theorem greville_monotone {k : ℕ → ℝ} (hk : Monotone k) (p : ℕ) : Monoto
   · rw [greville_of_pos k hp, greville_of_pos k hp]
     exact div_le_div_of_nonneg_right
       (Finset.sum_le_sum fun j _ ↦ hk (Nat.add_le_add_right hi j)) (Nat.cast_nonneg p)
+
 /-- Strict step monotonicity `greville k p i < greville k p (i + 1)` when `0 < p` and
 `k (i + 1) < k (i + p + 1)`. -/
 theorem greville_strictMono_of_lt {k : ℕ → ℝ} {p i : ℕ} (hp : 0 < p)
     (hlt : k (i + 1) < k (i + p + 1)) : greville k p i < greville k p (i + 1) := by
   linarith [greville_succ_sub k hp i, div_pos (sub_pos.mpr hlt) (Nat.cast_pos.mpr hp)]
+
 /-- Lower knot bound `k (i + 1) ≤ greville k p i` on monotone `k` for `0 < p`. -/
 theorem knot_add_one_le_greville {k : ℕ → ℝ} (hk : Monotone k) {p : ℕ} (hp : 0 < p) (i : ℕ) :
     k (i + 1) ≤ greville k p i := by
@@ -532,6 +565,7 @@ theorem knot_add_one_le_greville {k : ℕ → ℝ} (hk : Monotone k) {p : ℕ} (
   have hle : ∑ _j ∈ Finset.Icc 1 p, k (i + 1) ≤ ∑ j ∈ Finset.Icc 1 p, k (i + j) :=
     Finset.sum_le_sum fun j hj ↦ hk (by have := (Finset.mem_Icc.mp hj).1; omega)
   simpa [Finset.sum_const, Nat.card_Icc, Nat.add_sub_cancel, nsmul_eq_mul, mul_comm] using hle
+
 /-- Upper knot bound `greville k p i ≤ k (i + p)` on monotone `k` for `0 < p`. -/
 theorem greville_le_knot_add {k : ℕ → ℝ} (hk : Monotone k) {p : ℕ} (hp : 0 < p) (i : ℕ) :
     greville k p i ≤ k (i + p) := by
@@ -539,6 +573,7 @@ theorem greville_le_knot_add {k : ℕ → ℝ} (hk : Monotone k) {p : ℕ} (hp :
   have hle : ∑ j ∈ Finset.Icc 1 p, k (i + j) ≤ ∑ _j ∈ Finset.Icc 1 p, k (i + p) :=
     Finset.sum_le_sum fun j hj ↦ hk (by have := (Finset.mem_Icc.mp hj).2; omega)
   simpa [Finset.sum_const, Nat.card_Icc, Nat.add_sub_cancel, nsmul_eq_mul, mul_comm] using hle
+
 /-- Enclosure `greville k p i ∈ Set.Icc (k (i + 1)) (k (i + p))` on monotone `k` for `0 < p`. -/
 theorem greville_mem_Icc {k : ℕ → ℝ} (hk : Monotone k) {p : ℕ} (hp : 0 < p) (i : ℕ) :
     greville k p i ∈ Set.Icc (k (i + 1)) (k (i + p)) :=
@@ -553,6 +588,7 @@ theorem greville_clamped_left {k : ℕ → ℝ} {p : ℕ} {a : ℝ} (ha : ∀ j 
       Finset.sum_congr rfl fun j hj ↦ by rw [Nat.zero_add, ha j (Finset.mem_Icc.mp hj).2],
       Finset.sum_const, Nat.card_Icc, Nat.add_sub_cancel, nsmul_eq_mul,
       mul_div_cancel_left₀ a (Nat.cast_ne_zero.mpr hp.ne')]
+
 /-- Right-clamped endpoint value `greville k p (N - 1) = b` whenever `0 < p`, `1 ≤ N`, and
 `k j = b` for all `N ≤ j ≤ N + p`. -/
 theorem greville_clamped_right {k : ℕ → ℝ} {p N : ℕ} {b : ℝ} (hp : 0 < p) (hN : 1 ≤ N)
@@ -562,10 +598,12 @@ theorem greville_clamped_right {k : ℕ → ℝ} {p N : ℕ} {b : ℝ} (hp : 0 <
       (by have := (Finset.mem_Icc.mp hj).1; omega) (by have := (Finset.mem_Icc.mp hj).2; omega),
     Finset.sum_const, Nat.card_Icc, Nat.add_sub_cancel, nsmul_eq_mul,
     mul_div_cancel_left₀ b (Nat.cast_ne_zero.mpr hp.ne')]
+
 /-- Left-endpoint Greville abscissa `greville k p 0 = a` on `IsSimpleOpenKnot k p m a b`. -/
 theorem IsSimpleOpenKnot.greville_zero_idx {k : ℕ → ℝ} {p m : ℕ} {a b : ℝ}
     (hk : IsSimpleOpenKnot k p m a b) : greville k p 0 = a :=
   greville_clamped_left fun _ hj ↦ hk.left_clamped hj
+
 /-- Right-endpoint Greville abscissa `greville k p (numBasis p m - 1) = b` on
 `IsSimpleOpenKnot k p m a b` (`0 < p`). -/
 theorem IsSimpleOpenKnot.greville_last_idx {k : ℕ → ℝ} {p m : ℕ} {a b : ℝ}

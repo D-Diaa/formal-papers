@@ -67,6 +67,7 @@ private lemma euclideanSpace_norm_sq_eq {ι : Type*} [Fintype ι] (x : Euclidean
     ‖x‖ ^ 2 = ∑ i : ι, (x i) ^ 2 := by
   rw [EuclideanSpace.norm_sq_eq]
   exact Finset.sum_congr rfl fun i _ ↦ by rw [Real.norm_eq_abs, sq_abs]
+
 private lemma filter_lt_card_eq_nat {n k : ℕ} (hk : k ≤ n) :
     #(Finset.univ.filter fun j : Fin n ↦ (j : ℕ) < k) = k := by
   rw [show (Finset.univ.filter fun j : Fin n ↦ (j : ℕ) < k) =
@@ -75,6 +76,7 @@ private lemma filter_lt_card_eq_nat {n k : ℕ} (hk : k ≤ n) :
       Fin.castLEEmb_apply]
     exact ⟨fun hj ↦ ⟨⟨j, hj⟩, rfl⟩, fun ⟨m, hm⟩ ↦ hm ▸ m.isLt⟩,
     Finset.card_map, Finset.card_fin]
+
 private lemma min_div_le_div {n P B : ℕ} (hn : 0 < n) (hnB : n ≤ B) (hPB : P ≤ B) :
     (P : ℝ) / B ≤ (min P n : ℝ) / n := by
   have hn' : (0 : ℝ) < n := Nat.cast_pos.mpr hn
@@ -90,27 +92,37 @@ section RandomThenGreedyWeights
 their top `K` elements. -/
 def randomThenGreedyCount (N M K r : ℕ) : ℕ :=
   if r < N then ∑ j ∈ Finset.range (min K M), r.choose j * (N - 1 - r).choose (M - 1 - j) else 0
+
 /-- Selection probability `π_{N, M, K}(r)` for rank `r` under uniform-`M`-then-greedy-`K`. -/
 def randomThenGreedyWeight (N M K r : ℕ) : ℝ :=
   if M ≤ N then (randomThenGreedyCount N M K r : ℝ) / (N.choose M : ℝ) else 0
+
 theorem randomThenGreedyCount_def (N M K r : ℕ) :
     randomThenGreedyCount N M K r = if r < N then
       ∑ j ∈ Finset.range (min K M), r.choose j * (N - 1 - r).choose (M - 1 - j) else 0 := rfl
+
 theorem randomThenGreedyWeight_def (N M K r : ℕ) :
     randomThenGreedyWeight N M K r =
       if M ≤ N then (randomThenGreedyCount N M K r : ℝ) / (N.choose M : ℝ) else 0 := rfl
+
 @[simp, grind =] theorem randomThenGreedyCount_of_not_lt {N M K r : ℕ} (hr : ¬ r < N) :
     randomThenGreedyCount N M K r = 0 := by simp [randomThenGreedyCount_def, hr]
+
 @[simp, grind =] theorem randomThenGreedyWeight_of_not_lt {N M K r : ℕ} (hr : ¬ r < N) :
     randomThenGreedyWeight N M K r = 0 := by simp [randomThenGreedyWeight_def, hr]
+
 @[simp, grind =] theorem randomThenGreedyCount_zero_sub (N K r : ℕ) :
     randomThenGreedyCount N 0 K r = 0 := by simp [randomThenGreedyCount_def]
+
 @[simp, grind =] theorem randomThenGreedyCount_zero_top (N M r : ℕ) :
     randomThenGreedyCount N M 0 r = 0 := by simp [randomThenGreedyCount_def]
+
 @[simp, grind =] theorem randomThenGreedyWeight_of_lt_sub {N M K r : ℕ} (hNM : N < M) :
     randomThenGreedyWeight N M K r = 0 := by simp [randomThenGreedyWeight_def, not_le.mpr hNM]
+
 theorem randomThenGreedyWeight_nonneg (N M K r : ℕ) : 0 ≤ randomThenGreedyWeight N M K r := by
   rw [randomThenGreedyWeight_def]; split_ifs <;> positivity
+
 private lemma vandermonde_split_choose {N M r : ℕ} (hM : 1 ≤ M) (hr : r < N) :
     ∑ j ∈ Finset.range M, r.choose j * (N - 1 - r).choose (M - 1 - j) =
       (N - 1).choose (M - 1) := by
@@ -120,10 +132,12 @@ private lemma vandermonde_split_choose {N M r : ℕ} (hM : 1 ≤ M) (hr : r < N)
       (fun i j ↦ r.choose i * (N - 1 - r).choose j) (M - 1),
     show (M - 1).succ = M from Nat.sub_add_cancel hM] at hvan
   exact hvan.symm
+
 theorem randomThenGreedyCount_eq_choose_of_le {N M K r : ℕ} (hMK : M ≤ K) (hM : 1 ≤ M)
     (hr : r < N) : randomThenGreedyCount N M K r = (N - 1).choose (M - 1) := by
   simp only [randomThenGreedyCount_def, hr, ↓reduceIte, min_eq_right hMK]
   exact vandermonde_split_choose hM hr
+
 theorem randomThenGreedyCount_eq_choose_of_lt {N M K r : ℕ} (hrK : r < K) (hrN : r < N)
     (hM : 1 ≤ M) : randomThenGreedyCount N M K r = (N - 1).choose (M - 1) := by
   rcases le_or_gt M K with hMK | hKM
@@ -135,6 +149,7 @@ theorem randomThenGreedyCount_eq_choose_of_lt {N M K r : ℕ} (hrK : r < K) (hrN
         simp only [Finset.mem_range, not_lt] at hj
         rw [Nat.choose_eq_zero_of_lt (by omega), zero_mul]
     rw [hsub, vandermonde_split_choose hM hrN]
+
 private lemma choose_pred_div_choose {N M : ℕ} (hM : 1 ≤ M) (hMN : M ≤ N) :
     ((N - 1).choose (M - 1) : ℝ) / (N.choose M : ℝ) = (M : ℝ) / N := by
   have hmul : (N - 1).choose (M - 1) * N = M * N.choose M := by
@@ -144,16 +159,19 @@ private lemma choose_pred_div_choose {N M : ℕ} (hM : 1 ≤ M) (hMN : M ≤ N) 
   rw [div_eq_div_iff (Nat.cast_pos.mpr (Nat.choose_pos hMN)).ne'
     (Nat.cast_pos.mpr (hM.trans hMN)).ne']
   exact_mod_cast hmul
+
 /-- Top-rank saturation: for `r < K`, `r < N`, and `1 ≤ M ≤ N`,
 `randomThenGreedyWeight N M K r = (M : ℝ) / N`. -/
 theorem randomThenGreedyWeight_eq_div_of_lt {N M K r : ℕ} (hrK : r < K) (hrN : r < N)
     (hM : 1 ≤ M) (hMN : M ≤ N) : randomThenGreedyWeight N M K r = (M : ℝ) / N := by
   simp only [randomThenGreedyWeight_def, hMN, ↓reduceIte,
     randomThenGreedyCount_eq_choose_of_lt hrK hrN hM]; exact choose_pred_div_choose hM hMN
+
 theorem randomThenGreedyWeight_eq_div_of_le {N M K r : ℕ} (hMK : M ≤ K) (hM : 1 ≤ M)
     (hMN : M ≤ N) (hrN : r < N) : randomThenGreedyWeight N M K r = (M : ℝ) / N := by
   simp only [randomThenGreedyWeight_def, hMN, ↓reduceIte,
     randomThenGreedyCount_eq_choose_of_le hMK hM hrN]; exact choose_pred_div_choose hM hMN
+
 /-- Tail vanishing: when `K ≤ M` and `N + K ≤ r + M`, `randomThenGreedyCount N M K r = 0`. -/
 theorem randomThenGreedyCount_eq_zero_of_tail {N M K r : ℕ} (hKM : K ≤ M)
     (htail : N + K ≤ r + M) : randomThenGreedyCount N M K r = 0 := by
@@ -162,9 +180,11 @@ theorem randomThenGreedyCount_eq_zero_of_tail {N M K r : ℕ} (hKM : K ≤ M)
     have hjK : j < K := Finset.mem_range.mp hj
     rw [Nat.choose_eq_zero_of_lt (by omega : N - 1 - r < M - 1 - j), mul_zero]
   · rfl
+
 theorem randomThenGreedyWeight_eq_zero_of_tail {N M K r : ℕ} (hKM : K ≤ M)
     (htail : N + K ≤ r + M) : randomThenGreedyWeight N M K r = 0 := by
   simp [randomThenGreedyWeight_def, randomThenGreedyCount_eq_zero_of_tail hKM htail]
+
 /-- **Exact rank-step recurrence** for `1 ≤ K < M` and `r + 1 < N`. -/
 theorem randomThenGreedyCount_succ_add {N M K r : ℕ} (hK : 1 ≤ K) (hKM : K < M)
     (hr : r + 1 < N) :
@@ -206,6 +226,7 @@ theorem randomThenGreedyCount_succ_add {N M K r : ℕ} (hK : 1 ≤ K) (hKM : K <
     rw [← Nat.mul_add, show M - K = (M - K - 1) + 1 by omega,
       Nat.choose_succ_succ' B (M - K - 1), add_comm]; simp
   rw [h1, Finset.sum_add_distrib, h4]; linarith
+
 theorem randomThenGreedyCount_antitone_lt {N M K r₁ r₂ : ℕ} (h12 : r₁ ≤ r₂) (hr₂ : r₂ < N) :
     randomThenGreedyCount N M K r₂ ≤ randomThenGreedyCount N M K r₁ := by
   have hstep : ∀ r, r + 1 < N →
@@ -224,6 +245,7 @@ theorem randomThenGreedyCount_antitone_lt {N M K r₁ r₂ : ℕ} (h12 : r₁ �
     | zero => intro _; simp
     | succ d ih => intro hr; exact (hstep (r₁ + d) hr).trans (ih (by omega))
   obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le h12; exact hdec d hr₂
+
 /-- Rank antitonicity of `randomThenGreedyWeight` on all of `ℕ`. -/
 theorem randomThenGreedyWeight_antitone (N M K : ℕ) : Antitone (randomThenGreedyWeight N M K) := by
   intro r₁ r₂ h12; by_cases hr₂ : r₂ < N
@@ -232,6 +254,7 @@ theorem randomThenGreedyWeight_antitone (N M K : ℕ) : Antitone (randomThenGree
         (Nat.cast_le.mpr (randomThenGreedyCount_antitone_lt h12 hr₂)) (Nat.cast_nonneg _)
     · exact le_rfl
   · rw [randomThenGreedyWeight_of_not_lt hr₂]; exact randomThenGreedyWeight_nonneg N M K r₁
+
 /-- Upper probability bound `randomThenGreedyWeight N M K r ≤ 1`. -/
 theorem randomThenGreedyWeight_le_one (N M K r : ℕ) : randomThenGreedyWeight N M K r ≤ 1 := by
   rcases lt_or_ge r N with hrN | hNr
@@ -250,6 +273,7 @@ theorem randomThenGreedyWeight_le_one (N M K r : ℕ) : randomThenGreedyWeight N
         exact_mod_cast hle.trans ((randomThenGreedyCount_eq_choose_of_le le_rfl hM hrN) ▸ hbound)
     · simp [randomThenGreedyWeight_of_lt_sub hNM]
   · simp [randomThenGreedyWeight_of_not_lt (not_lt.mpr hNr)]
+
 /-- **Exact normalization identity**:
 `∑ r ∈ Finset.range N, randomThenGreedyCount N M K r = min K M * N.choose M`. -/
 theorem sum_range_randomThenGreedyCount (N M K : ℕ) :
@@ -285,6 +309,7 @@ theorem sum_range_randomThenGreedyCount (N M K : ℕ) :
         have hi' : i ≤ N - M := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
         rw [show N - 1 - (j + i) = M - 1 - j + (N - M - i) by omega]
   rw [Finset.sum_congr rfl hinner, Finset.sum_const, Finset.card_range, smul_eq_mul]
+
 /-- **Normalization identity for `randomThenGreedyWeight`**: for `M ≤ N`,
 `∑ r ∈ Finset.range N, randomThenGreedyWeight N M K r = (min K M : ℝ)`. -/
 theorem sum_range_randomThenGreedyWeight {N M K : ℕ} (hMN : M ≤ N) :
@@ -296,6 +321,7 @@ theorem sum_range_randomThenGreedyWeight {N M K : ℕ} (hMN : M ≤ N) :
   rw [hrew, show (∑ r ∈ Finset.range N, (randomThenGreedyCount N M K r : ℝ)) =
       (min K M : ℝ) * (N.choose M : ℝ) from by exact_mod_cast sum_range_randomThenGreedyCount N M K,
     mul_div_cancel_right₀ _ (Nat.cast_pos.mpr (Nat.choose_pos hMN)).ne']
+
 /-- **Combinatorial subset-rank bijection**. -/
 theorem card_filter_powersetCard_rank_lt (N M K : ℕ) (r : Fin N) :
     ((Finset.univ : Finset (Fin N)).powersetCard M |>.filter
@@ -379,29 +405,39 @@ def restrictEuclideanLM (U : Finset ι) : EuclideanSpace ℝ ι →ₗ[ℝ] Eucl
   toFun x := WithLp.toLp 2 (fun i : U ↦ x i.1)
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
+
 @[simp, grind =] theorem restrictEuclideanLM_apply (U : Finset ι) (x : EuclideanSpace ℝ ι)
     (i : U) : restrictEuclideanLM U x i = x i.1 := rfl
+
 @[simp, grind =] theorem norm_sq_restrictEuclideanLM (U : Finset ι) (x : EuclideanSpace ℝ ι) :
     ‖restrictEuclideanLM U x‖ ^ 2 = ∑ i ∈ U, (x i) ^ 2 := by
   rw [euclideanSpace_norm_sq_eq]; exact Finset.sum_coe_sort U (fun i ↦ (x i) ^ 2)
+
 /-- Squared top-`K` $L^2$ norm of `x` restricted to `U : Finset ι`. -/
 def topKSqNormSqOn (U : Finset ι) (K : ℕ) (x : EuclideanSpace ℝ ι) : ℝ :=
   topKSqNormSq K (restrictEuclideanLM U x)
+
 /-- Top-`K` $L^2$ norm of `x` restricted to `U : Finset ι`. -/
 def topKNormOn (U : Finset ι) (K : ℕ) (x : EuclideanSpace ℝ ι) : ℝ :=
   topKNorm K (restrictEuclideanLM U x)
+
 theorem topKSqNormSqOn_def (U : Finset ι) (K : ℕ) (x : EuclideanSpace ℝ ι) :
     topKSqNormSqOn U K x = topKSqNormSq K (restrictEuclideanLM U x) := rfl
+
 theorem topKNormOn_def (U : Finset ι) (K : ℕ) (x : EuclideanSpace ℝ ι) :
     topKNormOn U K x = topKNorm K (restrictEuclideanLM U x) := rfl
+
 /-- `topKNormOn U K` packaged as a `Seminorm ℝ (EuclideanSpace ℝ ι)`. -/
 def topKSeminormOn (U : Finset ι) (K : ℕ) : Seminorm ℝ (EuclideanSpace ℝ ι) :=
   (topKSeminorm K).comp (restrictEuclideanLM U)
+
 @[simp, grind =] theorem topKSeminormOn_apply (U : Finset ι) (K : ℕ) (x : EuclideanSpace ℝ ι) :
     topKSeminormOn U K x = topKNormOn U K x := rfl
+
 theorem topKSqNormSqOn_le_sum_sq (U : Finset ι) (K : ℕ) (x : EuclideanSpace ℝ ι) :
     topKSqNormSqOn U K x ≤ ∑ i ∈ U, (x i) ^ 2 := by
   rw [topKSqNormSqOn_def, ← norm_sq_restrictEuclideanLM U x]; exact topKSqNormSq_le_norm_sq K _
+
 /-- Uniform lower bound for `topKSqNormSqOn U K x` when `U.card ≤ B` and `K ≤ B`. -/
 theorem div_card_mul_sum_sq_le_topKSqNormSqOn {U : Finset ι} {K B : ℕ} (hUB : U.card ≤ B)
     (hKB : K ≤ B) (x : EuclideanSpace ℝ ι) :
@@ -437,24 +473,31 @@ theorem expect_powersetCard_sum {κ : Type*} [Fintype κ] {M : ℕ} (hM : M ≤ 
         Finset.card_filter_powersetCard_subset {i} Finset.univ M (by simp) (by simpa)]; simp
     simp_rw [hswap, hcnt, ← Finset.mul_sum]
     rw [mul_div_right_comm, choose_pred_div_choose hMpos hM]
+
 /-- Rule 2: expected squared coordinate norm under uniform random-$K$ sampling. -/
 def randomUniformNormSq (K : ℕ) (x : EuclideanSpace ℝ ι) : ℝ :=
   𝔼 U ∈ (Finset.univ : Finset ι).powersetCard K, ∑ i ∈ U, (x i) ^ 2
+
 /-- Rule 2: uniform random-$K$ selection norm `√(randomUniformNormSq K x)`. -/
 def randomUniformNorm (K : ℕ) (x : EuclideanSpace ℝ ι) : ℝ := Real.sqrt (randomUniformNormSq K x)
+
 theorem randomUniformNormSq_def (K : ℕ) (x : EuclideanSpace ℝ ι) :
     randomUniformNormSq K x =
       𝔼 U ∈ (Finset.univ : Finset ι).powersetCard K, ∑ i ∈ U, (x i) ^ 2 := rfl
+
 theorem randomUniformNorm_def (K : ℕ) (x : EuclideanSpace ℝ ι) :
     randomUniformNorm K x = Real.sqrt (randomUniformNormSq K x) := rfl
+
 /-- Rule 2 expectation identity: `randomUniformNormSq K x = (K / Fintype.card ι) * ‖x‖ ^ 2`. -/
 theorem randomUniformNormSq_eq {K : ℕ} (hK : K ≤ Fintype.card ι) (x : EuclideanSpace ℝ ι) :
     randomUniformNormSq K x = (K : ℝ) / Fintype.card ι * ‖x‖ ^ 2 := by
   rw [randomUniformNormSq_def, expect_powersetCard_sum hK, euclideanSpace_norm_sq_eq]
+
 /-- Rule 2 packaged as a `Seminorm ℝ (EuclideanSpace ℝ ι)`. -/
 def randomUniformSeminorm (K : ℕ) : Seminorm ℝ (EuclideanSpace ℝ ι) :=
   l2ExpectSeminorm ((Finset.univ : Finset ι).powersetCard K)
     (fun U ↦ (topKSeminorm U.card).comp (restrictEuclideanLM U))
+
 @[simp, grind =] theorem randomUniformSeminorm_apply (K : ℕ) (x : EuclideanSpace ℝ ι) :
     randomUniformSeminorm K x = randomUniformNorm K x := by
   rw [randomUniformSeminorm, l2ExpectSeminorm_apply, randomUniformNorm, randomUniformNormSq]
@@ -463,17 +506,22 @@ def randomUniformSeminorm (K : ℕ) : Seminorm ℝ (EuclideanSpace ℝ ι) :=
     simp only [Seminorm.coe_comp, Function.comp_apply, topKSeminorm_apply, topKNorm_sq]
     rw [topKSqNormSq_of_card_le (Fintype.card_coe U).le, norm_sq_restrictEuclideanLM]
   simp only [hterm]
+
 /-- Rule 4: squared random-`M`-then-greedy-`K` selection norm. -/
 def randomThenGreedyNormSq (M K : ℕ) (x : EuclideanSpace ℝ ι) : ℝ :=
   𝔼 U ∈ (Finset.univ : Finset ι).powersetCard M, topKSqNormSqOn U K x
+
 /-- Rule 4: random-`M`-then-greedy-`K` selection norm `√(randomThenGreedyNormSq M K x)`. -/
 def randomThenGreedyNorm (M K : ℕ) (x : EuclideanSpace ℝ ι) : ℝ :=
   Real.sqrt (randomThenGreedyNormSq M K x)
+
 theorem randomThenGreedyNormSq_def (M K : ℕ) (x : EuclideanSpace ℝ ι) :
     randomThenGreedyNormSq M K x =
       𝔼 U ∈ (Finset.univ : Finset ι).powersetCard M, topKSqNormSqOn U K x := rfl
+
 theorem randomThenGreedyNorm_def (M K : ℕ) (x : EuclideanSpace ℝ ι) :
     randomThenGreedyNorm M K x = Real.sqrt (randomThenGreedyNormSq M K x) := rfl
+
 /-- **Exact ordered-weighted representation of random-then-greedy (Rule 4)**. -/
 theorem randomThenGreedyNormSq_eq_orderedWeightedNormSq (M K : ℕ) (x : EuclideanSpace ℝ ι) :
     randomThenGreedyNormSq M K x =
@@ -550,15 +598,18 @@ theorem randomThenGreedyNormSq_eq_orderedWeightedNormSq (M K : ℕ) (x : Euclide
       rw [← card_filter_powersetCard_rank_lt N M K r], orderedWeightedNormSq_def, Finset.sum_div]
     refine Finset.sum_congr rfl fun r _ ↦ ?_
     dsimp only [N] at hMN ⊢; simp only [randomThenGreedyWeight_def, hMN, ↓reduceIte]; ring
+
 /-- Rule 4 packaged as a `Seminorm ℝ (EuclideanSpace ℝ ι)`. -/
 def randomThenGreedySeminorm (M K : ℕ) : Seminorm ℝ (EuclideanSpace ℝ ι) :=
   orderedWeightedSeminorm (randomThenGreedyWeight (Fintype.card ι) M K)
     ((randomThenGreedyWeight_antitone (Fintype.card ι) M K).antitoneOn _)
     (fun _ _ ↦ randomThenGreedyWeight_nonneg _ _ _ _)
+
 @[simp, grind =] theorem randomThenGreedySeminorm_apply (M K : ℕ) (x : EuclideanSpace ℝ ι) :
     randomThenGreedySeminorm M K x = randomThenGreedyNorm M K x := by
   rw [randomThenGreedySeminorm, orderedWeightedSeminorm_apply, orderedWeightedNorm_def,
     ← randomThenGreedyNormSq_eq_orderedWeightedNormSq, randomThenGreedyNorm_def]
+
 /-- **Norm equivalence for random-then-greedy (Rule 4)**. -/
 theorem randomThenGreedyNormSq_equiv {M K : ℕ} (hK : 1 ≤ K) (hKM : K ≤ M)
     (hMN : M ≤ Fintype.card ι) (x : EuclideanSpace ℝ ι) :
@@ -573,6 +624,7 @@ theorem randomThenGreedyNormSq_equiv {M K : ℕ} (hK : 1 ≤ K) (hKM : K ≤ M)
   · have htop := orderedWeightedNormSq_le_top_mul_norm_sq
       ((randomThenGreedyWeight_antitone (Fintype.card ι) M K).antitoneOn _) hN x
     rwa [randomThenGreedyWeight_eq_div_of_lt hK hN (hK.trans hKM) hMN] at htop
+
 /-- Definiteness of `randomThenGreedyNorm M K` under `1 ≤ K`, `1 ≤ M`, and `M ≤ Fintype.card ι`. -/
 theorem randomThenGreedyNorm_eq_zero_iff {M K : ℕ} (hK : 1 ≤ K) (hM : 1 ≤ M)
     (hMN : M ≤ Fintype.card ι) (x : EuclideanSpace ℝ ι) :
@@ -600,27 +652,34 @@ def blockProjLM {γ : Type*} {β : γ → Type*} (g : γ) :
   toFun x := x g
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
+
 @[simp, grind =] theorem blockProjLM_apply {γ : Type*} {β : γ → Type*} (g : γ)
     (x : PiLp 2 (fun h : γ ↦ EuclideanSpace ℝ (β h))) : blockProjLM g x = x g := rfl
 variable {γ : Type*} [Fintype γ] {β : γ → Type*} [∀ g, Fintype (β g)]
 /-- Rule 1: squared blockwise greedy top-`P` norm on `PiLp 2`. -/
 def blockGreedyNormSq (P : ℕ) (x : PiLp 2 (fun g : γ ↦ EuclideanSpace ℝ (β g))) : ℝ :=
   ∑ g : γ, topKSqNormSq P (x g)
+
 /-- Rule 1: blockwise greedy top-`P` norm `√(blockGreedyNormSq P x)`. -/
 def blockGreedyNorm (P : ℕ) (x : PiLp 2 (fun g : γ ↦ EuclideanSpace ℝ (β g))) : ℝ :=
   Real.sqrt (blockGreedyNormSq P x)
+
 theorem blockGreedyNormSq_def (P : ℕ) (x : PiLp 2 (fun g : γ ↦ EuclideanSpace ℝ (β g))) :
     blockGreedyNormSq P x = ∑ g : γ, topKSqNormSq P (x g) := rfl
+
 theorem blockGreedyNorm_def (P : ℕ) (x : PiLp 2 (fun g : γ ↦ EuclideanSpace ℝ (β g))) :
     blockGreedyNorm P x = Real.sqrt (blockGreedyNormSq P x) := rfl
+
 /-- Rule 1 packaged as a `Seminorm` on `PiLp 2`. -/
 def blockGreedySeminorm (P : ℕ) : Seminorm ℝ (PiLp 2 (fun g : γ ↦ EuclideanSpace ℝ (β g))) :=
   l2SumSeminorm Finset.univ (fun _ ↦ 1) (fun _ _ ↦ zero_le_one)
     (fun g ↦ (topKSeminorm P).comp (blockProjLM g))
+
 @[simp, grind =] theorem blockGreedySeminorm_apply (P : ℕ)
     (x : PiLp 2 (fun g : γ ↦ EuclideanSpace ℝ (β g))) :
     blockGreedySeminorm P x = blockGreedyNorm P x := by
   simp [blockGreedySeminorm, blockGreedyNorm_def, blockGreedyNormSq_def]
+
 /-- **Norm equivalence for Rule 1 (blockwise greedy)**. -/
 theorem blockGreedyNormSq_equiv {P B : ℕ} (hcard : ∀ g : γ, Fintype.card (β g) ≤ B) (hPB : P ≤ B)
     (x : PiLp 2 (fun g : γ ↦ EuclideanSpace ℝ (β g))) :
@@ -633,20 +692,26 @@ theorem blockGreedyNormSq_equiv {P B : ℕ} (hcard : ∀ g : γ, Fintype.card (�
     simp [hxg]
   · exact (mul_le_mul_of_nonneg_right (min_div_le_div hgpos (hcard g) hPB) (sq_nonneg _)).trans
       (div_card_mul_norm_sq_le_topKSqNormSq P (x g))
+
 /-- Rule 3: squared blockwise uniform random-`P` norm on `PiLp 2`. -/
 def blockRandomNormSq (P : ℕ) (x : PiLp 2 (fun g : γ ↦ EuclideanSpace ℝ (β g))) : ℝ :=
   ∑ g : γ, randomUniformNormSq P (x g)
+
 /-- Rule 3: blockwise uniform random-`P` norm `√(blockRandomNormSq P x)`. -/
 def blockRandomNorm (P : ℕ) (x : PiLp 2 (fun g : γ ↦ EuclideanSpace ℝ (β g))) : ℝ :=
   Real.sqrt (blockRandomNormSq P x)
+
 theorem blockRandomNormSq_def (P : ℕ) (x : PiLp 2 (fun g : γ ↦ EuclideanSpace ℝ (β g))) :
     blockRandomNormSq P x = ∑ g : γ, randomUniformNormSq P (x g) := rfl
+
 theorem blockRandomNorm_def (P : ℕ) (x : PiLp 2 (fun g : γ ↦ EuclideanSpace ℝ (β g))) :
     blockRandomNorm P x = Real.sqrt (blockRandomNormSq P x) := rfl
+
 /-- Rule 3 packaged as a `Seminorm` on `PiLp 2`. -/
 def blockRandomSeminorm (P : ℕ) : Seminorm ℝ (PiLp 2 (fun g : γ ↦ EuclideanSpace ℝ (β g))) :=
   l2SumSeminorm Finset.univ (fun _ ↦ 1) (fun _ _ ↦ zero_le_one)
     (fun g ↦ (randomUniformSeminorm P).comp (blockProjLM g))
+
 @[simp, grind =] theorem blockRandomSeminorm_apply (P : ℕ)
     (x : PiLp 2 (fun g : γ ↦ EuclideanSpace ℝ (β g))) :
     blockRandomSeminorm P x = blockRandomNorm P x := by
@@ -655,34 +720,42 @@ def blockRandomSeminorm (P : ℕ) : Seminorm ℝ (PiLp 2 (fun g : γ ↦ Euclide
     blockProjLM_apply, randomUniformNorm]
   congr 1; exact Finset.sum_congr rfl fun _ _ ↦ Real.sq_sqrt
     (Finset.expect_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
+
 /-- Rule 3 blockwise identity for uniform block size `B` and `P ≤ B`: `(P / B) * ‖x‖ ^ 2`. -/
 theorem blockRandomNormSq_eq {P B : ℕ} (hcard : ∀ g : γ, Fintype.card (β g) = B) (hPB : P ≤ B)
     (x : PiLp 2 (fun g : γ ↦ EuclideanSpace ℝ (β g))) :
     blockRandomNormSq P x = (P : ℝ) / B * ‖x‖ ^ 2 := by
   rw [blockRandomNormSq_def, PiLp.norm_sq_eq_of_L2, Finset.mul_sum]
   exact Finset.sum_congr rfl fun g _ ↦ by rw [randomUniformNormSq_eq (hcard g ▸ hPB), hcard g]
+
 /-- Rule 5: squared random-`G`-blocks-then-greedy-`P` norm on `PiLp 2`. -/
 def randomBlocksGreedyNormSq (G P : ℕ) (x : PiLp 2 (fun g : γ ↦ EuclideanSpace ℝ (β g))) : ℝ :=
   𝔼 Bset ∈ (Finset.univ : Finset γ).powersetCard G, ∑ g ∈ Bset, topKSqNormSq P (x g)
+
 /-- Rule 5: random-`G`-blocks-then-greedy-`P` norm `√(randomBlocksGreedyNormSq G P x)`. -/
 def randomBlocksGreedyNorm (G P : ℕ) (x : PiLp 2 (fun g : γ ↦ EuclideanSpace ℝ (β g))) : ℝ :=
   Real.sqrt (randomBlocksGreedyNormSq G P x)
+
 theorem randomBlocksGreedyNormSq_def (G P : ℕ)
     (x : PiLp 2 (fun g : γ ↦ EuclideanSpace ℝ (β g))) : randomBlocksGreedyNormSq G P x =
     𝔼 Bset ∈ (Finset.univ : Finset γ).powersetCard G, ∑ g ∈ Bset, topKSqNormSq P (x g) := rfl
+
 theorem randomBlocksGreedyNorm_def (G P : ℕ) (x : PiLp 2 (fun g : γ ↦ EuclideanSpace ℝ (β g))) :
     randomBlocksGreedyNorm G P x = Real.sqrt (randomBlocksGreedyNormSq G P x) := rfl
+
 /-- For `G ≤ Fintype.card γ`, `randomBlocksGreedyNormSq G P` scales `blockGreedyNormSq P`. -/
 theorem randomBlocksGreedyNormSq_eq {G P : ℕ} (hG : G ≤ Fintype.card γ)
     (x : PiLp 2 (fun g : γ ↦ EuclideanSpace ℝ (β g))) :
     randomBlocksGreedyNormSq G P x = (G : ℝ) / Fintype.card γ * blockGreedyNormSq P x := by
   rw [randomBlocksGreedyNormSq_def, expect_powersetCard_sum hG, blockGreedyNormSq_def]
+
 /-- Rule 5 packaged as a `Seminorm` on `PiLp 2`. -/
 def randomBlocksGreedySeminorm (G P : ℕ) :
     Seminorm ℝ (PiLp 2 (fun g : γ ↦ EuclideanSpace ℝ (β g))) :=
   l2ExpectSeminorm ((Finset.univ : Finset γ).powersetCard G)
     (fun Bset ↦ l2SumSeminorm Bset (fun _ ↦ 1) (fun _ _ ↦ zero_le_one)
       (fun g ↦ (topKSeminorm P).comp (blockProjLM g)))
+
 @[simp, grind =] theorem randomBlocksGreedySeminorm_apply (G P : ℕ)
     (x : PiLp 2 (fun g : γ ↦ EuclideanSpace ℝ (β g))) :
     randomBlocksGreedySeminorm G P x = randomBlocksGreedyNorm G P x := by
@@ -690,6 +763,7 @@ def randomBlocksGreedySeminorm (G P : ℕ) :
     randomBlocksGreedyNormSq_def]
   congr 1; refine Finset.expect_congr rfl fun Bset _ ↦ ?_
   rw [l2SumSeminorm_apply, Real.sq_sqrt (Finset.sum_nonneg fun _ _ ↦ by positivity)]; simp
+
 /-- **Norm equivalence for Rule 5 (random blocks then greedy)** on `PiLp 2`. -/
 theorem randomBlocksGreedyNormSq_equiv {G P B : ℕ} (hG : G ≤ Fintype.card γ)
     (hcard : ∀ g : γ, Fintype.card (β g) ≤ B) (hPB : P ≤ B)
@@ -705,20 +779,26 @@ variable {ι γ : Type*} [Fintype γ]
 /-- Squared block-greedy norm on `EuclideanSpace ℝ ι` across `S : γ → Finset ι`. -/
 def partitionGreedyNormSq (S : γ → Finset ι) (P : ℕ) (x : EuclideanSpace ℝ ι) : ℝ :=
   ∑ g : γ, topKSqNormSqOn (S g) P x
+
 /-- Block-greedy norm on `EuclideanSpace ℝ ι` across `S : γ → Finset ι`. -/
 def partitionGreedyNorm (S : γ → Finset ι) (P : ℕ) (x : EuclideanSpace ℝ ι) : ℝ :=
   Real.sqrt (partitionGreedyNormSq S P x)
+
 theorem partitionGreedyNormSq_def (S : γ → Finset ι) (P : ℕ) (x : EuclideanSpace ℝ ι) :
     partitionGreedyNormSq S P x = ∑ g : γ, topKSqNormSqOn (S g) P x := rfl
+
 theorem partitionGreedyNorm_def (S : γ → Finset ι) (P : ℕ) (x : EuclideanSpace ℝ ι) :
     partitionGreedyNorm S P x = Real.sqrt (partitionGreedyNormSq S P x) := rfl
+
 /-- Block-greedy seminorm on `EuclideanSpace ℝ ι` across `S : γ → Finset ι`. -/
 def partitionGreedySeminorm (S : γ → Finset ι) (P : ℕ) : Seminorm ℝ (EuclideanSpace ℝ ι) :=
   l2SumSeminorm Finset.univ (fun _ ↦ 1) (fun _ _ ↦ zero_le_one) (fun g ↦ topKSeminormOn (S g) P)
+
 @[simp, grind =] theorem partitionGreedySeminorm_apply (S : γ → Finset ι) (P : ℕ)
     (x : EuclideanSpace ℝ ι) : partitionGreedySeminorm S P x = partitionGreedyNorm S P x := by
   simp [partitionGreedySeminorm, partitionGreedyNorm_def, partitionGreedyNormSq_def,
     topKNormOn_def, topKSqNormSqOn_def]
+
 /-- Norm equivalence for `partitionGreedyNormSq` on a pairwise disjoint cover `S`. -/
 theorem partitionGreedyNormSq_equiv [Fintype ι] [DecidableEq ι] {S : γ → Finset ι}
     (hdisj : Pairwise (fun g₁ g₂ ↦ Disjoint (S g₁) (S g₂)))
@@ -731,25 +811,31 @@ theorem partitionGreedyNormSq_equiv [Fintype ι] [DecidableEq ι] {S : γ → Fi
   rw [hnorm, partitionGreedyNormSq_def, Finset.mul_sum]
   exact ⟨Finset.sum_le_sum fun g _ ↦ div_card_mul_sum_sq_le_topKSqNormSqOn (hcard g) hPB x,
     Finset.sum_le_sum fun g _ ↦ topKSqNormSqOn_le_sum_sq (S g) P x⟩
+
 /-- Squared random-`G`-blocks-then-greedy-`P` norm on `EuclideanSpace ℝ ι` across `S`. -/
 def partitionRandomBlocksGreedyNormSq (S : γ → Finset ι) (G P : ℕ)
     (x : EuclideanSpace ℝ ι) : ℝ :=
   𝔼 Bset ∈ (Finset.univ : Finset γ).powersetCard G, ∑ g ∈ Bset, topKSqNormSqOn (S g) P x
+
 /-- Random-`G`-blocks-then-greedy-`P` norm on `EuclideanSpace ℝ ι` across `S`. -/
 def partitionRandomBlocksGreedyNorm (S : γ → Finset ι) (G P : ℕ)
     (x : EuclideanSpace ℝ ι) : ℝ := Real.sqrt (partitionRandomBlocksGreedyNormSq S G P x)
+
 theorem partitionRandomBlocksGreedyNormSq_def (S : γ → Finset ι) (G P : ℕ)
     (x : EuclideanSpace ℝ ι) : partitionRandomBlocksGreedyNormSq S G P x =
     𝔼 Bset ∈ (Finset.univ : Finset γ).powersetCard G, ∑ g ∈ Bset, topKSqNormSqOn (S g) P x := rfl
+
 theorem partitionRandomBlocksGreedyNorm_def (S : γ → Finset ι) (G P : ℕ)
     (x : EuclideanSpace ℝ ι) : partitionRandomBlocksGreedyNorm S G P x =
     Real.sqrt (partitionRandomBlocksGreedyNormSq S G P x) := rfl
+
 /-- Random-`G`-blocks-then-greedy-`P` seminorm on `EuclideanSpace ℝ ι` across `S`. -/
 def partitionRandomBlocksGreedySeminorm (S : γ → Finset ι) (G P : ℕ) :
     Seminorm ℝ (EuclideanSpace ℝ ι) :=
   l2ExpectSeminorm ((Finset.univ : Finset γ).powersetCard G)
     (fun Bset ↦ l2SumSeminorm Bset (fun _ ↦ 1) (fun _ _ ↦ zero_le_one)
       (fun g ↦ topKSeminormOn (S g) P))
+
 @[simp, grind =] theorem partitionRandomBlocksGreedySeminorm_apply (S : γ → Finset ι)
     (G P : ℕ) (x : EuclideanSpace ℝ ι) :
     partitionRandomBlocksGreedySeminorm S G P x = partitionRandomBlocksGreedyNorm S G P x := by
@@ -758,6 +844,7 @@ def partitionRandomBlocksGreedySeminorm (S : γ → Finset ι) (G P : ℕ) :
   congr 1; refine Finset.expect_congr rfl fun Bset _ ↦ ?_
   rw [l2SumSeminorm_apply, Real.sq_sqrt (Finset.sum_nonneg fun _ _ ↦ by positivity)]
   simp [topKNormOn_def, topKSqNormSqOn_def]
+
 /-- For `G ≤ Fintype.card γ`, `partitionRandomBlocksGreedyNormSq S G P x` equals
 `(G : ℝ) / Fintype.card γ * partitionGreedyNormSq S P x`. -/
 theorem partitionRandomBlocksGreedyNormSq_eq (S : γ → Finset ι) {G P : ℕ}
@@ -765,6 +852,7 @@ theorem partitionRandomBlocksGreedyNormSq_eq (S : γ → Finset ι) {G P : ℕ}
     partitionRandomBlocksGreedyNormSq S G P x =
       (G : ℝ) / Fintype.card γ * partitionGreedyNormSq S P x := by
   rw [partitionRandomBlocksGreedyNormSq_def, expect_powersetCard_sum hG, partitionGreedyNormSq_def]
+
 /-- Norm equivalence for `partitionRandomBlocksGreedyNormSq` on a pairwise disjoint cover `S`. -/
 theorem partitionRandomBlocksGreedyNormSq_equiv [Fintype ι] [DecidableEq ι] {S : γ → Finset ι}
     (hdisj : Pairwise (fun g₁ g₂ ↦ Disjoint (S g₁) (S g₂)))
@@ -789,11 +877,13 @@ private lemma orderedWeightedNormSq_fin_of_antitone {N : ℕ} (w : ℕ → ℝ)
   rw [orderedWeightedNormSq_def]
   refine Fintype.sum_equiv (Fin.castOrderIso (Fintype.card_fin N)).toEquiv _ _ fun j ↦ ?_
   rw [sortedAbs_fin_apply, TauCeti.decSort_eq_self_of_antitone hanti]; simp
+
 /-- Explicit evaluation of `randomThenGreedyWeight 3 2 1` across ranks `0, 1, 2`. -/
 theorem randomThenGreedyWeight_fin3_2_1 :
     randomThenGreedyWeight 3 2 1 0 = 2 / 3 ∧
       randomThenGreedyWeight 3 2 1 1 = 1 / 3 ∧ randomThenGreedyWeight 3 2 1 2 = 0 := by
   simp [randomThenGreedyWeight_def, randomThenGreedyCount_def]
+
 /-- Non-vacuity witness on `EuclideanSpace ℝ (Fin 3)` for `M = 2, K = 1`. -/
 theorem randomThenGreedyNormSq_fin3_witness :
     let x : EuclideanSpace ℝ (Fin 3) := !₂[2, 1, 0];

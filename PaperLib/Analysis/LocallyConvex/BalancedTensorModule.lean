@@ -449,11 +449,15 @@ noncomputable instance instUniformSpace : UniformSpace (FreeLeftModule 𝕜 A E)
   UniformSpace.comap toTensor inferInstance
 
 @[simp] theorem toTensor_zero : (0 : FreeLeftModule 𝕜 A E).toTensor = 0 := by rfl
+
 @[simp] theorem toTensor_add (u v : FreeLeftModule 𝕜 A E) :
     (u + v).toTensor = u.toTensor + v.toTensor := by rfl
+
 @[simp] theorem toTensor_neg (u : FreeLeftModule 𝕜 A E) : (-u).toTensor = -u.toTensor := by rfl
+
 @[simp] theorem toTensor_sub (u v : FreeLeftModule 𝕜 A E) :
     (u - v).toTensor = u.toTensor - v.toTensor := by rfl
+
 @[simp] theorem toTensor_smul (c : 𝕜) (u : FreeLeftModule 𝕜 A E) :
     (c • u).toTensor = c • u.toTensor := by rfl
 
@@ -485,6 +489,7 @@ variable {𝕜 A E : Type*} [NormedField 𝕜]
 
 @[simp] theorem equivTensor_apply (u : FreeLeftModule 𝕜 A E) :
     equivTensor 𝕜 A E u = u.toTensor := by rfl
+
 @[simp] theorem equivTensor_symm_apply (z : CompletedProjectiveTensor 𝕜 A E) :
     (equivTensor 𝕜 A E).symm z = ⟨z⟩ := by rfl
 
@@ -602,17 +607,21 @@ noncomputable def leftMul (a : A) : FreeLeftModule 𝕜 A E →L[𝕜] FreeLeftM
     leftMul a (tmul 𝕜 A E b e) = tmul 𝕜 A E (a * b) e := by
   ext
   simp [leftMul, mulLeftCLM]
+
 @[simp] theorem leftMul_one :
     leftMul (1 : A) = ContinuousLinearMap.id 𝕜 (FreeLeftModule 𝕜 A E) :=
   continuousLinearMap_ext fun _ _ ↦ by simp
+
 /-- Multiplicativity of left multiplication operators `leftMul (a * b) = leftMul a ∘ leftMul b`. -/
 theorem leftMul_mul (a b : A) :
     (leftMul (𝕜 := 𝕜) (E := E) (a * b)) = (leftMul a).comp (leftMul b) :=
   continuousLinearMap_ext fun _ _ ↦ by simp [mul_assoc]
+
 /-- Additivity of `leftMul`. -/
 theorem leftMul_add (a b : A) :
     leftMul (𝕜 := 𝕜) (E := E) (a + b) = leftMul a + leftMul b :=
   continuousLinearMap_ext fun _ _ ↦ by simp [add_mul]
+
 /-- Zero property `leftMul 0 = 0`. -/
 theorem leftMul_zero : leftMul (𝕜 := 𝕜) (E := E) (0 : A) = 0 :=
   continuousLinearMap_ext fun _ _ ↦ by simp
@@ -843,12 +852,16 @@ noncomputable instance instUniformSpace :
   UniformSpace.comap toQuotient inferInstance
 
 @[simp] theorem toQuotient_zero : (0 : BalancedCompletedTensor 𝕜 A M N).toQuotient = 0 := by rfl
+
 @[simp] theorem toQuotient_add (x y : BalancedCompletedTensor 𝕜 A M N) :
     (x + y).toQuotient = x.toQuotient + y.toQuotient := by rfl
+
 @[simp] theorem toQuotient_neg (x : BalancedCompletedTensor 𝕜 A M N) :
     (-x).toQuotient = -x.toQuotient := by rfl
+
 @[simp] theorem toQuotient_sub (x y : BalancedCompletedTensor 𝕜 A M N) :
     (x - y).toQuotient = x.toQuotient - y.toQuotient := by rfl
+
 @[simp] theorem toQuotient_smul (c : 𝕜) (x : BalancedCompletedTensor 𝕜 A M N) :
     (c • x).toQuotient = c • x.toQuotient := by rfl
 
@@ -943,12 +956,15 @@ theorem tmul_balanced (m : M) (a : A) (n : N) :
   exact Submodule.le_topologicalClosure _ <| Submodule.subset_span ⟨m, a, n, rfl⟩
 
 @[simp] theorem tmul_zero_right (m : M) : tmul 𝕜 A M N m 0 = 0 := by rw [tmul, map_zero, map_zero]
+
 theorem tmul_add_right (m : M) (n₁ n₂ : N) :
     tmul 𝕜 A M N m (n₁ + n₂) = tmul 𝕜 A M N m n₁ + tmul 𝕜 A M N m n₂ := by
   rw [tmul, map_add, map_add]; rfl
+
 theorem tmul_sub_right (m : M) (n₁ n₂ : N) :
     tmul 𝕜 A M N m (n₁ - n₂) = tmul 𝕜 A M N m n₁ - tmul 𝕜 A M N m n₂ := by
   rw [tmul, map_sub, map_sub]; rfl
+
 theorem tmul_smul_right (m : M) (c : 𝕜) (n : N) :
     tmul 𝕜 A M N m (c • n) = c • tmul 𝕜 A M N m n := by rw [tmul, map_smul, map_smul]; rfl
 end

@@ -34,21 +34,27 @@ def permShiftSucc {n : ℕ} : Equiv.Perm (Fin n) →* Equiv.Perm (Fin (n + 1)) :
   { toFun := fun τ ↦ Equiv.Perm.decomposeFin.symm (0, τ)
     map_one' := (Equiv.Perm.decomposeFin_symm_of_one 0).trans (Equiv.swap_self 0)
     map_mul' := fun _ _ ↦ by ext x; refine Fin.cases ?_ (fun _ ↦ ?_) x <;> simp }
+
 /-- Definitional equation for `permShiftSucc`. -/
 theorem permShiftSucc_def {n : ℕ} (τ : Equiv.Perm (Fin n)) :
     permShiftSucc τ = Equiv.Perm.decomposeFin.symm (0, τ) := (rfl)
+
 /-- `permShiftSucc τ` fixes `0`. -/
 @[simp, grind =] theorem permShiftSucc_apply_zero {n : ℕ} (τ : Equiv.Perm (Fin n)) :
     permShiftSucc τ 0 = 0 := by simp [permShiftSucc_def]
+
 /-- `permShiftSucc τ` sends `i.succ` to `(τ i).succ`. -/
 @[simp, grind =] theorem permShiftSucc_apply_succ {n : ℕ} (τ : Equiv.Perm (Fin n)) (i : Fin n) :
     permShiftSucc τ i.succ = (τ i).succ := by simp [permShiftSucc_def]
+
 /-- Shifting a permutation of `Fin n` to fix `0` in `Fin (n + 1)` preserves its sign. -/
 @[simp, grind =] theorem sign_permShiftSucc {n : ℕ} (τ : Equiv.Perm (Fin n)) :
     Equiv.Perm.sign (permShiftSucc τ) = Equiv.Perm.sign τ := by simp [permShiftSucc_def]
+
 /-- `permShiftSucc` is injective. -/
 theorem permShiftSucc_injective (n : ℕ) : Function.Injective (permShiftSucc (n := n)) :=
   fun _ _ h ↦ Equiv.ext fun i ↦ Fin.succ_injective _ (by simpa using congrArg (· i.succ) h)
+
 /-- `permShiftSucc` maps the `j`-th adjacent transposition to the `(j + 1)`-st one. -/
 theorem permShiftSucc_transposition {m : ℕ} (j : Fin m) :
     permShiftSucc (transposition (n := m + 1) j) =
@@ -57,6 +63,7 @@ theorem permShiftSucc_transposition {m : ℕ} (j : Fin m) :
     Fin.castSucc_succ]; exact Fin.cases (by rw [permShiftSucc_apply_zero,
     Equiv.swap_apply_of_ne_of_ne (Fin.succ_ne_zero _).symm (Fin.succ_ne_zero _).symm]) (fun k ↦ by
     rw [permShiftSucc_apply_succ, (Fin.succ_injective _).map_swap j.castSucc j.succ k]) x
+
 private theorem decomposeFin_symm_succ_eq {m : ℕ} (j : Fin (m + 1)) (τ : Equiv.Perm (Fin (m + 1))) :
     Equiv.Perm.decomposeFin.symm (j.succ, τ) = permShiftSucc (Equiv.swap 0 j) *
       transposition (n := m + 2) (0 : Fin (m + 1)) *
@@ -91,23 +98,29 @@ def adjBraidingSwapHom (X : C) : ∀ (n : ℕ), Fin (n - 1) → (tensorPow X n �
   | 0, i => i.elim0 | 1, i => i.elim0
   | m + 2, i => Fin.cases ((α_ X X (tensorPow X m)).inv ≫ (β_ X X).hom ▷ tensorPow X m ≫
       (α_ X X (tensorPow X m)).hom) (fun j ↦ X ◁ adjBraidingSwapHom X (m + 1) j) i
+
 /-- Base case (`i = 0`) of `adjBraidingSwapHom`, swapping the first two tensor factors. -/
 @[simp, grind =] theorem adjBraidingSwapHom_zero (X : C) (m : ℕ) :
     adjBraidingSwapHom X (m + 2) (0 : Fin (m + 1)) = (α_ X X (tensorPow X m)).inv ≫
       (β_ X X).hom ▷ tensorPow X m ≫ (α_ X X (tensorPow X m)).hom := (rfl)
+
 /-- Step case (`i = j.succ`) of `adjBraidingSwapHom`, whiskering on the left by `X`. -/
 @[simp, grind =] theorem adjBraidingSwapHom_succ (X : C) (m : ℕ) (j : Fin m) :
     adjBraidingSwapHom X (m + 2) (j.succ : Fin (m + 1)) =
       X ◁ adjBraidingSwapHom X (m + 1) j := (rfl)
+
 /-- Adjacent braided swap on `tensorPow X n` bundled in `End (tensorPow X n)`. -/
 def adjBraidingSwap (X : C) (n : ℕ) (i : Fin (n - 1)) : End (tensorPow X n) :=
   End.of (adjBraidingSwapHom X n i)
+
 /-- Definitional equation for `adjBraidingSwap`. -/
 theorem adjBraidingSwap_def (X : C) (n : ℕ) (i : Fin (n - 1)) :
     adjBraidingSwap X n i = End.of (adjBraidingSwapHom X n i) := (rfl)
+
 /-- Underlying morphism of `adjBraidingSwap X n i` is `adjBraidingSwapHom X n i`. -/
 @[simp, grind =] theorem adjBraidingSwap_asHom (X : C) (n : ℕ) (i : Fin (n - 1)) :
     (adjBraidingSwap X n i).asHom = adjBraidingSwapHom X n i := (rfl)
+
 /-- Every adjacent braided swap on `tensorPow X n` is an involution. -/
 @[reassoc (attr := simp)] theorem adjBraidingSwapHom_sq (X : C) : ∀ (n : ℕ) (i : Fin (n - 1)),
     adjBraidingSwapHom X n i ≫ adjBraidingSwapHom X n i = 𝟙 (tensorPow X n)
@@ -116,9 +129,11 @@ theorem adjBraidingSwap_def (X : C) (n : ℕ) (i : Fin (n - 1)) :
         SymmetricCategory.symmetry X X]) (fun j ↦ by rw [adjBraidingSwapHom_succ,
         ← MonoidalCategory.whiskerLeft_comp, adjBraidingSwapHom_sq X (m + 1) j,
         MonoidalCategory.whiskerLeft_id]) i
+
 /-- Every adjacent braided swap is an involution in `End (tensorPow X n)`. -/
 @[simp] theorem adjBraidingSwap_mul_self (X : C) (n : ℕ) (i : Fin (n - 1)) :
     adjBraidingSwap X n i * adjBraidingSwap X n i = 1 := End.ext (adjBraidingSwapHom_sq X n i)
+
 private theorem adjBraidingSwapHom_yb (X : C) (m : ℕ) :
     let s₀ : Fin (m + 2) := 0; let s₁ : Fin (m + 2) := Fin.succ (0 : Fin (m + 1))
     adjBraidingSwapHom X (m + 3) s₀ ≫ adjBraidingSwapHom X (m + 3) s₁ ≫
@@ -131,6 +146,7 @@ private theorem adjBraidingSwapHom_yb (X : C) (m : ℕ) :
     _ = 𝟙 _ ⊗≫ ((X ◁ (β_ X X).hom ≫ (α_ X X X).inv ≫ (β_ X X).hom ▷ X ≫ (α_ X X X).hom ≫
           X ◁ (β_ X X).hom) ▷ tensorPow X m) ⊗≫ 𝟙 _ := by rw [yang_baxter X X X]
     _ = _ := by simp only [comp_whiskerRight]; monoidal
+
 private theorem adjBraidingSwapHom_comm_lt (X : C) : ∀ {n : ℕ} {i j : Fin (n - 1)},
     (i : ℕ) + 2 ≤ j → adjBraidingSwapHom X n i ≫ adjBraidingSwapHom X n j =
       adjBraidingSwapHom X n j ≫ adjBraidingSwapHom X n i
@@ -146,11 +162,13 @@ private theorem adjBraidingSwapHom_comm_lt (X : C) : ∀ {n : ℕ} {i j : Fin (n
       rw [adjBraidingSwapHom_succ, adjBraidingSwapHom_succ, ← MonoidalCategory.whiskerLeft_comp,
         ← MonoidalCategory.whiskerLeft_comp]
       exact congrArg (X ◁ ·) (adjBraidingSwapHom_comm_lt X (by omega))
+
 /-- Far-apart adjacent braided swaps commute (`|i - j| ≥ 2`). -/
 theorem adjBraidingSwapHom_comm (X : C) {n : ℕ} {i j : Fin (n - 1)}
     (h : (i : ℕ) + 2 ≤ j ∨ (j : ℕ) + 2 ≤ i) : adjBraidingSwapHom X n i ≫ adjBraidingSwapHom X n j =
       adjBraidingSwapHom X n j ≫ adjBraidingSwapHom X n i :=
   h.elim (adjBraidingSwapHom_comm_lt X) fun hji ↦ (adjBraidingSwapHom_comm_lt X hji).symm
+
 private theorem adjBraidingSwapHom_braid_lt (X : C) : ∀ {n : ℕ} {i j : Fin (n - 1)},
     (i : ℕ) + 1 = j →
       adjBraidingSwapHom X n i ≫ adjBraidingSwapHom X n j ≫ adjBraidingSwapHom X n i =
@@ -165,12 +183,14 @@ private theorem adjBraidingSwapHom_braid_lt (X : C) : ∀ {n : ℕ} {i j : Fin (
       rw [adjBraidingSwapHom_succ, adjBraidingSwapHom_succ]
       simp only [← MonoidalCategory.whiskerLeft_comp]
       exact congrArg (X ◁ ·) (adjBraidingSwapHom_braid_lt X (by omega))
+
 /-- Neighboring adjacent braided swaps satisfy the Yang–Baxter braid relation (`|i - j| = 1`). -/
 theorem adjBraidingSwapHom_braid (X : C) {n : ℕ} {i j : Fin (n - 1)}
     (h : (i : ℕ) + 1 = j ∨ (j : ℕ) + 1 = i) :
     adjBraidingSwapHom X n i ≫ adjBraidingSwapHom X n j ≫ adjBraidingSwapHom X n i =
       adjBraidingSwapHom X n j ≫ adjBraidingSwapHom X n i ≫ adjBraidingSwapHom X n j :=
   h.elim (adjBraidingSwapHom_braid_lt X) fun hji ↦ (adjBraidingSwapHom_braid_lt X hji).symm
+
 /-- Adjacent braided swaps satisfy all Coxeter relations of type `A_{n - 1}`. -/
 theorem isLiftable_adjBraidingSwap (X : C) (n : ℕ) :
     (CoxeterMatrix.A (n - 1)).IsLiftable (adjBraidingSwap X n) := fun i j ↦ by
@@ -188,40 +208,51 @@ theorem isLiftable_adjBraidingSwap (X : C) (n : ℕ) :
     rw [coxeterMatrixA_eq_two h2, pow_two]; apply End.ext
     simp only [End.mul_asHom, adjBraidingSwap_asHom, End.one_asHom, Category.assoc]
     rw [← Category.assoc (adjBraidingSwapHom X n i), adjBraidingSwapHom_comm X h2]; simp
+
 /-- Canonical monoid homomorphism `Equiv.Perm (Fin n) →* End (tensorPow X n)`. -/
 noncomputable def tensorPowPermEnd (X : C) (n : ℕ) : Equiv.Perm (Fin n) →* End (tensorPow X n) :=
   (permCoxeterSystem n).lift ⟨adjBraidingSwap X n, isLiftable_adjBraidingSwap X n⟩
+
 /-- Definitional equation for `tensorPowPermEnd`. -/
 theorem tensorPowPermEnd_def (X : C) (n : ℕ) : tensorPowPermEnd X n =
     (permCoxeterSystem n).lift ⟨adjBraidingSwap X n, isLiftable_adjBraidingSwap X n⟩ := (rfl)
+
 /-- `tensorPowPermEnd` sends the `i`-th adjacent transposition to `adjBraidingSwap X n i`. -/
 @[simp, grind =] theorem tensorPowPermEnd_transposition (X : C) (n : ℕ) (i : Fin (n - 1)) :
     tensorPowPermEnd X n (transposition i) = adjBraidingSwap X n i := by
   rw [tensorPowPermEnd_def, ← permCoxeterSystem_simple]; exact CoxeterSystem.lift_apply_simple _ _ i
+
 /-- Permutation braiding endomorphism `(tensorPowPermEnd X n σ).asHom` on `tensorPow X n`. -/
 noncomputable def tensorPowPerm (X : C) (n : ℕ) (σ : Equiv.Perm (Fin n)) :
     tensorPow X n ⟶ tensorPow X n := (tensorPowPermEnd X n σ).asHom
+
 /-- Definitional equation for `tensorPowPerm`. -/
 theorem tensorPowPerm_def (X : C) (n : ℕ) (σ : Equiv.Perm (Fin n)) :
     tensorPowPerm X n σ = (tensorPowPermEnd X n σ).asHom := (rfl)
+
 /-- The identity permutation acts as `𝟙 (tensorPow X n)`. -/
 @[simp, grind =] theorem tensorPowPerm_one (X : C) (n : ℕ) :
     tensorPowPerm X n 1 = 𝟙 (tensorPow X n) := by simp [tensorPowPerm_def]
+
 /-- Categorical composition law for `tensorPowPerm`. -/
 @[reassoc] theorem tensorPowPerm_mul (X : C) (n : ℕ) (σ τ : Equiv.Perm (Fin n)) :
     tensorPowPerm X n (σ * τ) = tensorPowPerm X n τ ≫ tensorPowPerm X n σ := by
   simp [tensorPowPerm_def]
+
 /-- `tensorPowPerm` sends the `i`-th adjacent transposition to `adjBraidingSwapHom X n i`. -/
 @[simp, grind =] theorem tensorPowPerm_transposition (X : C) (n : ℕ) (i : Fin (n - 1)) :
     tensorPowPerm X n (transposition i) = adjBraidingSwapHom X n i := by simp [tensorPowPerm_def]
+
 /-- Left inverse law `tensorPowPerm X n σ⁻¹ ≫ tensorPowPerm X n σ = 𝟙 (tensorPow X n)`. -/
 @[reassoc (attr := simp)] theorem tensorPowPerm_inv_comp_self (X : C) (n : ℕ)
     (σ : Equiv.Perm (Fin n)) : tensorPowPerm X n σ⁻¹ ≫ tensorPowPerm X n σ = 𝟙 (tensorPow X n) := by
   rw [← tensorPowPerm_mul, mul_inv_cancel, tensorPowPerm_one]
+
 /-- Right inverse law `tensorPowPerm X n σ ≫ tensorPowPerm X n σ⁻¹ = 𝟙 (tensorPow X n)`. -/
 @[reassoc (attr := simp)] theorem tensorPowPerm_comp_inv (X : C) (n : ℕ)
     (σ : Equiv.Perm (Fin n)) : tensorPowPerm X n σ ≫ tensorPowPerm X n σ⁻¹ = 𝟙 (tensorPow X n) := by
   rw [← tensorPowPerm_mul, inv_mul_cancel, tensorPowPerm_one]
+
 /-- Naturality of adjacent braided swaps along `f : X ⟶ Y`. -/
 @[reassoc] theorem tensorPowMap_comp_adjBraidingSwapHom {X Y : C} (f : X ⟶ Y) :
     ∀ (n : ℕ) (i : Fin (n - 1)),
@@ -237,6 +268,7 @@ theorem tensorPowPerm_def (X : C) (n : ℕ) (σ : Equiv.Perm (Fin n)) :
           tensorHom_def f, Category.assoc, ← MonoidalCategory.whiskerLeft_comp,
           tensorPowMap_comp_adjBraidingSwapHom f (m + 1) j, MonoidalCategory.whiskerLeft_comp,
           ← whisker_exchange_assoc, ← tensorHom_def f]) i
+
 /-- Naturality of `tensorPowPerm` with respect to `tensorPowMap f n`. -/
 @[reassoc] theorem tensorPowMap_comp_tensorPowPerm {X Y : C} (f : X ⟶ Y) (n : ℕ)
     (σ : Equiv.Perm (Fin n)) :
@@ -246,6 +278,7 @@ theorem tensorPowPerm_def (X : C) (n : ℕ) (σ : Equiv.Perm (Fin n)) :
     (fun i ↦ by simpa using tensorPowMap_comp_adjBraidingSwapHom f n i) (by simp)
     (fun _ _ h₁ h₂ ↦ by rw [tensorPowPerm_mul, tensorPowPerm_mul, ← Category.assoc, h₂,
       Category.assoc, h₁, Category.assoc])
+
 /-- Compatibility of `tensorPowPerm` with `permShiftSucc` (`X ◁ ·`). -/
 @[simp, grind =] theorem tensorPowPerm_permShiftSucc (X : C) (n : ℕ) (τ : Equiv.Perm (Fin n)) :
     tensorPowPerm X (n + 1) (permShiftSucc τ) = X ◁ tensorPowPerm X n τ :=
@@ -256,6 +289,7 @@ theorem tensorPowPerm_def (X : C) (n : ℕ) (σ : Equiv.Perm (Fin n)) :
         tensorPowPerm_transposition, adjBraidingSwapHom_succ])
     (by simp [MonoidalCategory.whiskerLeft_id]) (fun _ _ h₁ h₂ ↦ by
       rw [map_mul, tensorPowPerm_mul, tensorPowPerm_mul, h₁, h₂, MonoidalCategory.whiskerLeft_comp])
+
 /-- Every permutation acts as the identity on tensor powers of the monoidal unit `𝟙_ C`. -/
 @[simp] theorem tensorPowPerm_tensorUnit (n : ℕ) (σ : Equiv.Perm (Fin n)) :
     tensorPowPerm (𝟙_ C) n σ = 𝟙 (tensorPow (𝟙_ C) n) := by
@@ -275,6 +309,7 @@ private theorem eq_zero_of_eq_neg {C : Type u} [Category.{v} C] [Preadditive C] 
     {X Y : C} {g : X ⟶ Y} (hg : g = -g) : g = 0 := by
   simpa using congrArg ((2 : ℚ)⁻¹ • ·) (show (2 : ℚ) • g = 0 by
     rw [two_smul]; exact add_eq_zero_iff_eq_neg.mpr hg)
+
 private theorem inv_factorial_smul_card_perm {M : Type*} [AddCommMonoid M] [Module ℚ M]
     (n : ℕ) (x : M) : ((n.factorial : ℚ)⁻¹) • (Fintype.card (Equiv.Perm (Fin n)) • x) = x := by
   rw [← Nat.cast_smul_eq_nsmul ℚ, Fintype.card_perm, Fintype.card_fin, smul_smul,
@@ -285,37 +320,47 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [Linear ℚ C]
 /-- Rational symmetrizer projector `symmetrizer X n = (n!)⁻¹ • ∑ σ, tensorPowPerm X n σ`. -/
 noncomputable def symmetrizer (X : C) (n : ℕ) : tensorPow X n ⟶ tensorPow X n :=
   ((n.factorial : ℚ)⁻¹) • ∑ σ : Equiv.Perm (Fin n), tensorPowPerm X n σ
+
 /-- Definitional equation for `symmetrizer`. -/
 theorem symmetrizer_def (X : C) (n : ℕ) :
     symmetrizer X n = ((n.factorial : ℚ)⁻¹) • ∑ σ : Equiv.Perm (Fin n), tensorPowPerm X n σ := (rfl)
+
 /-- Rational antisymmetrizer `(n!)⁻¹ • ∑ σ, (sign σ : ℤ) • tensorPowPerm X n σ`. -/
 noncomputable def antisymmetrizer (X : C) (n : ℕ) : tensorPow X n ⟶ tensorPow X n :=
   ((n.factorial : ℚ)⁻¹) • ∑ σ : Equiv.Perm (Fin n), ((Equiv.Perm.sign σ : ℤ) • tensorPowPerm X n σ)
+
 /-- Definitional equation for `antisymmetrizer`. -/
 theorem antisymmetrizer_def (X : C) (n : ℕ) : antisymmetrizer X n = ((n.factorial : ℚ)⁻¹) •
     ∑ σ : Equiv.Perm (Fin n), ((Equiv.Perm.sign σ : ℤ) • tensorPowPerm X n σ) := (rfl)
+
 /-- In degree `0`, `symmetrizer X 0` is `𝟙 (𝟙_ C)`. -/
 @[simp, grind =] theorem symmetrizer_zero (X : C) : symmetrizer X 0 = 𝟙 (𝟙_ C) := by
   rw [symmetrizer_def, Fintype.sum_subsingleton _ 1]; simp
+
 /-- In degree `0`, `antisymmetrizer X 0` is `𝟙 (𝟙_ C)`. -/
 @[simp, grind =] theorem antisymmetrizer_zero (X : C) : antisymmetrizer X 0 = 𝟙 (𝟙_ C) := by
   rw [antisymmetrizer_def, Fintype.sum_subsingleton _ 1]; simp
+
 /-- In degree `1`, `symmetrizer X 1` is `𝟙 (tensorPow X 1)`. -/
 @[simp, grind =] theorem symmetrizer_one (X : C) : symmetrizer X 1 = 𝟙 (tensorPow X 1) := by
   rw [symmetrizer_def, Fintype.sum_subsingleton _ 1]; simp
+
 /-- In degree `1`, `antisymmetrizer X 1` is `𝟙 (tensorPow X 1)`. -/
 @[simp, grind =] theorem antisymmetrizer_one (X : C) : antisymmetrizer X 1 = 𝟙 (tensorPow X 1) := by
   rw [antisymmetrizer_def, Fintype.sum_subsingleton _ 1]; simp
+
 /-- Left permutation absorption for `symmetrizer`. -/
 @[reassoc (attr := simp)] theorem tensorPowPerm_comp_symmetrizer (X : C) (n : ℕ)
     (τ : Equiv.Perm (Fin n)) : tensorPowPerm X n τ ≫ symmetrizer X n = symmetrizer X n := by
   rw [symmetrizer_def, Linear.comp_smul, Preadditive.comp_sum]; congr 1
   exact Fintype.sum_equiv (Equiv.mulRight τ) _ _ fun σ ↦ by simp [tensorPowPerm_mul]
+
 /-- Right permutation absorption for `symmetrizer`. -/
 @[reassoc (attr := simp)] theorem symmetrizer_comp_tensorPowPerm (X : C) (n : ℕ)
     (τ : Equiv.Perm (Fin n)) : symmetrizer X n ≫ tensorPowPerm X n τ = symmetrizer X n := by
   rw [symmetrizer_def, Linear.smul_comp, Preadditive.sum_comp]; congr 1
   exact Fintype.sum_equiv (Equiv.mulLeft τ) _ _ fun σ ↦ by simp [tensorPowPerm_mul]
+
 /-- Left signed permutation absorption for `antisymmetrizer`. -/
 @[reassoc (attr := simp)] theorem tensorPowPerm_comp_antisymmetrizer (X : C) (n : ℕ)
     (τ : Equiv.Perm (Fin n)) : tensorPowPerm X n τ ≫ antisymmetrizer X n =
@@ -327,6 +372,7 @@ theorem antisymmetrizer_def (X : C) (n : ℕ) : antisymmetrizer X n = ((n.factor
     show (Equiv.Perm.sign σ : ℤ) = (Equiv.Perm.sign τ : ℤ) * (Equiv.Perm.sign (σ * τ) : ℤ) by
       rw [Equiv.Perm.sign_mul, ← Units.val_mul, mul_comm (Equiv.Perm.sign τ), mul_assoc,
         Int.units_mul_self, mul_one], mul_smul]
+
 /-- Right signed permutation absorption for `antisymmetrizer`. -/
 @[reassoc (attr := simp)] theorem antisymmetrizer_comp_tensorPowPerm (X : C) (n : ℕ)
     (τ : Equiv.Perm (Fin n)) : antisymmetrizer X n ≫ tensorPowPerm X n τ =
@@ -337,12 +383,14 @@ theorem antisymmetrizer_def (X : C) (n : ℕ) : antisymmetrizer X n = ((n.factor
   dsimp only [Equiv.coe_mulLeft]; rw [Preadditive.zsmul_comp, ← tensorPowPerm_mul,
     show (Equiv.Perm.sign σ : ℤ) = (Equiv.Perm.sign τ : ℤ) * (Equiv.Perm.sign (τ * σ) : ℤ) by
       rw [Equiv.Perm.sign_mul, ← Units.val_mul, ← mul_assoc, Int.units_mul_self, one_mul], mul_smul]
+
 /-- Rational symmetrizer idempotence: `symmetrizer X n ≫ symmetrizer X n = symmetrizer X n`. -/
 @[reassoc (attr := simp)] theorem symmetrizer_idem (X : C) (n : ℕ) :
     symmetrizer X n ≫ symmetrizer X n = symmetrizer X n := by
   nth_rw 1 [symmetrizer_def]; rw [Linear.smul_comp, Preadditive.sum_comp,
     Finset.sum_congr rfl (fun σ _ ↦ tensorPowPerm_comp_symmetrizer X n σ),
     Finset.sum_const, Finset.card_univ, inv_factorial_smul_card_perm]
+
 /-- Rational antisymmetrizer idempotence: `antisymmetrizer X n` is idempotent. -/
 @[reassoc (attr := simp)] theorem antisymmetrizer_idem (X : C) (n : ℕ) :
     antisymmetrizer X n ≫ antisymmetrizer X n = antisymmetrizer X n := by
@@ -352,6 +400,7 @@ theorem antisymmetrizer_def (X : C) (n : ℕ) : antisymmetrizer X n = ((n.factor
         show (Equiv.Perm.sign σ : ℤ) * (Equiv.Perm.sign σ : ℤ) = 1 by
           rw [← Units.val_mul, Int.units_mul_self, Units.val_one], one_smul]),
     Finset.sum_const, Finset.card_univ, inv_factorial_smul_card_perm]
+
 /-- Orthogonality `symmetrizer X n ≫ antisymmetrizer X n = 0` for `2 ≤ n`. -/
 @[reassoc] theorem symmetrizer_comp_antisymmetrizer (X : C) {n : ℕ} (hn : 2 ≤ n) :
     symmetrizer X n ≫ antisymmetrizer X n = 0 := by
@@ -361,6 +410,7 @@ theorem antisymmetrizer_def (X : C) (n : ℕ) : antisymmetrizer X n = ((n.factor
     _ = -(symmetrizer X n ≫ antisymmetrizer X n) := by
         rw [Category.assoc, tensorPowPerm_comp_antisymmetrizer,
           Equiv.Perm.sign_swap (by simp [a, b, Fin.ext_iff])]; simp)
+
 /-- Orthogonality `antisymmetrizer X n ≫ symmetrizer X n = 0` for `2 ≤ n`. -/
 @[reassoc] theorem antisymmetrizer_comp_symmetrizer (X : C) {n : ℕ} (hn : 2 ≤ n) :
     antisymmetrizer X n ≫ symmetrizer X n = 0 := by
@@ -370,21 +420,25 @@ theorem antisymmetrizer_def (X : C) (n : ℕ) : antisymmetrizer X n = ((n.factor
     _ = -(antisymmetrizer X n ≫ symmetrizer X n) := by
         rw [← Category.assoc, antisymmetrizer_comp_tensorPowPerm,
           Equiv.Perm.sign_swap (by simp [a, b, Fin.ext_iff])]; simp)
+
 /-- Naturality of `symmetrizer` along any morphism `f : X ⟶ Y`. -/
 @[reassoc] theorem tensorPowMap_comp_symmetrizer {X Y : C} (f : X ⟶ Y) (n : ℕ) :
     tensorPowMap f n ≫ symmetrizer Y n = symmetrizer X n ≫ tensorPowMap f n := by
   rw [symmetrizer_def, symmetrizer_def, Linear.comp_smul, Linear.smul_comp,
     Preadditive.comp_sum, Preadditive.sum_comp]
   exact congrArg _ (Finset.sum_congr rfl fun σ _ ↦ tensorPowMap_comp_tensorPowPerm f n σ)
+
 /-- Naturality of `antisymmetrizer` along any morphism `f : X ⟶ Y`. -/
 @[reassoc] theorem tensorPowMap_comp_antisymmetrizer {X Y : C} (f : X ⟶ Y) (n : ℕ) :
     tensorPowMap f n ≫ antisymmetrizer Y n = antisymmetrizer X n ≫ tensorPowMap f n := by
   rw [antisymmetrizer_def, antisymmetrizer_def, Linear.comp_smul, Linear.smul_comp,
     Preadditive.comp_sum, Preadditive.sum_comp]; exact congrArg _ (Finset.sum_congr rfl fun σ _ ↦ by
     rw [Preadditive.comp_zsmul, Preadditive.zsmul_comp, tensorPowMap_comp_tensorPowPerm])
+
 /-- On the monoidal unit `𝟙_ C`, `symmetrizer (𝟙_ C) n` is the identity in every degree `n`. -/
 @[simp] theorem symmetrizer_tensorUnit (n : ℕ) : symmetrizer (𝟙_ C) n = 𝟙 (tensorPow (𝟙_ C) n) := by
   rw [symmetrizer_def]; simp [inv_factorial_smul_card_perm]
+
 /-- On the monoidal unit `𝟙_ C`, `antisymmetrizer (𝟙_ C) n` vanishes for `2 ≤ n`. -/
 @[simp] theorem antisymmetrizer_tensorUnit {n : ℕ} (hn : 2 ≤ n) :
     antisymmetrizer (𝟙_ C) n = 0 := by simpa using symmetrizer_comp_antisymmetrizer (𝟙_ C) hn
@@ -400,19 +454,26 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [Linear ℚ C]
 /-- The `n`-th symmetric power `Sym^n(X) = (tensorPow X n, symmetrizer X n)` in `Karoubi C`. -/
 noncomputable def symPower (X : C) (n : ℕ) : Karoubi C :=
   ⟨tensorPow X n, symmetrizer X n, symmetrizer_idem X n⟩
+
 /-- Definitional equation for `Karoubi.symPower`. -/
 theorem symPower_def (X : C) (n : ℕ) : symPower X n = ⟨_, _, symmetrizer_idem X n⟩ := rfl
+
 /-- Underlying object of `symPower X n` is `tensorPow X n`. -/
 @[simp, grind =] theorem symPower_X (X : C) (n : ℕ) : (symPower X n).X = tensorPow X n := rfl
+
 /-- Idempotent of `symPower X n` is `symmetrizer X n`. -/
 @[simp, grind =] theorem symPower_p (X : C) (n : ℕ) : (symPower X n).p = symmetrizer X n := rfl
+
 /-- The `n`-th exterior power `Λ^n(X) = (tensorPow X n, antisymmetrizer X n)` in `Karoubi C`. -/
 noncomputable def extPower (X : C) (n : ℕ) : Karoubi C :=
   ⟨tensorPow X n, antisymmetrizer X n, antisymmetrizer_idem X n⟩
+
 /-- Definitional equation for `Karoubi.extPower`. -/
 theorem extPower_def (X : C) (n : ℕ) : extPower X n = ⟨_, _, antisymmetrizer_idem X n⟩ := rfl
+
 /-- Underlying object of `extPower X n` is `tensorPow X n`. -/
 @[simp, grind =] theorem extPower_X (X : C) (n : ℕ) : (extPower X n).X = tensorPow X n := rfl
+
 /-- Idempotent of `extPower X n` is `antisymmetrizer X n`. -/
 @[simp, grind =] theorem extPower_p (X : C) (n : ℕ) : (extPower X n).p = antisymmetrizer X n := rfl
 end CategoryTheory.Idempotents.Karoubi
@@ -425,70 +486,90 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [Linear ℚ C]
   [MonoidalCategory C] [SymmetricCategory C]
 /-- An object `X` is evenly finite-dimensional if `antisymmetrizer X (d + 1) = 0` for some `d`. -/
 def IsEvenlyFiniteDim (X : C) : Prop := ∃ d : ℕ, antisymmetrizer X (d + 1) = 0
+
 /-- Definitional characterization of `IsEvenlyFiniteDim`. -/
 theorem isEvenlyFiniteDim_def (X : C) :
     IsEvenlyFiniteDim X ↔ ∃ d : ℕ, antisymmetrizer X (d + 1) = 0 := Iff.rfl
+
 /-- Implicit-argument equivalence characterizing `IsEvenlyFiniteDim`. -/
 @[grind =] theorem isEvenlyFiniteDim_iff {X : C} :
     IsEvenlyFiniteDim X ↔ ∃ d : ℕ, antisymmetrizer X (d + 1) = 0 := Iff.rfl
+
 /-- An object `X` is oddly finite-dimensional if `symmetrizer X (d + 1) = 0` for some `d`. -/
 def IsOddlyFiniteDim (X : C) : Prop := ∃ d : ℕ, symmetrizer X (d + 1) = 0
+
 /-- Definitional characterization of `IsOddlyFiniteDim`. -/
 theorem isOddlyFiniteDim_def (X : C) :
     IsOddlyFiniteDim X ↔ ∃ d : ℕ, symmetrizer X (d + 1) = 0 := Iff.rfl
+
 /-- Implicit-argument equivalence characterizing `IsOddlyFiniteDim`. -/
 @[grind =] theorem isOddlyFiniteDim_iff {X : C} :
     IsOddlyFiniteDim X ↔ ∃ d : ℕ, symmetrizer X (d + 1) = 0 := Iff.rfl
+
 /-- An object `X` is Kimura–O'Sullivan finite-dimensional if `X ≅ X₊ ⊞ X₋` for pure-parity `X±`. -/
 def IsKimuraFiniteDim [HasBinaryBiproducts C] (X : C) : Prop :=
   ∃ (Xpos Xneg : C), IsEvenlyFiniteDim Xpos ∧ IsOddlyFiniteDim Xneg ∧ Nonempty (X ≅ Xpos ⊞ Xneg)
+
 /-- Definitional characterization of `IsKimuraFiniteDim`. -/
 theorem isKimuraFiniteDim_def [HasBinaryBiproducts C] (X : C) : IsKimuraFiniteDim X ↔
     ∃ (Xpos Xneg : C), IsEvenlyFiniteDim Xpos ∧ IsOddlyFiniteDim Xneg ∧
       Nonempty (X ≅ Xpos ⊞ Xneg) := Iff.rfl
+
 /-- Implicit-argument equivalence characterizing `IsKimuraFiniteDim`. -/
 @[grind =] theorem isKimuraFiniteDim_iff [HasBinaryBiproducts C] {X : C} :
     IsKimuraFiniteDim X ↔ ∃ (Xpos Xneg : C),
       IsEvenlyFiniteDim Xpos ∧ IsOddlyFiniteDim Xneg ∧ Nonempty (X ≅ Xpos ⊞ Xneg) := Iff.rfl
+
 /-- Vanishing of `antisymmetrizer` transfers to retracts. -/
 theorem Retract.antisymmetrizer_eq_zero {Y X : C} (r : Retract Y X) {n : ℕ}
     (h : antisymmetrizer X n = 0) : antisymmetrizer Y n = 0 := by
   rw [← Category.id_comp (antisymmetrizer Y n), ← tensorPowMap_id, ← r.retract, tensorPowMap_comp,
     Category.assoc, tensorPowMap_comp_antisymmetrizer, h, zero_comp, comp_zero]
+
 /-- Vanishing of `symmetrizer` transfers to retracts. -/
 theorem Retract.symmetrizer_eq_zero {Y X : C} (r : Retract Y X) {n : ℕ}
     (h : symmetrizer X n = 0) : symmetrizer Y n = 0 := by
   rw [← Category.id_comp (symmetrizer Y n), ← tensorPowMap_id, ← r.retract, tensorPowMap_comp,
     Category.assoc, tensorPowMap_comp_symmetrizer, h, zero_comp, comp_zero]
+
 /-- Even finite-dimensionality transfers to retracts. -/
 theorem Retract.isEvenlyFiniteDim {Y X : C} (r : Retract Y X) (hX : IsEvenlyFiniteDim X) :
     IsEvenlyFiniteDim Y := let ⟨d, hd⟩ := hX; ⟨d, Retract.antisymmetrizer_eq_zero r hd⟩
+
 /-- Odd finite-dimensionality transfers to retracts. -/
 theorem Retract.isOddlyFiniteDim {Y X : C} (r : Retract Y X) (hX : IsOddlyFiniteDim X) :
     IsOddlyFiniteDim Y := let ⟨d, hd⟩ := hX; ⟨d, Retract.symmetrizer_eq_zero r hd⟩
+
 /-- Even finite-dimensionality is invariant under isomorphism. -/
 theorem IsEvenlyFiniteDim.of_iso {X Y : C} (hX : IsEvenlyFiniteDim X) (e : X ≅ Y) :
     IsEvenlyFiniteDim Y := Retract.isEvenlyFiniteDim ⟨e.inv, e.hom, e.inv_hom_id⟩ hX
+
 /-- Isomorphic objects have equivalent even finite-dimensionality. -/
 theorem isEvenlyFiniteDim_congr {X Y : C} (e : X ≅ Y) :
     IsEvenlyFiniteDim X ↔ IsEvenlyFiniteDim Y := ⟨fun h ↦ h.of_iso e, fun h ↦ h.of_iso e.symm⟩
+
 /-- Odd finite-dimensionality is invariant under isomorphism. -/
 theorem IsOddlyFiniteDim.of_iso {X Y : C} (hX : IsOddlyFiniteDim X) (e : X ≅ Y) :
     IsOddlyFiniteDim Y := Retract.isOddlyFiniteDim ⟨e.inv, e.hom, e.inv_hom_id⟩ hX
+
 /-- Isomorphic objects have equivalent odd finite-dimensionality. -/
 theorem isOddlyFiniteDim_congr {X Y : C} (e : X ≅ Y) :
     IsOddlyFiniteDim X ↔ IsOddlyFiniteDim Y := ⟨fun h ↦ h.of_iso e, fun h ↦ h.of_iso e.symm⟩
+
 /-- Kimura–O'Sullivan finite-dimensionality is invariant under isomorphism. -/
 theorem IsKimuraFiniteDim.of_iso [HasBinaryBiproducts C] {X Y : C}
     (hX : IsKimuraFiniteDim X) (e : X ≅ Y) : IsKimuraFiniteDim Y :=
   let ⟨Xpos, Xneg, hpos, hneg, ⟨eX⟩⟩ := hX; ⟨Xpos, Xneg, hpos, hneg, ⟨e.symm ≪≫ eX⟩⟩
+
 /-- Isomorphic objects have equivalent Kimura–O'Sullivan finite-dimensionality. -/
 theorem isKimuraFiniteDim_congr [HasBinaryBiproducts C] {X Y : C} (e : X ≅ Y) :
     IsKimuraFiniteDim X ↔ IsKimuraFiniteDim Y := ⟨fun h ↦ h.of_iso e, fun h ↦ h.of_iso e.symm⟩
+
 /-- Binary biproduct of pure-parity summands is Kimura–O'Sullivan finite-dimensional. -/
 theorem IsKimuraFiniteDim.biprod_of_parity [HasBinaryBiproducts C] {Xpos Xneg : C}
     (hpos : IsEvenlyFiniteDim Xpos) (hneg : IsOddlyFiniteDim Xneg) :
     IsKimuraFiniteDim (Xpos ⊞ Xneg) := ⟨Xpos, Xneg, hpos, hneg, ⟨Iso.refl _⟩⟩
+
 /-- The monoidal unit `𝟙_ C` is evenly finite-dimensional (`antisymmetrizer (𝟙_ C) 2 = 0`). -/
 theorem isEvenlyFiniteDim_tensorUnit : IsEvenlyFiniteDim (𝟙_ C) :=
   ⟨1, antisymmetrizer_tensorUnit (by decide)⟩
@@ -498,20 +579,24 @@ variable [MonoidalPreadditive C]
 theorem isEvenlyFiniteDim_of_isZero {Z : C} (hZ : IsZero Z) : IsEvenlyFiniteDim Z :=
   ⟨0, by rw [antisymmetrizer_one, show 𝟙 (tensorPow Z 1) = 𝟙 (Z ⊗ 𝟙_ C) from rfl,
     ← id_whiskerRight, hZ.eq_of_src (𝟙 Z) 0, MonoidalPreadditive.zero_whiskerRight]⟩
+
 /-- Any zero object is oddly finite-dimensional (with `d = 0`). -/
 theorem isOddlyFiniteDim_of_isZero {Z : C} (hZ : IsZero Z) : IsOddlyFiniteDim Z :=
   ⟨0, by rw [symmetrizer_one, show 𝟙 (tensorPow Z 1) = 𝟙 (Z ⊗ 𝟙_ C) from rfl,
     ← id_whiskerRight, hZ.eq_of_src (𝟙 Z) 0, MonoidalPreadditive.zero_whiskerRight]⟩
+
 private noncomputable def biprodRightZeroIso [HasBinaryBiproducts C] (X : C) {Z : C}
     (hZ : IsZero Z) : X ≅ X ⊞ Z :=
   { hom := biprod.inl, inv := biprod.fst, inv_hom_id := by
       have hb := biprod.total (X := X) (Y := Z)
       rwa [hZ.eq_of_tgt (biprod.snd : X ⊞ Z ⟶ Z) 0, zero_comp, add_zero] at hb }
+
 /-- Every evenly finite-dimensional object is Kimura–O'Sullivan finite-dimensional. -/
 theorem IsEvenlyFiniteDim.isKimuraFiniteDim [HasZeroObject C] [HasBinaryBiproducts C] {X : C}
     (hX : IsEvenlyFiniteDim X) : IsKimuraFiniteDim X :=
   ⟨X, 0, hX, isOddlyFiniteDim_of_isZero (Limits.isZero_zero C),
     ⟨biprodRightZeroIso X (Limits.isZero_zero C)⟩⟩
+
 /-- Every oddly finite-dimensional object is Kimura–O'Sullivan finite-dimensional. -/
 theorem IsOddlyFiniteDim.isKimuraFiniteDim [HasZeroObject C] [HasBinaryBiproducts C] {X : C}
     (hX : IsOddlyFiniteDim X) : IsKimuraFiniteDim X :=
@@ -528,15 +613,18 @@ noncomputable def rightPartialTrace (X Z : C) : (X ⊗ Z ⟶ X ⊗ Z) →ₗ[ℚ
   { toFun := fun h ↦ (ρ_ X).inv ≫ X ◁ η_ Z Zᘁ ≫ (α_ X Z Zᘁ).inv ≫ h ▷ Zᘁ ≫
       (α_ X Z Zᘁ).hom ≫ X ◁ ((β_ Z Zᘁ).hom ≫ ε_ Z Zᘁ) ≫ (ρ_ X).hom
     map_add' := fun _ _ ↦ by simp, map_smul' := fun _ _ ↦ by simp }
+
 /-- Definitional equation for `rightPartialTrace`. -/
 theorem rightPartialTrace_def (X Z : C) (h : X ⊗ Z ⟶ X ⊗ Z) :
     rightPartialTrace X Z h = (ρ_ X).inv ≫ X ◁ η_ Z Zᘁ ≫ (α_ X Z Zᘁ).inv ≫ h ▷ Zᘁ ≫
       (α_ X Z Zᘁ).hom ≫ X ◁ ((β_ Z Zᘁ).hom ≫ ε_ Z Zᘁ) ≫ (ρ_ X).hom := (rfl)
+
 /-- Tower identity: `trace (rightPartialTrace X Z h) = trace h`. -/
 @[simp, grind =] theorem trace_rightPartialTrace (X Z : C) (h : X ⊗ Z ⟶ X ⊗ Z) :
     trace (rightPartialTrace X Z h) = trace h := by
   rw [trace_eq_rightTrace, trace_eq_rightTrace, rightTrace_tensorObj h,
     pivotalExactPairing_evaluation_eq_braiding, rightPartialTrace_def]
+
 /-- Left-factor precomposition commutes with `rightPartialTrace`. -/
 theorem rightPartialTrace_whiskerRight_comp (X Z : C) (a : X ⟶ X) (h : X ⊗ Z ⟶ X ⊗ Z) :
     rightPartialTrace X Z (a ▷ Z ≫ h) = a ≫ rightPartialTrace X Z h := by
@@ -547,6 +635,7 @@ theorem rightPartialTrace_whiskerRight_comp (X Z : C) (a : X ⟶ X) (h : X ⊗ Z
         a ≫ (ρ_ X).inv ≫ X ◁ η_ Z Zᘁ ≫ (α_ X Z Zᘁ).inv by
         rw [← associator_inv_naturality_left, whisker_exchange_assoc,
           rightUnitor_inv_naturality_assoc])
+
 /-- Left-factor postcomposition commutes with `rightPartialTrace`. -/
 theorem rightPartialTrace_comp_whiskerRight (X Z : C) (h : X ⊗ Z ⟶ X ⊗ Z) (a : X ⟶ X) :
     rightPartialTrace X Z (h ≫ a ▷ Z) = rightPartialTrace X Z h ≫ a := by
@@ -556,6 +645,7 @@ theorem rightPartialTrace_comp_whiskerRight (X Z : C) (h : X ⊗ Z ⟶ X ⊗ Z) 
       (show (a ▷ Z) ▷ Zᘁ ≫ (α_ X Z Zᘁ).hom ≫ X ◁ ((β_ Z Zᘁ).hom ≫ ε_ Z Zᘁ) ≫ (ρ_ X).hom =
         (α_ X Z Zᘁ).hom ≫ X ◁ ((β_ Z Zᘁ).hom ≫ ε_ Z Zᘁ) ≫ (ρ_ X).hom ≫ a by
         rw [associator_naturality_left_assoc, ← whisker_exchange_assoc, rightUnitor_naturality])
+
 /-- Right partial trace of a tensor product `a ⊗ₘ g`. -/
 theorem rightPartialTrace_tensorHom (X Z : C) (a : X ⟶ X) (g : Z ⟶ Z) :
     rightPartialTrace X Z (a ⊗ₘ g) = a ≫ (ρ_ X).inv ≫ X ◁ trace g ≫ (ρ_ X).hom := by
@@ -564,6 +654,7 @@ theorem rightPartialTrace_tensorHom (X Z : C) (a : X ⟶ X) (g : Z ⟶ Z) :
   calc _ = (ρ_ X).inv ≫ X ◁ η_ Z Zᘁ ≫ X ◁ (g ▷ Zᘁ) ≫ X ◁ ((β_ Z Zᘁ).hom ≫ ε_ Z Zᘁ) ≫
           (ρ_ X).hom := by monoidal
     _ = _ := by simp only [MonoidalCategory.whiskerLeft_comp, Category.assoc]
+
 /-- Right-factor cyclicity of `rightPartialTrace`. -/
 theorem rightPartialTrace_comp_whiskerLeft (X Z : C) (h : X ⊗ Z ⟶ X ⊗ Z) (φ : Z ⟶ Z) :
     rightPartialTrace X Z (h ≫ X ◁ φ) = rightPartialTrace X Z (X ◁ φ ≫ h) := by
@@ -585,6 +676,7 @@ theorem rightPartialTrace_comp_whiskerLeft (X Z : C) (h : X ⊗ Z ⟶ X ⊗ Z) (
             associator_inv_naturality_right_assoc]), MonoidalCategory.whiskerLeft_comp_assoc]),
     coevaluation_comp_rightAdjointMate, MonoidalCategory.whiskerLeft_comp_assoc,
     associator_inv_naturality_middle_assoc, ← comp_whiskerRight_assoc]
+
 /-- Fubini factorization of `rightPartialTrace` across `Y ⊗ W`. -/
 theorem rightPartialTrace_tensorObj (X Y W : C) (h : X ⊗ (Y ⊗ W) ⟶ X ⊗ (Y ⊗ W)) :
     rightPartialTrace X (Y ⊗ W) h = rightPartialTrace X Y
@@ -604,10 +696,12 @@ theorem rightPartialTrace_tensorObj (X Y W : C) (h : X ⊗ (Y ⊗ W) ⟶ X ⊗ (
         associator_inv_naturality_right_assoc]),
     ← MonoidalCategory.whiskerLeft_comp_assoc, coevaluation_comp_whiskerLeft_rightDualTensorIso_hom,
     ExactPairing.tensor_coevaluation]; monoidal
+
 /-- Compatibility of `rightPartialTrace` with whiskering by an untouched left factor `A`. -/
 theorem rightPartialTrace_whiskerLeft (A Y W : C) (K : Y ⊗ W ⟶ Y ⊗ W) :
     rightPartialTrace (A ⊗ Y) W ((α_ A Y W).hom ≫ A ◁ K ≫ (α_ A Y W).inv) =
       A ◁ rightPartialTrace Y W K := by simp only [rightPartialTrace_def]; monoidal
+
 /-- Contracting the right factor of the symmetric braiding `(β_ X X).hom` yields `𝟙 X`. -/
 @[simp, grind =] theorem rightPartialTrace_braiding (X : C) :
     rightPartialTrace X X (β_ X X).hom = 𝟙 X := by
@@ -617,17 +711,20 @@ theorem rightPartialTrace_whiskerLeft (A Y W : C) (K : Y ⊗ W ⟶ Y ⊗ W) :
       rw [← cancel_epi (α_ X X Xᘁ).hom, Iso.hom_inv_id_assoc]; exact (hexagon_forward X X Xᘁ).symm),
     braiding_naturality_right_assoc, braiding_tensorUnit_right_assoc, Iso.inv_hom_id_assoc,
     reassoc_of% (ExactPairing.evaluation_coevaluation (X := X) (Y := Xᘁ))]; simp
+
 /-- Swap contraction: `rightPartialTrace X X ((a ⊗ₘ b) ≫ (β_ X X).hom) = a ≫ b`. -/
 theorem rightPartialTrace_tensorHom_comp_braiding (X : C) (a b : X ⟶ X) :
     rightPartialTrace X X ((a ⊗ₘ b) ≫ (β_ X X).hom) = a ≫ b := by
   rw [tensorHom_def, Category.assoc, braiding_naturality_right,
     rightPartialTrace_whiskerRight_comp, rightPartialTrace_comp_whiskerRight,
     rightPartialTrace_braiding, Category.id_comp]
+
 /-- Contracting the right monoidal unit factor of `𝟙 (X ⊗ 𝟙_ C)` yields `𝟙 X`. -/
 @[simp, grind =] theorem rightPartialTrace_tensorUnit_id (X : C) :
     rightPartialTrace X (𝟙_ C) (𝟙 (X ⊗ 𝟙_ C)) = 𝟙 X := by
   rw [← id_tensorHom_id, rightPartialTrace_tensorHom, trace_id, quantumDim_unit,
     MonoidalCategory.whiskerLeft_id]; simp
+
 private theorem rightPartialTrace_zero_slice {X : C} {u : X ⟶ X}
     (hu : u ∈ (negligibleIdeal C).hom X X) (m : ℕ) (τ : Equiv.Perm (Fin (m + 1))) :
     rightPartialTrace X (tensorPow X (m + 1)) (X ◁ tensorPowMap u (m + 1) ≫
@@ -638,11 +735,13 @@ private theorem rightPartialTrace_zero_slice {X : C} {u : X ⟶ X}
       rw [tensorPowMap_succ, tensorHom_def, Category.assoc,
         ← trace_rightPartialTrace X (tensorPow X m), rightPartialTrace_whiskerRight_comp]
       exact mem_negligibleIdeal_iff.mp hu _, MonoidalPreadditive.whiskerLeft_zero]; simp
+
 private def swapZeroConjEquiv {m : ℕ} (j : Fin (m + 1)) :
     Equiv.Perm (Fin (m + 1)) ≃ Equiv.Perm (Fin (m + 1)) :=
   { toFun := fun τ ↦ Equiv.swap 0 j * τ * Equiv.swap 0 j
     invFun := fun τ ↦ Equiv.swap 0 j * τ * Equiv.swap 0 j
     left_inv := fun _ ↦ by simp [← mul_assoc], right_inv := fun _ ↦ by simp [← mul_assoc] }
+
 private theorem rightPartialTrace_succ_slice (X : C) (u : X ⟶ X) (m : ℕ) (j : Fin (m + 1))
     (τ : Equiv.Perm (Fin (m + 1))) :
     rightPartialTrace X (tensorPow X (m + 1)) (X ◁ tensorPowMap u (m + 1) ≫
@@ -678,6 +777,7 @@ private theorem rightPartialTrace_succ_slice (X : C) (u : X ⟶ X) (m : ℕ) (j 
       rw [tensorPowMap_succ, tensorHom_def, Category.assoc],
     rightPartialTrace_whiskerRight_comp, ← id_tensorHom, rightPartialTrace_tensorHom_comp_braiding,
     Category.id_comp]
+
 private theorem weighted_partial_trace_power {X : C} {u : X ⟶ X}
     (hu : u ∈ (negligibleIdeal C).hom X X) {ε : ℤ} (hε : ε = 1 ∨ ε = -1)
     (w : ∀ n, Equiv.Perm (Fin n) → ℤ) (hw1 : ∀ τ : Equiv.Perm (Fin 1), w 1 τ = 1)
@@ -728,6 +828,7 @@ private theorem weighted_partial_trace_power {X : C} {u : X ⟶ X}
     have hm1_ne : ((m : ℚ) + 1) ≠ 0 := by positivity
     simp only [smul_smul]; congr 1
     rcases hε with rfl | rfl <;> (rw [Nat.factorial_succ, pow_succ]; push_cast; field_simp)
+
 /-- **André–Kahn–Kimura symmetric power-trace identity** on `negligibleIdeal`. -/
 theorem rightPartialTrace_whiskerLeft_tensorPowMap_comp_symmetrizer {X : C} {u : X ⟶ X}
     (hu : u ∈ (negligibleIdeal C).hom X X) (d : ℕ) :
@@ -736,6 +837,7 @@ theorem rightPartialTrace_whiskerLeft_tensorPowMap_comp_symmetrizer {X : C} {u :
   simpa [symmetrizer_def, Linear.comp_smul, Preadditive.comp_sum, one_div] using
     weighted_partial_trace_power hu (ε := 1) (Or.inl rfl) (fun _ _ ↦ 1) (fun _ ↦ rfl)
       (fun _ _ _ ↦ by simp) d
+
 /-- **André–Kahn–Kimura alternating power-trace identity** on `negligibleIdeal`. -/
 theorem rightPartialTrace_whiskerLeft_tensorPowMap_comp_antisymmetrizer {X : C} {u : X ⟶ X}
     (hu : u ∈ (negligibleIdeal C).hom X X) (d : ℕ) :
@@ -751,6 +853,7 @@ theorem rightPartialTrace_whiskerLeft_tensorPowMap_comp_antisymmetrizer {X : C} 
             mul_assoc, Int.units_mul_self, mul_one], Units.val_mul, Units.val_neg, Units.val_one]) d
   simpa [antisymmetrizer_def, Linear.comp_smul, Preadditive.comp_sum, Preadditive.comp_zsmul]
     using h
+
 /-- If `antisymmetrizer X (d + 1) = 0`, then `u ∈ (negligibleIdeal C).hom X X` has `u ^ d = 0`. -/
 theorem pow_asHom_eq_zero_of_antisymmetrizer_eq_zero {X : C} {d : ℕ}
     (halt : antisymmetrizer X (d + 1) = 0) {u : X ⟶ X}
@@ -760,11 +863,13 @@ theorem pow_asHom_eq_zero_of_antisymmetrizer_eq_zero {X : C} {d : ℕ}
     div_ne_zero (pow_ne_zero d (by norm_num)) (by positivity)
   have hmul := congrArg (((-1 : ℚ) ^ d / (d + 1 : ℚ))⁻¹ • ·) hid.symm
   rwa [smul_smul, inv_mul_cancel₀ hc, one_smul, smul_zero] at hmul
+
 /-- Endomorphism-ring form of `pow_asHom_eq_zero_of_antisymmetrizer_eq_zero`. -/
 theorem pow_eq_zero_of_antisymmetrizer_eq_zero {X : C} {d : ℕ}
     (halt : antisymmetrizer X (d + 1) = 0) {u : X ⟶ X}
     (hu : u ∈ (negligibleIdeal C).hom X X) : End.of u ^ d = 0 :=
   End.ext (pow_asHom_eq_zero_of_antisymmetrizer_eq_zero halt hu)
+
 /-- If `symmetrizer X (d + 1) = 0`, then `u ∈ (negligibleIdeal C).hom X X` has `u ^ d = 0`. -/
 theorem pow_asHom_eq_zero_of_symmetrizer_eq_zero {X : C} {d : ℕ}
     (hsym : symmetrizer X (d + 1) = 0) {u : X ⟶ X}
@@ -772,6 +877,7 @@ theorem pow_asHom_eq_zero_of_symmetrizer_eq_zero {X : C} {d : ℕ}
   have hid := rightPartialTrace_whiskerLeft_tensorPowMap_comp_symmetrizer hu d
   rw [hsym, comp_zero, map_zero] at hid; have hmul := congrArg ((d + 1 : ℚ) • ·) hid.symm
   rwa [smul_smul, mul_inv_cancel₀ (by positivity), one_smul, smul_zero] at hmul
+
 /-- Endomorphism-ring form of `pow_asHom_eq_zero_of_symmetrizer_eq_zero`. -/
 theorem pow_eq_zero_of_symmetrizer_eq_zero {X : C} {d : ℕ}
     (hsym : symmetrizer X (d + 1) = 0) {u : X ⟶ X}
@@ -785,13 +891,16 @@ scoped instance instNontrivialModuleCatRat : Nontrivial (ModuleCat.{0} ℚ) :=
     congrArg (fun f : 𝟙_ (ModuleCat.{0} ℚ) ⟶ 𝟙_ (ModuleCat.{0} ℚ) ↦ f.hom (1 : ℚ))
       ((h ▸ ModuleCat.isZero_of_subsingleton (ModuleCat.of ℚ PUnit.{1})).eq_of_src
         (𝟙 (𝟙_ (ModuleCat.{0} ℚ))) 0)⟩
+
 private def pureTensorMod {M : Type} [AddCommGroup M] [Module ℚ M] :
     ∀ (n : ℕ), (Fin n → M) → (tensorPow (ModuleCat.of ℚ M) n : ModuleCat.{0} ℚ)
   | 0, _ => (1 : ℚ) | n + 1, v => v 0 ⊗ₜ[ℚ] pureTensorMod n (fun i ↦ v i.succ)
+
 private noncomputable def evalTensorMod {M : Type} [AddCommGroup M] [Module ℚ M] :
     ∀ (n : ℕ), (Fin n → (M →ₗ[ℚ] ℚ)) → ((tensorPow (ModuleCat.of ℚ M) n : ModuleCat.{0} ℚ) →ₗ[ℚ] ℚ)
   | 0, _ => LinearMap.id
   | n + 1, φ => TensorProduct.lift ((φ 0).smulRight (evalTensorMod n (fun i ↦ φ i.succ)))
+
 private theorem evalTensorMod_pureTensorMod {M : Type} [AddCommGroup M] [Module ℚ M] :
     ∀ (n : ℕ) (φ : Fin n → (M →ₗ[ℚ] ℚ)) (v : Fin n → M),
       evalTensorMod n φ (pureTensorMod n v) = ∏ i : Fin n, φ i (v i)
@@ -799,6 +908,7 @@ private theorem evalTensorMod_pureTensorMod {M : Type} [AddCommGroup M] [Module 
   | n + 1, φ, v => by rw [evalTensorMod, pureTensorMod, TensorProduct.lift.tmul,
       LinearMap.smulRight_apply, LinearMap.smul_apply, smul_eq_mul, evalTensorMod_pureTensorMod n,
       Fin.prod_univ_succ]
+
 private theorem adjBraidingSwapHom_pureTensorMod {M : Type} [AddCommGroup M] [Module ℚ M] :
     ∀ (n : ℕ) (i : Fin (n - 1)) (v : Fin n → M),
       (adjBraidingSwapHom (ModuleCat.of ℚ M) n i).hom (pureTensorMod n v) =
@@ -819,6 +929,7 @@ private theorem adjBraidingSwapHom_pureTensorMod {M : Type} [AddCommGroup M] [Mo
                     v (permShiftSucc (transposition (n := m + 1) j) 0) ⊗ₜ[ℚ] pureTensorMod (m + 1)
                       (fun k ↦ v (permShiftSucc (transposition (n := m + 1) j) k.succ))
                   rw [adjBraidingSwapHom_pureTensorMod (m + 1) j (fun k ↦ v k.succ)]; simp; rfl) i
+
 private theorem tensorPowPerm_pureTensorMod {M : Type} [AddCommGroup M] [Module ℚ M]
     (n : ℕ) (σ : Equiv.Perm (Fin n)) (v : Fin n → M) :
     (tensorPowPerm (ModuleCat.of ℚ M) n σ).hom (pureTensorMod n v) = pureTensorMod n (v ∘ ⇑(σ⁻¹)) :=
@@ -830,6 +941,7 @@ private theorem tensorPowPerm_pureTensorMod {M : Type} [AddCommGroup M] [Module 
     (fun _ ↦ by rw [tensorPowPerm_one, inv_one]; rfl) (fun _ _ h₁ h₂ _ ↦ by
       rw [tensorPowPerm_mul, ModuleCat.hom_comp, LinearMap.comp_apply, h₂, h₁, mul_inv_rev,
         Equiv.Perm.coe_mul, Function.comp_assoc]) v
+
 /-- In `ModuleCat.{0} ℚ`, any nontrivial `ℚ`-vector space `M` has `symmetrizer ≠ 0` in all `n`. -/
 theorem symmetrizer_moduleCatRat_ne_zero_of_nontrivial {M : Type} [AddCommGroup M] [Module ℚ M]
     [Nontrivial M] (n : ℕ) : symmetrizer (ModuleCat.of ℚ M) n ≠ 0 := by
@@ -843,6 +955,7 @@ theorem symmetrizer_moduleCatRat_ne_zero_of_nontrivial {M : Type} [AddCommGroup 
   simp only [tensorPowPerm_pureTensorMod, evalTensorMod_pureTensorMod, Function.comp_def, hφ,
     Finset.prod_const_one, Finset.sum_const, Finset.card_univ, inv_factorial_smul_card_perm]
     at heval; exact one_ne_zero heval
+
 /-- On `FGModuleCat.{0} ℚ`, the unit object `ℚ` is evenly and not oddly finite-dimensional. -/
 theorem isEvenlyFiniteDim_and_not_isOddlyFiniteDim_fgModuleCatRat_unit :
     IsEvenlyFiniteDim (𝟙_ (FGModuleCat.{0} ℚ)) ∧ ¬ IsOddlyFiniteDim (𝟙_ (FGModuleCat.{0} ℚ)) := by
@@ -854,6 +967,7 @@ theorem isEvenlyFiniteDim_and_not_isOddlyFiniteDim_fgModuleCatRat_unit :
     | zero => exact quantumDim_unit
     | succ k ih => rw [tensorPow_succ, quantumDim_tensor, quantumDim_unit, Category.id_comp, ih]
   rw [trace_id, trace_zero, hqd] at htr; exact one_ne_zero (α := ℚ) htr
+
 /-- On `ModuleCat.{0} ℚ`, `ℕ →₀ ℚ` has `antisymmetrizer ≠ 0` in every degree `n`. -/
 theorem antisymmetrizer_finsupp_nat_rat_ne_zero (n : ℕ) :
     antisymmetrizer (ModuleCat.of ℚ (ℕ →₀ ℚ)) n ≠ 0 := by
@@ -877,16 +991,19 @@ theorem antisymmetrizer_finsupp_nat_rat_ne_zero (n : ℕ) :
           (Ne.symm fun hv ↦ hi (Fin.ext hv))), smul_zero]
   simp only [hterm, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, smul_eq_mul, mul_one,
     inv_eq_zero] at heval; exact Nat.cast_ne_zero.mpr n.factorial_ne_zero heval
+
 /-- Positive and negative `[Nontrivial]` witnesses for `IsEvenlyFiniteDim` in `ModuleCat.{0} ℚ`. -/
 theorem exists_isEvenlyFiniteDim_and_not_moduleCatRat :
     (∃ X : ModuleCat.{0} ℚ, IsEvenlyFiniteDim X) ∧ (∃ X : ModuleCat.{0} ℚ, ¬ IsEvenlyFiniteDim X) :=
   ⟨⟨𝟙_ (ModuleCat.{0} ℚ), isEvenlyFiniteDim_tensorUnit⟩,
    ⟨ModuleCat.of ℚ (ℕ →₀ ℚ), fun ⟨d, hd⟩ ↦ antisymmetrizer_finsupp_nat_rat_ne_zero (d + 1) hd⟩⟩
+
 /-- Positive and negative `[Nontrivial]` witnesses for `IsOddlyFiniteDim` in `ModuleCat.{0} ℚ`. -/
 theorem exists_isOddlyFiniteDim_and_not_moduleCatRat :
     (∃ X : ModuleCat.{0} ℚ, IsOddlyFiniteDim X) ∧ (∃ X : ModuleCat.{0} ℚ, ¬ IsOddlyFiniteDim X) :=
   ⟨⟨0, isOddlyFiniteDim_of_isZero (Limits.isZero_zero (ModuleCat.{0} ℚ))⟩,
    ⟨ModuleCat.of ℚ ℚ, fun ⟨d, hd⟩ ↦ symmetrizer_moduleCatRat_ne_zero_of_nontrivial (d + 1) hd⟩⟩
+
 /-- Positive and negative `[Nontrivial]` witnesses for `IsKimuraFiniteDim` in `ModuleCat.{0} ℚ`. -/
 theorem exists_isKimuraFiniteDim_and_not_moduleCatRat :
     (∃ X : ModuleCat.{0} ℚ, IsKimuraFiniteDim X) ∧

@@ -101,17 +101,22 @@ private instance instAddCommGroupCocycleExtension {k B M : Type*} [Semiring k]
 
 @[simp] private theorem cocycleExt_fst_zero {k B M : Type*} [Semiring k] [AddCommGroup M]
     [Module k M] (c : B → Module.End k M) : (0 : CocycleExtension c).fst = 0 := rfl
+
 @[simp] private theorem cocycleExt_snd_zero {k B M : Type*} [Semiring k] [AddCommGroup M]
     [Module k M] (c : B → Module.End k M) : (0 : CocycleExtension c).snd = 0 := rfl
+
 @[simp] private theorem cocycleExt_fst_add {k B M : Type*} [Semiring k] [AddCommGroup M]
     [Module k M] (c : B → Module.End k M) (x y : CocycleExtension c) :
     (x + y).fst = x.fst + y.fst := rfl
+
 @[simp] private theorem cocycleExt_snd_add {k B M : Type*} [Semiring k] [AddCommGroup M]
     [Module k M] (c : B → Module.End k M) (x y : CocycleExtension c) :
     (x + y).snd = x.snd + y.snd := rfl
+
 @[simp] private theorem cocycleExt_fst_neg {k B M : Type*} [Semiring k] [AddCommGroup M]
     [Module k M] (c : B → Module.End k M) (x : CocycleExtension c) :
     (-x).fst = -x.fst := rfl
+
 @[simp] private theorem cocycleExt_snd_neg {k B M : Type*} [Semiring k] [AddCommGroup M]
     [Module k M] (c : B → Module.End k M) (x : CocycleExtension c) :
     (-x).snd = -x.snd := rfl

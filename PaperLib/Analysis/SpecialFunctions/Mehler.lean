@@ -817,8 +817,10 @@ theorem deriv_erf : deriv erf = fun z : ℂ ↦ (2 / Real.sqrt Real.pi : ℂ) * 
 
 /-- `Complex.erf` is complex-differentiable on all of `ℂ`. -/
 theorem differentiable_erf : Differentiable ℂ erf := fun z ↦ (hasDerivAt_erf z).differentiableAt
+
 /-- `Complex.erf` is analytic at every point `z : ℂ`. -/
 theorem analyticAt_erf (z : ℂ) : AnalyticAt ℂ erf z := differentiable_erf.analyticAt z
+
 /-- `Complex.erf` is entire (`AnalyticOnNhd ℂ erf univ`). -/
 theorem analyticOnNhd_erf : AnalyticOnNhd ℂ erf univ := fun z _ ↦ analyticAt_erf z
 
@@ -897,12 +899,14 @@ def fresnelS (x : ℝ) : ℝ := ∫ t in (0 : ℝ)..x, Real.sin (Real.pi / 2 * t
 /-- Defining integral formula for `Real.fresnelC`. -/
 theorem fresnelC_def (x : ℝ) :
     fresnelC x = ∫ t in (0 : ℝ)..x, Real.cos (Real.pi / 2 * t ^ 2) := (rfl)
+
 /-- Defining integral formula for `Real.fresnelS`. -/
 theorem fresnelS_def (x : ℝ) :
     fresnelS x = ∫ t in (0 : ℝ)..x, Real.sin (Real.pi / 2 * t ^ 2) := (rfl)
 
 /-- `Real.fresnelC` vanishes at `0`. -/
 @[simp, grind =] theorem fresnelC_zero : fresnelC 0 = 0 := by simp [fresnelC_def]
+
 /-- `Real.fresnelS` vanishes at `0`. -/
 @[simp, grind =] theorem fresnelS_zero : fresnelS 0 = 0 := by simp [fresnelS_def]
 
@@ -947,17 +951,21 @@ theorem deriv_fresnelS : deriv fresnelS = fun x : ℝ ↦ Real.sin (Real.pi / 2 
 /-- `Real.fresnelC` is differentiable on `ℝ`. -/
 theorem differentiable_fresnelC : Differentiable ℝ fresnelC := fun x ↦
   (hasDerivAt_fresnelC x).differentiableAt
+
 /-- `Real.fresnelS` is differentiable on `ℝ`. -/
 theorem differentiable_fresnelS : Differentiable ℝ fresnelS := fun x ↦
   (hasDerivAt_fresnelS x).differentiableAt
 
 /-- `Real.fresnelC` is continuous on `ℝ`. -/
 @[fun_prop] theorem continuous_fresnelC : Continuous fresnelC := differentiable_fresnelC.continuous
+
 /-- `Real.fresnelS` is continuous on `ℝ`. -/
 @[fun_prop] theorem continuous_fresnelS : Continuous fresnelS := differentiable_fresnelS.continuous
+
 /-- `Real.fresnelC` is infinitely differentiable (`C^∞`) on `ℝ`. -/
 theorem contDiff_fresnelC : ContDiff ℝ ∞ fresnelC := by
   rw [contDiff_infty_iff_deriv]; exact ⟨differentiable_fresnelC, by rw [deriv_fresnelC]; fun_prop⟩
+
 /-- `Real.fresnelS` is infinitely differentiable (`C^∞`) on `ℝ`. -/
 theorem contDiff_fresnelS : ContDiff ℝ ∞ fresnelS := by
   rw [contDiff_infty_iff_deriv]; exact ⟨differentiable_fresnelS, by rw [deriv_fresnelS]; fun_prop⟩

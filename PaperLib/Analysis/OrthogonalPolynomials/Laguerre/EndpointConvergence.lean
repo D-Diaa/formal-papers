@@ -60,12 +60,16 @@ namespace Polynomial
 
 /-- The real exponentially weighted Laguerre basis function `u ↦ Lₙ(u) e^{-u/2}` on `ℝ`. -/
 noncomputable def laguerreExpFun (n : ℕ) (u : ℝ) : ℝ := aeval u (laguerre n) * Real.exp (-u / 2)
+
 theorem laguerreExpFun_def :
     laguerreExpFun = fun n u ↦ aeval u (laguerre n) * Real.exp (-u / 2) := by rfl
+
 theorem laguerreExpFun_apply (n : ℕ) (u : ℝ) :
     laguerreExpFun n u = aeval u (laguerre n) * Real.exp (-u / 2) := by rfl
+
 @[simp] theorem laguerreExpFun_zero_right (n : ℕ) : laguerreExpFun n 0 = 1 := by
   simp [laguerreExpFun_apply]
+
 @[simp] theorem laguerreExpFun_zero_left (u : ℝ) : laguerreExpFun 0 u = Real.exp (-u / 2) := by
   simp [laguerreExpFun_apply]
 
@@ -274,18 +278,24 @@ private lemma hasDerivAt_neg_laguerreExpFun_succ (N : ℕ) (u : ℝ) :
 /-- The `n`-th Fourier-Laguerre coefficient of `f : ℝ → ℂ` on `(0, ∞)`. -/
 noncomputable def laguerreExpCoeff (f : ℝ → ℂ) (n : ℕ) : ℂ :=
   ∫ u in Ioi (0 : ℝ), f u * (laguerreExpFun n u : ℂ)
+
 theorem laguerreExpCoeff_def :
     laguerreExpCoeff = fun f n ↦ ∫ u in Ioi (0 : ℝ), f u * (laguerreExpFun n u : ℂ) := by rfl
+
 theorem laguerreExpCoeff_apply (f : ℝ → ℂ) (n : ℕ) :
     laguerreExpCoeff f n = ∫ u in Ioi (0 : ℝ), f u * (laguerreExpFun n u : ℂ) := by rfl
+
 @[simp] theorem laguerreExpCoeff_zero (n : ℕ) : laguerreExpCoeff (0 : ℝ → ℂ) n = 0 := by
   simp [laguerreExpCoeff_apply]
+
 @[simp] theorem laguerreExpCoeff_smul (c : ℂ) (f : ℝ → ℂ) (n : ℕ) :
     laguerreExpCoeff (c • f) n = c * laguerreExpCoeff f n := by
   simp only [laguerreExpCoeff_apply, Pi.smul_apply, smul_eq_mul, mul_assoc, ← integral_const_mul]
+
 @[simp] theorem laguerreExpCoeff_neg (f : ℝ → ℂ) (n : ℕ) :
     laguerreExpCoeff (-f) n = -laguerreExpCoeff f n := by
   simp only [laguerreExpCoeff_apply, Pi.neg_apply, neg_mul, integral_neg]
+
 theorem laguerreExpCoeff_star (f : ℝ → ℂ) (n : ℕ) :
     laguerreExpCoeff (fun u ↦ star (f u)) n = star (laguerreExpCoeff f n) := by
   rw [laguerreExpCoeff_apply, laguerreExpCoeff_apply, RCLike.star_def, ← integral_conj]
@@ -450,14 +460,18 @@ theorem tsum_norm_laguerreExpCoeff_sq {f : ℝ → ℂ}
 /-- The `N`-th Fourier-Laguerre partial sum `∑_{n=0}^{N-1} cₙ(f) Lₙ(u) e^{-u/2}`. -/
 noncomputable def laguerreExpPartialSum (f : ℝ → ℂ) (N : ℕ) (u : ℝ) : ℂ :=
   ∑ n ∈ range N, laguerreExpCoeff f n * (laguerreExpFun n u : ℂ)
+
 theorem laguerreExpPartialSum_def :
     laguerreExpPartialSum =
       fun f N u ↦ ∑ n ∈ range N, laguerreExpCoeff f n * (laguerreExpFun n u : ℂ) := by rfl
+
 theorem laguerreExpPartialSum_apply (f : ℝ → ℂ) (N : ℕ) (u : ℝ) :
     laguerreExpPartialSum f N u =
       ∑ n ∈ range N, laguerreExpCoeff f n * (laguerreExpFun n u : ℂ) := by rfl
+
 @[simp] theorem laguerreExpPartialSum_zero (f : ℝ → ℂ) (u : ℝ) :
     laguerreExpPartialSum f 0 u = 0 := by simp [laguerreExpPartialSum_apply]
+
 theorem laguerreExpPartialSum_succ (f : ℝ → ℂ) (N : ℕ) (u : ℝ) :
     laguerreExpPartialSum f (N + 1) u =
       laguerreExpPartialSum f N u + laguerreExpCoeff f N * (laguerreExpFun N u : ℂ) := by
@@ -699,15 +713,19 @@ namespace Complex
 /-- The `1/2`-scaled (Laguerre) Cayley conformal map `ρ ↦ (1/2 + iρ) / (1/2 - iρ)`
 from `{ρ : ℂ | 0 < ρ.im}` to `𝔻`. -/
 noncomputable def cayleyUpperToDisk (ρ : ℂ) : ℂ := ((1 / 2 : ℂ) + I * ρ) / ((1 / 2 : ℂ) - I * ρ)
+
 theorem cayleyUpperToDisk_def :
     cayleyUpperToDisk = fun ρ ↦ ((1 / 2 : ℂ) + I * ρ) / ((1 / 2 : ℂ) - I * ρ) := by rfl
+
 theorem cayleyUpperToDisk_apply (ρ : ℂ) :
     cayleyUpperToDisk ρ = ((1 / 2 : ℂ) + I * ρ) / ((1 / 2 : ℂ) - I * ρ) := by rfl
 
 /-- The inverse `1/2`-scaled (Laguerre) Cayley map `z ↦ (z - 1) / (2i(z + 1))`
 from the open unit disk `𝔻` to `{ρ : ℂ | 0 < ρ.im}`. -/
 noncomputable def cayleyDiskToUpper (z : ℂ) : ℂ := (z - 1) / (2 * I * (z + 1))
+
 theorem cayleyDiskToUpper_def : cayleyDiskToUpper = fun z ↦ (z - 1) / (2 * I * (z + 1)) := by rfl
+
 theorem cayleyDiskToUpper_apply (z : ℂ) :
     cayleyDiskToUpper z = (z - 1) / (2 * I * (z + 1)) := by rfl
 
@@ -772,6 +790,7 @@ theorem cayleyUpperToDisk_ofReal_ne_neg_one (r : ℝ) : cayleyUpperToDisk (r : �
     star (cayleyUpperToDisk ρ) = cayleyUpperToDisk (-star ρ) := by
   simp only [cayleyUpperToDisk_apply, RCLike.star_def, map_div₀, map_add, map_sub, map_mul,
     conj_I, map_ofNat, map_one]; ring_nf
+
 theorem star_cayleyUpperToDisk_ofReal (r : ℝ) :
     star (cayleyUpperToDisk (r : ℂ)) = cayleyUpperToDisk (-(r : ℂ)) := by
   rw [star_cayleyUpperToDisk]; simp
@@ -1058,8 +1077,10 @@ theorem eLpNorm_real_sub_partialSum_eq {f : ℝ → ℂ}
 def sppsTaylorCoeff (c₀ : ℂ) (c : ℕ → ℂ) : ℕ → ℂ
   | 0 => c₀ + c 0
   | n + 1 => (-1 : ℂ) ^ (n + 1) * c (n + 1) + (-1 : ℂ) ^ n * c n
+
 @[simp] theorem sppsTaylorCoeff_zero (c₀ : ℂ) (c : ℕ → ℂ) :
     sppsTaylorCoeff c₀ c 0 = c₀ + c 0 := by rfl
+
 @[simp] theorem sppsTaylorCoeff_succ (c₀ : ℂ) (c : ℕ → ℂ) (n : ℕ) :
     sppsTaylorCoeff c₀ c (n + 1) = (-1 : ℂ) ^ (n + 1) * c (n + 1) + (-1 : ℂ) ^ n * c n := by rfl
 
@@ -1079,6 +1100,7 @@ noncomputable def sppsHardyElement (c₀ : ℂ) (c : ℕ → ℂ)
     (hc : Summable (fun n : ℕ ↦ ‖c n‖ ^ 2)) : TauCeti.HardySpace :=
   TauCeti.hardyBasis.repr.symm ⟨sppsTaylorCoeff c₀ c, memℓp_gen (by
     simpa only [ENNReal.toReal_ofNat, Real.rpow_two] using summable_norm_sppsTaylorCoeff_sq c₀ hc)⟩
+
 @[simp] theorem fourierCoeff_sppsHardyElement (c₀ : ℂ) (c : ℕ → ℂ)
     (hc : Summable (fun n : ℕ ↦ ‖c n‖ ^ 2)) (m : ℕ) :
     fourierCoeff ((sppsHardyElement c₀ c hc : TauCeti.HardySpace) :
@@ -1119,6 +1141,7 @@ noncomputable def hardySpaceDiskExt (x : TauCeti.HardySpace) (z : ℂ) : ℂ :=
     (x : Lp ℂ 2 (AddCircle.haarAddCircle (T := 1)))
       (((Complex.arg z / (2 * Real.pi) : ℝ) : UnitAddCircle))
   else 0
+
 theorem hardySpaceDiskExt_def :
     hardySpaceDiskExt = fun (x : TauCeti.HardySpace) (z : ℂ) ↦
       if ‖z‖ < 1 then x.diskFunction z
@@ -1126,6 +1149,7 @@ theorem hardySpaceDiskExt_def :
         (x : Lp ℂ 2 (AddCircle.haarAddCircle (T := 1)))
           (((Complex.arg z / (2 * Real.pi) : ℝ) : UnitAddCircle))
       else 0 := by rfl
+
 @[simp] theorem hardySpaceDiskExt_of_mem_openUnitDisk (x : TauCeti.HardySpace) {z : ℂ}
     (hz : z ∈ openUnitDisk) : hardySpaceDiskExt x z = x.diskFunction z := by
   rw [hardySpaceDiskExt_def]; dsimp only

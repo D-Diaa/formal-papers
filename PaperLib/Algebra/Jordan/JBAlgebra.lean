@@ -610,16 +610,23 @@ theorem ext {S T : ClosedJordanSubalgebra 𝕜 A} (h : ∀ a : A, a ∈ S ↔ a 
   SetLike.ext h
 
 theorem zero_mem (S : ClosedJordanSubalgebra 𝕜 A) : (0 : A) ∈ S := S.1.zero_mem
+
 theorem one_mem (S : ClosedJordanSubalgebra 𝕜 A) : (1 : A) ∈ S := S.2.1
+
 theorem add_mem {S : ClosedJordanSubalgebra 𝕜 A} {a b : A} (ha : a ∈ S) (hb : b ∈ S) :
     a + b ∈ S := S.1.add_mem ha hb
+
 theorem neg_mem {S : ClosedJordanSubalgebra 𝕜 A} {a : A} (ha : a ∈ S) : -a ∈ S := S.1.neg_mem ha
+
 theorem sub_mem {S : ClosedJordanSubalgebra 𝕜 A} {a b : A} (ha : a ∈ S) (hb : b ∈ S) :
     a - b ∈ S := S.1.sub_mem ha hb
+
 theorem smul_mem (S : ClosedJordanSubalgebra 𝕜 A) (c : 𝕜) {a : A} (ha : a ∈ S) :
     c • a ∈ S := S.1.smul_mem c ha
+
 theorem mul_mem {S : ClosedJordanSubalgebra 𝕜 A} {a b : A} (ha : a ∈ S) (hb : b ∈ S) :
     a * b ∈ S := S.2.2.1 a ha b hb
+
 theorem isClosed (S : ClosedJordanSubalgebra 𝕜 A) : IsClosed (S : Set A) := S.2.2.2
 
 instance instAddSubgroupClass : AddSubgroupClass (ClosedJordanSubalgebra 𝕜 A) A where
@@ -646,6 +653,7 @@ instance instCompleteSpace (S : ClosedJordanSubalgebra 𝕜 A) : CompleteSpace S
   S.isClosed.completeSpace_coe
 
 instance instOne (S : ClosedJordanSubalgebra 𝕜 A) : One S := ⟨⟨1, S.one_mem⟩⟩
+
 instance instMul (S : ClosedJordanSubalgebra 𝕜 A) : Mul S :=
   ⟨fun x y ↦ ⟨x.1 * y.1, S.mul_mem x.2 y.2⟩⟩
 
@@ -666,19 +674,27 @@ instance instIntCast (S : ClosedJordanSubalgebra 𝕜 A) : IntCast S :=
       simpa only [Int.cast_negSucc] using S.neg_mem (natCast_mem S (n + 1))⟩⟩
 
 @[simp, norm_cast] theorem coe_zero (S : ClosedJordanSubalgebra 𝕜 A) : ((0 : S) : A) = 0 := rfl
+
 @[simp, norm_cast] theorem coe_one (S : ClosedJordanSubalgebra 𝕜 A) : ((1 : S) : A) = 1 := rfl
+
 @[simp, norm_cast] theorem coe_add (S : ClosedJordanSubalgebra 𝕜 A) (x y : S) :
     ((x + y : S) : A) = (x : A) + (y : A) := rfl
+
 @[simp, norm_cast] theorem coe_neg (S : ClosedJordanSubalgebra 𝕜 A) (x : S) :
     ((-x : S) : A) = -(x : A) := rfl
+
 @[simp, norm_cast] theorem coe_sub (S : ClosedJordanSubalgebra 𝕜 A) (x y : S) :
     ((x - y : S) : A) = (x : A) - (y : A) := rfl
+
 @[simp, norm_cast] theorem coe_mul (S : ClosedJordanSubalgebra 𝕜 A) (x y : S) :
     ((x * y : S) : A) = (x : A) * (y : A) := rfl
+
 @[simp, norm_cast] theorem coe_smul (S : ClosedJordanSubalgebra 𝕜 A) (c : 𝕜) (x : S) :
     ((c • x : S) : A) = c • (x : A) := rfl
+
 @[simp, norm_cast] theorem coe_natCast (S : ClosedJordanSubalgebra 𝕜 A) (n : ℕ) :
     ((n : S) : A) = n := rfl
+
 @[simp, norm_cast] theorem coe_intCast (S : ClosedJordanSubalgebra 𝕜 A) (z : ℤ) :
     ((z : S) : A) = z := rfl
 

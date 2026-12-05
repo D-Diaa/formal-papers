@@ -71,18 +71,26 @@ variable {N G : Type*} [Group N] [Group G] {φ : G →* MulAut N}
 def toProd (x : N ⋊[φ] G) : N × G := (x.left, x.right)
 
 theorem toProd_def (x : N ⋊[φ] G) : toProd x = (x.left, x.right) := by rfl
+
 @[simp, grind =] theorem toProd_fst (x : N ⋊[φ] G) : (toProd x).1 = x.left := by rfl
+
 @[simp, grind =] theorem toProd_snd (x : N ⋊[φ] G) : (toProd x).2 = x.right := by rfl
+
 @[grind =] theorem toProd_mk (n : N) (g : G) : toProd (⟨n, g⟩ : N ⋊[φ] G) = (n, g) := by rfl
 
 /-- Inverse coordinate map `N × G → N ⋊[φ] G` sending `p` to `⟨p.1, p.2⟩`. -/
 def ofProd (p : N × G) : N ⋊[φ] G := ⟨p.1, p.2⟩
 
 theorem ofProd_def (p : N × G) : (ofProd p : N ⋊[φ] G) = ⟨p.1, p.2⟩ := by rfl
+
 @[simp, grind =] theorem left_ofProd (p : N × G) : (ofProd p : N ⋊[φ] G).left = p.1 := by rfl
+
 @[simp, grind =] theorem right_ofProd (p : N × G) : (ofProd p : N ⋊[φ] G).right = p.2 := by rfl
+
 @[simp, grind =] theorem ofProd_toProd (x : N ⋊[φ] G) : ofProd (toProd x) = x := by rfl
+
 @[simp, grind =] theorem toProd_ofProd (p : N × G) : toProd (ofProd p : N ⋊[φ] G) = p := by rfl
+
 /-- The underlying function of `SemidirectProduct.equivProd` is `toProd`. -/
 theorem coe_equivProd : ⇑(equivProd : N ⋊[φ] G ≃ N × G) = toProd := by rfl
 
@@ -125,10 +133,13 @@ def homeomorphProd : N ⋊[φ] G ≃ₜ N × G := equivProd.toHomeomorphOfIsIndu
 
 theorem homeomorphProd_def :
     (homeomorphProd : N ⋊[φ] G ≃ₜ N × G) = equivProd.toHomeomorphOfIsInducing ⟨rfl⟩ := by rfl
+
 @[simp, grind =]
 theorem homeomorphProd_apply (x : N ⋊[φ] G) : homeomorphProd x = (x.left, x.right) := by rfl
+
 @[simp, grind =] theorem homeomorphProd_symm_apply (p : N × G) :
     (homeomorphProd (φ := φ)).symm p = ⟨p.1, p.2⟩ := by rfl
+
 /-- The left coordinate of `homeomorphProd.symm p` is `p.1`. -/
 @[grind =] theorem left_homeomorphProd_symm (p : N × G) :
     ((homeomorphProd (φ := φ)).symm p).left = p.1 := by rfl
@@ -136,6 +147,7 @@ theorem homeomorphProd_apply (x : N ⋊[φ] G) : homeomorphProd x = (x.left, x.r
 /-- The right coordinate of `homeomorphProd.symm p` is `p.2`. -/
 @[grind =] theorem right_homeomorphProd_symm (p : N × G) :
     ((homeomorphProd (φ := φ)).symm p).right = p.2 := by rfl
+
 @[simp] theorem homeomorphProd_toEquiv :
     (homeomorphProd : N ⋊[φ] G ≃ₜ N × G).toEquiv = equivProd := by rfl
 
@@ -272,8 +284,10 @@ def homeomorphOfContinuousAction (φ : G →* MulAut N) [ContinuousAction φ] (g
 
 theorem homeomorphOfContinuousAction_def (φ : G →* MulAut N) [ContinuousAction φ] (g : G) :
     (homeomorphOfContinuousAction φ g).toEquiv = (φ g).toEquiv := by rfl
+
 @[simp, grind =] theorem homeomorphOfContinuousAction_apply (φ : G →* MulAut N)
     [ContinuousAction φ] (g : G) (n : N) : homeomorphOfContinuousAction φ g n = φ g n := by rfl
+
 @[simp, grind =] theorem homeomorphOfContinuousAction_symm_apply (φ : G →* MulAut N)
     [ContinuousAction φ] (g : G) (n : N) : (homeomorphOfContinuousAction φ g).symm n = φ g⁻¹ n := by
   change (φ g)⁻¹ n = φ g⁻¹ n; rw [map_inv]
@@ -332,10 +346,13 @@ def inlContinuousMonoidHom : N →ₜ* N ⋊[φ] G where
 
 theorem inlContinuousMonoidHom_def : (inlContinuousMonoidHom : N →ₜ* N ⋊[φ] G) =
       ⟨inl, continuous_mk continuous_id continuous_const⟩ := by rfl
+
 @[simp, grind =] theorem inlContinuousMonoidHom_apply (n : N) :
     (inlContinuousMonoidHom n : N ⋊[φ] G) = inl n := by rfl
+
 @[simp, grind =] theorem inlContinuousMonoidHom_toMonoidHom :
     ((inlContinuousMonoidHom : N →ₜ* N ⋊[φ] G) : N →* N ⋊[φ] G) = inl := by rfl
+
 /-- Continuity of the normal-factor inclusion `inl : N → N ⋊[φ] G`. -/
 @[continuity, fun_prop]
 theorem continuous_inl : Continuous (inl : N → N ⋊[φ] G) := inlContinuousMonoidHom.continuous
@@ -359,8 +376,10 @@ def inrContinuousMonoidHom : G →ₜ* N ⋊[φ] G where
 
 theorem inrContinuousMonoidHom_def : (inrContinuousMonoidHom : G →ₜ* N ⋊[φ] G) =
       ⟨inr, continuous_mk continuous_const continuous_id⟩ := by rfl
+
 @[simp, grind =] theorem inrContinuousMonoidHom_apply (g : G) :
     (inrContinuousMonoidHom g : N ⋊[φ] G) = inr g := by rfl
+
 @[simp, grind =] theorem inrContinuousMonoidHom_toMonoidHom :
     ((inrContinuousMonoidHom : G →ₜ* N ⋊[φ] G) : G →* N ⋊[φ] G) = inr := by rfl
 
@@ -387,8 +406,10 @@ def rightContinuousMonoidHom : (N ⋊[φ] G) →ₜ* G where
 
 theorem rightContinuousMonoidHom_def :
     (rightContinuousMonoidHom : (N ⋊[φ] G) →ₜ* G) = ⟨rightHom, continuous_right⟩ := by rfl
+
 @[simp, grind =] theorem rightContinuousMonoidHom_apply (x : N ⋊[φ] G) :
     rightContinuousMonoidHom x = x.right := by rfl
+
 @[simp, grind =] theorem rightContinuousMonoidHom_toMonoidHom :
     ((rightContinuousMonoidHom : (N ⋊[φ] G) →ₜ* G) : (N ⋊[φ] G) →* G) = rightHom := by rfl
 
@@ -420,8 +441,10 @@ def prodContinuousMulEquiv : (N ⋊[(1 : G →* MulAut N)] G) ≃ₜ* N × G whe
 theorem prodContinuousMulEquiv_def :
     (prodContinuousMulEquiv : (N ⋊[(1 : G →* MulAut N)] G) ≃ₜ* N × G).toMulEquiv =
       mulEquivProd := by rfl
+
 @[simp, grind =] theorem prodContinuousMulEquiv_apply (x : N ⋊[(1 : G →* MulAut N)] G) :
     prodContinuousMulEquiv x = (x.left, x.right) := by rfl
+
 @[simp, grind =] theorem prodContinuousMulEquiv_symm_apply (p : N × G) :
     (prodContinuousMulEquiv : (N ⋊[(1 : G →* MulAut N)] G) ≃ₜ* N × G).symm p = ⟨p.1, p.2⟩ := by rfl
 
@@ -511,6 +534,7 @@ theorem liftContinuousMonoidHom_def :
 
 @[simp, grind =] theorem liftContinuousMonoidHom_apply (x : N ⋊[φ] G) :
     liftContinuousMonoidHom fn fg h x = fn x.left * fg x.right := by rfl
+
 /-- On the normal factor `inl n`, `liftContinuousMonoidHom fn fg h` agrees with `fn n`. -/
 @[grind =] theorem liftContinuousMonoidHom_inl (n : N) :
     liftContinuousMonoidHom fn fg h (inl n) = fn n := by simp [liftContinuousMonoidHom_apply]
@@ -518,8 +542,10 @@ theorem liftContinuousMonoidHom_def :
 /-- On the quotient factor `inr g`, `liftContinuousMonoidHom fn fg h` agrees with `fg g`. -/
 @[grind =] theorem liftContinuousMonoidHom_inr (g : G) :
     liftContinuousMonoidHom fn fg h (inr g) = fg g := by simp [liftContinuousMonoidHom_apply]
+
 @[simp] theorem liftContinuousMonoidHom_comp_inl :
     (liftContinuousMonoidHom fn fg h).comp inlContinuousMonoidHom = fn := by ext n; simp
+
 @[simp] theorem liftContinuousMonoidHom_comp_inr :
     (liftContinuousMonoidHom fn fg h).comp inrContinuousMonoidHom = fg := by ext g; simp
 
@@ -545,8 +571,10 @@ def liftContinuousMonoidHomEquiv :
 @[simp] theorem liftContinuousMonoidHomEquiv_apply
     (p : { p : (N →ₜ* H) × (G →ₜ* H) // ∀ g n, p.1 (φ g n) = p.2 g * p.1 n * (p.2 g)⁻¹ })
     (x : N ⋊[φ] G) : liftContinuousMonoidHomEquiv p x = p.1.1 x.left * p.1.2 x.right := by rfl
+
 @[simp] theorem liftContinuousMonoidHomEquiv_symm_fst (F : (N ⋊[φ] G) →ₜ* H) :
     (liftContinuousMonoidHomEquiv.symm F).1.1 = F.comp inlContinuousMonoidHom := by rfl
+
 @[simp] theorem liftContinuousMonoidHomEquiv_symm_snd (F : (N ⋊[φ] G) →ₜ* H) :
     (liftContinuousMonoidHomEquiv.symm F).1.2 = F.comp inrContinuousMonoidHom := by rfl
 
@@ -574,9 +602,11 @@ theorem mapContinuousMonoidHom_def (fn : N₁ →ₜ* N₂) (fg : G₁ →ₜ* G
     (h : ∀ g n, fn (φ₁ g n) = φ₂ (fg g) (fn n)) :
     (mapContinuousMonoidHom fn fg h).toMonoidHom =
       map fn.toMonoidHom fg.toMonoidHom (fun g ↦ by ext n; exact h g n) := by rfl
+
 @[simp, grind =] theorem mapContinuousMonoidHom_apply (fn : N₁ →ₜ* N₂) (fg : G₁ →ₜ* G₂)
     (h : ∀ g n, fn (φ₁ g n) = φ₂ (fg g) (fn n)) (x : N₁ ⋊[φ₁] G₁) :
     mapContinuousMonoidHom fn fg h x = ⟨fn x.left, fg x.right⟩ := by rfl
+
 @[simp] theorem mapContinuousMonoidHom_id :
     mapContinuousMonoidHom (ContinuousMonoidHom.id N₁) (ContinuousMonoidHom.id G₁)
       (φ₁ := φ₁) (φ₂ := φ₁) (fun _ _ ↦ rfl) = ContinuousMonoidHom.id (N₁ ⋊[φ₁] G₁) := by
@@ -604,9 +634,11 @@ theorem congrContinuousMulEquiv_def (en : N₁ ≃ₜ* N₂) (eg : G₁ ≃ₜ* 
     (h : ∀ g n, en (φ₁ g n) = φ₂ (eg g) (en n)) :
     (congrContinuousMulEquiv en eg h).toMulEquiv =
       congr en.toMulEquiv eg.toMulEquiv (fun g ↦ by ext n; exact h g n) := by rfl
+
 @[simp, grind =] theorem congrContinuousMulEquiv_apply (en : N₁ ≃ₜ* N₂) (eg : G₁ ≃ₜ* G₂)
     (h : ∀ g n, en (φ₁ g n) = φ₂ (eg g) (en n)) (x : N₁ ⋊[φ₁] G₁) :
     congrContinuousMulEquiv en eg h x = ⟨en x.left, eg x.right⟩ := by rfl
+
 @[simp, grind =] theorem congrContinuousMulEquiv_symm_apply (en : N₁ ≃ₜ* N₂) (eg : G₁ ≃ₜ* G₂)
     (h : ∀ g n, en (φ₁ g n) = φ₂ (eg g) (en n)) (y : N₂ ⋊[φ₂] G₂) :
     (congrContinuousMulEquiv en eg h).symm y = ⟨en.symm y.left, eg.symm y.right⟩ := by rfl
@@ -762,6 +794,7 @@ noncomputable def splitExtensionContinuousMulEquiv :
 @[simp, grind =] theorem splitExtensionContinuousMulEquiv_apply
     (x : N ⋊[splitExtensionAction i hi p s hps hker] G) :
     splitExtensionContinuousMulEquiv i hi p s hps hker x = i x.left * s x.right := by rfl
+
 /-- On the normal factor `inl n`, `splitExtensionContinuousMulEquiv` agrees with `i n`. -/
 @[grind =] theorem splitExtensionContinuousMulEquiv_inl (n : N) :
     splitExtensionContinuousMulEquiv i hi p s hps hker (inl n) = i n := by
@@ -771,6 +804,7 @@ noncomputable def splitExtensionContinuousMulEquiv :
 @[grind =] theorem splitExtensionContinuousMulEquiv_inr (g : G) :
     splitExtensionContinuousMulEquiv i hi p s hps hker (inr g) = s g := by
   simp [splitExtensionContinuousMulEquiv_apply]
+
 @[simp, grind =] theorem i_splitExtensionContinuousMulEquiv_symm_left (e : E) :
     i ((splitExtensionContinuousMulEquiv i hi p s hps hker).symm e).left = e * (s (p e))⁻¹ :=
   invFun_section_spec i p s hps hker e
@@ -799,10 +833,12 @@ def dihedralFlipAction : Multiplicative (ZMod 2) →* MulAut (Multiplicative ℤ
 
 theorem dihedralFlipAction_def (g : Multiplicative (ZMod 2)) : dihedralFlipAction g =
       if Multiplicative.toAdd g = 0 then 1 else MulEquiv.inv (Multiplicative ℤ) := by rfl
+
 /-- The identity element `Multiplicative.ofAdd (0 : ZMod 2)` acts trivially under
 `dihedralFlipAction`. -/
 @[grind =] theorem dihedralFlipAction_ofAdd_zero (n : Multiplicative ℤ) :
     dihedralFlipAction (Multiplicative.ofAdd (0 : ZMod 2)) n = n := by rfl
+
 @[simp, grind =] theorem dihedralFlipAction_ofAdd_one (n : Multiplicative ℤ) :
     dihedralFlipAction (Multiplicative.ofAdd (1 : ZMod 2)) n = n⁻¹ := by
   have h10 : (1 : ZMod 2) ≠ 0 := by decide
@@ -850,8 +886,10 @@ instance instGroupIndiscreteZMod2 : Group IndiscreteZMod2 where
   inv_mul_cancel a := IndiscreteZMod2.ext (inv_mul_cancel a.val)
 
 @[simp, grind =] theorem IndiscreteZMod2.val_one : (1 : IndiscreteZMod2).val = 1 := by rfl
+
 @[simp, grind =] theorem IndiscreteZMod2.val_mul (a b : IndiscreteZMod2) :
     (a * b).val = a.val * b.val := by rfl
+
 @[simp, grind =] theorem IndiscreteZMod2.val_inv (a : IndiscreteZMod2) : a⁻¹.val = a.val⁻¹ := by rfl
 
 /-- `IndiscreteZMod2` is nontrivial (`|IndiscreteZMod2| = 2`). -/
@@ -878,8 +916,10 @@ def indiscreteZMod2MulEquiv : IndiscreteZMod2 ≃* Multiplicative (ZMod 2) where
   left_inv _ := rfl
   right_inv _ := rfl
   map_mul' _ _ := rfl
+
 @[simp, grind =] theorem indiscreteZMod2MulEquiv_apply (g : IndiscreteZMod2) :
     indiscreteZMod2MulEquiv g = g.val := by rfl
+
 @[simp, grind =] theorem indiscreteZMod2MulEquiv_symm_apply (g : Multiplicative (ZMod 2)) :
     indiscreteZMod2MulEquiv.symm g = ⟨g⟩ := by rfl
 
@@ -890,8 +930,10 @@ def indiscreteFlipAction : IndiscreteZMod2 →* MulAut (Multiplicative ℤ) :=
 
 theorem indiscreteFlipAction_def :
     indiscreteFlipAction = dihedralFlipAction.comp indiscreteZMod2MulEquiv.toMonoidHom := by rfl
+
 @[simp, grind =] theorem indiscreteFlipAction_mk_one (n : Multiplicative ℤ) :
     indiscreteFlipAction ⟨1⟩ n = n := by rfl
+
 @[simp, grind =] theorem indiscreteFlipAction_one (n : Multiplicative ℤ) :
     indiscreteFlipAction ⟨Multiplicative.ofAdd (1 : ZMod 2)⟩ n = n⁻¹ := by
   rw [indiscreteFlipAction_def, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,

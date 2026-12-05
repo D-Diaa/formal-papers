@@ -76,10 +76,12 @@ section TwoStageMinCostFlow
 /-- Two-stage hub-capacity minimum cost flow objective `c1 z + c2 (|{i | y i = true}| - z)`. -/
 def twoStageMinCostFlowLoss {n : ℕ} (c1 c2 : ℕ → ℝ) (y : Fin n → Bool) (z : ℕ) : ℝ :=
   c1 z + c2 ((Finset.univ.filter (fun i ↦ y i)).card - z)
+
 /-- Definitional formula for `Optimization.twoStageMinCostFlowLoss`. -/
 theorem twoStageMinCostFlowLoss_def {n : ℕ} (c1 c2 : ℕ → ℝ) :
     twoStageMinCostFlowLoss c1 c2 = fun (y : Fin n → Bool) (z : ℕ) ↦
       c1 z + c2 ((Finset.univ.filter (fun i ↦ y i)).card - z) := by rfl
+
 /-- Pointwise evaluation of `Optimization.twoStageMinCostFlowLoss`. -/
 @[simp, grind =]
 theorem twoStageMinCostFlowLoss_apply {n : ℕ} (c1 c2 : ℕ → ℝ) (y : Fin n → Bool) (z : ℕ) :
@@ -384,21 +386,25 @@ section StochasticSubmodularMin
 /-- Two-stage stochastic submodular cost minimization objective (`z = true` vs fallback `C`). -/
 def twoStageSubmodularMinLoss {n : ℕ} (c : Finset (Fin n) → ℝ) (C : ℝ) (y : Fin n → Bool)
     (z : Bool) : ℝ := if z then c (Finset.univ.filter (fun i ↦ y i)) else C
+
 /-- Definitional formula for `Optimization.twoStageSubmodularMinLoss`. -/
 theorem twoStageSubmodularMinLoss_def {n : ℕ} (c : Finset (Fin n) → ℝ) (C : ℝ) :
     twoStageSubmodularMinLoss c C = fun (y : Fin n → Bool) (z : Bool) ↦
       if z then c (Finset.univ.filter (fun i ↦ y i)) else C := by rfl
+
 /-- Pointwise evaluation of `Optimization.twoStageSubmodularMinLoss`. -/
 @[simp low, grind =]
 theorem twoStageSubmodularMinLoss_apply {n : ℕ} (c : Finset (Fin n) → ℝ) (C : ℝ)
     (y : Fin n → Bool) (z : Bool) :
     twoStageSubmodularMinLoss c C y z =
       if z then c (Finset.univ.filter (fun i ↦ y i)) else C := by rfl
+
 /-- Evaluating `Optimization.twoStageSubmodularMinLoss` at `z = true`. -/
 @[simp]
 theorem twoStageSubmodularMinLoss_true {n : ℕ} (c : Finset (Fin n) → ℝ) (C : ℝ)
     (y : Fin n → Bool) :
     twoStageSubmodularMinLoss c C y true = c (Finset.univ.filter (fun i ↦ y i)) := by rfl
+
 /-- Evaluating `Optimization.twoStageSubmodularMinLoss` at `z = false`. -/
 @[simp]
 theorem twoStageSubmodularMinLoss_false {n : ℕ} (c : Finset (Fin n) → ℝ) (C : ℝ)

@@ -1078,9 +1078,11 @@ theorem MultiQuantumAlgorithm.totalQueries_repeat {D R : Type*} (ν : ℕ)
 @[simp] theorem MultiQuantumAlgorithm.numStages_repeat {D R : Type*} (ν : ℕ)
     (M : MultiQuantumAlgorithm D R ℝ) (agg : (Fin ν → ℝ) → ℝ) :
     (M.repeat ν agg).numStages = ν * M.numStages := rfl
+
 @[simp] theorem MultiQuantumAlgorithm.stageAlg_repeat {D R : Type*} (ν : ℕ)
     (M : MultiQuantumAlgorithm D R ℝ) (agg : (Fin ν → ℝ) → ℝ) (idx : Fin (ν * M.numStages)) :
     (M.repeat ν agg).stageAlg idx = M.stageAlg (finProdFinEquiv.symm idx).2 := rfl
+
 private lemma prob_repeat_median_ge {D R : Type*} {ν : ℕ} (hν : 1 ≤ ν)
     (M : MultiQuantumAlgorithm D R ℝ) (f : D → R) (y ε : ℝ)
     (hprob : 1 - 1 / 4 ≤ M.prob f (Metric.closedBall y ε)) :
@@ -1140,10 +1142,12 @@ private lemma prob_repeat_median_ge {D R : Type*} {ν : ℕ} (hν : 1 ≤ ν)
     by_contra hlt; push Not at hlt
     linarith [abs_sub_realMedian_le_of_card_lt (by omega) (fun r ↦ M.post (xs r)) y ε hlt]
   rw [(M.repeat ν (realMedian ν)).prob_compl] at hfail; linarith
+
 private noncomputable def multiSum {D R : Type*} :
     (k : ℕ) → (Fin k → MultiQuantumAlgorithm D R ℝ) → MultiQuantumAlgorithm D R ℝ
   | 0, _ => { numStages := 0, stageAlg := Fin.elim0, post := fun _ ↦ 0 }
   | k + 1, M => (multiSum k (fun ℓ ↦ M ℓ.castSucc)).add (M (Fin.last k))
+
 private lemma totalQueries_multiSum {D R : Type*} :
     (k : ℕ) → (M : Fin k → MultiQuantumAlgorithm D R ℝ) →
     (multiSum k M).totalQueries = ∑ ℓ : Fin k, (M ℓ).totalQueries
@@ -1151,6 +1155,7 @@ private lemma totalQueries_multiSum {D R : Type*} :
   | k + 1, M => by
     rw [multiSum, MultiQuantumAlgorithm.totalQueries_add,
       totalQueries_multiSum k (fun ℓ ↦ M ℓ.castSucc), Fin.sum_univ_castSucc]
+
 private lemma prob_multiSum_closedBall_ge {D R : Type*} :
     (k : ℕ) → (M : Fin k → MultiQuantumAlgorithm D R ℝ) → (f : D → R) →
     (S : Fin k → ℝ) → (r : Fin k → ℝ) → (θ : Fin k → ℝ) →
@@ -1282,6 +1287,7 @@ theorem discretizeBeta_def (m_star : ℕ) (z : ℝ) :
       ⟨min (⌊(2 : ℝ) ^ ((m_star : ℝ) / 2) * z + (2 : ℝ) ^ ((m_star : ℝ) - 1)⌋.toNat)
           (2 ^ m_star - 1),
         Nat.lt_of_le_of_lt (min_le_right _ _) (Nat.sub_lt (by positivity) (by norm_num))⟩ := rfl
+
 theorem discretizeGamma_def (m_star : ℕ) (y : Fin (2 ^ m_star)) :
     discretizeGamma m_star y =
       (2 : ℝ) ^ (-(m_star : ℝ) / 2) * (y.val : ℝ) - (2 : ℝ) ^ ((m_star : ℝ) / 2 - 1) := rfl
@@ -1465,6 +1471,7 @@ theorem minQueryError_zero_of_finite_linear_eval {D : Type*} [Nonempty D]
   rw [minQueryError_zero_of_finite_eval k m_star pts (discretizeBeta m_star)
     (fun a ↦ ∑ r : Fin k, w r * discretizeGamma m_star (a r)) F, zero_add,
     ENNReal.ofReal_coe_nnreal] at hpert; exact hpert
+
 /-- Exact $k$-query deterministic evaluation for multi-measurement quantum algorithms. -/
 theorem multiMinQueryError_zero_of_finite_linear_eval {D : Type*} [Nonempty D]
     (k : ℕ) (w : Fin k → ℝ) (pts : Fin k → D) (S : (D → ℝ) → ℝ) (F : Set (D → ℝ)) (M : ℝ)

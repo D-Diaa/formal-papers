@@ -39,6 +39,7 @@ open Filter MeasureTheory Metric Set Topology
 namespace Matrix
 
 private abbrev μT : Measure UnitAddCircle := AddCircle.haarAddCircle (T := 1)
+
 private abbrev L2T := Lp ℂ 2 μT
 
 /-! ### Rational outer pole-matching theorem -/

@@ -156,6 +156,7 @@ for some unit vector `x : H`. -/
 /-- For any unit vector `x : H`, `rankOne 𝕜 x x` is a rank-one orthogonal projection. -/
 theorem isRankOneProjection_rankOne_self {x : H} (hx : ‖x‖ = 1) :
     IsRankOneProjection (rankOne 𝕜 x x) := ⟨x, hx, rfl⟩
+
 private lemma ne_zero_of_norm_eq_one {E : Type*} [SeminormedAddCommGroup E] {x : E}
     (hx : ‖x‖ = 1) : x ≠ 0 := by intro h0; rw [h0, norm_zero] at hx; exact zero_ne_one hx
 
@@ -321,24 +322,31 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
 
 private lemma inner_self_of_norm_eq_one {x : E} (hx : ‖x‖ = 1) : ⟪x, x⟫_ℂ = 1 := by
   rw [inner_self_eq_norm_sq_to_K, hx]; norm_num
+
 private lemma norm_add_sq_of_orth {x y : E} (h : ⟪x, y⟫_ℂ = 0) :
     ‖x + y‖ ^ 2 = ‖x‖ ^ 2 + ‖y‖ ^ 2 := by
   linarith [norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero x y h, sq ‖x + y‖, sq ‖x‖, sq ‖y‖]
+
 private noncomputable def rayProj (x : E) : E →L[ℂ] E := (((‖x‖ ^ 2 : ℝ)⁻¹ : ℂ) • rankOne ℂ x x)
+
 private lemma norm_inv_smul_self {x : E} (hx : x ≠ 0) : ‖((‖x‖⁻¹ : ℝ) : ℂ) • x‖ = 1 := by
   rw [norm_smul, _root_.Complex.norm_real, Real.norm_eq_abs, abs_inv, abs_norm,
     inv_mul_cancel₀ (norm_ne_zero_iff.mpr hx)]
+
 private lemma rayProj_eq_rankOne_normalize (x : E) :
     rayProj x = rankOne ℂ (((‖x‖⁻¹ : ℝ) : ℂ) • x) (((‖x‖⁻¹ : ℝ) : ℂ) • x) := by
   ext z
   simp only [rayProj, smul_apply, rankOne_apply, inner_smul_left, _root_.Complex.conj_ofReal,
     smul_smul]
   congr 1; push_cast; ring
+
 private lemma isRankOneProjection_rayProj {x : E} (hx : x ≠ 0) :
     IsRankOneProjection (rayProj x) :=
   ⟨_, norm_inv_smul_self hx, rayProj_eq_rankOne_normalize x⟩
+
 private lemma rayProj_of_norm_eq_one {x : E} (hx : ‖x‖ = 1) : rayProj x = rankOne ℂ x x := by
   simp [rayProj, hx]
+
 private lemma rayProj_smul {x : E} {c : ℂ} (hc : c ≠ 0) : rayProj (c • x) = rayProj x := by
   rcases eq_or_ne x 0 with rfl | _hx; · simp [rayProj]
   ext z; have hc_norm : (‖c‖ : ℂ) ^ 2 ≠ 0 :=
@@ -348,6 +356,7 @@ private lemma rayProj_smul {x : E} {c : ℂ} (hc : c ≠ 0) : rayProj (c • x) 
   calc (((‖c‖ ^ 2 * ‖x‖ ^ 2 : ℝ)⁻¹ : ℂ) * (conj c * ⟪x, z⟫_ℂ * c))
       = ((‖c‖ : ℂ) ^ 2)⁻¹ * (c * conj c) * (((‖x‖ ^ 2 : ℝ)⁻¹ : ℂ) * ⟪x, z⟫_ℂ) := by push_cast; ring
     _ = ((‖x‖ ^ 2 : ℝ)⁻¹ : ℂ) * ⟪x, z⟫_ℂ := by rw [hcc, inv_mul_cancel₀ hc_norm, one_mul]
+
 private lemma rayProj_eq_rayProj_iff {x y : E} (hx : x ≠ 0) (hy : y ≠ 0) :
     rayProj x = rayProj y ↔ ∃ c : ℂ, c ≠ 0 ∧ y = c • x := by
   refine ⟨fun h ↦ ?_, fun ⟨c, hc, h_eq⟩ ↦ h_eq ▸ (rayProj_smul hc).symm⟩
@@ -363,6 +372,7 @@ private lemma rayProj_eq_rayProj_iff {x y : E} (hx : x ≠ 0) (hy : y ≠ 0) :
       _root_.Complex.ofReal_one]
   rw [hy_inv, one_smul] at hsmul; exact ⟨(‖y‖ : ℂ) * (μ * ((‖x‖⁻¹ : ℝ) : ℂ)),
     mul_ne_zero hy0 (mul_ne_zero (ne_zero_of_norm_eq_one hμ) hx0), hsmul⟩
+
 private lemma rayProj_mul_rayProj_eq_zero_iff {x y : E} (hx : x ≠ 0) (hy : y ≠ 0) :
     rayProj x * rayProj y = 0 ↔ ⟪x, y⟫_ℂ = 0 := by
   have hx0 : ((‖x‖⁻¹ : ℝ) : ℂ) ≠ 0 :=
@@ -373,6 +383,7 @@ private lemma rayProj_mul_rayProj_eq_zero_iff {x y : E} (hx : x ≠ 0) (hy : y �
     rankOne_self_mul_rankOne_self_eq_zero_iff (smul_ne_zero hx0 hx) (smul_ne_zero hy0 hy),
     inner_smul_left, inner_smul_right, _root_.Complex.conj_ofReal, mul_eq_zero, mul_eq_zero,
     or_iff_right hy0, or_iff_right hx0]
+
 private lemma mem_span_pair_iff_forall_orth {x y z : E} (hx : x ≠ 0) (hy : y ≠ 0) (hz : z ≠ 0) :
     z ∈ Submodule.span ℂ {x, y} ↔ ∀ P : E →L[ℂ] E, IsRankOneProjection P →
       P * rayProj x = 0 → P * rayProj y = 0 → P * rayProj z = 0 := by
@@ -394,10 +405,12 @@ private lemma mem_span_pair_iff_forall_orth {x y z : E} (hx : x ≠ 0) (hy : y �
       hall (rayProj w) (isRankOneProjection_rayProj hw0)
         ((rayProj_mul_rayProj_eq_zero_iff hw0 hx).mpr hwx)
         ((rayProj_mul_rayProj_eq_zero_iff hw0 hy).mpr hwy)
+
 variable (E) in
 private structure OrthoTriple where
   (e₀ e₁ e₂ : E) (he₀ : ‖e₀‖ = 1) (he₁ : ‖e₁‖ = 1) (he₂ : ‖e₂‖ = 1)
   (he₀₁ : ⟪e₀, e₁⟫_ℂ = 0) (he₀₂ : ⟪e₀, e₂⟫_ℂ = 0) (he₁₂ : ⟪e₁, e₂⟫_ℂ = 0)
+
 private lemma nonempty_orthoTriple_of_rank_ge_three (hrank : 3 ≤ Module.rank ℂ E) :
     Nonempty (OrthoTriple E) := by
   obtain ⟨b, hb⟩ := Module.le_rank_iff.mp (show ((3 : ℕ) : Cardinal) ≤ Module.rank ℂ E by
@@ -407,6 +420,7 @@ private lemma nonempty_orthoTriple_of_rank_ge_three (hrank : 3 ≤ Module.rank �
   let e := (stdOrthonormalBasis ℂ V).reindex (finCongr (by simpa using finrank_span_eq_card hb))
   exact ⟨⟨e 0, e 1, e 2, e.orthonormal.1 0, e.orthonormal.1 1, e.orthonormal.1 2,
     e.orthonormal.2 (by decide), e.orthonormal.2 (by decide), e.orthonormal.2 (by decide)⟩⟩
+
 private lemma OrthoTriple.exists_indep (T : OrthoTriple E) (u : E) :
     ∃ w : E, ⟪T.e₀, w⟫_ℂ = 0 ∧ w ≠ 0 ∧ ∀ c : ℂ, w ≠ c • u := by
   have he₁_ne := ne_zero_of_norm_eq_one T.he₁; have he₂_ne := ne_zero_of_norm_eq_one T.he₂
@@ -419,6 +433,7 @@ private lemma OrthoTriple.exists_indep (T : OrthoTriple E) (u : E) :
   rw [T.he₁₂, inner_smul_right, inner_self_of_norm_eq_one T.he₁, mul_one] at hin
   have hc₂0 : c₂ = 0 := (mul_eq_zero.mp hin.symm).resolve_right (inv_ne_zero hc₁_ne)
   rw [hc₂0, zero_smul] at hc₂; exact he₂_ne hc₂
+
 private lemma add_perp_ne_zero {e v : E} (he : ‖e‖ = 1) (hv : ⟪e, v⟫_ℂ = 0) : e + v ≠ 0 :=
   fun h0 ↦ ne_zero_of_norm_eq_one he (by simpa [inner_add_right, hv] using congrArg (⟪e, ·⟫_ℂ) h0)
 end RayProj
@@ -443,6 +458,7 @@ private lemma mem_span_pair_iff_of_orth_bijOn {Φ : (H →L[ℂ] H) → (K →L[
   · rw [horth P _ hP (isRankOneProjection_rayProj hx), hΦx] at hPx
     rw [horth P _ hP (isRankOneProjection_rayProj hy), hΦy] at hPy
     rw [horth P _ hP (isRankOneProjection_rayProj hz), hΦz]; exact h (Φ P) (hbij.mapsTo hP) hPx hPy
+
 private structure PerpChart (Φ : (H →L[ℂ] H) → (K →L[ℂ] K)) (T : OrthoTriple H) where
   (f₀ : K) (L : H → K) (norm_f₀ : ‖f₀‖ = 1) (map_zero : L 0 = 0)
   hbij : Set.BijOn Φ {P : H →L[ℂ] H | IsRankOneProjection P}
@@ -454,6 +470,7 @@ private structure PerpChart (Φ : (H →L[ℂ] H) → (K →L[ℂ] K)) (T : Orth
   ray_perp : ∀ {v : H}, ⟪T.e₀, v⟫_ℂ = 0 → v ≠ 0 → L v ≠ 0 ∧ Φ (rayProj v) = rayProj (L v)
   indep_perp : ∀ {u v : H}, ⟪T.e₀, u⟫_ℂ = 0 → ⟪T.e₀, v⟫_ℂ = 0 → u ≠ 0 → v ≠ 0 →
     (∀ c : ℂ, v ≠ c • u) → ∀ c : ℂ, L v ≠ c • L u
+
 private noncomputable def mkPerpChart (T : OrthoTriple H) {Φ : (H →L[ℂ] H) → (K →L[ℂ] K)}
     (hbij : Set.BijOn Φ {P | IsRankOneProjection P} {Q | IsRankOneProjection Q})
     (horth : ∀ P Q, IsRankOneProjection P → IsRankOneProjection Q →
@@ -540,6 +557,7 @@ private noncomputable def mkPerpChart (T : OrthoTriple H) {Φ : (H →L[ℂ] H) 
             have hray_eq := hbij.injOn (isRankOneProjection_rayProj hv0)
               (isRankOneProjection_rayProj hu0) (by rw [hΦv, hLc, rayProj_smul hc0, ← hΦu])
             obtain ⟨d, _, hd⟩ := (rayProj_eq_rayProj_iff hu0 hv0).mp hray_eq.symm; exact huv d hd }
+
 private lemma PerpChart.map_add_perp {Φ : (H →L[ℂ] H) → (K →L[ℂ] K)} {T : OrthoTriple H}
     (C : PerpChart Φ T) (u v : H) (hu : ⟪T.e₀, u⟫_ℂ = 0) (hv : ⟪T.e₀, v⟫_ℂ = 0) :
     C.L (u + v) = C.L u + C.L v := by
@@ -597,6 +615,7 @@ private lemma PerpChart.map_add_perp {Φ : (H →L[ℂ] H) → (K →L[ℂ] K)} 
         (fun d hd ↦ hwu (d * (1 + c)) (by rw [hd]; module))
     rw [show (u + c • u) + w = (u + w) + c • u by abel, huwv, huw] at huv_w
     exact add_right_cancel (b := C.L w) (by rw [← huv_w]; abel)
+
 private lemma PerpChart.exists_ringHom {Φ : (H →L[ℂ] H) → (K →L[ℂ] K)} {T : OrthoTriple H}
     (C : PerpChart Φ T) :
     ∃ σ : ℂ →+* ℂ, ∀ (α : ℂ) {v : H}, ⟪T.e₀, v⟫_ℂ = 0 → C.L (α • v) = σ α • C.L v := by
@@ -897,6 +916,7 @@ section DimTwoCounterexample
 
 private abbrev Proj₂ : Type :=
   {P : EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2) // IsRankOneProjection P}
+
 private lemma one_sub_isRankOneProjection_fin_two
     {Q : EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2)} (hQ : IsRankOneProjection Q) :
     IsRankOneProjection (1 - Q) := by
@@ -906,6 +926,7 @@ private lemma one_sub_isRankOneProjection_fin_two
   rw [hu, RCLike.ofReal_one, one_pow, one_smul, ← one_def] at hsum
   exact ⟨TauCeti.stdQuaternionicStructure u,
     (TauCeti.stdQuaternionicStructure.norm_map u).trans hu, (eq_sub_of_add_eq' hsum).symm⟩
+
 private lemma mul_eq_zero_iff_eq_one_sub_fin_two
     {P Q : EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2)}
     (hP : IsRankOneProjection P) (hQ : IsRankOneProjection Q) : P * Q = 0 ↔ Q = 1 - P := by
@@ -915,6 +936,7 @@ private lemma mul_eq_zero_iff_eq_one_sub_fin_two
     (by rw [sub_mul, one_mul, hPQ, sub_zero])
   exact (((isRankOneProjection_iff_minimal (1 - P)).mp h1P_ro).2.2 Q
     hQ.isStarProjection hle).resolve_left hQ.ne_zero
+
 private lemma norm_inner_eq_of_rankOne_eq {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     {x y x' y' : E} (hx : ‖x‖ = 1) (hy : ‖y‖ = 1) (hx' : ‖x'‖ = 1) (hy' : ‖y'‖ = 1)
     (h1 : rankOne ℂ x' x' = rankOne ℂ x x) (h2 : rankOne ℂ y' y' = rankOne ℂ y y) :

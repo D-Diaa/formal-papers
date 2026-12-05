@@ -76,10 +76,12 @@ variable {Φ : ℝ → ℝ → ℝ} {q s : ℝ}
 /-- Underlying slicewise regular generalized `(α, β)` profile of `IsSmoothGenAlphaBetaProfile`. -/
 theorem IsSmoothGenAlphaBetaProfile.toIsRegularGenAlphaBetaProfile
     (hΦ : IsSmoothGenAlphaBetaProfile Φ q) : IsRegularGenAlphaBetaProfile Φ q := hΦ.1
+
 /-- Joint `C^∞` smoothness of `Function.uncurry Φ` at `(q, s)` for `s ∈ [-√q, √q]`. -/
 theorem IsSmoothGenAlphaBetaProfile.contDiffAt_uncurry (hΦ : IsSmoothGenAlphaBetaProfile Φ q)
     (hs : s ∈ Set.Icc (-Real.sqrt q) (Real.sqrt q)) :
     ContDiffAt ℝ ∞ (Function.uncurry Φ) (q, s) := hΦ.2 hs
+
 /-- Constructor for `IsSmoothGenAlphaBetaProfile` from slice regularity and joint smoothness. -/
 theorem IsSmoothGenAlphaBetaProfile.mk (hreg : IsRegularGenAlphaBetaProfile Φ q)
     (hcd : ∀ {s : ℝ}, s ∈ Set.Icc (-Real.sqrt q) (Real.sqrt q) →
@@ -99,18 +101,23 @@ theorem IsSmoothGenAlphaBetaProfile.mk' (hq : 0 ≤ q)
 /-- Nonnegativity `0 ≤ q` for a smooth generalized `(α, β)` profile at `q`. -/
 theorem IsSmoothGenAlphaBetaProfile.nonneg (hΦ : IsSmoothGenAlphaBetaProfile Φ q) : 0 ≤ q :=
   hΦ.1.nonneg
+
 /-- Slice `C^∞` smoothness of `Φ q` at `s ∈ [-√q, √q]`. -/
 theorem IsSmoothGenAlphaBetaProfile.contDiffAt (hΦ : IsSmoothGenAlphaBetaProfile Φ q)
     (hs : s ∈ Set.Icc (-Real.sqrt q) (Real.sqrt q)) : ContDiffAt ℝ ∞ (Φ q) s := hΦ.1.contDiffAt hs
+
 /-- Strict positivity `0 < Φ q s` for `s ∈ [-√q, √q]`. -/
 theorem IsSmoothGenAlphaBetaProfile.pos (hΦ : IsSmoothGenAlphaBetaProfile Φ q)
     (hs : s ∈ Set.Icc (-Real.sqrt q) (Real.sqrt q)) : 0 < Φ q s := hΦ.1.pos hs
+
 /-- Strict positivity `0 < genAlphaBetaP Φ q s` for `s ∈ [-√q, √q]`. -/
 theorem IsSmoothGenAlphaBetaProfile.p_pos (hΦ : IsSmoothGenAlphaBetaProfile Φ q)
     (hs : s ∈ Set.Icc (-Real.sqrt q) (Real.sqrt q)) : 0 < genAlphaBetaP Φ q s := hΦ.1.p_pos hs
+
 /-- Strict positivity `0 < genAlphaBetaD0 Φ q s` for `s ∈ [-√q, √q]`. -/
 theorem IsSmoothGenAlphaBetaProfile.d0_pos (hΦ : IsSmoothGenAlphaBetaProfile Φ q)
     (hs : s ∈ Set.Icc (-Real.sqrt q) (Real.sqrt q)) : 0 < genAlphaBetaD0 Φ q s := hΦ.1.d0_pos hs
+
 /-- Positive constant scaling preserves `IsSmoothGenAlphaBetaProfile`. -/
 theorem IsSmoothGenAlphaBetaProfile.const_mul (hΦ : IsSmoothGenAlphaBetaProfile Φ q) {A : ℝ}
     (hA : 0 < A) : IsSmoothGenAlphaBetaProfile (fun q' s' ↦ A * Φ q' s') q :=
@@ -136,8 +143,10 @@ theorem isSmoothGenAlphaBetaProfile_one_add_sq {q : ℝ} (hq : 0 ≤ q) (hq1 : q
 /-- The **Randers Zermelo navigation profile**
 `Φ_nav(q, s) = (√(1 - q + s²) - s) / (1 - q)` associated to wind squared norm `q = ‖W‖² < 1`. -/
 noncomputable def randersNavProfile (q s : ℝ) : ℝ := (Real.sqrt (1 - q + s ^ 2) - s) / (1 - q)
+
 theorem randersNavProfile_def :
     randersNavProfile = fun q s ↦ (Real.sqrt (1 - q + s ^ 2) - s) / (1 - q) := rfl
+
 @[grind =] theorem randersNavProfile_apply (q s : ℝ) :
     randersNavProfile q s = (Real.sqrt (1 - q + s ^ 2) - s) / (1 - q) := rfl
 
@@ -146,6 +155,7 @@ theorem randersNavProfile_def :
 
 private lemma randersNav_rad_pos {q : ℝ} (hq1 : q < 1) (s : ℝ) : 0 < 1 - q + s ^ 2 := by
   linarith [sq_nonneg s]
+
 private lemma randersNav_abs_lt_sqrt {q : ℝ} (hq1 : q < 1) (s : ℝ) :
     |s| < Real.sqrt (1 - q + s ^ 2) := by
   rw [← Real.sqrt_sq_eq_abs]; exact Real.sqrt_lt_sqrt (sq_nonneg s) (by linarith)
@@ -785,25 +795,31 @@ noncomputable def FinslerVolumeChoice.genAlphaBetaDensity (vol : FinslerVolumeCh
     (Φ : ℝ → ℝ → ℝ) (q : ℝ) : ℝ := match vol with
   | .busemannHausdorff => alphaBetaBHVolumeFactor n (Real.sqrt q) (Φ q)
   | .holmesThompson => alphaBetaHTVolumeFactor n (Real.sqrt q) (Φ q)
+
 theorem FinslerVolumeChoice.genAlphaBetaDensity_def (vol : FinslerVolumeChoice) (n : ℕ)
     (Φ : ℝ → ℝ → ℝ) (q : ℝ) : vol.genAlphaBetaDensity n Φ q = match vol with
       | .busemannHausdorff => alphaBetaBHVolumeFactor n (Real.sqrt q) (Φ q)
       | .holmesThompson => alphaBetaHTVolumeFactor n (Real.sqrt q) (Φ q) := rfl
+
 @[simp, grind =] theorem FinslerVolumeChoice.genAlphaBetaDensity_busemannHausdorff (n : ℕ)
     (Φ : ℝ → ℝ → ℝ) (q : ℝ) : FinslerVolumeChoice.busemannHausdorff.genAlphaBetaDensity n Φ q =
       alphaBetaBHVolumeFactor n (Real.sqrt q) (Φ q) := rfl
+
 @[simp, grind =] theorem FinslerVolumeChoice.genAlphaBetaDensity_holmesThompson (n : ℕ)
     (Φ : ℝ → ℝ → ℝ) (q : ℝ) : FinslerVolumeChoice.holmesThompson.genAlphaBetaDensity n Φ q =
       alphaBetaHTVolumeFactor n (Real.sqrt q) (Φ q) := rfl
+
 @[simp, grind =] theorem FinslerVolumeChoice.genAlphaBetaDensity_const_one
     (vol : FinslerVolumeChoice) (n : ℕ) (q : ℝ) :
     vol.genAlphaBetaDensity n (fun _ _ ↦ (1 : ℝ)) q = 1 := by
   cases vol
   · exact alphaBetaBHVolumeFactor_const_one n (Real.sqrt q)
   · exact alphaBetaHTVolumeFactor_const_one n (Real.sqrt q)
+
 @[grind =] theorem FinslerVolumeChoice.genAlphaBetaDensity_holmesThompson_randers (n : ℕ) (q : ℝ) :
     FinslerVolumeChoice.holmesThompson.genAlphaBetaDensity n (fun _ s ↦ 1 + s) q = 1 :=
   alphaBetaHTVolumeFactor_randers n (Real.sqrt q)
+
 @[grind =] theorem FinslerVolumeChoice.genAlphaBetaDensity_busemannHausdorff_randersNavProfile
     {n : ℕ} (hn : 2 ≤ n) {q : ℝ} (hq : 0 ≤ q) (hq1 : q < 1) :
     FinslerVolumeChoice.busemannHausdorff.genAlphaBetaDensity n randersNavProfile q = 1 :=
@@ -812,9 +828,11 @@ theorem FinslerVolumeChoice.genAlphaBetaDensity_def (vol : FinslerVolumeChoice) 
 /-- Right-sided `q`-derivative `∂_q⁺ σ_vol(n, Φ, q)` along `[0, ∞)`. -/
 noncomputable def FinslerVolumeChoice.genAlphaBetaDensityDeriv (vol : FinslerVolumeChoice) (n : ℕ)
     (Φ : ℝ → ℝ → ℝ) (q : ℝ) : ℝ := derivWithin (vol.genAlphaBetaDensity n Φ) (Set.Ici 0) q
+
 theorem FinslerVolumeChoice.genAlphaBetaDensityDeriv_def (vol : FinslerVolumeChoice) (n : ℕ)
     (Φ : ℝ → ℝ → ℝ) (q : ℝ) : vol.genAlphaBetaDensityDeriv n Φ q =
       derivWithin (vol.genAlphaBetaDensity n Φ) (Set.Ici 0) q := rfl
+
 /-- For `0 < q`, `genAlphaBetaDensityDeriv` agrees with the two-sided derivative `deriv`. -/
 theorem FinslerVolumeChoice.genAlphaBetaDensityDeriv_eq_deriv_of_pos (vol : FinslerVolumeChoice)
     (n : ℕ) (Φ : ℝ → ℝ → ℝ) {q : ℝ} (hq : 0 < q) :
@@ -1031,9 +1049,11 @@ private lemma hasFDerivAt_comp_of_eventually_mem {E : Type*} [NormedAddCommGroup
 /-- Combined hypersurface volume conversion factor `Λ(q, r) = σ_vol(n, Φ, q) * ψ(q, r)`. -/
 noncomputable def genAlphaBetaLambda (vol : FinslerVolumeChoice) (n : ℕ) (Φ : ℝ → ℝ → ℝ)
     (q r : ℝ) : ℝ := vol.genAlphaBetaDensity n Φ q * genAlphaBetaDualProfile Φ q r
+
 theorem genAlphaBetaLambda_def (vol : FinslerVolumeChoice) (n : ℕ) (Φ : ℝ → ℝ → ℝ) (q r : ℝ) :
     genAlphaBetaLambda vol n Φ q r =
       vol.genAlphaBetaDensity n Φ q * genAlphaBetaDualProfile Φ q r := rfl
+
 @[simp, grind =] theorem genAlphaBetaLambda_apply (vol : FinslerVolumeChoice) (n : ℕ)
     (Φ : ℝ → ℝ → ℝ) (q r : ℝ) : genAlphaBetaLambda vol n Φ q r =
       vol.genAlphaBetaDensity n Φ q * genAlphaBetaDualProfile Φ q r := rfl
@@ -1043,10 +1063,12 @@ noncomputable def genAlphaBetaLambdaQ (vol : FinslerVolumeChoice) (n : ℕ) (Φ 
     (q r : ℝ) : ℝ :=
   vol.genAlphaBetaDensityDeriv n Φ q * genAlphaBetaDualProfile Φ q r +
     vol.genAlphaBetaDensity n Φ q * deriv (fun q' ↦ genAlphaBetaDualProfile Φ q' r) q
+
 theorem genAlphaBetaLambdaQ_def (vol : FinslerVolumeChoice) (n : ℕ) (Φ : ℝ → ℝ → ℝ) (q r : ℝ) :
     genAlphaBetaLambdaQ vol n Φ q r =
       vol.genAlphaBetaDensityDeriv n Φ q * genAlphaBetaDualProfile Φ q r +
         vol.genAlphaBetaDensity n Φ q * deriv (fun q' ↦ genAlphaBetaDualProfile Φ q' r) q := rfl
+
 @[simp, grind =] theorem genAlphaBetaLambdaQ_apply (vol : FinslerVolumeChoice) (n : ℕ)
     (Φ : ℝ → ℝ → ℝ) (q r : ℝ) : genAlphaBetaLambdaQ vol n Φ q r =
       vol.genAlphaBetaDensityDeriv n Φ q * genAlphaBetaDualProfile Φ q r +
@@ -1055,9 +1077,11 @@ theorem genAlphaBetaLambdaQ_def (vol : FinslerVolumeChoice) (n : ℕ) (Φ : ℝ 
 /-- Angular `r`-partial derivative `Λ_r(q, r)` of `genAlphaBetaLambda`. -/
 noncomputable def genAlphaBetaLambdaR (vol : FinslerVolumeChoice) (n : ℕ) (Φ : ℝ → ℝ → ℝ)
     (q r : ℝ) : ℝ := vol.genAlphaBetaDensity n Φ q * deriv (genAlphaBetaDualProfile Φ q) r
+
 theorem genAlphaBetaLambdaR_def (vol : FinslerVolumeChoice) (n : ℕ) (Φ : ℝ → ℝ → ℝ) (q r : ℝ) :
     genAlphaBetaLambdaR vol n Φ q r =
       vol.genAlphaBetaDensity n Φ q * deriv (genAlphaBetaDualProfile Φ q) r := rfl
+
 @[simp, grind =] theorem genAlphaBetaLambdaR_apply (vol : FinslerVolumeChoice) (n : ℕ)
     (Φ : ℝ → ℝ → ℝ) (q r : ℝ) : genAlphaBetaLambdaR vol n Φ q r =
       vol.genAlphaBetaDensity n Φ q * deriv (genAlphaBetaDualProfile Φ q) r := rfl
@@ -1141,11 +1165,14 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 inner-product space `V`, vanishing at `y = 0`. -/
 noncomputable def fiberGenAlphaBetaNorm (B : V) (Φ : ℝ → ℝ → ℝ) (y : V) : ℝ := by
   classical exact if y = 0 then 0 else ‖y‖ * Φ (‖B‖ ^ 2) (⟪B, y⟫ / ‖y‖)
+
 theorem fiberGenAlphaBetaNorm_def (B : V) (Φ : ℝ → ℝ → ℝ) (y : V) [Decidable (y = 0)] :
     fiberGenAlphaBetaNorm B Φ y = if y = 0 then 0 else ‖y‖ * Φ (‖B‖ ^ 2) (⟪B, y⟫ / ‖y‖) := by
   rw [fiberGenAlphaBetaNorm]; congr
+
 @[simp, grind =] theorem fiberGenAlphaBetaNorm_zero (B : V) (Φ : ℝ → ℝ → ℝ) :
     fiberGenAlphaBetaNorm B Φ 0 = 0 := by simp [fiberGenAlphaBetaNorm]
+
 @[grind =] theorem fiberGenAlphaBetaNorm_of_ne_zero (B : V) (Φ : ℝ → ℝ → ℝ) {y : V} (hy : y ≠ 0) :
     fiberGenAlphaBetaNorm B Φ y = ‖y‖ * Φ (‖B‖ ^ 2) (⟪B, y⟫ / ‖y‖) := by
   simp [fiberGenAlphaBetaNorm, hy]

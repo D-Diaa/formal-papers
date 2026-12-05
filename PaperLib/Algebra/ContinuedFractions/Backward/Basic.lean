@@ -409,7 +409,9 @@ theorem bcfDenSeq_def (b : ℕ → ℕ) (n : ℕ) :
   rcases n with _ | _ | k <;> rfl
 
 @[simp, grind =] theorem bcfDenSeq_zero (b : ℕ → ℕ) : bcfDenSeq b 0 = 1 := by rfl
+
 @[simp, grind =] theorem bcfDenSeq_one (b : ℕ → ℕ) : bcfDenSeq b 1 = (b 1 : ℤ) := by rfl
+
 @[simp, grind =] theorem bcfDenSeq_add_two (b : ℕ → ℕ) (n : ℕ) :
     bcfDenSeq b (n + 2) = (b (n + 2) : ℤ) * bcfDenSeq b (n + 1) - bcfDenSeq b n := by rfl
 
@@ -435,7 +437,9 @@ theorem bcfDenPrev_def (b : ℕ → ℕ) (n : ℕ) :
   cases n <;> rfl
 
 @[simp, grind =] theorem bcfDenPrev_zero (b : ℕ → ℕ) : bcfDenPrev b 0 = 0 := by rfl
+
 @[grind =] theorem bcfDenPrev_one (b : ℕ → ℕ) : bcfDenPrev b 1 = 1 := bcfDenSeq_zero b
+
 @[simp, grind =] theorem bcfDenPrev_succ (b : ℕ → ℕ) (k : ℕ) :
     bcfDenPrev b (k + 1) = bcfDenSeq b k := by rfl
 
@@ -472,8 +476,10 @@ theorem bcfNumSeq_def (b₀ : ℤ) (b : ℕ → ℕ) (n : ℕ) :
   rcases n with _ | _ | k <;> rfl
 
 @[simp, grind =] theorem bcfNumSeq_zero (b₀ : ℤ) (b : ℕ → ℕ) : bcfNumSeq b₀ b 0 = b₀ := by rfl
+
 @[simp, grind =] theorem bcfNumSeq_one (b₀ : ℤ) (b : ℕ → ℕ) :
     bcfNumSeq b₀ b 1 = (b 1 : ℤ) * b₀ - 1 := by rfl
+
 @[simp, grind =] theorem bcfNumSeq_add_two (b₀ : ℤ) (b : ℕ → ℕ) (n : ℕ) :
     bcfNumSeq b₀ b (n + 2) =
       (b (n + 2) : ℤ) * bcfNumSeq b₀ b (n + 1) - bcfNumSeq b₀ b n := by rfl
@@ -501,8 +507,10 @@ theorem bcfNumPrev_def (b₀ : ℤ) (b : ℕ → ℕ) (n : ℕ) :
   cases n <;> rfl
 
 @[simp, grind =] theorem bcfNumPrev_zero (b₀ : ℤ) (b : ℕ → ℕ) : bcfNumPrev b₀ b 0 = 1 := by rfl
+
 @[grind =] theorem bcfNumPrev_one (b₀ : ℤ) (b : ℕ → ℕ) : bcfNumPrev b₀ b 1 = b₀ :=
   bcfNumSeq_zero b₀ b
+
 @[simp, grind =] theorem bcfNumPrev_succ (b₀ : ℤ) (b : ℕ → ℕ) (k : ℕ) :
     bcfNumPrev b₀ b (k + 1) = bcfNumSeq b₀ b k := by rfl
 

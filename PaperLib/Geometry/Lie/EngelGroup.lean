@@ -88,24 +88,37 @@ local notation "I4" => 𝓘(ℝ, EuclideanSpace ℝ (Fin 4))
 instance instMul : Mul EngelGroup where
   mul g h := ⟨g.a + h.a, g.b + h.b, g.c + h.c + g.a * h.b,
     g.d + h.d + g.a * h.c + (1 / 2 : ℝ) * g.a ^ 2 * h.b⟩
+
 /-- Identity element `(0, 0, 0, 0)` of `EngelGroup`. -/
 instance instOne : One EngelGroup where one := ⟨0, 0, 0, 0⟩
+
 /-- Inversion on `EngelGroup`. -/
 instance instInv : Inv EngelGroup where
   inv g := ⟨-g.a, -g.b, -g.c + g.a * g.b, -g.d + g.a * g.c - (1 / 2 : ℝ) * g.a ^ 2 * g.b⟩
 
 @[simp] theorem mul_a (g h : EngelGroup) : (g * h).a = g.a + h.a := rfl
+
 @[simp] theorem mul_b (g h : EngelGroup) : (g * h).b = g.b + h.b := rfl
+
 @[simp] theorem mul_c (g h : EngelGroup) : (g * h).c = g.c + h.c + g.a * h.b := rfl
+
 @[simp] theorem mul_d (g h : EngelGroup) :
     (g * h).d = g.d + h.d + g.a * h.c + (1 / 2 : ℝ) * g.a ^ 2 * h.b := rfl
+
 @[simp] theorem one_a : (1 : EngelGroup).a = 0 := rfl
+
 @[simp] theorem one_b : (1 : EngelGroup).b = 0 := rfl
+
 @[simp] theorem one_c : (1 : EngelGroup).c = 0 := rfl
+
 @[simp] theorem one_d : (1 : EngelGroup).d = 0 := rfl
+
 @[simp] theorem inv_a (g : EngelGroup) : g⁻¹.a = -g.a := rfl
+
 @[simp] theorem inv_b (g : EngelGroup) : g⁻¹.b = -g.b := rfl
+
 @[simp] theorem inv_c (g : EngelGroup) : g⁻¹.c = -g.c + g.a * g.b := rfl
+
 @[simp] theorem inv_d (g : EngelGroup) :
     g⁻¹.d = -g.d + g.a * g.c - (1 / 2 : ℝ) * g.a ^ 2 * g.b := rfl
 
@@ -125,15 +138,20 @@ def toMatrix (g : EngelGroup) : Matrix (Fin 4) (Fin 4) ℝ :=
     ![0, 1, g.a, g.c],
     ![0, 0, 1, g.b],
     ![0, 0, 0, 1]]
+
 theorem toMatrix_def (g : EngelGroup) : toMatrix g =
     Matrix.of ![
       ![1, g.a, (1 / 2 : ℝ) * g.a ^ 2, g.d],
       ![0, 1, g.a, g.c],
       ![0, 0, 1, g.b],
       ![0, 0, 0, 1]] := rfl
+
 @[simp] theorem toMatrix_01 (g : EngelGroup) : toMatrix g 0 1 = g.a := rfl
+
 @[simp] theorem toMatrix_23 (g : EngelGroup) : toMatrix g 2 3 = g.b := rfl
+
 @[simp] theorem toMatrix_13 (g : EngelGroup) : toMatrix g 1 3 = g.c := rfl
+
 @[simp] theorem toMatrix_03 (g : EngelGroup) : toMatrix g 0 3 = g.d := rfl
 
 /-- The faithful group homomorphism from `EngelGroup` into `4 × 4` real matrices. -/
@@ -143,7 +161,9 @@ def toMatrixHom : EngelGroup →* Matrix (Fin 4) (Fin 4) ℝ where
   map_mul' g h := by
     ext i j; fin_cases i <;> fin_cases j <;>
       simp [toMatrix, Matrix.mul_apply, Fin.sum_univ_four] <;> ring
+
 @[simp] theorem toMatrixHom_apply (g : EngelGroup) : toMatrixHom g = toMatrix g := rfl
+
 /-- The upper-unitriangular matrix representation of `EngelGroup` is faithful. -/
 theorem toMatrixHom_injective : Function.Injective toMatrixHom := fun _ _ h ↦
   EngelGroup.ext (congrFun (congrFun h 0) 1) (congrFun (congrFun h 2) 3)
@@ -155,34 +175,46 @@ theorem toMatrixHom_injective : Function.Injective toMatrixHom := fun _ _ h ↦
 def equivEuclidean : EngelGroup ≃ E4 where
   toFun g := WithLp.toLp 2 ![g.a, g.b, g.c, g.d]; invFun x := ⟨x 0, x 1, x 2, x 3⟩
   left_inv _ := rfl; right_inv x := by ext i; fin_cases i <;> rfl
+
 /-- Topology on `EngelGroup`, transported from `EuclideanSpace ℝ (Fin 4)`. -/
 instance instTopologicalSpace : TopologicalSpace EngelGroup := equivEuclidean.topologicalSpace
+
 /-- Global coordinate homeomorphism `EngelGroup ≃ₜ EuclideanSpace ℝ (Fin 4)`. -/
 def homeomorphEuclidean : EngelGroup ≃ₜ E4 := equivEuclidean.homeomorph
+
 @[simp] theorem homeomorphEuclidean_apply (g : EngelGroup) :
     homeomorphEuclidean g = WithLp.toLp 2 ![g.a, g.b, g.c, g.d] := rfl
+
 @[simp] theorem homeomorphEuclidean_symm_apply (x : E4) :
     homeomorphEuclidean.symm x = ⟨x 0, x 1, x 2, x 3⟩ := rfl
+
 /-- `EngelGroup` is Hausdorff. -/
 instance instT2Space : T2Space EngelGroup := homeomorphEuclidean.symm.t2Space
+
 /-- `EngelGroup` is connected. -/
 instance instConnectedSpace : ConnectedSpace EngelGroup :=
   homeomorphEuclidean.symm.surjective.connectedSpace homeomorphEuclidean.symm.continuous
+
 /-- `EngelGroup` is simply connected, being homeomorphic to `ℝ⁴`. -/
 instance instSimplyConnectedSpace : SimplyConnectedSpace EngelGroup := by
   have : SimplyConnectedSpace E4 := SimplyConnectedSpace.ofContractible _
   exact homeomorphEuclidean.toHomotopyEquiv.simplyConnectedSpace
+
 /-- Smooth chart atlas on `EngelGroup`, pulled back from `EuclideanSpace ℝ (Fin 4)`. -/
 instance instChartedSpace : ChartedSpace E4 EngelGroup := homeomorphEuclidean.pullbackChartedSpace
+
 /-- `EngelGroup` is a smooth (and analytic) manifold modelled on `EuclideanSpace ℝ (Fin 4)`. -/
 instance instIsManifold {n : ℕ∞ω} : IsManifold I4 n EngelGroup :=
   homeomorphEuclidean.pullback_isManifold I4 n
+
 /-- Global coordinate diffeomorphism `EngelGroup ≃ₘ^n EuclideanSpace ℝ (Fin 4)`. -/
 def diffeomorphEuclidean (n : ℕ∞ω) : EngelGroup ≃ₘ^n⟮I4, I4⟯ E4 :=
   homeomorphEuclidean.pullbackDiffeomorph I4 n
+
 @[simp] theorem coe_diffeomorphEuclidean (n : ℕ∞ω) :
     ⇑(diffeomorphEuclidean n) = homeomorphEuclidean :=
   homeomorphEuclidean.coe_pullbackDiffeomorph I4 n
+
 @[simp] theorem coe_diffeomorphEuclidean_symm (n : ℕ∞ω) :
     ⇑(diffeomorphEuclidean n).symm = homeomorphEuclidean.symm :=
   homeomorphEuclidean.coe_pullbackDiffeomorph_symm I4 n
@@ -230,20 +262,31 @@ instance instIsTopologicalGroup : IsTopologicalGroup EngelGroup :=
 
 /-- The central element `(0, 0, 0, t)` of `EngelGroup`. -/
 def centralElem (t : ℝ) : EngelGroup := ⟨0, 0, 0, t⟩
+
 theorem centralElem_def (t : ℝ) : centralElem t = ⟨0, 0, 0, t⟩ := rfl
+
 @[simp] theorem centralElem_a (t : ℝ) : (centralElem t).a = 0 := rfl
+
 @[simp] theorem centralElem_b (t : ℝ) : (centralElem t).b = 0 := rfl
+
 @[simp] theorem centralElem_c (t : ℝ) : (centralElem t).c = 0 := rfl
+
 @[simp] theorem centralElem_d (t : ℝ) : (centralElem t).d = t := rfl
+
 @[simp] theorem centralElem_zero : centralElem 0 = 1 := rfl
+
 @[simp] theorem centralElem_add (s t : ℝ) :
     centralElem (s + t) = centralElem s * centralElem t := by ext <;> simp
+
 @[simp] theorem centralElem_neg (t : ℝ) : centralElem (-t) = (centralElem t)⁻¹ := by ext <;> simp
+
 theorem centralElem_injective : Function.Injective centralElem := fun _ _ h ↦ congrArg d h
+
 @[simp] theorem centralElem_pow (t : ℝ) (n : ℕ) : centralElem t ^ n = centralElem (n * t) := by
   induction n with
   | zero => simp
   | succ n ih => rw [pow_succ, ih, ← centralElem_add]; congr 1; push_cast; ring
+
 @[simp] theorem centralElem_zpow (t : ℝ) (k : ℤ) : centralElem t ^ k = centralElem (k * t) := by
   cases k with
   | ofNat n => simp
@@ -262,6 +305,7 @@ theorem mem_center_iff (g : EngelGroup) :
 
 @[simp] theorem centralElem_mem_center (t : ℝ) : centralElem t ∈ Subgroup.center EngelGroup :=
   (mem_center_iff (centralElem t)).mpr ⟨rfl, rfl, rfl⟩
+
 /-- The third term of the upper central series of `EngelGroup` is the whole group. -/
 theorem upperCentralSeries_three_eq_top : Subgroup.upperCentralSeries EngelGroup 3 = ⊤ := by
   rw [eq_top_iff]; intro g _; rw [Subgroup.mem_upperCentralSeries_succ_iff]; intro h
@@ -269,16 +313,21 @@ theorem upperCentralSeries_three_eq_top : Subgroup.upperCentralSeries EngelGroup
   rw [Subgroup.upperCentralSeries_one, mem_center_iff]
   refine ⟨?_, ?_, ?_⟩ <;>
     simp only [commutatorElement_def, mul_a, mul_b, mul_c, inv_a, inv_b, inv_c] <;> ring
+
 /-- `EngelGroup` is a 3-step nilpotent group. -/
 instance instIsNilpotent : Group.IsNilpotent EngelGroup := ⟨3, upperCentralSeries_three_eq_top⟩
+
 @[simp] theorem pow_a (g : EngelGroup) (n : ℕ) : (g ^ n).a = n * g.a := by
   induction n with | zero => simp | succ n ih => rw [pow_succ, mul_a, ih]; push_cast; ring
+
 @[simp] theorem pow_b (g : EngelGroup) (n : ℕ) : (g ^ n).b = n * g.b := by
   induction n with | zero => simp | succ n ih => rw [pow_succ, mul_b, ih]; push_cast; ring
+
 private theorem pow_c_of_a_zero {g : EngelGroup} (ha : g.a = 0) (n : ℕ) : (g ^ n).c = n * g.c := by
   induction n with
   | zero => simp
   | succ n ih => rw [pow_succ, mul_c, pow_a, ha, mul_zero, zero_mul, add_zero, ih]; push_cast; ring
+
 private theorem pow_d_of_a_zero {g : EngelGroup} (ha : g.a = 0) (n : ℕ) : (g ^ n).d = n * g.d := by
   induction n with
   | zero => simp
@@ -324,13 +373,17 @@ theorem orderTwo_mem_center_of_le_center {N : Subgroup EngelGroup}
 
 /-- The central lattice `N_t = {⟨0, 0, 0, k * t⟩ : k ∈ ℤ}` generated by `centralElem t`. -/
 def centralLattice (t : ℝ) : Subgroup EngelGroup := Subgroup.zpowers (centralElem t)
+
 theorem centralLattice_def (t : ℝ) : centralLattice t = Subgroup.zpowers (centralElem t) := rfl
+
 @[simp] theorem mem_centralLattice_iff (t : ℝ) (g : EngelGroup) :
     g ∈ centralLattice t ↔ ∃ k : ℤ, g = centralElem (k * t) := by
   simp only [centralLattice, Subgroup.mem_zpowers_iff, centralElem_zpow, eq_comm]
+
 /-- Every central lattice is contained in the center of `EngelGroup`. -/
 theorem centralLattice_le_center (t : ℝ) : centralLattice t ≤ Subgroup.center EngelGroup := by
   intro _ hg; obtain ⟨_, rfl⟩ := (mem_centralLattice_iff t _).mp hg; exact centralElem_mem_center _
+
 /-- Every central lattice is a normal subgroup of `EngelGroup`. -/
 instance instNormalCentralLattice (t : ℝ) : (centralLattice t).Normal where
   conj_mem _ hn g := by
@@ -360,27 +413,35 @@ theorem discreteTopology_centralLattice {t : ℝ} (ht : t ≠ 0) :
 /-- Typeclass witness for discreteness of `centralLattice t` when `t ≠ 0`. -/
 instance instDiscreteTopologyCentralLattice (t : ℝ) [Fact (t ≠ 0)] :
     DiscreteTopology (centralLattice t) := discreteTopology_centralLattice Fact.out
+
 /-- The double-period lattice `centralLattice (2 * t)` is contained in `centralLattice t`. -/
 theorem centralLattice_two_mul_le (t : ℝ) : centralLattice (2 * t) ≤ centralLattice t := by
   intro _ hg; obtain ⟨k, rfl⟩ := (mem_centralLattice_iff (2 * t) _).mp hg
   exact (mem_centralLattice_iff t _).mpr ⟨2 * k, by congr 1; push_cast; ring⟩
+
 /-- Quotient homomorphism `EngelGroup ⧸ centralLattice (2 * t) →* EngelGroup ⧸ centralLattice t`. -/
 def doubleCoverHom (t : ℝ) :
     EngelGroup ⧸ centralLattice (2 * t) →* EngelGroup ⧸ centralLattice t :=
   QuotientGroup.map (centralLattice (2 * t)) (centralLattice t) (MonoidHom.id EngelGroup)
     (by simpa using centralLattice_two_mul_le t)
+
 theorem doubleCoverHom_def (t : ℝ) : doubleCoverHom t = QuotientGroup.map (centralLattice (2 * t))
     (centralLattice t) (MonoidHom.id EngelGroup) (by simpa using centralLattice_two_mul_le t) := rfl
+
 @[simp] theorem doubleCoverHom_mk (t : ℝ) (g : EngelGroup) :
     doubleCoverHom t (QuotientGroup.mk g) = QuotientGroup.mk g := rfl
+
 /-- The double cover homomorphism is surjective. -/
 theorem doubleCoverHom_surjective (t : ℝ) : Function.Surjective (doubleCoverHom t) := fun y ↦ by
   obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective y; exact ⟨QuotientGroup.mk g, rfl⟩
+
 /-- The nontrivial central involution in the kernel of `doubleCoverHom t`. -/
 def doubleCoverInvolution (t : ℝ) : EngelGroup ⧸ centralLattice (2 * t) :=
   QuotientGroup.mk (centralElem t)
+
 theorem doubleCoverInvolution_def (t : ℝ) :
     doubleCoverInvolution t = QuotientGroup.mk (centralElem t) := rfl
+
 /-- The central involution `doubleCoverInvolution t` is nontrivial whenever `t ≠ 0`. -/
 theorem doubleCoverInvolution_ne_one {t : ℝ} (ht : t ≠ 0) : doubleCoverInvolution t ≠ 1 := by
   intro h; rw [doubleCoverInvolution, QuotientGroup.eq_one_iff, mem_centralLattice_iff] at h
@@ -388,10 +449,12 @@ theorem doubleCoverInvolution_ne_one {t : ℝ} (ht : t ≠ 0) : doubleCoverInvol
   have h2 : (1 : ℤ) = 2 * k := by
     exact_mod_cast mul_right_cancel₀ ht (show 1 * t = (2 * k) * t by linarith)
   omega
+
 /-- The central involution `doubleCoverInvolution t` squares to `1`. -/
 @[simp] theorem doubleCoverInvolution_sq (t : ℝ) : doubleCoverInvolution t ^ 2 = 1 := by
   rw [doubleCoverInvolution, ← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff,
     mem_centralLattice_iff]; exact ⟨1, by simp⟩
+
 /-- The central involution `doubleCoverInvolution t` lies in the center of the quotient. -/
 theorem doubleCoverInvolution_mem_center (t : ℝ) :
     doubleCoverInvolution t ∈ Subgroup.center (EngelGroup ⧸ centralLattice (2 * t)) :=
@@ -420,10 +483,12 @@ theorem mem_ker_doubleCoverHom_iff (t : ℝ) (q : EngelGroup ⧸ centralLattice 
 theorem ker_doubleCoverHom (t : ℝ) :
     (doubleCoverHom t).ker = Subgroup.zpowers (doubleCoverInvolution t) := by
   ext q; rw [mem_ker_doubleCoverHom_iff, mem_zpowers_of_sq_eq_one_iff (doubleCoverInvolution_sq t)]
+
 /-- For `t ≠ 0`, the kernel of `doubleCoverHom t` has cardinality `2`. -/
 theorem card_ker_doubleCoverHom {t : ℝ} (ht : t ≠ 0) : Nat.card (doubleCoverHom t).ker = 2 :=
   natCard_subgroup_eq_two (doubleCoverHom t).ker (doubleCoverInvolution_ne_one ht)
     (mem_ker_doubleCoverHom_iff t)
+
 /-- For `t ≠ 0`, `doubleCoverHom t` is a smooth Lie group homomorphism. -/
 theorem contMDiff_doubleCoverHom {t : ℝ} (ht : t ≠ 0) {n : ℕ∞ω} :
     let _ := discreteTopology_centralLattice ht
@@ -433,6 +498,7 @@ theorem contMDiff_doubleCoverHom {t : ℝ} (ht : t ≠ 0) {n : ℕ∞ω} :
   let _ := discreteTopology_centralLattice (mul_ne_zero two_ne_zero ht)
   rw [Subgroup.contMDiff_quotient_iff (N := centralLattice (2 * t)) (I := I4) (n := n) le_rfl]
   exact (Subgroup.isLocalDiffeomorph_quotientMk (centralLattice t) (I := I4) (n := n)).contMDiff
+
 /-- For `t ≠ 0`, `doubleCoverHom t` is a connected two-sheeted covering map. -/
 theorem isCoveringMap_doubleCoverHom {t : ℝ} (ht : t ≠ 0) : IsCoveringMap (doubleCoverHom t) := by
   let _ := discreteTopology_centralLattice ht
@@ -457,28 +523,35 @@ def scaleEquiv (t : ℝ) (ht : t ≠ 0) : EngelGroup ≃* EngelGroup where
   left_inv g := by ext <;> simp [ht]
   right_inv g := by ext <;> simp [ht]
   map_mul' g h := by ext <;> simp only [mul_a, mul_b, mul_c, mul_d] <;> ring
+
 @[simp] theorem scaleEquiv_apply (t : ℝ) (ht : t ≠ 0) (g : EngelGroup) :
     scaleEquiv t ht g = ⟨g.a, t * g.b, t * g.c, t * g.d⟩ := rfl
+
 @[simp] theorem scaleEquiv_symm_apply (t : ℝ) (ht : t ≠ 0) (g : EngelGroup) :
     (scaleEquiv t ht).symm g = ⟨g.a, t⁻¹ * g.b, t⁻¹ * g.c, t⁻¹ * g.d⟩ := rfl
+
 /-- The scaling automorphism carries `centralLattice 1` onto `centralLattice t`. -/
 theorem scaleEquiv_map_centralLattice (t : ℝ) (ht : t ≠ 0) :
     (centralLattice 1).map (scaleEquiv t ht).toMonoidHom = centralLattice t := by
   ext g; simp only [Subgroup.mem_map, mem_centralLattice_iff, MulEquiv.coe_toMonoidHom]
   refine ⟨fun ⟨_, ⟨k, rfl⟩, h⟩ ↦ ⟨k, by subst h; ext <;> simp [mul_comm]⟩,
     fun ⟨k, h⟩ ↦ ⟨centralElem (k * 1), ⟨k, rfl⟩, by subst h; ext <;> simp [mul_comm]⟩⟩
+
 /-- The scaling automorphism `scaleEquiv t ht` is `C^n` for every `n : ℕ∞ω`. -/
 theorem contMDiff_scaleEquiv (t : ℝ) (ht : t ≠ 0) (n : ℕ∞ω) :
     ContMDiff I4 I4 n (scaleEquiv t ht) :=
   contMDiff_engel_mk (contMDiff_coord_engel 0) (contMDiff_const.mul (contMDiff_coord_engel 1))
     (contMDiff_const.mul (contMDiff_coord_engel 2)) (contMDiff_const.mul (contMDiff_coord_engel 3))
+
 /-- The scaling automorphism `scaleEquiv t ht` as a `C^n` diffeomorphism of `EngelGroup`. -/
 def scaleDiffeomorph (t : ℝ) (ht : t ≠ 0) (n : ℕ∞ω) : EngelGroup ≃ₘ^n⟮I4, I4⟯ EngelGroup where
   toEquiv := (scaleEquiv t ht).toEquiv
   contMDiff_toFun := contMDiff_scaleEquiv t ht n
   contMDiff_invFun := contMDiff_scaleEquiv t⁻¹ (inv_ne_zero ht) n
+
 @[simp] theorem coe_scaleDiffeomorph (t : ℝ) (ht : t ≠ 0) (n : ℕ∞ω) :
     ⇑(scaleDiffeomorph t ht n) = scaleEquiv t ht := rfl
+
 @[simp] theorem coe_scaleDiffeomorph_symm (t : ℝ) (ht : t ≠ 0) (n : ℕ∞ω) :
     ⇑(scaleDiffeomorph t ht n).symm = (scaleEquiv t ht).symm := rfl
 
@@ -486,12 +559,16 @@ def scaleDiffeomorph (t : ℝ) (ht : t ≠ 0) (n : ℕ∞ω) : EngelGroup ≃ₘ
 
 /-- Identification of `TangentSpace 𝓘(ℝ, EuclideanSpace ℝ (Fin 4)) g` with `ℝ⁴`. -/
 def tangentEuc {g : EngelGroup} (v : TangentSpace I4 g) : E4 := v
+
 /-- Basis vector `E₁ = (0, 0, 0, 1)` of the `A_{4,1}` frame on `EngelGroup`. -/
 def basisE1 : GroupLieAlgebra I4 EngelGroup := WithLp.toLp 2 ![0, 0, 0, 1]
+
 /-- Basis vector `E₂ = (0, 0, 1, 0)` of the `A_{4,1}` frame on `EngelGroup`. -/
 def basisE2 : GroupLieAlgebra I4 EngelGroup := WithLp.toLp 2 ![0, 0, 1, 0]
+
 /-- Basis vector `E₃ = (0, 1, 0, 0)` of the `A_{4,1}` frame on `EngelGroup`. -/
 def basisE3 : GroupLieAlgebra I4 EngelGroup := WithLp.toLp 2 ![0, 1, 0, 0]
+
 /-- Basis vector `E₄ = (-1, 0, 0, 0)` of the `A_{4,1}` frame on `EngelGroup`. -/
 def basisE4 : GroupLieAlgebra I4 EngelGroup := WithLp.toLp 2 ![-1, 0, 0, 0]
 
@@ -522,19 +599,23 @@ theorem mulInvariantVectorField_apply (v : GroupLieAlgebra I4 EngelGroup) (g : E
 private theorem miv_ext (v : GroupLieAlgebra I4 EngelGroup) (g : EngelGroup) (w : E4)
     (h : ∀ i : Fin 4, tangentEuc (mulInvariantVectorField (I := I4) v g) i = w i) :
     mulInvariantVectorField (I := I4) v g = w := PiLp.ext h
+
 @[simp] theorem mulInvariantVectorField_basisE1 (g : EngelGroup) :
     mulInvariantVectorField (I := I4) basisE1 g = WithLp.toLp 2 ![0, 0, 0, 1] := miv_ext _ _ _
   fun i ↦ by
     rw [tangentEuc, mulInvariantVectorField_apply]; fin_cases i <;> simp [basisE1, tangentEuc]
+
 @[simp] theorem mulInvariantVectorField_basisE2 (g : EngelGroup) :
     mulInvariantVectorField (I := I4) basisE2 g = WithLp.toLp 2 ![0, 0, 1, g.a] := miv_ext _ _ _
   fun i ↦ by
     rw [tangentEuc, mulInvariantVectorField_apply]; fin_cases i <;> simp [basisE2, tangentEuc]
+
 @[simp] theorem mulInvariantVectorField_basisE3 (g : EngelGroup) :
     mulInvariantVectorField (I := I4) basisE3 g =
       WithLp.toLp 2 ![0, 1, g.a, (1 / 2 : ℝ) * g.a ^ 2] := miv_ext _ _ _
   fun i ↦ by
     rw [tangentEuc, mulInvariantVectorField_apply]; fin_cases i <;> simp [basisE3, tangentEuc]
+
 @[simp] theorem mulInvariantVectorField_basisE4 (g : EngelGroup) :
     mulInvariantVectorField (I := I4) basisE4 g = WithLp.toLp 2 ![-1, 0, 0, 0] := miv_ext _ _ _
   fun i ↦ by
@@ -627,15 +708,20 @@ private theorem bracket_eq_zero_of {v w : GroupLieAlgebra I4 EngelGroup}
 /-- `[E₂, E₄] = E₁` in the Engel Lie algebra `A_{4,1}`. -/
 @[simp] theorem bracket_basisE2_basisE4 : ⁅basisE2, basisE4⁆ = basisE1 := tangent_ext fun i ↦ by
   rw [bracket_apply]; fin_cases i <;> simp [basisE1, basisE2, basisE4, tangentEuc]
+
 /-- `[E₃, E₄] = E₂` in the Engel Lie algebra `A_{4,1}`. -/
 @[simp] theorem bracket_basisE3_basisE4 : ⁅basisE3, basisE4⁆ = basisE2 := tangent_ext fun i ↦ by
   rw [bracket_apply]; fin_cases i <;> simp [basisE2, basisE3, basisE4, tangentEuc]
+
 @[simp] theorem bracket_basisE1_basisE2 : ⁅basisE1, basisE2⁆ = 0 := bracket_eq_zero_of
   (by simp [basisE1, basisE2, tangentEuc]) (by simp [basisE1, basisE2, tangentEuc])
+
 @[simp] theorem bracket_basisE1_basisE3 : ⁅basisE1, basisE3⁆ = 0 := bracket_eq_zero_of
   (by simp [basisE1, basisE3, tangentEuc]) (by simp [basisE1, basisE3, tangentEuc])
+
 @[simp] theorem bracket_basisE1_basisE4 : ⁅basisE1, basisE4⁆ = 0 := bracket_eq_zero_of
   (by simp [basisE1, basisE4, tangentEuc]) (by simp [basisE1, basisE4, tangentEuc])
+
 @[simp] theorem bracket_basisE2_basisE3 : ⁅basisE2, basisE3⁆ = 0 := bracket_eq_zero_of
   (by simp [basisE2, basisE3, tangentEuc]) (by simp [basisE2, basisE3, tangentEuc])
 
@@ -664,28 +750,37 @@ private theorem eq_add_int_mul_two_pi {x y : ℝ}
 /-- Cosine descended to `AddCircle (2 * Real.pi)`. -/
 def cosCircle (θ : S1) : ℝ := Quotient.liftOn' θ Real.cos fun _ _ h ↦ by
   obtain ⟨k, rfl⟩ := eq_add_int_mul_two_pi h; exact (Real.cos_add_int_mul_two_pi _ k).symm
+
 /-- Sine descended to `AddCircle (2 * Real.pi)`. -/
 def sinCircle (θ : S1) : ℝ := Quotient.liftOn' θ Real.sin fun _ _ h ↦ by
   obtain ⟨k, rfl⟩ := eq_add_int_mul_two_pi h; exact (Real.sin_add_int_mul_two_pi _ k).symm
 
 @[simp] theorem cosCircle_coe (t : ℝ) : cosCircle (t : S1) = Real.cos t := rfl
+
 @[simp] theorem sinCircle_coe (t : ℝ) : sinCircle (t : S1) = Real.sin t := rfl
+
 @[simp] theorem cosCircle_zero : cosCircle 0 = 1 := by
   rw [← QuotientAddGroup.mk_zero]; exact Real.cos_zero
+
 @[simp] theorem sinCircle_zero : sinCircle 0 = 0 := by
   rw [← QuotientAddGroup.mk_zero]; exact Real.sin_zero
+
 theorem cosCircle_add (θ φ : S1) :
     cosCircle (θ + φ) = cosCircle θ * cosCircle φ - sinCircle θ * sinCircle φ :=
   QuotientAddGroup.induction_on θ fun t ↦ QuotientAddGroup.induction_on φ fun s ↦ by
     rw [← QuotientAddGroup.mk_add]; exact Real.cos_add t s
+
 theorem sinCircle_add (θ φ : S1) :
     sinCircle (θ + φ) = sinCircle θ * cosCircle φ + cosCircle θ * sinCircle φ :=
   QuotientAddGroup.induction_on θ fun t ↦ QuotientAddGroup.induction_on φ fun s ↦ by
     rw [← QuotientAddGroup.mk_add]; exact Real.sin_add t s
+
 @[simp] theorem cosCircle_neg (θ : S1) : cosCircle (-θ) = cosCircle θ :=
   QuotientAddGroup.induction_on θ fun t ↦ by rw [← QuotientAddGroup.mk_neg]; exact Real.cos_neg t
+
 @[simp] theorem sinCircle_neg (θ : S1) : sinCircle (-θ) = -sinCircle θ :=
   QuotientAddGroup.induction_on θ fun t ↦ by rw [← QuotientAddGroup.mk_neg]; exact Real.sin_neg t
+
 theorem cosCircle_sq_add_sinCircle_sq (θ : S1) : cosCircle θ ^ 2 + sinCircle θ ^ 2 = 1 :=
   QuotientAddGroup.induction_on θ Real.cos_sq_add_sin_sq
 
@@ -693,6 +788,7 @@ theorem cosCircle_sq_add_sinCircle_sq (θ : S1) : cosCircle θ ^ 2 + sinCircle �
 theorem contMDiff_cosCircle {n : ℕ∞ω} : ContMDiff 𝓘(ℝ) 𝓘(ℝ) n cosCircle := by
   rw [AddSubgroup.contMDiff_quotient_iff (N := AddSubgroup.zmultiples (2 * Real.pi))
     (I := 𝓘(ℝ)) (n := n) le_rfl]; exact Real.contDiff_cos.contMDiff
+
 /-- Smoothness of `sinCircle` for every regularity order `n : ℕ∞ω`. -/
 theorem contMDiff_sinCircle {n : ℕ∞ω} : ContMDiff 𝓘(ℝ) 𝓘(ℝ) n sinCircle := by
   rw [AddSubgroup.contMDiff_quotient_iff (N := AddSubgroup.zmultiples (2 * Real.pi))
@@ -704,8 +800,10 @@ instance instMul : Mul OscillatorGroup where
     let c := cosCircle g.θ; let s := sinCircle g.θ
     let rv1 := c * h.u1 - s * h.u2; let rv2 := s * h.u1 + c * h.u2
     ⟨g.u1 + rv1, g.u2 + rv2, g.z + h.z + (1 / 2 : ℝ) * (g.u1 * rv2 - g.u2 * rv1), g.θ + h.θ⟩
+
 /-- Identity element `(0, 0, 0, 0)` of `OscillatorGroup`. -/
 instance instOne : One OscillatorGroup where one := ⟨0, 0, 0, 0⟩
+
 /-- Inversion on `OscillatorGroup`. -/
 instance instInv : Inv OscillatorGroup where
   inv g := ⟨-cosCircle g.θ * g.u1 - sinCircle g.θ * g.u2,
@@ -714,23 +812,34 @@ instance instInv : Inv OscillatorGroup where
 @[simp] theorem mul_u1 (g h : OscillatorGroup) :
     (g * h).u1 = g.u1 + cosCircle g.θ * h.u1 - sinCircle g.θ * h.u2 := by
   change g.u1 + (cosCircle g.θ * h.u1 - sinCircle g.θ * h.u2) = _; ring
+
 @[simp] theorem mul_u2 (g h : OscillatorGroup) :
     (g * h).u2 = g.u2 + sinCircle g.θ * h.u1 + cosCircle g.θ * h.u2 := by
   change g.u2 + (sinCircle g.θ * h.u1 + cosCircle g.θ * h.u2) = _; ring
+
 @[simp] theorem mul_z (g h : OscillatorGroup) :
     (g * h).z = g.z + h.z + (1 / 2 : ℝ) *
       (g.u1 * (sinCircle g.θ * h.u1 + cosCircle g.θ * h.u2) -
         g.u2 * (cosCircle g.θ * h.u1 - sinCircle g.θ * h.u2)) := rfl
+
 @[simp] theorem mul_θ (g h : OscillatorGroup) : (g * h).θ = g.θ + h.θ := rfl
+
 @[simp] theorem one_u1 : (1 : OscillatorGroup).u1 = 0 := rfl
+
 @[simp] theorem one_u2 : (1 : OscillatorGroup).u2 = 0 := rfl
+
 @[simp] theorem one_z : (1 : OscillatorGroup).z = 0 := rfl
+
 @[simp] theorem one_θ : (1 : OscillatorGroup).θ = 0 := rfl
+
 @[simp] theorem inv_u1 (g : OscillatorGroup) :
     g⁻¹.u1 = -cosCircle g.θ * g.u1 - sinCircle g.θ * g.u2 := rfl
+
 @[simp] theorem inv_u2 (g : OscillatorGroup) :
     g⁻¹.u2 = sinCircle g.θ * g.u1 - cosCircle g.θ * g.u2 := rfl
+
 @[simp] theorem inv_z (g : OscillatorGroup) : g⁻¹.z = -g.z := rfl
+
 @[simp] theorem inv_θ (g : OscillatorGroup) : g⁻¹.θ = -g.θ := rfl
 
 /-- The group structure on `OscillatorGroup`. -/
@@ -761,36 +870,48 @@ instance instGroup : Group OscillatorGroup where
 def equivProd : OscillatorGroup ≃ ℝ × ℝ × ℝ × S1 where
   toFun g := (g.u1, g.u2, g.z, g.θ); invFun p := ⟨p.1, p.2.1, p.2.2.1, p.2.2.2⟩
   left_inv _ := rfl; right_inv _ := rfl
+
 /-- Product topology on `OscillatorGroup`. -/
 instance instTopologicalSpace : TopologicalSpace OscillatorGroup := equivProd.topologicalSpace
+
 /-- Coordinate homeomorphism `OscillatorGroup ≃ₜ ℝ × ℝ × ℝ × AddCircle (2 * Real.pi)`. -/
 def homeomorphProd : OscillatorGroup ≃ₜ ℝ × ℝ × ℝ × S1 := equivProd.homeomorph
+
 @[simp] theorem homeomorphProd_apply (g : OscillatorGroup) :
     homeomorphProd g = (g.u1, g.u2, g.z, g.θ) := rfl
+
 @[simp] theorem homeomorphProd_symm_apply (p : ℝ × ℝ × ℝ × S1) :
     homeomorphProd.symm p = ⟨p.1, p.2.1, p.2.2.1, p.2.2.2⟩ := rfl
+
 /-- `OscillatorGroup` is Hausdorff. -/
 instance instT2Space : T2Space OscillatorGroup := homeomorphProd.symm.t2Space
+
 /-- `OscillatorGroup` is connected. -/
 instance instConnectedSpace : ConnectedSpace OscillatorGroup :=
   homeomorphProd.symm.surjective.connectedSpace homeomorphProd.symm.continuous
+
 /-- Four-dimensional product model with corners for `OscillatorGroup`. -/
 abbrev modelWithCorners :
     ModelWithCorners ℝ (ℝ × ℝ × ℝ × ℝ) (ModelProd ℝ (ModelProd ℝ (ModelProd ℝ ℝ))) :=
   𝓘(ℝ).prod (𝓘(ℝ).prod (𝓘(ℝ).prod 𝓘(ℝ)))
+
 /-- Smooth atlas on `OscillatorGroup`, pulled back from `ℝ × ℝ × ℝ × AddCircle (2 * Real.pi)`. -/
 instance instChartedSpace :
     ChartedSpace (ModelProd ℝ (ModelProd ℝ (ModelProd ℝ ℝ))) OscillatorGroup :=
   homeomorphProd.pullbackChartedSpace
+
 /-- `OscillatorGroup` is a smooth (and analytic) four-dimensional manifold. -/
 instance instIsManifold {n : ℕ∞ω} : IsManifold modelWithCorners n OscillatorGroup :=
   homeomorphProd.pullback_isManifold modelWithCorners n
+
 /-- Coordinate diffeomorphism `OscillatorGroup ≃ₘ^n ℝ × ℝ × ℝ × AddCircle (2 * Real.pi)`. -/
 def diffeomorphProd (n : ℕ∞ω) :
     OscillatorGroup ≃ₘ^n⟮modelWithCorners, modelWithCorners⟯ (ℝ × ℝ × ℝ × S1) :=
   homeomorphProd.pullbackDiffeomorph modelWithCorners n
+
 @[simp] theorem coe_diffeomorphProd (n : ℕ∞ω) : ⇑(diffeomorphProd n) = homeomorphProd :=
   homeomorphProd.coe_pullbackDiffeomorph modelWithCorners n
+
 @[simp] theorem coe_diffeomorphProd_symm (n : ℕ∞ω) :
     ⇑(diffeomorphProd n).symm = homeomorphProd.symm :=
   homeomorphProd.coe_pullbackDiffeomorph_symm modelWithCorners n
@@ -836,10 +957,15 @@ instance instIsTopologicalGroup : IsTopologicalGroup OscillatorGroup :=
 
 /-- The non-central order-two element `(0, 0, 0, π)` of `OscillatorGroup`. -/
 def involutionElem : OscillatorGroup := ⟨0, 0, 0, (Real.pi : S1)⟩
+
 theorem involutionElem_def : involutionElem = ⟨0, 0, 0, (Real.pi : S1)⟩ := rfl
+
 @[simp] theorem involutionElem_u1 : involutionElem.u1 = 0 := rfl
+
 @[simp] theorem involutionElem_u2 : involutionElem.u2 = 0 := rfl
+
 @[simp] theorem involutionElem_z : involutionElem.z = 0 := rfl
+
 @[simp] theorem involutionElem_θ : involutionElem.θ = (Real.pi : S1) := rfl
 
 /-- `involutionElem` is not the identity. -/
@@ -880,16 +1006,21 @@ theorem conj_involutionElem (g : OscillatorGroup) :
 
 /-- The order-two subgroup generated by `involutionElem`. -/
 def involutionSubgroup : Subgroup OscillatorGroup := Subgroup.zpowers involutionElem
+
 theorem involutionSubgroup_def : involutionSubgroup = Subgroup.zpowers involutionElem := rfl
+
 @[simp] theorem mem_involutionSubgroup_iff (g : OscillatorGroup) :
     g ∈ involutionSubgroup ↔ g = 1 ∨ g = involutionElem :=
   mem_zpowers_of_sq_eq_one_iff involutionElem_sq g
+
 /-- The subgroup `involutionSubgroup` has cardinality `2`. -/
 theorem card_involutionSubgroup : Nat.card involutionSubgroup = 2 :=
   natCard_subgroup_eq_two involutionSubgroup involutionElem_ne_one mem_involutionSubgroup_iff
+
 /-- `involutionSubgroup` is finite. -/
 instance instFiniteInvolutionSubgroup : Finite involutionSubgroup :=
   Nat.finite_of_card_ne_zero (by rw [card_involutionSubgroup]; decide)
+
 /-- `involutionSubgroup` is discrete in `OscillatorGroup`. -/
 instance instDiscreteTopologyInvolutionSubgroup : DiscreteTopology involutionSubgroup :=
   Finite.instDiscreteTopology
@@ -908,6 +1039,7 @@ private theorem conj_unit_involutionElem_not_mem :
 theorem not_normal_involutionSubgroup : ¬ involutionSubgroup.Normal := fun hnorm ↦
   conj_unit_involutionElem_not_mem <|
     hnorm.conj_mem involutionElem ((mem_involutionSubgroup_iff _).mpr (Or.inr rfl)) ⟨1, 0, 0, 0⟩
+
 /-- The normal core of `involutionSubgroup` in `OscillatorGroup` is trivial. -/
 theorem normalCore_involutionSubgroup : involutionSubgroup.normalCore = ⊥ := by
   rw [eq_bot_iff]; intro h hh

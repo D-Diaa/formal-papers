@@ -887,6 +887,7 @@ private instance instDecidableRelPawTreeGraph : DecidableRel pawTreeGraph.Adj :=
   fun u w ↦ inferInstanceAs (Decidable (s(u, w) ∈ pawTreeEdges))
 
 private lemma pawGraph_degree_zero : pawGraph.degree 0 = 3 := by decide
+
 private lemma pawGraph_degree_one : pawGraph.degree 1 = 3 := by decide
 
 private lemma pawTreeGraph_isTree : pawTreeGraph.IsTree := by

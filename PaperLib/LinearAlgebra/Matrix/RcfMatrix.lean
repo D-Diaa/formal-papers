@@ -86,21 +86,29 @@ instance instZero : Zero (RcfMatrix X A) where
 
 /-- Default inhabitant of `RcfMatrix X A`, given by `0`. -/
 instance instInhabited : Inhabited (RcfMatrix X A) := ⟨0⟩
+
 @[simp, grind =] theorem entry_zero (x y : X) : (0 : RcfMatrix X A).entry x y = 0 := rfl
 
 /-- The finite set of column indices where row `x` of `M` is nonzero. -/
 noncomputable def rowSupport (M : RcfMatrix X A) (x : X) : Finset X := (M.finite_row x).toFinset
+
 /-- The finite set of row indices where column `y` of `M` is nonzero. -/
 noncomputable def colSupport (M : RcfMatrix X A) (y : X) : Finset X := (M.finite_col y).toFinset
+
 theorem rowSupport_def (M : RcfMatrix X A) (x : X) :
     M.rowSupport x = (M.finite_row x).toFinset := rfl
+
 theorem colSupport_def (M : RcfMatrix X A) (y : X) :
     M.colSupport y = (M.finite_col y).toFinset := rfl
+
 @[simp, grind =] theorem mem_rowSupport_iff {M : RcfMatrix X A} {x y : X} :
     y ∈ M.rowSupport x ↔ M.entry x y ≠ 0 := by simp [rowSupport_def]
+
 @[simp, grind =] theorem mem_colSupport_iff {M : RcfMatrix X A} {x y : X} :
     x ∈ M.colSupport y ↔ M.entry x y ≠ 0 := by simp [colSupport_def]
+
 @[simp] theorem rowSupport_zero (x : X) : (0 : RcfMatrix X A).rowSupport x = ∅ := by ext y; simp
+
 @[simp] theorem colSupport_zero (y : X) : (0 : RcfMatrix X A).colSupport y = ∅ := by ext x; simp
 
 /-- Entries outside `M.rowSupport x` vanish in row `x`. -/
@@ -159,8 +167,11 @@ def transpose (M : RcfMatrix X A) : RcfMatrix X A where
 
 @[simp, grind =] theorem entry_transpose (M : RcfMatrix X A) (x y : X) :
     M.transpose.entry x y = M.entry y x := rfl
+
 @[simp] theorem transpose_transpose (M : RcfMatrix X A) : M.transpose.transpose = M := rfl
+
 @[simp] theorem transpose_zero : (0 : RcfMatrix X A).transpose = 0 := rfl
+
 @[simp] theorem transpose_single (x y : X) (a : A) : (single x y a).transpose = single y x a := by
   classical
   ext i j; simp only [entry_transpose, entry_single, and_comm]
@@ -182,9 +193,11 @@ instance instSMulZeroClass : SMulZeroClass R (RcfMatrix X A) where
 
 @[simp, grind =] theorem entry_smul (r : R) (M : RcfMatrix X A) (x y : X) :
     (r • M).entry x y = r • M.entry x y := rfl
+
 @[simp] theorem single_smul (r : R) (x y : X) (a : A) : single x y (r • a) = r • single x y a := by
   classical
   ext i j; by_cases h : x = i ∧ y = j <;> simp [entry_single, h]
+
 @[simp] theorem transpose_smul (r : R) (M : RcfMatrix X A) :
     (r • M).transpose = r • M.transpose := rfl
 
@@ -270,6 +283,7 @@ instance instSub : Sub (RcfMatrix X A) where
 
 @[simp, grind =] theorem entry_neg (M : RcfMatrix X A) (x y : X) :
     (-M).entry x y = -M.entry x y := rfl
+
 @[simp, grind =] theorem entry_sub (M N : RcfMatrix X A) (x y : X) :
     (M - N).entry x y = M.entry x y - N.entry x y := rfl
 
@@ -472,6 +486,7 @@ theorem entry_diagProjSet (S : Set X) (x y : X) [Decidable (x = y ∧ x ∈ S)] 
 @[simp] theorem diagProjSet_univ : diagProjSet (A := A) (Set.univ : Set X) = 1 := by
   classical
   ext x y; simp [entry_diagProjSet, entry_one]
+
 @[simp] theorem diagProjSet_empty : diagProjSet (A := A) (∅ : Set X) = 0 := by
   classical
   ext x y; simp [entry_diagProjSet]
@@ -675,11 +690,15 @@ variable {X : Type u} {A : Type v} [Zero A]
 /-- A row- and column-finite matrix is finitely supported if it has only finitely many nonzero
 entries across all index pairs `(x, y) : X × X`. -/
 def IsFinSupp (M : RcfMatrix X A) : Prop := Set.Finite {p : X × X | M.entry p.1 p.2 ≠ 0}
+
 theorem isFinSupp_def (M : RcfMatrix X A) :
     M.IsFinSupp = Set.Finite {p : X × X | M.entry p.1 p.2 ≠ 0} := rfl
+
 theorem isFinSupp_iff {M : RcfMatrix X A} :
     M.IsFinSupp ↔ Set.Finite {p : X × X | M.entry p.1 p.2 ≠ 0} := Iff.rfl
+
 @[simp] theorem isFinSupp_zero : (0 : RcfMatrix X A).IsFinSupp := by simp [isFinSupp_iff]
+
 @[simp] theorem isFinSupp_single (x y : X) (a : A) : (single x y a).IsFinSupp :=
   (Set.finite_singleton (x, y)).subset fun _ hp ↦ by
     by_contra hne; exact hp (entry_single_of_ne (Ne.symm hne) a)
@@ -695,10 +714,13 @@ theorem isFinSupp_of_finite [Finite X] (M : RcfMatrix X A) : M.IsFinSupp := Set.
 /-- A matrix `M` is supported on a subset `S : Set X` if every nonzero entry lies in `S × S`. -/
 def IsSupportedOn (S : Set X) (M : RcfMatrix X A) : Prop :=
   ∀ x y, M.entry x y ≠ 0 → x ∈ S ∧ y ∈ S
+
 theorem isSupportedOn_def (S : Set X) (M : RcfMatrix X A) :
     M.IsSupportedOn S = (∀ x y, M.entry x y ≠ 0 → x ∈ S ∧ y ∈ S) := rfl
+
 theorem isSupportedOn_iff {S : Set X} {M : RcfMatrix X A} :
     M.IsSupportedOn S ↔ ∀ x y, M.entry x y ≠ 0 → x ∈ S ∧ y ∈ S := Iff.rfl
+
 @[simp] theorem isSupportedOn_zero (S : Set X) : (0 : RcfMatrix X A).IsSupportedOn S :=
   fun _ _ h ↦ (h rfl).elim
 

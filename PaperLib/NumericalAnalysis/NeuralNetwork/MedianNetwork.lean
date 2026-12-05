@@ -119,8 +119,10 @@ def compareSwapRelu (M : ℕ) (i : Fin M) (hi : i.val + 1 < M) : ANN :=
 
 @[simp, grind =] lemma inDim_compareSwapRelu (M : ℕ) (i : Fin M) (hi : i.val + 1 < M) :
     (compareSwapRelu M i hi).inDim = M := by unfold compareSwapRelu; rfl
+
 @[simp, grind =] lemma outDim_compareSwapRelu (M : ℕ) (i : Fin M) (hi : i.val + 1 < M) :
     (compareSwapRelu M i hi).outDim = M := by unfold compareSwapRelu; rfl
+
 @[simp, grind =] lemma length_compareSwapRelu (M : ℕ) (i : Fin M) (hi : i.val + 1 < M) :
     (compareSwapRelu M i hi).length = 2 := by unfold compareSwapRelu compareSwapChain; rfl
 
@@ -313,6 +315,7 @@ def medianRelu (k : ℕ) : ANN :=
 
 @[simp, grind =] lemma inDim_medianRelu (k : ℕ) : (medianRelu k).inDim = 2 * k + 1 := by
   unfold medianRelu; rfl
+
 @[simp, grind =] lemma outDim_medianRelu (k : ℕ) : (medianRelu k).outDim = 1 := by
   unfold medianRelu; rfl
 

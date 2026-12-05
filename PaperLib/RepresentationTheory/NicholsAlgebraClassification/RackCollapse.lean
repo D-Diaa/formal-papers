@@ -9,41 +9,32 @@ public import TauCeti.Algebra.Coalgebra.Subcoalgebra.Lattice
 import PaperLib.RepresentationTheory.NicholsAlgebraClassification.GradedBiproduct
 
 /-!
-# Rack Collapse for Types $C$, $D$, and $F$ and Pointed Hopf Algebra Coradical Collapse
+# Conjugacy-Class Rack Collapse and Pointed Hopf Algebra Coradical Collapse
 
-Canonical megatheorem pillars, (under standard Lean axioms) pointed-coalgebra and non-kthulhu
-foundations, standard
-`@[megatheorem_corollary]` propagation theorems, and (under standard Lean axioms) base-case and
-hypothesis-sharpness
-witnesses for the Andruskiewitsch–Fantino–Graña–Vendramin and Andruskiewitsch–Carnovale–García
-rack collapse framework.
+Pointed-coalgebra and non-kthulhu conjugacy-class collapse foundations, the
+Andruskiewitsch–Schneider pointed Hopf algebra coradical collapse criterion, and base-case and
+hypothesis-sharpness witnesses for the Andruskiewitsch–Fantino–Graña–Vendramin and
+Andruskiewitsch–Carnovale–García rack collapse framework.
 
 ## Main declarations
 
 - **Subset-indexed and non-kthulhu rack collapse**: `HasConjClassCollapseOn`,
-  `nonKthulhuFiniteConjSet`, `HasNonKthulhuConjClassCollapse`.
+  `nonKthulhuFiniteConjSet`, `HasNonKthulhuConjClassCollapse`, and
+  `collapsesRack_of_not_isKthulhu_of_hasNonKthulhuConjClassCollapse`.
 - **Simple subcoalgebras, coradical, and pointed coalgebras on `TauCeti.Subcoalgebra`**:
-  `IsSimpleSubcoalgebra`, `coradical`, `IsPointedCoalgebra`, (under standard Lean axioms)
-  identification
-  `coradical_eq_groupLikeSetSpan_of_isPointedCoalgebra`, and canonical group-algebra isomorphism
-  `pointedBialgEquivOfCoradicalEqTop`.
-- **Canonical megatheorem**:
-  - `rackTypeCDF_collapse` (AFGV 2011 Thm. 3.6; ACG 2015 Thm. 2.8; ACG 2017 Thm. 2.9): every finite
-    non-kthulhu conjugacy class collapses as a rack over an algebraically closed char-`0` field.
-- **Under standard Lean axioms, coradical collapse theorem**:
+  `IsSimpleSubcoalgebra`, `coradical`, `IsPointedCoalgebra`, the identification
+  `coradical_eq_groupLikeSetSpan_of_isPointedCoalgebra`, and the canonical group-algebra
+  isomorphism `pointedBialgEquivOfCoradicalEqTop`.
+- **Coradical collapse theorem**:
   - `andruskiewitsch_schneider_pointed_coradical_eq_top` (Andruskiewitsch–Schneider 1998/2002;
     Radford 1985; AFGV 2011 Lem. 2.2): over a char-`0` field, if every nontrivial conjugacy class
     in $G(H)$ collapses as a rack, then any finite-dimensional pointed Hopf algebra $H$ equals its
     coradical.
-- **Standard `@[megatheorem_corollary]` consequences**: unrestricted (finite or infinite)
-  non-kthulhu collapse, type-$C$/$D$/$F$ collapse, induced YD infinite-dimensionality, surjective
-  quotient / finite product / subgroup / central $p$-regular Jordan reduction propagation, and
-  pointed Hopf algebra collapse $K[G(H)] \simeq_{\mathrm{Bialg}} H$.
-- **Base-case (under standard Lean axioms) & sharpness witnesses**: commutative groups,
-  $\mathfrak{S}_3$, infinite
-  active non-kthulhu witness `dihedralPermNatWitness`, trivial-class non-collapse, group-algebra
+- **Base-case and sharpness witnesses**: commutative groups, $\mathfrak{S}_3$, the infinite
+  non-kthulhu witness `dihedralPermNatWitness`, trivial-class non-collapse, the group-algebra
   base case `coradical_monoidAlgebra_eq_top`, and a characteristic-$2$ dual-numbers pointed Hopf
-  algebra sharpness counterexample showing `CharZero K` is essential.
+  algebra counterexample (`exists_charTwo_pointed_hopf_coradical_ne_top`) showing `CharZero K` is
+  essential.
 -/
 
 @[expose] public section
@@ -539,7 +530,7 @@ theorem exists_charTwo_pointed_hopf_coradical_ne_top :
 
 end StandardAxiomsTheory
 
-/-! ### 3. Canonical Megatheorems: Rack Type C/D/F Collapse & Pointed Hopf Coradical Collapse -/
+/-! ### 3. Pointed Hopf Algebra Coradical Collapse -/
 
 section Megatheorems
 
@@ -577,7 +568,7 @@ theorem andruskiewitsch_schneider_pointed_coradical_eq_top.{u, v}
 
 end Megatheorems
 
-/-! ### 4. Standard `@[megatheorem_corollary]` Propagation & Pointed Hopf Consequences -/
+/-! ### 4. Corollaries -/
 
 section Corollaries
 

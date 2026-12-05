@@ -54,56 +54,68 @@ private lemma bot_lt_botRight {π : PermPair 𝒜} {α : 𝒜} (h : α ≠ botRi
 noncomputable def rauzyFirstReturnTime (π : PermPair 𝒜) (ℓ : 𝒜 → ℝ) (x : ℝ) : ℕ :=
   let := Classical.propDecidable
   if ietMap π ℓ x ∈ ietInterval (rauzyVeechStep π ℓ).2 then 1 else 2
+
 /-- Definitional formula for `Dynamics.rauzyFirstReturnTime`. -/
 lemma rauzyFirstReturnTime_def (π : PermPair 𝒜) (ℓ : 𝒜 → ℝ) (x : ℝ) :
     rauzyFirstReturnTime π ℓ x = (let := Classical.propDecidable
       if ietMap π ℓ x ∈ ietInterval (rauzyVeechStep π ℓ).2 then 1 else 2) := rfl
+
 /-- The first-return time is `1` when `ietMap π ℓ x` already lands in the shortened interval. -/
 lemma rauzyFirstReturnTime_of_mem {π : PermPair 𝒜} {ℓ : 𝒜 → ℝ} {x : ℝ}
     (h : ietMap π ℓ x ∈ ietInterval (rauzyVeechStep π ℓ).2) : rauzyFirstReturnTime π ℓ x = 1 := by
   classical
   rw [rauzyFirstReturnTime_def]; dsimp only; exact ite_eq_left_iff.mpr fun hc ↦ (hc h).elim
+
 /-- The first-return time is `2` when `ietMap π ℓ x` lands outside the shortened interval. -/
 lemma rauzyFirstReturnTime_of_notMem {π : PermPair 𝒜} {ℓ : 𝒜 → ℝ} {x : ℝ}
     (h : ietMap π ℓ x ∉ ietInterval (rauzyVeechStep π ℓ).2) : rauzyFirstReturnTime π ℓ x = 2 := by
   classical
   rw [rauzyFirstReturnTime_def]; dsimp only; exact ite_eq_right_iff.mpr fun hc ↦ (h hc).elim
+
 /-- Every point has `rauzyFirstReturnTime π ℓ x ∈ {1, 2}`. -/
 theorem rauzyFirstReturnTime_mem_pair (π : PermPair 𝒜) (ℓ : 𝒜 → ℝ) (x : ℝ) :
     rauzyFirstReturnTime π ℓ x ∈ ({1, 2} : Set ℕ) := by
   by_cases h : ietMap π ℓ x ∈ ietInterval (rauzyVeechStep π ℓ).2 <;>
     simp [rauzyFirstReturnTime_of_mem, rauzyFirstReturnTime_of_notMem, h]
+
 /-- Every point has positive first-return time `1 ≤ rauzyFirstReturnTime π ℓ x`. -/
 lemma rauzyFirstReturnTime_pos (π : PermPair 𝒜) (ℓ : 𝒜 → ℝ) (x : ℝ) :
     1 ≤ rauzyFirstReturnTime π ℓ x := by
   rcases rauzyFirstReturnTime_mem_pair π ℓ x with h | h <;> simp_all
+
 /-- Height `h_β ∈ {1, 2}` of the Rokhlin tower column over `I_β^t(π', λ')` in one Rauzy–Veech step,
 equal to `∑_α B(π, λ)_{α, β}`. -/
 noncomputable def rauzyTowerHeight (π : PermPair 𝒜) (ℓ : 𝒜 → ℝ) (β : 𝒜) : ℕ :=
   let := Classical.propDecidable
   if (ℓ (botRightLabel π) < ℓ (topRightLabel π) ∧ β = botRightLabel π) ∨
       (¬ ℓ (botRightLabel π) < ℓ (topRightLabel π) ∧ β = topRightLabel π) then 2 else 1
+
 /-- Definitional formula for `Dynamics.rauzyTowerHeight`. -/
 lemma rauzyTowerHeight_def (π : PermPair 𝒜) (ℓ : 𝒜 → ℝ) (β : 𝒜) :
     rauzyTowerHeight π ℓ β = (let := Classical.propDecidable
       if (ℓ (botRightLabel π) < ℓ (topRightLabel π) ∧ β = botRightLabel π) ∨
         (¬ ℓ (botRightLabel π) < ℓ (topRightLabel π) ∧ β = topRightLabel π) then 2 else 1) := rfl
+
 /-- The Rokhlin tower height is `2` for the losing rightmost label in a Rauzy–Veech step. -/
 lemma rauzyTowerHeight_eq_two {π : PermPair 𝒜} {ℓ : 𝒜 → ℝ} {β : 𝒜}
     (h : (ℓ (botRightLabel π) < ℓ (topRightLabel π) ∧ β = botRightLabel π) ∨
       (¬ ℓ (botRightLabel π) < ℓ (topRightLabel π) ∧ β = topRightLabel π)) :
     rauzyTowerHeight π ℓ β = 2 := by rw [rauzyTowerHeight_def]; dsimp only; split_ifs; tauto
+
 /-- The Rokhlin tower height is `1` for every label other than the losing rightmost label. -/
 lemma rauzyTowerHeight_eq_one {π : PermPair 𝒜} {ℓ : 𝒜 → ℝ} {β : 𝒜}
     (h : ¬ ((ℓ (botRightLabel π) < ℓ (topRightLabel π) ∧ β = botRightLabel π) ∨
       (¬ ℓ (botRightLabel π) < ℓ (topRightLabel π) ∧ β = topRightLabel π))) :
     rauzyTowerHeight π ℓ β = 1 := by rw [rauzyTowerHeight_def]; dsimp only; split_ifs; tauto
+
 /-- Every Rokhlin tower height satisfies `1 ≤ rauzyTowerHeight π ℓ β`. -/
 lemma rauzyTowerHeight_pos (π : PermPair 𝒜) (ℓ : 𝒜 → ℝ) (β : 𝒜) :
     1 ≤ rauzyTowerHeight π ℓ β := by rw [rauzyTowerHeight_def]; dsimp only; split_ifs <;> omega
+
 /-- Every Rokhlin tower height satisfies `rauzyTowerHeight π ℓ β ≤ 2`. -/
 lemma rauzyTowerHeight_le_two (π : PermPair 𝒜) (ℓ : 𝒜 → ℝ) (β : 𝒜) :
     rauzyTowerHeight π ℓ β ≤ 2 := by rw [rauzyTowerHeight_def]; dsimp only; split_ifs <;> omega
+
 /-- Column sum of `rauzyVeechMatrix π ℓ` equals `(rauzyTowerHeight π ℓ β : ℤ)`. -/
 theorem sum_col_rauzyVeechMatrix (π : PermPair 𝒜) (ℓ : 𝒜 → ℝ) (β : 𝒜) :
     (∑ α : 𝒜, rauzyVeechMatrix π ℓ α β) = (rauzyTowerHeight π ℓ β : ℤ) := by
@@ -115,28 +127,33 @@ theorem sum_col_rauzyVeechMatrix (π : PermPair 𝒜) (ℓ : 𝒜 → ℝ) (β :
     not_false_eq_true, true_and, false_and, or_false, false_or, ↓reduceIte, hcol]
   · by_cases hβ : β = botRightLabel π <;> simp [hβ]
   · by_cases hβ : β = topRightLabel π <;> simp [hβ]
+
 /-- The shortened Rauzy–Veech interval `J' = [0, |λ'|)` is contained in `J = [0, |λ|)`. -/
 theorem ietInterval_rauzyVeechStep_subset {π : PermPair 𝒜} {ℓ : 𝒜 → ℝ}
     (hℓ : IsPosLengthVec ℓ) (hne : ℓ (topRightLabel π) ≠ ℓ (botRightLabel π)) :
     ietInterval (rauzyVeechStep π ℓ).2 ⊆ ietInterval ℓ := fun _ hx ↦ by
   rw [mem_ietInterval_iff] at hx ⊢; rw [ietTotalLength_rauzyVeechStep hne] at hx
   exact ⟨hx.1, by linarith [lt_min (hℓ (topRightLabel π)) (hℓ (botRightLabel π))]⟩
+
 private lemma ietTopLeft_rauzyTypeZero {π : PermPair 𝒜} {ℓ : 𝒜 → ℝ} (β : 𝒜) :
     ietTopLeft (rvZeroPerm π) (rvZeroLen π ℓ) β = ietTopLeft π ℓ β := by
   simp only [ietTopLeft_def, rvZeroPerm_top]
   refine Finset.sum_congr rfl fun γ hγ ↦ rvZeroLen_of_ne π ℓ ?_
   simp only [Finset.mem_filter, Finset.mem_univ, true_and, Fin.lt_def] at hγ
   rintro rfl; have := (π.top β).isLt; rw [coe_top_topRightLabel] at hγ; omega
+
 private lemma ietTopSubinterval_rauzyTypeZero_of_ne {π : PermPair 𝒜} {ℓ : 𝒜 → ℝ} {β : 𝒜}
     (hβ : β ≠ topRightLabel π) :
     ietTopSubinterval (rvZeroPerm π) (rvZeroLen π ℓ) β = ietTopSubinterval π ℓ β := by
   simp [ietTopSubinterval_eq_Ico, ietTopRight_eq_add, ietTopLeft_rauzyTypeZero,
     rvZeroLen_of_ne π ℓ hβ]
+
 private lemma ietTopSubinterval_rauzyTypeZero_topRightLabel {π : PermPair 𝒜} {ℓ : 𝒜 → ℝ} :
     ietTopSubinterval (rvZeroPerm π) (rvZeroLen π ℓ) (topRightLabel π) = Set.Ico
       (ietTotalLength ℓ - ℓ (topRightLabel π)) (ietTotalLength ℓ - ℓ (botRightLabel π)) := by
   simp only [ietTopSubinterval_eq_Ico, ietTopRight_eq_add, ietTopLeft_rauzyTypeZero,
     ietTopLeft_topRightLabel, rvZeroLen_topRightLabel]; congr 1; ring
+
 private lemma ietTranslationVec_rauzyTypeZero {π : PermPair 𝒜} (hπ : IsIrreduciblePermPair π)
     (hm : 2 ≤ Fintype.card 𝒜) {ℓ : 𝒜 → ℝ} :
     (∀ β ≠ botRightLabel π, ietTranslationVec (rvZeroPerm π) (rvZeroLen π ℓ) β =
@@ -171,6 +188,7 @@ private lemma ietTranslationVec_rauzyTypeZero {π : PermPair 𝒜} (hπ : IsIrre
   exact ⟨fun β hβ ↦ by
       rw [hmul, elemAddMat_mulVec, ite_eq_right_iff.mpr fun h ↦ (hβ h).elim, add_zero],
     by rw [hmul, elemAddMat_mulVec, ite_eq_left_iff.mpr fun h ↦ (h rfl).elim]⟩
+
 /-- The complement `J(λ) \ J(λ') = [|λ'|, |λ|)` is mapped inside `J(λ')` by `ietMap π ℓ`. -/
 theorem image_ietMap_diff_subset {π : PermPair 𝒜} (hπ : IsIrreduciblePermPair π)
     (hm : 2 ≤ Fintype.card 𝒜) {ℓ : 𝒜 → ℝ} (hℓ : IsPosLengthVec ℓ)
@@ -193,6 +211,7 @@ theorem image_ietMap_diff_subset {π : PermPair 𝒜} (hπ : IsIrreduciblePermPa
   rcases lt_or_gt_of_ne hne with hlt | hgt
   · rw [min_eq_left hlt.le]; exact ⟨(ietTopLeft_nonneg hℓ.nonneg _).trans hy_bot.1, by linarith⟩
   · rw [min_eq_right hgt.le]; exact ⟨(ietTopLeft_nonneg hℓ.nonneg _).trans hy_bot.1, by linarith⟩
+
 /-- Every `x ∈ J'` returns to `J'` at `rauzyFirstReturnTime π ℓ x ∈ {1, 2}`. -/
 theorem iterate_rauzyFirstReturnTime_mem {π : PermPair 𝒜} (hπ : IsIrreduciblePermPair π)
     (hm : 2 ≤ Fintype.card 𝒜) {ℓ : 𝒜 → ℝ} (hℓ : IsPosLengthVec ℓ)
@@ -204,6 +223,7 @@ theorem iterate_rauzyFirstReturnTime_mem {π : PermPair 𝒜} (hπ : IsIrreducib
   · rw [rauzyFirstReturnTime_of_notMem h1, Function.iterate_succ_apply', Function.iterate_one]
     exact image_ietMap_diff_subset hπ hm hℓ hne ⟨ietMap π ℓ x,
       ⟨(bijOn_ietMap π hℓ.nonneg).mapsTo (ietInterval_rauzyVeechStep_subset hℓ hne hx), h1⟩, rfl⟩
+
 /-- Minimality of `rauzyFirstReturnTime`: any `n ≥ 1` with `T^n(x) ∈ J'` satisfies
 `rauzyFirstReturnTime π ℓ x ≤ n`. -/
 theorem rauzyFirstReturnTime_le_of_iterate_mem {π : PermPair 𝒜} {ℓ : 𝒜 → ℝ} {x : ℝ} {n : ℕ}
@@ -214,6 +234,7 @@ theorem rauzyFirstReturnTime_le_of_iterate_mem {π : PermPair 𝒜} {ℓ : 𝒜 
   · rw [rauzyFirstReturnTime_of_notMem h1]
     rcases eq_or_ne n 1 with rfl | _; · exact (h1 hmem).elim
     · omega
+
 private lemma typeZero_return_and_height {π : PermPair 𝒜}
     (hπ : IsIrreduciblePermPair π) (hm : 2 ≤ Fintype.card 𝒜) {ℓ : 𝒜 → ℝ}
     (hℓ : IsPosLengthVec ℓ) (hgt : ℓ (botRightLabel π) < ℓ (topRightLabel π)) {β : 𝒜} {x : ℝ}
@@ -267,6 +288,7 @@ private lemma typeZero_return_and_height {π : PermPair 𝒜}
     rw [hr, Function.iterate_one, ietMap_of_mem_ietTopSubinterval hℓ.nonneg hxβ,
       rauzyVeechStep_of_typeZero hgt, ietMap_of_mem_ietTopSubinterval hℓ'.nonneg hxβ',
       (ietTranslationVec_rauzyTypeZero hπ hm).1 β hβb]
+
 private lemma return_and_height_aux {π : PermPair 𝒜} (hπ : IsIrreduciblePermPair π)
     (hm : 2 ≤ Fintype.card 𝒜) {ℓ : 𝒜 → ℝ} (hℓ : IsPosLengthVec ℓ)
     (hne : ℓ (topRightLabel π) ≠ ℓ (botRightLabel π)) {β : 𝒜} {x : ℝ}
@@ -310,6 +332,7 @@ private lemma return_and_height_aux {π : PermPair 𝒜} (hπ : IsIrreduciblePer
       exact ⟨by omega, by rw [hr_x, Function.iterate_succ_apply', Function.iterate_one, hTx,
         ietMap_ietMap_swap π hℓ.nonneg]⟩
   · rw [rauzyVeechStep_of_typeZero hgt] at hx; exact typeZero_return_and_height hπ hm hℓ hgt hx
+
 /-- On `ietTopSubinterval π' λ' β`, `rauzyFirstReturnTime π ℓ` equals `rauzyTowerHeight π ℓ β`. -/
 theorem rauzyFirstReturnTime_eq_rauzyTowerHeight {π : PermPair 𝒜} (hπ : IsIrreduciblePermPair π)
     (hm : 2 ≤ Fintype.card 𝒜) {ℓ : 𝒜 → ℝ} (hℓ : IsPosLengthVec ℓ)
@@ -317,6 +340,7 @@ theorem rauzyFirstReturnTime_eq_rauzyTowerHeight {π : PermPair 𝒜} (hπ : IsI
     (hx : x ∈ ietTopSubinterval (rauzyVeechStep π ℓ).1 (rauzyVeechStep π ℓ).2 β) :
     rauzyFirstReturnTime π ℓ x = rauzyTowerHeight π ℓ β :=
   (return_and_height_aux hπ hm hℓ hne hx).1
+
 /-- First-return realization: on `J' = [0, |λ'|)`, `T^{r_{J'}(x)}(x) = ietMap π' λ' x`. -/
 theorem iterate_rauzyFirstReturnTime_eq_ietMap {π : PermPair 𝒜} (hπ : IsIrreduciblePermPair π)
     (hm : 2 ≤ Fintype.card 𝒜) {ℓ : 𝒜 → ℝ} (hℓ : IsPosLengthVec ℓ)
@@ -327,6 +351,7 @@ theorem iterate_rauzyFirstReturnTime_eq_ietMap {π : PermPair 𝒜} (hπ : IsIrr
   rw [← iUnion_ietTopSubinterval (rauzyVeechStep π ℓ).1
     (isPosLengthVec_rauzyVeechStep hℓ hne).nonneg, mem_iUnion] at hx
   rcases hx with ⟨β, hxβ⟩; exact (return_and_height_aux hπ hm hℓ hne hxβ).2
+
 /-- `ietMap π ℓ` maps `{x ∈ J' | rauzyFirstReturnTime π ℓ x = 2}` bijectively onto `J \ J'`. -/
 theorem bijOn_ietMap_returnTwo_diff {π : PermPair 𝒜} (hπ : IsIrreduciblePermPair π)
     (hm : 2 ≤ Fintype.card 𝒜) {ℓ : 𝒜 → ℝ} (hℓ : IsPosLengthVec ℓ)
@@ -343,6 +368,7 @@ theorem bijOn_ietMap_returnTwo_diff {π : PermPair 𝒜} (hπ : IsIrreduciblePer
   rw [rauzyVeechStep_swap hne] at hd
   exact ⟨ietMap π.swap ℓ y, ⟨hd ⟨y, ⟨hyJ, hyNotJ'⟩, rfl⟩,
     rauzyFirstReturnTime_of_notMem (hTx.symm ▸ hyNotJ')⟩, hTx⟩
+
 /-- Each Rokhlin tower floor `(ietMap π ℓ)^[j] '' I_β^t(π', λ')` is `[a, a + λ'_β)`. -/
 theorem exists_Ico_rokhlinTowerLevel {π : PermPair 𝒜} (hπ : IsIrreduciblePermPair π)
     (hm : 2 ≤ Fintype.card 𝒜) {ℓ : 𝒜 → ℝ} (hℓ : IsPosLengthVec ℓ)
@@ -393,6 +419,7 @@ theorem exists_Ico_rokhlinTowerLevel {π : PermPair 𝒜} (hπ : IsIrreduciblePe
         rw [rauzyVeechStep_of_typeZero hgt]; exact rvZeroLen_of_ne π ℓ hab.symm
       rw [hsub_eq, image_ietMap_ietTopSubinterval π hℓ.nonneg, hlen', ← ietTopSubinterval_swap,
         ietTopSubinterval_eq_Ico, ietTopRight_eq_add]; exact ⟨_, rfl⟩
+
 /-- One-step Rokhlin tower partition of `J(λ)` into pairwise disjoint levels
 `(ietMap π ℓ)^[j] '' ietTopSubinterval π' λ' β` (`0 ≤ j < rauzyTowerHeight π ℓ β`). -/
 theorem pairwise_disjoint_rokhlinTowerLevel {π : PermPair 𝒜}
@@ -435,6 +462,7 @@ theorem pairwise_disjoint_rokhlinTowerLevel {π : PermPair 𝒜}
   · rw [hj₁1, hj₂1, Function.iterate_one] at hz
     exact hsame ((bijOn_ietMap π hℓ.nonneg).injOn (ietInterval_rauzyVeechStep_subset hℓ hne hx₁J')
       (ietInterval_rauzyVeechStep_subset hℓ hne hx₂J') hz.symm) (hj₁1.trans hj₂1.symm) hx₁ hx₂
+
 /-- Union of all one-step Rokhlin tower levels equals `ietInterval ℓ`. -/
 theorem iUnion_rokhlinTowerLevel {π : PermPair 𝒜}
     (hπ : IsIrreduciblePermPair π) (hm : 2 ≤ Fintype.card 𝒜) {ℓ : 𝒜 → ℝ}
@@ -460,6 +488,7 @@ theorem iUnion_rokhlinTowerLevel {π : PermPair 𝒜}
       have hh2 : rauzyTowerHeight π ℓ β = 2 := by
         rw [← rauzyFirstReturnTime_eq_rauzyTowerHeight hπ hm hℓ hne hxβ, hr2]
       exact mem_iUnion.mpr ⟨β, mem_iUnion.mpr ⟨⟨1, by omega⟩, x, hxβ, rfl⟩⟩
+
 /-- Kac–Rokhlin induced invariance of `μ` for `ietMap π' λ'` on `ietInterval λ'`. -/
 theorem ietMap_rauzyVeechStep_measure_preimage {π : PermPair 𝒜} (hπ : IsIrreduciblePermPair π)
     (hm : 2 ≤ Fintype.card 𝒜) {ℓ : 𝒜 → ℝ} (hℓ : IsPosLengthVec ℓ)
@@ -501,6 +530,7 @@ theorem ietMap_rauzyVeechStep_measure_preimage {π : PermPair 𝒜} (hπ : IsIrr
   rw [hun₂, measure_union hdisj₂ ((measurableSet_ietInterval _).inter (hB₁m.preimage hTm)),
     hinv B₁ (fun _ hx ↦ hx.1.1) hB₁m, ← measure_union hdisj₁ hB₁m, hun₁,
     hinv E (hE_sub.trans hJ'_sub) hE_meas]
+
 /-- `MeasurePreserving` formulation of one-step Rauzy–Veech invariant measure restriction. -/
 theorem measurePreserving_restrict_rauzyVeechStep {π : PermPair 𝒜} (hπ : IsIrreduciblePermPair π)
     (hm : 2 ≤ Fintype.card 𝒜) {ℓ : 𝒜 → ℝ} (hℓ : IsPosLengthVec ℓ)
@@ -521,6 +551,7 @@ theorem measurePreserving_restrict_rauzyVeechStep {π : PermPair 𝒜} (hπ : Is
       fun ⟨hxJ', hxs, _⟩ ↦ ⟨hxs, hxJ'⟩⟩
   rw [hpre]; exact ietMap_rauzyVeechStep_measure_preimage hπ hm hℓ hne hinv inter_subset_right
     (hs.inter (measurableSet_ietInterval _))
+
 /-- One-step Rokhlin measure-vector transition `v = B(π, ℓ) v'` for `μ.real` on top subintervals. -/
 theorem rauzyVeechMatrix_mulVec_measureReal {π : PermPair 𝒜} (hπ : IsIrreduciblePermPair π)
     (hm : 2 ≤ Fintype.card 𝒜) {ℓ : 𝒜 → ℝ} (hℓ : IsPosLengthVec ℓ)

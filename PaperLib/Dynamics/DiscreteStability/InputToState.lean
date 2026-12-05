@@ -88,12 +88,14 @@ def IsStrictClassKL (β : ℝ → ℝ → ℝ) : Prop :=
   (∀ t, 0 ≤ t → ODE.IsClassK (fun r ↦ β r t)) ∧
     (∀ r, 0 < r → StrictAntiOn (fun t ↦ β r t) (Set.Ici 0)) ∧
     (∀ r, 0 ≤ r → Filter.Tendsto (fun t ↦ β r t) Filter.atTop (𝓝 0))
+
 /-- Definitional equality for `Dynamics.IsStrictClassKL`. -/
 lemma isStrictClassKL_def (β : ℝ → ℝ → ℝ) :
     IsStrictClassKL β =
       ((∀ t, 0 ≤ t → ODE.IsClassK (fun r ↦ β r t)) ∧
         (∀ r, 0 < r → StrictAntiOn (fun t ↦ β r t) (Set.Ici 0)) ∧
         (∀ r, 0 ≤ r → Filter.Tendsto (fun t ↦ β r t) Filter.atTop (𝓝 0))) := rfl
+
 /-- Characterization of `Dynamics.IsStrictClassKL`. -/
 @[simp, grind =] lemma isStrictClassKL_iff {β : ℝ → ℝ → ℝ} :
     IsStrictClassKL β ↔
@@ -108,9 +110,11 @@ variable {β : ℝ → ℝ → ℝ}
 /-- Spatial class-$\mathcal{K}$ projection for `Dynamics.IsStrictClassKL`. -/
 lemma isClassK_left (h : IsStrictClassKL β) {t : ℝ} (ht : 0 ≤ t) :
     ODE.IsClassK (fun r ↦ β r t) := h.1 t ht
+
 /-- Strict temporal antitonicity projection for `Dynamics.IsStrictClassKL`. -/
 lemma strictAntiOn_right (h : IsStrictClassKL β) {r : ℝ} (hr : 0 < r) :
     StrictAntiOn (fun t ↦ β r t) (Set.Ici 0) := h.2.1 r hr
+
 /-- Temporal antitonicity on `[0, ∞)` for all `r ≥ 0`. -/
 lemma antitoneOn_right (h : IsStrictClassKL β) {r : ℝ} (hr : 0 ≤ r) :
     AntitoneOn (fun t ↦ β r t) (Set.Ici 0) := by
@@ -119,33 +123,41 @@ lemma antitoneOn_right (h : IsStrictClassKL β) {r : ℝ} (hr : 0 ≤ r) :
     change β 0 t₂ ≤ β 0 t₁
     rw [(h.isClassK_left ht₁).map_zero, (h.isClassK_left ht₂).map_zero]
   · exact (h.strictAntiOn_right hr_pos).antitoneOn
+
 /-- Asymptotic decay projection for `Dynamics.IsStrictClassKL`. -/
 lemma tendsto_right (h : IsStrictClassKL β) {r : ℝ} (hr : 0 ≤ r) :
     Filter.Tendsto (fun t ↦ β r t) Filter.atTop (𝓝 0) := h.2.2 r hr
+
 /-- Vanishing at `r = 0` for all `t ≥ 0`. -/
 lemma map_zero_left (h : IsStrictClassKL β) {t : ℝ} (ht : 0 ≤ t) : β 0 t = 0 :=
   (h.isClassK_left ht).map_zero
+
 /-- Nonnegativity on `[0, ∞) × [0, ∞)`. -/
 lemma nonneg (h : IsStrictClassKL β) {r t : ℝ} (hr : 0 ≤ r) (ht : 0 ≤ t) : 0 ≤ β r t :=
   (h.isClassK_left ht).nonneg hr
+
 /-- Strict positivity on `(0, ∞) × [0, ∞)`. -/
 lemma pos (h : IsStrictClassKL β) {r t : ℝ} (hr : 0 < r) (ht : 0 ≤ t) : 0 < β r t :=
   (h.isClassK_left ht).pos hr
+
 /-- Every strict class-$\mathcal{KL}$ function is an `ODE.IsClassKL` function. -/
 lemma isClassKL (h : IsStrictClassKL β) : ODE.IsClassKL β :=
   ⟨h.1, fun _ hr ↦ ⟨h.antitoneOn_right hr, h.tendsto_right hr⟩⟩
+
 /-- Closure of `Dynamics.IsStrictClassKL` under positive scalar multiplication. -/
 lemma const_mul (h : IsStrictClassKL β) {c : ℝ} (hc : 0 < c) :
     IsStrictClassKL (fun r t ↦ c * β r t) :=
   ⟨fun _ ht ↦ (h.isClassK_left ht).const_mul hc,
     fun _ hr _ ha _ hb hab ↦ mul_lt_mul_of_pos_left (h.strictAntiOn_right hr ha hb hab) hc,
     fun _ hr ↦ by simpa only [mul_zero] using (h.tendsto_right hr).const_mul c⟩
+
 /-- Closure of `Dynamics.IsStrictClassKL` under spatial precomposition by `ODE.IsClassK`. -/
 lemma comp_left (h : IsStrictClassKL β) {γ : ℝ → ℝ} (hγ : ODE.IsClassK γ) :
     IsStrictClassKL (fun r t ↦ β (γ r) t) :=
   ⟨fun _ ht ↦ (h.isClassK_left ht).comp hγ,
     fun _ hr ↦ h.strictAntiOn_right (hγ.pos hr),
     fun _ hr ↦ h.tendsto_right (hγ.nonneg hr)⟩
+
 /-- Closure of `Dynamics.IsStrictClassKL` under outer postcomposition by `ODE.IsClassK`. -/
 lemma comp_outer {γ : ℝ → ℝ} (hγ : ODE.IsClassK γ) (h : IsStrictClassKL β) :
     IsStrictClassKL (fun r t ↦ γ (β r t)) :=
@@ -153,6 +165,7 @@ lemma comp_outer {γ : ℝ → ℝ} (hγ : ODE.IsClassK γ) (h : IsStrictClassKL
     fun _ hr _ ht₁ _ ht₂ hlt ↦ hγ.strictMonoOn (h.nonneg hr.le ht₂) (h.nonneg hr.le ht₁)
       (h.strictAntiOn_right hr ht₁ ht₂ hlt),
     fun _ hr ↦ (h.isClassKL.comp_outer hγ).tendsto_right hr⟩
+
 /-- Closure of `Dynamics.IsStrictClassKL` under pointwise addition. -/
 lemma add {β₁ β₂ : ℝ → ℝ → ℝ} (h₁ : IsStrictClassKL β₁) (h₂ : IsStrictClassKL β₂) :
     IsStrictClassKL (fun r t ↦ β₁ r t + β₂ r t) :=
@@ -333,19 +346,23 @@ def discreteTraj {X W Δ : Type*} (step : X → W → Δ → X) (x₀ : X) (w : 
     ℕ → X
   | 0 => x₀
   | k + 1 => step (discreteTraj step x₀ w δ k) (w k) (δ k)
+
 /-- Definitional equality for `Dynamics.discreteTraj`. -/
 lemma discreteTraj_def {X W Δ : Type*} (step : X → W → Δ → X) (x₀ : X) (w : ℕ → W) (δ : ℕ → Δ) :
     discreteTraj step x₀ w δ = Nat.rec x₀ (fun m xm ↦ step xm (w m) (δ m)) := by
   ext k; induction k with
   | zero => rfl
   | succ k ih => rw [discreteTraj, ih]
+
 /-- Initial value of `Dynamics.discreteTraj`. -/
 @[simp, grind =] lemma discreteTraj_zero {X W Δ : Type*} (step : X → W → Δ → X) (x₀ : X)
     (w : ℕ → W) (δ : ℕ → Δ) : discreteTraj step x₀ w δ 0 = x₀ := rfl
+
 /-- One-step recurrence for `Dynamics.discreteTraj`. -/
 @[simp, grind =] lemma discreteTraj_succ {X W Δ : Type*} (step : X → W → Δ → X) (x₀ : X)
     (w : ℕ → W) (δ : ℕ → Δ) (k : ℕ) :
     discreteTraj step x₀ w δ (k + 1) = step (discreteTraj step x₀ w δ k) (w k) (δ k) := rfl
+
 /-- Semigroup shift identity for `Dynamics.discreteTraj`. -/
 lemma discreteTraj_add {X W Δ : Type*} (step : X → W → Δ → X) (x₀ : X) (w : ℕ → W)
     (δ : ℕ → Δ) (m n : ℕ) :
@@ -360,16 +377,19 @@ returning `0` at horizon `k = 0`. -/
 def disturbSupNorm {W : Type*} [SeminormedAddCommGroup W] (w : ℕ → W) (k : ℕ) : ℝ :=
   if hk : k = 0 then 0
   else Finset.univ.sup' ⟨⟨0, Nat.pos_of_ne_zero hk⟩, Finset.mem_univ _⟩ fun i : Fin k ↦ ‖w i‖
+
 /-- Definitional equality for `Dynamics.disturbSupNorm`. -/
 lemma disturbSupNorm_def {W : Type*} [SeminormedAddCommGroup W] (w : ℕ → W) (k : ℕ) :
     disturbSupNorm w k =
       if hk : k = 0 then 0
       else Finset.univ.sup' ⟨⟨0, Nat.pos_of_ne_zero hk⟩, Finset.mem_univ _⟩
         fun i : Fin k ↦ ‖w i‖ := rfl
+
 /-- At horizon `0`, `Dynamics.disturbSupNorm` equals `0`. -/
 @[simp, grind =] lemma disturbSupNorm_zero {W : Type*} [SeminormedAddCommGroup W] (w : ℕ → W) :
     disturbSupNorm w 0 = 0 := by
   simp [disturbSupNorm_def]
+
 /-- `Dynamics.disturbSupNorm` is everywhere nonnegative. -/
 lemma disturbSupNorm_nonneg {W : Type*} [SeminormedAddCommGroup W] (w : ℕ → W) (k : ℕ) :
     0 ≤ disturbSupNorm w k := by
@@ -378,12 +398,14 @@ lemma disturbSupNorm_nonneg {W : Type*} [SeminormedAddCommGroup W] (w : ℕ → 
   · simp only [disturbSupNorm_def, hk, ↓reduceDIte]
     exact (norm_nonneg (w 0)).trans
       (Finset.le_sup' (fun i : Fin k ↦ ‖w i‖) (Finset.mem_univ ⟨0, Nat.pos_of_ne_zero hk⟩))
+
 /-- Every disturbance sample `w i` with `i < k` satisfies `‖w i‖ ≤ disturbSupNorm w k`. -/
 lemma norm_apply_le_disturbSupNorm {W : Type*} [SeminormedAddCommGroup W] (w : ℕ → W)
     {i k : ℕ} (hik : i < k) : ‖w i‖ ≤ disturbSupNorm w k := by
   have hk : k ≠ 0 := Nat.ne_of_gt (lt_of_le_of_lt (Nat.zero_le i) hik)
   simp only [disturbSupNorm_def, hk, ↓reduceDIte]
   exact Finset.le_sup' (fun j : Fin k ↦ ‖w j‖) (Finset.mem_univ ⟨i, hik⟩)
+
 /-- Uniform upper bound criterion for `Dynamics.disturbSupNorm`. -/
 lemma disturbSupNorm_le_of_forall {W : Type*} [SeminormedAddCommGroup W] {w : ℕ → W}
     {k : ℕ} {B : ℝ} (hB : 0 ≤ B) (hw : ∀ i < k, ‖w i‖ ≤ B) :
@@ -392,6 +414,7 @@ lemma disturbSupNorm_le_of_forall {W : Type*} [SeminormedAddCommGroup W] {w : �
   · simpa using hB
   · simp only [disturbSupNorm_def, hk, ↓reduceDIte]
     exact Finset.sup'_le _ _ fun i _ ↦ hw i.1 i.2
+
 /-- Monotonicity of `Dynamics.disturbSupNorm` in the horizon `k`. -/
 lemma disturbSupNorm_mono {W : Type*} [SeminormedAddCommGroup W] (w : ℕ → W) :
     Monotone (disturbSupNorm w) := fun _ _ hmk ↦
@@ -403,14 +426,17 @@ lemma disturbSupNorm_mono {W : Type*} [SeminormedAddCommGroup W] (w : ℕ → W)
 def IsRobustPosInvariant {X W Δ : Type*} (step : X → W → Δ → X) (𝕏 : Set X) (𝕎 : Set W)
     (ℙ : Set Δ) : Prop :=
   ∀ x ∈ 𝕏, ∀ w ∈ 𝕎, ∀ δ ∈ ℙ, step x w δ ∈ 𝕏
+
 /-- Definitional equality for `Dynamics.IsRobustPosInvariant`. -/
 lemma isRobustPosInvariant_def {X W Δ : Type*} (step : X → W → Δ → X) (𝕏 : Set X) (𝕎 : Set W)
     (ℙ : Set Δ) :
     IsRobustPosInvariant step 𝕏 𝕎 ℙ = (∀ x ∈ 𝕏, ∀ w ∈ 𝕎, ∀ δ ∈ ℙ, step x w δ ∈ 𝕏) := rfl
+
 /-- Characterization of `Dynamics.IsRobustPosInvariant`. -/
 @[simp, grind =] lemma isRobustPosInvariant_iff {X W Δ : Type*} (step : X → W → Δ → X)
     (𝕏 : Set X) (𝕎 : Set W) (ℙ : Set Δ) :
     IsRobustPosInvariant step 𝕏 𝕎 ℙ ↔ ∀ x ∈ 𝕏, ∀ w ∈ 𝕎, ∀ δ ∈ ℙ, step x w δ ∈ 𝕏 := Iff.rfl
+
 /-- Every uncertain trajectory starting in a robustly positively invariant set `𝕏` under
 admissible disturbances and parameters remains in `𝕏` for all `k : ℕ`. -/
 theorem IsRobustPosInvariant.discreteTraj_mem {X W Δ : Type*} {step : X → W → Δ → X}
@@ -432,6 +458,7 @@ def IsRegionalISS {E W Δ : Type*} [NormedAddCommGroup E] [SeminormedAddCommGrou
     ∃ β : ℝ → ℝ → ℝ, ∃ lam₁ : ℝ → ℝ, IsStrictClassKL β ∧ ODE.IsClassK lam₁ ∧
       ∀ x₀ ∈ 𝕏, ∀ w : ℕ → W, (∀ i, w i ∈ 𝕎) → ∀ δ : ℕ → Δ, (∀ i, δ i ∈ ℙ) → ∀ k : ℕ,
         ‖discreteTraj step x₀ w δ k‖ ≤ β ‖x₀‖ k + lam₁ (disturbSupNorm w k)
+
 /-- Definitional equality for `Dynamics.IsRegionalISS`. -/
 lemma isRegionalISS_def {E W Δ : Type*} [NormedAddCommGroup E] [SeminormedAddCommGroup W]
     (step : E → W → Δ → E) (𝕏 : Set E) (𝕎 : Set W) (ℙ : Set Δ) :
@@ -440,6 +467,7 @@ lemma isRegionalISS_def {E W Δ : Type*} [NormedAddCommGroup E] [SeminormedAddCo
         ∃ β : ℝ → ℝ → ℝ, ∃ lam₁ : ℝ → ℝ, IsStrictClassKL β ∧ ODE.IsClassK lam₁ ∧
           ∀ x₀ ∈ 𝕏, ∀ w : ℕ → W, (∀ i, w i ∈ 𝕎) → ∀ δ : ℕ → Δ, (∀ i, δ i ∈ ℙ) → ∀ k : ℕ,
             ‖discreteTraj step x₀ w δ k‖ ≤ β ‖x₀‖ k + lam₁ (disturbSupNorm w k)) := rfl
+
 /-- Characterization of `Dynamics.IsRegionalISS`. -/
 @[simp, grind =] lemma isRegionalISS_iff {E W Δ : Type*} [NormedAddCommGroup E]
     [SeminormedAddCommGroup W] (step : E → W → Δ → E) (𝕏 : Set E) (𝕎 : Set W) (ℙ : Set Δ) :
@@ -459,6 +487,7 @@ def IsRegionalISSLyapunov {E W Δ : Type*} [NormedAddCommGroup E] [SeminormedAdd
     ODE.IsClassKInf σ₁ ∧ ODE.IsClassKInf σ₂ ∧ ODE.IsClassKInf σ₃ ∧ ODE.IsClassK lam₂ ∧
     (∀ x ∈ 𝕏, σ₁ ‖x‖ ≤ V x ∧ V x ≤ σ₂ ‖x‖) ∧
     (∀ x ∈ 𝕏, ∀ w ∈ 𝕎, ∀ δ ∈ ℙ, V (step x w δ) - V x ≤ -σ₃ ‖x‖ + lam₂ ‖w‖)
+
 /-- Definitional equality for `Dynamics.IsRegionalISSLyapunov`. -/
 lemma isRegionalISSLyapunov_def {E W Δ : Type*} [NormedAddCommGroup E] [SeminormedAddCommGroup W]
     (step : E → W → Δ → E) (𝕏 : Set E) (𝕎 : Set W) (ℙ : Set Δ) (V : E → ℝ) :
@@ -467,6 +496,7 @@ lemma isRegionalISSLyapunov_def {E W Δ : Type*} [NormedAddCommGroup E] [Seminor
         ODE.IsClassKInf σ₁ ∧ ODE.IsClassKInf σ₂ ∧ ODE.IsClassKInf σ₃ ∧ ODE.IsClassK lam₂ ∧
         (∀ x ∈ 𝕏, σ₁ ‖x‖ ≤ V x ∧ V x ≤ σ₂ ‖x‖) ∧
         (∀ x ∈ 𝕏, ∀ w ∈ 𝕎, ∀ δ ∈ ℙ, V (step x w δ) - V x ≤ -σ₃ ‖x‖ + lam₂ ‖w‖)) := rfl
+
 /-- Characterization of `Dynamics.IsRegionalISSLyapunov`. -/
 @[simp, grind =] lemma isRegionalISSLyapunov_iff {E W Δ : Type*} [NormedAddCommGroup E]
     [SeminormedAddCommGroup W] (step : E → W → Δ → E) (𝕏 : Set E) (𝕎 : Set W) (ℙ : Set Δ)

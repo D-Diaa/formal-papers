@@ -66,8 +66,10 @@ variable {S : Type*} [Semigroup S]
 /-- The *sandwich set* $\mathcal{S}(e, f) = \{h \in E(S) \mid e h f = e f \land f h e = h\}$. -/
 def sandwichSet (e f : S) : Set S :=
   {h : S | IsIdempotentElem h ∧ e * h * f = e * f ∧ f * h * e = h}
+
 lemma sandwichSet_def (e f : S) :
     sandwichSet e f = {h : S | IsIdempotentElem h ∧ e * h * f = e * f ∧ f * h * e = h} := rfl
+
 @[simp, grind =] theorem mem_sandwichSet_iff {e f h : S} :
     h ∈ sandwichSet e f ↔ IsIdempotentElem h ∧ e * h * f = e * f ∧ f * h * e = h := Iff.rfl
 
@@ -134,9 +136,11 @@ section RegularBiorderedSet
 ($e, f \in E(S)$) is nonempty. -/
 def IsRegularBiorderedSet (S : Type*) [Semigroup S] : Prop :=
   ∀ ⦃e f : S⦄, IsIdempotentElem e → IsIdempotentElem f → (sandwichSet e f).Nonempty
+
 lemma isRegularBiorderedSet_def (S : Type*) [Semigroup S] :
     IsRegularBiorderedSet S = ∀ ⦃e f : S⦄,
       IsIdempotentElem e → IsIdempotentElem f → (sandwichSet e f).Nonempty := rfl
+
 @[simp, grind =] theorem isRegularBiorderedSet_iff {S : Type*} [Semigroup S] :
     IsRegularBiorderedSet S ↔ ∀ ⦃e f : S⦄,
       IsIdempotentElem e → IsIdempotentElem f → (sandwichSet e f).Nonempty := Iff.rfl
@@ -178,9 +182,11 @@ $e \mathrel{\mathcal{L}} g$, and $f \mathrel{\mathcal{L}} h$. -/
 def IsIdempotentSquare (e f g h : S) : Prop :=
   IsIdempotentElem e ∧ IsIdempotentElem f ∧ IsIdempotentElem g ∧ IsIdempotentElem h ∧
     GreenR e f ∧ GreenR g h ∧ GreenL e g ∧ GreenL f h
+
 lemma isIdempotentSquare_def (e f g h : S) : IsIdempotentSquare e f g h =
     (IsIdempotentElem e ∧ IsIdempotentElem f ∧ IsIdempotentElem g ∧ IsIdempotentElem h ∧
       GreenR e f ∧ GreenR g h ∧ GreenL e g ∧ GreenL f h) := rfl
+
 @[simp, grind =] theorem isIdempotentSquare_iff {e f g h : S} : IsIdempotentSquare e f g h ↔
     IsIdempotentElem e ∧ IsIdempotentElem f ∧ IsIdempotentElem g ∧ IsIdempotentElem h ∧
       GreenR e f ∧ GreenR g h ∧ GreenL e g ∧ GreenL f h := Iff.rfl
@@ -224,25 +230,31 @@ singularised by $u \in E(S)$ ($u e = e$, $u g = g$, $e u = f$, $g u = h$). -/
 def IsLRSingularSquareWith (e f g h u : S) : Prop :=
   IsIdempotentSquare e f g h ∧ IsIdempotentElem u ∧
     u * e = e ∧ u * g = g ∧ e * u = f ∧ g * u = h
+
 lemma isLRSingularSquareWith_def (e f g h u : S) : IsLRSingularSquareWith e f g h u =
     (IsIdempotentSquare e f g h ∧ IsIdempotentElem u ∧
       u * e = e ∧ u * g = g ∧ e * u = f ∧ g * u = h) := rfl
+
 @[simp, grind =] theorem isLRSingularSquareWith_iff {e f g h u : S} :
     IsLRSingularSquareWith e f g h u ↔ IsIdempotentSquare e f g h ∧ IsIdempotentElem u ∧
       u * e = e ∧ u * g = g ∧ e * u = f ∧ g * u = h := Iff.rfl
 
 /-- Predicate that $\begin{pmatrix} e & f \\ g & h \end{pmatrix}$ is an LR singular square. -/
 def IsLRSingularSquare (e f g h : S) : Prop := ∃ u : S, IsLRSingularSquareWith e f g h u
+
 lemma isLRSingularSquare_def (e f g h : S) :
     IsLRSingularSquare e f g h = ∃ u : S, IsLRSingularSquareWith e f g h u := rfl
+
 theorem isLRSingularSquare_iff {e f g h : S} :
     IsLRSingularSquare e f g h ↔ ∃ u : S, IsLRSingularSquareWith e f g h u := Iff.rfl
 
 /-- Predicate that $\begin{pmatrix} e & f \\ g & h \end{pmatrix}$ is an RL singular square
 singularised by $u \in E(S)$. -/
 def IsRLSingularSquareWith (e f g h u : S) : Prop := IsLRSingularSquareWith f e h g u
+
 lemma isRLSingularSquareWith_def (e f g h u : S) :
     IsRLSingularSquareWith e f g h u = IsLRSingularSquareWith f e h g u := rfl
+
 @[simp, grind =] theorem isRLSingularSquareWith_iff {e f g h u : S} :
     IsRLSingularSquareWith e f g h u ↔ IsIdempotentSquare e f g h ∧ IsIdempotentElem u ∧
       u * f = f ∧ u * h = h ∧ f * u = e ∧ h * u = g := by
@@ -251,8 +263,10 @@ lemma isRLSingularSquareWith_def (e f g h u : S) :
 
 /-- Predicate that $\begin{pmatrix} e & f \\ g & h \end{pmatrix}$ is an RL singular square. -/
 def IsRLSingularSquare (e f g h : S) : Prop := ∃ u : S, IsRLSingularSquareWith e f g h u
+
 lemma isRLSingularSquare_def (e f g h : S) :
     IsRLSingularSquare e f g h = ∃ u : S, IsRLSingularSquareWith e f g h u := rfl
+
 theorem isRLSingularSquare_iff {e f g h : S} :
     IsRLSingularSquare e f g h ↔ IsLRSingularSquare f e h g := Iff.rfl
 
@@ -261,25 +275,31 @@ singularised by $u \in E(S)$ ($e u = e$, $f u = f$, $u e = g$, $u f = h$). -/
 def IsUDSingularSquareWith (e f g h u : S) : Prop :=
   IsIdempotentSquare e f g h ∧ IsIdempotentElem u ∧
     e * u = e ∧ f * u = f ∧ u * e = g ∧ u * f = h
+
 lemma isUDSingularSquareWith_def (e f g h u : S) : IsUDSingularSquareWith e f g h u =
     (IsIdempotentSquare e f g h ∧ IsIdempotentElem u ∧
       e * u = e ∧ f * u = f ∧ u * e = g ∧ u * f = h) := rfl
+
 @[simp, grind =] theorem isUDSingularSquareWith_iff {e f g h u : S} :
     IsUDSingularSquareWith e f g h u ↔ IsIdempotentSquare e f g h ∧ IsIdempotentElem u ∧
       e * u = e ∧ f * u = f ∧ u * e = g ∧ u * f = h := Iff.rfl
 
 /-- Predicate that $\begin{pmatrix} e & f \\ g & h \end{pmatrix}$ is a UD singular square. -/
 def IsUDSingularSquare (e f g h : S) : Prop := ∃ u : S, IsUDSingularSquareWith e f g h u
+
 lemma isUDSingularSquare_def (e f g h : S) :
     IsUDSingularSquare e f g h = ∃ u : S, IsUDSingularSquareWith e f g h u := rfl
+
 theorem isUDSingularSquare_iff {e f g h : S} :
     IsUDSingularSquare e f g h ↔ ∃ u : S, IsUDSingularSquareWith e f g h u := Iff.rfl
 
 /-- Predicate that $\begin{pmatrix} e & f \\ g & h \end{pmatrix}$ is a DU singular square
 singularised by $u \in E(S)$. -/
 def IsDUSingularSquareWith (e f g h u : S) : Prop := IsUDSingularSquareWith g h e f u
+
 lemma isDUSingularSquareWith_def (e f g h u : S) :
     IsDUSingularSquareWith e f g h u = IsUDSingularSquareWith g h e f u := rfl
+
 @[simp, grind =] theorem isDUSingularSquareWith_iff {e f g h u : S} :
     IsDUSingularSquareWith e f g h u ↔ IsIdempotentSquare e f g h ∧ IsIdempotentElem u ∧
       g * u = g ∧ h * u = h ∧ u * g = e ∧ u * h = f := by
@@ -288,8 +308,10 @@ lemma isDUSingularSquareWith_def (e f g h u : S) :
 
 /-- Predicate that $\begin{pmatrix} e & f \\ g & h \end{pmatrix}$ is a DU singular square. -/
 def IsDUSingularSquare (e f g h : S) : Prop := ∃ u : S, IsDUSingularSquareWith e f g h u
+
 lemma isDUSingularSquare_def (e f g h : S) :
     IsDUSingularSquare e f g h = ∃ u : S, IsDUSingularSquareWith e f g h u := rfl
+
 theorem isDUSingularSquare_iff {e f g h : S} :
     IsDUSingularSquare e f g h ↔ IsUDSingularSquare g h e f := Iff.rfl
 
@@ -298,9 +320,11 @@ LR-, RL-, UD-, or DU-singular). -/
 def IsSingularSquare (e f g h : S) : Prop :=
   IsLRSingularSquare e f g h ∨ IsRLSingularSquare e f g h ∨
     IsUDSingularSquare e f g h ∨ IsDUSingularSquare e f g h
+
 lemma isSingularSquare_def (e f g h : S) : IsSingularSquare e f g h =
     (IsLRSingularSquare e f g h ∨ IsRLSingularSquare e f g h ∨
       IsUDSingularSquare e f g h ∨ IsDUSingularSquare e f g h) := rfl
+
 @[simp, grind =] theorem isSingularSquare_iff {e f g h : S} : IsSingularSquare e f g h ↔
     IsLRSingularSquare e f g h ∨ IsRLSingularSquare e f g h ∨
       IsUDSingularSquare e f g h ∨ IsDUSingularSquare e f g h := Iff.rfl
@@ -402,6 +426,7 @@ theorem isLRSingularSquareWith_of_greenL {e g u : S} (he : IsIdempotentElem e)
       IsLRSingularSquareWith e f g h u := by
   simp only [isUDSingularSquareWith_iff, isLRSingularSquareWith_iff, isIdempotentSquare_op_iff,
     IsIdempotentElem, ← MulOpposite.op_mul, MulOpposite.op_inj]
+
 /-- `MulOpposite` duality between `IsLRSingularSquareWith` and `IsUDSingularSquareWith`. -/
 @[grind =] theorem isLRSingularSquareWith_op_iff {e f g h u : S} :
     IsLRSingularSquareWith (MulOpposite.op e) (MulOpposite.op g)
@@ -409,22 +434,27 @@ theorem isLRSingularSquareWith_of_greenL {e g u : S} (he : IsIdempotentElem e)
       IsUDSingularSquareWith e f g h u := by
   simp only [isLRSingularSquareWith_iff, isUDSingularSquareWith_iff, isIdempotentSquare_op_iff,
     IsIdempotentElem, ← MulOpposite.op_mul, MulOpposite.op_inj]
+
 @[grind =] theorem isUDSingularSquare_op_iff {e f g h : S} :
     IsUDSingularSquare (MulOpposite.op e) (MulOpposite.op g)
       (MulOpposite.op f) (MulOpposite.op h) ↔ IsLRSingularSquare e f g h :=
   exists_op_iff fun _ ↦ isUDSingularSquareWith_op_iff
+
 @[grind =] theorem isLRSingularSquare_op_iff {e f g h : S} :
     IsLRSingularSquare (MulOpposite.op e) (MulOpposite.op g)
       (MulOpposite.op f) (MulOpposite.op h) ↔ IsUDSingularSquare e f g h :=
   exists_op_iff fun _ ↦ isLRSingularSquareWith_op_iff
+
 @[grind =] theorem isDUSingularSquare_op_iff {e f g h : S} :
     IsDUSingularSquare (MulOpposite.op e) (MulOpposite.op g)
       (MulOpposite.op f) (MulOpposite.op h) ↔
       IsRLSingularSquare e f g h := isUDSingularSquare_op_iff
+
 @[grind =] theorem isRLSingularSquare_op_iff {e f g h : S} :
     IsRLSingularSquare (MulOpposite.op e) (MulOpposite.op g)
       (MulOpposite.op f) (MulOpposite.op h) ↔
       IsDUSingularSquare e f g h := isLRSingularSquare_op_iff
+
 /-- `MulOpposite` invariance of `Semigroup.IsSingularSquare` (transposing corners $f, g$). -/
 @[grind =] theorem isSingularSquare_op_iff {e f g h : S} :
     IsSingularSquare (MulOpposite.op e) (MulOpposite.op g)
@@ -517,6 +547,7 @@ private lemma exists_equiv_iff {P : T → Prop} {Q : S → Prop} (h : ∀ u : S,
 @[grind =] theorem mem_sandwichSet_iff {e f h : S} :
     φ h ∈ sandwichSet (φ e) (φ f) ↔ h ∈ sandwichSet e f := by
   simp only [Semigroup.mem_sandwichSet_iff, IsIdempotentElem, ← map_mul, φ.injective.eq_iff]
+
 theorem isRegularBiorderedSet_iff (φ : S ≃* T) :
     IsRegularBiorderedSet T ↔ IsRegularBiorderedSet S := by
   refine ⟨fun hT e f he hf ↦ ?_, fun hS e f he hf ↦ ?_⟩
@@ -528,32 +559,40 @@ theorem isRegularBiorderedSet_iff (φ : S ≃* T) :
       (by rw [IsIdempotentElem, ← map_mul, he.eq])
       (by rw [IsIdempotentElem, ← map_mul, hf.eq])
     exact ⟨φ w, by simpa only [φ.apply_symm_apply] using φ.mem_sandwichSet_iff.mpr hw⟩
+
 @[grind =] theorem isIdempotentSquare_iff {e f g h : S} :
     IsIdempotentSquare (φ e) (φ f) (φ g) (φ h) ↔ IsIdempotentSquare e f g h := by
   simp only [Semigroup.isIdempotentSquare_iff, IsIdempotentElem, ← map_mul, φ.injective.eq_iff,
     φ.greenR_iff, φ.greenL_iff]
+
 @[grind =] theorem isLRSingularSquareWith_iff {e f g h u : S} :
     IsLRSingularSquareWith (φ e) (φ f) (φ g) (φ h) (φ u) ↔
       IsLRSingularSquareWith e f g h u := by
   simp only [Semigroup.isLRSingularSquareWith_iff, φ.isIdempotentSquare_iff, IsIdempotentElem,
     ← map_mul, φ.injective.eq_iff]
+
 @[grind =] theorem isLRSingularSquare_iff {e f g h : S} :
     IsLRSingularSquare (φ e) (φ f) (φ g) (φ h) ↔ IsLRSingularSquare e f g h :=
   exists_equiv_iff φ fun _ ↦ φ.isLRSingularSquareWith_iff
+
 @[grind =] theorem isRLSingularSquare_iff {e f g h : S} :
     IsRLSingularSquare (φ e) (φ f) (φ g) (φ h) ↔ IsRLSingularSquare e f g h :=
   φ.isLRSingularSquare_iff
+
 @[grind =] theorem isUDSingularSquareWith_iff {e f g h u : S} :
     IsUDSingularSquareWith (φ e) (φ f) (φ g) (φ h) (φ u) ↔
       IsUDSingularSquareWith e f g h u := by
   simp only [Semigroup.isUDSingularSquareWith_iff, φ.isIdempotentSquare_iff, IsIdempotentElem,
     ← map_mul, φ.injective.eq_iff]
+
 @[grind =] theorem isUDSingularSquare_iff {e f g h : S} :
     IsUDSingularSquare (φ e) (φ f) (φ g) (φ h) ↔ IsUDSingularSquare e f g h :=
   exists_equiv_iff φ fun _ ↦ φ.isUDSingularSquareWith_iff
+
 @[grind =] theorem isDUSingularSquare_iff {e f g h : S} :
     IsDUSingularSquare (φ e) (φ f) (φ g) (φ h) ↔ IsDUSingularSquare e f g h :=
   φ.isUDSingularSquare_iff
+
 /-- Multiplicative equivalences preserve and reflect `Semigroup.IsSingularSquare`. -/
 @[grind =] theorem isSingularSquare_iff {e f g h : S} :
     IsSingularSquare (φ e) (φ f) (φ g) (φ h) ↔ IsSingularSquare e f g h := by

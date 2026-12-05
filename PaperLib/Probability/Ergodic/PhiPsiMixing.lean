@@ -49,9 +49,11 @@ variable {Ω α : Type*} [MeasurableSpace α]
 /-- Past $\sigma$-algebra $\sigma(X_k : k \le i)$, reusing `natPastSigma`. -/
 @[instance_reducible] def processPastSigma (X : ℕ → Ω → α) (i : ℕ) : MeasurableSpace Ω :=
   natPastSigma X i
+
 /-- Definitional unfolding of `ProbabilityTheory.processPastSigma`. -/
 lemma processPastSigma_def (X : ℕ → Ω → α) (i : ℕ) :
     processPastSigma X i = natPastSigma X i := by rfl
+
 /-- Equivalence between `processPastSigma X i` and `TauCeti.Probability.blockSigma X (Icc 0 i)`. -/
 lemma processPastSigma_eq_blockSigma (X : ℕ → Ω → α) (i : ℕ) :
     processPastSigma X i = TauCeti.Probability.blockSigma X (Set.Icc 0 i) := by
@@ -62,28 +64,35 @@ lemma processPastSigma_eq_blockSigma (X : ℕ → Ω → α) (i : ℕ) :
         ⟨Nat.zero_le k, hk⟩).comap_le)
     ((TauCeti.Probability.blockSigma_le_iff (Z := X) (S := Set.Icc 0 i)
       (m := natPastSigma X i)).mpr fun _ hk ↦ measurable_natPastSigma_of_le X hk.2)
+
 /-- Universal property of `ProbabilityTheory.processPastSigma`. -/
 lemma processPastSigma_le_iff {X : ℕ → Ω → α} {i : ℕ} {m : MeasurableSpace Ω} :
     processPastSigma X i ≤ m ↔ ∀ k ≤ i, Measurable[m] (X k) := by
   rw [processPastSigma_def, natPastSigma_def]
   exact ⟨fun h _ hk ↦ (measurable_natPastSigma_of_le X hk).mono h le_rfl,
     fun h ↦ sSup_le fun _ ⟨_, hk, hm⟩ ↦ hm ▸ (h _ hk).comap_le⟩
+
 /-- Every coordinate `X k` with `k ≤ i` is measurable with respect to `processPastSigma X i`. -/
 lemma measurable_processPastSigma_of_le (X : ℕ → Ω → α) {k i : ℕ} (hki : k ≤ i) :
     Measurable[processPastSigma X i] (X k) := measurable_natPastSigma_of_le X hki
+
 /-- `processPastSigma X` is monotone in the time horizon `i`. -/
 lemma processPastSigma_mono (X : ℕ → Ω → α) : Monotone (processPastSigma X) :=
   natPastSigma_mono X
+
 /-- Ambient measurability upper bound for `ProbabilityTheory.processPastSigma`. -/
 lemma processPastSigma_le_ambient [MeasurableSpace Ω] {X : ℕ → Ω → α} {i : ℕ}
     (hX : ∀ k ≤ i, Measurable (X k)) : processPastSigma X i ≤ ‹MeasurableSpace Ω› :=
   processPastSigma_le_iff.mpr hX
+
 /-- Future $\sigma$-algebra $\sigma(X_k : m \le k)$, reusing `natFutureSigma`. -/
 @[instance_reducible] def processFutureSigma (X : ℕ → Ω → α) (m : ℕ) : MeasurableSpace Ω :=
   natFutureSigma X m
+
 /-- Definitional unfolding of `ProbabilityTheory.processFutureSigma`. -/
 lemma processFutureSigma_def (X : ℕ → Ω → α) (m : ℕ) :
     processFutureSigma X m = natFutureSigma X m := by rfl
+
 /-- Equivalence between `processFutureSigma X m` and `TauCeti.Probability.tailFamily X m`. -/
 lemma processFutureSigma_eq_tailFamily (X : ℕ → Ω → α) (m : ℕ) :
     processFutureSigma X m = TauCeti.Probability.tailFamily X m := by
@@ -92,24 +101,30 @@ lemma processFutureSigma_eq_tailFamily (X : ℕ → Ω → α) (m : ℕ) :
     (sSup_le fun _ ⟨_, hmk, hm⟩ ↦ hm ▸
       (TauCeti.Probability.measurable_tailFamily_of_le (X := X) hmk).comap_le)
     (TauCeti.Probability.tailFamily_le_iff.mpr fun _ hmk ↦ measurable_natFutureSigma_of_le X hmk)
+
 /-- Universal property of `ProbabilityTheory.processFutureSigma`. -/
 lemma processFutureSigma_le_iff {X : ℕ → Ω → α} {m : ℕ} {m' : MeasurableSpace Ω} :
     processFutureSigma X m ≤ m' ↔ ∀ k, m ≤ k → Measurable[m'] (X k) := by
   rw [processFutureSigma_eq_tailFamily]; exact TauCeti.Probability.tailFamily_le_iff
+
 /-- Every coordinate `X k` with `m ≤ k` is measurable with respect to `processFutureSigma X m`. -/
 lemma measurable_processFutureSigma_of_le (X : ℕ → Ω → α) {m k : ℕ} (hmk : m ≤ k) :
     Measurable[processFutureSigma X m] (X k) := measurable_natFutureSigma_of_le X hmk
+
 /-- `processFutureSigma X` is antitone in the starting time `m`. -/
 lemma processFutureSigma_anti (X : ℕ → Ω → α) : Antitone (processFutureSigma X) :=
   natFutureSigma_anti X
+
 /-- Ambient measurability upper bound for `ProbabilityTheory.processFutureSigma`. -/
 lemma processFutureSigma_le_ambient [MeasurableSpace Ω] {X : ℕ → Ω → α} {m : ℕ}
     (hX : ∀ k, m ≤ k → Measurable (X k)) : processFutureSigma X m ≤ ‹MeasurableSpace Ω› :=
   processFutureSigma_le_iff.mpr hX
+
 /-- `processFutureSigma X m` equals the `comap` $\sigma$-algebra of the `m`-shifted trajectory. -/
 lemma processFutureSigma_eq_comap_shift (X : ℕ → Ω → α) (m : ℕ) :
     processFutureSigma X m = MeasurableSpace.comap (fun ω n ↦ X (m + n) ω) inferInstance := by
   rw [processFutureSigma_eq_tailFamily]; exact TauCeti.Probability.tailFamily_eq_comap_shift X m
+
 /-- On `ℕ → α`, `processFutureSigma` of coordinates is `comap ((shift α)^[m])`. -/
 lemma processFutureSigma_coord_eq_comap_shift (m : ℕ) :
     processFutureSigma (fun k (y : ℕ → α) ↦ y k) m =
@@ -123,9 +138,11 @@ section PhiPsiMixingDefs
 variable {Ω α : Type*} [MeasurableSpace Ω] [MeasurableSpace α]
 /-- Uniform ($\phi$-) mixing coefficient at lag `n`, reusing `natProcessPhiMixing`. -/
 def phiMixingCoeff (X : ℕ → Ω → α) (μ : Measure Ω) (n : ℕ) : ℝ := natProcessPhiMixing X μ n
+
 /-- Definitional unfolding of `ProbabilityTheory.phiMixingCoeff`. -/
 lemma phiMixingCoeff_def (X : ℕ → Ω → α) (μ : Measure Ω) (n : ℕ) :
     phiMixingCoeff X μ n = natProcessPhiMixing X μ n := by rfl
+
 private lemma bddAbove_phiMixingCoeff_range (X : ℕ → Ω → α) (μ : Measure Ω)
     [IsFiniteMeasure μ] (n : ℕ) : BddAbove (Set.range fun t : ℕ ↦
       phiMixing (natPastSigma X t) (natFutureSigma X (t + n)) μ) := by
@@ -145,6 +162,7 @@ private lemma bddAbove_phiMixingCoeff_range (X : ℕ → Ω → α) (μ : Measur
     have hB0 : 0 ≤ μ.real B := measureReal_nonneg
     have hB : μ.real B ≤ μ.real Set.univ := measureReal_mono (Set.subset_univ _)
     exact abs_sub_le_iff.mpr ⟨by linarith, by linarith⟩
+
 /-- Least-upper-bound characterization of `ProbabilityTheory.phiMixingCoeff X μ n ≤ c`. -/
 lemma phiMixingCoeff_le_iff {X : ℕ → Ω → α} {μ : Measure Ω} [IsProbabilityMeasure μ]
     {n : ℕ} {c : ℝ} : phiMixingCoeff X μ n ≤ c ↔ ∀ (i : ℕ) (A B : Set Ω),
@@ -155,32 +173,39 @@ lemma phiMixingCoeff_le_iff {X : ℕ → Ω → α} {μ : Measure Ω} [IsProbabi
   refine ⟨fun h i A B hA hA0 hB ↦ phiMixing_le_iff.mp (h i) A B hA
     (ENNReal.toReal_pos hA0 (measure_ne_top μ A)) hB, fun h i ↦ phiMixing_le_iff.mpr
     fun A B hA hApos hB ↦ h i A B hA (fun h0 ↦ by simp [measureReal_def, h0] at hApos) hB⟩
+
 /-- Nonnegativity of `ProbabilityTheory.phiMixingCoeff`. -/
 lemma phiMixingCoeff_nonneg (X : ℕ → Ω → α) (μ : Measure Ω) (n : ℕ) :
     0 ≤ phiMixingCoeff X μ n := natProcessPhiMixing_nonneg X μ n
+
 /-- On a probability space, `phiMixingCoeff X μ n ≤ 1`. -/
 lemma phiMixingCoeff_le_one (X : ℕ → Ω → α) (μ : Measure Ω) [IsProbabilityMeasure μ] (n : ℕ) :
     phiMixingCoeff X μ n ≤ 1 := natProcessPhiMixing_le_one X μ n
+
 /-- `phiMixingCoeff X μ` is antitone in the lag `n` for any finite measure `μ`. -/
 lemma phiMixingCoeff_antitone (X : ℕ → Ω → α) (μ : Measure Ω) [IsFiniteMeasure μ] :
     Antitone (phiMixingCoeff X μ) := fun m _ hmn ↦
   csSup_le (Set.range_nonempty _) fun _ ⟨t, hr⟩ ↦ hr ▸
     (phiMixing_mono le_rfl (natFutureSigma_anti X (Nat.add_le_add_left hmn t))).trans
       (le_csSup (bddAbove_phiMixingCoeff_range X μ m) ⟨t, rfl⟩)
+
 /-- `phiMixingCoeff X μ` is antitone on positive lags `1 ≤ m ≤ n`. -/
 lemma phiMixingCoeff_antitone_on_pos (X : ℕ → Ω → α) (μ : Measure Ω) [IsFiniteMeasure μ]
     {m n : ℕ} (_hm : 1 ≤ m) (hmn : m ≤ n) : phiMixingCoeff X μ n ≤ phiMixingCoeff X μ m :=
   phiMixingCoeff_antitone X μ hmn
+
 /-- Multiplicative ($\psi$-) mixing coefficient at lag `n` for `X : ℕ → Ω → α` under `μ`. -/
 def psiMixingCoeff (X : ℕ → Ω → α) (μ : Measure Ω) (n : ℕ) : ℝ≥0∞ :=
   ⨆ (i : ℕ) (A : Set Ω) (_ : MeasurableSet[processPastSigma X i] A) (_ : μ A ≠ 0)
     (B : Set Ω) (_ : MeasurableSet[processFutureSigma X (i + n)] B) (_ : μ B ≠ 0),
     ENNReal.ofReal |μ.real (A ∩ B) / (μ.real A * μ.real B) - 1|
+
 /-- Definitional unfolding of `ProbabilityTheory.psiMixingCoeff`. -/
 lemma psiMixingCoeff_def (X : ℕ → Ω → α) (μ : Measure Ω) (n : ℕ) : psiMixingCoeff X μ n =
     ⨆ (i : ℕ) (A : Set Ω) (_ : MeasurableSet[processPastSigma X i] A) (_ : μ A ≠ 0)
       (B : Set Ω) (_ : MeasurableSet[processFutureSigma X (i + n)] B) (_ : μ B ≠ 0),
       ENNReal.ofReal |μ.real (A ∩ B) / (μ.real A * μ.real B) - 1| := by rfl
+
 private lemma le_psiMixingCoeff {X : ℕ → Ω → α} {μ : Measure Ω} {i n : ℕ} {A B : Set Ω}
     (hA : MeasurableSet[processPastSigma X i] A) (hA0 : μ A ≠ 0)
     (hB : MeasurableSet[processFutureSigma X (i + n)] B) (hB0 : μ B ≠ 0) :
@@ -188,11 +213,13 @@ private lemma le_psiMixingCoeff {X : ℕ → Ω → α} {μ : Measure Ω} {i n :
   rw [psiMixingCoeff_def]
   exact le_iSup_of_le i <| le_iSup_of_le A <| le_iSup_of_le hA <| le_iSup_of_le hA0 <|
     le_iSup_of_le B <| le_iSup_of_le hB <| le_iSup_of_le hB0 le_rfl
+
 /-- `psiMixingCoeff X μ` is antitone on positive lags `1 ≤ m ≤ n`. -/
 lemma psiMixingCoeff_antitone_on_pos (X : ℕ → Ω → α) (μ : Measure Ω) {m n : ℕ}
     (_hm : 1 ≤ m) (hmn : m ≤ n) : psiMixingCoeff X μ n ≤ psiMixingCoeff X μ m := by
   simp only [psiMixingCoeff_def, iSup_le_iff]; exact fun i A hA hA0 B hB hB0 ↦
     le_psiMixingCoeff hA hA0 (processFutureSigma_anti X (Nat.add_le_add_left hmn i) B hB) hB0
+
 /-- On a probability space, `ENNReal.ofReal (phiMixingCoeff X μ n) ≤ psiMixingCoeff X μ n`. -/
 lemma coe_phiMixingCoeff_le_psiMixingCoeff (X : ℕ → Ω → α) (μ : Measure Ω)
     [IsProbabilityMeasure μ] (n : ℕ) :
@@ -212,44 +239,56 @@ lemma coe_phiMixingCoeff_le_psiMixingCoeff (X : ℕ → Ω → α) (μ : Measure
           μ.real B * (μ.real (A ∩ B) / (μ.real A * μ.real B) - 1) := by field_simp
       rw [hmul, abs_mul, abs_of_pos hBpos]; exact (mul_le_of_le_one_left (abs_nonneg _)
         ((measureReal_mono (Set.subset_univ B)).trans_eq probReal_univ)).trans hle_c
+
 /-- A discrete-time process `X` is $\phi$-mixing under `μ` if `phiMixingCoeff X μ (n + 1) → 0`. -/
 def IsProcessPhiMixing (X : ℕ → Ω → α) (μ : Measure Ω) : Prop :=
   Tendsto (fun n ↦ phiMixingCoeff X μ (n + 1)) atTop (𝓝 0)
+
 /-- Definitional unfolding of `ProbabilityTheory.IsProcessPhiMixing`. -/
 lemma isProcessPhiMixing_def (X : ℕ → Ω → α) (μ : Measure Ω) : IsProcessPhiMixing X μ =
     Tendsto (fun n ↦ phiMixingCoeff X μ (n + 1)) atTop (𝓝 0) := by rfl
+
 /-- Characterization of `ProbabilityTheory.IsProcessPhiMixing`. -/
 @[simp, grind =] lemma isProcessPhiMixing_iff {X : ℕ → Ω → α} {μ : Measure Ω} :
     IsProcessPhiMixing X μ ↔ Tendsto (fun n ↦ phiMixingCoeff X μ (n + 1)) atTop (𝓝 0) := by
   exact Iff.rfl
+
 /-- A discrete-time process `X` is summably $\phi$-mixing under `μ`. -/
 def IsSummableProcessPhiMixing (X : ℕ → Ω → α) (μ : Measure Ω) : Prop :=
   IsProcessPhiMixing X μ ∧ Summable (fun n ↦ phiMixingCoeff X μ (n + 1))
+
 /-- Definitional unfolding of `ProbabilityTheory.IsSummableProcessPhiMixing`. -/
 lemma isSummableProcessPhiMixing_def (X : ℕ → Ω → α) (μ : Measure Ω) :
     IsSummableProcessPhiMixing X μ =
       (IsProcessPhiMixing X μ ∧ Summable (fun n ↦ phiMixingCoeff X μ (n + 1))) := by rfl
+
 /-- Characterization of `ProbabilityTheory.IsSummableProcessPhiMixing`. -/
 @[simp, grind =] lemma isSummableProcessPhiMixing_iff {X : ℕ → Ω → α} {μ : Measure Ω} :
     IsSummableProcessPhiMixing X μ ↔
       IsProcessPhiMixing X μ ∧ Summable (fun n ↦ phiMixingCoeff X μ (n + 1)) := by
   exact Iff.rfl
+
 /-- A discrete-time process `X` is $\psi$-mixing under `μ` if `psiMixingCoeff X μ (n + 1) → 0`. -/
 def IsProcessPsiMixing (X : ℕ → Ω → α) (μ : Measure Ω) : Prop :=
   Tendsto (fun n ↦ psiMixingCoeff X μ (n + 1)) atTop (𝓝 0)
+
 /-- Definitional unfolding of `ProbabilityTheory.IsProcessPsiMixing`. -/
 lemma isProcessPsiMixing_def (X : ℕ → Ω → α) (μ : Measure Ω) : IsProcessPsiMixing X μ =
     Tendsto (fun n ↦ psiMixingCoeff X μ (n + 1)) atTop (𝓝 0) := by rfl
+
 /-- Characterization of `ProbabilityTheory.IsProcessPsiMixing`. -/
 @[simp, grind =] lemma isProcessPsiMixing_iff {X : ℕ → Ω → α} {μ : Measure Ω} :
     IsProcessPsiMixing X μ ↔ Tendsto (fun n ↦ psiMixingCoeff X μ (n + 1)) atTop (𝓝 0) := by
   exact Iff.rfl
+
 /-- Delay `g₀ - 1` where `g₀ ≥ 1` is the first positive lag at which `psiMixingCoeff X μ g₀ < ⊤`. -/
 def psiMixingDelay (X : ℕ → Ω → α) (μ : Measure Ω) : ℕ :=
   sInf {g : ℕ | 1 ≤ g ∧ psiMixingCoeff X μ g < ⊤} - 1
+
 /-- Definitional unfolding of `ProbabilityTheory.psiMixingDelay`. -/
 lemma psiMixingDelay_def (X : ℕ → Ω → α) (μ : Measure Ω) : psiMixingDelay X μ =
     sInf {g : ℕ | 1 ≤ g ∧ psiMixingCoeff X μ g < ⊤} - 1 := by rfl
+
 /-- Every $\psi$-mixing process on a probability space is $\phi$-mixing. -/
 theorem IsProcessPsiMixing.isProcessPhiMixing {X : ℕ → Ω → α} {μ : Measure Ω}
     [IsProbabilityMeasure μ] (hψ : IsProcessPsiMixing X μ) : IsProcessPhiMixing X μ := by
@@ -261,6 +300,7 @@ theorem IsProcessPsiMixing.isProcessPhiMixing {X : ℕ → Ω → α} {μ : Meas
       atTop (𝓝 (0 : ℝ≥0∞).toReal) :=
     (ENNReal.continuousAt_toReal ENNReal.zero_ne_top).tendsto.comp hofReal
   simpa [ENNReal.toReal_ofReal (phiMixingCoeff_nonneg X μ _)] using htoReal
+
 /-- For a $\psi$-mixing process, `psiMixingCoeff X μ (psiMixingDelay X μ + 1) < ⊤`. -/
 theorem IsProcessPsiMixing.psiMixingCoeff_delay_succ_lt_top {X : ℕ → Ω → α} {μ : Measure Ω}
     (hψ : IsProcessPsiMixing X μ) : psiMixingCoeff X μ (psiMixingDelay X μ + 1) < ⊤ := by
@@ -268,6 +308,7 @@ theorem IsProcessPsiMixing.psiMixingCoeff_delay_succ_lt_top {X : ℕ → Ω → 
   have hmem := Nat.sInf_mem (s := {g : ℕ | 1 ≤ g ∧ psiMixingCoeff X μ g < ⊤})
     ⟨N + 1, Nat.succ_pos N, hN⟩
   rw [psiMixingDelay_def, Nat.sub_add_cancel hmem.1]; exact hmem.2
+
 /-- Any $\psi$-mixing process eventually has `psiMixingCoeff X μ n < 1`. -/
 theorem IsProcessPsiMixing.exists_cutoff_psiMixingCoeff_lt_one {X : ℕ → Ω → α} {μ : Measure Ω}
     (hψ : IsProcessPsiMixing X μ) : ∃ N : ℕ, 1 ≤ N ∧ ∀ n ≥ N, psiMixingCoeff X μ n < 1 := by
@@ -282,6 +323,7 @@ private lemma cond_measureReal_eq_div (μ : Measure Ω) {A B : Set Ω} (hAm : Me
     (μ[|A]).real B = μ.real (A ∩ B) / μ.real A := by
   rw [measureReal_def, cond_apply hAm μ B, ENNReal.toReal_mul, ENNReal.toReal_inv,
     div_eq_inv_mul, ← measureReal_def, ← measureReal_def]
+
 /-- Division-free $\phi$-mixing inequality (valid even when `μ A = 0`). -/
 theorem abs_measureReal_inter_sub_mul_le_phiMixingCoeff {X : ℕ → Ω → α} {μ : Measure Ω}
     [IsFiniteMeasure μ] {i n : ℕ} {A B : Set Ω} (hA : MeasurableSet[processPastSigma X i] A)
@@ -290,6 +332,7 @@ theorem abs_measureReal_inter_sub_mul_le_phiMixingCoeff {X : ℕ → Ω → α} 
   (mul_le_phiMixing_mul (μ := μ) hA hB).trans
     (mul_le_mul_of_nonneg_right
       (le_csSup (bddAbove_phiMixingCoeff_range X μ n) ⟨i, rfl⟩) measureReal_nonneg)
+
 /-- Conditional probability $\phi$-mixing bound. -/
 theorem abs_cond_sub_le_phiMixingCoeff {X : ℕ → Ω → α} {μ : Measure Ω} [IsFiniteMeasure μ]
     {i n : ℕ} {A B : Set Ω} (hA : MeasurableSet[processPastSigma X i] A) (hAm : MeasurableSet A)
@@ -298,6 +341,7 @@ theorem abs_cond_sub_le_phiMixingCoeff {X : ℕ → Ω → α} {μ : Measure Ω}
   (cond_measureReal_eq_div μ hAm ▸ le_phiMixing_of_pos (μ := μ) hA
     (ENNReal.toReal_pos hA0 (measure_ne_top μ A)) hB).trans
     (le_csSup (bddAbove_phiMixingCoeff_range X μ n) ⟨i, rfl⟩)
+
 /-- Division-free $\psi$-mixing discrepancy bound (valid even when `μ A = 0` or `μ B = 0`). -/
 theorem abs_measureReal_inter_sub_mul_le_psiMixingCoeff {X : ℕ → Ω → α} {μ : Measure Ω}
     [IsFiniteMeasure μ] {i n : ℕ} {A B : Set Ω} (hψ : psiMixingCoeff X μ n < ⊤)
@@ -318,6 +362,7 @@ theorem abs_measureReal_inter_sub_mul_le_psiMixingCoeff {X : ℕ → Ω → α} 
       (μ.real (A ∩ B) / (μ.real A * μ.real B) - 1) * (μ.real A * μ.real B) := by field_simp
   rw [hmul, abs_mul, abs_of_pos (mul_pos hApos hBpos)]
   exact (mul_le_mul_of_nonneg_right hle (mul_pos hApos hBpos).le).trans_eq (by ring)
+
 /-- Multiplicative upper $\psi$-mixing bound. -/
 theorem measureReal_inter_le_psiMixingCoeff_mul {X : ℕ → Ω → α} {μ : Measure Ω}
     [IsFiniteMeasure μ] {i n : ℕ} {A B : Set Ω} (hψ : psiMixingCoeff X μ n < ⊤)
@@ -325,6 +370,7 @@ theorem measureReal_inter_le_psiMixingCoeff_mul {X : ℕ → Ω → α} {μ : Me
     (hB : MeasurableSet[processFutureSigma X (i + n)] B) :
     μ.real (A ∩ B) ≤ ((psiMixingCoeff X μ n).toReal + 1) * μ.real A * μ.real B := by
   linarith [(abs_le.mp (abs_measureReal_inter_sub_mul_le_psiMixingCoeff hψ hA hB)).2]
+
 /-- Multiplicative lower $\psi$-mixing bound. -/
 theorem le_measureReal_inter_psiMixingCoeff_mul {X : ℕ → Ω → α} {μ : Measure Ω}
     [IsFiniteMeasure μ] {i n : ℕ} {A B : Set Ω} (hψ : psiMixingCoeff X μ n < ⊤)
@@ -332,6 +378,7 @@ theorem le_measureReal_inter_psiMixingCoeff_mul {X : ℕ → Ω → α} {μ : Me
     (hB : MeasurableSet[processFutureSigma X (i + n)] B) :
     (1 - (psiMixingCoeff X μ n).toReal) * μ.real A * μ.real B ≤ μ.real (A ∩ B) := by
   linarith [(abs_le.mp (abs_measureReal_inter_sub_mul_le_psiMixingCoeff hψ hA hB)).1]
+
 /-- Conditional probability $\psi$-mixing upper bound. -/
 theorem cond_measureReal_le_psiMixingCoeff_mul {X : ℕ → Ω → α} {μ : Measure Ω}
     [IsFiniteMeasure μ] {i n : ℕ} {A B : Set Ω} (hψ : psiMixingCoeff X μ n < ⊤)
@@ -345,6 +392,7 @@ theorem cond_measureReal_le_psiMixingCoeff_mul {X : ℕ → Ω → α} {μ : Mea
   · have hApos : 0 < μ.real A := ENNReal.toReal_pos hA0 (measure_ne_top μ A)
     rw [cond_measureReal_eq_div μ hAm, div_le_iff₀ hApos]
     exact (measureReal_inter_le_psiMixingCoeff_mul hψ hA hB).trans_eq (by ring)
+
 /-- Forward bridge to `ProbabilityTheory.IsPsiMixing`: when `psiMixingCoeff X μ n < ⊤` for all
 positive lags `1 ≤ n`, `X` satisfies `IsPsiMixing X μ (fun n ↦ (psiMixingCoeff X μ n).toReal)`. -/
 theorem isPsiMixing_of_forall_psiMixingCoeff_lt_top {X : ℕ → Ω → α} {μ : Measure Ω}
@@ -361,6 +409,7 @@ theorem isPsiMixing_of_forall_psiMixingCoeff_lt_top {X : ℕ → Ω → α} {μ 
       (m := processFutureSigma X c)).mpr fun _ hk ↦
         measurable_processFutureSigma_of_le X hk.1) B hB
   exact abs_measureReal_inter_sub_mul_le_psiMixingCoeff (hlt (c - b) (by omega)) hA' hB'
+
 private lemma exists_blockSigma_measure_symmDiff_lt {X : ℕ → Ω → α} {μ : Measure Ω}
     [IsFiniteMeasure μ] (hX : ∀ k, Measurable (X k)) (c : ℕ) {B : Set Ω}
     (hB : MeasurableSet[processFutureSigma X c] B) {ε : ℝ≥0∞} (hε : 0 < ε) :
@@ -474,6 +523,7 @@ private lemma exists_blockSigma_measure_symmDiff_lt {X : ℕ → Ω → α} {μ 
         (TauCeti.Probability.measurable_blockSigma_of_mem (Z := X) (S := Set.Icc c k)
           ⟨hck, le_rfl⟩) hs, by simp [hδ]⟩⟩)
     B hB).2 ε hε
+
 private lemma abs_measureReal_sub_le_symmDiff {μ : Measure Ω} [IsFiniteMeasure μ]
     {s t : Set Ω} : |μ.real s - μ.real t| ≤ (μ (symmDiff s t)).toReal := by
   classical
@@ -486,6 +536,7 @@ private lemma abs_measureReal_sub_le_symmDiff {μ : Measure Ω} [IsFiniteMeasure
       if h : x ∈ s then Or.inl h else Or.inr (Or.inr ⟨hx, h⟩)
     linarith [(measureReal_mono h2 (measure_ne_top μ _)).trans
       (measureReal_union_le (μ := μ) s (symmDiff s t)), measureReal_def μ (symmDiff s t)]
+
 /-- Reverse bridge from `ProbabilityTheory.IsPsiMixing`: if every coordinate `X k` is
 measurable and `IsPsiMixing X μ ψ`, then `psiMixingCoeff X μ n ≤ ENNReal.ofReal (ψ n)` for
 all positive lags `1 ≤ n`. -/
@@ -566,6 +617,7 @@ theorem psiMixingCoeff_le_of_isPsiMixing {X : ℕ → Ω → α} {μ : Measure �
       (μ.real (A ∩ B) - μ.real A * μ.real B) / (μ.real A * μ.real B) := by field_simp
   rw [hmul, abs_div, abs_of_pos (mul_pos hApos hBpos), div_le_iff₀ (mul_pos hApos hBpos)]
   exact hmain.trans_eq (by ring)
+
 /-- Every `IsPsiMixing X μ ψ` process with measurable coordinates and `ψ (n + 1) → 0` satisfies
 `IsProcessPsiMixing X μ`. -/
 theorem isProcessPsiMixing_of_isPsiMixing {X : ℕ → Ω → α} {μ : Measure Ω} [IsFiniteMeasure μ]
@@ -606,12 +658,14 @@ private lemma measure_inter_infinitePi_eq_mul (ν : Measure α) [IsProbabilityMe
       (Measure.infinitePi fun _ : ℕ ↦ ν) := by
     rw [h1, h2]; exact indep_iSup_of_disjoint (fun k ↦ (measurable_pi_apply k).comap_le) hind hdisj
   simpa using hindep A B hA hB
+
 /-- Positive-lag $\phi$-mixing coefficients vanish for `Measure.infinitePi fun _ ↦ ν`. -/
 theorem phiMixingCoeff_infinitePi_eq_zero (ν : Measure α) [IsProbabilityMeasure ν]
     {n : ℕ} (hn : 1 ≤ n) :
     phiMixingCoeff (fun k (y : ℕ → α) ↦ y k) (Measure.infinitePi fun _ : ℕ ↦ ν) n = 0 :=
   natProcessPhiMixing_eq_zero_of_iIndepFun (fun k ↦ measurable_pi_apply k)
     (by simpa using iIndepFun_infinitePi (X := fun _ (x : α) ↦ x) fun _ ↦ measurable_id) hn
+
 /-- Positive-lag $\psi$-mixing coefficients vanish for `Measure.infinitePi fun _ ↦ ν`. -/
 theorem psiMixingCoeff_infinitePi_eq_zero (ν : Measure α) [IsProbabilityMeasure ν]
     {n : ℕ} (hn : 1 ≤ n) :
@@ -624,11 +678,13 @@ theorem psiMixingCoeff_infinitePi_eq_zero (ν : Measure α) [IsProbabilityMeasur
   rw [measureReal_def, measure_inter_infinitePi_eq_mul ν hn hA hB, ENNReal.toReal_mul,
     ← measureReal_def, ← measureReal_def, div_self (mul_pos hApos hBpos).ne', sub_self,
     abs_zero, ENNReal.ofReal_zero]
+
 /-- Every i.i.d. product probability measure `Measure.infinitePi fun _ ↦ ν` is $\psi$-mixing. -/
 theorem isProcessPsiMixing_infinitePi (ν : Measure α) [IsProbabilityMeasure ν] :
     IsProcessPsiMixing (fun k (y : ℕ → α) ↦ y k) (Measure.infinitePi fun _ : ℕ ↦ ν) := by
   rw [isProcessPsiMixing_iff]; simp_rw [psiMixingCoeff_infinitePi_eq_zero ν (Nat.succ_pos _)]
   exact tendsto_const_nhds
+
 /-- Every i.i.d. product probability measure `Measure.infinitePi fun _ ↦ ν` is summably
 $\phi$-mixing. -/
 theorem isSummableProcessPhiMixing_infinitePi (ν : Measure α) [IsProbabilityMeasure ν] :
@@ -645,49 +701,62 @@ section Cylinders
 variable {α : Type*}
 /-- Word cylinder `[w] = PiNat.wordCylinder (List.ofFn w)` of length `n`. -/
 def wordCylinder {n : ℕ} (w : Fin n → α) : Set (ℕ → α) := PiNat.wordCylinder (List.ofFn w)
+
 /-- Definitional unfolding of `SymbolicDynamics.wordCylinder`. -/
 lemma wordCylinder_def {n : ℕ} (w : Fin n → α) :
     wordCylinder w = PiNat.wordCylinder (List.ofFn w) := by rfl
+
 /-- Bridge between `SymbolicDynamics.wordCylinder` and `PiNat.wordCylinder`. -/
 lemma wordCylinder_eq_PiNat_wordCylinder {n : ℕ} (w : Fin n → α) :
     wordCylinder w = PiNat.wordCylinder (List.ofFn w) := by rfl
+
 /-- Membership characterization of `SymbolicDynamics.wordCylinder`. -/
 @[simp, grind =] lemma mem_wordCylinder_iff {n : ℕ} {w : Fin n → α} {y : ℕ → α} :
     y ∈ wordCylinder w ↔ ∀ i : Fin n, y i.val = w i := by
   rw [wordCylinder_def, PiNat.mem_wordCylinder_iff]
   exact ⟨fun h i ↦ by simpa using h i.val (by simp),
     fun h i hi ↦ by simp only [List.length_ofFn] at hi; simpa using h ⟨i, hi⟩⟩
+
 /-- Length-`0` word cylinder equals `Set.univ`. -/
 @[simp] lemma wordCylinder_zero (w : Fin 0 → α) : wordCylinder w = Set.univ := by
   rw [wordCylinder_def, List.ofFn_zero, PiNat.wordCylinder_nil]
+
 /-- Prefix cylinder of length `n` around `x : ℕ → α`, defined via `FullShift.cylinder`. -/
 def prefixCylinder (x : ℕ → α) (n : ℕ) : Set (ℕ → α) := FullShift.cylinder (Finset.range n) x
+
 /-- Definitional unfolding of `SymbolicDynamics.prefixCylinder`. -/
 lemma prefixCylinder_def (x : ℕ → α) (n : ℕ) :
     prefixCylinder x n = FullShift.cylinder (Finset.range n) x := by rfl
+
 /-- Membership characterization of `SymbolicDynamics.prefixCylinder`. -/
 @[simp, grind =] lemma mem_prefixCylinder_iff {x y : ℕ → α} {n : ℕ} :
     y ∈ prefixCylinder x n ↔ ∀ i < n, y i = x i := by
   simp only [prefixCylinder_def, FullShift.mem_cylinder, Finset.mem_range]
+
 /-- `wordCylinder` of the length-`n` prefix of `x` coincides with `prefixCylinder x n`. -/
 lemma wordCylinder_eq_prefixCylinder (x : ℕ → α) (n : ℕ) :
     wordCylinder (fun i : Fin n ↦ x i.val) = prefixCylinder x n := by
   ext y; simp only [mem_wordCylinder_iff, mem_prefixCylinder_iff]
   exact ⟨fun h i hi ↦ h ⟨i, hi⟩, fun h i ↦ h i.val i.isLt⟩
+
 /-- Bridge between `prefixCylinder x n` and `PiNat.wordCylinder (PiNat.res x n).reverse`. -/
 lemma prefixCylinder_eq_PiNat_wordCylinder_reverse_res (x : ℕ → α) (n : ℕ) :
     prefixCylinder x n = PiNat.wordCylinder (PiNat.res x n).reverse := by
   rw [← wordCylinder_eq_prefixCylinder, wordCylinder_eq_PiNat_wordCylinder, PiNat.reverse_res]
+
 /-- Suffix cylinder matching the last `min k n` letters of the `n`-prefix of `x`. -/
 def suffixCylinder (x : ℕ → α) (n k : ℕ) : Set (ℕ → α) :=
   {y | ∀ i : Fin (min k n), y i.val = x (n - min k n + i.val)}
+
 /-- Definitional unfolding of `SymbolicDynamics.suffixCylinder`. -/
 lemma suffixCylinder_def (x : ℕ → α) (n k : ℕ) :
     suffixCylinder x n k = {y | ∀ i : Fin (min k n), y i.val = x (n - min k n + i.val)} := by rfl
+
 /-- Membership characterization of `SymbolicDynamics.suffixCylinder`. -/
 @[simp, grind =] lemma mem_suffixCylinder_iff {x y : ℕ → α} {n k : ℕ} :
     y ∈ suffixCylinder x n k ↔ ∀ i : Fin (min k n), y i.val = x (n - min k n + i.val) := by
   exact Iff.rfl
+
 /-- Shifting by `n - min k n` maps the prefix word cylinder into `suffixCylinder x n k`. -/
 lemma wordCylinder_subset_preimage_shift_suffixCylinder (x : ℕ → α) (n k : ℕ) :
     wordCylinder (fun i : Fin n ↦ x i.val) ⊆
@@ -697,6 +766,7 @@ lemma wordCylinder_subset_preimage_shift_suffixCylinder (x : ℕ → α) (n k : 
   intro i; have hi_lt : i.val < min k n := i.isLt; have hmin : min k n ≤ n := Nat.min_le_right k n
   have hlt : i.val + (n - min k n) < n := by omega
   rw [mem_wordCylinder_iff.mp hy ⟨i.val + (n - min k n), hlt⟩]; dsimp only; congr 1; omega
+
 /-- Shifting by `n - min k n` maps `prefixCylinder x n` into `suffixCylinder x n k`. -/
 lemma prefixCylinder_subset_preimage_shift_suffixCylinder (x : ℕ → α) (n k : ℕ) :
     prefixCylinder x n ⊆
@@ -707,9 +777,11 @@ variable [MeasurableSpace α] [MeasurableSingletonClass α]
 /-- Every `wordCylinder w` is measurable in `ℕ → α`. -/
 lemma measurableSet_wordCylinder {n : ℕ} (w : Fin n → α) : MeasurableSet (wordCylinder w) :=
   PiNat.measurableSet_wordCylinder (List.ofFn w)
+
 /-- Every `prefixCylinder x n` is measurable in `ℕ → α`. -/
 lemma measurableSet_prefixCylinder (x : ℕ → α) (n : ℕ) : MeasurableSet (prefixCylinder x n) :=
   (wordCylinder_eq_prefixCylinder x n).symm ▸ measurableSet_wordCylinder _
+
 /-- Every `suffixCylinder x n k` is measurable in `ℕ → α`. -/
 lemma measurableSet_suffixCylinder (x : ℕ → α) (n k : ℕ) :
     MeasurableSet (suffixCylinder x n k) := by
@@ -730,9 +802,11 @@ variable {α : Type*}
 /-- First positive hitting time `inf {k ≥ 1 | (shift α)^[k] y ∈ A}` in `ℕ∞`. -/
 def hittingTime (A : Set (ℕ → α)) (y : ℕ → α) : ℕ∞ :=
   sInf ((Nat.cast : ℕ → ℕ∞) '' {k : ℕ | 1 ≤ k ∧ (TauCeti.Probability.shift α)^[k] y ∈ A})
+
 /-- Definitional unfolding of `ProbabilityTheory.hittingTime`. -/
 lemma hittingTime_def (A : Set (ℕ → α)) (y : ℕ → α) : hittingTime A y = sInf ((Nat.cast : ℕ → ℕ∞) ''
     {k : ℕ | 1 ≤ k ∧ (TauCeti.Probability.shift α)^[k] y ∈ A}) := by rfl
+
 private lemma exists_mem_of_hittingTime_ne_top {A : Set (ℕ → α)} {y : ℕ → α}
     (hne : hittingTime A y ≠ ⊤) :
     ∃ k : ℕ, 1 ≤ k ∧ (TauCeti.Probability.shift α)^[k] y ∈ A ∧ hittingTime A y = k := by
@@ -745,9 +819,11 @@ private lemma exists_mem_of_hittingTime_ne_top {A : Set (ℕ → α)} {y : ℕ �
   have hmem := Nat.sInf_mem hS_ne
   refine ⟨sInf S, hmem.1, hmem.2, le_antisymm (hdef ▸ sInf_le ⟨sInf S, hmem, rfl⟩) ?_⟩
   rw [hdef]; refine le_sInf ?_; rintro _ ⟨j, hj, rfl⟩; exact Nat.cast_le.mpr (Nat.sInf_le hj)
+
 /-- Every positive hitting time satisfies `1 ≤ hittingTime A y`. -/
 lemma hittingTime_pos (A : Set (ℕ → α)) (y : ℕ → α) : 1 ≤ hittingTime A y := by
   rw [hittingTime_def]; refine le_sInf ?_; rintro _ ⟨k, ⟨hk, _⟩, rfl⟩; exact Nat.one_le_cast.mpr hk
+
 /-- Characterization of `(k : ℕ∞) < hittingTime A y`: no hit occurs at steps `1, …, k`. -/
 lemma hittingTime_gt_iff {A : Set (ℕ → α)} {y : ℕ → α} {k : ℕ} : (k : ℕ∞) < hittingTime A y ↔
       ∀ j : ℕ, 1 ≤ j → j ≤ k → (TauCeti.Probability.shift α)^[j] y ∉ A := by
@@ -755,6 +831,7 @@ lemma hittingTime_gt_iff {A : Set (ℕ → α)} {y : ℕ → α} {k : ℕ} : (k 
   simp only [le_iInf_iff, Set.mem_ofPred_eq, Nat.cast_le]
   exact ⟨fun h j hj1 hjk hjA ↦ by have := h j ⟨hj1, hjA⟩; omega,
     fun h j ⟨hj1, hjA⟩ ↦ by by_contra hlt; exact h j hj1 (by omega) hjA⟩
+
 /-- Characterization of `hittingTime A y = (k : ℕ∞)`. -/
 lemma hittingTime_eq_iff {A : Set (ℕ → α)} {y : ℕ → α} {k : ℕ} : hittingTime A y = (k : ℕ∞) ↔
       1 ≤ k ∧ (TauCeti.Probability.shift α)^[k] y ∈ A ∧
@@ -778,11 +855,13 @@ lemma measurableSet_processPastSigma_wordCylinder [MeasurableSingletonClass α]
       ext y; simp [SymbolicDynamics.mem_wordCylinder_iff]
     rw [heq]; exact MeasurableSet.iInter fun i ↦ (measurable_processPastSigma_of_le
       (fun k (y : ℕ → α) ↦ y k) (Nat.lt_succ_iff.mp i.isLt)) (measurableSet_singleton (w i))
+
 /-- `(shift α)^[m] ⁻¹' S` is measurable with respect to `processFutureSigma _ m`. -/
 lemma measurableSet_processFutureSigma_preimage_shift (m : ℕ) {S : Set (ℕ → α)}
     (hS : MeasurableSet S) : MeasurableSet[processFutureSigma (fun k (y : ℕ → α) ↦ y k) m]
       ((TauCeti.Probability.shift α)^[m] ⁻¹' S) := by
   rw [processFutureSigma_coord_eq_comap_shift]; exact ⟨S, hS, rfl⟩
+
 /-- Under a shift-preserving finite measure, prefix word cylinder measure ≤ suffix cylinder. -/
 lemma measureReal_wordCylinder_le_suffixCylinder [MeasurableSingletonClass α]
     {μ : Measure (ℕ → α)} [IsFiniteMeasure μ]
@@ -792,6 +871,7 @@ lemma measureReal_wordCylinder_le_suffixCylinder [MeasurableSingletonClass α]
   (measureReal_mono (SymbolicDynamics.wordCylinder_subset_preimage_shift_suffixCylinder
     x n k)).trans_eq ((hmp.iterate (n - min k n)).measureReal_preimage
       (SymbolicDynamics.measurableSet_suffixCylinder x n k).nullMeasurableSet)
+
 /-- For measurable `A`, `{y | (k : ℕ∞) < hittingTime A y}` is measurable. -/
 lemma measurableSet_hittingTime_gt {A : Set (ℕ → α)} (hA : MeasurableSet A) (k : ℕ) :
     MeasurableSet {y | (k : ℕ∞) < hittingTime A y} := by
@@ -801,6 +881,7 @@ lemma measurableSet_hittingTime_gt {A : Set (ℕ → α)} (hA : MeasurableSet A)
       Set.mem_compl_iff, Set.mem_preimage, and_imp]
   rw [heq]; exact MeasurableSet.biInter (Finset.countable_toSet (Finset.Icc 1 k)) fun j _ ↦
     (hA.preimage (TauCeti.Probability.measurable_shift_iterate j)).compl
+
 /-- For measurable `A`, `{y | hittingTime A y = (k : ℕ∞)}` is measurable. -/
 lemma measurableSet_hittingTime_eq {A : Set (ℕ → α)} (hA : MeasurableSet A) (k : ℕ) :
     MeasurableSet {y | hittingTime A y = (k : ℕ∞)} := by
@@ -815,6 +896,7 @@ lemma measurableSet_hittingTime_eq {A : Set (ℕ → α)} (hA : MeasurableSet A)
         hittingTime_gt_iff, Nat.le_add_left, true_and, Nat.lt_succ_iff]
     rw [heq]; exact (hA.preimage (TauCeti.Probability.measurable_shift_iterate (m + 1))).inter
       (measurableSet_hittingTime_gt hA m)
+
 /-- `{y | k < hittingTime (wordCylinder w) y}` is `processPastSigma (n - 1 + k)`-measurable. -/
 lemma measurableSet_processPastSigma_hittingTime_gt_wordCylinder [MeasurableSingletonClass α]
     {n : ℕ} (w : Fin n → α) (k : ℕ) :
@@ -829,6 +911,7 @@ lemma measurableSet_processPastSigma_hittingTime_gt_wordCylinder [MeasurableSing
     MeasurableSet.iUnion fun i ↦ ((measurable_processPastSigma_of_le (fun m (y : ℕ → α) ↦ y m)
       (by have := (Finset.mem_Icc.mp hj).2; have := i.isLt; omega))
       (measurableSet_singleton (w i))).compl
+
 /-- **Kac union bound** for hitting times: `μ.real {y | hittingTime A y ≤ k} ≤ k * μ.real A`. -/
 theorem measureReal_hittingTime_le_le {μ : Measure (ℕ → α)}
     (hmp : MeasurePreserving (TauCeti.Probability.shift α) μ μ)
@@ -848,6 +931,7 @@ theorem measureReal_hittingTime_le_le {μ : Measure (ℕ → α)}
   rw [heq]; refine (measureReal_biUnion_finset_le _ _).trans_eq ?_
   rw [Finset.sum_congr rfl fun j _ ↦ (hmp.iterate j).measureReal_preimage hA.nullMeasurableSet]
   simp [Nat.card_Icc]
+
 /-- **Stationarity return-time reversibility**: for any `m : ℕ`,
 `μ.real {y | hittingTime A y = m + 1} = μ.real (A ∩ {y | m < hittingTime A y})`. -/
 theorem measureReal_hittingTime_eq_succ_eq {μ : Measure (ℕ → α)} [IsFiniteMeasure μ]
@@ -902,6 +986,7 @@ theorem measureReal_hittingTime_eq_succ_eq {μ : Measure (ℕ → α)} [IsFinite
       · obtain ⟨j', rfl⟩ : ∃ j', j = j' + 1 := ⟨j - 1, (Nat.sub_add_cancel hj1).symm⟩
         rw [Function.iterate_succ_apply]; exact hprev j' (by omega) (by omega)
     rw [hpre, hmp.measureReal_preimage (hA.compl.inter hEr_meas).nullMeasurableSet]; linarith
+
 /-- **Stationarity return-time reversibility**: for any `1 ≤ i`,
 `μ.real {y | hittingTime A y = i} = μ.real (A ∩ {y | i - 1 < hittingTime A y})`. -/
 theorem measureReal_hittingTime_eq_eq {μ : Measure (ℕ → α)} [IsFiniteMeasure μ]
@@ -911,6 +996,7 @@ theorem measureReal_hittingTime_eq_eq {μ : Measure (ℕ → α)} [IsFiniteMeasu
       μ.real (A ∩ {y | ((i - 1 : ℕ) : ℕ∞) < hittingTime A y}) := by
   obtain ⟨m, rfl⟩ : ∃ m, i = m + 1 := ⟨i - 1, (Nat.sub_add_cancel hi).symm⟩
   simpa using measureReal_hittingTime_eq_succ_eq hmp hA m
+
 /-- **Conditional survival product telescope**. -/
 theorem measureReal_hittingTime_gt_eq_prod {μ : Measure (ℕ → α)} [IsProbabilityMeasure μ]
     {A : Set (ℕ → α)} (hA : MeasurableSet A) (k : ℕ) : μ.real {y | (k : ℕ∞) < hittingTime A y} =
@@ -951,15 +1037,19 @@ variable {α : Type*} [MeasurableSpace α]
 /-- Shortest positive return time `inf {k ≥ 1 | 0 < (μ[|A]).real ((shift α)^[k] ⁻¹' A)}`. -/
 def shortestReturn (μ : Measure (ℕ → α)) (A : Set (ℕ → α)) : ℕ :=
   sInf {k : ℕ | 1 ≤ k ∧ 0 < (μ[|A]).real ((TauCeti.Probability.shift α)^[k] ⁻¹' A)}
+
 /-- Definitional unfolding of `ProbabilityTheory.shortestReturn`. -/
 lemma shortestReturn_def (μ : Measure (ℕ → α)) (A : Set (ℕ → α)) : shortestReturn μ A =
     sInf {k : ℕ | 1 ≤ k ∧ 0 < (μ[|A]).real ((TauCeti.Probability.shift α)^[k] ⁻¹' A)} := by rfl
+
 /-- Potential well parameter `(μ[|A]).real {y | shortestReturn μ A < hittingTime A y}`. -/
 def potentialWell (μ : Measure (ℕ → α)) (A : Set (ℕ → α)) : ℝ :=
   (μ[|A]).real {y | (shortestReturn μ A : ℕ∞) < hittingTime A y}
+
 /-- Definitional unfolding of `ProbabilityTheory.potentialWell`. -/
 lemma potentialWell_def (μ : Measure (ℕ → α)) (A : Set (ℕ → α)) : potentialWell μ A =
     (μ[|A]).real {y | (shortestReturn μ A : ℕ∞) < hittingTime A y} := by rfl
+
 private lemma biUnion_Ico_succ {Ω : Type*} (f : ℕ → Set Ω) {a m : ℕ} (hle : a ≤ m) :
     (⋃ j ∈ Finset.Ico a (m + 1), f j) = (⋃ j ∈ Finset.Ico a m, f j) ∪ f m := by
   ext x; simp only [Set.mem_iUnion, Finset.mem_Ico, Set.mem_union]
@@ -967,6 +1057,7 @@ private lemma biUnion_Ico_succ {Ω : Type*} (f : ℕ → Set Ω) {a m : ℕ} (hl
       (fun h ↦ Or.inl ⟨j, ⟨h1, h⟩, hx⟩) (fun h ↦ Or.inr (h ▸ hx)),
     fun h ↦ h.elim (fun ⟨j, ⟨h1, h2⟩, hx⟩ ↦ ⟨j, ⟨h1, Nat.lt_succ_of_lt h2⟩, hx⟩)
       fun hx ↦ ⟨m, ⟨hle, Nat.lt_succ_self m⟩, hx⟩⟩
+
 private lemma measureReal_biUnion_Ico_eq_zero {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) (f : ℕ → Set Ω) (a b : ℕ)
     (hf0 : ∀ j, a ≤ j → j < b → μ.real (f j) = 0) : μ.real (⋃ j ∈ Finset.Ico a b, f j) = 0 := by
@@ -979,6 +1070,7 @@ private lemma measureReal_biUnion_Ico_eq_zero {Ω : Type*} [MeasurableSpace Ω]
       exact le_antisymm ((measureReal_union_le _ _).trans (by
         rw [ih fun j h1 h2 ↦ hf0 j h1 (Nat.lt_succ_of_lt h2),
           hf0 m hle (Nat.lt_succ_self m), add_zero])) measureReal_nonneg
+
 private lemma poincare_recurrence_exists_pos {Ω : Type*} [MeasurableSpace Ω]
     {T : Ω → Ω} {μ : Measure Ω} [IsFiniteMeasure μ] (hmp : MeasurePreserving T μ μ)
     {A : Set Ω} (hA : MeasurableSet A) (hA0 : μ A ≠ 0) :
@@ -1012,6 +1104,7 @@ private lemma poincare_recurrence_exists_pos {Ω : Type*} [MeasurableSpace Ω]
   obtain ⟨N, hN⟩ := exists_nat_gt (μ.real Set.univ / μ.real A)
   exact absurd ((div_lt_iff₀ hApos).mp hN)
     (not_lt.mpr ((hsum N).symm.trans_le (measureReal_mono (Set.subset_univ _))))
+
 private lemma shortestReturn_mem_set {μ : Measure (ℕ → α)} [IsFiniteMeasure μ]
     (hmp : MeasurePreserving (TauCeti.Probability.shift α) μ μ)
     {A : Set (ℕ → α)} (hA : MeasurableSet A) (hA0 : μ A ≠ 0) : 1 ≤ shortestReturn μ A ∧
@@ -1019,11 +1112,13 @@ private lemma shortestReturn_mem_set {μ : Measure (ℕ → α)} [IsFiniteMeasur
   obtain ⟨k, hk1, hkpos⟩ := poincare_recurrence_exists_pos hmp hA hA0; exact Nat.sInf_mem
     (s := {k : ℕ | 1 ≤ k ∧ 0 < (μ[|A]).real ((TauCeti.Probability.shift α)^[k] ⁻¹' A)})
     ⟨k, hk1, hkpos⟩
+
 /-- **Poincaré recurrence positivity**: `1 ≤ shortestReturn μ A`. -/
 theorem shortestReturn_pos {μ : Measure (ℕ → α)} [IsFiniteMeasure μ]
     (hmp : MeasurePreserving (TauCeti.Probability.shift α) μ μ)
     {A : Set (ℕ → α)} (hA : MeasurableSet A) (hA0 : μ A ≠ 0) :
     1 ≤ shortestReturn μ A := (shortestReturn_mem_set hmp hA hA0).1
+
 /-- Return intersection at `shortestReturn μ A` has strictly positive measure. -/
 theorem measureReal_inter_shortestReturn_pos {μ : Measure (ℕ → α)} [IsFiniteMeasure μ]
     (hmp : MeasurePreserving (TauCeti.Probability.shift α) μ μ)
@@ -1032,6 +1127,7 @@ theorem measureReal_inter_shortestReturn_pos {μ : Measure (ℕ → α)} [IsFini
   have hpos := (shortestReturn_mem_set hmp hA hA0).2
   have hApos : 0 < μ.real A := ENNReal.toReal_pos hA0 (measure_ne_top μ A)
   rw [cond_measureReal_eq_div μ hA, div_pos_iff_of_pos_right hApos] at hpos; exact hpos
+
 private lemma cond_measureReal_biUnion_Ico_shortestReturn_eq_zero (μ : Measure (ℕ → α))
     (A : Set (ℕ → α)) :
     (μ[|A]).real (⋃ j ∈ Finset.Ico 1 (shortestReturn μ A),
@@ -1040,6 +1136,7 @@ private lemma cond_measureReal_biUnion_Ico_shortestReturn_eq_zero (μ : Measure 
   refine measureReal_biUnion_Ico_eq_zero μ[|A] _ 1 (shortestReturn μ A) fun j hj1 hjs ↦ ?_
   by_contra hne
   exact not_le_of_gt hjs (Nat.sInf_le ⟨hj1, lt_of_le_of_ne measureReal_nonneg (Ne.symm hne)⟩)
+
 /-- Under `μ[|A]`, `hittingTime A y ≥ shortestReturn μ A` almost everywhere. -/
 theorem cond_hittingTime_ge_shortestReturn (μ : Measure (ℕ → α)) (A : Set (ℕ → α)) :
     ∀ᵐ y ∂μ[|A], (shortestReturn μ A : ℕ∞) ≤ hittingTime A y := by
@@ -1053,15 +1150,18 @@ theorem cond_hittingTime_ge_shortestReturn (μ : Measure (ℕ → α)) (A : Set 
   exact (measureReal_eq_zero_iff (measure_ne_top μ[|A] _)).mp (le_antisymm
     ((measureReal_mono hsub (measure_ne_top μ[|A] _)).trans_eq
       (cond_measureReal_biUnion_Ico_shortestReturn_eq_zero μ A)) measureReal_nonneg)
+
 /-- Nonnegativity of `ProbabilityTheory.potentialWell`. -/
 lemma potentialWell_nonneg (μ : Measure (ℕ → α)) (A : Set (ℕ → α)) : 0 ≤ potentialWell μ A :=
   measureReal_nonneg
+
 /-- Upper bound `potentialWell μ A ≤ 1`. -/
 lemma potentialWell_le_one (μ : Measure (ℕ → α)) (A : Set (ℕ → α)) : potentialWell μ A ≤ 1 := by
   have h2 : μ[|A] Set.univ ≤ 1 := by
     rw [cond_apply' MeasurableSet.univ, Set.inter_univ]; exact ENNReal.inv_mul_le_one (μ A)
   exact (ENNReal.toReal_mono ENNReal.one_ne_top
     ((measure_mono (Set.subset_univ _)).trans h2)).trans_eq ENNReal.toReal_one
+
 /-- Complement identity for the potential well parameter. -/
 theorem one_sub_potentialWell_eq {μ : Measure (ℕ → α)} [IsFiniteMeasure μ]
     (hmp : MeasurePreserving (TauCeti.Probability.shift α) μ μ)
@@ -1191,6 +1291,7 @@ theorem measureReal_wordCylinder_le_exp {α : Type*} [MeasurableSpace α]
           Real.exp_le_exp.mpr hexp_le
       _ = r⁻¹ * Real.exp (-(-Real.log r / (g : ℝ)) * (n : ℝ)) := by
           rw [Real.exp_add, Real.exp_neg, Real.exp_log hr_pos]
+
 /-- **Sharpness witness**: for the Dirac point mass `μ = Measure.dirac (fun _ : ℕ ↦ a)`, the
 coordinate process is strictly stationary and $\psi$-mixing, yet `hatom` fails and every word
 cylinder along `fun _ ↦ a` has measure `1`. -/

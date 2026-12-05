@@ -80,9 +80,11 @@ def leafSize : {C : Clause α} → TreeDerivation F C → ℕ
 /-- Definitional unfolding of `TreeDerivation.leafSize` on an axiom leaf. -/
 @[simp, grind =] theorem leafSize_axiom {C : Clause α} (hC : C ∈ F) :
     (TreeDerivation.axiomClause hC).leafSize = 1 := rfl
+
 /-- Definitional unfolding of `TreeDerivation.leafSize` on a weakening step. -/
 @[simp, grind =] theorem leafSize_weaken {C D : Clause α} (hCD : C ⊆ D)
     (t : TreeDerivation F C) : (t.weaken hCD).leafSize = t.leafSize := rfl
+
 /-- Definitional unfolding of `TreeDerivation.leafSize` on a resolution node. -/
 @[simp, grind =] theorem leafSize_resolve {v : α} {C₁ C₂ C : Clause α}
     (hres : IsResolvent C₁ C₂ v C) (t₁ : TreeDerivation F C₁)
@@ -98,9 +100,11 @@ def nodeSize : {C : Clause α} → TreeDerivation F C → ℕ
 /-- Definitional unfolding of `TreeDerivation.nodeSize` on an axiom leaf. -/
 @[simp, grind =] theorem nodeSize_axiom {C : Clause α} (hC : C ∈ F) :
     (TreeDerivation.axiomClause hC).nodeSize = 1 := rfl
+
 /-- Definitional unfolding of `TreeDerivation.nodeSize` on a weakening step. -/
 @[simp, grind =] theorem nodeSize_weaken {C D : Clause α} (hCD : C ⊆ D)
     (t : TreeDerivation F C) : (t.weaken hCD).nodeSize = t.nodeSize + 1 := rfl
+
 /-- Definitional unfolding of `TreeDerivation.nodeSize` on a resolution node. -/
 @[simp, grind =] theorem nodeSize_resolve {v : α} {C₁ C₂ C : Clause α}
     (hres : IsResolvent C₁ C₂ v C) (t₁ : TreeDerivation F C₁)
@@ -300,6 +304,7 @@ theorem restrictSharedLiteral_def {α β γ : Type*} (l : Literal ((α ⊕ β) �
 
 @[simp, grind =] theorem restrictSharedLiteral_inr {α β γ : Type*} (z : γ) (p : Bool) :
     restrictSharedLiteral (α := α) (β := β) ⟨Sum.inr z, p⟩ = some ⟨z, p⟩ := rfl
+
 @[simp, grind =] theorem restrictSharedLiteral_inl {α β γ : Type*} (u : α ⊕ β) (p : Bool) :
     restrictSharedLiteral (α := α) (β := β) (γ := γ) ⟨Sum.inl u, p⟩ = none := rfl
 

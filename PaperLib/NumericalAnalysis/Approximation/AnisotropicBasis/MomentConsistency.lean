@@ -1395,7 +1395,9 @@ noncomputable def labfmMomentMatrix : Matrix (BivPosMultiIndex 2) (BivPosMultiIn
   diffMomentMatrix Finset.univ labfmSixPointStencil 0 labfmSixPointBasis
 
 private lemma hermiteℝ_eval_zero (x : ℝ) : (TauCeti.hermiteℝ 0).eval x = 1 := by simp
+
 private lemma hermiteℝ_eval_one (x : ℝ) : (TauCeti.hermiteℝ 1).eval x = x := by simp
+
 private lemma hermiteℝ_eval_two (x : ℝ) : (TauCeti.hermiteℝ 2).eval x = x ^ 2 - 1 := by
   rw [TauCeti.eval_hermiteℝ, Polynomial.hermite_succ]; simp; ring
 

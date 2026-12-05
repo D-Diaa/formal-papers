@@ -88,40 +88,52 @@ variable {ι : Type*}
 lemma hasAdmissibleCoeffs_def (c : SwarmCoeffs ι) : HasAdmissibleCoeffs c =
     ((∀ k, c.inertia k ∈ Set.Ioo 0 1) ∧ 0 < c.cognitive ∧ 0 < c.social ∧
       (∀ k i, c.cogRand k i ∈ Set.Icc 0 1) ∧ (∀ k i, c.socRand k i ∈ Set.Icc 0 1)) := rfl
+
 /-- Logical equivalence unfolding `PaperLib.ParticleSwarm.HasAdmissibleCoeffs`. -/
 @[grind =] lemma hasAdmissibleCoeffs_iff {c : SwarmCoeffs ι} : HasAdmissibleCoeffs c ↔
     (∀ k, c.inertia k ∈ Set.Ioo 0 1) ∧ 0 < c.cognitive ∧ 0 < c.social ∧
       (∀ k i, c.cogRand k i ∈ Set.Icc 0 1) ∧ (∀ k i, c.socRand k i ∈ Set.Icc 0 1) := Iff.rfl
+
 /-- Inertia weights of an admissible schedule lie in `Set.Ioo 0 1`. -/
 lemma HasAdmissibleCoeffs.inertia_mem_Ioo {c : SwarmCoeffs ι} (h : HasAdmissibleCoeffs c) (k : ℕ) :
     c.inertia k ∈ Set.Ioo 0 1 := h.1 k
+
 /-- Inertia weights of an admissible schedule are strictly positive. -/
 lemma HasAdmissibleCoeffs.inertia_pos {c : SwarmCoeffs ι} (h : HasAdmissibleCoeffs c) (k : ℕ) :
     0 < c.inertia k := (h.1 k).1
+
 /-- Inertia weights of an admissible schedule are strictly less than `1`. -/
 lemma HasAdmissibleCoeffs.inertia_lt_one {c : SwarmCoeffs ι} (h : HasAdmissibleCoeffs c) (k : ℕ) :
     c.inertia k < 1 := (h.1 k).2
+
 /-- Cognitive acceleration weight of an admissible schedule is strictly positive. -/
 lemma HasAdmissibleCoeffs.cognitive_pos {c : SwarmCoeffs ι} (h : HasAdmissibleCoeffs c) :
     0 < c.cognitive := h.2.1
+
 /-- Social acceleration weight of an admissible schedule is strictly positive. -/
 lemma HasAdmissibleCoeffs.social_pos {c : SwarmCoeffs ι} (h : HasAdmissibleCoeffs c) :
     0 < c.social := h.2.2.1
+
 /-- Cognitive random multipliers of an admissible schedule lie in `Set.Icc 0 1`. -/
 lemma HasAdmissibleCoeffs.cogRand_mem_Icc {c : SwarmCoeffs ι} (h : HasAdmissibleCoeffs c)
     (k : ℕ) (i : ι) : c.cogRand k i ∈ Set.Icc 0 1 := h.2.2.2.1 k i
+
 /-- Cognitive random multipliers of an admissible schedule are nonnegative. -/
 lemma HasAdmissibleCoeffs.cogRand_nonneg {c : SwarmCoeffs ι} (h : HasAdmissibleCoeffs c)
     (k : ℕ) (i : ι) : 0 ≤ c.cogRand k i := (h.2.2.2.1 k i).1
+
 /-- Cognitive random multipliers of an admissible schedule are at most `1`. -/
 lemma HasAdmissibleCoeffs.cogRand_le_one {c : SwarmCoeffs ι} (h : HasAdmissibleCoeffs c)
     (k : ℕ) (i : ι) : c.cogRand k i ≤ 1 := (h.2.2.2.1 k i).2
+
 /-- Social random multipliers of an admissible schedule lie in `Set.Icc 0 1`. -/
 lemma HasAdmissibleCoeffs.socRand_mem_Icc {c : SwarmCoeffs ι} (h : HasAdmissibleCoeffs c)
     (k : ℕ) (i : ι) : c.socRand k i ∈ Set.Icc 0 1 := h.2.2.2.2 k i
+
 /-- Social random multipliers of an admissible schedule are nonnegative. -/
 lemma HasAdmissibleCoeffs.socRand_nonneg {c : SwarmCoeffs ι} (h : HasAdmissibleCoeffs c)
     (k : ℕ) (i : ι) : 0 ≤ c.socRand k i := (h.2.2.2.2 k i).1
+
 /-- Social random multipliers of an admissible schedule are at most `1`. -/
 lemma HasAdmissibleCoeffs.socRand_le_one {c : SwarmCoeffs ι} (h : HasAdmissibleCoeffs c)
     (k : ℕ) (i : ι) : c.socRand k i ≤ 1 := (h.2.2.2.2 k i).2
@@ -222,21 +234,26 @@ noncomputable def nextPBest {E : Type*} (f : E → ℝ) (x p : E) : E := by
 /-- When `f x < f p`, `PaperLib.ParticleSwarm.nextPBest` selects `x`. -/
 theorem nextPBest_of_lt {E : Type*} {f : E → ℝ} {x p : E} (h : f x < f p) :
     nextPBest f x p = x := by classical simp [nextPBest, h]
+
 /-- When `f p ≤ f x`, `PaperLib.ParticleSwarm.nextPBest` retains `p`. -/
 theorem nextPBest_of_le {E : Type*} {f : E → ℝ} {x p : E} (h : f p ≤ f x) :
     nextPBest f x p = p := by classical simp [nextPBest, not_lt.mpr h]
+
 /-- Objective value at `PaperLib.ParticleSwarm.nextPBest f x p` equals `min (f x) (f p)`. -/
 theorem f_nextPBest_eq_min {E : Type*} (f : E → ℝ) (x p : E) :
     f (nextPBest f x p) = min (f x) (f p) := by
   by_cases h : f x < f p
   · rw [nextPBest_of_lt h, min_eq_left h.le]
   · rw [nextPBest_of_le (not_lt.mp h), min_eq_right (not_lt.mp h)]
+
 /-- `PaperLib.ParticleSwarm.nextPBest` never worsens relative to candidate `x`. -/
 theorem f_nextPBest_le_cand {E : Type*} (f : E → ℝ) (x p : E) : f (nextPBest f x p) ≤ f x :=
   (f_nextPBest_eq_min f x p).trans_le (min_le_left _ _)
+
 /-- `PaperLib.ParticleSwarm.nextPBest` never worsens relative to incumbent `p`. -/
 theorem f_nextPBest_le_curr {E : Type*} (f : E → ℝ) (x p : E) : f (nextPBest f x p) ≤ f p :=
   (f_nextPBest_eq_min f x p).trans_le (min_le_right _ _)
+
 /-- `PaperLib.ParticleSwarm.nextPBest` preserves membership in any subset `S`. -/
 theorem nextPBest_mem {E : Type*} {S : Set E} (f : E → ℝ) {x p : E} (hx : x ∈ S) (hp : p ∈ S) :
     nextPBest f x p ∈ S := by
@@ -252,24 +269,29 @@ noncomputable def nextGBest (f : E → ℝ) (P : ι → E) (g : E) : E := by
 theorem nextGBest_of_lt {f : E → ℝ} {P : ι → E} {g : E}
     (h : f (P (bestParticleIdx f P)) < f g) : nextGBest f P g = P (bestParticleIdx f P) := by
   classical simp [nextGBest, h]
+
 /-- When no personal best strictly improves on `g`, `PaperLib.ParticleSwarm.nextGBest`
 retains `g`. -/
 theorem nextGBest_of_le {f : E → ℝ} {P : ι → E} {g : E}
     (h : f g ≤ f (P (bestParticleIdx f P))) : nextGBest f P g = g := by
   classical simp [nextGBest, not_lt.mpr h]
+
 /-- Objective value at `nextGBest f P g` equals `min (f (P (bestParticleIdx f P))) (f g)`. -/
 theorem f_nextGBest_eq_min (f : E → ℝ) (P : ι → E) (g : E) :
     f (nextGBest f P g) = min (f (P (bestParticleIdx f P))) (f g) := by
   by_cases h : f (P (bestParticleIdx f P)) < f g
   · rw [nextGBest_of_lt h, min_eq_left h.le]
   · rw [nextGBest_of_le (not_lt.mp h), min_eq_right (not_lt.mp h)]
+
 /-- `PaperLib.ParticleSwarm.nextGBest` achieves at most `f (P i)` for every particle `i : ι`. -/
 theorem f_nextGBest_le_pbest (f : E → ℝ) (P : ι → E) (g : E) (i : ι) :
     f (nextGBest f P g) ≤ f (P i) :=
   (f_nextGBest_eq_min f P g).trans_le ((min_le_left _ _).trans (f_bestParticleIdx_le f P i))
+
 /-- `PaperLib.ParticleSwarm.nextGBest` never worsens relative to incumbent `g`. -/
 theorem f_nextGBest_le_curr (f : E → ℝ) (P : ι → E) (g : E) : f (nextGBest f P g) ≤ f g :=
   (f_nextGBest_eq_min f P g).trans_le (min_le_right _ _)
+
 /-- `PaperLib.ParticleSwarm.nextGBest` preserves membership in any subset `S`. -/
 theorem nextGBest_mem {S : Set E} (f : E → ℝ) {P : ι → E} {g : E}
     (hP : ∀ i : ι, P i ∈ S) (hg : g ∈ S) : nextGBest f P g ∈ S := by
@@ -293,12 +315,15 @@ variable {ι E : Type*} [Fintype ι] [Nonempty ι] [LinearOrder ι]
 /-- Initial positions equal `X₀`. -/
 @[simp, grind =] lemma swarmInit_pos (f : E → ℝ) (X₀ V₀ : ι → E) :
     (swarmInit f X₀ V₀).pos = X₀ := rfl
+
 /-- Initial velocities equal `V₀`. -/
 @[simp, grind =] lemma swarmInit_vel (f : E → ℝ) (X₀ V₀ : ι → E) :
     (swarmInit f X₀ V₀).vel = V₀ := rfl
+
 /-- Initial personal bests equal `X₀`. -/
 @[simp, grind =] lemma swarmInit_pbest (f : E → ℝ) (X₀ V₀ : ι → E) :
     (swarmInit f X₀ V₀).pbest = X₀ := rfl
+
 /-- Initial global best equals `X₀ (bestParticleIdx f X₀)`. -/
 @[simp, grind =] lemma swarmInit_gbest (f : E → ℝ) (X₀ V₀ : ι → E) :
     (swarmInit f X₀ V₀).gbest = X₀ (bestParticleIdx f X₀) := rfl
@@ -311,18 +336,22 @@ variable {ι E : Type*} [AddCommGroup E] [Module ℝ E]
 @[expose] def nextVel (c : SwarmCoeffs ι) (k : ℕ) (s : SwarmState ι E) (i : ι) : E :=
   c.inertia k • s.vel i + (c.cognitive * c.cogRand k i) • (s.pbest i - s.pos i) +
     (c.social * c.socRand k i) • (s.gbest - s.pos i)
+
 /-- Pointwise evaluation formula for `PaperLib.ParticleSwarm.nextVel`. -/
 @[simp, grind =] lemma nextVel_apply (c : SwarmCoeffs ι) (k : ℕ) (s : SwarmState ι E) (i : ι) :
     nextVel c k s i = c.inertia k • s.vel i +
       (c.cognitive * c.cogRand k i) • (s.pbest i - s.pos i) +
       (c.social * c.socRand k i) • (s.gbest - s.pos i) := rfl
+
 /-- Projected PSO position update `projS (s.pos i + nextVel c k s i)`. -/
 @[expose]
 def nextPos (projS : E → E) (c : SwarmCoeffs ι) (k : ℕ) (s : SwarmState ι E) (i : ι) : E :=
   projS (s.pos i + nextVel c k s i)
+
 /-- Definitional formula for `PaperLib.ParticleSwarm.nextPos`. -/
 theorem nextPos_def (projS : E → E) (c : SwarmCoeffs ι) (k : ℕ) (s : SwarmState ι E) (i : ι) :
     nextPos projS c k s i = projS (s.pos i + nextVel c k s i) := rfl
+
 /-- If `Set.range projS ⊆ S`, then `PaperLib.ParticleSwarm.nextPos` lands in `S`. -/
 theorem nextPos_mem {S : Set E} {projS : E → E} (hproj : Set.range projS ⊆ S)
     (c : SwarmCoeffs ι) (k : ℕ) (s : SwarmState ι E) (i : ι) :
@@ -337,16 +366,20 @@ best. -/
   let v' := nextVel c k s; let x' := nextPos projS c k s
   let p' := fun i ↦ nextPBest f (x' i) (s.pbest i)
   { pos := x', vel := v', pbest := p', gbest := nextGBest f p' s.gbest }
+
 /-- Positions after one `PaperLib.ParticleSwarm.swarmStep`. -/
 @[simp, grind =] lemma swarmStep_pos (f : E → ℝ) (projS : E → E) (c : SwarmCoeffs ι) (k : ℕ)
     (s : SwarmState ι E) : (swarmStep f projS c k s).pos = nextPos projS c k s := rfl
+
 /-- Velocities after one `PaperLib.ParticleSwarm.swarmStep`. -/
 @[simp, grind =] lemma swarmStep_vel (f : E → ℝ) (projS : E → E) (c : SwarmCoeffs ι) (k : ℕ)
     (s : SwarmState ι E) : (swarmStep f projS c k s).vel = nextVel c k s := rfl
+
 /-- Personal bests after one `PaperLib.ParticleSwarm.swarmStep`. -/
 @[simp, grind =] lemma swarmStep_pbest (f : E → ℝ) (projS : E → E) (c : SwarmCoeffs ι) (k : ℕ)
     (s : SwarmState ι E) (i : ι) :
     (swarmStep f projS c k s).pbest i = nextPBest f (nextPos projS c k s i) (s.pbest i) := rfl
+
 /-- Global best after one `PaperLib.ParticleSwarm.swarmStep`. -/
 @[simp, grind =] lemma swarmStep_gbest (f : E → ℝ) (projS : E → E) (c : SwarmCoeffs ι) (k : ℕ)
     (s : SwarmState ι E) : (swarmStep f projS c k s).gbest =
@@ -357,16 +390,20 @@ best. -/
     (X₀ V₀ : ι → E) : ℕ → SwarmState ι E
   | 0 => swarmInit f X₀ V₀
   | k + 1 => swarmStep f projS c k (swarmTrajectory f projS c X₀ V₀ k)
+
 /-- Step 0 state of `PaperLib.ParticleSwarm.swarmTrajectory`. -/
 @[simp, grind =] lemma swarmTrajectory_zero (f : E → ℝ) (projS : E → E) (c : SwarmCoeffs ι)
     (X₀ V₀ : ι → E) : swarmTrajectory f projS c X₀ V₀ 0 = swarmInit f X₀ V₀ := rfl
+
 /-- Step `k + 1` transition of `PaperLib.ParticleSwarm.swarmTrajectory`. -/
 @[simp, grind =] lemma swarmTrajectory_succ (f : E → ℝ) (projS : E → E) (c : SwarmCoeffs ι)
     (X₀ V₀ : ι → E) (k : ℕ) : swarmTrajectory f projS c X₀ V₀ (k + 1) =
       swarmStep f projS c k (swarmTrajectory f projS c X₀ V₀ k) := rfl
+
 /-- Sequence of global-best objective values along `PaperLib.ParticleSwarm.swarmTrajectory`. -/
 @[expose] noncomputable def swarmBestVal (f : E → ℝ) (projS : E → E) (c : SwarmCoeffs ι)
     (X₀ V₀ : ι → E) (k : ℕ) : ℝ := f (swarmTrajectory f projS c X₀ V₀ k).gbest
+
 /-- Pointwise evaluation formula for `PaperLib.ParticleSwarm.swarmBestVal`. -/
 @[simp, grind =] lemma swarmBestVal_apply (f : E → ℝ) (projS : E → E) (c : SwarmCoeffs ι)
     (X₀ V₀ : ι → E) (k : ℕ) :
@@ -382,25 +419,30 @@ variable [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (hcomp : IsComplete K) (hconv : Convex ℝ K) (c : SwarmCoeffs ι) (k : ℕ)
     (s : SwarmState ι E) : SwarmState ι E :=
   swarmStep f (GameTheory.hilbertProjection K hne hcomp hconv) c k s
+
 /-- Definitional formula for `PaperLib.ParticleSwarm.hilbertSwarmStep`. -/
 theorem hilbertSwarmStep_def (f : E → ℝ) (K : Set E) (hne : K.Nonempty) (hcomp : IsComplete K)
     (hconv : Convex ℝ K) (c : SwarmCoeffs ι) (k : ℕ) (s : SwarmState ι E) :
     hilbertSwarmStep f K hne hcomp hconv c k s =
       swarmStep f (GameTheory.hilbertProjection K hne hcomp hconv) c k s := rfl
+
 /-- Hilbert-projected PSO trajectory onto a nonempty complete convex set `K`. -/
 @[expose] noncomputable def hilbertSwarmTrajectory (f : E → ℝ) (K : Set E) (hne : K.Nonempty)
     (hcomp : IsComplete K) (hconv : Convex ℝ K) (c : SwarmCoeffs ι) (X₀ V₀ : ι → E)
     (k : ℕ) : SwarmState ι E :=
   swarmTrajectory f (GameTheory.hilbertProjection K hne hcomp hconv) c X₀ V₀ k
+
 /-- Definitional formula for `PaperLib.ParticleSwarm.hilbertSwarmTrajectory`. -/
 theorem hilbertSwarmTrajectory_def (f : E → ℝ) (K : Set E) (hne : K.Nonempty)
     (hcomp : IsComplete K) (hconv : Convex ℝ K) (c : SwarmCoeffs ι) (X₀ V₀ : ι → E) (k : ℕ) :
     hilbertSwarmTrajectory f K hne hcomp hconv c X₀ V₀ k =
       swarmTrajectory f (GameTheory.hilbertProjection K hne hcomp hconv) c X₀ V₀ k := rfl
+
 /-- Step 0 state of `PaperLib.ParticleSwarm.hilbertSwarmTrajectory`. -/
 @[simp, grind =] lemma hilbertSwarmTrajectory_zero (f : E → ℝ) (K : Set E) (hne : K.Nonempty)
     (hcomp : IsComplete K) (hconv : Convex ℝ K) (c : SwarmCoeffs ι) (X₀ V₀ : ι → E) :
     hilbertSwarmTrajectory f K hne hcomp hconv c X₀ V₀ 0 = swarmInit f X₀ V₀ := rfl
+
 /-- Step `k + 1` transition of `PaperLib.ParticleSwarm.hilbertSwarmTrajectory`. -/
 @[simp, grind =] lemma hilbertSwarmTrajectory_succ (f : E → ℝ) (K : Set E) (hne : K.Nonempty)
     (hcomp : IsComplete K) (hconv : Convex ℝ K) (c : SwarmCoeffs ι) (X₀ V₀ : ι → E) (k : ℕ) :
@@ -519,11 +561,13 @@ theorem swarmTrajectory_pos_mem {S : Set E} {projS : E → E} (hproj : Set.range
     {X₀ : ι → E} (hX₀ : ∀ i, X₀ i ∈ S) (f : E → ℝ) (c : SwarmCoeffs ι) (V₀ : ι → E)
     (k : ℕ) (i : ι) : (swarmTrajectory f projS c X₀ V₀ k).pos i ∈ S :=
   (swarmTrajectory_mem_aux hproj hX₀ f c V₀ k).1 i
+
 /-- Feasibility persistence of personal bests along `PaperLib.ParticleSwarm.swarmTrajectory`. -/
 theorem swarmTrajectory_pbest_mem {S : Set E} {projS : E → E} (hproj : Set.range projS ⊆ S)
     {X₀ : ι → E} (hX₀ : ∀ i, X₀ i ∈ S) (f : E → ℝ) (c : SwarmCoeffs ι) (V₀ : ι → E)
     (k : ℕ) (i : ι) : (swarmTrajectory f projS c X₀ V₀ k).pbest i ∈ S :=
   (swarmTrajectory_mem_aux hproj hX₀ f c V₀ k).2.1 i
+
 /-- Feasibility persistence of global best along `PaperLib.ParticleSwarm.swarmTrajectory`. -/
 theorem swarmTrajectory_gbest_mem {S : Set E} {projS : E → E} (hproj : Set.range projS ⊆ S)
     {X₀ : ι → E} (hX₀ : ∀ i, X₀ i ∈ S) (f : E → ℝ) (c : SwarmCoeffs ι) (V₀ : ι → E)
@@ -545,18 +589,21 @@ theorem hilbertSwarmTrajectory_pos_mem_succ (f : E → ℝ) {K : Set E} (hne : K
     (hcomp : IsComplete K) (hconv : Convex ℝ K) (c : SwarmCoeffs ι) (X₀ V₀ : ι → E) (k : ℕ)
     (i : ι) : (hilbertSwarmTrajectory f K hne hcomp hconv c X₀ V₀ (k + 1)).pos i ∈ K :=
   swarmTrajectory_pos_mem_succ (range_hilbertProjection_subset hne hcomp hconv) f c X₀ V₀ k i
+
 /-- Feasibility persistence of particle positions in `K` along `hilbertSwarmTrajectory`. -/
 theorem hilbertSwarmTrajectory_pos_mem (f : E → ℝ) {K : Set E} (hne : K.Nonempty)
     (hcomp : IsComplete K) (hconv : Convex ℝ K) (c : SwarmCoeffs ι) {X₀ : ι → E}
     (hX₀ : ∀ i, X₀ i ∈ K) (V₀ : ι → E) (k : ℕ) (i : ι) :
     (hilbertSwarmTrajectory f K hne hcomp hconv c X₀ V₀ k).pos i ∈ K :=
   swarmTrajectory_pos_mem (range_hilbertProjection_subset hne hcomp hconv) hX₀ f c V₀ k i
+
 /-- Feasibility persistence of personal bests in `K` along `hilbertSwarmTrajectory`. -/
 theorem hilbertSwarmTrajectory_pbest_mem (f : E → ℝ) {K : Set E} (hne : K.Nonempty)
     (hcomp : IsComplete K) (hconv : Convex ℝ K) (c : SwarmCoeffs ι) {X₀ : ι → E}
     (hX₀ : ∀ i, X₀ i ∈ K) (V₀ : ι → E) (k : ℕ) (i : ι) :
     (hilbertSwarmTrajectory f K hne hcomp hconv c X₀ V₀ k).pbest i ∈ K :=
   swarmTrajectory_pbest_mem (range_hilbertProjection_subset hne hcomp hconv) hX₀ f c V₀ k i
+
 /-- Feasibility persistence of global best in `K` along `hilbertSwarmTrajectory`. -/
 theorem hilbertSwarmTrajectory_gbest_mem (f : E → ℝ) {K : Set E} (hne : K.Nonempty)
     (hcomp : IsComplete K) (hconv : Convex ℝ K) (c : SwarmCoeffs ι) {X₀ : ι → E}
@@ -691,38 +738,48 @@ section StoppingCriterion
 `Kmax`: terminates at step `k` if `Kmax ≤ k` or if `M ≤ k` and `g k = g (k - M)`. -/
 @[expose] def IsTerminated (M Kmax : ℕ) (g : ℕ → ℝ) (k : ℕ) : Prop :=
   Kmax ≤ k ∨ (M ≤ k ∧ g k = g (k - M))
+
 /-- Definitional equality for `PaperLib.ParticleSwarm.IsTerminated`. -/
 lemma isTerminated_def (M Kmax : ℕ) (g : ℕ → ℝ) (k : ℕ) :
     IsTerminated M Kmax g k = (Kmax ≤ k ∨ (M ≤ k ∧ g k = g (k - M))) := rfl
+
 /-- Logical equivalence unfolding `PaperLib.ParticleSwarm.IsTerminated`. -/
 @[simp, grind =] lemma isTerminated_iff {M Kmax : ℕ} {g : ℕ → ℝ} {k : ℕ} :
     IsTerminated M Kmax g k ↔ Kmax ≤ k ∨ (M ≤ k ∧ g k = g (k - M)) := Iff.rfl
+
 /-- Reaching or exceeding the maximum iteration cap `Kmax` triggers termination. -/
 theorem isTerminated_of_maxIters (M : ℕ) {Kmax k : ℕ} (g : ℕ → ℝ) (hk : Kmax ≤ k) :
     IsTerminated M Kmax g k := Or.inl hk
+
 /-- Termination holds at `k = Kmax`. -/
 theorem isTerminated_self (M Kmax : ℕ) (g : ℕ → ℝ) : IsTerminated M Kmax g Kmax := Or.inl le_rfl
+
 /-- Guarded stagnation over a window of length `M` triggers termination. -/
 theorem isTerminated_of_stagnation (Kmax : ℕ) {M k : ℕ} {g : ℕ → ℝ} (hM : M ≤ k)
     (hstag : g k = g (k - M)) : IsTerminated M Kmax g k := Or.inr ⟨hM, hstag⟩
+
 /-- Window constancy equivalence for antitone sequences on `[m, k]` with `m ≤ k`. -/
 theorem eq_of_le_iff_forall_mem_Icc_of_antitone {g : ℕ → ℝ} (hg : Antitone g) {m k : ℕ}
     (hm : m ≤ k) : g k = g m ↔ ∀ j ∈ Set.Icc m k, g j = g k :=
   ⟨fun h _ hj ↦ le_antisymm (h ▸ hg hj.1) (hg hj.2), fun h ↦ (h m ⟨le_rfl, hm⟩).symm⟩
+
 /-- Full sliding-window characterization of `PaperLib.ParticleSwarm.IsTerminated` for
 antitone `g`. -/
 theorem isTerminated_iff_of_antitone {g : ℕ → ℝ} (hg : Antitone g) (M Kmax k : ℕ) :
     IsTerminated M Kmax g k ↔ Kmax ≤ k ∨ (M ≤ k ∧ ∀ j ∈ Set.Icc (k - M) k, g j = g k) := by
   rw [isTerminated_iff, eq_of_le_iff_forall_mem_Icc_of_antitone hg (Nat.sub_le k M)]
+
 /-- A strictly antitone sequence with positive window `0 < M` never terminates before `Kmax`. -/
 theorem not_isTerminated_of_strictAnti {g : ℕ → ℝ} (hg : StrictAnti g) {M Kmax k : ℕ} (hM : 0 < M)
     (hk : k < Kmax) : ¬ IsTerminated M Kmax g k := by
   rintro (hmax | ⟨hle, heq⟩)
   · exact (not_le_of_gt hk) hmax
   · exact ne_of_lt (hg (Nat.sub_lt (lt_of_lt_of_le hM hle) hM)) heq
+
 /-- Every sequence terminates at some iteration `k ≤ Kmax`. -/
 theorem exists_le_isTerminated (M Kmax : ℕ) (g : ℕ → ℝ) :
     ∃ k ≤ Kmax, IsTerminated M Kmax g k := ⟨Kmax, le_rfl, isTerminated_self M Kmax g⟩
+
 /-- Exact sliding-window characterization of termination for
 `PaperLib.ParticleSwarm.swarmBestVal`. -/
 theorem isTerminated_swarmBestVal_iff {ι E : Type*} [Fintype ι] [Nonempty ι] [LinearOrder ι]
@@ -732,6 +789,7 @@ theorem isTerminated_swarmBestVal_iff {ι E : Type*} [Fintype ι] [Nonempty ι] 
       Kmax ≤ k ∨ (M ≤ k ∧ ∀ j ∈ Set.Icc (k - M) k,
         swarmBestVal f projS c X₀ V₀ j = swarmBestVal f projS c X₀ V₀ k) :=
   isTerminated_iff_of_antitone (swarmBestVal_antitone f projS c X₀ V₀) M Kmax k
+
 /-- Existence of a termination step `k ≤ Kmax` for `PaperLib.ParticleSwarm.swarmBestVal`. -/
 theorem exists_le_isTerminated_swarmBestVal {ι E : Type*} [Fintype ι] [Nonempty ι]
     [LinearOrder ι] [AddCommGroup E] [Module ℝ E] (f : E → ℝ) (projS : E → E)
@@ -751,6 +809,7 @@ noncomputable def sampleSwarmCoeffs : SwarmCoeffs (Fin 2) where
   cognitive := 3 / 2; social := 2
   cogRand _ i := if i = 0 then 1 / 2 else 3 / 4
   socRand _ i := if i = 0 then 1 / 4 else 1 / 2
+
 /-- Positive admissibility witness on `Fin 2`. -/
 theorem hasAdmissibleCoeffs_sampleSwarmCoeffs : HasAdmissibleCoeffs sampleSwarmCoeffs := by
   refine ⟨fun k ↦ ⟨?_, ?_⟩, by norm_num [sampleSwarmCoeffs], by norm_num [sampleSwarmCoeffs],
@@ -761,10 +820,12 @@ theorem hasAdmissibleCoeffs_sampleSwarmCoeffs : HasAdmissibleCoeffs sampleSwarmC
     change (1 : ℝ) / 2 + 1 / ((k : ℝ) + 3) < 1; linarith
   · fin_cases i <;> norm_num [sampleSwarmCoeffs]
   · fin_cases i <;> norm_num [sampleSwarmCoeffs]
+
 /-- Negative admissibility witness: inertia `1` violates `HasAdmissibleCoeffs`. -/
 theorem not_hasAdmissibleCoeffs_inertia_one :
     ¬ HasAdmissibleCoeffs { sampleSwarmCoeffs with inertia := fun _ ↦ 1 } := by
   intro h; have hlt := h.inertia_lt_one 0; norm_num at hlt
+
 /-- Negative admissibility witness: zero cognitive weight violates `HasAdmissibleCoeffs`. -/
 theorem not_hasAdmissibleCoeffs_cognitive_zero :
     ¬ HasAdmissibleCoeffs { sampleSwarmCoeffs with cognitive := 0 } := by
@@ -772,15 +833,18 @@ theorem not_hasAdmissibleCoeffs_cognitive_zero :
 
 /-- Strictly positive harmonic descent sequence `k ↦ 1 + 1 / (k + 1)`. -/
 noncomputable def harmonicPlusOne (k : ℕ) : ℝ := 1 + 1 / ((k : ℝ) + 1)
+
 /-- `PaperLib.ParticleSwarm.harmonicPlusOne` is strictly antitone on `ℕ`. -/
 theorem strictAnti_harmonicPlusOne : StrictAnti harmonicPlusOne :=
   strictAnti_nat_of_succ_lt fun k ↦ by
     dsimp [harmonicPlusOne]
     have hlt : (k : ℝ) + 1 < ((k + 1 : ℕ) : ℝ) + 1 := by push_cast; linarith
     linarith [one_div_lt_one_div_of_lt (by positivity : (0 : ℝ) < (k : ℝ) + 1) hlt]
+
 /-- Negative termination witness on `PaperLib.ParticleSwarm.harmonicPlusOne`. -/
 theorem not_isTerminated_harmonicPlusOne : ¬ IsTerminated 2 5 harmonicPlusOne 3 :=
   not_isTerminated_of_strictAnti strictAnti_harmonicPlusOne (by norm_num) (by norm_num)
+
 /-- Positive horizon-cap termination witness for `PaperLib.ParticleSwarm.harmonicPlusOne` at `k =
 5`. -/
 theorem isTerminated_harmonicPlusOne_five : IsTerminated 2 5 harmonicPlusOne 5 :=
@@ -788,9 +852,11 @@ theorem isTerminated_harmonicPlusOne_five : IsTerminated 2 5 harmonicPlusOne 5 :
 
 /-- Positive sequence `1 + 1 / (k + 1)` for `k ≤ 1` plateauing at `3 / 2` for `k ≥ 2`. -/
 noncomputable def plateauSeq (k : ℕ) : ℝ := if k ≤ 1 then 1 + 1 / ((k : ℝ) + 1) else 3 / 2
+
 /-- Negative witness before stagnation completes: `plateauSeq` is not terminated at `k = 2`. -/
 theorem not_isTerminated_plateauSeq_two : ¬ IsTerminated 2 10 plateauSeq 2 := by
   rw [isTerminated_iff]; push Not; refine ⟨by norm_num, fun _ ↦ ?_⟩; norm_num [plateauSeq]
+
 /-- Positive early-stagnation witness below `Kmax`: `plateauSeq` terminates at `k = 3 < 10`. -/
 theorem isTerminated_plateauSeq_three : IsTerminated 2 10 plateauSeq 3 :=
   isTerminated_of_stagnation 10 (by norm_num : 2 ≤ 3) (by norm_num [plateauSeq])
@@ -798,15 +864,18 @@ theorem isTerminated_plateauSeq_three : IsTerminated 2 10 plateauSeq 3 :=
 /-- Closed unit-shifted square `[1, 2]²` in `EuclideanSpace ℝ (Fin 2)`. -/
 def unitSquareBox : Set (EuclideanSpace ℝ (Fin 2)) :=
   {x | ∀ i : Fin 2, x i ∈ Set.Icc (1 : ℝ) 2}
+
 /-- `PaperLib.ParticleSwarm.unitSquareBox` is nonempty. -/
 theorem unitSquareBox_nonempty : unitSquareBox.Nonempty :=
   ⟨!₂[1, 1], fun i ↦ by fin_cases i <;> norm_num⟩
+
 /-- `PaperLib.ParticleSwarm.unitSquareBox` is complete. -/
 theorem unitSquareBox_isComplete : IsComplete unitSquareBox := by
   have heq : unitSquareBox = ⋂ i : Fin 2, (fun x : EuclideanSpace ℝ (Fin 2) ↦ x i) ⁻¹'
       Set.Icc (1 : ℝ) 2 := by ext x; simp [unitSquareBox]
   rw [heq]
   exact (isClosed_iInter fun i ↦ isClosed_Icc.preimage (PiLp.continuous_apply 2 _ i)).isComplete
+
 /-- `PaperLib.ParticleSwarm.unitSquareBox` is convex. -/
 theorem unitSquareBox_convex : Convex ℝ unitSquareBox := fun _ hx _ hy _ _ ha hb hab i ↦
   convex_Icc (1 : ℝ) 2 (hx i) (hy i) ha hb hab
@@ -840,23 +909,29 @@ private noncomputable abbrev unitSquareProj :
     EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) :=
   GameTheory.hilbertProjection unitSquareBox unitSquareBox_nonempty
     unitSquareBox_isComplete unitSquareBox_convex
+
 /-- Coercive quadratic test objective `x ↦ 1 + ‖x - !₂[2, 2]‖ ^ 2` on
 `EuclideanSpace ℝ (Fin 2)`. -/
 noncomputable def traceObj (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   1 + ‖x - (!₂[2, 2] : EuclideanSpace ℝ (Fin 2))‖ ^ 2
+
 private lemma traceObj_apply (a b : ℝ) :
     traceObj (!₂[a, b] : EuclideanSpace ℝ (Fin 2)) = 1 + (a - 2) ^ 2 + (b - 2) ^ 2 := by
   rw [traceObj, EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]; simp [Real.norm_eq_abs, sq_abs]; ring
+
 /-- Constant admissible schedule used in the concrete two-step PSO trace. -/
 noncomputable def traceCoeffs : SwarmCoeffs (Fin 2) where
   inertia _ := 1 / 2; cognitive := 1; social := 1
   cogRand _ _ := 1 / 2; socRand _ _ := 1 / 2
+
 /-- Initial particle positions for the concrete two-step PSO trace. -/
 noncomputable def traceX0 : Fin 2 → EuclideanSpace ℝ (Fin 2)
   | 0 => !₂[1, 1] | 1 => !₂[5 / 4, 1]
+
 /-- Initial particle velocities for the concrete two-step PSO trace. -/
 noncomputable def traceV0 : Fin 2 → EuclideanSpace ℝ (Fin 2)
   | 0 => !₂[1, 1] | 1 => !₂[2, 1]
+
 /-- Global-best value sequence of the concrete two-particle Hilbert-projected PSO trace on
 `PaperLib.ParticleSwarm.unitSquareBox`. -/
 noncomputable def traceBestVal (k : ℕ) : ℝ :=
@@ -870,11 +945,13 @@ private lemma bestParticleIdx_fin2_one_of_lt {f : EuclideanSpace ℝ (Fin 2) →
     bestParticleIdx f P = 1 :=
   bestParticleIdx_eq_iff.mpr ⟨fun j ↦ by fin_cases j <;> simp [h.le],
     fun j hj ↦ by obtain rfl : j = 0 := Fin.ext (by omega); exact h⟩
+
 private lemma bestParticleIdx_fin2_zero_of_le {f : EuclideanSpace ℝ (Fin 2) → ℝ}
     {P : Fin 2 → EuclideanSpace ℝ (Fin 2)} (h : f (P 0) ≤ f (P 1)) :
     bestParticleIdx f P = 0 :=
   bestParticleIdx_eq_iff.mpr ⟨fun j ↦ by fin_cases j <;> simp [h],
     fun j hj ↦ absurd hj (Fin.not_lt_zero j)⟩
+
 private lemma fin2_lp_eq_iff (x : EuclideanSpace ℝ (Fin 2)) (a b : ℝ) :
     x = !₂[a, b] ↔ x 0 = a ∧ x 1 = b :=
   ⟨fun h ↦ by subst h; simp, fun ⟨h0, h1⟩ ↦ by ext j; fin_cases j <;> simp [h0, h1]⟩
@@ -912,6 +989,7 @@ private noncomputable def traceState1 : SwarmState (Fin 2) (EuclideanSpace ℝ (
   vel i := if i = 0 then !₂[5 / 8, 1 / 2] else !₂[1, 1 / 2]
   pbest i := if i = 0 then !₂[13 / 8, 3 / 2] else !₂[2, 3 / 2]
   gbest := !₂[2, 3 / 2]
+
 private lemma trace_step0_bestIdx : bestParticleIdx traceObj traceX0 = 1 :=
   bestParticleIdx_fin2_one_of_lt (by simp [traceX0, traceObj_apply]; norm_num)
 
@@ -940,10 +1018,12 @@ theorem traceBestVal_step_zero : traceBestVal 0 = 41 / 16 := by
   simp only [traceBestVal, swarmBestVal_apply, swarmTrajectory_zero, swarmInit_gbest,
     trace_step0_bestIdx]
   simp [traceX0, traceObj_apply]; norm_num
+
 /-- Step-1 global-best value of the two-step trace: `traceBestVal 1 = 5 / 4`. -/
 theorem traceBestVal_step_one : traceBestVal 1 = 5 / 4 := by
   change swarmBestVal traceObj unitSquareProj traceCoeffs traceX0 traceV0 1 = 5 / 4
   rw [swarmBestVal_apply, trace_step1_eq]; simp [traceState1, traceObj_apply]; norm_num
+
 /-- Step-2 global-best value of the two-step trace: `traceBestVal 2 = 17 / 16`. -/
 theorem traceBestVal_step_two : traceBestVal 2 = 17 / 16 := by
   let p2 : Fin 2 → EuclideanSpace ℝ (Fin 2) :=
@@ -966,11 +1046,13 @@ theorem traceBestVal_step_two : traceBestVal 2 = 17 / 16 := by
           hidx2]; rfl)
   change swarmBestVal traceObj unitSquareProj traceCoeffs traceX0 traceV0 2 = 17 / 16
   rw [swarmBestVal_apply, hstep2]; simp [traceObj_apply]; norm_num
+
 /-- Active two-step strict descent witness: `traceBestVal 2 < traceBestVal 1 < traceBestVal 0`. -/
 theorem traceBestVal_strict_descent :
     traceBestVal 2 < traceBestVal 1 ∧ traceBestVal 1 < traceBestVal 0 := by
   rw [traceBestVal_step_zero, traceBestVal_step_one, traceBestVal_step_two]
   constructor <;> norm_num
+
 /-- Nonzero consensus equilibrium witness on `PaperLib.ParticleSwarm.unitSquareBox` at
 `!₂[2, 2]`. -/
 theorem hilbertSwarmStep_unitSquareBox_eq_self (k : ℕ) :

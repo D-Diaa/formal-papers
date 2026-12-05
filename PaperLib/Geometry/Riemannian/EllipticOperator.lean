@@ -69,6 +69,7 @@ variable {I M}
 @[simp] theorem SecondOrderEllipticOp.mk_diffusion
     (A : (x : M) → (TangentSpace I x →L[ℝ] TangentSpace I x)) (b : (x : M) → TangentSpace I x) :
     (SecondOrderEllipticOp.mk (I := I) (M := M) A b).diffusion = A := rfl
+
 @[simp] theorem SecondOrderEllipticOp.mk_drift
     (A : (x : M) → (TangentSpace I x →L[ℝ] TangentSpace I x)) (b : (x : M) → TangentSpace I x) :
     (SecondOrderEllipticOp.mk (I := I) (M := M) A b).drift = b := rfl
@@ -364,6 +365,7 @@ def SecondOrderEllipticOp.smulFun (P : SecondOrderEllipticOp I M) (ρ : M → �
 
 @[simp] theorem SecondOrderEllipticOp.smulFun_diffusion (P : SecondOrderEllipticOp I M) (ρ : M → ℝ)
     (x : M) : (P.smulFun ρ).diffusion x = ρ x • P.diffusion x := by rw [smulFun]
+
 @[simp] theorem SecondOrderEllipticOp.smulFun_drift (P : SecondOrderEllipticOp I M) (ρ : M → ℝ)
     (x : M) : (P.smulFun ρ).drift x = ρ x • P.drift x := by rw [smulFun]
 
@@ -389,6 +391,7 @@ def SecondOrderEllipticOp.doobTransform [FiniteDimensional ℝ E] [IsManifold I 
     [IsManifold I 1 M] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     (P : SecondOrderEllipticOp I M) (h : M → ℝ) (x : M) :
     (P.doobTransform I h).diffusion x = P.diffusion x := by rw [doobTransform]
+
 @[simp] theorem SecondOrderEllipticOp.doobTransform_drift [FiniteDimensional ℝ E]
     [IsManifold I 1 M] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     (P : SecondOrderEllipticOp I M) (h : M → ℝ) (x : M) :
@@ -579,6 +582,7 @@ variable {I}
 theorem isEllipticOp_def (P : SecondOrderEllipticOp I M) :
     IsEllipticOp I P ↔ ∀ x, IsSelfAdjoint (P.diffusion x) ∧
       ∀ v : TangentSpace I x, v ≠ 0 → 0 < P.diffusionInner I x v v := Iff.rfl
+
 theorem isEllipticOp_iff (P : SecondOrderEllipticOp I M) :
     IsEllipticOp I P ↔ ∀ x, IsSelfAdjoint (P.diffusion x) ∧
       ∀ v : TangentSpace I x, v ≠ 0 → 0 < P.diffusionInner I x v v := Iff.rfl
@@ -680,6 +684,7 @@ theorem chartTrivDiffusion_def (P : SecondOrderEllipticOp I M) (α : M) (z : E) 
 theorem chartTrivDrift_def (P : SecondOrderEllipticOp I M) (α : M) (z : E) :
     chartTrivDrift I P α z = (trivializationAt E (TangentSpace I) α).continuousLinearMapAt ℝ
       ((extChartAt I α).symm z) (P.drift ((extChartAt I α).symm z)) := by rw [chartTrivDrift]
+
 variable (I) in
 /-- An operator `P` is locally Hölder elliptic if it is elliptic and its trivialized chart
 coefficients are locally Hölder continuous with positive exponent `αexp ∈ (0, 1]`. -/
@@ -699,6 +704,7 @@ theorem isLocallyHolderEllipticOp_def [FiniteDimensional ℝ E]
         ∃ H αexp : ℝ≥0, 0 < αexp ∧ αexp ≤ 1 ∧
           HolderOnWith H αexp (chartTrivDiffusion I P α) (closedBall z₀ r) ∧
           HolderOnWith H αexp (chartTrivDrift I P α) (closedBall z₀ r) := Iff.rfl
+
 theorem isLocallyHolderEllipticOp_iff [FiniteDimensional ℝ E]
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)] (P : SecondOrderEllipticOp I M) :
     IsLocallyHolderEllipticOp I P ↔ IsEllipticOp I P ∧ ∀ α : M, ∀ z₀ ∈ (extChartAt I α).target,
@@ -1025,6 +1031,7 @@ theorem isSymmetricOp_def (P : SecondOrderEllipticOp I M) :
       HasCompactSupport u → HasCompactSupport v →
         ∫ x, P.apply I u x * v x ∂riemannianVolume I M =
           ∫ x, u x * P.apply I v x ∂riemannianVolume I M := Iff.rfl
+
 theorem isSymmetricOp_iff (P : SecondOrderEllipticOp I M) :
     IsSymmetricOp I P ↔ ∀ u v : M → ℝ, ContMDiff I 𝓘(ℝ) 2 u → ContMDiff I 𝓘(ℝ) 2 v →
       HasCompactSupport u → HasCompactSupport v →

@@ -106,9 +106,11 @@ variable {n m k n' m' k' n'' m'' k'' : ℕ}
 @[expose]
 def ImpliesLex (M : ExtendedMatrix n m k) (N : ExtendedMatrix n' m' k') : Prop :=
   ∀ (C : Type (u + 1)) [LargeCategory.{u} C] [HasFiniteLimits C], M.HoldsIn C → N.HoldsIn C
+
 theorem impliesLex_def (M : ExtendedMatrix n m k) (N : ExtendedMatrix n' m' k') :
     M.ImpliesLex.{u} N = ∀ (C : Type (u + 1)) [LargeCategory.{u} C] [HasFiniteLimits C],
       M.HoldsIn C → N.HoldsIn C := rfl
+
 @[grind =] theorem impliesLex_iff (M : ExtendedMatrix n m k) (N : ExtendedMatrix n' m' k') :
     M.ImpliesLex.{u} N ↔ ∀ (C : Type (u + 1)) [LargeCategory.{u} C] [HasFiniteLimits C],
       M.HoldsIn C → N.HoldsIn C := Iff.rfl
@@ -117,8 +119,10 @@ theorem impliesLex_def (M : ExtendedMatrix n m k) (N : ExtendedMatrix n' m' k') 
 @[expose]
 def EquivLex (M : ExtendedMatrix n m k) (N : ExtendedMatrix n' m' k') : Prop :=
   M.ImpliesLex.{u} N ∧ N.ImpliesLex.{u} M
+
 theorem equivLex_def (M : ExtendedMatrix n m k) (N : ExtendedMatrix n' m' k') :
     M.EquivLex.{u} N = (M.ImpliesLex.{u} N ∧ N.ImpliesLex.{u} M) := rfl
+
 @[grind =] theorem equivLex_iff (M : ExtendedMatrix n m k) (N : ExtendedMatrix n' m' k') :
     M.EquivLex.{u} N ↔ M.ImpliesLex.{u} N ∧ N.ImpliesLex.{u} M := Iff.rfl
 
@@ -127,10 +131,12 @@ theorem equivLex_def (M : ExtendedMatrix n m k) (N : ExtendedMatrix n' m' k') :
 def ImpliesReg (M : ExtendedMatrix n m k) (N : ExtendedMatrix n' m' k') : Prop :=
   ∀ (C : Type (u + 1)) [LargeCategory.{u} C] [_root_.CategoryTheory.Regular C],
     M.HoldsIn C → N.HoldsIn C
+
 theorem impliesReg_def (M : ExtendedMatrix n m k) (N : ExtendedMatrix n' m' k') :
     M.ImpliesReg.{u} N =
       ∀ (C : Type (u + 1)) [LargeCategory.{u} C] [_root_.CategoryTheory.Regular C],
         M.HoldsIn C → N.HoldsIn C := rfl
+
 @[grind =] theorem impliesReg_iff (M : ExtendedMatrix n m k) (N : ExtendedMatrix n' m' k') :
     M.ImpliesReg.{u} N ↔
       ∀ (C : Type (u + 1)) [LargeCategory.{u} C] [_root_.CategoryTheory.Regular C],
@@ -140,18 +146,23 @@ theorem impliesReg_def (M : ExtendedMatrix n m k) (N : ExtendedMatrix n' m' k') 
 @[expose]
 def EquivReg (M : ExtendedMatrix n m k) (N : ExtendedMatrix n' m' k') : Prop :=
   M.ImpliesReg.{u} N ∧ N.ImpliesReg.{u} M
+
 theorem equivReg_def (M : ExtendedMatrix n m k) (N : ExtendedMatrix n' m' k') :
     M.EquivReg.{u} N = (M.ImpliesReg.{u} N ∧ N.ImpliesReg.{u} M) := rfl
+
 @[grind =] theorem equivReg_iff (M : ExtendedMatrix n m k) (N : ExtendedMatrix n' m' k') :
     M.EquivReg.{u} N ↔ M.ImpliesReg.{u} N ∧ N.ImpliesReg.{u} M := Iff.rfl
 
 @[simp] theorem ImpliesLex.refl (M : ExtendedMatrix n m k) : M.ImpliesLex.{u} M := fun _ _ _ h ↦ h
+
 theorem ImpliesLex.trans {M : ExtendedMatrix n m k} {N : ExtendedMatrix n' m' k'}
     {P : ExtendedMatrix n'' m'' k''} (hMN : M.ImpliesLex.{u} N) (hNP : N.ImpliesLex.{u} P) :
     M.ImpliesLex.{u} P := fun C _ _ hM ↦ hNP C (hMN C hM)
+
 /-- Every `lex`-implication restricts to a `reg`-implication. -/
 theorem ImpliesLex.impliesReg {M : ExtendedMatrix n m k} {N : ExtendedMatrix n' m' k'}
     (h : M.ImpliesLex.{u} N) : M.ImpliesReg.{u} N := fun C _ _ hM ↦ h C hM
+
 attribute [local instance] uliftCategory in
 /-- `ImpliesLex.{max u₁ v₁}` eliminates into any finitely complete category `D`. -/
 theorem ImpliesLex.holdsIn {M : ExtendedMatrix n m k} {N : ExtendedMatrix n' m' k'}
@@ -161,19 +172,26 @@ theorem ImpliesLex.holdsIn {M : ExtendedMatrix n m k} {N : ExtendedMatrix n' m' 
   have : HasFiniteLimits (ULift.{max u₁ v₁ + 1} (AsSmall.{0} D)) :=
     ⟨fun J _ _ ↦ Adjunction.hasLimitsOfShape_of_equivalence e.inverse⟩
   exact (h (ULift.{max u₁ v₁ + 1} (AsSmall.{0} D)) (hM.of_equivalence e)).of_equivalence e.symm
+
 @[simp] theorem EquivLex.refl (M : ExtendedMatrix n m k) : M.EquivLex.{u} M := ⟨.refl M, .refl M⟩
+
 theorem EquivLex.symm {M : ExtendedMatrix n m k} {N : ExtendedMatrix n' m' k'}
     (h : M.EquivLex.{u} N) : N.EquivLex.{u} M := ⟨h.2, h.1⟩
+
 theorem EquivLex.trans {M : ExtendedMatrix n m k} {N : ExtendedMatrix n' m' k'}
     {P : ExtendedMatrix n'' m'' k''} (hMN : M.EquivLex.{u} N) (hNP : N.EquivLex.{u} P) :
     M.EquivLex.{u} P := ⟨hMN.1.trans hNP.1, hNP.2.trans hMN.2⟩
+
 /-- Every `lex`-equivalence restricts to a `reg`-equivalence. -/
 theorem EquivLex.equivReg {M : ExtendedMatrix n m k} {N : ExtendedMatrix n' m' k'}
     (h : M.EquivLex.{u} N) : M.EquivReg.{u} N := ⟨h.1.impliesReg, h.2.impliesReg⟩
+
 @[simp] theorem ImpliesReg.refl (M : ExtendedMatrix n m k) : M.ImpliesReg.{u} M := fun _ _ _ h ↦ h
+
 theorem ImpliesReg.trans {M : ExtendedMatrix n m k} {N : ExtendedMatrix n' m' k'}
     {P : ExtendedMatrix n'' m'' k''} (hMN : M.ImpliesReg.{u} N) (hNP : N.ImpliesReg.{u} P) :
     M.ImpliesReg.{u} P := fun C _ _ hM ↦ hNP C (hMN C hM)
+
 attribute [local instance] uliftCategory in
 /-- `ImpliesReg.{max u₁ v₁}` eliminates into any regular category `D`. -/
 theorem ImpliesReg.holdsIn {M : ExtendedMatrix n m k} {N : ExtendedMatrix n' m' k'}
@@ -183,9 +201,12 @@ theorem ImpliesReg.holdsIn {M : ExtendedMatrix n m k} {N : ExtendedMatrix n' m' 
   have : _root_.CategoryTheory.Regular (ULift.{max u₁ v₁ + 1} (AsSmall.{0} D)) :=
     Regular.ofEquivalence e
   exact (h (ULift.{max u₁ v₁ + 1} (AsSmall.{0} D)) (hM.of_equivalence e)).of_equivalence e.symm
+
 @[simp] theorem EquivReg.refl (M : ExtendedMatrix n m k) : M.EquivReg.{u} M := ⟨.refl M, .refl M⟩
+
 theorem EquivReg.symm {M : ExtendedMatrix n m k} {N : ExtendedMatrix n' m' k'}
     (h : M.EquivReg.{u} N) : N.EquivReg.{u} M := ⟨h.2, h.1⟩
+
 theorem EquivReg.trans {M : ExtendedMatrix n m k} {N : ExtendedMatrix n' m' k'}
     {P : ExtendedMatrix n'' m'' k''} (hMN : M.EquivReg.{u} N) (hNP : N.EquivReg.{u} P) :
     M.EquivReg.{u} P := ⟨hMN.1.trans hNP.1, hNP.2.trans hMN.2⟩
@@ -196,27 +217,38 @@ namespace RelMatrix
 /-- Finitely complete matrix implication on bundled `RelMatrix` objects. -/
 @[expose]
 def ImpliesLex (M N : RelMatrix) : Prop := M.matrix.ImpliesLex.{u} N.matrix
+
 theorem impliesLex_def (M N : RelMatrix) : M.ImpliesLex.{u} N = M.matrix.ImpliesLex.{u} N.matrix :=
   rfl
+
 @[simp, grind =] theorem impliesLex_iff (M N : RelMatrix) :
     M.ImpliesLex.{u} N ↔ M.matrix.ImpliesLex.{u} N.matrix := Iff.rfl
+
 /-- Finitely complete matrix equivalence on bundled `RelMatrix` objects. -/
 @[expose]
 def EquivLex (M N : RelMatrix) : Prop := M.matrix.EquivLex.{u} N.matrix
+
 theorem equivLex_def (M N : RelMatrix) : M.EquivLex.{u} N = M.matrix.EquivLex.{u} N.matrix := rfl
+
 @[simp, grind =] theorem equivLex_iff (M N : RelMatrix) :
     M.EquivLex.{u} N ↔ M.matrix.EquivLex.{u} N.matrix := Iff.rfl
+
 /-- Regular matrix implication on bundled `RelMatrix` objects. -/
 @[expose]
 def ImpliesReg (M N : RelMatrix) : Prop := M.matrix.ImpliesReg.{u} N.matrix
+
 theorem impliesReg_def (M N : RelMatrix) : M.ImpliesReg.{u} N = M.matrix.ImpliesReg.{u} N.matrix :=
   rfl
+
 @[simp, grind =] theorem impliesReg_iff (M N : RelMatrix) :
     M.ImpliesReg.{u} N ↔ M.matrix.ImpliesReg.{u} N.matrix := Iff.rfl
+
 /-- Regular matrix equivalence on bundled `RelMatrix` objects. -/
 @[expose]
 def EquivReg (M N : RelMatrix) : Prop := M.matrix.EquivReg.{u} N.matrix
+
 theorem equivReg_def (M N : RelMatrix) : M.EquivReg.{u} N = M.matrix.EquivReg.{u} N.matrix := rfl
+
 @[simp, grind =] theorem equivReg_iff (M N : RelMatrix) :
     M.EquivReg.{u} N ↔ M.matrix.EquivReg.{u} N.matrix := Iff.rfl
 end RelMatrix
@@ -234,29 +266,39 @@ attribute [instance] LexCat.instCategory LexCat.instHasFiniteLimits
 /-- The finitely complete matrix class $\mathrm{mclex}\{M\}$ of categories satisfying `M`. -/
 @[expose]
 def mclex (M : RelMatrix) : Set LexCat.{u} := {C | M.HoldsIn C.carrier}
+
 theorem mclex_def (M : RelMatrix) : mclex.{u} M = {C | M.HoldsIn C.carrier} := rfl
+
 @[simp, grind =] theorem mem_mclex_iff (M : RelMatrix) (C : LexCat.{u}) :
     C ∈ mclex.{u} M ↔ M.HoldsIn C.carrier := Iff.rfl
+
 /-- The partially ordered collection $\mathrm{Mclex}$ of all finitely complete matrix classes. -/
 @[expose]
 def Mclex : Set (Set LexCat.{u}) := Set.range mclex.{u}
+
 theorem Mclex_def : Mclex.{u} = Set.range mclex.{u} := rfl
+
 @[grind =] theorem mem_Mclex_iff (S : Set LexCat.{u}) :
     S ∈ Mclex.{u} ↔ ∃ M : RelMatrix, mclex.{u} M = S := Iff.rfl
+
 /-- Subcollection of finitely complete matrix classes of shape `(n, m, k)` with `0 < n`. -/
 @[expose]
 def MclexOfShape (n m k : ℕ) : Set (Set LexCat.{u}) :=
   {S | ∃ (hn : 0 < n) (M : ExtendedMatrix n m k), S = mclex.{u} (RelMatrix.ofExtended hn M)}
+
 theorem MclexOfShape_def (n m k : ℕ) : MclexOfShape.{u} n m k =
     {S | ∃ (hn : 0 < n) (M : ExtendedMatrix n m k),
       S = mclex.{u} (RelMatrix.ofExtended hn M)} := rfl
+
 @[grind =] theorem mem_MclexOfShape_iff (n m k : ℕ) (S : Set LexCat.{u}) :
     S ∈ MclexOfShape.{u} n m k ↔ ∃ (hn : 0 < n) (M : ExtendedMatrix n m k),
       S = mclex.{u} (RelMatrix.ofExtended hn M) := Iff.rfl
+
 /-- Inclusion of finitely complete matrix classes corresponds to `ImpliesLex`. -/
 @[simp, grind =] theorem mclex_subset_mclex_iff {M N : RelMatrix} :
     mclex.{u} M ⊆ mclex.{u} N ↔ M.ImpliesLex.{u} N :=
   ⟨fun h C _ _ hM ↦ h (a := ⟨C⟩) hM, fun h C hM ↦ h C.carrier hM⟩
+
 /-- Equality of finitely complete matrix classes corresponds to `EquivLex`. -/
 theorem mclex_eq_mclex_iff {M N : RelMatrix} :
     mclex.{u} M = mclex.{u} N ↔ M.EquivLex.{u} N := by
@@ -277,19 +319,26 @@ attribute [instance] RegCat.instCategory RegCat.instRegular
 /-- The regular matrix class $\mathrm{mcreg}\{M\}$ of bundled regular categories satisfying `M`. -/
 @[expose]
 def mcreg (M : RelMatrix) : Set RegCat.{u} := {C | M.HoldsIn C.carrier}
+
 theorem mcreg_def (M : RelMatrix) : mcreg.{u} M = {C | M.HoldsIn C.carrier} := rfl
+
 @[simp, grind =] theorem mem_mcreg_iff (M : RelMatrix) (C : RegCat.{u}) :
     C ∈ mcreg.{u} M ↔ M.HoldsIn C.carrier := Iff.rfl
+
 /-- The partially ordered collection $\mathrm{Mcreg}$ of all regular matrix classes. -/
 @[expose]
 def Mcreg : Set (Set RegCat.{u}) := Set.range mcreg.{u}
+
 theorem Mcreg_def : Mcreg.{u} = Set.range mcreg.{u} := rfl
+
 @[grind =] theorem mem_Mcreg_iff (S : Set RegCat.{u}) :
     S ∈ Mcreg.{u} ↔ ∃ M : RelMatrix, mcreg.{u} M = S := Iff.rfl
+
 /-- Inclusion of regular matrix classes corresponds to `ImpliesReg`. -/
 @[simp, grind =] theorem mcreg_subset_mcreg_iff {M N : RelMatrix} :
     mcreg.{u} M ⊆ mcreg.{u} N ↔ M.ImpliesReg.{u} N :=
   ⟨fun h C _ _ hM ↦ h (a := ⟨C⟩) hM, fun h C hM ↦ h C.carrier hM⟩
+
 /-- Equality of regular matrix classes corresponds to `EquivReg`. -/
 theorem mcreg_eq_mcreg_iff {M N : RelMatrix} :
     mcreg.{u} M = mcreg.{u} N ↔ M.EquivReg.{u} N := by
@@ -307,10 +356,13 @@ variable {n m k : ℕ}
 @[expose]
 def HasRightColInLeft (M : ExtendedMatrix n m k) : Prop :=
   ∃ j : Fin m, ∀ i : Fin n, M.left i j = M.right i
+
 theorem hasRightColInLeft_def (M : ExtendedMatrix n m k) :
     M.HasRightColInLeft = ∃ j : Fin m, ∀ i : Fin n, M.left i j = M.right i := rfl
+
 @[grind =] theorem hasRightColInLeft_iff (M : ExtendedMatrix n m k) :
     M.HasRightColInLeft ↔ ∃ j : Fin m, ∀ i : Fin n, M.left i j = M.right i := Iff.rfl
+
 /-- Decidability of `ExtendedMatrix.HasRightColInLeft`. -/
 instance instDecidableHasRightColInLeft (M : ExtendedMatrix n m k) :
     Decidable M.HasRightColInLeft :=
@@ -321,8 +373,10 @@ instance instDecidableHasRightColInLeft (M : ExtendedMatrix n m k) :
 @[expose]
 def IsAntiTrivial (M : ExtendedMatrix n m k) : Prop :=
   ∀ (C : Type (u + 1)) [LargeCategory.{u} C] [HasFiniteLimits C], M.HoldsIn C
+
 theorem isAntiTrivial_def (M : ExtendedMatrix n m k) : M.IsAntiTrivial.{u} =
     ∀ (C : Type (u + 1)) [LargeCategory.{u} C] [HasFiniteLimits C], M.HoldsIn C := rfl
+
 @[grind =] theorem isAntiTrivial_iff (M : ExtendedMatrix n m k) : M.IsAntiTrivial.{u} ↔
     ∀ (C : Type (u + 1)) [LargeCategory.{u} C] [HasFiniteLimits C], M.HoldsIn C := Iff.rfl
 
@@ -358,6 +412,7 @@ theorem holdsIn_type_iff_hasRightColInLeft (M : ExtendedMatrix n m k) :
 theorem isAntiTrivial_iff_hasRightColInLeft (M : ExtendedMatrix n m k) :
     M.IsAntiTrivial.{u} ↔ M.HasRightColInLeft :=
   ⟨fun h ↦ (M.holdsIn_type_iff_hasRightColInLeft.{u}).mp (h (Type u)), fun h C _ _ ↦ h.holdsIn C⟩
+
 /-- Any anti-trivial extended matrix holds in every finitely complete category. -/
 theorem IsAntiTrivial.holdsIn {M : ExtendedMatrix n m k} (h : M.IsAntiTrivial.{u})
     (C : Type u₁) [Category.{v₁} C] [HasFiniteLimits C] : M.HoldsIn C :=
@@ -369,16 +424,22 @@ namespace RelMatrix
 /-- Syntactic right-column-in-left predicate for a bundled `RelMatrix`. -/
 @[expose]
 def HasRightColInLeft (M : RelMatrix) : Prop := M.matrix.HasRightColInLeft
+
 theorem hasRightColInLeft_def (M : RelMatrix) : M.HasRightColInLeft = M.matrix.HasRightColInLeft :=
   rfl
+
 @[simp, grind =] theorem hasRightColInLeft_iff (M : RelMatrix) :
     M.HasRightColInLeft ↔ M.matrix.HasRightColInLeft := Iff.rfl
+
 /-- Anti-triviality of a bundled `RelMatrix`. -/
 @[expose]
 def IsAntiTrivial (M : RelMatrix) : Prop := M.matrix.IsAntiTrivial.{u}
+
 theorem isAntiTrivial_def (M : RelMatrix) : M.IsAntiTrivial.{u} = M.matrix.IsAntiTrivial.{u} := rfl
+
 @[simp, grind =] theorem isAntiTrivial_iff (M : RelMatrix) :
     M.IsAntiTrivial.{u} ↔ M.matrix.IsAntiTrivial.{u} := Iff.rfl
+
 /-- Characterization of anti-triviality for a bundled `RelMatrix`. -/
 theorem isAntiTrivial_iff_hasRightColInLeft (M : RelMatrix) :
     M.IsAntiTrivial.{u} ↔ M.HasRightColInLeft := M.matrix.isAntiTrivial_iff_hasRightColInLeft
@@ -390,21 +451,25 @@ end RelMatrix
 theorem Pointed.isZero_of_pUnit : IsZero (Pointed.of (PUnit.unit : PUnit.{u + 1})) where
   unique_to Y := ⟨⟨⟨fun _ ↦ Y.point, rfl⟩, fun f ↦ Pointed.Hom.ext (funext fun ⟨⟩ ↦ f.map_point)⟩⟩
   unique_from _ := ⟨⟨⟨fun _ ↦ PUnit.unit, rfl⟩, fun _ ↦ Pointed.Hom.ext (funext fun _ ↦ rfl)⟩⟩
+
 /-- `Pointed.{u}` has a zero object (and hence `Pointed.{u}ᵒᵖ` inherits `HasZeroObject`). -/
 scoped instance instHasZeroObjectPointed : HasZeroObject Pointed.{u} :=
   Pointed.isZero_of_pUnit.hasZeroObject
+
 /-- The opposite category `(Type u)ᵒᵖ` of sets is not thin. -/
 theorem not_isThin_typeOp : ¬ Quiver.IsThin (Type u)ᵒᵖ := fun _ ↦ by
   let g₀ : ULift.{u} Bool ⟶ ULift.{u} Bool := TypeCat.ofHom fun _ ↦ ULift.up false
   let g₁ : ULift.{u} Bool ⟶ ULift.{u} Bool := TypeCat.ofHom fun _ ↦ ULift.up true
   have hg : g₀ = g₁ := Quiver.Hom.op_inj (Subsingleton.elim g₀.op g₁.op)
   exact Bool.false_ne_true (congr_arg ULift.down (ConcreteCategory.congr_hom hg ⟨false⟩))
+
 /-- The opposite category `Pointed.{u}ᵒᵖ` of pointed sets is not thin. -/
 theorem not_isThin_pointedOp : ¬ Quiver.IsThin Pointed.{u}ᵒᵖ := fun _ ↦ by
   let B : Pointed.{u} := Pointed.of (ULift.up false : ULift.{u} Bool)
   let g₀ : B ⟶ B := ⟨fun _ ↦ ULift.up false, rfl⟩
   have hg : g₀ = 𝟙 B := Quiver.Hom.op_inj (Subsingleton.elim g₀.op (𝟙 B).op)
   exact Bool.false_ne_true (congr_arg ULift.down (congr_arg (fun h : B ⟶ B ↦ h.toFun ⟨true⟩) hg))
+
 /-- Every epimorphism in `Pointed.{u}` is surjective on underlying carriers. -/
 theorem Pointed.surjective_of_epi {X Y : Pointed.{u}} (q : X ⟶ Y) [Epi q] :
     Function.Surjective q.toFun := by
@@ -463,32 +528,39 @@ variable {n m k : ℕ}
 def IsBoolNonTrivial (M : ExtendedMatrix n m k) : Prop :=
   ∀ (i₁ i₂ : Fin n) (w₁ w₂ : Fin k → Bool),
     (∀ j : Fin m, w₁ (M.left i₁ j) = w₂ (M.left i₂ j)) → w₁ (M.right i₁) = w₂ (M.right i₂)
+
 theorem isBoolNonTrivial_def (M : ExtendedMatrix n m k) :
     M.IsBoolNonTrivial = ∀ (i₁ i₂ : Fin n) (w₁ w₂ : Fin k → Bool),
       (∀ j : Fin m, w₁ (M.left i₁ j) = w₂ (M.left i₂ j)) →
         w₁ (M.right i₁) = w₂ (M.right i₂) := rfl
+
 @[grind =] theorem isBoolNonTrivial_iff (M : ExtendedMatrix n m k) :
     M.IsBoolNonTrivial ↔ ∀ (i₁ i₂ : Fin n) (w₁ w₂ : Fin k → Bool),
       (∀ j : Fin m, w₁ (M.left i₁ j) = w₂ (M.left i₂ j)) →
         w₁ (M.right i₁) = w₂ (M.right i₂) := Iff.rfl
+
 /-- Decidability of `ExtendedMatrix.IsBoolNonTrivial`. -/
 instance instDecidableIsBoolNonTrivial (M : ExtendedMatrix n m k) : Decidable M.IsBoolNonTrivial :=
   inferInstanceAs (Decidable (∀ (i₁ i₂ : Fin n) (w₁ w₂ : Fin k → Bool),
     (∀ j : Fin m, w₁ (M.left i₁ j) = w₂ (M.left i₂ j)) → w₁ (M.right i₁) = w₂ (M.right i₂)))
+
 /-- Any Boolean-non-trivial matrix with `0 < n` has `0 < m` left columns. -/
 theorem IsBoolNonTrivial.leftCols_pos {M : ExtendedMatrix n m k}
     (hn : 0 < n) (h : M.IsBoolNonTrivial) : 0 < m := by
   by_contra hm; obtain rfl := Nat.eq_zero_of_not_pos hm
   exact Bool.false_ne_true
     (h ⟨0, hn⟩ ⟨0, hn⟩ (fun _ ↦ false) (fun _ ↦ true) (fun j ↦ Fin.elim0 j))
+
 /-- `IsBoolNonTrivial` is preserved under arbitrary row selections `M.selectRows s`. -/
 theorem IsBoolNonTrivial.selectRows {n' : ℕ} {M : ExtendedMatrix n m k}
     (h : M.IsBoolNonTrivial) (s : Fin n' → Fin n) : (M.selectRows s).IsBoolNonTrivial :=
   fun i₁ i₂ w₁ w₂ hj ↦ h (s i₁) (s i₂) w₁ w₂ hj
+
 /-- Janelidze's two-row selection property for `IsBoolNonTrivial`. -/
 theorem IsBoolNonTrivial.twoRow {M : ExtendedMatrix n m k}
     (h : M.IsBoolNonTrivial) (i j : Fin n) : (M.twoRow i j).IsBoolNonTrivial := by
   rw [M.twoRow_def]; exact h.selectRows ![i, j]
+
 /-- Under `M.IsBoolNonTrivial`, evaluations agreeing on all left columns agree on the right. -/
 theorem IsBoolNonTrivial.apply_right_eq {M : ExtendedMatrix n m k}
     (h : M.IsBoolNonTrivial) {α : Type*} {i₁ i₂ : Fin n} {g₁ g₂ : Fin k → α}
@@ -506,17 +578,22 @@ theorem IsBoolNonTrivial.apply_right_eq {M : ExtendedMatrix n m k}
 @[expose]
 def IsTrivial (M : ExtendedMatrix n m k) : Prop :=
   ∀ (C : Type (u + 1)) [LargeCategory.{u} C] [HasFiniteLimits C], M.HoldsIn C → Quiver.IsThin C
+
 theorem isTrivial_def (M : ExtendedMatrix n m k) :
     M.IsTrivial.{u} = ∀ (C : Type (u + 1)) [LargeCategory.{u} C] [HasFiniteLimits C],
       M.HoldsIn C → Quiver.IsThin C := rfl
+
 @[grind =] theorem isTrivial_iff (M : ExtendedMatrix n m k) :
     M.IsTrivial.{u} ↔ ∀ (C : Type (u + 1)) [LargeCategory.{u} C] [HasFiniteLimits C],
       M.HoldsIn C → Quiver.IsThin C := Iff.rfl
+
 /-- An extended matrix `M` is degenerate at universe `u` if it is either trivial or anti-trivial. -/
 @[expose]
 def IsDegenerate (M : ExtendedMatrix n m k) : Prop := M.IsTrivial.{u} ∨ M.IsAntiTrivial.{u}
+
 theorem isDegenerate_def (M : ExtendedMatrix n m k) :
     M.IsDegenerate.{u} = (M.IsTrivial.{u} ∨ M.IsAntiTrivial.{u}) := rfl
+
 @[grind =] theorem isDegenerate_iff (M : ExtendedMatrix n m k) :
     M.IsDegenerate.{u} ↔ M.IsTrivial.{u} ∨ M.IsAntiTrivial.{u} := Iff.rfl
 
@@ -670,17 +747,21 @@ theorem isTrivial_iff_not_isBoolNonTrivial (M : ExtendedMatrix n m k) :
   ⟨fun hTriv hBool ↦ not_isThin_typeOp.{u}
     (hTriv (Type u)ᵒᵖ (M.holdsIn_typeOp_iff_isBoolNonTrivial.mpr hBool)),
     fun hnot C _ _ hC ↦ isThin_of_holdsIn_of_not_isBoolNonTrivial hnot C hC⟩
+
 /-- Any trivial matrix forces thinness of every finitely complete category satisfying it. -/
 theorem IsTrivial.isThin {M : ExtendedMatrix n m k} (h : M.IsTrivial.{u})
     (C : Type u₁) [Category.{v₁} C] [HasFiniteLimits C] (hC : M.HoldsIn C) : Quiver.IsThin C :=
   isThin_of_holdsIn_of_not_isBoolNonTrivial (M.isTrivial_iff_not_isBoolNonTrivial.mp h) C hC
+
 /-- Every anti-trivial matrix is non-trivial (`¬ M.IsTrivial.{u}`). -/
 theorem IsAntiTrivial.not_isTrivial {M : ExtendedMatrix n m k} (h : M.IsAntiTrivial.{u}) :
     ¬ M.IsTrivial.{u} := fun hTriv ↦ not_isThin_typeOp.{u} (hTriv (Type u)ᵒᵖ (h (Type u)ᵒᵖ))
+
 /-- Any non-trivial matrix with `0 < n` has `0 < m` left columns. -/
 theorem leftCols_pos_of_not_isTrivial {M : ExtendedMatrix n m k}
     (hn : 0 < n) (h : ¬ M.IsTrivial.{u}) : 0 < m := by
   rw [M.isTrivial_iff_not_isBoolNonTrivial, not_not] at h; exact h.leftCols_pos hn
+
 /-- Janelidze's two-row selection theorem: non-triviality is preserved under `M.twoRow i j`. -/
 theorem not_isTrivial_twoRow {M : ExtendedMatrix n m k}
     (h : ¬ M.IsTrivial.{u}) (i j : Fin n) : ¬ (M.twoRow i j).IsTrivial.{u} := by
@@ -693,24 +774,34 @@ namespace RelMatrix
 /-- Boolean valuation non-triviality predicate on bundled `RelMatrix` objects. -/
 @[expose]
 def IsBoolNonTrivial (M : RelMatrix) : Prop := M.matrix.IsBoolNonTrivial
+
 theorem isBoolNonTrivial_def (M : RelMatrix) : M.IsBoolNonTrivial = M.matrix.IsBoolNonTrivial := rfl
+
 @[simp, grind =] theorem isBoolNonTrivial_iff (M : RelMatrix) :
     M.IsBoolNonTrivial ↔ M.matrix.IsBoolNonTrivial := Iff.rfl
+
 /-- Triviality of a bundled `RelMatrix`. -/
 @[expose]
 def IsTrivial (M : RelMatrix) : Prop := M.matrix.IsTrivial.{u}
+
 theorem isTrivial_def (M : RelMatrix) : M.IsTrivial.{u} = M.matrix.IsTrivial.{u} := rfl
+
 @[simp, grind =] theorem isTrivial_iff (M : RelMatrix) :
     M.IsTrivial.{u} ↔ M.matrix.IsTrivial.{u} := Iff.rfl
+
 /-- Degeneracy (triviality or anti-triviality) of a bundled `RelMatrix`. -/
 @[expose]
 def IsDegenerate (M : RelMatrix) : Prop := M.matrix.IsDegenerate.{u}
+
 theorem isDegenerate_def (M : RelMatrix) : M.IsDegenerate.{u} = M.matrix.IsDegenerate.{u} := rfl
+
 @[simp, grind =] theorem isDegenerate_iff (M : RelMatrix) :
     M.IsDegenerate.{u} ↔ M.matrix.IsDegenerate.{u} := Iff.rfl
+
 /-- Boolean characterization of triviality for a bundled `RelMatrix`. -/
 theorem isTrivial_iff_not_isBoolNonTrivial (M : RelMatrix) :
     M.IsTrivial.{u} ↔ ¬ M.IsBoolNonTrivial := M.matrix.isTrivial_iff_not_isBoolNonTrivial
+
 /-- Two-row selection preserves non-triviality on bundled `RelMatrix` objects. -/
 theorem not_isTrivial_twoRow {M : RelMatrix} (h : ¬ M.IsTrivial.{u}) (i j : Fin M.rows) :
     ¬ (M.twoRow i j).IsTrivial.{u} := by
@@ -729,20 +820,26 @@ closed under every `N`-row selection `M.selectRows w` (`w : Fin N → Fin n`). -
 def IsRowClosed (M : ExtendedMatrix n m k) {α : Type*} (D : Set (Fin N → α)) : Prop :=
   ∀ (w : Fin N → Fin n) (g : Fin N → Fin k → α),
     (∀ l : Fin m, (fun p ↦ g p (M.left (w p) l)) ∈ D) → (fun p ↦ g p (M.right (w p))) ∈ D
+
 theorem isRowClosed_def (M : ExtendedMatrix n m k) {α : Type*} (D : Set (Fin N → α)) :
     M.IsRowClosed D = ∀ (w : Fin N → Fin n) (g : Fin N → Fin k → α),
       (∀ l : Fin m, (fun p ↦ g p (M.left (w p) l)) ∈ D) → (fun p ↦ g p (M.right (w p))) ∈ D := rfl
+
 @[grind =] theorem isRowClosed_iff (M : ExtendedMatrix n m k) {α : Type*} (D : Set (Fin N → α)) :
     M.IsRowClosed D ↔ ∀ (w : Fin N → Fin n) (g : Fin N → Fin k → α),
       (∀ l : Fin m, (fun p ↦ g p (M.left (w p) l)) ∈ D) → (fun p ↦ g p (M.right (w p))) ∈ D :=
   Iff.rfl
+
 theorem isRowClosed_univ (M : ExtendedMatrix n m k) {α : Type*} :
     M.IsRowClosed (Set.univ : Set (Fin N → α)) := fun _ _ _ ↦ trivial
+
 theorem isRowClosed_empty (M : ExtendedMatrix n m k) (hm : 0 < m) {α : Type*} :
     M.IsRowClosed (∅ : Set (Fin N → α)) := fun _ _ hl ↦ False.elim (hl ⟨0, hm⟩)
+
 theorem IsRowClosed.sInter {M : ExtendedMatrix n m k} {α : Type*}
     {S : Set (Set (Fin N → α))} (hS : ∀ D ∈ S, M.IsRowClosed D) : M.IsRowClosed (⋂₀ S) :=
   fun w g hl D hD ↦ hS D hD w g fun l ↦ hl l D hD
+
 theorem IsRowClosed.preimage_comp {M : ExtendedMatrix n m k} {α β : Type*}
     {D : Set (Fin N → β)} (hD : M.IsRowClosed D) (h : α → β) :
     M.IsRowClosed {t : Fin N → α | (h ∘ t) ∈ D} := fun w g hl ↦ hD w (fun p v ↦ h (g p v)) hl
@@ -752,18 +849,24 @@ theorem IsRowClosed.preimage_comp {M : ExtendedMatrix n m k} {α β : Type*}
 @[expose]
 def rowClosure (M : ExtendedMatrix n m k) {α : Type*} (S₀ : Set (Fin N → α)) : Set (Fin N → α) :=
   sInf {D | S₀ ⊆ D ∧ M.IsRowClosed D}
+
 theorem rowClosure_def (M : ExtendedMatrix n m k) {α : Type*} (S₀ : Set (Fin N → α)) :
     M.rowClosure S₀ = sInf {D | S₀ ⊆ D ∧ M.IsRowClosed D} := rfl
+
 theorem subset_rowClosure (M : ExtendedMatrix n m k) {α : Type*} (S₀ : Set (Fin N → α)) :
     S₀ ⊆ M.rowClosure S₀ := fun _ ht _ ⟨hsub, _⟩ ↦ hsub ht
+
 theorem isRowClosed_rowClosure (M : ExtendedMatrix n m k) {α : Type*} (S₀ : Set (Fin N → α)) :
     M.IsRowClosed (M.rowClosure S₀) := IsRowClosed.sInter fun _ ⟨_, hD⟩ ↦ hD
+
 theorem rowClosure_minimal (M : ExtendedMatrix n m k) {α : Type*}
     {S₀ D : Set (Fin N → α)} (hsub : S₀ ⊆ D) (hD : M.IsRowClosed D) : M.rowClosure S₀ ⊆ D :=
   fun _ ht ↦ ht D ⟨hsub, hD⟩
+
 @[simp] theorem rowClosure_eq_self {M : ExtendedMatrix n m k} {α : Type*}
     {D : Set (Fin N → α)} (hD : M.IsRowClosed D) : M.rowClosure D = D :=
   Set.Subset.antisymm (M.rowClosure_minimal Set.Subset.rfl hD) (M.subset_rowClosure D)
+
 theorem image_comp_rowClosure_subset (M : ExtendedMatrix n m k) {α β : Type*}
     {S₀ : Set (Fin N → α)} {D : Set (Fin N → β)} (hD : M.IsRowClosed D) (h : α → β)
     (hS₀ : ∀ t ∈ S₀, (h ∘ t) ∈ D) : ∀ t ∈ M.rowClosure S₀, (h ∘ t) ∈ D :=
@@ -796,9 +899,12 @@ instance instLargeCategory (M : ExtendedMatrix n m k) (N : ℕ) :
   Hom := Hom
   id _ := ⟨_root_.id, fun _ ht ↦ ht⟩
   comp f g := ⟨g.toFun ∘ f.toFun, fun t ht ↦ g.map_rel (f.toFun ∘ t) (f.map_rel t ht)⟩
+
 @[simp] theorem id_toFun (X : RelRowCat.{u} M N) : (𝟙 X : X ⟶ X).toFun = _root_.id := rfl
+
 @[simp] theorem comp_toFun {X Y Z : RelRowCat.{u} M N} (f : X ⟶ Y) (g : Y ⟶ Z) :
     (f ≫ g).toFun = g.toFun ∘ f.toFun := rfl
+
 @[ext] theorem hom_ext {X Y : RelRowCat.{u} M N} {f g : X ⟶ Y} (h : f.toFun = g.toFun) : f = g :=
   Hom.ext h
 
@@ -1016,6 +1122,7 @@ theorem isMaltsevCategory_of_holdsIn_of_not_hasRightColInLeft {m k : ℕ} {M : E
   · exact ⟨0, fun i ↦ by fin_cases i <;> simp [σ, h0, h1]⟩
   · exact ⟨2, fun i ↦ by fin_cases i <;> simp [σ, h0, h1]⟩
   · exact ⟨1, fun i ↦ by fin_cases i <;> simp [σ, h0, h1]⟩
+
 /-- Every non-anti-trivial two-row matrix `lex`-implies `ExtendedMatrix.maltsev`. -/
 theorem impliesLex_maltsev_of_not_isAntiTrivial {m k : ℕ} {M : ExtendedMatrix 2 m k}
     (h : ¬ M.IsAntiTrivial.{u}) : M.ImpliesLex.{u} ExtendedMatrix.maltsev :=
@@ -1065,16 +1172,19 @@ theorem IsBoolNonTrivial.holdsIn_of_isMaltsevCategory {m k : ℕ} {M : ExtendedM
   rwa [← show M.interpRightCol f ≫ piTwo X 0 1 =
     Limits.prod.lift (f 0 (M.right 0)) (f 1 (M.right 1)) by ext <;> simp,
     factorsThrough_comp_mono_iff] at hout
+
 /-- `ExtendedMatrix.maltsev` `lex`-implies every non-trivial two-row matrix `M`. -/
 theorem maltsev_impliesLex_of_not_isTrivial {m k : ℕ} {M : ExtendedMatrix 2 m k}
     (h : ¬ M.IsTrivial.{u}) : ExtendedMatrix.maltsev.ImpliesLex.{u} M := by
   have hBool : M.IsBoolNonTrivial := by rwa [M.isTrivial_iff_not_isBoolNonTrivial, not_not] at h
   exact fun C _ _ hMal ↦ hBool.holdsIn_of_isMaltsevCategory ((isMaltsevCategory_iff C).mpr hMal)
+
 /-- Every non-degenerate two-row matrix is `lex`-equivalent to `ExtendedMatrix.maltsev`. -/
 theorem equivLex_maltsev_of_not_isDegenerate {m k : ℕ} {M : ExtendedMatrix 2 m k}
     (h : ¬ M.IsDegenerate.{u}) : M.EquivLex.{u} ExtendedMatrix.maltsev := by
   rw [M.isDegenerate_iff, not_or] at h
   exact ⟨impliesLex_maltsev_of_not_isAntiTrivial h.2, maltsev_impliesLex_of_not_isTrivial h.1⟩
+
 /-- Hoefnagel–Jacqmin–Janelidze Two-Row Trichotomy. -/
 theorem twoRow_trichotomy {m k : ℕ} (M : ExtendedMatrix 2 m k) :
     M.IsTrivial.{u} ∨ M.IsAntiTrivial.{u} ∨ M.EquivLex.{u} ExtendedMatrix.maltsev := by
@@ -1084,9 +1194,11 @@ theorem twoRow_trichotomy {m k : ℕ} (M : ExtendedMatrix 2 m k) :
     · exact Or.inr (Or.inl hAnti)
     · exact Or.inr <| Or.inr
         ⟨impliesLex_maltsev_of_not_isAntiTrivial hAnti, maltsev_impliesLex_of_not_isTrivial hTriv⟩
+
 /-- The Mal'tsev matrix `ExtendedMatrix.maltsev` is not anti-trivial. -/
 theorem not_isAntiTrivial_maltsev : ¬ ExtendedMatrix.maltsev.IsAntiTrivial.{u} :=
   fun h ↦ not_isMaltsevCategory_type.{u} ((isMaltsevCategory_iff (Type u)).mpr (h (Type u)))
+
 /-- The Mal'tsev matrix `ExtendedMatrix.maltsev` is not trivial. -/
 theorem not_isTrivial_maltsev : ¬ ExtendedMatrix.maltsev.IsTrivial.{u} := by
   rw [ExtendedMatrix.maltsev.isTrivial_iff_not_isBoolNonTrivial, not_not]; intro i₁ i₂ w₁ w₂ h

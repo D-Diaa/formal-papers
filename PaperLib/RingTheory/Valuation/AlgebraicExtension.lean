@@ -90,7 +90,9 @@ theorem supp_le_supp_of_le {v w : AddValuation R Γ₀} (h : v ≤ w) : v.supp �
 
 /-- An additive valuation `v` on a commutative ring `R` is *Krull* if its support ideal is `⊥`. -/
 def IsKrull (v : AddValuation R Γ₀) : Prop := v.supp = ⊥
+
 theorem isKrull_def (v : AddValuation R Γ₀) : v.IsKrull = (v.supp = ⊥) := by rfl
+
 @[simp, grind =] theorem isKrull_iff (v : AddValuation R Γ₀) : v.IsKrull ↔ v.supp = ⊥ := Iff.rfl
 
 /-- An additive valuation `v` is Krull iff every nonzero element has value `≠ ⊤`. -/
@@ -459,12 +461,15 @@ private noncomputable def untopUnit (v₀ : AddValuation K (WithTop Γ)) (a : K�
 
 private theorem coe_untopUnit (v₀ : AddValuation K (WithTop Γ)) (a : Kˣ) :
     ((untopUnit v₀ a : Γ) : WithTop Γ) = v₀ (a : K) := WithTop.coe_untop _ _
+
 private theorem untopUnit_pow (v₀ : AddValuation K (WithTop Γ)) (a : Kˣ) (n : ℕ) :
     untopUnit v₀ (a ^ n) = n • untopUnit v₀ a := WithTop.coe_injective <| by
   rw [coe_untopUnit, Units.val_pow_eq_pow_val, v₀.map_pow, WithTop.coe_nsmul, coe_untopUnit]
+
 private theorem untopUnit_mul (v₀ : AddValuation K (WithTop Γ)) (a b : Kˣ) :
     untopUnit v₀ (a * b) = untopUnit v₀ a + untopUnit v₀ b := WithTop.coe_injective <| by
   rw [coe_untopUnit, Units.val_mul, v₀.map_mul, WithTop.coe_add, coe_untopUnit, coe_untopUnit]
+
 private theorem untopUnit_one (v₀ : AddValuation K (WithTop Γ)) : untopUnit v₀ 1 = 0 :=
   WithTop.coe_injective <| by rw [coe_untopUnit, Units.val_one, v₀.map_one, WithTop.coe_zero]
 

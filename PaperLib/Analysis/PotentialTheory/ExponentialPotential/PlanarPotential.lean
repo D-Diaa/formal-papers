@@ -67,78 +67,101 @@ local notation "E3" => EuclideanSpace ℝ (Fin 3)
 
 /-- Extended-nonnegative 2D Coulomb kernel `‖x - y‖⁻¹`, equal to `⊤` on the diagonal `x = y`. -/
 def coulombKernelENNReal (x y : E2) : ℝ≥0∞ := (ENNReal.ofReal ‖x - y‖)⁻¹
+
 theorem coulombKernelENNReal_def (x y : E2) :
     coulombKernelENNReal x y = (ENNReal.ofReal ‖x - y‖)⁻¹ := by rw [coulombKernelENNReal]
+
 @[simp, grind =] theorem coulombKernelENNReal_self (x : E2) : coulombKernelENNReal x x = ⊤ := by
   simp [coulombKernelENNReal_def]
+
 @[simp, grind =] theorem coulombKernelENNReal_of_ne {x y : E2} (h : x ≠ y) :
     coulombKernelENNReal x y = ENNReal.ofReal ‖x - y‖⁻¹ := by
   rw [coulombKernelENNReal_def, ENNReal.ofReal_inv_of_pos (norm_sub_pos_iff.mpr h)]
+
 /-- Symmetry of the 2D Coulomb kernel. -/
 theorem coulombKernelENNReal_comm (x y : E2) :
     coulombKernelENNReal x y = coulombKernelENNReal y x := by
   rw [coulombKernelENNReal_def, coulombKernelENNReal_def, norm_sub_rev]
+
 /-- Linear isometries of `EuclideanSpace ℝ (Fin 2)` preserve the 2D Coulomb kernel. -/
 theorem coulombKernelENNReal_map_isometry (T : E2 ≃ₗᵢ[ℝ] E2) (x y : E2) :
     coulombKernelENNReal (T x) (T y) = coulombKernelENNReal x y := by
   rw [coulombKernelENNReal_def, coulombKernelENNReal_def, ← map_sub, T.norm_map]
+
 /-- Joint measurability of the 2D Coulomb kernel. -/
 @[fun_prop] theorem measurable_coulombKernelENNReal :
     Measurable (fun p : E2 × E2 ↦ coulombKernelENNReal p.1 p.2) := by
   simp only [coulombKernelENNReal_def]; fun_prop
+
 /-- Right-variable measurability of the 2D Coulomb kernel. -/
 @[fun_prop] theorem measurable_coulombKernelENNReal_right (x : E2) :
     Measurable (fun y : E2 ↦ coulombKernelENNReal x y) := by
   simp only [coulombKernelENNReal_def]; fun_prop
+
 /-- The extended-nonnegative 2D Coulomb potential `∫⁻ y, ‖x - y‖⁻¹ ∂μ`. -/
 def coulombPotentialENNReal (μ : Measure E2) (x : E2) : ℝ≥0∞ := ∫⁻ y, coulombKernelENNReal x y ∂μ
+
 theorem coulombPotentialENNReal_def (μ : Measure E2) (x : E2) :
     coulombPotentialENNReal μ x = ∫⁻ y, coulombKernelENNReal x y ∂μ := by
   rw [coulombPotentialENNReal]
+
 /-- The extended-nonnegative bilinear 2D Coulomb interaction `∫⁻ x, ∫⁻ y, ‖x - y‖⁻¹ ∂ν ∂μ`. -/
 def coulombBilinearENNReal (μ ν : Measure E2) : ℝ≥0∞ := ∫⁻ x, ∫⁻ y, coulombKernelENNReal x y ∂ν ∂μ
+
 theorem coulombBilinearENNReal_def (μ ν : Measure E2) :
     coulombBilinearENNReal μ ν = ∫⁻ x, ∫⁻ y, coulombKernelENNReal x y ∂ν ∂μ := by
   rw [coulombBilinearENNReal]
+
 /-- Symmetry of the bilinear 2D Coulomb interaction for `SFinite` measures. -/
 theorem coulombBilinearENNReal_comm (μ ν : Measure E2) [SFinite μ] [SFinite ν] :
     coulombBilinearENNReal μ ν = coulombBilinearENNReal ν μ := by
   rw [coulombBilinearENNReal_def, coulombBilinearENNReal_def,
     lintegral_lintegral_swap measurable_coulombKernelENNReal.aemeasurable]
   simp_rw [coulombKernelENNReal_comm]
+
 /-- The extended-nonnegative 2D Coulomb energy `∫⁻ x, coulombPotentialENNReal μ x ∂μ`. -/
 def coulombEnergyENNReal (μ : Measure E2) : ℝ≥0∞ := ∫⁻ x, coulombPotentialENNReal μ x ∂μ
+
 theorem coulombEnergyENNReal_def (μ : Measure E2) :
     coulombEnergyENNReal μ = ∫⁻ x, coulombPotentialENNReal μ x ∂μ := by rw [coulombEnergyENNReal]
+
 /-- Diagonal representation of `coulombEnergyENNReal` via `coulombBilinearENNReal`. -/
 theorem coulombEnergyENNReal_eq_bilinear (μ : Measure E2) : coulombEnergyENNReal μ =
     coulombBilinearENNReal μ μ := by
   simp_rw [coulombEnergyENNReal_def, coulombPotentialENNReal_def, coulombBilinearENNReal_def]
+
 /-- Extended-nonnegative 2D Yukawa kernel `exp(-‖x - y‖) / ‖x - y‖`, equal to `⊤` at `x = y`. -/
 def yukawaKernelENNReal (x y : E2) : ℝ≥0∞ :=
   ENNReal.ofReal (Real.exp (-‖x - y‖)) * (ENNReal.ofReal ‖x - y‖)⁻¹
+
 theorem yukawaKernelENNReal_def (x y : E2) : yukawaKernelENNReal x y =
     ENNReal.ofReal (Real.exp (-‖x - y‖)) * (ENNReal.ofReal ‖x - y‖)⁻¹ := by rw [yukawaKernelENNReal]
+
 @[simp, grind =] theorem yukawaKernelENNReal_self (x : E2) : yukawaKernelENNReal x x = ⊤ := by
   simp [yukawaKernelENNReal_def]
+
 @[simp, grind =] theorem yukawaKernelENNReal_of_ne {x y : E2} (h : x ≠ y) :
     yukawaKernelENNReal x y = ENNReal.ofReal (Real.exp (-‖x - y‖) / ‖x - y‖) := by
   rw [yukawaKernelENNReal_def, div_eq_mul_inv, ENNReal.ofReal_mul (Real.exp_nonneg _),
     ENNReal.ofReal_inv_of_pos (norm_sub_pos_iff.mpr h)]
+
 /-- Symmetry of the 2D Yukawa kernel. -/
 theorem yukawaKernelENNReal_comm (x y : E2) :
     yukawaKernelENNReal x y = yukawaKernelENNReal y x := by
   rw [yukawaKernelENNReal_def, yukawaKernelENNReal_def, norm_sub_rev]
+
 /-- Joint measurability of the 2D Yukawa kernel. -/
 @[fun_prop] theorem measurable_yukawaKernelENNReal :
     Measurable (fun p : E2 × E2 ↦ yukawaKernelENNReal p.1 p.2) := by
   simp only [yukawaKernelENNReal_def]; fun_prop
+
 /-- Pointwise upper bound of the 2D Yukawa kernel by the 2D Coulomb kernel. -/
 theorem yukawaKernelENNReal_le_coulombKernelENNReal (x y : E2) :
     yukawaKernelENNReal x y ≤ coulombKernelENNReal x y := by
   rw [yukawaKernelENNReal_def, coulombKernelENNReal_def]
   exact (mul_le_mul_left (ENNReal.ofReal_one ▸ ENNReal.ofReal_le_ofReal
     (Real.exp_le_one_iff.mpr (neg_nonpos.mpr (norm_nonneg (x - y))))) _).trans_eq (one_mul _)
+
 /-- Lower comparison of the 2D Yukawa kernel against the 2D Coulomb kernel on `closedBall 0 R`. -/
 theorem exp_neg_two_mul_coulombKernelENNReal_le_yukawaKernelENNReal {R : ℝ} {x y : E2}
     (hx : x ∈ Metric.closedBall 0 R) (hy : y ∈ Metric.closedBall 0 R) :
@@ -146,14 +169,18 @@ theorem exp_neg_two_mul_coulombKernelENNReal_le_yukawaKernelENNReal {R : ℝ} {x
   rw [yukawaKernelENNReal_def, coulombKernelENNReal_def]
   rw [Metric.mem_closedBall, dist_zero_right] at hx hy
   gcongr; linarith [norm_sub_le x y]
+
 /-- The extended-nonnegative 2D Yukawa potential `∫⁻ y, exp(-‖x - y‖) / ‖x - y‖ ∂μ`. -/
 def yukawaPotentialENNReal (μ : Measure E2) (x : E2) : ℝ≥0∞ := ∫⁻ y, yukawaKernelENNReal x y ∂μ
+
 theorem yukawaPotentialENNReal_def (μ : Measure E2) (x : E2) :
     yukawaPotentialENNReal μ x = ∫⁻ y, yukawaKernelENNReal x y ∂μ := by rw [yukawaPotentialENNReal]
+
 /-- The 2D Yukawa potential is bounded above by the 2D Coulomb potential. -/
 theorem yukawaPotentialENNReal_le_coulombPotentialENNReal (μ : Measure E2) (x : E2) :
     yukawaPotentialENNReal μ x ≤ coulombPotentialENNReal μ x :=
   lintegral_mono fun y ↦ yukawaKernelENNReal_le_coulombKernelENNReal x y
+
 /-- Lower comparison of the 2D Yukawa potential on `Metric.closedBall 0 R`. -/
 theorem exp_neg_two_mul_coulombPotentialENNReal_le_yukawaPotentialENNReal {R : ℝ} {μ : Measure E2}
     (hsupp : μ (Metric.closedBall 0 R)ᶜ = 0) {x : E2} (hx : x ∈ Metric.closedBall 0 R) :
@@ -163,14 +190,19 @@ theorem exp_neg_two_mul_coulombPotentialENNReal_le_yukawaPotentialENNReal {R : �
     ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
   exact lintegral_mono_ae ((ae_iff.mpr hsupp).mono fun _ hy ↦
     exp_neg_two_mul_coulombKernelENNReal_le_yukawaKernelENNReal hx hy)
+
 /-- The real-valued 2D Coulomb potential `∫ y, ‖x - y‖⁻¹ ∂μ`. -/
 def coulombPotential (μ : Measure E2) (x : E2) : ℝ := ∫ y, ‖x - y‖⁻¹ ∂μ
+
 theorem coulombPotential_def (μ : Measure E2) (x : E2) :
     coulombPotential μ x = ∫ y, ‖x - y‖⁻¹ ∂μ := by rw [coulombPotential]
+
 /-- The real-valued 2D Yukawa potential `∫ y, exp(-‖x - y‖) / ‖x - y‖ ∂μ`. -/
 def yukawaPotential (μ : Measure E2) (x : E2) : ℝ := ∫ y, Real.exp (-‖x - y‖) / ‖x - y‖ ∂μ
+
 theorem yukawaPotential_def (μ : Measure E2) (x : E2) :
     yukawaPotential μ x = ∫ y, Real.exp (-‖x - y‖) / ‖x - y‖ ∂μ := by rw [yukawaPotential]
+
 private lemma integrable_and_ofReal_of_ae_eq {μ : Measure E2} {f : E2 → ℝ} {g : E2 → ℝ≥0∞}
     (hf : Measurable f) (hf_nn : ∀ y, 0 ≤ f y) (hae : (fun y ↦ ENNReal.ofReal (f y)) =ᵐ[μ] g)
     (hfin : ∫⁻ y, g y ∂μ < ⊤) : Integrable f μ ∧ ENNReal.ofReal (∫ y, f y ∂μ) = ∫⁻ y, g y ∂μ := by
@@ -179,6 +211,7 @@ private lemma integrable_and_ofReal_of_ae_eq {μ : Measure E2} {f : E2 → ℝ} 
       dsimp only at hy; rw [Real.eNorm_eq_ofReal (hf_nn y), hy])]; exact hfin⟩
   exact ⟨hint, by
     rw [ofReal_integral_eq_lintegral_ofReal hint (ae_of_all _ hf_nn), lintegral_congr_ae hae]⟩
+
 private lemma integrable_and_ofReal_coulomb {μ : Measure E2} {x : E2} (hμ : μ {x} = 0)
     (hfin : coulombPotentialENNReal μ x < ⊤) : Integrable (fun y ↦ ‖x - y‖⁻¹) μ ∧
       ENNReal.ofReal (coulombPotential μ x) = coulombPotentialENNReal μ x :=
@@ -186,21 +219,25 @@ private lemma integrable_and_ofReal_coulomb {μ : Measure E2} {x : E2} (hμ : μ
     ((continuous_norm.comp (continuous_const.sub continuous_id)).measurable.inv)
     (fun _ ↦ inv_nonneg.mpr (norm_nonneg _)) ((ae_iff.mpr (by simpa [Set.compl_def] using hμ)).mono
       fun _ hy ↦ (coulombKernelENNReal_of_ne (Ne.symm hy)).symm) hfin
+
 /-- Integrability of the real Coulomb kernel when `μ {x} = 0` and the potential is finite. -/
 theorem integrable_coulombKernel_of_potential_lt_top {μ : Measure E2} {x : E2} (hμ : μ {x} = 0)
     (hfin : coulombPotentialENNReal μ x < ⊤) : Integrable (fun y ↦ ‖x - y‖⁻¹) μ :=
   (integrable_and_ofReal_coulomb hμ hfin).1
+
 /-- Exact `ENNReal` bridge for `coulombPotential` when `μ {x} = 0` and the potential is finite. -/
 theorem ofReal_coulombPotential_eq {μ : Measure E2} {x : E2} (hμ : μ {x} = 0)
     (hfin : coulombPotentialENNReal μ x < ⊤) :
     ENNReal.ofReal (coulombPotential μ x) = coulombPotentialENNReal μ x :=
   (integrable_and_ofReal_coulomb hμ hfin).2
+
 /-- Exact `toReal` bridge for `coulombPotential` when `μ {x} = 0` and the potential is finite. -/
 theorem coulombPotential_eq_toReal {μ : Measure E2} {x : E2} (hμ : μ {x} = 0)
     (hfin : coulombPotentialENNReal μ x < ⊤) :
     coulombPotential μ x = (coulombPotentialENNReal μ x).toReal := by
   rw [← ofReal_coulombPotential_eq hμ hfin, ENNReal.toReal_ofReal (by
     rw [coulombPotential_def]; exact integral_nonneg fun _ ↦ by positivity)]
+
 private lemma integrable_and_ofReal_yukawa {μ : Measure E2} {x : E2} (hμ : μ {x} = 0)
     (hfin : yukawaPotentialENNReal μ x < ⊤) :
     Integrable (fun y ↦ Real.exp (-‖x - y‖) / ‖x - y‖) μ ∧
@@ -210,15 +247,18 @@ private lemma integrable_and_ofReal_yukawa {μ : Measure E2} {x : E2} (hμ : μ 
     (fun _ ↦ div_nonneg (Real.exp_nonneg _) (norm_nonneg _)) ((ae_iff.mpr (by
       simpa [Set.compl_def] using hμ)).mono fun _ hy ↦
         (yukawaKernelENNReal_of_ne (Ne.symm hy)).symm) hfin
+
 /-- Integrability of the real Yukawa kernel when `μ {x} = 0` and the potential is finite. -/
 theorem integrable_yukawaKernel_of_potential_lt_top {μ : Measure E2} {x : E2} (hμ : μ {x} = 0)
     (hfin : yukawaPotentialENNReal μ x < ⊤) :
     Integrable (fun y ↦ Real.exp (-‖x - y‖) / ‖x - y‖) μ := (integrable_and_ofReal_yukawa hμ hfin).1
+
 /-- Exact `ENNReal` bridge for `yukawaPotential` when `μ {x} = 0` and the potential is finite. -/
 theorem ofReal_yukawaPotential_eq {μ : Measure E2} {x : E2} (hμ : μ {x} = 0)
     (hfin : yukawaPotentialENNReal μ x < ⊤) :
     ENNReal.ofReal (yukawaPotential μ x) = yukawaPotentialENNReal μ x :=
   (integrable_and_ofReal_yukawa hμ hfin).2
+
 /-- Exact `toReal` bridge for `yukawaPotential` when `μ {x} = 0` and the potential is finite. -/
 theorem yukawaPotential_eq_toReal {μ : Measure E2} {x : E2} (hμ : μ {x} = 0)
     (hfin : yukawaPotentialENNReal μ x < ⊤) :
@@ -238,6 +278,7 @@ theorem measure_closedBall_le_mul_coulombPotentialENNReal (μ : Measure E2) (x :
   rw [Metric.mem_closedBall, dist_eq_norm, norm_sub_rev] at hy
   rw [coulombKernelENNReal_def,
     ← ENNReal.mul_inv_cancel (ENNReal.ofReal_pos.mpr hr).ne' ENNReal.ofReal_ne_top]; gcongr
+
 /-- General local mass bound in terms of the 2D Yukawa potential. -/
 theorem measure_closedBall_le_mul_yukawaPotentialENNReal (μ : Measure E2) (x : E2) {r : ℝ}
     (hr : 0 < r) :
@@ -254,6 +295,7 @@ theorem measure_closedBall_le_mul_yukawaPotentialENNReal (μ : Measure E2) (x : 
   have h2 : (1 : ℝ≥0∞) ≤ ENNReal.ofReal r * (ENNReal.ofReal ‖x - y‖)⁻¹ := by
     rw [← ENNReal.mul_inv_cancel (ENNReal.ofReal_pos.mpr hr).ne' ENNReal.ofReal_ne_top]; gcongr
   exact ((one_mul 1).symm.trans_le (mul_le_mul' h2 h1)).trans_eq (by ring)
+
 /-- Fundamental theorem of calculus for `lintegral` of a nonnegative derivative on `Ioo a b`. -/
 theorem lintegral_Ioo_of_hasDerivAt {a b : ℝ} (hab : a ≤ b) {F f : ℝ → ℝ}
     (hf_nn : ∀ t ∈ Ioo a b, 0 ≤ f t) (hderiv : ∀ t ∈ Ioo a b, HasDerivAt F (f t) t)
@@ -267,6 +309,7 @@ theorem lintegral_Ioo_of_hasDerivAt {a b : ℝ} (hab : a ≤ b) {F f : ℝ → �
       (ae_restrict_of_forall_mem measurableSet_Ioo hf_nn), ← integral_Ioc_eq_integral_Ioo,
     ← intervalIntegral.integral_of_le hab,
     intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hab hF_cont hderiv hint]
+
 private lemma lintegral_inv_sq_Ioo {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
     ∫⁻ s in Ioo a b, (ENNReal.ofReal (s ^ 2))⁻¹ = ENNReal.ofReal (a⁻¹ - b⁻¹) := by
   rw [setLIntegral_congr_fun measurableSet_Ioo fun s hs ↦
@@ -275,6 +318,7 @@ private lemma lintegral_inv_sq_Ioo {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
       (fun s hs ↦ by convert (hasDerivAt_inv (lt_trans ha hs.1).ne').neg using 1; ring)
       (ContinuousOn.neg (continuousOn_inv₀.mono fun s hs ↦ (lt_of_lt_of_le ha hs.1).ne'))]
   congr 1; ring
+
 private lemma lintegral_inv_sq_Ioo_zero {δ : ℝ} (hδ : 0 < δ) :
     ∫⁻ s in Ioo (0 : ℝ) δ, (ENNReal.ofReal (s ^ 2))⁻¹ = ⊤ := by
   rw [eq_top_iff]; refine le_of_forall_lt_imp_le_of_dense fun c hc ↦ ?_
@@ -286,6 +330,7 @@ private lemma lintegral_inv_sq_Ioo_zero {δ : ℝ} (hδ : 0 < δ) :
     _ = ∫⁻ s in Ioo ε δ, (ENNReal.ofReal (s ^ 2))⁻¹ :=
         (lintegral_inv_sq_Ioo hε0 (lt_of_le_of_lt (min_le_left _ _) (by linarith)).le).symm
     _ ≤ _ := lintegral_mono_set (Ioo_subset_Ioo_left hε0.le)
+
 /-- Near-field layer-cake identity on `EuclideanSpace ℝ (Fin d)`. -/
 theorem setLIntegral_coulombKernel_ball_eq {d : ℕ} (ν : Measure (EuclideanSpace ℝ (Fin d)))
     [SFinite ν] (X : EuclideanSpace ℝ (Fin d)) {δ : ℝ} (hδ : 0 < δ) :
@@ -337,6 +382,7 @@ theorem setLIntegral_coulombKernel_ball_eq {d : ℕ} (ν : Measure (EuclideanSpa
       lintegral_indicator_one Metric.isOpen_ball.measurableSet,
       Measure.restrict_apply Metric.isOpen_ball.measurableSet,
       inter_eq_self_of_subset_left (Metric.ball_subset_ball hs.2.le)]
+
 /-- Near-field layer-cake upper bound for the 2D Yukawa kernel on `Metric.ball x δ`. -/
 theorem setLIntegral_yukawaKernelENNReal_ball_le (μ : Measure E2) [SFinite μ] (x : E2) {δ : ℝ}
     (hδ : 0 < δ) : ∫⁻ y in Metric.ball x δ, yukawaKernelENNReal x y ∂μ ≤
@@ -344,6 +390,7 @@ theorem setLIntegral_yukawaKernelENNReal_ball_le (μ : Measure E2) [SFinite μ] 
         ∫⁻ s in Ioo (0 : ℝ) δ, (ENNReal.ofReal (s ^ 2))⁻¹ * μ (Metric.ball x s) :=
   (lintegral_mono fun y ↦ yukawaKernelENNReal_le_coulombKernelENNReal x y).trans_eq
     (setLIntegral_coulombKernel_ball_eq μ x hδ)
+
 /-- Near-field Coulomb bound from a `s ^ (3/2)` local mass bound. -/
 theorem setLIntegral_coulombKernel_ball_le_of_localMass {d : ℕ}
     (ν : Measure (EuclideanSpace ℝ (Fin d))) [SFinite ν] (X : EuclideanSpace ℝ (Fin d)) {δ C : ℝ}
@@ -387,29 +434,40 @@ def embedPlane : E2 →ₗᵢ[ℝ] E3 where
   map_smul' _ _ := by ext i; fin_cases i <;> simp
   norm_map' y := by
     rw [EuclideanSpace.norm_eq, EuclideanSpace.norm_eq, Fin.sum_univ_three, Fin.sum_univ_two]; simp
+
 @[simp, grind =] theorem embedPlane_apply_zero (y : E2) : embedPlane y 0 = y 0 := by
   rw [embedPlane]; rfl
+
 @[simp, grind =] theorem embedPlane_apply_one (y : E2) : embedPlane y 1 = y 1 := by
   rw [embedPlane]; rfl
+
 @[simp, grind =] theorem embedPlane_apply_two (y : E2) : embedPlane y 2 = 0 := by
   rw [embedPlane]; rfl
+
 @[simp, grind =] theorem norm_embedPlane_sub (x y : E2) :
     ‖embedPlane x - embedPlane y‖ = ‖x - y‖ := by rw [← map_sub, embedPlane.norm_map]
+
 private def projPlane (X : E3) : E2 := WithLp.toLp 2 ![X 0, X 1]
+
 private lemma norm_projPlane_sub_le (X : E3) (y : E2) : ‖projPlane X - y‖ ≤ ‖X - embedPlane y‖ := by
   rw [EuclideanSpace.norm_eq, EuclideanSpace.norm_eq, Fin.sum_univ_two, Fin.sum_univ_three]
   refine Real.sqrt_le_sqrt ?_
   simp only [PiLp.sub_apply, projPlane, embedPlane_apply_zero, embedPlane_apply_one,
     embedPlane_apply_two, Matrix.cons_val_zero, Matrix.cons_val_one, sub_zero]
   linarith [sq_nonneg ‖X 2‖]
+
 /-- Polar coordinate vector `(r cos θ, r sin θ)` in `EuclideanSpace ℝ (Fin 2)`. -/
 def polarVec (r θ : ℝ) : E2 := WithLp.toLp 2 ![r * Real.cos θ, r * Real.sin θ]
+
 theorem polarVec_def (r θ : ℝ) :
     polarVec r θ = WithLp.toLp 2 ![r * Real.cos θ, r * Real.sin θ] := by rw [polarVec]
+
 @[simp, grind =] theorem polarVec_apply_zero (r θ : ℝ) : polarVec r θ 0 = r * Real.cos θ := by
   rw [polarVec_def]; rfl
+
 @[simp, grind =] theorem polarVec_apply_one (r θ : ℝ) : polarVec r θ 1 = r * Real.sin θ := by
   rw [polarVec_def]; rfl
+
 /-- Euclidean norm of `polarVec r θ` for nonnegative `r`. -/
 @[simp] theorem norm_polarVec_of_nonneg {r : ℝ} (hr : 0 ≤ r) (θ : ℝ) : ‖polarVec r θ‖ = r := by
   rw [EuclideanSpace.norm_eq, Fin.sum_univ_two]
@@ -417,12 +475,15 @@ theorem polarVec_def (r θ : ℝ) :
   rw [show (r * Real.cos θ) ^ 2 + (r * Real.sin θ) ^ 2 =
     r ^ 2 * (Real.cos θ ^ 2 + Real.sin θ ^ 2) by ring, Real.cos_sq_add_sin_sq, mul_one,
     Real.sqrt_sq hr]
+
 private def equivProd2D : E2 ≃ᵐ ℝ × ℝ :=
   (MeasurableEquiv.toLp 2 (Fin 2 → ℝ)).symm.trans MeasurableEquiv.finTwoArrow
+
 /-- Continuity of the polar coordinate map `(r, θ) ↦ polarVec r θ`. -/
 @[fun_prop] theorem continuous_polarVec : Continuous (fun p : ℝ × ℝ ↦ polarVec p.1 p.2) :=
   (PiLp.continuous_toLp 2 (fun _ : Fin 2 ↦ ℝ)).comp
     (continuous_pi fun i ↦ by fin_cases i <;> fun_prop)
+
 /-- Polar-coordinate Lebesgue integration formula on `EuclideanSpace ℝ (Fin 2)`. -/
 theorem lintegral_polar {f : E2 → ℝ≥0∞} (hf : Measurable f) :
     ∫⁻ x : E2, f x =
@@ -438,6 +499,7 @@ theorem lintegral_polar {f : E2 → ℝ≥0∞} (hf : Measurable f) :
       lintegral_const_mul' (ENNReal.ofReal r) (fun θ ↦ f (polarVec r θ)) ENNReal.ofReal_ne_top
   · exact (ENNReal.measurable_ofReal.comp measurable_fst |>.mul
       (hf.comp continuous_polarVec.measurable)).aemeasurable
+
 private def rotOfCosSin (c s : ℝ) (hcs : c ^ 2 + s ^ 2 = 1) : E2 ≃ₗᵢ[ℝ] E2 where
   toFun y := WithLp.toLp 2 ![c * y 0 + s * y 1, -s * y 0 + c * y 1]
   invFun y := WithLp.toLp 2 ![c * y 0 - s * y 1, s * y 0 + c * y 1]
@@ -456,13 +518,16 @@ private def rotOfCosSin (c s : ℝ) (hcs : c ^ 2 + s ^ 2 = 1) : E2 ≃ₗᵢ[ℝ
     rw [EuclideanSpace.norm_eq, EuclideanSpace.norm_eq, Fin.sum_univ_two, Fin.sum_univ_two]
     congr 1; simp only [Real.norm_eq_abs, sq_abs, Matrix.cons_val_zero, Matrix.cons_val_one,
       Matrix.cons_val_fin_one]; linear_combination (y 0 ^ 2 + y 1 ^ 2) * hcs
+
 private lemma coord_sq_add_eq_norm_sq (x : E2) : x 0 ^ 2 + x 1 ^ 2 = ‖x‖ ^ 2 := by
   rw [EuclideanSpace.norm_eq, Fin.sum_univ_two, Real.sq_sqrt (by positivity)]
   simp [Real.norm_eq_abs, sq_abs]
+
 /-- Planar rotation mapping `x` to `(‖x‖, 0)` on the nonnegative first coordinate axis. -/
 def rotateToPosX (x : E2) : E2 ≃ₗᵢ[ℝ] E2 :=
   if hx : x = 0 then LinearIsometryEquiv.refl ℝ E2 else rotOfCosSin (x 0 / ‖x‖) (x 1 / ‖x‖)
     (by field_simp [norm_ne_zero_iff.mpr hx]; exact coord_sq_add_eq_norm_sq x)
+
 /-- `rotateToPosX x` maps `x` to `polarVec ‖x‖ 0`. -/
 theorem rotateToPosX_apply_self (x : E2) : rotateToPosX x x = polarVec ‖x‖ 0 := by
   unfold rotateToPosX; split_ifs with hx
@@ -473,6 +538,7 @@ theorem rotateToPosX_apply_self (x : E2) : rotateToPosX x x = polarVec ‖x‖ 0
       exact coord_sq_add_eq_norm_sq x
     · change -(x 1 / ‖x‖) * x 0 + (x 0 / ‖x‖) * x 1 = ‖x‖ * Real.sin 0
       rw [Real.sin_zero, mul_zero]; ring
+
 private lemma lintegral_inv_sqrt_sub_sq_Ioo_zero {a : ℝ} (ha : 0 < a) :
     ∫⁻ r in Ioo (0 : ℝ) a, ENNReal.ofReal (r / Real.sqrt (a ^ 2 - r ^ 2)) = ENNReal.ofReal a := by
   have h := lintegral_Ioo_of_hasDerivAt ha.le (F := fun t ↦ -Real.sqrt (a ^ 2 - t ^ 2))
@@ -485,6 +551,7 @@ private lemma lintegral_inv_sqrt_sub_sq_Ioo_zero {a : ℝ} (ha : 0 < a) :
     (by fun_prop)
   rw [h, sub_self, Real.sqrt_zero, neg_zero, zero_sub, neg_neg, zero_pow two_ne_zero, sub_zero,
     Real.sqrt_sq ha.le]
+
 /-- Exact total integral of `(a² - ‖y‖²)⁻¹/²` over the open planar disk `Metric.ball 0 a`. -/
 theorem lintegral_inv_sqrt_sub_sq_ball {a : ℝ} (ha : 0 < a) :
     ∫⁻ y in Metric.ball (0 : E2) a, ENNReal.ofReal (Real.sqrt (a ^ 2 - ‖y‖ ^ 2))⁻¹ =
@@ -515,6 +582,7 @@ theorem lintegral_inv_sqrt_sub_sq_ball {a : ℝ} (ha : 0 < a) :
     Measure.restrict_restrict measurableSet_Ioo, inter_eq_left.mpr Ioo_subset_Ioi_self,
     lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, lintegral_inv_sqrt_sub_sq_Ioo_zero ha,
     ← ENNReal.ofReal_mul (by positivity)]
+
 private lemma lintegral_inv_sqrt_Ioo_le {p q L : ℝ} (hp : 0 ≤ p) (hpq : p ≤ q) (hlen : q - p ≤ L) :
     ∫⁻ u in Ioo p q, ENNReal.ofReal (Real.sqrt u)⁻¹ ≤ ENNReal.ofReal (2 * Real.sqrt L) := by
   have hint : IntervalIntegrable (fun u : ℝ ↦ u ^ (-(1 : ℝ) / 2)) volume p q :=
@@ -538,6 +606,7 @@ private lemma lintegral_inv_sqrt_Ioo_le {p q L : ℝ} (hp : 0 ≤ p) (hpq : p �
   linarith [show Real.sqrt q - Real.sqrt p ≤ Real.sqrt (q - p) by
     nlinarith [Real.sqrt_nonneg q, Real.sqrt_nonneg p, Real.sqrt_nonneg (q - p)],
     Real.sqrt_le_sqrt hlen]
+
 private lemma arc_measure_polar_ball_le {r ρ s : ℝ} (hr : 0 < r) (hρ : 0 ≤ ρ) (hs : 0 < s) :
     ENNReal.ofReal r * volume (Ioo (-π) π ∩ {θ : ℝ | polarVec r θ ∈ Metric.ball (polarVec ρ 0) s}) ≤
       ENNReal.ofReal (4 * π * s) := by
@@ -581,6 +650,7 @@ private lemma arc_measure_polar_ball_le {r ρ s : ℝ} (hr : 0 < r) (hρ : 0 ≤
     exact ENNReal.ofReal_le_ofReal (by
       rw [show r * (δ + δ) = π * s by dsimp only [δ]; field_simp [hr.ne']; ring]
       nlinarith [Real.pi_pos])
+
 /-- Uniform local mass bound for `(a² - ‖y‖²)⁻¹/²` on `Metric.ball 0 a`. -/
 theorem lintegral_inv_sqrt_sub_sq_ball_le {a : ℝ} (ha : 0 < a) (x : E2) {s : ℝ} (hs : 0 < s) :
     ∫⁻ y in Metric.ball (0 : E2) a ∩ Metric.ball x s,
@@ -690,12 +760,15 @@ theorem lintegral_inv_sqrt_sub_sq_ball_le {a : ℝ} (ha : 0 < a) (x : E2) {s : �
           show 4 * π * s / Real.sqrt a * (2 * (Real.sqrt 2 * Real.sqrt s)) =
             8 * Real.sqrt 2 * π / Real.sqrt a * (s * Real.sqrt s) by ring, hsr]
         gcongr; linarith
+
 /-- The 3D Yukawa potential of a planar density `f` on `Metric.ball 0 a ⊂ ℝ²` at `X ∈ ℝ³`. -/
 def yukawaPotential3D (a : ℝ) (f : E2 → ℝ) (X : E3) : ℝ :=
   ∫ y in Metric.ball (0 : E2) a, Real.exp (-‖X - embedPlane y‖) / ‖X - embedPlane y‖ * f y
+
 theorem yukawaPotential3D_def (a : ℝ) (f : E2 → ℝ) (X : E3) : yukawaPotential3D a f X =
     ∫ y in Metric.ball (0 : E2) a, Real.exp (-‖X - embedPlane y‖) / ‖X - embedPlane y‖ * f y := by
   rw [yukawaPotential3D]
+
 /-- Uniform 3D local mass bound for an edge-singular planar density on `Metric.ball 0 a`. -/
 theorem localMass_edgeSingular_le {a C : ℝ} (ha : 0 < a) (hC : 0 ≤ C) {f : E2 → ℝ}
     (hf : ∀ y ∈ Metric.ball (0 : E2) a, |f y| ≤ C / Real.sqrt (a ^ 2 - ‖y‖ ^ 2)) (X : E3) {s : ℝ}
@@ -721,6 +794,7 @@ theorem localMass_edgeSingular_le {a C : ℝ} (ha : 0 < a) (hC : 0 ≤ C) {f : E
     _ ≤ ENNReal.ofReal C * ENNReal.ofReal (16 * π / Real.sqrt a * s ^ ((3 : ℝ) / 2)) := by
         gcongr; exact lintegral_inv_sqrt_sub_sq_ball_le ha (projPlane X) hs
     _ = _ := by rw [← ENNReal.ofReal_mul hC]; congr 1; ring
+
 private lemma lintegral_edgeSingular_total_le {a C : ℝ} (ha : 0 < a) (hC : 0 ≤ C) {f : E2 → ℝ}
     (hf : ∀ y ∈ Metric.ball (0 : E2) a, |f y| ≤ C / Real.sqrt (a ^ 2 - ‖y‖ ^ 2)) :
     ∫⁻ y in Metric.ball (0 : E2) a, ENNReal.ofReal |f y| ≤ ENNReal.ofReal (2 * π * a * C) := by
@@ -731,6 +805,7 @@ private lemma lintegral_edgeSingular_total_le {a C : ℝ} (ha : 0 < a) (hC : 0 �
         rw [← ENNReal.ofReal_mul hC, ← div_eq_mul_inv]; exact ENNReal.ofReal_le_ofReal (hf y hy)
     _ = ENNReal.ofReal (2 * π * a * C) := by
         rw [lintegral_inv_sqrt_sub_sq_ball ha, ← ENNReal.ofReal_mul hC]; congr 1; ring
+
 private lemma integrableOn_edgeSingular_abs {a C : ℝ} (ha : 0 < a) (hC : 0 ≤ C) {f : E2 → ℝ}
     (hf_meas : Measurable f)
     (hf : ∀ y ∈ Metric.ball (0 : E2) a, |f y| ≤ C / Real.sqrt (a ^ 2 - ‖y‖ ^ 2)) :
@@ -739,6 +814,7 @@ private lemma integrableOn_edgeSingular_abs {a C : ℝ} (ha : 0 < a) (hC : 0 ≤
     rw [HasFiniteIntegral, setLIntegral_congr_fun Metric.isOpen_ball.measurableSet fun _ _ ↦
       Real.eNorm_eq_ofReal (abs_nonneg _)]
     exact lt_of_le_of_lt (lintegral_edgeSingular_total_le ha hC hf) ENNReal.ofReal_lt_top⟩
+
 private lemma nearfield_edgeSingular_le {a C : ℝ} (ha : 0 < a) (hC : 0 ≤ C) {f : E2 → ℝ}
     (hf_meas : Measurable f)
     (hf : ∀ y ∈ Metric.ball (0 : E2) a, |f y| ≤ C / Real.sqrt (a ^ 2 - ‖y‖ ^ 2)) (X : E3) {δ : ℝ}
@@ -770,6 +846,7 @@ private lemma nearfield_edgeSingular_le {a C : ℝ} (ha : 0 < a) (hC : 0 ≤ C) 
       fun _ _ ↦ mul_comm _ _]
   exact (setLIntegral_coulombKernel_ball_le_of_localMass ν₃ X hδ (by positivity)
     fun s hs ↦ localMass_edgeSingular_le ha hC hf X hs.1).trans_eq (by congr 1; ring)
+
 private lemma norm_exp_div_mul_le {r m d c : ℝ} (hd : 0 < d) (hr : 0 ≤ r) (hdm : d ≤ m) :
     ‖Real.exp (-r) / m * c‖ ≤ d⁻¹ * |c| := by
   have hm : 0 < m := lt_of_lt_of_le hd hdm
@@ -777,6 +854,7 @@ private lemma norm_exp_div_mul_le {r m d c : ℝ} (hd : 0 < d) (hr : 0 ≤ r) (h
     div_eq_mul_inv]
   exact mul_le_mul_of_nonneg_right ((mul_le_mul (Real.exp_le_one_iff.mpr (neg_nonpos.mpr hr))
     (inv_anti₀ hd hdm) (inv_nonneg.mpr hm.le) zero_le_one).trans_eq (one_mul _)) (abs_nonneg _)
+
 /-- Integrability of the 3D Yukawa integrand for an edge-singular planar density on `ℝ³`. -/
 theorem integrableOn_yukawa3D_of_edgeSingular {a C : ℝ} (ha : 0 < a) (hC : 0 ≤ C) {f : E2 → ℝ}
     (hf_meas : Measurable f)
@@ -812,6 +890,7 @@ theorem integrableOn_yukawa3D_of_edgeSingular {a C : ℝ} (ha : 0 < a) (hC : 0 �
       (not_lt.mp hnot)).trans_eq (by simp))
   exact lt_of_le_of_lt ((lintegral_mono_set fun y hy ↦ (em (y ∈ embedPlane ⁻¹' Metric.ball X 1)).imp
     (⟨hy, ·⟩) (⟨hy, ·⟩)).trans (lintegral_union_le _ _ _)) (ENNReal.add_lt_top.mpr ⟨hnear, hfar⟩)
+
 /-- Continuity on `ℝ³` of the 3D Yukawa potential of an edge-singular planar density. -/
 theorem continuous_yukawaPotential3D_of_edgeSingular {a C : ℝ} (ha : 0 < a) (hC : 0 ≤ C)
     {f : E2 → ℝ} (hf_meas : Measurable f)
@@ -890,6 +969,7 @@ theorem continuous_yukawaPotential3D_of_edgeSingular {a C : ℝ} (ha : 0 < a) (h
           ofReal_norm _
     _ ≤ K * Real.sqrt (δ n) := (ENNReal.toReal_mono ENNReal.ofReal_ne_top hbound_e).trans_eq
         (ENNReal.toReal_ofReal (by positivity))
+
 /-- Decay at infinity of the 3D Yukawa potential of an edge-singular planar density. -/
 theorem tendsto_yukawaPotential3D_cocompact_of_edgeSingular {a C : ℝ} (ha : 0 < a) (hC : 0 ≤ C)
     {f : E2 → ℝ} (hf_meas : Measurable f)
@@ -916,11 +996,13 @@ theorem tendsto_yukawaPotential3D_cocompact_of_edgeSingular {a C : ℝ} (ha : 0 
       (lintegral_edgeSingular_total_le ha hC hf)).trans_eq (ENNReal.toReal_ofReal (by positivity))
   exact hle.trans ((integral_const_mul _ _).trans_le
     (mul_le_mul_of_nonneg_left hint_abs (inv_nonneg.mpr hpos.le)))
+
 /-- Planar trace identity for the 3D Yukawa potential on `embedPlane x`. -/
 theorem yukawaPotential3D_embedPlane (a : ℝ) (f : E2 → ℝ) (x : E2) :
     yukawaPotential3D a f (embedPlane x) =
       ∫ y in Metric.ball (0 : E2) a, Real.exp (-‖x - y‖) / ‖x - y‖ * f y := by
   simp only [yukawaPotential3D_def, norm_embedPlane_sub]
+
 /-- Continuity on `ℝ²` of the planar Yukawa potential of an edge-singular density. -/
 theorem continuous_yukawaPotential_planar_of_edgeSingular {a C : ℝ} (ha : 0 < a) (hC : 0 ≤ C)
     {f : E2 → ℝ} (hf_meas : Measurable f)
@@ -934,6 +1016,7 @@ theorem continuous_yukawaPotential_planar_of_edgeSingular {a C : ℝ} (ha : 0 < 
 /-- Infinite-energy witness: `Measure.dirac 0` has infinite 2D Coulomb energy. -/
 theorem coulombEnergyENNReal_dirac_zero : coulombEnergyENNReal (Measure.dirac (0 : E2)) = ⊤ := by
   simp [coulombEnergyENNReal_def, coulombPotentialENNReal_def]
+
 /-- Finite positive potential witness: the 2D Coulomb potential of `Measure.dirac 0` at `x ≠ 0`. -/
 theorem coulombPotentialENNReal_dirac_ne {x : E2} (hx : x ≠ 0) :
     coulombPotentialENNReal (Measure.dirac (0 : E2)) x = ENNReal.ofReal ‖x‖⁻¹ := by

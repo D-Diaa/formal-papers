@@ -48,8 +48,10 @@ open CategoryTheory MulOpposite
 
 private def InflMod (T : Type u) {S : Type u} [Semiring T] [Semiring S] (_ : T →+* S)
     (N : Type u) : Type u := N
+
 private instance instAddCommGroupInflMod {T S : Type u} [Semiring T] [Semiring S] (φ : T →+* S)
     {N : Type u} [AddCommGroup N] : AddCommGroup (InflMod T φ N) := ‹AddCommGroup N›
+
 private instance instModuleInflMod {T S : Type u} [Semiring T] [Semiring S] (φ : T →+* S)
     {N : Type u} [AddCommGroup N] [Module S N] : Module T (InflMod T φ N) := Module.compHom N φ
 
@@ -301,33 +303,39 @@ private theorem projective_of_retract {R P Q : Type u} [Ring R]
   refine Module.Projective.of_lifting_property fun {M₁ M₂} _ _ _ _ f g hf ↦ ?_
   obtain ⟨h, hh⟩ := Module.projective_lifting_property f (g ∘ₗ r) hf
   exact ⟨h ∘ₗ i, LinearMap.ext fun q ↦ (LinearMap.congr_fun hh (i q)).trans (congrArg g (hri q))⟩
+
 private theorem hasPdLE_of_equiv {R X Y : Type u} [Ring R] [AddCommGroup X] [Module R X]
     [AddCommGroup Y] [Module R Y] (e : X ≃ₗ[R] Y) {d : ℕ}
     (h : HasProjectiveDimensionLE (ModuleCat.of R X) d) :
     HasProjectiveDimensionLE (ModuleCat.of R Y) d :=
   ModuleCat.hasProjectiveDimensionLE_of_linearEquiv.{u, u}
     (M := ModuleCat.of R X) (N := ModuleCat.of R Y) e d
+
 private theorem hasProjectiveDimensionLE_succ {R : Type u} [Ring R] {X : ModuleCat.{u} R} {m : ℕ}
     (h : HasProjectiveDimensionLE X m) : HasProjectiveDimensionLE X (m + 1) :=
   @CategoryTheory.hasProjectiveDimensionLT_of_ge _ _ _ X (m + 1) (m + 2) (Nat.le_succ _) h
+
 variable (A B M) in
 private abbrev InflLeft (N : Type u) : Type u := InflMod FT (FormalTriangular.fstHom A B M) N
 local notation "IL" => InflLeft A B M
 private def inflLeftMap {N₁ N₂ : Type u} [AddCommGroup N₁] [Module A N₁]
     [AddCommGroup N₂] [Module A N₂] (f : N₁ →ₗ[A] N₂) : IL N₁ →ₗ[FT] IL N₂ :=
   { toFun := f, map_add' := f.map_add, map_smul' := fun t x ↦ f.map_smul t.fst x }
+
 private noncomputable def inflLeftFinsuppEmb (ι : Type u) : IL (ι →₀ A) →ₗ[FT] (ι →₀ FT) where
   toFun (f : ι →₀ A) := Finsupp.mapRange (fun a ↦ (⟨a, 0, 0⟩ : FT)) (by simp) f
   map_add' (f₁ : ι →₀ A) (f₂ : ι →₀ A) := Finsupp.ext fun j ↦ by
     change (⟨f₁ j + f₂ j, 0, 0⟩ : FT) = ⟨f₁ j, 0, 0⟩ + ⟨f₂ j, 0, 0⟩; ext <;> simp
   map_smul' t (f : ι →₀ A) := Finsupp.ext fun j ↦ by
     change (⟨t.fst * f j, 0, 0⟩ : FT) = t * ⟨f j, 0, 0⟩; ext <;> simp
+
 private theorem projective_inflLeft_finsupp (ι : Type u) : Module.Projective FT (IL (ι →₀ A)) :=
   projective_of_retract (inflLeftFinsuppEmb ι)
     { toFun := fun g ↦ (Finsupp.mapRange FormalTriangular.fst rfl g : ι →₀ A)
       map_add' := fun _ _ ↦ Finsupp.ext fun _ ↦ rfl
       map_smul' := fun t g ↦ Finsupp.ext fun j ↦ by change (t * g j).fst = t.fst * (g j).fst; simp }
     fun _ ↦ Finsupp.ext fun _ ↦ rfl
+
 private theorem projective_inflLeft_iff {N : Type u} [AddCommGroup N] [Module A N] :
     Module.Projective FT (IL N) ↔ Module.Projective A N := by
   let π : (N →₀ A) →ₗ[A] N := Finsupp.linearCombination A id
@@ -341,6 +349,7 @@ private theorem projective_inflLeft_iff {N : Type u} [AddCommGroup N] [Module A 
   · obtain ⟨sA, hsA⟩ := Module.projective_def.mp hprojA
     have _ := projective_inflLeft_finsupp (A := A) (B := B) (M := M) N
     exact projective_of_retract (inflLeftMap sA) (inflLeftMap π) hsA
+
 private theorem hasProjectiveDimensionLE_inflLeft_iff (d : ℕ) :
     ∀ (N : Type u) [AddCommGroup N] [Module A N],
       HasProjectiveDimensionLE (ModuleCat.of FT (IL N)) d ↔
@@ -360,6 +369,7 @@ private theorem hasProjectiveDimensionLE_inflLeft_iff (d : ℕ) :
     rw [πT.hasProjectiveDimensionLE_succ_iff_ker hπ d,
       π.hasProjectiveDimensionLE_succ_iff_ker hπ d, ← ih (LinearMap.ker π)]
     exact ⟨hasPdLE_of_equiv eKer, hasPdLE_of_equiv eKer.symm⟩
+
 private theorem hasProjectiveDimensionLE_of_idemRight_smul_zero
     {a m : ℕ} (hA : ∀ (N : ModuleCat.{u} A) (d : ℕ),
       HasProjectiveDimensionLE N d → HasProjectiveDimensionLE N a)
@@ -400,19 +410,26 @@ local notation "CT" => CornerTwo A B M
 section CornerTwoInstances
 variable {Y : Type u} [AddCommGroup Y] [Module (FormalTriangular A B M) Y]
 private instance instZeroCornerTwo : Zero (CT Y) := ⟨⟨0, smul_zero _⟩⟩
+
 private instance instAddCornerTwo : Add (CT Y) :=
   ⟨fun x y ↦ ⟨x.val + y.val, by rw [smul_add, x.idemLeft_smul, y.idemLeft_smul, add_zero]⟩⟩
+
 private instance instNegCornerTwo : Neg (CT Y) :=
   ⟨fun x ↦ ⟨-x.val, by rw [smul_neg, x.idemLeft_smul, neg_zero]⟩⟩
+
 private instance instSubCornerTwo : Sub (CT Y) :=
   ⟨fun x y ↦ ⟨x.val - y.val, by rw [smul_sub, x.idemLeft_smul, y.idemLeft_smul, sub_zero]⟩⟩
+
 private instance instSMulNatCornerTwo : SMul ℕ (CT Y) :=
   ⟨fun n x ↦ ⟨n • x.val, by rw [smul_comm, x.idemLeft_smul, smul_zero]⟩⟩
+
 private instance instSMulIntCornerTwo : SMul ℤ (CT Y) :=
   ⟨fun n x ↦ ⟨n • x.val, by rw [smul_comm, x.idemLeft_smul, smul_zero]⟩⟩
+
 private instance instAddCommGroupCornerTwo : AddCommGroup (CT Y) :=
   Function.Injective.addCommGroup CornerTwo.val (fun _ _ h ↦ CornerTwo.ext h) rfl
     (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 @[simp] private theorem cornerTwo_zero_val : (0 : CT Y).val = 0 := rfl
 
 private theorem idemRight_smul_cornerTwo (x : CT Y) : e₂ • x.val = x.val := by
@@ -440,11 +457,13 @@ private def mapCornerTwo (f : Y₁ →ₗ[FT] Y₂) : CT Y₁ →ₗ[B] CT Y₂ 
   { toFun := fun x ↦ ⟨f x.val, by rw [← map_smul, x.idemLeft_smul, map_zero]⟩
     map_add' := fun x y ↦ CornerTwo.ext (map_add f x.val y.val)
     map_smul' := fun b x ↦ CornerTwo.ext (map_smul f (⟨0, 0, b⟩ : FT) x.val) }
+
 private theorem mapCornerTwo_surjective {f : Y₁ →ₗ[FT] Y₂} (hf : Function.Surjective f) :
     Function.Surjective (mapCornerTwo f) := fun y ↦ by
   obtain ⟨w, hw⟩ := hf y.val
   exact ⟨⟨e₂ • w, by rw [← mul_smul, FormalTriangular.idemLeft_mul_idemRight, zero_smul]⟩,
     CornerTwo.ext <| by change f (e₂ • w) = y.val; rw [map_smul, hw, idemRight_smul_cornerTwo y]⟩
+
 private def kerMapCornerTwoEquiv (f : Y₁ →ₗ[FT] Y₂) :
     LinearMap.ker (mapCornerTwo f) ≃ₗ[B] CT (LinearMap.ker f) :=
   { toFun := fun x ↦ ⟨⟨x.1.val, congrArg CornerTwo.val x.2⟩, Subtype.ext x.1.idemLeft_smul⟩
@@ -461,6 +480,7 @@ private def cornerTwoSelfEquiv : CT FT ≃ₗ[B] B :=
         ⟨congrArg FormalTriangular.fst hx, congrArg FormalTriangular.offDiag hx⟩
       simp only [FormalTriangular.idemLeft_mul] at h0; rcases h0 with ⟨rfl, rfl⟩; rfl
     right_inv := fun _ ↦ rfl, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+
 private def cornerTwoFinsuppEquiv (ι : Type u) {Z : Type u} [AddCommGroup Z] [Module FT Z] :
     CT (ι →₀ Z) ≃ₗ[B] (ι →₀ CT Z) :=
   { toFun := fun x ↦
@@ -474,6 +494,7 @@ private def cornerTwoFinsuppEquiv (ι : Type u) {Z : Type u} [AddCommGroup Z] [M
         Finsupp.ext fun i ↦ (f i).idemLeft_smul⟩
     left_inv := fun _ ↦ by ext; rfl, right_inv := fun _ ↦ by ext; rfl
     map_add' := fun _ _ ↦ by ext; rfl, map_smul' := fun _ _ ↦ by ext; rfl }
+
 private noncomputable def cornerTwoFreeEquiv (ι : Type u) : CT (ι →₀ FT) ≃ₗ[B] (ι →₀ B) :=
   (cornerTwoFinsuppEquiv ι).trans (Finsupp.mapRange.linearEquiv cornerTwoSelfEquiv)
 
@@ -607,6 +628,7 @@ private theorem hasProjectiveDimensionLE_of_projective_cornerTwo
   rw [Nat.add_comm 1 a, Φ.hasProjectiveDimensionLE_succ_iff_ker hΦ a]
   exact hasProjectiveDimensionLE_of_idemRight_smul_zero hA hker_idemRight
     ((Φ.hasProjectiveDimensionLE_succ_iff_ker hΦ m).mp (hasProjectiveDimensionLE_succ hYm))
+
 private theorem hasProjectiveDimensionLE_of_cornerTwo_le
     {a : ℕ} (hA : ∀ (N : ModuleCat.{u} A) (m : ℕ),
       HasProjectiveDimensionLE N m → HasProjectiveDimensionLE N a) (k : ℕ) :

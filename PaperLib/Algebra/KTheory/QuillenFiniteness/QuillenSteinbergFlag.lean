@@ -45,47 +45,59 @@ open scoped NumberField nonZeroDivisors
 /-- The poset of proper nonzero `F`-linear subspaces `0 < W < F^n` (`𝒯_n(F)` vertices). -/
 abbrev ProperSubspace (F : Type*) [Field F] (n : ℕ) : Type _ :=
   {W : Submodule F (Fin n → F) // W ≠ ⊥ ∧ W ≠ ⊤}
+
 theorem ProperSubspace.lt_iff {F : Type*} [Field F] {n : ℕ} (W₁ W₂ : ProperSubspace F n) : W₁ < W₂ ↔
     (W₁ : Submodule F (Fin n → F)) < (W₂ : Submodule F (Fin n → F)) := by exact Iff.rfl
+
 theorem ProperSubspace.one_le_finrank {F : Type*} [Field F] {n : ℕ} (W : ProperSubspace F n) : 1 ≤
     finrank F W.1 := by
   by_contra h
   exact W.2.1 (Submodule.finrank_eq_zero.mp (by omega))
+
 theorem ProperSubspace.finrank_lt {F : Type*} [Field F] {n : ℕ} (W : ProperSubspace F n) : finrank F
     W.1 < n := by simpa [Module.finrank_fin_fun] using Submodule.finrank_lt W.2.2
+
 theorem isEmpty_properSubspace_of_le_one (F : Type*) [Field F] {n : ℕ} (hn : n ≤ 1) : IsEmpty
     (ProperSubspace F n) :=
   ⟨fun W => Nat.not_lt_of_ge hn (lt_of_le_of_lt W.one_le_finrank W.finrank_lt)⟩
+
 /-- `ProperSubspace F 0` is empty. -/
 theorem isEmpty_properSubspace_zero (F : Type*) [Field F] : IsEmpty (ProperSubspace F 0) :=
   isEmpty_properSubspace_of_le_one F (Nat.zero_le 1)
+
 /-- `ProperSubspace F 1` is empty. -/
 theorem isEmpty_properSubspace_one (F : Type*) [Field F] : IsEmpty (ProperSubspace F 1) :=
   isEmpty_properSubspace_of_le_one F (le_refl 1)
+
 /-- A `k`-simplex of `𝒯_n(F)`: a strict chain `W_0 < W_1 < ⋯ < W_k` in `ProperSubspace F n`. -/
 @[ext] structure SubspaceFlagChain (F : Type*) [Field F] (n k : ℕ) where
   /-- The `(k + 1)` subspaces forming the flag. -/
   subspace : Fin (k + 1) → ProperSubspace F n
   /-- Strict inclusion along the flag. -/
   strictMono : StrictMono subspace
+
 theorem SubspaceFlagChain.strictMono_finrank {F : Type*} [Field F] {n k : ℕ} (C : SubspaceFlagChain
     F n k) : StrictMono (fun i : Fin (k + 1) => finrank F (C.subspace i).1) :=
   fun _ _ hij => Submodule.finrank_lt_finrank_of_lt (C.strictMono hij)
+
 theorem SubspaceFlagChain.add_one_le_finrank {F : Type*} [Field F] {n k : ℕ} (C : SubspaceFlagChain
     F n k) (i : Fin (k + 1)) : (i : ℕ) + 1 ≤ finrank F (C.subspace i).1 := by
   have h0 := (C.subspace 0).one_le_finrank
   have hgap := C.strictMono_finrank.add_sub_le_nat (Fin.zero_le i)
   simp only [Fin.val_zero, Nat.sub_zero] at hgap
   omega
+
 theorem SubspaceFlagChain.length_add_two_le {F : Type*} [Field F] {n k : ℕ} (C : SubspaceFlagChain F
     n k) : k + 2 ≤ n := by
   have hlow := C.add_one_le_finrank (Fin.last k)
   have hhigh := (C.subspace (Fin.last k)).finrank_lt
   simp only [Fin.val_last] at hlow
   omega
+
 /-- **Strict Dimension Theorem**: `SubspaceFlagChain F n k` is empty whenever `n < k + 2`. -/
 theorem isEmpty_subspaceFlagChain_of_gt (F : Type*) [Field F] {n k : ℕ} (h : n < k + 2) : IsEmpty
     (SubspaceFlagChain F n k) := ⟨fun C => Nat.not_le_of_gt h C.length_add_two_le⟩
+
 /-- In a maximal flag `C : SubspaceFlagChain F n (n - 2)` (`n ≥ 2`), `finrank (W_i) = i + 1`. -/
 theorem SubspaceFlagChain.finrank_eq_of_maximal {F : Type*} [Field F] {n : ℕ} (C : SubspaceFlagChain
     F n (n - 2)) (i : Fin (n - 2 + 1)) : finrank F (C.subspace i).1 = (i : ℕ) + 1 := by
@@ -96,17 +108,20 @@ theorem SubspaceFlagChain.finrank_eq_of_maximal {F : Type*} [Field F] {n : ℕ} 
   have hi : (i : ℕ) ≤ n - 2 := Fin.le_last i
   simp only [Fin.val_last] at hgap
   omega
+
 /-- Coordinate prefix submodule `{v : Fin n → F | ∀ j ≥ m, v j = 0} = span {e_0, …, e_{m-1}}`. -/
 def coordPrefixSubmodule (F : Type*) [Field F] (n m : ℕ) : Submodule F (Fin n → F) where
   carrier := {v : Fin n → F | ∀ j : Fin n, m ≤ (j : ℕ) → v j = 0}
   add_mem' hx hy j hj := by simp [hx j hj, hy j hj]
   zero_mem' _ _ := by rfl
   smul_mem' _ _ hx j hj := by simp [hx j hj]
+
 lemma single_mem_coordPrefix {F : Type*} [Field F] {n m : ℕ} (j : Fin n) (hjm : (j : ℕ) < m) :
     (Pi.single j (1 : F) : Fin n → F) ∈ coordPrefixSubmodule F n m := by
   intro k hk
   have hne : k ≠ j := Fin.ne_of_val_ne (by omega)
   simp [hne]
+
 theorem coordPrefixSubmodule_eq_span (F : Type*) [Field F] (n m : ℕ) : coordPrefixSubmodule F n m =
       Submodule.span F ((fun j : Fin n => Pi.single j (1 : F)) '' {j : Fin n | (j : ℕ) < m}) := by
   apply le_antisymm
@@ -122,6 +137,7 @@ theorem coordPrefixSubmodule_eq_span (F : Type*) [Field F] (n m : ℕ) : coordPr
   · rw [Submodule.span_le]
     rintro _ ⟨j, hj, rfl⟩
     exact single_mem_coordPrefix j hj
+
 theorem coordPrefixSubmodule_proper (F : Type*) [Field F] {n m : ℕ} (hm1 : 1 ≤ m) (hmn : m < n) :
     coordPrefixSubmodule F n m ≠ ⊥ ∧ coordPrefixSubmodule F n m ≠ ⊤ := by
   refine ⟨fun hbot => ?_, fun htop => ?_⟩
@@ -132,6 +148,7 @@ theorem coordPrefixSubmodule_proper (F : Type*) [Field F] {n m : ℕ} (hm1 : 1 �
       htop ▸ Submodule.mem_top
     have h0 := hmem ⟨m, hmn⟩ (le_refl m)
     simp at h0
+
 theorem coordPrefixSubmodule_strictMono (F : Type*) [Field F] {n m₁ m₂ : ℕ} (h12 : m₁ < m₂) (hm2 :
     m₂ ≤ n) : coordPrefixSubmodule F n m₁ < coordPrefixSubmodule F n m₂ := by
   rw [lt_iff_le_not_ge]
@@ -139,19 +156,23 @@ theorem coordPrefixSubmodule_strictMono (F : Type*) [Field F] {n m₁ m₂ : ℕ
   have hmem2 := single_mem_coordPrefix (F := F) (⟨m₁, by omega⟩ : Fin n) h12
   have h0 := hge hmem2 ⟨m₁, by omega⟩ (le_refl m₁)
   simp at h0
+
 /-- The **standard coordinate chamber** `span {e_0} < ⋯ < span {e_0, …, e_{n-2}}` (`n ≥ 2`). -/
 def standardCoordinateFlag (F : Type*) [Field F] (n : ℕ) (hn : 2 ≤ n) : SubspaceFlagChain F n (n -
     2) where
   subspace i := ⟨coordPrefixSubmodule F n ((i : ℕ) + 1),
     coordPrefixSubmodule_proper F (Nat.le_add_left 1 i) (by omega)⟩
   strictMono _ _ hij := coordPrefixSubmodule_strictMono F (Nat.add_lt_add_right hij 1) (by omega)
+
 @[scoped simp]
 theorem standardCoordinateFlag_subspace_coe (F : Type*) [Field F] (n : ℕ) (hn : 2 ≤ n) (i :
     Fin (n - 2 + 1)) : ((standardCoordinateFlag F n hn).subspace i).1 = coordPrefixSubmodule F n ((i
     : ℕ) + 1) := by rfl
+
 /-- Non-emptiness of `𝒯_n(F)` in top simplicial dimension `n - 2` for `n ≥ 2`. -/
 theorem nonempty_subspaceFlagChain_top (F : Type*) [Field F] {n : ℕ} (hn : 2 ≤ n) : Nonempty
     (SubspaceFlagChain F n (n - 2)) := ⟨standardCoordinateFlag F n hn⟩
+
 /-- Canonical linear automorphism of `Fin n → F` induced by `g : GL (Fin n) F`. -/
 @[expose]
 def glLinearEquiv {F : Type*} [Field F] {n : ℕ} (g : GL (Fin n) F) : (Fin n → F) ≃ₗ[F] (Fin n → F)
@@ -164,31 +185,38 @@ def glLinearEquiv {F : Type*} [Field F] {n : ℕ} (g : GL (Fin n) F) : (Fin n �
   right_inv v := by
     change (g : Matrix (Fin n) (Fin n) F) *ᵥ ((↑g⁻¹ : Matrix (Fin n) (Fin n) F) *ᵥ v) = v
     rw [Matrix.mulVec_mulVec, Units.mul_inv, Matrix.one_mulVec]
+
 @[scoped simp]
 theorem glLinearEquiv_apply {F : Type*} [Field F] {n : ℕ} (g : GL (Fin n) F) (v : Fin n → F) :
     glLinearEquiv g v = (g : Matrix (Fin n) (Fin n) F) *ᵥ v := by rfl
+
 @[scoped simp]
 theorem glLinearEquiv_symm_apply {F : Type*} [Field F] {n : ℕ} (g : GL (Fin n) F) (v : Fin n → F) :
     (glLinearEquiv g).symm v = (↑g⁻¹ : Matrix (Fin n) (Fin n) F) *ᵥ v := by rfl
+
 lemma proper_of_finrank {F : Type*} [Field F] {n : ℕ} {W : Submodule F (Fin n → F)} (h1 : 1 ≤
     finrank F W) (hn : finrank F W < n) : W ≠ ⊥ ∧ W ≠ ⊤ :=
   ⟨fun hb => by rw [hb, finrank_bot] at h1
                 omega,
    fun ht => by rw [ht, finrank_top, Module.finrank_fin_fun] at hn
                 omega⟩
+
 /-- Action of `g : GL (Fin n) F` on `ProperSubspace F n` by linear image. -/
 def glActProperSubspace {F : Type*} [Field F] {n : ℕ} (g : GL (Fin n) F) (W : ProperSubspace F n) :
     ProperSubspace F n :=
   ⟨W.1.map (glLinearEquiv g).toLinearMap,
     proper_of_finrank ((LinearEquiv.finrank_map_eq (glLinearEquiv g) W.1).symm ▸ W.one_le_finrank)
       ((LinearEquiv.finrank_map_eq (glLinearEquiv g) W.1).symm ▸ W.finrank_lt)⟩
+
 @[scoped simp] theorem glActProperSubspace_coe {F : Type*} [Field F] {n : ℕ} (g : GL (Fin n) F) (W :
     ProperSubspace F n) : (glActProperSubspace g W).1 = W.1.map (glLinearEquiv g).toLinearMap := by
       rfl
+
 @[scoped simp]
 theorem glActProperSubspace_one {F : Type*} [Field F] {n : ℕ} (W : ProperSubspace F n) :
     glActProperSubspace (1 : GL (Fin n) F) W = W :=
   Subtype.ext (SetLike.ext fun _ => by simp)
+
 theorem glActProperSubspace_mul {F : Type*} [Field F] {n : ℕ} (g₁ g₂ : GL (Fin n) F) (W :
     ProperSubspace F n) : glActProperSubspace (g₁ * g₂) W = glActProperSubspace g₁
     (glActProperSubspace g₂ W) := by
@@ -201,6 +229,7 @@ theorem glActProperSubspace_mul {F : Type*} [Field F] {n : ℕ} (g₁ g₂ : GL 
     exact ⟨_, ⟨w, hw, rfl⟩, Matrix.mulVec_mulVec w _ _⟩
   · rintro ⟨_, ⟨w, hw, rfl⟩, rfl⟩
     exact ⟨w, hw, (Matrix.mulVec_mulVec w _ _).symm⟩
+
 theorem glActProperSubspace_strictMono {F : Type*} [Field F] {n : ℕ} (g : GL (Fin n) F) : StrictMono
     (glActProperSubspace g) := by
   intro W₁ W₂ hlt
@@ -208,18 +237,22 @@ theorem glActProperSubspace_strictMono {F : Type*} [Field F] {n : ℕ} (g : GL (
   refine ⟨Submodule.map_mono hlt.1, fun hge => hlt.2 fun v hv => ?_⟩
   obtain ⟨w, hw, hEq⟩ := Submodule.mem_map.mp (hge (Submodule.mem_map_of_mem hv))
   rwa [← (glLinearEquiv g).injective hEq]
+
 /-- Simplicial action of `g : GL (Fin n) F` on `SubspaceFlagChain F n k`. -/
 def glActFlagChain {F : Type*} [Field F] {n k : ℕ} (g : GL (Fin n) F) (C : SubspaceFlagChain F n k)
     : SubspaceFlagChain F n k where
   subspace i := glActProperSubspace g (C.subspace i)
   strictMono := (glActProperSubspace_strictMono g).comp C.strictMono
+
 @[scoped simp]
 theorem glActFlagChain_subspace {F : Type*} [Field F] {n k : ℕ} (g : GL (Fin n) F) (C :
     SubspaceFlagChain F n k) (i : Fin (k + 1)) : (glActFlagChain g C).subspace i =
     glActProperSubspace g (C.subspace i) := by rfl
+
 theorem glActFlagChain_mul {F : Type*} [Field F] {n k : ℕ} (g₁ g₂ : GL (Fin n) F) (C :
     SubspaceFlagChain F n k) : glActFlagChain (g₁ * g₂) C = glActFlagChain g₁ (glActFlagChain g₂ C)
     := SubspaceFlagChain.ext (funext fun i => glActProperSubspace_mul g₁ g₂ (C.subspace i))
+
 lemma linearMap_sum_single_mul {F : Type*} [Field F] {n : ℕ} (L : (Fin n → F) →ₗ[F] (Fin n → F)) (v
     : Fin n → F) (r : Fin n) : (∑ k : Fin n, L (Pi.single k (1 : F)) r * v k) = L v r := by
   have hv : v = ∑ k : Fin n, v k • Pi.single k (1 : F) := by
@@ -228,6 +261,7 @@ lemma linearMap_sum_single_mul {F : Type*} [Field F] {n : ℕ} (L : (Fin n → F
   conv_rhs => rw [hv, map_sum, Finset.sum_apply]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [map_smul, Pi.smul_apply, smul_eq_mul, mul_comm]
+
 lemma matrix_of_equiv_mul_symm {F : Type*} [Field F] {n : ℕ} (e : (Fin n → F) ≃ₗ[F] (Fin n → F)) :
     (Matrix.of fun i j => e (Pi.single j (1 : F)) i) *
       (Matrix.of fun i j => e.symm (Pi.single j (1 : F)) i) = 1 := by
@@ -236,15 +270,18 @@ lemma matrix_of_equiv_mul_symm {F : Type*} [Field F] {n : ℕ} (e : (Fin n → F
   have hsum := linearMap_sum_single_mul e.toLinearMap (e.symm (Pi.single j (1 : F))) i
   dsimp only [LinearEquiv.coe_coe] at hsum
   rw [hsum, e.apply_symm_apply, Pi.single_apply]
+
 private def glOfLinearEquiv {F : Type*} [Field F] {n : ℕ}
     (e : (Fin n → F) ≃ₗ[F] (Fin n → F)) : GL (Fin n) F where
   val := Matrix.of fun i j => e (Pi.single j (1 : F)) i
   inv := Matrix.of fun i j => e.symm (Pi.single j (1 : F)) i
   val_inv := matrix_of_equiv_mul_symm e
   inv_val := matrix_of_equiv_mul_symm e.symm
+
 private theorem glOfLinearEquiv_mulVec {F : Type*} [Field F] {n : ℕ} (e : (Fin n → F) ≃ₗ[F] (Fin n →
     F)) (v : Fin n → F) : (glOfLinearEquiv e : Matrix (Fin n) (Fin n) F) *ᵥ v = e v :=
   funext fun i => linearMap_sum_single_mul e.toLinearMap v i
+
 private lemma exists_adapted_basis_of_chain {F : Type*} [Field F] {n : ℕ}
     (U : ℕ → Submodule F (Fin n → F)) (hmono : ∀ i : ℕ, i + 1 < n → U i ≤ U (i + 1))
     (hrank : ∀ i : ℕ, i < n → finrank F (U i) = i + 1) :
@@ -303,6 +340,7 @@ private lemma exists_adapted_basis_of_chain {F : Type*} [Field F] {n : ℕ}
         refine Fin.lastCases (by simpa [Fin.snoc_last] using hxU) (fun j0 => ?_) j
         simpa [Fin.snoc_castSucc] using hprev_le (Submodule.subset_span ⟨j0, rfl⟩)
       · rw [finrank_span_eq_card hli', Fintype.card_fin, hrank i hm]
+
 theorem exists_gl_map_standard_to_maximal_flag {F : Type*} [Field F] {n : ℕ} (hn : 2 ≤ n) (C :
     SubspaceFlagChain F n (n - 2)) : ∃ g : GL (Fin n) F, glActFlagChain g (standardCoordinateFlag F
     n hn) = C := by
@@ -345,6 +383,7 @@ theorem exists_gl_map_standard_to_maximal_flag {F : Type*} [Field F] {n : ℕ} (
     simp [b]
   rw [hcomp, hsp i (by omega)]
   simp only [U, i.isLt, ↓reduceDIte]
+
 /-- **Transitivity of `GL_n(F)` on Complete Flags (`n ≥ 2`)**. -/
 theorem exists_gl_map_maximal_flag {F : Type*} [Field F] {n : ℕ} (C₁ C₂ : SubspaceFlagChain F n (n -
     2)) : ∃ g : GL (Fin n) F, glActFlagChain g C₁ = C₂ := by
@@ -352,6 +391,7 @@ theorem exists_gl_map_maximal_flag {F : Type*} [Field F] {n : ℕ} (C₁ C₂ : 
   obtain ⟨g₁, rfl⟩ := exists_gl_map_standard_to_maximal_flag hn C₁
   obtain ⟨g₂, rfl⟩ := exists_gl_map_standard_to_maximal_flag hn C₂
   exact ⟨g₂ * g₁⁻¹, by rw [← glActFlagChain_mul, mul_assoc, inv_mul_cancel, mul_one]⟩
+
 /-- **Transitivity of `GL_n(F)` on Projective Lines (`1`-Dimensional Subspaces)**. -/
 theorem exists_gl_map_line {F : Type*} [Field F] {n : ℕ} (L₁ L₂ : ProperSubspace F n) (hL₁ : finrank
     F L₁.1 = 1) (hL₂ : finrank F L₂.1 = 1) : ∃ g : GL (Fin n) F, glActProperSubspace g L₁ = L₂ := by
@@ -376,6 +416,7 @@ theorem exists_gl_map_line {F : Type*} [Field F] {n : ℕ} (L₁ L₂ : ProperSu
       simp
     exact hex ▸ (eL x).2
   · rw [glActProperSubspace_coe, LinearEquiv.finrank_map_eq, hL₁, hL₂]
+
 lemma map_coordPrefix_of_upperTriangular {F : Type*} [Field F] {n : ℕ} {g : GL (Fin n) F}
     (hg : ∀ i j : Fin n, j < i → (g : Matrix (Fin n) (Fin n) F) i j = 0) (m : ℕ) :
     (coordPrefixSubmodule F n m).map (glLinearEquiv g).toLinearMap =
@@ -388,6 +429,7 @@ lemma map_coordPrefix_of_upperTriangular {F : Type*} [Field F] {n : ℕ} {g : GL
     · rw [hg i t hti, zero_mul]
     · rw [hv t (le_trans hi (not_lt.mp hti)), mul_zero]
   · exact LinearEquiv.finrank_map_eq (glLinearEquiv g) _
+
 /-- The **standard upper-triangular Borel subgroup** `B_n(F) ≤ GL (Fin n) F`. -/
 def borelSubgroup (F : Type*) [Field F] (n : ℕ) : Subgroup (GL (Fin n) F) where
   carrier := {g : GL (Fin n) F | ∀ i j : Fin n, j < i → (g : Matrix (Fin n) (Fin n) F) i j = 0}
@@ -407,6 +449,7 @@ def borelSubgroup (F : Type*) [Field F] (n : ℕ) : Subgroup (GL (Fin n) F) wher
     have hwi : w i = 0 := hw i (by omega)
     rw [← hw_eq] at hwi
     simpa [Matrix.mulVec, dotProduct, Pi.single_apply] using hwi
+
 /-- **Borel Stabilizer Theorem**: `g` fixes `standardCoordinateFlag` iff `g ∈ borelSubgroup`. -/
 theorem glActFlagChain_standard_eq_iff_mem_borel {F : Type*} [Field F] {n : ℕ} (hn : 2 ≤ n)
     (g : GL (Fin n) F) :
@@ -423,17 +466,21 @@ theorem glActFlagChain_standard_eq_iff_mem_borel {F : Type*} [Field F] {n : ℕ}
   have himg : (glLinearEquiv g).toLinearMap (Pi.single j (1 : F)) ∈ coordPrefixSubmodule F n ((j :
     ℕ) + 1) := hstep ▸ Submodule.mem_map_of_mem hsingle
   simpa [Matrix.mulVec, dotProduct, Pi.single_apply] using himg i (by omega)
+
 /-! ## §2. Solomon–Tits Steinberg Ranks and Finite-Field Building Euler Characteristic -/
+
 lemma finrank_properSubspace_two {F : Type*} [Field F] (W : ProperSubspace F 2) : finrank F W.1 = 1
     := by
   have h1 := W.one_le_finrank
   have h2 := W.finrank_lt
   omega
+
 lemma vecTwo_ext {α : Type*} {u v : Fin 2 → α} (h0 : u 0 = v 0) (h1 : u 1 = v 1) : u = v := by
   ext i
   fin_cases i
   · exact h0
   · exact h1
+
 lemma vecThree_ext {α : Type*} {u v : Fin 3 → α} (h0 : u 0 = v 0) (h1 : u 1 = v 1) (h2 : u 2 = v 2)
     : u = v := by
   ext i
@@ -441,11 +488,13 @@ lemma vecThree_ext {α : Type*} {u v : Fin 3 → α} (h0 : u 0 = v 0) (h1 : u 1 
   · exact h0
   · exact h1
   · exact h2
+
 lemma proper_span_singleton {F : Type*} [Field F] {n : ℕ} (hn : 2 ≤ n) {v : Fin n → F} (hv : v ≠ 0)
     : Submodule.span F ({v} : Set (Fin n → F)) ≠ ⊥ ∧ Submodule.span F ({v} : Set (Fin n → F)) ≠ ⊤ :=
   proper_of_finrank (by rw [finrank_span_singleton hv]) (by
     rw [finrank_span_singleton hv]
     omega)
+
 /-- Reduced-echelon parameterization `Option F → ProperSubspace F 2` of `ℙ¹(F)`. -/
 def optionToProperSubspaceTwo (F : Type*) [Field F] : Option F → ProperSubspace F 2
   | none => ⟨Submodule.span F ({![(0 : F), 1]} : Set (Fin 2 → F)),
@@ -454,15 +503,18 @@ def optionToProperSubspaceTwo (F : Type*) [Field F] : Option F → ProperSubspac
   | some t => ⟨Submodule.span F ({![(1 : F), t]} : Set (Fin 2 → F)),
       proper_span_singleton (le_refl 2)
         fun h => one_ne_zero (α := F) (by simpa using congrFun h 0)⟩
+
 lemma mem_span_singleton_apply_eq {F : Type*} [Field F] {n : ℕ} {u v : Fin n → F} (h : u ∈
     Submodule.span F ({v} : Set (Fin n → F))) : ∃ c : F, ∀ i, c * v i = u i := by
   obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp h
   exact ⟨c, fun i => by simpa using congrFun hc i⟩
+
 theorem eq_span_of_mem_finrank_one {F : Type*} [Field F] {n : ℕ}
     {W : Submodule F (Fin n → F)} (hW : finrank F W = 1) {u : Fin n → F} (huW : u ∈ W)
     (hu0 : u ≠ 0) : Submodule.span F ({u} : Set (Fin n → F)) = W :=
   Submodule.eq_of_le_of_finrank_eq ((Submodule.span_singleton_le_iff_mem u W).mpr huW)
     (by rw [finrank_span_singleton hu0, hW])
+
 /-- Canonical bijection `ProperSubspace F 2 ≃ Option F` (`ℙ¹(F) ≃ F ⊔ {∞}`). -/
 noncomputable def properSubspaceTwoEquivOption (F : Type*) [Field F] : ProperSubspace F 2 ≃ Option F
     := by
@@ -511,25 +563,31 @@ noncomputable def properSubspaceTwoEquivOption (F : Type*) [Field F] : ProperSub
       have huW : (![(0 : F), 1] : Fin 2 → F) ∈ W.1 := hu_eq.symm ▸ W.1.smul_mem (v 1)⁻¹ hvW
       exact eq_span_of_mem_finrank_one hrankW huW
         (fun hb => one_ne_zero (α := F) (by simpa using congrFun hb 1))
+
 /-- Exact line count `|ProperSubspace F 2| = q + 1` over a finite field `F`. -/
 theorem natCard_properSubspace_two (F : Type*) [Field F] [Fintype F] : Nat.card (ProperSubspace F 2)
     = Fintype.card F + 1 := by
   rw [Nat.card_congr (properSubspaceTwoEquivOption F), Nat.card_eq_fintype_card,
     Fintype.card_option]
+
 /-- Finite type structure on `ProperSubspace F n` over a finite field `F`. -/
 noncomputable local instance instFintypeProperSubspace (F : Type*) [Field F] [Fintype F] (n : ℕ) :
     Fintype (ProperSubspace F n) := Fintype.ofFinite (ProperSubspace F n)
+
 /-- `ℤ`-linear augmentation `f ↦ ∑ L, f L` on `0`-chains of `𝒯_2(F)`. -/
 noncomputable def steinbergLineAugmentation (F : Type*) [Field F] [Fintype F] : (ProperSubspace F 2
     → ℤ) →ₗ[ℤ] ℤ where
   toFun f := ∑ L : ProperSubspace F 2, f L
   map_add' _ _ := Finset.sum_add_distrib
   map_smul' _ _ := by simp [Finset.mul_sum]
+
 /-- Integral **Steinberg module** `SteinbergLineZeroSum F` (`∑ L, f L = 0`). -/
 noncomputable abbrev SteinbergLineZeroSum (F : Type*) [Field F] [Fintype F] : Submodule ℤ
     (ProperSubspace F 2 → ℤ) := LinearMap.ker (steinbergLineAugmentation F)
+
 theorem mem_steinbergLineZeroSum {F : Type*} [Field F] [Fintype F] {f : ProperSubspace F 2 → ℤ} : f
     ∈ SteinbergLineZeroSum F ↔ (∑ L : ProperSubspace F 2, f L) = 0 := LinearMap.mem_ker
+
 private noncomputable def steinbergLineZeroSumEquivPi (F : Type*) [Field F] [Fintype F] :
     SteinbergLineZeroSum F ≃ₗ[ℤ] (F → ℤ) where
   toFun f t := f.1 ((properSubspaceTwoEquivOption F).symm (some t))
@@ -555,29 +613,36 @@ private noncomputable def steinbergLineZeroSumEquivPi (F : Type*) [Field F] [Fin
       rw [hL']
       linarith
   right_inv g := funext fun _ => by simp
+
 /-- **Solomon–Tits Freeness (`n = 2`)**: `SteinbergLineZeroSum F` is a free `ℤ`-module. -/
 theorem moduleFree_steinbergLineZeroSum (F : Type*) [Field F] [Fintype F] : Module.Free ℤ
     (SteinbergLineZeroSum F) := Module.Free.of_equiv (steinbergLineZeroSumEquivPi F).symm
+
 /-- **Solomon–Tits Rank (`n = 2`)**: `finrank ℤ (SteinbergLineZeroSum F) = Fintype.card F`. -/
 theorem finrank_steinbergLineZeroSum (F : Type*) [Field F] [Fintype F] : finrank ℤ
     (SteinbergLineZeroSum F) = Fintype.card F :=
   (steinbergLineZeroSumEquivPi F).finrank_eq.trans (Module.finrank_pi (R := ℤ))
+
 /-- **Solomon–Tits Power Formula (`n = 2`)**: `finrank ℤ (SteinbergLineZeroSum F) = q ^ C(2, 2)`. -/
 theorem finrank_steinbergLineZeroSum_eq_pow_choose (F : Type*) [Field F] [Fintype F] : finrank ℤ
     (SteinbergLineZeroSum F) = (Fintype.card F) ^ Nat.choose 2 2 := by
   simp [finrank_steinbergLineZeroSum]
+
 /-- Points of `ℙ²(F)` (`1`-dimensional subspaces of `F^3`). -/
 abbrev ProjectivePlanePoint (F : Type*) [Field F] : Type _ :=
   {W : ProperSubspace F 3 // finrank F W.1 = 1}
+
 /-- Lines of `ℙ²(F)` (`2`-dimensional subspaces / planes in `F^3`). -/
 abbrev ProjectivePlaneLine (F : Type*) [Field F] : Type _ :=
   {W : ProperSubspace F 3 // finrank F W.1 = 2}
+
 private def affineToProjectivePlanePoint (F : Type*) [Field F] (p : F × F) : ProjectivePlanePoint F
     :=
   have hv : (![p.1, p.2, (1 : F)] : Fin 3 → F) ≠ 0 :=
     fun h => one_ne_zero (α := F) (by simpa using congrFun h 2)
   ⟨⟨Submodule.span F ({![p.1, p.2, (1 : F)]} : Set (Fin 3 → F)),
     proper_span_singleton (by decide) hv⟩, finrank_span_singleton hv⟩
+
 private noncomputable def pointsOnPlaneEquiv (F : Type*) [Field F] (H : ProjectivePlaneLine F) : {P
     : ProjectivePlanePoint F // P.1 ≤ H.1} ≃ ProperSubspace F 2 := by
   let eH : H.1.1 ≃ₗ[F] (Fin 2 → F) :=
@@ -615,6 +680,7 @@ private noncomputable def pointsOnPlaneEquiv (F : Type*) [Field F] (H : Projecti
         dsimp only
         rw [Submodule.comap_map_eq_of_injective Subtype.val_injective]
         exact SetLike.ext fun _ => by simp) }
+
 private noncomputable def projectivePlanePointEquiv (F : Type*) [Field F] : ProjectivePlanePoint F ≃
     (F × F) ⊕ ProperSubspace F 2 := by
   let H₀ : ProjectivePlaneLine F := ⟨(standardCoordinateFlag F 3 (by decide)).subspace 1,
@@ -652,12 +718,14 @@ private noncomputable def projectivePlanePointEquiv (F : Type*) [Field F] : Proj
   let eSplit := @Equiv.sumCompl (ProjectivePlanePoint F) (fun P => P.1 ≤ H₀.1) (Classical.decPred _)
   exact eSplit.symm.trans
     ((Equiv.sumComm _ _).trans (Equiv.sumCongr eAff (pointsOnPlaneEquiv F H₀)))
+
 /-- Exact point count `|ProjectivePlanePoint F| = q^2 + q + 1`. -/
 theorem natCard_projectivePlanePoint (F : Type*) [Field F] [Fintype F] : Nat.card
     (ProjectivePlanePoint F) = Fintype.card F ^ 2 + Fintype.card F + 1 := by
   rw [Nat.card_congr (projectivePlanePointEquiv F), Nat.card_sum, natCard_properSubspace_two,
     Nat.card_eq_fintype_card, Fintype.card_prod]
   ring
+
 private noncomputable def projectivePlanePolarity (F : Type*) [Field F] : ProjectivePlaneLine F ≃
     ProjectivePlanePoint F := by
   let e : (Fin 3 → F) ≃ₗ[F] Module.Dual F (Fin 3 → F) :=
@@ -696,10 +764,12 @@ private noncomputable def projectivePlanePolarity (F : Type*) [Field F] : Projec
         dsimp only
         rw [← hco]
         exact SetLike.ext fun _ => by simp [Φ])) }
+
 /-- Exact plane count `|ProjectivePlaneLine F| = q^2 + q + 1`. -/
 theorem natCard_projectivePlaneLine (F : Type*) [Field F] [Fintype F] : Nat.card
     (ProjectivePlaneLine F) = Fintype.card F ^ 2 + Fintype.card F + 1 := by
   rw [Nat.card_congr (projectivePlanePolarity F), natCard_projectivePlanePoint]
+
 private noncomputable def properSubspaceThreeEquivSum (F : Type*) [Field F] : ProperSubspace F 3 ≃
     ProjectivePlanePoint F ⊕ ProjectivePlaneLine F where
   toFun W := if h1 : finrank F W.1 = 1 then Sum.inl ⟨W, h1⟩ else Sum.inr ⟨W, by
@@ -718,11 +788,13 @@ private noncomputable def properSubspaceThreeEquivSum (F : Type*) [Field F] : Pr
     · dsimp only [Sum.elim_inr]
       have hne : finrank F H.1.1 ≠ 1 := by omega
       simp [hne]
+
 theorem natCard_properSubspace_three (F : Type*) [Field F] [Fintype F] :
     Nat.card (ProperSubspace F 3) =
       (Fintype.card F ^ 2 + Fintype.card F + 1) + (Fintype.card F ^ 2 + Fintype.card F + 1) := by
   rw [Nat.card_congr (properSubspaceThreeEquivSum F), Nat.card_sum, natCard_projectivePlanePoint,
     natCard_projectivePlaneLine]
+
 private def mkEdgeThree {F : Type*} [Field F] (P H : ProperSubspace F 3) (hPH : P < H) :
     SubspaceFlagChain F 3 1 where
   subspace i := if (i : ℕ) = 0 then P else H
@@ -734,6 +806,7 @@ private def mkEdgeThree {F : Type*} [Field F] (P H : ProperSubspace F 3) (hPH : 
     · fin_cases j
       · exact (not_lt_of_gt (by decide : (0 : Fin 2) < 1) hij).elim
       · exact (lt_irrefl _ hij).elim
+
 private noncomputable def flagThreeOneEquivLineProd (F : Type*) [Field F] : SubspaceFlagChain F 3 1
     ≃ ProjectivePlaneLine F × ProperSubspace F 2 := by
   let eSigma : SubspaceFlagChain F 3 1 ≃
@@ -754,25 +827,30 @@ private noncomputable def flagThreeOneEquivLineProd (F : Type*) [Field F] : Subs
       right_inv := fun ⟨_, _⟩ => rfl }
   exact eSigma.trans ((Equiv.sigmaCongrRight (pointsOnPlaneEquiv F)).trans
     (Equiv.sigmaEquivProd (ProjectivePlaneLine F) (ProperSubspace F 2)))
+
 /-- Finite type structure on `SubspaceFlagChain F n k` over a finite field `F`. -/
 noncomputable local instance instFintypeFlagChain (F : Type*) [Field F] [Fintype F] (n k : ℕ) :
     Fintype (SubspaceFlagChain F n k) :=
   Fintype.ofInjective SubspaceFlagChain.subspace fun _ _ h => SubspaceFlagChain.ext h
+
 /-- Incident point-line flag count `|SubspaceFlagChain F 3 1| = (q + 1) * (q^2 + q + 1)`. -/
 theorem natCard_subspaceFlagChain_three_one (F : Type*) [Field F] [Fintype F] :
     Nat.card (SubspaceFlagChain F 3 1) =
       (Fintype.card F + 1) * (Fintype.card F ^ 2 + Fintype.card F + 1) := by
   rw [Nat.card_congr (flagThreeOneEquivLineProd F), Nat.card_prod, natCard_projectivePlaneLine,
     natCard_properSubspace_two, mul_comm]
+
 /-- **Solomon–Tits Reduced Euler Characteristic Identity for `GL_3(𝔽_q)`**. -/
 theorem solomon_tits_euler_char_three (q : ℤ) :
     1 - ((q ^ 2 + q + 1) + (q ^ 2 + q + 1)) + (q + 1) * (q ^ 2 + q + 1) =
       (-1 : ℤ) ^ 2 * q ^ Nat.choose 3 2 := by
   rw [show Nat.choose 3 2 = 3 by decide]
   ring
+
 /-- Characteristic `0`-chain `δ_W` of a vertex `W : ProperSubspace F 3`. -/
 noncomputable def deltaVertex {F : Type*} [Field F] (W₀ : ProperSubspace F 3) : ProperSubspace F 3 →
     ℚ := fun W => @ite ℚ (W = W₀) (Classical.propDecidable _) 1 0
+
 /-- Simplicial boundary `∂_1` sending `e = (W_0 < W_1)` to `δ_{W_1} - δ_{W_0}`. -/
 noncomputable def incidenceBoundary (F : Type*) [Field F] [Fintype F] : (SubspaceFlagChain F 3 1 →
     ℚ) →ₗ[ℚ] (ProperSubspace F 3 → ℚ) where
@@ -780,21 +858,25 @@ noncomputable def incidenceBoundary (F : Type*) [Field F] [Fintype F] : (Subspac
     c e • (deltaVertex (e.subspace 1) - deltaVertex (e.subspace 0))
   map_add' _ _ := by simp [add_smul, Finset.sum_add_distrib]
   map_smul' _ _ := by simp [mul_smul, Finset.smul_sum]
+
 /-- `ℚ`-linear vertex augmentation `f ↦ ∑ W, f W` on `0`-chains of `𝒯_3(F)`. -/
 noncomputable def vertexAugmentationThree (F : Type*) [Field F] [Fintype F] : (ProperSubspace F 3 →
     ℚ) →ₗ[ℚ] ℚ where
   toFun f := ∑ W : ProperSubspace F 3, f W
   map_add' _ _ := Finset.sum_add_distrib
   map_smul' _ _ := by simp [Finset.mul_sum]
+
 /-- Bipartite `1`-cycle space `IncidenceCycleSpace F = ker(incidenceBoundary F)`. -/
 noncomputable abbrev IncidenceCycleSpace (F : Type*) [Field F] [Fintype F] : Submodule ℚ
     (SubspaceFlagChain F 3 1 → ℚ) := LinearMap.ker (incidenceBoundary F)
+
 private lemma vertexAugmentationThree_delta {F : Type*} [Field F] [Fintype F] (W₀ : ProperSubspace F
     3) : vertexAugmentationThree F (deltaVertex W₀) = 1 := by
   change (∑ W : ProperSubspace F 3, @ite ℚ (W = W₀) (Classical.propDecidable _) 1 0) = 1
   rw [Finset.sum_eq_single W₀ (fun _ _ hne => by simp [hne])
     (fun h => (h (Finset.mem_univ W₀)).elim)]
   simp
+
 private lemma edge_diff_mem_of_le_finrank_ne {F : Type*} [Field F] [Fintype F] {P H : ProperSubspace
     F 3} (hle : P.1 ≤ H.1) (hne : finrank F P.1 ≠ finrank F H.1) : deltaVertex H - deltaVertex P ∈
     LinearMap.range (incidenceBoundary F) := by
@@ -806,6 +888,7 @@ private lemma edge_diff_mem_of_le_finrank_ne {F : Type*} [Field F] [Fintype F] {
   rw [Finset.sum_eq_single e₀ (fun _ _ hne' => by simp [hne'])
     (fun h => (h (Finset.mem_univ e₀)).elim)]
   simp [e₀, mkEdgeThree]
+
 /-- **Connectedness of `𝒯_3(F)` (`H̃_0 = 0`)**: `range(incidenceBoundary) = ker(augmentation)`. -/
 theorem range_incidenceBoundary_eq_ker_augmentation (F : Type*) [Field F] [Fintype F] :
     LinearMap.range (incidenceBoundary F) = LinearMap.ker (vertexAugmentationThree F) := by
@@ -873,6 +956,7 @@ theorem range_incidenceBoundary_eq_ker_augmentation (F : Type*) [Field F] [Finty
       rw [h1, ← Finset.sum_mul, hf0, zero_mul, sub_zero]
     rw [hf_decomp]
     exact Submodule.sum_mem _ fun W _ => Submodule.smul_mem _ (f W) (hdiff_all W)
+
 /-- **Solomon–Tits Rank (`n = 3`)**: `finrank ℚ (IncidenceCycleSpace F) = (Fintype.card F) ^ 3`. -/
 theorem finrank_incidenceCycleSpace (F : Type*) [Field F] [Fintype F] : finrank ℚ
     (IncidenceCycleSpace F) = (Fintype.card F) ^ 3 := by
@@ -889,23 +973,29 @@ theorem finrank_incidenceCycleSpace (F : Type*) [Field F] [Fintype F] : finrank 
   change _ + finrank ℚ (IncidenceCycleSpace F) = _ at hrn_bd
   zify at hrn_aug hrn_bd ⊢
   linarith
+
 /-! ## §3. Quillen's Arithmetic Cusp-Orbit Finiteness and Steinitz Class Bijection -/
+
 /-- Canonical group homomorphism `GL (Fin n) (𝓞 F) →* GL (Fin n) F` for a number field `F`. -/
 def glRingOfIntegersToField (F : Type*) [Field F] (n : ℕ) : GL (Fin n) (𝓞 F) →* GL (Fin n) F :=
   Matrix.GeneralLinearGroup.map (algebraMap (𝓞 F) F)
+
 /-- Coordinate `𝓞 F`-fractional ideal generated by `v 0, …, v (n - 1)` in `F`. -/
 noncomputable def lineFractionalIdeal {F : Type*} [Field F] [NumberField F] {n : ℕ} (v : Fin n → F)
     : FractionalIdeal (𝓞 F)⁰ F := FractionalIdeal.spanFinset (𝓞 F) Finset.univ v
+
 @[scoped simp]
 theorem lineFractionalIdeal_coe {F : Type*} [Field F] [NumberField F] {n : ℕ} (v : Fin n → F) :
     (lineFractionalIdeal v : Submodule (𝓞 F) F) = Submodule.span (𝓞 F) (Set.range v) := by
   simp [lineFractionalIdeal]
+
 theorem lineFractionalIdeal_ne_zero {F : Type*} [Field F] [NumberField F] {n : ℕ} {v : Fin n → F}
     (hv : v ≠ 0) : lineFractionalIdeal v ≠ 0 := by
   rw [lineFractionalIdeal, FractionalIdeal.spanFinset_ne_zero]
   by_contra hall
   push Not at hall
   exact hv (funext fun j => hall j (Finset.mem_univ j))
+
 theorem lineFractionalIdeal_smul {F : Type*} [Field F] [NumberField F] {n : ℕ}
     (c : F) (v : Fin n → F) :
     lineFractionalIdeal (c • v) =
@@ -915,6 +1005,7 @@ theorem lineFractionalIdeal_smul {F : Type*} [Field F] [NumberField F] {n : ℕ}
   rw [FractionalIdeal.coeToSubmodule_mul, FractionalIdeal.coeToSubmodule_spanSingleton,
     lineFractionalIdeal_coe, lineFractionalIdeal_coe, Submodule.span_mul_span]
   exact congrArg (Submodule.span (𝓞 F)) (Set.ext fun _ => by simp)
+
 /-- **Exact `GL_n(𝓞 F)`-Invariance of `lineFractionalIdeal`**. -/
 @[scoped simp] theorem lineFractionalIdeal_glAct {F : Type*} [Field F] [NumberField F] {n : ℕ}
     (g : GL (Fin n) (𝓞 F)) (v : Fin n → F) :
@@ -934,10 +1025,12 @@ theorem lineFractionalIdeal_smul {F : Type*} [Field F] [NumberField F] {n : ℕ}
   have hinv := hle g⁻¹ ((glRingOfIntegersToField F n g : Matrix (Fin n) (Fin n) F) *ᵥ v)
   rwa [Matrix.mulVec_mulVec, ← Units.val_mul, ← map_mul, inv_mul_cancel, map_one, Units.val_one,
     Matrix.one_mulVec] at hinv
+
 /-- **Steinitz coordinate ideal class** `[lineFractionalIdeal v] ∈ ClassGroup (𝓞 F)`. -/
 noncomputable def lineSteinitzClass {F : Type*} [Field F] [NumberField F] {n : ℕ} (v : Fin n → F)
     (hv : v ≠ 0) : ClassGroup (𝓞 F) :=
   ClassGroup.mk F (Units.mk0 (lineFractionalIdeal v) (lineFractionalIdeal_ne_zero hv))
+
 /-- **`Fˣ`-Scaling Invariance of `lineSteinitzClass`**. -/
 @[scoped simp]
 theorem lineSteinitzClass_smul {F : Type*} [Field F] [NumberField F] {n : ℕ} (c : Fˣ) {v :
@@ -956,6 +1049,7 @@ theorem lineSteinitzClass_smul {F : Type*} [Field F] [NumberField F] {n : ℕ} (
     rw [map_one, ClassGroup.equiv_mk]
     simp [QuotientGroup.eq_one_iff]
   rw [hprin, one_mul]
+
 /-- **`GL_n(𝓞 F)`-Invariance of `lineSteinitzClass`**. -/
 @[scoped simp] theorem lineSteinitzClass_glAct {F : Type*} [Field F] [NumberField F] {n : ℕ}
     (g : GL (Fin n) (𝓞 F)) {v : Fin n → F} (hv : v ≠ 0) :
@@ -963,6 +1057,7 @@ theorem lineSteinitzClass_smul {F : Type*} [Field F] [NumberField F] {n : ℕ} (
       (fun hz => hv ((glLinearEquiv (glRingOfIntegersToField F n g)).map_eq_zero_iff.mp hz)) =
       lineSteinitzClass v hv :=
   congrArg (ClassGroup.mk F) (Units.ext (lineFractionalIdeal_glAct g v))
+
 private lemma exists_span_pair_of_dedekind {R : Type*} [CommRing R] [IsDedekindDomain R] (I : Ideal
     R) (hI : I ≠ ⊥) : ∃ a b : R, (a ≠ 0 ∨ b ≠ 0) ∧ Ideal.span ({a, b} : Set R) = I := by
   let _ : DecidableEq (Ideal R) := Classical.decEq (Ideal R)
@@ -1024,6 +1119,7 @@ private lemma exists_span_pair_of_dedekind {R : Type*} [CommRing R] [IsDedekindD
       have heq : xFun P₀ = b - (b - xFun P₀) := by ring
       exact heq ▸ Submodule.sub_mem _ hb_IP hdiff
     exact (hxNot P₀ hx_in).elim
+
 /-- **Surjectivity of `lineSteinitzClass` for `n ≥ 2`**. -/
 theorem lineSteinitzClass_surjective (F : Type*) [Field F] [NumberField F] {n : ℕ} (hn : 2 ≤ n) (C :
     ClassGroup (𝓞 F)) : ∃ (v : Fin n → F) (hv : v ≠ 0), lineSteinitzClass v hv = C := by
@@ -1056,6 +1152,7 @@ theorem lineSteinitzClass_surjective (F : Type*) [Field F] [NumberField F] {n : 
   dsimp only [lineSteinitzClass]
   rw [show Units.mk0 (lineFractionalIdeal v) (lineFractionalIdeal_ne_zero hv0) =
     FractionalIdeal.mk0 F I from Units.ext hfrac, ClassGroup.mk_mk0]
+
 private lemma exists_inv_lin_comb_eq_one {F : Type*} [Field F] [NumberField F] {v : Fin 2 → F}
     (hv : v ≠ 0) :
     ∃ α β : F, α ∈ (lineFractionalIdeal v)⁻¹ ∧ β ∈ (lineFractionalIdeal v)⁻¹ ∧
@@ -1079,6 +1176,7 @@ private lemma exists_inv_lin_comb_eq_one {F : Type*} [Field F] [NumberField F] {
   obtain ⟨_, ⟨α, hα, rfl⟩, _, ⟨β, hβ, rfl⟩, hxy⟩ :=
     Submodule.mem_sup.mp (hle (hmul ▸ FractionalIdeal.coe_mem_one (𝓞 F)⁰ 1))
   exact ⟨α, β, hα, hβ, hxy⟩
+
 private lemma exists_sl_ringOfIntegers_of_eq_lineFractionalIdeal {F : Type*} [Field F]
     [NumberField F] {v w : Fin 2 → F} (hv : v ≠ 0)
     (hEq : lineFractionalIdeal v = lineFractionalIdeal w) :
@@ -1129,11 +1227,13 @@ private lemma exists_sl_ringOfIntegers_of_eq_lineFractionalIdeal {F : Type*} [Fi
     change (G *ᵥ w) 1 = v 1
     rw [hrow1, hm10, hm11]
     linear_combination v 1 * hcd
+
 /-- Well-defined **Steinitz ideal-class invariant** `ProperSubspace F 2 → ClassGroup (𝓞 F)`. -/
 noncomputable def ProjectiveLineSteinitzClass (F : Type*) [Field F] [NumberField F] (L :
     ProperSubspace F 2) : ClassGroup (𝓞 F) :=
   lineSteinitzClass (Submodule.exists_mem_ne_zero_of_ne_bot L.2.1).choose
     (Submodule.exists_mem_ne_zero_of_ne_bot L.2.1).choose_spec.2
+
 theorem projectiveLineSteinitzClass_eq_of_mem {F : Type*} [Field F] [NumberField F] (L :
     ProperSubspace F 2) {v : Fin 2 → F} (hvL : v ∈ L.1) (hv : v ≠ 0) : ProjectiveLineSteinitzClass F
     L = lineSteinitzClass v hv := by
@@ -1149,6 +1249,7 @@ theorem projectiveLineSteinitzClass_eq_of_mem {F : Type*} [Field F] [NumberField
     (Subtype.ext hw_eq : (⟨w, hw0⟩ : {u : Fin 2 → F // u ≠ 0}) = ⟨(Units.mk0 c hc0 : F) • v,
     smul_ne_zero (Units.mk0 c hc0).ne_zero hv⟩)
   exact hcongr.trans (lineSteinitzClass_smul (Units.mk0 c hc0) hv)
+
 private lemma exists_sl_ringOfIntegers_map_line_of_eq_class {F : Type*} [Field F] [NumberField F]
     {L₁ L₂ : ProperSubspace F 2}
     (hEq : ProjectiveLineSteinitzClass F L₁ = ProjectiveLineSteinitzClass F L₂) :
@@ -1189,6 +1290,7 @@ private lemma exists_sl_ringOfIntegers_map_line_of_eq_class {F : Type*} [Field F
     (L₁.1.smul_mem (c : F) hv₁L) hcv₁0, ← eq_span_of_mem_finrank_one (finrank_properSubspace_two L₂)
     hv₂L hv₂0, Submodule.map_span, Set.image_singleton]
   exact congrArg (Submodule.span F) (congrArg Set.singleton hact)
+
 /-- **Steinitz Cusp Equivalence**: equal Steinitz class iff equal `GL_2(𝓞 F)`-orbit. -/
 theorem projectiveLineSteinitzClass_eq_iff_orbit {F : Type*} [Field F] [NumberField F]
     (L₁ L₂ : ProperSubspace F 2) :
@@ -1205,15 +1307,19 @@ theorem projectiveLineSteinitzClass_eq_iff_orbit {F : Type*} [Field F] [NumberFi
     rw [projectiveLineSteinitzClass_eq_of_mem (glActProperSubspace (glRingOfIntegersToField F 2 g)
       L₁) (Submodule.mem_map_of_mem hvL) hw0, projectiveLineSteinitzClass_eq_of_mem L₁ hvL hv0]
     exact (lineSteinitzClass_glAct g hv0).symm
+
 /-- Canonical group homomorphism `GL (Fin n) ℤ →* GL (Fin n) ℚ`. -/
 def glIntToRat (n : ℕ) : GL (Fin n) ℤ →* GL (Fin n) ℚ :=
   Matrix.GeneralLinearGroup.map (Int.castRingHom ℚ)
+
 /-- Canonical group homomorphism `SL (Fin 2) ℤ →* GL (Fin 2) ℚ`. -/
 def slTwoIntToGLRat : Matrix.SpecialLinearGroup (Fin 2) ℤ →* GL (Fin 2) ℚ :=
   (glIntToRat 2).comp Matrix.SpecialLinearGroup.toGL
+
 private lemma classNumber_rat_eq_one : NumberField.classNumber ℚ = 1 :=
   NumberField.classNumber_eq_one_iff.mpr
     (IsPrincipalIdealRing.of_surjective _ Rat.ringOfIntegersEquiv.symm.surjective)
+
 /-- **Bézout Cusp Transitivity over `ℤ`**: `SL_2(ℤ)` acts transitively on `ProperSubspace ℚ 2`. -/
 theorem exists_sl_two_int_map_line (L₁ L₂ : ProperSubspace ℚ 2) :
     ∃ γ : Matrix.SpecialLinearGroup (Fin 2) ℤ,
@@ -1228,11 +1334,13 @@ theorem exists_sl_two_int_map_line (L₁ L₂ : ProperSubspace ℚ 2) :
     simp [slTwoIntToGLRat, glIntToRat, glRingOfIntegersToField, Matrix.SpecialLinearGroup.toGL,
       Rat.ringOfIntegersEquiv_apply_coe]
   rwa [hmap]
+
 /-- **Transitivity of `GL_2(ℤ)` on `ProperSubspace ℚ 2` (`ℙ¹(ℚ)`)**. -/
 theorem exists_gl_two_int_map_line (L₁ L₂ : ProperSubspace ℚ 2) : ∃ g : GL (Fin 2) ℤ,
     glActProperSubspace (glIntToRat 2 g) L₁ = L₂ := by
   obtain ⟨γ, hγ⟩ := exists_sl_two_int_map_line L₁ L₂
   exact ⟨Matrix.SpecialLinearGroup.toGL γ, hγ⟩
+
 theorem projectiveLineSteinitzClass_surjective (F : Type*) [Field F] [NumberField F] :
     Function.Surjective (ProjectiveLineSteinitzClass F) := fun C => by
   obtain ⟨v, hv0, rfl⟩ := lineSteinitzClass_surjective F (le_refl 2) C
@@ -1240,6 +1348,7 @@ theorem projectiveLineSteinitzClass_surjective (F : Type*) [Field F] [NumberFiel
     ⟨Submodule.span F ({v} : Set (Fin 2 → F)), proper_span_singleton (le_refl 2) hv0⟩
   exact ⟨L, projectiveLineSteinitzClass_eq_of_mem L
     (Submodule.subset_span (Set.mem_singleton v)) hv0⟩
+
 /-- Equivalence relation on `ProperSubspace F 2` generated by `GL (Fin 2) (𝓞 F)`. -/
 def arithmeticLineSetoid (F : Type*) [Field F] : Setoid (ProperSubspace F 2) where
   r L₁ L₂ := ∃ g : GL (Fin 2) (𝓞 F), glActProperSubspace (glRingOfIntegersToField F 2 g) L₁ = L₂
@@ -1248,9 +1357,11 @@ def arithmeticLineSetoid (F : Type*) [Field F] : Setoid (ProperSubspace F 2) whe
       rw [← hg, ← glActProperSubspace_mul, ← map_mul, inv_mul_cancel, map_one,
         glActProperSubspace_one]⟩,
     fun ⟨g₁, hg₁⟩ ⟨g₂, hg₂⟩ => ⟨g₂ * g₁, by rw [map_mul, glActProperSubspace_mul, hg₁, hg₂]⟩⟩
+
 /-- Arithmetic cusp quotient `ProperSubspace F 2 / GL_2(𝓞 F)`. -/
 def ArithmeticProjectiveLineQuotient (F : Type*) [Field F] : Type _ :=
   Quotient (arithmeticLineSetoid F)
+
 /-- **Hurwitz–Borel–Quillen Bijection**: `ArithmeticProjectiveLineQuotient F ≃ ClassGroup (𝓞 F)`. -/
 noncomputable def arithmeticProjectiveLineQuotientEquivClassGroup (F : Type*) [Field F] [NumberField
     F] : ArithmeticProjectiveLineQuotient F ≃ ClassGroup (𝓞 F) :=
@@ -1260,35 +1371,44 @@ noncomputable def arithmeticProjectiveLineQuotientEquivClassGroup (F : Type*) [F
         Quotient.sound ((projectiveLineSteinitzClass_eq_iff_orbit L₁ L₂).mp h),
       fun C => let ⟨L, hL⟩ := projectiveLineSteinitzClass_surjective F C
         ⟨Quotient.mk (arithmeticLineSetoid F) L, hL⟩⟩
+
 /-- **Quillen's Arithmetic Cusp-Orbit Finiteness Theorem (`Quillen 1973 LNM 341, §3`)**. -/
 theorem finite_gl_orbits_projective_lines (F : Type*) [Field F] [NumberField F] : Finite
     (ArithmeticProjectiveLineQuotient F) :=
   Finite.of_equiv (ClassGroup (𝓞 F)) (arithmeticProjectiveLineQuotientEquivClassGroup F).symm
+
 /-- Exact cusp count `|ProperSubspace F 2 / GL_2(𝓞 F)| = NumberField.classNumber F`. -/
 theorem natCard_gl_orbits_projective_lines (F : Type*) [Field F] [NumberField F] : Nat.card
     (ArithmeticProjectiveLineQuotient F) = NumberField.classNumber F := by
   rw [Nat.card_congr (arithmeticProjectiveLineQuotientEquivClassGroup F), Nat.card_eq_fintype_card,
     NumberField.classNumber]
+
 /-- Over `ℚ`, `ArithmeticProjectiveLineQuotient ℚ` has exact cardinality `1`. -/
 theorem natCard_gl_orbits_projective_lines_rat : Nat.card (ArithmeticProjectiveLineQuotient ℚ) = 1
     :=
   (natCard_gl_orbits_projective_lines ℚ).trans classNumber_rat_eq_one
+
 /-! ## §4. Quillen's Finite-Field `K`-Theory Order Formula and Sharpness Contrast -/
+
 /-- **Quillen's Finite-Field `K`-Theory Order Formula (`Quillen 1972, Ann. of Math. 96`)**. -/
 def quillenFiniteFieldKOrder (q m : ℕ) : ℕ :=
   if m = 0 then 0 else if Even m then 1 else q ^ ((m + 1) / 2) - 1
+
 @[scoped simp]
 theorem quillenFiniteFieldKOrder_zero (q : ℕ) : quillenFiniteFieldKOrder q 0 = 0 := by rfl
+
 /-- Even-degree vanishing law `|K_{2i}(𝔽_q)| = 1` for `i ≥ 1`. -/
 @[scoped simp] theorem quillenFiniteFieldKOrder_two_mul {i : ℕ} (hi : 1 ≤ i) (q : ℕ) :
     quillenFiniteFieldKOrder q (2 * i) = 1 := by
   simp [quillenFiniteFieldKOrder, show 2 * i ≠ 0 by omega, show Even (2 * i) from ⟨i, by ring⟩]
+
 /-- Odd-degree cyclotomic order formula `|K_{2i-1}(𝔽_q)| = q ^ i - 1` for `i ≥ 1`. -/
 @[scoped simp] theorem quillenFiniteFieldKOrder_two_mul_sub_one {i : ℕ} (hi : 1 ≤ i) (q : ℕ) :
     quillenFiniteFieldKOrder q (2 * i - 1) = q ^ i - 1 := by
   have hnot_ev : ¬ Even (2 * i - 1) := fun ⟨k, hk⟩ => by omega
   simp [quillenFiniteFieldKOrder, show 2 * i - 1 ≠ 0 by omega, hnot_ev,
     show (2 * i - 1 + 1) / 2 = i by omega]
+
 /-- Positivity of `quillenFiniteFieldKOrder q m` for `q ≥ 2` and `m ≥ 1`. -/
 theorem quillenFiniteFieldKOrder_pos {q m : ℕ} (hq : 2 ≤ q) (hm : 1 ≤ m) : 0 <
     quillenFiniteFieldKOrder q m := by
@@ -1298,6 +1418,7 @@ theorem quillenFiniteFieldKOrder_pos {q m : ℕ} (hq : 2 ≤ q) (hm : 1 ≤ m) :
     have hp : 2 ≤ q ^ ((m + 1) / 2) :=
       le_trans (by simp [hq] : 2 ≤ q ^ 1) (Nat.pow_le_pow_right (by omega) (by omega))
     omega
+
 /-- **Prime-to-Characteristic Coprimality** of `quillenFiniteFieldKOrder (p ^ f) (2 * i - 1)`. -/
 theorem coprime_quillenFiniteFieldKOrder_odd {p f i : ℕ} (hp : 1 ≤ p) (hf : 1 ≤ f) (hi : 1 ≤ i) :
     Nat.Coprime p (quillenFiniteFieldKOrder (p ^ f) (2 * i - 1)) := by
@@ -1313,6 +1434,7 @@ theorem coprime_quillenFiniteFieldKOrder_odd {p f i : ℕ} (hp : 1 ≤ p) (hf : 
     have hdvd := Nat.dvd_sub (dvd_mul_of_dvd_left (Nat.gcd_dvd_left p (p * p ^ k - 1)) (p ^ k))
       (Nat.gcd_dvd_right p (p * p ^ k - 1))
     rwa [show p * p ^ k - (p * p ^ k - 1) = 1 by omega] at hdvd
+
 /-- **Galois Descent Divisibility Law**: `d ∣ f → |K_{2i-1}(𝔽_{q^d})| ∣ |K_{2i-1}(𝔽_{q^f})|`. -/
 theorem quillenFiniteFieldKOrder_dvd_of_dvd {q d f : ℕ} (i : ℕ) (hd : d ∣ f) :
     quillenFiniteFieldKOrder (q ^ d) (2 * i - 1) ∣
@@ -1325,6 +1447,7 @@ theorem quillenFiniteFieldKOrder_dvd_of_dvd {q d f : ℕ} (i : ℕ) (hd : d ∣ 
     have hdvd : q ^ (d * i) - 1 ∣ (q ^ (d * i)) ^ k - 1 ^ k :=
       @Nat.sub_dvd_pow_sub_pow (q ^ (d * i)) 1 k
     rwa [one_pow, ← pow_mul, show d * i * k = d * k * i by ring, pow_mul, pow_mul] at hdvd
+
 /-- Over any infinite field `F` and `n ≥ 2`, `ProperSubspace F n` is infinite. -/
 theorem infinite_properSubspace_of_infinite (F : Type*) [Field F] [Infinite F] {n : ℕ} (hn : 2 ≤ n)
     : Infinite (ProperSubspace F n) := by
@@ -1345,9 +1468,11 @@ theorem infinite_properSubspace_of_infinite (F : Type*) [Field F] [Infinite F] {
   have hc0 : c = 1 := by simpa [e0, e1, Pi.single_apply, h01] using hc i0
   have hc1 : c * t = s := by simpa [e0, e1, Pi.single_apply, h01.symm] using hc i1
   exact (one_mul t ▸ hc0 ▸ hc1).symm
+
 /-- `ProperSubspace ℚ 2` (`ℙ¹(ℚ)`) is infinite. -/
 theorem infinite_properSubspace_rat_two : Infinite (ProperSubspace ℚ 2) :=
   infinite_properSubspace_of_infinite ℚ (le_refl 2)
+
 /-- **Sharpness Contrast**: `ProperSubspace ℚ 2` is infinite with singleton `GL_2(ℤ)`-quotient. -/
 theorem infinite_building_yet_singleton_cusp_rat : ¬ Finite (ProperSubspace ℚ 2) ∧ Nat.card
     (ArithmeticProjectiveLineQuotient ℚ) = 1 :=

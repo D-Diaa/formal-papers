@@ -50,6 +50,7 @@ def IsLaguerrePlane : Prop := (∀ p : P, ∃! l : L, p ∈ LP.lineSet l) ∧
     q ∉ LP.circleSet c → ∃! c' : C, p ∈ LP.circleSet c' ∧ q ∈ LP.circleSet c' ∧
       LP.circleSet c' ∩ LP.circleSet c = {p}) ∧
   (∃ c : C, ∃ q : P, q ∉ LP.circleSet c) ∧ ∃ l₁ l₂ l₃ : L, l₁ ≠ l₂ ∧ l₁ ≠ l₃ ∧ l₂ ≠ l₃
+
 lemma isLaguerrePlane_def : LP.IsLaguerrePlane = ((∀ p : P, ∃! l : L, p ∈ LP.lineSet l) ∧
   (∀ (c : C) (l : L), ∃! p : P, p ∈ LP.circleSet c ∧ p ∈ LP.lineSet l) ∧
   (∀ ⦃p₁ p₂ p₃ : P⦄, (∀ l : L, ¬ (p₁ ∈ LP.lineSet l ∧ p₂ ∈ LP.lineSet l)) →
@@ -60,6 +61,7 @@ lemma isLaguerrePlane_def : LP.IsLaguerrePlane = ((∀ p : P, ∃! l : L, p ∈ 
     q ∉ LP.circleSet c → ∃! c' : C, p ∈ LP.circleSet c' ∧ q ∈ LP.circleSet c' ∧
       LP.circleSet c' ∩ LP.circleSet c = {p}) ∧
   (∃ c : C, ∃ q : P, q ∉ LP.circleSet c) ∧ ∃ l₁ l₂ l₃ : L, l₁ ≠ l₂ ∧ l₁ ≠ l₃ ∧ l₂ ≠ l₃) := rfl
+
 /-- Characterization of `LaguerrePlane.IsLaguerrePlane` by its six incidence axioms. -/
 @[grind =] lemma isLaguerrePlane_iff : LP.IsLaguerrePlane ↔
   (∀ p : P, ∃! l : L, p ∈ LP.lineSet l) ∧
@@ -75,9 +77,11 @@ lemma isLaguerrePlane_def : LP.IsLaguerrePlane = ((∀ p : P, ∃! l : L, p ∈ 
 variable {LP}
 /-- Every point in a Laguerre plane lies on a unique generator line. -/
 lemma existsUnique_line (hLP : LP.IsLaguerrePlane) (p : P) : ∃! l : L, p ∈ LP.lineSet l := hLP.1 p
+
 /-- Every circle and every generator line in a Laguerre plane meet in a unique point. -/
 lemma existsUnique_inter (hLP : LP.IsLaguerrePlane) (c : C) (l : L) :
     ∃! p, p ∈ LP.circleSet c ∧ p ∈ LP.lineSet l := hLP.2.1 c l
+
 /-- Three pairwise non-collinear points in a Laguerre plane determine a unique circle. -/
 lemma existsUnique_circle (hLP : LP.IsLaguerrePlane) {p₁ p₂ p₃ : P}
     (h₁₂ : ∀ l, ¬ (p₁ ∈ LP.lineSet l ∧ p₂ ∈ LP.lineSet l))
@@ -85,12 +89,14 @@ lemma existsUnique_circle (hLP : LP.IsLaguerrePlane) {p₁ p₂ p₃ : P}
     (h₂₃ : ∀ l, ¬ (p₂ ∈ LP.lineSet l ∧ p₃ ∈ LP.lineSet l)) :
     ∃! c : C, p₁ ∈ LP.circleSet c ∧ p₂ ∈ LP.circleSet c ∧ p₃ ∈ LP.circleSet c :=
   hLP.2.2.1 h₁₂ h₁₃ h₂₃
+
 /-- Given $p \in c$ and a non-collinear point $q \notin c$, there is a unique circle through $p$
 and $q$ meeting $c$ only at $p$. -/
 lemma existsUnique_tangentCircle (hLP : LP.IsLaguerrePlane) {c : C} {p q : P}
     (hpc : p ∈ LP.circleSet c) (hpq : ∀ l : L, ¬ (p ∈ LP.lineSet l ∧ q ∈ LP.lineSet l))
     (hqc : q ∉ LP.circleSet c) : ∃! c' : C, p ∈ LP.circleSet c' ∧ q ∈ LP.circleSet c' ∧
       LP.circleSet c' ∩ LP.circleSet c = {p} := hLP.2.2.2.1 hpc hpq hqc
+
 /-- Every Laguerre plane has a circle and a point not lying on that circle. -/
 lemma exists_notMem_circleSet (hLP : LP.IsLaguerrePlane) : ∃ c q, q ∉ LP.circleSet c :=
   hLP.2.2.2.2.1
@@ -105,13 +111,17 @@ lemma nonempty_circle (hLP : LP.IsLaguerrePlane) : Nonempty C :=
 variable (LP)
 /-- The unique generator line passing through a point $p$ in a Laguerre plane. -/
 noncomputable def lineOf (hLP : LP.IsLaguerrePlane) (p : P) : L := (existsUnique_line hLP p).choose
+
 lemma lineOf_def (hLP : LP.IsLaguerrePlane) (p : P) :
     LP.lineOf hLP p = (LP.existsUnique_line hLP p).choose := rfl
+
 @[simp] lemma mem_lineSet_lineOf (hLP : LP.IsLaguerrePlane) (p : P) :
     p ∈ LP.lineSet (LP.lineOf hLP p) := (LP.existsUnique_line hLP p).choose_spec.1
+
 /-- If a point lies on a generator line $l$, then `LaguerrePlane.lineOf` equals $l$. -/
 lemma lineOf_eq_of_mem (hLP : LP.IsLaguerrePlane) {p : P} {l : L} (h : p ∈ LP.lineSet l) :
     LP.lineOf hLP p = l := ((LP.existsUnique_line hLP p).choose_spec.2 l h).symm
+
 /-- A point lies on a generator line $l$ iff its unique generator line is $l$. -/
 lemma mem_lineSet_iff_lineOf_eq (hLP : LP.IsLaguerrePlane) {p : P} {l : L} :
     p ∈ LP.lineSet l ↔ LP.lineOf hLP p = l :=
@@ -119,6 +129,7 @@ lemma mem_lineSet_iff_lineOf_eq (hLP : LP.IsLaguerrePlane) {p : P} {l : L} :
 
 /-- Two points in a Laguerre plane are collinear if they lie on a common generator line. -/
 def Collinear (p q : P) : Prop := ∃ l : L, p ∈ LP.lineSet l ∧ q ∈ LP.lineSet l
+
 lemma collinear_def (p q : P) : LP.Collinear p q = ∃ l : L, p ∈ LP.lineSet l ∧ q ∈ LP.lineSet l :=
   rfl
 
@@ -131,21 +142,27 @@ lemma collinear_iff_lineOf_eq (hLP : LP.IsLaguerrePlane) {p q : P} :
     LP.Collinear p q ↔ LP.lineOf hLP p = LP.lineOf hLP q := by
   simp only [Collinear, LP.mem_lineSet_iff_lineOf_eq hLP]
   exact ⟨fun ⟨_, hp, hq⟩ ↦ hp.trans hq.symm, fun h ↦ ⟨LP.lineOf hLP p, rfl, h.symm⟩⟩
+
 /-- Two points in a Laguerre plane are non-collinear iff their generator lines differ. -/
 lemma not_collinear_iff (hLP : LP.IsLaguerrePlane) {p q : P} :
     ¬ LP.Collinear p q ↔ LP.lineOf hLP p ≠ LP.lineOf hLP q :=
   not_congr (LP.collinear_iff_lineOf_eq hLP)
+
 /-- Two points are non-collinear iff no generator line contains both of them. -/
 lemma not_collinear_iff_forall {p q : P} :
     ¬ LP.Collinear p q ↔ ∀ l : L, ¬ (p ∈ LP.lineSet l ∧ q ∈ LP.lineSet l) := by simp [Collinear]
+
 /-- In a Laguerre plane, every point is collinear with itself. -/
 lemma collinear_self (hLP : LP.IsLaguerrePlane) (p : P) : LP.Collinear p p :=
   (LP.collinear_iff_lineOf_eq hLP).mpr rfl
+
 /-- Collinearity of two points is symmetric. -/
 lemma collinear_comm {p q : P} : LP.Collinear p q ↔ LP.Collinear q p := by
   simp [collinear_iff, and_comm]
+
 /-- Symmetry of `LaguerrePlane.Collinear`. -/
 lemma Collinear.symm {p q : P} (h : LP.Collinear p q) : LP.Collinear q p := LP.collinear_comm.mp h
+
 /-- Transitivity of `LaguerrePlane.Collinear` in a Laguerre plane. -/
 lemma Collinear.trans (hLP : LP.IsLaguerrePlane) {p q r : P} (hpq : LP.Collinear p q)
     (hqr : LP.Collinear q r) : LP.Collinear p r := (LP.collinear_iff_lineOf_eq hLP).mpr
@@ -154,36 +171,46 @@ lemma Collinear.trans (hLP : LP.IsLaguerrePlane) {p q r : P} (hpq : LP.Collinear
 /-- The unique intersection point of a circle $c$ and a generator line $l$ in a Laguerre plane. -/
 noncomputable def circleLineInter (hLP : LP.IsLaguerrePlane) (c : C) (l : L) : P :=
   (LP.existsUnique_inter hLP c l).choose
+
 lemma circleLineInter_def (hLP : LP.IsLaguerrePlane) (c : C) (l : L) :
     LP.circleLineInter hLP c l = (LP.existsUnique_inter hLP c l).choose := rfl
+
 @[simp] lemma circleLineInter_mem_circleSet (hLP : LP.IsLaguerrePlane) (c : C) (l : L) :
     LP.circleLineInter hLP c l ∈ LP.circleSet c := (LP.existsUnique_inter hLP c l).choose_spec.1.1
+
 /-- The intersection point `LaguerrePlane.circleLineInter` lies on the generator line $l$. -/
 lemma circleLineInter_mem_lineSet (hLP : LP.IsLaguerrePlane) (c : C) (l : L) :
     LP.circleLineInter hLP c l ∈ LP.lineSet l := (LP.existsUnique_inter hLP c l).choose_spec.1.2
+
 @[simp] lemma lineOf_circleLineInter (hLP : LP.IsLaguerrePlane) (c : C) (l : L) :
     LP.lineOf hLP (LP.circleLineInter hLP c l) = l :=
   LP.lineOf_eq_of_mem hLP (LP.circleLineInter_mem_lineSet hLP c l)
+
 /-- A point lying on both a circle $c$ and a generator line $l$ equals their intersection point. -/
 lemma eq_circleLineInter_of_mem (hLP : LP.IsLaguerrePlane) {c : C} {l : L} {p : P}
     (hc : p ∈ LP.circleSet c) (hl : p ∈ LP.lineSet l) : p = LP.circleLineInter hLP c l :=
   (LP.existsUnique_inter hLP c l).choose_spec.2 p ⟨hc, hl⟩
+
 @[simp] lemma circleLineInter_lineOf_eq_of_mem (hLP : LP.IsLaguerrePlane) {c : C} {p : P}
     (hc : p ∈ LP.circleSet c) : LP.circleLineInter hLP c (LP.lineOf hLP p) = p :=
   (LP.eq_circleLineInter_of_mem hLP hc (LP.mem_lineSet_lineOf hLP p)).symm
+
 /-- Two collinear points on the same circle in a Laguerre plane coincide. -/
 lemma eq_of_mem_circleSet_of_collinear (hLP : LP.IsLaguerrePlane) {c : C} {p q : P}
     (hp : p ∈ LP.circleSet c) (hq : q ∈ LP.circleSet c) (hcol : LP.Collinear p q) : p = q := by
   rw [← LP.circleLineInter_lineOf_eq_of_mem hLP hp, ← LP.circleLineInter_lineOf_eq_of_mem hLP hq,
     (LP.collinear_iff_lineOf_eq hLP).mp hcol]
+
 /-- Two distinct points on the same circle in a Laguerre plane are non-collinear. -/
 lemma not_collinear_of_mem_circleSet (hLP : LP.IsLaguerrePlane) {c : C} {p q : P}
     (hp : p ∈ LP.circleSet c) (hq : q ∈ LP.circleSet c) (hne : p ≠ q) : ¬ LP.Collinear p q :=
   fun hcol ↦ hne (LP.eq_of_mem_circleSet_of_collinear hLP hp hq hcol)
+
 /-- Points lying on distinct generator lines in a Laguerre plane are non-collinear. -/
 lemma not_collinear_of_mem_lineSet_of_ne (hLP : LP.IsLaguerrePlane) {l₁ l₂ : L} (hne : l₁ ≠ l₂)
     {p₁ p₂ : P} (hp₁ : p₁ ∈ LP.lineSet l₁) (hp₂ : p₂ ∈ LP.lineSet l₂) : ¬ LP.Collinear p₁ p₂ := by
   rwa [LP.not_collinear_iff hLP, LP.lineOf_eq_of_mem hLP hp₁, LP.lineOf_eq_of_mem hLP hp₂]
+
 /-- Three pairwise non-collinear points in a Laguerre plane lie on a unique circle. -/
 lemma existsUnique_circle_of_not_collinear (hLP : LP.IsLaguerrePlane) {p₁ p₂ p₃ : P}
     (h₁₂ : ¬ LP.Collinear p₁ p₂) (h₁₃ : ¬ LP.Collinear p₁ p₃) (h₂₃ : ¬ LP.Collinear p₂ p₃) :
@@ -198,12 +225,16 @@ variable (hLP : LP.IsLaguerrePlane) {p₁ p₂ p₃ : P}
 /-- The unique circle passing through three pairwise non-collinear points in a Laguerre plane. -/
 noncomputable def circleOfThree : C :=
   (LP.existsUnique_circle_of_not_collinear hLP h₁₂ h₁₃ h₂₃).choose
+
 lemma circleOfThree_def : LP.circleOfThree hLP h₁₂ h₁₃ h₂₃ =
     (LP.existsUnique_circle_of_not_collinear hLP h₁₂ h₁₃ h₂₃).choose := rfl
+
 @[simp] lemma first_mem_circleOfThree : p₁ ∈ LP.circleSet (LP.circleOfThree hLP h₁₂ h₁₃ h₂₃) :=
   (LP.existsUnique_circle_of_not_collinear hLP h₁₂ h₁₃ h₂₃).choose_spec.1.1
+
 @[simp] lemma second_mem_circleOfThree : p₂ ∈ LP.circleSet (LP.circleOfThree hLP h₁₂ h₁₃ h₂₃) :=
   (LP.existsUnique_circle_of_not_collinear hLP h₁₂ h₁₃ h₂₃).choose_spec.1.2.1
+
 @[simp] lemma third_mem_circleOfThree : p₃ ∈ LP.circleSet (LP.circleOfThree hLP h₁₂ h₁₃ h₂₃) :=
   (LP.existsUnique_circle_of_not_collinear hLP h₁₂ h₁₃ h₂₃).choose_spec.1.2.2
 end CircleOfThree
@@ -217,11 +248,14 @@ lemma eq_circleOfThree_of_mem (hLP : LP.IsLaguerrePlane) {c : C} {p₁ p₂ p₃
 /-- Circles $c_1$ and $c_2$ are tangent at $p$ if both contain $p$ and meet only at $p$. -/
 def TangentAt (c₁ c₂ : C) (p : P) : Prop :=
   p ∈ LP.circleSet c₁ ∧ p ∈ LP.circleSet c₂ ∧ LP.circleSet c₁ ∩ LP.circleSet c₂ = {p}
+
 lemma tangentAt_def (c₁ c₂ : C) (p : P) : LP.TangentAt c₁ c₂ p =
     (p ∈ LP.circleSet c₁ ∧ p ∈ LP.circleSet c₂ ∧ LP.circleSet c₁ ∩ LP.circleSet c₂ = {p}) := rfl
+
 /-- Characterization of `LaguerrePlane.TangentAt` by point incidence and singleton intersection. -/
 @[grind =] lemma tangentAt_iff {c₁ c₂ : C} {p : P} : LP.TangentAt c₁ c₂ p ↔
     p ∈ LP.circleSet c₁ ∧ p ∈ LP.circleSet c₂ ∧ LP.circleSet c₁ ∩ LP.circleSet c₂ = {p} := Iff.rfl
+
 /-- Given $p \in c$ and $q \notin c$ non-collinear with $p$, there is a unique circle through $p$
 and $q$ tangent to $c$ at $p$. -/
 lemma existsUnique_tangentCircle_of_not_collinear (hLP : LP.IsLaguerrePlane) {c : C} {p q : P}
@@ -236,12 +270,16 @@ variable (hLP : LP.IsLaguerrePlane) {c : C} {p q : P}
 /-- The unique circle through $p \in c$ and non-collinear $q \notin c$ meeting $c$ at $\{p\}$. -/
 noncomputable def tangentCircle : C :=
   (LP.existsUnique_tangentCircle_of_not_collinear hLP hpc hpq hqc).choose
+
 lemma tangentCircle_def : LP.tangentCircle hLP hpc hpq hqc =
     (LP.existsUnique_tangentCircle_of_not_collinear hLP hpc hpq hqc).choose := rfl
+
 @[simp] lemma point_mem_tangentCircle : p ∈ LP.circleSet (LP.tangentCircle hLP hpc hpq hqc) :=
   (LP.existsUnique_tangentCircle_of_not_collinear hLP hpc hpq hqc).choose_spec.1.1
+
 @[simp] lemma other_mem_tangentCircle : q ∈ LP.circleSet (LP.tangentCircle hLP hpc hpq hqc) :=
   (LP.existsUnique_tangentCircle_of_not_collinear hLP hpc hpq hqc).choose_spec.1.2.1
+
 @[simp] lemma circleSet_tangentCircle_inter :
     LP.circleSet (LP.tangentCircle hLP hpc hpq hqc) ∩ LP.circleSet c = {p} :=
   (LP.existsUnique_tangentCircle_of_not_collinear hLP hpc hpq hqc).choose_spec.1.2.2
@@ -313,9 +351,11 @@ variable (LP₁ : LaguerrePlane P₁ L₁ C₁) (LP₂ : LaguerrePlane P₂ L₂
 def IsIso (f : LP₁.Iso LP₂) : Prop :=
   (∀ (p : P₁) (l : L₁), f.pointEquiv p ∈ LP₂.lineSet (f.lineEquiv l) ↔ p ∈ LP₁.lineSet l) ∧
     ∀ (p : P₁) (c : C₁), f.pointEquiv p ∈ LP₂.circleSet (f.circleEquiv c) ↔ p ∈ LP₁.circleSet c
+
 lemma isIso_def (f : LP₁.Iso LP₂) : LP₁.IsIso LP₂ f =
     ((∀ (p : P₁) (l : L₁), f.pointEquiv p ∈ LP₂.lineSet (f.lineEquiv l) ↔ p ∈ LP₁.lineSet l) ∧
       ∀ p c, f.pointEquiv p ∈ LP₂.circleSet (f.circleEquiv c) ↔ p ∈ LP₁.circleSet c) := rfl
+
 /-- Characterization of `LaguerrePlane.IsIso` by line- and circle-incidence preservation. -/
 @[grind =] lemma isIso_iff {f : LP₁.Iso LP₂} : LP₁.IsIso LP₂ f ↔
     (∀ (p : P₁) (l : L₁), f.pointEquiv p ∈ LP₂.lineSet (f.lineEquiv l) ↔ p ∈ LP₁.lineSet l) ∧
@@ -324,31 +364,44 @@ variable {LP₁ LP₂} {LP₃ : LaguerrePlane P₃ L₃ C₃}
 /-- A Laguerre plane isomorphism preserves and reflects line incidence. -/
 lemma IsIso.mem_lineSet_iff {f : LP₁.Iso LP₂} (hf : LP₁.IsIso LP₂ f) (p : P₁) (l : L₁) :
     f.pointEquiv p ∈ LP₂.lineSet (f.lineEquiv l) ↔ p ∈ LP₁.lineSet l := hf.1 p l
+
 /-- A Laguerre plane isomorphism preserves and reflects circle incidence. -/
 lemma IsIso.mem_circleSet_iff {f : LP₁.Iso LP₂} (hf : LP₁.IsIso LP₂ f) (p : P₁) (c : C₁) :
     f.pointEquiv p ∈ LP₂.circleSet (f.circleEquiv c) ↔ p ∈ LP₁.circleSet c := hf.2 p c
+
 variable (LP₁) in
 /-- The identity carrier equivalence of a Laguerre plane incidence structure. -/
 def Iso.refl : LP₁.Iso LP₁ := ⟨Equiv.refl P₁, Equiv.refl L₁, Equiv.refl C₁⟩
+
 variable (LP₁) in
 lemma Iso.refl_def : Iso.refl LP₁ = ⟨Equiv.refl P₁, Equiv.refl L₁, Equiv.refl C₁⟩ := rfl
+
 @[simp, grind =] lemma Iso.refl_pointEquiv : (Iso.refl LP₁).pointEquiv = Equiv.refl P₁ := rfl
+
 @[simp, grind =] lemma Iso.refl_lineEquiv : (Iso.refl LP₁).lineEquiv = Equiv.refl L₁ := rfl
+
 @[simp, grind =] lemma Iso.refl_circleEquiv : (Iso.refl LP₁).circleEquiv = Equiv.refl C₁ := rfl
+
 variable (LP₁) in
 /-- The identity carrier equivalence is a Laguerre plane isomorphism. -/
 lemma IsIso.refl : LP₁.IsIso LP₁ (Iso.refl LP₁) := ⟨fun _ _ ↦ Iff.rfl, fun _ _ ↦ Iff.rfl⟩
+
 /-- The inverse of a Laguerre plane isomorphism. -/
 def Iso.symm (f : LP₁.Iso LP₂) : LP₂.Iso LP₁ :=
   ⟨f.pointEquiv.symm, f.lineEquiv.symm, f.circleEquiv.symm⟩
+
 lemma Iso.symm_def (f : LP₁.Iso LP₂) :
     f.symm = ⟨f.pointEquiv.symm, f.lineEquiv.symm, f.circleEquiv.symm⟩ := rfl
+
 @[simp, grind =] lemma Iso.symm_pointEquiv (f : LP₁.Iso LP₂) :
     f.symm.pointEquiv = f.pointEquiv.symm := rfl
+
 @[simp, grind =] lemma Iso.symm_lineEquiv (f : LP₁.Iso LP₂) :
     f.symm.lineEquiv = f.lineEquiv.symm := rfl
+
 @[simp, grind =] lemma Iso.symm_circleEquiv (f : LP₁.Iso LP₂) :
     f.symm.circleEquiv = f.circleEquiv.symm := rfl
+
 /-- The inverse of a Laguerre plane isomorphism is a Laguerre plane isomorphism. -/
 lemma IsIso.symm {f : LP₁.Iso LP₂} (hf : LP₁.IsIso LP₂ f) : LP₂.IsIso LP₁ f.symm :=
   ⟨fun _ _ ↦ by simp [Iso.symm, ← hf.mem_lineSet_iff],
@@ -358,25 +411,32 @@ lemma IsIso.symm {f : LP₁.Iso LP₂} (hf : LP₁.IsIso LP₂ f) : LP₂.IsIso 
 def Iso.trans (f : LP₁.Iso LP₂) (g : LP₂.Iso LP₃) : LP₁.Iso LP₃ :=
   ⟨f.pointEquiv.trans g.pointEquiv, f.lineEquiv.trans g.lineEquiv,
     f.circleEquiv.trans g.circleEquiv⟩
+
 lemma Iso.trans_def (f : LP₁.Iso LP₂) (g : LP₂.Iso LP₃) : f.trans g =
     ⟨f.pointEquiv.trans g.pointEquiv, f.lineEquiv.trans g.lineEquiv,
       f.circleEquiv.trans g.circleEquiv⟩ := rfl
+
 @[simp, grind =] lemma Iso.trans_pointEquiv (f : LP₁.Iso LP₂) (g : LP₂.Iso LP₃) :
     (f.trans g).pointEquiv = f.pointEquiv.trans g.pointEquiv := rfl
+
 @[simp, grind =] lemma Iso.trans_lineEquiv (f : LP₁.Iso LP₂) (g : LP₂.Iso LP₃) :
     (f.trans g).lineEquiv = f.lineEquiv.trans g.lineEquiv := rfl
+
 @[simp, grind =] lemma Iso.trans_circleEquiv (f : LP₁.Iso LP₂) (g : LP₂.Iso LP₃) :
     (f.trans g).circleEquiv = f.circleEquiv.trans g.circleEquiv := rfl
+
 /-- The composition of two Laguerre plane isomorphisms is a Laguerre plane isomorphism. -/
 lemma IsIso.trans {f : LP₁.Iso LP₂} {g : LP₂.Iso LP₃}
     (hf : LP₁.IsIso LP₂ f) (hg : LP₂.IsIso LP₃ g) : LP₁.IsIso LP₃ (f.trans g) :=
   ⟨fun p l ↦ (hg.mem_lineSet_iff _ _).trans (hf.mem_lineSet_iff p l),
    fun p c ↦ (hg.mem_circleSet_iff _ _).trans (hf.mem_circleSet_iff p c)⟩
+
 /-- A Laguerre plane isomorphism commutes with `LaguerrePlane.lineOf`. -/
 lemma IsIso.lineOf_pointEquiv (hLP₁ : LP₁.IsLaguerrePlane) (hLP₂ : LP₂.IsLaguerrePlane)
     {f : LP₁.Iso LP₂} (hf : LP₁.IsIso LP₂ f) (p : P₁) :
     LP₂.lineOf hLP₂ (f.pointEquiv p) = f.lineEquiv (LP₁.lineOf hLP₁ p) := by
   rw [← LP₂.mem_lineSet_iff_lineOf_eq hLP₂, hf.mem_lineSet_iff]; exact LP₁.mem_lineSet_lineOf hLP₁ p
+
 /-- A Laguerre plane isomorphism preserves and reflects collinearity of points. -/
 lemma IsIso.collinear_pointEquiv_iff {f : LP₁.Iso LP₂} (hf : LP₁.IsIso LP₂ f) {p q : P₁} :
     LP₂.Collinear (f.pointEquiv p) (f.pointEquiv q) ↔ LP₁.Collinear p q := by
@@ -425,6 +485,7 @@ theorem IsIso.isLaguerrePlane_of_isIso {f : LP₁.Iso LP₂} (hf : LP₁.IsIso L
 theorem IsIso.isLaguerrePlane_iff {f : LP₁.Iso LP₂} (hf : LP₁.IsIso LP₂ f) :
     LP₁.IsLaguerrePlane ↔ LP₂.IsLaguerrePlane :=
   ⟨hf.isLaguerrePlane_of_isIso, hf.symm.isLaguerrePlane_of_isIso⟩
+
 variable (LP₁) in
 /-- A carrier automorphism of a Laguerre plane incidence structure is a self-equivalence. -/
 @[ext] structure Aut extends LP₁.Iso LP₁
@@ -436,10 +497,13 @@ instance instGroup : Group LP₁.Aut where
   mul_assoc _ _ _ := rfl; one_mul _ := rfl; mul_one _ := rfl
   inv_mul_cancel g := Aut.ext (Equiv.ext g.pointEquiv.symm_apply_apply)
     (Equiv.ext g.lineEquiv.symm_apply_apply) (Equiv.ext g.circleEquiv.symm_apply_apply)
+
 @[simp, grind =] lemma mul_pointEquiv_apply (g h : LP₁.Aut) (p : P₁) :
     (g * h).pointEquiv p = g.pointEquiv (h.pointEquiv p) := rfl
+
 @[simp, grind =] lemma mul_lineEquiv_apply (g h : LP₁.Aut) (l : L₁) :
     (g * h).lineEquiv l = g.lineEquiv (h.lineEquiv l) := rfl
+
 @[simp, grind =] lemma mul_circleEquiv_apply (g h : LP₁.Aut) (c : C₁) :
     (g * h).circleEquiv c = g.circleEquiv (h.circleEquiv c) := rfl
 end Aut
@@ -448,23 +512,31 @@ end Aut
 def Iso.autMulEquiv (f : LP₁.Iso LP₂) : LP₁.Aut ≃* LP₂.Aut :=
   ⟨⟨fun g ↦ ⟨(f.symm.trans g.toIso).trans f⟩, fun h ↦ ⟨(f.trans h.toIso).trans f.symm⟩,
     fun g ↦ by ext x <;> simp, fun h ↦ by ext x <;> simp⟩, fun g₁ g₂ ↦ by ext x <;> simp⟩
+
 lemma Iso.autMulEquiv_def (f : LP₁.Iso LP₂) :
     (f.autMulEquiv : LP₁.Aut → LP₂.Aut) = fun g ↦ ⟨(f.symm.trans g.toIso).trans f⟩ := rfl
+
 @[simp, grind =] lemma Iso.autMulEquiv_pointEquiv_apply (f : LP₁.Iso LP₂) (g : LP₁.Aut) (p : P₂) :
     (f.autMulEquiv g).pointEquiv p = f.pointEquiv (g.pointEquiv (f.pointEquiv.symm p)) := rfl
+
 @[simp, grind =] lemma Iso.autMulEquiv_lineEquiv_apply (f : LP₁.Iso LP₂) (g : LP₁.Aut) (l : L₂) :
     (f.autMulEquiv g).lineEquiv l = f.lineEquiv (g.lineEquiv (f.lineEquiv.symm l)) := rfl
+
 @[simp, grind =] lemma Iso.autMulEquiv_circleEquiv_apply (f : LP₁.Iso LP₂) (g : LP₁.Aut) (c : C₂) :
     (f.autMulEquiv g).circleEquiv c = f.circleEquiv (g.circleEquiv (f.circleEquiv.symm c)) := rfl
+
 @[simp, grind =] lemma Iso.autMulEquiv_symm_apply (f : LP₁.Iso LP₂) (h : LP₂.Aut) :
     f.autMulEquiv.symm h = f.symm.autMulEquiv h := rfl
+
 variable (LP₁) in
 /-- Subgroup of incidence-preserving automorphisms inside `LaguerrePlane.Aut`. -/
 def autSubgroup : Subgroup LP₁.Aut :=
   ⟨⟨⟨{ g : LP₁.Aut | LP₁.IsIso LP₁ g.toIso }, fun {_ _} hg hh ↦ hh.trans hg⟩, IsIso.refl LP₁⟩,
     fun {_} hg ↦ hg.symm⟩
+
 variable (LP₁) in
 lemma autSubgroup_def : (LP₁.autSubgroup : Set LP₁.Aut) = { g | LP₁.IsIso LP₁ g.toIso } := rfl
+
 /-- Membership in `LaguerrePlane.autSubgroup` holds iff `LaguerrePlane.IsIso` holds. -/
 @[simp, grind =] lemma mem_autSubgroup_iff {g : LP₁.Aut} :
     g ∈ LP₁.autSubgroup ↔ LP₁.IsIso LP₁ g.toIso := Iff.rfl
@@ -477,6 +549,7 @@ def Iso.autSubgroupMulEquiv {f : LP₁.Iso LP₂} (hf : LP₁.IsIso LP₂ f) :
     fun g ↦ Subtype.ext (f.autMulEquiv.symm_apply_apply g.1),
     fun h ↦ Subtype.ext (f.autMulEquiv.apply_symm_apply h.1)⟩,
    fun g₁ g₂ ↦ Subtype.ext (f.autMulEquiv.map_mul g₁.1 g₂.1)⟩
+
 lemma Iso.autSubgroupMulEquiv_def {f : LP₁.Iso LP₂} (hf : LP₁.IsIso LP₂ f) :
     (f.autSubgroupMulEquiv hf : LP₁.autSubgroup → LP₂.autSubgroup) =
       fun g ↦ ⟨f.autMulEquiv g.1, (hf.symm.trans g.2).trans hf⟩ := rfl
@@ -498,26 +571,34 @@ namespace LaguerrePlane
 variable {P L C : Type*} (LP : LaguerrePlane P L C)
 /-- Points of the derived affine plane at $p$: points not collinear with $p$. -/
 def DerivedPoint (p : P) : Type _ := { q : P // ¬ LP.Collinear p q }
+
 /-- Lines of the derived affine plane at $p$: lines not through $p$ or circles through $p$. -/
 def DerivedLine (p : P) : Type _ := { l : L // p ∉ LP.lineSet l } ⊕ { c : C // p ∈ LP.circleSet c }
+
 /-- Inherited incidence in the derived affine plane at $p$. -/
 def derivedLineSet (p : P) : LP.DerivedLine p → Set (LP.DerivedPoint p)
   | Sum.inl l => { q | q.1 ∈ LP.lineSet l.1 }
   | Sum.inr c => { q | q.1 ∈ LP.circleSet c.1 }
+
 lemma derivedLineSet_def (p : P) (m : LP.DerivedLine p) : LP.derivedLineSet p m = match m with
     | Sum.inl l => { q | q.1 ∈ LP.lineSet l.1 }
     | Sum.inr c => { q | q.1 ∈ LP.circleSet c.1 } := rfl
+
 @[simp, grind =] lemma mem_derivedLineSet_inl {p : P} {l : { l : L // p ∉ LP.lineSet l }}
     {q : LP.DerivedPoint p} : q ∈ LP.derivedLineSet p (Sum.inl l) ↔ q.1 ∈ LP.lineSet l.1 := Iff.rfl
+
 @[simp, grind =] lemma mem_derivedLineSet_inr {p : P} {c : { c : C // p ∈ LP.circleSet c }}
     {q : LP.DerivedPoint p} :
     q ∈ LP.derivedLineSet p (Sum.inr c) ↔ q.1 ∈ LP.circleSet c.1 := Iff.rfl
+
 /-- Canonical incidence membership on the derived affine plane of a Laguerre plane at $p$. -/
 instance instMembershipDerived (p : P) :
     Membership (LP.DerivedPoint p) (LP.DerivedLine p) where
   mem m q := q ∈ LP.derivedLineSet p m
+
 @[simp, grind =] lemma mem_derivedLine_iff {p : P} {q : LP.DerivedPoint p}
     {m : LP.DerivedLine p} : q ∈ m ↔ q ∈ LP.derivedLineSet p m := Iff.rfl
+
 /-- Two distinct collinear derived points at $p$ lie on a unique derived line. -/
 lemma existsUnique_derivedLine_of_collinear (hLP : LP.IsLaguerrePlane) {p : P}
     {q₁ q₂ : LP.DerivedPoint p} (hne : q₁ ≠ q₂) (hcol : LP.Collinear q₁.1 q₂.1) :
@@ -529,6 +610,7 @@ lemma existsUnique_derivedLine_of_collinear (hLP : LP.IsLaguerrePlane) {p : P}
           congrArg Sum.inl (Subtype.ext (LP.lineOf_eq_of_mem hLP hq₁).symm)
         | Sum.inr ⟨_, _⟩, ⟨hq₁, hq₂⟩ =>
           (hne (Subtype.ext (LP.eq_of_mem_circleSet_of_collinear hLP hq₁ hq₂ hcol))).elim⟩
+
 /-- Two non-collinear derived points at $p$ lie on a unique derived line. -/
 lemma existsUnique_derivedLine_of_not_collinear (hLP : LP.IsLaguerrePlane) {p : P}
     {q₁ q₂ : LP.DerivedPoint p} (hnc : ¬ LP.Collinear q₁.1 q₂.1) :
@@ -546,6 +628,7 @@ theorem existsUnique_derivedLine (hLP : LP.IsLaguerrePlane) {p : P} {q₁ q₂ :
   classical exact if h : LP.Collinear q₁.1 q₂.1 then
     LP.existsUnique_derivedLine_of_collinear hLP hne h
   else LP.existsUnique_derivedLine_of_not_collinear hLP h
+
 /-- Every circle-type derived line meets every generator-type derived line at $p$. -/
 lemma derivedLineSet_inr_inter_inl_nonempty (hLP : LP.IsLaguerrePlane) {p : P}
     (c : { c : C // p ∈ LP.circleSet c }) (l : { l : L // p ∉ LP.lineSet l }) :
@@ -553,6 +636,7 @@ lemma derivedLineSet_inr_inter_inl_nonempty (hLP : LP.IsLaguerrePlane) {p : P}
   ⟨⟨LP.circleLineInter hLP c.1 l.1, fun hcol ↦ l.2 ((LP.mem_lineSet_iff_lineOf_eq hLP).mpr
       (((LP.collinear_iff_lineOf_eq hLP).mp hcol).trans (LP.lineOf_circleLineInter hLP c.1 l.1)))⟩,
     LP.circleLineInter_mem_circleSet hLP c.1 l.1, LP.circleLineInter_mem_lineSet hLP c.1 l.1⟩
+
 /-- Two circle-type derived lines at $p$ are disjoint iff the underlying circles meet only at
 $p$. -/
 lemma derivedLineSet_inr_inter_inr_eq_empty_iff (hLP : LP.IsLaguerrePlane) {p : P}
@@ -565,6 +649,7 @@ lemma derivedLineSet_inr_inter_inr_eq_empty_iff (hLP : LP.IsLaguerrePlane) {p : 
     by rintro rfl; exact ⟨c₁.2, c₂.2⟩⟩, fun h ↦ Set.eq_empty_iff_forall_notMem.mpr fun ⟨r, hnc⟩ ↦
       fun ⟨hr₁, hr₂⟩ ↦ hnc (Set.mem_singleton_iff.mp ((Set.ext_iff.mp h r).mp ⟨hr₁, hr₂⟩) ▸
         LP.collinear_self hLP p)⟩
+
 /-- Playfair's parallel postulate in the derived plane at $p$ for generator-type derived lines. -/
 lemma existsUnique_parallel_derivedLine_inl (hLP : LP.IsLaguerrePlane) {p : P}
     (l : { l : L // p ∉ LP.lineSet l }) (q : LP.DerivedPoint p)
@@ -578,6 +663,7 @@ lemma existsUnique_parallel_derivedLine_inl (hLP : LP.IsLaguerrePlane) {p : P}
   · rintro (⟨l', _⟩ | ⟨c', hc'⟩) ⟨hq', hdisj⟩
     · exact congrArg Sum.inl (Subtype.ext (LP.lineOf_eq_of_mem hLP hq').symm)
     · exact ((LP.derivedLineSet_inr_inter_inl_nonempty hLP ⟨c', hc'⟩ l).ne_empty hdisj).elim
+
 /-- Playfair's parallel postulate in the derived plane at $p$ for circle-type derived lines. -/
 lemma existsUnique_parallel_derivedLine_inr (hLP : LP.IsLaguerrePlane) {p : P}
     (c : { c : C // p ∈ LP.circleSet c }) (q : LP.DerivedPoint p)
@@ -645,6 +731,7 @@ noncomputable def circleEquivLine (hLP : LP.IsLaguerrePlane) (c : C) : LP.circle
     fun l ↦ ⟨LP.circleLineInter hLP c l, LP.circleLineInter_mem_circleSet hLP c l⟩,
     fun p ↦ Subtype.ext (LP.circleLineInter_lineOf_eq_of_mem hLP p.2),
     LP.lineOf_circleLineInter hLP c⟩
+
 lemma circleEquivLine_def (hLP : LP.IsLaguerrePlane) (c : C) :
     (LP.circleEquivLine hLP c : LP.circleSet c → L) = fun p ↦ LP.lineOf hLP p.1 := rfl
 
@@ -658,8 +745,10 @@ lemma circleEquivLine_def (hLP : LP.IsLaguerrePlane) (c : C) :
 
 /-- A Laguerre plane has finite order $s$ if $2 \le s$ and every circle has $s + 1$ points. -/
 def HasOrder (s : ℕ) : Prop := (∀ c : C, Nat.card (LP.circleSet c) = s + 1) ∧ 2 ≤ s
+
 lemma hasOrder_def (s : ℕ) :
     LP.HasOrder s = ((∀ c : C, Nat.card (LP.circleSet c) = s + 1) ∧ 2 ≤ s) := rfl
+
 /-- Characterization of `LaguerrePlane.HasOrder` by uniform circle cardinality and $2 \le s$. -/
 @[grind =] lemma hasOrder_iff {s : ℕ} :
     LP.HasOrder s ↔ (∀ c : C, Nat.card (LP.circleSet c) = s + 1) ∧ 2 ≤ s := Iff.rfl
@@ -677,16 +766,20 @@ def IsIso.derivedIso (hf : LP.IsIso LP₂ f) (p : P) :
     (f.circleEquiv.subtypeEquiv fun c ↦ (hf.mem_circleSet_iff p c).symm)
   mem_iff' {q m} := m.casesOn (fun l ↦ hf.mem_lineSet_iff q.1 l.1)
     (fun c ↦ hf.mem_circleSet_iff q.1 c.1)
+
 lemma IsIso.derivedIso_def (hf : LP.IsIso LP₂ f) (p : P) : hf.derivedIso p =
     ⟨f.pointEquiv.subtypeEquiv fun _ ↦ not_congr hf.collinear_pointEquiv_iff.symm,
       Equiv.sumCongr (f.lineEquiv.subtypeEquiv fun l ↦ not_congr (hf.mem_lineSet_iff p l).symm)
         (f.circleEquiv.subtypeEquiv fun c ↦ (hf.mem_circleSet_iff p c).symm),
       (hf.derivedIso p).mem_iff'⟩ := rfl
+
 @[simp, grind =] lemma IsIso.derivedIso_pointEquiv_apply (hf : LP.IsIso LP₂ f) (p : P)
     (q : LP.DerivedPoint p) : ((hf.derivedIso p).pointEquiv q).1 = f.pointEquiv q.1 := rfl
+
 @[simp, grind =] lemma IsIso.derivedIso_lineEquiv_inl_apply (hf : LP.IsIso LP₂ f) (p : P)
     (l : { l : L // p ∉ LP.lineSet l }) : (hf.derivedIso p).lineEquiv (Sum.inl l) =
       Sum.inl ⟨f.lineEquiv l.1, (not_congr (hf.mem_lineSet_iff p l.1).symm).mp l.2⟩ := rfl
+
 @[simp, grind =] lemma IsIso.derivedIso_lineEquiv_inr_apply (hf : LP.IsIso LP₂ f) (p : P)
     (c : { c : C // p ∈ LP.circleSet c }) : (hf.derivedIso p).lineEquiv (Sum.inr c) =
       Sum.inr ⟨f.circleEquiv c.1, (hf.mem_circleSet_iff p c.1).mpr c.2⟩ := rfl
@@ -696,6 +789,7 @@ end DerivedIso
 theorem HasOrder.card_line {s : ℕ} (hs : LP.HasOrder s) (hLP : LP.IsLaguerrePlane) :
     Nat.card L = s + 1 :=
   let ⟨c⟩ := LP.nonempty_circle hLP; (Nat.card_congr (LP.circleEquivLine hLP c)).symm.trans (hs.1 c)
+
 /-- A Laguerre plane of finite order has finitely many generator lines. -/
 lemma HasOrder.finite_line {s : ℕ} (hs : LP.HasOrder s) (hLP : LP.IsLaguerrePlane) : Finite L :=
   Nat.finite_of_card_ne_zero (by rw [hs.card_line hLP]; omega)
@@ -715,6 +809,7 @@ def kernel : Subgroup LP.Aut :=
     fun {_ _} hg hh ↦ ⟨hh.1.trans hg.1, fun l ↦ by rw [Aut.mul_lineEquiv_apply, hh.2 l, hg.2 l]⟩⟩,
       IsIso.refl LP, fun _ ↦ rfl⟩,
     fun {g} hg ↦ ⟨hg.1.symm, fun l ↦ g.lineEquiv.symm_apply_eq.mpr (hg.2 l).symm⟩⟩
+
 lemma kernel_def :
     (LP.kernel : Set LP.Aut) = { g | LP.IsIso LP g.toIso ∧ ∀ l : L, g.lineEquiv l = l } := rfl
 
@@ -724,10 +819,13 @@ lemma kernel_def :
 
 /-- Every element of `LaguerrePlane.kernel` lies in `LaguerrePlane.autSubgroup`. -/
 theorem kernel_le_autSubgroup : LP.kernel ≤ LP.autSubgroup := fun _ hg ↦ hg.1
+
 /-- A Laguerre plane is an elation Laguerre plane if its kernel acts transitively on circles. -/
 def IsElationLaguerrePlane : Prop := ∀ c₁ c₂ : C, ∃ g ∈ LP.kernel, g.circleEquiv c₁ = c₂
+
 lemma isElationLaguerrePlane_def :
     LP.IsElationLaguerrePlane = ∀ c₁ c₂ : C, ∃ g ∈ LP.kernel, g.circleEquiv c₁ = c₂ := rfl
+
 /-- Characterization of `LaguerrePlane.IsElationLaguerrePlane` by kernel transitivity on
 circles. -/
 @[grind =] lemma isElationLaguerrePlane_iff :
@@ -761,6 +859,7 @@ def Iso.kernelMulEquiv (hf : LP.IsIso LP₂ f) : LP.kernel ≃* LP₂.kernel :=
     fun g ↦ Subtype.ext (f.autMulEquiv.symm_apply_apply g.1),
     fun h ↦ Subtype.ext (f.autMulEquiv.apply_symm_apply h.1)⟩,
    fun g₁ g₂ ↦ Subtype.ext (f.autMulEquiv.map_mul g₁.1 g₂.1)⟩
+
 lemma Iso.kernelMulEquiv_def (hf : LP.IsIso LP₂ f) :
     (f.kernelMulEquiv hf : LP.kernel → LP₂.kernel) =
       fun g ↦ ⟨f.autMulEquiv g.1, f.autMulEquiv_mem_kernel hf g.2⟩ := rfl
@@ -786,8 +885,10 @@ end KernelIso
 /-- Circle constructor for `LaguerrePlane.orderTwoLaguerrePlane` through three points. -/
 def orderTwoCircleOfThree (p₁ p₂ p₃ : Fin 3 × Bool) (i : Fin 3) : Bool :=
   if i = p₁.1 then p₁.2 else if i = p₂.1 then p₂.2 else p₃.2
+
 lemma orderTwoCircleOfThree_def (p₁ p₂ p₃ : Fin 3 × Bool) : orderTwoCircleOfThree p₁ p₂ p₃ =
     fun i ↦ if i = p₁.1 then p₁.2 else if i = p₂.1 then p₂.2 else p₃.2 := rfl
+
 @[simp, grind =] lemma orderTwoCircleOfThree_apply (p₁ p₂ p₃ : Fin 3 × Bool) (i : Fin 3) :
     orderTwoCircleOfThree p₁ p₂ p₃ i =
       if i = p₁.1 then p₁.2 else if i = p₂.1 then p₂.2 else p₃.2 := rfl
@@ -795,10 +896,13 @@ lemma orderTwoCircleOfThree_def (p₁ p₂ p₃ : Fin 3 × Bool) : orderTwoCircl
 /-- Tangent circle constructor for `LaguerrePlane.orderTwoLaguerrePlane` at line $i_0$. -/
 def orderTwoTangentCircle (c : Fin 3 → Bool) (i₀ : Fin 3) (i : Fin 3) : Bool :=
   if i = i₀ then c i else !(c i)
+
 lemma orderTwoTangentCircle_def (c : Fin 3 → Bool) (i₀ : Fin 3) :
     orderTwoTangentCircle c i₀ = fun i ↦ if i = i₀ then c i else !(c i) := rfl
+
 @[simp, grind =] lemma orderTwoTangentCircle_apply (c : Fin 3 → Bool) (i₀ i : Fin 3) :
     orderTwoTangentCircle c i₀ i = if i = i₀ then c i else !(c i) := rfl
+
 /-- Existence and uniqueness of a circle through three pairwise non-collinear points in
 `LaguerrePlane.orderTwoLaguerrePlane`. -/
 lemma orderTwoLaguerrePlane_existsUnique_circle {p₁ p₂ p₃ : Fin 3 × Bool}
@@ -812,6 +916,7 @@ lemma orderTwoLaguerrePlane_existsUnique_circle {p₁ p₂ p₃ : Fin 3 × Bool}
     by simp [hn₁₃.symm, hn₂₃.symm]⟩, fun c ⟨hc₁, hc₂, hc₃⟩ ↦ funext fun i ↦ ?_⟩
   rcases (by omega : i = p₁.1 ∨ i = p₂.1 ∨ i = p₃.1) with rfl | rfl | rfl <;>
     simp [hn₁₂.symm, hn₁₃.symm, hn₂₃.symm, hc₁.symm, hc₂.symm, hc₃.symm]
+
 /-- Existence and uniqueness of a tangent circle in `LaguerrePlane.orderTwoLaguerrePlane`. -/
 lemma orderTwoLaguerrePlane_existsUnique_tangentCircle {c : Fin 3 → Bool} {p q : Fin 3 × Bool}
     (hpc : p.2 = c p.1) (hpq : ∀ l : Fin 3, ¬ (p.1 = l ∧ q.1 = l)) (hqc : q.2 ≠ c q.1) :
@@ -835,10 +940,13 @@ lemma orderTwoLaguerrePlane_existsUnique_tangentCircle {c : Fin 3 → Bool} {p q
 /-- Classical elation Laguerre plane of order $2$ on $\{0, 1, 2\} \times \{0, 1\}$. -/
 def orderTwoLaguerrePlane : LaguerrePlane (Fin 3 × Bool) (Fin 3) (Fin 3 → Bool) :=
   ⟨fun l ↦ { p | p.1 = l }, fun c ↦ { p | p.2 = c p.1 }⟩
+
 lemma orderTwoLaguerrePlane_def : orderTwoLaguerrePlane =
     ⟨fun l : Fin 3 ↦ { p | p.1 = l }, fun c : Fin 3 → Bool ↦ { p | p.2 = c p.1 }⟩ := rfl
+
 @[simp, grind =] lemma mem_orderTwoLaguerrePlane_lineSet {l : Fin 3} {p : Fin 3 × Bool} :
     p ∈ orderTwoLaguerrePlane.lineSet l ↔ p.1 = l := Iff.rfl
+
 @[simp, grind =] lemma mem_orderTwoLaguerrePlane_circleSet {c : Fin 3 → Bool} {p : Fin 3 × Bool} :
     p ∈ orderTwoLaguerrePlane.circleSet c ↔ p.2 = c p.1 := Iff.rfl
 
@@ -885,10 +993,13 @@ theorem not_orderTwoLaguerrePlane_tangentAt :
 /-- Degenerate incidence structure on $\{0, 1, 2\} \times \{0, 1\}$ with constant circles. -/
 def constantCircleLaguerrePlane : LaguerrePlane (Fin 3 × Bool) (Fin 3) (Fin 3 → Bool) :=
   ⟨fun l ↦ { p | p.1 = l }, fun c ↦ { p | p.2 = c 0 }⟩
+
 lemma constantCircleLaguerrePlane_def : constantCircleLaguerrePlane =
     ⟨fun l : Fin 3 ↦ { p | p.1 = l }, fun c : Fin 3 → Bool ↦ { p | p.2 = c 0 }⟩ := rfl
+
 @[simp, grind =] lemma mem_constantCircleLaguerrePlane_lineSet {l : Fin 3} {p : Fin 3 × Bool} :
     p ∈ constantCircleLaguerrePlane.lineSet l ↔ p.1 = l := Iff.rfl
+
 @[simp, grind =] lemma mem_constantCircleLaguerrePlane_circleSet {c : Fin 3 → Bool}
     {p : Fin 3 × Bool} : p ∈ constantCircleLaguerrePlane.circleSet c ↔ p.2 = c 0 := Iff.rfl
 
@@ -905,6 +1016,7 @@ theorem not_isLaguerrePlane_constantCircleLaguerrePlane :
 /-- Carrier equivalence on `LaguerrePlane.orderTwoLaguerrePlane` swapping lines $0$ and $1$. -/
 def orderTwoLineSwapIso : orderTwoLaguerrePlane.Iso orderTwoLaguerrePlane :=
   ⟨Equiv.refl (Fin 3 × Bool), Equiv.swap 0 1, Equiv.refl (Fin 3 → Bool)⟩
+
 lemma orderTwoLineSwapIso_def : orderTwoLineSwapIso =
     ⟨Equiv.refl (Fin 3 × Bool), Equiv.swap 0 1, Equiv.refl (Fin 3 → Bool)⟩ := rfl
 
@@ -921,6 +1033,7 @@ def orderTwoTransAut (v : Fin 3 → Bool) : orderTwoLaguerrePlane.Aut :=
     Equiv.refl (Fin 3), ⟨fun c i ↦ bne (c i) (v i), fun c i ↦ bne (c i) (v i),
       fun c ↦ funext fun i ↦ by dsimp; cases c i <;> cases v i <;> rfl,
       fun c ↦ funext fun i ↦ by dsimp; cases c i <;> cases v i <;> rfl⟩⟩
+
 lemma orderTwoTransAut_def (v : Fin 3 → Bool) :
     ((orderTwoTransAut v).pointEquiv : Fin 3 × Bool → Fin 3 × Bool) =
       fun p ↦ (p.1, bne p.2 (v p.1)) := rfl
@@ -960,6 +1073,7 @@ def orderTwoDerivedTransIso :
       (orderTwoLaguerrePlane.DerivedPoint (0, false))
       (orderTwoLaguerrePlane.DerivedLine (0, false)) :=
   (isIso_orderTwoTransAut (fun i ↦ decide (i = 1))).derivedIso (0, false)
+
 lemma orderTwoDerivedTransIso_def : orderTwoDerivedTransIso =
     (isIso_orderTwoTransAut (fun i ↦ decide (i = 1))).derivedIso (0, false) := rfl
 

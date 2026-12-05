@@ -75,25 +75,30 @@ variable {R A : Type*} [CommRing R] [BinomialRing R] [Ring A] [Algebra R A]
 /-- Truncated finite binomial series `∑ k ∈ range (M + 1), Ring.choose r k • y ^ k`. -/
 def nilpotentBinomial (r : R) (M : ℕ) (y : A) : A :=
   ∑ k ∈ Finset.range (M + 1), Ring.choose r k • y ^ k
+
 /-- Definitional unfolding of `nilpotentBinomial`. -/
 theorem nilpotentBinomial_def (r : R) (M : ℕ) (y : A) :
     nilpotentBinomial r M y = ∑ k ∈ Finset.range (M + 1), Ring.choose r k • y ^ k := by rfl
+
 /-- Evaluating `nilpotentBinomial r M` at `0` yields `1`. -/
 @[simp, grind =] theorem nilpotentBinomial_zero (r : R) (M : ℕ) :
     nilpotentBinomial r M (0 : A) = 1 := by
   rw [nilpotentBinomial_def, Finset.sum_range_succ']
   simp [pow_zero, zero_pow (Nat.succ_ne_zero _)]
+
 /-- At exponent `0`, `nilpotentBinomial 0 M y` equals `1`. -/
 @[simp, grind =] theorem nilpotentBinomial_zero_left (M : ℕ) (y : A) :
     nilpotentBinomial (0 : R) M y = 1 := by
   rw [nilpotentBinomial_def, Finset.sum_range_succ',
     Finset.sum_eq_zero fun k _ ↦ by rw [Ring.choose_zero_succ, zero_smul],
     zero_add, pow_zero, Ring.choose_zero_right, one_smul]
+
 /-- At truncation order `0`, `nilpotentBinomial r 0 y` equals `1`. -/
 @[simp, grind =] theorem nilpotentBinomial_zero_order (r : R) (y : A) :
     nilpotentBinomial r 0 y = 1 := by
   rw [nilpotentBinomial_def, Finset.range_one, Finset.sum_singleton, pow_zero,
     Ring.choose_zero_right, one_smul]
+
 /-- Increasing truncation order beyond nilpotency index leaves `nilpotentBinomial` unchanged. -/
 theorem nilpotentBinomial_congr_order {r : R} {M N : ℕ} {y : A} (hMN : M ≤ N)
     (hy : y ^ (M + 1) = 0) : nilpotentBinomial r N y = nilpotentBinomial r M y := by
@@ -230,6 +235,7 @@ noncomputable def laurentSuperPower (n M : ℕ) (y : A) : A[T;T⁻¹] :=
   ∑ k ∈ Finset.range (M + 1),
     LaurentPolynomial.C (Ring.choose (((2 * n + 1 : ℕ) : ℚ) / 2) k • y ^ k) *
       LaurentPolynomial.T ((2 * n + 1 : ℤ) - 2 * k)
+
 /-- Definitional unfolding of `laurentSuperPower`. -/
 theorem laurentSuperPower_def (n M : ℕ) (y : A) :
     laurentSuperPower n M y = ∑ k ∈ Finset.range (M + 1),
@@ -327,10 +333,12 @@ theorem laurentSuperPower_mem_range_toLaurent_iff {n M : ℕ} {y : A} (hyM : y ^
 noncomputable def polySuperPower (n M : ℕ) (y : A) : A[X] :=
   ∑ k ∈ Finset.range (M + 1), Polynomial.monomial (2 * (n - k) + 1)
     (Ring.choose (((2 * n + 1 : ℕ) : ℚ) / 2) k • y ^ k)
+
 /-- Definitional unfolding of `polySuperPower`. -/
 theorem polySuperPower_def (n M : ℕ) (y : A) :
     polySuperPower n M y = ∑ k ∈ Finset.range (M + 1), Polynomial.monomial (2 * (n - k) + 1)
       (Ring.choose (((2 * n + 1 : ℕ) : ℚ) / 2) k • y ^ k) := by rfl
+
 /-- When `M ≤ n`, converting `polySuperPower n M y` to a Laurent polynomial yields
 `laurentSuperPower n M y`. -/
 @[simp, grind =] theorem toLaurent_polySuperPower {n M : ℕ} (hMn : M ≤ n) (y : A) :
@@ -340,6 +348,7 @@ theorem polySuperPower_def (n M : ℕ) (y : A) :
   have hkM : k ≤ M := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
   have hkn : k ≤ n := hkM.trans hMn
   rw [Polynomial.toLaurent_C_mul_T]; congr 2; omega
+
 /-- If `M ≤ n` and `y ^ (M + 1) = 0`, `(polySuperPower n M y) ^ 2 = (X ^ 2 + C y) ^ (2 * n + 1)`.
 -/
 theorem polySuperPower_sq {n M : ℕ} (hMn : M ≤ n) {y : A} (hy : y ^ (M + 1) = 0) :
@@ -347,6 +356,7 @@ theorem polySuperPower_sq {n M : ℕ} (hMn : M ≤ n) {y : A} (hy : y ^ (M + 1) 
   apply Polynomial.toLaurent_injective
   rw [map_pow, toLaurent_polySuperPower hMn, laurentSuperPower_sq hy, map_pow, map_add, map_pow,
     Polynomial.toLaurent_X, Polynomial.toLaurent_C, LaurentPolynomial.T_pow, mul_one]; rfl
+
 /-- Coefficient of `X ^ (2 * (n - k) + 1)` in `polySuperPower n M y` for `k ≤ M ≤ n`. -/
 theorem coeff_polySuperPower_term {n M k : ℕ} (hMn : M ≤ n) (hk : k ≤ M) (y : A) :
     (polySuperPower n M y).coeff (2 * (n - k) + 1) =
@@ -357,11 +367,13 @@ theorem coeff_polySuperPower_term {n M k : ℕ} (hMn : M ≤ n) (hk : k ≤ M) (
     have hjn : j ≤ n := hjM.trans hMn; have hkn : k ≤ n := hk.trans hMn
     rw [Polynomial.coeff_monomial_apply, ite_eq_right_iff]; intro heq; omega
   · exact fun hnot ↦ False.elim (hnot (Finset.mem_range.mpr (Nat.lt_succ_of_le hk)))
+
 /-- When `M ≤ n`, the top coefficient of `polySuperPower n M y` at `X ^ (2 * n + 1)` is `1`. -/
 theorem coeff_polySuperPower_leading {n M : ℕ} (hMn : M ≤ n) (y : A) :
     (polySuperPower n M y).coeff (2 * n + 1) = 1 := by
   simpa [Nat.sub_zero, Ring.choose_zero_right] using
     coeff_polySuperPower_term hMn (Nat.zero_le M) y
+
 /-- When `1 ≤ M ≤ n`, the subleading coefficient at `X ^ (2 * n - 1)` is
 `((2 * n + 1 : ℕ) / 2 : ℚ) • y`. -/
 theorem coeff_polySuperPower_next {n M : ℕ} (hMn : M ≤ n) (hM : 1 ≤ M) (y : A) :
@@ -369,6 +381,7 @@ theorem coeff_polySuperPower_next {n M : ℕ} (hMn : M ≤ n) (hM : 1 ≤ M) (y 
   have h := coeff_polySuperPower_term hMn hM y
   rw [show 2 * (n - 1) + 1 = 2 * n - 1 by omega, Ring.choose_one_right] at h
   simpa only [pow_one] using h
+
 /-- Degree-`1` coefficient `(polySuperPower M M y).coeff 1` equals
 `((2 * M + 1)‼ : ℚ) / (2 ^ M * M ! : ℚ) • y ^ M`. -/
 theorem coeff_polySuperPower_one (M : ℕ) (y : A) :
@@ -431,17 +444,21 @@ private noncomputable def contractCoord {R ι : Type*} [CommRing R] (j : ι) :
     ExteriorAlgebra R (ι →₀ R) →ₗ[R] ExteriorAlgebra R (ι →₀ R) :=
   CliffordAlgebra.contractLeft (Q := (0 : QuadraticForm R (ι →₀ R)))
     (Finsupp.lapply (R := R) (M := R) j)
+
 private lemma contractCoord_ι_self {R ι : Type*} [CommRing R] (j : ι) :
     contractCoord (R := R) j (ExteriorAlgebra.ι R (Finsupp.single j (1 : R))) = 1 := by
   rw [contractCoord, CliffordAlgebra.contractLeft_ι (0 : QuadraticForm R _)]; simp
+
 private lemma contractCoord_ι_ne {R ι : Type*} [CommRing R] {j k : ι} (hjk : j ≠ k) :
     contractCoord (R := R) j (ExteriorAlgebra.ι R (Finsupp.single k (1 : R))) = 0 := by
   rw [contractCoord, CliffordAlgebra.contractLeft_ι (0 : QuadraticForm R _)]; simp [hjk.symm]
+
 private lemma contractCoord_ι_mul_self {R ι : Type*} [CommRing R] (j : ι)
     (x : ExteriorAlgebra R (ι →₀ R)) :
     contractCoord (R := R) j (ExteriorAlgebra.ι R (Finsupp.single j (1 : R)) * x) =
       x - ExteriorAlgebra.ι R (Finsupp.single j (1 : R)) * contractCoord (R := R) j x := by
   simp [contractCoord, CliffordAlgebra.contractLeft_ι_mul]
+
 private lemma contractCoord_ι_mul_ne {R ι : Type*} [CommRing R] {j k : ι} (hjk : j ≠ k)
     (x : ExteriorAlgebra R (ι →₀ R)) :
     contractCoord (R := R) j (ExteriorAlgebra.ι R (Finsupp.single k (1 : R)) * x) =
@@ -454,6 +471,7 @@ private noncomputable def semiFreeToExterior (R ι₀ ι₁ : Type*) [CommRing R
     ((Algebra.ofId R (ExteriorAlgebra R (ι₁ →₀ R))).comp (MvPolynomial.aeval (0 : ι₀ → R)))
     (AlgHom.id R (ExteriorAlgebra R (ι₁ →₀ R))) fun _ w ↦ by
       simp only [AlgHom.comp_apply, Algebra.ofId_apply, AlgHom.id_apply]; exact Algebra.commutes _ w
+
 private lemma semiFreeToExterior_oddGen {R ι₀ ι₁ : Type*} [CommRing R] (j : ι₁) :
     semiFreeToExterior R ι₀ ι₁ (oddGen j) = ExteriorAlgebra.ι R (Finsupp.single j (1 : R)) := by
   rw [semiFreeToExterior, oddGen_def, Algebra.TensorProduct.lift_tmul, AlgHom.comp_apply, map_one,
@@ -466,14 +484,17 @@ noncomputable def grassmannPair {M : ℕ} (i : Fin M) :
     ↥(semiFreeGrading R ι₀ (Fin M ⊕ Fin M) 0) :=
   ⟨oddGen (Sum.inl i) * oddGen (Sum.inr i),
     odd_mul_odd_mem_zero (oddGen_mem_one (Sum.inl i)) (oddGen_mem_one (Sum.inr i))⟩
+
 /-- Definitional unfolding of `grassmannPair`. -/
 theorem grassmannPair_def {M : ℕ} (i : Fin M) :
     grassmannPair (R := R) (ι₀ := ι₀) i = ⟨oddGen (Sum.inl i) * oddGen (Sum.inr i),
       odd_mul_odd_mem_zero (oddGen_mem_one (Sum.inl i)) (oddGen_mem_one (Sum.inr i))⟩ := by rfl
+
 /-- Coercing `grassmannPair i` gives `oddGen (Sum.inl i) * oddGen (Sum.inr i)`. -/
 @[simp, grind =] theorem coe_grassmannPair {M : ℕ} (i : Fin M) :
     (grassmannPair (R := R) (ι₀ := ι₀) i : SemiFreeAlgebra R ι₀ (Fin M ⊕ Fin M)) =
       oddGen (Sum.inl i) * oddGen (Sum.inr i) := by rfl
+
 /-- Every Grassmann pair `grassmannPair i` squares to zero. -/
 @[simp, grind =] theorem grassmannPair_sq {M : ℕ} (i : Fin M) :
     grassmannPair (R := R) (ι₀ := ι₀) i ^ 2 = 0 := by
@@ -484,10 +505,12 @@ theorem grassmannPair_def {M : ℕ} (i : Fin M) :
 /-- Grassmann pair sum `∑ i : Fin M, oddGen (Sum.inl i) * oddGen (Sum.inr i)`. -/
 noncomputable def grassmannPairSum (M : ℕ) : SemiFreeAlgebra R ι₀ (Fin M ⊕ Fin M) :=
   ∑ i : Fin M, oddGen (Sum.inl i) * oddGen (Sum.inr i)
+
 /-- Definitional unfolding of `grassmannPairSum`. -/
 theorem grassmannPairSum_def (M : ℕ) :
     grassmannPairSum (R := R) (ι₀ := ι₀) M =
       ∑ i : Fin M, oddGen (Sum.inl i) * oddGen (Sum.inr i) := by rfl
+
 /-- `grassmannPairSum M` lies in the even piece `semiFreeGrading R ι₀ (Fin M ⊕ Fin M) 0`. -/
 theorem grassmannPairSum_mem_zero (M : ℕ) :
     grassmannPairSum (R := R) (ι₀ := ι₀) M ∈ semiFreeGrading R ι₀ (Fin M ⊕ Fin M) 0 :=
@@ -555,11 +578,13 @@ private noncomputable def extPair {M : ℕ} (i : Fin M) :
     ExteriorAlgebra R ((Fin M ⊕ Fin M) →₀ R) :=
   ExteriorAlgebra.ι R (Finsupp.single (Sum.inl i) (1 : R)) *
     ExteriorAlgebra.ι R (Finsupp.single (Sum.inr i) (1 : R))
+
 private noncomputable def projExt {M : ℕ} (s : Finset (Fin M)) :
     SemiFreeAlgebra R ι₀ (Fin M ⊕ Fin M) →ₐ[R] ExteriorAlgebra R ((Fin M ⊕ Fin M) →₀ R) :=
   (ExteriorAlgebra.map (Finsupp.lsum R fun j ↦
     if Sum.elim id id j ∈ s then Finsupp.lsingle j else 0)).comp
       (semiFreeToExterior R ι₀ (Fin M ⊕ Fin M))
+
 private lemma projExt_oddGen {M : ℕ} (s : Finset (Fin M)) (j : Fin M ⊕ Fin M) :
     projExt (R := R) (ι₀ := ι₀) s (oddGen j) =
       if Sum.elim id id j ∈ s then ExteriorAlgebra.ι R (Finsupp.single j (1 : R)) else 0 := by
@@ -728,13 +753,16 @@ private lemma extLiftDerivAux_sq (f : M →ₗ[R] M) (m : M) (x fx : ExteriorAlg
 private noncomputable def extLiftDeriv (f : M →ₗ[R] M) :
     ExteriorAlgebra R M →ₗ[R] ExteriorAlgebra R M :=
   CliffordAlgebra.foldr' (0 : QuadraticForm R M) (extLiftDerivAux f) (extLiftDerivAux_sq f) 0
+
 private lemma extLiftDeriv_algebraMap (f : M →ₗ[R] M) (r : R) :
     extLiftDeriv f (algebraMap R (ExteriorAlgebra R M) r) = 0 := by
   rw [extLiftDeriv, CliffordAlgebra.foldr'_algebraMap, smul_zero]
+
 private lemma extLiftDeriv_ι_mul (f : M →ₗ[R] M) (m : M) (x : ExteriorAlgebra R M) :
     extLiftDeriv f (ExteriorAlgebra.ι R m * x) =
       ExteriorAlgebra.ι R (f m) * x + ExteriorAlgebra.ι R m * extLiftDeriv f x := by
   rw [extLiftDeriv, CliffordAlgebra.foldr'_ι_mul]; rfl
+
 private lemma extLiftDeriv_ι (f : M →ₗ[R] M) (m : M) :
     extLiftDeriv f (ExteriorAlgebra.ι R m) = ExteriorAlgebra.ι R (f m) := by
   rw [← mul_one (ExteriorAlgebra.ι R m), extLiftDeriv_ι_mul,

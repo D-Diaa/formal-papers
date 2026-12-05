@@ -59,6 +59,7 @@ private lemma sum_comm_three {α β γ M : Type*} [AddCommMonoid M] [Fintype α]
     [Fintype γ] (f : α → β → γ → M) :
     ∑ a : α, ∑ b : β, ∑ c : γ, f a b c = ∑ c : γ, ∑ a : α, ∑ b : β, f a b c :=
   (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm).trans Finset.sum_comm
+
 private lemma norm_sum_inner_family_le_kyFanSum {𝕜 E ι κ : Type*} [RCLike 𝕜]
     [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] [FiniteDimensional 𝕜 E] [Fintype ι] [Fintype κ]
     (T : E →ₗ[𝕜] E) {D : ι → E →ₗ[𝕜] E} (hD : ∀ r, (D r).IsSymmetric)
@@ -227,9 +228,11 @@ theorem posSemidef_cauchyAgmMatrix {d : Type*} [Finite d] {h : d → ℝ} (hh : 
     rw [Finset.mul_sum, Finset.mul_sum]; refine Finset.sum_congr rfl fun j _ ↦ ?_
     dsimp only [g]; rw [show -(h i + h j) * t = -h i * t + -h j * t by ring, Real.exp_add]; ring
   rw [hquad]; exact integral_nonneg fun t ↦ by positivity
+
 private lemma posDef_add_smul_one {𝕜 n : Type*} [RCLike 𝕜] [DecidableEq n] {M : Matrix n n 𝕜}
     (hM : M.PosSemidef) {ε : ℝ} (hε : 0 < ε) : (M + ε • (1 : Matrix n n 𝕜)).PosDef :=
   PosDef.posSemidef_add hM ((Matrix.PosDef.one (n := n) (R := 𝕜)).smul hε)
+
 private lemma tendsto_add_smul_one {𝕜 n : Type*} [RCLike 𝕜] [DecidableEq n] (M : Matrix n n 𝕜) :
     Tendsto (fun ε : ℝ ↦ M + ε • (1 : Matrix n n 𝕜)) (𝓝[>] 0) (𝓝 M) := by
   have h0 : Continuous fun ε : ℝ ↦ M + ε • (1 : Matrix n n 𝕜) := by fun_prop
@@ -264,6 +267,7 @@ private lemma continuous_unitarilyInvariant_toEuclideanLin
   have h3 : S (M₀ - M) = S (M - M₀) := by rw [← neg_sub M M₀, map_neg_eq_map]
   have h4 : S (M - M₀) ≤ g M := by simpa only [g, Matrix.sub_apply] using hdom (M - M₀)
   rw [sub_add_cancel] at h1 h2; exact abs_sub_le_iff.mpr ⟨by linarith, by linarith⟩
+
 private lemma kyFanSum_fromBlocks_topRight (M : Matrix n n 𝕜) (p : ℕ) :
     (toEuclideanLin (fromBlocks (0 : Matrix n n 𝕜) M (0 : Matrix n n 𝕜) 0)).kyFanSum p =
       (toEuclideanLin M).kyFanSum p := by
@@ -304,6 +308,7 @@ private lemma kyFanSum_fromBlocks_topRight (M : Matrix n n 𝕜) (p : ℕ) :
   rw [hcomp, LinearMap.kyFanSum_def, LinearMap.kyFanSum_def,
     LinearMap.singularValues_comp_adjoint_linearIsometry,
     LinearMap.singularValues_linearIsometry_comp]
+
 private lemma unitarilyInvariant_mul_unitary_conj {U V : Matrix n n 𝕜} (hU : U ∈ unitaryGroup n 𝕜)
     (hV : V ∈ unitaryGroup n 𝕜) (M : Matrix n n 𝕜)
     (N : TauCeti.UnitarilyInvariantSeminorm 𝕜 (EuclideanSpace 𝕜 n) (EuclideanSpace 𝕜 n)) :
@@ -316,6 +321,7 @@ private lemma unitarilyInvariant_mul_unitary_conj {U V : Matrix n n 𝕜} (hU : 
         (vL : EuclideanSpace 𝕜 n →ₗ[𝕜] EuclideanSpace 𝕜 n) :=
     LinearMap.ext fun x ↦ by simp [uL, vL, toEuclideanLin, toLpLin_apply, mulVec_mulVec]
   rw [hcomp, N.map_linearIsometryEquiv_comp_comp]
+
 private lemma tendsto_add_smul_one_rpow {M : Matrix n n 𝕜} (hM : M.PosSemidef) {q : ℝ}
     (hq : 0 ≤ q) : Tendsto (fun ε : ℝ ↦ (M + ε • (1 : Matrix n n 𝕜)) ^ q) (𝓝[>] 0) (𝓝 (M ^ q)) := by
   rcases eq_or_lt_of_le hq with rfl | hq0
@@ -330,6 +336,7 @@ private lemma tendsto_add_smul_one_rpow {M : Matrix n n 𝕜} (hM : M.PosSemidef
           (posDef_add_smul_one hM hε).isHermitian))).congr' ?_
     filter_upwards [self_mem_nhdsWithin] with ε (hε : 0 < ε)
     exact (CFC.rpow_eq_cfc_real (posDef_add_smul_one hM hε).posSemidef.nonneg).symm
+
 private lemma posDef_rpow_half_spectral {P : Matrix n n 𝕜} (hP : P.PosDef) :
     let U : Matrix n n 𝕜 := (hP.isHermitian.eigenvectorUnitary : Matrix n n 𝕜)
     let ev : n → ℝ := hP.isHermitian.eigenvalues
@@ -345,6 +352,7 @@ private lemma posDef_rpow_half_spectral {P : Matrix n n 𝕜} (hP : P.PosDef) :
   refine ⟨hU, hUU, hspec, ?_⟩; conv_lhs => rw [hspec]
   rw [hD.rpow_unitary_conj hU, rpow_diagonal_ofReal hev0]
   congr 2; ext i j; by_cases hij : i = j <;> simp [hij, Real.sqrt_eq_rpow]
+
 private lemma two_mul_unitarilyInvariant_rpow_half_le_posDef {H K : Matrix n n 𝕜} (hH : H.PosDef)
     (hK : K.PosDef) (X : Matrix n n 𝕜)
     (N : TauCeti.UnitarilyInvariantSeminorm 𝕜 (EuclideanSpace 𝕜 n) (EuclideanSpace 𝕜 n)) :
@@ -455,6 +463,7 @@ private lemma tendsto_unitarilyInvariant_heinzMean_add_smul_one {A B : Matrix n 
         (tendsto_add_smul_one_rpow hB (sub_nonneg.mpr hν.2))).add
       (((tendsto_add_smul_one_rpow hA (sub_nonneg.mpr hν.2)).mul tendsto_const_nhds).mul
         (tendsto_add_smul_one_rpow hB hν.1)))
+
 private lemma convexOn_unitarilyInvariant_heinzMean_posDef {A B : Matrix n n 𝕜} (hA : A.PosDef)
     (hB : B.PosDef) (X : Matrix n n 𝕜)
     (N : TauCeti.UnitarilyInvariantSeminorm 𝕜 (EuclideanSpace 𝕜 n) (EuclideanSpace 𝕜 n)) :
@@ -551,6 +560,7 @@ private lemma sum_rpow_mul_rpow_le {ι : Type*} (s : Finset ι) {f g : ι → �
   rwa [Finset.sum_congr rfl (fun i hi ↦ h1 ha.ne' (f i) (hf i hi)),
     Finset.sum_congr rfl (fun i hi ↦ h1 hb.ne' (g i) (hg i hi)),
     one_div, inv_inv, one_div, inv_inv] at hstep
+
 private lemma heinz_scalar_geom_le_of_pos {α β u v a b : ℝ} (hα : 0 < α) (hβ : 0 < β)
     (ha : 0 < a) (hb : 0 < b) (hab : a + b = 1) :
     let φ : ℝ → ℝ := fun μ ↦ α ^ μ * β ^ (1 - μ) + α ^ (1 - μ) * β ^ μ
@@ -576,6 +586,7 @@ private lemma heinz_scalar_geom_le_of_pos {α β u v a b : ℝ} (hα : 0 < α) (
     (f := f2) (g := g2) (fun p _ ↦ by cases p <;> dsimp only [f2] <;> positivity)
     (fun p _ ↦ by cases p <;> dsimp only [g2] <;> positivity) ha hb hab
   simpa [Fintype.sum_bool, f2, g2, φ, hterm u v, hterm2] using hstep
+
 private lemma frobenius_heinzMean_geom_le_posDef {A B : Matrix n n 𝕜} (hA : A.PosDef)
     (hB : B.PosDef) (X : Matrix n n 𝕜) (u v : ℝ) {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
     (hab : a + b = 1) :

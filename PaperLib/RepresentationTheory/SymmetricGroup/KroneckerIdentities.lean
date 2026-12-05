@@ -1271,6 +1271,7 @@ theorem colLen_zero_topRows_le (k : ℕ) (ν : YoungDiagram) : (topRows k ν).co
   rw [colLen_topRows]; exact min_le_right _ _
 
 @[simp] theorem topRows_zero (ν : YoungDiagram) : topRows 0 ν = ⊥ := by ext ⟨i, j⟩; simp
+
 @[simp] theorem topRows_bot (k : ℕ) : topRows k ⊥ = ⊥ := by ext ⟨i, j⟩; simp
 
 /-- The rows of `ν` strictly below height `k` (`k, k + 1, ...`), shifted upward by `k`. -/
@@ -1314,6 +1315,7 @@ theorem bottomRows_def (k : ℕ) (ν : YoungDiagram) :
     exact lt_irrefl _ (mem_iff_lt_colLen.mp (mem_bottomRows.mpr (mem_iff_lt_colLen.mpr h2)))
 
 @[simp] theorem bottomRows_zero (ν : YoungDiagram) : bottomRows 0 ν = ν := by ext ⟨i, j⟩; simp
+
 @[simp] theorem bottomRows_bot (k : ℕ) : bottomRows k ⊥ = ⊥ := by ext ⟨i, j⟩; simp
 
 /-- **Cell-count additivity of the row split**:

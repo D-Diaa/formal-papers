@@ -259,9 +259,12 @@ noncomputable instance instAddCommGroup [NormedSpace ℝ B] : AddCommGroup (Sigm
   sub_eq_add_neg _ _ := SigmaSpace.ext (sub_eq_add_neg _ _)
 
 @[simp] theorem zero_apply [NormedSpace ℝ B] (k : ℕ) : (0 : SigmaSpace B) k = 0 := rfl
+
 @[simp] theorem add_apply [NormedSpace ℝ B] (a b : SigmaSpace B) (k : ℕ) :
     (a + b) k = a k + b k := rfl
+
 @[simp] theorem neg_apply [NormedSpace ℝ B] (a : SigmaSpace B) (k : ℕ) : (-a) k = -a k := rfl
+
 @[simp] theorem sub_apply [NormedSpace ℝ B] (a b : SigmaSpace B) (k : ℕ) :
     (a - b) k = a k - b k := rfl
 

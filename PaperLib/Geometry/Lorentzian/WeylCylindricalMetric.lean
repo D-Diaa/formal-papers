@@ -239,8 +239,11 @@ theorem extChartAt_weylCylindricalSpace_target_pos {x₀ : WeylCylindricalSpace}
       ((ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ)).comp (ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ × ℝ)))
 
 @[simp] theorem weylProj_zero (v : ℝ × ℝ × ℝ × ℝ) : weylProj 0 v = v.1 := rfl
+
 @[simp] theorem weylProj_one (v : ℝ × ℝ × ℝ × ℝ) : weylProj 1 v = v.2.1 := rfl
+
 @[simp] theorem weylProj_two (v : ℝ × ℝ × ℝ × ℝ) : weylProj 2 v = v.2.2.1 := rfl
+
 @[simp] theorem weylProj_three (v : ℝ × ℝ × ℝ × ℝ) : weylProj 3 v = v.2.2.2 := rfl
 
 private def basisBilinWeyl (i : Fin 4) :
@@ -330,28 +333,36 @@ private theorem contMDiff_weylEval {f : ℝ → ℝ → ℝ}
 /-- Local cached normed group instance on dual covectors of `ℝ × ℝ × ℝ × ℝ`. -/
 local instance instNormedAddCommGroupWeylDual :
     NormedAddCommGroup ((ℝ × ℝ × ℝ × ℝ) →L[ℝ] ℝ) := inferInstance
+
 /-- Local cached normed space instance on dual covectors of `ℝ × ℝ × ℝ × ℝ`. -/
 local instance instNormedSpaceWeylDual :
     NormedSpace ℝ ((ℝ × ℝ × ℝ × ℝ) →L[ℝ] ℝ) := inferInstance
+
 /-- Local cached normed group instance on bilinear forms of `ℝ × ℝ × ℝ × ℝ`. -/
 local instance instNormedAddCommGroupWeylBilin :
     NormedAddCommGroup ((ℝ × ℝ × ℝ × ℝ) →L[ℝ] (ℝ × ℝ × ℝ × ℝ) →L[ℝ] ℝ) := inferInstance
+
 /-- Local cached normed space instance on bilinear forms of `ℝ × ℝ × ℝ × ℝ`. -/
 local instance instNormedSpaceWeylBilin :
     NormedSpace ℝ ((ℝ × ℝ × ℝ × ℝ) →L[ℝ] (ℝ × ℝ × ℝ × ℝ) →L[ℝ] ℝ) := inferInstance
+
 /-- Local cached total-space topology on the cotangent bundle of `WeylCylindricalSpace`. -/
 local instance instTopologicalSpaceWeylDualTotalSpace :
     TopologicalSpace (TotalSpace ((ℝ × ℝ × ℝ × ℝ) →L[ℝ] ℝ)
       (fun y : WeylCylindricalSpace ↦ TangentSpace weylModel y →L[ℝ] ℝ)) := inferInstance
+
 /-- Local cached fiber-bundle structure on the cotangent bundle of `WeylCylindricalSpace`. -/
 local instance instFiberBundleWeylDual :
     FiberBundle ((ℝ × ℝ × ℝ × ℝ) →L[ℝ] ℝ)
       (fun y : WeylCylindricalSpace ↦ TangentSpace weylModel y →L[ℝ] ℝ) := inferInstance
+
 local instance instVectorBundleWeylDual :
     VectorBundle ℝ ((ℝ × ℝ × ℝ × ℝ) →L[ℝ] ℝ)
       (fun y : WeylCylindricalSpace ↦ TangentSpace weylModel y →L[ℝ] ℝ) := inferInstance
+
 local instance instIsTopologicalAddGroupWeylDual (y : WeylCylindricalSpace) :
     IsTopologicalAddGroup (TangentSpace weylModel y →L[ℝ] ℝ) := inferInstance
+
 local instance instContinuousSMulWeylDual (y : WeylCylindricalSpace) :
     ContinuousSMul ℝ (TangentSpace weylModel y →L[ℝ] ℝ) := inferInstance
 
@@ -599,6 +610,7 @@ scoped instance instContMDiffCovariantDerivativeLeviCivita
 /-! ### 3. Coordinate Vector Fields, Commutation, Causal Character, and Killing Symmetry -/
 
 private def unitFieldReal : Π y : ℝ, TangentSpace 𝓘(ℝ) y := fun _ ↦ (1 : ℝ)
+
 private def unitFieldPosReal : Π y : WeylPosReal, TangentSpace 𝓘(ℝ) y := fun _ ↦ (1 : ℝ)
 
 /-- The coordinate time vector field `∂_t` on `WeylCylindricalSpace`. -/

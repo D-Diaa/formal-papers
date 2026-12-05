@@ -141,22 +141,28 @@ theorem isSimpleDirPath_iff {G : Digraph V} {r t : V} {P : List V} :
 /-- A simple directed path has no duplicate vertices. -/
 theorem IsSimpleDirPath.nodup {G : Digraph V} {r t : V} {P : List V}
     (hP : IsSimpleDirPath G r t P) : P.Nodup := hP.1
+
 /-- Consecutive vertices of a simple directed path are adjacent in `G`. -/
 theorem IsSimpleDirPath.isChain {G : Digraph V} {r t : V} {P : List V}
     (hP : IsSimpleDirPath G r t P) : P.IsChain G.Adj := hP.2.1
+
 /-- The first vertex of a simple directed path from `r` to `t` is `r`. -/
 theorem IsSimpleDirPath.head?_eq {G : Digraph V} {r t : V} {P : List V}
     (hP : IsSimpleDirPath G r t P) : P.head? = some r := hP.2.2.1
+
 /-- The last vertex of a simple directed path from `r` to `t` is `t`. -/
 theorem IsSimpleDirPath.getLast?_eq {G : Digraph V} {r t : V} {P : List V}
     (hP : IsSimpleDirPath G r t P) : P.getLast? = some t := hP.2.2.2
+
 /-- A simple directed path is nonempty. -/
 theorem IsSimpleDirPath.ne_nil {G : Digraph V} {r t : V} {P : List V}
     (hP : IsSimpleDirPath G r t P) : P ≠ [] := fun h ↦ by have hh := hP.head?_eq; simp [h] at hh
+
 /-- Simple directed paths are preserved under spanning subdigraph inclusion. -/
 theorem IsSimpleDirPath.mono {G₁ G₂ : Digraph V} (hle : G₁ ≤ G₂) {r t : V} {P : List V}
     (hP : IsSimpleDirPath G₁ r t P) : IsSimpleDirPath G₂ r t P :=
   ⟨hP.nodup, hP.isChain.imp fun _ _ h ↦ hle h, hP.head?_eq, hP.getLast?_eq⟩
+
 /-- The singleton list `[r]` is a simple directed path from `r` to `r`. -/
 theorem isSimpleDirPath_singleton (G : Digraph V) (r : V) : IsSimpleDirPath G r r [r] :=
   ⟨List.nodup_singleton r, List.isChain_singleton r, rfl, rfl⟩
@@ -164,8 +170,10 @@ theorem isSimpleDirPath_singleton (G : Digraph V) (r : V) : IsSimpleDirPath G r 
 /-- The directed arc `(u, v)` lies on the vertex list `P` if `[u, v]` is a contiguous infix of `P`.
 -/
 @[expose] def arcMemDirPath (u v : V) (P : List V) : Prop := [u, v] <:+: P
+
 /-- Definitional unfolding of `PaperLib.Digraph.arcMemDirPath`. -/
 lemma arcMemDirPath_def (u v : V) (P : List V) : arcMemDirPath u v P = ([u, v] <:+: P) := rfl
+
 /-- Characterization of `PaperLib.Digraph.arcMemDirPath`. -/
 @[simp, grind =] theorem arcMemDirPath_iff {u v : V} {P : List V} :
     arcMemDirPath u v P ↔ [u, v] <:+: P := .rfl
@@ -250,19 +258,24 @@ variable {V : Type*}
 `T ≤ G` and every terminal `t ∈ K` is reachable from `r` along directed arcs of `T`. -/
 @[expose] def IsSteinerSubgraph (G : Digraph V) (r : V) (K : Finset V) (T : Digraph V) : Prop :=
   T ≤ G ∧ ∀ t ∈ K, Relation.ReflTransGen T.Adj r t
+
 /-- Definitional unfolding of `PaperLib.Digraph.IsSteinerSubgraph`. -/
 lemma isSteinerSubgraph_def (G : Digraph V) (r : V) (K : Finset V) (T : Digraph V) :
     IsSteinerSubgraph G r K T = (T ≤ G ∧ ∀ t ∈ K, Relation.ReflTransGen T.Adj r t) := rfl
+
 /-- Characterization of `PaperLib.Digraph.IsSteinerSubgraph`. -/
 theorem isSteinerSubgraph_iff {G : Digraph V} {r : V} {K : Finset V} {T : Digraph V} :
     IsSteinerSubgraph G r K T ↔ T ≤ G ∧ ∀ t ∈ K, Relation.ReflTransGen T.Adj r t := .rfl
+
 /-- A Steiner subdigraph of `G` is a spanning subdigraph of `G`. -/
 theorem IsSteinerSubgraph.le {G : Digraph V} {r : V} {K : Finset V} {T : Digraph V}
     (hT : IsSteinerSubgraph G r K T) : T ≤ G := hT.1
+
 /-- Every terminal `t ∈ K` is reachable from `r` in a Steiner subdigraph `T`. -/
 theorem IsSteinerSubgraph.reachable {G : Digraph V} {r : V} {K : Finset V} {T : Digraph V}
     (hT : IsSteinerSubgraph G r K T) {t : V} (ht : t ∈ K) :
     Relation.ReflTransGen T.Adj r t := hT.2 t ht
+
 /-- Being a Steiner subdigraph is monotone in the ambient digraph `G`. -/
 theorem IsSteinerSubgraph.mono {G₁ G₂ : Digraph V} (hle : G₁ ≤ G₂) {r : V} {K : Finset V}
     {T : Digraph V} (hT : IsSteinerSubgraph G₁ r K T) : IsSteinerSubgraph G₂ r K T :=
@@ -318,6 +331,7 @@ variable [Fintype V]
 /-- Total arc cost of a finite digraph `T` under arc weight function `c : V × V → ℝ`. -/
 @[expose] noncomputable def steinerCost (c : V × V → ℝ) (T : Digraph V) : ℝ :=
   ∑ e ∈ arcFinset T, c e
+
 /-- Definitional unfolding of `PaperLib.Digraph.steinerCost`. -/
 lemma steinerCost_def (c : V × V → ℝ) (T : Digraph V) :
     steinerCost c T = ∑ e ∈ arcFinset T, c e := rfl
@@ -339,6 +353,7 @@ on the larger digraph. -/
 @[expose] noncomputable def optSteinerCost (G : Digraph V) (c : V × V → ℝ) (r : V)
     (K : Finset V) : ℝ :=
   sInf {cost : ℝ | ∃ T : Digraph V, IsSteinerSubgraph G r K T ∧ cost = steinerCost c T}
+
 /-- Definitional unfolding of `PaperLib.Digraph.optSteinerCost`. -/
 lemma optSteinerCost_def (G : Digraph V) (c : V × V → ℝ) (r : V) (K : Finset V) :
     optSteinerCost G c r K =
@@ -496,6 +511,7 @@ theorem isFlowLPFeasible_iff {G : Digraph V} {r : V} {K : Finset V}
 /-- Objective value `∑_{e ∈ A} c(e) x(e)` of a fractional arc vector `x` in `(FLP)`. -/
 @[expose] noncomputable def flowLPCost (G : Digraph V) (c : V × V → ℝ) (x : V × V → ℝ) : ℝ :=
   ∑ e ∈ arcFinset G, c e * x e
+
 /-- Definitional unfolding of `PaperLib.Digraph.flowLPCost`. -/
 lemma flowLPCost_def (G : Digraph V) (c : V × V → ℝ) (x : V × V → ℝ) :
     flowLPCost G c x = ∑ e ∈ arcFinset G, c e * x e := rfl
@@ -504,6 +520,7 @@ lemma flowLPCost_def (G : Digraph V) (c : V × V → ℝ) (x : V × V → ℝ) :
 @[expose] noncomputable def optFlowLPCost (G : Digraph V) (c : V × V → ℝ) (r : V)
     (K : Finset V) : ℝ :=
   sInf {cost : ℝ | ∃ x f, IsFlowLPFeasible G r K x f ∧ cost = flowLPCost G c x}
+
 /-- Definitional unfolding of `PaperLib.Digraph.optFlowLPCost`. -/
 lemma optFlowLPCost_def (G : Digraph V) (c : V × V → ℝ) (r : V) (K : Finset V) :
     optFlowLPCost G c r K =

@@ -20,25 +20,21 @@ import Mathlib.Tactic.Ring
 import TauCeti.NumberTheory.LSeries.Twist
 
 /-!
-# Analytic Petersson–Kronecker–Rankin Unfolding and Syntomic Stabilizer Bridge
+# Analytic Petersson–Kronecker–Rankin Unfolding Bridge
 
-Under standard Lean axioms (`[propext, Classical.choice, Quot.sound]`), this module links
-analytic Kronecker–Eisenstein limits (`KroneckerEisensteinLimit`), Petersson–Rankin–Selberg strip
-unfolding and twisted Eisenstein convolution (`RankinUnfolding`), and Kato's pro-$p$ syntomic
-$(c, d)$-smoothing formalism (`RankinSyntomicUnfolding`, `KatoExplicitReciprocity`) without any
-`PowerSeries.coeff 0` shortcut or hardcoded algebraic $L$-value parameter:
+This module links analytic Kronecker–Eisenstein limits (`KroneckerEisensteinLimit`) with
+Petersson–Rankin–Selberg strip unfolding and twisted Eisenstein convolution (`RankinUnfolding`)
+for cuspidal newforms.
 
 ## Main definitions
 
 * `wirtingerDerivNegLogSmoothedSiegel`: the holomorphic Wirtinger derivative
   $\partial_\tau(-\log \|{}_c g_r(\tau)\|)$ on $\mathbb{H}$.
-* `katoSmoothingUnfoldingFunctional`: the four-point diamond-separated Hodge linear functional on
-  `TowerFil M₂ N (smoothingUnfoldingLevel c d) 1` extracting `katoSmoothingFactor E c d j k`
-  organically across all weights $k \ge 2$ and all critical twists $1 \le j \le k - 1$.
 
 ## Main results
 
-* `smoothedKroneckerEisenstein_siegel_wirtinger_bridge`,
+* `wirtingerDerivNegLogSmoothedSiegel_eq_neg_half_logDeriv`,
+  `smoothedKroneckerEisenstein_siegel_wirtinger_bridge`,
   `smoothedKroneckerEisenstein_torsion_limit_bridge`: unified weight-$0$ and weight-$2$ smoothed
   Kronecker–Eisenstein limit bridge equating the $s = 0$ limits to $-\log \|{}_c g_{(0,r_1)}\|$,
   $-2\pi i ({}_c g'/ {}_c g)$, and $4\pi i \, \partial_\tau(-\log \|{}_c g\|)$ at general and
@@ -47,17 +43,10 @@ $(c, d)$-smoothing formalism (`RankinSyntomicUnfolding`, `KatoExplicitReciprocit
   `newform_conj_hecke_mul_divisorSum`: exact cuspidality $a_0(f) = 0$ and full Hecke
   multiplicativity $a_{m_1}(f) a_{m_2}(f) = \sum_{d \mid \gcd(m_1, m_2)} \chi_f(d) d^{k-1}
   a_{m_1 m_2 / d^2}(f)$ for every cuspidal newform $f \in S_k^{\mathrm{new}}(\Gamma_1(N))$.
-* `newform_rankinEisensteinConv_lseries_product`,
-  `newform_rankinEisensteinConv_stabilized_stripUnfold`,
-  `multiplicative_rankinUnfold_dirichlet_product`: Dirichlet-series product factorization and
-  $(c, d)$-stabilized Rankin–Selberg strip unfolding of a cuspidal newform against
-  `DirichletCharacter.twistedDivisorSum`.
-* `smoothingUnits_pairwise_distinct_at_unfoldingLevel`,
-  `katoSmoothingUnfoldingFunctional_eisensteinProductPairing`,
-  `petersson_strip_and_syntomic_stabilizer_alignment`: exact alignment between analytic Petersson
-  $(c, d)$-stabilization / strip unfolding and pro-$p$ syntomic `eisensteinProductPairing` /
-  `syntomicEigenformPairing` across all $1 \le j \le k - 1$, valid for both $L(f, j) \ne 0$ and
-  $L(f, k/2) = 0$.
+* `lseriesSummable_newform_twistedDivisorSum`, `newform_rankinEisensteinConv_lseries_product`,
+  `multiplicative_rankinUnfold_dirichlet_product`: absolute summability, Dirichlet-series product
+  factorization, and Rankin–Selberg strip unfolding of a cuspidal newform (and of completely
+  multiplicative cuspidal sequences) against `DirichletCharacter.twistedDivisorSum`.
 
 ## References
 
@@ -67,8 +56,6 @@ $(c, d)$-smoothing formalism (`RankinSyntomicUnfolding`, `KatoExplicitReciprocit
   Appl. Math. **29** (1976), 783–804, MR0434962.
 * D. S. Kubert and S. Lang, *Modular Units*, Grundlehren Math. Wiss. **244**, Springer-Verlag
   (1981), MR0648603.
-* K. Kato, *$p$-adic Hodge theory and values of zeta functions of modular forms*, Astérisque
-  **295** (2004), 117–290, MR2104361.
 -/
 
 public section

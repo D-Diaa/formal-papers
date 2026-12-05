@@ -540,29 +540,38 @@ def equiv : G ≃ YauTwist α where
   right_inv _ := rfl
 
 @[simp] lemma toTwist_ofTwist (g : G) : (ofTwist (α := α) g).toTwist = g := rfl
+
 @[simp] lemma ofTwist_toTwist (x : YauTwist α) : ofTwist (α := α) x.toTwist = x := rfl
+
 @[simp, grind =] lemma equiv_apply (g : G) : equiv (α := α) g = ofTwist g := rfl
+
 @[simp, grind =]
 lemma equiv_symm_apply (x : YauTwist α) : (equiv (α := α)).symm x = x.toTwist := rfl
 
 /-- `Finite` instance on `YauTwist α` inherited from `G`. -/
 @[expose]
 instance instFinite [Finite G] : Finite (YauTwist α) := Finite.of_equiv G (equiv (α := α))
+
 /-- `Fintype` instance on `YauTwist α` inherited from `G`. -/
 instance instFintype [Fintype G] : Fintype (YauTwist α) := Fintype.ofEquiv G (equiv (α := α))
+
 /-- `Inhabited` instance on `YauTwist α` inherited from `G`. -/
 instance instInhabited [Inhabited G] : Inhabited (YauTwist α) := ⟨ofTwist default⟩
+
 /-- `Nonempty` instance on `YauTwist α` inherited from `G`. -/
 @[expose]
 instance instNonempty [Nonempty G] : Nonempty (YauTwist α) := Nonempty.map ofTwist ‹Nonempty G›
+
 /-- `Nontrivial` instance on `YauTwist α` inherited from `G`. -/
 @[expose]
 instance instNontrivial [Nontrivial G] : Nontrivial (YauTwist α) :=
   (equiv (α := α)).symm.nontrivial
+
 /-- `Subsingleton` instance on `YauTwist α` inherited from `G`. -/
 @[expose]
 instance instSubsingleton [Subsingleton G] : Subsingleton (YauTwist α) :=
   (equiv (α := α)).symm.injective.subsingleton
+
 /-- `DecidableEq` instance on `YauTwist α` inherited from `G`. -/
 instance instDecidableEq [DecidableEq G] : DecidableEq (YauTwist α) :=
   fun x y ↦ decidable_of_iff (x.toTwist = y.toTwist) YauTwist.ext_iff.symm
@@ -573,6 +582,7 @@ instance instMul : Mul (YauTwist α) where
 
 @[simp, grind =]
 lemma toTwist_mul (x y : YauTwist α) : (x * y).toTwist = α (x.toTwist * y.toTwist) := rfl
+
 @[simp, grind =]
 lemma ofTwist_mul (g h : G) :
     ofTwist (α := α) g * ofTwist (α := α) h = ofTwist (α g * α h) :=
@@ -580,12 +590,16 @@ lemma ofTwist_mul (g h : G) :
 
 /-- `One` structure on `YauTwist α` wrapping `1 : G`. -/
 instance instOne [One G] : One (YauTwist α) where one := ofTwist 1
+
 @[simp, grind =] lemma toTwist_one [One G] : (1 : YauTwist α).toTwist = 1 := rfl
+
 @[simp, grind =] lemma ofTwist_one [One G] : ofTwist (α := α) 1 = 1 := rfl
 
 /-- `Inv` structure on `YauTwist α` wrapping inversion on `G`. -/
 instance instInv [Inv G] : Inv (YauTwist α) where inv x := ofTwist x.toTwist⁻¹
+
 @[simp, grind =] lemma toTwist_inv [Inv G] (x : YauTwist α) : (x⁻¹).toTwist = x.toTwist⁻¹ := rfl
+
 @[simp, grind =] lemma ofTwist_inv [Inv G] (g : G) : (ofTwist (α := α) g)⁻¹ = ofTwist g⁻¹ := rfl
 
 end Carrier
@@ -610,12 +624,15 @@ instance instHomSemigroup {G : Type*} [Semigroup G] (α : G ≃* G) :
 @[simp, grind =]
 lemma toTwist_homTwist {G : Type*} [Semigroup G] {α : G ≃* G} (x : YauTwist α) :
     (homTwist x).toTwist = α x.toTwist := rfl
+
 @[simp, grind =]
 lemma toTwist_homTwist_symm {G : Type*} [Semigroup G] {α : G ≃* G} (x : YauTwist α) :
     (homTwist.symm x).toTwist = α.symm x.toTwist := rfl
+
 @[simp, grind =]
 lemma homTwist_ofTwist {G : Type*} [Semigroup G] {α : G ≃* G} (g : G) :
     homTwist (ofTwist (α := α) g) = ofTwist (α g) := rfl
+
 @[simp, grind =]
 lemma homTwist_symm_ofTwist {G : Type*} [Semigroup G] {α : G ≃* G} (g : G) :
     homTwist.symm (ofTwist (α := α) g) = ofTwist (α.symm g) := rfl
@@ -662,27 +679,36 @@ def equiv : G ≃ Untwist G where
   right_inv _ := rfl
 
 @[simp] lemma toUntwist_ofUntwist (g : G) : (ofUntwist g).toUntwist = g := rfl
+
 @[simp] lemma ofUntwist_toUntwist (x : Untwist G) : ofUntwist x.toUntwist = x := rfl
+
 @[simp, grind =] lemma equiv_apply (g : G) : equiv g = ofUntwist g := rfl
+
 @[simp, grind =] lemma equiv_symm_apply (x : Untwist G) : equiv.symm x = x.toUntwist := rfl
 
 /-- `Finite` instance on `Untwist G` inherited from `G`. -/
 @[expose]
 instance instFinite [Finite G] : Finite (Untwist G) := Finite.of_equiv G equiv
+
 /-- `Fintype` instance on `Untwist G` inherited from `G`. -/
 instance instFintype [Fintype G] : Fintype (Untwist G) := Fintype.ofEquiv G equiv
+
 /-- `Inhabited` instance on `Untwist G` inherited from `G`. -/
 instance instInhabited [Inhabited G] : Inhabited (Untwist G) := ⟨ofUntwist default⟩
+
 /-- `Nonempty` instance on `Untwist G` inherited from `G`. -/
 @[expose]
 instance instNonempty [Nonempty G] : Nonempty (Untwist G) := Nonempty.map ofUntwist ‹Nonempty G›
+
 /-- `Nontrivial` instance on `Untwist G` inherited from `G`. -/
 @[expose]
 instance instNontrivial [Nontrivial G] : Nontrivial (Untwist G) := equiv.symm.nontrivial
+
 /-- `Subsingleton` instance on `Untwist G` inherited from `G`. -/
 @[expose]
 instance instSubsingleton [Subsingleton G] : Subsingleton (Untwist G) :=
   equiv.symm.injective.subsingleton
+
 /-- `DecidableEq` instance on `Untwist G` inherited from `G`. -/
 instance instDecidableEq [DecidableEq G] : DecidableEq (Untwist G) :=
   fun x y ↦ decidable_of_iff (x.toUntwist = y.toUntwist) Untwist.ext_iff.symm
@@ -1028,13 +1054,18 @@ instance instHomSemigroup : HomSemigroup (G × H) where
   hom_mul_assoc' x y z := Prod.ext (hom_mul_assoc x.1 y.1 z.1) (hom_mul_assoc x.2 y.2 z.2)
 
 @[simp, grind =] lemma fst_homTwist (p : G × H) : (homTwist p).1 = homTwist p.1 := rfl
+
 @[simp, grind =] lemma snd_homTwist (p : G × H) : (homTwist p).2 = homTwist p.2 := rfl
+
 @[simp, grind =]
 lemma mk_homTwist (g : G) (h : H) : homTwist (g, h) = (homTwist g, homTwist h) := rfl
+
 @[simp, grind =]
 lemma fst_homTwist_symm (p : G × H) : (homTwist.symm p).1 = homTwist.symm p.1 := rfl
+
 @[simp, grind =]
 lemma snd_homTwist_symm (p : G × H) : (homTwist.symm p).2 = homTwist.symm p.2 := rfl
+
 @[simp, grind =]
 lemma mk_homTwist_symm (g : G) (h : H) :
     homTwist.symm (g, h) = (homTwist.symm g, homTwist.symm h) := rfl

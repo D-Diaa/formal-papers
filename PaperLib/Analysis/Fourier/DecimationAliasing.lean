@@ -50,21 +50,26 @@ namespace Matrix
 
 private lemma val_finProdFinEquiv {m n : ℕ} (p : Fin m × Fin n) :
     (finProdFinEquiv p).val = p.2.val + n * p.1.val := rfl
+
 private lemma val_finProdFinEquiv_symm_fst {m n : ℕ} (i : Fin (m * n)) :
     (finProdFinEquiv.symm i).1.val = i.val / n := rfl
+
 private lemma mul_ite_zero_one {R : Type*} [MulZeroOneClass R] {p q r : Prop}
     [Decidable p] [Decidable q] [Decidable r] (h : (p ∧ q) ↔ r) :
     (if p then (1 : R) else 0) * (if q then 1 else 0) = if r then 1 else 0 := by
   by_cases hp : p <;> by_cases hq : q <;> simp [hp, hq, ← h]
+
 private lemma sqrt_mul_inv (a b : ℕ) :
     (Real.sqrt a : ℂ)⁻¹ * (Real.sqrt b : ℂ)⁻¹ = (Real.sqrt ((a * b : ℕ) : ℝ) : ℂ)⁻¹ := by
   rw [Nat.cast_mul, Real.sqrt_mul (Nat.cast_nonneg a), Complex.ofReal_mul, mul_inv]
+
 private lemma reindex_mulVec_comp {α β γ δ R : Type*} [Fintype β] [Fintype δ]
     [NonUnitalNonAssocSemiring R] (e₁ : α ≃ γ) (e₂ : β ≃ δ) (M : Matrix α β R) (x : δ → R) :
     reindex e₁ e₂ M *ᵥ x = (M *ᵥ (x ∘ e₂)) ∘ e₁.symm := by
   ext i; simp only [mulVec, dotProduct, reindex_apply, submatrix_apply, Function.comp_apply]
   exact (e₂.sum_comp fun j ↦ M (e₁.symm i) (e₂.symm j) * x j).symm.trans
     (Finset.sum_congr rfl fun p _ ↦ by simp)
+
 private lemma sum_univ_eq_single_of {ι M : Type*} [Fintype ι] [AddCommMonoid M]
     (a : ι) {f : ι → M} (h : ∀ b ≠ a, f b = 0) : ∑ b : ι, f b = f a :=
   Finset.sum_eq_single a (fun b _ hb ↦ h b hb) (fun ha ↦ absurd (Finset.mem_univ a) ha)
@@ -75,36 +80,47 @@ section OnesMatrix
 
 /-- Square $d \times d$ all-ones matrix $J_d$ with every entry equal to `1`. -/
 def onesMatrix (d : ℕ) (R : Type*) [One R] : Matrix (Fin d) (Fin d) R := of fun _ _ ↦ 1
+
 theorem onesMatrix_def (d : ℕ) (R : Type*) [One R] :
     onesMatrix d R = of fun _ _ ↦ (1 : R) := by rfl
+
 @[simp, grind =] theorem onesMatrix_apply (d : ℕ) (R : Type*) [One R] (i j : Fin d) :
     onesMatrix d R i j = 1 := by rfl
+
 /-- Symmetry of the all-ones matrix: $J_d^\top = J_d$. -/
 @[simp] theorem onesMatrix_transpose (d : ℕ) (R : Type*) [One R] :
     (onesMatrix d R)ᵀ = onesMatrix d R := by ext i j; rfl
+
 /-- Hermitian symmetry of the all-ones matrix: $J_d^{\mathrm{H}} = J_d$. -/
 @[simp] theorem onesMatrix_conjTranspose (d : ℕ) (R : Type*) [NonAssocSemiring R] [StarRing R] :
     (onesMatrix d R)ᴴ = onesMatrix d R := by ext i j; simp [conjTranspose_apply]
+
 /-- Squaring the all-ones matrix: $J_d J_d = d \cdot J_d$. -/
 theorem onesMatrix_mul_onesMatrix (d : ℕ) (R : Type*) [NonAssocSemiring R] :
     onesMatrix d R * onesMatrix d R = (d : R) • onesMatrix d R := by
   ext i j; simp [Matrix.mul_apply]
+
 /-- Matrix-vector multiplication by `onesMatrix d R` sums all coordinates. -/
 theorem onesMatrix_mulVec {R : Type*} [NonAssocSemiring R] {d : ℕ} (x : Fin d → R) (i : Fin d) :
     (onesMatrix d R *ᵥ x) i = ∑ j : Fin d, x j := by simp [mulVec, dotProduct]
 
 /-- Column $d \times 1$ vector of all ones $\mathbf{1}_d$. -/
 def onesCol (d : ℕ) (R : Type*) [One R] : Matrix (Fin d) (Fin 1) R := of fun _ _ ↦ 1
+
 theorem onesCol_def (d : ℕ) (R : Type*) [One R] : onesCol d R = of fun _ _ ↦ (1 : R) := by rfl
+
 @[simp, grind =] theorem onesCol_apply (d : ℕ) (R : Type*) [One R] (i : Fin d) (j : Fin 1) :
     onesCol d R i j = 1 := by rfl
+
 /-- Outer-product factorization $J_d = \mathbf{1}_d \mathbf{1}_d^\top$. -/
 theorem onesCol_mul_transpose (d : ℕ) (R : Type*) [NonAssocSemiring R] :
     onesCol d R * (onesCol d R)ᵀ = onesMatrix d R := by ext i j; simp [Matrix.mul_apply]
+
 /-- Hermitian outer-product factorization $J_d = \mathbf{1}_d \mathbf{1}_d^{\mathrm{H}}$. -/
 theorem onesCol_mul_conjTranspose (d : ℕ) (R : Type*) [NonAssocSemiring R] [StarRing R] :
     onesCol d R * (onesCol d R)ᴴ = onesMatrix d R := by
   ext i j; simp [Matrix.mul_apply, conjTranspose_apply]
+
 /-- Hermitian block rank-one factorization $I_n \otimes J_d = (I_n \otimes \mathbf{1}_d)(I_n \otimes
 \mathbf{1}_d)^{\mathrm{H}}$. -/
 theorem one_kronecker_onesMatrix_eq_mul_conjTranspose (n d : ℕ) (R : Type*)
@@ -114,6 +130,7 @@ theorem one_kronecker_onesMatrix_eq_mul_conjTranspose (n d : ℕ) (R : Type*)
         ((1 : Matrix (Fin n) (Fin n) R) ⊗ₖ onesCol d R)ᴴ := by
   rw [conjTranspose_kronecker, ← mul_kronecker_mul, conjTranspose_one, Matrix.mul_one,
     onesCol_mul_conjTranspose]
+
 /-- Kronecker block commutation with a diagonal matrix:
 $(I_n \otimes \mathbf{1}_d) (\mathrm{diag}(\varphi) \otimes I_1) (I_n \otimes \mathbf{1}_d)^\top =
 (\mathrm{diag}(\varphi) \otimes I_d)(I_n \otimes J_d)$. -/
@@ -138,9 +155,11 @@ variable (d n : ℕ)
 /-- Regular stride-$d$ sampling index embedding `i ↦ i * d` from `Fin n` into `Fin (n * d)`. -/
 def decimationEmbed1D [NeZero d] (i : Fin n) : Fin (n * d) :=
   ⟨i.val * d, Nat.mul_lt_mul_of_pos_right i.isLt (NeZero.pos d)⟩
+
 theorem decimationEmbed1D_def [NeZero d] (i : Fin n) :
     decimationEmbed1D d n i =
       ⟨i.val * d, Nat.mul_lt_mul_of_pos_right i.isLt (NeZero.pos d)⟩ := by rfl
+
 @[simp, grind =] theorem val_decimationEmbed1D [NeZero d] (i : Fin n) :
     (decimationEmbed1D d n i).val = i.val * d := by rfl
 
@@ -148,11 +167,14 @@ theorem decimationEmbed1D_def [NeZero d] (i : Fin n) :
 $0, d, 2d, \dots, (n - 1) d$: entry $(i, j)$ is `1` if $j = i \cdot d$ and `0` otherwise. -/
 def decimation1D (R : Type*) [Zero R] [One R] : Matrix (Fin n) (Fin (n * d)) R :=
   of fun i j ↦ if j.val = i.val * d then 1 else 0
+
 theorem decimation1D_def (R : Type*) [Zero R] [One R] :
     decimation1D d n R = of fun i j ↦ if j.val = i.val * d then 1 else 0 := by rfl
+
 @[simp, grind =] theorem decimation1D_apply (R : Type*) [Zero R] [One R]
     (i : Fin n) (j : Fin (n * d)) :
     decimation1D d n R i j = if j.val = i.val * d then 1 else 0 := by rfl
+
 /-- Conjugate transpose of `decimation1D` equals its transpose. -/
 @[simp] theorem decimation1D_conjTranspose (R : Type*) [NonAssocSemiring R] [StarRing R] :
     (decimation1D d n R)ᴴ = (decimation1D d n R)ᵀ := by
@@ -178,6 +200,7 @@ theorem decimation1D_mulVec {R : Type*} [NonAssocSemiring R] [NeZero d]
   rw [mulVec, dotProduct, sum_univ_eq_single_of (decimationEmbed1D d n i)]
   · simp
   · intro j hj; simp [show j.val ≠ i.val * d from fun h ↦ hj (Fin.ext h)]
+
 /-- Action of 1D zero-insertion upsampling $S^\top$: places $y_{j/d}$ at multiples of $d$ and
 `0` elsewhere. -/
 theorem transpose_decimation1D_mulVec {R : Type*} [NonAssocSemiring R]
@@ -188,6 +211,7 @@ theorem transpose_decimation1D_mulVec {R : Type*} [NonAssocSemiring R]
   by_cases hdvd : d ∣ j.val
   · simp [hdvd, Nat.div_mul_cancel hdvd]
   · simp [hdvd]
+
 /-- Row-orthonormality $S_{d, n} S_{d, n}^\top = I_n$ for positive stride $d$. -/
 @[simp] theorem decimation1D_mul_transpose (R : Type*) [NonAssocSemiring R] [NeZero d] :
     decimation1D d n R * (decimation1D d n R)ᵀ = 1 := by
@@ -198,10 +222,12 @@ theorem transpose_decimation1D_mulVec {R : Type*} [NonAssocSemiring R]
     · simp [h, show i₁.val * d ≠ i₂.val * d from fun heq ↦
         h (Fin.ext (Nat.eq_of_mul_eq_mul_right (NeZero.pos d) heq))]
   · intro j hj; simp [show j.val ≠ i₁.val * d from fun h ↦ hj (Fin.ext h)]
+
 /-- Row-orthonormality $S_{d, n} S_{d, n}^{\mathrm{H}} = I_n$ for positive stride $d$. -/
 theorem decimation1D_mul_conjTranspose (R : Type*) [NonAssocSemiring R] [StarRing R] [NeZero d] :
     decimation1D d n R * (decimation1D d n R)ᴴ = 1 := by
   rw [decimation1D_conjTranspose, decimation1D_mul_transpose]
+
 /-- Explicit entries of the 1D zero-insertion Gram projection $S_{d, n}^\top S_{d, n}$. -/
 theorem transpose_mul_decimation1D_apply (R : Type*) [NonAssocSemiring R] (j₁ j₂ : Fin (n * d)) :
     ((decimation1D d n R)ᵀ * decimation1D d n R) j₁ j₂ =
@@ -212,6 +238,7 @@ theorem transpose_mul_decimation1D_apply (R : Type*) [NonAssocSemiring R] (j₁ 
       Nat.div_mul_cancel hdvd, one_mul]
     exact if_congr ⟨fun h ↦ Fin.ext h.symm, fun h ↦ (congrArg Fin.val h).symm⟩ rfl rfl
   · simp [hdvd]
+
 omit d in
 /-- Non-decimated specialization ($d = 1$): `decimation1D 1 n R` is the identity up to
 `finCongr (Nat.mul_one n).symm`. -/
@@ -234,27 +261,33 @@ variable (dr nr dc nc : ℕ)
 def decimation2D (R : Type*) [Zero R] [One R] [Mul R] :
     Matrix (Fin nr × Fin nc) (Fin (nr * dr) × Fin (nc * dc)) R :=
   decimation1D dr nr R ⊗ₖ decimation1D dc nc R
+
 theorem decimation2D_def (R : Type*) [Zero R] [One R] [Mul R] :
     decimation2D dr nr dc nc R = decimation1D dr nr R ⊗ₖ decimation1D dc nc R := by rfl
+
 @[simp, grind =] theorem decimation2D_apply (R : Type*) [Zero R] [One R] [Mul R]
     (i : Fin nr × Fin nc) (j : Fin (nr * dr) × Fin (nc * dc)) :
     decimation2D dr nr dc nc R i j =
       decimation1D dr nr R i.1 j.1 * decimation1D dc nc R i.2 j.2 := by rfl
+
 /-- Conjugate transpose of `decimation2D` equals its transpose. -/
 @[simp] theorem decimation2D_conjTranspose (R : Type*) [NonAssocSemiring R] [StarRing R] :
     (decimation2D dr nr dc nc R)ᴴ = (decimation2D dr nr dc nc R)ᵀ := by
   ext j i; by_cases h1 : j.1.val = i.1.val * dr <;> by_cases h2 : j.2.val = i.2.val * dc <;>
     simp [conjTranspose_apply, h1, h2]
+
 /-- Row-orthonormality $S S^\top = I$ for 2D separable stride decimation. -/
 @[simp] theorem decimation2D_mul_transpose (R : Type*) [CommSemiring R] [NeZero dr] [NeZero dc] :
     decimation2D dr nr dc nc R * (decimation2D dr nr dc nc R)ᵀ = 1 := by
   rw [decimation2D_def, ← kroneckerMap_transpose, ← mul_kronecker_mul,
     decimation1D_mul_transpose, decimation1D_mul_transpose, one_kronecker_one]
+
 /-- Row-orthonormality $S S^{\mathrm{H}} = I$ for 2D separable stride decimation. -/
 theorem decimation2D_mul_conjTranspose (R : Type*) [CommSemiring R] [StarRing R]
     [NeZero dr] [NeZero dc] :
     decimation2D dr nr dc nc R * (decimation2D dr nr dc nc R)ᴴ = 1 := by
   rw [decimation2D_conjTranspose, decimation2D_mul_transpose]
+
 omit dr dc in
 /-- Non-decimated 2D specialization ($d_r = d_c = 1$). -/
 theorem decimation2D_one_one (R : Type*) [MulZeroOneClass R] :
@@ -272,28 +305,34 @@ theorem decimation2D_one_one (R : Type*) [MulZeroOneClass R] :
 def decimation2DFlat (R : Type*) [Zero R] [One R] [Mul R] :
     Matrix (Fin (nr * nc)) (Fin ((nr * dr) * (nc * dc))) R :=
   reindex finProdFinEquiv finProdFinEquiv (decimation2D dr nr dc nc R)
+
 theorem decimation2DFlat_def (R : Type*) [Zero R] [One R] [Mul R] :
     decimation2DFlat dr nr dc nc R =
       reindex finProdFinEquiv finProdFinEquiv (decimation2D dr nr dc nc R) := by rfl
+
 @[simp, grind =] theorem decimation2DFlat_apply (R : Type*) [Zero R] [One R] [Mul R]
     (i : Fin (nr * nc)) (j : Fin ((nr * dr) * (nc * dc))) :
     decimation2DFlat dr nr dc nc R i j =
       decimation2D dr nr dc nc R (finProdFinEquiv.symm i) (finProdFinEquiv.symm j) := by rfl
+
 /-- Conjugate transpose of `decimation2DFlat` equals its transpose. -/
 @[simp] theorem decimation2DFlat_conjTranspose (R : Type*) [NonAssocSemiring R] [StarRing R] :
     (decimation2DFlat dr nr dc nc R)ᴴ = (decimation2DFlat dr nr dc nc R)ᵀ := by
   rw [decimation2DFlat_def, conjTranspose_reindex, transpose_reindex, decimation2D_conjTranspose]
+
 /-- Intertwining between `decimation2DFlat` and `decimation2D` under row-major flattening. -/
 theorem decimation2DFlat_mulVec {R : Type*} [Semiring R] (x : Fin ((nr * dr) * (nc * dc)) → R) :
     decimation2DFlat dr nr dc nc R *ᵥ x =
       (decimation2D dr nr dc nc R *ᵥ (x ∘ finProdFinEquiv)) ∘ finProdFinEquiv.symm :=
   reindex_mulVec_comp finProdFinEquiv finProdFinEquiv (decimation2D dr nr dc nc R) x
+
 /-- Row-orthonormality $S S^\top = I_{n_r n_c}$ for `decimation2DFlat`. -/
 @[simp] theorem decimation2DFlat_mul_transpose (R : Type*) [CommSemiring R]
     [NeZero dr] [NeZero dc] :
     decimation2DFlat dr nr dc nc R * (decimation2DFlat dr nr dc nc R)ᵀ = 1 := by
   rw [decimation2DFlat_def, transpose_reindex, reindex_apply, reindex_apply, submatrix_mul_equiv,
     decimation2D_mul_transpose, submatrix_one_equiv]
+
 /-- Row-orthonormality $S S^{\mathrm{H}} = I_{n_r n_c}$ for `decimation2DFlat`. -/
 theorem decimation2DFlat_mul_conjTranspose (R : Type*) [CommSemiring R] [StarRing R]
     [NeZero dr] [NeZero dc] :
@@ -313,14 +352,18 @@ $k = q n + r$ into aliasing-block index $q \in \mathrm{Fin}\,d$ and base frequen
 $r \in \mathrm{Fin}\,n$. -/
 def aliasing1DEquiv : Fin d × Fin n ≃ Fin (n * d) :=
   finProdFinEquiv.trans (finCongr (Nat.mul_comm d n))
+
 theorem aliasing1DEquiv_def :
     aliasing1DEquiv d n = finProdFinEquiv.trans (finCongr (Nat.mul_comm d n)) := by rfl
+
 @[simp, grind =] theorem val_aliasing1DEquiv (p : Fin d × Fin n) :
     (aliasing1DEquiv d n p).val = p.1.val * n + p.2.val := by
   simp only [aliasing1DEquiv_def, Equiv.trans_apply, finCongr_apply, Fin.val_cast]
   rw [val_finProdFinEquiv, Nat.add_comm, Nat.mul_comm]
+
 @[simp, grind =] theorem val_aliasing1DEquiv_symm_fst (k : Fin (n * d)) :
     ((aliasing1DEquiv d n).symm k).1.val = k.val / n := by simp [aliasing1DEquiv_def]
+
 @[simp, grind =] theorem val_aliasing1DEquiv_symm_snd (k : Fin (n * d)) :
     ((aliasing1DEquiv d n).symm k).2.val = k.val % n := by simp [aliasing1DEquiv_def]
 
@@ -553,13 +596,16 @@ def aliasingClusterEquiv :
       (((aliasing1DEquiv dr nr).symm k.1).1, ((aliasing1DEquiv dc nc).symm k.2).1))
   left_inv p := by rcases p with ⟨⟨r, c⟩, ⟨qr, qc⟩⟩; simp
   right_inv k := by rcases k with ⟨kr, kc⟩; simp
+
 theorem aliasingClusterEquiv_def (p : (Fin nr × Fin nc) × (Fin dr × Fin dc)) :
     aliasingClusterEquiv dr nr dc nc p =
       (aliasing1DEquiv dr nr (p.2.1, p.1.1), aliasing1DEquiv dc nc (p.2.2, p.1.2)) := by rfl
+
 @[simp, grind =] theorem aliasingClusterEquiv_apply (r : Fin nr) (c : Fin nc)
     (qr : Fin dr) (qc : Fin dc) :
     aliasingClusterEquiv dr nr dc nc ((r, c), (qr, qc)) =
       (aliasing1DEquiv dr nr (qr, r), aliasing1DEquiv dc nc (qc, c)) := by rfl
+
 @[simp, grind =] theorem aliasingClusterEquiv_symm_apply
     (kr : Fin (nr * dr)) (kc : Fin (nc * dc)) :
     (aliasingClusterEquiv dr nr dc nc).symm (kr, kc) =
@@ -572,10 +618,12 @@ def aliasingClusterFlatEquiv : Fin ((nr * nc) * (dr * dc)) ≃ Fin ((nr * dr) * 
   finProdFinEquiv.symm.trans
     (((finProdFinEquiv.symm).prodCongr (finProdFinEquiv.symm)).trans
       ((aliasingClusterEquiv dr nr dc nc).trans finProdFinEquiv))
+
 theorem aliasingClusterFlatEquiv_def :
     aliasingClusterFlatEquiv dr nr dc nc = finProdFinEquiv.symm.trans
       (((finProdFinEquiv.symm).prodCongr (finProdFinEquiv.symm)).trans
         ((aliasingClusterEquiv dr nr dc nc).trans finProdFinEquiv)) := by rfl
+
 /-- Evaluating `aliasingClusterFlatEquiv` on a flattened base-and-fiber pair. -/
 theorem aliasingClusterFlatEquiv_finProdFinEquiv
     (r : Fin nr) (c : Fin nc) (qr : Fin dr) (qc : Fin dc) :
@@ -589,19 +637,23 @@ $e = \mathrm{aliasingClusterFlatEquiv}$. -/
 def aliasingClusterPermMat (R : Type*) [Zero R] [One R] :
     Matrix (Fin ((nr * nc) * (dr * dc))) (Fin ((nr * dr) * (nc * dc))) R :=
   of fun i j ↦ if j = aliasingClusterFlatEquiv dr nr dc nc i then 1 else 0
+
 theorem aliasingClusterPermMat_def (R : Type*) [Zero R] [One R] :
     aliasingClusterPermMat dr nr dc nc R =
       of fun i j ↦ if j = aliasingClusterFlatEquiv dr nr dc nc i then 1 else 0 := by rfl
+
 @[simp, grind =] theorem aliasingClusterPermMat_apply (R : Type*) [Zero R] [One R]
     (i : Fin ((nr * nc) * (dr * dc))) (j : Fin ((nr * dr) * (nc * dc))) :
     aliasingClusterPermMat dr nr dc nc R i j =
       if j = aliasingClusterFlatEquiv dr nr dc nc i then 1 else 0 := by rfl
+
 /-- Conjugate transpose of `aliasingClusterPermMat` equals its transpose. -/
 @[simp] theorem aliasingClusterPermMat_conjTranspose (R : Type*)
     [NonAssocSemiring R] [StarRing R] :
     (aliasingClusterPermMat dr nr dc nc R)ᴴ = (aliasingClusterPermMat dr nr dc nc R)ᵀ := by
   ext j i; by_cases h : j = aliasingClusterFlatEquiv dr nr dc nc i <;>
     simp [conjTranspose_apply, h]
+
 /-- Action of `aliasingClusterPermMat` on a vector: $(P v)_i = v(e(i))$. -/
 theorem aliasingClusterPermMat_mulVec {R : Type*} [NonAssocSemiring R]
     (v : Fin ((nr * dr) * (nc * dc)) → R) (i : Fin ((nr * nc) * (dr * dc))) :
@@ -609,6 +661,7 @@ theorem aliasingClusterPermMat_mulVec {R : Type*} [NonAssocSemiring R]
       v (aliasingClusterFlatEquiv dr nr dc nc i) := by
   simp only [mulVec, dotProduct, aliasingClusterPermMat_apply, ite_mul, one_mul, zero_mul,
     Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+
 /-- Action of `aliasingClusterPermMat` transpose on a vector: $(P^\top w)_j = w(e^{-1}(j))$. -/
 theorem transpose_aliasingClusterPermMat_mulVec {R : Type*} [NonAssocSemiring R]
     (w : Fin ((nr * nc) * (dr * dc)) → R) (j : Fin ((nr * dr) * (nc * dc))) :
@@ -618,6 +671,7 @@ theorem transpose_aliasingClusterPermMat_mulVec {R : Type*} [NonAssocSemiring R]
   · simp
   · intro i hi; simp [show j ≠ aliasingClusterFlatEquiv dr nr dc nc i from
       fun h ↦ hi (by rw [h, Equiv.symm_apply_apply])]
+
 /-- Row-orthogonality $P P^\top = I$. -/
 @[simp] theorem aliasingClusterPermMat_mul_transpose (R : Type*) [NonAssocSemiring R] :
     aliasingClusterPermMat dr nr dc nc R * (aliasingClusterPermMat dr nr dc nc R)ᵀ = 1 := by
@@ -625,6 +679,7 @@ theorem transpose_aliasingClusterPermMat_mulVec {R : Type*} [NonAssocSemiring R]
   simp only [Matrix.mul_apply, aliasingClusterPermMat_apply, transpose_apply, ite_mul, one_mul,
     zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, Matrix.one_apply,
     (aliasingClusterFlatEquiv dr nr dc nc).injective.eq_iff]
+
 /-- Column-orthogonality $P^\top P = I$. -/
 @[simp] theorem transpose_mul_aliasingClusterPermMat (R : Type*) [NonAssocSemiring R] :
     (aliasingClusterPermMat dr nr dc nc R)ᵀ * aliasingClusterPermMat dr nr dc nc R = 1 := by
@@ -634,14 +689,17 @@ theorem transpose_aliasingClusterPermMat_mulVec {R : Type*} [NonAssocSemiring R]
   · by_cases h : j₁ = j₂ <;> simp [h, eq_comm]
   · intro i hi; simp [show j₁ ≠ aliasingClusterFlatEquiv dr nr dc nc i from
       fun h ↦ hi (by rw [h, Equiv.symm_apply_apply])]
+
 /-- Row-unitarity $P P^{\mathrm{H}} = I$. -/
 theorem aliasingClusterPermMat_mul_conjTranspose (R : Type*) [NonAssocSemiring R] [StarRing R] :
     aliasingClusterPermMat dr nr dc nc R * (aliasingClusterPermMat dr nr dc nc R)ᴴ = 1 := by
   rw [aliasingClusterPermMat_conjTranspose, aliasingClusterPermMat_mul_transpose]
+
 /-- Column-unitarity $P^{\mathrm{H}} P = I$. -/
 theorem conjTranspose_mul_aliasingClusterPermMat (R : Type*) [NonAssocSemiring R] [StarRing R] :
     (aliasingClusterPermMat dr nr dc nc R)ᴴ * aliasingClusterPermMat dr nr dc nc R = 1 := by
   rw [aliasingClusterPermMat_conjTranspose, transpose_mul_aliasingClusterPermMat]
+
 /-- Conjugating any matrix by `aliasingClusterPermMat` reindexes along `e.symm`. -/
 theorem aliasingClusterPermMat_conj {R : Type*} [NonAssocSemiring R]
     (M : Matrix (Fin ((nr * dr) * (nc * dc))) (Fin ((nr * dr) * (nc * dc))) R) :

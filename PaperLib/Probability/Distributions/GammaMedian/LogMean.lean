@@ -88,7 +88,9 @@ theorem hasDerivAt_quantile_gammaMeasure {β r u : ℝ} (hβ : 0 < β) (hr : 0 <
   field_simp [hr.ne', (Real.exp_pos (-inverseRegularizedGamma β u)).ne']
 
 private def critQuantileY (β d : ℝ) : ℝ := (β * d - Real.gammaLambda d) / (Real.exp d - 1)
+
 private def critQuantileX (β d : ℝ) : ℝ := Real.exp d * critQuantileY β d
+
 private def critQuantileSum (β d : ℝ) : ℝ :=
   regularizedGamma β (critQuantileY β d) + regularizedGamma β (critQuantileX β d)
 

@@ -47,6 +47,7 @@ variable {V W : Type*}
 `closerVertexCard a b = closerVertexCard b a` for every edge `a ~ b`. -/
 def IsDistBalanced (G : SimpleGraph V) : Prop :=
   ∀ ⦃a b : V⦄, G.Adj a b → G.closerVertexCard a b = G.closerVertexCard b a
+
 /-- Definitional expansion of `SimpleGraph.IsDistBalanced`. -/
 theorem isDistBalanced_def (G : SimpleGraph V) :
     G.IsDistBalanced ↔ ∀ ⦃a b : V⦄, G.Adj a b → G.closerVertexCard a b = G.closerVertexCard b a :=
@@ -56,6 +57,7 @@ theorem isDistBalanced_def (G : SimpleGraph V) :
 `closerEdgeCard a b = closerEdgeCard b a` for every edge `a ~ b`. -/
 def IsEdgeDistBalanced (G : SimpleGraph V) : Prop :=
   ∀ ⦃a b : V⦄, G.Adj a b → G.closerEdgeCard a b = G.closerEdgeCard b a
+
 /-- Definitional expansion of `SimpleGraph.IsEdgeDistBalanced`. -/
 theorem isEdgeDistBalanced_def (G : SimpleGraph V) :
     G.IsEdgeDistBalanced ↔ ∀ ⦃a b : V⦄, G.Adj a b → G.closerEdgeCard a b = G.closerEdgeCard b a :=
@@ -65,6 +67,7 @@ theorem isEdgeDistBalanced_def (G : SimpleGraph V) :
 that `closerEdgeCard a b = γ` and `closerEdgeCard b a = γ` for every edge `a ~ b`. -/
 def IsNicelyEdgeDistBalanced (G : SimpleGraph V) : Prop :=
   ∃ γ : ℕ, 0 < γ ∧ ∀ ⦃a b : V⦄, G.Adj a b → G.closerEdgeCard a b = γ ∧ G.closerEdgeCard b a = γ
+
 /-- Definitional expansion of `SimpleGraph.IsNicelyEdgeDistBalanced`. -/
 theorem isNicelyEdgeDistBalanced_def (G : SimpleGraph V) : G.IsNicelyEdgeDistBalanced ↔
     ∃ γ : ℕ, 0 < γ ∧ ∀ ⦃a b : V⦄, G.Adj a b →
@@ -74,6 +77,7 @@ theorem isNicelyEdgeDistBalanced_def (G : SimpleGraph V) : G.IsNicelyEdgeDistBal
 and `1 ≤ i`, `G.edgeDistShellCard a b (i - 1) i = G.edgeDistShellCard a b i (i - 1)`. -/
 def IsStronglyEdgeDistBalanced (G : SimpleGraph V) : Prop := ∀ ⦃a b : V⦄, G.Adj a b →
   ∀ i : ℕ, 1 ≤ i → G.edgeDistShellCard a b (i - 1) i = G.edgeDistShellCard a b i (i - 1)
+
 /-- Definitional expansion of `SimpleGraph.IsStronglyEdgeDistBalanced`. -/
 theorem isStronglyEdgeDistBalanced_def (G : SimpleGraph V) : G.IsStronglyEdgeDistBalanced ↔
     ∀ ⦃a b : V⦄, G.Adj a b → ∀ i : ℕ, 1 ≤ i →

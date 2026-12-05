@@ -520,6 +520,7 @@ def hyperlogRayIntegral {m : ℕ} (σ : Fin m → ℂ) (y₀ z : ℂ) : List (Fi
 
 @[simp] theorem hyperlogRayIntegral_nil {m : ℕ} (σ : Fin m → ℂ) (y₀ z : ℂ) (t : ℝ) :
     hyperlogRayIntegral σ y₀ z [] t = 1 := rfl
+
 @[simp] theorem hyperlogRayIntegral_cons {m : ℕ} (σ : Fin m → ℂ) (y₀ z : ℂ) (k : Fin m)
     (rest : List (Fin m)) (t : ℝ) :
     hyperlogRayIntegral σ y₀ z (k :: rest) t = ∫ s in (0 : ℝ)..t,

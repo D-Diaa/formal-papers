@@ -57,34 +57,46 @@ variable {ι α β : Type*}
 
 /-- The effective domain $\mathrm{dom}(A) = \{x \mid A(x) \neq \varnothing\}$ of $A$. -/
 def effectiveDomain (A : α → Set β) : Set α := {x | (A x).Nonempty}
+
 theorem effectiveDomain_def (A : α → Set β) : effectiveDomain A = {x | (A x).Nonempty} := rfl
+
 @[simp, grind =] theorem mem_effectiveDomain_iff {A : α → Set β} {x : α} :
     x ∈ effectiveDomain A ↔ (A x).Nonempty := Iff.rfl
 
 /-- The range $\mathrm{ran}(A) = \{y \mid \exists x,\, y \in A(x)\}$ of $A$. -/
 def operatorRange (A : α → Set β) : Set β := {y | ∃ x, y ∈ A x}
+
 theorem operatorRange_def (A : α → Set β) : operatorRange A = {y | ∃ x, y ∈ A x} := rfl
+
 @[simp, grind =] theorem mem_operatorRange_iff {A : α → Set β} {y : β} :
     y ∈ operatorRange A ↔ ∃ x, y ∈ A x := Iff.rfl
+
 /-- The operator range equals the indexed union $\bigcup_x A(x)$. -/
 theorem operatorRange_eq_iUnion (A : α → Set β) : operatorRange A = ⋃ x, A x := by ext; simp
+
 /-- The range of $A$ coincides with the effective domain of $A^{-1}$. -/
 theorem operatorRange_eq_effectiveDomain_opInv (A : α → Set β) :
     operatorRange A = effectiveDomain (opInv A) := rfl
+
 /-- The effective domain of $A^{-1}$ coincides with the range of $A$. -/
 theorem effectiveDomain_opInv_eq_operatorRange (A : α → Set β) :
     effectiveDomain (opInv A) = operatorRange A := rfl
+
 @[simp] theorem effectiveDomain_ofFun (B : α → β) : effectiveDomain (ofFun B) = Set.univ := by
   ext; simp [ofFun_def]
+
 @[simp] theorem operatorRange_ofFun (B : α → β) : operatorRange (ofFun B) = Set.range B := by
   ext; simp [eq_comm]
+
 @[simp] theorem effectiveDomain_opSmul [SMul ℝ β] (c : ℝ) (A : α → Set β) :
     effectiveDomain (opSmul c A) = effectiveDomain A := by
   ext x; exact ⟨fun ⟨_, u, hu, _⟩ ↦ ⟨u, hu⟩, fun ⟨u, hu⟩ ↦ ⟨c • u, u, hu, rfl⟩⟩
+
 /-- The range of `opSmul c A` is the scalar image `(c • ·) '' operatorRange A`. -/
 theorem operatorRange_opSmul [SMul ℝ β] (c : ℝ) (A : α → Set β) :
     operatorRange (opSmul c A) = (c • ·) '' operatorRange A := by
   ext y; exact ⟨fun ⟨x, u, hu, h⟩ ↦ ⟨u, ⟨x, hu⟩, h⟩, fun ⟨u, ⟨x, hu⟩, h⟩ ↦ ⟨x, u, hu, h⟩⟩
+
 @[simp] theorem effectiveDomain_opAdd [Add β] (A B : α → Set β) :
     effectiveDomain (opAdd A B) = effectiveDomain A ∩ effectiveDomain B := by
   ext x; exact ⟨fun ⟨_, u, hu, v, hv, _⟩ ↦ ⟨⟨u, hu⟩, ⟨v, hv⟩⟩,
@@ -93,32 +105,42 @@ theorem operatorRange_opSmul [SMul ℝ β] (c : ℝ) (A : α → Set β) :
 /-- Value-shifted operator $(A + u)(x) = \{v + u \mid v \in A(x)\}$; $A - u$ is
 `shiftValOp A (-u)`. -/
 def shiftValOp [Add β] (A : α → Set β) (u : β) (x : α) : Set β := {w | ∃ v ∈ A x, v + u = w}
+
 theorem shiftValOp_def [Add β] (A : α → Set β) (u : β) (x : α) :
     shiftValOp A u x = {w | ∃ v ∈ A x, v + u = w} := rfl
+
 @[simp, grind =] theorem mem_shiftValOp_iff [Add β] {A : α → Set β} {u : β} {x : α} {w : β} :
     w ∈ shiftValOp A u x ↔ ∃ v ∈ A x, v + u = w := Iff.rfl
+
 /-- `shiftValOp A u` coincides with `opAdd A (ofFun fun _ ↦ u)`. -/
 theorem shiftValOp_eq_opAdd [Add β] (A : α → Set β) (u : β) :
     shiftValOp A u = opAdd A (ofFun fun _ ↦ u) := by funext x; ext w; simp
+
 theorem mem_shiftValOp_iff_sub [AddCommGroup β] {A : α → Set β} {u : β} {x : α} {w : β} :
     w ∈ shiftValOp A u x ↔ w - u ∈ A x :=
   ⟨fun ⟨_, hv, h⟩ ↦ by subst h; simpa using hv, fun h ↦ ⟨w - u, h, sub_add_cancel w u⟩⟩
+
 @[simp] theorem shiftValOp_zero [AddZeroClass β] (A : α → Set β) : shiftValOp A 0 = A := by
   funext x; ext w; simp
 
 /-- Argument-shifted operator $x \mapsto A(x + z)$; $A((\cdot) - z)$ is `shiftArgOp A (-z)`. -/
 def shiftArgOp [Add α] (A : α → Set β) (z : α) (x : α) : Set β := A (x + z)
+
 theorem shiftArgOp_def [Add α] (A : α → Set β) (z : α) (x : α) :
     shiftArgOp A z x = A (x + z) := rfl
+
 @[simp, grind =] theorem mem_shiftArgOp_iff [Add α] {A : α → Set β} {z x : α} {w : β} :
     w ∈ shiftArgOp A z x ↔ w ∈ A (x + z) := Iff.rfl
+
 @[simp] theorem shiftArgOp_zero [AddZeroClass α] (A : α → Set β) : shiftArgOp A 0 = A := by
   funext x; simp [shiftArgOp_def]
+
 /-- Relational inverse of a value-shifted operator: $(A + u)^{-1} = A^{-1}((\cdot) - u)$. -/
 theorem opInv_shiftValOp [AddCommGroup β] (A : α → Set β) (u : β) :
     opInv (shiftValOp A u) = shiftArgOp (opInv A) (-u) := by
   funext y; ext x
   simp only [mem_opInv_iff, mem_shiftValOp_iff_sub, mem_shiftArgOp_iff, sub_eq_add_neg]
+
 /-- Relational inverse of an argument-shifted operator: $(A((\cdot) + z))^{-1} = A^{-1} - z$. -/
 theorem opInv_shiftArgOp [AddCommGroup α] (A : α → Set β) (z : α) :
     opInv (shiftArgOp A z) = shiftValOp (opInv A) (-z) := by
@@ -138,18 +160,23 @@ theorem opAdd_ofFun_cancel_right [AddCommGroup β] {A B : α → Set β} {f : α
 
 /-- Precomposition of a set-valued operator with scalar multiplication: $x \mapsto A(c \cdot x)$. -/
 def compSmulOp [SMul ℝ α] (c : ℝ) (A : α → Set β) (x : α) : Set β := A (c • x)
+
 theorem compSmulOp_def [SMul ℝ α] (c : ℝ) (A : α → Set β) (x : α) :
     compSmulOp c A x = A (c • x) := rfl
+
 @[simp, grind =] theorem mem_compSmulOp_iff [SMul ℝ α] {c : ℝ} {A : α → Set β} {x : α} {w : β} :
     w ∈ compSmulOp c A x ↔ w ∈ A (c • x) := Iff.rfl
+
 @[simp] theorem compSmulOp_one [MulAction ℝ α] (A : α → Set β) : compSmulOp (1 : ℝ) A = A := by
   funext x; simp [compSmulOp_def]
+
 /-- For nonzero $c \in \mathbb{R}$, $(c A)^{-1}(y) = A^{-1}(c^{-1} y)$. -/
 theorem opInv_opSmul [AddCommGroup β] [Module ℝ β] {c : ℝ} (hc : c ≠ 0) (A : α → Set β) :
     opInv (opSmul c A) = compSmulOp c⁻¹ (opInv A) := by
   funext y; ext x; simp only [mem_opInv_iff, mem_opSmul_iff, mem_compSmulOp_iff]
   exact ⟨fun ⟨_, hu, heq⟩ ↦ by rw [← heq, inv_smul_smul₀ hc]; exact hu,
     fun h ↦ ⟨c⁻¹ • y, h, smul_inv_smul₀ hc y⟩⟩
+
 /-- For nonzero $c \in \mathbb{R}$, $(A \circ (c\,\mathrm{Id}))^{-1} = c^{-1} A^{-1}$. -/
 theorem opInv_compSmulOp [AddCommGroup α] [Module ℝ α] {c : ℝ} (hc : c ≠ 0) (A : α → Set β) :
     opInv (compSmulOp c A) = opSmul c⁻¹ (opInv A) := by
@@ -163,12 +190,15 @@ variable [AddCommMonoid β] [SMul ℝ β]
 /-- Finite weighted pointwise sum $\bigl(\sum_{i \in s} w_i A_i\bigr)(x)$ of operators. -/
 def weightedSumOp (s : Finset ι) (w : ι → ℝ) (A : ι → α → Set β) (x : α) : Set β :=
   {v | ∃ u : ι → β, (∀ i ∈ s, u i ∈ A i x) ∧ ∑ i ∈ s, w i • u i = v}
+
 theorem weightedSumOp_def (s : Finset ι) (w : ι → ℝ) (A : ι → α → Set β) (x : α) :
     weightedSumOp s w A x =
       {v | ∃ u : ι → β, (∀ i ∈ s, u i ∈ A i x) ∧ ∑ i ∈ s, w i • u i = v} := rfl
+
 @[simp, grind =] theorem mem_weightedSumOp_iff {s : Finset ι} {w : ι → ℝ} {A : ι → α → Set β}
     {x : α} {v : β} : v ∈ weightedSumOp s w A x ↔
       ∃ u : ι → β, (∀ i ∈ s, u i ∈ A i x) ∧ ∑ i ∈ s, w i • u i = v := Iff.rfl
+
 /-- `weightedSumOp s w A` equals `opSum s (fun i ↦ opSmul (w i) (A i))`. -/
 theorem weightedSumOp_eq_opSum_opSmul (s : Finset ι) (w : ι → ℝ) (A : ι → α → Set β) :
     weightedSumOp s w A = opSum s (fun i ↦ opSmul (w i) (A i)) := by
@@ -180,13 +210,16 @@ theorem weightedSumOp_eq_opSum_opSmul (s : Finset ι) (w : ι → ℝ) (A : ι �
     Finset.sum_congr rfl fun i hi ↦ ?_⟩
   · simp only [hi, ↓reduceDIte]; exact (hz i hi).choose_spec.1
   · simp only [hi, ↓reduceDIte]; exact (hz i hi).choose_spec.2
+
 @[simp] theorem weightedSumOp_empty (w : ι → ℝ) (A : ι → α → Set β) (x : α) :
     weightedSumOp (∅ : Finset ι) w A x = {0} := by ext; simp [eq_comm]
+
 @[simp] theorem weightedSumOp_singleton (i : ι) (w : ι → ℝ) (A : ι → α → Set β) (x : α) :
     weightedSumOp ({i} : Finset ι) w A x = opSmul (w i) (A i) x := by
   ext v; simp only [mem_weightedSumOp_iff, Finset.mem_singleton, forall_eq, Finset.sum_singleton,
     mem_opSmul_iff]
   exact ⟨fun ⟨u, hu, heq⟩ ↦ ⟨u i, hu, heq⟩, fun ⟨u, hu, heq⟩ ↦ ⟨fun _ ↦ u, hu, heq⟩⟩
+
 @[simp] theorem weightedSumOp_ofFun (s : Finset ι) (w : ι → ℝ) (T : ι → α → β) :
     weightedSumOp s w (fun i ↦ ofFun (T i)) = ofFun (fun x ↦ ∑ i ∈ s, w i • T i x) := by
   funext x; ext v; simp only [mem_weightedSumOp_iff, mem_ofFun_iff]
@@ -203,6 +236,7 @@ theorem IsSetMonotone.shiftValOp {A : H → Set H} (hA : IsSetMonotone A) (u : H
     IsSetMonotone (MonotoneOperator.shiftValOp A u) := fun _ _ w₁ w₂ hw₁ hw₂ ↦ by
   rw [mem_shiftValOp_iff_sub] at hw₁ hw₂
   rw [show w₁ - w₂ = (w₁ - u) - (w₂ - u) by abel]; exact hA hw₁ hw₂
+
 /-- Value shifting preserves maximal monotonicity of set-valued operators. -/
 theorem IsMaximalMonotone.shiftValOp {A : H → Set H} (hA : IsMaximalMonotone A) (u : H) :
     IsMaximalMonotone (MonotoneOperator.shiftValOp A u) :=
@@ -210,10 +244,12 @@ theorem IsMaximalMonotone.shiftValOp {A : H → Set H} (hA : IsMaximalMonotone A
     hA.mem_of_monotone fun y v hv ↦ by
       have hineq := h (show v + u ∈ MonotoneOperator.shiftValOp A u y from ⟨v, hv, rfl⟩)
       rwa [show w - (v + u) = (w - u) - v by abel] at hineq⟩
+
 /-- Argument shifting preserves monotonicity of set-valued operators. -/
 theorem IsSetMonotone.shiftArgOp {A : H → Set H} (hA : IsSetMonotone A) (z : H) :
     IsSetMonotone (MonotoneOperator.shiftArgOp A z) := fun x y _ _ hu hv ↦ by
   rw [show x - y = (x + z) - (y + z) by abel]; exact hA hu hv
+
 /-- Argument shifting preserves maximal monotonicity of set-valued operators. -/
 theorem IsMaximalMonotone.shiftArgOp {A : H → Set H} (hA : IsMaximalMonotone A) (z : H) :
     IsMaximalMonotone (MonotoneOperator.shiftArgOp A z) :=
@@ -221,6 +257,7 @@ theorem IsMaximalMonotone.shiftArgOp {A : H → Set H} (hA : IsMaximalMonotone A
     have hineq := h (show v ∈ MonotoneOperator.shiftArgOp A z (y - z) by
       rw [mem_shiftArgOp_iff, sub_add_cancel]; exact hv)
     rwa [show x - (y - z) = (x + z) - y by abel] at hineq⟩
+
 /-- Any monotone operator satisfying $A^{-1} = A$ has graph contained in the identity graph. -/
 theorem IsSetMonotone.eq_of_opInv_eq {A : H → Set H} (hA : IsSetMonotone A)
     (hself : MonotoneOperator.opInv A = A) {x u : H} (hu : u ∈ A x) : u = x := by
@@ -229,6 +266,7 @@ theorem IsSetMonotone.eq_of_opInv_eq {A : H → Set H} (hA : IsSetMonotone A)
   rw [show u - x = -(x - u) by abel, inner_neg_right, real_inner_self_eq_norm_sq,
     neg_nonneg] at hmono
   exact (sub_eq_zero.mp (norm_le_zero_iff.mp (by nlinarith [norm_nonneg (x - u)]))).symm
+
 /-- Every maximally monotone operator satisfying $A^{-1} = A$ equals `ofFun id`. -/
 theorem IsMaximalMonotone.eq_ofFun_id_of_opInv_eq {A : H → Set H} (hA : IsMaximalMonotone A)
     (hself : MonotoneOperator.opInv A = A) : A = ofFun id := by
@@ -250,13 +288,16 @@ variable [AddCommMonoid H] [Module ℝ H]
 set-valued operator $A : H \to \mathcal{P}(H)$, without requiring monotonicity. -/
 def setResolvent (A : H → Set H) (γ : ℝ) : H → Set H :=
   opInv (opAdd (ofFun id) (opSmul γ A))
+
 theorem setResolvent_def (A : H → Set H) (γ : ℝ) :
     setResolvent A γ = opInv (opAdd (ofFun id) (opSmul γ A)) := rfl
+
 @[simp, grind =] theorem mem_setResolvent_iff {A : H → Set H} {γ : ℝ} {x y : H} :
     x ∈ setResolvent A γ y ↔ ∃ u ∈ A x, x + γ • u = y := by
   simp only [setResolvent_def, mem_opInv_iff, mem_opAdd_iff, mem_ofFun_iff, id_eq, mem_opSmul_iff]
   exact ⟨fun ⟨_, h1, _, ⟨u, hu, h2⟩, h3⟩ ↦ ⟨u, hu, by rw [← h1, h2, h3]⟩,
     fun ⟨u, hu, h⟩ ↦ ⟨x, rfl, γ • u, ⟨u, hu, rfl⟩, h⟩⟩
+
 /-- Scaling rule for set-valued resolvents: $J_{\gamma (\alpha A)} = J_{(\gamma \alpha) A}$. -/
 theorem setResolvent_opSmul (α γ : ℝ) (A : H → Set H) :
     setResolvent (opSmul α A) γ = setResolvent A (γ * α) := by
@@ -274,16 +315,19 @@ theorem mem_setResolvent_iff_mem {A : H → Set H} {γ : ℝ} (hγ : γ ≠ 0) {
   rw [mem_setResolvent_iff]
   exact ⟨fun ⟨u, hu, h⟩ ↦ by rw [← h, add_sub_cancel_left, inv_smul_smul₀ hγ]; exact hu,
     fun h ↦ ⟨γ⁻¹ • (y - x), h, by rw [smul_inv_smul₀ hγ, add_sub_cancel]⟩⟩
+
 /-- Unit-step membership characterization: $x \in J_A(y) \iff y - x \in A(x)$. -/
 theorem mem_setResolvent_one_iff {A : H → Set H} {x y : H} :
     x ∈ setResolvent A 1 y ↔ y - x ∈ A x := by
   simpa using mem_setResolvent_iff_mem (A := A) one_ne_zero (x := x) (y := y)
+
 /-- Value-shift rule: $J_{\gamma(A + u)}(y) = J_{\gamma A}(y - \gamma u)$. -/
 theorem setResolvent_shiftValOp (A : H → Set H) (u : H) (γ : ℝ) :
     setResolvent (shiftValOp A u) γ = shiftArgOp (setResolvent A γ) (-(γ • u)) := by
   funext y; ext x; simp only [mem_setResolvent_iff, mem_shiftValOp_iff, mem_shiftArgOp_iff]
   refine ⟨fun ⟨_, ⟨v, hv, h1⟩, h2⟩ ↦ ⟨v, hv, by rw [← h2, ← h1, smul_add]; abel⟩,
     fun ⟨v, hv, h⟩ ↦ ⟨v + u, ⟨v, hv, rfl⟩, by rw [smul_add, ← add_assoc, h, neg_add_cancel_right]⟩⟩
+
 /-- Argument-shift rule: $J_{\gamma(A((\cdot) + z))}(y) = J_{\gamma A}(y + z) - z$. -/
 theorem setResolvent_shiftArgOp (A : H → Set H) (z : H) (γ : ℝ) :
     setResolvent (shiftArgOp A z) γ = shiftValOp (shiftArgOp (setResolvent A γ) z) (-z) := by
@@ -291,17 +335,20 @@ theorem setResolvent_shiftArgOp (A : H → Set H) (z : H) (γ : ℝ) :
   simp only [mem_setResolvent_iff, mem_shiftArgOp_iff, mem_shiftValOp_iff_sub, sub_neg_eq_add]
   exact ⟨fun ⟨v, hv, h⟩ ↦ ⟨v, hv, by rw [← h]; abel⟩,
     fun ⟨v, hv, h⟩ ↦ ⟨v, hv, add_right_cancel (b := z) (by rw [← h]; abel)⟩⟩
+
 /-- Cancellation of `setResolvent` for nonzero $\gamma$: equal resolvents imply equal operators. -/
 theorem eq_of_setResolvent_eq {A B : H → Set H} {γ : ℝ} (hγ : γ ≠ 0)
     (h : setResolvent A γ = setResolvent B γ) : A = B := by
   funext x; ext u
   have hx := Set.ext_iff.mp (congrFun h (x + γ • u)) x
   simpa only [mem_setResolvent_iff_mem hγ, add_sub_cancel_left, inv_smul_smul₀ hγ] using hx
+
 /-- General unit-step inverse-resolvent equivalence:
 $x \in J_A(y) \iff y - x \in J_{A^{-1}}(y)$. -/
 theorem mem_setResolvent_one_iff_sub_mem_opInv {A : H → Set H} {x y : H} :
     x ∈ setResolvent A 1 y ↔ y - x ∈ setResolvent (opInv A) 1 y := by
   rw [mem_setResolvent_one_iff, mem_setResolvent_one_iff, mem_opInv_iff, sub_sub_cancel]
+
 /-- General unit-step resolvent identity (without monotonicity): $J_A = \mathrm{Id} - J_{A^{-1}}$.
 -/
 theorem setResolvent_one_eq_id_sub_opInv (A : H → Set H) :
@@ -310,6 +357,7 @@ theorem setResolvent_one_eq_id_sub_opInv (A : H → Set H) :
   simp only [mem_opAdd_iff, mem_ofFun_iff, id_eq, mem_opSmul_iff, neg_one_smul]
   refine ⟨fun h ↦ ⟨y, rfl, -(y - x), ⟨y - x, h, rfl⟩, by abel⟩, fun ⟨_, ha, _, ⟨z, hz, hb⟩, h⟩ ↦ ?_⟩
   rwa [show y - x = z by rw [← h, ← ha, ← hb]; abel]
+
 /-- General scaled inverse-resolvent identity for $\gamma \ne 0$:
 $J_{\gamma A^{-1}} = \mathrm{Id} - \gamma J_{\gamma^{-1} A} \circ (\gamma^{-1} \mathrm{Id})$. -/
 theorem setResolvent_opInv_eq_id_sub (A : H → Set H) {γ : ℝ} (hγ : γ ≠ 0) :
@@ -327,12 +375,14 @@ theorem setResolvent_opInv_eq_id_sub (A : H → Set H) {γ : ℝ} (hγ : γ ≠ 
     have hx : x = y - γ • z := by rw [← heq, ha, ← hb, neg_smul, sub_eq_add_neg]
     rw [show γ⁻¹ • (y - x) = z by rw [hx, sub_sub_cancel, inv_smul_smul₀ hγ], hx]
     rwa [show γ • (γ⁻¹ • y - z) = y - γ • z by rw [smul_sub, smul_inv_smul₀ hγ]] at hz
+
 /-- Symmetric form of the scaled inverse-resolvent identity for $\gamma \ne 0$:
 $J_{\gamma A} = \mathrm{Id} - \gamma J_{\gamma^{-1} A^{-1}} \circ (\gamma^{-1} \mathrm{Id})$. -/
 theorem setResolvent_eq_id_sub_opInv (A : H → Set H) {γ : ℝ} (hγ : γ ≠ 0) :
     setResolvent A γ =
       opAdd (ofFun id) (opSmul (-γ) (compSmulOp γ⁻¹ (setResolvent (opInv A) γ⁻¹))) := by
   simpa only [opInv_opInv] using setResolvent_opInv_eq_id_sub (opInv A) hγ
+
 /-- For any operator $A$ and $\mu \ne 0$,
 $(A + \mu^{-1} \mathrm{Id})^{-1} = J_{\mu A} \circ (\mu\,\mathrm{Id})$. -/
 theorem opInv_opAdd_smul_id_eq_compSmulOp_setResolvent (A : H → Set H) {μ : ℝ} (hμ : μ ≠ 0) :
@@ -345,6 +395,7 @@ theorem opInv_opAdd_smul_id_eq_compSmulOp_setResolvent (A : H → Set H) {μ : �
       by rw [smul_sub, inv_smul_smul₀ hμ, sub_add_cancel]⟩⟩
   rwa [show μ⁻¹ • (μ • y - x) = u by
     rw [← heq, ← hb, ha, smul_add, smul_inv_smul₀ hμ, add_sub_cancel_right, inv_smul_smul₀ hμ]]
+
 /-- General operator-inversion identity for $\mu \ne 0$:
 $(A + \mu^{-1} \mathrm{Id})^{-1} = (\mathrm{Id} - \mu(A^{-1} + \mu \mathrm{Id})^{-1})
 \circ (\mu\,\mathrm{Id})$. -/
@@ -355,6 +406,7 @@ theorem opInv_opAdd_inv_smul_id_eq (A : H → Set H) {μ : ℝ} (hμ : μ ≠ 0)
   rw [opInv_opAdd_smul_id_eq_compSmulOp_setResolvent A hμ, setResolvent_eq_id_sub_opInv A hμ]
   have hinv := opInv_opAdd_smul_id_eq_compSmulOp_setResolvent (opInv A) (inv_ne_zero hμ)
   rw [inv_inv] at hinv; rw [hinv]
+
 /-- Second form of the operator-inversion identity for $\mu \ne 0$:
 $(A + \mu^{-1} \mathrm{Id})^{-1} = \mu (\mathrm{Id} - (\mu^{-1} A^{-1} + \mathrm{Id})^{-1})$. -/
 theorem opInv_opAdd_inv_smul_id_eq_smul_sub (A : H → Set H) {μ : ℝ} (hμ : μ ≠ 0) :
@@ -370,6 +422,7 @@ theorem opInv_opAdd_inv_smul_id_eq_smul_sub (A : H → Set H) {μ : ℝ} (hμ : 
     fun ⟨_, ⟨_, ha, _, ⟨z, hz, hb⟩, hw⟩, heq⟩ ↦
       ⟨μ • y, rfl, (-μ) • z, ⟨z, hz, rfl⟩,
         by rw [← heq, ← hw, ha, ← hb, smul_add, smul_neg, neg_smul]⟩⟩
+
 /-- Characterization of $A^{-1}$ via the scaled resolvent identity ($\mu \ne 0$). -/
 theorem eq_opInv_of_opInv_opAdd_eq {A B : H → Set H} {μ : ℝ} (hμ : μ ≠ 0)
     (h : opInv (opAdd A (opSmul μ⁻¹ (ofFun id))) =
@@ -390,21 +443,25 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteS
 theorem IsMaximalMonotone.resolvent_mem_setResolvent {A : H → Set H} (hA : IsMaximalMonotone A)
     {γ : ℝ} (hγ : 0 < γ) (y : H) : resolvent A γ y ∈ setResolvent A γ y :=
   mem_setResolvent_iff.mpr (hA.resolvent_spec hγ y)
+
 /-- For maximally monotone $A$ and $\gamma > 0$, `setResolvent A γ y = {resolvent A γ y}`. -/
 theorem IsMaximalMonotone.setResolvent_eq_singleton_resolvent {A : H → Set H}
     (hA : IsMaximalMonotone A) {γ : ℝ} (hγ : 0 < γ) (y : H) :
     setResolvent A γ y = {resolvent A γ y} := by
   ext x; rw [mem_setResolvent_iff, Set.mem_singleton_iff, hA.eq_resolvent_iff hγ]
+
 /-- For maximally monotone $A$ and $\gamma > 0$, `setResolvent A γ = ofFun (resolvent A γ)`. -/
 theorem IsMaximalMonotone.setResolvent_eq_ofFun_resolvent {A : H → Set H}
     (hA : IsMaximalMonotone A) {γ : ℝ} (hγ : 0 < γ) :
     setResolvent A γ = ofFun (resolvent A γ) :=
   funext fun y ↦ hA.setResolvent_eq_singleton_resolvent hγ y
+
 /-- Maximally monotone operators with equal single-valued resolvents ($\gamma > 0$) coincide. -/
 theorem IsMaximalMonotone.eq_of_resolvent_eq {A B : H → Set H} (hA : IsMaximalMonotone A)
     (hB : IsMaximalMonotone B) {γ : ℝ} (hγ : 0 < γ) (h : resolvent A γ = resolvent B γ) : A = B :=
   eq_of_setResolvent_eq hγ.ne' <| by
     rw [hA.setResolvent_eq_ofFun_resolvent hγ, hB.setResolvent_eq_ofFun_resolvent hγ, h]
+
 /-- Scaling rule for single-valued resolvents: $J_{\gamma (\alpha A)} = J_{(\gamma \alpha) A}$. -/
 theorem IsMaximalMonotone.resolvent_opSmul {A : H → Set H} (hA : IsMaximalMonotone A)
     {α γ : ℝ} (hα : 0 < α) (hγ : 0 < γ) (y : H) :
@@ -412,6 +469,7 @@ theorem IsMaximalMonotone.resolvent_opSmul {A : H → Set H} (hA : IsMaximalMono
   have hmem : resolvent (MonotoneOperator.opSmul α A) γ y ∈ setResolvent A (γ * α) y := by
     rw [← setResolvent_opSmul α γ A]; exact (hA.opSmul hα).resolvent_mem_setResolvent hγ y
   rwa [hA.setResolvent_eq_singleton_resolvent (mul_pos hγ hα) y, Set.mem_singleton_iff] at hmem
+
 /-- Value-shift rule: $J_{\gamma(A + u)}(y) = J_{\gamma A}(y - \gamma u)$. -/
 theorem IsMaximalMonotone.resolvent_shiftValOp {A : H → Set H} (hA : IsMaximalMonotone A)
     (u : H) {γ : ℝ} (hγ : 0 < γ) (y : H) :
@@ -419,6 +477,7 @@ theorem IsMaximalMonotone.resolvent_shiftValOp {A : H → Set H} (hA : IsMaximal
   have h1 := (hA.shiftValOp u).resolvent_mem_setResolvent hγ y
   rwa [setResolvent_shiftValOp, mem_shiftArgOp_iff, ← sub_eq_add_neg,
     hA.setResolvent_eq_singleton_resolvent hγ (y - γ • u), Set.mem_singleton_iff] at h1
+
 /-- Argument-shift rule: $J_{\gamma(A((\cdot) + z))}(y) = J_{\gamma A}(y + z) - z$. -/
 theorem IsMaximalMonotone.resolvent_shiftArgOp {A : H → Set H} (hA : IsMaximalMonotone A)
     (z : H) {γ : ℝ} (hγ : 0 < γ) (y : H) :
@@ -427,6 +486,7 @@ theorem IsMaximalMonotone.resolvent_shiftArgOp {A : H → Set H} (hA : IsMaximal
   rw [setResolvent_shiftArgOp, mem_shiftValOp_iff_sub, sub_neg_eq_add, mem_shiftArgOp_iff,
     hA.setResolvent_eq_singleton_resolvent hγ (y + z), Set.mem_singleton_iff] at h1
   exact eq_sub_of_add_eq h1
+
 /-- **Minty's graph parametrization**: for maximally monotone $A$ and $\gamma > 0$,
 $\mathrm{gra}(A) = \{(J_{\gamma A}(y),\, \gamma^{-1}(y - J_{\gamma A}(y))) \mid y \in H\}$. -/
 theorem IsMaximalMonotone.graph_eq_range_resolvent {A : H → Set H} (hA : IsMaximalMonotone A)
@@ -436,6 +496,7 @@ theorem IsMaximalMonotone.graph_eq_range_resolvent {A : H → Set H} (hA : IsMax
   refine ⟨fun hu ↦ ?_, fun ⟨y, hx, hu⟩ ↦ by subst hx; subst hu; exact hA.sub_resolvent_mem hγ y⟩
   have hres : resolvent A γ (x + γ • u) = x := ((hA.eq_resolvent_iff hγ).mpr ⟨u, hu, rfl⟩).symm
   exact ⟨x + γ • u, hres, by rw [hres, add_sub_cancel_left, inv_smul_smul₀ hγ.ne']⟩
+
 /-- For maximally monotone $A$ and $\gamma > 0$, $\mathrm{dom}(A) = \mathrm{ran}(J_{\gamma A})$. -/
 theorem IsMaximalMonotone.effectiveDomain_eq_range_resolvent {A : H → Set H}
     (hA : IsMaximalMonotone A) {γ : ℝ} (hγ : 0 < γ) :
@@ -443,6 +504,7 @@ theorem IsMaximalMonotone.effectiveDomain_eq_range_resolvent {A : H → Set H}
   ext x; simp only [mem_effectiveDomain_iff, Set.Nonempty, Set.mem_range]
   exact ⟨fun ⟨u, hu⟩ ↦ ⟨x + γ • u, ((hA.eq_resolvent_iff hγ).mpr ⟨u, hu, rfl⟩).symm⟩,
     fun ⟨y, hy⟩ ↦ ⟨γ⁻¹ • (y - x), hy ▸ hA.sub_resolvent_mem hγ y⟩⟩
+
 /-- For maximally monotone $A$ and $\gamma > 0$, $\mathrm{ran}(A) = \mathrm{ran}({}^\gamma A)$. -/
 theorem IsMaximalMonotone.operatorRange_eq_range_yosidaApprox {A : H → Set H}
     (hA : IsMaximalMonotone A) {γ : ℝ} (hγ : 0 < γ) :
@@ -477,6 +539,7 @@ theorem setResolvent_opInv_ofFun_sub_id_one (T : H → H) (y : H) :
     setResolvent (opAdd (opInv (ofFun T)) (ofFun (-id))) 1 y = {T y} := by
   ext x; rw [mem_setResolvent_one_iff, mem_opInv_ofFun_sub_id_iff, add_sub_cancel,
     Set.mem_singleton_iff, eq_comm]
+
 /-- For any map $T : H \to H$ and $\gamma \ne 0$,
 `resolvent (opSmul γ⁻¹ (opAdd (opInv (ofFun T)) (ofFun (-id)))) γ = T`. -/
 theorem resolvent_opSmul_inv_opInv_ofFun_sub_id (T : H → H) {γ : ℝ} (hγ : γ ≠ 0) :
@@ -489,6 +552,7 @@ theorem resolvent_opSmul_inv_opInv_ofFun_sub_id (T : H → H) {γ : ℝ} (hγ : 
   obtain ⟨_, ⟨v, hv, rfl⟩, heq⟩ := resolvent_spec_of_exists hex
   rw [smul_inv_smul₀ hγ] at heq; have hT := mem_opInv_ofFun_sub_id_iff.mp hv
   rw [heq] at hT; exact hT.symm
+
 /-- For any map $T : H \to H$, `resolvent (opAdd (opInv (ofFun T)) (ofFun (-id))) 1 = T`. -/
 theorem resolvent_opInv_ofFun_sub_id_one (T : H → H) :
     resolvent (opAdd (opInv (ofFun T)) (ofFun (-id))) 1 = T := by
@@ -509,12 +573,14 @@ theorem isMaximalMonotone_opInv_ofFun_sub_id {T : H → H} (hT : IsFirmlyNonexpa
       inner_add_right, real_inner_self_eq_norm_sq] at hle; linarith
   exact hmono.isMaximalMonotone_of_surjective_id_add fun y ↦
     ⟨T y, mem_opInv_ofFun_sub_id_iff.mpr (by rw [add_sub_cancel])⟩
+
 /-- Scaled version: for firmly nonexpansive $T$ and $\gamma > 0$,
 $\gamma^{-1}(T^{-1} - \mathrm{Id})$ is maximally monotone. -/
 theorem isMaximalMonotone_opSmul_inv_opInv_ofFun_sub_id {T : H → H} (hT : IsFirmlyNonexpansive T)
     {γ : ℝ} (hγ : 0 < γ) :
     IsMaximalMonotone (opSmul γ⁻¹ (opAdd (opInv (ofFun T)) (ofFun (-id)))) :=
   (isMaximalMonotone_opInv_ofFun_sub_id hT).opSmul (inv_pos.mpr hγ)
+
 /-- For maximally monotone $A$ and $\gamma > 0$,
 $A = \gamma^{-1}(J_{\gamma A}^{-1} - \mathrm{Id})$. -/
 theorem IsMaximalMonotone.eq_opSmul_inv_opInv_resolvent_sub_id [CompleteSpace H] {A : H → Set H}
@@ -524,11 +590,13 @@ theorem IsMaximalMonotone.eq_opSmul_inv_opInv_resolvent_sub_id [CompleteSpace H]
   hA.eq_of_resolvent_eq
     (isMaximalMonotone_opSmul_inv_opInv_ofFun_sub_id (hA.isFirmlyNonexpansive_resolvent hγ) hγ) hγ
     (resolvent_opSmul_inv_opInv_ofFun_sub_id (resolvent A γ) hγ.ne').symm
+
 /-- For maximally monotone $A$, $A = J_A^{-1} - \mathrm{Id}$. -/
 theorem IsMaximalMonotone.eq_opInv_resolvent_sub_id [CompleteSpace H] {A : H → Set H}
     (hA : IsMaximalMonotone A) :
     A = opAdd (MonotoneOperator.opInv (ofFun (resolvent A 1))) (ofFun (-id)) := by
   simpa using hA.eq_opSmul_inv_opInv_resolvent_sub_id zero_lt_one
+
 /-- On a real Hilbert space, $T : H \to H$ is firmly nonexpansive iff $T$ is the $\gamma$-resolvent
 of a maximally monotone operator (for any fixed $\gamma > 0$). -/
 theorem isFirmlyNonexpansive_iff_exists_isMaximalMonotone_resolvent [CompleteSpace H]
@@ -765,13 +833,17 @@ variable {α β : Type*}
 /-- A set-valued operator $A : \alpha \to \mathcal{P}(\beta)$ is *at most single-valued* if every
 value $A(x)$ has at most one element. -/
 def IsAtMostSingleValued (A : α → Set β) : Prop := ∀ x : α, (A x).Subsingleton
+
 theorem isAtMostSingleValued_def (A : α → Set β) :
     IsAtMostSingleValued A = ∀ x : α, (A x).Subsingleton := rfl
+
 @[simp, grind =] theorem isAtMostSingleValued_iff {A : α → Set β} :
     IsAtMostSingleValued A ↔ ∀ x : α, (A x).Subsingleton := Iff.rfl
+
 /-- Every single-valued lift `ofFun B` is at most single-valued. -/
 theorem isAtMostSingleValued_ofFun (B : α → β) : IsAtMostSingleValued (ofFun B) :=
   fun _ ↦ by rw [ofFun_def]; exact Set.subsingleton_singleton
+
 /-- For nonzero $c \in \mathbb{R}$, `opSmul c A` is at most single-valued iff `A` is. -/
 theorem isAtMostSingleValued_opSmul_iff [AddCommGroup β] [Module ℝ β] {c : ℝ} (hc : c ≠ 0)
     {A : α → Set β} : IsAtMostSingleValued (opSmul c A) ↔ IsAtMostSingleValued A := by
@@ -782,25 +854,31 @@ theorem isAtMostSingleValued_opSmul_iff [AddCommGroup β] [Module ℝ β] {c : �
 /-- A set-valued operator $A : \alpha \to \mathcal{P}(\beta)$ is *disjointly injective* if
 distinct points have disjoint images, equivalently $A^{-1}$ is at most single-valued. -/
 def IsDisjointlyInjective (A : α → Set β) : Prop := IsAtMostSingleValued (opInv A)
+
 theorem isDisjointlyInjective_def (A : α → Set β) :
     IsDisjointlyInjective A = IsAtMostSingleValued (opInv A) := rfl
+
 @[simp, grind =] theorem isDisjointlyInjective_iff {A : α → Set β} :
     IsDisjointlyInjective A ↔ ∀ ⦃x y : α⦄ ⦃u : β⦄, u ∈ A x → u ∈ A y → x = y := by
   simp only [isDisjointlyInjective_def, isAtMostSingleValued_iff, Set.Subsingleton, mem_opInv_iff]
   exact ⟨fun h _ _ u hx hy ↦ h u hx hy, fun h _ _ hx _ hy ↦ h hx hy⟩
+
 /-- Disjoint-image characterization of `IsDisjointlyInjective`. -/
 theorem isDisjointlyInjective_iff_disjoint {A : α → Set β} :
     IsDisjointlyInjective A ↔ ∀ ⦃x y : α⦄, x ≠ y → Disjoint (A x) (A y) := by
   rw [isDisjointlyInjective_iff]
   exact ⟨fun h _ _ hxy ↦ Set.disjoint_left.mpr fun _ hx hy ↦ hxy (h hx hy),
     fun h _ _ _ hx hy ↦ by_contra fun hxy ↦ Set.disjoint_left.mp (h hxy) hx hy⟩
+
 /-- Empty-intersection characterization: $x \neq y \implies A(x) \cap A(y) = \varnothing$. -/
 theorem isDisjointlyInjective_iff_inter_eq_empty {A : α → Set β} :
     IsDisjointlyInjective A ↔ ∀ ⦃x y : α⦄, x ≠ y → A x ∩ A y = ∅ := by
   simp only [isDisjointlyInjective_iff_disjoint, Set.disjoint_iff_inter_eq_empty]
+
 theorem isDisjointlyInjective_opInv_iff {A : α → Set β} :
     IsDisjointlyInjective (opInv A) ↔ IsAtMostSingleValued A := by
   rw [isDisjointlyInjective_def, opInv_opInv]
+
 /-- For nonzero $c \in \mathbb{R}$, `opSmul c A` is disjointly injective iff `A` is. -/
 theorem isDisjointlyInjective_opSmul_iff [AddCommGroup β] [Module ℝ β] {c : ℝ} (hc : c ≠ 0)
     {A : α → Set β} : IsDisjointlyInjective (opSmul c A) ↔ IsDisjointlyInjective A := by
@@ -818,10 +896,13 @@ variable [SeminormedAddCommGroup H]
 /-- A map $T : H \to H$ is *strictly nonexpansive* if $\|T(x) - T(y)\| < \|x - y\|$ for $x \ne y$.
 -/
 def IsStrictlyNonexpansive (T : H → H) : Prop := ∀ ⦃x y : H⦄, x ≠ y → ‖T x - T y‖ < ‖x - y‖
+
 theorem isStrictlyNonexpansive_def (T : H → H) :
     IsStrictlyNonexpansive T = ∀ ⦃x y : H⦄, x ≠ y → ‖T x - T y‖ < ‖x - y‖ := rfl
+
 @[simp, grind =] theorem isStrictlyNonexpansive_iff {T : H → H} :
     IsStrictlyNonexpansive T ↔ ∀ ⦃x y : H⦄, x ≠ y → ‖T x - T y‖ < ‖x - y‖ := Iff.rfl
+
 /-- Every strictly nonexpansive map is $1$-Lipschitz. -/
 theorem IsStrictlyNonexpansive.lipschitzWith_one {T : H → H} (hT : IsStrictlyNonexpansive T) :
     LipschitzWith 1 T :=
@@ -857,16 +938,19 @@ def HasWeaklySeqClosedGraph (A : E → Set F) : Prop :=
   ∀ (x : ℕ → E) (u : ℕ → F) (x₀ : E) (u₀ : F), (∀ n, u n ∈ A (x n)) →
     Tendsto (fun n ↦ toWeakSpace ℝ E (x n)) atTop (𝓝 (toWeakSpace ℝ E x₀)) →
     Tendsto (fun n ↦ toWeakSpace ℝ F (u n)) atTop (𝓝 (toWeakSpace ℝ F u₀)) → u₀ ∈ A x₀
+
 theorem hasWeaklySeqClosedGraph_def (A : E → Set F) :
     HasWeaklySeqClosedGraph A = (∀ (x : ℕ → E) (u : ℕ → F) (x₀ : E) (u₀ : F),
       (∀ n, u n ∈ A (x n)) →
       Tendsto (fun n ↦ toWeakSpace ℝ E (x n)) atTop (𝓝 (toWeakSpace ℝ E x₀)) →
       Tendsto (fun n ↦ toWeakSpace ℝ F (u n)) atTop (𝓝 (toWeakSpace ℝ F u₀)) → u₀ ∈ A x₀) := rfl
+
 @[simp, grind =] theorem hasWeaklySeqClosedGraph_iff {A : E → Set F} :
     HasWeaklySeqClosedGraph A ↔ ∀ (x : ℕ → E) (u : ℕ → F) (x₀ : E) (u₀ : F),
       (∀ n, u n ∈ A (x n)) →
       Tendsto (fun n ↦ toWeakSpace ℝ E (x n)) atTop (𝓝 (toWeakSpace ℝ E x₀)) →
       Tendsto (fun n ↦ toWeakSpace ℝ F (u n)) atTop (𝓝 (toWeakSpace ℝ F u₀)) → u₀ ∈ A x₀ := Iff.rfl
+
 theorem hasWeaklySeqClosedGraph_opInv_iff {A : E → Set F} :
     HasWeaklySeqClosedGraph (opInv A) ↔ HasWeaklySeqClosedGraph A :=
   ⟨fun h x u x₀ u₀ hm hx hu ↦ h u x u₀ x₀ hm hu hx,
@@ -910,18 +994,22 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 $T(x) \ne T(y) \implies \|T(x) - T(y)\|^2 < \langle x - y, T(x) - T(y) \rangle$. -/
 def IsStrictlyFirmlyNonexpansive (T : H → H) : Prop :=
   ∀ x y : H, T x ≠ T y → ‖T x - T y‖ ^ 2 < ⟪x - y, T x - T y⟫_ℝ
+
 theorem isStrictlyFirmlyNonexpansive_def (T : H → H) :
     IsStrictlyFirmlyNonexpansive T =
       ∀ x y : H, T x ≠ T y → ‖T x - T y‖ ^ 2 < ⟪x - y, T x - T y⟫_ℝ := rfl
+
 @[simp, grind =] theorem isStrictlyFirmlyNonexpansive_iff {T : H → H} :
     IsStrictlyFirmlyNonexpansive T ↔
       ∀ x y : H, T x ≠ T y → ‖T x - T y‖ ^ 2 < ⟪x - y, T x - T y⟫_ℝ := Iff.rfl
+
 /-- Every strictly firmly nonexpansive map is firmly nonexpansive. -/
 theorem IsStrictlyFirmlyNonexpansive.isFirmlyNonexpansive {T : H → H}
     (hT : IsStrictlyFirmlyNonexpansive T) : IsFirmlyNonexpansive T := by
   rw [isFirmlyNonexpansive_iff_isCocoercive_one, isCocoercive_iff]
   intro x y; rw [one_mul, real_inner_comm]
   rcases eq_or_ne (T x) (T y) with heq | hne <;> [simp [heq]; exact (hT x y hne).le]
+
 /-- Dominance of strict firm nonexpansiveness under strictly positive convex combinations. -/
 theorem isStrictlyFirmlyNonexpansive_sum_smul_of_exists {ι : Type*} {s : Finset ι} {w : ι → ℝ}
     (hw_pos : ∀ i ∈ s, 0 < w i) (hw_sum : ∑ i ∈ s, w i = 1) {T : ι → H → H}
@@ -944,26 +1032,32 @@ theorem isStrictlyFirmlyNonexpansive_sum_smul_of_exists {ι : Type*} {s : Finset
 $0 < \langle x - y, u - v \rangle$ whenever $u \in A(x)$, $v \in A(y)$, and $x \ne y$. -/
 def IsSetStrictlyMonotone (A : H → Set H) : Prop :=
   ∀ ⦃x y u v : H⦄, u ∈ A x → v ∈ A y → x ≠ y → 0 < ⟪x - y, u - v⟫_ℝ
+
 theorem isSetStrictlyMonotone_def (A : H → Set H) :
     IsSetStrictlyMonotone A =
       ∀ ⦃x y u v : H⦄, u ∈ A x → v ∈ A y → x ≠ y → 0 < ⟪x - y, u - v⟫_ℝ := rfl
+
 @[simp, grind =] theorem isSetStrictlyMonotone_iff {A : H → Set H} :
     IsSetStrictlyMonotone A ↔
       ∀ ⦃x y u v : H⦄, u ∈ A x → v ∈ A y → x ≠ y → 0 < ⟪x - y, u - v⟫_ℝ := Iff.rfl
+
 /-- Every strictly monotone set-valued operator is monotone. -/
 theorem IsSetStrictlyMonotone.isSetMonotone {A : H → Set H} (hA : IsSetStrictlyMonotone A) :
     IsSetMonotone A := fun x y _ _ hu hv ↦ by
   rcases eq_or_ne x y with rfl | hne <;> [simp; exact (hA hu hv hne).le]
+
 /-- Every $\mu$-strongly monotone operator with $\mu > 0$ is strictly monotone. -/
 theorem IsSetStronglyMonotone.isSetStrictlyMonotone {μ : ℝ} {A : H → Set H}
     (hA : IsSetStronglyMonotone μ A) (hμ : 0 < μ) : IsSetStrictlyMonotone A :=
   fun _ _ _ _ hu hv hne ↦
     lt_of_lt_of_le (mul_pos hμ (sq_pos_of_pos (norm_sub_pos_iff.mpr hne))) (hA hu hv)
+
 /-- Every strictly monotone set-valued operator is disjointly injective. -/
 theorem IsSetStrictlyMonotone.isDisjointlyInjective {A : H → Set H}
     (hA : IsSetStrictlyMonotone A) : IsDisjointlyInjective A := by
   rw [isDisjointlyInjective_iff]; intro x y u hx hy; by_contra hne
   simpa using hA hx hy hne
+
 /-- For positive $c \in \mathbb{R}$, `opSmul c A` is strictly monotone iff `A` is. -/
 theorem isSetStrictlyMonotone_opSmul_iff {c : ℝ} (hc : 0 < c) {A : H → Set H} :
     IsSetStrictlyMonotone (opSmul c A) ↔ IsSetStrictlyMonotone A := by
@@ -1122,6 +1216,7 @@ theorem isMaximalMonotone_subdifferential :
     ⟨VariationalAnalysis.proximalOp φ 1 y, by
       simpa using VariationalAnalysis.smul_sub_proximalOp_mem_subdifferential
         hφ hconv hlsc zero_lt_one y⟩
+
 /-- For proper, epigraph-convex, lower-semicontinuous $\varphi$ and $\tau > 0$, the resolvent of
 $\partial \varphi$ equals `VariationalAnalysis.proximalOp φ τ`. -/
 theorem resolvent_subdifferential_eq_proximalOp {τ : ℝ≥0} (hτ : 0 < τ) (x : H) :
@@ -1130,11 +1225,13 @@ theorem resolvent_subdifferential_eq_proximalOp {τ : ℝ≥0} (hτ : 0 < τ) (x
   symm
   rw [(isMaximalMonotone_subdifferential hφ hconv hlsc).eq_resolvent_iff_mem (NNReal.coe_pos.2 hτ)]
   exact VariationalAnalysis.smul_sub_proximalOp_mem_subdifferential hφ hconv hlsc hτ x
+
 /-- Real-parameter form of `resolvent_subdifferential_eq_proximalOp` for $\gamma > 0$. -/
 theorem resolvent_subdifferential_eq_proximalOp_of_pos {γ : ℝ} (hγ : 0 < γ) (x : H) :
     resolvent (TauCeti.subdifferential (innerₗ H) φ) γ x =
       VariationalAnalysis.proximalOp φ ⟨γ, hγ.le⟩ x :=
   resolvent_subdifferential_eq_proximalOp hφ hconv hlsc (show (0 : ℝ≥0) < ⟨γ, hγ.le⟩ from hγ) x
+
 /-- Set-valued resolvent of $\partial \varphi$ equals `{VariationalAnalysis.proximalOp φ τ x}`. -/
 theorem setResolvent_subdifferential_eq_singleton_proximalOp {τ : ℝ≥0} (hτ : 0 < τ) (x : H) :
     setResolvent (TauCeti.subdifferential (innerₗ H) φ) (τ : ℝ) x =
@@ -1151,15 +1248,18 @@ theorem isDisjointlyInjective_ofFun_id {α : Type*} :
     IsDisjointlyInjective (ofFun (id : α → α)) := by
   rw [isDisjointlyInjective_iff]; intro _ _ _ hx hy
   rw [mem_ofFun_iff, id_eq] at hx hy; exact hx.symm.trans hy
+
 /-- On any nontrivial zero-pointed type, `ofFun 0` is not disjointly injective. -/
 theorem not_isDisjointlyInjective_zero {α : Type*} [Zero α] [Nontrivial α] :
     ¬ IsDisjointlyInjective (ofFun (0 : α → α)) := by
   rw [isDisjointlyInjective_iff]; intro h; obtain ⟨v, hv⟩ := exists_ne (0 : α)
   exact hv (h (x := v) (y := 0) (u := 0) rfl rfl)
+
 /-- On any nontrivial zero-pointed type, `opInv (ofFun 0)` is not at most single-valued. -/
 theorem not_isAtMostSingleValued_opInv_zero {α : Type*} [Zero α] [Nontrivial α] :
     ¬ IsAtMostSingleValued (opInv (ofFun (0 : α → α))) := by
   rw [← isDisjointlyInjective_def]; exact not_isDisjointlyInjective_zero
+
 /-- On any nontrivial seminormed group, `id` is not strictly nonexpansive. -/
 theorem not_isStrictlyNonexpansive_id {H : Type*} [SeminormedAddCommGroup H] [Nontrivial H] :
     ¬ IsStrictlyNonexpansive (id : H → H) := fun h ↦
@@ -1170,26 +1270,31 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 /-- `ofFun id` is strictly monotone on any real inner product space. -/
 theorem isSetStrictlyMonotone_ofFun_id : IsSetStrictlyMonotone (ofFun (id : H → H)) :=
   isSetStronglyMonotone_ofFun_id.isSetStrictlyMonotone zero_lt_one
+
 /-- On any nontrivial real inner product space, `ofFun 0` is not strictly monotone. -/
 theorem not_isSetStrictlyMonotone_zero [Nontrivial H] :
     ¬ IsSetStrictlyMonotone (ofFun (0 : H → H)) := fun h ↦ by
   obtain ⟨v, hv⟩ := exists_ne (0 : H); simpa using h (x := v) (y := 0) rfl rfl hv
+
 /-- The half-contraction `fun x ↦ (1 / 2 : ℝ) • x` is strictly firmly nonexpansive. -/
 theorem isStrictlyFirmlyNonexpansive_half_smul :
     IsStrictlyFirmlyNonexpansive (fun x : H ↦ (1 / 2 : ℝ) • x) := fun x y hne ↦ by
   have hpos : 0 < ‖x - y‖ ^ 2 := sq_pos_of_pos (norm_sub_pos_iff.mpr fun h ↦ hne (by rw [h]))
   rw [← smul_sub, norm_smul, Real.norm_of_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2), mul_pow,
     real_inner_smul_right, real_inner_self_eq_norm_sq]; linarith
+
 /-- On any nontrivial real inner product space, `id` is not strictly firmly nonexpansive. -/
 theorem not_isStrictlyFirmlyNonexpansive_id [Nontrivial H] :
     ¬ IsStrictlyFirmlyNonexpansive (id : H → H) := fun h ↦ by
   obtain ⟨v, hv⟩ := exists_ne (0 : H)
   simpa [real_inner_self_eq_norm_sq] using h v 0 hv
+
 /-- The half-contraction `fun x ↦ (1 / 2 : ℝ) • x` is strictly nonexpansive. -/
 theorem isStrictlyNonexpansive_half_smul :
     IsStrictlyNonexpansive (fun x : H ↦ (1 / 2 : ℝ) • x) := fun x y hne ↦ by
   have hpos : 0 < ‖x - y‖ := norm_sub_pos_iff.mpr hne
   rw [← smul_sub, norm_smul, Real.norm_of_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2)]; linarith
+
 /-- `ofFun id` has a weakly sequentially closed graph. -/
 theorem hasWeaklySeqClosedGraph_ofFun_id : HasWeaklySeqClosedGraph (ofFun (id : H → H)) :=
   hasWeaklySeqClosedGraph_ofFun_of_isWeakSeqContinuous isWeakSeqContinuous_id
@@ -1203,6 +1308,7 @@ theorem exists_nontrivial_isMaximalMonotone_and_isAtMostSingleValued_witness (H 
   ⟨⟨ofFun id, ⟨(0, 0), rfl⟩, isMaximalMonotone_ofFun_id, isAtMostSingleValued_ofFun id⟩,
     ⟨opInv (ofFun 0), ⟨(0, 0), rfl⟩, isMaximalMonotone_zero.opInv,
       not_isAtMostSingleValued_opInv_zero⟩⟩
+
 /-- Nontrivial witnesses for `IsSetStrictlyMonotone` within maximally monotone operators. -/
 theorem exists_nontrivial_isSetStrictlyMonotone_witness (H : Type*)
     [NormedAddCommGroup H] [InnerProductSpace ℝ H] [Nontrivial H] :
@@ -1210,6 +1316,7 @@ theorem exists_nontrivial_isSetStrictlyMonotone_witness (H : Type*)
       (∃ B : H → Set H, (graph B).Nonempty ∧ IsMaximalMonotone B ∧ ¬ IsSetStrictlyMonotone B) :=
   ⟨⟨ofFun id, ⟨(0, 0), rfl⟩, isMaximalMonotone_ofFun_id, isSetStrictlyMonotone_ofFun_id⟩,
     ⟨ofFun 0, ⟨(0, 0), rfl⟩, isMaximalMonotone_zero, not_isSetStrictlyMonotone_zero⟩⟩
+
 /-- Nontrivial witnesses for `IsDisjointlyInjective` within maximally monotone operators. -/
 theorem exists_nontrivial_isDisjointlyInjective_witness (H : Type*)
     [NormedAddCommGroup H] [InnerProductSpace ℝ H] [Nontrivial H] :
@@ -1217,6 +1324,7 @@ theorem exists_nontrivial_isDisjointlyInjective_witness (H : Type*)
       (∃ B : H → Set H, (graph B).Nonempty ∧ IsMaximalMonotone B ∧ ¬ IsDisjointlyInjective B) :=
   ⟨⟨ofFun id, ⟨(0, 0), rfl⟩, isMaximalMonotone_ofFun_id, isDisjointlyInjective_ofFun_id⟩,
     ⟨ofFun 0, ⟨(0, 0), rfl⟩, isMaximalMonotone_zero, not_isDisjointlyInjective_zero⟩⟩
+
 /-- Nontrivial witnesses for `IsStrictlyFirmlyNonexpansive` and `IsStrictlyNonexpansive`. -/
 theorem exists_nontrivial_strict_firm_and_nonexpansive_witness (H : Type*)
     [NormedAddCommGroup H] [InnerProductSpace ℝ H] [Nontrivial H] :
@@ -1228,6 +1336,7 @@ theorem exists_nontrivial_strict_firm_and_nonexpansive_witness (H : Type*)
       isStrictlyFirmlyNonexpansive_half_smul, isStrictlyNonexpansive_half_smul⟩,
     ⟨id, isFirmlyNonexpansive_iff.mpr fun _ _ ↦ by simp,
       not_isStrictlyFirmlyNonexpansive_id, not_isStrictlyNonexpansive_id⟩⟩
+
 /-- Nontrivial witnesses for `HasWeaklySeqClosedGraph` within monotone operators. -/
 theorem exists_nontrivial_hasWeaklySeqClosedGraph_witness (H : Type*)
     [NormedAddCommGroup H] [InnerProductSpace ℝ H] [Nontrivial H] :

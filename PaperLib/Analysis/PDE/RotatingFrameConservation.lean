@@ -338,8 +338,10 @@ theorem latitudeOmegaVec_def (Ω φ : ℝ) :
     latitudeOmegaVec Ω φ = WithLp.toLp 2 ![0, Ω * Real.cos φ, Ω * Real.sin φ] := rfl
 
 @[simp, grind =] theorem latitudeOmegaVec_apply_zero (Ω φ : ℝ) : latitudeOmegaVec Ω φ 0 = 0 := rfl
+
 @[simp, grind =] theorem latitudeOmegaVec_apply_one (Ω φ : ℝ) :
     latitudeOmegaVec Ω φ 1 = Ω * Real.cos φ := rfl
+
 @[simp, grind =] theorem latitudeOmegaVec_apply_two (Ω φ : ℝ) :
     latitudeOmegaVec Ω φ 2 = Ω * Real.sin φ := rfl
 
@@ -370,8 +372,10 @@ theorem latitudeCoriolis3D_def (Ω φ : ℝ) (u : EuclideanSpace ℝ (Fin 3)) :
 
 @[simp, grind =] theorem latitudeCoriolis3D_apply_zero (Ω φ : ℝ) (u : EuclideanSpace ℝ (Fin 3)) :
     latitudeCoriolis3D Ω φ u 0 = coriolisParamHoriz Ω φ * u 2 - coriolisParamVert Ω φ * u 1 := rfl
+
 @[simp, grind =] theorem latitudeCoriolis3D_apply_one (Ω φ : ℝ) (u : EuclideanSpace ℝ (Fin 3)) :
     latitudeCoriolis3D Ω φ u 1 = coriolisParamVert Ω φ * u 0 := rfl
+
 @[simp, grind =] theorem latitudeCoriolis3D_apply_two (Ω φ : ℝ) (u : EuclideanSpace ℝ (Fin 3)) :
     latitudeCoriolis3D Ω φ u 2 = -(coriolisParamHoriz Ω φ * u 0) := rfl
 
@@ -408,8 +412,10 @@ theorem centrifugalAccel3D_def (Ω : ℝ) (r : EuclideanSpace ℝ (Fin 3)) :
 
 @[simp, grind =] theorem centrifugalAccel3D_apply_zero (Ω : ℝ) (r : EuclideanSpace ℝ (Fin 3)) :
     centrifugalAccel3D Ω r 0 = -(Ω ^ 2 * r 0) := rfl
+
 @[simp, grind =] theorem centrifugalAccel3D_apply_one (Ω : ℝ) (r : EuclideanSpace ℝ (Fin 3)) :
     centrifugalAccel3D Ω r 1 = -(Ω ^ 2 * r 1) := rfl
+
 @[simp, grind =] theorem centrifugalAccel3D_apply_two (Ω : ℝ) (r : EuclideanSpace ℝ (Fin 3)) :
     centrifugalAccel3D Ω r 2 = 0 := rfl
 
@@ -515,6 +521,7 @@ alias materialDerivScalar_def := materialDerivScalar_apply
     [InnerProductSpace ℝ E] (u v : ℝ → E → E) (t : ℝ) (x : E) :
     materialDerivVec u v t x =
       deriv (fun s ↦ v s x) t + TauCeti.PDE.directionalConvection (u t) (v t) x := rfl
+
 alias materialDerivVec_def := materialDerivVec_apply
 
 /-- Continuum-mechanics double contraction
@@ -526,6 +533,7 @@ $\mathbb{A} : \mathbb{B} = \sum_{j,k} A_{jk} B_{kj} = \mathrm{tr}(\mathbb{A}\mat
 /-- Evaluation formula for `doubleContraction`. -/
 @[simp, grind =] theorem doubleContraction_apply {ι : Type*} [Fintype ι] (A B : Matrix ι ι ℝ) :
     doubleContraction A B = ∑ j : ι, ∑ k : ι, A j k * B k j := rfl
+
 alias doubleContraction_def := doubleContraction_apply
 
 /-- Cauchy–Stokes stress tensor $\mathbb{T} = \mathbb{S} - p I$. -/
@@ -567,6 +575,7 @@ theorem momentumFlux_def (ρ : EuclideanSpace ℝ (Fin 3) → ℝ)
 @[simp, grind =] theorem kineticEnergyDensity_apply {E : Type*} [NormedAddCommGroup E]
     (ρ : E → ℝ) (u : E → E) (x : E) :
     kineticEnergyDensity ρ u x = (1 / 2 : ℝ) * ρ x * ‖u x‖ ^ 2 := rfl
+
 alias kineticEnergyDensity_def := kineticEnergyDensity_apply
 
 /-- Total energy density $\mathcal{E} = \frac{1}{2} \rho \|u\|^2 + \rho e$. -/
@@ -577,6 +586,7 @@ alias kineticEnergyDensity_def := kineticEnergyDensity_apply
 @[simp, grind =] theorem totalEnergyDensity_apply {E : Type*} [NormedAddCommGroup E]
     (ρ e : E → ℝ) (u : E → E) (x : E) :
     totalEnergyDensity ρ e u x = (1 / 2 : ℝ) * ρ x * ‖u x‖ ^ 2 + ρ x * e x := rfl
+
 alias totalEnergyDensity_def := totalEnergyDensity_apply
 
 /-- Entropy production
@@ -595,6 +605,7 @@ $\sigma = \vartheta^{-1}(\mathbb{S}:\nabla u - \vartheta^{-1}\langle q, \nabla\v
     entropyProductionRate ϑ S u q x =
       (ϑ x)⁻¹ * (doubleContraction (S x) (PaperLib.Analysis.PDE.gradMatrix u x) -
         (ϑ x)⁻¹ * ⟪q x, ∇ ϑ x⟫_ℝ) := rfl
+
 alias entropyProductionRate_def := entropyProductionRate_apply
 
 private lemma vec_eq_sum_single (v : EuclideanSpace ℝ (Fin 3)) :

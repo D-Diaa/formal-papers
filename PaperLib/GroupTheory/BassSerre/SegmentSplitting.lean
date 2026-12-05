@@ -48,35 +48,47 @@ variable {G : Type w} {H : Type w'} {K : Type x} [Group G] [Group H] [Group K]
 /-- Pull back a `GTree.{u, v} H` along a group homomorphism `φ : G →* H`. -/
 @[expose] def comap (T : GTree.{u, v} H) (φ : G →* H) : GTree.{u, v} G :=
   ⟨T.toSerreGraph, T.isTree, T.action.comp φ, fun g e ↦ T.action_smul_ne_rev (φ g) e⟩
+
 /-- Definitional unfolding of `TauCeti.GTree.comap`. -/
 theorem comap_def (T : GTree.{u, v} H) (φ : G →* H) : T.comap φ =
     ⟨T.toSerreGraph, T.isTree, T.action.comp φ, fun g e ↦ T.action_smul_ne_rev (φ g) e⟩ := (rfl)
+
 /-- The underlying Serre graph of `T.comap φ` is `T.toSerreGraph`. -/
 @[simp, grind =] theorem comap_toSerreGraph (T : GTree.{u, v} H) (φ : G →* H) :
     (T.comap φ).toSerreGraph = T.toSerreGraph := (rfl)
+
 /-- The action homomorphism of `T.comap φ` is `T.action.comp φ`. -/
 @[simp, grind =] theorem comap_action (T : GTree.{u, v} H) (φ : G →* H) :
     (T.comap φ).action = T.action.comp φ := (rfl)
+
 /-- Cast `v : T.V` to `(T.comap φ).V`. -/
 @[expose, reducible] def toComapV (T : GTree.{u, v} H) (φ : G →* H) (v : T.V) : (T.comap φ).V := v
+
 /-- Cast `v : (T.comap φ).V` back to `T.V`. -/
 @[expose, reducible] def ofComapV (T : GTree.{u, v} H) (φ : G →* H) (v : (T.comap φ).V) : T.V := v
+
 /-- Cast `e : T.E` to `(T.comap φ).E`. -/
 @[expose, reducible] def toComapE (T : GTree.{u, v} H) (φ : G →* H) (e : T.E) : (T.comap φ).E := e
+
 /-- Cast `e : (T.comap φ).E` back to `T.E`. -/
 @[expose, reducible] def ofComapE (T : GTree.{u, v} H) (φ : G →* H) (e : (T.comap φ).E) : T.E := e
+
 /-- Cast `y : T.GeomEdge` to `(T.comap φ).GeomEdge`. -/
 @[expose, reducible] def toComapGeomEdge (T : GTree.{u, v} H) (φ : G →* H) (y : T.GeomEdge) :
     (T.comap φ).GeomEdge := y
+
 /-- Cast `y : (T.comap φ).GeomEdge` back to `T.GeomEdge`. -/
 @[expose, reducible] def ofComapGeomEdge (T : GTree.{u, v} H) (φ : G →* H)
     (y : (T.comap φ).GeomEdge) : T.GeomEdge := y
+
 /-- Action of `g : G` on a vertex of `T.comap φ` acts via `φ g` on `T.V`. -/
 @[simp, grind =] theorem comap_smul_vertex (T : GTree.{u, v} H) (φ : G →* H) (g : G)
     (v : (T.comap φ).V) : g • v = T.toComapV φ (φ g • T.ofComapV φ v) := (rfl)
+
 /-- Action of `g : G` on a dart of `T.comap φ` acts via `φ g` on `T.E`. -/
 @[simp, grind =] theorem comap_smul_dart (T : GTree.{u, v} H) (φ : G →* H) (g : G)
     (e : (T.comap φ).E) : g • e = T.toComapE φ (φ g • T.ofComapE φ e) := (rfl)
+
 /-- Action of `g : G` on a geometric edge of `T.comap φ` acts via `φ g` on `T.GeomEdge`. -/
 @[simp, grind =] theorem comap_smul_geomEdge (T : GTree.{u, v} H) (φ : G →* H) (g : G)
     (y : (T.comap φ).GeomEdge) :
@@ -84,13 +96,16 @@ theorem comap_def (T : GTree.{u, v} H) (φ : G →* H) : T.comap φ =
   obtain ⟨e, rfl⟩ := T.toGeomEdge_surjective (T.ofComapGeomEdge φ y)
   change g • (T.comap φ).toGeomEdge (T.toComapE φ e) = T.toComapGeomEdge φ (φ g • T.toGeomEdge e)
   rw [smul_toGeomEdge_def, smul_toGeomEdge_def]; rfl
+
 /-- Vertex stabilizers in `T.comap φ` are preimages under `φ` of vertex stabilizers in `T`. -/
 @[simp, grind =] theorem stabilizer_comap (T : GTree.{u, v} H) (φ : G →* H) (v : (T.comap φ).V) :
     MulAction.stabilizer G v = (MulAction.stabilizer H (T.ofComapV φ v)).comap φ := by ext; rfl
+
 /-- Dart stabilizers in `T.comap φ` are preimages under `φ` of dart stabilizers in `T`. -/
 @[simp, grind =] theorem stabilizer_comap_dart (T : GTree.{u, v} H) (φ : G →* H)
     (e : (T.comap φ).E) :
     MulAction.stabilizer G e = (MulAction.stabilizer H (T.ofComapE φ e)).comap φ := by ext; rfl
+
 /-- Geometric-edge stabilizers in `T.comap φ` are preimages under `φ` of those in `T`. -/
 @[simp, grind =] theorem stabilizer_comap_geomEdge (T : GTree.{u, v} H) (φ : G →* H)
     (y : (T.comap φ).GeomEdge) :
@@ -98,13 +113,16 @@ theorem comap_def (T : GTree.{u, v} H) (φ : G →* H) : T.comap φ =
   obtain ⟨e, rfl⟩ := (T.comap φ).toGeomEdge_surjective y
   rw [stabilizer_toGeomEdge, stabilizer_comap_dart]
   exact congrArg (Subgroup.comap φ) (stabilizer_toGeomEdge (T := T) e).symm
+
 /-- An element `g : G` is elliptic on `T.comap φ` iff `φ g` is elliptic on `T`. -/
 @[simp, grind =] theorem isElliptic_comap_iff (T : GTree.{u, v} H) (φ : G →* H) (g : G) :
     (T.comap φ).IsElliptic g ↔ T.IsElliptic (φ g) := by rw [isElliptic_iff, isElliptic_iff]; rfl
+
 /-- An element `g : G` is hyperbolic on `T.comap φ` iff `φ g` is hyperbolic on `T`. -/
 @[simp, grind =] theorem isHyperbolic_comap_iff (T : GTree.{u, v} H) (φ : G →* H) (g : G) :
     (T.comap φ).IsHyperbolic g ↔ T.IsHyperbolic (φ g) := by
   rw [isHyperbolic_iff, isHyperbolic_iff]; rfl
+
 /-- The translation length of `g : G` on `T.comap φ` equals that of `φ g` on `T`. -/
 @[simp, grind =] theorem translationLength_comap (T : GTree.{u, v} H) (φ : G →* H) (g : G) :
     (T.comap φ).translationLength g = T.translationLength (φ g) := by
@@ -113,17 +131,21 @@ theorem comap_def (T : GTree.{u, v} H) (φ : G →* H) : T.comap φ =
     exact (translationLength_le (T := T.comap φ) g (T.toComapV φ v)).trans hv.le
   · obtain ⟨v, hv⟩ := exists_dist_eq_translationLength (T := T.comap φ) g
     exact (translationLength_le (T := T) (φ g) (T.ofComapV φ v)).trans hv.le
+
 /-- A subgroup `S ≤ G` is elliptic on `T.comap φ` iff its image `S.map φ` is elliptic on `T`. -/
 @[simp, grind =] theorem isEllipticSubgroup_comap_iff (T : GTree.{u, v} H) (φ : G →* H)
     (S : Subgroup G) :
     (T.comap φ).IsEllipticSubgroup S ↔ T.IsEllipticSubgroup (S.map φ) := by
   simp only [isEllipticSubgroup_iff, stabilizer_comap, Subgroup.map_le_iff_le_comap]; rfl
+
 /-- Pulling back `T` along the identity homomorphism `MonoidHom.id G` returns `T`. -/
 @[simp, grind =] theorem comap_id (T : GTree.{u, v} G) : T.comap (MonoidHom.id G) = T := by
   cases T; rfl
+
 /-- Pullback of `G`-trees is contravariantly functorial under composition of homomorphisms. -/
 @[simp, grind =] theorem comap_comp (T : GTree.{u, v} K) (ψ : H →* K) (φ : G →* H) :
     T.comap (ψ.comp φ) = (T.comap ψ).comap φ := by cases T; rfl
+
 /-- Transport `G`-trees covariantly across a group isomorphism `e : G ≃* H`. -/
 @[expose] def congrEquiv (e : G ≃* H) : GTree.{u, v} G ≃ GTree.{u, v} H where
   toFun T := T.comap e.symm.toMonoidHom
@@ -132,25 +154,31 @@ theorem comap_def (T : GTree.{u, v} H) (φ : G →* H) : T.comap φ =
     rw [show e.symm.toMonoidHom.comp e.toMonoidHom = MonoidHom.id G by ext; simp, comap_id]
   right_inv T := (comap_comp T e.toMonoidHom e.symm.toMonoidHom).symm.trans <| by
     rw [show e.toMonoidHom.comp e.symm.toMonoidHom = MonoidHom.id H by ext; simp, comap_id]
+
 /-- Evaluation formula for `TauCeti.GTree.congrEquiv`. -/
 theorem congrEquiv_apply (e : G ≃* H) (T : GTree.{u, v} G) :
     congrEquiv e T = T.comap e.symm.toMonoidHom := (rfl)
+
 /-- The inverse of `congrEquiv e` is `congrEquiv e.symm`. -/
 @[simp, grind =] theorem congrEquiv_symm (e : G ≃* H) :
     (congrEquiv.{u, v} e).symm = congrEquiv e.symm := (rfl)
+
 /-- Transporting along `MulEquiv.refl G` is the identity equivalence on `GTree.{u, v} G`. -/
 @[simp, grind =] theorem congrEquiv_refl :
     congrEquiv.{u, v} (MulEquiv.refl G) = Equiv.refl (GTree.{u, v} G) := by ext T; exact comap_id T
+
 /-- `TauCeti.GTree.congrEquiv` respects composition of group isomorphisms. -/
 theorem congrEquiv_trans (e₁ : G ≃* H) (e₂ : H ≃* K) :
     (congrEquiv.{u, v} e₁).trans (congrEquiv e₂) = congrEquiv (e₁.trans e₂) := by
   ext T; exact (comap_comp T e₁.symm.toMonoidHom e₂.symm.toMonoidHom).symm
+
 /-- Global fixed-point existence is invariant under `congrEquiv e`. -/
 @[simp, grind =] theorem isEllipticSubgroup_top_congrEquiv_iff (e : G ≃* H) (T : GTree.{u, v} G) :
     (congrEquiv e T).IsEllipticSubgroup ⊤ ↔ T.IsEllipticSubgroup ⊤ := by
   rw [congrEquiv_apply, isEllipticSubgroup_comap_iff,
     show (⊤ : Subgroup H).map e.symm.toMonoidHom = ⊤ from
       eq_top_iff.mpr fun g _ ↦ ⟨e g, Subgroup.mem_top _, by simp⟩]
+
 /-- Vertex stabilizers in `congrEquiv e T` are images under `e` of vertex stabilizers in `T`. -/
 @[simp, grind =] theorem stabilizer_congrEquiv (e : G ≃* H) (T : GTree.{u, v} G)
     (v : (congrEquiv e T).V) :
@@ -159,6 +187,7 @@ theorem congrEquiv_trans (e₁ : G ≃* H) (e₂ : H ≃* K) :
   (stabilizer_comap T e.symm.toMonoidHom (v : (T.comap e.symm.toMonoidHom).V)).trans <| by
     ext h; simp only [Subgroup.mem_comap, Subgroup.mem_map, MulEquiv.coe_toMonoidHom]
     exact ⟨fun hh ↦ ⟨e.symm h, hh, e.apply_symm_apply h⟩, fun ⟨g, hg, hge⟩ ↦ by subst hge; simpa⟩
+
 /-- Canonical bijection between quotient vertex sets induced by `congrEquiv e T`. -/
 @[expose] def quotientVertexCongrEquiv (e : G ≃* H) (T : GTree.{u, v} G) :
     (T.toSerreGraph.quotientGraph G).V ≃ ((congrEquiv e T).toSerreGraph.quotientGraph H).V where
@@ -168,6 +197,7 @@ theorem congrEquiv_trans (e₁ : G ≃* H) (e₂ : H ≃* K) :
   invFun := Quotient.map' (T.ofComapV e.symm.toMonoidHom) fun _ _ ⟨h, hh⟩ ↦ ⟨e.symm h, hh⟩
   left_inv q := Quotient.inductionOn' q fun _ ↦ rfl
   right_inv q := Quotient.inductionOn' q fun _ ↦ rfl
+
 /-- Evaluation of `quotientVertexCongrEquiv e T` on a vertex orbit. -/
 @[simp, grind =] theorem quotientVertexCongrEquiv_mapV (e : G ≃* H) (T : GTree.{u, v} G)
     (v : T.V) :
@@ -176,6 +206,7 @@ theorem congrEquiv_trans (e₁ : G ≃* H) (e₂ : H ≃* K) :
   rw [T.toSerreGraph.quotientHom_mapV_def G v,
     ((congrEquiv e T).toSerreGraph).quotientHom_mapV_def H (T.toComapV e.symm.toMonoidHom v)]
   rfl
+
 /-- Evaluation of `(quotientVertexCongrEquiv e T).symm` on a vertex orbit. -/
 @[simp, grind =] theorem quotientVertexCongrEquiv_symm_mapV (e : G ≃* H) (T : GTree.{u, v} G)
     (v : (congrEquiv e T).V) :
@@ -195,6 +226,7 @@ theorem exists_smul_dart_or_rev_of_pretransitive {T : GTree.{u, v} G}
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G (T.toGeomEdge e₀) (T.toGeomEdge e)
   rw [smul_toGeomEdge_def, T.toGeomEdge_eq_toGeomEdge_iff] at hg
   exact hg.elim (fun h ↦ .inl ⟨g, h.symm⟩) fun h ↦ .inr ⟨g, by rw [← T.rev_smul, ← h]⟩
+
 /-- Under a transitive action of `G` on `T.GeomEdge`, every vertex lies in `G • T.src e₀` or
 `G • T.tgt e₀`. -/
 theorem exists_smul_src_or_tgt_of_pretransitive {T : GTree.{u, v} G}
@@ -207,6 +239,7 @@ theorem exists_smul_src_or_tgt_of_pretransitive {T : GTree.{u, v} G}
     rcases exists_smul_dart_or_rev_of_pretransitive e₀ f.1 with ⟨g, hg⟩ | ⟨g, hg⟩
     · exact .inl ⟨g, by rw [← T.src_smul, hg, f.2.1]⟩
     · exact .inr ⟨g, by rw [← T.src_rev e₀, ← T.src_smul, hg, f.2.1]⟩
+
 /-- A `G`-tree `T` is a *segment action* if `T.E` is nonempty, `G` acts transitively on
 `T.GeomEdge`, and no element of `G` maps the source of a dart to its target. -/
 class IsSegmentAction (T : GTree.{u, v} G) : Prop where
@@ -222,6 +255,7 @@ attribute [instance] IsSegmentAction.nonempty_dart IsSegmentAction.pretransitive
     T.IsSegmentAction ↔ Nonempty T.E ∧ MulAction.IsPretransitive G T.GeomEdge ∧
       ∀ (g : G) (e : T.E), g • T.src e ≠ T.tgt e :=
   ⟨fun h ↦ ⟨h.1, h.2, h.3⟩, fun ⟨h₁, h₂, h₃⟩ ↦ ⟨h₁, h₂, h₃⟩⟩
+
 /-- A `G`-tree `T` is a *loop action* if `T.E` is nonempty and `G` acts transitively on both
 `T.GeomEdge` and `T.V`. -/
 class IsLoopAction (T : GTree.{u, v} G) : Prop where
@@ -238,12 +272,14 @@ attribute [instance] IsLoopAction.nonempty_dart IsLoopAction.pretransitive_geomE
     T.IsLoopAction ↔
       Nonempty T.E ∧ MulAction.IsPretransitive G T.GeomEdge ∧ MulAction.IsPretransitive G T.V :=
   ⟨fun h ↦ ⟨h.1, h.2, h.3⟩, fun ⟨h₁, h₂, h₃⟩ ↦ ⟨h₁, h₂, h₃⟩⟩
+
 /-- Segment actions and loop actions are mutually exclusive. -/
 theorem not_isSegmentAction_and_isLoopAction (T : GTree.{u, v} G) :
     ¬ (T.IsSegmentAction ∧ T.IsLoopAction) := fun ⟨hseg, hloop⟩ ↦
   let ⟨e₀⟩ := hseg.nonempty_dart
   let ⟨g, hg⟩ := @MulAction.exists_smul_eq G T.V _ hloop.pretransitive_vertex (T.src e₀) (T.tgt e₀)
   hseg.smul_src_ne_tgt g e₀ hg
+
 /-- **Dichotomy of Geometric-Edge-Transitive `G`-Trees**: any `G`-tree with nonempty dart set and
 transitive `G`-action on `T.GeomEdge` is either a segment action or a loop action. -/
 theorem isSegmentAction_or_isLoopAction (T : GTree.{u, v} G) [hE : Nonempty T.E]
@@ -257,6 +293,7 @@ theorem isSegmentAction_or_isLoopAction (T : GTree.{u, v} G) [hE : Nonempty T.E]
     refine .inr ⟨hE, hGeom, ⟨fun x y ↦ ?_⟩⟩
     obtain ⟨a, rfl⟩ := horb x; obtain ⟨b, rfl⟩ := horb y
     exact ⟨b * a⁻¹, by rw [mul_smul, inv_smul_smul]⟩
+
 private theorem pretransitive_geomEdge_congrEquiv_iff {H : Type w'} [Group H] (e : G ≃* H)
     (T : GTree.{u, v} G) :
     MulAction.IsPretransitive H (congrEquiv e T).GeomEdge ↔
@@ -269,6 +306,7 @@ private theorem pretransitive_geomEdge_congrEquiv_iff {H : Type w'} [Group H] (e
       (T.ofComapGeomEdge e.symm.toMonoidHom x) (T.ofComapGeomEdge e.symm.toMonoidHom y)
     refine ⟨e g, (comap_smul_geomEdge T e.symm.toMonoidHom (e g) _).trans ?_⟩
     rw [show e.symm.toMonoidHom (e g) = g from e.symm_apply_apply g]; exact hg
+
 /-- Being a segment action is invariant under `congrEquiv e`. -/
 @[simp, grind =] theorem isSegmentAction_congrEquiv_iff {H : Type w'} [Group H] (e : G ≃* H)
     (T : GTree.{u, v} G) : (congrEquiv e T).IsSegmentAction ↔ T.IsSegmentAction := by
@@ -276,6 +314,7 @@ private theorem pretransitive_geomEdge_congrEquiv_iff {H : Type w'} [Group H] (e
   refine ⟨fun ⟨hE, hGeom, hne⟩ ↦ ⟨hE, hGeom, fun g d hd ↦ hne (e g) d ?_⟩,
     fun ⟨hE, hGeom, hne⟩ ↦ ⟨hE, hGeom, fun h d hd ↦ hne (e.symm h) d hd⟩⟩
   change T.toComapV e.symm.toMonoidHom (e.symm (e g) • T.src d) = T.tgt d; rwa [e.symm_apply_apply]
+
 /-- Being a loop action is invariant under `congrEquiv e`. -/
 @[simp, grind =] theorem isLoopAction_congrEquiv_iff {H : Type w'} [Group H] (e : G ≃* H)
     (T : GTree.{u, v} G) : (congrEquiv e T).IsLoopAction ↔ T.IsLoopAction := by
@@ -289,6 +328,7 @@ private theorem pretransitive_geomEdge_congrEquiv_iff {H : Type w'} [Group H] (e
       (T.ofComapV e.symm.toMonoidHom x) (T.ofComapV e.symm.toMonoidHom y)
     exact ⟨e g, by
       change T.toComapV e.symm.toMonoidHom (e.symm (e g) • _) = y; rwa [e.symm_apply_apply]⟩
+
 /-- Under a geometric-edge-transitive `G`-action, a dart `e₀` identifies
 `(T.toSerreGraph.quotientGraph G).E` with `Bool` (`[e₀] ↦ false`, `[T.rev e₀] ↦ true`). -/
 noncomputable def quotientDartEquivBool {T : GTree.{u, v} G}
@@ -305,21 +345,25 @@ noncomputable def quotientDartEquivBool {T : GTree.{u, v} G}
       rcases exists_smul_dart_or_rev_of_pretransitive e₀ e with ⟨g, rfl⟩ | ⟨g, rfl⟩
       · exact ⟨false, (T.toSerreGraph.quotientHom_mapE_smul G g e₀).symm⟩
       · exact ⟨true, (T.toSerreGraph.quotientHom_mapE_smul G g (T.rev e₀)).symm⟩⟩).symm
+
 /-- Evaluation formula for `(quotientDartEquivBool e₀).symm`. -/
 @[simp, grind =] theorem quotientDartEquivBool_symm_apply {T : GTree.{u, v} G}
     [MulAction.IsPretransitive G T.GeomEdge] (e₀ : T.E) (b : Bool) :
     (quotientDartEquivBool e₀).symm b =
       (T.toSerreGraph.quotientHom G).mapE (cond b (T.rev e₀) e₀) := (rfl)
+
 /-- `quotientDartEquivBool e₀` maps the quotient orbit of `e₀` to `false`. -/
 @[simp, grind =] theorem quotientDartEquivBool_mapE_self {T : GTree.{u, v} G}
     [MulAction.IsPretransitive G T.GeomEdge] (e₀ : T.E) :
     quotientDartEquivBool e₀ ((T.toSerreGraph.quotientHom G).mapE e₀) = false :=
   (quotientDartEquivBool e₀).apply_symm_apply false
+
 /-- `quotientDartEquivBool e₀` maps the quotient orbit of `T.rev e₀` to `true`. -/
 @[grind =] theorem quotientDartEquivBool_mapE_rev {T : GTree.{u, v} G}
     [MulAction.IsPretransitive G T.GeomEdge] (e₀ : T.E) :
     quotientDartEquivBool e₀ ((T.toSerreGraph.quotientHom G).mapE (T.rev e₀)) = true :=
   (quotientDartEquivBool e₀).apply_symm_apply true
+
 /-- `quotientDartEquivBool e₀` intertwines dart reversal on `G \ T` with Boolean negation. -/
 @[simp, grind =] theorem quotientDartEquivBool_rev {T : GTree.{u, v} G}
     [MulAction.IsPretransitive G T.GeomEdge] (e₀ : T.E) (d : (T.toSerreGraph.quotientGraph G).E) :
@@ -331,6 +375,7 @@ noncomputable def quotientDartEquivBool {T : GTree.{u, v} G}
     quotientDartEquivBool_mapE_rev];
     rw [quotientDartEquivBool_symm_apply, Bool.cond_true, ← SerreGraph.Hom.map_rev, T.rev_rev,
       quotientDartEquivBool_mapE_self]] <;> rfl
+
 /-- For a segment `G`-tree `T` and dart `e₀ : T.E`, `(T.toSerreGraph.quotientGraph G).V` is in
 canonical bijection with `Bool` (`[T.src e₀] ↦ false`, `[T.tgt e₀] ↦ true`). -/
 noncomputable def IsSegmentAction.quotientVertexEquivBool {T : GTree.{u, v} G}
@@ -348,23 +393,27 @@ noncomputable def IsSegmentAction.quotientVertexEquivBool {T : GTree.{u, v} G}
       rcases exists_smul_src_or_tgt_of_pretransitive e₀ v with ⟨g, rfl⟩ | ⟨g, rfl⟩
       · exact ⟨false, (T.toSerreGraph.quotientHom_mapV_smul G g (T.src e₀)).symm⟩
       · exact ⟨true, (T.toSerreGraph.quotientHom_mapV_smul G g (T.tgt e₀)).symm⟩⟩).symm
+
 /-- Evaluation formula for `(IsSegmentAction.quotientVertexEquivBool e₀).symm`. -/
 @[simp, grind =] theorem IsSegmentAction.quotientVertexEquivBool_symm_apply {T : GTree.{u, v} G}
     [T.IsSegmentAction] (e₀ : T.E) (b : Bool) :
     (IsSegmentAction.quotientVertexEquivBool e₀).symm b =
       (T.toSerreGraph.quotientHom G).mapV (cond b (T.tgt e₀) (T.src e₀)) := (rfl)
+
 /-- `IsSegmentAction.quotientVertexEquivBool e₀` maps the orbit of `T.src e₀` to `false`. -/
 @[simp, grind =] theorem IsSegmentAction.quotientVertexEquivBool_src {T : GTree.{u, v} G}
     [T.IsSegmentAction] (e₀ : T.E) :
     IsSegmentAction.quotientVertexEquivBool e₀
       ((T.toSerreGraph.quotientHom G).mapV (T.src e₀)) = false :=
   (IsSegmentAction.quotientVertexEquivBool e₀).apply_symm_apply false
+
 /-- `IsSegmentAction.quotientVertexEquivBool e₀` maps the orbit of `T.tgt e₀` to `true`. -/
 @[simp, grind =] theorem IsSegmentAction.quotientVertexEquivBool_tgt {T : GTree.{u, v} G}
     [T.IsSegmentAction] (e₀ : T.E) :
     IsSegmentAction.quotientVertexEquivBool e₀
       ((T.toSerreGraph.quotientHom G).mapV (T.tgt e₀)) = true :=
   (IsSegmentAction.quotientVertexEquivBool e₀).apply_symm_apply true
+
 /-- The quotient graph of a segment `G`-tree has exactly `2` vertices. -/
 @[simp, grind =] theorem IsSegmentAction.card_quotientVertex (T : GTree.{u, v} G)
     [T.IsSegmentAction] : Nat.card (T.toSerreGraph.quotientGraph G).V = 2 := by
@@ -401,6 +450,7 @@ private def pushoutFactorHom (e₀ : T.E) : ∀ b : SerreGraph.segment.V,
         (Subgroup.inclusion (T.stabilizer_dart_le_tgt e₀))
         (Subgroup.inclusion_injective _) (Subgroup.inclusion_injective _)).vertexGroup b →* G)
     (MulAction.stabilizer G (T.src e₀)).subtype (MulAction.stabilizer G (T.tgt e₀)).subtype
+
 private theorem pushoutFactorHom_comm (e₀ : T.E) : ∀ b : SerreGraph.segment.V,
     (pushoutFactorHom e₀ b).comp (GraphOfGroups.segmentMaps
       (Subgroup.inclusion (T.stabilizer_dart_le_src e₀))
@@ -409,12 +459,14 @@ private theorem pushoutFactorHom_comm (e₀ : T.E) : ∀ b : SerreGraph.segment.
       (MulAction.stabilizer G e₀).subtype :=
   Bool.rec (by rw [GraphOfGroups.segmentMaps_false]; rfl)
     (by rw [GraphOfGroups.segmentMaps_true]; rfl)
+
 private noncomputable def pushoutToGroup (e₀ : T.E) :
     Monoid.PushoutI (GraphOfGroups.segmentMaps (Subgroup.inclusion (T.stabilizer_dart_le_src e₀))
       (Subgroup.inclusion (T.stabilizer_dart_le_tgt e₀))
       (Subgroup.inclusion_injective _) (Subgroup.inclusion_injective _)) →* G :=
   Monoid.PushoutI.lift (pushoutFactorHom e₀) (MulAction.stabilizer G e₀).subtype
     (pushoutFactorHom_comm e₀)
+
 private noncomputable def pushoutVertexHom (e₀ : T.E) :
     ∀ b : Bool, ↥(MulAction.stabilizer G (cond b (T.tgt e₀) (T.src e₀))) →*
       Monoid.PushoutI (GraphOfGroups.segmentMaps (Subgroup.inclusion (T.stabilizer_dart_le_src e₀))
@@ -431,11 +483,13 @@ private noncomputable def pushoutVertexHom (e₀ : T.E) :
       (Subgroup.inclusion (T.stabilizer_dart_le_tgt e₀))
       (Subgroup.inclusion_injective _) (Subgroup.inclusion_injective _))
       (true : SerreGraph.segment.V))
+
 private theorem pushoutVertexHom_congr (e₀ : T.E) {b₁ b₂ : Bool} (hb : b₁ = b₂)
     (x : ↥(MulAction.stabilizer G (cond b₁ (T.tgt e₀) (T.src e₀))))
     (y : ↥(MulAction.stabilizer G (cond b₂ (T.tgt e₀) (T.src e₀)))) (hxy : x.1 = y.1) :
     pushoutVertexHom e₀ b₁ x = pushoutVertexHom e₀ b₂ y := by
   cases hb; exact congrArg _ (Subtype.ext hxy)
+
 private theorem pushoutVertexHom_false_eq_true (e₀ : T.E) (c₀ : ↥(MulAction.stabilizer G e₀)) :
     pushoutVertexHom e₀ false (Subgroup.inclusion (T.stabilizer_dart_le_src e₀) c₀) =
       pushoutVertexHom e₀ true (Subgroup.inclusion (T.stabilizer_dart_le_tgt e₀) c₀) := by
@@ -451,6 +505,7 @@ private theorem pushoutVertexHom_false_eq_true (e₀ : T.E) (c₀ : ↥(MulActio
     (true : SerreGraph.segment.V) c₀
   rw [GraphOfGroups.segmentMaps_false] at hb0; rw [GraphOfGroups.segmentMaps_true] at hb1
   exact hb0.trans hb1.symm
+
 private theorem pushoutToGroup_of (e₀ : T.E) (b : SerreGraph.segment.V)
     (x : (GraphOfGroups.segment (Subgroup.inclusion (T.stabilizer_dart_le_src e₀))
       (Subgroup.inclusion (T.stabilizer_dart_le_tgt e₀))
@@ -458,6 +513,7 @@ private theorem pushoutToGroup_of (e₀ : T.E) (b : SerreGraph.segment.V)
     pushoutToGroup e₀ (Monoid.PushoutI.of b x) = match b, x with | false, a | true, a => a.1 :=
   (Monoid.PushoutI.lift_of (pushoutFactorHom e₀) (MulAction.stabilizer G e₀).subtype
     (pushoutFactorHom_comm e₀) x).trans (by cases b <;> rfl)
+
 private theorem pushoutToGroup_vertexHom (e₀ : T.E) (b : Bool)
     (x : ↥(MulAction.stabilizer G (cond b (T.tgt e₀) (T.src e₀)))) :
     pushoutToGroup e₀ (pushoutVertexHom e₀ b x) = x.1 := by
@@ -472,6 +528,7 @@ private theorem quotientDartEquivBool_src (e₀ : T.E) (d : (T.toSerreGraph.quot
   obtain ⟨b, rfl⟩ := (quotientDartEquivBool e₀).symm.surjective d
   rw [(quotientDartEquivBool e₀).apply_symm_apply]
   cases b <;> simp [quotientDartEquivBool_symm_apply, (T.toSerreGraph.quotientHom G).map_src]
+
 private noncomputable def univSpanningTree (e₀ : T.E) :
     (T.toSerreGraph.quotientGraph G).SpanningTree :=
   SerreGraph.spanningTreeOfIsTree <| by
@@ -497,6 +554,7 @@ private noncomputable def univSpanningTree (e₀ : T.E) :
     have hnil := (SerreGraph.segment.isAcyclic_iff.mp SerreGraph.segment_isTree.isAcyclic) _ _
       (hred p hp)
     cases p; exacts [rfl, absurd (congrArg Quiver.Path.length hnil) (by simp)]
+
 private noncomputable def segmentQuotientLift (e₀ : T.E) :
     SerreGraph.QuotientLift T.toSerreGraph G (univSpanningTree e₀) where
   liftV q := cond (quotientVertexEquivBool e₀ q) (T.tgt e₀) (T.src e₀)
@@ -510,6 +568,7 @@ private noncomputable def segmentQuotientLift (e₀ : T.E) :
       quotientDartEquivBool_rev]
     cases quotientDartEquivBool e₀ d <;> simp
   γ_eq_one_of_mem _ _ := rfl
+
 private theorem quotientToPushout_rel (e₀ : T.E) (d : (T.toSerreGraph.quotientGraph G).E)
     (c : (segmentQuotientLift e₀).quotientGraphOfGroups.edgeGroup
       ((T.toSerreGraph.quotientGraph G).toGeomEdge d)) :
@@ -547,6 +606,7 @@ private theorem quotientToPushout_rel (e₀ : T.E) (d : (T.toSerreGraph.quotient
     exact (pushoutVertexHom_congr e₀ (by rw [htgt, hd]; rfl) _ _ hω).trans
       ((pushoutVertexHom_false_eq_true e₀ ⟨c.1, hrev ▸ hc⟩).trans
         (pushoutVertexHom_congr e₀ (hsrc.trans hd) _ _ hα).symm)
+
 private noncomputable def quotientToPushout (e₀ : T.E) :
     GraphOfGroups.π₁Tree (segmentQuotientLift e₀).quotientGraphOfGroups
       (univSpanningTree e₀).darts →*
@@ -555,6 +615,7 @@ private noncomputable def quotientToPushout (e₀ : T.E) :
         (Subgroup.inclusion_injective _) (Subgroup.inclusion_injective _)) :=
   GraphOfGroups.π₁Tree.lift (fun q ↦ pushoutVertexHom e₀ (quotientVertexEquivBool e₀ q))
     (fun _ ↦ 1) (fun _ _ ↦ rfl) (fun _ ↦ inv_one.symm) (quotientToPushout_rel e₀)
+
 private theorem quotientToPushout_fromGroup_of (e₀ : T.E) (b : Bool)
     (a : ↥(MulAction.stabilizer G (cond b (T.tgt e₀) (T.src e₀)))) :
     quotientToPushout e₀ ((segmentQuotientLift e₀).fromGroup T.isTree a.1) =
@@ -569,6 +630,7 @@ private theorem quotientToPushout_fromGroup_of (e₀ : T.E) (b : Bool)
   rw [show a.1 = a'.1 from rfl, (segmentQuotientLift e₀).fromGroup_stabilizer_liftV T.isTree q a']
   exact (GraphOfGroups.π₁Tree.lift_of _ _ _ _ _ q a').trans
     (pushoutVertexHom_congr e₀ hq ⟨a'.1, a'.2⟩ a rfl)
+
 /-- **Converse Structure Theorem for Segment `G`-Trees**: for any segment `G`-tree `T` and dart
 `e₀ : T.E`, the inclusions `G_{e₀} ↪ G_{src e₀}` and `G_{e₀} ↪ G_{tgt e₀}` induce an explicit
 isomorphism `G_{src e₀} ∗_{G_{e₀}} G_{tgt e₀} ≃* G`. -/
@@ -610,6 +672,7 @@ noncomputable def pushoutIEquiv (e₀ : T.E) :
             rw [GraphOfGroups.π₁Tree.edge_eq_one hd, map_one, map_one, map_one])
       exact (DFunLike.congr_fun hcomp ((segmentQuotientLift e₀).fromGroup T.isTree g)).trans
         ((segmentQuotientLift e₀).toGroup_fromGroup T.isTree g))
+
 /-- On the source stabilizer factor (`false`), `pushoutIEquiv e₀` evaluates to the ambient
 coercion. -/
 @[simp, grind =] theorem pushoutIEquiv_of_false (e₀ : T.E)
@@ -620,6 +683,7 @@ coercion. -/
       (Subgroup.inclusion_injective _) (Subgroup.inclusion_injective _)).vertexGroup) false a) =
       a.1 :=
   let b₀ : SerreGraph.segment.V := false; pushoutToGroup_of e₀ b₀ a
+
 /-- On the target stabilizer factor (`true`), `pushoutIEquiv e₀` evaluates to the ambient
 coercion. -/
 @[simp, grind =] theorem pushoutIEquiv_of_true (e₀ : T.E)
@@ -630,6 +694,7 @@ coercion. -/
       (Subgroup.inclusion_injective _) (Subgroup.inclusion_injective _)).vertexGroup) true b) =
       b.1 :=
   let b₁ : SerreGraph.segment.V := true; pushoutToGroup_of e₀ b₁ b
+
 /-- On the amalgamated dart-stabilizer factor, `pushoutIEquiv e₀` evaluates to the ambient
 coercion. -/
 @[simp, grind =] theorem pushoutIEquiv_base (e₀ : T.E) (c : ↥(MulAction.stabilizer G e₀)) :
@@ -651,8 +716,10 @@ variable {A B : Type w} {C : Type x} [Group A] [Group B] [Group C]
   (f : C →* A) (g : C →* B) (hf : Function.Injective f) (hg : Function.Injective g)
 private def segSpanTree : SerreGraph.segment.SpanningTree :=
   SerreGraph.spanningTreeOfIsTree SerreGraph.segment_isTree
+
 private theorem segSpanTree_nonempty : segSpanTree.darts.Nonempty :=
   ⟨(false : SerreGraph.segment.E), Set.mem_univ _⟩
+
 /-- Canonical isomorphism between `A ∗_C B` and the fundamental group of `GraphOfGroups.segment`
 based at `a₀ : SerreGraph.segment.V`. -/
 @[expose] noncomputable def segmentPiOneEquiv (a₀ : SerreGraph.segment.V) :
@@ -662,6 +729,7 @@ based at `a₀ : SerreGraph.segment.V`. -/
     ⟨(false : SerreGraph.segment.E), Set.mem_univ _⟩).symm.trans
     ((SerreGraph.spanningTreeOfIsTree SerreGraph.segment_isTree).π₁Equivπ₁Tree a₀
       (GraphOfGroups.segment f g hf hg)).symm
+
 private theorem segmentPiOneEquiv_of_src (d₀ : SerreGraph.segment.E)
     (a : (GraphOfGroups.segment f g hf hg).vertexGroup (SerreGraph.segment.src d₀)) :
     segmentPiOneEquiv f g hf hg (SerreGraph.segment.src d₀)
@@ -669,6 +737,7 @@ private theorem segmentPiOneEquiv_of_src (d₀ : SerreGraph.segment.E)
   (congrArg (segSpanTree.π₁Equivπ₁Tree (SerreGraph.segment.src d₀) _).symm
     (GraphOfGroups.π₁Tree.equivPushoutI_symm_of segSpanTree_nonempty _ a)).trans
     (SerreGraph.SpanningTree.π₁Equivπ₁Tree_symm_of_base segSpanTree _ _ a)
+
 private theorem segmentPiOneEquiv_of_tgt (d₀ : SerreGraph.segment.E) (hd₀ : d₀ = false)
     (b : (GraphOfGroups.segment f g hf hg).vertexGroup (SerreGraph.segment.tgt d₀)) :
     segmentPiOneEquiv f g hf hg (SerreGraph.segment.src d₀)
@@ -689,50 +758,60 @@ private theorem segmentPiOneEquiv_of_tgt (d₀ : SerreGraph.segment.E) (hd₀ : 
     (GraphOfGroups.Path.ofGraphPath_toPath (GraphOfGroups.segment f g hf hg)
       (SerreGraph.segment.dart d₀))).trans hofDart
   subst hd₀; exact h1.trans (congrArg (fun p ↦ GraphOfGroups.π₁.vertexHom p b) hpath)
+
 /-- Bass–Serre tree of `GraphOfGroups.segment f g hf hg` at `a₀`, pulled back to `A ∗_C B`. -/
 @[expose] noncomputable def bassSerreGTreeAt (a₀ : SerreGraph.segment.V) :
     GTree (Monoid.PushoutI (GraphOfGroups.segmentMaps f g hf hg)) :=
   ((GraphOfGroups.segment f g hf hg).bassSerreGTree a₀).comap
     (segmentPiOneEquiv f g hf hg a₀).toMonoidHom
+
 /-- **The Bass–Serre Segment Tree of an Amalgamated Free Product `A ∗_C B`**: transports the
 Bass–Serre tree of `GraphOfGroups.segment f g hf hg` at `false` along the canonical isomorphism with
 `Monoid.PushoutI (GraphOfGroups.segmentMaps f g hf hg)`. -/
 @[expose] noncomputable def bassSerreGTree :
     GTree (Monoid.PushoutI (GraphOfGroups.segmentMaps f g hf hg)) :=
   bassSerreGTreeAt f g hf hg (false : SerreGraph.segment.V)
+
 private noncomputable def bassSerreDartAt (a₀ : SerreGraph.segment.V) (e : SerreGraph.segment.E)
     (p : (GraphOfGroups.segment f g hf hg).Path ⟨a₀⟩ ⟨SerreGraph.segment.src e⟩) :
     (bassSerreGTreeAt f g hf hg a₀).E :=
   ((GraphOfGroups.segment f g hf hg).bassSerreGTree a₀).toComapE
     (segmentPiOneEquiv f g hf hg a₀).toMonoidHom
     ((GraphOfGroups.segment f g hf hg).bassSerreDartMk a₀ e p)
+
 private noncomputable def bassSerreVertexAt (a₀ v : SerreGraph.segment.V)
     (p : (GraphOfGroups.segment f g hf hg).Path ⟨a₀⟩ ⟨v⟩) :
     (bassSerreGTreeAt f g hf hg a₀).V :=
   ((GraphOfGroups.segment f g hf hg).bassSerreGTree a₀).toComapV
     (segmentPiOneEquiv f g hf hg a₀).toMonoidHom
     ((GraphOfGroups.segment f g hf hg).bassSerreVertexMk a₀ p)
+
 /-- Canonical forward base dart of `Monoid.PushoutI.bassSerreGTree f g hf hg`. -/
 noncomputable def bassSerreBaseDart : (bassSerreGTree f g hf hg).E :=
   bassSerreDartAt f g hf hg (false : SerreGraph.segment.V) (false : SerreGraph.segment.E) .nil
+
 /-- Left base vertex `src (bassSerreBaseDart f g hf hg)` of `Monoid.PushoutI.bassSerreGTree`. -/
 noncomputable def bassSerreLeftVertex : (bassSerreGTree f g hf hg).V :=
   bassSerreVertexAt f g hf hg (false : SerreGraph.segment.V) (false : SerreGraph.segment.V) .nil
+
 /-- Right base vertex `tgt (bassSerreBaseDart f g hf hg)` of `Monoid.PushoutI.bassSerreGTree`. -/
 noncomputable def bassSerreRightVertex : (bassSerreGTree f g hf hg).V :=
   bassSerreVertexAt f g hf hg (false : SerreGraph.segment.V) (true : SerreGraph.segment.V)
     (Quiver.Path.nil.cons (GraphOfGroups.Letter.dart
       (SerreGraph.segment.dart (false : SerreGraph.segment.E))))
+
 /-- The source vertex of `bassSerreBaseDart f g hf hg` is `bassSerreLeftVertex f g hf hg`. -/
 @[simp, grind =] theorem bassSerreGTree_src_baseDart :
     (bassSerreGTree f g hf hg).src (bassSerreBaseDart f g hf hg) = bassSerreLeftVertex f g hf hg :=
   (GraphOfGroups.segment f g hf hg).bassSerreGraph_src_mk
     (false : SerreGraph.segment.V) (false : SerreGraph.segment.E) .nil
+
 /-- The target vertex of `bassSerreBaseDart f g hf hg` is `bassSerreRightVertex f g hf hg`. -/
 @[simp, grind =] theorem bassSerreGTree_tgt_baseDart :
     (bassSerreGTree f g hf hg).tgt (bassSerreBaseDart f g hf hg) = bassSerreRightVertex f g hf hg :=
   (GraphOfGroups.segment f g hf hg).bassSerreGraph_tgt_mk
     (false : SerreGraph.segment.V) (false : SerreGraph.segment.E) .nil
+
 private theorem stabilizer_bassSerreVertexAt {a₀ v : SerreGraph.segment.V}
     (p : (GraphOfGroups.segment f g hf hg).Path ⟨a₀⟩ ⟨v⟩) :
     MulAction.stabilizer (Monoid.PushoutI (GraphOfGroups.segmentMaps f g hf hg))
@@ -747,6 +826,7 @@ private theorem stabilizer_bassSerreVertexAt {a₀ v : SerreGraph.segment.V}
   ext γ
   exact ((GraphOfGroups.segment f g hf hg).mem_stabilizer_bassSerreGTree_vertex_iff a₀ _ γ).trans
     (SetLike.ext_iff.mp ((GraphOfGroups.segment f g hf hg).stabilizer_bassSerreVertexMk a₀ p) γ)
+
 /-- Stabilizer of `bassSerreLeftVertex f g hf hg` is `(Monoid.PushoutI.of false).range`. -/
 @[simp, grind =] theorem stabilizer_bassSerreLeftVertex :
     MulAction.stabilizer (Monoid.PushoutI (GraphOfGroups.segmentMaps f g hf hg))
@@ -760,6 +840,7 @@ private theorem stabilizer_bassSerreVertexAt {a₀ v : SerreGraph.segment.V}
   exact ⟨fun ⟨a, ha⟩ ↦ ⟨a, (segmentPiOneEquiv f g hf hg (SerreGraph.segment.src d₀)).injective
       ((segmentPiOneEquiv_of_src f g hf hg d₀ a).trans ha)⟩,
     fun ⟨a, ha⟩ ↦ ⟨a, ha ▸ (segmentPiOneEquiv_of_src f g hf hg d₀ a).symm⟩⟩
+
 /-- Stabilizer of `bassSerreRightVertex f g hf hg` is `(Monoid.PushoutI.of true).range`. -/
 @[simp, grind =] theorem stabilizer_bassSerreRightVertex :
     MulAction.stabilizer (Monoid.PushoutI (GraphOfGroups.segmentMaps f g hf hg))
@@ -774,6 +855,7 @@ private theorem stabilizer_bassSerreVertexAt {a₀ v : SerreGraph.segment.V}
   exact ⟨fun ⟨b, hb⟩ ↦ ⟨b, (segmentPiOneEquiv f g hf hg (SerreGraph.segment.src d₀)).injective
       ((segmentPiOneEquiv_of_tgt f g hf hg d₀ rfl b).trans hb)⟩,
     fun ⟨b, hb⟩ ↦ ⟨b, hb ▸ (segmentPiOneEquiv_of_tgt f g hf hg d₀ rfl b).symm⟩⟩
+
 private theorem of_false_apply_eq_base (c : C) :
     Monoid.PushoutI.of (G := (GraphOfGroups.segment f g hf hg).vertexGroup)
         (φ := GraphOfGroups.segmentMaps f g hf hg) false (f c) =
@@ -782,6 +864,7 @@ private theorem of_false_apply_eq_base (c : C) :
   (congrArg (Monoid.PushoutI.of v₀)
     (DFunLike.congr_fun (GraphOfGroups.segmentMaps_false f g hf hg).symm c)).trans
     (Monoid.PushoutI.of_apply_eq_base (GraphOfGroups.segmentMaps f g hf hg) v₀ c)
+
 private theorem of_true_apply_eq_base (c : C) :
     Monoid.PushoutI.of (G := (GraphOfGroups.segment f g hf hg).vertexGroup)
         (φ := GraphOfGroups.segmentMaps f g hf hg) true (g c) =
@@ -790,6 +873,7 @@ private theorem of_true_apply_eq_base (c : C) :
   (congrArg (Monoid.PushoutI.of v₁)
     (DFunLike.congr_fun (GraphOfGroups.segmentMaps_true f g hf hg).symm c)).trans
     (Monoid.PushoutI.of_apply_eq_base (GraphOfGroups.segmentMaps f g hf hg) v₁ c)
+
 /-- The base dart of `Monoid.PushoutI.bassSerreGTree f g hf hg` has stabilizer equal to the
 amalgamated subgroup `(Monoid.PushoutI.base _).range`. -/
 @[simp, grind =] theorem stabilizer_bassSerreBaseDart :
@@ -820,6 +904,7 @@ amalgamated subgroup `(Monoid.PushoutI.base _).range`. -/
     exact ((segmentPiOneEquiv_of_src f g hf hg d₀
         (f c : (GraphOfGroups.segment f g hf hg).vertexGroup v₀)).trans
       (congrArg (GraphOfGroups.π₁.vertexHom .nil) (DFunLike.congr_fun hα c).symm)).symm
+
 /-- `Monoid.PushoutI.bassSerreGTree f g hf hg` is a segment action for `A ∗_C B`. -/
 instance instIsSegmentActionBassSerreGTree :
     (bassSerreGTree f g hf hg).IsSegmentAction where
@@ -865,6 +950,7 @@ instance instIsSegmentActionBassSerreGTree :
       ← ((GraphOfGroups.segment f g hf hg).bassSerreProj v₀).map_src gd,
       ← SerreGraph.Hom.map_tgt ((GraphOfGroups.segment f g hf hg).bassSerreGraph v₀) _ gd] at hproj
     exact SerreGraph.segment_isTree.isAcyclic.src_ne_tgt _ hproj
+
 /-- **Global Fixed-Point Criterion for Amalgamated Free Products**: `A ∗_C B` fixes a vertex of its
 Bass–Serre tree if and only if `f.range = ⊤` or `g.range = ⊤`. -/
 @[simp, grind =] theorem isEllipticSubgroup_top_bassSerreGTree_iff :
@@ -921,6 +1007,7 @@ Bass–Serre tree if and only if `f.range = ⊤` or `g.range = ⊤`. -/
       subst hx; obtain ⟨c, rfl⟩ : b ∈ g.range := hg_top.symm ▸ Subgroup.mem_top _
       exact ⟨f c, (of_false_apply_eq_base f g hf hg c).trans
         (of_true_apply_eq_base f g hf hg c).symm⟩
+
 /-- When both amalgamated inclusions have proper image (`f.range ≠ ⊤` and `g.range ≠ ⊤`),
 `A ∗_C B` fixes no vertex of `Monoid.PushoutI.bassSerreGTree f g hf hg`. -/
 theorem not_isEllipticSubgroup_top_bassSerreGTree_of_ne_top
@@ -951,12 +1038,14 @@ instance instIsLoopActionLine : GTree.line.IsLoopAction where
     ⟨Multiplicative.ofAdd (SerreGraph.lineVertexEquiv y - SerreGraph.lineVertexEquiv x),
       SerreGraph.lineVertexEquiv.injective (by
         rw [lineVertexEquiv_line_smul]; exact sub_add_cancel _ _)⟩⟩
+
 /-- `Multiplicative ℤ` is nontrivial and `GTree.line` satisfies `IsLoopAction` and
 `¬ IsSegmentAction`. -/
 theorem isLoopAction_and_not_isSegmentAction_line :
     Nontrivial (Multiplicative ℤ) ∧ GTree.line.IsLoopAction ∧ ¬ GTree.line.IsSegmentAction :=
   ⟨inferInstance, inferInstance, fun h ↦
     not_isSegmentAction_and_isLoopAction GTree.line ⟨h, inferInstance⟩⟩
+
 /-- Separation witness on `Multiplicative (ZMod 2) ∗ Multiplicative (ZMod 2)` satisfying
 `IsSegmentAction`, `¬ IsLoopAction`, and `¬ IsEllipticSubgroup ⊤`. -/
 theorem exists_nontrivial_isSegmentAction_and_not_isLoopAction :

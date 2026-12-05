@@ -1035,7 +1035,9 @@ instance instGroupoid : Groupoid.{max w v₁ v₂} (CoreGroupoid D) where
   comp_inv α := by exact compHom_invHom α
 
 @[simp] lemma id_ver (x : CoreGroupoid D) : (𝟙 x : x ⟶ x).ver = 𝟙 x.as := by rfl
+
 @[simp] lemma id_hor (x : CoreGroupoid D) : (𝟙 x : x ⟶ x).hor = hId x.as := by rfl
+
 @[simp] lemma id_sq (x : CoreGroupoid D) : (𝟙 x : x ⟶ x).sq = vIdSq (hId x.as) := by rfl
 
 @[simp]

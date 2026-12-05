@@ -576,14 +576,19 @@ private def rhoDesc (n a k : ℕ) (hk : a + k ≤ n - 1) : UnrestrictedVirtualBr
   ((List.finRange k).reverse.map fun t ↦ rho ⟨a + t.1, by omega⟩).prod
 
 private lemma rhoAsc_zero {n a : ℕ} (ha : a + 0 ≤ n - 1) : rhoAsc n a 0 ha = 1 := rfl
+
 private lemma rhoDesc_zero {n a : ℕ} (ha : a + 0 ≤ n - 1) : rhoDesc n a 0 ha = 1 := rfl
+
 private lemma rhoAsc_eq_of_eq {n a k₁ k₂ : ℕ} (hk₁ : a + k₁ ≤ n - 1) (hk₂ : a + k₂ ≤ n - 1)
     (h : k₁ = k₂) : rhoAsc n a k₁ hk₁ = rhoAsc n a k₂ hk₂ := by subst h; rfl
+
 private lemma rhoDesc_eq_of_eq {n a k₁ k₂ : ℕ} (hk₁ : a + k₁ ≤ n - 1) (hk₂ : a + k₂ ≤ n - 1)
     (h : k₁ = k₂) : rhoDesc n a k₁ hk₁ = rhoDesc n a k₂ hk₂ := by subst h; rfl
+
 private lemma rhoAsc_succ_right {n a k : ℕ} (hk : a + (k + 1) ≤ n - 1) :
     rhoAsc n a (k + 1) hk = rhoAsc n a k (by omega) * rho ⟨a + k, by omega⟩ := by
   simp [rhoAsc, List.finRange_succ_last, List.map_map, Function.comp_def]
+
 private lemma rhoDesc_eq_inv_rhoAsc {n a k : ℕ} (hk : a + k ≤ n - 1) :
     rhoDesc n a k hk = (rhoAsc n a k hk)⁻¹ := by
   unfold rhoDesc rhoAsc

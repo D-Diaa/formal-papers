@@ -703,6 +703,7 @@ def posRealCharacterEquiv : Multiplicative ℂ ≃* (ℝ≥0ˣ →ₜ* ℂˣ) :=
 /-- Evaluating `posRealCharacterEquiv` at `.ofAdd s` gives `posRealCharacter s`. -/
 @[simp] theorem posRealCharacterEquiv_apply (s : ℂ) :
     posRealCharacterEquiv (Multiplicative.ofAdd s) = posRealCharacter s := (rfl)
+
 /-- The inverse of `posRealCharacterEquiv` recovers the exponent of `posRealCharacter s`. -/
 @[simp] theorem posRealCharacterEquiv_symm_apply (s : ℂ) :
     posRealCharacterEquiv.symm (posRealCharacter s) = Multiplicative.ofAdd s :=
@@ -710,17 +711,21 @@ def posRealCharacterEquiv : Multiplicative ℂ ≃* (ℝ≥0ˣ →ₜ* ℂˣ) :=
 
 private def circleToUnits : Circle →ₜ* ℂˣ :=
   ⟨Circle.toUnits, Units.isEmbedding_val₀.continuous_iff.mpr continuous_subtype_val⟩
+
 private def circleExpHom : Multiplicative ℝ →ₜ* Circle :=
   ⟨⟨⟨fun x ↦ Circle.exp (Multiplicative.toAdd x), Circle.exp_zero⟩, fun _ _ ↦ Circle.exp_add _ _⟩,
     Circle.exp.continuous⟩
 
 /-- The continuous character `z ↦ z ^ k` of `Circle` for an integer frequency `k`. -/
 def circleCharacter (k : ℤ) : Circle →ₜ* ℂˣ := circleToUnits ^ k
+
 /-- Evaluating `circleCharacter k` at `z : Circle` gives `(z : ℂ) ^ k`. -/
 @[simp] theorem coe_circleCharacter_apply (k : ℤ) (z : Circle) :
     (circleCharacter k z : ℂ) = (z : ℂ) ^ k := by simp [circleCharacter, circleToUnits]
+
 /-- The frequency `0` gives the trivial character of `Circle`. -/
 @[simp] theorem circleCharacter_zero : circleCharacter 0 = 1 := zpow_zero _
+
 /-- Adding frequencies multiplies characters of `Circle`. -/
 @[simp] theorem circleCharacter_add (k l : ℤ) :
     circleCharacter (k + l) = circleCharacter k * circleCharacter l := zpow_add _ k l
@@ -778,6 +783,7 @@ def circleCharacterEquiv : Multiplicative ℤ ≃* (Circle →ₜ* ℂˣ) :=
 /-- Evaluating `circleCharacterEquiv` at `.ofAdd k` gives `circleCharacter k`. -/
 @[simp] theorem circleCharacterEquiv_apply (k : ℤ) :
     circleCharacterEquiv (Multiplicative.ofAdd k) = circleCharacter k := (rfl)
+
 /-- The inverse of `circleCharacterEquiv` recovers the frequency of `circleCharacter k`. -/
 @[simp] theorem circleCharacterEquiv_symm_apply (k : ℤ) :
     circleCharacterEquiv.symm (circleCharacter k) = Multiplicative.ofAdd k :=

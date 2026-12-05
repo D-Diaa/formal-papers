@@ -131,9 +131,11 @@ variable {X : Type u} [TopologicalSpace X]
 private lemma mkSusp_eq_north_iff' {p : I × X} :
     mkSusp X p = north X ↔ suspNormalize X (.inr p) = suspNormalize X (.inl false) :=
   Quotient.eq (r := Setoid.ker (suspNormalize X))
+
 private lemma mkSusp_eq_south_iff' {p : I × X} :
     mkSusp X p = south X ↔ suspNormalize X (.inr p) = suspNormalize X (.inl true) :=
   Quotient.eq (r := Setoid.ker (suspNormalize X))
+
 private lemma mkSusp_eq_mkSusp_iff' {p q : I × X} :
     mkSusp X p = mkSusp X q ↔ suspNormalize X (.inr p) = suspNormalize X (.inr q) :=
   Quotient.eq (r := Setoid.ker (suspNormalize X))
@@ -627,10 +629,13 @@ private lemma mem_Ioo_of_ne_zero_ne_one {t : I} (ht0 : t ≠ 0) (ht1 : t ≠ 1) 
 
 private def openIntervalToUnit (t : Set.Ioo (0 : ℝ) 1) : I :=
   ⟨t.1, le_of_lt t.2.1, le_of_lt t.2.2⟩
+
 private lemma openIntervalToUnit_ne_zero (t : Set.Ioo (0 : ℝ) 1) : openIntervalToUnit t ≠ 0 :=
   Subtype.coe_ne_coe.1 (ne_of_gt t.2.1)
+
 private lemma openIntervalToUnit_ne_one (t : Set.Ioo (0 : ℝ) 1) : openIntervalToUnit t ≠ 1 :=
   Subtype.coe_ne_coe.1 (ne_of_lt t.2.2)
+
 private lemma continuous_openIntervalToUnit : Continuous openIntervalToUnit :=
   continuous_subtype_val.subtype_mk _
 

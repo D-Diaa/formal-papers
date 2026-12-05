@@ -55,6 +55,7 @@ open Turing.MultiTapeTM
 open Cslib.Probability
 
 private abbrev RawClauseList := List (List (ℕ × Bool))
+
 private abbrev RawThreeCNF := ℕ × RawClauseList
 
 private abbrev encRawClauseList : RawClauseList ↪ List Bool :=
@@ -550,11 +551,16 @@ lemma dsrTestAt_sat_eval_true {β : Type} {encB : β ↪ List Bool} {Q : Promise
 /-! ### Section 3: Compiled Word-Query Programs and Strict Oracle-PPT Realization -/
 
 private abbrev DSRInput := ThreeCNF × List Bool
+
 private abbrev DSRTestInput := DSRInput × (ℕ × ThreeCNF)
+
 private abbrev DSRSearchState := ℕ × ThreeCNF × List Bool
+
 private abbrev encDSRInput : DSRInput ↪ List Bool := encPair encThreeCNF encBits
+
 private abbrev encDSRTestInput : DSRTestInput ↪ List Bool :=
   encPair encDSRInput (encPair encUnary encThreeCNF)
+
 private abbrev encDSRSearchState : DSRSearchState ↪ List Bool :=
   encPair encUnary (encPair encThreeCNF encBits)
 
@@ -1431,6 +1437,7 @@ private lemma sampleUnsatFormula_no : sampleUnsatFormula ∈ threeSATProblem.no 
   rw [hτ', h] at hτ; cases hτ
 
 example : sampleSatFormula ∈ threeSATProblem.yes := sampleSatFormula_yes
+
 example : sampleUnsatFormula ∈ threeSATProblem.no := sampleUnsatFormula_no
 
 private noncomputable def oneCoinInvPolyErrCoRP :

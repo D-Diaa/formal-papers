@@ -142,14 +142,17 @@ private lemma pm_one_prod {ι R : Type*} [CommRing R] (s : Finset ι) (g : ι �
 on positive integers if `f.IsCompletelyMultiplicative` and `f n = 1 ∨ f n = -1` for all `n ≥ 1`. -/
 def IsPmOneMult {R : Type*} [CommRing R] (f : ArithmeticFunction R) : Prop :=
   f.IsCompletelyMultiplicative ∧ ∀ n : ℕ, 1 ≤ n → f n = 1 ∨ f n = -1
+
 /-- Predicate asserting that `f` attains `+1` across `k` consecutive positive arguments
 `n + 1, ..., n + k` for some offset `n : ℕ`. -/
 def HasPlusRun {R : Type*} [CommRing R] (f : ArithmeticFunction R) (k : ℕ) : Prop :=
   ∃ n : ℕ, ∀ j : ℕ, 1 ≤ j → j ≤ k → f (n + j) = 1
+
 /-- Predicate asserting that `f` takes a constant value across `k` consecutive positive arguments
 `n + 1, ..., n + k` for some offset `n : ℕ`. -/
 def HasEqualSignRun {R : Type*} [CommRing R] (f : ArithmeticFunction R) (k : ℕ) : Prop :=
   ∃ n : ℕ, ∀ j : ℕ, 1 ≤ j → j ≤ k → f (n + j) = f (n + 1)
+
 /-- Every consecutive `+1` run of length `k` is an equal-sign run of length `k`. -/
 theorem HasPlusRun.hasEqualSignRun {R : Type*} [CommRing R] {f : ArithmeticFunction R} {k : ℕ}
     (h : HasPlusRun f k) :
@@ -157,6 +160,7 @@ theorem HasPlusRun.hasEqualSignRun {R : Type*} [CommRing R] {f : ArithmeticFunct
   rcases h with ⟨n, hn⟩
   refine ⟨n, fun j hj1 hjk ↦ ?_⟩
   rw [hn j hj1 hjk, hn 1 (le_refl 1) (le_trans hj1 hjk)]
+
 /-- Having an equal-sign run of length `2` is equivalent to `∃ n : ℕ, f (n + 1) = f (n + 2)`. -/
 theorem hasEqualSignRun_two_iff {R : Type*} [CommRing R] (f : ArithmeticFunction R) :
     HasEqualSignRun f 2 ↔ ∃ n : ℕ, f (n + 1) = f (n + 2) := by
@@ -225,6 +229,7 @@ private lemma intSignLift_of_ne_zero {R : Type*} [CommRing R] (f : ArithmeticFun
 @[scoped simp]
 theorem intSignLift_zero {R : Type*} [CommRing R] (f : ArithmeticFunction R) :
     intSignLift f 0 = 0 := (intSignLift f).map_zero
+
 /-- For every `n ≥ 1`, `intSignLift f n` takes values in `{1, -1}`. -/
 theorem intSignLift_pm_one {R : Type*} [CommRing R] (f : ArithmeticFunction R) :
     ∀ n ≥ 1, intSignLift f n = 1 ∨ intSignLift f n = -1 := by
@@ -233,6 +238,7 @@ theorem intSignLift_pm_one {R : Type*} [CommRing R] (f : ArithmeticFunction R) :
   split_ifs
   · exact Or.inl rfl
   · exact Or.inr rfl
+
 /-- Casting `intSignLift f n` back into `R` recovers `f n` for every `n ≥ 1` whenever `f` takes
 values in `{1, -1}` on positive integers. -/
 theorem intSignLift_cast_eq {R : Type*} [CommRing R]
@@ -245,6 +251,7 @@ theorem intSignLift_cast_eq {R : Type*} [CommRing R]
     rcases hpm n hn with hpos | hneg
     · exact absurd hpos h1
     · exact hneg.symm
+
 /-- At any positive integer `n ≥ 1`, `intSignLift f n = 1` holds if and only if `f n = 1`. -/
 theorem intSignLift_eq_one_iff {R : Type*} [CommRing R] {f : ArithmeticFunction R} {n : ℕ}
     (hn : 1 ≤ n) :
@@ -253,6 +260,7 @@ theorem intSignLift_eq_one_iff {R : Type*} [CommRing R] {f : ArithmeticFunction 
   split_ifs with h1
   · simp [h1]
   · simp [h1]
+
 /-- Over any commutative ring `R` with `(2 : R) ≠ 0`, if `f` is completely multiplicative and
 `±1`-valued on `n ≥ 1`, then `intSignLift f` is completely multiplicative over `ℤ`. -/
 theorem isCompletelyMultiplicative_intSignLift {R : Type*} [CommRing R] [NeZero (2 : R)]
@@ -277,21 +285,25 @@ theorem isCompletelyMultiplicative_intSignLift {R : Type*} [CommRing R] [NeZero 
     rw [Int.cast_mul, intSignLift_cast_eq hpm hmn1, intSignLift_cast_eq hpm hm1,
       intSignLift_cast_eq hpm hn1]
     exact hf.map_mul m n
+
 /-- `intSignLift` preserves the bundled `IsPmOneMult` predicate whenever `(2 : R) ≠ 0`. -/
 theorem isPmOneMult_intSignLift {R : Type*} [CommRing R] [NeZero (2 : R)]
     {f : ArithmeticFunction R} (hf : IsPmOneMult f) :
     IsPmOneMult (intSignLift f) :=
   ⟨isCompletelyMultiplicative_intSignLift hf.1 hf.2, intSignLift_pm_one f⟩
+
 /-- `intSignLift f` attains `+1` on `{n + 1, ..., n + k}` if and only if `f` does. -/
 theorem intSignLift_run_iff {R : Type*} [CommRing R] {f : ArithmeticFunction R} (n k : ℕ) :
     (∀ j : ℕ, 1 ≤ j → j ≤ k → intSignLift f (n + j) = 1) ↔
       (∀ j : ℕ, 1 ≤ j → j ≤ k → f (n + j) = 1) := by
   refine forall_congr' fun j ↦ imp_congr_right fun hj1 ↦ imp_congr_right fun _ ↦ ?_
   exact intSignLift_eq_one_iff (by omega)
+
 /-- `intSignLift f` has a consecutive `+1` run of length `k` if and only if `f` does. -/
 theorem hasPlusRun_intSignLift_iff {R : Type*} [CommRing R] (f : ArithmeticFunction R) (k : ℕ) :
     HasPlusRun (intSignLift f) k ↔ HasPlusRun f k :=
   exists_congr fun n ↦ intSignLift_run_iff n k
+
 /-- Over any commutative ring `R` with `(2 : R) ≠ 0`, `intSignLift f` has equal signs across
 `{n + 1, ..., n + k}` if and only if `f` does. -/
 theorem intSignLift_equalRun_iff {R : Type*} [CommRing R] [NeZero (2 : R)]
@@ -308,6 +320,7 @@ theorem intSignLift_equalRun_iff {R : Type*} [CommRing R] [NeZero (2 : R)]
     refine intCast_pm_one_inj (R := R)
       (intSignLift_pm_one f (n + j) hnj) (intSignLift_pm_one f (n + 1) hn1) ?_
     rw [intSignLift_cast_eq hpm hnj, intSignLift_cast_eq hpm hn1, heq]
+
 /-- Over any commutative ring `R` with `(2 : R) ≠ 0`, `intSignLift f` has an equal-sign run of
 length `k` if and only if `f` does. -/
 theorem hasEqualSignRun_intSignLift_iff {R : Type*} [CommRing R] [NeZero (2 : R)]
@@ -478,19 +491,23 @@ noncomputable def schurModThree {R : Type*} [CommRing R] (ε : R) : ArithmeticFu
 theorem schurModThree_one {R : Type*} [CommRing R] (ε : R) :
     schurModThree ε 1 = 1 :=
   (isCompletelyMultiplicative_multFromPrimeProfile _).map_one
+
 /-- For every `ε : R`, `schurModThree ε` is completely multiplicative. -/
 theorem isCompletelyMultiplicative_schurModThree {R : Type*} [CommRing R] (ε : R) :
     (schurModThree ε).IsCompletelyMultiplicative :=
   isCompletelyMultiplicative_multFromPrimeProfile _
+
 /-- Prime evaluation of `schurModThree ε`: sends `3 ↦ ε` and `p ≠ 3` to `(jacobiSym p 3 : R)`. -/
 theorem schurModThree_prime {R : Type*} [CommRing R] (ε : R) {p : ℕ} (hp : p.Prime) :
     schurModThree ε p = if p = 3 then ε else (jacobiSym (p : ℤ) 3 : R) :=
   multFromPrimeProfile_prime _ hp
+
 /-- At the ramified prime `3`, `schurModThree ε 3 = ε`. -/
 @[scoped simp]
 theorem schurModThree_three {R : Type*} [CommRing R] (ε : R) :
     schurModThree ε 3 = ε := by
   rw [schurModThree_prime ε Nat.prime_three, ite_eq_left rfl]
+
 /-- At the prime `2`, `schurModThree ε 2 = -1`. -/
 @[scoped simp]
 theorem schurModThree_two {R : Type*} [CommRing R] (ε : R) :
@@ -554,6 +571,7 @@ theorem schurModThree_of_mod_three_eq_one {R : Type*} [CommRing R] (ε : R) {m :
   have hmod : (m : ℤ) % (3 : ℕ) = 1 := by omega
   rw [schurModThree_eq_jacobiSym_of_not_dvd ε hndvd, jacobiSym.mod_left, hmod,
     jacobiSym.one_left, Int.cast_one]
+
 /-- If `m % 3 = 2`, then `schurModThree ε m = -1`. -/
 theorem schurModThree_of_mod_three_eq_two {R : Type*} [CommRing R] (ε : R) {m : ℕ}
     (hm : m % 3 = 2) :
@@ -562,6 +580,7 @@ theorem schurModThree_of_mod_three_eq_two {R : Type*} [CommRing R] (ε : R) {m :
   have hmod : (m : ℤ) % (3 : ℕ) = 2 := by omega
   rw [schurModThree_eq_jacobiSym_of_not_dvd ε hndvd, jacobiSym.mod_left, hmod,
     jacobiSym_two_three, Int.cast_neg, Int.cast_one]
+
 /-- Casting `schurModThree ε : ArithmeticFunction ℤ` into `ArithmeticFunction R` yields
 `schurModThree (ε : R)`. -/
 theorem schurModThree_intCast {R : Type*} [CommRing R] (ε : ℤ) :
@@ -579,6 +598,7 @@ theorem schurModThree_intCast {R : Type*} [CommRing R] (ε : ℤ) :
     by_cases hp3 : p = 3
     · simp [hp3]
     · simp [hp3]
+
 /-- Attainment of consecutive equal-sign pairs by `schurModThree ε`: `{3, 4}` has `(1, 1)` when
 `ε = 1`, while `{2, 3}` has `(-1, -1)` when `ε = -1`. -/
 theorem schurModThree_has_equal_pair {R : Type*} [CommRing R] {ε : R} (hε : ε = 1 ∨ ε = -1) :
@@ -588,6 +608,7 @@ theorem schurModThree_has_equal_pair {R : Type*} [CommRing R] {ε : R} (hε : ε
   · exact ⟨2, (schurModThree_three (1 : R)).trans
       (schurModThree_of_mod_three_eq_one (1 : R) (by omega)).symm⟩
   · exact ⟨1, (schurModThree_two (-1 : R)).trans (schurModThree_three (-1 : R)).symm⟩
+
 /-- Complete avoidance of three consecutive equal values by `schurModThree ε`: among any three
 consecutive positive integers `n + 1, n + 2, n + 3`, one is `≡ 1 (mod 3)` (value `+1`) and one is
 `≡ 2 (mod 3)` (value `-1`). -/
@@ -988,17 +1009,20 @@ section CRTPrimeFlip
 noncomputable def primeFlip {R : Type*} [CommRing R] (f : ArithmeticFunction R)
     (S : Set ℕ) : ArithmeticFunction R :=
   (multFromPrimeProfile (fun p ↦ @ite R (p ∈ S) (Classical.dec (p ∈ S)) (-1) 1)).pmul f
+
 /-- At `1`, `primeFlip f S 1 = f 1`. -/
 @[scoped simp]
 theorem primeFlip_one {R : Type*} [CommRing R] (f : ArithmeticFunction R) (S : Set ℕ) :
     primeFlip f S 1 = f 1 := by
   change multFromPrimeProfile _ 1 * f 1 = f 1
   rw [(isCompletelyMultiplicative_multFromPrimeProfile _).map_one, one_mul]
+
 /-- `primeFlip` preserves complete multiplicativity for every `S : Set ℕ`. -/
 theorem isCompletelyMultiplicative_primeFlip {R : Type*} [CommRing R] {f : ArithmeticFunction R}
     (hf : f.IsCompletelyMultiplicative) (S : Set ℕ) :
     (primeFlip f S).IsCompletelyMultiplicative :=
   (isCompletelyMultiplicative_multFromPrimeProfile _).pmul hf
+
 /-- `primeFlip` preserves `IsPmOneMult` for every `S : Set ℕ`. -/
 theorem isPmOneMult_primeFlip {R : Type*} [CommRing R] {f : ArithmeticFunction R}
     (hf : IsPmOneMult f) (S : Set ℕ) :
@@ -1022,6 +1046,7 @@ theorem isPmOneMult_primeFlip {R : Type*} [CommRing R] {f : ArithmeticFunction R
   · rcases hf.2 n hn with hf1 | hf1
     · exact Or.inr (by rw [hm1, hf1, mul_one])
     · exact Or.inl (by rw [hm1, hf1, neg_mul_neg, one_mul])
+
 /-- At a prime `p ∈ S`, `primeFlip f S p = - f p`. -/
 theorem primeFlip_prime_of_mem {R : Type*} [CommRing R] (f : ArithmeticFunction R)
     {S : Set ℕ} {p : ℕ} (hp : p.Prime) (hpS : p ∈ S) :
@@ -1029,6 +1054,7 @@ theorem primeFlip_prime_of_mem {R : Type*} [CommRing R] (f : ArithmeticFunction 
   change multFromPrimeProfile _ p * f p = -f p
   rw [multFromPrimeProfile_prime _ hp]
   simp [hpS]
+
 /-- At a prime `p ∉ S`, `primeFlip f S p = f p`. -/
 theorem primeFlip_prime_of_not_mem {R : Type*} [CommRing R] (f : ArithmeticFunction R)
     {S : Set ℕ} {p : ℕ} (hp : p.Prime) (hpS : p ∉ S) :
@@ -1036,6 +1062,7 @@ theorem primeFlip_prime_of_not_mem {R : Type*} [CommRing R] (f : ArithmeticFunct
   change multFromPrimeProfile _ p * f p = f p
   rw [multFromPrimeProfile_prime _ hp]
   simp [hpS]
+
 /-- `primeFlip` is involutive for every `f : ArithmeticFunction R` and `S : Set ℕ`. -/
 @[scoped simp]
 theorem primeFlip_primeFlip {R : Type*} [CommRing R] (f : ArithmeticFunction R) (S : Set ℕ) :
@@ -1057,6 +1084,7 @@ theorem primeFlip_primeFlip {R : Type*} [CommRing R] (f : ArithmeticFunction R) 
     split_ifs
     · rw [show (-1 : R) * (-1 : R) = 1 by ring, one_pow]
     · rw [one_mul, one_pow]
+
 private lemma primeFlip_eq_of_disjoint_primeFactors {R : Type*} [CommRing R]
     (f : ArithmeticFunction R) {S : Set ℕ} {m : ℕ} (hm : m ≠ 0)
     (hdisj : ∀ p ∈ m.primeFactors, p ∉ S) :
@@ -1070,6 +1098,7 @@ private lemma primeFlip_eq_of_disjoint_primeFactors {R : Type*} [CommRing R]
   refine Finset.prod_eq_one fun p hp ↦ ?_
   have hpnot : p ∉ S := hdisj p hp
   simp [hpnot]
+
 /-- If every prime in `S` exceeds `B`, then `primeFlip f S m = f m` for all `m ≤ B`. -/
 theorem primeFlip_eq_of_lt_primes {R : Type*} [CommRing R] (f : ArithmeticFunction R)
     {S : Set ℕ} {B : ℕ} (hS : ∀ p ∈ S, B < p) {m : ℕ} (hm : m ≤ B) :
@@ -1080,6 +1109,7 @@ theorem primeFlip_eq_of_lt_primes {R : Type*} [CommRing R] (f : ArithmeticFuncti
     have hpm : p ≤ m := Nat.le_of_dvd (Nat.pos_of_ne_zero hm0) (Nat.dvd_of_mem_primeFactors hp)
     have hBp : B < p := hS p hpS
     omega
+
 private lemma crt_distinct_prime_run (L k : ℕ) :
     ∃ (P : ℕ → ℕ) (n : ℕ), 1 ≤ n ∧
       (∀ j : ℕ, 1 ≤ j → j ≤ k → (P j).Prime ∧ L < P j) ∧
@@ -1234,14 +1264,18 @@ section GroundProfilesAndProducers
 
 /-- Closed integer Schur arithmetic function with ramified value `schurPlus 3 = 1`. -/
 noncomputable def schurPlus : ArithmeticFunction ℤ := schurModThree 1
+
 /-- Closed integer Schur arithmetic function with ramified value `schurMinus 3 = -1`. -/
 noncomputable def schurMinus : ArithmeticFunction ℤ := schurModThree (-1)
+
 /-- At `3`, `schurPlus 3 = 1`. -/
 @[scoped simp]
 theorem schurPlus_three : schurPlus 3 = 1 := schurModThree_three 1
+
 /-- At `3`, `schurMinus 3 = -1`. -/
 @[scoped simp]
 theorem schurMinus_three : schurMinus 3 = -1 := schurModThree_three (-1)
+
 /-- `schurPlus` and `schurMinus` are distinct integer arithmetic functions. -/
 theorem schurPlus_ne_schurMinus : schurPlus ≠ schurMinus := schurModThree_one_ne_neg_one
 
@@ -1271,12 +1305,14 @@ def schurPlusSpec : SchurCharacterSpec where
   modulus := 3
   ramifiedSign := 1
   runPairStart := 2
+
 /-- Canonical ground `SchurCharacterSpec` producer for `ε = -1` (`modulus = 6`, `runPairStart = 1`
 corresponding to `{2, 3}`). -/
 def schurMinusSpec : SchurCharacterSpec where
   modulus := 6
   ramifiedSign := -1
   runPairStart := 1
+
 /-- The ground records `schurPlusSpec` and `schurMinusSpec` are distinct. -/
 theorem schurPlusSpec_ne_schurMinusSpec : schurPlusSpec ≠ schurMinusSpec := by
   intro h
@@ -1312,10 +1348,12 @@ theorem IsAdmissibleSchurSpec.avoids_three {d : SchurCharacterSpec}
 `±1`-valued on positive integers. -/
 theorem schurPlus_isPmOneMult : IsPmOneMult schurPlus :=
   isPmOneMult_schurModThree (Or.inl rfl)
+
 /-- Closed ground inhabitant 2 for `IsPmOneMult`: `schurMinus` is completely multiplicative and
 `±1`-valued on positive integers. -/
 theorem schurMinus_isPmOneMult : IsPmOneMult schurMinus :=
   isPmOneMult_schurModThree (Or.inr rfl)
+
 /-- Closed ground inhabitant 1 for `HasPlusRun`: `schurPlus` attains `+1` across `{3, 4}`. -/
 theorem schurPlus_hasPlusRun_two : HasPlusRun schurPlus 2 := by
   refine ⟨2, fun j hj1 hj2 ↦ ?_⟩
@@ -1323,15 +1361,18 @@ theorem schurPlus_hasPlusRun_two : HasPlusRun schurPlus 2 := by
   rcases hj with rfl | rfl
   · exact schurModThree_three 1
   · exact schurModThree_of_mod_three_eq_one 1 (by omega)
+
 /-- Closed ground inhabitant 2 for `HasPlusRun`: `schurMinus` attains `+1` at `1`. -/
 theorem schurMinus_hasPlusRun_one : HasPlusRun schurMinus 1 := by
   refine ⟨0, fun j hj1 hj2 ↦ ?_⟩
   have hj : j = 1 := by omega
   subst hj
   exact schurModThree_one (-1)
+
 /-- Closed ground inhabitant 1 for `HasEqualSignRun`: `schurPlus` has an equal-sign pair. -/
 theorem schurPlus_hasEqualSignRun_two : HasEqualSignRun schurPlus 2 :=
   schurModThree_has_equal_pair (Or.inl rfl)
+
 /-- Closed ground inhabitant 2 for `HasEqualSignRun`: `schurMinus` has an equal-sign pair. -/
 theorem schurMinus_hasEqualSignRun_two : HasEqualSignRun schurMinus 2 :=
   schurModThree_has_equal_pair (Or.inr rfl)

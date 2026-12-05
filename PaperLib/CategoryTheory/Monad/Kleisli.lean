@@ -54,6 +54,7 @@ variable {C : Type u₁} [Category.{v₁} C]
 @[simp, grind =] lemma adj_unit_app (T : Monad C) (X : C) :
     (Kleisli.Adjunction.adj T).unit.app X = T.η.app X := by
   simp [Kleisli.Adjunction.adj, Adjunction.mkOfHomEquiv_unit_app]
+
 /-- Underlying morphism of the counit component of `Kleisli.Adjunction.adj T` at `X`. -/
 @[simp, grind =] lemma adj_counit_app_of (T : Monad C) (X : Kleisli T) :
     ((Kleisli.Adjunction.adj T).counit.app X).of = 𝟙 (T.obj X.of) := by
@@ -72,13 +73,16 @@ def adjToMonadIso (T : Monad C) : (Kleisli.Adjunction.adj T).toMonad ≅ T where
            app_μ := fun _ ↦ by dsimp [Adjunction.toMonad]; simp }
   hom_inv_id := by ext X; exact Category.id_comp (𝟙 (T.obj X))
   inv_hom_id := by ext X; exact Category.id_comp (𝟙 (T.obj X))
+
 /-- Explicit characterization of `Kleisli.adjToMonadIso`. -/
 lemma adjToMonadIso_def (T : Monad C) : (Kleisli.adjToMonadIso T).hom.toNatTrans =
     { app := fun X ↦ 𝟙 (T.obj X)
       naturality := (Kleisli.adjToMonadIso T).hom.toNatTrans.naturality } := rfl
+
 /-- Forward component of `Kleisli.adjToMonadIso T` at `X`. -/
 @[simp, grind =] lemma adjToMonadIso_hom_app (T : Monad C) (X : C) :
     (Kleisli.adjToMonadIso T).hom.app X = 𝟙 (T.obj X) := rfl
+
 /-- Inverse component of `Kleisli.adjToMonadIso T` at `X`. -/
 @[simp, grind =] lemma adjToMonadIso_inv_app (T : Monad C) (X : C) :
     (Kleisli.adjToMonadIso T).inv.app X = 𝟙 (T.obj X) := rfl
@@ -105,14 +109,17 @@ def comparison (adj : F ⊣ U) : Kleisli adj.toMonad ⥤ D where
   obj X := F.obj X.of; map {_ Y} f := F.map f.of ≫ adj.counit.app (F.obj Y.of)
   map_id X := adj.left_triangle_components X.of
   map_comp f g := by exact comparison_map_comp_aux adj f.of g.of
+
 /-- Explicit characterization of `Kleisli.comparison`. -/
 lemma comparison_def (adj : F ⊣ U) : Kleisli.comparison adj =
     { obj := fun X ↦ F.obj X.of, map := fun {_ Y} f ↦ F.map f.of ≫ adj.counit.app (F.obj Y.of)
       map_id := (Kleisli.comparison adj).map_id, map_comp := (Kleisli.comparison adj).map_comp } :=
   rfl
+
 /-- Object action of `Kleisli.comparison adj` at `X`. -/
 @[simp, grind =] lemma comparison_obj (adj : F ⊣ U) (X : Kleisli adj.toMonad) :
     (Kleisli.comparison adj).obj X = F.obj X.of := rfl
+
 /-- Morphism action of `Kleisli.comparison adj` on `f : X ⟶ Y`. -/
 @[simp, grind =] lemma comparison_map (adj : F ⊣ U) {X Y : Kleisli adj.toMonad} (f : X ⟶ Y) :
     (Kleisli.comparison adj).map f = F.map f.of ≫ adj.counit.app (F.obj Y.of) := rfl
@@ -184,14 +191,17 @@ def toAlgebra (T : Monad C) : Kleisli T ⥤ T.Algebra where
   map {_ Y} f := { f := T.map f.of ≫ T.μ.app Y.of, h := by simp [← T.μ.naturality_assoc, T.assoc] }
   map_id X := by ext; exact T.right_unit X.of
   map_comp {_ _ _} f g := by ext; simp [← T.μ.naturality_assoc g.of, T.assoc]
+
 /-- Explicit characterization of `Kleisli.toAlgebra`. -/
 lemma toAlgebra_def (T : Monad C) : Kleisli.toAlgebra T =
     { obj := fun X ↦ T.free.obj X.of
       map := fun {_ Y} f ↦ { f := T.map f.of ≫ T.μ.app Y.of, h := ((Kleisli.toAlgebra T).map f).h }
       map_id := (Kleisli.toAlgebra T).map_id, map_comp := (Kleisli.toAlgebra T).map_comp } := rfl
+
 /-- Object action of `Kleisli.toAlgebra T` at `X`. -/
 @[simp, grind =] lemma toAlgebra_obj (T : Monad C) (X : Kleisli T) :
     (Kleisli.toAlgebra T).obj X = T.free.obj X.of := rfl
+
 /-- Underlying morphism in `C` of `(Kleisli.toAlgebra T).map f`. -/
 @[simp, grind =] lemma toAlgebra_map_f (T : Monad C) {X Y : Kleisli T} (f : X ⟶ Y) :
     ((Kleisli.toAlgebra T).map f).f = T.map f.of ≫ T.μ.app Y.of := rfl
@@ -224,6 +234,7 @@ def fullyFaithfulToAlgebra (T : Monad C) : (Kleisli.toAlgebra T).FullyFaithful w
 /-- `Kleisli.toAlgebra T` is faithful. -/
 instance instFaithfulToAlgebra (T : Monad C) : (Kleisli.toAlgebra T).Faithful :=
   (Kleisli.fullyFaithfulToAlgebra T).faithful
+
 /-- `Kleisli.toAlgebra T` is full. -/
 instance instFullToAlgebra (T : Monad C) : (Kleisli.toAlgebra T).Full :=
   (Kleisli.fullyFaithfulToAlgebra T).full
@@ -263,6 +274,7 @@ def fullyFaithfulComparison {F : C ⥤ D} {U : D ⥤ C} (adj : F ⊣ U) :
 /-- `Kleisli.comparison adj` is unconditionally faithful for every adjunction `adj : F ⊣ U`. -/
 instance instFaithfulComparison {F : C ⥤ D} {U : D ⥤ C} (adj : F ⊣ U) :
     (Kleisli.comparison adj).Faithful := (Kleisli.fullyFaithfulComparison adj).faithful
+
 /-- `Kleisli.comparison adj` is unconditionally full for every adjunction `adj : F ⊣ U`. -/
 instance instFullComparison {F : C ⥤ D} {U : D ⥤ C} (adj : F ⊣ U) :
     (Kleisli.comparison adj).Full := (Kleisli.fullyFaithfulComparison adj).full
@@ -292,14 +304,17 @@ def mapMonadHom {T₁ T₂ : Monad C} (θ : T₁ ⟶ T₂) : Kleisli T₁ ⥤ Kl
     have hnat := θ.toNatTrans.naturality (g.of ≫ θ.app Z.of)
     rw [θ.app_μ Z.of, Category.assoc, ← T₁.map_comp_assoc, reassoc_of% hnat,
       Functor.map_comp, Category.assoc]
+
 /-- Explicit characterization of `Kleisli.mapMonadHom`. -/
 lemma mapMonadHom_def {T₁ T₂ : Monad C} (θ : T₁ ⟶ T₂) : Kleisli.mapMonadHom θ =
     { obj := fun X ↦ Kleisli.mk T₂ X.of, map := fun {_ Y} f ↦ ⟨f.of ≫ θ.app Y.of⟩
       map_id := (Kleisli.mapMonadHom θ).map_id, map_comp := (Kleisli.mapMonadHom θ).map_comp } :=
   rfl
+
 /-- Object action of `Kleisli.mapMonadHom θ` at `X`. -/
 @[simp, grind =] lemma mapMonadHom_obj {T₁ T₂ : Monad C} (θ : T₁ ⟶ T₂) (X : Kleisli T₁) :
     (Kleisli.mapMonadHom θ).obj X = Kleisli.mk T₂ X.of := rfl
+
 /-- Underlying morphism in `C` of `(Kleisli.mapMonadHom θ).map f`. -/
 @[simp, grind =] lemma mapMonadHom_map_of {T₁ T₂ : Monad C} (θ : T₁ ⟶ T₂) {X Y : Kleisli T₁}
     (f : X ⟶ Y) : ((Kleisli.mapMonadHom θ).map f).of = f.of ≫ θ.app Y.of := rfl
@@ -377,18 +392,23 @@ def equivOfIsoMonads {T₁ T₂ : Monad C} (e : T₁ ≅ T₂) : Kleisli T₁ �
 /-- Forward functor of `Kleisli.equivOfIsoMonads e`. -/
 @[simp, grind =] lemma equivOfIsoMonads_functor {T₁ T₂ : Monad C} (e : T₁ ≅ T₂) :
     (Kleisli.equivOfIsoMonads e).functor = Kleisli.mapMonadHom e.hom := rfl
+
 /-- Inverse functor of `Kleisli.equivOfIsoMonads e`. -/
 @[simp, grind =] lemma equivOfIsoMonads_inverse {T₁ T₂ : Monad C} (e : T₁ ≅ T₂) :
     (Kleisli.equivOfIsoMonads e).inverse = Kleisli.mapMonadHom e.inv := rfl
+
 /-- Forward component of the unit isomorphism of `Kleisli.equivOfIsoMonads e`. -/
 @[simp, grind =] lemma equivOfIsoMonads_unitIso_hom_app {T₁ T₂ : Monad C} (e : T₁ ≅ T₂)
     (X : Kleisli T₁) : (Kleisli.equivOfIsoMonads e).unitIso.hom.app X = 𝟙 X := rfl
+
 /-- Inverse component of the unit isomorphism of `Kleisli.equivOfIsoMonads e`. -/
 @[simp, grind =] lemma equivOfIsoMonads_unitIso_inv_app {T₁ T₂ : Monad C} (e : T₁ ≅ T₂)
     (X : Kleisli T₁) : (Kleisli.equivOfIsoMonads e).unitIso.inv.app X = 𝟙 X := rfl
+
 /-- Forward component of the counit isomorphism of `Kleisli.equivOfIsoMonads e`. -/
 @[simp, grind =] lemma equivOfIsoMonads_counitIso_hom_app {T₁ T₂ : Monad C} (e : T₁ ≅ T₂)
     (X : Kleisli T₂) : (Kleisli.equivOfIsoMonads e).counitIso.hom.app X = 𝟙 X := rfl
+
 /-- Inverse component of the counit isomorphism of `Kleisli.equivOfIsoMonads e`. -/
 @[simp, grind =] lemma equivOfIsoMonads_counitIso_inv_app {T₁ T₂ : Monad C} (e : T₁ ≅ T₂)
     (X : Kleisli T₂) : (Kleisli.equivOfIsoMonads e).counitIso.inv.app X = 𝟙 X := rfl
@@ -447,9 +467,11 @@ theorem hasCoproductsOfShape (T : Monad C) (I : Type w) [HasCoproductsOfShape I 
 /-- `Kleisli T` inherits `I`-indexed coproducts from `C`. -/
 instance instHasCoproductsOfShape (T : Monad C) (I : Type w) [HasCoproductsOfShape I C] :
     HasCoproductsOfShape I (Kleisli T) := Kleisli.hasCoproductsOfShape T I
+
 /-- `Kleisli T` inherits binary coproducts from `C`. -/
 instance instHasBinaryCoproducts (T : Monad C) [HasBinaryCoproducts C] :
     HasBinaryCoproducts (Kleisli T) := Kleisli.hasCoproductsOfShape T WalkingPair
+
 /-- `Kleisli T` inherits an initial object from `C`. -/
 instance instHasInitial (T : Monad C) [HasInitial C] :
     HasInitial (Kleisli T) := Kleisli.hasCoproductsOfShape T PEmpty.{1}
@@ -465,6 +487,7 @@ variable {D : Type u₂} [Category.{v₂} D]
 @[simp, grind =] lemma adj_unit_app_of (G : Comonad D) (Y : Cokleisli G) :
     ((Cokleisli.Adjunction.adj G).unit.app Y).of = 𝟙 (G.obj Y.of) := by
   simp [Cokleisli.Adjunction.adj, Adjunction.mkOfHomEquiv_unit_app]
+
 /-- Counit component of the co-Kleisli adjunction `Cokleisli.Adjunction.adj G` at `Y`. -/
 @[simp, grind =] lemma adj_counit_app (G : Comonad D) (Y : D) :
     (Cokleisli.Adjunction.adj G).counit.app Y = G.ε.app Y := by
@@ -483,13 +506,16 @@ def adjToComonadIso (G : Comonad D) : (Cokleisli.Adjunction.adj G).toComonad ≅
            app_δ := fun _ ↦ by dsimp [Adjunction.toComonad]; simp }
   hom_inv_id := by ext Y; exact Category.id_comp (𝟙 (G.obj Y))
   inv_hom_id := by ext Y; exact Category.id_comp (𝟙 (G.obj Y))
+
 /-- Explicit characterization of `Cokleisli.adjToComonadIso`. -/
 lemma adjToComonadIso_def (G : Comonad D) : (Cokleisli.adjToComonadIso G).hom.toNatTrans =
     { app := fun Y ↦ 𝟙 (G.obj Y)
       naturality := (Cokleisli.adjToComonadIso G).hom.toNatTrans.naturality } := rfl
+
 /-- Forward component of `Cokleisli.adjToComonadIso G` at `Y`. -/
 @[simp, grind =] lemma adjToComonadIso_hom_app (G : Comonad D) (Y : D) :
     (Cokleisli.adjToComonadIso G).hom.app Y = 𝟙 (G.obj Y) := rfl
+
 /-- Inverse component of `Cokleisli.adjToComonadIso G` at `Y`. -/
 @[simp, grind =] lemma adjToComonadIso_inv_app (G : Comonad D) (Y : D) :
     (Cokleisli.adjToComonadIso G).inv.app Y = 𝟙 (G.obj Y) := rfl
@@ -516,14 +542,17 @@ def comparison (adj : F ⊣ U) : Cokleisli adj.toComonad ⥤ C where
   obj X := U.obj X.of; map {X _} f := adj.unit.app (U.obj X.of) ≫ U.map f.of
   map_id X := adj.right_triangle_components X.of
   map_comp f g := by exact comparison_map_comp_aux adj f.of g.of
+
 /-- Explicit characterization of `Cokleisli.comparison`. -/
 lemma comparison_def (adj : F ⊣ U) : Cokleisli.comparison adj =
     { obj := fun X ↦ U.obj X.of, map := fun {X _} f ↦ adj.unit.app (U.obj X.of) ≫ U.map f.of
       map_id := (Cokleisli.comparison adj).map_id, map_comp := (Cokleisli.comparison adj).map_comp }
   := rfl
+
 /-- Object action of `Cokleisli.comparison adj` at `X`. -/
 @[simp, grind =] lemma comparison_obj (adj : F ⊣ U) (X : Cokleisli adj.toComonad) :
     (Cokleisli.comparison adj).obj X = U.obj X.of := rfl
+
 /-- Morphism action of `Cokleisli.comparison adj` on `f : X ⟶ Y`. -/
 @[simp, grind =] lemma comparison_map (adj : F ⊣ U) {X Y : Cokleisli adj.toComonad} (f : X ⟶ Y) :
     (Cokleisli.comparison adj).map f = adj.unit.app (U.obj X.of) ≫ U.map f.of := rfl
@@ -598,6 +627,7 @@ def toCoalgebra (G : Comonad D) : Cokleisli G ⥤ G.Coalgebra where
   map {X _} f := { f := G.δ.app X.of ≫ G.map f.of, h := by simp [G.δ.naturality f.of] }
   map_id X := by ext; exact G.right_counit X.of
   map_comp {X _ _} f g := by ext; simp [G.δ.naturality_assoc f.of]
+
 /-- Explicit characterization of `Cokleisli.toCoalgebra`. -/
 lemma toCoalgebra_def (G : Comonad D) : Cokleisli.toCoalgebra G =
     { obj := fun X ↦ G.cofree.obj X.of
@@ -605,9 +635,11 @@ lemma toCoalgebra_def (G : Comonad D) : Cokleisli.toCoalgebra G =
         { f := G.δ.app X.of ≫ G.map f.of, h := ((Cokleisli.toCoalgebra G).map f).h }
       map_id := (Cokleisli.toCoalgebra G).map_id, map_comp := (Cokleisli.toCoalgebra G).map_comp }
   := rfl
+
 /-- Object action of `Cokleisli.toCoalgebra G` at `X`. -/
 @[simp, grind =] lemma toCoalgebra_obj (G : Comonad D) (X : Cokleisli G) :
     (Cokleisli.toCoalgebra G).obj X = G.cofree.obj X.of := rfl
+
 /-- Underlying morphism in `D` of `(Cokleisli.toCoalgebra G).map f`. -/
 @[simp, grind =] lemma toCoalgebra_map_f (G : Comonad D) {X Y : Cokleisli G} (f : X ⟶ Y) :
     ((Cokleisli.toCoalgebra G).map f).f = G.δ.app X.of ≫ G.map f.of := rfl
@@ -641,6 +673,7 @@ def fullyFaithfulToCoalgebra (G : Comonad D) : (Cokleisli.toCoalgebra G).FullyFa
 /-- `Cokleisli.toCoalgebra G` is faithful. -/
 instance instFaithfulToCoalgebra (G : Comonad D) : (Cokleisli.toCoalgebra G).Faithful :=
   (Cokleisli.fullyFaithfulToCoalgebra G).faithful
+
 /-- `Cokleisli.toCoalgebra G` is full. -/
 instance instFullToCoalgebra (G : Comonad D) : (Cokleisli.toCoalgebra G).Full :=
   (Cokleisli.fullyFaithfulToCoalgebra G).full
@@ -680,6 +713,7 @@ def fullyFaithfulComparison {F : C ⥤ D} {U : D ⥤ C} (adj : F ⊣ U) :
 /-- `Cokleisli.comparison adj` is unconditionally faithful for every adjunction `adj : F ⊣ U`. -/
 instance instFaithfulComparison {F : C ⥤ D} {U : D ⥤ C} (adj : F ⊣ U) :
     (Cokleisli.comparison adj).Faithful := (Cokleisli.fullyFaithfulComparison adj).faithful
+
 /-- `Cokleisli.comparison adj` is unconditionally full for every adjunction `adj : F ⊣ U`. -/
 instance instFullComparison {F : C ⥤ D} {U : D ⥤ C} (adj : F ⊣ U) :
     (Cokleisli.comparison adj).Full := (Cokleisli.fullyFaithfulComparison adj).full
@@ -711,14 +745,17 @@ def comapComonadHom {G₁ G₂ : Comonad D} (ϑ : G₁ ⟶ G₂) : Cokleisli G�
       simpa only [Functor.map_comp, Category.assoc] using
         (ϑ.toNatTrans.naturality (ϑ.app X.of ≫ f.of)).symm
     rw [reassoc_of% (ϑ.app_δ X.of), reassoc_of% hnat]
+
 /-- Explicit characterization of `Cokleisli.comapComonadHom`. -/
 lemma comapComonadHom_def {G₁ G₂ : Comonad D} (ϑ : G₁ ⟶ G₂) : Cokleisli.comapComonadHom ϑ =
     { obj := fun X ↦ Cokleisli.mk G₁ X.of, map := fun {X _} f ↦ ⟨ϑ.app X.of ≫ f.of⟩
       map_id := (Cokleisli.comapComonadHom ϑ).map_id
       map_comp := (Cokleisli.comapComonadHom ϑ).map_comp } := rfl
+
 /-- Object action of `Cokleisli.comapComonadHom ϑ` at `X`. -/
 @[simp, grind =] lemma comapComonadHom_obj {G₁ G₂ : Comonad D} (ϑ : G₁ ⟶ G₂) (X : Cokleisli G₂) :
     (Cokleisli.comapComonadHom ϑ).obj X = Cokleisli.mk G₁ X.of := rfl
+
 /-- Underlying morphism in `D` of `(Cokleisli.comapComonadHom ϑ).map f`. -/
 @[simp, grind =] lemma comapComonadHom_map_of {G₁ G₂ : Comonad D} (ϑ : G₁ ⟶ G₂)
     {X Y : Cokleisli G₂} (f : X ⟶ Y) :
@@ -800,18 +837,23 @@ def equivOfIsoComonads {G₁ G₂ : Comonad D} (e : G₁ ≅ G₂) : Cokleisli G
 /-- Forward functor of `Cokleisli.equivOfIsoComonads e`. -/
 @[simp, grind =] lemma equivOfIsoComonads_functor {G₁ G₂ : Comonad D} (e : G₁ ≅ G₂) :
     (Cokleisli.equivOfIsoComonads e).functor = Cokleisli.comapComonadHom e.hom := rfl
+
 /-- Inverse functor of `Cokleisli.equivOfIsoComonads e`. -/
 @[simp, grind =] lemma equivOfIsoComonads_inverse {G₁ G₂ : Comonad D} (e : G₁ ≅ G₂) :
     (Cokleisli.equivOfIsoComonads e).inverse = Cokleisli.comapComonadHom e.inv := rfl
+
 /-- Forward component of the unit isomorphism of `Cokleisli.equivOfIsoComonads e`. -/
 @[simp, grind =] lemma equivOfIsoComonads_unitIso_hom_app {G₁ G₂ : Comonad D} (e : G₁ ≅ G₂)
     (X : Cokleisli G₂) : (Cokleisli.equivOfIsoComonads e).unitIso.hom.app X = 𝟙 X := rfl
+
 /-- Inverse component of the unit isomorphism of `Cokleisli.equivOfIsoComonads e`. -/
 @[simp, grind =] lemma equivOfIsoComonads_unitIso_inv_app {G₁ G₂ : Comonad D} (e : G₁ ≅ G₂)
     (X : Cokleisli G₂) : (Cokleisli.equivOfIsoComonads e).unitIso.inv.app X = 𝟙 X := rfl
+
 /-- Forward component of the counit isomorphism of `Cokleisli.equivOfIsoComonads e`. -/
 @[simp, grind =] lemma equivOfIsoComonads_counitIso_hom_app {G₁ G₂ : Comonad D} (e : G₁ ≅ G₂)
     (X : Cokleisli G₁) : (Cokleisli.equivOfIsoComonads e).counitIso.hom.app X = 𝟙 X := rfl
+
 /-- Inverse component of the counit isomorphism of `Cokleisli.equivOfIsoComonads e`. -/
 @[simp, grind =] lemma equivOfIsoComonads_counitIso_inv_app {G₁ G₂ : Comonad D} (e : G₁ ≅ G₂)
     (X : Cokleisli G₁) : (Cokleisli.equivOfIsoComonads e).counitIso.inv.app X = 𝟙 X := rfl
@@ -871,9 +913,11 @@ theorem hasProductsOfShape (G : Comonad D) (I : Type w) [HasProductsOfShape I D]
 /-- `Cokleisli G` inherits `I`-indexed products from `D`. -/
 instance instHasProductsOfShape (G : Comonad D) (I : Type w) [HasProductsOfShape I D] :
     HasProductsOfShape I (Cokleisli G) := Cokleisli.hasProductsOfShape G I
+
 /-- `Cokleisli G` inherits binary products from `D`. -/
 instance instHasBinaryProducts (G : Comonad D) [HasBinaryProducts D] :
     HasBinaryProducts (Cokleisli G) := Cokleisli.hasProductsOfShape G WalkingPair
+
 /-- `Cokleisli G` inherits a terminal object from `D`. -/
 instance instHasTerminal (G : Comonad D) [HasTerminal D] :
     HasTerminal (Cokleisli G) := Cokleisli.hasProductsOfShape G PEmpty.{1}
@@ -914,10 +958,12 @@ noncomputable def collapseCoprodBoolHom : coprodMonad Bool ⟶ coprodMonad PUnit
         coprod.map (↾fun _ : Bool ↦ PUnit.unit) (𝟙 (PUnit.{1} ⨿ X))) ≫
         coprod.desc coprod.inl (𝟙 (PUnit.{1} ⨿ X))
     exact coprod.hom_ext (by simp) (coprod.hom_ext (by simp) (by simp))
+
 /-- Explicit characterization of `Kleisli.collapseCoprodBoolHom`. -/
 lemma collapseCoprodBoolHom_def : collapseCoprodBoolHom.toNatTrans =
     { app := fun X ↦ coprod.map (↾fun _ : Bool ↦ PUnit.unit) (𝟙 X)
       naturality := collapseCoprodBoolHom.toNatTrans.naturality } := rfl
+
 /-- Component of `Kleisli.collapseCoprodBoolHom` at `X : Type 0`. -/
 @[simp, grind =] lemma collapseCoprodBoolHom_app (X : Type 0) :
     collapseCoprodBoolHom.app X = coprod.map (↾fun _ : Bool ↦ PUnit.unit) (𝟙 X) := rfl

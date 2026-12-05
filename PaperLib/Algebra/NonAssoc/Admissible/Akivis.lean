@@ -90,26 +90,34 @@ variable {A : Type*} [AkivisRing A]
 /-- Left additivity of the bracket in an Akivis ring. -/
 @[simp, grind =] theorem add_lie_eq (x y z : A) : ⁅x + y, z⁆ = ⁅x, z⁆ + ⁅y, z⁆ :=
   AkivisRing.add_lie x y z
+
 /-- Right additivity of the bracket in an Akivis ring. -/
 @[simp, grind =] theorem lie_add_eq (x y z : A) : ⁅x, y + z⁆ = ⁅x, y⁆ + ⁅x, z⁆ :=
   AkivisRing.lie_add x y z
+
 /-- Vanishing of the bracket on equal arguments in an Akivis ring. -/
 @[simp, grind =] theorem lie_self_eq (x : A) : ⁅x, x⁆ = 0 := AkivisRing.lie_self x
+
 /-- Vanishing of the Akivis bracket with `0` on the left. -/
 @[simp, grind =] theorem zero_lie (x : A) : ⁅(0 : A), x⁆ = 0 :=
   add_left_cancel (by rw [← add_lie_eq, zero_add, add_zero])
+
 /-- Vanishing of the Akivis bracket with `0` on the right. -/
 @[simp, grind =] theorem lie_zero (x : A) : ⁅x, (0 : A)⁆ = 0 :=
   add_left_cancel (by rw [← lie_add_eq, zero_add, add_zero])
+
 /-- Compatibility of the Akivis bracket with negation in its first argument. -/
 @[simp, grind =] theorem neg_lie (x y : A) : ⁅-x, y⁆ = -⁅x, y⁆ :=
   eq_neg_of_add_eq_zero_left <| by rw [← add_lie_eq, neg_add_cancel, zero_lie]
+
 /-- Compatibility of the Akivis bracket with negation in its second argument. -/
 @[simp, grind =] theorem lie_neg (x y : A) : ⁅x, -y⁆ = -⁅x, y⁆ :=
   eq_neg_of_add_eq_zero_left <| by rw [← lie_add_eq, neg_add_cancel, lie_zero]
+
 /-- Compatibility of the Akivis bracket with subtraction in its first argument. -/
 @[simp, grind =] theorem sub_lie (x y z : A) : ⁅x - y, z⁆ = ⁅x, z⁆ - ⁅y, z⁆ := by
   rw [sub_eq_add_neg, add_lie_eq, neg_lie, ← sub_eq_add_neg]
+
 /-- Compatibility of the Akivis bracket with subtraction in its second argument. -/
 @[simp, grind =] theorem lie_sub (x y z : A) : ⁅x, y - z⁆ = ⁅x, y⁆ - ⁅x, z⁆ := by
   rw [sub_eq_add_neg, lie_add_eq, lie_neg, ← sub_eq_add_neg]
@@ -128,44 +136,55 @@ theorem lie_skew (x y : A) : -⁅y, x⁆ = ⁅x, y⁆ := by
 @[simp, grind =] theorem add_akivisAssoc_eq (x₁ x₂ y z : A) :
     akivisAssoc (x₁ + x₂) y z = akivisAssoc x₁ y z + akivisAssoc x₂ y z :=
   AkivisRing.add_akivisAssoc x₁ x₂ y z
+
 /-- Additivity of `akivisAssoc` in its second argument. -/
 @[simp, grind =] theorem akivisAssoc_add_middle_eq (x y₁ y₂ z : A) :
     akivisAssoc x (y₁ + y₂) z = akivisAssoc x y₁ z + akivisAssoc x y₂ z :=
   AkivisRing.akivisAssoc_add_middle x y₁ y₂ z
+
 /-- Additivity of `akivisAssoc` in its third argument. -/
 @[simp, grind =] theorem akivisAssoc_add_eq (x y z₁ z₂ : A) :
     akivisAssoc x y (z₁ + z₂) = akivisAssoc x y z₁ + akivisAssoc x y z₂ :=
   AkivisRing.akivisAssoc_add x y z₁ z₂
+
 /-- Vanishing of `akivisAssoc` when its first argument is `0`. -/
 @[simp, grind =] theorem zero_akivisAssoc (y z : A) : akivisAssoc (0 : A) y z = 0 :=
   add_left_cancel (by rw [← add_akivisAssoc_eq, zero_add, add_zero])
+
 /-- Vanishing of `akivisAssoc` when its second argument is `0`. -/
 @[simp, grind =] theorem akivisAssoc_zero_middle (x z : A) : akivisAssoc x (0 : A) z = 0 :=
   add_left_cancel (by rw [← akivisAssoc_add_middle_eq, zero_add, add_zero])
+
 /-- Vanishing of `akivisAssoc` when its third argument is `0`. -/
 @[simp, grind =] theorem akivisAssoc_zero (x y : A) : akivisAssoc x y (0 : A) = 0 :=
   add_left_cancel (by rw [← akivisAssoc_add_eq, zero_add, add_zero])
+
 /-- Compatibility of `akivisAssoc` with negation in its first argument. -/
 @[simp, grind =] theorem neg_akivisAssoc (x y z : A) :
     akivisAssoc (-x) y z = -akivisAssoc x y z :=
   eq_neg_of_add_eq_zero_left <| by rw [← add_akivisAssoc_eq, neg_add_cancel, zero_akivisAssoc]
+
 /-- Compatibility of `akivisAssoc` with negation in its second argument. -/
 @[simp, grind =] theorem akivisAssoc_neg_middle (x y z : A) :
     akivisAssoc x (-y) z = -akivisAssoc x y z :=
   eq_neg_of_add_eq_zero_left <| by
     rw [← akivisAssoc_add_middle_eq, neg_add_cancel, akivisAssoc_zero_middle]
+
 /-- Compatibility of `akivisAssoc` with negation in its third argument. -/
 @[simp, grind =] theorem akivisAssoc_neg (x y z : A) :
     akivisAssoc x y (-z) = -akivisAssoc x y z :=
   eq_neg_of_add_eq_zero_left <| by rw [← akivisAssoc_add_eq, neg_add_cancel, akivisAssoc_zero]
+
 /-- Compatibility of `akivisAssoc` with subtraction in its first argument. -/
 @[simp, grind =] theorem sub_akivisAssoc (x₁ x₂ y z : A) :
     akivisAssoc (x₁ - x₂) y z = akivisAssoc x₁ y z - akivisAssoc x₂ y z := by
   rw [sub_eq_add_neg, add_akivisAssoc_eq, neg_akivisAssoc, ← sub_eq_add_neg]
+
 /-- Compatibility of `akivisAssoc` with subtraction in its second argument. -/
 @[simp, grind =] theorem akivisAssoc_sub_middle (x y₁ y₂ z : A) :
     akivisAssoc x (y₁ - y₂) z = akivisAssoc x y₁ z - akivisAssoc x y₂ z := by
   rw [sub_eq_add_neg, akivisAssoc_add_middle_eq, akivisAssoc_neg_middle, ← sub_eq_add_neg]
+
 /-- Compatibility of `akivisAssoc` with subtraction in its third argument. -/
 @[simp, grind =] theorem akivisAssoc_sub (x y z₁ z₂ : A) :
     akivisAssoc x y (z₁ - z₂) = akivisAssoc x y z₁ - akivisAssoc x y z₂ := by
@@ -201,15 +220,19 @@ variable {R A : Type*} [CommRing R] [AkivisRing A] [AkivisAlgebra R A]
 /-- Left `R`-linearity of the bracket in an Akivis `R`-algebra. -/
 @[simp, grind =] theorem smul_lie_eq (r : R) (x y : A) : ⁅r • x, y⁆ = r • ⁅x, y⁆ :=
   AkivisAlgebra.smul_lie r x y
+
 /-- Right `R`-linearity of the bracket in an Akivis `R`-algebra. -/
 @[simp, grind =] theorem lie_smul_eq (r : R) (x y : A) : ⁅x, r • y⁆ = r • ⁅x, y⁆ :=
   AkivisAlgebra.lie_smul r x y
+
 /-- `R`-linearity of `akivisAssoc` in its first argument. -/
 @[simp, grind =] theorem smul_akivisAssoc_eq (r : R) (x y z : A) :
     akivisAssoc (r • x) y z = r • akivisAssoc x y z := AkivisAlgebra.smul_akivisAssoc r x y z
+
 /-- `R`-linearity of `akivisAssoc` in its second argument. -/
 @[simp, grind =] theorem akivisAssoc_smul_middle_eq (r : R) (x y z : A) :
     akivisAssoc x (r • y) z = r • akivisAssoc x y z := AkivisAlgebra.akivisAssoc_smul_middle r x y z
+
 /-- `R`-linearity of `akivisAssoc` in its third argument. -/
 @[simp, grind =] theorem akivisAssoc_smul_eq (r : R) (x y z : A) :
     akivisAssoc x y (r • z) = r • akivisAssoc x y z := AkivisAlgebra.akivisAssoc_smul r x y z
@@ -235,10 +258,12 @@ attribute [coe] AkivisHom.toLinearMap
 
 /-- Coercion from an Akivis algebra homomorphism to its underlying `R`-linear map. -/
 instance instCoeToLinearMap : CoeOut (AkivisHom R A B) (A →ₗ[R] B) := ⟨AkivisHom.toLinearMap⟩
+
 /-- `FunLike` instance on `AkivisHom`. -/
 instance instFunLike : FunLike (AkivisHom R A B) A B where
   coe f := f.toFun
   coe_injective f g h := by cases f; cases g; congr; exact LinearMap.ext (congrFun h)
+
 /-- `LinearMapClass` instance on `AkivisHom`. -/
 instance instLinearMapClass : LinearMapClass (AkivisHom R A B) R A B where
   map_add f := f.toLinearMap.map_add
@@ -246,36 +271,45 @@ instance instLinearMapClass : LinearMapClass (AkivisHom R A B) R A B where
 
 /-- Coercing an `AkivisHom` to a linear map preserves its underlying function. -/
 @[simp, norm_cast] theorem coe_toLinearMap (f : AkivisHom R A B) : ⇑(f : A →ₗ[R] B) = f := rfl
+
 /-- An Akivis homomorphism preserves the binary bracket. -/
 @[simp, grind =] theorem map_lie (f : AkivisHom R A B) (x y : A) : f ⁅x, y⁆ = ⁅f x, f y⁆ :=
   f.map_lie' x y
+
 /-- An Akivis homomorphism preserves the ternary associator `akivisAssoc`. -/
 @[simp, grind =] theorem map_akivisAssoc (f : AkivisHom R A B) (x y z : A) :
     f (akivisAssoc x y z) = akivisAssoc (f x) (f y) (f z) := f.map_akivisAssoc' x y z
+
 /-- Extensionality for `AkivisHom`: two homomorphisms agreeing pointwise are equal. -/
 @[ext] theorem ext {f g : AkivisHom R A B} (h : ∀ x, f x = g x) : f = g := DFunLike.ext f g h
 
 /-- Identity homomorphism on an Akivis `R`-algebra. -/
 def id : AkivisHom R A A := ⟨LinearMap.id, fun _ _ ↦ rfl, fun _ _ _ ↦ rfl⟩
+
 /-- Application of `AkivisHom.id` to an element. -/
 @[simp, grind =] theorem id_apply (x : A) : (id : AkivisHom R A A) x = x := rfl
 
 /-- Zero homomorphism between Akivis `R`-algebras. -/
 instance instZero : Zero (AkivisHom R A B) :=
   ⟨{ toLinearMap := 0, map_lie' := fun _ _ ↦ by simp, map_akivisAssoc' := fun _ _ _ ↦ by simp }⟩
+
 /-- Application of the zero `AkivisHom` to an element. -/
 @[simp, grind =] theorem zero_apply (x : A) : (0 : AkivisHom R A B) x = 0 := rfl
+
 /-- Default inhabited witness `0` on `AkivisHom R A B`. -/
 instance instInhabited : Inhabited (AkivisHom R A B) := ⟨0⟩
 
 /-- Composition of Akivis `R`-algebra homomorphisms. -/
 def comp (f : AkivisHom R B C) (g : AkivisHom R A B) : AkivisHom R A C :=
   ⟨f.toLinearMap.comp g.toLinearMap, fun _ _ ↦ by simp, fun _ _ _ ↦ by simp⟩
+
 /-- Pointwise evaluation of a composition of Akivis homomorphisms. -/
 @[simp, grind =] theorem comp_apply (f : AkivisHom R B C) (g : AkivisHom R A B) (x : A) :
     f.comp g x = f (g x) := rfl
+
 /-- Right identity law for composition of Akivis homomorphisms. -/
 @[simp] theorem comp_id (f : AkivisHom R A B) : f.comp id = f := ext fun _ ↦ rfl
+
 /-- Left identity law for composition of Akivis homomorphisms. -/
 @[simp] theorem id_comp (f : AkivisHom R A B) : id.comp f = f := ext fun _ ↦ rfl
 
@@ -310,6 +344,7 @@ attribute [coe] AkivisEquiv.toLinearEquiv
 /-- Coercion from an Akivis equivalence to its underlying `LinearEquiv`. -/
 instance instCoeToLinearEquiv : CoeOut (AkivisEquiv R A B) (A ≃ₗ[R] B) :=
   ⟨AkivisEquiv.toLinearEquiv⟩
+
 /-- `EquivLike` instance on `AkivisEquiv`. -/
 instance instEquivLike : EquivLike (AkivisEquiv R A B) A B where
   coe e := e.toFun
@@ -317,6 +352,7 @@ instance instEquivLike : EquivLike (AkivisEquiv R A B) A B where
   left_inv e := e.left_inv
   right_inv e := e.right_inv
   coe_injective' e₁ e₂ h₁ _ := by cases e₁; cases e₂; congr; exact LinearEquiv.ext (congrFun h₁)
+
 /-- `LinearEquivClass` instance on `AkivisEquiv`. -/
 instance instLinearEquivClass : LinearEquivClass (AkivisEquiv R A B) R A B where
   map_add e := e.toLinearEquiv.map_add
@@ -324,24 +360,30 @@ instance instLinearEquivClass : LinearEquivClass (AkivisEquiv R A B) R A B where
 
 /-- Coercing an `AkivisEquiv` to a linear equivalence preserves its underlying function. -/
 @[simp, norm_cast] theorem coe_toLinearEquiv (e : AkivisEquiv R A B) : ⇑(e : A ≃ₗ[R] B) = e := rfl
+
 /-- Evaluating the underlying `AkivisHom` of an `AkivisEquiv` agrees with evaluating the
 equivalence. -/
 @[simp, grind =] theorem toAkivisHom_apply (e : AkivisEquiv R A B) (x : A) :
     e.toAkivisHom x = e x := rfl
+
 /-- An Akivis equivalence preserves the binary bracket. -/
 @[simp, grind =] theorem map_lie (e : AkivisEquiv R A B) (x y : A) : e ⁅x, y⁆ = ⁅e x, e y⁆ :=
   e.map_lie' x y
+
 /-- An Akivis equivalence preserves the ternary associator `akivisAssoc`. -/
 @[simp, grind =] theorem map_akivisAssoc (e : AkivisEquiv R A B) (x y z : A) :
     e (akivisAssoc x y z) = akivisAssoc (e x) (e y) (e z) := e.map_akivisAssoc' x y z
+
 /-- Extensionality for `AkivisEquiv`: two equivalences agreeing pointwise are equal. -/
 @[ext] theorem ext {e₁ e₂ : AkivisEquiv R A B} (h : ∀ x, e₁ x = e₂ x) : e₁ = e₂ :=
   DFunLike.ext e₁ e₂ h
 
 /-- Identity equivalence on an Akivis `R`-algebra. -/
 def refl : AkivisEquiv R A A := ⟨LinearEquiv.refl R A, fun _ _ ↦ rfl, fun _ _ _ ↦ rfl⟩
+
 /-- Application of `AkivisEquiv.refl` to an element. -/
 @[simp, grind =] theorem refl_apply (x : A) : (refl : AkivisEquiv R A A) x = x := rfl
+
 /-- Default inhabited witness `refl` on `AkivisEquiv R A A`. -/
 instance instInhabited : Inhabited (AkivisEquiv R A A) := ⟨refl⟩
 
@@ -368,9 +410,11 @@ def symm (e : AkivisEquiv R A B) : AkivisEquiv R B A where
 /-- Left inverse cancellation for `AkivisEquiv.symm`. -/
 @[simp, grind =] theorem symm_apply_apply (e : AkivisEquiv R A B) (x : A) :
     AkivisEquiv.symm e (e x) = x := e.toLinearEquiv.symm_apply_apply x
+
 /-- Right inverse cancellation for `AkivisEquiv.symm`. -/
 @[simp, grind =] theorem apply_symm_apply (e : AkivisEquiv R A B) (x : B) :
     e (AkivisEquiv.symm e x) = x := e.toLinearEquiv.apply_symm_apply x
+
 /-- Double inversion of an `AkivisEquiv` recovers the original equivalence. -/
 @[simp] theorem symm_symm (e : AkivisEquiv R A B) :
     AkivisEquiv.symm (AkivisEquiv.symm e) = e := ext fun _ ↦ rfl
@@ -379,16 +423,21 @@ def symm (e : AkivisEquiv R A B) : AkivisEquiv R B A where
 @[trans]
 def trans (e₁ : AkivisEquiv R A B) (e₂ : AkivisEquiv R B C) : AkivisEquiv R A C :=
   ⟨e₁.toLinearEquiv.trans e₂.toLinearEquiv, fun _ _ ↦ by simp, fun _ _ _ ↦ by simp⟩
+
 /-- Pointwise evaluation of a composition of Akivis equivalences. -/
 @[simp, grind =] theorem trans_apply (e₁ : AkivisEquiv R A B) (e₂ : AkivisEquiv R B C) (x : A) :
     (e₁.trans e₂) x = e₂ (e₁ x) := rfl
+
 /-- Left identity law for composition of Akivis equivalences. -/
 @[simp] theorem refl_trans (e : AkivisEquiv R A B) : refl.trans e = e := ext fun _ ↦ rfl
+
 /-- Right identity law for composition of Akivis equivalences. -/
 @[simp] theorem trans_refl (e : AkivisEquiv R A B) : e.trans refl = e := ext fun _ ↦ rfl
+
 /-- Composing an Akivis equivalence with its inverse yields `AkivisEquiv.refl`. -/
 @[simp] theorem self_trans_symm (e : AkivisEquiv R A B) :
     e.trans (AkivisEquiv.symm e) = refl := ext e.symm_apply_apply
+
 /-- Composing the inverse of an Akivis equivalence with itself yields `AkivisEquiv.refl`. -/
 @[simp] theorem symm_trans_self (e : AkivisEquiv R A B) :
     (AkivisEquiv.symm e).trans e = refl := ext e.apply_symm_apply
@@ -407,29 +456,37 @@ variable {R A B C : Type*}
 
 /-- Canonical bijection from `A` to `CommutatorAkivis A`. -/
 def toCommAkivis : A ≃ CommutatorAkivis A := Equiv.refl A
+
 /-- Canonical bijection from `CommutatorAkivis A` to `A`. -/
 def ofCommAkivis : CommutatorAkivis A ≃ A := Equiv.refl _
 
 /-- Unwrapping after wrapping in `CommutatorAkivis A` is the identity. -/
 @[simp, grind =] theorem ofCommAkivis_toCommAkivis (a : A) : ofCommAkivis (toCommAkivis a) = a :=
   rfl
+
 /-- Wrapping after unwrapping in `CommutatorAkivis A` is the identity. -/
 @[simp, grind =] theorem toCommAkivis_ofCommAkivis (a : CommutatorAkivis A) :
     toCommAkivis (ofCommAkivis a) = a := rfl
+
 /-- Extensionality for `CommutatorAkivis A` via `ofCommAkivis`. -/
 @[ext] theorem ext {a b : CommutatorAkivis A} (h : ofCommAkivis a = ofCommAkivis b) : a = b := h
 
 /-- `Nontrivial` transfers to `CommutatorAkivis A`. -/
 instance instNontrivial [Nontrivial A] : Nontrivial (CommutatorAkivis A) := ‹Nontrivial A›
+
 /-- Default inhabited witness on `CommutatorAkivis A`. -/
 instance instInhabited [Inhabited A] : Inhabited (CommutatorAkivis A) := ‹Inhabited A›
+
 /-- Additive commutative group structure on `CommutatorAkivis A` inherited from `A`. -/
 instance instAddCommGroup [AddCommGroup A] : AddCommGroup (CommutatorAkivis A) := ‹AddCommGroup A›
+
 /-- Scalar action on `CommutatorAkivis A` inherited from `A`. -/
 instance instSMul [SMul R A] : SMul R (CommutatorAkivis A) := ‹SMul R A›
+
 /-- `Module` structure on `CommutatorAkivis A` inherited from `A`. -/
 instance instModule [Semiring R] [AddCommGroup A] [Module R A] : Module R (CommutatorAkivis A) :=
   ‹Module R A›
+
 /-- Commutator bracket `⁅x, y⁆ = x * y - y * x` on `CommutatorAkivis A`. -/
 instance instBracket [Sub A] [Mul A] : Bracket (CommutatorAkivis A) (CommutatorAkivis A) :=
   ⟨fun a b ↦ toCommAkivis (ofCommAkivis a * ofCommAkivis b - ofCommAkivis b * ofCommAkivis a)⟩
@@ -437,15 +494,19 @@ instance instBracket [Sub A] [Mul A] : Bracket (CommutatorAkivis A) (CommutatorA
 /-- Unwrapping `0` in `CommutatorAkivis A`. -/
 @[simp, grind =] theorem ofCommAkivis_zero [AddCommGroup A] :
     ofCommAkivis (0 : CommutatorAkivis A) = 0 := rfl
+
 /-- Unwrapping addition in `CommutatorAkivis A`. -/
 @[simp, grind =] theorem ofCommAkivis_add [AddCommGroup A] (a b : CommutatorAkivis A) :
     ofCommAkivis (a + b) = ofCommAkivis a + ofCommAkivis b := rfl
+
 /-- Unwrapping subtraction in `CommutatorAkivis A`. -/
 @[simp, grind =] theorem ofCommAkivis_sub [AddCommGroup A] (a b : CommutatorAkivis A) :
     ofCommAkivis (a - b) = ofCommAkivis a - ofCommAkivis b := rfl
+
 /-- Unwrapping scalar multiplication in `CommutatorAkivis A`. -/
 @[simp, grind =] theorem ofCommAkivis_smul [SMul R A] (r : R) (a : CommutatorAkivis A) :
     ofCommAkivis (r • a) = r • ofCommAkivis a := rfl
+
 /-- Unwrapping the commutator bracket in `CommutatorAkivis A`. -/
 @[simp, grind =] theorem ofCommAkivis_lie [Sub A] [Mul A] (a b : CommutatorAkivis A) :
     ofCommAkivis ⁅a, b⁆ = ofCommAkivis a * ofCommAkivis b - ofCommAkivis b * ofCommAkivis a := rfl
@@ -509,10 +570,12 @@ def mapNonUnitalAlgHom [CommRing R]
     [NonUnitalNonAssocRing B] [Module R B] [IsScalarTower R B B] [SMulCommClass R B B]
     (f : A →ₙₐ[R] B) (x : CommutatorAkivis A) :
     ofCommAkivis (mapNonUnitalAlgHom f x) = f (ofCommAkivis x) := rfl
+
 /-- `CommutatorAkivis.mapNonUnitalAlgHom` preserves the identity homomorphism. -/
 @[simp] theorem mapNonUnitalAlgHom_id [CommRing R]
     [NonUnitalNonAssocRing A] [Module R A] [IsScalarTower R A A] [SMulCommClass R A A] :
     mapNonUnitalAlgHom (NonUnitalAlgHom.id R A) = AkivisHom.id := AkivisHom.ext fun _ ↦ rfl
+
 /-- `CommutatorAkivis.mapNonUnitalAlgHom` preserves composition of homomorphisms. -/
 @[simp] theorem mapNonUnitalAlgHom_comp [CommRing R]
     [NonUnitalNonAssocRing A] [Module R A] [IsScalarTower R A A] [SMulCommClass R A A]
@@ -531,6 +594,7 @@ def mapNonUnitalRingHom [NonUnitalNonAssocRing A] [NonUnitalNonAssocRing B] (f :
   map_smul' n x := ext <| map_zsmul f n (ofCommAkivis x)
   map_lie' x y := ext <| by simp [map_sub, map_mul]
   map_akivisAssoc' x y z := ext <| by simp [associator_apply, map_sub, map_mul]
+
 /-- Evaluation of `CommutatorAkivis.mapNonUnitalRingHom f` after unwrapping via `ofCommAkivis`. -/
 @[simp, grind =] theorem mapNonUnitalRingHom_apply [NonUnitalNonAssocRing A]
     [NonUnitalNonAssocRing B] (f : A →ₙ+* B) (x : CommutatorAkivis A) :
@@ -548,38 +612,48 @@ variable {R L : Type*}
 
 /-- Canonical bijection from `L` to `LieAkivis L`. -/
 def toLieAkivis : L ≃ LieAkivis L := Equiv.refl L
+
 /-- Canonical bijection from `LieAkivis L` to `L`. -/
 def ofLieAkivis : LieAkivis L ≃ L := Equiv.refl _
 
 /-- Unwrapping after wrapping in `LieAkivis L` is the identity. -/
 @[simp, grind =] theorem ofLieAkivis_toLieAkivis (x : L) : ofLieAkivis (toLieAkivis x) = x := rfl
+
 /-- Wrapping after unwrapping in `LieAkivis L` is the identity. -/
 @[simp, grind =] theorem toLieAkivis_ofLieAkivis (x : LieAkivis L) :
     toLieAkivis (ofLieAkivis x) = x := rfl
+
 /-- Extensionality for `LieAkivis L` via `ofLieAkivis`. -/
 @[ext] theorem ext {x y : LieAkivis L} (h : ofLieAkivis x = ofLieAkivis y) : x = y := h
 
 /-- Default inhabited witness on `LieAkivis L`. -/
 instance instInhabited [Inhabited L] : Inhabited (LieAkivis L) := ‹Inhabited L›
+
 /-- Additive commutative group structure on `LieAkivis L` inherited from `L`. -/
 instance instAddCommGroup [AddCommGroup L] : AddCommGroup (LieAkivis L) := ‹AddCommGroup L›
+
 /-- Scalar action on `LieAkivis L` inherited from `L`. -/
 instance instSMul [SMul R L] : SMul R (LieAkivis L) := ‹SMul R L›
+
 /-- `Module` structure on `LieAkivis L` inherited from `L`. -/
 instance instModule [Semiring R] [AddCommGroup L] [Module R L] : Module R (LieAkivis L) :=
   ‹Module R L›
+
 /-- Bracket on `LieAkivis L` inherited from `L`. -/
 instance instBracket [Bracket L L] : Bracket (LieAkivis L) (LieAkivis L) := ‹Bracket L L›
 
 /-- Unwrapping `0` in `LieAkivis L`. -/
 @[simp, grind =] theorem ofLieAkivis_zero [AddCommGroup L] : ofLieAkivis (0 : LieAkivis L) = 0 :=
   rfl
+
 /-- Unwrapping addition in `LieAkivis L`. -/
 @[simp, grind =] theorem ofLieAkivis_add [AddCommGroup L] (x y : LieAkivis L) :
     ofLieAkivis (x + y) = ofLieAkivis x + ofLieAkivis y := rfl
+
 /-- Unwrapping scalar multiplication in `LieAkivis L`. -/
 @[simp, grind =] theorem ofLieAkivis_smul [SMul R L] (r : R) (x : LieAkivis L) :
     ofLieAkivis (r • x) = r • ofLieAkivis x := rfl
+
 /-- Unwrapping the bracket in `LieAkivis L`. -/
 @[simp, grind =] theorem ofLieAkivis_lie [Bracket L L] (x y : LieAkivis L) :
     ofLieAkivis ⁅x, y⁆ = ⁅ofLieAkivis x, ofLieAkivis y⁆ := rfl

@@ -388,35 +388,48 @@ section SplitHyperbolicZModTwo
 
 private abbrev qPlus (n : ℕ) : QuadraticForm (ZMod 2) (Fin (2 * n) → ZMod 2) :=
   splitHyperbolic (ZMod 2) n
+
 private abbrev hqPlus (n : ℕ) : (qPlus n).polarBilin.Nondegenerate :=
   nondegenerate_polarBilin_splitHyperbolic (ZMod 2) n
+
 private noncomputable abbrev omegaPlus (n : ℕ) : Subgroup (orthogonalGroup (qPlus n)) :=
   dicksonKer (qPlus n) (hqPlus n)
+
 private abbrev isoVec (n : ℕ) : Type := ↥(nonzeroIsotropicSubMulAction (qPlus n))
+
 private noncomputable abbrev eichlerSub (n : ℕ) (u : isoVec n) : Subgroup ↥(omegaPlus n) :=
   charTwoEichlerSubgroup (qPlus n) (hqPlus n) u
 
 private def unitVec (m : ℕ) (j : Fin m) : Fin m → ZMod 2 := Pi.single (M := fun _ ↦ ZMod 2) j 1
+
 @[simp] private lemma unitVec_same (m : ℕ) (j : Fin m) : unitVec m j j = 1 :=
   Pi.single_eq_same (M := fun _ ↦ ZMod 2) j 1
+
 private lemma unitVec_of_ne {m : ℕ} {i j : Fin m} (h : i ≠ j) : unitVec m i j = 0 :=
   Pi.single_eq_of_ne (M := fun _ ↦ ZMod 2) h.symm 1
+
 private lemma zmod2_vec_cancel {m : ℕ} (a b c : Fin m → ZMod 2) : a + b + c + a + c = b :=
   funext fun i ↦ (by decide : ∀ x y z : ZMod 2, x + y + z + x + z = y) (a i) (b i) (c i)
+
 private lemma zmod2_cases (c : ZMod 2) : c = 0 ∨ c = 1 := by
   fin_cases c; exacts [Or.inl rfl, Or.inr rfl]
 
 private def stdIso (n : ℕ) (j : Fin (2 * n)) : isoVec n :=
   ⟨unitVec (2 * n) j, fun h ↦ (by decide : (1 : ZMod 2) ≠ 0) (by simpa using congrFun h j),
     splitHyperbolic_single n j 1⟩
+
 @[simp] private lemma val_stdIso (n : ℕ) (j : Fin (2 * n)) : (stdIso n j).1 = unitVec (2 * n) j :=
   rfl
+
 private lemma omega_smul_val {n : ℕ} (g : ↥(omegaPlus n)) (u : isoVec n) : (g • u).1 = g.1.1 u.1 :=
   rfl
+
 private lemma omega_mul_smul {n : ℕ} (g h : ↥(omegaPlus n)) (x : isoVec n) :
     (g * h) • x = g • (h • x) := mul_smul g h x
+
 private lemma omega_inv_smul_smul {n : ℕ} (g : ↥(omegaPlus n)) (x : isoVec n) :
     g⁻¹ • (g • x) = x := inv_smul_smul g x
+
 private lemma omega_mul_apply {n : ℕ} (a b : ↥(omegaPlus n)) (x : Fin (2 * n) → ZMod 2) :
     (a * b).1.1 x = a.1.1 (b.1.1 x) := rfl
 
@@ -505,20 +518,31 @@ theorem subsingleton_dicksonKer_splitHyperbolic_zmod_two_one :
   · exact absurd (ha.trans hb.symm) hab
 
 private def zeroIdx (n : ℕ) : Fin (2 * (n + 1)) := ⟨0, by omega⟩
+
 private def revZeroIdx (n : ℕ) : Fin (2 * (n + 1)) := (zeroIdx n).rev
+
 private def embIdx (n : ℕ) (j : Fin (2 * n)) : Fin (2 * (n + 1)) := ⟨j.1 + 1, by omega⟩
+
 @[simp] private lemma val_zeroIdx (n : ℕ) : (zeroIdx n).1 = 0 := rfl
+
 @[simp] private lemma val_revZeroIdx (n : ℕ) : (revZeroIdx n).1 = 2 * n + 1 := by
   simp [revZeroIdx, zeroIdx]
+
 @[simp] private lemma val_embIdx (n : ℕ) (j : Fin (2 * n)) : (embIdx n j).1 = j.1 + 1 := rfl
+
 @[simp] private lemma rev_zeroIdx (n : ℕ) : (zeroIdx n).rev = revZeroIdx n := rfl
+
 @[simp] private lemma rev_revZeroIdx (n : ℕ) : (revZeroIdx n).rev = zeroIdx n := Fin.rev_rev _
+
 private lemma zeroIdx_ne_revZeroIdx (n : ℕ) : zeroIdx n ≠ revZeroIdx n := fun h ↦ by
   have hv := congrArg Fin.val h; simp at hv
+
 private lemma embIdx_rev (n : ℕ) (j : Fin (2 * n)) : (embIdx n j).rev = embIdx n j.rev :=
   Fin.ext (by simp [Fin.val_rev]; omega)
+
 private lemma embIdx_ne_zeroIdx (n : ℕ) (j : Fin (2 * n)) : embIdx n j ≠ zeroIdx n := fun h ↦ by
   have hv := congrArg Fin.val h; simp at hv
+
 private lemma embIdx_ne_revZeroIdx (n : ℕ) (j : Fin (2 * n)) : embIdx n j ≠ revZeroIdx n :=
   fun h ↦ by have hv := congrArg Fin.val h; simp at hv; omega
 
@@ -1274,8 +1298,10 @@ private def rulingIdx (x : Fin 4 → ZMod 2) : Fin 3 :=
   if x 2 = 0 ∧ x 3 = 0 then 0 else if x 0 = 0 ∧ x 1 = 0 then 1 else 2
 
 private def q2Fast (x : Fin 4 → ZMod 2) : ZMod 2 := x 0 * x 3 + x 1 * x 2
+
 private def b2Fast (x y : Fin 4 → ZMod 2) : ZMod 2 :=
   (x 0 * y 3 + x 3 * y 0) + (x 1 * y 2 + x 2 * y 1)
+
 private def e2Fast (u v x : Fin 4 → ZMod 2) : Fin 4 → ZMod 2 :=
   x + (b2Fast v x + q2Fast v * b2Fast u x) • u + b2Fast u x • v
 

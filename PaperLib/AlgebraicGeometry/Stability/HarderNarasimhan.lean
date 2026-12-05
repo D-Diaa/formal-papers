@@ -97,6 +97,7 @@ theorem IsMaximalDestabilizing.unique {L G : Type*} [PartialOrder L] [OrderBot L
     le_antisymm (hv.2.1 u hu.1) (by rw [slopeDet_swap]; exact neg_nonneg.mpr (hu.2.1 v hv.1))
   have hvu : slopeDet rk deg v u = 0 := by rw [slopeDet_swap, huv, neg_zero]
   exact le_antisymm (hv.2.2 u hu.1 huv) (hu.2.2 v hv.1 hvu)
+
 /-- For any maximal destabilizing element `u`, the initial interval `[⊥, u]` is slope-semistable. -/
 theorem IsMaximalDestabilizing.isIntervalSemistable {L G : Type*} [Lattice L] [BoundedOrder L]
     [CommRing G] [Preorder G] {rk : L → ℕ} {deg : L → G} [IsModularRank rk] [IsConcaveDegree deg]
@@ -188,6 +189,7 @@ private lemma exists_isMaximalDestabilizing_of_slopeMax {u₀ : L} (hu₀ : ⊥ 
   have hrk_eq : rk u = rk (x ⊔ u) :=
     le_antisymm (IsModularRank.monotone le_sup_right) (hu_rk ▸ R.le_max' _ hmem)
   exact sup_eq_right.mp ((IsModularRank.rk_eq_rk_iff_of_le le_sup_right).mp hrk_eq).symm
+
 /-- On any finite bounded lattice with `⊥ < ⊤`, a maximal destabilizing element exists. -/
 theorem exists_isMaximalDestabilizing_of_finite [Finite L] (hbt : (⊥ : L) < ⊤) :
     ∃ u : L, IsMaximalDestabilizing rk deg u := by
@@ -198,6 +200,7 @@ theorem exists_isMaximalDestabilizing_of_finite [Finite L] (hbt : (⊥ : L) < �
     ⟨⊤, Finset.mem_filter.mpr ⟨Finset.mem_univ ⊤, hbt⟩⟩ fun x hx ↦ (Finset.mem_filter.mp hx).2
   exact exists_isMaximalDestabilizing_of_slopeMax (Finset.mem_filter.mp hu₀S).2
     fun x hx ↦ hmax x (Finset.mem_filter.mpr ⟨Finset.mem_univ x, hx⟩)
+
 /-- Unique existence of the maximal destabilizing element on a finite bounded lattice (`⊥ < ⊤`). -/
 theorem existsUnique_isMaximalDestabilizing_of_finite [Finite L] (hbt : (⊥ : L) < ⊤) :
     ∃! u : L, IsMaximalDestabilizing rk deg u := by
@@ -385,6 +388,7 @@ private lemma hn_unique_of_rk_top_le : ∀ (N : ℕ) {L G : Type*} [Lattice L] [
           (fun t : LTSeries (Set.Icc a (⊤ : L)) ↦
             if h : i.1 < t.length + 1 then (t.toFun ⟨i.1, h⟩).1 else a) htail_eq
         simpa only [i.2, ↓reduceDIte, Fin.eta, Function.comp_apply, Fin.cast_refl, id_eq] using hi
+
 /-- Uniqueness of Harder–Narasimhan filtrations on any bounded lattice equipped with a modular rank
 and concave degree. -/
 theorem IsHarderNarasimhanFiltration.unique {L G : Type*} [Lattice L] [BoundedOrder L]
@@ -415,6 +419,7 @@ private lemma exists_hn_of_finite_of_rk_top_le : ∀ (N : ℕ) {L G : Type*} [La
         (rk := fun z ↦ rk z.1 - rk u) (deg := fun z ↦ deg z.1 - deg u)
         (by change rk ⊤ - rk u ≤ N; omega)
       exact hn_cons_of_maximalDestabilizing hu hf'
+
 /-- Every finite bounded lattice equipped with a modular rank and concave degree admits a unique
 Harder–Narasimhan filtration. -/
 theorem existsUnique_isHarderNarasimhanFiltration_of_finite {L G : Type*} [Lattice L]
@@ -465,6 +470,7 @@ theorem exists_isMaximalDestabilizing_int_of_bddAbove (hbt : (⊥ : L) < ⊤)
     _ ≤ deg xr * (rk u₀ : ℤ) - deg u₀ * (rk xr : ℤ) := sub_le_sub_right hle_deg _
     _ = slopeDet rk deg xr u₀ := rfl
     _ ≤ 0 := hmaxS xr (Finset.mem_image_of_mem _ (Finset.mem_attach R ⟨rk x, hrx_mem⟩))
+
 /-- Unique existence of the maximal destabilizing element for integer-valued concave degrees whose
 fixed-rank fibers are bounded above (`⊥ < ⊤`). -/
 theorem existsUnique_isMaximalDestabilizing_int_of_bddAbove (hbt : (⊥ : L) < ⊤)

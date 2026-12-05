@@ -170,31 +170,37 @@ private theorem continuous_eval_time {u : ℝ → EuclideanSpace ℝ (Fin N) →
     Continuous (u t) := by
   simpa [Function.comp_def] using
     hu.comp_continuous (continuous_const.prodMk continuous_id) fun y ↦ ⟨ht, mem_univ y⟩
+
 private theorem norm_le_one_of_Icc {g : EuclideanSpace ℝ (Fin N) → ℝ}
     (hIcc : ∀ x, g x ∈ Icc (0 : ℝ) 1) (y : EuclideanSpace ℝ (Fin N)) : ‖g y‖ ≤ (1 : ℝ) := by
   rw [Real.norm_eq_abs, abs_of_nonneg (hIcc y).1]; exact (hIcc y).2
+
 private theorem locallyIntegrable_of_bounded_Icc {g : EuclideanSpace ℝ (Fin N) → ℝ}
     (hg : AEStronglyMeasurable g volume) (hIcc : ∀ x, g x ∈ Icc (0 : ℝ) 1) :
     LocallyIntegrable g volume := fun x ↦
   ⟨closedBall x 1, closedBall_mem_nhds x zero_lt_one,
     Measure.integrableOn_of_bounded (M := 1) (isCompact_closedBall x 1).measure_lt_top.ne hg
       (ae_restrict_of_ae (ae_of_all _ (norm_le_one_of_Icc hIcc)))⟩
+
 private theorem integrable_heatKernel_mul_sub {t M : ℝ} (ht : 0 < t)
     {g : EuclideanSpace ℝ (Fin N) → ℝ} (hg : AEStronglyMeasurable g volume)
     (hM : ∀ y, ‖g y‖ ≤ M) (x : EuclideanSpace ℝ (Fin N)) :
     Integrable fun z ↦ heatKernel t z * g (x - z) :=
   convolutionExists_of_integrable_of_ae_norm_le (ContinuousLinearMap.lsmul ℝ ℝ)
     (integrable_heatKernel ht) hg (ae_of_all _ hM) x
+
 private theorem ae_restrict_Ioc_sub_pos {t : ℝ} :
     ∀ᵐ s ∂volume.restrict (Ioc (0 : ℝ) t), s ∈ Ioc (0 : ℝ) t ∧ 0 < t - s := by
   filter_upwards [ae_restrict_mem measurableSet_Ioc,
     ae_restrict_of_ae (show ∀ᵐ s : ℝ, s ≠ t by simp [ae_iff])] with s hs hne
   exact ⟨hs, sub_pos.mpr (lt_of_le_of_ne hs.2 hne)⟩
+
 private theorem contDiffAt_heatCauchyPotential {g : EuclideanSpace ℝ (Fin N) → ℝ} {M s : ℝ}
     (_hg : AEStronglyMeasurable g volume) (hM : ∀ y, ‖g y‖ ≤ M) (hs : 0 < s)
     (y : EuclideanSpace ℝ (Fin N)) : ContDiffAt ℝ 2 (heatCauchyPotential g s) y := by
   rw [heatCauchyPotential_eq_convolution_fun g hs]
   exact ((contDiff_heatKernel_convolution hs (ae_of_all _ hM)).of_le (by simp)).contDiffAt
+
 private theorem integrableOn_abs_sub_of_continuous {g g₀ : EuclideanSpace ℝ (Fin N) → ℝ}
     {K : Set (EuclideanSpace ℝ (Fin N))} (hK : IsCompact K) (hg : Continuous g)
     (hg₀ : LocallyIntegrable g₀ volume) : IntegrableOn (fun x ↦ |g x - g₀ x|) K :=

@@ -52,6 +52,7 @@ variable {X : TopCat.{u}}
 /-- Forget commutativity to view a sheaf of commutative rings `R` as a sheaf of rings. -/
 noncomputable abbrev toRingSheaf (R : X.Sheaf CommRingCat.{u}) : X.Sheaf RingCat.{u} :=
   (sheafCompose (Opens.grothendieckTopology X) (forget₂ CommRingCat.{u} RingCat.{u})).obj R
+
 /-- Induced morphism of sheaves of rings along `φ : R ⟶ S`. -/
 noncomputable abbrev toRingSheafMap {R S : X.Sheaf CommRingCat.{u}} (φ : R ⟶ S) :
     R.toRingSheaf ⟶ S.toRingSheaf :=
@@ -61,23 +62,29 @@ variable (R : X.Sheaf CommRingCat.{u})
 /-- Restrict a global section `r ∈ R(⊤)` to `W`, typed in `R.toRingSheaf(W)` for module actions. -/
 noncomputable def resRing (W : Opens X) (r : R.obj.obj (op ⊤)) : R.toRingSheaf.obj.obj (op W) :=
   R.obj.map (homOfLE (le_top : W ≤ ⊤)).op r
+
 theorem resRing_def (W : Opens X) (r : R.obj.obj (op ⊤)) :
     (R.resRing W r : R.obj.obj (op W)) = R.obj.map (homOfLE (le_top : W ≤ ⊤)).op r := rfl
+
 private theorem map_res_top {O V : Opens X} (hOV : O ≤ V) (r : R.obj.obj (op ⊤)) :
     R.obj.map (homOfLE hOV).op (R.obj.map (homOfLE (le_top : V ≤ ⊤)).op r) =
       R.obj.map (homOfLE (le_top : O ≤ ⊤)).op r := by
   have heq : (homOfLE (le_top : O ≤ ⊤) : O ⟶ ⊤) = homOfLE hOV ≫ homOfLE le_top :=
     Subsingleton.elim _ _
   rw [heq, op_comp, R.obj.map_comp, ConcreteCategory.comp_apply]
+
 @[simp] theorem map_resRing {O V : Opens X} (hOV : O ≤ V) (r : R.obj.obj (op ⊤)) :
     R.toRingSheaf.obj.map (homOfLE hOV).op (R.resRing V r) = R.resRing O r := R.map_res_top hOV r
+
 private theorem res_eq_zero_of_le {O V : Opens X} (hOV : O ≤ V) {r : R.obj.obj (op ⊤)}
     (hr : R.obj.map (homOfLE (le_top : V ≤ ⊤)).op r = 0) :
     R.obj.map (homOfLE (le_top : O ≤ ⊤)).op r = 0 := by
   rw [← R.map_res_top hOV r, hr]; exact map_zero (ConcreteCategory.hom (R.obj.map (homOfLE hOV).op))
+
 theorem resRing_eq_zero_of_le {O V : Opens X} (hOV : O ≤ V) {r : R.obj.obj (op ⊤)}
     (hr : R.obj.map (homOfLE (le_top : V ≤ ⊤)).op r = 0) : R.resRing O r = 0 :=
   R.res_eq_zero_of_le hOV hr
+
 private theorem sum_res_eq_one_of_le {ι : Type v} {O V : Opens X} (hOV : O ≤ V) {A₀ : Finset ι}
     {ρ : ι → R.obj.obj (op ⊤)}
     (hsum : ∑ i ∈ A₀, R.obj.map (homOfLE (le_top : V ≤ ⊤)).op (ρ i) = 1) :
@@ -95,6 +102,7 @@ def HasSubordinateRingPartition {ι : Type v} (U : ι → Opens X) : Prop :=
     (∀ x : X, ∃ (V : Opens X), x ∈ V ∧ ∃ A₀ : Finset ι,
       (∀ i, i ∉ A₀ → R.obj.map (homOfLE (le_top : V ≤ ⊤)).op (ρ i) = 0) ∧
       ∑ i ∈ A₀, R.obj.map (homOfLE (le_top : V ≤ ⊤)).op (ρ i) = 1)
+
 theorem hasSubordinateRingPartition_def {ι : Type v} (U : ι → Opens X) :
     R.HasSubordinateRingPartition U = (∃ ρ : ι → R.obj.obj (op ⊤),
       (∀ i : ι, ∃ K : Closeds X, (K : Set X) ⊆ (U i : Set X) ∧
@@ -108,6 +116,7 @@ class HasPartitionsOfUnity : Prop where
   /-- Existence of a subordinate ring partition for every `Type u`-indexed open cover. -/
   hasSubordinateRingPartition :
     ∀ {ι : Type u} (U : ι → Opens X), iSup U = ⊤ → R.HasSubordinateRingPartition U
+
 @[grind =] theorem hasPartitionsOfUnity_iff :
     R.HasPartitionsOfUnity ↔
       ∀ {ι : Type u} (U : ι → Opens X), iSup U = ⊤ → R.HasSubordinateRingPartition U :=
@@ -118,6 +127,7 @@ class HasCountablePartitionsOfUnity : Prop where
   /-- Existence of a subordinate ring partition for every countable open cover. -/
   hasSubordinateRingPartition :
     ∀ (U : ℕ → Opens X), iSup U = ⊤ → R.HasSubordinateRingPartition U
+
 @[grind =] theorem hasCountablePartitionsOfUnity_iff :
     R.HasCountablePartitionsOfUnity ↔
       ∀ (U : ℕ → Opens X), iSup U = ⊤ → R.HasSubordinateRingPartition U :=
@@ -128,6 +138,7 @@ class HasFinitePartitionsOfUnity : Prop where
   /-- Existence of a subordinate ring partition for every finite open cover. -/
   hasSubordinateRingPartition :
     ∀ {n : ℕ} (U : Fin n → Opens X), iSup U = ⊤ → R.HasSubordinateRingPartition U
+
 @[grind =] theorem hasFinitePartitionsOfUnity_iff :
     R.HasFinitePartitionsOfUnity ↔
       ∀ {n : ℕ} (U : Fin n → Opens X), iSup U = ⊤ → R.HasSubordinateRingPartition U :=
@@ -228,27 +239,35 @@ variable {S : X.Sheaf CommRingCat.{u}}
 /-- `HasPartitionsOfUnity` pushes forward along any morphism `φ : R ⟶ S`. -/
 theorem HasPartitionsOfUnity.of_hom [hR : R.HasPartitionsOfUnity] (φ : R ⟶ S) :
     S.HasPartitionsOfUnity := ⟨fun U hcov ↦ (hR.hasSubordinateRingPartition U hcov).of_hom φ⟩
+
 /-- `HasCountablePartitionsOfUnity` pushes forward along any morphism `φ : R ⟶ S`. -/
 theorem HasCountablePartitionsOfUnity.of_hom [hR : R.HasCountablePartitionsOfUnity] (φ : R ⟶ S) :
     S.HasCountablePartitionsOfUnity :=
   ⟨fun U hcov ↦ (hR.hasSubordinateRingPartition U hcov).of_hom φ⟩
+
 /-- `HasFinitePartitionsOfUnity` pushes forward along any morphism `φ : R ⟶ S`. -/
 theorem HasFinitePartitionsOfUnity.of_hom [hR : R.HasFinitePartitionsOfUnity] (φ : R ⟶ S) :
     S.HasFinitePartitionsOfUnity := ⟨fun U hcov ↦ (hR.hasSubordinateRingPartition U hcov).of_hom φ⟩
+
 /-- `HasPartitionsOfUnity` transfers across isomorphisms `R ≅ S`. -/
 theorem HasPartitionsOfUnity.of_iso [R.HasPartitionsOfUnity] (e : R ≅ S) :
     S.HasPartitionsOfUnity := .of_hom e.hom
+
 /-- `HasCountablePartitionsOfUnity` transfers across isomorphisms `R ≅ S`. -/
 theorem HasCountablePartitionsOfUnity.of_iso [R.HasCountablePartitionsOfUnity] (e : R ≅ S) :
     S.HasCountablePartitionsOfUnity := .of_hom e.hom
+
 /-- `HasFinitePartitionsOfUnity` transfers across isomorphisms `R ≅ S`. -/
 theorem HasFinitePartitionsOfUnity.of_iso [R.HasFinitePartitionsOfUnity] (e : R ≅ S) :
     S.HasFinitePartitionsOfUnity := .of_hom e.hom
+
 theorem hasPartitionsOfUnity_congr (e : R ≅ S) :
     R.HasPartitionsOfUnity ↔ S.HasPartitionsOfUnity := ⟨fun _ ↦ .of_iso e, fun _ ↦ .of_iso e.symm⟩
+
 theorem hasCountablePartitionsOfUnity_congr (e : R ≅ S) :
     R.HasCountablePartitionsOfUnity ↔ S.HasCountablePartitionsOfUnity :=
   ⟨fun _ ↦ .of_iso e, fun _ ↦ .of_iso e.symm⟩
+
 theorem hasFinitePartitionsOfUnity_congr (e : R ≅ S) :
     R.HasFinitePartitionsOfUnity ↔ S.HasFinitePartitionsOfUnity :=
   ⟨fun _ ↦ .of_iso e, fun _ ↦ .of_iso e.symm⟩
@@ -326,8 +345,10 @@ def continuousCommRingPresheaf : X.Presheaf CommRingCat.{u} where
       map_one' := rfl, map_mul' _ _ := rfl, map_zero' := rfl, map_add' _ _ := rfl }
   map_id _ := by ext; rfl
   map_comp _ _ := by ext; rfl
+
 @[simp] theorem continuousCommRingPresheaf_obj (U : (Opens X)ᵒᵖ) :
     (continuousCommRingPresheaf X T).obj U = CommRingCat.of C(U.unop, T) := rfl
+
 theorem continuousCommRingPresheaf_map_apply {U V : (Opens X)ᵒᵖ} (i : U ⟶ V) (f : C(U.unop, T)) :
     (continuousCommRingPresheaf X T).map i f =
       f.comp ⟨Set.inclusion i.unop.le, continuous_inclusion i.unop.le⟩ := rfl
@@ -347,9 +368,11 @@ theorem isSheaf_continuousCommRingPresheaf : (continuousCommRingPresheaf X T).Is
 /-- The sheaf of commutative rings `C⁰_X(-, T)` of continuous `T`-valued functions on `X`. -/
 def continuousCommRingSheaf : X.Sheaf CommRingCat.{u} :=
   ⟨continuousCommRingPresheaf X T, isSheaf_continuousCommRingPresheaf X T⟩
+
 theorem continuousCommRingSheaf_def :
     continuousCommRingSheaf X T =
       ⟨continuousCommRingPresheaf X T, isSheaf_continuousCommRingPresheaf X T⟩ := rfl
+
 @[simp] theorem continuousCommRingSheaf_presheaf :
     (continuousCommRingSheaf X T).presheaf = continuousCommRingPresheaf X T := rfl
 end ContinuousCommRingSheaf
@@ -372,6 +395,7 @@ def continuousCommRingSheafMap (f : T₁ →+* T₂) (hf : Continuous f) :
           map_zero' := ContinuousMap.ext fun _ ↦ map_zero f
           map_add' _ _ := ContinuousMap.ext fun _ ↦ map_add f _ _ }
       naturality {_ _} _ := by ext; rfl }
+
 /-- Evaluation of `continuousCommRingSheafMap` on sections. -/
 theorem continuousCommRingSheafMap_hom_app_apply (f : T₁ →+* T₂) (hf : Continuous f)
     (U : Opens X) (g : C(U, T₁)) :
@@ -433,17 +457,21 @@ variable {T : Type} [CommRing T] [TopologicalSpace T] [IsTopologicalRing T]
 def toContinuousCommRingGlobalSection (f : C(X, T)) :
     (continuousCommRingSheaf X T).obj.obj (op ⊤) :=
   (f.comp ⟨Subtype.val, continuous_subtype_val⟩ : C((⊤ : Opens X), T))
+
 theorem toContinuousCommRingGlobalSection_def (f : C(X, T)) :
     toContinuousCommRingGlobalSection X f =
       (f.comp ⟨Subtype.val, continuous_subtype_val⟩ : C((⊤ : Opens X), T)) := rfl
+
 /-- Canonical morphism `C⁰_X(-, ℝ) ⟶ C⁰_X(-, T)` along a continuous ring hom `f : ℝ →+* T`. -/
 def continuousRealToContinuousCommRingSheaf (f : ℝ →+* T) (hf : Continuous f) :
     continuousRealCommRingSheaf X ⟶ continuousCommRingSheaf X T :=
   (continuousRealCommRingSheafIso X).inv ≫ continuousCommRingSheafMap X f hf
+
 /-- On paracompact normal `X`, `C⁰_X(-, T)` has partitions of unity via a continuous `ℝ →+* T`. -/
 theorem hasPartitionsOfUnity_continuousCommRingSheaf [ParacompactSpace X] [NormalSpace X]
     (f : ℝ →+* T) (hf : Continuous f) : (continuousCommRingSheaf X T).HasPartitionsOfUnity :=
   TopCat.Sheaf.HasPartitionsOfUnity.of_hom (continuousRealToContinuousCommRingSheaf X f hf)
+
 /-- On normal `X`, `C⁰_X(-, T)` has finite partitions of unity via a continuous `ℝ →+* T`. -/
 theorem hasFinitePartitionsOfUnity_continuousCommRingSheaf [NormalSpace X]
     (f : ℝ →+* T) (hf : Continuous f) : (continuousCommRingSheaf X T).HasFinitePartitionsOfUnity :=
@@ -479,6 +507,7 @@ noncomputable def overApp {U : Opens X} (f : M.over U ⟶ N.over U) {W : Opens X
       rfl (M.val.obj (op W))).inv ≫ f.val.app (op (Over.mk (homOfLE hWU))) ≫
     (ModuleCat.restrictScalarsId'App (f := RingCat.Hom.hom (𝟙 (R.toRingSheaf.obj.obj (op W))))
       rfl (N.val.obj (op W))).hom
+
 /-- Evaluation of `overApp` equals the underlying morphism component. -/
 theorem overApp_apply {U : Opens X} (f : M.over U ⟶ N.over U) {W : Opens X} (hWU : W ≤ U)
     (s : M.val.obj (op W)) : overApp f hWU s = f.val.app (op (Over.mk (homOfLE hWU))) s := rfl
@@ -609,6 +638,7 @@ noncomputable def extendByZeroSMul : M ⟶ N :=
            inf_le_left tW).trans <| (congrArg (fun y : N.val.obj (op (W.unop ⊓ K.compl)) ↦
            (N.val.map (homOfLE hVK).op y : N.val.obj (op (V.unop ⊓ K.compl))))
            (eu W.unop s).choose_spec.1.2).trans (map_zero _) }⟩
+
 @[simp] theorem extendByZeroSMul_val_app_of_le {W : Opens X} (hWU : W ≤ U) (s : M.val.obj (op W)) :
     (extendByZeroSMul U K hKU r hr f).val.app (op W) s = R.resRing W r • overApp f hWU s := by
   refine ((existsUnique_extendByZeroSMul_section U K hKU r hr f W s).choose_spec.2 _ ⟨?_, ?_⟩).symm
@@ -616,6 +646,7 @@ noncomputable def extendByZeroSMul : M ⟶ N :=
       ← overApp_naturality f (inf_le_left : W ⊓ U ≤ W) hWU]; rfl
   · rw [N.val.map_smul, R.map_resRing (inf_le_left : W ⊓ K.compl ≤ W) r,
       R.resRing_eq_zero_of_le inf_le_right hr, zero_smul]
+
 @[simp] theorem extendByZeroSMul_val_app_of_le_compl {W : Opens X} (hWK : W ≤ K.compl)
     (s : M.val.obj (op W)) : (extendByZeroSMul U K hKU r hr f).val.app (op W) s = 0 := by
   refine ((existsUnique_extendByZeroSMul_section U K hKU r hr f W s).choose_spec.2 0 ⟨?_, ?_⟩).symm
@@ -775,6 +806,7 @@ theorem hasPartitionsOfUnity_continuousRealCommRingSheaf_real :
   have : ParacompactSpace (TopCat.of ℝ) := inferInstanceAs (ParacompactSpace ℝ)
   have : NormalSpace (TopCat.of ℝ) := inferInstanceAs (NormalSpace ℝ)
   hasPartitionsOfUnity_continuousRealCommRingSheaf (TopCat.of ℝ)
+
 /-- Non-vacuity witness on a nontrivial topological space: `C⁰_ℝ` has partitions of unity. -/
 theorem exists_nontrivial_hasPartitionsOfUnity :
     ∃ (X : TopCat.{0}) (R : X.Sheaf CommRingCat.{0}), Nontrivial X ∧ R.HasPartitionsOfUnity :=
@@ -821,10 +853,12 @@ theorem not_hasFinitePartitionsOfUnity_locallyConstant_real_int :
 theorem not_hasCountablePartitionsOfUnity_locallyConstant_real_int :
     ¬ (locallyConstantSheaf (TopCat.of ℝ) ℤ).HasCountablePartitionsOfUnity :=
   fun _ ↦ not_hasFinitePartitionsOfUnity_locallyConstant_real_int inferInstance
+
 /-- Negative witness: `ℤ_ℝ` does not admit arbitrary partitions of unity. -/
 theorem not_hasPartitionsOfUnity_locallyConstant_real_int :
     ¬ (locallyConstantSheaf (TopCat.of ℝ) ℤ).HasPartitionsOfUnity :=
   fun _ ↦ not_hasCountablePartitionsOfUnity_locallyConstant_real_int inferInstance
+
 /-- Non-tautology witness on a nontrivial space: `ℤ_ℝ` fails `HasFinitePartitionsOfUnity`. -/
 theorem exists_nontrivial_not_hasFinitePartitionsOfUnity :
     ∃ (X : TopCat.{0}) (R : X.Sheaf CommRingCat.{0}),

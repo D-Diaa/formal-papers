@@ -59,12 +59,14 @@ theorem weightedRadonENorm_def (ρ : ℝ) (μ : Measure ℝ) :
     weightedRadonENorm ρ μ =
       (⨆ R : {R : ℝ // 1 < R},
         ENNReal.ofReal ((1 + R.1) ^ (-ρ) / R.1) * μ (Icc (R.1 / 2) R.1)) + μ (Icc 0 1) := rfl
+
 @[simp] theorem weightedRadonENorm_zero (ρ : ℝ) : weightedRadonENorm ρ (0 : Measure ℝ) = 0 := by
   simp [weightedRadonENorm]
 
 /-- The compact near-origin mass `μ ([0, 1])` is bounded by `weightedRadonENorm ρ μ`. -/
 theorem measure_Icc_zero_one_le_weightedRadonENorm (ρ : ℝ) (μ : Measure ℝ) :
     μ (Icc 0 1) ≤ weightedRadonENorm ρ μ := le_add_self
+
 /-- Dyadic-shell upper bound: `μ ([R / 2, R]) ≤ (1 + R)^ρ * R * weightedRadonENorm ρ μ` (`R > 1`).
 -/
 theorem measure_Icc_half_le_weightedRadonENorm (ρ : ℝ) (μ : Measure ℝ) {R : ℝ} (hR : 1 < R) :
@@ -89,16 +91,22 @@ theorem measure_Icc_half_le_weightedRadonENorm (ρ : ℝ) (μ : Measure ℝ) {R 
 /-- Membership in the weighted Radon measure space `𝓜_ρ` on `[0, ∞)`. -/
 def MemWeightedRadon (ρ : ℝ) (μ : Measure ℝ) : Prop :=
   IsLocallyFiniteMeasure μ ∧ μ (Iio 0) = 0 ∧ weightedRadonENorm ρ μ < ⊤
+
 theorem memWeightedRadon_def (ρ : ℝ) (μ : Measure ℝ) : MemWeightedRadon ρ μ ↔
     IsLocallyFiniteMeasure μ ∧ μ (Iio 0) = 0 ∧ weightedRadonENorm ρ μ < ⊤ := Iff.rfl
+
 theorem MemWeightedRadon.isLocallyFiniteMeasure {ρ : ℝ} {μ : Measure ℝ}
     (hμ : MemWeightedRadon ρ μ) : IsLocallyFiniteMeasure μ := hμ.1
+
 theorem MemWeightedRadon.measure_Iio_zero {ρ : ℝ} {μ : Measure ℝ}
     (hμ : MemWeightedRadon ρ μ) : μ (Iio 0) = 0 := hμ.2.1
+
 theorem MemWeightedRadon.weightedRadonENorm_lt_top {ρ : ℝ} {μ : Measure ℝ}
     (hμ : MemWeightedRadon ρ μ) : weightedRadonENorm ρ μ < ⊤ := hμ.2.2
+
 @[simp] theorem memWeightedRadon_zero (ρ : ℝ) : MemWeightedRadon ρ (0 : Measure ℝ) :=
   ⟨inferInstance, by simp, by simp⟩
+
 /-- Monotonicity of `weightedRadonENorm` in the weight exponent (`ρ₁ ≤ ρ₂` reverses order). -/
 theorem weightedRadonENorm_mono_exp {ρ₁ ρ₂ : ℝ} (hρ : ρ₁ ≤ ρ₂) (μ : Measure ℝ) :
     weightedRadonENorm ρ₂ μ ≤ weightedRadonENorm ρ₁ μ := by
@@ -107,6 +115,7 @@ theorem weightedRadonENorm_mono_exp {ρ₁ ρ₂ : ℝ} (hρ : ρ₁ ≤ ρ₂) 
     (ENNReal.ofReal_le_ofReal (div_le_div_of_nonneg_right
       (Real.rpow_le_rpow_of_exponent_le (by linarith [R.2]) (neg_le_neg hρ)) (by linarith [R.2])))
     zero_le) _
+
 /-- Nesting `𝓜_{ρ₁} ⊆ 𝓜_{ρ₂}` for `ρ₁ ≤ ρ₂`. -/
 theorem memWeightedRadon_mono_exp {ρ₁ ρ₂ : ℝ} {μ : Measure ℝ}
     (hρ : ρ₁ ≤ ρ₂) (hμ : MemWeightedRadon ρ₁ μ) : MemWeightedRadon ρ₂ μ :=
@@ -128,6 +137,7 @@ private lemma univ_subset_dyadic_cover :
     else if hx1 : x ≤ 1 then Or.inl (Or.inr ⟨not_lt.mp hx0, hx1⟩)
     else Or.inr (hN ⌈x⌉₊ ⟨le_of_not_ge hx1,
       (Nat.le_ceil x).trans (by exact_mod_cast Nat.lt_two_pow_self.le)⟩)
+
 private lemma measure_dyadic_shell_le {ρ : ℝ} (hρ : ρ ≤ 0) (μ : Measure ℝ) (k : ℕ) :
     μ (Icc ((2 : ℝ) ^ k) ((2 : ℝ) ^ (k + 1))) ≤
       ENNReal.ofReal (((2 : ℝ) ^ (ρ + 1)) ^ (k + 1)) * weightedRadonENorm ρ μ := by
@@ -146,6 +156,7 @@ private lemma measure_dyadic_shell_le {ρ : ℝ} (hρ : ρ ≤ 0) (μ : Measure 
   rw [← (by simp [R, pow_succ] : R / 2 = (2 : ℝ) ^ k)]
   exact (measure_Icc_half_le_weightedRadonENorm ρ μ (by linarith)).trans
     (mul_le_mul_of_nonneg_right (ENNReal.ofReal_le_ofReal hmul) zero_le)
+
 private lemma tsum_dyadic_lt_top {s : ℝ} (hs : s < 0) {W : ℝ≥0∞} (hW : W < ⊤)
     {u : ℕ → ℝ≥0∞} (hu : ∀ k, u k ≤ ENNReal.ofReal (((2 : ℝ) ^ s) ^ (k + 1)) * W) :
     (∑' k : ℕ, u k) < ⊤ := by
@@ -157,6 +168,7 @@ private lemma tsum_dyadic_lt_top {s : ℝ} (hs : s < 0) {W : ℝ≥0∞} (hW : W
   refine (tsum_le_tsum hu).trans_lt ?_
   rw [ENNReal.tsum_mul_right, ← ENNReal.ofReal_tsum_of_nonneg (fun _ ↦ pow_nonneg hq0 _) hsum]
   exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top hW
+
 /-- Every measure in `𝓜_ρ` with `ρ < -1` has finite total mass on `ℝ`. -/
 theorem isFiniteMeasure_of_memWeightedRadon {ρ : ℝ} {μ : Measure ℝ}
     (hρ : ρ < -1) (hμ : MemWeightedRadon ρ μ) : IsFiniteMeasure μ := by
@@ -220,14 +232,21 @@ theorem integrable_id_of_memWeightedRadon {ρ : ℝ} {μ : Measure ℝ}
 
 /-- Total wave mass `M(μ) = μ.real univ` of a frequency measure `μ` on `ℝ`. -/
 def wkeMass (μ : Measure ℝ) : ℝ := μ.real univ
+
 theorem wkeMass_def (μ : Measure ℝ) : wkeMass μ = μ.real univ := rfl
+
 @[simp] theorem wkeMass_zero : wkeMass (0 : Measure ℝ) = 0 := by simp [wkeMass]
+
 /-- Total wave mass `wkeMass μ` is always nonnegative. -/
 theorem wkeMass_nonneg (μ : Measure ℝ) : 0 ≤ wkeMass μ := measureReal_nonneg
+
 /-- Total wave energy `E(μ) = ∫ ω, ω ∂μ` of a frequency measure `μ` on `ℝ`. -/
 def wkeEnergy (μ : Measure ℝ) : ℝ := ∫ ω, ω ∂μ
+
 theorem wkeEnergy_def (μ : Measure ℝ) : wkeEnergy μ = ∫ ω, ω ∂μ := rfl
+
 @[simp] theorem wkeEnergy_zero : wkeEnergy (0 : Measure ℝ) = 0 := by simp [wkeEnergy]
+
 /-- Total wave energy `wkeEnergy μ` is nonnegative whenever `μ` vanishes on `(-∞, 0)`. -/
 theorem wkeEnergy_nonneg {μ : Measure ℝ} (hμ : μ (Iio 0) = 0) : 0 ≤ wkeEnergy μ := by
   rw [wkeEnergy_def]; refine integral_nonneg_of_ae ?_
@@ -241,16 +260,22 @@ positive integers `j ≥ 1` (with zero convention `m 0 = 0`): `m j ≥ 0` for `j
 `∑' j : ℕ, (j : ℝ)^r * m j < ∞`. -/
 def MemWeightedSeqL1 (r : ℝ) (m : ℕ → ℝ) : Prop :=
   (∀ j, 1 ≤ j → 0 ≤ m j) ∧ m 0 = 0 ∧ Summable (fun j : ℕ ↦ (j : ℝ) ^ r * m j)
+
 theorem memWeightedSeqL1_def (r : ℝ) (m : ℕ → ℝ) : MemWeightedSeqL1 r m ↔
     (∀ j, 1 ≤ j → 0 ≤ m j) ∧ m 0 = 0 ∧ Summable (fun j : ℕ ↦ (j : ℝ) ^ r * m j) := Iff.rfl
+
 @[simp] theorem memWeightedSeqL1_zero (r : ℝ) : MemWeightedSeqL1 r (0 : ℕ → ℝ) :=
   ⟨fun _ _ ↦ le_rfl, rfl, by simp⟩
+
 theorem MemWeightedSeqL1.nonneg {r : ℝ} {m : ℕ → ℝ} (hm : MemWeightedSeqL1 r m) (j : ℕ) :
     0 ≤ m j := (Nat.eq_zero_or_pos j).elim (fun h ↦ by simp [h, hm.2.1]) (hm.1 j)
+
 theorem MemWeightedSeqL1.zero_apply {r : ℝ} {m : ℕ → ℝ} (hm : MemWeightedSeqL1 r m) : m 0 = 0 :=
   hm.2.1
+
 theorem MemWeightedSeqL1.summable_rpow_mul {r : ℝ} {m : ℕ → ℝ} (hm : MemWeightedSeqL1 r m) :
     Summable (fun j : ℕ ↦ (j : ℝ) ^ r * m j) := hm.2.2
+
 /-- Monotonicity of `MemWeightedSeqL1` in the moment weight (`r₁ ≤ r₂`). -/
 theorem memWeightedSeqL1_mono_exp {r₁ r₂ : ℝ} {m : ℕ → ℝ}
     (hr : r₁ ≤ r₂) (hm : MemWeightedSeqL1 r₂ m) : MemWeightedSeqL1 r₁ m := by
@@ -260,9 +285,11 @@ theorem memWeightedSeqL1_mono_exp {r₁ r₂ : ℝ} {m : ℕ → ℝ}
   · simp [hm.2.1]
   · exact mul_le_mul_of_nonneg_right
       (Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast hj) hr) (hm.nonneg j)
+
 /-- Every sequence in `MemWeightedSeqL1 r` with `0 ≤ r` is summable in `ℓ¹`. -/
 theorem memWeightedSeqL1_summable {r : ℝ} {m : ℕ → ℝ} (hr : 0 ≤ r) (hm : MemWeightedSeqL1 r m) :
     Summable m := by simpa using (memWeightedSeqL1_mono_exp hr hm).2.2
+
 /-- Every sequence in `MemWeightedSeqL1 r` with `1 ≤ r` has summable first moment. -/
 theorem memWeightedSeqL1_summable_mul {r : ℝ} {m : ℕ → ℝ} (hr : 1 ≤ r) (hm : MemWeightedSeqL1 r m) :
     Summable (fun j : ℕ ↦ (j : ℝ) * m j) := by simpa using (memWeightedSeqL1_mono_exp hr hm).2.2
@@ -270,13 +297,17 @@ theorem memWeightedSeqL1_summable_mul {r : ℝ} {m : ℕ → ℝ} (hr : 1 ≤ r)
 /-- Countable Dirac frequency measure `∑_{j ∈ ℕ} m_j δ_j` on `ℝ` associated with `m : ℕ → ℝ`. -/
 def discreteFreqMeasure (m : ℕ → ℝ) : Measure ℝ :=
   Measure.sum (fun j : ℕ ↦ ENNReal.ofReal (m j) • Measure.dirac (j : ℝ))
+
 theorem discreteFreqMeasure_def (m : ℕ → ℝ) : discreteFreqMeasure m =
     Measure.sum (fun j : ℕ ↦ ENNReal.ofReal (m j) • Measure.dirac (j : ℝ)) := rfl
+
 @[simp] theorem discreteFreqMeasure_zero : discreteFreqMeasure (0 : ℕ → ℝ) = 0 := by
   simp [discreteFreqMeasure]
+
 theorem discreteFreqMeasure_apply {m : ℕ → ℝ} {s : Set ℝ} (hs : MeasurableSet s) :
     discreteFreqMeasure m s = ∑' j : ℕ, ENNReal.ofReal (m j) * Measure.dirac (j : ℝ) s := by
   simp [discreteFreqMeasure, Measure.sum_apply _ hs]
+
 private lemma discreteFreqMeasure_Iic_lt_top (m : ℕ → ℝ) (B : ℝ) :
     discreteFreqMeasure m (Iic B) < ⊤ := by
   rw [discreteFreqMeasure_apply measurableSet_Iic]
@@ -289,22 +320,26 @@ private lemma discreteFreqMeasure_Iic_lt_top (m : ℕ → ℝ) (B : ℝ) :
     have hN : max B 0 < (N : ℝ) := by exact_mod_cast Nat.lt_floor_add_one (max B 0)
     have hgt : B < (j : ℝ) := (le_max_left B 0).trans_lt (hN.trans_le hjN)
     rw [Measure.dirac_apply, Set.indicator_of_notMem (not_le.mpr hgt), mul_zero]
+
 /-- Every discrete frequency measure `discreteFreqMeasure m` is locally finite on `ℝ`. -/
 instance isLocallyFiniteMeasure_discreteFreqMeasure (m : ℕ → ℝ) :
     IsLocallyFiniteMeasure (discreteFreqMeasure m) :=
   ⟨fun x ↦ ⟨Iio (x + 1), Iio_mem_nhds (by linarith),
     (measure_mono Iio_subset_Iic_self).trans_lt (discreteFreqMeasure_Iic_lt_top m (x + 1))⟩⟩
+
 /-- Every discrete frequency measure vanishes on `(-∞, 0)`. -/
 @[simp] theorem discreteFreqMeasure_Iio_zero (m : ℕ → ℝ) : discreteFreqMeasure m (Iio 0) = 0 := by
   rw [discreteFreqMeasure_apply measurableSet_Iio, tsum_eq_zero_iff]
   exact fun j ↦ by
     rw [Measure.dirac_apply, Set.indicator_of_notMem (not_lt.mpr (Nat.cast_nonneg j)), mul_zero]
+
 /-- Evaluation of `discreteFreqMeasure m` on a natural-number singleton `{(n : ℝ)}`. -/
 @[simp] theorem discreteFreqMeasure_singleton_nat (m : ℕ → ℝ) (n : ℕ) :
     discreteFreqMeasure m {(n : ℝ)} = ENNReal.ofReal (m n) := by
   rw [discreteFreqMeasure_apply (measurableSet_singleton _), tsum_eq_single n]; · simp
   exact fun j hj ↦ by
     rw [Measure.dirac_apply, Set.indicator_of_notMem (Nat.cast_injective.ne hj), mul_zero]
+
 /-- Evaluation of `discreteFreqMeasure m` on `(n - 1 / 2, n + 1 / 2)`. -/
 theorem discreteFreqMeasure_apply_Ioo_nat (m : ℕ → ℝ) (n : ℕ) :
     discreteFreqMeasure m (Ioo ((n : ℝ) - 1 / 2) ((n : ℝ) + 1 / 2)) = ENNReal.ofReal (m n) := by
@@ -316,9 +351,11 @@ theorem discreteFreqMeasure_apply_Ioo_nat (m : ℕ → ℝ) (n : ℕ) :
       · linarith [show (j : ℝ) + 1 ≤ (n : ℝ) by exact_mod_cast Nat.succ_le_of_lt hlt]
       · linarith [show (n : ℝ) + 1 ≤ (j : ℝ) by exact_mod_cast Nat.succ_le_of_lt hgt]
     rw [Measure.dirac_apply, Set.indicator_of_notMem hnot, mul_zero]
+
 @[simp] theorem measureReal_discreteFreqMeasure_singleton_nat {m : ℕ → ℝ} (n : ℕ) (hmn : 0 ≤ m n) :
     (discreteFreqMeasure m).real {(n : ℝ)} = m n := by
   rw [measureReal_def, discreteFreqMeasure_singleton_nat, ENNReal.toReal_ofReal hmn]
+
 theorem measureReal_discreteFreqMeasure_Ioo_nat {m : ℕ → ℝ} (n : ℕ) (hmn : 0 ≤ m n) :
     (discreteFreqMeasure m).real (Ioo ((n : ℝ) - 1 / 2) ((n : ℝ) + 1 / 2)) = m n := by
   rw [measureReal_def, discreteFreqMeasure_apply_Ioo_nat, ENNReal.toReal_ofReal hmn]
@@ -370,12 +407,14 @@ theorem memWeightedRadon_discreteFreqMeasure {r : ℝ} {m : ℕ → ℝ}
     (hr : 1 < r) (hm : MemWeightedSeqL1 r m) :
     MemWeightedRadon (-r - 1) (discreteFreqMeasure m) :=
   memWeightedRadon_discreteFreqMeasure_of_nonneg (le_of_lt (zero_lt_one.trans hr)) hm
+
 /-- Integrability criterion for `φ : ℝ → ℝ` against `discreteFreqMeasure m`. -/
 theorem integrable_discreteFreqMeasure {m : ℕ → ℝ} {φ : ℝ → ℝ}
     (hm : ∀ j, 0 ≤ m j) (hφ : Summable (fun j : ℕ ↦ m j * ‖φ (j : ℝ)‖)) :
     Integrable φ (discreteFreqMeasure m) :=
   integrable_sum_dirac (fun _ ↦ ENNReal.ofReal_ne_top)
     (by simpa [ENNReal.toReal_ofReal (hm _)] using hφ)
+
 /-- Bochner integral against `discreteFreqMeasure m` reduces to `∑' j : ℕ, m j * φ (j : ℝ)`. -/
 theorem integral_discreteFreqMeasure {m : ℕ → ℝ} {φ : ℝ → ℝ}
     (hm : ∀ j, 0 ≤ m j) (hφ : Summable (fun j : ℕ ↦ m j * ‖φ (j : ℝ)‖)) :
@@ -383,12 +422,14 @@ theorem integral_discreteFreqMeasure {m : ℕ → ℝ} {φ : ℝ → ℝ}
   rw [discreteFreqMeasure, integral_sum_dirac_eq_tsum (fun _ ↦ ENNReal.ofReal_ne_top)]
   · exact tsum_congr fun j ↦ by simp [ENNReal.toReal_ofReal (hm j)]
   · simpa [ENNReal.toReal_ofReal (hm _)] using hφ
+
 /-- Total wave mass of `discreteFreqMeasure m` equals `∑' j : ℕ, m j`. -/
 theorem wkeMass_discreteFreqMeasure {m : ℕ → ℝ} (hm : ∀ j, 0 ≤ m j) (hs : Summable m) :
     wkeMass (discreteFreqMeasure m) = ∑' j : ℕ, m j := by
   have h1 : wkeMass (discreteFreqMeasure m) = ∫ _, (1 : ℝ) ∂(discreteFreqMeasure m) := by
     simp [wkeMass]
   rw [h1, integral_discreteFreqMeasure (φ := fun _ ↦ (1 : ℝ)) hm (by simpa using hs)]; simp
+
 /-- Total wave energy of `discreteFreqMeasure m` equals `∑' j : ℕ, (j : ℝ) * m j`. -/
 theorem wkeEnergy_discreteFreqMeasure {m : ℕ → ℝ}
     (hm : ∀ j, 0 ≤ m j) (hs : Summable (fun j : ℕ ↦ (j : ℝ) * m j)) :
@@ -403,6 +444,7 @@ private lemma smul_dirac_prod_smul_dirac {α β : Type*} [MeasurableSpace α] [M
     (c₁ • Measure.dirac x).prod (c₂ • Measure.dirac y) = (c₁ * c₂) • Measure.dirac (x, y) := by
   have : IsFiniteMeasure (c₂ • Measure.dirac y) := ⟨by simp [hc₂.lt_top]⟩
   rw [Measure.prod_smul_left, Measure.prod_smul_right, smul_smul, Measure.dirac_prod_dirac]
+
 /-- Product-measure expansion of `(discreteFreqMeasure m)⊗³` on `ℕ × ℕ × ℕ`. -/
 theorem discreteFreqMeasure_triple_prod (m : ℕ → ℝ) :
     (discreteFreqMeasure m).prod ((discreteFreqMeasure m).prod (discreteFreqMeasure m)) =
@@ -416,6 +458,7 @@ theorem discreteFreqMeasure_triple_prod (m : ℕ → ℝ) :
   rw [discreteFreqMeasure, Measure.prod_sum, Measure.prod_sum]; congr 1 with p
   rw [smul_dirac_prod_smul_dirac _ _ ENNReal.ofReal_ne_top,
     smul_dirac_prod_smul_dirac _ _ (ENNReal.mul_ne_top ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top)]
+
 /-- Fubini/Tonelli triple-integral reduction against `(discreteFreqMeasure m)⊗³`. -/
 theorem discreteFreqMeasure_triple_integral {m : ℕ → ℝ} {F : ℝ × ℝ × ℝ → ℝ} (hm : ∀ j, 0 ≤ m j)
     (hF : Summable (fun p : ℕ × ℕ × ℕ ↦
@@ -444,28 +487,41 @@ theorem discreteFreqMeasure_triple_integral {m : ℕ → ℝ} {F : ℝ × ℝ ×
 
 /-- Largest element `ω_+ = max {ω₁, ω₂, ω₃}` of a frequency triple. -/
 def wkeMax (ω₁ ω₂ ω₃ : ℝ) : ℝ := max (max ω₁ ω₂) ω₃
+
 /-- Smallest element `ω_- = min {ω₁, ω₂, ω₃}` of a frequency triple. -/
 def wkeMin (ω₁ ω₂ ω₃ : ℝ) : ℝ := min (min ω₁ ω₂) ω₃
+
 /-- Median element `ω_0 = ω₁ + ω₂ + ω₃ - ω_+ - ω_-` of a frequency triple. -/
 def wkeMid (ω₁ ω₂ ω₃ : ℝ) : ℝ := ω₁ + ω₂ + ω₃ - wkeMax ω₁ ω₂ ω₃ - wkeMin ω₁ ω₂ ω₃
 
 theorem wkeMax_def (ω₁ ω₂ ω₃ : ℝ) : wkeMax ω₁ ω₂ ω₃ = max (max ω₁ ω₂) ω₃ := rfl
+
 theorem wkeMin_def (ω₁ ω₂ ω₃ : ℝ) : wkeMin ω₁ ω₂ ω₃ = min (min ω₁ ω₂) ω₃ := rfl
+
 theorem wkeMid_def (ω₁ ω₂ ω₃ : ℝ) :
     wkeMid ω₁ ω₂ ω₃ = ω₁ + ω₂ + ω₃ - wkeMax ω₁ ω₂ ω₃ - wkeMin ω₁ ω₂ ω₃ := rfl
+
 @[simp] theorem wkeMax_same (a : ℝ) : wkeMax a a a = a := by simp [wkeMax]
+
 @[simp] theorem wkeMin_same (a : ℝ) : wkeMin a a a = a := by simp [wkeMin]
+
 @[simp] theorem wkeMid_same (a : ℝ) : wkeMid a a a = a := by simp [wkeMid]
+
 theorem wkeMax_swap12 (ω₁ ω₂ ω₃ : ℝ) : wkeMax ω₂ ω₁ ω₃ = wkeMax ω₁ ω₂ ω₃ := by
   simp [wkeMax, max_comm ω₂ ω₁]
+
 theorem wkeMax_swap23 (ω₁ ω₂ ω₃ : ℝ) : wkeMax ω₁ ω₃ ω₂ = wkeMax ω₁ ω₂ ω₃ := by
   simp [wkeMax, max_assoc, max_comm ω₃ ω₂]
+
 theorem wkeMin_swap12 (ω₁ ω₂ ω₃ : ℝ) : wkeMin ω₂ ω₁ ω₃ = wkeMin ω₁ ω₂ ω₃ := by
   simp [wkeMin, min_comm ω₂ ω₁]
+
 theorem wkeMin_swap23 (ω₁ ω₂ ω₃ : ℝ) : wkeMin ω₁ ω₃ ω₂ = wkeMin ω₁ ω₂ ω₃ := by
   simp [wkeMin, min_assoc, min_comm ω₃ ω₂]
+
 theorem wkeMid_swap12 (ω₁ ω₂ ω₃ : ℝ) : wkeMid ω₂ ω₁ ω₃ = wkeMid ω₁ ω₂ ω₃ := by
   rw [wkeMid, wkeMid, wkeMax_swap12, wkeMin_swap12]; ring
+
 theorem wkeMid_swap23 (ω₁ ω₂ ω₃ : ℝ) : wkeMid ω₁ ω₃ ω₂ = wkeMid ω₁ ω₂ ω₃ := by
   rw [wkeMid, wkeMid, wkeMax_swap23, wkeMin_swap23]; ring
 
@@ -494,15 +550,18 @@ theorem wkeMin_le_wkeMid (ω₁ ω₂ ω₃ : ℝ) : wkeMin ω₁ ω₂ ω₃ �
     (fun a b c h ↦ by rwa [wkeMin_swap12, wkeMid_swap12])
     (fun a b c h ↦ by rwa [wkeMin_swap23, wkeMid_swap23]) (fun a b c hab hbc ↦ ?_) ω₁ ω₂ ω₃
   obtain ⟨hmin, hmid, _⟩ := wke_sorted_eval hab hbc; rwa [hmin, hmid]
+
 /-- Ordering `wkeMid ω₁ ω₂ ω₃ ≤ wkeMax ω₁ ω₂ ω₃`. -/
 theorem wkeMid_le_wkeMax (ω₁ ω₂ ω₃ : ℝ) : wkeMid ω₁ ω₂ ω₃ ≤ wkeMax ω₁ ω₂ ω₃ := by
   refine of_symm_triple (P := fun a b c ↦ wkeMid a b c ≤ wkeMax a b c)
     (fun a b c h ↦ by rwa [wkeMid_swap12, wkeMax_swap12])
     (fun a b c h ↦ by rwa [wkeMid_swap23, wkeMax_swap23]) (fun a b c hab hbc ↦ ?_) ω₁ ω₂ ω₃
   obtain ⟨_, hmid, hmax⟩ := wke_sorted_eval hab hbc; rwa [hmid, hmax]
+
 /-- Sum preservation `wkeMin + wkeMid + wkeMax = ω₁ + ω₂ + ω₃`. -/
 @[simp] theorem wkeMin_add_wkeMid_add_wkeMax (ω₁ ω₂ ω₃ : ℝ) :
     wkeMin ω₁ ω₂ ω₃ + wkeMid ω₁ ω₂ ω₃ + wkeMax ω₁ ω₂ ω₃ = ω₁ + ω₂ + ω₃ := by rw [wkeMid]; ring
+
 /-- Product preservation `wkeMin * wkeMid * wkeMax = ω₁ * ω₂ * ω₃`. -/
 theorem wkeMin_mul_wkeMid_mul_wkeMax (ω₁ ω₂ ω₃ : ℝ) :
     wkeMin ω₁ ω₂ ω₃ * wkeMid ω₁ ω₂ ω₃ * wkeMax ω₁ ω₂ ω₃ = ω₁ * ω₂ * ω₃ := by
@@ -514,11 +573,15 @@ theorem wkeMin_mul_wkeMid_mul_wkeMax (ω₁ ω₂ ω₃ : ℝ) :
 
 /-- Minimum square-root factor `Φ(ω₁, ω₂, ω₃) = √(min {ω₁, ω₂, ω₃, ω₁ + ω₂ - ω₃})`. -/
 def wkePhi (ω₁ ω₂ ω₃ : ℝ) : ℝ := Real.sqrt (min (min ω₁ ω₂) (min ω₃ (ω₁ + ω₂ - ω₃)))
+
 theorem wkePhi_def (ω₁ ω₂ ω₃ : ℝ) :
     wkePhi ω₁ ω₂ ω₃ = Real.sqrt (min (min ω₁ ω₂) (min ω₃ (ω₁ + ω₂ - ω₃))) := rfl
+
 theorem wkePhi_nonneg (ω₁ ω₂ ω₃ : ℝ) : 0 ≤ wkePhi ω₁ ω₂ ω₃ := Real.sqrt_nonneg _
+
 theorem wkePhi_swap12 (ω₁ ω₂ ω₃ : ℝ) : wkePhi ω₂ ω₁ ω₃ = wkePhi ω₁ ω₂ ω₃ := by
   simp [wkePhi, min_comm ω₂ ω₁, add_comm ω₂ ω₁]
+
 theorem continuous_wkePhi : Continuous (fun p : ℝ × ℝ × ℝ ↦ wkePhi p.1 p.2.1 p.2.2) := by
   unfold wkePhi; fun_prop
 
@@ -529,22 +592,27 @@ def wkeKernel (ω₁ ω₂ ω₃ : ℝ) : ℝ :=
   if 0 < ω₁ ∧ 0 < ω₂ ∧ 0 < ω₃ ∧ 0 < ω₁ + ω₂ - ω₃ then
     wkePhi ω₁ ω₂ ω₃ / Real.sqrt (ω₁ * ω₂ * ω₃)
   else 0
+
 theorem wkeKernel_def (ω₁ ω₂ ω₃ : ℝ) : wkeKernel ω₁ ω₂ ω₃ =
     if 0 < ω₁ ∧ 0 < ω₂ ∧ 0 < ω₃ ∧ 0 < ω₁ + ω₂ - ω₃ then
       wkePhi ω₁ ω₂ ω₃ / Real.sqrt (ω₁ * ω₂ * ω₃)
     else 0 := rfl
+
 @[simp] theorem wkeKernel_zero_left (ω₂ ω₃ : ℝ) : wkeKernel 0 ω₂ ω₃ = 0 := by simp [wkeKernel]
+
 /-- Nonnegativity of `wkeKernel`. -/
 theorem wkeKernel_nonneg (ω₁ ω₂ ω₃ : ℝ) : 0 ≤ wkeKernel ω₁ ω₂ ω₃ := by
   rw [wkeKernel]; split_ifs
   · exact div_nonneg (wkePhi_nonneg _ _ _) (Real.sqrt_nonneg _)
   · exact le_rfl
+
 /-- Symmetry of `wkeKernel` in its first two arguments. -/
 theorem wkeKernel_swap12 (ω₁ ω₂ ω₃ : ℝ) : wkeKernel ω₂ ω₁ ω₃ = wkeKernel ω₁ ω₂ ω₃ := by
   have hcond : (0 < ω₂ ∧ 0 < ω₁ ∧ 0 < ω₃ ∧ 0 < ω₂ + ω₁ - ω₃) ↔
       (0 < ω₁ ∧ 0 < ω₂ ∧ 0 < ω₃ ∧ 0 < ω₁ + ω₂ - ω₃) := by
     constructor <;> rintro ⟨h1, h2, h3, h4⟩ <;> exact ⟨h2, h1, h3, by linarith⟩
   simp only [wkeKernel, hcond, wkePhi_swap12, mul_comm ω₂ ω₁]
+
 /-- On `(0, ∞)³`, `wkeKernel ω₁ ω₂ ω₃ = wkePhi ω₁ ω₂ ω₃ / √(ω₁ * ω₂ * ω₃)` identically. -/
 theorem wkeKernel_eq_div_of_pos {ω₁ ω₂ ω₃ : ℝ} (h1 : 0 < ω₁) (h2 : 0 < ω₂) (h3 : 0 < ω₃) :
     wkeKernel ω₁ ω₂ ω₃ = wkePhi ω₁ ω₂ ω₃ / Real.sqrt (ω₁ * ω₂ * ω₃) := by
@@ -553,6 +621,7 @@ theorem wkeKernel_eq_div_of_pos {ω₁ ω₂ ω₃ : ℝ} (h1 : 0 < ω₁) (h2 :
   · have h4 : ω₁ + ω₂ - ω₃ ≤ 0 := not_lt.mp fun hpos ↦ h ⟨h1, h2, h3, hpos⟩
     rw [wkePhi, Real.sqrt_eq_zero_of_nonpos
       ((min_le_right _ _).trans ((min_le_right _ _).trans h4)), zero_div]
+
 /-- Borel measurability of `wkeKernel` on `ℝ × ℝ × ℝ`. -/
 theorem measurable_wkeKernel : Measurable (fun p : ℝ × ℝ × ℝ ↦ wkeKernel p.1 p.2.1 p.2.2) := by
   have hopen :
@@ -564,6 +633,7 @@ theorem measurable_wkeKernel : Measurable (fun p : ℝ × ℝ × ℝ ↦ wkeKern
             (continuous_snd.comp continuous_snd))
   exact Measurable.ite hopen.measurableSet
     (continuous_wkePhi.measurable.div (by fun_prop)) measurable_const
+
 /-- Pointwise upper bound `wkeKernel ω₁ ω₂ ω₃ ≤ 1 / √(ω_0 * ω_+)` for `ω₁, ω₂, ω₃ > 0`. -/
 theorem wkeKernel_le_inv_sqrt_prod {ω₁ ω₂ ω₃ : ℝ} (h1 : 0 < ω₁) (h2 : 0 < ω₂) (h3 : 0 < ω₃) :
     wkeKernel ω₁ ω₂ ω₃ ≤ 1 / Real.sqrt (wkeMid ω₁ ω₂ ω₃ * wkeMax ω₁ ω₂ ω₃) := by
@@ -575,6 +645,7 @@ theorem wkeKernel_le_inv_sqrt_prod {ω₁ ω₂ ω₃ : ℝ} (h1 : 0 < ω₁) (h
   rw [← wkeMin_mul_wkeMid_mul_wkeMax ω₁ ω₂ ω₃, mul_assoc, Real.sqrt_mul hmin_pos.le]
   refine (div_le_div_of_nonneg_right hphi_le (by positivity)).trans_eq ?_
   simpa using mul_div_mul_left (1 : ℝ) (Real.sqrt (wkeMid ω₁ ω₂ ω₃ * wkeMax ω₁ ω₂ ω₃)) hsq_pos.ne'
+
 /-- Uniform kernel bound `wkeKernel ω₁ ω₂ ω₃ ≤ 1 / c` when `0 < c ≤ ω₁, ω₂, ω₃`. -/
 theorem wkeKernel_le_inv_of_le {c ω₁ ω₂ ω₃ : ℝ}
     (hc : 0 < c) (h1 : c ≤ ω₁) (h2 : c ≤ ω₂) (h3 : c ≤ ω₃) :
@@ -590,12 +661,16 @@ theorem wkeKernel_le_inv_of_le {c ω₁ ω₂ ω₃ : ℝ}
 
 /-- Resonant four-wave test difference `φ(ω₁ + ω₂ - ω₃) + φ(ω₃) - φ(ω₁) - φ(ω₂)`. -/
 def wkeTestDiff (φ : ℝ → ℝ) (ω₁ ω₂ ω₃ : ℝ) : ℝ := φ (ω₁ + ω₂ - ω₃) + φ ω₃ - φ ω₁ - φ ω₂
+
 theorem wkeTestDiff_def (φ : ℝ → ℝ) (ω₁ ω₂ ω₃ : ℝ) :
     wkeTestDiff φ ω₁ ω₂ ω₃ = φ (ω₁ + ω₂ - ω₃) + φ ω₃ - φ ω₁ - φ ω₂ := rfl
+
 @[simp] theorem wkeTestDiff_same (φ : ℝ → ℝ) (a : ℝ) : wkeTestDiff φ a a a = 0 := by
   simp [wkeTestDiff]
+
 @[simp] theorem wkeTestDiff_zero (ω₁ ω₂ ω₃ : ℝ) : wkeTestDiff (0 : ℝ → ℝ) ω₁ ω₂ ω₃ = 0 := by
   simp [wkeTestDiff]
+
 theorem wkeTestDiff_swap12 (φ : ℝ → ℝ) (ω₁ ω₂ ω₃ : ℝ) :
     wkeTestDiff φ ω₂ ω₁ ω₃ = wkeTestDiff φ ω₁ ω₂ ω₃ := by
   simp only [wkeTestDiff, add_comm ω₂ ω₁]; ring
@@ -605,42 +680,56 @@ theorem wkeTestDiff_swap12 (φ : ℝ → ℝ) (ω₁ ω₂ ω₃ : ℝ) :
 def wkeH1 (φ : ℝ → ℝ) (ω₁ ω₂ ω₃ : ℝ) : ℝ :=
   let p := wkeMax ω₁ ω₂ ω₃; let m := wkeMid ω₁ ω₂ ω₃; let q := wkeMin ω₁ ω₂ ω₃
   φ (p + m - q) + φ (q + p - m) - 2 * φ p
+
 theorem wkeH1_def (φ : ℝ → ℝ) (ω₁ ω₂ ω₃ : ℝ) :
     wkeH1 φ ω₁ ω₂ ω₃ = φ (wkeMax ω₁ ω₂ ω₃ + wkeMid ω₁ ω₂ ω₃ - wkeMin ω₁ ω₂ ω₃) +
       φ (wkeMin ω₁ ω₂ ω₃ + wkeMax ω₁ ω₂ ω₃ - wkeMid ω₁ ω₂ ω₃) - 2 * φ (wkeMax ω₁ ω₂ ω₃) := rfl
+
 @[simp] theorem wkeH1_zero (ω₁ ω₂ ω₃ : ℝ) : wkeH1 (0 : ℝ → ℝ) ω₁ ω₂ ω₃ = 0 := by simp [wkeH1]
+
 /-- Second sorted-triple second-difference operator
 `𝓗²_φ(ω₁, ω₂, ω₃) = φ(ω_+) + φ(ω_- + ω_0 - ω_+) - φ(ω_0) - φ(ω_-)`. -/
 def wkeH2 (φ : ℝ → ℝ) (ω₁ ω₂ ω₃ : ℝ) : ℝ :=
   let p := wkeMax ω₁ ω₂ ω₃; let m := wkeMid ω₁ ω₂ ω₃; let q := wkeMin ω₁ ω₂ ω₃
   φ p + φ (q + m - p) - φ m - φ q
+
 theorem wkeH2_def (φ : ℝ → ℝ) (ω₁ ω₂ ω₃ : ℝ) :
     wkeH2 φ ω₁ ω₂ ω₃ = φ (wkeMax ω₁ ω₂ ω₃) +
       φ (wkeMin ω₁ ω₂ ω₃ + wkeMid ω₁ ω₂ ω₃ - wkeMax ω₁ ω₂ ω₃) -
       φ (wkeMid ω₁ ω₂ ω₃) - φ (wkeMin ω₁ ω₂ ω₃) := rfl
+
 @[simp] theorem wkeH2_zero (ω₁ ω₂ ω₃ : ℝ) : wkeH2 (0 : ℝ → ℝ) ω₁ ω₂ ω₃ = 0 := by simp [wkeH2]
+
 /-- Symmetrized collision test factor
 `𝓖_φ(ω₁, ω₂, ω₃) = (1 / 3) (√ω_- 𝓗¹_φ + √(max(ω_0 + ω_- - ω_+, 0)) 𝓗²_φ)`. -/
 def wkeG (φ : ℝ → ℝ) (ω₁ ω₂ ω₃ : ℝ) : ℝ :=
   (1 / 3 : ℝ) * (Real.sqrt (wkeMin ω₁ ω₂ ω₃) * wkeH1 φ ω₁ ω₂ ω₃ +
     Real.sqrt (max (wkeMid ω₁ ω₂ ω₃ + wkeMin ω₁ ω₂ ω₃ - wkeMax ω₁ ω₂ ω₃) 0) * wkeH2 φ ω₁ ω₂ ω₃)
+
 theorem wkeG_def (φ : ℝ → ℝ) (ω₁ ω₂ ω₃ : ℝ) :
     wkeG φ ω₁ ω₂ ω₃ = (1 / 3 : ℝ) * (Real.sqrt (wkeMin ω₁ ω₂ ω₃) * wkeH1 φ ω₁ ω₂ ω₃ +
       Real.sqrt (max (wkeMid ω₁ ω₂ ω₃ + wkeMin ω₁ ω₂ ω₃ - wkeMax ω₁ ω₂ ω₃) 0) *
         wkeH2 φ ω₁ ω₂ ω₃) := rfl
+
 @[simp] theorem wkeG_zero (ω₁ ω₂ ω₃ : ℝ) : wkeG (0 : ℝ → ℝ) ω₁ ω₂ ω₃ = 0 := by simp [wkeG]
+
 theorem wkeG_swap12 (φ : ℝ → ℝ) (ω₁ ω₂ ω₃ : ℝ) : wkeG φ ω₂ ω₁ ω₃ = wkeG φ ω₁ ω₂ ω₃ := by
   simp only [wkeG, wkeH1, wkeH2, wkeMax_swap12, wkeMid_swap12, wkeMin_swap12]
+
 theorem wkeG_swap23 (φ : ℝ → ℝ) (ω₁ ω₂ ω₃ : ℝ) : wkeG φ ω₁ ω₃ ω₂ = wkeG φ ω₁ ω₂ ω₃ := by
   simp only [wkeG, wkeH1, wkeH2, wkeMax_swap23, wkeMid_swap23, wkeMin_swap23]
+
 /-- Weak isotropic four-wave collision operator tested against `φ : ℝ → ℝ`. -/
 def wkeCollision (μ : Measure ℝ) (φ : ℝ → ℝ) : ℝ :=
   ∫ p : ℝ × ℝ × ℝ, wkeKernel p.1 p.2.1 p.2.2 * wkeTestDiff φ p.1 p.2.1 p.2.2 ∂(μ.prod (μ.prod μ))
+
 theorem wkeCollision_def (μ : Measure ℝ) (φ : ℝ → ℝ) :
     wkeCollision μ φ = ∫ p : ℝ × ℝ × ℝ,
       wkeKernel p.1 p.2.1 p.2.2 * wkeTestDiff φ p.1 p.2.1 p.2.2 ∂(μ.prod (μ.prod μ)) := rfl
+
 @[simp] theorem wkeCollision_zero_left (φ : ℝ → ℝ) : wkeCollision (0 : Measure ℝ) φ = 0 := by
   simp [wkeCollision]
+
 @[simp] theorem wkeCollision_zero_right (μ : Measure ℝ) : wkeCollision μ (0 : ℝ → ℝ) = 0 := by
   simp [wkeCollision]
 
@@ -701,8 +790,10 @@ theorem wkeKernel_mul_wkeTestDiff_symm (φ : ℝ → ℝ) {ω₁ ω₂ ω₃ : �
 /-- Single resonant four-wave frequency step `(A + A - A) ∩ (0, ∞)`. -/
 def wkeSupportStep (A : Set ℝ) : Set ℝ :=
   {x : ℝ | 0 < x ∧ ∃ a ∈ A, ∃ b ∈ A, ∃ c ∈ A, x = a + b - c}
+
 theorem wkeSupportStep_def (A : Set ℝ) :
     wkeSupportStep A = {x : ℝ | 0 < x ∧ ∃ a ∈ A, ∃ b ∈ A, ∃ c ∈ A, x = a + b - c} := rfl
+
 @[simp] theorem mem_wkeSupportStep_iff {A : Set ℝ} {x : ℝ} :
     x ∈ wkeSupportStep A ↔ 0 < x ∧ ∃ a ∈ A, ∃ b ∈ A, ∃ c ∈ A, x = a + b - c := Iff.rfl
 
@@ -711,30 +802,40 @@ corresponding to `A_{n+1}` in Escobedo–Velázquez / Dolce–Grande (`0`-indexe
 def wkeSupportLevel (A : Set ℝ) : ℕ → Set ℝ
   | 0 => A
   | n + 1 => wkeSupportStep (wkeSupportLevel A n)
+
 @[simp] theorem wkeSupportLevel_zero (A : Set ℝ) : wkeSupportLevel A 0 = A := rfl
+
 @[simp] theorem wkeSupportLevel_succ (A : Set ℝ) (n : ℕ) :
     wkeSupportLevel A (n + 1) = wkeSupportStep (wkeSupportLevel A n) := rfl
 
 /-- Asymptotic resonant frequency support `A* = ⋃ n : ℕ, wkeSupportLevel A n`. -/
 def wkeAsymptoticSupport (A : Set ℝ) : Set ℝ := ⋃ n, wkeSupportLevel A n
+
 theorem wkeAsymptoticSupport_def (A : Set ℝ) :
     wkeAsymptoticSupport A = ⋃ n, wkeSupportLevel A n := rfl
+
 @[simp] theorem mem_wkeAsymptoticSupport_iff {A : Set ℝ} {x : ℝ} :
     x ∈ wkeAsymptoticSupport A ↔ ∃ n : ℕ, x ∈ wkeSupportLevel A n := mem_iUnion
+
 /-- Inclusion `A ⊆ wkeAsymptoticSupport A` via level `0`. -/
 theorem subset_wkeAsymptoticSupport (A : Set ℝ) : A ⊆ wkeAsymptoticSupport A :=
   subset_iUnion (wkeSupportLevel A) 0
+
 /-- If `A ⊆ (0, ∞)`, then `A ⊆ wkeSupportStep A` via `x = x + x - x`. -/
 theorem subset_wkeSupportStep {A : Set ℝ} (hA : A ⊆ Ioi 0) : A ⊆ wkeSupportStep A :=
   fun x hx ↦ ⟨hA hx, x, hx, x, hx, x, hx, by ring⟩
+
 theorem wkeSupportStep_subset_Ioi (A : Set ℝ) : wkeSupportStep A ⊆ Ioi 0 := fun _ hx ↦ hx.1
+
 private lemma wkeSupportLevel_subset_Ioi {A : Set ℝ} (hA : A ⊆ Ioi 0) :
     ∀ n : ℕ, wkeSupportLevel A n ⊆ Ioi 0
   | 0 => hA
   | n + 1 => wkeSupportStep_subset_Ioi (wkeSupportLevel A n)
+
 /-- If `A ⊆ (0, ∞)`, then `wkeAsymptoticSupport A ⊆ (0, ∞)`. -/
 theorem wkeAsymptoticSupport_subset_Ioi {A : Set ℝ} (hA : A ⊆ Ioi 0) :
     wkeAsymptoticSupport A ⊆ Ioi 0 := iUnion_subset (wkeSupportLevel_subset_Ioi hA)
+
 /-- Monotonicity of `wkeSupportLevel A` when `A ⊆ (0, ∞)`. -/
 theorem wkeSupportLevel_mono {A : Set ℝ} (hA : A ⊆ Ioi 0) : Monotone (wkeSupportLevel A) :=
   monotone_nat_of_le_succ fun n ↦ subset_wkeSupportStep (wkeSupportLevel_subset_Ioi hA n)
@@ -772,6 +873,7 @@ theorem wkeAsymptoticSupport_subset_posNat {A : Set ℝ}
   rintro _ ⟨ia, _, rfl⟩ _ ⟨ib, _, rfl⟩ _ ⟨ic, _, rfl⟩ hpos
   have hlt := Nat.cast_lt.mp (by push_cast; linarith : (ic : ℝ) < ((ia + ib : ℕ) : ℝ))
   exact ⟨ia + ib - ic, Nat.sub_pos_of_lt hlt, by rw [Nat.cast_sub hlt.le, Nat.cast_add]⟩
+
 /-- Generation of `ℕ₊` whenever `A ⊆ ℕ₊` and `1, 2 ∈ wkeAsymptoticSupport A`. -/
 theorem wkeAsymptoticSupport_eq_posNat_of_mem_one_two {A : Set ℝ}
     (hA : A ⊆ (Nat.cast : ℕ → ℝ) '' Ioi (0 : ℕ))
@@ -789,6 +891,7 @@ theorem wkeAsymptoticSupport_eq_posNat_of_mem_one_two {A : Set ℝ}
   refine Subset.antisymm (wkeAsymptoticSupport_subset_posNat hA) ?_
   rintro _ ⟨k, hk, rfl⟩
   obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk.ne'; exact hall m
+
 /-- Odd positive integer sublattice invariance under `wkeAsymptoticSupport`. -/
 theorem wkeAsymptoticSupport_odd_subset {A : Set ℝ}
     (hA : A ⊆ {x : ℝ | ∃ k : ℕ, x = (2 * k + 1 : ℝ)}) :
@@ -800,6 +903,7 @@ theorem wkeAsymptoticSupport_odd_subset {A : Set ℝ}
     have : (ka : ℝ) + kb + 1 ≤ kc := by exact_mod_cast Nat.succ_le_of_lt hlt
     linarith
   exact ⟨ka + kb - kc, by rw [Nat.cast_sub hle, Nat.cast_add]; ring⟩
+
 /-- Even positive integer sublattice invariance under `wkeAsymptoticSupport`. -/
 theorem wkeAsymptoticSupport_even_subset {A : Set ℝ}
     (hA : A ⊆ {x : ℝ | ∃ k : ℕ, 0 < k ∧ x = (2 * k : ℝ)}) :
@@ -808,6 +912,7 @@ theorem wkeAsymptoticSupport_even_subset {A : Set ℝ}
   rintro _ ⟨ka, _, rfl⟩ _ ⟨kb, _, rfl⟩ _ ⟨kc, _, rfl⟩ hpos
   have hlt := Nat.cast_lt.mp (by push_cast; linarith : (kc : ℝ) < ((ka + kb : ℕ) : ℝ))
   exact ⟨ka + kb - kc, Nat.sub_pos_of_lt hlt, by rw [Nat.cast_sub hlt.le, Nat.cast_add]; ring⟩
+
 /-- The positive integer lattice `ℕ₊ ⊆ ℝ` is closed in `ℝ`. -/
 theorem isClosed_posNat_cast : IsClosed ((Nat.cast : ℕ → ℝ) '' Ioi (0 : ℕ)) := by
   rw [← isOpen_compl_iff]
@@ -869,6 +974,7 @@ private def diracNormBound (ρ a c : ℝ) (hc : 0 ≤ c) : ℝ≥0 :=
   ⟨c * (max ((2 : ℝ) ^ (-ρ)) ((1 + 2 * a) ^ (-ρ)) + 1),
     mul_nonneg hc (add_nonneg
       (le_trans (Real.rpow_nonneg (by norm_num) _) (le_max_left _ _)) zero_le_one)⟩
+
 private lemma weightedRadonENorm_smul_dirac_le (ρ a : ℝ) {c : ℝ} (hc : 0 ≤ c) :
     weightedRadonENorm ρ (ENNReal.ofReal c • Measure.dirac a) ≤
       (diracNormBound ρ a c hc : ℝ≥0∞) := by
@@ -895,6 +1001,7 @@ private lemma weightedRadonENorm_smul_dirac_le (ρ a : ℝ) {c : ℝ} (hc : 0 �
   rw [weightedRadonENorm_def]; refine (add_le_add h1 h2).trans_eq ?_
   rw [← ENNReal.ofReal_add (mul_nonneg hc hM0) hc, show c * M + c = c * (M + 1) by ring,
     ENNReal.ofReal_eq_coe_nnreal (mul_nonneg hc (add_nonneg hM0 zero_le_one))]; rfl
+
 /-- Every nonnegative single-frequency Dirac mass `ENNReal.ofReal c • Measure.dirac a` (`a > 0`)
 belongs to `𝓜_ρ`. -/
 theorem memWeightedRadon_smul_dirac (ρ : ℝ) {a : ℝ} (c : ℝ) (ha : 0 < a) :
@@ -907,6 +1014,7 @@ theorem memWeightedRadon_smul_dirac (ρ : ℝ) {a : ℝ} (c : ℝ) (ha : 0 < a) 
     · exact (weightedRadonENorm_smul_dirac_le ρ a hc).trans_lt ENNReal.coe_lt_top
     · rw [ENNReal.ofReal_of_nonpos (le_of_not_ge hc), zero_smul, weightedRadonENorm_zero]
       exact ENNReal.zero_lt_top
+
 private lemma collision_integrand_ae_zero_smul_dirac (c a : ℝ) (φ : ℝ → ℝ) :
     (fun p : ℝ × ℝ × ℝ ↦ wkeKernel p.1 p.2.1 p.2.2 * wkeTestDiff φ p.1 p.2.1 p.2.2) =ᶠ[ae
       ((ENNReal.ofReal c • Measure.dirac a).prod
@@ -915,11 +1023,14 @@ private lemma collision_integrand_ae_zero_smul_dirac (c a : ℝ) (φ : ℝ → �
     smul_dirac_prod_smul_dirac _ _ (ENNReal.mul_ne_top ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top),
     Filter.EventuallyEq, ae_iff, smul_apply, smul_eq_mul, Measure.dirac_apply,
     Set.indicator_of_notMem (by simp), mul_zero]
+
 @[simp] theorem wkeCollision_smul_dirac (c a : ℝ) (φ : ℝ → ℝ) :
     wkeCollision (ENNReal.ofReal c • Measure.dirac a) φ = 0 :=
   integral_eq_zero_of_ae (collision_integrand_ae_zero_smul_dirac c a φ)
+
 @[simp] theorem wkeCollision_dirac (a : ℝ) (φ : ℝ → ℝ) : wkeCollision (Measure.dirac a) φ = 0 := by
   simpa using wkeCollision_smul_dirac 1 a φ
+
 /-- Every single-frequency Dirac measure `ENNReal.ofReal c • Measure.dirac a` with `a > 0` and
 `c ≥ 0` is a stationary weak solution of the isotropic four-wave kinetic equation in `𝓜_ρ`. -/
 theorem isWeakIsotropicWKESolution_dirac (ρ : ℝ) {a c : ℝ} (ha : 0 < a) (hc : 0 ≤ c) :

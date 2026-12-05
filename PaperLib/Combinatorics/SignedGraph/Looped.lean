@@ -119,6 +119,7 @@ def weightInt (o : Option ℤˣ) : ℤ := o.elim 0 Units.val
 lemma weightInt_def (o : Option ℤˣ) : weightInt o = o.elim 0 Units.val := rfl
 
 @[simp, grind =] lemma weightInt_none : weightInt none = 0 := rfl
+
 @[simp, grind =] lemma weightInt_some (u : ℤˣ) : weightInt (some u) = (u : ℤ) := rfl
 
 /-- Every value of `weightInt` belongs to `{1, -1, 0}`. -/

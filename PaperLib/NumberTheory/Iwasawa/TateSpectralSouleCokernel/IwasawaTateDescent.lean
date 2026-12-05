@@ -37,31 +37,39 @@ variable (p : ℕ) [Fact p.Prime]
 /-- Multiplication by $X$ as a $\Lambda$-linear endomorphism of $\Lambda$. -/
 def mulXLinearMap : ℤ_[p]⟦X⟧ →ₗ[ℤ_[p]⟦X⟧] ℤ_[p]⟦X⟧ :=
   LinearMap.lsmul ℤ_[p]⟦X⟧ ℤ_[p]⟦X⟧ (X : ℤ_[p]⟦X⟧)
+
 /-- Evaluation formula for `mulXLinearMap`. -/
 @[simp] theorem mulXLinearMap_apply (F : ℤ_[p]⟦X⟧) : mulXLinearMap p F = X * F := by
   rw [mulXLinearMap]; rfl
+
 /-- Multiplication by $X$ on $\Lambda$ is injective. -/
 theorem mulXLinearMap_injective : Function.Injective (mulXLinearMap p) :=
   fun _ _ h ↦ mul_left_cancel₀ X_ne_zero (by simpa using h)
+
 /-- Constant-coefficient augmentation $\Lambda \to \mathbb{Z}_p$ as a $\mathbb{Z}_p$-linear map. -/
 def constantCoeffLinearMap : ℤ_[p]⟦X⟧ →ₗ[ℤ_[p]] ℤ_[p] :=
   { toFun := fun F ↦ F.constantCoeff, map_add' := fun _ _ ↦ map_add _ _ _,
     map_smul' := fun _ _ ↦ by simp }
+
 /-- Evaluation formula for `constantCoeffLinearMap`. -/
 @[simp] theorem constantCoeffLinearMap_apply (F : ℤ_[p]⟦X⟧) :
     constantCoeffLinearMap p F = F.constantCoeff := by rw [constantCoeffLinearMap]; rfl
+
 /-- The augmentation map $\Lambda \to \mathbb{Z}_p$ is surjective. -/
 theorem constantCoeffLinearMap_surjective : Function.Surjective (constantCoeffLinearMap p) :=
   fun r ↦ ⟨C r, by simp⟩
+
 /-- Exactness of $0 \to \Lambda \xrightarrow{\cdot X} \Lambda \to \mathbb{Z}_p \to 0$. -/
 theorem exact_mulX_constantCoeff :
     Function.Exact (mulXLinearMap p) (constantCoeffLinearMap p) := fun F ↦ by
   simp only [Set.mem_range, mulXLinearMap_apply, constantCoeffLinearMap_apply, ← X_dvd_iff]
   exact ⟨fun ⟨G, hG⟩ ↦ ⟨G, hG.symm⟩, fun ⟨G, hG⟩ ↦ ⟨G, hG.symm⟩⟩
+
 /-- The kernel of the augmentation map is the principal ideal $(X)$. -/
 theorem ker_constantCoeff_eq_span_X :
     RingHom.ker (constantCoeff (R := ℤ_[p])) = Ideal.span {(X : ℤ_[p]⟦X⟧)} := by
   ext F; simp only [RingHom.mem_ker, Ideal.mem_span_singleton, X_dvd_iff]
+
 /-- Canonical isomorphism $\Lambda/(X) \simeq_{\mathbb{Z}_p} \mathbb{Z}_p$. -/
 def quotMulXEquivPadicInt : (ℤ_[p]⟦X⟧ ⧸ Ideal.span {(X : ℤ_[p]⟦X⟧)}) ≃ₐ[ℤ_[p]] ℤ_[p] :=
   AlgEquiv.ofBijective
@@ -72,10 +80,12 @@ def quotMulXEquivPadicInt : (ℤ_[p]⟦X⟧ ⧸ Ideal.span {(X : ℤ_[p]⟦X⟧)
         change F.constantCoeff = G.constantCoeff at hFG; apply Ideal.Quotient.eq.mpr
         rw [← ker_constantCoeff_eq_span_X p, RingHom.mem_ker, map_sub, hFG, sub_self]) hxy,
      fun r ↦ ⟨Ideal.Quotient.mk _ (C r), constantCoeff_C r⟩⟩
+
 /-- Evaluation of `quotMulXEquivPadicInt` on a quotient class. -/
 @[simp] theorem quotMulXEquivPadicInt_mk (F : ℤ_[p]⟦X⟧) :
     quotMulXEquivPadicInt p (Ideal.Quotient.mk _ F) = F.constantCoeff := by
   rw [quotMulXEquivPadicInt]; rfl
+
 /-- Identification of $X$ with $\gamma - 1$ inside $\mathbb{Z}_p\llbracket \Gamma \rrbracket$. -/
 theorem completedCoordinate_X_eq_gamma_sub_one :
     TauCeti.Iwasawa.completedCoordinate (p := p) (O := ℤ_[p])
@@ -88,19 +98,24 @@ variable (p : ℕ) [Fact p.Prime]
 /-- The $\Gamma$-invariants $M^\Gamma = \ker(X \cdot -)$ of a $\Lambda$-module $M$. -/
 def gammaInvariants (M : Type*) [AddCommGroup M] [Module ℤ_[p]⟦X⟧ M] : Submodule ℤ_[p]⟦X⟧ M :=
   LinearMap.ker (LinearMap.lsmul ℤ_[p]⟦X⟧ M (X : ℤ_[p]⟦X⟧))
+
 /-- Definitional formula for `gammaInvariants`. -/
 theorem gammaInvariants_def (M : Type*) [AddCommGroup M] [Module ℤ_[p]⟦X⟧ M] :
     gammaInvariants p M = LinearMap.ker (LinearMap.lsmul ℤ_[p]⟦X⟧ M (X : ℤ_[p]⟦X⟧)) := by
   rw [gammaInvariants]
+
 /-- Membership characterization for $\Gamma$-invariants. -/
 @[simp] theorem mem_gammaInvariants_iff {M : Type*} [AddCommGroup M] [Module ℤ_[p]⟦X⟧ M] {x : M} :
     x ∈ gammaInvariants p M ↔ (X : ℤ_[p]⟦X⟧) • x = 0 := by rw [gammaInvariants_def]; rfl
+
 /-- The $\Gamma$-coinvariants $M_\Gamma = M / X M$ of a $\Lambda$-module $M$. -/
 abbrev gammaCoinvariants (M : Type*) [AddCommGroup M] [Module ℤ_[p]⟦X⟧ M] :=
   QuotSMulTop (X : ℤ_[p]⟦X⟧) M
+
 /-- $\Gamma$-coinvariants of a subsingleton module are subsingleton. -/
 theorem gammaCoinvariants_of_subsingleton (M : Type*) [AddCommGroup M] [Module ℤ_[p]⟦X⟧ M]
     [Subsingleton M] : Subsingleton (gammaCoinvariants p M) := inferInstance
+
 /-- $\Gamma$-invariants of a subsingleton module are subsingleton. -/
 theorem gammaInvariants_of_subsingleton (M : Type*) [AddCommGroup M] [Module ℤ_[p]⟦X⟧ M]
     [Subsingleton M] : Subsingleton (gammaInvariants p M) := inferInstance
@@ -114,17 +129,21 @@ def gammaInvariantsMap (f : M₁ →ₗ[ℤ_[p]⟦X⟧] M₂) :
       rw [mem_gammaInvariants_iff, ← map_smul, (mem_gammaInvariants_iff p).mp x.2, map_zero]⟩,
     map_add' := fun _ _ ↦ Subtype.ext (map_add f _ _),
     map_smul' := fun _ _ ↦ Subtype.ext (map_smul f _ _) }
+
 /-- Evaluation of `gammaInvariantsMap`. -/
 @[simp] theorem coe_gammaInvariantsMap_apply (f : M₁ →ₗ[ℤ_[p]⟦X⟧] M₂) (x : gammaInvariants p M₁) :
     (gammaInvariantsMap p f x : M₂) = f x.1 := by rw [gammaInvariantsMap]; rfl
+
 /-- Functoriality of $\Gamma$-coinvariants on $\Lambda$-linear maps. -/
 def gammaCoinvariantsMap (f : M₁ →ₗ[ℤ_[p]⟦X⟧] M₂) :
     gammaCoinvariants p M₁ →ₗ[ℤ_[p]⟦X⟧] gammaCoinvariants p M₂ :=
   QuotSMulTop.map (X : ℤ_[p]⟦X⟧) f
+
 /-- Evaluation of `gammaCoinvariantsMap` on quotient classes. -/
 @[simp] theorem gammaCoinvariantsMap_mk (f : M₁ →ₗ[ℤ_[p]⟦X⟧] M₂) (x : M₁) :
     gammaCoinvariantsMap p f (Submodule.Quotient.mk x) = Submodule.Quotient.mk (f x) := by
   rw [gammaCoinvariantsMap]; exact QuotSMulTop.map_apply_mk (X : ℤ_[p]⟦X⟧) f x
+
 private theorem snake_lift_spec {f : M₁ →ₗ[ℤ_[p]⟦X⟧] M₂} {g : M₂ →ₗ[ℤ_[p]⟦X⟧] M₃}
     (hf : Function.Injective f) (hfg : Function.Exact f g) {y₁ y₂ : M₂} {x₁ x₂ : M₁}
     (hy : g y₁ = g y₂) (hx₁ : f x₁ = (X : ℤ_[p]⟦X⟧) • y₁) (hx₂ : f x₂ = (X : ℤ_[p]⟦X⟧) • y₂) :
@@ -133,12 +152,14 @@ private theorem snake_lift_spec {f : M₁ →ₗ[ℤ_[p]⟦X⟧] M₂} {g : M₂
   have hdiff : x₁ - x₂ = (X : ℤ_[p]⟦X⟧) • u :=
     hf (by rw [map_sub, hx₁, hx₂, ← smul_sub, ← hu, map_smul])
   rw [Submodule.Quotient.eq]; exact ⟨u, Submodule.mem_top, hdiff.symm⟩
+
 private theorem snake_exists_lift {f : M₁ →ₗ[ℤ_[p]⟦X⟧] M₂} {g : M₂ →ₗ[ℤ_[p]⟦X⟧] M₃}
     (hfg : Function.Exact f g) (hg : Function.Surjective g) (z : gammaInvariants p M₃) :
     ∃ (y : M₂) (x : M₁), g y = z.1 ∧ f x = (X : ℤ_[p]⟦X⟧) • y := by
   obtain ⟨y, hy⟩ := hg z.1
   obtain ⟨x, hx⟩ := (hfg _).mp (by rw [map_smul, hy, (mem_gammaInvariants_iff p).mp z.2])
   exact ⟨y, x, hy, hx⟩
+
 /-- Connecting homomorphism $\delta : M_3^\Gamma \to (M_1)_\Gamma$ in the Snake Lemma. -/
 def snakeConnectingMap {f : M₁ →ₗ[ℤ_[p]⟦X⟧] M₂} {g : M₂ →ₗ[ℤ_[p]⟦X⟧] M₃}
     (hf : Function.Injective f) (hfg : Function.Exact f g) (hg : Function.Surjective g) :
@@ -162,6 +183,7 @@ def snakeConnectingMap {f : M₁ →ₗ[ℤ_[p]⟦X⟧] M₂} {g : M₂ →ₗ[�
       (show g (snake_exists_lift p hfg hg (r • z)).choose =
           g (r • (snake_exists_lift p hfg hg z).choose) by rw [map_smul, h.1, h'.1]; rfl)
       h'.2 (by rw [map_smul, h.2, smul_comm])
+
 /-- Characterization of `snakeConnectingMap` via any preimage lift. -/
 theorem snakeConnectingMap_eq_mk {f : M₁ →ₗ[ℤ_[p]⟦X⟧] M₂} {g : M₂ →ₗ[ℤ_[p]⟦X⟧] M₃}
     (hf : Function.Injective f) (hfg : Function.Exact f g) (hg : Function.Surjective g)
@@ -170,6 +192,7 @@ theorem snakeConnectingMap_eq_mk {f : M₁ →ₗ[ℤ_[p]⟦X⟧] M₂} {g : M�
     snakeConnectingMap p hf hfg hg z = Submodule.Quotient.mk x := by
   have hspec := (snake_exists_lift p hfg hg z).choose_spec.choose_spec
   exact snake_lift_spec p hf hfg (hspec.1.trans hy.symm) hspec.2 hx
+
 /-- **Six-term Snake Lemma exact sequence** ($\mathrm{cd}_p(\Gamma) = 1$). -/
 theorem snakeExactSequence_gamma {f : M₁ →ₗ[ℤ_[p]⟦X⟧] M₂} {g : M₂ →ₗ[ℤ_[p]⟦X⟧] M₃}
     (hf : Function.Injective f) (hfg : Function.Exact f g) (hg : Function.Surjective g) :
@@ -230,11 +253,13 @@ def isotypicProjector : M →ₗ[ℤ_[p]⟦X⟧] M where
     congr 1
     exact Finset.sum_congr rfl fun g _ ↦ by
       rw [smul_comm g F, smul_comm F (PowerSeries.C (((χ g)⁻¹ : ℤ_[p]ˣ) : ℤ_[p]))]
+
 /-- Evaluation formula for `isotypicProjector`. -/
 theorem isotypicProjector_apply (x : M) :
     isotypicProjector hcard χ x = PowerSeries.C ((hcard.unit⁻¹ : ℤ_[p]ˣ) : ℤ_[p]) •
       ∑ g : Δ, PowerSeries.C (((χ g)⁻¹ : ℤ_[p]ˣ) : ℤ_[p]) • (g • x) := by
   rw [isotypicProjector]; rfl
+
 /-- $\Delta$-equivariance of `isotypicProjector`:
 $g \cdot e_\chi(x) = C(\chi(g)) \cdot e_\chi(x)$. -/
 theorem isotypicProjector_smul (g : Δ) (x : M) :
@@ -253,6 +278,7 @@ theorem isotypicProjector_smul (g : Δ) (x : M) :
     smul_smul (PowerSeries.C ((χ g : ℤ_[p]ˣ) : ℤ_[p])), ← map_mul, ← Units.val_mul,
     show χ g * (χ (g * h))⁻¹ = (χ h)⁻¹ by
       rw [map_mul, mul_inv, ← mul_assoc, mul_inv_cancel, one_mul]]
+
 /-- Elements transforming by $\chi$ are fixed by `isotypicProjector`. -/
 theorem isotypicProjector_apply_of_forall_smul {x : M}
     (hx : ∀ g : Δ, g • x = PowerSeries.C ((χ g : ℤ_[p]ˣ) : ℤ_[p]) • x) :
@@ -264,6 +290,7 @@ theorem isotypicProjector_apply_of_forall_smul {x : M}
   simp only [hterm, Finset.sum_const, Finset.card_univ, ← Nat.card_eq_fintype_card,
     ← Nat.cast_smul_eq_nsmul ℤ_[p]⟦X⟧, smul_smul, ← map_natCast PowerSeries.C, ← map_mul,
     IsUnit.val_inv_mul hcard, map_one, one_smul]
+
 /-- Idempotence of `isotypicProjector`. -/
 @[simp] theorem isotypicProjector_idem (x : M) :
     isotypicProjector hcard χ (isotypicProjector hcard χ x) = isotypicProjector hcard χ x :=
@@ -273,6 +300,7 @@ end SingleModule
 def isotypicSubmodule (M : Type*) [AddCommGroup M] [Module ℤ_[p]⟦X⟧ M]
     [DistribMulAction Δ M] [SMulCommClass Δ ℤ_[p]⟦X⟧ M] : Submodule ℤ_[p]⟦X⟧ M :=
   LinearMap.range (isotypicProjector (M := M) hcard χ)
+
 /-- Definitional formula for `isotypicSubmodule`. -/
 theorem isotypicSubmodule_def (M : Type*) [AddCommGroup M] [Module ℤ_[p]⟦X⟧ M]
     [DistribMulAction Δ M] [SMulCommClass Δ ℤ_[p]⟦X⟧ M] :
@@ -287,6 +315,7 @@ theorem mem_isotypicSubmodule_iff (x : M) :
       ∀ g : Δ, g • x = PowerSeries.C ((χ g : ℤ_[p]ˣ) : ℤ_[p]) • x :=
   ⟨fun ⟨_, hy⟩ g ↦ hy ▸ isotypicProjector_smul hcard χ g _,
    fun hx ↦ ⟨x, isotypicProjector_apply_of_forall_smul hcard χ hx⟩⟩
+
 /-- Membership in `isotypicSubmodule` in terms of $\mathbb{Z}_p$-scalar multiplication. -/
 theorem mem_isotypicSubmodule_iff_padic [Module ℤ_[p] M] [IsScalarTower ℤ_[p] ℤ_[p]⟦X⟧ M]
     (x : M) :
@@ -294,32 +323,39 @@ theorem mem_isotypicSubmodule_iff_padic [Module ℤ_[p] M] [IsScalarTower ℤ_[p
   rw [mem_isotypicSubmodule_iff]
   refine forall_congr' fun g ↦ ?_
   rw [← PowerSeries.algebraMap_eq, algebraMap_smul]
+
 /-- Restriction of the $\chi$-isotypic projector to $\Gamma$-invariants $M^\Gamma$. -/
 def isotypicProjectorInv : gammaInvariants p M →ₗ[ℤ_[p]⟦X⟧] gammaInvariants p M :=
   gammaInvariantsMap p (isotypicProjector hcard χ)
+
 /-- Definitional formula for `isotypicProjectorInv`. -/
 theorem isotypicProjectorInv_def :
     isotypicProjectorInv (p := p) (M := M) hcard χ =
       gammaInvariantsMap p (isotypicProjector hcard χ) := by
   rw [isotypicProjectorInv]
+
 /-- Evaluation of `isotypicProjectorInv`. -/
 @[simp] theorem coe_isotypicProjectorInv_apply (x : gammaInvariants p M) :
     (isotypicProjectorInv (p := p) (M := M) hcard χ x : M) =
       isotypicProjector hcard χ x.1 := by
   rw [isotypicProjectorInv_def, coe_gammaInvariantsMap_apply]
+
 /-- Induced $\chi$-isotypic projector on $\Gamma$-coinvariants $M_\Gamma$. -/
 def isotypicProjectorCoinv : gammaCoinvariants p M →ₗ[ℤ_[p]⟦X⟧] gammaCoinvariants p M :=
   gammaCoinvariantsMap p (isotypicProjector hcard χ)
+
 /-- Definitional formula for `isotypicProjectorCoinv`. -/
 theorem isotypicProjectorCoinv_def :
     isotypicProjectorCoinv (p := p) (M := M) hcard χ =
       gammaCoinvariantsMap p (isotypicProjector hcard χ) := by
   rw [isotypicProjectorCoinv]
+
 /-- Evaluation of `isotypicProjectorCoinv` on a quotient class. -/
 @[simp] theorem isotypicProjectorCoinv_mk (x : M) :
     isotypicProjectorCoinv (p := p) (M := M) hcard χ (Submodule.Quotient.mk x) =
       Submodule.Quotient.mk (isotypicProjector hcard χ x) := by
   rw [isotypicProjectorCoinv_def, gammaCoinvariantsMap_mk]
+
 /-- Commutation of $\chi$-isotypic components with $\Gamma$-invariants:
 $(M^\chi)^\Gamma \simeq_{\Lambda} (M^\Gamma)^\chi$. -/
 def isotypicGammaInvariantsEquiv :
@@ -339,6 +375,7 @@ def isotypicGammaInvariantsEquiv :
     (mem_gammaInvariants_iff p).mpr (Subtype.ext ((mem_gammaInvariants_iff p).mp y.1.2))⟩
   left_inv _ := rfl
   right_inv _ := rfl
+
 /-- Commutation of $\chi$-isotypic components with $\Gamma$-coinvariants:
 $(M^\chi)_\Gamma \simeq_{\Lambda} (M_\Gamma)^\chi$. -/
 def isotypicGammaCoinvariantsEquiv :
@@ -380,6 +417,7 @@ theorem map_isotypicProjector (f : M₁ →ₗ[ℤ_[p]⟦X⟧] M₂)
     (hfΔ : ∀ (g : Δ) (x : M₁), f (g • x) = g • f x) (x : M₁) :
     f (isotypicProjector hcard χ x) = isotypicProjector hcard χ (f x) := by
   simp only [isotypicProjector_apply, map_smul, map_sum, hfΔ]
+
 /-- Induced $\Lambda$-linear map on $\chi$-isotypic submodules. -/
 def isotypicMap (f : M₁ →ₗ[ℤ_[p]⟦X⟧] M₂) (hfΔ : ∀ (g : Δ) (x : M₁), f (g • x) = g • f x) :
     isotypicSubmodule hcard χ M₁ →ₗ[ℤ_[p]⟦X⟧] isotypicSubmodule hcard χ M₂ :=
@@ -387,11 +425,13 @@ def isotypicMap (f : M₁ →ₗ[ℤ_[p]⟦X⟧] M₂) (hfΔ : ∀ (g : Δ) (x :
       rw [← hfΔ, (mem_isotypicSubmodule_iff hcard χ x.1).mp x.2 g, map_smul]⟩,
     map_add' := fun _ _ ↦ Subtype.ext (map_add f _ _),
     map_smul' := fun _ _ ↦ Subtype.ext (map_smul f _ _) }
+
 /-- Evaluation of `isotypicMap`. -/
 @[simp] theorem coe_isotypicMap_apply (f : M₁ →ₗ[ℤ_[p]⟦X⟧] M₂)
     (hfΔ : ∀ (g : Δ) (x : M₁), f (g • x) = g • f x)
     (x : isotypicSubmodule hcard χ M₁) : (isotypicMap hcard χ f hfΔ x : M₂) = f x.1 := by
   rw [isotypicMap]; rfl
+
 /-- **Exactness of the $\chi$-isotypic functor** when $|\Delta| \in \mathbb{Z}_p^\times$. -/
 theorem isotypic_exact_of_shortExact {f : M₁ →ₗ[ℤ_[p]⟦X⟧] M₂} {g : M₂ →ₗ[ℤ_[p]⟦X⟧] M₃}
     (hfΔ : ∀ (δ : Δ) (x : M₁), f (δ • x) = δ • f x)
@@ -423,26 +463,32 @@ variable {p : ℕ} [Fact p.Prime]
 power series $F \in \mathbb{Z}_p\llbracket X \rrbracket$ at $x \in \mathbb{Z}_p$. -/
 def evalPadicPowerSeries (F : ℤ_[p]⟦X⟧) (x : ℤ_[p]) : ℤ_[p] :=
   ∑' n : ℕ, F.coeff n * x ^ n
+
 /-- Definitional series formula for `evalPadicPowerSeries`. -/
 theorem evalPadicPowerSeries_def (F : ℤ_[p]⟦X⟧) (x : ℤ_[p]) :
     evalPadicPowerSeries F x = ∑' n : ℕ, F.coeff n * x ^ n := by rw [evalPadicPowerSeries]
+
 /-- Evaluating a power series at $0$ recovers its constant coefficient. -/
 @[simp] theorem evalPadicPowerSeries_zero (F : ℤ_[p]⟦X⟧) :
     evalPadicPowerSeries F 0 = F.constantCoeff := by
   rw [evalPadicPowerSeries_def, tsum_eq_single 0 (fun n hn ↦ by rw [zero_pow hn, mul_zero])]; simp
+
 /-- Evaluating the zero power series at any point yields $0$. -/
 @[simp] theorem zero_evalPadicPowerSeries (x : ℤ_[p]) :
     evalPadicPowerSeries (0 : ℤ_[p]⟦X⟧) x = 0 := by simp [evalPadicPowerSeries_def]
+
 /-- Evaluating a constant power series $C(c)$ yields $c$. -/
 @[simp] theorem evalPadicPowerSeries_C (c x : ℤ_[p]) :
     evalPadicPowerSeries (PowerSeries.C c) x = c := by
   rw [evalPadicPowerSeries_def,
     tsum_eq_single 0 (fun n hn ↦ by simp [PowerSeries.coeff_C, hn])]; simp
+
 /-- Evaluating the indeterminate $X$ at $x$ yields $x$. -/
 @[simp] theorem evalPadicPowerSeries_X (x : ℤ_[p]) :
     evalPadicPowerSeries (PowerSeries.X : ℤ_[p]⟦X⟧) x = x := by
   rw [evalPadicPowerSeries_def,
     tsum_eq_single 1 (fun n hn ↦ by simp [PowerSeries.coeff_X, hn])]; simp
+
 private theorem norm_lt_one_of_prime_dvd {a : ℤ_[p]} (ha : (p : ℤ_[p]) ∣ a) : ‖a‖ < 1 := by
   obtain ⟨b, rfl⟩ := ha
   rw [norm_mul, PadicInt.norm_p]
@@ -450,6 +496,7 @@ private theorem norm_lt_one_of_prime_dvd {a : ℤ_[p]} (ha : (p : ℤ_[p]) ∣ a
       ≤ (p : ℝ)⁻¹ * 1 := mul_le_mul_of_nonneg_left (PadicInt.norm_le_one b) (by positivity)
     _ = (p : ℝ)⁻¹ := mul_one _
     _ < 1 := inv_lt_one_of_one_lt₀ (Nat.one_lt_cast.mpr (Fact.out : p.Prime).one_lt)
+
 /-- Every power series $F \in \mathbb{Z}_p\llbracket X \rrbracket$ is summable at
 $a \in p \mathbb{Z}_p$. -/
 theorem summable_evalPadicPowerSeries (F : ℤ_[p]⟦X⟧) {a : ℤ_[p]} (ha : (p : ℤ_[p]) ∣ a) :
@@ -458,26 +505,31 @@ theorem summable_evalPadicPowerSeries (F : ℤ_[p]⟦X⟧) {a : ℤ_[p]} (ha : (
     (summable_geometric_of_lt_one (norm_nonneg a) (norm_lt_one_of_prime_dvd ha)) fun n ↦ ?_
   rw [norm_mul, norm_pow]
   exact mul_le_of_le_one_left (pow_nonneg (norm_nonneg a) n) (PadicInt.norm_le_one _)
+
 /-- Additivity of `evalPadicPowerSeries` on $p \mathbb{Z}_p$. -/
 theorem evalPadicPowerSeries_add (F G : ℤ_[p]⟦X⟧) {a : ℤ_[p]} (ha : (p : ℤ_[p]) ∣ a) :
     evalPadicPowerSeries (F + G) a = evalPadicPowerSeries F a + evalPadicPowerSeries G a := by
   simp only [evalPadicPowerSeries_def, map_add, add_mul]
   exact (summable_evalPadicPowerSeries F ha).tsum_add (summable_evalPadicPowerSeries G ha)
+
 /-- Subtraction linearity of `evalPadicPowerSeries` on $p \mathbb{Z}_p$. -/
 theorem evalPadicPowerSeries_sub (F G : ℤ_[p]⟦X⟧) {a : ℤ_[p]} (ha : (p : ℤ_[p]) ∣ a) :
     evalPadicPowerSeries (F - G) a = evalPadicPowerSeries F a - evalPadicPowerSeries G a := by
   simp only [evalPadicPowerSeries_def, map_sub, sub_mul]
   exact (summable_evalPadicPowerSeries F ha).tsum_sub (summable_evalPadicPowerSeries G ha)
+
 /-- Coefficient formula for the Tate-twist automorphism $F(X) \mapsto F((u - 1) + u X)$. -/
 def twistPowerSeries (u : ℤ_[p]ˣ) (F : ℤ_[p]⟦X⟧) : ℤ_[p]⟦X⟧ :=
   PowerSeries.mk fun j ↦
     ∑' k : ℕ, F.coeff (k + j) * ((k + j).choose j : ℤ_[p]) *
       (u : ℤ_[p]) ^ j * ((u : ℤ_[p]) - 1) ^ k
+
 /-- Coefficient formula for `twistPowerSeries`. -/
 @[simp] theorem coeff_twistPowerSeries (u : ℤ_[p]ˣ) (F : ℤ_[p]⟦X⟧) (j : ℕ) :
     (twistPowerSeries u F).coeff j =
       ∑' k : ℕ, F.coeff (k + j) * ((k + j).choose j : ℤ_[p]) *
         (u : ℤ_[p]) ^ j * ((u : ℤ_[p]) - 1) ^ k := by rw [twistPowerSeries, PowerSeries.coeff_mk]
+
 private theorem summable_twist_coeff {u : ℤ_[p]ˣ} (hu : u ∈ TauCeti.unitsPrincipal p 1)
     (F : ℤ_[p]⟦X⟧) (j : ℕ) :
     Summable fun k : ℕ ↦ F.coeff (k + j) * ((k + j).choose j : ℤ_[p]) *
@@ -490,9 +542,11 @@ private theorem summable_twist_coeff {u : ℤ_[p]ˣ} (hu : u ∈ TauCeti.unitsPr
     (summable_geometric_of_lt_one (norm_nonneg _) hlt) fun k ↦ ?_
   rw [norm_mul, norm_pow]
   exact mul_le_of_le_one_left (pow_nonneg (norm_nonneg _) k) (PadicInt.norm_le_one _)
+
 private def twistModSeries (N : ℕ) (u : ℤ_[p]ˣ) : (ZMod (p ^ N))⟦X⟧ :=
   PowerSeries.C (PadicInt.toZModPow N ((u : ℤ_[p]) - 1)) +
     PowerSeries.C (PadicInt.toZModPow N (u : ℤ_[p])) * PowerSeries.X
+
 private theorem toZModPow_sub_one_pow_eq_zero (N : ℕ) {u : ℤ_[p]ˣ}
     (hu : u ∈ TauCeti.unitsPrincipal p 1) {k : ℕ} (hk : N ≤ k) :
     PadicInt.toZModPow N ((u : ℤ_[p]) - 1) ^ k = 0 := by
@@ -500,6 +554,7 @@ private theorem toZModPow_sub_one_pow_eq_zero (N : ℕ) {u : ℤ_[p]ˣ}
   have hdvd1 : (p : ℤ_[p]) ∣ (u : ℤ_[p]) - 1 := by
     simpa using (TauCeti.mem_unitsPrincipal_iff (p := p) (f := 1)).mp hu
   exact (pow_dvd_pow (p : ℤ_[p]) hk).trans (pow_dvd_pow_of_dvd hdvd1 k)
+
 private theorem hasSubst_twistModSeries (N : ℕ) {u : ℤ_[p]ˣ}
     (hu : u ∈ TauCeti.unitsPrincipal p 1) : PowerSeries.HasSubst (twistModSeries N u) := by
   rw [PowerSeries.hasSubst_iff]
@@ -508,6 +563,7 @@ private theorem hasSubst_twistModSeries (N : ℕ) {u : ℤ_[p]ˣ}
   simp only [twistModSeries, map_add, map_mul, PowerSeries.constantCoeff_C,
     PowerSeries.constantCoeff_X, mul_zero, add_zero]
   exact toZModPow_sub_one_pow_eq_zero N hu le_rfl
+
 private theorem coeff_C_add_C_mul_X_pow {R : Type*} [CommRing R] (r s : R) (d j : ℕ) :
     PowerSeries.coeff j ((PowerSeries.C r + PowerSeries.C s * PowerSeries.X) ^ d) =
       if j ≤ d then (d.choose j : R) * s ^ j * r ^ (d - j) else 0 := by
@@ -526,6 +582,7 @@ private theorem coeff_C_add_C_mul_X_pow {R : Type*} [CommRing R] (r s : R) (d j 
     · simp [hmj, Ne.symm hmj]
   rw [Finset.sum_congr rfl hterm, Finset.sum_ite_eq']
   simp only [Finset.mem_range, Nat.lt_succ_iff]
+
 private theorem map_toZModPow_twistPowerSeries (N : ℕ) {u : ℤ_[p]ˣ}
     (hu : u ∈ TauCeti.unitsPrincipal p 1) (F : ℤ_[p]⟦X⟧) :
     PowerSeries.map (PadicInt.toZModPow N) (twistPowerSeries u F) =
@@ -558,6 +615,7 @@ private theorem map_toZModPow_twistPowerSeries (N : ℕ) {u : ℤ_[p]ˣ}
     simp only [Finset.mem_range, not_lt] at hk
     simp only [Function.comp_apply, map_mul, map_pow, toZModPow_sub_one_pow_eq_zero N hu hk,
       mul_zero]
+
 private theorem powerSeries_eq_of_forall_map_toZModPow_eq {F G : ℤ_[p]⟦X⟧}
     (h : ∀ N : ℕ, PowerSeries.map (PadicInt.toZModPow N) F =
       PowerSeries.map (PadicInt.toZModPow N) G) : F = G := by
@@ -569,6 +627,7 @@ private theorem powerSeries_eq_of_forall_map_toZModPow_eq {F G : ℤ_[p]⟦X⟧}
     funext fun N ↦ by rw [← PadicInt.val_toZModPow_eq_appr, ← PadicInt.val_toZModPow_eq_appr, hN N]
   have hx := PadicInt.tendsto_appr (F.coeff j)
   rw [happr] at hx; exact tendsto_nhds_unique hx (PadicInt.tendsto_appr (G.coeff j))
+
 private theorem twistPowerSeries_comp {u₁ u₂ : ℤ_[p]ˣ}
     (hu₁ : u₁ ∈ TauCeti.unitsPrincipal p 1) (hu₂ : u₂ ∈ TauCeti.unitsPrincipal p 1)
     (F : ℤ_[p]⟦X⟧) :
@@ -588,6 +647,7 @@ private theorem twistPowerSeries_comp {u₁ u₂ : ℤ_[p]ˣ}
       PowerSeries.C (PadicInt.toZModPow N (u₂ : ℤ_[p])) * twistModSeries N u₁ =
     twistModSeries N (u₁ * u₂)
   simp only [twistModSeries, Units.val_mul, map_sub, map_mul, map_one]; ring
+
 /-- Canonical Tate-twist automorphism $\tau_u : \Lambda \simeq_{\mathbb{Z}_p} \Lambda$ sending
 $1 + X \mapsto u(1 + X)$. -/
 def twistAlgEquiv {u : ℤ_[p]ˣ} (hu : u ∈ TauCeti.unitsPrincipal p 1) :
@@ -611,9 +671,11 @@ def twistAlgEquiv {u : ℤ_[p]ˣ} (hu : u ∈ TauCeti.unitsPrincipal p 1) :
     commutes' := fun _ ↦ powerSeries_eq_of_forall_map_toZModPow_eq fun N ↦ by
       rw [map_toZModPow_twistPowerSeries N hu, PowerSeries.algebraMap_eq, PowerSeries.map_C]
       exact PowerSeries.subst_C _ }
+
 /-- Application formula for `twistAlgEquiv`. -/
 theorem twistAlgEquiv_apply {u : ℤ_[p]ˣ} (hu : u ∈ TauCeti.unitsPrincipal p 1) (F : ℤ_[p]⟦X⟧) :
     twistAlgEquiv hu F = twistPowerSeries u F := by rw [twistAlgEquiv]; rfl
+
 /-- Image of $X$ under `twistAlgEquiv`: $\tau_u(X) = (u - 1) + u X$. -/
 @[simp] theorem twistAlgEquiv_X {u : ℤ_[p]ˣ} (hu : u ∈ TauCeti.unitsPrincipal p 1) :
     twistAlgEquiv hu (PowerSeries.X : ℤ_[p]⟦X⟧) =
@@ -622,33 +684,40 @@ theorem twistAlgEquiv_apply {u : ℤ_[p]ˣ} (hu : u ∈ TauCeti.unitsPrincipal p
     rw [twistAlgEquiv_apply, map_toZModPow_twistPowerSeries N hu, PowerSeries.map_X,
       PowerSeries.subst_X (hasSubst_twistModSeries N hu)]
     simp [twistModSeries]
+
 /-- Image of $1 + X$ under `twistAlgEquiv`: $\tau_u(1 + X) = u (1 + X)$. -/
 @[simp] theorem twistAlgEquiv_one_add_X {u : ℤ_[p]ˣ} (hu : u ∈ TauCeti.unitsPrincipal p 1) :
     twistAlgEquiv hu (1 + PowerSeries.X : ℤ_[p]⟦X⟧) =
       PowerSeries.C (u : ℤ_[p]) * (1 + PowerSeries.X) := by
   rw [map_add, map_one, twistAlgEquiv_X]; simp only [map_sub, map_one]; ring
+
 /-- Constant coefficient of $\tau_u(F)$ equals the $p$-adic evaluation $F(u - 1)$. -/
 theorem constantCoeff_twistAlgEquiv {u : ℤ_[p]ˣ} (hu : u ∈ TauCeti.unitsPrincipal p 1)
     (F : ℤ_[p]⟦X⟧) :
     (twistAlgEquiv hu F).constantCoeff = evalPadicPowerSeries F ((u : ℤ_[p]) - 1) := by
   rw [← PowerSeries.coeff_zero_eq_constantCoeff, twistAlgEquiv_apply, coeff_twistPowerSeries,
     evalPadicPowerSeries_def]; simp
+
 /-- Inverse of `twistAlgEquiv`: $\tau_u^{-1} = \tau_{u^{-1}}$. -/
 @[simp] theorem twistAlgEquiv_symm {u : ℤ_[p]ˣ} (hu : u ∈ TauCeti.unitsPrincipal p 1) :
     (twistAlgEquiv hu).symm = twistAlgEquiv (Subgroup.inv_mem _ hu) :=
   AlgEquiv.ext fun _ ↦ by rw [twistAlgEquiv, twistAlgEquiv]; rfl
+
 /-- Composition of Tate-twist automorphisms: $\tau_{u_1} \circ \tau_{u_2} = \tau_{u_1 u_2}$. -/
 theorem twistAlgEquiv_trans {u₁ u₂ : ℤ_[p]ˣ} (hu₁ : u₁ ∈ TauCeti.unitsPrincipal p 1)
     (hu₂ : u₂ ∈ TauCeti.unitsPrincipal p 1) :
     (twistAlgEquiv hu₂).trans (twistAlgEquiv hu₁) =
       twistAlgEquiv (Subgroup.mul_mem _ hu₁ hu₂) :=
   AlgEquiv.ext fun F ↦ twistPowerSeries_comp hu₁ hu₂ F
+
 /-- The $m$-fold Tate-twist automorphism $\tau_{u^m} : \Lambda \simeq_{\mathbb{Z}_p} \Lambda$. -/
 def tateTwistAlgEquiv {u : ℤ_[p]ˣ} (hu : u ∈ TauCeti.unitsPrincipal p 1) (m : ℤ) :
     ℤ_[p]⟦X⟧ ≃ₐ[ℤ_[p]] ℤ_[p]⟦X⟧ := twistAlgEquiv (Subgroup.zpow_mem _ hu m)
+
 /-- Definitional expansion of `tateTwistAlgEquiv`. -/
 theorem tateTwistAlgEquiv_def {u : ℤ_[p]ˣ} (hu : u ∈ TauCeti.unitsPrincipal p 1) (m : ℤ) :
     tateTwistAlgEquiv hu m = twistAlgEquiv (Subgroup.zpow_mem _ hu m) := by rw [tateTwistAlgEquiv]
+
 /-- The $m$-th Tate twist $M(m)$ of a $\Lambda$-module $M$, with
 $F \cdot_{\mathrm{tw}} x = \tau_{u^m}(F) \cdot x$. -/
 structure TateTwist (M : Type*) [AddCommGroup M] [Module ℤ_[p]⟦X⟧ M]
@@ -662,6 +731,7 @@ variable {M : Type*} [AddCommGroup M] [Module ℤ_[p]⟦X⟧ M]
 /-- Extensionality for `TateTwist`. -/
 @[ext] theorem ext {x y : TateTwist M hu m} (h : x.val = y.val) : x = y := by
   cases x; cases y; congr
+
 instance instAddCommGroup : AddCommGroup (TateTwist M hu m) :=
   { add := fun x y ↦ ⟨x.val + y.val⟩, zero := ⟨0⟩, neg := fun x ↦ ⟨-x.val⟩,
     sub := fun x y ↦ ⟨x.val - y.val⟩, nsmul := fun n x ↦ ⟨n • x.val⟩,
@@ -676,14 +746,19 @@ instance instAddCommGroup : AddCommGroup (TateTwist M hu m) :=
     zsmul_neg' := fun n x ↦ ext (by
       change Int.negSucc n • x.val = -(((n + 1 : ℕ) : ℤ) • x.val)
       rw [negSucc_zsmul, Nat.cast_smul_eq_nsmul]) }
+
 /-- Underlying value of `0` in `TateTwist`. -/
 @[simp] theorem val_zero : (0 : TateTwist M hu m).val = 0 := rfl
+
 /-- Underlying value of addition in `TateTwist`. -/
 @[simp] theorem val_add (x y : TateTwist M hu m) : (x + y).val = x.val + y.val := rfl
+
 /-- Underlying value of negation in `TateTwist`. -/
 @[simp] theorem val_neg (x : TateTwist M hu m) : (-x).val = -x.val := rfl
+
 /-- Underlying value of subtraction in `TateTwist`. -/
 @[simp] theorem val_sub (x y : TateTwist M hu m) : (x - y).val = x.val - y.val := rfl
+
 instance instModuleLambda : Module ℤ_[p]⟦X⟧ (TateTwist M hu m) :=
   { smul := fun F x ↦ ⟨tateTwistAlgEquiv hu m F • x.val⟩,
     one_smul := fun x ↦ ext (by change tateTwistAlgEquiv hu m 1 • x.val = x.val; simp),
@@ -695,18 +770,22 @@ instance instModuleLambda : Module ℤ_[p]⟦X⟧ (TateTwist M hu m) :=
     add_smul := fun F G x ↦ ext (by
       change tateTwistAlgEquiv hu m (F + G) • x.val = _; rw [map_add, add_smul]; rfl),
     zero_smul := fun x ↦ ext (by change tateTwistAlgEquiv hu m 0 • x.val = 0; simp) }
+
 /-- Scalar action formula on `TateTwist`. -/
 @[simp] theorem val_smul_lambda (F : ℤ_[p]⟦X⟧) (x : TateTwist M hu m) :
     (F • x).val = tateTwistAlgEquiv hu m F • x.val := rfl
+
 instance instModulePadicInt [Module ℤ_[p] M] : Module ℤ_[p] (TateTwist M hu m) :=
   { smul := fun r x ↦ ⟨r • x.val⟩, one_smul := fun x ↦ ext (one_smul ℤ_[p] x.val),
     mul_smul := fun r s x ↦ ext (mul_smul r s x.val), smul_zero := fun r ↦ ext (smul_zero r),
     smul_add := fun r x y ↦ ext (smul_add r x.val y.val),
     add_smul := fun r s x ↦ ext (add_smul r s x.val),
     zero_smul := fun x ↦ ext (zero_smul ℤ_[p] x.val) }
+
 /-- $\mathbb{Z}_p$-scalar action formula on `TateTwist`. -/
 @[simp] theorem val_smul_padicInt [Module ℤ_[p] M] (r : ℤ_[p]) (x : TateTwist M hu m) :
     (r • x).val = r • x.val := rfl
+
 instance instIsScalarTower [Module ℤ_[p] M] [IsScalarTower ℤ_[p] ℤ_[p]⟦X⟧ M] :
     IsScalarTower ℤ_[p] ℤ_[p]⟦X⟧ (TateTwist M hu m) :=
   ⟨fun r F x ↦ ext (by simp only [val_smul_lambda, val_smul_padicInt, map_smul, smul_assoc])⟩
@@ -718,9 +797,11 @@ variable {M : Type*} [AddCommGroup M] [Module ℤ_[p]⟦X⟧ M]
 def tateTwistLinearEquiv [Module ℤ_[p] M] : TateTwist M hu m ≃ₗ[ℤ_[p]] M :=
   { toFun := TateTwist.val, invFun := TateTwist.mk, left_inv := fun _ ↦ rfl,
     right_inv := fun _ ↦ rfl, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+
 /-- Evaluation of `tateTwistLinearEquiv`. -/
 @[simp] theorem tateTwistLinearEquiv_apply [Module ℤ_[p] M] (x : TateTwist M hu m) :
     tateTwistLinearEquiv hu m x = x.val := by rw [tateTwistLinearEquiv]; rfl
+
 /-- Factoring $\tau_{u^m}(X) = u^m \cdot (X - (u^{-m} - 1))$ in $\Lambda$. -/
 theorem tateTwistAlgEquiv_X_eq_unit_mul :
     tateTwistAlgEquiv hu m (X : ℤ_[p]⟦X⟧) =
@@ -729,6 +810,7 @@ theorem tateTwistAlgEquiv_X_eq_unit_mul :
   have hmul : ((u ^ m : ℤ_[p]ˣ) : ℤ_[p]) * ((u⁻¹ ^ m : ℤ_[p]ˣ) : ℤ_[p]) = 1 := by
     rw [← Units.val_mul, inv_zpow, mul_inv_cancel, Units.val_one]
   simp only [map_sub, map_one]; rw [mul_sub, mul_sub, ← map_mul, hmul, map_one, mul_one]; ring
+
 /-- Characterization of $\Gamma$-invariants of $M(m)$:
 $M(m)^\Gamma \simeq_{\mathbb{Z}_p} \ker(X - (u^{-m} - 1) \mid M)$. -/
 def tateTwistGammaInvariantsEquiv [Module ℤ_[p] M] [IsScalarTower ℤ_[p] ℤ_[p]⟦X⟧ M] :
@@ -749,6 +831,7 @@ def tateTwistGammaInvariantsEquiv [Module ℤ_[p] M] [IsScalarTower ℤ_[p] ℤ_
         ⟨⟨y.1⟩, (mem_gammaInvariants_iff p).mpr (TateTwist.ext ((hker y.1).mpr y.2))⟩,
       left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl,
       map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+
 /-- Characterization of $\Gamma$-coinvariants of $M(m)$:
 $M(m)_\Gamma \simeq_{\mathbb{Z}_p} M / (X - (u^{-m} - 1)) M$. -/
 def tateTwistGammaCoinvariantsEquiv [Module ℤ_[p] M] [IsScalarTower ℤ_[p] ℤ_[p]⟦X⟧ M] :
@@ -778,6 +861,7 @@ def tateTwistGammaCoinvariantsEquiv [Module ℤ_[p] M] [IsScalarTower ℤ_[p] �
       rw [← mul_smul, mul_comm (C ((u ^ m : ℤ_[p]ˣ) : ℤ_[p])), mul_assoc,
         ← map_mul, hmul, map_one, mul_one]
   exact Submodule.Quotient.equiv S₁ S₂ (tateTwistLinearEquiv hu m) hmap
+
 /-- Finiteness of a $\Lambda$-module is invariant under Tate twist. -/
 theorem tateTwist_module_finite_iff :
     Module.Finite ℤ_[p]⟦X⟧ (TateTwist M hu m) ↔ Module.Finite ℤ_[p]⟦X⟧ M := by
@@ -802,6 +886,7 @@ theorem tateTwist_module_finite_iff :
           TateTwist.ext (by simp)]
         exact Submodule.smul_mem T _ ha)
       (show x.val ∈ Submodule.span ℤ_[p]⟦X⟧ (s : Set M) from hs ▸ trivial)⟩⟩
+
 /-- Torsion over $\Lambda$ is invariant under Tate twist. -/
 theorem tateTwist_isTorsion_iff :
     Module.IsTorsion ℤ_[p]⟦X⟧ (TateTwist M hu m) ↔ Module.IsTorsion ℤ_[p]⟦X⟧ M := by
@@ -817,6 +902,7 @@ theorem tateTwist_isTorsion_iff :
     · apply TateTwist.ext
       change (tateTwistAlgEquiv hu m ((tateTwistAlgEquiv hu m).symm a)) • x.val = 0
       simpa using hax
+
 /-- Characteristic ideal of a Tate twist:
 $\mathrm{char}_\Lambda(M(m)) = \tau_{u^m}^{-1}(\mathrm{char}_\Lambda(M))$. -/
 theorem tateTwist_charIdeal :
@@ -864,28 +950,36 @@ attribute [instance] IwasawaCochainComplex.addCommGroup IwasawaCochainComplex.mo
 variable {p}
 private def objShiftEquiv (C : IwasawaCochainComplex p) {i j : ℤ} (h : i = j) :
     C.obj i ≃ₗ[ℤ_[p]⟦X⟧] C.obj j := by subst h; exact LinearEquiv.refl _ _
+
 private def dShift (C : IwasawaCochainComplex p) {i j : ℤ} (h : i + 1 = j) :
     C.obj i →ₗ[ℤ_[p]⟦X⟧] C.obj j := (objShiftEquiv C h).toLinearMap.comp (C.d i)
+
 private theorem dShift_objShiftEquiv (C : IwasawaCochainComplex p) {i j k : ℤ}
     (hij : i = j) (hjk : j + 1 = k) (w : C.obj i) :
     dShift C hjk (objShiftEquiv C hij w) = dShift C (hij ▸ hjk) w := by subst hij; subst hjk; rfl
+
 private theorem d_dShift (C : IwasawaCochainComplex p) {i j : ℤ} (h : i + 1 = j) (w : C.obj i) :
     C.d j (dShift C h w) = 0 := by subst h; exact C.d_comp_d i w
+
 /-- Incoming differential $d^{k-1} : C^{k-1} \to \ker(d^k)$. -/
 def incomingCoboundaryMap (C : IwasawaCochainComplex p) (k : ℤ) :
     C.obj (k - 1) →ₗ[ℤ_[p]⟦X⟧] LinearMap.ker (C.d k) :=
   { toFun := fun w ↦ ⟨dShift C (sub_add_cancel k 1) w, d_dShift C (sub_add_cancel k 1) w⟩,
     map_add' := fun _ _ ↦ Subtype.ext (map_add _ _ _),
     map_smul' := fun _ _ ↦ Subtype.ext (map_smul _ _ _) }
+
 /-- The $k$-th cohomology $\Lambda$-module $H^k(C) = \ker(d^k) / \mathrm{im}(d^{k-1})$. -/
 abbrev cohom (C : IwasawaCochainComplex p) (k : ℤ) :=
   LinearMap.ker (C.d k) ⧸ LinearMap.range (incomingCoboundaryMap C k)
+
 /-- Quotient projection from $k$-cocycles to $H^k(C)$. -/
 def cohomMk (C : IwasawaCochainComplex p) (k : ℤ) (x : LinearMap.ker (C.d k)) : cohom C k :=
   Submodule.Quotient.mk x
+
 /-- Definitional characterization of `cohomMk` as the quotient projection. -/
 theorem cohomMk_def (C : IwasawaCochainComplex p) (k : ℤ) (x : LinearMap.ker (C.d k)) :
     cohomMk C k x = Submodule.Quotient.mk x := by rw [cohomMk]
+
 private theorem cohomMk_eq_zero_iff_of_eq (C : IwasawaCochainComplex p) {m k : ℤ}
     (h : m + 1 = k) (x : LinearMap.ker (C.d k)) :
     cohomMk C k x = 0 ↔ ∃ w : C.obj m, dShift C h w = x.1 := by
@@ -896,15 +990,18 @@ private theorem cohomMk_eq_zero_iff_of_eq (C : IwasawaCochainComplex p) {m k : �
   · rw [dShift_objShiftEquiv C hm rfl w]; exact congrArg Subtype.val hw
   · change dShift C (sub_add_cancel (m + 1) 1) (objShiftEquiv C hm.symm w) = x.1
     rw [dShift_objShiftEquiv C hm.symm (sub_add_cancel (m + 1) 1) w]; exact hw
+
 /-- Vanishing criterion in $H^{k+1}(C)$: $[y] = 0 \iff \exists u \in C^k,\, d^k u = y$. -/
 theorem cohomMk_succ_eq_zero_iff (C : IwasawaCochainComplex p) (k : ℤ)
     (y : LinearMap.ker (C.d (k + 1))) :
     cohomMk C (k + 1) y = 0 ↔ ∃ u : C.obj k, C.d k u = y.1 := cohomMk_eq_zero_iff_of_eq C rfl y
+
 /-- Range characterization of `incomingCoboundaryMap` at degree $k + 1$. -/
 theorem mem_range_incomingCoboundaryMap_succ_iff (C : IwasawaCochainComplex p) (k : ℤ)
     (y : LinearMap.ker (C.d (k + 1))) :
     y ∈ LinearMap.range (incomingCoboundaryMap C (k + 1)) ↔ ∃ u : C.obj k, C.d k u = y.1 := by
   rw [← Submodule.Quotient.mk_eq_zero, ← cohomMk_def, cohomMk_succ_eq_zero_iff]
+
 /-- The **Tate descent complex** $\mathrm{Cone}(X : C \to C)$ with degree-$n$ module
 $C^n \times C^{n+1}$ and differential $d(x, y) = (d^n x + X \cdot y,\; -d^{n+1} y)$. -/
 @[expose] def tateDescentComplex (C : IwasawaCochainComplex p) : IwasawaCochainComplex p where
@@ -920,11 +1017,13 @@ $C^n \times C^{n+1}$ and differential $d(x, y) = (d^n x + X \cdot y,\; -d^{n+1} 
     (by simp only [LinearMap.coe_mk, AddHom.coe_mk, map_add, map_smul, C.d_comp_d, zero_add,
       smul_neg, add_neg_cancel, Prod.fst_zero])
     (by simp only [LinearMap.coe_mk, AddHom.coe_mk, map_neg, C.d_comp_d, neg_zero, Prod.snd_zero])
+
 private theorem dShift_tateDescent (C : IwasawaCochainComplex p) {m k : ℤ} (h : m + 1 = k)
     (w : C.obj m) (z : C.obj (m + 1)) :
     dShift (tateDescentComplex C) h (w, z) =
       (dShift C h w + (PowerSeries.X : ℤ_[p]⟦X⟧) • objShiftEquiv C h z,
         -C.d k (objShiftEquiv C h z)) := by subst h; rfl
+
 /-- Canonical map $\iota_k : H^k(C)_\Gamma \to H^k(\mathrm{Cone}(X))$, $[[x]] \mapsto [(x, 0)]$. -/
 def tateDescentIota (C : IwasawaCochainComplex p) (k : ℤ) :
     gammaCoinvariants p (cohom C k) →ₗ[ℤ_[p]⟦X⟧] cohom (tateDescentComplex C) k := by
@@ -952,6 +1051,7 @@ def tateDescentIota (C : IwasawaCochainComplex p) (k : ℤ) :
     rw [cohomMk_eq_zero_iff_of_eq (tateDescentComplex C) (sub_add_cancel k 1)]
     refine ⟨(0, (objShiftEquiv C (sub_add_cancel k 1)).symm x.1), ?_⟩
     rw [dShift_tateDescent C (sub_add_cancel k 1)]; exact Prod.ext (by simp) (by simp)
+
 /-- Evaluation of `tateDescentIota` on a doubly-quotiented cocycle class. -/
 theorem tateDescentIota_mk (C : IwasawaCochainComplex p) (k : ℤ)
     (x : LinearMap.ker (C.d k)) :
@@ -960,6 +1060,7 @@ theorem tateDescentIota_mk (C : IwasawaCochainComplex p) (k : ℤ)
         ⟨(x.1, 0), Prod.ext (by change C.d k x.1 + (PowerSeries.X : ℤ_[p]⟦X⟧) • 0 = 0; simp)
           (by change -C.d (k + 1) 0 = 0; simp)⟩ := by
   rw [tateDescentIota]; rfl
+
 /-- Canonical map $\pi_k : H^k(\mathrm{Cone}(X)) \to H^{k+1}(C)^\Gamma$, $[(x, y)] \mapsto [y]$. -/
 def tateDescentPi (C : IwasawaCochainComplex p) (k : ℤ) :
     cohom (tateDescentComplex C) k →ₗ[ℤ_[p]⟦X⟧] gammaInvariants p (cohom C (k + 1)) := by
@@ -982,12 +1083,14 @@ def tateDescentPi (C : IwasawaCochainComplex p) (k : ℤ) :
     have hEq : (dShift (tateDescentComplex C) (sub_add_cancel k 1) (w, z)).2 = xy.1.2 :=
       congrArg (fun t ↦ t.1.2) hwz
     rw [dShift_tateDescent C (sub_add_cancel k 1) w z] at hEq; rw [map_neg]; exact hEq
+
 /-- Evaluation of `tateDescentPi` on a cone cocycle class. -/
 theorem tateDescentPi_mk (C : IwasawaCochainComplex p) (k : ℤ)
     (xy : LinearMap.ker ((tateDescentComplex C).d k)) :
     (tateDescentPi C k (cohomMk (tateDescentComplex C) k xy) : cohom C (k + 1)) =
       cohomMk C (k + 1) ⟨xy.1.2, neg_eq_zero.mp (congrArg Prod.snd xy.2)⟩ := by
   rw [tateDescentPi]; rfl
+
 /-- **Tate's Hochschild–Serre descent exact sequence**: for every $k \in \mathbb{Z}$,
 $0 \to H^k(C)_\Gamma \xrightarrow{\iota_k} H^k(\mathrm{Cone}(X)) \xrightarrow{\pi_k}
 H^{k+1}(C)^\Gamma \to 0$ is exact. -/
@@ -1047,6 +1150,7 @@ theorem tateDescent_exact_seq (C : IwasawaCochainComplex p) (k : ℤ) :
       (by change C.d k (-u) + (X : ℤ_[p]⟦X⟧) • y.1 = 0; rw [map_neg, hu]; simp)
       (by change -C.d (k + 1) y.1 = 0; rw [LinearMap.mem_ker.mp y.2, neg_zero])
     exact ⟨cohomMk (tateDescentComplex C) k ⟨(-u, y.1), hxy⟩, Subtype.ext hy⟩
+
 /-- **Degree-2 Tate descent isomorphism**: when $H^3(C) = 0$, $\iota_2$ induces
 $H^2(C)_\Gamma \simeq_{\mathbb{Z}_p} H^2(\mathrm{Cone}(X))$. -/
 def tateDescentDegreeTwoEquiv (C : IwasawaCochainComplex p) [Subsingleton (cohom C 3)] :
@@ -1056,6 +1160,7 @@ def tateDescentDegreeTwoEquiv (C : IwasawaCochainComplex p) [Subsingleton (cohom
   have : Subsingleton (gammaInvariants p (cohom C (2 + 1))) := gammaInvariants_of_subsingleton p _
   exact LinearEquiv.ofBijective ((tateDescentIota C 2).restrictScalars ℤ_[p])
     ⟨hseq.1, fun q ↦ (hseq.2.1 q).mp (Subsingleton.elim _ _)⟩
+
 /-- Degreewise $m$-th Tate twist of an `IwasawaCochainComplex`. -/
 @[expose] def tateTwistComplex (C : IwasawaCochainComplex p)
     {u : ℤ_[p]ˣ} (hu : u ∈ TauCeti.unitsPrincipal p 1) (m : ℤ) : IwasawaCochainComplex p where
@@ -1063,6 +1168,7 @@ def tateDescentDegreeTwoEquiv (C : IwasawaCochainComplex p) [Subsingleton (cohom
   d n := { toFun := fun x ↦ ⟨C.d n x.val⟩, map_add' := fun _ _ ↦ TateTwist.ext (map_add _ _ _),
            map_smul' := fun _ _ ↦ TateTwist.ext (map_smul _ _ _) }
   d_comp_d n x := TateTwist.ext (C.d_comp_d n x.val)
+
 /-- Cohomology commutes with degreewise Tate twists:
 $H^k(C(m)) \simeq_{\Lambda} H^k(C)(m)$ for every $k, m \in \mathbb{Z}$. -/
 def tateTwistComplexCohomEquiv (C : IwasawaCochainComplex p)
@@ -1169,6 +1275,7 @@ theorem isTorsion_of_finite_omegaSeries_quotient {M : Type*} [AddCommGroup M] [M
   obtain ⟨u, hu⟩ := (IsLocalizedModule.eq_zero_iff S (LocalizedModule.mkLinearMap S M)).mp
     (Subsingleton.elim _ 0)
   exact ⟨⟨u, mem_nonZeroDivisors_of_ne_zero fun hu0 ↦ u.2 (hu0 ▸ P.zero_mem)⟩, hu⟩
+
 /-- **Exact-sequence closure for Iwasawa torsion**: in an exact sequence
 $X_S \xrightarrow{f} H^2_{\mathrm{Iw}} \xrightarrow{g} B_S$, if $X_S$ and $B_S$ are torsion,
 then so is $H^2_{\mathrm{Iw}}$. -/
@@ -1183,6 +1290,7 @@ theorem isTorsion_h2Iw_of_exact_boundary {X_S H2_Iw B_S : Type*}
   obtain ⟨⟨a, ha⟩, hax⟩ := @hX x; change a • x = 0 at hax
   refine ⟨⟨a * b, Submonoid.mul_mem _ ha hb⟩, ?_⟩
   change (a * b) • y = 0; rw [mul_smul, ← hx, ← map_smul, hax, map_zero]
+
 /-- **Nakayama vanishing for all Tate twists**: if a finitely generated $\Lambda$-module $M$
 satisfies $M_\Gamma = 0$, then $M = 0$ and $M(m)_\Gamma = M(m)^\Gamma = 0$ for all
 $m \in \mathbb{Z}$. -/
@@ -1216,10 +1324,12 @@ variable (p : ℕ) [Fact p.Prime]
 /-- The explicit principal unit $1 + p \in U_1(\mathbb{Z}_p)$. -/
 def oneAddPPrincipalUnit : TauCeti.unitsPrincipal p 1 :=
   TauCeti.unitsPrincipalMk one_ne_zero (v := 1 + (p : ℤ_[p])) (by simp)
+
 /-- Underlying $\mathbb{Z}_p$-value of `oneAddPPrincipalUnit`. -/
 @[simp] theorem coe_oneAddPPrincipalUnit :
     ((oneAddPPrincipalUnit p : ℤ_[p]ˣ) : ℤ_[p]) = 1 + (p : ℤ_[p]) := by
   rw [oneAddPPrincipalUnit]; exact TauCeti.coe_unitsPrincipalMk one_ne_zero _
+
 /-- Non-triviality witness for `twistAlgEquiv`: for $u = 1 + p$, $\tau_u(X) \neq X$. -/
 theorem twistAlgEquiv_oneAddP_ne_X :
     twistAlgEquiv (oneAddPPrincipalUnit p).2 (X : ℤ_[p]⟦X⟧) ≠ X := by
@@ -1227,6 +1337,7 @@ theorem twistAlgEquiv_oneAddP_ne_X :
   simp only [twistAlgEquiv_X, map_add, map_mul, constantCoeff_C, constantCoeff_X, mul_zero,
     add_zero, coe_oneAddPPrincipalUnit, add_sub_cancel_left] at hc
   exact (Nat.cast_ne_zero.mpr (Fact.out : p.Prime).ne_zero) hc
+
 /-- Explicit computation of twisted $\Gamma$-coinvariants on $\Lambda / (X)$: for $u = 1 + p$
 and $m = -1$, $(\Lambda/(X))(-1)_\Gamma \simeq_{\mathbb{Z}_p} \mathbb{Z}_p / (p)$. -/
 private theorem tateTwist_augmentation_coinvariants_witness :
@@ -1267,32 +1378,39 @@ private theorem tateTwist_augmentation_coinvariants_witness :
   have : Finite (ℤ_[p] ⧸ Ideal.span {(p : ℤ_[p])}) :=
     PadicInt.finite_quotient_span (Nat.cast_ne_zero.mpr (Fact.out : p.Prime).ne_zero)
   exact ⟨⟨e⟩, e.toEquiv.nontrivial, Finite.of_equiv _ e.symm.toEquiv⟩
+
 /-- Degree-$n$ module of the witness complex: $\Lambda$ in $1$, $\Lambda/(X)$ in $2$, else $0$. -/
 abbrev witnessObj : ℤ → Type
   | 1 => ℤ_[p]⟦X⟧
   | 2 => ℤ_[p]⟦X⟧ ⧸ Ideal.span {(X : ℤ_[p]⟦X⟧)}
   | _ => PUnit
+
 instance instWitnessAddCommGroup : ∀ n : ℤ, AddCommGroup (witnessObj p n)
   | 1 => inferInstanceAs (AddCommGroup ℤ_[p]⟦X⟧)
   | 2 => inferInstanceAs (AddCommGroup (ℤ_[p]⟦X⟧ ⧸ Ideal.span {(X : ℤ_[p]⟦X⟧)}))
   | Int.ofNat 0 | Int.ofNat (_ + 3) | Int.negSucc _ => inferInstanceAs (AddCommGroup PUnit)
+
 instance instWitnessModulePadic : ∀ n : ℤ, Module ℤ_[p] (witnessObj p n)
   | 1 => inferInstanceAs (Module ℤ_[p] ℤ_[p]⟦X⟧)
   | 2 => inferInstanceAs (Module ℤ_[p] (ℤ_[p]⟦X⟧ ⧸ Ideal.span {(X : ℤ_[p]⟦X⟧)}))
   | Int.ofNat 0 | Int.ofNat (_ + 3) | Int.negSucc _ => inferInstanceAs (Module ℤ_[p] PUnit)
+
 instance instWitnessModuleLambda : ∀ n : ℤ, Module ℤ_[p]⟦X⟧ (witnessObj p n)
   | 1 => inferInstanceAs (Module ℤ_[p]⟦X⟧ ℤ_[p]⟦X⟧)
   | 2 => inferInstanceAs (Module ℤ_[p]⟦X⟧ (ℤ_[p]⟦X⟧ ⧸ Ideal.span {(X : ℤ_[p]⟦X⟧)}))
   | Int.ofNat 0 | Int.ofNat (_ + 3) | Int.negSucc _ => inferInstanceAs (Module ℤ_[p]⟦X⟧ PUnit)
+
 instance instWitnessIsScalarTower : ∀ n : ℤ, IsScalarTower ℤ_[p] ℤ_[p]⟦X⟧ (witnessObj p n)
   | 1 => inferInstanceAs (IsScalarTower ℤ_[p] ℤ_[p]⟦X⟧ ℤ_[p]⟦X⟧)
   | 2 => inferInstanceAs (IsScalarTower ℤ_[p] ℤ_[p]⟦X⟧ (ℤ_[p]⟦X⟧ ⧸ Ideal.span {(X : ℤ_[p]⟦X⟧)}))
   | Int.ofNat 0 | Int.ofNat (_ + 3) | Int.negSucc _ =>
       inferInstanceAs (IsScalarTower ℤ_[p] ℤ_[p]⟦X⟧ PUnit)
+
 /-- Concrete nontrivial `IwasawaCochainComplex` with $H^1 = \Lambda$, $H^2 = \Lambda/(X)$,
 $H^3 = 0$. -/
 @[expose] def witnessIwasawaComplex : IwasawaCochainComplex.{0} p :=
   { obj := witnessObj p, d := fun _ ↦ 0, d_comp_d := fun _ _ ↦ rfl }
+
 /-- Explicit instantiation of `tateDescent_exact_seq` and `tateDescentDegreeTwoEquiv` on
 `witnessIwasawaComplex`. -/
 theorem witnessIwasawaComplex_descent :

@@ -32,6 +32,7 @@ private lemma nat_backward_induction {n_t k : ℕ} {P : ℕ → Prop} (hk : k �
   intro s; induction s with
   | zero => intro m _ hs; exact (by omega : m = n_t) ▸ hbase
   | succ s ih => intro m _ hs; exact hstep m (by omega) (ih (m + 1) (by omega) (by omega))
+
 private lemma abs_inf'_sub_inf'_le {α : Type*} {s : Finset α} (hs : s.Nonempty)
     (φ ψ : α → ℝ) {B : ℝ} (hB : ∀ a ∈ s, |φ a - ψ a| ≤ B) : |s.inf' hs φ - s.inf' hs ψ| ≤ B := by
   rw [abs_sub_le_iff]; refine ⟨?_, ?_⟩
@@ -44,23 +45,31 @@ private lemma abs_inf'_sub_inf'_le {α : Type*} {s : Finset α} (hs : s.Nonempty
 
 /-- Uniform time step `(T - t₀) / n_t` dividing `[t₀, T]` into `n_t` equal subintervals. -/
 noncomputable def uniformTimeStep (t₀ T : ℝ) (n_t : ℕ) : ℝ := (T - t₀) / n_t
+
 theorem uniformTimeStep_def (t₀ T : ℝ) (n_t : ℕ) :
     uniformTimeStep t₀ T n_t = (T - t₀) / n_t := by rfl
+
 /-- Nonnegativity of `uniformTimeStep` whenever `t₀ ≤ T`. -/
 theorem uniformTimeStep_nonneg {t₀ T : ℝ} (ht : t₀ ≤ T) (n_t : ℕ) :
     0 ≤ uniformTimeStep t₀ T n_t := div_nonneg (sub_nonneg.mpr ht) (Nat.cast_nonneg n_t)
+
 /-- Strict positivity of `uniformTimeStep` whenever `t₀ < T` and `1 ≤ n_t`. -/
 theorem uniformTimeStep_pos {t₀ T : ℝ} (ht : t₀ < T) {n_t : ℕ} (hn : 1 ≤ n_t) :
     0 < uniformTimeStep t₀ T n_t := div_pos (sub_pos.mpr ht) (Nat.cast_pos.mpr hn)
+
 /-- Multiplying `n_t` by `uniformTimeStep t₀ T n_t` recovers `T - t₀` when `1 ≤ n_t`. -/
 theorem mul_uniformTimeStep_cancel (t₀ T : ℝ) {n_t : ℕ} (hn : 1 ≤ n_t) :
     (n_t : ℝ) * uniformTimeStep t₀ T n_t = T - t₀ :=
   mul_div_cancel₀ (T - t₀) (Nat.cast_ne_zero.mpr (Nat.one_le_iff_ne_zero.mp hn))
+
 /-- Grid time `t_k = t₀ + k * dt` at discrete step `k`. -/
 def uniformGridTime (t₀ dt : ℝ) (k : ℕ) : ℝ := t₀ + k * dt
+
 theorem uniformGridTime_def (t₀ dt : ℝ) (k : ℕ) : uniformGridTime t₀ dt k = t₀ + k * dt := by rfl
+
 @[simp, grind =] theorem uniformGridTime_zero (t₀ dt : ℝ) : uniformGridTime t₀ dt 0 = t₀ := by
   simp [uniformGridTime]
+
 @[simp, grind =] theorem uniformGridTime_succ (t₀ dt : ℝ) (k : ℕ) :
     uniformGridTime t₀ dt (k + 1) = uniformGridTime t₀ dt k + dt := by
   simp only [uniformGridTime, Nat.cast_add, Nat.cast_one]; ring
@@ -70,6 +79,7 @@ variable {E U : Type*} [AddCommGroup E] [Module ℝ E]
 
 /-- One-step explicit Euler update `x + dt • f x a t`. -/
 def eulerStep (f : E → U → ℝ → E) (dt : ℝ) (x : E) (a : U) (t : ℝ) : E := x + dt • f x a t
+
 theorem eulerStep_def (f : E → U → ℝ → E) (dt : ℝ) (x : E) (a : U) (t : ℝ) :
     eulerStep f dt x a t = x + dt • f x a t := by rfl
 
@@ -79,11 +89,14 @@ variable {M : ℕ} (f : E → U → ℝ → E) (L : E → U → ℝ → ℝ) (g 
 def eulerTraj (x : E) (t₀ dt : ℝ) (u : ℕ → Fin M) : ℕ → E
   | 0 => x
   | k + 1 => eulerStep f dt (eulerTraj x t₀ dt u k) (ctrl (u k)) (uniformGridTime t₀ dt k)
+
 @[simp, grind =] theorem eulerTraj_zero (x : E) (t₀ dt : ℝ) (u : ℕ → Fin M) :
     eulerTraj f ctrl x t₀ dt u 0 = x := by rfl
+
 @[simp, grind =] theorem eulerTraj_succ (x : E) (t₀ dt : ℝ) (u : ℕ → Fin M) (k : ℕ) :
     eulerTraj f ctrl x t₀ dt u (k + 1) = eulerStep f dt (eulerTraj f ctrl x t₀ dt u k)
       (ctrl (u k)) (uniformGridTime t₀ dt k) := by rfl
+
 /-- Telescoping closed-form sum formula for `eulerTraj` after `n` steps. -/
 theorem eulerTraj_eq_add_smul_sum (x : E) (t₀ dt : ℝ) (u : ℕ → Fin M) (n : ℕ) :
     eulerTraj f ctrl x t₀ dt u n = x + dt • ∑ k ∈ Finset.range n,
@@ -92,26 +105,32 @@ theorem eulerTraj_eq_add_smul_sum (x : E) (t₀ dt : ℝ) (u : ℕ → Fin M) (n
   | zero => simp
   | succ n ih =>
     rw [eulerTraj_succ, eulerStep_def, Finset.sum_range_succ, smul_add, ← add_assoc, ← ih]
+
 /-- Discounted discrete Bolza cost from intermediate step `k` (`k ≤ n_t`) and state `x`. -/
 noncomputable def discreteBolzaCostFrom (lam t₀ dt : ℝ) (n_t k : ℕ) (x : E) (u : ℕ → Fin M) : ℝ :=
   let y := eulerTraj f ctrl x (uniformGridTime t₀ dt k) dt (fun j ↦ u (k + j))
   (∑ j ∈ Finset.range (n_t - k), dt * L (y j) (ctrl (u (k + j))) (uniformGridTime t₀ dt (k + j)) *
     Real.exp (-lam * (j * dt))) + g (y (n_t - k)) * Real.exp (-lam * ((n_t - k : ℕ) * dt))
+
 theorem discreteBolzaCostFrom_def (lam t₀ dt : ℝ) (n_t k : ℕ) (x : E) (u : ℕ → Fin M) :
     discreteBolzaCostFrom f L g ctrl lam t₀ dt n_t k x u = (∑ j ∈ Finset.range (n_t - k),
       dt * L (eulerTraj f ctrl x (uniformGridTime t₀ dt k) dt (fun m ↦ u (k + m)) j)
         (ctrl (u (k + j))) (uniformGridTime t₀ dt (k + j)) * Real.exp (-lam * (j * dt))) +
       g (eulerTraj f ctrl x (uniformGridTime t₀ dt k) dt (fun m ↦ u (k + m)) (n_t - k)) *
         Real.exp (-lam * ((n_t - k : ℕ) * dt)) := by rfl
+
 @[simp, grind =] theorem discreteBolzaCostFrom_self (lam t₀ dt : ℝ) (n_t : ℕ) (x : E)
     (u : ℕ → Fin M) : discreteBolzaCostFrom f L g ctrl lam t₀ dt n_t n_t x u = g x := by
   simp [discreteBolzaCostFrom]
+
 /-- Full-horizon discounted discrete Bolza cost starting from step `0` at initial state `x`. -/
 noncomputable def discreteBolzaCost (lam t₀ dt : ℝ) (n_t : ℕ) (x : E) (u : ℕ → Fin M) : ℝ :=
   discreteBolzaCostFrom f L g ctrl lam t₀ dt n_t 0 x u
+
 theorem discreteBolzaCost_def (lam t₀ dt : ℝ) (n_t : ℕ) (x : E) (u : ℕ → Fin M) :
     discreteBolzaCost f L g ctrl lam t₀ dt n_t x u =
       discreteBolzaCostFrom f L g ctrl lam t₀ dt n_t 0 x u := by rfl
+
 /-- Explicit full-horizon discounted sum and terminal cost formula for `discreteBolzaCost`. -/
 theorem discreteBolzaCost_eq (lam t₀ dt : ℝ) (n_t : ℕ) (x : E) (u : ℕ → Fin M) :
     discreteBolzaCost f L g ctrl lam t₀ dt n_t x u = (∑ k ∈ Finset.range n_t,
@@ -156,23 +175,28 @@ noncomputable def slBellmanStep (f : E → U → ℝ → E) (L : E → U → ℝ
     (ctrl : Fin M → U) (lam dt t_k : ℝ) (V : E → ℝ) (x : E) : ℝ :=
   Finset.univ.inf' Finset.univ_nonempty fun j : Fin M ↦
     dt * L x (ctrl j) t_k + Real.exp (-lam * dt) * V (eulerStep f dt x (ctrl j) t_k)
+
 theorem slBellmanStep_def (f : E → U → ℝ → E) (L : E → U → ℝ → ℝ) (ctrl : Fin M → U)
     (lam dt t_k : ℝ) (V : E → ℝ) (x : E) :
     slBellmanStep f L ctrl lam dt t_k V x = Finset.univ.inf' Finset.univ_nonempty fun j : Fin M ↦
       dt * L x (ctrl j) t_k + Real.exp (-lam * dt) * V (eulerStep f dt x (ctrl j) t_k) := by rfl
+
 private lemma slBellmanStep_le_apply {t_k : ℝ} (V : E → ℝ) (x : E) (j : Fin M) :
     slBellmanStep f L ctrl lam dt t_k V x ≤
       dt * L x (ctrl j) t_k + Real.exp (-lam * dt) * V (eulerStep f dt x (ctrl j) t_k) :=
   Finset.inf'_le _ (Finset.mem_univ j)
+
 @[simp, grind =] theorem le_slBellmanStep_iff {t_k : ℝ} (V : E → ℝ) (x : E) (c : ℝ) :
     c ≤ slBellmanStep f L ctrl lam dt t_k V x ↔ ∀ j : Fin M,
       c ≤ dt * L x (ctrl j) t_k + Real.exp (-lam * dt) * V (eulerStep f dt x (ctrl j) t_k) := by
   simp [slBellmanStep]
+
 /-- Pointwise monotonicity of `slBellmanStep`. -/
 theorem slBellmanStep_mono {t_k : ℝ} {V₁ V₂ : E → ℝ} (hV : ∀ x, V₁ x ≤ V₂ x) (x : E) :
     slBellmanStep f L ctrl lam dt t_k V₁ x ≤ slBellmanStep f L ctrl lam dt t_k V₂ x := by
   rw [le_slBellmanStep_iff]; exact fun j ↦ (slBellmanStep_le_apply V₁ x j).trans
     (add_le_add le_rfl (mul_le_mul_of_nonneg_left (hV _) (Real.exp_nonneg _)))
+
 /-- Sup-norm `exp (-lam * dt)`-contraction of `slBellmanStep`. -/
 theorem abs_slBellmanStep_sub_le {t_k : ℝ} {V₁ V₂ : E → ℝ} {B : ℝ}
     (hV : ∀ x, |V₁ x - V₂ x| ≤ B) (x : E) :
@@ -185,24 +209,29 @@ theorem abs_slBellmanStep_sub_le {t_k : ℝ} {V₁ V₂ : E → ℝ} {B : ℝ}
         V₂ (eulerStep f dt x (ctrl j) t_k)) := by ring
   rw [hsub, abs_mul, abs_of_pos (Real.exp_pos _)]
   exact mul_le_mul_of_nonneg_left (hV _) (Real.exp_nonneg _)
+
 /-- Backward semi-Lagrangian Bellman value recursion over steps `k ≤ n_t`, terminating at `g`. -/
 noncomputable def slBellmanValue (f : E → U → ℝ → E) (L : E → U → ℝ → ℝ) (g : E → ℝ)
     (ctrl : Fin M → U) (lam t₀ dt : ℝ) (n_t k : ℕ) : E → ℝ :=
   if k < n_t then slBellmanStep f L ctrl lam dt (uniformGridTime t₀ dt k)
     (slBellmanValue f L g ctrl lam t₀ dt n_t (k + 1)) else g
 termination_by n_t - k
+
 theorem slBellmanValue_def (f : E → U → ℝ → E) (L : E → U → ℝ → ℝ) (g : E → ℝ)
     (ctrl : Fin M → U) (lam t₀ dt : ℝ) (n_t k : ℕ) (x : E) :
     slBellmanValue f L g ctrl lam t₀ dt n_t k x = if k < n_t then slBellmanStep f L ctrl lam dt
       (uniformGridTime t₀ dt k) (slBellmanValue f L g ctrl lam t₀ dt n_t (k + 1)) x else g x := by
   rw [slBellmanValue]; split_ifs <;> rfl
+
 @[simp, grind =] theorem slBellmanValue_self (n_t : ℕ) (x : E) :
     slBellmanValue f L g ctrl lam t₀ dt n_t n_t x = g x := by simp [slBellmanValue_def]
+
 /-- Backward Bellman dynamic programming equation for `slBellmanValue` when `k < n_t`. -/
 theorem slBellmanValue_of_lt {n_t k : ℕ} (hk : k < n_t) (x : E) :
     slBellmanValue f L g ctrl lam t₀ dt n_t k x = slBellmanStep f L ctrl lam dt
       (uniformGridTime t₀ dt k) (slBellmanValue f L g ctrl lam t₀ dt n_t (k + 1)) x := by
   simp [slBellmanValue_def, hk]
+
 /-- Joint monotonicity of `slBellmanValue` in running cost `L` (`0 ≤ dt`) and terminal cost `g`. -/
 theorem slBellmanValue_mono {L₁ L₂ : E → U → ℝ → ℝ} {g₁ g₂ : E → ℝ} (hdt : 0 ≤ dt)
     {n_t k : ℕ} (hk : k ≤ n_t) (hL : ∀ x a t, L₁ x a t ≤ L₂ x a t) (hg : ∀ x, g₁ x ≤ g₂ x)
@@ -214,11 +243,13 @@ theorem slBellmanValue_mono {L₁ L₂ : E → U → ℝ → ℝ} {g₁ g₂ : E
   exact fun j ↦ (slBellmanStep_le_apply _ y j).trans (add_le_add
     (mul_le_mul_of_nonneg_left (hL y (ctrl j) _) hdt)
     (mul_le_mul_of_nonneg_left (ih _) (Real.exp_nonneg _)))
+
 /-- Greedy argmin feedback selector attaining `slBellmanStep f L ctrl lam dt t_k V x`. -/
 noncomputable def slGreedyAction (f : E → U → ℝ → E) (L : E → U → ℝ → ℝ)
     (ctrl : Fin M → U) (lam dt t_k : ℝ) (V : E → ℝ) (x : E) : Fin M :=
   (Finset.exists_mem_eq_inf' Finset.univ_nonempty fun j : Fin M ↦
     dt * L x (ctrl j) t_k + Real.exp (-lam * dt) * V (eulerStep f dt x (ctrl j) t_k)).choose
+
 /-- `slGreedyAction` attains the minimum in `slBellmanStep`. -/
 theorem slGreedyAction_spec {t_k : ℝ} (V : E → ℝ) (x : E) :
     dt * L x (ctrl (slGreedyAction f L ctrl lam dt t_k V x)) t_k + Real.exp (-lam * dt) *
@@ -226,6 +257,7 @@ theorem slGreedyAction_spec {t_k : ℝ} (V : E → ℝ) (x : E) :
       slBellmanStep f L ctrl lam dt t_k V x :=
   (Finset.exists_mem_eq_inf' Finset.univ_nonempty fun j : Fin M ↦ dt * L x (ctrl j) t_k +
     Real.exp (-lam * dt) * V (eulerStep f dt x (ctrl j) t_k)).choose_spec.2.symm
+
 private noncomputable def slOptimalTrajAux (f : E → U → ℝ → E) (L : E → U → ℝ → ℝ) (g : E → ℝ)
     (ctrl : Fin M → U) (lam t₀ dt : ℝ) (n_t : ℕ) (x : E) : ℕ → E
   | 0 => x
@@ -233,12 +265,14 @@ private noncomputable def slOptimalTrajAux (f : E → U → ℝ → E) (L : E �
     let y := slOptimalTrajAux f L g ctrl lam t₀ dt n_t x k; let t_k := uniformGridTime t₀ dt k
     eulerStep f dt y (ctrl (slGreedyAction f L ctrl lam dt t_k
       (slBellmanValue f L g ctrl lam t₀ dt n_t (k + 1)) y)) t_k
+
 /-- Optimal control sequence synthesized from greedy Bellman feedback rollout. -/
 noncomputable def slOptimalControlSeq (f : E → U → ℝ → E) (L : E → U → ℝ → ℝ) (g : E → ℝ)
     (ctrl : Fin M → U) (lam t₀ dt : ℝ) (n_t : ℕ) (x : E) (k : ℕ) : Fin M :=
   slGreedyAction f L ctrl lam dt (uniformGridTime t₀ dt k)
     (slBellmanValue f L g ctrl lam t₀ dt n_t (k + 1))
     (slOptimalTrajAux f L g ctrl lam t₀ dt n_t x k)
+
 /-- Global Bellman lower bound at step `0` over all control sequences `u : ℕ → Fin M`. -/
 theorem slBellmanValue_zero_le_discreteBolzaCost (n_t : ℕ) (x : E) (u : ℕ → Fin M) :
     slBellmanValue f L g ctrl lam t₀ dt n_t 0 x ≤
@@ -249,6 +283,7 @@ theorem slBellmanValue_zero_le_discreteBolzaCost (n_t : ℕ) (x : E) (u : ℕ �
   rw [slBellmanValue_of_lt hlt, discreteBolzaCostFrom_of_lt hlt]
   exact (slBellmanStep_le_apply _ y (u m)).trans
     (add_le_add le_rfl (mul_le_mul_of_nonneg_left (ih _) (Real.exp_nonneg _)))
+
 /-- Exact Bellman optimality: `slOptimalControlSeq` attains `slBellmanValue ... 0 x`. -/
 theorem discreteBolzaCost_slOptimalControlSeq (n_t : ℕ) (x : E) :
     discreteBolzaCost f L g ctrl lam t₀ dt n_t x (slOptimalControlSeq f L g ctrl lam t₀ dt n_t x) =
@@ -262,6 +297,7 @@ theorem discreteBolzaCost_slOptimalControlSeq (n_t : ℕ) (x : E) :
   change _ + Real.exp (-lam * dt) * discreteBolzaCostFrom f L g ctrl lam t₀ dt n_t (m + 1)
       (slOptimalTrajAux f L g ctrl lam t₀ dt n_t x (m + 1)) _ = _
   rw [ih]; exact (slGreedyAction_spec _ _).trans (slBellmanValue_of_lt hlt _).symm
+
 /-- `slBellmanValue ... 0 x` is the exact minimum (`IsLeast`) of `discreteBolzaCost`. -/
 theorem isLeast_discreteBolzaCost (n_t : ℕ) (x : E) :
     IsLeast (Set.range (discreteBolzaCost f L g ctrl lam t₀ dt n_t x))
@@ -292,6 +328,7 @@ private lemma norm_eulerStep_sub_le {f : E → U → ℝ → E} {dt L_f : ℝ} (
       (x₁ - x₂) + dt • (f x₁ a t - f x₂ a t) := by simp only [eulerStep, smul_sub]; abel
   refine (hdiff ▸ norm_add_le _ _).trans ?_; rw [norm_smul, Real.norm_of_nonneg hdt]
   exact (add_le_add le_rfl (mul_le_mul_of_nonneg_left (hf x₁ x₂ a t) hdt)).trans_eq (by ring)
+
 /-- Discrete Grönwall perturbation bound `(1 + dt * L_f) ^ n * ‖x₁ - x₂‖` for `eulerTraj`. -/
 theorem norm_eulerTraj_sub_le_pow {M : ℕ} {f : E → U → ℝ → E} (ctrl : Fin M → U)
     {dt L_f : ℝ} (hdt : 0 ≤ dt) (hLf : 0 ≤ L_f)
@@ -304,6 +341,7 @@ theorem norm_eulerTraj_sub_le_pow {M : ℕ} {f : E → U → ℝ → E} (ctrl : 
   | succ n ih =>
     exact (norm_eulerStep_sub_le hdt hf _ _ _ _).trans
       ((mul_le_mul_of_nonneg_left ih (by positivity)).trans_eq (by rw [pow_succ']; ring))
+
 /-- Exponential discrete Grönwall bound `exp (n * dt * L_f) * ‖x₁ - x₂‖` for `eulerTraj`. -/
 theorem norm_eulerTraj_sub_le_exp {M : ℕ} {f : E → U → ℝ → E} (ctrl : Fin M → U)
     {dt L_f : ℝ} (hdt : 0 ≤ dt) (hLf : 0 ≤ L_f)
@@ -316,24 +354,31 @@ theorem norm_eulerTraj_sub_le_exp {M : ℕ} {f : E → U → ℝ → E} (ctrl : 
   exact mul_le_mul_of_nonneg_right
     ((pow_le_pow_left₀ (by positivity) h1 n).trans_eq (by rw [← Real.exp_nat_mul]; ring_nf))
     (norm_nonneg _)
+
 /-- Backward-propagated spatial Lipschitz constant of `slBellmanValue` across `s` steps. -/
 noncomputable def slLipConst (L_f L_L L_g lam dt : ℝ) : ℕ → ℝ
   | 0 => L_g
   | s + 1 => dt * L_L + Real.exp (-lam * dt) * (1 + dt * L_f) * slLipConst L_f L_L L_g lam dt s
+
 @[simp, grind =] theorem slLipConst_zero (L_f L_L L_g lam dt : ℝ) :
     slLipConst L_f L_L L_g lam dt 0 = L_g := by rfl
+
 @[simp, grind =] theorem slLipConst_succ (L_f L_L L_g lam dt : ℝ) (s : ℕ) :
     slLipConst L_f L_L L_g lam dt (s + 1) =
       dt * L_L + Real.exp (-lam * dt) * (1 + dt * L_f) * slLipConst L_f L_L L_g lam dt s := by rfl
+
 private lemma slLipConst_nonneg {L_f L_L L_g : ℝ} (hLf : 0 ≤ L_f) (hLL : 0 ≤ L_L) (hLg : 0 ≤ L_g)
     (lam : ℝ) {dt : ℝ} (hdt : 0 ≤ dt) (s : ℕ) : 0 ≤ slLipConst L_f L_L L_g lam dt s := by
   induction s with | zero => exact hLg | succ s ih => rw [slLipConst_succ]; positivity
+
 /-- Horizon-uniform Lipschitz bound `(L_g + (T - t₀) * L_L) * exp (L_f * (T - t₀))`. -/
 noncomputable def slUniformLipBound (L_f L_L L_g t₀ T : ℝ) : ℝ :=
   (L_g + (T - t₀) * L_L) * Real.exp (L_f * (T - t₀))
+
 theorem slUniformLipBound_def (L_f L_L L_g t₀ T : ℝ) :
     slUniformLipBound L_f L_L L_g t₀ T = (L_g + (T - t₀) * L_L) * Real.exp (L_f * (T - t₀)) := by
   rfl
+
 /-- Uniform upper bound on `slLipConst` across all `s ≤ n_t` for `dt = uniformTimeStep t₀ T n_t`. -/
 theorem slLipConst_le_slUniformLipBound {L_f L_L L_g lam t₀ T dt : ℝ}
     (hLf : 0 ≤ L_f) (hLL : 0 ≤ L_L) (hLg : 0 ≤ L_g) (hlam : 0 ≤ lam) (ht : t₀ ≤ T)
@@ -402,6 +447,7 @@ theorem abs_slBellmanValue_sub_le_slLipConst (lam t₀ : ℝ) {dt : ℝ} (hdt : 
     (mul_le_mul_of_nonneg_left ((ih z₁ z₂).trans (mul_le_mul_of_nonneg_left
       (norm_eulerStep_sub_le hdt hf y₁ y₂ (ctrl j) t_m)
       (slLipConst_nonneg hLf hLL hLg lam hdt _))) (Real.exp_nonneg _))).trans_eq (by ring)
+
 /-- Horizon-uniform spatial Lipschitz bound for `slBellmanValue` on a uniform grid. -/
 theorem abs_slBellmanValue_sub_le_slUniformLipBound {lam t₀ T dt : ℝ} (hlam : 0 ≤ lam)
     (ht : t₀ ≤ T) {n_t k : ℕ} (hn : 1 ≤ n_t) (hk : k ≤ n_t)
@@ -423,25 +469,32 @@ private def eulerChildIdx (M : ℕ) {n : ℕ} (i : Fin (M ^ n)) (j : Fin M) : Fi
     calc i.1 * M + j.1 < i.1 * M + M := Nat.add_lt_add_left j.2 (i.1 * M)
       _ = (i.1 + 1) * M := by ring
       _ ≤ M ^ (n + 1) := by rw [pow_succ]; exact Nat.mul_le_mul_right M (Nat.succ_le_of_lt i.2)⟩
+
 private lemma div_eulerChildIdx (M : ℕ) {n : ℕ} (i : Fin (M ^ n)) (j : Fin M) :
     (eulerChildIdx M i j).1 / M = i.1 := by
   simp only [eulerChildIdx]; rw [Nat.mul_comm i.1 M, Nat.mul_add_div (Nat.zero_lt_of_lt j.2),
     Nat.div_eq_of_lt j.2, add_zero]
+
 private lemma mod_eulerChildIdx (M : ℕ) {n : ℕ} (i : Fin (M ^ n)) (j : Fin M) :
     (eulerChildIdx M i j).1 % M = j.1 := by
   simp only [eulerChildIdx]; rw [Nat.mul_comm i.1 M, Nat.mul_add_mod, Nat.mod_eq_of_lt j.2]
+
 /-- Mixed-radix ancestor index `i / M ^ (n - k) : Fin (M ^ k)` of `i : Fin (M ^ n)` at `k ≤ n`. -/
 def radixAncestor (M : ℕ) [NeZero M] {n : ℕ} (i : Fin (M ^ n)) (k : ℕ) (hk : k ≤ n) : Fin (M ^ k) :=
   ⟨i.1 / M ^ (n - k), by
     rw [Nat.div_lt_iff_lt_mul (Nat.pow_pos (NeZero.pos M)), ← pow_add, Nat.add_sub_of_le hk]
     exact i.2⟩
+
 theorem radixAncestor_def (M : ℕ) [NeZero M] {n : ℕ} (i : Fin (M ^ n)) (k : ℕ) (hk : k ≤ n) :
     (radixAncestor M i k hk).1 = i.1 / M ^ (n - k) := by rfl
+
 /-- Mixed-radix control digit `(i / M ^ (n - (k + 1))) % M : Fin M` at step `k : Fin n`. -/
 def radixDigit (M : ℕ) [NeZero M] {n : ℕ} (i : Fin (M ^ n)) (k : Fin n) : Fin M :=
   ⟨(radixAncestor M i k.succ.1 k.succ.is_le).1 % M, Nat.mod_lt _ (NeZero.pos M)⟩
+
 theorem radixDigit_def (M : ℕ) [NeZero M] {n : ℕ} (i : Fin (M ^ n)) (k : Fin n) :
     (radixDigit M i k).1 = (i.1 / M ^ (n - (k.1 + 1))) % M := by rfl
+
 /-- Mixed-radix ancestor recurrence: `radixAncestor` at `k.castSucc` is quotient by `M` of
 `radixAncestor` at `k.succ`. -/
 theorem radixAncestor_castSucc (M : ℕ) [NeZero M] {n : ℕ} (i : Fin (M ^ n)) (k : Fin n) :
@@ -451,17 +504,23 @@ theorem radixAncestor_castSucc (M : ℕ) [NeZero M] {n : ℕ} (i : Fin (M ^ n)) 
           (by simpa [pow_succ] using (radixAncestor M i k.succ.1 k.succ.is_le).2)⟩ := by
   ext; simp only [radixAncestor_def, Fin.val_castSucc, Fin.val_succ, Nat.div_div_eq_div_mul]
   rw [← pow_succ]; exact congrArg (i.1 / M ^ ·) (by omega)
+
 @[simp, grind =] theorem val_radixDigit_eq_mod (M : ℕ) [NeZero M] {n : ℕ} (i : Fin (M ^ n))
     (k : Fin n) : (radixDigit M i k).1 = (radixAncestor M i k.succ.1 k.succ.is_le).1 % M := by rfl
+
 /-- Total node count `∑_{n=0}^{n_t} M ^ n` of the unpruned `M`-ary Euler tree up to level `n_t`. -/
 def fullTreeCard (M n_t : ℕ) : ℕ := ∑ n ∈ Finset.range (n_t + 1), M ^ n
+
 theorem fullTreeCard_def (M n_t : ℕ) :
     fullTreeCard M n_t = ∑ n ∈ Finset.range (n_t + 1), M ^ n := by rfl
+
 @[simp, grind =] theorem fullTreeCard_zero_right (M : ℕ) : fullTreeCard M 0 = 1 := by
   simp [fullTreeCard]
+
 @[simp, grind =] theorem fullTreeCard_succ (M n_t : ℕ) :
     fullTreeCard M (n_t + 1) = fullTreeCard M n_t + M ^ (n_t + 1) :=
   Finset.sum_range_succ _ (n_t + 1)
+
 /-- Geometric-series identity `(M - 1) * fullTreeCard M n_t = M ^ (n_t + 1) - 1` for `1 ≤ M`. -/
 theorem sub_one_mul_fullTreeCard {M : ℕ} (hM : 1 ≤ M) (n_t : ℕ) :
     (M - 1) * fullTreeCard M n_t = M ^ (n_t + 1) - 1 := by
@@ -474,6 +533,7 @@ theorem sub_one_mul_fullTreeCard {M : ℕ} (hM : 1 ≤ M) (n_t : ℕ) :
       calc (M - 1) * M ^ (n_t + 1) + M ^ (n_t + 1) = (M - 1 + 1) * M ^ (n_t + 1) := by ring
         _ = M ^ (n_t + 1 + 1) := by rw [Nat.sub_add_cancel hM, ← pow_succ']
     omega
+
 /-- Real geometric-series formula `(M ^ (n_t + 1) - 1) / (M - 1)` for `fullTreeCard` (`1 < M`). -/
 theorem cast_fullTreeCard_eq {M : ℕ} (hM : 1 < M) (n_t : ℕ) :
     (fullTreeCard M n_t : ℝ) = ((M : ℝ) ^ (n_t + 1) - 1) / ((M : ℝ) - 1) := by
@@ -493,12 +553,15 @@ def eulerTreeNode : (n : ℕ) → Fin (M ^ n) → E
   | n + 1, i => eulerStep f dt (eulerTreeNode n ⟨i.1 / M, (Nat.div_lt_iff_lt_mul
       (NeZero.pos M)).mpr (by simpa [pow_succ] using i.2)⟩)
       (ctrl ⟨i.1 % M, Nat.mod_lt i.1 (NeZero.pos M)⟩) (uniformGridTime t₀ dt n)
+
 @[simp, grind =] theorem eulerTreeNode_zero (i : Fin (M ^ 0)) :
     eulerTreeNode f ctrl x t₀ dt 0 i = x := by rfl
+
 @[simp, grind =] theorem eulerTreeNode_succ (n : ℕ) (i : Fin (M ^ (n + 1))) :
     eulerTreeNode f ctrl x t₀ dt (n + 1) i = eulerStep f dt (eulerTreeNode f ctrl x t₀ dt n
       ⟨i.1 / M, (Nat.div_lt_iff_lt_mul (NeZero.pos M)).mpr (by simpa [pow_succ] using i.2)⟩)
       (ctrl ⟨i.1 % M, Nat.mod_lt i.1 (NeZero.pos M)⟩) (uniformGridTime t₀ dt n) := by rfl
+
 private lemma eulerTreeNode_eulerChildIdx {n : ℕ} (i : Fin (M ^ n)) (j : Fin M) :
     eulerTreeNode f ctrl x t₀ dt (n + 1) (eulerChildIdx M i j) =
       eulerStep f dt (eulerTreeNode f ctrl x t₀ dt n i) (ctrl j) (uniformGridTime t₀ dt n) := by
@@ -506,6 +569,7 @@ private lemma eulerTreeNode_eulerChildIdx {n : ℕ} (i : Fin (M ^ n)) (j : Fin M
       (by simpa [pow_succ] using (eulerChildIdx M i j).2)⟩ : Fin (M ^ n)) = i :=
     Fin.ext (div_eulerChildIdx M i j)
   rw [eulerTreeNode_succ, hp, (Fin.ext (mod_eulerChildIdx M i j) : ⟨_, _⟩ = j)]
+
 /-- Closed-form explicit Euler sum along mixed-radix ancestors and control digits. -/
 theorem eulerTreeNode_eq_add_smul_sum (n : ℕ) (i : Fin (M ^ n)) :
     eulerTreeNode f ctrl x t₀ dt n i = x + dt • ∑ k : Fin n,
@@ -530,6 +594,7 @@ theorem eulerTreeNode_eq_add_smul_sum (n : ℕ) (i : Fin (M ^ n)) :
       have hd : radixDigit M i (Fin.last n) = ⟨i.1 % M, Nat.mod_lt i.1 (NeZero.pos M)⟩ := by
         ext; simp [radixDigit, radixAncestor]
       simp only [Fin.val_last, hp, hd, p]
+
 /-- Backward dynamic programming value table on the finite unpruned Euler tree `𝒯`. -/
 noncomputable def eulerTreeValue (n_t n : ℕ) (i : Fin (M ^ n)) : ℝ :=
   if n < n_t then Finset.univ.inf' Finset.univ_nonempty fun j : Fin M ↦
@@ -537,9 +602,11 @@ noncomputable def eulerTreeValue (n_t n : ℕ) (i : Fin (M ^ n)) : ℝ :=
         Real.exp (-lam * dt) * eulerTreeValue n_t (n + 1) (eulerChildIdx M i j)
   else g (eulerTreeNode f ctrl x t₀ dt n i)
 termination_by n_t - n
+
 @[simp, grind =] theorem eulerTreeValue_self (n_t : ℕ) (i : Fin (M ^ n_t)) :
     eulerTreeValue f L g ctrl x lam t₀ dt n_t n_t i = g (eulerTreeNode f ctrl x t₀ dt n_t i) := by
   rw [eulerTreeValue]; simp
+
 /-- Exact agreement: `eulerTreeValue` at every node `i : Fin (M ^ n)` (`n ≤ n_t`) equals
 `slBellmanValue` evaluated at `eulerTreeNode f ctrl x t₀ dt n i`. -/
 theorem eulerTreeValue_eq_slBellmanValue {n_t n : ℕ} (hn : n ≤ n_t) (i : Fin (M ^ n)) :
@@ -554,6 +621,7 @@ theorem eulerTreeValue_eq_slBellmanValue {n_t n : ℕ} (hn : n ≤ n_t) (i : Fin
   rw [hstep, slBellmanValue_of_lt hlt, slBellmanStep_def]
   refine Finset.inf'_congr Finset.univ_nonempty rfl fun a _ ↦ ?_
   rw [ih (eulerChildIdx M j a), eulerTreeNode_eulerChildIdx]
+
 /-- At the root `(n = 0, i = 0)`, `eulerTreeValue` recovers `slBellmanValue ... 0 x`. -/
 theorem eulerTreeValue_root_eq_slBellmanValue (n_t : ℕ) :
     eulerTreeValue f L g ctrl x lam t₀ dt n_t 0 0 =
@@ -566,8 +634,10 @@ variable {E : Type*} [NormedAddCommGroup E]
 private noncomputable def greedyInsert (ε_T : ℝ) (acc : List E) (y : E) : List E :=
   @ite _ (∃ k : ℕ, ∃ hk : k < acc.length, ‖acc[k] - y‖ ≤ ε_T) (Classical.propDecidable _)
     acc (acc ++ [y])
+
 private noncomputable def greedyPruneList (ε_T : ℝ) (cands : List E) : List E :=
   cands.foldl (greedyInsert ε_T) []
+
 private lemma foldl_greedyInsert_prefix (ε_T : ℝ) (cands acc : List E) :
     acc <+: cands.foldl (greedyInsert ε_T) acc := by
   induction cands generalizing acc with
@@ -577,6 +647,7 @@ private lemma foldl_greedyInsert_prefix (ε_T : ℝ) (cands acc : List E) :
       unfold greedyInsert; split_ifs; · exact List.prefix_refl acc
       exact List.prefix_append acc [c]
     exact hp.trans (ih _)
+
 private lemma foldl_greedyInsert_length_le (ε_T : ℝ) (cands acc : List E) :
     (cands.foldl (greedyInsert ε_T) acc).length ≤ acc.length + cands.length := by
   induction cands generalizing acc with
@@ -586,6 +657,7 @@ private lemma foldl_greedyInsert_length_le (ε_T : ℝ) (cands acc : List E) :
       unfold greedyInsert; split_ifs <;> simp
     have h2 := ih (greedyInsert ε_T acc c); simp only [List.foldl_cons, List.length_cons] at h2 ⊢
     omega
+
 private lemma exists_lt_norm_sub_le_foldl {ε_T : ℝ} (hε : 0 ≤ ε_T) (cands acc : List E)
     {y : E} (hy : y ∈ cands) : ∃ k : ℕ, ∃ hk : k < (cands.foldl (greedyInsert ε_T) acc).length,
       ‖(cands.foldl (greedyInsert ε_T) acc)[k] - y‖ ≤ ε_T := by
@@ -602,6 +674,7 @@ private lemma exists_lt_norm_sub_le_foldl {ε_T : ℝ} (hε : 0 ≤ ε_T) (cands
       exact ⟨k, ht ▸ Nat.lt_of_lt_of_le hk (by simp),
         by simpa [← ht, List.getElem_append_left hk] using hnorm⟩
     · exact ih (greedyInsert ε_T acc c) hmem
+
 private lemma pairwise_sep_greedyPruneList (ε_T : ℝ) (cands : List E) :
     ∀ (a b : ℕ) (ha : a < (greedyPruneList ε_T cands).length)
       (hb : b < (greedyPruneList ε_T cands).length), a ≠ b →
@@ -652,13 +725,17 @@ variable {M : ℕ} {f : E → U → ℝ → E} {ctrl : Fin M → U} {x : E} {t�
 /-- Every level of a `PrunedEulerTree` has positive cardinality (`NeZero`). -/
 instance instNeZeroCardLevel (tree : PrunedEulerTree f ctrl x t₀ dt n_t ε_T) (n : ℕ) :
     NeZero (tree.cardLevel n) := ⟨Nat.one_le_iff_ne_zero.mp (tree.one_le_cardLevel n)⟩
+
 @[simp, grind =] theorem nodeAt_zero_zero (tree : PrunedEulerTree f ctrl x t₀ dt n_t ε_T) :
     tree.nodeAt 0 0 = x := tree.nodeAt_root 0
+
 /-- Total retained node count `∑_{n=0}^{n_t} tree.cardLevel n` up to horizon `n_t`. -/
 def PrunedEulerTree.totalNodes (tree : PrunedEulerTree f ctrl x t₀ dt n_t ε_T) : ℕ :=
   ∑ n ∈ Finset.range (n_t + 1), tree.cardLevel n
+
 theorem PrunedEulerTree.totalNodes_def (tree : PrunedEulerTree f ctrl x t₀ dt n_t ε_T) :
     tree.totalNodes = ∑ n ∈ Finset.range (n_t + 1), tree.cardLevel n := by rfl
+
 private lemma one_le_totalNodes (tree : PrunedEulerTree f ctrl x t₀ dt n_t ε_T) :
     1 ≤ tree.totalNodes := (tree.one_le_cardLevel 0).trans
   (Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (Finset.mem_range.mpr (Nat.zero_lt_succ n_t)))
@@ -668,6 +745,7 @@ private noncomputable def greedyLevelNodes {M : ℕ} (f : E → U → ℝ → E)
   | 0 => [x]
   | n + 1 => greedyPruneList ε_T ((greedyLevelNodes f ctrl x t₀ dt ε_T n).flatMap fun z ↦
       (List.finRange M).map fun j ↦ eulerStep f dt z (ctrl j) (uniformGridTime t₀ dt n))
+
 private lemma exists_child_greedy {M : ℕ} (f : E → U → ℝ → E) (ctrl : Fin M → U)
     (x : E) (t₀ dt : ℝ) {ε_T : ℝ} (hε : 0 ≤ ε_T) (n : ℕ)
     (i : Fin (greedyLevelNodes f ctrl x t₀ dt ε_T n).length) (j : Fin M) :
@@ -679,6 +757,7 @@ private lemma exists_child_greedy {M : ℕ} (f : E → U → ℝ → E) (ctrl : 
         (List.finRange M).map fun a ↦ eulerStep f dt w (ctrl a) (uniformGridTime t₀ dt n) :=
     List.mem_flatMap.mpr ⟨_, List.getElem_mem i.2, List.mem_map.mpr ⟨j, List.mem_finRange j, rfl⟩⟩
   obtain ⟨k, hk, hn⟩ := exists_lt_norm_sub_le_foldl hε _ [] hmem; exact ⟨⟨k, hk⟩, hn⟩
+
 /-- Canonical constructive greedy `ε_T`-net pruned Euler tree builder for any `0 ≤ ε_T`. -/
 noncomputable def buildGreedyPrunedTree {M : ℕ} [NeZero M] (f : E → U → ℝ → E)
     (ctrl : Fin M → U) (x : E) (t₀ dt : ℝ) (n_t : ℕ) {ε_T : ℝ} (hε : 0 ≤ ε_T) :
@@ -694,6 +773,7 @@ noncomputable def buildGreedyPrunedTree {M : ℕ} [NeZero M] (f : E → U → �
   nodeAt_root i := by have hi : i.1 = 0 := Nat.lt_one_iff.mp i.2; simp [greedyLevelNodes, hi]
   childIdx n i j := (exists_child_greedy f ctrl x t₀ dt hε n i j).choose
   norm_nodeAt_childIdx_sub_le _ i j := (exists_child_greedy f ctrl x t₀ dt hε _ i j).choose_spec
+
 /-- Total node count of `buildGreedyPrunedTree` never exceeds `fullTreeCard M n_t`. -/
 theorem totalNodes_buildGreedyPrunedTree_le {M : ℕ} [NeZero M] (f : E → U → ℝ → E)
     (ctrl : Fin M → U) (x : E) (t₀ dt : ℝ) (n_t : ℕ) {ε_T : ℝ} (hε : 0 ≤ ε_T) :
@@ -709,6 +789,7 @@ theorem totalNodes_buildGreedyPrunedTree_le {M : ℕ} [NeZero M] (f : E → U �
         List.length_finRange, List.sum_replicate, smul_eq_mul] at h1
       exact h1.trans (by rw [pow_succ]; exact Nat.mul_le_mul_right M ih)
   exact Finset.sum_le_sum fun n _ ↦ hle n
+
 /-- Distinct retained nodes at each level of `buildGreedyPrunedTree` have distance `> ε_T`. -/
 theorem pairwise_sep_buildGreedyPrunedTree {M : ℕ} [NeZero M] (f : E → U → ℝ → E)
     (ctrl : Fin M → U) (x : E) (t₀ dt : ℝ) (n_t : ℕ) {ε_T : ℝ} (hε : 0 ≤ ε_T) (n : ℕ)
@@ -718,19 +799,24 @@ theorem pairwise_sep_buildGreedyPrunedTree {M : ℕ} [NeZero M] (f : E → U →
   have hval : i₁.1 ≠ i₂.1 := fun h ↦ hne (Fin.ext h); cases n with
   | zero => exact absurd ((Nat.lt_one_iff.mp i₁.2).trans (Nat.lt_one_iff.mp i₂.2).symm) hval
   | succ n => exact pairwise_sep_greedyPruneList ε_T _ i₁.1 i₂.1 i₁.2 i₂.2 hval
+
 /-- Pruning ratio `fullTreeCard M n_t / prunedCard` measuring tree compression. -/
 noncomputable def pruningRatio (M n_t prunedCard : ℕ) : ℝ := (fullTreeCard M n_t : ℝ) / prunedCard
+
 theorem pruningRatio_def (M n_t prunedCard : ℕ) :
     pruningRatio M n_t prunedCard = (fullTreeCard M n_t : ℝ) / prunedCard := by rfl
+
 /-- Closed-form geometric formula `(((M ^ (n_t + 1) - 1) / (M - 1)) / prunedCard)` for `1 < M`. -/
 theorem pruningRatio_eq_geom {M : ℕ} (hM : 1 < M) (n_t prunedCard : ℕ) :
     pruningRatio M n_t prunedCard =
       (((M : ℝ) ^ (n_t + 1) - 1) / ((M : ℝ) - 1)) / (prunedCard : ℝ) := by
   rw [pruningRatio_def, cast_fullTreeCard_eq hM]
+
 /-- Whenever `1 ≤ prunedCard ≤ fullTreeCard M n_t`, the pruning ratio is at least `1`. -/
 theorem one_le_pruningRatio {M n_t prunedCard : ℕ} (hpos : 1 ≤ prunedCard)
     (hle : prunedCard ≤ fullTreeCard M n_t) : 1 ≤ pruningRatio M n_t prunedCard := by
   rw [pruningRatio_def, one_le_div (Nat.cast_pos.mpr hpos)]; exact Nat.cast_le.mpr hle
+
 /-- Strict pruning gain (`1 < pruningRatio`) whenever `1 ≤ prunedCard < fullTreeCard M n_t`. -/
 theorem one_lt_pruningRatio {M n_t prunedCard : ℕ} (hpos : 1 ≤ prunedCard)
     (hlt : prunedCard < fullTreeCard M n_t) : 1 < pruningRatio M n_t prunedCard := by
@@ -746,9 +832,11 @@ noncomputable def prunedTreeValue (L : E → U → ℝ → ℝ) (g : E → ℝ) 
         Real.exp (-lam * dt) * prunedTreeValue L g lam tree (k + 1) (tree.childIdx k i j)
   else g (tree.nodeAt k i)
 termination_by n_t - k
+
 @[simp, grind =] theorem prunedTreeValue_self (L : E → U → ℝ → ℝ) (g : E → ℝ) (lam : ℝ)
     (tree : PrunedEulerTree f ctrl x t₀ dt n_t ε_T) (i : Fin (tree.cardLevel n_t)) :
     prunedTreeValue L g lam tree n_t i = g (tree.nodeAt n_t i) := by rw [prunedTreeValue]; simp
+
 private lemma prunedTreeValue_of_lt (L : E → U → ℝ → ℝ) (g : E → ℝ) (lam : ℝ)
     (tree : PrunedEulerTree f ctrl x t₀ dt n_t ε_T) {k : ℕ} (hk : k < n_t)
     (i : Fin (tree.cardLevel k)) :
@@ -756,6 +844,7 @@ private lemma prunedTreeValue_of_lt (L : E → U → ℝ → ℝ) (g : E → ℝ
       dt * L (tree.nodeAt k i) (ctrl j) (uniformGridTime t₀ dt k) +
         Real.exp (-lam * dt) * prunedTreeValue L g lam tree (k + 1) (tree.childIdx k i j) := by
   rw [prunedTreeValue]; simp [hk]
+
 /-- Greedy control sequence reconstructed from root `(0, 0)` on a `PrunedEulerTree`. -/
 noncomputable def prunedGreedyControl (L : E → U → ℝ → ℝ) (g : E → ℝ) (lam : ℝ)
     (tree : PrunedEulerTree f ctrl x t₀ dt n_t ε_T) (k : ℕ) : Fin M :=
@@ -807,6 +896,7 @@ theorem abs_prunedTreeValue_sub_slBellmanValue_le (hdt : 0 ≤ dt) (hε : 0 ≤ 
   rw [hcancel, abs_mul, abs_of_pos (Real.exp_pos _)]
   exact (mul_le_mul_of_nonneg_left ((abs_add_le _ _).trans (by linarith [ih c]))
     (Real.exp_nonneg _)).trans (mul_le_of_le_one_left hsum_nn hexp1)
+
 /-- Root-level pruning error bound `K_lip * n_t * ε_T` on `[t₀, T]` (`1 ≤ n_t`, `t₀ ≤ T`). -/
 theorem abs_prunedTreeValue_root_sub_le {T : ℝ} (ht : t₀ ≤ T) (hn : 1 ≤ n_t)
     (hdt : dt = uniformTimeStep t₀ T n_t) :
@@ -819,6 +909,7 @@ theorem abs_prunedTreeValue_root_sub_le {T : ℝ} (ht : t₀ ≤ T) (hn : 1 ≤ 
   refine hbase.trans ((Finset.sum_le_sum fun m _ ↦ mul_le_mul_of_nonneg_right
     (slLipConst_le_slUniformLipBound hLf hLL hLg hlam ht hn (Nat.sub_le _ _) hdt) hε).trans_eq ?_)
   simp only [Nat.Ico_zero_eq_range, Finset.sum_const, Finset.card_range, nsmul_eq_mul]; ring
+
 /-- Root-level pruning error bound `K_lip * ((T - t₀) / dt) * ε_T` when `t₀ < T`. -/
 theorem abs_prunedTreeValue_root_sub_le_div_dt {T : ℝ} (ht : t₀ < T) (hn : 1 ≤ n_t)
     (hdt : dt = uniformTimeStep t₀ T n_t) :
@@ -827,6 +918,7 @@ theorem abs_prunedTreeValue_root_sub_le_div_dt {T : ℝ} (ht : t₀ < T) (hn : 1
   have hnt : (n_t : ℝ) = (T - t₀) / dt := eq_div_of_mul_eq
     (ne_of_gt (hdt ▸ uniformTimeStep_pos ht hn)) (hdt ▸ mul_uniformTimeStep_cancel t₀ T hn)
   rw [← hnt]; exact abs_prunedTreeValue_root_sub_le tree hlam hLf hLL hLg hf hL hg ht.le hn hdt
+
 /-- First-order `O(dt)` pruning error corollary under quadratic threshold `ε_T ≤ c * dt ^ 2`. -/
 theorem abs_prunedTreeValue_root_sub_le_linear_dt {T c : ℝ} (ht : t₀ < T) (hn : 1 ≤ n_t)
     (hdt : dt = uniformTimeStep t₀ T n_t) (hε_quad : ε_T ≤ c * dt ^ 2) :
@@ -849,15 +941,19 @@ noncomputable def witnessCtrl2D : Fin 3 → EuclideanSpace ℝ (Fin 2)
   | 0 => 0
   | 1 => (1 / 4 : ℝ) • EuclideanSpace.single 0 1
   | 2 => (2 : ℝ) • EuclideanSpace.single 1 1
+
 /-- Planar linear-damping controlled vector field `f(x, a, t) = -x + a`. -/
 def witnessDyn2D (x a : EuclideanSpace ℝ (Fin 2)) (_t : ℝ) : EuclideanSpace ℝ (Fin 2) := -x + a
+
 /-- Concrete `M = 3`, `n_t = 2` greedily pruned Euler tree on `EuclideanSpace ℝ (Fin 2)` with
 `t₀ = 0`, `T = 2`, `dt = 1`, and threshold `ε_T = 1 / 2`. -/
 noncomputable def witnessPrunedTree2D :
     PrunedEulerTree witnessDyn2D witnessCtrl2D 0 0 (uniformTimeStep 0 2 2) 2 (1 / 2) :=
   buildGreedyPrunedTree witnessDyn2D witnessCtrl2D 0 0 (uniformTimeStep 0 2 2) 2 (by norm_num)
+
 private lemma norm_euclidean_single_one (i : Fin 2) :
     ‖(EuclideanSpace.single i (1 : ℝ) : EuclideanSpace ℝ (Fin 2))‖ = 1 := by simp
+
 /-- `witnessPrunedTree2D` achieves strict geometric node compression (`1 < pruningRatio`). -/
 theorem one_lt_pruningRatio_witnessPrunedTree2D :
     1 < pruningRatio 3 2 witnessPrunedTree2D.totalNodes := by
@@ -898,6 +994,7 @@ theorem one_lt_pruningRatio_witnessPrunedTree2D :
     simp [PrunedEulerTree.totalNodes, Finset.sum_range_succ]
   have hfull : fullTreeCard 3 2 = 13 := by decide
   rw [htot, witnessPrunedTree2D.cardLevel_zero, hc1', hfull]; omega
+
 /-- Planar sharpness witness tree with linear threshold `ε_T = c * dt`, accumulating `c * dt`
 drift per step across `n_t` steps under zero dynamics. -/
 noncomputable def linearThresholdWitnessTree (T c : ℝ) (n_t : ℕ) (hT : 0 ≤ T) (hc : 0 ≤ c) :
@@ -916,6 +1013,7 @@ noncomputable def linearThresholdWitnessTree (T c : ℝ) (n_t : ℕ) (hT : 0 ≤
       simp only [eulerStep, smul_zero, add_zero, Nat.cast_add, Nat.cast_one, ← sub_smul]
       congr 1; ring
     rw [hdiff, norm_smul, norm_euclidean_single_one, mul_one, Real.norm_of_nonneg hcd]
+
 /-- Sharpness dichotomy: over the same `1`-Lipschitz planar problem on `[0, T]` (`1 ≤ n_t`),
 linear threshold `ε_T = c * dt` can incur constant error `c * T > 0`, whereas every quadratic
 threshold `ε_T ≤ c * dt ^ 2` achieves `O(dt)` error `≤ T * c * dt`. -/

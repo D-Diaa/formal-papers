@@ -154,6 +154,7 @@ theorem IsFellerMarkovOp.comp {T₁ : (Y →ᵇ ℝ) → (Z →ᵇ ℝ)} {T₂ :
 map $\varphi \in C(Y, X)$. -/
 def deterministicFellerOp (φ : C(Y, X)) (u : X →ᵇ ℝ) : Y →ᵇ ℝ :=
   u.compContinuous φ
+
 /-- Definitional formula for `deterministicFellerOp φ u`. -/
 lemma deterministicFellerOp_def (φ : C(Y, X)) (u : X →ᵇ ℝ) :
     deterministicFellerOp φ u = u.compContinuous φ := rfl
@@ -392,6 +393,7 @@ variable {X A : Type*} [TopologicalSpace X] [TopologicalSpace A]
 $\mu \in \mathbb{R}$. -/
 def discountedNetRewardBCF (r c : X × A →ᵇ ℝ) (μ : ℝ) : X × A →ᵇ ℝ :=
   r - μ • c
+
 /-- Definitional formula for `discountedNetRewardBCF r c μ`. -/
 lemma discountedNetRewardBCF_def (r c : X × A →ᵇ ℝ) (μ : ℝ) :
     discountedNetRewardBCF r c μ = r - μ • c := rfl
@@ -901,6 +903,7 @@ noncomputable def relativeDiscountedValueInf (r c : X × A →ᵇ ℝ) (T : (X �
     (γ μ : ℝ) : X →ᵇ ℝ :=
   optimalDiscountedValueBCF r c T γ μ -
     BoundedContinuousFunction.const X (sInf (Set.range (optimalDiscountedValueBCF r c T γ μ)))
+
 /-- Definitional formula for `relativeDiscountedValueInf r c T γ μ`. -/
 lemma relativeDiscountedValueInf_def (r c : X × A →ᵇ ℝ) (T : (X →ᵇ ℝ) → (X × A →ᵇ ℝ)) (γ μ : ℝ) :
     relativeDiscountedValueInf r c T γ μ =

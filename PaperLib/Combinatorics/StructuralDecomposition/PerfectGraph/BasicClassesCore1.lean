@@ -17,7 +17,7 @@ namespace PaperLib.Combinatorics.StructuralDecomposition.PerfectGraph.BasicClass
 open SimpleGraph
 
 /-!
-# Basic Perfect Graph Classes, Lovász Weak Perfect Graph Theorem, and Double Split Graphs
+# Basic Perfect Graph Classes and Lovász's Weak Perfect Graph Theorem
 
 This module develops the foundational theory of perfect graphs:
 
@@ -26,9 +26,7 @@ This module develops the foundational theory of perfect graphs:
 2. **Lovász's Weak Perfect Graph Theorem**: a graph `G` is perfect if and only if its
    complement `Gᶜ` is perfect, proved via clique-expansion and Lovász's replication lemma.
 3. **Basic perfect graph classes**: perfection of bipartite graphs, line graphs of bipartite
-   graphs, double split graphs, and all their complements.
-4. **Odd holes, odd antiholes, and Berge graphs**: definitions and the necessity direction
-   that every perfect graph is Berge.
+   graphs, and their complements.
 -/
 
 section PerfectionCriteria

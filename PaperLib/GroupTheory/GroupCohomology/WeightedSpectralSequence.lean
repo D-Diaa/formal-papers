@@ -1350,12 +1350,15 @@ theorem modThreeSharpnessWitness_spec :
 noncomputable def zeroDiffPage (M : ModuleCat.{v} R) (pq₀ : ℤ × ℤ) (r : ℤ) :
     HomologicalComplex (ModuleCat.{v} R) (ComplexShape.up' (⟨r, 1 - r⟩ : ℤ × ℤ)) where
   X pq := if pq = pq₀ then M else 0; d _ _ := 0; shape _ _ _ := rfl
+
 /-- All differentials on `zeroDiffPage` vanish. -/
 @[simp] lemma zeroDiffPage_d (M : ModuleCat.{v} R) (pq₀ : ℤ × ℤ) (r : ℤ) (a b : ℤ × ℤ) :
     (zeroDiffPage M pq₀ r).d a b = 0 := rfl
+
 /-- Underlying objects of `zeroDiffPage` are independent of the page index `r`. -/
 lemma zeroDiffPage_X_eq (M : ModuleCat.{v} R) (pq₀ : ℤ × ℤ) (r r' : ℤ) (pq : ℤ × ℤ) :
     (zeroDiffPage M pq₀ r).X pq = (zeroDiffPage M pq₀ r').X pq := rfl
+
 /-- Constant zero-differential spectral sequence concentrated at bidegree `pq₀`. -/
 noncomputable def constantZeroDiffSS (M : ModuleCat.{v} R) (pq₀ : ℤ × ℤ) :
     CohomologicalSpectralSequence (ModuleCat.{v} R) 2 where
@@ -1364,6 +1367,7 @@ noncomputable def constantZeroDiffSS (M : ModuleCat.{v} R) (pq₀ : ℤ × ℤ) 
     ((zeroDiffPage M pq₀ r).isoHomologyπ _ pq rfl (zeroDiffPage_d M pq₀ r _ _)).symm ≪≫
       (zeroDiffPage M pq₀ r).iCyclesIso pq _ rfl (zeroDiffPage_d M pq₀ r _ _) ≪≫
       eqToIso (zeroDiffPage_X_eq M pq₀ r r' pq)
+
 /-- Page-`r` projection morphism for `weightComparisonWitness`. -/
 noncomputable def witnessHom (r : ℤ) :
     zeroDiffPage (ModuleCat.of (ZMod 5) (ZMod 5 × ZMod 5)) (0, 2) r ⟶
@@ -1412,6 +1416,7 @@ private lemma witnessHom_comm (r : ℤ) :
   rw [K₁.moduleCat_iCycles_cyclesMap_apply (0, 2) (witnessHom r) z]
   simpa [ModuleCat.comp_apply] using
     congrArg (fun f : K₁.X (0, 2) ⟶ _ ↦ f.hom ((K₁.iCycles (0, 2)).hom z)) hf
+
 /-- **Active `[Nontrivial]` witness for weighted comparison**: at `p = 5`, `h = 2`, `n = 2`
 (`h + 3 * n + 1 = 9 < 10 = 2 * p`), `weightComparisonWitness` exhibits a nontrivial morphism
 `EBar ⟶ E` over `ZMod 5` where `EBar^{0,2}` carries both weights `4` and `2` in the interval

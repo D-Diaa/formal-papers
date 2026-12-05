@@ -86,8 +86,10 @@ variable {m n R : Type*} [Semiring R] [LE R] [Fintype n]
 `(A *ᵥ x) i = b i` holds at every `x ∈ A.matrixPolyhedron b`. -/
 def implicitEqRows (A : Matrix m n R) (b : m → R) : Set m :=
   {i | ∀ x ∈ A.matrixPolyhedron b, (A *ᵥ x) i = b i}
+
 lemma implicitEqRows_def (A : Matrix m n R) (b : m → R) :
     A.implicitEqRows b = {i | ∀ x ∈ A.matrixPolyhedron b, (A *ᵥ x) i = b i} := rfl
+
 @[simp, grind =] lemma mem_implicitEqRows_iff {A : Matrix m n R} {b : m → R} {i : m} :
     i ∈ A.implicitEqRows b ↔ ∀ x ∈ A.matrixPolyhedron b, (A *ᵥ x) i = b i := .rfl
 end ImplicitEqDefs
@@ -288,8 +290,10 @@ variable {m n : Type*} [Fintype n]
 private def rowSubAff (A : Matrix m n ℝ) (b : m → ℝ) (i : m) : (n → ℝ) →ᴬ[ℝ] ℝ :=
   (∑ j : n, A i j • ContinuousLinearMap.proj (R := ℝ) j).toContinuousAffineMap -
     ContinuousAffineMap.const ℝ (n → ℝ) (b i)
+
 private lemma rowSubAff_apply (A : Matrix m n ℝ) (b : m → ℝ) (i : m) (x : n → ℝ) :
     rowSubAff A b i x = (A *ᵥ x) i - b i := by simp [rowSubAff, Matrix.mulVec, dotProduct]
+
 private lemma matrixPolyhedron_eq_setOf_rowSubAff (A : Matrix m n ℝ) (b : m → ℝ) :
     A.matrixPolyhedron b = {x | ∀ i, rowSubAff A b i x ≤ 0} := by
   ext x; simp [Matrix.mem_matrixPolyhedron_iff, Pi.le_def, rowSubAff_apply]
@@ -509,6 +513,7 @@ variable {m n R : Type*} [Fintype m] [Fintype n] [CommRing R] [PartialOrder R]
 def IsStrictlyComplementary (A : Matrix m n R) (b : m → R) (c x : n → R) (y : m → R) : Prop :=
   IsPrimalFeasible A b x ∧ IsDualFeasible A c y ∧
     (∀ j, dualSlack A c y j * x j = 0) ∧ ∀ j, 0 < x j + dualSlack A c y j
+
 lemma isStrictlyComplementary_def (A : Matrix m n R) (b : m → R) (c x : n → R) (y : m → R) :
     IsStrictlyComplementary A b c x y =
       (IsPrimalFeasible A b x ∧ IsDualFeasible A c y ∧
@@ -521,6 +526,7 @@ def IsIneqStrictlyComplementary (A : Matrix m n R) (b : m → R) (c x : n → R)
   IsIneqPrimalFeasible A b x ∧ IsIneqDualFeasible A c y ∧
     (∀ j, dualSlack A c y j * x j = 0) ∧ (∀ i, ((A *ᵥ x) i - b i) * y i = 0) ∧
     (∀ j, 0 < x j + dualSlack A c y j) ∧ ∀ i, 0 < y i + ((A *ᵥ x) i - b i)
+
 lemma isIneqStrictlyComplementary_def (A : Matrix m n R) (b : m → R) (c x : n → R) (y : m → R) :
     IsIneqStrictlyComplementary A b c x y =
       (IsIneqPrimalFeasible A b x ∧ IsIneqDualFeasible A c y ∧
@@ -533,15 +539,19 @@ variable {A : Matrix m n R} {b : m → R} {c x : n → R} {y : m → R}
     IsStrictlyComplementary A b c x y ↔
       IsPrimalFeasible A b x ∧ IsDualFeasible A c y ∧
         (∀ j, dualSlack A c y j * x j = 0) ∧ ∀ j, 0 < x j + dualSlack A c y j := .rfl
+
 /-- A strictly complementary pair `(x, y)` has primal-feasible `x`. -/
 lemma IsStrictlyComplementary.isPrimalFeasible (h : IsStrictlyComplementary A b c x y) :
     IsPrimalFeasible A b x := h.1
+
 /-- A strictly complementary pair `(x, y)` has dual-feasible `y`. -/
 lemma IsStrictlyComplementary.isDualFeasible (h : IsStrictlyComplementary A b c x y) :
     IsDualFeasible A c y := h.2.1
+
 /-- A strictly complementary pair `(x, y)` satisfies complementary slackness at coordinate `j`. -/
 lemma IsStrictlyComplementary.complementary_slackness (h : IsStrictlyComplementary A b c x y)
     (j : n) : dualSlack A c y j * x j = 0 := h.2.2.1 j
+
 /-- A strictly complementary pair `(x, y)` satisfies `0 < x j + dualSlack A c y j`. -/
 lemma IsStrictlyComplementary.add_pos (h : IsStrictlyComplementary A b c x y) (j : n) :
     0 < x j + dualSlack A c y j := h.2.2.2 j
@@ -551,9 +561,11 @@ lemma IsStrictlyComplementary.add_pos (h : IsStrictlyComplementary A b c x y) (j
       IsIneqPrimalFeasible A b x ∧ IsIneqDualFeasible A c y ∧
         (∀ j, dualSlack A c y j * x j = 0) ∧ (∀ i, ((A *ᵥ x) i - b i) * y i = 0) ∧
         (∀ j, 0 < x j + dualSlack A c y j) ∧ ∀ i, 0 < y i + ((A *ᵥ x) i - b i) := .rfl
+
 /-- An inequality-form strictly complementary pair `(x, y)` has primal-feasible `x`. -/
 lemma IsIneqStrictlyComplementary.isIneqPrimalFeasible
     (h : IsIneqStrictlyComplementary A b c x y) : IsIneqPrimalFeasible A b x := h.1
+
 /-- An inequality-form strictly complementary pair `(x, y)` has dual-feasible `y`. -/
 lemma IsIneqStrictlyComplementary.isIneqDualFeasible
     (h : IsIneqStrictlyComplementary A b c x y) : IsIneqDualFeasible A c y := h.2.1
@@ -565,31 +577,42 @@ variable {m n R : Type*} [CommRing R] [PartialOrder R]
 /-- The **primal optimal set** `{x | IsPrimalOptimal A b c x}` of a standard-form LP. -/
 def primalOptimalSet [Fintype n] (A : Matrix m n R) (b : m → R) (c : n → R) : Set (n → R) :=
   {x | IsPrimalOptimal A b c x}
+
 lemma primalOptimalSet_def [Fintype n] (A : Matrix m n R) (b : m → R) (c : n → R) :
     primalOptimalSet A b c = {x | IsPrimalOptimal A b c x} := rfl
+
 @[simp, grind =] lemma mem_primalOptimalSet_iff [Fintype n] {A : Matrix m n R} {b : m → R}
     {c x : n → R} : x ∈ primalOptimalSet A b c ↔ IsPrimalOptimal A b c x := .rfl
+
 /-- The **dual optimal set** `{y | IsDualOptimal A b c y}` of a standard-form LP. -/
 def dualOptimalSet [Fintype m] (A : Matrix m n R) (b : m → R) (c : n → R) : Set (m → R) :=
   {y | IsDualOptimal A b c y}
+
 lemma dualOptimalSet_def [Fintype m] (A : Matrix m n R) (b : m → R) (c : n → R) :
     dualOptimalSet A b c = {y | IsDualOptimal A b c y} := rfl
+
 @[simp, grind =] lemma mem_dualOptimalSet_iff [Fintype m] {A : Matrix m n R} {b y : m → R}
     {c : n → R} : y ∈ dualOptimalSet A b c ↔ IsDualOptimal A b c y := .rfl
+
 /-- The **primal support set** `{j | ∃ x, IsPrimalOptimal A b c x ∧ 0 < x j}` of coordinates
 strictly positive in at least one primal optimal solution. -/
 def primalSupportSet [Fintype n] (A : Matrix m n R) (b : m → R) (c : n → R) : Set n :=
   {j | ∃ x, IsPrimalOptimal A b c x ∧ 0 < x j}
+
 lemma primalSupportSet_def [Fintype n] (A : Matrix m n R) (b : m → R) (c : n → R) :
     primalSupportSet A b c = {j | ∃ x, IsPrimalOptimal A b c x ∧ 0 < x j} := rfl
+
 @[simp, grind =] lemma mem_primalSupportSet_iff [Fintype n] {A : Matrix m n R} {b : m → R}
     {c : n → R} {j : n} :
     j ∈ primalSupportSet A b c ↔ ∃ x, IsPrimalOptimal A b c x ∧ 0 < x j := .rfl
+
 /-- The **dual slack support set** `{j | ∃ y, IsDualOptimal A b c y ∧ 0 < dualSlack A c y j}`. -/
 def dualSupportSet [Fintype m] (A : Matrix m n R) (b : m → R) (c : n → R) : Set n :=
   {j | ∃ y, IsDualOptimal A b c y ∧ 0 < dualSlack A c y j}
+
 lemma dualSupportSet_def [Fintype m] (A : Matrix m n R) (b : m → R) (c : n → R) :
     dualSupportSet A b c = {j | ∃ y, IsDualOptimal A b c y ∧ 0 < dualSlack A c y j} := rfl
+
 @[simp, grind =] lemma mem_dualSupportSet_iff [Fintype m] {A : Matrix m n R} {b : m → R}
     {c : n → R} {j : n} :
     j ∈ dualSupportSet A b c ↔ ∃ y, IsDualOptimal A b c y ∧ 0 < dualSlack A c y j := .rfl
@@ -603,20 +626,25 @@ variable [PartialOrder R] [IsOrderedRing R] {A : Matrix m n R} {b : m → R} {c 
 /-- A strictly complementary pair `(x, y)` has primal-optimal `x`. -/
 lemma IsStrictlyComplementary.isPrimalOptimal (h : IsStrictlyComplementary A b c x y) :
     IsPrimalOptimal A b c x := isPrimalOptimal_of_complementary_slackness h.1 h.2.1 h.2.2.1
+
 /-- A strictly complementary pair `(x, y)` has dual-optimal `y`. -/
 lemma IsStrictlyComplementary.isDualOptimal (h : IsStrictlyComplementary A b c x y) :
     IsDualOptimal A b c y := isDualOptimal_of_complementary_slackness h.1 h.2.1 h.2.2.1
+
 /-- A strictly complementary pair `(x, y)` attains equal primal and dual objectives. -/
 lemma IsStrictlyComplementary.primalObj_eq_dualObj (h : IsStrictlyComplementary A b c x y) :
     c ⬝ᵥ x = b ⬝ᵥ y := (complementary_slackness_iff h.1 h.2.1).mpr h.2.2.1
+
 /-- An inequality-form strictly complementary pair `(x, y)` has primal-optimal `x`. -/
 lemma IsIneqStrictlyComplementary.isIneqPrimalOptimal
     (h : IsIneqStrictlyComplementary A b c x y) : IsIneqPrimalOptimal A b c x :=
   isIneqPrimalOptimal_of_complementary_slackness h.1 h.2.1 h.2.2.1 h.2.2.2.1
+
 /-- An inequality-form strictly complementary pair `(x, y)` has dual-optimal `y`. -/
 lemma IsIneqStrictlyComplementary.isIneqDualOptimal
     (h : IsIneqStrictlyComplementary A b c x y) : IsIneqDualOptimal A b c y :=
   isIneqDualOptimal_of_complementary_slackness h.1 h.2.1 h.2.2.1 h.2.2.2.1
+
 /-- An inequality-form strictly complementary pair `(x, y)` has equal primal and dual values. -/
 lemma IsIneqStrictlyComplementary.primalObj_eq_dualObj
     (h : IsIneqStrictlyComplementary A b c x y) : c ⬝ᵥ x = b ⬝ᵥ y :=
@@ -970,6 +998,7 @@ private def primalOptMat [DecidableEq n] (A : Matrix m n K) (b : m → K) (c : n
     | .inl (.inl (.inr i)) => -A i j
     | .inl (.inr j') => if j' = j then -1 else 0
     | .inr k => if k.1 = j then 1 else 0
+
 private def primalOptRhs (A : Matrix m n K) (b : m → K) (c : n → K) :
     ((m ⊕ m) ⊕ n) ⊕ dualSupportSet A b c → K :=
   Sum.elim (Sum.elim (Sum.elim b (-b)) 0) 0
@@ -1059,9 +1088,11 @@ theorem affineSpan_primalOptimalSet_eq (hne : (primalOptimalSet A b c).Nonempty)
 private def dualOptMat (A : Matrix m n K) (b : m → K) (c : n → K) :
     Matrix (n ⊕ primalSupportSet A b c) m K :=
   Matrix.of fun r i ↦ match r with | .inl j => A i j | .inr k => -A i k.1
+
 private def dualOptRhs (A : Matrix m n K) (b : m → K) (c : n → K) :
     n ⊕ primalSupportSet A b c → K :=
   Sum.elim c (fun k ↦ -c k.1)
+
 omit [IsStrictOrderedRing K] in
 private lemma dualOptMat_mulVec_inr (q : m → K) (k : primalSupportSet A b c) :
     (dualOptMat A b c *ᵥ q) (.inr k) = -(Aᵀ *ᵥ q) k.1 := by

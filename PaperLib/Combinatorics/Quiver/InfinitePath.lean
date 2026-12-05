@@ -81,8 +81,10 @@ theorem isSource_iff_isEmpty_costar {v : V} : TauCeti.Quiver.IsSource v ↔ IsEm
 
 /-- A vertex `v` is an *infinite emitter* if its outgoing star `Quiver.Star v` is infinite. -/
 def IsInfiniteEmitter (v : V) : Prop := Infinite (Star v)
+
 /-- Defining equation for `Quiver.IsInfiniteEmitter`. -/
 lemma isInfiniteEmitter_def (v : V) : IsInfiniteEmitter v = Infinite (Star v) := rfl
+
 /-- A vertex `v` is an infinite emitter iff `Quiver.Star v` is infinite. -/
 @[simp, grind =] theorem isInfiniteEmitter_iff {v : V} :
     IsInfiniteEmitter v ↔ Infinite (Star v) := Iff.rfl
@@ -94,11 +96,14 @@ theorem IsInfiniteEmitter.not_isSink {v : V} (hv : IsInfiniteEmitter v) :
 
 /-- A vertex `v` is *regular* if its outgoing star `Quiver.Star v` is nonempty and finite. -/
 def IsRegularVertex (v : V) : Prop := Nonempty (Star v) ∧ Finite (Star v)
+
 /-- Defining equation for `Quiver.IsRegularVertex`. -/
 lemma isRegularVertex_def (v : V) : IsRegularVertex v = (Nonempty (Star v) ∧ Finite (Star v)) := rfl
+
 /-- A vertex `v` is regular iff `Quiver.Star v` is nonempty and finite. -/
 @[grind =] theorem isRegularVertex_iff_nonempty_star {v : V} :
     IsRegularVertex v ↔ Nonempty (Star v) ∧ Finite (Star v) := Iff.rfl
+
 /-- A vertex `v` is regular iff it emits at least one arrow and `Quiver.Star v` is finite. -/
 @[simp, grind =] theorem isRegularVertex_iff {v : V} :
     IsRegularVertex v ↔ (∃ w : V, Nonempty (v ⟶ w)) ∧ Finite (Star v) :=
@@ -107,17 +112,21 @@ lemma isRegularVertex_def (v : V) : IsRegularVertex v = (Nonempty (Star v) ∧ F
 /-- No regular vertex is a sink. -/
 theorem IsRegularVertex.not_isSink {v : V} (hv : IsRegularVertex v) : ¬ TauCeti.Quiver.IsSink v :=
   not_isSink_iff_nonempty_star.mpr hv.1
+
 /-- No regular vertex is an infinite emitter. -/
 theorem IsRegularVertex.not_isInfiniteEmitter {v : V} (hv : IsRegularVertex v) :
     ¬ IsInfiniteEmitter v := fun hinf ↦ @not_finite (Star v) hinf hv.2
 
 /-- A vertex `v` is *singular* if it is not regular. -/
 def IsSingularVertex (v : V) : Prop := ¬ IsRegularVertex v
+
 /-- Defining equation for `Quiver.IsSingularVertex`. -/
 lemma isSingularVertex_def (v : V) : IsSingularVertex v = ¬ IsRegularVertex v := rfl
+
 /-- A vertex `v` is singular iff it is not regular. -/
 @[grind =] theorem isSingularVertex_iff_not_isRegularVertex {v : V} :
     IsSingularVertex v ↔ ¬ IsRegularVertex v := Iff.rfl
+
 /-- A vertex `v` is non-singular iff it is regular. -/
 @[simp] theorem not_isSingularVertex_iff {v : V} : ¬ IsSingularVertex v ↔ IsRegularVertex v :=
   not_not
@@ -131,6 +140,7 @@ theorem isSingularVertex_iff {v : V} :
 /-- Every sink is a singular vertex. -/
 theorem isSingularVertex_of_isSink {v : V} (hv : TauCeti.Quiver.IsSink v) : IsSingularVertex v :=
   isSingularVertex_iff.mpr (Or.inl hv)
+
 /-- Every infinite emitter is a singular vertex. -/
 theorem IsInfiniteEmitter.isSingularVertex {v : V} (hv : IsInfiniteEmitter v) :
     IsSingularVertex v := isSingularVertex_iff.mpr (Or.inr hv)
@@ -159,39 +169,49 @@ theorem isRegularVertex_iff_not_isSink_of_finite [Finite V] [∀ a b : V, Finite
 
 /-- A quiver *has no sinks* if no vertex is a sink. -/
 def HasNoSinks (V : Type u) [Quiver.{v} V] : Prop := ∀ v : V, ¬ TauCeti.Quiver.IsSink v
+
 /-- Defining equation for `Quiver.HasNoSinks`. -/
 lemma hasNoSinks_def (V : Type u) [Quiver.{v} V] :
     HasNoSinks V = ∀ v : V, ¬ TauCeti.Quiver.IsSink v := rfl
+
 /-- `V` has no sinks iff no vertex of `V` is a sink. -/
 @[simp, grind =] theorem hasNoSinks_iff : HasNoSinks V ↔ ∀ v : V, ¬ TauCeti.Quiver.IsSink v :=
   Iff.rfl
 
 /-- The set of regular vertices of `V`. -/
 def regularVertices (V : Type u) [Quiver.{v} V] : Set V := {v : V | IsRegularVertex v}
+
 /-- Defining equation for `Quiver.regularVertices`. -/
 lemma regularVertices_def (V : Type u) [Quiver.{v} V] :
     regularVertices V = {v : V | IsRegularVertex v} := rfl
+
 /-- A vertex `v` belongs to `regularVertices V` iff `IsRegularVertex v`. -/
 @[simp, grind =] theorem mem_regularVertices_iff {v : V} :
     v ∈ regularVertices V ↔ IsRegularVertex v := Iff.rfl
 
 /-- The set of singular vertices of `V`. -/
 def singularVertices (V : Type u) [Quiver.{v} V] : Set V := {v : V | IsSingularVertex v}
+
 /-- Defining equation for `Quiver.singularVertices`. -/
 lemma singularVertices_def (V : Type u) [Quiver.{v} V] :
     singularVertices V = {v : V | IsSingularVertex v} := rfl
+
 /-- A vertex `v` belongs to `singularVertices V` iff `IsSingularVertex v`. -/
 @[simp, grind =] theorem mem_singularVertices_iff {v : V} :
     v ∈ singularVertices V ↔ IsSingularVertex v := Iff.rfl
+
 /-- The complement of `regularVertices V` is `singularVertices V`. -/
 @[simp] theorem compl_regularVertices : (regularVertices V)ᶜ = singularVertices V := rfl
+
 /-- The complement of `singularVertices V` is `regularVertices V`. -/
 @[simp] theorem compl_singularVertices : (singularVertices V)ᶜ = regularVertices V :=
   Set.ext fun _ ↦ not_isSingularVertex_iff
+
 /-- The sets of regular and singular vertices of `V` are disjoint. -/
 theorem disjoint_regularVertices_singularVertices :
     Disjoint (regularVertices V) (singularVertices V) :=
   Set.disjoint_iff.mpr fun _ ⟨hreg, hsing⟩ ↦ hsing hreg
+
 /-- Regular and singular vertices partition all vertices of `V`. -/
 @[simp] theorem regularVertices_union_singularVertices :
     regularVertices V ∪ singularVertices V = Set.univ := by
@@ -222,8 +242,10 @@ theorem ext_of_heq {γ₁ γ₂ : InfinitePath V} (hv : ∀ n : ℕ, γ₁.verte
 
 /-- The initial vertex `γ.vertex 0` of an infinite ray `γ`. -/
 def head (γ : InfinitePath V) : V := γ.vertex 0
+
 /-- Defining equation for `Quiver.InfinitePath.head`. -/
 lemma head_def (γ : InfinitePath V) : γ.head = γ.vertex 0 := rfl
+
 /-- The initial vertex of `InfinitePath.mk vertex arrow` is `vertex 0`. -/
 @[simp, grind =] theorem head_mk (vertex : ℕ → V) (arrow : ∀ n : ℕ, vertex n ⟶ vertex (n + 1)) :
     (InfinitePath.mk vertex arrow).head = vertex 0 := rfl
@@ -236,15 +258,19 @@ def cons (γ : InfinitePath V) {u : V} (e : u ⟶ γ.vertex 0) : InfinitePath V 
 /-- The `0`-th vertex of `γ.cons e` is `u`. -/
 @[simp, grind =] theorem cons_vertex_zero (γ : InfinitePath V) {u : V} (e : u ⟶ γ.vertex 0) :
     (γ.cons e).vertex 0 = u := rfl
+
 /-- The `(n + 1)`-th vertex of `γ.cons e` is `γ.vertex n`. -/
 @[simp, grind =] theorem cons_vertex_succ (γ : InfinitePath V) {u : V} (e : u ⟶ γ.vertex 0)
     (n : ℕ) : (γ.cons e).vertex (n + 1) = γ.vertex n := rfl
+
 /-- The `0`-th arrow of `γ.cons e` is `e`. -/
 @[simp, grind =] theorem cons_arrow_zero (γ : InfinitePath V) {u : V} (e : u ⟶ γ.vertex 0) :
     (γ.cons e).arrow 0 = e := rfl
+
 /-- The `(n + 1)`-th arrow of `γ.cons e` is `γ.arrow n`. -/
 @[simp, grind =] theorem cons_arrow_succ (γ : InfinitePath V) {u : V} (e : u ⟶ γ.vertex 0)
     (n : ℕ) : (γ.cons e).arrow (n + 1) = γ.arrow n := rfl
+
 /-- The head vertex of `γ.cons e` is `u`. -/
 @[simp, grind =] theorem head_cons (γ : InfinitePath V) {u : V} (e : u ⟶ γ.vertex 0) :
     (γ.cons e).head = u := rfl
@@ -265,8 +291,10 @@ def drop (γ : InfinitePath V) : ℕ → InfinitePath V
 
 /-- Dropping `0` steps leaves `γ` unchanged. -/
 @[simp, grind =] theorem drop_zero (γ : InfinitePath V) : γ.drop 0 = γ := rfl
+
 /-- Dropping `k + 1` steps from `γ` equals dropping `k` steps from `γ.tail`. -/
 theorem drop_succ (γ : InfinitePath V) (k : ℕ) : γ.drop (k + 1) = γ.tail.drop k := rfl
+
 /-- Dropping `1` step from `γ.cons e` recovers `γ`. -/
 @[simp, grind =] theorem drop_one_cons (γ : InfinitePath V) {u : V} (e : u ⟶ γ.vertex 0) :
     (γ.cons e).drop 1 = γ := tail_cons γ e
@@ -310,9 +338,11 @@ def prefixPath (γ : InfinitePath V) : ∀ n : ℕ, Path (γ.vertex 0) (γ.verte
 
 /-- The length-`0` prefix path of `γ` is `Path.nil`. -/
 @[simp, grind =] theorem prefixPath_zero (γ : InfinitePath V) : γ.prefixPath 0 = Path.nil := rfl
+
 /-- The `(n + 1)`-step prefix path appends `γ.arrow n` to `γ.prefixPath n`. -/
 @[simp, grind =] theorem prefixPath_succ (γ : InfinitePath V) (n : ℕ) :
     γ.prefixPath (n + 1) = (γ.prefixPath n).cons (γ.arrow n) := rfl
+
 /-- The `n`-step prefix path `γ.prefixPath n` has length `n`. -/
 @[simp, grind =] theorem length_prefixPath (γ : InfinitePath V) (n : ℕ) :
     (γ.prefixPath n).length = n := by induction n with | zero => rfl | succ n ih => simp [ih]
@@ -331,6 +361,7 @@ def segmentPath (γ : InfinitePath V) {m : ℕ} : ∀ {n : ℕ}, m ≤ n → Pat
 /-- The trivial segment path from `γ.vertex m` to `γ.vertex m` is `Path.nil`. -/
 @[simp, grind =] theorem segmentPath_refl (γ : InfinitePath V) (m : ℕ) :
     γ.segmentPath (le_refl m) = Path.nil := by cases m <;> simp [segmentPath]
+
 /-- Extending a segment path by one step appends `γ.arrow n`. -/
 @[simp, grind =] theorem segmentPath_succ_of_le (γ : InfinitePath V) {m n : ℕ} (h : m ≤ n) :
     γ.segmentPath (Nat.le_succ_of_le h) = (γ.segmentPath h).cons (γ.arrow n) := by
@@ -368,8 +399,10 @@ def prependPath (γ : InfinitePath V) {u : V} (p : Path u (γ.vertex 0)) : Infin
 /-- Defining equation for `Quiver.InfinitePath.prependPath`. -/
 lemma prependPath_def (γ : InfinitePath V) {u : V} (p : Path u (γ.vertex 0)) :
     γ.prependPath p = InfinitePath.prependPathAux p γ rfl := rfl
+
 /-- Prepending `Path.nil` onto `γ` leaves `γ` unchanged. -/
 @[simp, grind =] theorem prependPath_nil (γ : InfinitePath V) : γ.prependPath Path.nil = γ := rfl
+
 /-- Prepending `p.cons e` onto `γ` equals prepending `p` onto `γ.cons e`. -/
 @[simp, grind =] theorem prependPath_cons (γ : InfinitePath V) {u b : V} (p : Path u b)
     (e : b ⟶ γ.vertex 0) : γ.prependPath (p.cons e) = (γ.cons e).prependPath p := rfl
@@ -428,15 +461,19 @@ def vertexAt {u : V} : ∀ {w : V}, Path u w → ℕ → V
 
 /-- Every step along `Path.nil` visits its base vertex `u`. -/
 @[simp, grind =] theorem vertexAt_nil (u : V) (k : ℕ) : (Path.nil : Path u u).vertexAt k = u := rfl
+
 /-- For `k ≤ q.length`, step `k` along `q.cons e` coincides with step `k` along `q`. -/
 theorem vertexAt_cons_of_le {u x w : V} (q : Path u x) (e : x ⟶ w) {k : ℕ} (hk : k ≤ q.length) :
     (q.cons e).vertexAt k = q.vertexAt k := by simp [vertexAt, hk]
+
 /-- For `q.length < k`, step `k` along `q.cons e` clamps to the target vertex `w`. -/
 theorem vertexAt_cons_of_gt {u x w : V} (q : Path u x) (e : x ⟶ w) {k : ℕ} (hk : q.length < k) :
     (q.cons e).vertexAt k = w := by simp [vertexAt, Nat.not_le_of_gt hk]
+
 /-- Step `0` along `p : Path u w` is the source vertex `u`. -/
 @[simp, grind =] theorem vertexAt_zero {u w : V} (p : Path u w) : p.vertexAt 0 = u := by
   induction p with | nil => rfl | cons q _ ih => rw [vertexAt_cons_of_le q _ (Nat.zero_le _), ih]
+
 /-- Step `p.length` along `p : Path u w` is the target vertex `w`. -/
 @[simp, grind =] theorem vertexAt_length {u w : V} (p : Path u w) : p.vertexAt p.length = w := by
   cases p with | nil => rfl | cons q e => exact vertexAt_cons_of_gt q e (Nat.lt_succ_self _)
@@ -497,6 +534,7 @@ theorem vertexAt_succ_mod {v : V} (c : Path v v) (hc : 0 < c.length) (n : ℕ) :
 lemma periodicInfinitePath_def {v : V} (c : Path v v) (hc : 0 < c.length) :
     c.periodicInfinitePath hc = ⟨fun n ↦ c.vertexAt (n % c.length),
       fun n ↦ (c.arrowAt (Nat.mod_lt n hc)).cast rfl (vertexAt_succ_mod c hc n)⟩ := rfl
+
 /-- The head vertex of `c.periodicInfinitePath hc` is the base vertex `v` of `c`. -/
 @[simp, grind =] theorem head_periodicInfinitePath {v : V} (c : Path v v) (hc : 0 < c.length) :
     (c.periodicInfinitePath hc).head = v := by simp [InfinitePath.head_def]
@@ -526,19 +564,25 @@ theorem reachable_periodicInfinitePath_vertex {v : V} (c : Path v v) (hc : 0 < c
 /-- A closed path `c : Path v v` is a *(vertex-simple) cycle* if `0 < c.length` and
 `c.vertices.dropLast` has no duplicate vertices. -/
 def IsCycle {v : V} (c : Path v v) : Prop := 0 < c.length ∧ c.vertices.dropLast.Nodup
+
 /-- Defining equation for `Quiver.Path.IsCycle`. -/
 lemma isCycle_def {v : V} (c : Path v v) :
     c.IsCycle = (0 < c.length ∧ c.vertices.dropLast.Nodup) := rfl
+
 /-- `c : Path v v` is a cycle iff `0 < c.length` and `c.vertices.dropLast` has no duplicates. -/
 @[grind =] theorem isCycle_iff {v : V} {c : Path v v} :
     c.IsCycle ↔ 0 < c.length ∧ c.vertices.dropLast.Nodup := Iff.rfl
+
 /-- Every cycle has positive length. -/
 theorem IsCycle.length_pos {v : V} {c : Path v v} (hc : c.IsCycle) : 0 < c.length := hc.1
+
 /-- The stationary path `Path.nil` is not a cycle. -/
 @[simp] theorem not_isCycle_nil (v : V) : ¬ (Path.nil : Path v v).IsCycle :=
   fun h ↦ Nat.lt_irrefl 0 h.1
+
 /-- Every self-loop arrow `e : v ⟶ v` forms a cycle `e.toPath`. -/
 @[simp] theorem isCycle_toPath {v : V} (e : v ⟶ v) : e.toPath.IsCycle := by simp [isCycle_iff]
+
 /-- Casting a closed path along a vertex equality preserves `IsCycle`. -/
 @[simp] theorem isCycle_cast {v v' : V} (hv : v = v') (c : Path v v) :
     (c.cast hv hv).IsCycle ↔ c.IsCycle := by subst hv; rfl
@@ -559,20 +603,26 @@ theorem IsCycle.not_isSink {v : V} {c : Path v v} (hc : c.IsCycle) :
 /-- A closed path `c : Path v v` is a *return path* based at `v` if `0 < c.length` and `v` does not
 occur at any interior vertex `c.vertices.tail.dropLast`. -/
 def IsReturnPath {v : V} (c : Path v v) : Prop := 0 < c.length ∧ v ∉ c.vertices.tail.dropLast
+
 /-- Defining equation for `Quiver.Path.IsReturnPath`. -/
 lemma isReturnPath_def {v : V} (c : Path v v) :
     c.IsReturnPath = (0 < c.length ∧ v ∉ c.vertices.tail.dropLast) := rfl
+
 /-- `c : Path v v` is a return path iff `0 < c.length` and `v ∉ c.vertices.tail.dropLast`. -/
 @[grind =] theorem isReturnPath_iff {v : V} {c : Path v v} :
     c.IsReturnPath ↔ 0 < c.length ∧ v ∉ c.vertices.tail.dropLast := Iff.rfl
+
 /-- Every return path has positive length. -/
 theorem IsReturnPath.length_pos {v : V} {c : Path v v} (hc : c.IsReturnPath) : 0 < c.length := hc.1
+
 /-- The stationary path `Path.nil` is not a return path. -/
 @[simp] theorem not_isReturnPath_nil (v : V) : ¬ (Path.nil : Path v v).IsReturnPath :=
   fun h ↦ Nat.lt_irrefl 0 h.1
+
 /-- Every self-loop arrow `e : v ⟶ v` forms a return path `e.toPath`. -/
 @[simp] theorem isReturnPath_toPath {v : V} (e : v ⟶ v) : e.toPath.IsReturnPath := by
   simp [isReturnPath_iff]
+
 /-- Casting a closed path along a vertex equality preserves `IsReturnPath`. -/
 @[simp] theorem isReturnPath_cast {v v' : V} (hv : v = v') (c : Path v v) :
     (c.cast hv hv).IsReturnPath ↔ c.IsReturnPath := by subst hv; rfl
@@ -704,6 +754,7 @@ def HasExit {u v : V} (p : Path u v) : Prop :=
 lemma hasExit_def {u v : V} (p : Path u v) :
     p.HasExit = ∃ (x y z : V) (p₁ : Path u x) (e : x ⟶ y) (p₂ : Path y v) (f : x ⟶ z),
       p = (p₁.cons e).comp p₂ ∧ (⟨z, f⟩ : Star x) ≠ ⟨y, e⟩ := rfl
+
 /-- `p : Path u v` has an exit iff some traversed arrow `e : x ⟶ y` admits a distinct star arrow
 `(z, f) ≠ (y, e)` at `x`. -/
 @[grind =] theorem hasExit_iff {u v : V} {p : Path u v} :
@@ -763,10 +814,12 @@ variable {V : Type u} [Quiver.{v} V]
 /-- A vertex `v : V` *supports two return paths* if there exist two distinct return paths at `v`. -/
 def SupportsTwoReturnPaths (v : V) : Prop :=
   ∃ r₁ r₂ : Path v v, r₁.IsReturnPath ∧ r₂.IsReturnPath ∧ r₁ ≠ r₂
+
 /-- Defining equation for `Quiver.SupportsTwoReturnPaths`. -/
 lemma supportsTwoReturnPaths_def (v : V) :
     SupportsTwoReturnPaths v =
       ∃ r₁ r₂ : Path v v, r₁.IsReturnPath ∧ r₂.IsReturnPath ∧ r₁ ≠ r₂ := rfl
+
 /-- `v` supports two return paths iff there exist two distinct return paths based at `v`. -/
 @[simp, grind =] theorem supportsTwoReturnPaths_iff {v : V} :
     SupportsTwoReturnPaths v ↔
@@ -775,18 +828,22 @@ lemma supportsTwoReturnPaths_def (v : V) :
 /-- **Condition (L)**: every directed cycle in `V` has an exit. -/
 def EveryCycleHasExit (V : Type u) [Quiver.{v} V] : Prop :=
   ∀ (v : V) (c : Path v v), c.IsCycle → c.HasExit
+
 /-- Defining equation for `Quiver.EveryCycleHasExit`. -/
 lemma everyCycleHasExit_def (V : Type u) [Quiver.{v} V] :
     EveryCycleHasExit V = ∀ (v : V) (c : Path v v), c.IsCycle → c.HasExit := rfl
+
 /-- `V` satisfies Condition (L) iff every cycle in `V` has an exit. -/
 @[simp, grind =] theorem everyCycleHasExit_iff :
     EveryCycleHasExit V ↔ ∀ (v : V) (c : Path v v), c.IsCycle → c.HasExit := Iff.rfl
 
 /-- A vertex `u : V` *reaches* an infinite ray `γ` if `u` reaches `γ.vertex n` for some `n : ℕ`. -/
 def ReachesInfinitePath (u : V) (γ : InfinitePath V) : Prop := ∃ n : ℕ, Reachable u (γ.vertex n)
+
 /-- Defining equation for `Quiver.ReachesInfinitePath`. -/
 lemma reachesInfinitePath_def (u : V) (γ : InfinitePath V) :
     ReachesInfinitePath u γ = ∃ n : ℕ, Reachable u (γ.vertex n) := rfl
+
 /-- `u` reaches infinite ray `γ` iff `u` reaches `γ.vertex n` for some `n : ℕ`. -/
 @[simp, grind =] theorem reachesInfinitePath_iff {u : V} {γ : InfinitePath V} :
     ReachesInfinitePath u γ ↔ ∃ n : ℕ, Reachable u (γ.vertex n) := Iff.rfl
@@ -796,10 +853,12 @@ infinite directed ray in `V`. -/
 def IsCofinalQuiver (V : Type u) [Quiver.{v} V] : Prop :=
   (∀ u v : V, IsSingularVertex v → Reachable u v) ∧
     ∀ (u : V) (γ : InfinitePath V), ReachesInfinitePath u γ
+
 /-- Defining equation for `Quiver.IsCofinalQuiver`. -/
 lemma isCofinalQuiver_def (V : Type u) [Quiver.{v} V] :
     IsCofinalQuiver V = ((∀ u v : V, IsSingularVertex v → Reachable u v) ∧
       ∀ (u : V) (γ : InfinitePath V), ReachesInfinitePath u γ) := rfl
+
 /-- `V` is cofinal iff every vertex reaches every singular vertex and every infinite ray. -/
 @[simp, grind =] theorem isCofinalQuiver_iff :
     IsCofinalQuiver V ↔ (∀ u v : V, IsSingularVertex v → Reachable u v) ∧
@@ -813,9 +872,11 @@ theorem IsCofinalQuiver.reachable_of_length_pos (h : IsCofinalQuiver V) (u : V) 
 
 /-- A quiver `V` *has a cycle* if it possesses at least one vertex-simple directed cycle. -/
 def HasCycle (V : Type u) [Quiver.{v} V] : Prop := ∃ (v : V) (c : Path v v), c.IsCycle
+
 /-- Defining equation for `Quiver.HasCycle`. -/
 lemma hasCycle_def (V : Type u) [Quiver.{v} V] : HasCycle V = ∃ (v : V) (c : Path v v), c.IsCycle :=
   rfl
+
 /-- `V` has a cycle iff there exists a vertex-simple cycle `c : Path v v` in `V`. -/
 @[simp, grind =] theorem hasCycle_iff : HasCycle V ↔ ∃ (v : V) (c : Path v v), c.IsCycle := Iff.rfl
 
@@ -835,19 +896,24 @@ theorem hasCycle_iff_not_isAcyclic : HasCycle V ↔ ¬ TauCeti.Quiver.IsAcyclic 
 is cofinal, and `V` contains at least one cycle. -/
 def IsSimplePurelyInfinite (V : Type u) [Quiver.{v} V] : Prop :=
   EveryCycleHasExit V ∧ IsCofinalQuiver V ∧ HasCycle V
+
 /-- Defining equation for `Quiver.IsSimplePurelyInfinite`. -/
 lemma isSimplePurelyInfinite_def (V : Type u) [Quiver.{v} V] :
     IsSimplePurelyInfinite V = (EveryCycleHasExit V ∧ IsCofinalQuiver V ∧ HasCycle V) := rfl
+
 /-- `V` is simple purely infinite iff `EveryCycleHasExit V`, `IsCofinalQuiver V`, and
 `HasCycle V`. -/
 @[simp, grind =] theorem isSimplePurelyInfinite_iff :
     IsSimplePurelyInfinite V ↔ EveryCycleHasExit V ∧ IsCofinalQuiver V ∧ HasCycle V := Iff.rfl
+
 /-- Every simple purely infinite quiver satisfies Condition (L). -/
 theorem IsSimplePurelyInfinite.everyCycleHasExit (h : IsSimplePurelyInfinite V) :
     EveryCycleHasExit V := h.1
+
 /-- Every simple purely infinite quiver is cofinal. -/
 theorem IsSimplePurelyInfinite.isCofinalQuiver (h : IsSimplePurelyInfinite V) :
     IsCofinalQuiver V := h.2.1
+
 /-- Every simple purely infinite quiver has a cycle. -/
 theorem IsSimplePurelyInfinite.hasCycle (h : IsSimplePurelyInfinite V) : HasCycle V := h.2.2
 
@@ -957,6 +1023,7 @@ def starEquiv (φ : V ⥤q W) (ψ : W ⥤q V) (hφψ : φ ⋙q ψ = 𝟭q V) (h�
 @[simp] theorem starEquiv_apply (φ : V ⥤q W) (ψ : W ⥤q V) (hφψ : φ ⋙q ψ = 𝟭q V)
     (hψφ : ψ ⋙q φ = 𝟭q W) (u : V) (s : Quiver.Star u) :
     starEquiv φ ψ hφψ hψφ u s = φ.star u s := rfl
+
 /-- Inverse application of `Prefunctor.starEquiv` maps via `ψ` and casts the source. -/
 @[simp] theorem starEquiv_symm_apply (φ : V ⥤q W) (ψ : W ⥤q V) (hφψ : φ ⋙q ψ = 𝟭q V)
     (hψφ : ψ ⋙q φ = 𝟭q W) (u : V) (s : Quiver.Star (φ.obj u)) :
@@ -979,6 +1046,7 @@ def costarEquiv (φ : V ⥤q W) (ψ : W ⥤q V) (hφψ : φ ⋙q ψ = 𝟭q V) (
 @[simp] theorem costarEquiv_apply (φ : V ⥤q W) (ψ : W ⥤q V) (hφψ : φ ⋙q ψ = 𝟭q V)
     (hψφ : ψ ⋙q φ = 𝟭q W) (v : V) (s : Quiver.Costar v) :
     costarEquiv φ ψ hφψ hψφ v s = φ.costar v s := rfl
+
 /-- Inverse application of `Prefunctor.costarEquiv` maps via `ψ` and casts the target. -/
 @[simp] theorem costarEquiv_symm_apply (φ : V ⥤q W) (ψ : W ⥤q V) (hφψ : φ ⋙q ψ = 𝟭q V)
     (hψφ : ψ ⋙q φ = 𝟭q W) (v : V) (s : Quiver.Costar (φ.obj v)) :
@@ -1031,16 +1099,20 @@ theorem hasNoSinks_iff (φ : V ⥤q W) (ψ : W ⥤q V) (hφψ : φ ⋙q ψ = �
 /-- Defining equation for `Prefunctor.mapInfinitePath`. -/
 lemma mapInfinitePath_def (φ : V ⥤q W) (γ : Quiver.InfinitePath V) :
     φ.mapInfinitePath γ = ⟨fun n ↦ φ.obj (γ.vertex n), fun n ↦ φ.map (γ.arrow n)⟩ := rfl
+
 /-- The head vertex of `φ.mapInfinitePath γ` is `φ.obj γ.head`. -/
 @[simp, grind =] theorem head_mapInfinitePath (φ : V ⥤q W) (γ : Quiver.InfinitePath V) :
     (φ.mapInfinitePath γ).head = φ.obj γ.head := rfl
+
 /-- Mapping an infinite ray along the identity prefunctor leaves it unchanged. -/
 @[simp, grind =] theorem mapInfinitePath_id (γ : Quiver.InfinitePath V) :
     (𝟭q V).mapInfinitePath γ = γ := rfl
+
 /-- Mapping an infinite ray along `φ ⋙q ψ` equals mapping along `φ` and then `ψ`. -/
 @[simp, grind =] theorem mapInfinitePath_comp (φ : V ⥤q W) (ψ : W ⥤q U)
     (γ : Quiver.InfinitePath V) :
     (φ ⋙q ψ).mapInfinitePath γ = ψ.mapInfinitePath (φ.mapInfinitePath γ) := rfl
+
 /-- Pushing an infinite ray along `φ` commutes with shifting by `k` steps. -/
 @[simp, grind =] theorem drop_mapInfinitePath (φ : V ⥤q W) (γ : Quiver.InfinitePath V) (k : ℕ) :
     (φ.mapInfinitePath γ).drop k = φ.mapInfinitePath (γ.drop k) := by
@@ -1145,13 +1217,17 @@ section TwoVertexWitnesses
 
 /-- The complete 2-vertex quiver on `Bool` (`Hom _ _ := Unit`). -/
 def CompleteTwoQuiver : Type := Bool
+
 /-- Canonical complete quiver structure on `CompleteTwoQuiver` with one arrow per vertex pair. -/
 instance instQuiverCompleteTwoQuiver : Quiver.{0} CompleteTwoQuiver where Hom _ _ := Unit
+
 /-- `CompleteTwoQuiver` is nontrivial since its underlying vertex type is `Bool`. -/
 instance instNontrivialCompleteTwoQuiver : Nontrivial CompleteTwoQuiver :=
   inferInstanceAs (Nontrivial Bool)
+
 /-- `Fintype` instance on `CompleteTwoQuiver` inherited from `Bool`. -/
 instance instFintypeCompleteTwoQuiver : Fintype CompleteTwoQuiver := inferInstanceAs (Fintype Bool)
+
 /-- Every hom-type of `CompleteTwoQuiver` is finite. -/
 instance instFiniteHomCompleteTwoQuiver (a b : CompleteTwoQuiver) : Finite (a ⟶ b) :=
   inferInstanceAs (Finite Unit)
@@ -1199,15 +1275,19 @@ theorem supportsTwoReturnPaths_completeTwoQuiver (v : CompleteTwoQuiver) :
 
 /-- The disjoint 2-loops quiver on `Bool` (`Hom a b := PLift (a = b)`). -/
 def DisjointTwoLoopsQuiver : Type := Bool
+
 /-- Canonical quiver structure on `DisjointTwoLoopsQuiver` with one self-loop per vertex. -/
 instance instQuiverDisjointTwoLoopsQuiver : Quiver.{0} DisjointTwoLoopsQuiver where
   Hom a b := PLift (a = b)
+
 /-- `DisjointTwoLoopsQuiver` is nontrivial since its underlying vertex type is `Bool`. -/
 instance instNontrivialDisjointTwoLoopsQuiver : Nontrivial DisjointTwoLoopsQuiver :=
   inferInstanceAs (Nontrivial Bool)
+
 /-- `Fintype` instance on `DisjointTwoLoopsQuiver` inherited from `Bool`. -/
 instance instFintypeDisjointTwoLoopsQuiver : Fintype DisjointTwoLoopsQuiver :=
   inferInstanceAs (Fintype Bool)
+
 /-- Every hom-type of `DisjointTwoLoopsQuiver` is finite. -/
 instance instFiniteHomDisjointTwoLoopsQuiver (a b : DisjointTwoLoopsQuiver) : Finite (a ⟶ b) :=
   @Finite.of_subsingleton (PLift (a = b)) ⟨fun ⟨_⟩ ⟨_⟩ ↦ rfl⟩
@@ -1215,9 +1295,11 @@ instance instFiniteHomDisjointTwoLoopsQuiver (a b : DisjointTwoLoopsQuiver) : Fi
 /-- Every vertex of `DisjointTwoLoopsQuiver` is regular. -/
 theorem isRegularVertex_disjointTwoLoopsQuiver (v : DisjointTwoLoopsQuiver) : IsRegularVertex v :=
   ⟨⟨⟨v, ⟨rfl⟩⟩⟩, inferInstance⟩
+
 /-- `DisjointTwoLoopsQuiver` has no sinks. -/
 theorem hasNoSinks_disjointTwoLoopsQuiver : HasNoSinks DisjointTwoLoopsQuiver :=
   fun v ↦ (isRegularVertex_disjointTwoLoopsQuiver v).not_isSink
+
 /-- `DisjointTwoLoopsQuiver` contains a directed cycle. -/
 theorem hasCycle_disjointTwoLoopsQuiver : HasCycle DisjointTwoLoopsQuiver :=
   let v : DisjointTwoLoopsQuiver := false
@@ -1251,11 +1333,13 @@ theorem not_isSimplePurelyInfinite_disjointTwoLoopsQuiver :
 
 /-- The 2-vertex quiver on `Bool` with `Hom false true := ℕ` and empty hom-types elsewhere. -/
 def InfiniteEmitterTwoQuiver : Type := Bool
+
 /-- Canonical quiver structure on `InfiniteEmitterTwoQuiver` with `ℕ`-many arrows `false ⟶ true`. -/
 instance instQuiverInfiniteEmitterTwoQuiver : Quiver.{0} InfiniteEmitterTwoQuiver where
   Hom a b := match (a : Bool), (b : Bool) with
     | false, true => ℕ
     | _, _ => PEmpty
+
 /-- `InfiniteEmitterTwoQuiver` is nontrivial since its underlying vertex type is `Bool`. -/
 instance instNontrivialInfiniteEmitterTwoQuiver : Nontrivial InfiniteEmitterTwoQuiver :=
   inferInstanceAs (Nontrivial Bool)

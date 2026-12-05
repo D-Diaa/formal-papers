@@ -65,11 +65,13 @@ private noncomputable def monoidAlgDerAdd (δ : Q →+ E) : AddMonoidAlgebra A Q
       map_zero' := by simp
       map_add' := fun _ _ ↦ by rw [AddMonoidAlgebra.single_add, add_smul] }).comp
     AddMonoidAlgebra.coeffAddEquiv.toAddMonoidHom
+
 omit [CommRing R₀] [Algebra R₀ (AddMonoidAlgebra A Q)] [Module R₀ E]
   [IsScalarTower R₀ (AddMonoidAlgebra A Q) E] in
 private lemma monoidAlgDerAdd_single (δ : Q →+ E) (q : Q) (a : A) :
     monoidAlgDerAdd (A := A) δ (AddMonoidAlgebra.single q a) =
       AddMonoidAlgebra.single q a • δ q := by simp [monoidAlgDerAdd]
+
 omit [CommRing R₀] [Algebra R₀ (AddMonoidAlgebra A Q)] [Module R₀ E]
   [IsScalarTower R₀ (AddMonoidAlgebra A Q) E] in
 private lemma monoidAlgDerAdd_leibniz (δ : Q →+ E) (f g : AddMonoidAlgebra A Q) :
@@ -194,6 +196,7 @@ noncomputable def addMonoidAlgebraEquiv (A : Type*) [CommRing A] {P Q : Type*} [
             b • ((1 : AddMonoidAlgebra A Q) ⊗ₜ[ℤ] cl q₂) by
         simp [TensorProduct.tmul_sub, TensorProduct.smul_tmul'],
         map_sub, map_smul, map_smul, map_sub, map_smul, map_smul, h1, h1])
+
 /-- `addMonoidAlgebraEquiv` sends `1 ⊗ [of q]` to `dlog (e^q)`. -/
 theorem addMonoidAlgebraEquiv_one_tmul_of (A : Type*) [CommRing A]
     {P Q : Type*} [AddCommMonoid P] [AddCommMonoid Q] (ψ : P →+ Q)
@@ -212,6 +215,7 @@ theorem addMonoidAlgebraEquiv_one_tmul_of (A : Type*) [CommRing A]
       QuotientAddGroup.mk (Algebra.GrothendieckAddGroup.of q)) = _
   rw [LinearMap.liftBaseChange_tmul, one_smul, AddMonoidHom.coe_toIntLinearMap,
     QuotientAddGroup.lift_mk, Algebra.GrothendieckAddGroup.lift_apply_of]; rfl
+
 /-- `(addMonoidAlgebraEquiv A ψ hψ).symm` sends `dlog (e^q)` back to `1 ⊗ [of q]`. -/
 @[simp, grind =] theorem addMonoidAlgebraEquiv_symm_dlog (A : Type*) [CommRing A]
     {P Q : Type*} [AddCommMonoid P] [AddCommMonoid Q] (ψ : P →+ Q)
@@ -310,6 +314,7 @@ noncomputable def coordinateBasis (A : Type*) [CommRing A] (r : ℕ) :
           refine Finset.sum_congr rfl fun i _ ↦ ?_
           change (monoidAlgDerAdd coordHom (AddMonoidAlgebra.single x a)) i • _ = _
           rw [monoidAlgDerAdd_single, Pi.smul_apply, smul_smul]; rfl)
+
 /-- The `i`-th vector of `coordinateBasis A r` is `dlog (x_i)`. -/
 @[simp, grind =] theorem coordinateBasis_apply (A : Type*) [CommRing A] (r : ℕ) (i : Fin r) :
     coordinateBasis A r i =
@@ -320,6 +325,7 @@ noncomputable def coordinateBasis (A : Type*) [CommRing A] (r : ℕ) :
   rw [Pi.basisFun_apply,
     Finset.sum_eq_single i (fun j _ hji ↦ by rw [Pi.single_eq_of_ne hji, zero_smul])
       (fun hi ↦ absurd (Finset.mem_univ i) hi), Pi.single_eq_same, one_smul]
+
 /-- `Ω¹_{(A[ℕ^r], ℕ^r)/(A, 1)}` is a free `A[ℕ^r]`-module. -/
 instance instModuleFreeCoordinate (A : Type*) [CommRing A] (r : ℕ) :
     Module.Free (AddMonoidAlgebra A (Fin r → ℕ))
@@ -352,6 +358,7 @@ noncomputable def logifiedCoordinateBasis (A : Type*) [CommRing A] (r : ℕ) :
           (algebraMap A (AddMonoidAlgebra A (Fin r → ℕ)) : A →* _)
           (1 : PUnit.{1} →* Multiplicative (Fin r → ℕ)) hcompat u₀]
         exact dlog_base _ _ _ _ _)
+
 /-- The `i`-th vector of `logifiedCoordinateBasis A r` is `dlog (toLogification x_i)`. -/
 @[simp, grind =] theorem logifiedCoordinateBasis_apply (A : Type*) [CommRing A] (r : ℕ)
     (i : Fin r) :
@@ -364,6 +371,7 @@ noncomputable def logifiedCoordinateBasis (A : Type*) [CommRing A] (r : ℕ) :
   simp only [logifiedCoordinateBasis, Module.Basis.map_apply, coordinateBasis_apply,
     LinearEquiv.trans_apply, logificationEquiv_dlog]
   exact lift_dlog _ _
+
 /-- `Ω¹_{(A[ℕ^r], (ℕ^r)^a)/(A, Aˣ)}` is a free `A[ℕ^r]`-module. -/
 instance instModuleFreeLogifiedCoordinate (A : Type*) [CommRing A] (r : ℕ) :
     Module.Free (AddMonoidAlgebra A (Fin r → ℕ))
@@ -405,6 +413,7 @@ noncomputable def hollowPointEquiv (A : Type*) [CommRing A] (r : ℕ) :
     (fun a ↦ by
       symm; simpa using
         (D A A (HollowLogMonoid.hollowLogHom A r) HollowLogMonoid.ofUnit).map_algebraMap a)
+
 /-- `hollowPointEquiv A r` sends `Pi.single i a` to `a • dlog (stdGen i)`. -/
 @[simp, grind =] theorem hollowPointEquiv_single (A : Type*) [CommRing A] (r : ℕ) (i : Fin r)
     (a : A) : hollowPointEquiv A r (Pi.single i a : Fin r → A) =
@@ -413,31 +422,37 @@ noncomputable def hollowPointEquiv (A : Type*) [CommRing A] (r : ℕ) :
   change (∑ j : Fin r, (Pi.single i a : Fin r → A) j • _) = _
   rw [Finset.sum_eq_single i (fun j _ hji ↦ by rw [Pi.single_eq_of_ne hji, zero_smul])
     (fun hi ↦ absurd (Finset.mem_univ i) hi), Pi.single_eq_same]
+
 /-- The `i`-th coordinate of `(hollowPointEquiv A r).symm (dlog m)` is `(m.exp i : A)`. -/
 @[simp, grind =] theorem hollowPointEquiv_symm_dlog (A : Type*) [CommRing A] (r : ℕ)
     (m : HollowLogMonoid A r) (i : Fin r) : (hollowPointEquiv A r).symm
       (dlog A A (HollowLogMonoid.hollowLogHom A r) HollowLogMonoid.ofUnit
         (Additive.ofMul m)) i = (m.exp i : A) := congrFun (lift_dlog _ m) i
+
 /-- Free rank-`r` basis `i ↦ dlog (stdGen i)` of `Ω¹_{(A, HollowLogMonoid A r)/(A, Aˣ)}`. -/
 noncomputable def hollowPointBasis (A : Type*) [CommRing A] (r : ℕ) :
     Module.Basis (Fin r) A
       (LogKaehlerDifferential A A (HollowLogMonoid.hollowLogHom A r) HollowLogMonoid.ofUnit) :=
   (Pi.basisFun A (Fin r)).map (hollowPointEquiv A r)
+
 /-- The `i`-th vector of `hollowPointBasis A r` is `dlog (stdGen i)`. -/
 @[simp, grind =] theorem hollowPointBasis_apply (A : Type*) [CommRing A] (r : ℕ) (i : Fin r) :
     hollowPointBasis A r i =
       dlog A A (HollowLogMonoid.hollowLogHom A r) HollowLogMonoid.ofUnit
         (Additive.ofMul (HollowLogMonoid.stdGen i)) := by simp [hollowPointBasis]
+
 /-- `Ω¹_{(A, HollowLogMonoid A r)/(A, Aˣ)}` is a free `A`-module. -/
 instance instModuleFreeHollowPoint (A : Type*) [CommRing A] (r : ℕ) :
     Module.Free A
       (LogKaehlerDifferential A A (HollowLogMonoid.hollowLogHom A r) HollowLogMonoid.ofUnit) :=
   Module.Free.of_basis (hollowPointBasis A r)
+
 /-- `Ω¹_{(A, HollowLogMonoid A r)/(A, Aˣ)}` is a finitely generated `A`-module. -/
 instance instModuleFiniteHollowPoint (A : Type*) [CommRing A] (r : ℕ) :
     Module.Finite A
       (LogKaehlerDifferential A A (HollowLogMonoid.hollowLogHom A r) HollowLogMonoid.ofUnit) :=
   Module.Finite.of_basis (hollowPointBasis A r)
+
 /-- **Hollow logarithmic point nontriviality**: over any `[Nontrivial A]` and `0 < r`,
 `LogKaehlerDifferential A A (HollowLogMonoid.hollowLogHom A r) HollowLogMonoid.ofUnit` is
 nontrivial. -/
@@ -450,6 +465,7 @@ theorem nontrivial_hollowPoint (A : Type*) [CommRing A] [Nontrivial A] {r : ℕ}
   rw [hollowPointBasis_apply, hollowPointEquiv_symm_dlog, HollowLogMonoid.stdGen_exp,
     Pi.single_eq_same, Nat.cast_one] at h1
   exact one_ne_zero h1
+
 /-- **Classical vs. logarithmic differentials on the hollow logarithmic point**: for
 `[Nontrivial A]` and `0 < r`, `Ω[A⁄A]` is `Subsingleton` whereas
 `Ω¹_{(A, HollowLogMonoid A r)/(A, Aˣ)}` is `Nontrivial`. -/

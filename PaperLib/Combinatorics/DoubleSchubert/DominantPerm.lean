@@ -116,9 +116,11 @@ noncomputable def dominantDiagram (μ : SymmInf) (hμ : IsDominant μ) : YoungDi
 
 @[simp, grind =] theorem mem_dominantDiagram_iff {μ : SymmInf} (hμ : IsDominant μ) {p : ℕ × ℕ} :
     p ∈ dominantDiagram μ hμ ↔ p.2 < lehmerCode μ p.1 := mem_codeDiagram_iff
+
 @[simp, grind =] theorem rowLen_dominantDiagram {μ : SymmInf} (hμ : IsDominant μ) (i : ℕ) :
     (dominantDiagram μ hμ).rowLen i = lehmerCode μ i := by
   rw [YoungDiagram.rowLen, Nat.find_eq_iff]; exact ⟨by simp, fun j hj ↦ by simp [hj]⟩
+
 @[simp] theorem card_dominantDiagram {μ : SymmInf} (hμ : IsDominant μ) :
     (dominantDiagram μ hμ).card = coxeterLength μ := card_codeDiagram μ
 
@@ -230,8 +232,10 @@ noncomputable def ascentCodeIndices (v : SymmInf) : Finset ℕ :=
 
 private noncomputable def domBound (w : SymmInf) : ℕ :=
   @Nat.find (fun n ↦ w ∈ symmSubgroup n) (Classical.decPred _) (exists_mem_symmSubgroup w)
+
 private theorem mem_symmSubgroup_domBound (w : SymmInf) : w ∈ symmSubgroup (domBound w) :=
   @Nat.find_spec (fun n ↦ w ∈ symmSubgroup n) (Classical.decPred _) (exists_mem_symmSubgroup w)
+
 private theorem domBound_le {w : SymmInf} {n : ℕ} (hw : w ∈ symmSubgroup n) : domBound w ≤ n :=
   @Nat.find_min' (fun m ↦ w ∈ symmSubgroup m) (Classical.decPred _)
     (exists_mem_symmSubgroup w) n hw
@@ -274,6 +278,7 @@ decreasing_by exact domMeasure_mul_simpleReflection_lt hne
 
 /-- The dominant approximation $\mu_v \in S_\infty$ of $v \in S_\infty$. -/
 @[no_expose] noncomputable def domApprox (v : SymmInf) : SymmInf := (domApproxPair v).1
+
 /-- The canonical recursion word $W_v$ transforming $v$ into its dominant approximation $\mu_v$. -/
 @[no_expose] noncomputable def domApproxWord (v : SymmInf) : List ℕ := (domApproxPair v).2
 
@@ -593,10 +598,13 @@ def elemCyclePerm (p k : ℕ) : SymmInf := if p ≤ k then wordProd (List.Ico (k
 
 theorem elemCyclePerm_def (p k : ℕ) :
     elemCyclePerm p k = if p ≤ k then wordProd (List.Ico (k - p) k) else 1 := rfl
+
 @[simp] theorem elemCyclePerm_zero (k : ℕ) : elemCyclePerm 0 k = 1 := by simp [elemCyclePerm]
+
 /-- Expansion of `elemCyclePerm p k` as a word product when $p \le k$. -/
 theorem elemCyclePerm_of_le {p k : ℕ} (h : p ≤ k) :
     elemCyclePerm p k = wordProd (List.Ico (k - p) k) := ite_eq_left h
+
 /-- Totalized guard value of `elemCyclePerm p k` when $k < p$. -/
 theorem elemCyclePerm_of_gt {p k : ℕ} (h : k < p) : elemCyclePerm p k = 1 :=
   ite_eq_right (Nat.not_le.mpr h)

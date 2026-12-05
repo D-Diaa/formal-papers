@@ -38,59 +38,74 @@ variable {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
 class IsSemiorthogonalPair (A B : ObjectProperty C) : Prop where
   /-- Every morphism `X ⟶ Y` with `B X` and `A Y` vanishes. -/
   hom_eq_zero : ∀ ⦃X Y : C⦄, B X → A Y → ∀ f : X ⟶ Y, f = 0
+
 /-- Unfolding characterization of `IsSemiorthogonalPair`. -/
 @[simp, grind =] theorem isSemiorthogonalPair_iff (A B : ObjectProperty C) :
     IsSemiorthogonalPair A B ↔ ∀ ⦃X Y : C⦄, B X → A Y → ∀ f : X ⟶ Y, f = 0 :=
   ⟨fun h ↦ h.hom_eq_zero, fun h ↦ ⟨h⟩⟩
+
 /-- `(A, B)` is semiorthogonal iff `B ≤ A.leftOrthogonal`. -/
 theorem isSemiorthogonalPair_iff_le_leftOrthogonal (A B : ObjectProperty C) :
     IsSemiorthogonalPair A B ↔ B ≤ A.leftOrthogonal :=
   ⟨fun h _ hB _ f hA ↦ h.hom_eq_zero hB hA f, fun h ↦ ⟨fun _ _ hB hA f ↦ h _ hB f hA⟩⟩
+
 /-- `(A, B)` is semiorthogonal iff `A ≤ B.rightOrthogonal`. -/
 theorem isSemiorthogonalPair_iff_le_rightOrthogonal (A B : ObjectProperty C) :
     IsSemiorthogonalPair A B ↔ A ≤ B.rightOrthogonal := by
   rw [isSemiorthogonalPair_iff_le_leftOrthogonal, B.le_leftOrthogonal_iff_le_rightOrthogonal A]
+
 /-- In a semiorthogonal pair `(A, B)`, every morphism `X ⟶ Y` with `B X` and `A Y` vanishes. -/
 theorem IsSemiorthogonalPair.eq_zero {A B : ObjectProperty C} [IsSemiorthogonalPair A B] {X Y : C}
     (hB : B X) (hA : A Y) (f : X ⟶ Y) : f = 0 := IsSemiorthogonalPair.hom_eq_zero hB hA f
+
 /-- In a semiorthogonal pair `(A, B)`, `B ≤ A.leftOrthogonal`. -/
 theorem le_leftOrthogonal_of_isSemiorthogonalPair (A B : ObjectProperty C)
     [IsSemiorthogonalPair A B] : B ≤ A.leftOrthogonal := fun _ hB _ f hA ↦
   IsSemiorthogonalPair.eq_zero hB hA f
+
 /-- In a semiorthogonal pair `(A, B)`, `A ≤ B.rightOrthogonal`. -/
 theorem le_rightOrthogonal_of_isSemiorthogonalPair (A B : ObjectProperty C)
     [IsSemiorthogonalPair A B] : A ≤ B.rightOrthogonal := fun _ hA _ f hB ↦
   IsSemiorthogonalPair.eq_zero hB hA f
+
 /-- Antitone closure of `IsSemiorthogonalPair` in both arguments. -/
 theorem IsSemiorthogonalPair.mono {A A' B B' : ObjectProperty C} [IsSemiorthogonalPair A B]
     (hA : A' ≤ A) (hB : B' ≤ B) : IsSemiorthogonalPair A' B' :=
   ⟨fun _ _ hB' hA' f ↦ IsSemiorthogonalPair.eq_zero (hB _ hB') (hA _ hA') f⟩
+
 /-- `(A, A.leftOrthogonal)` is a semiorthogonal pair. -/
 instance instIsSemiorthogonalPairLeftOrthogonal (A : ObjectProperty C) :
     IsSemiorthogonalPair A A.leftOrthogonal := ⟨fun _ _ hB hA f ↦ hB f hA⟩
+
 /-- `(P.rightOrthogonal, P)` is a semiorthogonal pair. -/
 instance instIsSemiorthogonalPairRightOrthogonal (P : ObjectProperty C) :
     IsSemiorthogonalPair P.rightOrthogonal P := ⟨fun _ _ hB hA f ↦ hA f hB⟩
+
 /-- `(⊥, P)` is a semiorthogonal pair. -/
 instance instIsSemiorthogonalPairBotLeft (P : ObjectProperty C) : IsSemiorthogonalPair ⊥ P :=
   ⟨fun _ _ _ hA _ ↦ False.elim hA⟩
+
 /-- `(P, ⊥)` is a semiorthogonal pair. -/
 instance instIsSemiorthogonalPairBotRight (P : ObjectProperty C) : IsSemiorthogonalPair P ⊥ :=
   ⟨fun _ _ hB _ _ ↦ False.elim hB⟩
+
 /-- `(B.op, A.op)` is a semiorthogonal pair iff `(A, B)` is. -/
 @[grind =] theorem isSemiorthogonalPair_op_iff (A B : ObjectProperty C) :
     IsSemiorthogonalPair B.op A.op ↔ IsSemiorthogonalPair A B :=
   ⟨fun h ↦ ⟨fun _ _ hB hA f ↦ Quiver.Hom.op_inj (h.hom_eq_zero hA hB f.op)⟩,
     fun h ↦ ⟨fun _ _ hA hB f ↦ Quiver.Hom.unop_inj (h.hom_eq_zero hB hA f.unop)⟩⟩
+
 /-- `(B.op, A.op)` is semiorthogonal when `(A, B)` is. -/
 instance instIsSemiorthogonalPairOp (A B : ObjectProperty C) [IsSemiorthogonalPair A B] :
     IsSemiorthogonalPair B.op A.op := (isSemiorthogonalPair_op_iff A B).mpr inferInstance
+
 /-- Isomorphism closure preserves `IsSemiorthogonalPair`. -/
 @[grind =] theorem isSemiorthogonalPair_isoClosure_iff (A B : ObjectProperty C) :
     IsSemiorthogonalPair A.isoClosure B.isoClosure ↔ IsSemiorthogonalPair A B := by
   rw [isSemiorthogonalPair_iff_le_leftOrthogonal,
     PaperLib.CategoryTheory.ObjectProperty.leftOrthogonal_isoClosure, B.isoClosure_le_iff,
     ← isSemiorthogonalPair_iff_le_leftOrthogonal]
+
 /-- Any object in `A ⊓ B` for a semiorthogonal pair `(A, B)` is a zero object. -/
 theorem isZero_of_mem_inf_of_isSemiorthogonalPair {A B : ObjectProperty C}
     [IsSemiorthogonalPair A B] {X : C} (hA : A X) (hB : B X) : IsZero X :=
@@ -102,6 +117,7 @@ private lemma hom_shift_eq_zero {C : Type u} [Category.{v} C] [HasZeroMorphisms 
   (PaperLib.CategoryTheory.ObjectProperty.leftOrthogonal_isoClosure A ▸
     le_leftOrthogonal_of_isSemiorthogonalPair A B X hB) f
     (A.le_isoClosure _ (A.le_shift n Y hA))
+
 private lemma shift_hom_eq_zero {C : Type u} [Category.{v} C] [HasZeroMorphisms C] [HasShift C ℤ]
     (A B : ObjectProperty C) [IsSemiorthogonalPair A B] [IsStableUnderShift B ℤ] {X Y : C}
     (hB : B X) (hA : A Y) (n : ℤ) (f : X⟦n⟧ ⟶ Y) : f = 0 :=
@@ -114,35 +130,44 @@ variable {C : Type u} [Category.{v} C]
 class IsRightAdmissible (P : ObjectProperty C) : Prop where
   /-- Existence of a right adjoint to `P.ι`. -/
   exists_rightAdjoint : ∃ R : C ⥤ P.FullSubcategory, Nonempty (P.ι ⊣ R)
+
 /-- Unfolding characterization of `IsRightAdmissible`. -/
 @[simp, grind =] theorem isRightAdmissible_iff (P : ObjectProperty C) :
     P.IsRightAdmissible ↔ ∃ R : C ⥤ P.FullSubcategory, Nonempty (P.ι ⊣ R) :=
   ⟨fun h ↦ h.exists_rightAdjoint, fun h ↦ ⟨h⟩⟩
+
 /-- `P` is right admissible iff `P.ι.IsLeftAdjoint`. -/
 @[grind =] theorem isRightAdmissible_iff_isLeftAdjoint_ι (P : ObjectProperty C) :
     P.IsRightAdmissible ↔ P.ι.IsLeftAdjoint :=
   ⟨fun ⟨R, ⟨a⟩⟩ ↦ ⟨R, ⟨a⟩⟩, fun ⟨R, ⟨a⟩⟩ ↦ ⟨R, ⟨a⟩⟩⟩
+
 /-- If `P` is right admissible, `P.ι` is a left adjoint. -/
 instance instIsLeftAdjointIotaOfIsRightAdmissible (P : ObjectProperty C) [IsRightAdmissible P] :
     P.ι.IsLeftAdjoint := (isRightAdmissible_iff_isLeftAdjoint_ι P).mp inferInstance
+
 /-- `P : ObjectProperty C` is **left admissible** if `P.ι` admits a left adjoint. -/
 class IsLeftAdmissible (P : ObjectProperty C) : Prop where
   /-- Existence of a left adjoint to `P.ι`. -/
   exists_leftAdjoint : ∃ L : C ⥤ P.FullSubcategory, Nonempty (L ⊣ P.ι)
+
 /-- Unfolding characterization of `IsLeftAdmissible`. -/
 @[simp, grind =] theorem isLeftAdmissible_iff (P : ObjectProperty C) :
     P.IsLeftAdmissible ↔ ∃ L : C ⥤ P.FullSubcategory, Nonempty (L ⊣ P.ι) :=
   ⟨fun h ↦ h.exists_leftAdjoint, fun h ↦ ⟨h⟩⟩
+
 /-- `P` is left admissible iff `P.ι.IsRightAdjoint`. -/
 @[grind =] theorem isLeftAdmissible_iff_isRightAdjoint_ι (P : ObjectProperty C) :
     P.IsLeftAdmissible ↔ P.ι.IsRightAdjoint :=
   ⟨fun ⟨L, ⟨a⟩⟩ ↦ ⟨L, ⟨a⟩⟩, fun ⟨L, ⟨a⟩⟩ ↦ ⟨L, ⟨a⟩⟩⟩
+
 /-- If `P` is left admissible, `P.ι` is a right adjoint. -/
 instance instIsRightAdjointIotaOfIsLeftAdmissible (P : ObjectProperty C) [IsLeftAdmissible P] :
     P.ι.IsRightAdjoint := (isLeftAdmissible_iff_isRightAdjoint_ι P).mp inferInstance
+
 /-- `P : ObjectProperty C` is **two-sided admissible** if it is right and left admissible. -/
 class IsTwoSidedAdmissible (P : ObjectProperty C) : Prop extends
     P.IsRightAdmissible, P.IsLeftAdmissible
+
 /-- Unfolding characterization of `IsTwoSidedAdmissible`. -/
 @[simp, grind =] theorem isTwoSidedAdmissible_iff (P : ObjectProperty C) :
     P.IsTwoSidedAdmissible ↔ P.IsRightAdmissible ∧ P.IsLeftAdmissible :=
@@ -244,12 +269,14 @@ class IsSemiorthogonalDecomposition (A B : ObjectProperty C) : Prop extends
   exists_distTriang : ∀ X : C,
     ∃ (BX AX : C) (u : BX ⟶ X) (v : X ⟶ AX) (w : AX ⟶ BX⟦(1 : ℤ)⟧),
       B BX ∧ A AX ∧ Triangle.mk u v w ∈ distTriang C
+
 /-- Unfolding characterization of `IsSemiorthogonalDecomposition`. -/
 @[simp, grind =] theorem isSemiorthogonalDecomposition_iff (A B : ObjectProperty C) :
     IsSemiorthogonalDecomposition A B ↔ IsSemiorthogonalPair A B ∧
       ∀ X : C, ∃ (BX AX : C) (u : BX ⟶ X) (v : X ⟶ AX) (w : AX ⟶ BX⟦(1 : ℤ)⟧),
         B BX ∧ A AX ∧ Triangle.mk u v w ∈ distTriang C :=
   ⟨fun h ↦ ⟨h.toIsSemiorthogonalPair, h.exists_distTriang⟩, fun ⟨_, h₂⟩ ↦ ⟨h₂⟩⟩
+
 /-- `(A, B)` is an SOD iff semiorthogonal and `B.extensionProduct A = ⊤`. -/
 theorem isSemiorthogonalDecomposition_iff_extensionProduct_eq_top (A B : ObjectProperty C) :
     IsSemiorthogonalDecomposition A B ↔
@@ -262,41 +289,56 @@ section SodChoices
 variable (A B : ObjectProperty C) [hAB : IsSemiorthogonalDecomposition A B] (X : C)
 /-- Chosen right-component object $B_X \in \mathcal{B}$. -/
 noncomputable def sodRightObj : C := (hAB.exists_distTriang X).choose
+
 /-- Chosen left-component object $A_X \in \mathcal{A}$. -/
 noncomputable def sodLeftObj : C := (hAB.exists_distTriang X).choose_spec.choose
+
 /-- Chosen counit-side morphism $u_X : B_X \to X$ of the decomposition triangle of `X`. -/
 noncomputable def sodCounitMor : sodRightObj A B X ⟶ X :=
   (hAB.exists_distTriang X).choose_spec.choose_spec.choose
+
 /-- Chosen unit-side morphism $v_X : X \to A_X$ of the decomposition triangle of `X`. -/
 noncomputable def sodUnitMor : X ⟶ sodLeftObj A B X :=
   (hAB.exists_distTriang X).choose_spec.choose_spec.choose_spec.choose
+
 /-- Chosen connecting morphism $w_X : A_X \to B_X[1]$ of the decomposition triangle of `X`. -/
 noncomputable def sodConnMor : sodLeftObj A B X ⟶ (sodRightObj A B X)⟦(1 : ℤ)⟧ :=
   (hAB.exists_distTriang X).choose_spec.choose_spec.choose_spec.choose_spec.choose
+
 /-- Chosen decomposition triangle `sodRightObj A B X ⟶ X ⟶ sodLeftObj A B X ⟶ ...` for `X`. -/
 noncomputable def sodTriangle : Triangle C :=
   Triangle.mk (sodCounitMor A B X) (sodUnitMor A B X) (sodConnMor A B X)
+
 /-- Unfolding identity for `sodTriangle A B X`. -/
 theorem sodTriangle_def : sodTriangle A B X =
     Triangle.mk (sodCounitMor A B X) (sodUnitMor A B X) (sodConnMor A B X) := rfl
+
 /-- The first object of `sodTriangle A B X` is `sodRightObj A B X`. -/
 @[simp, grind =] theorem sodTriangle_obj₁ : (sodTriangle A B X).obj₁ = sodRightObj A B X := rfl
+
 /-- The second object of `sodTriangle A B X` is `X`. -/
 @[simp, grind =] theorem sodTriangle_obj₂ : (sodTriangle A B X).obj₂ = X := rfl
+
 /-- The third object of `sodTriangle A B X` is `sodLeftObj A B X`. -/
 @[simp, grind =] theorem sodTriangle_obj₃ : (sodTriangle A B X).obj₃ = sodLeftObj A B X := rfl
+
 /-- The first morphism of `sodTriangle A B X` is `sodCounitMor A B X`. -/
 @[simp, grind =] theorem sodTriangle_mor₁ : (sodTriangle A B X).mor₁ = sodCounitMor A B X := rfl
+
 /-- The second morphism of `sodTriangle A B X` is `sodUnitMor A B X`. -/
 @[simp, grind =] theorem sodTriangle_mor₂ : (sodTriangle A B X).mor₂ = sodUnitMor A B X := rfl
+
 /-- The third morphism of `sodTriangle A B X` is `sodConnMor A B X`. -/
 @[simp, grind =] theorem sodTriangle_mor₃ : (sodTriangle A B X).mor₃ = sodConnMor A B X := rfl
+
 /-- `sodRightObj A B X` satisfies `B`. -/
 theorem sodRightObj_prop : B (sodRightObj A B X) :=
   (hAB.exists_distTriang X).choose_spec.choose_spec.choose_spec.choose_spec.choose_spec.1
+
 /-- `sodLeftObj A B X` satisfies `A`. -/
 theorem sodLeftObj_prop : A (sodLeftObj A B X) :=
   (hAB.exists_distTriang X).choose_spec.choose_spec.choose_spec.choose_spec.choose_spec.2.1
+
 /-- `sodTriangle A B X` is a distinguished triangle in `C`. -/
 theorem sodTriangle_distinguished : sodTriangle A B X ∈ distTriang C :=
   (hAB.exists_distTriang X).choose_spec.choose_spec.choose_spec.choose_spec.choose_spec.2.2
@@ -326,28 +368,33 @@ theorem existsUnique_triangleMorphism_of_isSemiorthogonalPair {T₁ T₂ : Trian
     obtain ⟨k, hk⟩ := Triangle.yoneda_exact₃ T₁ hT₁ _ hd
     exact sub_eq_zero.mp (hk.trans ((shift_hom_eq_zero A B hB₁ hA₂ 1 k) ▸ comp_zero))
   ext <;> [exact hgB_eq; rfl; exact hgA_eq]
+
 /-- Chosen unique triangle morphism `T₁ ⟶ T₂` extending `f : T₁.obj₂ ⟶ T₂.obj₂`. -/
 noncomputable def sodTriangleMorphism {T₁ T₂ : Triangle C} (hT₁ : T₁ ∈ distTriang C)
     (hT₂ : T₂ ∈ distTriang C) (hB₁ : B T₁.obj₁) (hA₂ : A T₂.obj₃)
     (f : T₁.obj₂ ⟶ T₂.obj₂) : T₁ ⟶ T₂ :=
   (existsUnique_triangleMorphism_of_isSemiorthogonalPair A B hT₁ hT₂ hB₁ hA₂ f).choose
+
 /-- The middle component of `sodTriangleMorphism` along `f` is `f`. -/
 @[simp, grind =] theorem sodTriangleMorphism_hom₂ {T₁ T₂ : Triangle C}
     (hT₁ : T₁ ∈ distTriang C) (hT₂ : T₂ ∈ distTriang C) (hB₁ : B T₁.obj₁)
     (hA₂ : A T₂.obj₃) (f : T₁.obj₂ ⟶ T₂.obj₂) :
     (sodTriangleMorphism A B hT₁ hT₂ hB₁ hA₂ f).hom₂ = f :=
   (existsUnique_triangleMorphism_of_isSemiorthogonalPair A B hT₁ hT₂ hB₁ hA₂ f).choose_spec.1
+
 /-- Uniqueness of `sodTriangleMorphism` among triangle morphisms extending `f`. -/
 theorem eq_sodTriangleMorphism {T₁ T₂ : Triangle C} (hT₁ : T₁ ∈ distTriang C)
     (hT₂ : T₂ ∈ distTriang C) (hB₁ : B T₁.obj₁) (hA₂ : A T₂.obj₃)
     {f : T₁.obj₂ ⟶ T₂.obj₂} (ψ : T₁ ⟶ T₂) (hψ : ψ.hom₂ = f) :
     ψ = sodTriangleMorphism A B hT₁ hT₂ hB₁ hA₂ f :=
   (existsUnique_triangleMorphism_of_isSemiorthogonalPair A B hT₁ hT₂ hB₁ hA₂ f).choose_spec.2 ψ hψ
+
 /-- The unique triangle morphism extending `𝟙 T.obj₂` is `𝟙 T`. -/
 @[simp, grind =] theorem sodTriangleMorphism_id {T : Triangle C} (hT : T ∈ distTriang C)
     (hB : B T.obj₁) (hA : A T.obj₃) :
     sodTriangleMorphism A B hT hT hB hA (𝟙 T.obj₂) = 𝟙 T :=
   (eq_sodTriangleMorphism A B hT hT hB hA (𝟙 T) rfl).symm
+
 /-- Functoriality of `sodTriangleMorphism` with respect to morphism composition. -/
 @[grind =] theorem sodTriangleMorphism_comp {T₁ T₂ T₃ : Triangle C}
     (hT₁ : T₁ ∈ distTriang C) (hT₂ : T₂ ∈ distTriang C) (hT₃ : T₃ ∈ distTriang C)
@@ -357,6 +404,7 @@ theorem eq_sodTriangleMorphism {T₁ T₂ : Triangle C} (hT₁ : T₁ ∈ distTr
       sodTriangleMorphism A B hT₁ hT₂ hB₁ hA₂ f ≫
         sodTriangleMorphism A B hT₂ hT₃ hB₂ hA₃ g :=
   (eq_sodTriangleMorphism A B hT₁ hT₃ hB₁ hA₃ _ (by simp)).symm
+
 /-- Canonical isomorphism between decomposition triangles along `e : T₁.obj₂ ≅ T₂.obj₂`. -/
 noncomputable def sodUniqueTriangleIso {T₁ T₂ : Triangle C} (hT₁ : T₁ ∈ distTriang C)
     (hT₂ : T₂ ∈ distTriang C) (hB₁ : B T₁.obj₁) (hA₁ : A T₁.obj₃)
@@ -365,18 +413,21 @@ noncomputable def sodUniqueTriangleIso {T₁ T₂ : Triangle C} (hT₁ : T₁ �
   inv := sodTriangleMorphism A B hT₂ hT₁ hB₂ hA₁ e.inv
   hom_inv_id := by rw [← sodTriangleMorphism_comp A B, e.hom_inv_id, sodTriangleMorphism_id]
   inv_hom_id := by rw [← sodTriangleMorphism_comp A B, e.inv_hom_id, sodTriangleMorphism_id]
+
 /-- The middle component of `(sodUniqueTriangleIso ... e).hom` is `e.hom`. -/
 @[simp, grind =] theorem sodUniqueTriangleIso_hom_hom₂ {T₁ T₂ : Triangle C}
     (hT₁ : T₁ ∈ distTriang C) (hT₂ : T₂ ∈ distTriang C) (hB₁ : B T₁.obj₁)
     (hA₁ : A T₁.obj₃) (hB₂ : B T₂.obj₁) (hA₂ : A T₂.obj₃) (e : T₁.obj₂ ≅ T₂.obj₂) :
     (sodUniqueTriangleIso A B hT₁ hT₂ hB₁ hA₁ hB₂ hA₂ e).hom.hom₂ = e.hom :=
   sodTriangleMorphism_hom₂ A B hT₁ hT₂ hB₁ hA₂ e.hom
+
 /-- The middle component of `(sodUniqueTriangleIso ... e).inv` is `e.inv`. -/
 @[simp, grind =] theorem sodUniqueTriangleIso_inv_hom₂ {T₁ T₂ : Triangle C}
     (hT₁ : T₁ ∈ distTriang C) (hT₂ : T₂ ∈ distTriang C) (hB₁ : B T₁.obj₁)
     (hA₁ : A T₁.obj₃) (hB₂ : B T₂.obj₁) (hA₂ : A T₂.obj₃) (e : T₁.obj₂ ≅ T₂.obj₂) :
     (sodUniqueTriangleIso A B hT₁ hT₂ hB₁ hA₁ hB₂ hA₂ e).inv.hom₂ = e.inv :=
   sodTriangleMorphism_hom₂ A B hT₂ hT₁ hB₂ hA₁ e.inv
+
 /-- **Canonical uniqueness of decomposition triangles over `𝟙 X`**: any two decomposition
 triangles with `T₁.obj₂ = T₂.obj₂` admit a unique triangle isomorphism extending `eqToHom h₂`. -/
 theorem existsUnique_triangleIso_of_isSemiorthogonalPair {T₁ T₂ : Triangle C}
@@ -398,6 +449,7 @@ noncomputable def sodLeftProj : C ⥤ A.FullSubcategory where
   map_comp {X Y Z} f g := A.hom_ext <| congrArg TriangleMorphism.hom₃
     (sodTriangleMorphism_comp A B (sodTriangle_distinguished A B X)
       (sodTriangle_distinguished A B Y) (sodTriangle_distinguished A B Z) _ _ _ _ f g)
+
 /-- The right projection functor $\pi_{\mathcal{B}} : \mathcal{C} \to \mathcal{B}$. -/
 noncomputable def sodRightProj : C ⥤ B.FullSubcategory where
   obj X := ⟨sodRightObj A B X, sodRightObj_prop A B X⟩
@@ -407,28 +459,34 @@ noncomputable def sodRightProj : C ⥤ B.FullSubcategory where
   map_comp {X Y Z} f g := B.hom_ext <| congrArg TriangleMorphism.hom₁
     (sodTriangleMorphism_comp A B (sodTriangle_distinguished A B X)
       (sodTriangle_distinguished A B Y) (sodTriangle_distinguished A B Z) _ _ _ _ f g)
+
 /-- The underlying object of `(sodLeftProj A B).obj X` is `sodLeftObj A B X`. -/
 @[simp, grind =] theorem sodLeftProj_obj_obj (X : C) :
     ((sodLeftProj A B).obj X).obj = sodLeftObj A B X := rfl
+
 /-- The underlying object of `(sodRightProj A B).obj X` is `sodRightObj A B X`. -/
 @[simp, grind =] theorem sodRightProj_obj_obj (X : C) :
     ((sodRightProj A B).obj X).obj = sodRightObj A B X := rfl
+
 /-- Underlying morphism of `(sodLeftProj A B).map f` via `sodTriangleMorphism`. -/
 @[simp, grind =] theorem sodLeftProj_map_hom {X Y : C} (f : X ⟶ Y) :
     ((sodLeftProj A B).map f).hom = (sodTriangleMorphism A B (sodTriangle_distinguished A B X)
       (sodTriangle_distinguished A B Y) (sodRightObj_prop A B X) (sodLeftObj_prop A B Y) f).hom₃ :=
   rfl
+
 /-- Underlying morphism of `(sodRightProj A B).map f` via `sodTriangleMorphism`. -/
 @[simp, grind =] theorem sodRightProj_map_hom {X Y : C} (f : X ⟶ Y) :
     ((sodRightProj A B).map f).hom = (sodTriangleMorphism A B (sodTriangle_distinguished A B X)
       (sodTriangle_distinguished A B Y) (sodRightObj_prop A B X) (sodLeftObj_prop A B Y) f).hom₁ :=
   rfl
+
 /-- Naturality of `sodUnitMor A B` along any morphism `f : X ⟶ Y`. -/
 @[reassoc] theorem sodUnitMor_naturality {X Y : C} (f : X ⟶ Y) :
     sodUnitMor A B X ≫ A.ι.map ((sodLeftProj A B).map f) = f ≫ sodUnitMor A B Y := by
   let hX := sodTriangle_distinguished A B X; let hY := sodTriangle_distinguished A B Y
   exact (sodTriangleMorphism A B hX hY (sodRightObj_prop A B X) (sodLeftObj_prop A B Y)
     f).comm₂.trans (congrArg (· ≫ sodUnitMor A B Y) (sodTriangleMorphism_hom₂ A B hX hY _ _ f))
+
 /-- Naturality of `sodCounitMor A B` along any morphism `f : X ⟶ Y`. -/
 @[reassoc] theorem sodCounitMor_naturality {X Y : C} (f : X ⟶ Y) :
     B.ι.map ((sodRightProj A B).map f) ≫ sodCounitMor A B Y = sodCounitMor A B X ≫ f := by
@@ -436,6 +494,7 @@ noncomputable def sodRightProj : C ⥤ B.FullSubcategory where
   exact (sodTriangleMorphism A B hX hY (sodRightObj_prop A B X) (sodLeftObj_prop A B Y)
     f).comm₁.symm.trans
     (congrArg (sodCounitMor A B X ≫ ·) (sodTriangleMorphism_hom₂ A B hX hY _ _ f))
+
 /-- Precomposition with `sodUnitMor A B X` is bijective on `((sodLeftProj A B).obj X ⟶ Y)`. -/
 theorem sodUnitMor_precomp_bijective (X : C) (Y : A.FullSubcategory) :
     Function.Bijective (fun g : (sodLeftProj A B).obj X ⟶ Y ↦
@@ -449,6 +508,7 @@ theorem sodUnitMor_precomp_bijective (X : C) (Y : A.FullSubcategory) :
   · obtain ⟨g, hg⟩ := Triangle.yoneda_exact₂ _ (sodTriangle_distinguished A B X) h
       (IsSemiorthogonalPair.eq_zero (sodRightObj_prop A B X) Y.property _)
     exact ⟨homMk g, hg.symm⟩
+
 /-- Postcomposition with `sodCounitMor A B Y` is bijective on `(X ⟶ (sodRightProj A B).obj Y)`. -/
 theorem sodCounitMor_postcomp_bijective (X : B.FullSubcategory) (Y : C) :
     Function.Bijective (fun g : X ⟶ (sodRightProj A B).obj Y ↦
@@ -463,6 +523,7 @@ theorem sodCounitMor_postcomp_bijective (X : B.FullSubcategory) (Y : C) :
   · obtain ⟨g, hg⟩ := Triangle.coyoneda_exact₂ _ (sodTriangle_distinguished A B Y) h
       (IsSemiorthogonalPair.eq_zero X.property (sodLeftObj_prop A B Y) _)
     exact ⟨homMk g, hg.symm⟩
+
 /-- The adjunction $\pi_{\mathcal{A}} \dashv \iota_{\mathcal{A}}$ of $\langle A, B \rangle$. -/
 noncomputable def sodLeftAdjunction : sodLeftProj A B ⊣ A.ι := Adjunction.mkOfHomEquiv
   { homEquiv := fun X Y ↦ Equiv.ofBijective _ (sodUnitMor_precomp_bijective A B X Y)
@@ -474,10 +535,12 @@ noncomputable def sodLeftAdjunction : sodLeftProj A B ⊣ A.ι := Adjunction.mkO
       exact (congrArg (· ≫ A.ι.map (eX.symm g)) (sodUnitMor_naturality A B f).symm).trans
         ((Category.assoc _ _ _).trans (congrArg (sodUnitMor A B X' ≫ ·) (A.ι.map_comp _ _)).symm)
     homEquiv_naturality_right := fun f g ↦ (Category.assoc _ _ _).symm }
+
 /-- The unit component of `sodLeftAdjunction A B` at `X` is `sodUnitMor A B X`. -/
 @[simp, grind =] theorem sodLeftAdjunction_unit_app (X : C) :
     (sodLeftAdjunction A B).unit.app X = sodUnitMor A B X :=
   (Adjunction.mkOfHomEquiv_unit_app _ X).trans (Category.comp_id _)
+
 /-- The adjunction $\iota_{\mathcal{B}} \dashv \pi_{\mathcal{B}}$ of $\langle A, B \rangle$. -/
 noncomputable def sodRightAdjunction : B.ι ⊣ sodRightProj A B := Adjunction.mkOfHomEquiv
   { homEquiv := fun X Y ↦ (Equiv.ofBijective _ (sodCounitMor_postcomp_bijective A B X Y)).symm
@@ -490,10 +553,12 @@ noncomputable def sodRightAdjunction : B.ι ⊣ sodRightProj A B := Adjunction.m
       exact (congrArg (B.ι.map (eY.symm f) ≫ ·) (sodCounitMor_naturality A B g).symm).trans
         ((Category.assoc _ _ _).symm.trans
           (congrArg (· ≫ sodCounitMor A B Y') (B.ι.map_comp _ _)).symm) }
+
 /-- The counit component of `sodRightAdjunction A B` at `Y` is `sodCounitMor A B Y`. -/
 @[simp, grind =] theorem sodRightAdjunction_counit_app (Y : C) :
     (sodRightAdjunction A B).counit.app Y = sodCounitMor A B Y :=
   (Adjunction.mkOfHomEquiv_counit_app _ Y).trans (Category.id_comp _)
+
 /-- For $X \in \mathcal{A}$, $\pi_{\mathcal{B}}(\iota_{\mathcal{A}}(X))$ is a zero object. -/
 theorem isZero_sodRightProj_iota_obj (X : A.FullSubcategory) :
     IsZero ((sodRightProj A B).obj (A.ι.obj X)) := by
@@ -502,6 +567,7 @@ theorem isZero_sodRightProj_iota_obj (X : A.FullSubcategory) :
     IsSemiorthogonalPair.eq_zero Z.property X.property _
   exact (IsZero.iff_id_eq_zero Z).mpr ((sodCounitMor_postcomp_bijective A B Z (A.ι.obj X)).1
     ((hz ▸ comp_zero).trans (hz ▸ comp_zero).symm))
+
 /-- For $Y \in \mathcal{B}$, $\pi_{\mathcal{A}}(\iota_{\mathcal{B}}(Y))$ is a zero object. -/
 theorem isZero_sodLeftProj_iota_obj (Y : B.FullSubcategory) :
     IsZero ((sodLeftProj A B).obj (B.ι.obj Y)) := by
@@ -510,10 +576,12 @@ theorem isZero_sodLeftProj_iota_obj (Y : B.FullSubcategory) :
     IsSemiorthogonalPair.eq_zero Y.property Z.property _
   exact (IsZero.iff_id_eq_zero Z).mpr ((sodUnitMor_precomp_bijective A B (B.ι.obj Y) Z).1
     ((hz ▸ zero_comp).trans (hz ▸ zero_comp).symm))
+
 include B in
 /-- In $\mathcal{C} = \langle \mathcal{A}, \mathcal{B} \rangle$, `A` is left admissible. -/
 theorem isLeftAdmissible_of_isSemiorthogonalDecomposition : A.IsLeftAdmissible :=
   ⟨sodLeftProj A B, ⟨sodLeftAdjunction A B⟩⟩
+
 include A in
 /-- In $\mathcal{C} = \langle \mathcal{A}, \mathcal{B} \rangle$, `B` is right admissible. -/
 theorem isRightAdmissible_of_isSemiorthogonalDecomposition : B.IsRightAdmissible :=
@@ -534,6 +602,7 @@ theorem eq_leftOrthogonal_of_isSemiorthogonalDecomposition (A B : ObjectProperty
   have hiso : IsIso (sodCounitMor A B X) := (Triangle.isZero₃_iff_isIso₁ _
     (sodTriangle_distinguished A B X)).mp ((IsZero.iff_id_eq_zero _).mpr hidA)
   exact B.prop_of_iso (asIso (sodCounitMor A B X)) (sodRightObj_prop A B X)
+
 /-- **Orthogonal identification**: `A = B.rightOrthogonal` for iso-closed `A`, shift-stable `B`. -/
 theorem eq_rightOrthogonal_of_isSemiorthogonalDecomposition (A B : ObjectProperty C)
     [IsClosedUnderIsomorphisms A] [IsStableUnderShift B ℤ] [IsSemiorthogonalDecomposition A B] :
@@ -551,21 +620,25 @@ theorem eq_rightOrthogonal_of_isSemiorthogonalDecomposition (A B : ObjectPropert
   have hiso : IsIso (sodUnitMor A B X) :=
     (Triangle.isZero₁_iff_isIso₂ _ (sodTriangle_distinguished A B X)).mp hZB
   exact A.prop_of_iso (asIso (sodUnitMor A B X)).symm (sodLeftObj_prop A B X)
+
 /-- Left factor `A` of $\langle A, B \rangle$ is stable under retracts when iso-closed. -/
 theorem isStableUnderRetracts_left_of_isSemiorthogonalDecomposition (A B : ObjectProperty C)
     [IsClosedUnderIsomorphisms A] [IsStableUnderShift B ℤ] [IsSemiorthogonalDecomposition A B] :
     A.IsStableUnderRetracts := eq_rightOrthogonal_of_isSemiorthogonalDecomposition A B ▸
   inferInstance
+
 /-- Right factor `B` of $\langle A, B \rangle$ is stable under retracts when iso-closed. -/
 theorem isStableUnderRetracts_right_of_isSemiorthogonalDecomposition (A B : ObjectProperty C)
     [IsClosedUnderIsomorphisms B] [IsStableUnderShift B ℤ] [IsSemiorthogonalDecomposition A B] :
     B.IsStableUnderRetracts := eq_leftOrthogonal_of_isSemiorthogonalDecomposition A B ▸
   inferInstance
+
 /-- Left factor `A` of $\langle A, B \rangle$ is thick when isomorphism-closed and triangulated. -/
 theorem isThick_left_of_isSemiorthogonalDecomposition (A B : ObjectProperty C)
     [IsClosedUnderIsomorphisms A] [ObjectProperty.IsTriangulated A] [IsStableUnderShift B ℤ]
     [IsSemiorthogonalDecomposition A B] : A.IsThick :=
   { toIsStableUnderRetracts := isStableUnderRetracts_left_of_isSemiorthogonalDecomposition A B }
+
 /-- Right factor `B` of $\langle A, B \rangle$ is thick when isomorphism-closed and triangulated. -/
 theorem isThick_right_of_isSemiorthogonalDecomposition (A B : ObjectProperty C)
     [IsClosedUnderIsomorphisms B] [ObjectProperty.IsTriangulated B]
@@ -578,18 +651,23 @@ variable (A B : ObjectProperty C) [ObjectProperty.IsTriangulated A]
 /-- Canonical `CommShift ℤ` structure on `sodLeftProj A B`. -/
 @[instance_reducible] noncomputable instance instCommShiftSodLeftProj :
     (sodLeftProj A B).CommShift ℤ := (sodLeftAdjunction A B).leftAdjointCommShift ℤ
+
 /-- Compatibility of `sodLeftAdjunction A B` with `ℤ`-shifts. -/
 instance instCommShiftSodLeftAdjunction : (sodLeftAdjunction A B).CommShift ℤ :=
   (sodLeftAdjunction A B).commShift_of_rightAdjoint ℤ
+
 /-- `sodLeftProj A B` is a triangulated functor. -/
 instance instIsTriangulatedSodLeftProj : (sodLeftProj A B).IsTriangulated :=
   (sodLeftAdjunction A B).isTriangulated_leftAdjoint
+
 /-- Canonical `CommShift ℤ` structure on `sodRightProj A B`. -/
 @[instance_reducible] noncomputable instance instCommShiftSodRightProj :
     (sodRightProj A B).CommShift ℤ := (sodRightAdjunction A B).rightAdjointCommShift ℤ
+
 /-- Compatibility of `sodRightAdjunction A B` with `ℤ`-shifts. -/
 instance instCommShiftSodRightAdjunction : (sodRightAdjunction A B).CommShift ℤ :=
   (sodRightAdjunction A B).commShift_of_leftAdjoint ℤ
+
 /-- `sodRightProj A B` is a triangulated functor. -/
 instance instIsTriangulatedSodRightProj : (sodRightProj A B).IsTriangulated :=
   (sodRightAdjunction A B).isTriangulated_rightAdjoint
@@ -674,20 +752,25 @@ theorem isRightAdmissible_iff_isSemiorthogonalDecomposition :
       (adj.homEquiv_counit K' X _).symm.trans ((adj.homEquiv K' X).symm_apply_apply h)⟩⟩
   exact (adj.homEquiv_counit K' X (homMk f₁)).trans
     (hf.trans (adj.homEquiv_counit K' X (homMk f₂)).symm)
+
 /-- Right admissible triangulated `P` gives `IsSemiorthogonalDecomposition P.rightOrthogonal P`. -/
 instance instIsSemiorthogonalDecompositionOfIsRightAdmissible [IsRightAdmissible P] :
     IsSemiorthogonalDecomposition P.rightOrthogonal P :=
   (isRightAdmissible_iff_isSemiorthogonalDecomposition P).mp inferInstance
+
 /-- Right orthogonal `P.rightOrthogonal` of right admissible triangulated `P` is left admissible. -/
 instance instIsLeftAdmissibleRightOrthogonal [IsRightAdmissible P] :
     P.rightOrthogonal.IsLeftAdmissible := isLeftAdmissible_of_isSemiorthogonalDecomposition _ P
+
 /-- Double orthogonal ${}^{\perp}(P^{\perp}) = P$ for right admissible iso-closed `P`. -/
 @[simp, grind =] theorem leftOrthogonal_rightOrthogonal_eq_self_of_isRightAdmissible
     [IsClosedUnderIsomorphisms P] [IsRightAdmissible P] : P.rightOrthogonal.leftOrthogonal = P :=
   (eq_leftOrthogonal_of_isSemiorthogonalDecomposition P.rightOrthogonal P).symm
+
 /-- Every right admissible isomorphism-closed triangulated subcategory is thick. -/
 instance instIsThickOfIsRightAdmissible [IsClosedUnderIsomorphisms P] [IsRightAdmissible P] :
     P.IsThick := isThick_right_of_isSemiorthogonalDecomposition P.rightOrthogonal P
+
 /-- **Left admissibility iff SOD**: triangulated `P` is left admissible iff
 $\mathcal{C} = \langle P, {}^{\perp}P \rangle$. -/
 theorem isLeftAdmissible_iff_isSemiorthogonalDecomposition :
@@ -704,17 +787,21 @@ theorem isLeftAdmissible_iff_isSemiorthogonalDecomposition :
       (adj.homEquiv_unit X K' _).symm.trans ((adj.homEquiv X K').apply_symm_apply h)⟩⟩
   exact (adj.homEquiv_unit X K' (homMk f₁)).trans
     (hf.trans (adj.homEquiv_unit X K' (homMk f₂)).symm)
+
 /-- Left admissible triangulated `P` gives `IsSemiorthogonalDecomposition P P.leftOrthogonal`. -/
 instance instIsSemiorthogonalDecompositionOfIsLeftAdmissible [IsLeftAdmissible P] :
     IsSemiorthogonalDecomposition P P.leftOrthogonal :=
   (isLeftAdmissible_iff_isSemiorthogonalDecomposition P).mp inferInstance
+
 /-- Left orthogonal `P.leftOrthogonal` of left admissible triangulated `P` is right admissible. -/
 instance instIsRightAdmissibleLeftOrthogonal [IsLeftAdmissible P] :
     P.leftOrthogonal.IsRightAdmissible := isRightAdmissible_of_isSemiorthogonalDecomposition P _
+
 /-- Double orthogonal $({}^{\perp}P)^{\perp} = P$ for left admissible isomorphism-closed `P`. -/
 @[simp, grind =] theorem rightOrthogonal_leftOrthogonal_eq_self
     [IsClosedUnderIsomorphisms P] [IsLeftAdmissible P] : P.leftOrthogonal.rightOrthogonal = P :=
   (eq_rightOrthogonal_of_isSemiorthogonalDecomposition P P.leftOrthogonal).symm
+
 /-- Every left admissible isomorphism-closed triangulated subcategory is thick. -/
 instance instIsThickOfIsLeftAdmissible [IsClosedUnderIsomorphisms P] [IsLeftAdmissible P] :
     P.IsThick := isThick_left_of_isSemiorthogonalDecomposition P P.leftOrthogonal
@@ -726,37 +813,47 @@ variable (P : ObjectProperty C) [ObjectProperty.IsTriangulated P] [IsTwoSidedAdm
 noncomputable def leftMutationFunctor :
     P.leftOrthogonal.FullSubcategory ⥤ P.rightOrthogonal.FullSubcategory :=
   P.leftOrthogonal.ι ⋙ sodLeftProj P.rightOrthogonal P
+
 /-- Unfolding identity for `leftMutationFunctor P`. -/
 theorem leftMutationFunctor_def :
     leftMutationFunctor P = P.leftOrthogonal.ι ⋙ sodLeftProj P.rightOrthogonal P := rfl
+
 /-- **Bondal–Kapranov right mutation functor** $\mathbb{R}_P : P^{\perp} \to {}^{\perp}P$. -/
 noncomputable def rightMutationFunctor :
     P.rightOrthogonal.FullSubcategory ⥤ P.leftOrthogonal.FullSubcategory :=
   P.rightOrthogonal.ι ⋙ sodRightProj P P.leftOrthogonal
+
 /-- Unfolding identity for `rightMutationFunctor P`. -/
 theorem rightMutationFunctor_def :
     rightMutationFunctor P = P.rightOrthogonal.ι ⋙ sodRightProj P P.leftOrthogonal := rfl
+
 /-- Underlying object of `(leftMutationFunctor P).obj X`. -/
 @[simp, grind =] theorem leftMutationFunctor_obj_obj (X : P.leftOrthogonal.FullSubcategory) :
     ((leftMutationFunctor P).obj X).obj = sodLeftObj P.rightOrthogonal P X.obj := rfl
+
 /-- Underlying object of `(rightMutationFunctor P).obj Y`. -/
 @[simp, grind =] theorem rightMutationFunctor_obj_obj (Y : P.rightOrthogonal.FullSubcategory) :
     ((rightMutationFunctor P).obj Y).obj = sodRightObj P P.leftOrthogonal Y.obj := rfl
+
 /-- Action of `leftMutationFunctor P` on morphisms. -/
 @[simp, grind =] theorem leftMutationFunctor_map {X₁ X₂ : P.leftOrthogonal.FullSubcategory}
     (f : X₁ ⟶ X₂) : (leftMutationFunctor P).map f =
       (sodLeftProj P.rightOrthogonal P).map (P.leftOrthogonal.ι.map f) := rfl
+
 /-- Action of `rightMutationFunctor P` on morphisms. -/
 @[simp, grind =] theorem rightMutationFunctor_map {Y₁ Y₂ : P.rightOrthogonal.FullSubcategory}
     (g : Y₁ ⟶ Y₂) : (rightMutationFunctor P).map g =
       (sodRightProj P P.leftOrthogonal).map (P.rightOrthogonal.ι.map g) := rfl
+
 /-- `leftMutationFunctor P` commutes with `ℤ`-shifts. -/
 @[instance_reducible] noncomputable instance instCommShiftLeftMutationFunctor :
     (leftMutationFunctor P).CommShift ℤ :=
   inferInstanceAs ((P.leftOrthogonal.ι ⋙ sodLeftProj P.rightOrthogonal P).CommShift ℤ)
+
 /-- `leftMutationFunctor P` is a triangulated functor. -/
 instance instIsTriangulatedLeftMutationFunctor : (leftMutationFunctor P).IsTriangulated :=
   inferInstanceAs ((P.leftOrthogonal.ι ⋙ sodLeftProj P.rightOrthogonal P).IsTriangulated)
+
 /-- Unit natural isomorphism $\mathrm{id} \xrightarrow{\sim} \mathbb{R}_P \circ \mathbb{L}_P$. -/
 noncomputable def mutationUnitIso [IsClosedUnderIsomorphisms P] :
     𝟭 P.leftOrthogonal.FullSubcategory ≅ leftMutationFunctor P ⋙ rightMutationFunctor P :=
@@ -798,6 +895,7 @@ noncomputable def mutationUnitIso [IsClosedUnderIsomorphisms P] :
             (rot_of_distTriang _ hD₁) hMX₂ X₁.property hML₂ (ψ₁ ≫ χ) hR).symm
       exact (congrArg (· ≫ ψ₂.hom₁) (sodTriangleMorphism_hom₂ P.rightOrthogonal P hD₁ hD₂ _ _
         f.hom)).symm.trans (congrArg TriangleMorphism.hom₁ h_eq))
+
 /-- Counit natural isomorphism $\mathbb{L}_P \circ \mathbb{R}_P \xrightarrow{\sim} \mathrm{id}$. -/
 noncomputable def mutationCounitIso [IsClosedUnderIsomorphisms P] :
     rightMutationFunctor P ⋙ leftMutationFunctor P ≅ 𝟭 P.rightOrthogonal.FullSubcategory :=
@@ -851,24 +949,31 @@ variable [IsClosedUnderIsomorphisms P]
   unitIso := Equivalence.adjointifyη (mutationUnitIso P) (mutationCounitIso P)
   counitIso := mutationCounitIso P
   functor_unitIso_comp := Equivalence.adjointify_η_ε (mutationUnitIso P) (mutationCounitIso P)
+
 /-- `CommShift ℤ` on `(mutationEquivalence P).functor`. -/
 @[instance_reducible] noncomputable instance instCommShiftMutationEquivalenceFunctor :
     (mutationEquivalence P).functor.CommShift ℤ := instCommShiftLeftMutationFunctor P
+
 /-- Canonical `CommShift ℤ` structure on `rightMutationFunctor P` via `commShiftInverse`. -/
 @[instance_reducible] noncomputable instance instCommShiftRightMutationFunctor :
     (rightMutationFunctor P).CommShift ℤ := (mutationEquivalence P).commShiftInverse ℤ
+
 /-- `CommShift ℤ` on `(mutationEquivalence P).inverse`. -/
 @[instance_reducible] noncomputable instance instCommShiftMutationEquivalenceInverse :
     (mutationEquivalence P).inverse.CommShift ℤ := instCommShiftRightMutationFunctor P
+
 /-- Compatibility of `mutationEquivalence P` with `ℤ`-shifts. -/
 noncomputable instance instCommShiftMutationEquivalence : (mutationEquivalence P).CommShift ℤ :=
   (mutationEquivalence P).commShift_of_functor ℤ
+
 /-- `IsTriangulated` on `(mutationEquivalence P).functor`. -/
 instance instIsTriangulatedMutationEquivalenceFunctor :
     (mutationEquivalence P).functor.IsTriangulated := instIsTriangulatedLeftMutationFunctor P
+
 /-- `mutationEquivalence P` is a triangulated equivalence of pretriangulated categories. -/
 instance instIsTriangulatedMutationEquivalence : (mutationEquivalence P).IsTriangulated :=
   Equivalence.IsTriangulated.mk' (mutationEquivalence P) inferInstance
+
 /-- `rightMutationFunctor P` is a triangulated functor. -/
 instance instIsTriangulatedRightMutationFunctor : (rightMutationFunctor P).IsTriangulated :=
   inferInstanceAs (mutationEquivalence P).inverse.IsTriangulated
@@ -889,6 +994,7 @@ instance instIsSemiorthogonalDecompositionProdKernel : IsSemiorthogonalDecomposi
     (TauCeti.mem_distTriang_prod_iff _).2
       ⟨(Triangle.distinguished_iff_of_isZero₁ _ (isZero_zero C)).2 (by dsimp; infer_instance),
         (Triangle.distinguished_iff_of_isZero₃ _ (isZero_zero D)).2 (by dsimp; infer_instance)⟩⟩
+
 /-- Symmetric semiorthogonal decomposition `C × D = ⟨{0} × D, C × {0}⟩` on `C × D`. -/
 instance instIsSemiorthogonalDecompositionProdKernelSwap : IsSemiorthogonalDecomposition
     (CategoryTheory.Prod.fst C D).kernel (CategoryTheory.Prod.snd C D).kernel where
@@ -898,12 +1004,14 @@ instance instIsSemiorthogonalDecompositionProdKernelSwap : IsSemiorthogonalDecom
     (TauCeti.mem_distTriang_prod_iff _).2
       ⟨(Triangle.distinguished_iff_of_isZero₃ _ (isZero_zero C)).2 (by dsimp; infer_instance),
         (Triangle.distinguished_iff_of_isZero₁ _ (isZero_zero D)).2 (by dsimp; infer_instance)⟩⟩
+
 /-- On `C × D`, `(Prod.snd C D).kernel` ($C \times \{0\}$) is two-sided admissible. -/
 instance instIsTwoSidedAdmissibleProdSndKernel :
     (CategoryTheory.Prod.snd C D).kernel.IsTwoSidedAdmissible :=
   (isTwoSidedAdmissible_iff _).mpr ⟨isRightAdmissible_of_isSemiorthogonalDecomposition
     (CategoryTheory.Prod.fst C D).kernel _, isLeftAdmissible_of_isSemiorthogonalDecomposition _
     (CategoryTheory.Prod.fst C D).kernel⟩
+
 /-- On `C × D`, `(Prod.fst C D).kernel` ($\{0\} \times D$) is two-sided admissible. -/
 instance instIsTwoSidedAdmissibleProdFstKernel :
     (CategoryTheory.Prod.fst C D).kernel.IsTwoSidedAdmissible :=
@@ -917,14 +1025,17 @@ noncomputable def intSingleZeroObj : HomotopyCategory (ModuleCat.{0} ℤ) (Compl
   (HomotopyCategory.quotient (ModuleCat.{0} ℤ) (ComplexShape.up ℤ)).obj
     ((HomologicalComplex.single (ModuleCat.{0} ℤ) (ComplexShape.up ℤ) 0).obj
       (ModuleCat.of ℤ ℤ))
+
 /-- Unfolding identity for `intSingleZeroObj`. -/
 theorem intSingleZeroObj_def : intSingleZeroObj = (HomotopyCategory.quotient (ModuleCat.{0} ℤ)
     (ComplexShape.up ℤ)).obj ((HomologicalComplex.single _ _ 0).obj (ModuleCat.of ℤ ℤ)) := rfl
+
 /-- `intSingleZeroObj` is non-zero in `K(Mod_ℤ)`. -/
 theorem not_isZero_intSingleZeroObj : ¬ IsZero intSingleZeroObj := fun h ↦
   not_subsingleton ℤ <| ModuleCat.isZero_of_iff_subsingleton.mp <|
     (HomotopyCategory.isZero_singleFunctor_obj_iff 0 (ModuleCat.of ℤ ℤ)).mp <|
       (HomotopyCategory.quotient_obj_singleFunctors_obj (ModuleCat.{0} ℤ) 0 _).symm ▸ h
+
 /-- **Positive nontrivial witness**: on `H × H` (`H = K(Mod_ℤ)`), both two-sided admissible
 factors contain non-zero objects. -/
 theorem exists_nonZero_mem_prodKernel_intHomotopy :
@@ -938,11 +1049,13 @@ theorem exists_nonZero_mem_prodKernel_intHomotopy :
     not_isZero_intSingleZeroObj ((CategoryTheory.Prod.fst _ _).map_isZero hZ)⟩,
     ⟨(0, intSingleZeroObj), isZero_zero _, fun hZ ↦
       not_isZero_intSingleZeroObj ((CategoryTheory.Prod.snd _ _).map_isZero hZ)⟩⟩
+
 /-- **Negative nontrivial witness (`IsSemiorthogonalPair`)**: `(⊤, ⊤)` fails on `K(Mod_ℤ)`. -/
 theorem not_isSemiorthogonalPair_top_intHomotopy : ¬ IsSemiorthogonalPair
     (⊤ : ObjectProperty (HomotopyCategory (ModuleCat.{0} ℤ) (ComplexShape.up ℤ))) ⊤ :=
   fun h ↦ not_isZero_intSingleZeroObj
     ((IsZero.iff_id_eq_zero _).mpr (h.hom_eq_zero trivial trivial (𝟙 _)))
+
 /-- **Negative nontrivial witness (`IsSemiorthogonalDecomposition`)**: `(IsZero, IsZero)` is a
 semiorthogonal pair on `K(Mod_ℤ)` that fails to decompose `intSingleZeroObj`. -/
 theorem not_isSemiorthogonalDecomposition_isZero_intHomotopy :
@@ -953,19 +1066,23 @@ theorem not_isSemiorthogonalDecomposition_isZero_intHomotopy :
     obtain ⟨BX, AX, u, v, w, hB, hA, hT⟩ := h.exists_distTriang intSingleZeroObj
     have hiso : IsIso u := (Triangle.isZero₃_iff_isIso₁ _ hT).mp hA
     exact not_isZero_intSingleZeroObj (hB.of_iso (asIso u).symm)⟩
+
 /-- Full subcategory of `K(Mod_ℚ)` of complexes with finite cohomological support. -/
 def finCohomSupport : ObjectProperty (HomotopyCategory (ModuleCat.{0} ℚ) (ComplexShape.up ℤ)) :=
   fun X ↦ ({n : ℤ | ¬ IsZero ((HomotopyCategory.homologyFunctor
     (ModuleCat.{0} ℚ) (ComplexShape.up ℤ) n).obj X)}).Finite
+
 /-- Unfolding characterization of `finCohomSupport X`. -/
 @[simp, grind =] theorem finCohomSupport_iff
     (X : HomotopyCategory (ModuleCat.{0} ℚ) (ComplexShape.up ℤ)) : finCohomSupport X ↔
       ({n : ℤ | ¬ IsZero ((HomotopyCategory.homologyFunctor _ _ n).obj X)}).Finite := Iff.rfl
+
 /-- `finCohomSupport` is closed under isomorphisms. -/
 scoped instance instIsClosedUnderIsomorphismsFinCohomSupport :
     finCohomSupport.IsClosedUnderIsomorphisms where
   of_iso e hX := hX.subset fun n hn hYn ↦
     hn (hYn.of_iso ((HomotopyCategory.homologyFunctor _ _ n).mapIso e.symm))
+
 /-- `finCohomSupport` is a triangulated subcategory of `K(Mod_ℚ)`. -/
 scoped instance instIsTriangulatedFinCohomSupport : finCohomSupport.IsTriangulated where
   exists_zero := ⟨0, isZero_zero _, Set.Finite.subset Set.finite_empty fun n hn ↦
@@ -980,6 +1097,7 @@ scoped instance instIsTriangulatedFinCohomSupport : finCohomSupport.IsTriangulat
       exact hn (((HomotopyCategory.homologyFunctor (ModuleCat.{0} ℚ) (ComplexShape.up ℤ)
         n).map_distinguished_exact T hT).isZero_of_both_zeros
         (hboth.1.eq_of_src _ _) (hboth.2.eq_of_tgt _ _))
+
 private lemma finCohomSupport_single (n : ℤ) :
     finCohomSupport ((HomotopyCategory.quotient _ _).obj
       ((HomologicalComplex.single (ModuleCat.{0} ℚ) (ComplexShape.up ℤ) n).obj
@@ -989,6 +1107,7 @@ private lemma finCohomSupport_single (n : ℤ) :
     exact hm <| (HomotopyCategory.quotient_obj_singleFunctors_obj (ModuleCat.{0} ℚ) n _).symm ▸
       CategoryTheory.Functor.kernel_homologyFunctor_singleFunctor_of_ne ℚ (ModuleCat.of ℚ ℚ)
         (Set.notMem_singleton_iff.mp hmn)
+
 private lemma rightOrthogonal_finCohomSupport_eq_isZero :
     finCohomSupport.rightOrthogonal = IsZero := by
   refine le_antisymm (fun Y hY ↦ ?_) (fun Y hY X f _ ↦ hY.eq_of_tgt f 0)
@@ -1018,6 +1137,7 @@ private lemma rightOrthogonal_finCohomSupport_eq_isZero :
       ← HomologicalComplex.homologyπ_naturality f n, hHf0, comp_zero, comp_zero]
   have hx1 := LinearMap.congr_fun (ModuleCat.hom_ext_iff.1 hφ0) (1 : ℚ)
   change (1 : ℚ) • x = 0 at hx1; exact hx0 ((one_smul ℚ x).symm.trans hx1)
+
 private lemma leftOrthogonal_finCohomSupport_eq_isZero :
     finCohomSupport.leftOrthogonal = IsZero := by
   refine le_antisymm (fun X hX ↦ ?_) (fun X hX Y f _ ↦ hX.eq_of_src f 0)
@@ -1052,9 +1172,11 @@ private lemma leftOrthogonal_finCohomSupport_eq_isZero :
       zero_comp]
   have h1 : g_lin ((K.homologyι n).hom x) = 1 := by simpa using LinearMap.congr_fun hg_lin (1 : ℚ)
   exact one_ne_zero (h1.symm.trans (LinearMap.congr_fun (ModuleCat.hom_ext_iff.1 h0') x))
+
 private def constRatComplex : CochainComplex (ModuleCat.{0} ℚ) ℤ :=
   { X := fun _ ↦ ModuleCat.of ℚ ℚ, d := fun _ _ ↦ 0, shape := fun _ _ _ ↦ rfl,
     d_comp_d' := fun _ _ _ _ _ ↦ comp_zero }
+
 private lemma not_finCohomSupport_constRatComplex :
     ¬ finCohomSupport ((HomotopyCategory.quotient _ _).obj constRatComplex) := fun hfin ↦ by
   have huniv : {n : ℤ | ¬ IsZero ((HomotopyCategory.homologyFunctor _ _ n).obj
@@ -1064,6 +1186,7 @@ private lemma not_finCohomSupport_constRatComplex :
       (hZ.of_iso ((HomotopyCategory.homologyFunctorFactors _ _ n).app constRatComplex).symm).of_iso
         (constRatComplex.XIsoHomologyOfDEqZero n rfl rfl)
   rw [finCohomSupport_iff, huniv] at hfin; exact Set.infinite_univ hfin
+
 /-- **Negative witness (`IsRightAdmissible`)**: `finCohomSupport` fails on `K(Mod_ℚ)`. -/
 theorem not_isRightAdmissible_finCohomSupport :
     ¬ finCohomSupport.IsRightAdmissible := fun hR ↦ by
@@ -1072,6 +1195,7 @@ theorem not_isRightAdmissible_finCohomSupport :
       @leftOrthogonal_rightOrthogonal_eq_self_of_isRightAdmissible _ _ _ _ _ _ _
         finCohomSupport _ _ hR
   exact not_finCohomSupport_constRatComplex (heq ▸ fun _ f hZ ↦ hZ.eq_of_tgt f 0)
+
 /-- **Negative witness (`IsLeftAdmissible`)**: `finCohomSupport` fails on `K(Mod_ℚ)`. -/
 theorem not_isLeftAdmissible_finCohomSupport :
     ¬ finCohomSupport.IsLeftAdmissible := fun hL ↦ by
@@ -1079,6 +1203,7 @@ theorem not_isLeftAdmissible_finCohomSupport :
     leftOrthogonal_finCohomSupport_eq_isZero ▸
       @rightOrthogonal_leftOrthogonal_eq_self _ _ _ _ _ _ _ finCohomSupport _ _ hL
   exact not_finCohomSupport_constRatComplex (heq ▸ fun _ f hZ ↦ hZ.eq_of_src f 0)
+
 /-- **Negative witness (`IsTwoSidedAdmissible`)**: `finCohomSupport` fails on `K(Mod_ℚ)`. -/
 theorem not_isTwoSidedAdmissible_finCohomSupport : ¬ finCohomSupport.IsTwoSidedAdmissible :=
   fun h ↦ not_isRightAdmissible_finCohomSupport h.toIsRightAdmissible

@@ -162,12 +162,14 @@ theorem IsDual.sum_norm_inner_sq_eq_canonicalDual_add_sub {Φ Ψ : ι → E} (h 
   rw [add_sub_cancel] at h1
   rw [← TauCeti.norm_analysisMap_sq Ψ x, ← TauCeti.norm_analysisMap_sq (canonicalDual 𝕜 Φ) x,
     ← TauCeti.norm_analysisMap_sq (fun i ↦ Ψ i - canonicalDual 𝕜 Φ i) x, ← hba]; exact h1
+
 /-- **Canonical dual coefficient minimization.** `canonicalDual 𝕜 Φ` minimizes
 `∑ i, ‖⟪Ψ i, x⟫_𝕜‖ ^ 2` at every `x : E` over all dual frames `Ψ` of `Φ`. -/
 theorem IsDual.sum_norm_inner_canonicalDual_le {Φ Ψ : ι → E} (h : IsDual 𝕜 Φ Ψ) (x : E) :
     ∑ i, ‖⟪canonicalDual 𝕜 Φ i, x⟫_𝕜‖ ^ 2 ≤ ∑ i, ‖⟪Ψ i, x⟫_𝕜‖ ^ 2 := by
   rw [IsDual.sum_norm_inner_sq_eq_canonicalDual_add_sub h x]
   exact le_add_of_nonneg_right (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
+
 /-- **Uniqueness of minimal-norm dual coefficients.** A dual frame `Ψ` of `Φ` attains the same
 coefficient `ℓ²` norm as `canonicalDual 𝕜 Φ` for all `x : E` iff `Ψ = canonicalDual 𝕜 Φ`. -/
 theorem IsDual.forall_sum_norm_inner_eq_canonicalDual_iff {Φ Ψ : ι → E} (h : IsDual 𝕜 Φ Ψ) :
@@ -193,16 +195,20 @@ variable {𝕜 E F ι : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProduc
 variable (𝕜) in
 /-- The Benedetto--Fickus quadratic frame potential `FP(Φ) = ∑ i, ∑ j, ‖⟪Φ i, Φ j⟫_𝕜‖ ^ 2`. -/
 def framePotential (Φ : ι → E) : ℝ := ∑ i, ∑ j, ‖⟪Φ i, Φ j⟫_𝕜‖ ^ 2
+
 variable (𝕜) in
 /-- Unapplied definitional equation for `FiniteFrame.framePotential`. -/
 theorem framePotential_def :
     framePotential 𝕜 (E := E) (ι := ι) = fun Φ ↦ ∑ i, ∑ j, ‖⟪Φ i, Φ j⟫_𝕜‖ ^ 2 := by rfl
+
 @[simp, grind =]
 theorem framePotential_apply (Φ : ι → E) :
     framePotential 𝕜 Φ = ∑ i, ∑ j, ‖⟪Φ i, Φ j⟫_𝕜‖ ^ 2 := by rfl
+
 /-- The Benedetto--Fickus frame potential is always nonnegative. -/
 theorem framePotential_nonneg (Φ : ι → E) : 0 ≤ framePotential 𝕜 Φ :=
   Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+
 /-- Invariance of `framePotential` under any `𝕜`-linear isometric equivalence `U : E ≃ₗᵢ[𝕜] F`. -/
 theorem framePotential_comp_linearIsometryEquiv (U : E ≃ₗᵢ[𝕜] F) (Φ : ι → E) :
     framePotential 𝕜 (fun i ↦ U (Φ i)) = framePotential 𝕜 Φ := by
@@ -223,6 +229,7 @@ private lemma sum_eigenvalues_frameOperator (Φ : ι → E) :
   rw [← TauCeti.re_inner_frameOperator_apply_self Φ (b k), hsym.apply_eigenvectorBasis rfl k,
     inner_smul_left, RCLike.conj_ofReal, RCLike.re_ofReal_mul, inner_self_eq_norm_sq,
     b.orthonormal.norm_eq_one k, one_pow, mul_one]
+
 private lemma sum_sq_eigenvalues_frameOperator (Φ : ι → E) :
     framePotential 𝕜 Φ = ∑ k : Fin (finrank 𝕜 E),
       ((TauCeti.isSymmetric_frameOperator (𝕜 := 𝕜) Φ).eigenvalues rfl k) ^ 2 := by
@@ -243,6 +250,7 @@ private lemma sum_sq_eigenvalues_frameOperator (Φ : ι → E) :
   rw [← Finset.mul_sum, ← TauCeti.re_inner_frameOperator_apply_self Φ (b k),
     hsym.apply_eigenvectorBasis rfl k, inner_smul_left, RCLike.conj_ofReal, RCLike.re_ofReal_mul,
     inner_self_eq_norm_sq, b.orthonormal.norm_eq_one k, one_pow, mul_one, sq]
+
 private lemma frameOp_eq_smul_one_iff_eigenvalues (Φ : ι → E) (μ : ℝ) :
     frameOp 𝕜 Φ = (μ : 𝕜) • (1 : E →L[𝕜] E) ↔ ∀ k : Fin (finrank 𝕜 E),
       (TauCeti.isSymmetric_frameOperator (𝕜 := 𝕜) Φ).eigenvalues rfl k = μ := by
@@ -273,6 +281,7 @@ theorem sum_norm_sq_eq_re_trace_frameOperator (Φ : ι → E) :
   rw [hsym.apply_eigenvectorBasis rfl k, inner_smul_right, inner_self_eq_norm_sq_to_K,
     (hsym.eigenvectorBasis rfl).orthonormal.norm_eq_one k, RCLike.ofReal_one, one_pow, mul_one,
     RCLike.ofReal_re]
+
 /-- **Frame potential trace formula.** `FP(Φ) = re (trace (frameOperator 𝕜 Φ ^ 2))`. -/
 theorem framePotential_eq_re_trace_frameOperator_sq (Φ : ι → E) :
     framePotential 𝕜 Φ = RCLike.re (LinearMap.trace 𝕜 E
@@ -285,6 +294,7 @@ theorem framePotential_eq_re_trace_frameOperator_sq (Φ : ι → E) :
     hsym.apply_eigenvectorBasis rfl k, smul_smul, inner_smul_right, inner_self_eq_norm_sq_to_K,
     (hsym.eigenvectorBasis rfl).orthonormal.norm_eq_one k, RCLike.ofReal_one, one_pow, mul_one,
     ← RCLike.ofReal_mul, RCLike.ofReal_re, sq]
+
 private lemma framePotential_sub_sq_div_eq_sum_sq [Nontrivial E] (Φ : ι → E) :
     framePotential 𝕜 Φ - (∑ i, ‖Φ i‖ ^ 2) ^ 2 / (finrank 𝕜 E : ℝ) =
       ∑ k : Fin (finrank 𝕜 E), ((TauCeti.isSymmetric_frameOperator (𝕜 := 𝕜) Φ).eigenvalues rfl k -
@@ -304,6 +314,7 @@ theorem sq_sum_norm_sq_div_finrank_le_framePotential (Φ : ι → E) :
       rw [framePotential_sub_sq_div_eq_sum_sq (𝕜 := 𝕜) Φ]
       exact Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
     linarith
+
 /-- **Benedetto--Fickus equality characterization (operator form).** On nontrivial `E`, `FP(Φ)`
 attains the lower bound iff `frameOp 𝕜 Φ = (((∑ i, ‖Φ i‖ ^ 2) / finrank 𝕜 E : ℝ) : 𝕜) • 1`. -/
 theorem framePotential_eq_sq_sum_norm_sq_div_finrank_iff_frameOp [Nontrivial E] (Φ : ι → E) :
@@ -312,6 +323,7 @@ theorem framePotential_eq_sq_sum_norm_sq_div_finrank_iff_frameOp [Nontrivial E] 
   rw [← sub_eq_zero, framePotential_sub_sq_div_eq_sum_sq (𝕜 := 𝕜) Φ,
     Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ sq_nonneg _, frameOp_eq_smul_one_iff_eigenvalues]
   simp only [Finset.mem_univ, forall_true_left, sq_eq_zero_iff, sub_eq_zero]
+
 /-- **Benedetto--Fickus equality characterization for nonzero families.** On nontrivial `E`, a
 family `Φ` with `∃ i, Φ i ≠ 0` minimizes `framePotential 𝕜 Φ` iff `Φ` is a tight frame. -/
 theorem framePotential_eq_sq_sum_norm_sq_div_finrank_iff_exists_isTight [Nontrivial E]
@@ -341,6 +353,7 @@ theorem framePotential_eq_sq_sum_norm_sq_div_finrank_iff_exists_isTight [Nontriv
       rw [sum_eigenvalues_frameOperator (𝕜 := 𝕜) Φ]; simp_rw [heig]
       rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
     intro k; rw [heig k, htr, mul_div_cancel_left₀ A hd.ne']
+
 /-- **Benedetto--Fickus equality characterization for frames.** On nontrivial `E`, a frame `Φ`
 attains the Benedetto--Fickus lower bound if and only if `Φ` is tight. -/
 theorem IsFrame.framePotential_eq_sq_sum_norm_sq_div_finrank_iff [Nontrivial E] {Φ : ι → E}
@@ -375,6 +388,7 @@ private lemma sum_norm_inner_self_sq_sub_eq_sum_sq {Φ : ι → E} (hΦ : IsPars
     rw [inner_self_eq_norm_sq_to_K, norm_pow, RCLike.norm_ofReal, abs_norm]]
   have h := sum_sq_sub_sq_sum_div (fun i : ι ↦ ‖Φ i‖ ^ 2)
   rwa [hΦ.sum_norm_sq_eq_finrank] at h
+
 /-- **Parseval Gramian diagonal lower bound.** For any Parseval frame `Φ : ι → E` on nonempty `ι`,
 `(finrank 𝕜 E : ℝ) ^ 2 / (Fintype.card ι : ℝ) ≤ ∑ i, ‖⟪Φ i, Φ i⟫_𝕜‖ ^ 2`. -/
 theorem IsParseval.finrank_sq_div_card_le_sum_norm_inner_self_sq {Φ : ι → E}
@@ -383,6 +397,7 @@ theorem IsParseval.finrank_sq_div_card_le_sum_norm_inner_self_sq {Φ : ι → E}
   have h0 : 0 ≤ (∑ i : ι, ‖⟪Φ i, Φ i⟫_𝕜‖ ^ 2) - (finrank 𝕜 E : ℝ) ^ 2 / (Fintype.card ι : ℝ) := by
     rw [sum_norm_inner_self_sq_sub_eq_sum_sq hΦ]; exact Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
   linarith
+
 /-- Squared-norm equality characterization for the Parseval Gramian diagonal lower bound. -/
 theorem IsParseval.sum_norm_inner_self_sq_eq_iff_norm_sq {Φ : ι → E} (hΦ : IsParseval 𝕜 Φ) :
     ∑ i, ‖⟪Φ i, Φ i⟫_𝕜‖ ^ 2 = (finrank 𝕜 E : ℝ) ^ 2 / (Fintype.card ι : ℝ) ↔
@@ -390,6 +405,7 @@ theorem IsParseval.sum_norm_inner_self_sq_eq_iff_norm_sq {Φ : ι → E} (hΦ : 
   rw [← sub_eq_zero, sum_norm_inner_self_sq_sub_eq_sum_sq hΦ,
     Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ sq_nonneg _]
   simp only [Finset.mem_univ, forall_true_left, sq_eq_zero_iff, sub_eq_zero]
+
 /-- Inner-product equality characterization for the Parseval Gramian diagonal lower bound. -/
 theorem IsParseval.sum_norm_inner_self_sq_eq_iff {Φ : ι → E} (hΦ : IsParseval 𝕜 Φ) :
     ∑ i, ‖⟪Φ i, Φ i⟫_𝕜‖ ^ 2 = (finrank 𝕜 E : ℝ) ^ 2 / (Fintype.card ι : ℝ) ↔
@@ -402,21 +418,26 @@ end ParsevalDiagonal
 variable (𝕜) in
 /-- The `p`-th frame potential `FP_p(Φ) = ∑ i, ∑ j, ‖⟪Φ i, Φ j⟫_𝕜‖ ^ (2 * p)`. -/
 def pthFramePotential (p : ℝ) (Φ : ι → E) : ℝ := ∑ i, ∑ j, ‖⟪Φ i, Φ j⟫_𝕜‖ ^ (2 * p)
+
 variable (𝕜) in
 /-- Unapplied definitional equation for `FiniteFrame.pthFramePotential`. -/
 theorem pthFramePotential_def (p : ℝ) :
     pthFramePotential 𝕜 (E := E) (ι := ι) p = fun Φ ↦ ∑ i, ∑ j, ‖⟪Φ i, Φ j⟫_𝕜‖ ^ (2 * p) := by rfl
+
 @[simp, grind =]
 theorem pthFramePotential_apply (p : ℝ) (Φ : ι → E) :
     pthFramePotential 𝕜 p Φ = ∑ i, ∑ j, ‖⟪Φ i, Φ j⟫_𝕜‖ ^ (2 * p) := by rfl
+
 /-- Nonnegativity of `pthFramePotential 𝕜 p Φ` for every `p : ℝ`. -/
 theorem pthFramePotential_nonneg (p : ℝ) (Φ : ι → E) : 0 ≤ pthFramePotential 𝕜 p Φ :=
   Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ Real.rpow_nonneg (norm_nonneg _) _
+
 /-- At `p = 1`, `pthFramePotential 𝕜 1 Φ` coincides with `framePotential 𝕜 Φ`. -/
 theorem pthFramePotential_one_eq_framePotential (Φ : ι → E) :
     pthFramePotential 𝕜 1 Φ = framePotential 𝕜 Φ := by
   simp only [pthFramePotential_apply, framePotential_apply, mul_one]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ Real.rpow_natCast _ 2
+
 /-- Invariance of `pthFramePotential` under any `𝕜`-linear isometric equivalence `U`. -/
 theorem pthFramePotential_comp_linearIsometryEquiv (p : ℝ) (U : E ≃ₗᵢ[𝕜] F) (Φ : ι → E) :
     pthFramePotential 𝕜 p (fun i ↦ U (Φ i)) = pthFramePotential 𝕜 p Φ := by
@@ -451,6 +472,7 @@ private lemma bodmannHaas_offDiag_algebra {d N p : ℝ} (hd : 0 < d) (hN1 : 1 < 
     Real.rpow_sub hN_sub, Real.rpow_one, Real.rpow_sub hN, Real.rpow_one]
   field_simp [hN.ne', hN_sub.ne', (Real.rpow_pos_of_pos hN (2 * p)).ne',
     (Real.rpow_pos_of_pos hN_sub p).ne']
+
 private lemma bodmannHaas_core {p : ℝ} {Φ : ι → E} (hp : 1 ≤ p) (hcard : 1 < Fintype.card ι)
     (hΦ : IsFrame 𝕜 Φ) (hnorm : ∀ i, ‖Φ i‖ ^ 2 = (finrank 𝕜 E : ℝ) / (Fintype.card ι : ℝ)) :
     let d : ℝ := (finrank 𝕜 E : ℝ); let N : ℝ := (Fintype.card ι : ℝ)
@@ -594,6 +616,7 @@ theorem pthFramePotential_ge_bodmannHaas {p : ℝ} {Φ : ι → E} (hp : 1 ≤ p
         (finrank 𝕜 E : ℝ) ^ p * ((Fintype.card ι : ℝ) - (finrank 𝕜 E : ℝ)) ^ p) /
         (((Fintype.card ι : ℝ) - 1) ^ (p - 1) * (Fintype.card ι : ℝ) ^ (2 * p - 1))) ≤
       pthFramePotential 𝕜 p Φ := (bodmannHaas_core hp hcard hΦ hnorm).1
+
 /-- **Bodmann--Haas equality characterization (`p > 1`).** For `1 < p`, `pthFramePotential 𝕜 p Φ`
 attains the Bodmann--Haas lower bound iff `Φ` is Parseval with constant coherence. -/
 theorem pthFramePotential_eq_bodmannHaas_iff {p : ℝ} {Φ : ι → E} (hp : 1 < p)
@@ -617,6 +640,7 @@ private def mbVec : Fin 3 → Fin 2 → ℝ
   | 0 => ![1, 0]
   | 1 => ![-1 / 2, Real.sqrt 3 / 2]
   | 2 => ![-1 / 2, -Real.sqrt 3 / 2]
+
 private lemma mercedesBenz_eq_smul_mbVec (i : Fin 3) :
     mercedesBenzParsevalFrameFinTwo i = Real.sqrt (2 / 3) • WithLp.toLp 2 (mbVec i) := by
   fin_cases i <;> rfl
@@ -637,6 +661,7 @@ theorem hasConstantCoherence_mercedesBenzParsevalFrameFinTwo :
       first | exact (hij rfl).elim |
         (simp only [mbVec, Matrix.cons_val_zero, Matrix.cons_val_one]; nlinarith [hs23, hs3])
   rw [hinner, Real.norm_eq_abs]; norm_num
+
 /-- For every `p > 1`, `mercedesBenzParsevalFrameFinTwo` attains the Bodmann--Haas `p`-th frame
 potential lower bound on `EuclideanSpace ℝ (Fin 2)`. -/
 theorem pthFramePotential_mercedesBenzParsevalFrameFinTwo_eq_bodmannHaas {p : ℝ} (hp : 1 < p) :
@@ -652,12 +677,14 @@ theorem pthFramePotential_mercedesBenzParsevalFrameFinTwo_eq_bodmannHaas {p : �
     isEqualNormParseval_mercedesBenzParsevalFrameFinTwo.norm_sq_eq_finrank_div_card).mpr
     ⟨isEqualNormParseval_mercedesBenzParsevalFrameFinTwo.isParseval, 1 / 3,
       hasConstantCoherence_mercedesBenzParsevalFrameFinTwo⟩
+
 /-- The Benedetto--Fickus frame potential of `mercedesBenzParsevalFrameFinTwo` equals `2`. -/
 theorem framePotential_mercedesBenzParsevalFrameFinTwo :
     framePotential ℝ mercedesBenzParsevalFrameFinTwo = 2 := by
   have hP := isEqualNormParseval_mercedesBenzParsevalFrameFinTwo.isParseval
   rw [hP.isFrame.framePotential_eq_sq_sum_norm_sq_div_finrank_iff.mpr ⟨1, hP.isTight⟩,
     hP.sum_norm_sq_eq_finrank, finrank_euclideanSpace, Fintype.card_fin]; norm_num
+
 /-- The quadratic frame potential of `anisotropicFrameFinTwo` on `EuclideanSpace ℝ (Fin 2)` is
 `17`. -/
 theorem framePotential_anisotropicFrameFinTwo :
@@ -667,6 +694,7 @@ theorem framePotential_anisotropicFrameFinTwo :
   rw [framePotential_apply, Fin.sum_univ_two, Fin.sum_univ_two, Fin.sum_univ_two, ha0, ha1]
   simp only [EuclideanSpace.inner_eq_star_dotProduct, star_trivial, dotProduct, Fin.sum_univ_two,
     Matrix.cons_val_zero, Matrix.cons_val_one, Real.norm_eq_abs, sq_abs]; norm_num
+
 /-- `anisotropicFrameFinTwo` is a frame on `EuclideanSpace ℝ (Fin 2)` whose
 frame potential strictly exceeds the Benedetto--Fickus lower bound. -/
 theorem sq_sum_norm_sq_div_finrank_lt_framePotential_anisotropicFrameFinTwo :

@@ -210,6 +210,7 @@ theorem guerra_four_replica_covariance_eq_one_third_variance {μ : ProbabilityMe
   ring
 
 private def constOverlap (q : Set.Icc (-1 : ℝ) 1) : OverlapArray := fun _ ↦ q
+
 private noncomputable def diracOverlap (Q : OverlapArray) : ProbabilityMeasure OverlapArray :=
   ⟨Measure.dirac Q, inferInstance⟩
 

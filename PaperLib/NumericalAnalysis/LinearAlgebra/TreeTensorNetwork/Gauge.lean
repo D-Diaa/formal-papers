@@ -1360,14 +1360,17 @@ section Witnesses
 `SimpleGraph.quartetTree`. -/
 noncomputable def quartetGivensGauge :
     SimpleGraph.quartetTree.edgeSet → Matrix (Fin 2) (Fin 2) ℝ := fun _ ↦ Matrix.givensFinTwo
+
 /-- Definitional expansion of `TreeTensorNetwork.quartetGivensGauge`. -/
 theorem quartetGivensGauge_def :
     quartetGivensGauge = fun _ : SimpleGraph.quartetTree.edgeSet ↦ Matrix.givensFinTwo := rfl
+
 /-- Applying `quartetGivensGauge` preserves `quartetWitness.eval` identically. -/
 theorem eval_quartetWitness_givens :
     (quartetWitness.orthogonalGauge quartetGivensGauge).eval = quartetWitness.eval :=
   quartetWitness.eval_orthogonalGauge_eq SimpleGraph.isTree_quartetTree quartetGivensGauge
     (fun _ ↦ Matrix.isOrthonormalCols_givensFinTwo)
+
 /-- Applying `quartetGivensGauge` preserves the Frobenius norm of every core tensor of
 `quartetWitness`. -/
 theorem frobeniusNorm_coreTensor_quartetWitness_givens (q : Fin 6) :
@@ -1375,6 +1378,7 @@ theorem frobeniusNorm_coreTensor_quartetWitness_givens (q : Fin 6) :
       Matrix.frobeniusNorm (quartetWitness.coreTensor q) :=
   quartetWitness.frobeniusNorm_coreTensor_orthogonalGauge quartetGivensGauge
     (fun _ ↦ Matrix.isOrthonormalCols_givensFinTwo) q
+
 /-- Non-triviality witness: at leaf `3`, `quartetGivensGauge` strictly alters the core entry from
 `1` to `-1/5` while preserving `eval` and core Frobenius norms. -/
 theorem core_quartetWitness_givens_ne :
@@ -1410,12 +1414,15 @@ end Witnesses
 section ProcrustesWitness
 /-- Non-identity `2 × 2` test matrix `diagonal ![2, 1]` for Procrustes optimality witness. -/
 def procrustesWitnessX : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![2, 1]
+
 /-- Definitional expansion of `TreeTensorNetwork.procrustesWitnessX`. -/
 theorem procrustesWitnessX_def : procrustesWitnessX = Matrix.diagonal ![2, 1] := rfl
+
 /-- Rotated scaled target matrix `givensFinTwo * diagonal ![3, 2]` for Procrustes optimality
 witness. -/
 noncomputable def procrustesWitnessZ : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.givensFinTwo * Matrix.diagonal ![3, 2]
+
 /-- Definitional expansion of `TreeTensorNetwork.procrustesWitnessZ`. -/
 theorem procrustesWitnessZ_def :
     procrustesWitnessZ = Matrix.givensFinTwo * Matrix.diagonal ![3, 2] := rfl

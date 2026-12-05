@@ -243,27 +243,37 @@ variable {A : Type*}
 
 /-- Zero element of `TambaraYamagamiRing A`. -/
 instance instZero : Zero (TambaraYamagamiRing A) := ⟨⟨0⟩⟩
+
 /-- Pointwise addition on `TambaraYamagamiRing A`. -/
 instance instAdd : Add (TambaraYamagamiRing A) := ⟨fun x y ↦ ⟨x.coeff + y.coeff⟩⟩
+
 /-- Pointwise negation on `TambaraYamagamiRing A`. -/
 instance instNeg : Neg (TambaraYamagamiRing A) := ⟨fun x ↦ ⟨-x.coeff⟩⟩
+
 /-- Pointwise subtraction on `TambaraYamagamiRing A`. -/
 instance instSub : Sub (TambaraYamagamiRing A) := ⟨fun x y ↦ ⟨x.coeff - y.coeff⟩⟩
+
 /-- Natural-number scalar multiplication on `TambaraYamagamiRing A`. -/
 instance instSMulNat : SMul ℕ (TambaraYamagamiRing A) := ⟨fun n x ↦ ⟨n • x.coeff⟩⟩
+
 /-- Integer scalar multiplication on `TambaraYamagamiRing A`. -/
 instance instSMulInt : SMul ℤ (TambaraYamagamiRing A) := ⟨fun n x ↦ ⟨n • x.coeff⟩⟩
 
 @[simp, grind =] theorem zero_coeff (u : TambaraYamagamiObj A) :
     (0 : TambaraYamagamiRing A).coeff u = 0 := rfl
+
 @[simp, grind =] theorem add_coeff (x y : TambaraYamagamiRing A) (u : TambaraYamagamiObj A) :
     (x + y).coeff u = x.coeff u + y.coeff u := rfl
+
 @[simp, grind =] theorem neg_coeff (x : TambaraYamagamiRing A) (u : TambaraYamagamiObj A) :
     (-x).coeff u = -x.coeff u := rfl
+
 @[simp, grind =] theorem sub_coeff (x y : TambaraYamagamiRing A) (u : TambaraYamagamiObj A) :
     (x - y).coeff u = x.coeff u - y.coeff u := rfl
+
 @[simp, grind =] theorem nsmul_coeff (n : ℕ) (x : TambaraYamagamiRing A)
     (u : TambaraYamagamiObj A) : (n • x).coeff u = n • x.coeff u := rfl
+
 @[simp, grind =] theorem zsmul_coeff (n : ℤ) (x : TambaraYamagamiRing A)
     (u : TambaraYamagamiObj A) : (n • x).coeff u = n • x.coeff u := rfl
 
@@ -295,6 +305,7 @@ noncomputable def ofGrp (a : A) : TambaraYamagamiRing A := ⟨Finsupp.single (.g
 noncomputable def dualityElem : TambaraYamagamiRing A := ⟨Finsupp.single .duality 1⟩
 
 theorem ofGrp_def (a : A) : ofGrp a = ⟨Finsupp.single (.grp a) 1⟩ := rfl
+
 theorem dualityElem_def : (dualityElem : TambaraYamagamiRing A) = ⟨Finsupp.single .duality 1⟩ := rfl
 
 @[simp, grind =] theorem ofGrp_coeff_grp [DecidableEq A] (a b : A) :

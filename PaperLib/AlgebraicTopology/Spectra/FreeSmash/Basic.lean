@@ -85,6 +85,7 @@ lemma blockTransposition_inv (p m n : ℕ) : (blockTransposition p m n).inv =
         (toEquiv_leftUnitor_hom_natAdd (mk p ⊗ mk n) (Fin.natAdd p k))).trans
         ((toEquiv_whiskerLeft_natAdd (mk p) (λ_ (mk n)).hom (Fin.natAdd 0 k)).trans
           (congrArg (Fin.natAdd p) (toEquiv_leftUnitor_hom_natAdd (mk n) k))).symm
+
 /-- Since `m + 0 = m` definitionally, the right unitor on `mk m` is the identity morphism. -/
 @[simp] lemma rightUnitor_hom_mk (m : ℕ) : (ρ_ (mk m)).hom = 𝟙 (mk m) := by ext i; rfl
 
@@ -110,6 +111,7 @@ private noncomputable def ihomSwapHom (K L Z : PointedSSet.{u}) : (ihom K).obj (
       (ihom L).obj ((ihom K).obj Z) :=
   MonoidalClosed.curry (MonoidalClosed.curry ((α_ K L _).inv ≫ (β_ K L).hom ▷ _ ≫ (α_ L K _).hom ≫
     L ◁ (ihom.ev K).app ((ihom L).obj Z) ≫ (ihom.ev L).app Z))
+
 private lemma uncurry_uncurry_comp_ihomSwapHom {W K L Z : PointedSSet.{u}}
     (g : W ⟶ (ihom K).obj ((ihom L).obj Z)) :
     MonoidalClosed.uncurry (MonoidalClosed.uncurry (g ≫ ihomSwapHom K L Z)) = (α_ K L W).inv ≫
@@ -119,6 +121,7 @@ private lemma uncurry_uncurry_comp_ihomSwapHom {W K L Z : PointedSSet.{u}}
     associator_inv_naturality_right_assoc, whisker_exchange_assoc,
     associator_naturality_right_assoc, ← whiskerLeft_comp_assoc, ← MonoidalClosed.uncurry_eq,
     ← MonoidalClosed.uncurry_eq]
+
 private lemma ihomSwapHom_comp_ihomSwapHom (K L Z : PointedSSet.{u}) :
     ihomSwapHom K L Z ≫ ihomSwapHom L K Z = 𝟙 _ := by
   apply MonoidalClosed.uncurry_injective; apply MonoidalClosed.uncurry_injective
@@ -129,12 +132,14 @@ private lemma ihomSwapHom_comp_ihomSwapHom (K L Z : PointedSSet.{u}) :
       (β_ K L).hom ▷ _ ≫ (α_ L K _).hom = 𝟙 _ := by simp [← comp_whiskerRight_assoc]
   simpa only [Category.assoc, Category.id_comp] using
     congrArg (· ≫ MonoidalClosed.uncurry (MonoidalClosed.uncurry (𝟙 _))) h
+
 /-- The pointed mapping-space swap isomorphism `Map_*(K, Map_*(L, Z)) ≅ Map_*(L, Map_*(K, Z))`. -/
 noncomputable def ihomSwapIso (K L Z : PointedSSet.{u}) : (ihom K).obj ((ihom L).obj Z) ≅
       (ihom L).obj ((ihom K).obj Z) :=
   { hom := ihomSwapHom K L Z, inv := ihomSwapHom L K Z
     hom_inv_id := ihomSwapHom_comp_ihomSwapHom K L Z
     inv_hom_id := ihomSwapHom_comp_ihomSwapHom L K Z }
+
 /-- Inverting `ihomSwapIso K L Z` swaps `K` and `L`. -/
 @[simp] lemma ihomSwapIso_symm (K L Z : PointedSSet.{u}) :
     (ihomSwapIso K L Z).symm = ihomSwapIso L K Z := by ext; rfl
@@ -149,6 +154,7 @@ lemma uncurry_uncurry_comp_ihomSwapIso_hom {W K L Z : PointedSSet.{u}}
     MonoidalClosed.uncurry (MonoidalClosed.uncurry (g ≫ (ihomSwapIso K L Z).hom)) = (α_ K L W).inv ≫
       (β_ K L).hom ▷ W ≫ (α_ L K W).hom ≫ MonoidalClosed.uncurry (MonoidalClosed.uncurry g) :=
   uncurry_uncurry_comp_ihomSwapHom g
+
 /-- Naturality of `ihomSwapIso K L Z` in `Z`. -/
 @[simp↓, reassoc (attr := simp↓)]
 lemma ihomSwapIso_hom_naturality (K L : PointedSSet.{u}) {Y Z : PointedSSet.{u}} (f : Y ⟶ Z) :
@@ -159,6 +165,7 @@ lemma ihomSwapIso_hom_naturality (K L : PointedSSet.{u}) {Y Z : PointedSSet.{u}}
   rw [Category.id_comp] at hid; rw [uncurry_uncurry_comp_ihomSwapIso_hom,
     MonoidalClosed.uncurry_natural_right, MonoidalClosed.uncurry_natural_right, hid]
   simp only [Category.assoc, ← MonoidalClosed.uncurry_natural_right, Category.id_comp]
+
 /-- Swapping `S⁰` past `L` and collapsing `Map_*(S⁰, Z) ≅ Z` recovers
 `MonoidalClosed.unitIsoSelf`. -/
 @[reassoc (attr := simp)] lemma ihomSwapIso_unit_left_comp_map_unitIsoSelf (L Z : PointedSSet.{u}) :
@@ -234,6 +241,7 @@ lemma η_app_comp_map_rightUnitor (V W : SymmetricSequence.{0}) (m : ℕ) :
   have hid : (V ⊗ W).functor.map (ρ_ (mk m)).hom = 𝟙 ((V ⊗ W).functor.obj (mk m ⊗ mk 0)) := by
     rw [rightUnitor_hom_mk]; exact (V ⊗ W).functor.map_id _
   exact (congrArg _ hid).trans (Category.comp_id _)
+
 /-- Precomposition on the Day internal hom commutes with the end projections `DayFunctor.π`. -/
 @[reassoc] lemma dayPre_app_natTrans_app_comp_π {V W : SymmetricSequence.{0}} (u : V ⟶ W)
     (X : SymmetricSequence.{0}) (c j : FiniteBijection) :
@@ -252,16 +260,20 @@ lemma η_app_comp_map_rightUnitor (V W : SymmetricSequence.{0}) (m : ℕ) :
   rw [hp, DayFunctor.comp_natTrans, NatTrans.comp_app,
     DayFunctor.η_app_comp_whiskerRight_natTrans_app_assoc,
     DayFunctor.η_app_comp_ev_natTrans_app, MonoidalClosed.uncurry_pre_app]
+
 private noncomputable def flipCurry {W A Z : PointedSSet.{0}}
     (f : A ⟶ (ihom W).obj Z) : W ⟶ (ihom A).obj Z :=
   MonoidalClosed.curry ((β_ A W).hom ≫ MonoidalClosed.uncurry f)
+
 private lemma uncurry_flipCurry {W A Z : PointedSSet.{0}} (f : A ⟶ (ihom W).obj Z) :
     MonoidalClosed.uncurry (flipCurry f) = (β_ A W).hom ≫ MonoidalClosed.uncurry f :=
   MonoidalClosed.uncurry_curry _
+
 private lemma flipCurry_flipCurry {W A Z : PointedSSet.{0}}
     (f : A ⟶ (ihom W).obj Z) : flipCurry (flipCurry f) = f := by
   apply MonoidalClosed.uncurry_injective
   rw [uncurry_flipCurry, uncurry_flipCurry, SymmetricCategory.symmetry_assoc]
+
 private lemma flipCurry_comp_left {W A' A Z : PointedSSet.{0}} (g : A' ⟶ A)
     (f : A ⟶ (ihom W).obj Z) :
     flipCurry (g ≫ f) = flipCurry f ≫ (MonoidalClosed.pre g).app Z := by
@@ -269,12 +281,14 @@ private lemma flipCurry_comp_left {W A' A Z : PointedSSet.{0}} (g : A' ⟶ A)
   rw [uncurry_flipCurry, MonoidalClosed.uncurry_natural_left,
     ← BraidedCategory.braiding_naturality_left_assoc, MonoidalClosed.uncurry_pre_app,
     uncurry_flipCurry]
+
 private lemma flipCurry_comp_ihom_map {W A Z Z' : PointedSSet.{0}}
     (f : A ⟶ (ihom W).obj Z) (h : Z ⟶ Z') :
     flipCurry (f ≫ (ihom W).map h) = flipCurry f ≫ (ihom A).map h := by
   apply MonoidalClosed.uncurry_injective
   rw [uncurry_flipCurry, MonoidalClosed.uncurry_natural_right,
     MonoidalClosed.uncurry_natural_right, uncurry_flipCurry, Category.assoc]
+
 private lemma flipCurry_comp_pre {W' W A Z : PointedSSet.{0}} (w : W' ⟶ W)
     (f : A ⟶ (ihom W).obj Z) :
     flipCurry (f ≫ (MonoidalClosed.pre w).app Z) = w ≫ flipCurry f := by
@@ -282,11 +296,13 @@ private lemma flipCurry_comp_pre {W' W A Z : PointedSSet.{0}} (w : W' ⟶ W)
   rw [uncurry_flipCurry, MonoidalClosed.uncurry_pre_app,
     ← BraidedCategory.braiding_naturality_right_assoc, MonoidalClosed.uncurry_natural_left,
     uncurry_flipCurry]
+
 private noncomputable abbrev rightShiftIhom (W : PointedSSet.{0}) (X : SymmetricSequence.{0})
     (n : ℕ) : SymmetricSequence.{0} :=
   .mk { obj j := (ihom W).obj (X.functor.obj (j ⊗ mk n))
         map τ := (ihom W).map (X.functor.map (τ ▷ mk n))
         map_id _ := by simp [id_whiskerRight], map_comp _ _ := by simp [comp_whiskerRight] }
+
 /-- Canonical level morphism `Hom(G_m(K), X)_n ⟶ Map_*(K, X_{m+n})` via `π` and `freeι m K`. -/
 noncomputable def freeIhomLevelHom (m : ℕ) (K : PointedSSet.{0}) (X : SymmetricSequence.{0})
     (n : ℕ) : ((DayFunctor.internalHom ((free m).obj K)).obj X).functor.obj (mk n) ⟶
@@ -311,6 +327,7 @@ private noncomputable def freeIhomLevelInv (m : ℕ) (K : PointedSSet.{0})
     (fun j ↦ flipCurry (α.natTrans.app j)) fun ⦃_ _⦄ τ ↦ by
       have hflip := congrArg flipCurry (α.natTrans.naturality τ)
       rw [flipCurry_comp_left, flipCurry_comp_ihom_map] at hflip; exact hflip.symm
+
 private lemma freeIhomLevelInv_comp_π (m : ℕ) (K : PointedSSet.{0})
     (X : SymmetricSequence.{0}) (n : ℕ) (j : FiniteBijection) :
     let M := (ihom K).obj (X.functor.obj (mk (m + n)))
@@ -330,6 +347,7 @@ private lemma freeIhomLevelInv_comp_π (m : ℕ) (K : PointedSSet.{0})
       rw [flipCurry_comp_left, flipCurry_comp_ihom_map] at hflip; exact hflip.symm) j
   change freeIhomLevelInv m K X n ≫ ℌ.π (mk n) j = flipCurry (α.natTrans.app j) at h
   rwa [DayFunctor.dayConvolutionInternalHom_π] at h
+
 /-- The Day internal-hom level comparison `freeIhomLevelHom m K X n` is an isomorphism. -/
 instance isIso_freeIhomLevelHom (m : ℕ) (K : PointedSSet.{0}) (X : SymmetricSequence.{0})
     (n : ℕ) : IsIso (freeIhomLevelHom m K X n) := by
@@ -381,6 +399,7 @@ instance isIso_freeIhomLevelHom (m : ℕ) (K : PointedSSet.{0}) (X : SymmetricSe
   · rw [freeIhomLevelHom_def, ← Category.assoc, freeIhomLevelInv_comp_π]
     exact (flipCurry_comp_left (freeι m K) (α.natTrans.app (mk m))).symm.trans
       ((congrArg flipCurry hαm).trans (flipCurry_flipCurry (𝟙 M)))
+
 /-- Level isomorphism `Hom(G_m(K), X)_n ≅ Map_*(K, X_{m+n})` for the Day internal hom. -/
 noncomputable def freeIhomLevelIso (m : ℕ) (K : PointedSSet.{0}) (X : SymmetricSequence.{0})
     (n : ℕ) : ((DayFunctor.internalHom ((free m).obj K)).obj X).functor.obj (mk n) ≅
@@ -401,6 +420,7 @@ lemma map_comp_freeIhomLevelIso_hom (m : ℕ) (K : PointedSSet.{0}) (X : Symmetr
   rw [freeIhomLevelIso_hom, freeIhomLevelIso_hom, freeIhomLevelHom_def, freeIhomLevelHom_def,
     DayFunctor.map_natTrans_app_comp_π_assoc, Category.assoc]
   exact congrArg (_ ≫ ·) (MonoidalClosed.pre_comm_ihom_map (freeι m K) _).symm
+
 /-- Naturality of `freeIhomLevelIso` in `X`. -/
 @[simp↓, reassoc (attr := simp↓)]
 lemma freeIhomLevelIso_hom_naturality (m : ℕ) (K : PointedSSet.{0}) {X Y : SymmetricSequence.{0}}
@@ -411,6 +431,7 @@ lemma freeIhomLevelIso_hom_naturality (m : ℕ) (K : PointedSSet.{0}) {X Y : Sym
   rw [freeIhomLevelIso_hom, freeIhomLevelIso_hom, freeIhomLevelHom_def, freeIhomLevelHom_def,
     DayFunctor.internalHom_map_natTrans_app_comp_π_assoc, Category.assoc]
   exact congrArg (_ ≫ ·) (MonoidalClosed.pre_comm_ihom_map (freeι m K) _).symm
+
 /-- Contravariant naturality of `freeIhomLevelIso` along `f : K ⟶ K'`. -/
 @[reassoc] lemma freeIhomLevelIso_hom_naturality_left (m : ℕ) {K K' : PointedSSet.{0}} (f : K ⟶ K')
     (X : SymmetricSequence.{0}) (n : ℕ) :
@@ -431,6 +452,7 @@ lemma freeIhomLevelIso_hom_naturality (m : ℕ) (K : PointedSSet.{0}) {X Y : Sym
     (X.functor.obj (mk (m + n)))) (freeι_naturality m f)
   rw [MonoidalClosed.pre_map, MonoidalClosed.pre_map, NatTrans.comp_app, NatTrans.comp_app] at h
   exact congrArg (DayFunctor.π ((free m).obj K') X (mk n) (mk m) ≫ ·) h.symm
+
 /-- Natural isomorphism `Hom(G_m(K), -) ≅ Sh_m^K` on `SymmetricSequence`. -/
 noncomputable def freeIhomIso (m : ℕ) (K : PointedSSet.{0}) :
     DayFunctor.internalHom ((free m).obj K) ≅ shiftedIhom m K :=
@@ -465,6 +487,7 @@ noncomputable def freeIhomIso (m : ℕ) (K : PointedSSet.{0}) :
 @[simp] lemma freeIhomIso_inv_app_natTrans_app (m : ℕ) (K : PointedSSet.{0})
     (X : SymmetricSequence.{0}) (n : ℕ) :
     ((freeIhomIso m K).inv.app X).natTrans.app (mk n) = (freeIhomLevelIso m K X n).inv := by rfl
+
 /-- At `m = 0`, `freeIhomLevelIso` followed by `(λ_ (mk n)).hom` equals `freeZeroIhomLevelIso`. -/
 @[reassoc] lemma freeIhomLevelIso_zero_comp_map_leftUnitor (K : PointedSSet.{0})
     (X : SymmetricSequence.{0}) (n : ℕ) : (freeIhomLevelIso 0 K X n).hom ≫

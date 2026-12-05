@@ -219,10 +219,15 @@ instance : SMul ℤ (SmoothPeriodic L) where
   smul z f := (z : ℂ) • f
 
 @[simp] theorem coe_zero : ⇑(0 : SmoothPeriodic L) = 0 := rfl
+
 @[simp] theorem coe_add (f g : SmoothPeriodic L) : ⇑(f + g) = ⇑f + ⇑g := rfl
+
 @[simp] theorem coe_neg (f : SmoothPeriodic L) : ⇑(-f) = -⇑f := rfl
+
 @[simp] theorem coe_sub (f g : SmoothPeriodic L) : ⇑(f - g) = ⇑f - ⇑g := rfl
+
 @[simp] theorem coe_smul (c : ℂ) (f : SmoothPeriodic L) : ⇑(c • f) = fun x ↦ c * f x := rfl
+
 @[simp] theorem coe_real_smul (r : ℝ) (f : SmoothPeriodic L) :
     ⇑(r • f) = fun x ↦ (r : ℂ) * f x := rfl
 

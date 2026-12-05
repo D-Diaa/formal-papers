@@ -737,12 +737,16 @@ instance instSMulInt (d : ℕ) (s : ℝ) : SMul ℤ (SphereHs d s) where
 
 @[simp] theorem coeff_zero (d : ℕ) (s : ℝ) (idx : SphereHarmonicIdx d) :
     (0 : SphereHs d s).coeff idx = 0 := rfl
+
 @[simp] theorem coeff_add (d : ℕ) (s : ℝ) (u v : SphereHs d s) (idx : SphereHarmonicIdx d) :
     (u + v).coeff idx = u.coeff idx + v.coeff idx := rfl
+
 @[simp] theorem coeff_neg (d : ℕ) (s : ℝ) (u : SphereHs d s) (idx : SphereHarmonicIdx d) :
     (-u).coeff idx = -u.coeff idx := rfl
+
 @[simp] theorem coeff_sub (d : ℕ) (s : ℝ) (u v : SphereHs d s) (idx : SphereHarmonicIdx d) :
     (u - v).coeff idx = u.coeff idx - v.coeff idx := rfl
+
 @[simp] theorem coeff_smul (d : ℕ) (s : ℝ) (c : ℂ) (u : SphereHs d s)
     (idx : SphereHarmonicIdx d) :
     (c • u).coeff idx = c * u.coeff idx := rfl

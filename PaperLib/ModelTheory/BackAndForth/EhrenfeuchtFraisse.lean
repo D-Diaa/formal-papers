@@ -313,6 +313,7 @@ theorem nonempty_efStrategy_iff_boundedRankEquiv [L.IsRelational] [Finite (Σ l,
     {k n : ℕ} {a : Fin n → M} {b : Fin n → N} :
     Nonempty (TauCeti.EFStrategy L k a b) ↔ L.BoundedRankEquiv k a b :=
   (ehrenfeucht_fraisse_tfae.{u, v, w, w', 0} k a b).out 2 3
+
 private theorem realize_of_hintikkaFormula_realize [L.IsRelational]
     [Finite (Σ l, L.Relations l)] {P : Type w} {Q : Type w'} [L.Structure P] [L.Structure Q]
     {k n : ℕ} {φ : L.BoundedFormula Empty n} (hφ : φ.quantifierRank ≤ k)
@@ -348,6 +349,7 @@ theorem exists_hintikkaCode_set_realize_iff_of_univ [L.IsRelational]
   · rintro ⟨⟨c, Q, instQ, q, rfl, hq⟩, hp⟩
     dsimp only at hp
     exact @realize_of_hintikkaFormula_realize L _ _ P Q instP instQ k n φ hφ p q hq hp
+
 private theorem hintikkaCode_eq_of_model_exs [L.IsRelational] [Finite (Σ l, L.Relations l)]
     {Q : Type*} [L.Structure Q] {k n : ℕ} {c : L.HintikkaCode k n}
     (hTQ : Theoryω.Model {(c.toFormula.exs).toOmega} Q) :
@@ -360,6 +362,7 @@ private theorem hintikkaCode_eq_of_model_exs [L.IsRelational] [Finite (Σ l, L.R
   have hq' : c.toFormula.Realize Empty.elim q := by
     simpa only [Subsingleton.elim (default : Empty → Q) Empty.elim] using hq
   exact ⟨q, (c.realize_toFormula_iff_hintikkaCode_eq q).mp hq'⟩
+
 private theorem hintikkaCode_inducedStructure_eq [L.IsRelational]
     {P : Type w} {Q : Type w'} [L.Structure P] (e : P ≃ Q) (k : ℕ) {n : ℕ} (p : Fin n → P) :
     @hintikkaCode L _ Q (Equiv.inducedStructure (L := L) e) k n (e ∘ p) =
@@ -600,6 +603,7 @@ theorem boundedRankEquiv_empty_elim0_iff {M : Type w} {N : Type w'}
       min (ENat.card M) k = min (ENat.card N) k := by
   rw [← bfEquiv_natCast_iff_boundedRankEquiv.{0, 0, w, w', 0},
     TauCeti.bfEquiv_empty_elim0_natCast_iff]
+
 private theorem natCast_enat_min (a b : ℕ) :
     min (a : ℕ∞) (b : ℕ∞) = ((min a b : ℕ) : ℕ∞) :=
   (Monotone.map_min fun _ _ h ↦ Nat.cast_le.mpr h).symm
@@ -822,11 +826,13 @@ private def prefixTrueChain (N₀ : ℕ) : ℕ → FinSuppBits
           rcases of_decide_eq_true hi with hlt | heq
           · exact Or.inl (Finset.mem_coe.mpr (Finset.mem_range.mpr hlt))
           · exact Or.inr (Set.mem_singleton_iff.mpr heq))
+
 private theorem prefixTrueChain_eval_of_lt (N₀ m : ℕ) {i : ℕ} (hi : i < N₀) :
     (prefixTrueChain N₀ m).eval i = true := by
   cases m with
   | zero => simp [prefixTrueChain, hi]
   | succ m => simp [prefixTrueChain, hi]
+
 private theorem prefixTrueChain_injective (N₀ : ℕ) :
     Function.Injective (prefixTrueChain N₀) := by
   intro m₁ m₂ h
@@ -902,6 +908,7 @@ private noncomputable def prefixEquiv (N₀ : ℕ) : FinSuppBits ≃ FinSuppBits
         prefixTrueChain_injective N₀ (Classical.choose_spec hex)
       simp only [hex, ↓reduceDIte, hchoose]
       rfl
+
 private theorem prefixEquiv_preserves_pred (N₀ : ℕ) {i : ℕ} (hi : i < N₀)
     (xs : Fin 1 → FinSuppBits) :
     Structure.RelMap (L := TauCeti.natPredicateLanguage) (TauCeti.NatPredicateRel.pred i) xs ↔

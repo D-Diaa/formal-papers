@@ -97,6 +97,7 @@ private theorem alongCurveWithin_tangentSpaceCast_eq_zero
         ((trivializationAt E (TangentSpace I) (γ₂ t)).symmL ℝ (γ₂ t) x) := by
     intro q hq x; subst hq; rfl
   exact eq_of_heq ((hsymm (γ₁ t) hpt _).symm.trans (heq_of_eq hzero))
+
 omit [FiniteDimensional ℝ E] [I.Boundaryless] [T2Space M]
   [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
   [IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x)] in
@@ -106,6 +107,7 @@ private theorem diffWithin_sectionCoord_of_contMDiffOn
     {t : ℝ} (ht : t ∈ s) : DifferentiableWithinAt ℝ (sectionCoord ℝ (F := E) γ W (γ t)) s t :=
   differentiableWithinAt_sectionCoord γ W ((hW t ht).mdifferentiableWithinAt (by simp))
     (FiberBundle.mem_baseSet_trivializationAt E (TangentSpace I) _)
+
 omit [FiniteDimensional ℝ E] [I.Boundaryless] [T2Space M]
   [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
   [IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x)] in
@@ -198,6 +200,7 @@ private theorem exists_local_parallelLinearMap_Ioo
     rw [← alongCurveWithin_univ, ← alongCurveWithin_inter _ _ _ hnhds, univ_inter]
     exact alongCurveWithin_tangentSpaceCast_eq_zero _ (γ₁ := γrad ∘ fun s ↦ s - r) (γ₂ := δ)
       (V₁ := fun s ↦ Wrad (s - r)) hexp_eq (Ioo_subset_Icc_self.trans hsubIcc ht) hcomp
+
 omit [I.Boundaryless] [T2Space M] in
 private theorem glue_parallelSection_Ioo
     {δ : ℝ → M} {c d α β α' β' y : ℝ} (hδ : IsGeodesicCurveOn I δ (Ioo c d))
@@ -347,6 +350,7 @@ theorem IsGeodesicCurveOn.exists_parallelSection_Icc
             |>.differentiableAt (by simp)).differentiableWithinAt,
           alongCurveWithin_univ, hVδ_par t ht_in]
       exact alongCurveWithin_tangentSpaceCast_eq_zero _ heq ht hwithin_δ
+
 /-- Canonical smooth parallel section along a geodesic `γ` on `[a, b]` (`a ≤ b`) from `v`. -/
 def geodesicParallelSection {γ : ℝ → M} {a b : ℝ} (hγ : IsGeodesicCurveOn I γ (Icc a b))
     (hab : a ≤ b) (v : TangentSpace I (γ a)) (t : ℝ) : TangentSpace I (γ t) :=
@@ -547,6 +551,7 @@ def geodesicNormalParallelTransport {γ : ℝ → M} {a b : ℝ}
   apply (geodesicParallelTransport hγ hab).injective
   rw [← coe_geodesicNormalParallelTransport_apply hγ hab,
     LinearIsometryEquiv.apply_symm_apply, LinearIsometryEquiv.apply_symm_apply]
+
 /-- **Global smooth parallel sections along an all-time geodesic** `γ : ℝ → M` from `v` at `t₀`,
 agreeing with `geodesicParallelSection` on every `[t₀, b]` (`t₀ < b`). -/
 theorem IsGeodesicCurve.exists_parallelSection_univ
@@ -638,6 +643,7 @@ theorem IsGeodesicCurve.exists_parallelSection_univ
   rw [alongCurveWithin_subset _ γ V (subset_univ _) (uniqueDiffOn_Icc hb s hs)
     (hcoord s).differentiableWithinAt (hγ_chart s).differentiableWithinAt,
     alongCurveWithin_univ, hV_par s]
+
 /-- **Orientation preservation of parallel transport along a geodesic segment** `γ` on `[a, b]`. -/
 theorem orientation_map_geodesicParallelTransport
     {γ : ℝ → M} {a b : ℝ} (hγ : IsGeodesicCurveOn I γ (Icc a b)) (hab : a ≤ b)
@@ -753,6 +759,7 @@ def orthogonalComplementSingletonEquiv (L : V ≃ₗᵢ[ℝ] V) {u : V} (hLu : L
     rw [Submodule.map_orthogonal_equiv, Submodule.map_span]
     simp only [Set.image_singleton, LinearEquiv.coe_coe, LinearIsometryEquiv.coe_toLinearEquiv, hLu]
   (LinearIsometryEquiv.submoduleMap (ℝ ∙ u)ᗮ L).trans (LinearIsometryEquiv.ofEq _ _ hmap)
+
 /-- Coercion formula for `orthogonalComplementSingletonEquiv`. -/
 @[simp, grind =] theorem coe_orthogonalComplementSingletonEquiv_apply
     (L : V ≃ₗᵢ[ℝ] V) {u : V} (hLu : L u = u) (v : (ℝ ∙ u)ᗮ) :
@@ -772,10 +779,12 @@ variable {W : Type*} [NormedAddCommGroup W] [InnerProductSpace ℝ W] [FiniteDim
 /-- A linear isometric equivalence on finite-dimensional `W` has `|det| = 1`. -/
 @[simp, grind =] theorem abs_det_eq_one (T : W ≃ₗᵢ[ℝ] W) : |LinearMap.det T.toLinearMap| = 1 :=
   T.toLinearIsometry.abs_det_eq_one
+
 /-- A linear isometric equivalence on finite-dimensional `W` has determinant `1` or `-1`. -/
 theorem det_eq_one_or_eq_neg_one (T : W ≃ₗᵢ[ℝ] W) :
     LinearMap.det T.toLinearMap = 1 ∨ LinearMap.det T.toLinearMap = -1 :=
   (abs_eq (zero_le_one' ℝ)).mp T.abs_det_eq_one
+
 /-- **Determinant identity in Synge's lemma**: `(-1)^m det(T) = -1` implies `det(T - id) = 0`. -/
 theorem det_sub_id_eq_zero_of_neg_one_pow_finrank_mul_det
     (T : W ≃ₗᵢ[ℝ] W) (h : (-1 : ℝ) ^ finrank ℝ W * LinearMap.det T.toLinearMap = -1) :
@@ -794,6 +803,7 @@ theorem det_sub_id_eq_zero_of_neg_one_pow_finrank_mul_det
         ((-1 : ℝ) ^ finrank ℝ W * LinearMap.det T.toLinearMap) *
           LinearMap.det (T.toLinearMap - LinearMap.id) by ring, h, neg_one_mul]
   linarith
+
 /-- **Synge's linear-algebraic fixed-point lemma.** If `(-1)^m det(T) = -1`, then `T` fixes a
 nonzero vector `v ∈ W`. -/
 theorem exists_ne_zero_apply_eq_self_of_neg_one_pow_finrank_mul_det
@@ -807,6 +817,7 @@ theorem exists_ne_zero_apply_eq_self_of_neg_one_pow_finrank_mul_det
   obtain ⟨v, hv_mem, hv_ne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hker
   rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.id_apply, sub_eq_zero] at hv_mem
   exact ⟨v, hv_ne, hv_mem⟩
+
 /-- Eigenvalue form of Synge's lemma: `(-1)^m det(T) = -1` implies `HasEigenvalue T 1`. -/
 theorem hasEigenvalue_one_of_neg_one_pow_finrank_mul_det
     (T : W ≃ₗᵢ[ℝ] W) (h : (-1 : ℝ) ^ finrank ℝ W * LinearMap.det T.toLinearMap = -1) :
@@ -814,28 +825,33 @@ theorem hasEigenvalue_one_of_neg_one_pow_finrank_mul_det
   obtain ⟨v, hv_ne, hv_eq⟩ := T.exists_ne_zero_apply_eq_self_of_neg_one_pow_finrank_mul_det h
   exact Module.End.hasEigenvalue_of_hasEigenvector
     ⟨by rw [Module.End.mem_eigenspace_iff, one_smul]; exact hv_eq, hv_ne⟩
+
 /-- Odd-dimension special-orthogonal fixed-point corollary (`Odd (finrank ℝ W)`, `det(T) = 1`). -/
 theorem exists_ne_zero_apply_eq_self_of_odd_finrank_of_det_eq_one
     (T : W ≃ₗᵢ[ℝ] W) (hodd : Odd (finrank ℝ W)) (hdet : LinearMap.det T.toLinearMap = 1) :
     ∃ v : W, v ≠ 0 ∧ T v = v :=
   T.exists_ne_zero_apply_eq_self_of_neg_one_pow_finrank_mul_det
     (by rw [hodd.neg_one_pow, hdet, mul_one])
+
 /-- Odd-dimension eigenvalue-`1` corollary for special-orthogonal transformations. -/
 theorem hasEigenvalue_one_of_odd_finrank_of_det_eq_one
     (T : W ≃ₗᵢ[ℝ] W) (hodd : Odd (finrank ℝ W)) (hdet : LinearMap.det T.toLinearMap = 1) :
     Module.End.HasEigenvalue T.toLinearMap 1 :=
   T.hasEigenvalue_one_of_neg_one_pow_finrank_mul_det (by rw [hodd.neg_one_pow, hdet, mul_one])
+
 /-- Even-dimension orientation-reversing fixed-point corollary (`Even (finrank ℝ W)`). -/
 theorem exists_ne_zero_apply_eq_self_of_even_finrank_of_det_eq_neg_one
     (T : W ≃ₗᵢ[ℝ] W) (heven : Even (finrank ℝ W)) (hdet : LinearMap.det T.toLinearMap = -1) :
     ∃ v : W, v ≠ 0 ∧ T v = v :=
   T.exists_ne_zero_apply_eq_self_of_neg_one_pow_finrank_mul_det
     (by rw [heven.neg_one_pow, hdet, one_mul])
+
 /-- Even-dimension eigenvalue-`1` corollary for orientation-reversing orthogonal transformations. -/
 theorem hasEigenvalue_one_of_even_finrank_of_det_eq_neg_one
     (T : W ≃ₗᵢ[ℝ] W) (heven : Even (finrank ℝ W)) (hdet : LinearMap.det T.toLinearMap = -1) :
     Module.End.HasEigenvalue T.toLinearMap 1 :=
   T.hasEigenvalue_one_of_neg_one_pow_finrank_mul_det (by rw [heven.neg_one_pow, hdet, one_mul])
+
 /-- **Determinant of orthogonal-complement restriction** for `L : W ≃ₗᵢ[ℝ] W` fixing `u ≠ 0`. -/
 theorem det_orthogonalComplementSingletonEquiv
     (L : W ≃ₗᵢ[ℝ] W) {u : W} (hu : u ≠ 0) (hLu : L u = u) :
@@ -859,6 +875,7 @@ theorem det_orthogonalComplementSingletonEquiv
     rw [e'.symm_apply_apply, LinearMap.prodMap_apply, LinearMap.id_apply, he'_apply, he'_apply,
       _root_.map_add, _root_.map_smul, hLe₀]; rfl
   rw [hconj, LinearMap.det_conj, LinearMap.det_prodMap, LinearMap.det_id, mul_one]
+
 /-- `L : W ≃ₗᵢ[ℝ] W` preserves an orientation `o` of `W` if and only if `det(L) = 1`. -/
 @[simp] theorem orientation_map_eq_self_iff_det_eq_one
     {ι : Type*} [Fintype ι] (o : _root_.Orientation ℝ W ι)
@@ -866,6 +883,7 @@ theorem det_orthogonalComplementSingletonEquiv
     _root_.Orientation.map ι L.toLinearEquiv o = o ↔ LinearMap.det L.toLinearMap = 1 := by
   rw [_root_.Orientation.map_eq_iff_det_pos o L.toLinearEquiv hι]
   rcases L.det_eq_one_or_eq_neg_one with h | h <;> rw [h] <;> norm_num
+
 /-- `L : W ≃ₗᵢ[ℝ] W` reverses an orientation `o` of `W` if and only if `det(L) = -1`. -/
 @[simp] theorem orientation_map_eq_neg_self_iff_det_eq_neg_one
     {ι : Type*} [Fintype ι] (o : _root_.Orientation ℝ W ι)
@@ -887,6 +905,7 @@ theorem exists_ne_zero_apply_eq_self_of_neg_one_pow_finrank_mul_det
     LinearIsometryEquiv.ofSurjective T (LinearMap.injective_iff_surjective.mp T.injective)
   exact Teq.exists_ne_zero_apply_eq_self_of_neg_one_pow_finrank_mul_det
     (by rwa [show Teq.toLinearMap = T.toLinearMap from LinearMap.ext fun _ ↦ rfl])
+
 /-- Eigenvalue-`1` form of Synge's orthogonal-group lemma for `T : W →ₗᵢ[ℝ] W`. -/
 theorem hasEigenvalue_one_of_neg_one_pow_finrank_mul_det
     (T : W →ₗᵢ[ℝ] W) (h : (-1 : ℝ) ^ finrank ℝ W * LinearMap.det T.toLinearMap = -1) :
@@ -894,12 +913,14 @@ theorem hasEigenvalue_one_of_neg_one_pow_finrank_mul_det
   obtain ⟨v, hv_ne, hv_eq⟩ := T.exists_ne_zero_apply_eq_self_of_neg_one_pow_finrank_mul_det h
   exact Module.End.hasEigenvalue_of_hasEigenvector
     ⟨by rw [Module.End.mem_eigenspace_iff, one_smul]; exact hv_eq, hv_ne⟩
+
 /-- Odd-dimension special-orthogonal fixed-point corollary for `T : W →ₗᵢ[ℝ] W`. -/
 theorem exists_ne_zero_apply_eq_self_of_odd_finrank_of_det_eq_one
     (T : W →ₗᵢ[ℝ] W) (hodd : Odd (finrank ℝ W)) (hdet : LinearMap.det T.toLinearMap = 1) :
     ∃ v : W, v ≠ 0 ∧ T v = v :=
   T.exists_ne_zero_apply_eq_self_of_neg_one_pow_finrank_mul_det
     (by rw [hodd.neg_one_pow, hdet, mul_one])
+
 /-- Even-dimension orientation-reversing fixed-point corollary for `T : W →ₗᵢ[ℝ] W`. -/
 theorem exists_ne_zero_apply_eq_self_of_even_finrank_of_det_eq_neg_one
     (T : W →ₗᵢ[ℝ] W) (heven : Even (finrank ℝ W)) (hdet : LinearMap.det T.toLinearMap = -1) :
@@ -946,6 +967,7 @@ theorem exists_linearIsometryEquiv_fin_three_det_eq_one_fixed :
     rw [hT0, LinearIsometryEquiv.coe_refl, id_eq] at h0; simp at h0; norm_num at h0
   exact ⟨hodd, T, hne, hdet,
     T.exists_ne_zero_apply_eq_self_of_odd_finrank_of_det_eq_one hodd hdet⟩
+
 /-- **Non-vacuity witness in even dimension (`m = 2`, `det = -1`)** on `ℝ²`. -/
 theorem exists_linearIsometryEquiv_fin_two_det_eq_neg_one_fixed :
     Even (finrank ℝ (EuclideanSpace ℝ (Fin 2))) ∧
@@ -960,6 +982,7 @@ theorem exists_linearIsometryEquiv_fin_two_det_eq_neg_one_fixed :
       (TauCeti.linearEquiv_det_reflection_orthogonal_singleton he₀)
   exact ⟨heven, T, hdet,
     T.exists_ne_zero_apply_eq_self_of_even_finrank_of_det_eq_neg_one heven hdet⟩
+
 /-- **Sharpness of the parity hypothesis (`(-1)^m det(T) = -1`)**: on `EuclideanSpace ℝ (Fin 2)`
 (`m = 2` even), `Orientation.rightAngleRotation` has `det = 1` and fixes no nonzero vector. -/
 theorem exists_linearIsometryEquiv_fin_two_det_eq_one_no_fixed :

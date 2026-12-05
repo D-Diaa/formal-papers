@@ -56,12 +56,15 @@ variable {A E : ℤ × ℤ}
 private theorem count_map_not (b : Bool) (l : List Bool) :
     (l.map (!·)).count b = l.count (!b) := by
   induction l with | nil => rfl | cons x _ ih => cases b <;> cases x <;> simp [ih]
+
 private theorem map_not_map_not (l : List Bool) : (l.map (!·)).map (!·) = l := by
   rw [List.map_map, show (!·) ∘ (!·) = _root_.id from funext Bool.not_not, List.map_id]
+
 private theorem count_rotate_eq (b : Bool) (l : List Bool) (r : ℕ) :
     (l.rotate r).count b = l.count b := by
   rw [List.rotate_eq_drop_append_take_mod, List.count_append, Nat.add_comm, ← List.count_append,
     List.take_append_drop]
+
 private theorem count_take_add_count_drop (b : Bool) (l : List Bool) (k : ℕ) :
     (l.take k).count b + (l.drop k).count b = l.count b := by
   rw [← List.count_append, List.take_append_drop]
@@ -72,27 +75,36 @@ private theorem count_take_add_count_drop (b : Bool) (l : List Bool) (k : ℕ) :
 def reverseSteps (P : LatticePath A E) : LatticePath A E :=
   ⟨P.steps.reverse, (show endPoint A P.steps.reverse = endPoint A P.steps by
     simp [endPoint_def]).trans P.endPoint_eq⟩
+
 /-- Definitional characterization of `LatticePath.reverseSteps`. -/
 theorem reverseSteps_def (P : LatticePath A E) :
     P.reverseSteps = ⟨P.steps.reverse, P.reverseSteps.endPoint_eq⟩ := rfl
+
 @[simp, grind =] theorem reverseSteps_steps (P : LatticePath A E) :
     P.reverseSteps.steps = P.steps.reverse := rfl
+
 @[simp, grind =] theorem reverseSteps_reverseSteps (P : LatticePath A E) :
     P.reverseSteps.reverseSteps = P := LatticePath.ext (List.reverse_reverse P.steps)
+
 /-- `LatticePath.reverseSteps` is an involution on `LatticePath A E`. -/
 theorem reverseSteps_involutive (A E : ℤ × ℤ) :
     Function.Involutive (reverseSteps (A := A) (E := E)) := reverseSteps_reverseSteps
+
 /-- Self-inverse bijection on `LatticePath A E` induced by `reverseSteps`. -/
 def reverseStepsEquiv (A E : ℤ × ℤ) : LatticePath A E ≃ LatticePath A E :=
   ⟨reverseSteps, reverseSteps, reverseSteps_reverseSteps, reverseSteps_reverseSteps⟩
+
 /-- Definitional characterization of `LatticePath.reverseStepsEquiv`. -/
 theorem reverseStepsEquiv_def (A E : ℤ × ℤ) :
     reverseStepsEquiv A E = ⟨reverseSteps, reverseSteps, reverseSteps_reverseSteps,
       reverseSteps_reverseSteps⟩ := rfl
+
 @[simp, grind =] theorem reverseStepsEquiv_apply (A E : ℤ × ℤ) (P : LatticePath A E) :
     reverseStepsEquiv A E P = P.reverseSteps := rfl
+
 @[simp] theorem reverseStepsEquiv_symm (A E : ℤ × ℤ) :
     (reverseStepsEquiv A E).symm = reverseStepsEquiv A E := rfl
+
 /-- Vertex formula `P.reverseSteps.vertex t = A + E - P.vertex (P.steps.length - t)` (`t ≤ |P|`). -/
 theorem vertex_reverseSteps (P : LatticePath A E) {t : ℕ} (ht : t ≤ P.steps.length) :
     P.reverseSteps.vertex t = A + E - P.vertex (P.steps.length - t) := by
@@ -107,6 +119,7 @@ theorem vertex_reverseSteps (P : LatticePath A E) {t : ℕ} (ht : t ≤ P.steps.
   rw [vertex_def, reverseSteps_steps, htake, vertex_def]
   ext <;> simp only [endPoint_def, List.count_reverse, Prod.fst_add, Prod.snd_add,
     Prod.fst_sub, Prod.snd_sub] <;> omega
+
 /-- Origin-based vertex formula `P.reverseSteps.vertex t = E - P.vertex (P.steps.length - t)`. -/
 theorem vertex_reverseSteps_origin (P : LatticePath (0, 0) E) {t : ℕ} (ht : t ≤ P.steps.length) :
     P.reverseSteps.vertex t = E - P.vertex (P.steps.length - t) := by
@@ -115,18 +128,23 @@ theorem vertex_reverseSteps_origin (P : LatticePath (0, 0) E) {t : ℕ} (ht : t 
 /-- Prefix half-turn rotation up to step `m`, reversing `P.steps.take m` and fixing `drop m`. -/
 def rotatePrefix (P : LatticePath A E) (m : ℕ) : LatticePath A E :=
   (P.head m).reverseSteps.append (P.tail m)
+
 /-- Definitional characterization of `LatticePath.rotatePrefix`. -/
 theorem rotatePrefix_def (P : LatticePath A E) (m : ℕ) :
     P.rotatePrefix m = (P.head m).reverseSteps.append (P.tail m) := rfl
+
 @[simp, grind =] theorem rotatePrefix_steps (P : LatticePath A E) (m : ℕ) :
     (P.rotatePrefix m).steps = (P.steps.take m).reverse ++ P.steps.drop m := rfl
+
 @[simp, grind =] theorem rotatePrefix_zero (P : LatticePath A E) : P.rotatePrefix 0 = P := by
   apply LatticePath.ext; simp
+
 /-- When `P.steps.length ≤ m`, `P.rotatePrefix m` coincides with `P.reverseSteps`. -/
 theorem rotatePrefix_of_length_le (P : LatticePath A E) {m : ℕ} (hm : P.steps.length ≤ m) :
     P.rotatePrefix m = P.reverseSteps := by
   apply LatticePath.ext; rw [rotatePrefix_steps, List.take_of_length_le hm,
     List.drop_eq_nil_of_le hm, List.append_nil, reverseSteps_steps]
+
 @[simp, grind =] theorem rotatePrefix_rotatePrefix (P : LatticePath A E) (m : ℕ) :
     (P.rotatePrefix m).rotatePrefix m = P := by
   apply LatticePath.ext; by_cases hm : m ≤ P.steps.length
@@ -139,18 +157,23 @@ theorem rotatePrefix_of_length_le (P : LatticePath A E) {m : ℕ} (hm : P.steps.
       rw [P.rotatePrefix_of_length_le hle, reverseSteps_steps, List.length_reverse]; exact hle
     rw [(P.rotatePrefix m).rotatePrefix_of_length_le hlen', P.rotatePrefix_of_length_le hle,
       reverseSteps_reverseSteps]
+
 /-- `fun P ↦ P.rotatePrefix m` is an involution on `LatticePath A E` for every `m : ℕ`. -/
 theorem rotatePrefix_involutive (A E : ℤ × ℤ) (m : ℕ) :
     Function.Involutive (fun P : LatticePath A E ↦ P.rotatePrefix m) :=
   fun P ↦ P.rotatePrefix_rotatePrefix m
+
 /-- Self-inverse bijection on `LatticePath A E` induced by `rotatePrefix m`. -/
 def rotatePrefixEquiv (A E : ℤ × ℤ) (m : ℕ) : LatticePath A E ≃ LatticePath A E :=
   ⟨fun P ↦ P.rotatePrefix m, fun P ↦ P.rotatePrefix m,
     rotatePrefix_involutive A E m, rotatePrefix_involutive A E m⟩
+
 @[simp, grind =] theorem rotatePrefixEquiv_apply (A E : ℤ × ℤ) (m : ℕ) (P : LatticePath A E) :
     rotatePrefixEquiv A E m P = P.rotatePrefix m := rfl
+
 @[simp] theorem rotatePrefixEquiv_symm (A E : ℤ × ℤ) (m : ℕ) :
     (rotatePrefixEquiv A E m).symm = rotatePrefixEquiv A E m := rfl
+
 /-- Prefix vertex formula `(P.rotatePrefix m).vertex t = A + P.vertex m - P.vertex (m - t)`
 for `t ≤ m ≤ P.steps.length`. -/
 theorem vertex_rotatePrefix_of_le (P : LatticePath A E) {m t : ℕ}
@@ -161,11 +184,13 @@ theorem vertex_rotatePrefix_of_le (P : LatticePath A E) {m t : ℕ}
   rw [rotatePrefix_def, vertex_append_left _ _ (ht.trans_eq hhead_len.symm),
     (P.head m).vertex_reverseSteps (by rw [P.head_length hm]; exact ht),
     P.head_length hm, P.vertex_head (Nat.sub_le m t)]
+
 /-- Origin-based prefix vertex formula for `P.rotatePrefix m` (`t ≤ m ≤ P.steps.length`). -/
 theorem vertex_rotatePrefix_origin_of_le (P : LatticePath (0, 0) E) {m t : ℕ}
     (hm : m ≤ P.steps.length) (ht : t ≤ m) :
     (P.rotatePrefix m).vertex t = P.vertex m - P.vertex (m - t) := by
   rw [P.vertex_rotatePrefix_of_le hm ht]; ext <;> simp
+
 /-- Suffix invariance `(P.rotatePrefix m).vertex t = P.vertex t` for `m ≤ t`. -/
 theorem vertex_rotatePrefix_of_ge (P : LatticePath A E) {m t : ℕ} (hmt : m ≤ t) :
     (P.rotatePrefix m).vertex t = P.vertex t := by
@@ -187,24 +212,32 @@ theorem vertex_rotatePrefix_of_ge (P : LatticePath A E) {m t : ℕ} (hmt : m ≤
 def cyclicShift (P : LatticePath A E) (r : ℕ) : LatticePath A E :=
   ⟨P.steps.rotate r, (show endPoint A (P.steps.rotate r) = endPoint A P.steps by
     simp [endPoint_def, count_rotate_eq]).trans P.endPoint_eq⟩
+
 /-- Definitional characterization of `LatticePath.cyclicShift`. -/
 theorem cyclicShift_def (P : LatticePath A E) (r : ℕ) :
     P.cyclicShift r = ⟨P.steps.rotate r, (P.cyclicShift r).endPoint_eq⟩ := rfl
+
 @[simp, grind =] theorem cyclicShift_steps (P : LatticePath A E) (r : ℕ) :
     (P.cyclicShift r).steps = P.steps.rotate r := rfl
+
 /-- For `r ≤ P.steps.length`, `(P.cyclicShift r).steps = P.steps.drop r ++ P.steps.take r`. -/
 theorem cyclicShift_steps_of_le (P : LatticePath A E) {r : ℕ} (hr : r ≤ P.steps.length) :
     (P.cyclicShift r).steps = P.steps.drop r ++ P.steps.take r := List.rotate_eq_drop_append_take hr
+
 @[simp, grind =] theorem cyclicShift_zero (P : LatticePath A E) : P.cyclicShift 0 = P :=
   LatticePath.ext (List.rotate_zero P.steps)
+
 @[simp, grind =] theorem cyclicShift_add (P : LatticePath A E) (r₁ r₂ : ℕ) :
     (P.cyclicShift r₁).cyclicShift r₂ = P.cyclicShift (r₁ + r₂) :=
   LatticePath.ext (List.rotate_rotate P.steps r₁ r₂)
+
 @[simp, grind =] theorem cyclicShift_length (P : LatticePath A E) :
     P.cyclicShift P.steps.length = P := LatticePath.ext (List.rotate_length P.steps)
+
 @[simp, grind =] theorem cyclicShift_mod (P : LatticePath A E) (r : ℕ) :
     P.cyclicShift (r % P.steps.length) = P.cyclicShift r :=
   LatticePath.ext (List.rotate_mod P.steps r)
+
 /-- Bijection on `LatticePath A E` given by cyclically shifting steps by `r`. -/
 def cyclicShiftEquiv (A E : ℤ × ℤ) (r : ℕ) : LatticePath A E ≃ LatticePath A E where
   toFun P := P.cyclicShift r
@@ -223,8 +256,10 @@ def cyclicShiftEquiv (A E : ℤ × ℤ) (r : ℕ) : LatticePath A E ≃ LatticeP
       rw [← cyclicShift_mod _ r, cyclicShift_steps, List.length_rotate, cyclicShift_add,
         show P.steps.length - r % P.steps.length + r % P.steps.length = P.steps.length by omega,
         cyclicShift_length]
+
 @[simp, grind =] theorem cyclicShiftEquiv_apply (A E : ℤ × ℤ) (r : ℕ) (P : LatticePath A E) :
     cyclicShiftEquiv A E r P = P.cyclicShift r := rfl
+
 /-- First-branch vertex formula `(P.cyclicShift r).vertex t = A + P.vertex (r + t) - P.vertex r`
 when `r + t ≤ P.steps.length`. -/
 theorem vertex_cyclicShift_of_add_le (P : LatticePath A E) {r t : ℕ}
@@ -236,11 +271,13 @@ theorem vertex_cyclicShift_of_add_le (P : LatticePath A E) {r t : ℕ}
   have hcf := congrArg (List.count false) hadd; have hct := congrArg (List.count true) hadd
   rw [List.count_append] at hcf hct; rw [vertex_def, vertex_def]
   ext <;> simp only [endPoint_def, Prod.fst_add, Prod.snd_add, Prod.fst_sub, Prod.snd_sub] <;> omega
+
 /-- Origin-based first-branch vertex formula for `P.cyclicShift r` (`r + t ≤ P.steps.length`). -/
 theorem vertex_cyclicShift_origin_of_add_le (P : LatticePath (0, 0) E) {r t : ℕ}
     (hrt : r + t ≤ P.steps.length) :
     (P.cyclicShift r).vertex t = P.vertex (r + t) - P.vertex r := by
   rw [P.vertex_cyclicShift_of_add_le hrt]; ext <;> simp
+
 /-- Second-branch vertex formula `(P.cyclicShift r).vertex t =
 E - P.vertex r + P.vertex (r + t - P.steps.length)` when `r, t ≤ |P| ≤ r + t`. -/
 theorem vertex_cyclicShift_of_sub_le (P : LatticePath A E) {r t : ℕ}
@@ -265,21 +302,28 @@ def reflectDiag (P : LatticePath A E) : LatticePath (A.2, A.1) (E.2, E.1) :=
   ⟨P.steps.map (!·), by
     have h1 := P.count_false; have h2 := P.count_true
     ext <;> simp only [endPoint_def, count_map_not, Bool.not_false, Bool.not_true] <;> omega⟩
+
 /-- Definitional characterization of `LatticePath.reflectDiag`. -/
 theorem reflectDiag_def (P : LatticePath A E) :
     P.reflectDiag = ⟨P.steps.map (!·), P.reflectDiag.endPoint_eq⟩ := rfl
+
 @[simp, grind =] theorem reflectDiag_steps (P : LatticePath A E) :
     P.reflectDiag.steps = P.steps.map (!·) := rfl
+
 @[simp, grind =] theorem reflectDiag_reflectDiag (P : LatticePath A E) :
     P.reflectDiag.reflectDiag = P := LatticePath.ext (map_not_map_not P.steps)
+
 /-- Bundled equivalence `LatticePath A E ≃ LatticePath (A.2, A.1) (E.2, E.1)` via `reflectDiag`. -/
 def reflectDiagEquiv (A E : ℤ × ℤ) : LatticePath A E ≃ LatticePath (A.2, A.1) (E.2, E.1) :=
   ⟨reflectDiag, reflectDiag, reflectDiag_reflectDiag, reflectDiag_reflectDiag⟩
+
 @[simp, grind =] theorem reflectDiagEquiv_apply (A E : ℤ × ℤ) (P : LatticePath A E) :
     reflectDiagEquiv A E P = P.reflectDiag := rfl
+
 @[simp, grind =] theorem reflectDiagEquiv_symm_apply (A E : ℤ × ℤ)
     (P : LatticePath (A.2, A.1) (E.2, E.1)) :
     (reflectDiagEquiv A E).symm P = P.reflectDiag := rfl
+
 @[simp, grind =] theorem vertex_reflectDiag (P : LatticePath A E) (t : ℕ) :
     P.reflectDiag.vertex t = ((P.vertex t).2, (P.vertex t).1) := by
   rw [vertex_def, reflectDiag_steps, ← List.map_take, vertex_def]
@@ -291,6 +335,7 @@ private theorem map_not_prefix_invol (s : List Bool) (m : ℕ) :
   induction s generalizing m with
   | nil => simp
   | cons b u ih => cases m <;> simp [-List.map_take, ih]
+
 private theorem take_map_not_prefix_of_le (s : List Bool) {m t : ℕ} (ht : t ≤ m) :
     (((s.take m).map (!·) ++ s.drop m).take t) = (s.take t).map (!·) := by
   induction s generalizing m t with
@@ -298,6 +343,7 @@ private theorem take_map_not_prefix_of_le (s : List Bool) {m t : ℕ} (ht : t �
   | cons b u ih =>
     cases t <;> cases m <;>
       [rfl; rfl; omega; simp [-List.map_take, ih (Nat.le_of_succ_le_succ ht)]]
+
 private theorem take_map_not_prefix_of_ge (s : List Bool) {m t : ℕ} (hmt : m ≤ t) :
     (((s.take m).map (!·) ++ s.drop m).take t) =
       (s.take m).map (!·) ++ (s.drop m).take (t - m) := by
@@ -319,14 +365,17 @@ def reflectDiagPrefix (P : LatticePath (0, 0) E) (m : ℕ)
     have h1 := P.count_false; have h2 := P.count_true
     ext <;> simp only [endPoint_def, List.count_append, count_map_not,
       Bool.not_false, Bool.not_true] <;> omega⟩
+
 /-- Definitional characterization of `LatticePath.reflectDiagPrefix`. -/
 theorem reflectDiagPrefix_def (P : LatticePath (0, 0) E) (m : ℕ)
     (hm : (P.vertex m).1 = (P.vertex m).2) :
     P.reflectDiagPrefix m hm =
       ⟨(P.steps.take m).map (!·) ++ P.steps.drop m, (P.reflectDiagPrefix m hm).endPoint_eq⟩ := rfl
+
 @[simp, grind =] theorem reflectDiagPrefix_steps (P : LatticePath (0, 0) E) (m : ℕ)
     (hm : (P.vertex m).1 = (P.vertex m).2) :
     (P.reflectDiagPrefix m hm).steps = (P.steps.take m).map (!·) ++ P.steps.drop m := rfl
+
 /-- Prefix vertex formula `(P.reflectDiagPrefix m hm).vertex t = ((P.vertex t).2, (P.vertex t).1)`
 for `t ≤ m`. -/
 theorem vertex_reflectDiagPrefix_of_le (P : LatticePath (0, 0) E) {m t : ℕ}
@@ -334,6 +383,7 @@ theorem vertex_reflectDiagPrefix_of_le (P : LatticePath (0, 0) E) {m t : ℕ}
     (P.reflectDiagPrefix m hm).vertex t = ((P.vertex t).2, (P.vertex t).1) := by
   rw [vertex_def, reflectDiagPrefix_steps, take_map_not_prefix_of_le P.steps ht, vertex_def]
   ext <;> simp only [endPoint_def] <;> rw [count_map_not] <;> rfl
+
 /-- Suffix vertex formula `(P.reflectDiagPrefix m hm).vertex t = P.vertex t` for `m ≤ t`. -/
 theorem vertex_reflectDiagPrefix_of_ge (P : LatticePath (0, 0) E) {m t : ℕ}
     (hm : (P.vertex m).1 = (P.vertex m).2) (hmt : m ≤ t) :
@@ -346,15 +396,18 @@ theorem vertex_reflectDiagPrefix_of_ge (P : LatticePath (0, 0) E) {m t : ℕ}
     vertex_def, htake2]
   ext <;> simp only [endPoint_def, List.count_append, count_map_not,
     Bool.not_false, Bool.not_true] <;> omega
+
 /-- `P.reflectDiagPrefix m hm` preserves the diagonal hit condition at step `m`. -/
 theorem reflectDiagPrefix_diag (P : LatticePath (0, 0) E) (m : ℕ)
     (hm : (P.vertex m).1 = (P.vertex m).2) :
     ((P.reflectDiagPrefix m hm).vertex m).1 = ((P.reflectDiagPrefix m hm).vertex m).2 := by
   rw [P.vertex_reflectDiagPrefix_of_ge hm le_rfl]; exact hm
+
 @[simp, grind =] theorem reflectDiagPrefix_reflectDiagPrefix (P : LatticePath (0, 0) E) (m : ℕ)
     (hm : (P.vertex m).1 = (P.vertex m).2) :
     (P.reflectDiagPrefix m hm).reflectDiagPrefix m (P.reflectDiagPrefix_diag m hm) = P :=
   LatticePath.ext (map_not_prefix_invol P.steps m)
+
 /-- Self-inverse bijection on `{P : LatticePath (0, 0) E // (P.vertex m).1 = (P.vertex m).2}`. -/
 def reflectDiagPrefixEquiv (E : ℤ × ℤ) (m : ℕ) :
     {P : LatticePath (0, 0) E // (P.vertex m).1 = (P.vertex m).2} ≃
@@ -363,9 +416,11 @@ def reflectDiagPrefixEquiv (E : ℤ × ℤ) (m : ℕ) :
    fun P ↦ ⟨P.1.reflectDiagPrefix m P.2, P.1.reflectDiagPrefix_diag m P.2⟩,
    fun P ↦ Subtype.ext (P.1.reflectDiagPrefix_reflectDiagPrefix m P.2),
    fun P ↦ Subtype.ext (P.1.reflectDiagPrefix_reflectDiagPrefix m P.2)⟩
+
 @[simp, grind =] theorem coe_reflectDiagPrefixEquiv_apply (E : ℤ × ℤ) (m : ℕ)
     (P : {P : LatticePath (0, 0) E // (P.vertex m).1 = (P.vertex m).2}) :
     (reflectDiagPrefixEquiv E m P).1 = P.1.reflectDiagPrefix m P.2 := rfl
+
 @[simp] theorem reflectDiagPrefixEquiv_symm (E : ℤ × ℤ) (m : ℕ) :
     (reflectDiagPrefixEquiv E m).symm = reflectDiagPrefixEquiv E m := rfl
 
@@ -382,22 +437,27 @@ section RaneyCycleLemma
 `1 ≤ p ≤ w.length`. -/
 def HasPosPrefixSums (w : List ℤ) : Prop :=
   ∀ p : ℕ, 1 ≤ p → p ≤ w.length → 0 < (w.take p).sum
+
 /-- Definitional characterization of `Combinatorics.HasPosPrefixSums`. -/
 theorem hasPosPrefixSums_def (w : List ℤ) :
     HasPosPrefixSums w ↔ ∀ p : ℕ, 1 ≤ p → p ≤ w.length → 0 < (w.take p).sum := Iff.rfl
+
 /-- Computable `Decidable` instance for `HasPosPrefixSums w` via `Finset.Icc 1 w.length`. -/
 instance instDecidableHasPosPrefixSums (w : List ℤ) : Decidable (HasPosPrefixSums w) :=
   decidable_of_iff (∀ p ∈ Finset.Icc 1 w.length, 0 < (w.take p).sum)
     ⟨fun h p hp1 hp2 ↦ h p (Finset.mem_Icc.mpr ⟨hp1, hp2⟩),
      fun h p hp ↦ h p (Finset.mem_Icc.mp hp).1 (Finset.mem_Icc.mp hp).2⟩
+
 @[simp] theorem hasPosPrefixSums_nil : HasPosPrefixSums [] := by intro _ _ hp2; simp at hp2; omega
 
 /-- Periodic cumulative prefix sum sequence `S : ℕ → ℤ` of a nonempty integer list `s`. -/
 def periodicPrefixSum (s : List ℤ) (hM : 0 < s.length) : ℕ → ℤ
   | 0 => 0
   | n + 1 => periodicPrefixSum s hM n + s[n % s.length]'(Nat.mod_lt n hM)
+
 @[simp, grind =] theorem periodicPrefixSum_zero (s : List ℤ) (hM : 0 < s.length) :
     periodicPrefixSum s hM 0 = 0 := rfl
+
 /-- Step recurrence for `Combinatorics.periodicPrefixSum`. -/
 theorem periodicPrefixSum_succ (s : List ℤ) (hM : 0 < s.length) (n : ℕ) :
     periodicPrefixSum s hM (n + 1) =
@@ -407,6 +467,7 @@ private theorem periodicPrefixSum_step_le_one {s : List ℤ} (hM : 0 < s.length)
     (hstep : ∀ x ∈ s, x ≤ 1) (n : ℕ) :
     periodicPrefixSum s hM (n + 1) - periodicPrefixSum s hM n ≤ 1 := by
   rw [periodicPrefixSum_succ]; have := hstep _ (List.getElem_mem (Nat.mod_lt n hM)); omega
+
 private theorem periodicPrefixSum_eq_take_sum {s : List ℤ} (hM : 0 < s.length) :
     ∀ {k : ℕ}, k ≤ s.length → periodicPrefixSum s hM k = (s.take k).sum
   | 0, _ => rfl
@@ -415,6 +476,7 @@ private theorem periodicPrefixSum_eq_take_sum {s : List ℤ} (hM : 0 < s.length)
     rw [periodicPrefixSum_succ, periodicPrefixSum_eq_take_sum hM hlt.le,
       List.take_succ_eq_append_getElem hlt, List.sum_append, List.sum_singleton]
     simp [Nat.mod_eq_of_lt hlt]
+
 private theorem periodicPrefixSum_add_length {s : List ℤ} (hM : 0 < s.length) (n : ℕ) :
     periodicPrefixSum s hM (n + s.length) = periodicPrefixSum s hM n + s.sum := by
   induction n with
@@ -423,18 +485,21 @@ private theorem periodicPrefixSum_add_length {s : List ℤ} (hM : 0 < s.length) 
   | succ n ih =>
     rw [Nat.succ_add, periodicPrefixSum_succ, periodicPrefixSum_succ, ih]
     simp only [Nat.add_mod_right]; omega
+
 private theorem periodicPrefixSum_add_length_mul {s : List ℤ} (hM : 0 < s.length) (u q : ℕ) :
     periodicPrefixSum s hM (u + s.length * q) = periodicPrefixSum s hM u + (q : ℤ) * s.sum := by
   induction q with
   | zero => simp
   | succ q ih =>
     rw [Nat.mul_succ, ← Nat.add_assoc, periodicPrefixSum_add_length, ih]; push_cast; ring
+
 private theorem periodicPrefixSum_mod_add {s : List ℤ} (hM : 0 < s.length) (t p : ℕ) :
     periodicPrefixSum s hM (t + p) =
       periodicPrefixSum s hM (t % s.length + p) + ((t / s.length : ℕ) : ℤ) * s.sum := by
   have hdiv := Nat.mod_add_div t s.length
   rw [show t + p = (t % s.length + p) + s.length * (t / s.length) by omega,
     periodicPrefixSum_add_length_mul]
+
 private theorem neg_sum_natAbs_le_take_sum (s : List ℤ) (k : ℕ) :
     -((s.map Int.natAbs).sum : ℤ) ≤ (s.take k).sum := by
   induction s generalizing k with
@@ -445,6 +510,7 @@ private theorem neg_sum_natAbs_le_take_sum (s : List ℤ) (k : ℕ) :
     | succ k =>
       simp only [List.take_succ_cons, List.sum_cons, List.map_cons, Nat.cast_add]
       have := ih k; omega
+
 private theorem periodicPrefixSum_gt_of_ge_bound {s : List ℤ} (hM : 0 < s.length)
     {r : ℕ} (hr : 0 < r) (hsum : s.sum = (r : ℤ)) (ℓ n : ℕ)
     (hn : (ℓ + (s.map Int.natAbs).sum + 1) * s.length ≤ n) :
@@ -463,6 +529,7 @@ def raneyLastPassage {s : List ℤ} (hM : 0 < s.length) (ℓ : ℕ) : ℕ :=
   let N := (ℓ + (s.map Int.natAbs).sum + 1) * s.length
   ((Finset.range N).filter (fun n ↦ periodicPrefixSum s hM n ≤ (ℓ : ℤ))).max'
     ⟨0, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (Nat.mul_pos (Nat.succ_pos _) hM), by simp⟩⟩
+
 /-- Definitional characterization of `Combinatorics.raneyLastPassage`. -/
 theorem raneyLastPassage_def {s : List ℤ} (hM : 0 < s.length) (ℓ : ℕ) :
     raneyLastPassage hM ℓ =
@@ -476,6 +543,7 @@ private theorem raneyLastPassage_le_val {s : List ℤ} (hM : 0 < s.length) (ℓ 
   let S := (Finset.range ((ℓ + (s.map Int.natAbs).sum + 1) * s.length)).filter
     (fun n ↦ periodicPrefixSum s hM n ≤ (ℓ : ℤ))
   exact (Finset.mem_filter.mp (Finset.max'_mem S _)).2
+
 private theorem lt_periodicPrefixSum_of_raneyLastPassage_lt {s : List ℤ} (hM : 0 < s.length)
     {r : ℕ} (hr : 0 < r) (hsum : s.sum = (r : ℤ)) (ℓ : ℕ) {n : ℕ}
     (hn : raneyLastPassage hM ℓ < n) : (ℓ : ℤ) < periodicPrefixSum s hM n := by
@@ -483,6 +551,7 @@ private theorem lt_periodicPrefixSum_of_raneyLastPassage_lt {s : List ℤ} (hM :
   · exact absurd (Finset.le_max' _ n (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hN, hle⟩))
       (not_le.mpr hn)
   · exact absurd (periodicPrefixSum_gt_of_ge_bound hM hr hsum ℓ n (not_lt.mp hN)) (not_lt.mpr hle)
+
 private theorem periodicPrefixSum_raneyLastPassage {s : List ℤ} (hM : 0 < s.length)
     (hstep : ∀ x ∈ s, x ≤ 1) {r : ℕ} (hr : 0 < r) (hsum : s.sum = (r : ℤ)) (ℓ : ℕ) :
     periodicPrefixSum s hM (raneyLastPassage hM ℓ) = (ℓ : ℤ) := by
@@ -490,6 +559,7 @@ private theorem periodicPrefixSum_raneyLastPassage {s : List ℤ} (hM : 0 < s.le
   have := lt_periodicPrefixSum_of_raneyLastPassage_lt hM hr hsum ℓ
     (Nat.lt_add_one (raneyLastPassage hM ℓ))
   have := periodicPrefixSum_step_le_one hM hstep (raneyLastPassage hM ℓ); omega
+
 private theorem eq_raneyLastPassage_of_spec {s : List ℤ} (hM : 0 < s.length)
     (hstep : ∀ x ∈ s, x ≤ 1) {r : ℕ} (hr : 0 < r) (hsum : s.sum = (r : ℤ)) {ℓ t : ℕ}
     (ht_eq : periodicPrefixSum s hM t = (ℓ : ℤ))
@@ -499,6 +569,7 @@ private theorem eq_raneyLastPassage_of_spec {s : List ℤ} (hM : 0 < s.length)
   · have := ht_gt _ hlt; rw [periodicPrefixSum_raneyLastPassage hM hstep hr hsum ℓ] at this; omega
   · rfl
   · have := lt_periodicPrefixSum_of_raneyLastPassage_lt hM hr hsum ℓ hgt; rw [ht_eq] at this; omega
+
 private theorem raneyLastPassage_add_mul {s : List ℤ} (hM : 0 < s.length)
     (hstep : ∀ x ∈ s, x ≤ 1) {r : ℕ} (hr : 0 < r) (hsum : s.sum = (r : ℤ)) (ℓ c : ℕ) :
     raneyLastPassage hM (ℓ + r * c) = raneyLastPassage hM ℓ + s.length * c := by
@@ -509,6 +580,7 @@ private theorem raneyLastPassage_add_mul {s : List ℤ} (hM : 0 < s.length)
     have := lt_periodicPrefixSum_of_raneyLastPassage_lt hM hr hsum ℓ
       (show raneyLastPassage hM ℓ < n - s.length * c by omega)
     push_cast; linarith
+
 private theorem rotate_take_sum_eq_periodicPrefixSum_sub {s : List ℤ} (hM : 0 < s.length)
     (j : ℕ) : ∀ {p : ℕ}, p ≤ s.length →
     ((s.rotate j).take p).sum = periodicPrefixSum s hM (j + p) - periodicPrefixSum s hM j
@@ -518,6 +590,7 @@ private theorem rotate_take_sum_eq_periodicPrefixSum_sub {s : List ℤ} (hM : 0 
     rw [List.take_succ_eq_append_getElem hlt_rot, List.sum_append, List.sum_singleton,
       rotate_take_sum_eq_periodicPrefixSum_sub hM j (Nat.le_of_succ_le hp), List.getElem_rotate,
       ← Nat.add_assoc, periodicPrefixSum_succ, Nat.add_comm p j]; omega
+
 private theorem hasPosPrefixSums_rotate_iff {s : List ℤ} (hM : 0 < s.length)
     {r : ℕ} (hr : 0 < r) (hsum : s.sum = (r : ℤ)) (j : ℕ) :
     HasPosPrefixSums (s.rotate j) ↔
@@ -602,18 +675,21 @@ def raneyCycleEquiv {s : List ℤ} {r : ℕ}
       have hmod_eq := congrArg (· % s.length) (htau_shift.symm.trans ht_tau.symm)
       rw [Nat.add_mul_mod_self_left, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt j.isLt] at hmod_eq
       exact hmod_eq }
+
 /-- Forward index formula for `Combinatorics.raneyCycleEquiv`. -/
 theorem raneyCycleEquiv_apply_val {s : List ℤ} {r : ℕ}
     (hstep : ∀ x ∈ s, x ≤ 1) (hr : 0 < r) (hsum : s.sum = (r : ℤ))
     (hM : 0 < s.length) (ℓ : Fin r) :
     (raneyCycleEquiv hstep hr hsum ℓ).1.val = raneyLastPassage hM ℓ.val % s.length := by
   simp [raneyCycleEquiv]
+
 /-- **Raney's Cycle Lemma**: if `s : List ℤ` satisfies `x ≤ 1` for every `x ∈ s` and `s.sum = r`
 with `0 < r`, then `#{j : Fin s.length | HasPosPrefixSums (s.rotate j.val)} = r`. -/
 theorem card_posPrefixSums_rotate_eq {s : List ℤ} {r : ℕ}
     (hstep : ∀ x ∈ s, x ≤ 1) (hr : 0 < r) (hsum : s.sum = (r : ℤ)) :
     #{j : Fin s.length | HasPosPrefixSums (s.rotate j.val)} = r := by
   rw [← Fintype.card_coe]; simpa using (Fintype.card_congr (raneyCycleEquiv hstep hr hsum)).symm
+
 /-- Integer-sum form of **Raney's Cycle Lemma** for upward-skip-free `s : List ℤ` (`0 < s.sum`). -/
 theorem card_posPrefixSums_rotate_eq_sum {s : List ℤ}
     (hstep : ∀ x ∈ s, x ≤ 1) (hsum : 0 < s.sum) :
@@ -634,15 +710,18 @@ private theorem vertex_eq_end_of_gt {A E : ℤ × ℤ} (P : PaperLib.CylindricPa
 /-- Predicate that `P` stays weakly below `x = k * y` (`k * y_t ≤ x_t` at every vertex). -/
 def IsSublinePath (k : ℕ) {A E : ℤ × ℤ} (P : PaperLib.CylindricPartition.LatticePath A E) : Prop :=
   ∀ t : ℕ, (k : ℤ) * (P.vertex t).2 ≤ (P.vertex t).1
+
 /-- Definitional characterization of `Combinatorics.IsSublinePath`. -/
 theorem isSublinePath_def (k : ℕ) {A E : ℤ × ℤ} (P : PaperLib.CylindricPartition.LatticePath A E) :
     IsSublinePath k P ↔ ∀ t : ℕ, (k : ℤ) * (P.vertex t).2 ≤ (P.vertex t).1 := Iff.rfl
+
 /-- Bounded-time characterization of `IsSublinePath k P` over `0 ≤ t ≤ P.steps.length`. -/
 theorem isSublinePath_iff_le_length (k : ℕ) {A E : ℤ × ℤ}
     (P : PaperLib.CylindricPartition.LatticePath A E) :
     IsSublinePath k P ↔ ∀ t ≤ P.steps.length, (k : ℤ) * (P.vertex t).2 ≤ (P.vertex t).1 :=
   ⟨fun h t _ ↦ h t, fun h t ↦ if ht : t ≤ P.steps.length then h t ht else
     vertex_eq_end_of_gt P ht ▸ h P.steps.length le_rfl⟩
+
 /-- Computable `Decidable` instance on `IsSublinePath k P`. -/
 instance instDecidableIsSublinePath (k : ℕ) {A E : ℤ × ℤ}
     (P : PaperLib.CylindricPartition.LatticePath A E) : Decidable (IsSublinePath k P) :=
@@ -655,16 +734,19 @@ instance instDecidableIsSublinePath (k : ℕ) {A E : ℤ × ℤ}
 def IsSuperlinePath (k : ℕ) {A E : ℤ × ℤ} (P : PaperLib.CylindricPartition.LatticePath A E)
     : Prop :=
   ∀ t : ℕ, (P.vertex t).1 ≤ (k : ℤ) * (P.vertex t).2
+
 /-- Definitional characterization of `Combinatorics.IsSuperlinePath`. -/
 theorem isSuperlinePath_def (k : ℕ) {A E : ℤ × ℤ} (P : PaperLib.CylindricPartition.LatticePath A E)
     :
     IsSuperlinePath k P ↔ ∀ t : ℕ, (P.vertex t).1 ≤ (k : ℤ) * (P.vertex t).2 := Iff.rfl
+
 /-- Bounded-time characterization of `IsSuperlinePath k P` over `0 ≤ t ≤ P.steps.length`. -/
 theorem isSuperlinePath_iff_le_length (k : ℕ) {A E : ℤ × ℤ}
     (P : PaperLib.CylindricPartition.LatticePath A E) :
     IsSuperlinePath k P ↔ ∀ t ≤ P.steps.length, (P.vertex t).1 ≤ (k : ℤ) * (P.vertex t).2 :=
   ⟨fun h t _ ↦ h t, fun h t ↦ if ht : t ≤ P.steps.length then h t ht else
     vertex_eq_end_of_gt P ht ▸ h P.steps.length le_rfl⟩
+
 /-- Computable `Decidable` instance on `IsSuperlinePath k P`. -/
 instance instDecidableIsSuperlinePath (k : ℕ) {A E : ℤ × ℤ}
     (P : PaperLib.CylindricPartition.LatticePath A E) : Decidable (IsSuperlinePath k P) :=
@@ -676,9 +758,11 @@ instance instDecidableIsSuperlinePath (k : ℕ) {A E : ℤ × ℤ}
 /-- East–North paths from `(0, 0)` to `(m, n)` satisfying `k * y_t ≤ x_t` for all `t`. -/
 abbrev SublineLatticePath (k m n : ℕ) : Type :=
   {P : PaperLib.CylindricPartition.LatticePath (0, 0) (m, n) // IsSublinePath k P}
+
 /-- East–North paths from `(0, 0)` to `(m, n)` satisfying `x_t ≤ k * y_t` for all `t`. -/
 abbrev SuperlineLatticePath (k m n : ℕ) : Type :=
   {P : PaperLib.CylindricPartition.LatticePath (0, 0) (m, n) // IsSuperlinePath k P}
+
 /-- When `m < k * n`, `SublineLatticePath k m n` is empty. -/
 theorem isEmpty_sublineLatticePath_of_lt {k m n : ℕ} (h : m < k * n) :
     IsEmpty (SublineLatticePath k m n) :=
@@ -687,6 +771,7 @@ theorem isEmpty_sublineLatticePath_of_lt {k m n : ℕ} (h : m < k * n) :
     exact absurd hend (by dsimp only; exact_mod_cast not_le.mpr h)⟩
 
 private def ballotWeight (k : ℕ) : Bool → ℤ | false => 1 | true => -(k : ℤ)
+
 private theorem sum_map_ballotWeight (k : ℕ) (l : List Bool) :
     (l.map (ballotWeight k)).sum = (l.count false : ℤ) - (k : ℤ) * (l.count true : ℤ) := by
   induction l with
@@ -695,6 +780,7 @@ private theorem sum_map_ballotWeight (k : ℕ) (l : List Bool) :
     cases b <;> simp only [List.map_cons, List.sum_cons, ballotWeight, ih, List.count_cons_self,
       List.count_cons_of_ne (by decide : false ≠ true),
       List.count_cons_of_ne (by decide : true ≠ false)] <;> push_cast <;> ring
+
 private theorem steps_eq_false_cons_tail {k m n : ℕ}
     (R : PaperLib.CylindricPartition.LatticePath (0, 0) ((m + 1 : ℕ), (n : ℕ)))
     (hR : HasPosPrefixSums (R.steps.map (ballotWeight k))) : R.steps = false :: R.steps.tail := by
@@ -835,9 +921,11 @@ def sublineEquivSuperline (k n : ℕ) :
      (isSuperlinePath_reverseSteps_iff k n P.1.reverseSteps).mp (by simpa using P.2)⟩,
    fun P ↦ Subtype.ext P.1.reverseSteps_reverseSteps,
    fun P ↦ Subtype.ext P.1.reverseSteps_reverseSteps⟩
+
 @[simp, grind =] theorem coe_sublineEquivSuperline_apply (k n : ℕ)
     (P : SublineLatticePath k (k * n) n) :
     (sublineEquivSuperline k n P).1 = P.1.reverseSteps := rfl
+
 @[simp, grind =] theorem coe_sublineEquivSuperline_symm_apply (k n : ℕ)
     (P : SuperlineLatticePath k (k * n) n) :
     ((sublineEquivSuperline k n).symm P).1 = P.1.reverseSteps := rfl
@@ -867,11 +955,13 @@ section NakamigawaTokushige
 def IsStrictlyAboveLine (α : ℝ) {A E : ℤ × ℤ} (P : PaperLib.CylindricPartition.LatticePath A E)
     : Prop :=
   ∀ t : ℕ, 1 ≤ t → t ≤ P.steps.length → α * ((P.vertex t).1 : ℝ) < ((P.vertex t).2 : ℝ)
+
 /-- Definitional characterization of `Combinatorics.IsStrictlyAboveLine`. -/
 theorem isStrictlyAboveLine_def (α : ℝ) {A E : ℤ × ℤ}
     (P : PaperLib.CylindricPartition.LatticePath A E) :
     IsStrictlyAboveLine α P ↔ ∀ t : ℕ, 1 ≤ t → t ≤ P.steps.length →
       α * ((P.vertex t).1 : ℝ) < ((P.vertex t).2 : ℝ) := Iff.rfl
+
 /-- `Decidable` instance on `IsStrictlyAboveLine α P` from the linear order on `ℝ`. -/
 noncomputable instance instDecidableIsStrictlyAboveLine (α : ℝ) {A E : ℤ × ℤ}
     (P : PaperLib.CylindricPartition.LatticePath A E) : Decidable (IsStrictlyAboveLine α P) :=
@@ -879,6 +969,7 @@ noncomputable instance instDecidableIsStrictlyAboveLine (α : ℝ) {A E : ℤ ×
       1 ≤ t.val → α * ((P.vertex t.val).1 : ℝ) < ((P.vertex t.val).2 : ℝ))
     ⟨fun h t ht1 ht2 ↦ h ⟨t, Nat.lt_succ_of_le ht2⟩ ht1,
      fun h t ht1 ↦ h t.val ht1 (Nat.le_of_lt_succ t.isLt)⟩
+
 /-- For `0 < P.steps.length`, `IsStrictlyAboveLine α P` is equivalent to `α * x_t < y_t` for all
 `t ≥ 1`. -/
 theorem isStrictlyAboveLine_iff_forall_ge_one (α : ℝ) {A E : ℤ × ℤ}
@@ -894,6 +985,7 @@ noncomputable def minVertDist {i j : ℕ} (α : ℝ)
   (Finset.Icc 1 P.steps.length).inf'
     (Finset.nonempty_Icc.mpr (by have := P.length_eq; omega))
     (fun t ↦ ((P.vertex t).2 : ℝ) - α * ((P.vertex t).1 : ℝ))
+
 /-- Definitional characterization of `Combinatorics.minVertDist`. -/
 theorem minVertDist_def {i j : ℕ} (α : ℝ)
     (P : PaperLib.CylindricPartition.LatticePath (0, 0) (i, j)) (hij : 0 < i + j) :
@@ -907,6 +999,7 @@ noncomputable def minHorizDist {i j : ℕ} (α : ℝ)
   (Finset.Icc 1 P.steps.length).inf'
     (Finset.nonempty_Icc.mpr (by have := P.length_eq; omega))
     (fun t ↦ ((P.vertex t).2 : ℝ) / α - ((P.vertex t).1 : ℝ))
+
 /-- Definitional characterization of `Combinatorics.minHorizDist`. -/
 theorem minHorizDist_def {i j : ℕ} (α : ℝ)
     (P : PaperLib.CylindricPartition.LatticePath (0, 0) (i, j)) (hij : 0 < i + j) :
@@ -951,6 +1044,7 @@ private noncomputable def periodicLineHeight {i j : ℕ} (α : ℝ)
     (P : PaperLib.CylindricPartition.LatticePath (0, 0) (i, j)) (m : ℕ) : ℝ :=
   ((m / (i + j) : ℕ) : ℝ) * ((j : ℝ) - α * (i : ℝ)) +
     (((P.vertex (m % (i + j))).2 : ℝ) - α * ((P.vertex (m % (i + j))).1 : ℝ))
+
 private theorem periodicLineHeight_of_le {i j : ℕ} (hij : 0 < i + j) (α : ℝ)
     (P : PaperLib.CylindricPartition.LatticePath (0, 0) (i, j)) {m : ℕ} (hm : m ≤ i + j) :
     periodicLineHeight α P m = ((P.vertex m).2 : ℝ) - α * ((P.vertex m).1 : ℝ) := by
@@ -959,12 +1053,14 @@ private theorem periodicLineHeight_of_le {i j : ℕ} (hij : 0 < i + j) (α : ℝ
   · simp [periodicLineHeight, Nat.div_eq_of_lt hlt, Nat.mod_eq_of_lt hlt]
   · have hvend : P.vertex (i + j) = ((i : ℤ), (j : ℤ)) := by rw [← hlen, P.vertex_length]
     simp [periodicLineHeight, Nat.div_self hij, hvend]
+
 private theorem periodicLineHeight_add_period {i j : ℕ} (hij : 0 < i + j) (α : ℝ)
     (P : PaperLib.CylindricPartition.LatticePath (0, 0) (i, j)) (m : ℕ) :
     periodicLineHeight α P (m + (i + j)) =
       periodicLineHeight α P m + ((j : ℝ) - α * (i : ℝ)) := by
   simp only [periodicLineHeight, Nat.add_div_right m hij, Nat.add_mod_right, Nat.cast_add,
     Nat.cast_one]; ring
+
 private theorem cyclicShift_lineHeight_eq {i j : ℕ} (hij : 0 < i + j) (α : ℝ)
     (P : PaperLib.CylindricPartition.LatticePath (0, 0) (i, j)) {r t : ℕ}
     (hr : r < i + j) (ht2 : t ≤ i + j) :

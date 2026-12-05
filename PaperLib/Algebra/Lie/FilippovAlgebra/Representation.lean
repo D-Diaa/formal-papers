@@ -184,9 +184,13 @@ instance : Module R (FundamentalLeibniz R n L) :=
     zero_smul := fun _ ↦ ext (zero_smul R _) }
 
 @[simp] theorem val_zero : (0 : FundamentalLeibniz R n L).val = 0 := rfl
+
 @[simp] theorem val_add (X Y : FundamentalLeibniz R n L) : (X + Y).val = X.val + Y.val := rfl
+
 @[simp] theorem val_neg (X : FundamentalLeibniz R n L) : (-X).val = -X.val := rfl
+
 @[simp] theorem val_sub (X Y : FundamentalLeibniz R n L) : (X - Y).val = X.val - Y.val := rfl
+
 @[simp] theorem val_smul (c : R) (X : FundamentalLeibniz R n L) :
     (c • X).val = c • X.val := rfl
 
@@ -199,6 +203,7 @@ noncomputable def linearEquiv : ⋀[R]^(n - 1) L ≃ₗ[R] FundamentalLeibniz R 
 
 @[simp] theorem linearEquiv_apply (X : ⋀[R]^(n - 1) L) :
     linearEquiv R n L X = ⟨X⟩ := by rfl
+
 @[simp] theorem linearEquiv_symm_apply (X : FundamentalLeibniz R n L) :
     (linearEquiv R n L).symm X = X.val := by rfl
 
@@ -980,14 +985,23 @@ instance : Module R (FilippovSemidirect ρ) where
   zero_smul _ := ext ρ (zero_smul R _) (zero_smul R _)
 
 @[simp] theorem fst_zero : (0 : FilippovSemidirect ρ).fst = 0 := by rfl
+
 @[simp] theorem snd_zero : (0 : FilippovSemidirect ρ).snd = 0 := by rfl
+
 @[simp] theorem fst_add (a b : FilippovSemidirect ρ) : (a + b).fst = a.fst + b.fst := by rfl
+
 @[simp] theorem snd_add (a b : FilippovSemidirect ρ) : (a + b).snd = a.snd + b.snd := by rfl
+
 @[simp] theorem fst_neg (a : FilippovSemidirect ρ) : (-a).fst = -a.fst := by rfl
+
 @[simp] theorem snd_neg (a : FilippovSemidirect ρ) : (-a).snd = -a.snd := by rfl
+
 @[simp] theorem fst_sub (a b : FilippovSemidirect ρ) : (a - b).fst = a.fst - b.fst := by rfl
+
 @[simp] theorem snd_sub (a b : FilippovSemidirect ρ) : (a - b).snd = a.snd - b.snd := by rfl
+
 @[simp] theorem fst_smul (c : R) (a : FilippovSemidirect ρ) : (c • a).fst = c • a.fst := by rfl
+
 @[simp] theorem snd_smul (c : R) (a : FilippovSemidirect ρ) : (c • a).snd = c • a.snd := by rfl
 
 /-- Canonical `R`-linear equivalence identifying `FilippovSemidirect ρ` with `L × V`. -/
@@ -1001,6 +1015,7 @@ def toProdLinearEquiv : FilippovSemidirect ρ ≃ₗ[R] L × V where
 
 @[simp] theorem toProdLinearEquiv_apply (z : FilippovSemidirect ρ) :
     toProdLinearEquiv ρ z = (z.fst, z.snd) := by rfl
+
 @[simp] theorem toProdLinearEquiv_symm_apply (p : L × V) :
     (toProdLinearEquiv ρ).symm p = ⟨p.1, p.2⟩ := by rfl
 
@@ -1051,6 +1066,7 @@ def inl : FilippovHom R n L (FilippovSemidirect ρ) where
   map_bracket' x := by ext <;> simp [Function.comp_def]
 
 @[simp, grind =] theorem fst_inl (x : L) : (inl ρ x).fst = x := by rfl
+
 @[simp, grind =] theorem snd_inl (x : L) : (inl ρ x).snd = 0 := by rfl
 
 /-- `FilippovSemidirect.inl ρ` is injective. -/

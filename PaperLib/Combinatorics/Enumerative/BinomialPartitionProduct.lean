@@ -62,10 +62,12 @@ $\sum_{k=0}^{n-1} (k + 1) t_k = n$, where $t_k$ is the multiplicity of part $k +
 @[expose]
 def multiplicityTuples (n : ℕ) : Finset (Fin n → ℕ) :=
   (Fintype.piFinset fun _ : Fin n ↦ Finset.Iic n).filter fun t ↦ ∑ k : Fin n, (k.1 + 1) * t k = n
+
 /-- Definitional unfolding of `Nat.Partition.multiplicityTuples`. -/
 theorem multiplicityTuples_def (n : ℕ) :
     multiplicityTuples n = (Fintype.piFinset fun _ : Fin n ↦ Finset.Iic n).filter
       fun t ↦ ∑ k : Fin n, (k.1 + 1) * t k = n := rfl
+
 /-- Membership in `multiplicityTuples n` is equivalent to $\sum_{k=0}^{n-1} (k + 1) t_k = n$. -/
 @[simp, grind =]
 theorem mem_multiplicityTuples {n : ℕ} {t : Fin n → ℕ} :
@@ -84,11 +86,13 @@ $\sum_{k=0}^{n-1} (k + 1) t_k = n$ and $t_k \le v(k + 1)$ for every $k$. -/
 def boundedMultiplicityTuples (v : ℕ → ℕ) (n : ℕ) : Finset (Fin n → ℕ) :=
   (Fintype.piFinset fun k : Fin n ↦ Finset.Iic (v (k.1 + 1))).filter
     fun t ↦ ∑ k : Fin n, (k.1 + 1) * t k = n
+
 /-- Definitional unfolding of `Nat.Partition.boundedMultiplicityTuples`. -/
 theorem boundedMultiplicityTuples_def (v : ℕ → ℕ) (n : ℕ) :
     boundedMultiplicityTuples v n =
       (Fintype.piFinset fun k : Fin n ↦ Finset.Iic (v (k.1 + 1))).filter
         fun t ↦ ∑ k : Fin n, (k.1 + 1) * t k = n := rfl
+
 /-- Membership in `boundedMultiplicityTuples v n` is equivalent to
 $\sum_{k=0}^{n-1} (k + 1) t_k = n$ together with $t_k \le v(k + 1)$ for all $k$. -/
 @[simp, grind =]
@@ -97,6 +101,7 @@ theorem mem_boundedMultiplicityTuples {v : ℕ → ℕ} {n : ℕ} {t : Fin n →
       (∑ k : Fin n, (k.1 + 1) * t k = n) ∧ ∀ k : Fin n, t k ≤ v (k.1 + 1) := by
   simp only [boundedMultiplicityTuples_def, Finset.mem_filter, Fintype.mem_piFinset,
     Finset.mem_Iic, and_comm]
+
 /-- Every bounded multiplicity tuple for $v$ belongs to `multiplicityTuples n`. -/
 theorem boundedMultiplicityTuples_subset_multiplicityTuples (v : ℕ → ℕ) (n : ℕ) :
     boundedMultiplicityTuples v n ⊆ multiplicityTuples n := fun _ ht ↦
@@ -105,11 +110,13 @@ theorem boundedMultiplicityTuples_subset_multiplicityTuples (v : ℕ → ℕ) (n
 private theorem count_finset_sum {α β : Type*} [DecidableEq β] (s : Finset α)
     (f : α → Multiset β) (b : β) : (∑ a ∈ s, f a).count b = ∑ a ∈ s, (f a).count b :=
   map_sum (Multiset.countAddMonoidHom b) f s
+
 private theorem sum_finset_sum {α : Type*} (s : Finset α) (f : α → Multiset ℕ) :
     (∑ a ∈ s, f a).sum = ∑ a ∈ s, (f a).sum := by
   induction s using Finset.cons_induction with
   | empty => simp
   | cons a s _ ih => rw [Finset.sum_cons, Finset.sum_cons, Multiset.sum_add, ih]
+
 private theorem card_finset_sum {α β : Type*} (s : Finset α) (f : α → Multiset β) :
     (∑ a ∈ s, f a).card = ∑ a ∈ s, (f a).card := by
   induction s using Finset.cons_induction with
@@ -172,6 +179,7 @@ def partitionMultiplicityEquiv (n : ℕ) :
 theorem partitionMultiplicityEquiv_apply (n : ℕ) (p : Nat.Partition n) (k : Fin n) :
     (partitionMultiplicityEquiv n p).1 k = p.parts.count (k.1 + 1) := by
   unfold partitionMultiplicityEquiv; rfl
+
 /-- Parts of `(partitionMultiplicityEquiv n).symm t` as a sum of replicated parts. -/
 @[simp]
 theorem partitionMultiplicityEquiv_symm_apply_parts (n : ℕ)
@@ -179,11 +187,13 @@ theorem partitionMultiplicityEquiv_symm_apply_parts (n : ℕ)
     ((partitionMultiplicityEquiv n).symm t).parts =
       ∑ k : Fin n, Multiset.replicate (t.1 k) (k.1 + 1) := by
   unfold partitionMultiplicityEquiv; rfl
+
 /-- Count of $k + 1$ in `(partitionMultiplicityEquiv n).symm t`. -/
 theorem count_partitionMultiplicityEquiv_symm (n : ℕ)
     (t : {t : Fin n → ℕ // t ∈ multiplicityTuples n}) (k : Fin n) :
     ((partitionMultiplicityEquiv n).symm t).parts.count (k.1 + 1) = t.1 k :=
   congrFun (congrArg Subtype.val ((partitionMultiplicityEquiv n).right_inv t)) k
+
 /-- Part-count identity $\sum_{k=1}^n t_k = |\lambda|$ for a partition $\lambda$ of $n$. -/
 theorem sum_partitionMultiplicityEquiv {n : ℕ} (p : Nat.Partition n) :
     ∑ k : Fin n, (partitionMultiplicityEquiv n p).1 k = p.parts.card := by
@@ -200,17 +210,20 @@ $\sum_{t_1 + 2 t_2 + \dots + n t_n = n,\, t_k \le v(k)} \prod_{k=1}^n \binom{v(k
 @[expose]
 def binomialPartitionSum (v : ℕ → ℕ) (n : ℕ) : ℕ :=
   ∑ t ∈ Nat.Partition.boundedMultiplicityTuples v n, ∏ k : Fin n, (v (k.1 + 1)).choose (t k)
+
 /-- Definitional unfolding of `Combinatorics.binomialPartitionSum`. -/
 theorem binomialPartitionSum_def (v : ℕ → ℕ) (n : ℕ) :
     binomialPartitionSum v n =
       ∑ t ∈ Nat.Partition.boundedMultiplicityTuples v n,
         ∏ k : Fin n, (v (k.1 + 1)).choose (t k) := rfl
+
 /-- Base case: `binomialPartitionSum v 0 = 1` for every weight sequence $v$. -/
 @[simp]
 theorem binomialPartitionSum_zero (v : ℕ → ℕ) : binomialPartitionSum v 0 = 1 := by
   rw [binomialPartitionSum_def, show Nat.Partition.boundedMultiplicityTuples v 0 = {default} by
     ext t; simp [Subsingleton.elim t default], Finset.sum_singleton, Finset.univ_eq_empty,
     Finset.prod_empty]
+
 /-- Unbounded multiplicity-tuple form of `binomialPartitionSum`, since $\binom{v(k)}{t_k} = 0$
 whenever $t_k > v(k)$. -/
 theorem binomialPartitionSum_eq_sum_multiplicityTuples (v : ℕ → ℕ) (n : ℕ) :
@@ -244,6 +257,7 @@ theorem binomialPartitionSum_eq_sum_partitions (v : ℕ → ℕ) (n : ℕ) :
   refine Fintype.sum_congr _ _ fun p ↦ ?_
   simp only [Nat.Partition.partitionMultiplicityEquiv_apply]
   exact prod_fin_eq_prod_Icc n fun k ↦ (v k).choose (p.parts.count k)
+
 /-- Filtered partition-indexed form of `binomialPartitionSum`, summing over partitions of $n$ in
 which each part $k \in \{1, \dots, n\}$ has multiplicity at most $v(k)$. -/
 theorem binomialPartitionSum_eq_sum_filter_partitions (v : ℕ → ℕ) (n : ℕ) :
@@ -262,12 +276,14 @@ private theorem hasProd_of_eventually_coeff_eq {R : Type*} [CommSemiring R] [Top
     (h : ∀ d : ℕ, ∀ᶠ s : Finset ℕ in atTop, (∏ i ∈ s, f i).coeff d = g.coeff d) : HasProd f g := by
   rw [HasProd, PowerSeries.WithPiTopology.tendsto_iff_coeff_tendsto]
   exact fun d ↦ tendsto_nhds_of_eventually_eq (h d)
+
 private theorem eventually_coeff_of_hasProd_discrete {R : Type*} [CommSemiring R]
     [TopologicalSpace R] [DiscreteTopology R] {f : ℕ → R⟦X⟧} {g : R⟦X⟧}
     (h : HasProd f g) (d : ℕ) :
     ∀ᶠ s : Finset ℕ in atTop, (∏ i ∈ s, f i).coeff d = g.coeff d := by
   rw [HasProd, PowerSeries.WithPiTopology.tendsto_iff_coeff_tendsto] at h
   have hd := h d; rwa [nhds_discrete, tendsto_pure] at hd
+
 private theorem one_add_pow_eq_sum_choose {S : Type*} [CommSemiring S] (a : S) (m : ℕ) :
     (1 + a) ^ m = ∑ j ∈ Finset.range (m + 1), (m.choose j : S) * a ^ j := by
   rw [add_comm, add_pow]; exact Finset.sum_congr rfl fun j _ ↦ by rw [one_pow, mul_one, mul_comm]
@@ -309,6 +325,7 @@ theorem hasProd_one_add_X_pow_binomial (R : Type*) [CommSemiring R] [Topological
   rw [hfac, hser] at hgf; exact eventually_coeff_of_hasProd_discrete hgf d
 
 private def truncWeight (v : ℕ → ℕ) (N k : ℕ) : ℕ := if k ≤ N then v k else 0
+
 private def truncMaxDeg (v : ℕ → ℕ) (N : ℕ) : ℕ := ∑ m ∈ Finset.range N, (m + 1) * v (m + 1)
 
 private theorem binomialPartitionSum_truncWeight_eq_of_le (v : ℕ → ℕ) {n N : ℕ} (hn : n ≤ N) :
@@ -316,6 +333,7 @@ private theorem binomialPartitionSum_truncWeight_eq_of_le (v : ℕ → ℕ) {n N
   rw [binomialPartitionSum_eq_sum_partitions, binomialPartitionSum_eq_sum_partitions]
   refine Fintype.sum_congr _ _ fun p ↦ Finset.prod_congr rfl fun k hk ↦ ?_
   simp [truncWeight, (Finset.mem_Icc.mp hk).2.trans hn]
+
 private theorem binomialPartitionSum_truncWeight_le (v : ℕ → ℕ) (N n : ℕ) :
     binomialPartitionSum (truncWeight v N) n ≤ binomialPartitionSum v n := by
   rw [binomialPartitionSum_eq_sum_partitions, binomialPartitionSum_eq_sum_partitions]
@@ -352,9 +370,11 @@ private theorem binomialPartitionSum_truncWeight_eq_zero_of_gt (v : ℕ → ℕ)
 private theorem coe_poly_pow {S : Type*} [CommSemiring S] (f : Polynomial S) (m : ℕ) :
     ((f ^ m : Polynomial S) : S⟦X⟧) = (f : S⟦X⟧) ^ m := by
   induction m with | zero => simp | succ m ih => rw [pow_succ, Polynomial.coe_mul, ih, pow_succ]
+
 private theorem coe_poly_prod_range {S : Type*} [CommSemiring S] (f : ℕ → Polynomial S) (N : ℕ) :
     ((∏ k ∈ Finset.range N, f k : Polynomial S) : S⟦X⟧) = ∏ k ∈ Finset.range N, (f k : S⟦X⟧) := by
   induction N with | zero => simp | succ N ih => simp [Finset.prod_range_succ, ih]
+
 private theorem coe_poly_sum_range {S : Type*} [CommSemiring S] (f : ℕ → Polynomial S) (M : ℕ) :
     ((∑ m ∈ Finset.range M, f m : Polynomial S) : S⟦X⟧) = ∑ m ∈ Finset.range M, (f m : S⟦X⟧) := by
   induction M with | zero => simp | succ M ih => simp [Finset.sum_range_succ, ih]
@@ -485,12 +505,14 @@ theorem multipliable_one_add_pow_weight {v : ℕ → ℕ} (hv : HasPolyWeightGro
     exact hle.trans (exp_sub_one_le_two_mul
       (mul_nonneg (Nat.cast_nonneg _) (pow_nonneg (norm_nonneg q) _)) hk)
   simpa only [add_sub_cancel] using multipliable_one_add_of_summable hnorm_sum
+
 /-- Unconditional convergence of $\prod_{n \in \mathbb{N}_+} (1 + q^n)^{v(n)}$ on
 $\lVert q \rVert < 1$. -/
 theorem multipliable_pnat_one_add_pow_weight {v : ℕ → ℕ} (hv : HasPolyWeightGrowth v)
     {q : 𝕜} (hq : ‖q‖ < 1) : Multipliable fun n : ℕ+ ↦ (1 + q ^ (n : ℕ)) ^ v n :=
   (multipliable_pnat_iff_multipliable_succ (f := fun n : ℕ ↦ (1 + q ^ n) ^ v n)).mpr
     (multipliable_one_add_pow_weight hv hq)
+
 omit [CompleteSpace 𝕜] in
 /-- Absolute summability of $\sum_{n=0}^\infty \mathrm{binomialPartitionSum}(v, n) q^n$ on
 $\lVert q \rVert < 1$. -/
@@ -500,11 +522,13 @@ theorem summable_norm_binomialPartitionSum_mul_pow {v : ℕ → ℕ} (hv : HasPo
     (fun _ ↦ norm_nonneg _) fun n ↦ by
       rw [norm_mul, norm_pow]
       exact mul_le_mul_of_nonneg_right (norm_natCast_le_self _) (pow_nonneg (norm_nonneg q) n)
+
 /-- Summability of $\sum_{n=0}^\infty \mathrm{binomialPartitionSum}(v, n) q^n$ on
 $\lVert q \rVert < 1$. -/
 theorem summable_binomialPartitionSum_mul_pow {v : ℕ → ℕ} (hv : HasPolyWeightGrowth v)
     {q : 𝕜} (hq : ‖q‖ < 1) : Summable fun n : ℕ ↦ (binomialPartitionSum v n : 𝕜) * q ^ n :=
   (summable_norm_binomialPartitionSum_mul_pow hv hq).of_norm
+
 /-- Unconditional `HasProd` identity equating $\prod_{k=0}^\infty (1 + q^{k+1})^{v(k+1)}$ to
 $\sum_{n=0}^\infty \mathrm{binomialPartitionSum}(v, n) q^n$ on $\lVert q \rVert < 1$. -/
 theorem hasProd_binomialPartitionSum {v : ℕ → ℕ} (hv : HasPolyWeightGrowth v)
@@ -524,6 +548,7 @@ theorem hasProd_binomialPartitionSum {v : ℕ → ℕ} (hv : HasPolyWeightGrowth
         (Nat.cast_le.mpr (binomialPartitionSum_truncWeight_le v N n)))
           (pow_nonneg (norm_nonneg q) n)
   exact htend.congr fun N ↦ (hasSum_truncWeight v N q).tsum_eq
+
 /-- `HasSum` identity $\sum_{n=0}^\infty \mathrm{binomialPartitionSum}(v, n) q^n =
 \prod_{k=0}^\infty (1 + q^{k+1})^{v(k+1)}$ on $\lVert q \rVert < 1$. -/
 theorem hasSum_binomialPartitionSum_eq_tprod {v : ℕ → ℕ} (hv : HasPolyWeightGrowth v)
@@ -532,12 +557,14 @@ theorem hasSum_binomialPartitionSum_eq_tprod {v : ℕ → ℕ} (hv : HasPolyWeig
       (∏' k : ℕ, (1 + q ^ (k + 1)) ^ v (k + 1)) := by
   rw [(hasProd_binomialPartitionSum hv hq).tprod_eq]
   exact (summable_binomialPartitionSum_mul_pow hv hq).hasSum
+
 /-- Analytic equality $\sum_{n=0}^\infty \mathrm{binomialPartitionSum}(v, n) q^n =
 \prod_{k=0}^\infty (1 + q^{k+1})^{v(k+1)}$ on $\lVert q \rVert < 1$. -/
 theorem tsum_binomialPartitionSum_eq_tprod {v : ℕ → ℕ} (hv : HasPolyWeightGrowth v)
     {q : 𝕜} (hq : ‖q‖ < 1) :
     (∑' n : ℕ, (binomialPartitionSum v n : 𝕜) * q ^ n) =
       ∏' k, (1 + q ^ (k + 1)) ^ v (k + 1) := (hasSum_binomialPartitionSum_eq_tprod hv hq).tsum_eq
+
 /-- Analytic equality $\sum_{n=0}^\infty \mathrm{binomialPartitionSum}(v, n) q^n =
 \prod_{n \in \mathbb{N}_+} (1 + q^n)^{v(n)}$ on $\lVert q \rVert < 1$. -/
 theorem tsum_binomialPartitionSum_eq_tprod_pnat {v : ℕ → ℕ} (hv : HasPolyWeightGrowth v)
@@ -545,6 +572,7 @@ theorem tsum_binomialPartitionSum_eq_tprod_pnat {v : ℕ → ℕ} (hv : HasPolyW
     (∑' n : ℕ, (binomialPartitionSum v n : 𝕜) * q ^ n) = ∏' n : ℕ+, (1 + q ^ (n : ℕ)) ^ v n := by
   rw [tsum_binomialPartitionSum_eq_tprod hv hq,
     tprod_pnat_eq_tprod_succ (f := fun n : ℕ ↦ (1 + q ^ n) ^ v n)]
+
 /-- Binomial expansion inside the $\mathbb{N}_+$ infinite product:
 $\prod_{n \in \mathbb{N}_+} (1 + q^n)^{v(n)} =
 \prod_{n \in \mathbb{N}_+} (\sum_{j=0}^{v(n)} \binom{v(n)}{j} q^{j n})$. -/
@@ -554,6 +582,7 @@ theorem tprod_pnat_one_add_pow_eq_tprod_sum_choose {S : Type*} [CommSemiring S]
       ∏' n : ℕ+, (∑ j ∈ Finset.range (v n + 1), ((v n).choose j : S) * q ^ (j * (n : ℕ))) :=
   tprod_congr fun n ↦ by
     rw [one_add_pow_eq_sum_choose]; exact Finset.sum_congr rfl fun j _ ↦ by rw [← pow_mul']
+
 /-- Cauchy-multiplied multiplicity-tuple series expansion of `binomialPartitionSum`. -/
 theorem tsum_binomialPartitionSum_eq_tsum_multiplicityTuples {S : Type*} [CommSemiring S]
     [TopologicalSpace S] (v : ℕ → ℕ) (q : S) :
@@ -563,6 +592,7 @@ theorem tsum_binomialPartitionSum_eq_tsum_multiplicityTuples {S : Type*} [CommSe
   tsum_congr fun n ↦ by
     rw [binomialPartitionSum_eq_sum_multiplicityTuples, Nat.cast_sum, mul_comm]
     exact congrArg (q ^ n * ·) (Finset.sum_congr rfl fun t _ ↦ Nat.cast_prod _ _)
+
 /-- Coefficient extraction from $\mathbb{Z}\llbracket X \rrbracket$: if
 $\prod_{k=0}^\infty (1 + X^{k+1})^{v(k+1)} = \sum_{n=0}^\infty c(n) X^n$, then
 $c(n) = \mathrm{binomialPartitionSum}(v, n)$. -/
@@ -571,6 +601,7 @@ theorem eq_binomialPartitionSum_of_hasProd_int {c v : ℕ → ℕ}
       (PowerSeries.mk fun n ↦ (c n : ℤ))) (n : ℕ) : c n = binomialPartitionSum v n := by
   have hc := congrArg (PowerSeries.coeff n) (h.unique (hasProd_one_add_X_pow_binomial ℤ v))
   simpa only [PowerSeries.coeff_mk, Nat.cast_inj] using hc
+
 omit [CompleteSpace 𝕜] in
 /-- Absolute summability of $\sum_{n=0}^\infty c(n) q^n$ transferred from `ℤ⟦X⟧`. -/
 theorem summable_norm_of_hasProd_int {c v : ℕ → ℕ} (hv : HasPolyWeightGrowth v)
@@ -579,11 +610,13 @@ theorem summable_norm_of_hasProd_int {c v : ℕ → ℕ} (hv : HasPolyWeightGrow
     Summable fun n : ℕ ↦ ‖(c n : 𝕜) * q ^ n‖ :=
   (summable_norm_binomialPartitionSum_mul_pow (𝕜 := 𝕜) hv hq).congr fun n ↦ by
     rw [eq_binomialPartitionSum_of_hasProd_int h n]
+
 /-- Summability of $\sum_{n=0}^\infty c(n) q^n$ transferred from `ℤ⟦X⟧`. -/
 theorem summable_of_hasProd_int {c v : ℕ → ℕ} (hv : HasPolyWeightGrowth v)
     (h : HasProd (fun k : ℕ ↦ (1 + (PowerSeries.X : ℤ⟦X⟧) ^ (k + 1)) ^ v (k + 1))
       (PowerSeries.mk fun n ↦ (c n : ℤ))) {q : 𝕜} (hq : ‖q‖ < 1) :
     Summable fun n : ℕ ↦ (c n : 𝕜) * q ^ n := (summable_norm_of_hasProd_int hv h hq).of_norm
+
 /-- `HasSum` identity $\sum_{n=0}^\infty c(n) q^n = \prod_{n \in \mathbb{N}_+} (1 + q^n)^{v(n)}$
 transferred from $\mathbb{Z}\llbracket X \rrbracket$. -/
 theorem hasSum_pnat_of_hasProd_int {c v : ℕ → ℕ} (hv : HasPolyWeightGrowth v)
@@ -593,6 +626,7 @@ theorem hasSum_pnat_of_hasProd_int {c v : ℕ → ℕ} (hv : HasPolyWeightGrowth
   rw [tprod_pnat_eq_tprod_succ (f := fun n : ℕ ↦ (1 + q ^ n) ^ v n)]
   exact (hasSum_binomialPartitionSum_eq_tprod hv hq).congr_fun fun n ↦ by
     rw [eq_binomialPartitionSum_of_hasProd_int h n]
+
 /-- Analytic equality $\sum_{n=0}^\infty c(n) q^n = \prod_{n \in \mathbb{N}_+} (1 + q^n)^{v(n)}$
 transferred from $\mathbb{Z}\llbracket X \rrbracket$. -/
 theorem tsum_eq_tprod_pnat_of_hasProd_int {c v : ℕ → ℕ} (hv : HasPolyWeightGrowth v)
@@ -600,6 +634,7 @@ theorem tsum_eq_tprod_pnat_of_hasProd_int {c v : ℕ → ℕ} (hv : HasPolyWeigh
       (PowerSeries.mk fun n ↦ (c n : ℤ))) {q : 𝕜} (hq : ‖q‖ < 1) :
     (∑' n : ℕ, (c n : 𝕜) * q ^ n) = ∏' n : ℕ+, (1 + q ^ (n : ℕ)) ^ v n :=
   (hasSum_pnat_of_hasProd_int hv h hq).tsum_eq
+
 /-- Analytic equality $\sum_{n=0}^\infty c(n) q^n = \prod_{k=0}^\infty (1 + q^{k+1})^{v(k+1)}$
 transferred from $\mathbb{Z}\llbracket X \rrbracket$. -/
 theorem tsum_eq_tprod_of_hasProd_int {c v : ℕ → ℕ} (hv : HasPolyWeightGrowth v)

@@ -488,6 +488,7 @@ def toOp {B : GradedRBimodule F N} (x : B) : B.opBim := x
 def ofOp {B : GradedRBimodule F N} (x : B.opBim) : B := x
 
 @[simp] theorem ofOp_toOp {B : GradedRBimodule F N} (x : B) : ofOp (toOp x) = x := rfl
+
 @[simp] theorem toOp_ofOp {B : GradedRBimodule F N} (x : B.opBim) : toOp (ofOp x) = x := rfl
 
 @[simp] theorem opBim_lsmul {B : GradedRBimodule F N} (r : soergelRing F N) (x : B.opBim) :

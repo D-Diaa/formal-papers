@@ -304,6 +304,7 @@ variable {n : ℕ} {M : Type*} [TopologicalSpace M]
   [MeasurableSpace M] [BorelSpace M]
 
 private abbrev ModelE (n : ℕ) := EuclideanSpace ℝ (Fin (n + 1))
+
 private abbrev SplitF (n : ℕ) := WithLp 2 (ℝ × EuclideanSpace ℝ (Fin n))
 
 /-- Existence of a global pointwise linear isometry trivialization of the tangent bundle over a

@@ -593,6 +593,7 @@ theorem isPrimModSolvable_eulerQuadricSeven_prime {p : ℕ} (hp : p.Prime) :
   rintro _ rfl; simp [v, hu_eq]
 
 private lemma zmod8_sq_mem (z : ZMod 8) : z ^ 2 = 0 ∨ z ^ 2 = 1 ∨ z ^ 2 = 4 := by revert z; decide
+
 private lemma zmod8_even_of_sq_zero_or_four (z : ZMod 8) (hz : z ^ 2 = 0 ∨ z ^ 2 = 4) :
     ZMod.castHom (show 2 ∣ 8 by decide) (ZMod 2) z = 0 := by revert z hz; decide
 
@@ -683,6 +684,7 @@ theorem isPrimModSolvable_normicCubicNine_three :
     fun _ hF ↦ by subst hF; rw [eval₂_normicCubicNine]; decide⟩
 
 private lemma zmod9_cube_mem (z : ZMod 9) : z ^ 3 = 0 ∨ z ^ 3 = 1 ∨ z ^ 3 = 8 := by revert z; decide
+
 private lemma zmod9_mod3_of_cube_zero (z : ZMod 9) (hz : z ^ 3 = 0) :
     ZMod.castHom (show 3 ∣ 9 by decide) (ZMod 3) z = 0 := by revert z hz; decide
 

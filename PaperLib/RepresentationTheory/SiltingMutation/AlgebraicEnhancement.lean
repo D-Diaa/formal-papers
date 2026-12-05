@@ -300,6 +300,7 @@ noncomputable def transEquiv : FrobeniusEnhancement.{w, vE, uE, v', u'} R T' whe
     have := enh.isTriangulatedToTarget; infer_instance
 
 @[simp] theorem transEquiv_ExactCat : (enh.transEquiv e).ExactCat = enh.ExactCat := rfl
+
 @[simp, grind =] theorem transEquiv_toTarget :
     (enh.transEquiv e).toTarget = enh.toTarget ⋙ e.functor := rfl
 
@@ -593,8 +594,10 @@ noncomputable def preimageToFullSubcategoryCompιIso :
 
 instance instFullPreimageToFullSubcategory : (enh.preimageToFullSubcategory P).Full :=
   Functor.Full.of_comp_faithful_iso (enh.preimageToFullSubcategoryCompιIso P)
+
 instance instFaithfulPreimageToFullSubcategory : (enh.preimageToFullSubcategory P).Faithful :=
   Functor.Faithful.of_comp_iso (enh.preimageToFullSubcategoryCompιIso P)
+
 instance instEssSurjPreimageToFullSubcategory : (enh.preimageToFullSubcategory P).EssSurj where
   mem_essImage Y := by
     obtain ⟨Z, ⟨e⟩⟩ := Functor.EssSurj.mem_essImage enh.toTarget Y.obj
@@ -607,10 +610,13 @@ instance instEssSurjPreimageToFullSubcategory : (enh.preimageToFullSubcategory P
       ⟨P.fullyFaithfulι.preimageIso ?_⟩⟩
     exact ((enh.preimageToFullSubcategoryCompιIso P).app _) ≪≫
       enh.toTarget.mapIso (eqToIso hobj) ≪≫ e
+
 instance instIsEquivalencePreimageToFullSubcategory :
     (enh.preimageToFullSubcategory P).IsEquivalence := {}
+
 instance instAdditivePreimageToFullSubcategory : (enh.preimageToFullSubcategory P).Additive := by
   dsimp [preimageToFullSubcategory]; infer_instance
+
 instance instLinearPreimageToFullSubcategory : (enh.preimageToFullSubcategory P).Linear R := by
   have : (enh.preimageToFullSubcategory P ⋙ P.ι).Linear R :=
     Functor.linear_of_iso R (enh.preimageToFullSubcategoryCompιIso P).symm

@@ -51,22 +51,30 @@ section FirstFundamentalForm
 
 /-- First-order coordinate tangent vector `z_u = ∂_u z` of a surface `z : ℝ × ℝ → ℝ⁴`. -/
 def tangFst (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) : ℝ⁴ := partialFst z p
+
 /-- Second-order coordinate tangent vector `z_v = ∂_v z` of a surface `z : ℝ × ℝ → ℝ⁴`. -/
 def tangSnd (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) : ℝ⁴ := partialSnd z p
+
 theorem tangFst_def (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) : tangFst z p = partialFst z p := rfl
+
 theorem tangSnd_def (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) : tangSnd z p = partialSnd z p := rfl
+
 theorem fderiv_apply_one_zero {z : ℝ × ℝ → ℝ⁴} {p : ℝ × ℝ} (hz : DifferentiableAt ℝ z p) :
     fderiv ℝ z p (1, 0) = tangFst z p := hz.hasFDerivAt.partialFst_eq.symm
+
 theorem fderiv_apply_zero_one {z : ℝ × ℝ → ℝ⁴} {p : ℝ × ℝ} (hz : DifferentiableAt ℝ z p) :
     fderiv ℝ z p (0, 1) = tangSnd z p := hz.hasFDerivAt.partialSnd_eq.symm
+
 theorem fderiv_apply_eq_tang {z : ℝ × ℝ → ℝ⁴} {p : ℝ × ℝ} (hz : DifferentiableAt ℝ z p)
     (a b : ℝ) : fderiv ℝ z p (a, b) = a • tangFst z p + b • tangSnd z p := by
   have hab : (a, b) = a • ((1 : ℝ), (0 : ℝ)) + b • ((0 : ℝ), (1 : ℝ)) := by ext <;> simp
   rw [hab, map_add, map_smul, map_smul, fderiv_apply_one_zero hz, fderiv_apply_zero_one hz]
+
 theorem mem_range_fderiv_iff {z : ℝ × ℝ → ℝ⁴} {p : ℝ × ℝ} (hz : DifferentiableAt ℝ z p)
     (w : ℝ⁴) : w ∈ (fderiv ℝ z p).range ↔ ∃ a b : ℝ, w = a • tangFst z p + b • tangSnd z p :=
   ⟨fun ⟨⟨a, b⟩, h⟩ ↦ ⟨a, b, h ▸ fderiv_apply_eq_tang hz a b⟩,
     fun ⟨a, b, h⟩ ↦ ⟨(a, b), (fderiv_apply_eq_tang hz a b).trans h.symm⟩⟩
+
 theorem mem_orthogonal_range_fderiv_iff {z : ℝ × ℝ → ℝ⁴} {p : ℝ × ℝ}
     (hz : DifferentiableAt ℝ z p) (n : ℝ⁴) :
     n ∈ (fderiv ℝ z p).rangeᗮ ↔ ⟪n, tangFst z p⟫ = 0 ∧ ⟪n, tangSnd z p⟫ = 0 := by
@@ -78,43 +86,58 @@ theorem mem_orthogonal_range_fderiv_iff {z : ℝ × ℝ → ℝ⁴} {p : ℝ × 
 
 /-- First fundamental form coefficient `E = ⟪z_u, z_u⟫`. -/
 def firstFundE (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) : ℝ := ⟪tangFst z p, tangFst z p⟫
+
 /-- First fundamental form coefficient `F = ⟪z_u, z_v⟫`. -/
 def firstFundF (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) : ℝ := ⟪tangFst z p, tangSnd z p⟫
+
 /-- First fundamental form coefficient `G = ⟪z_v, z_v⟫`. -/
 def firstFundG (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) : ℝ := ⟪tangSnd z p, tangSnd z p⟫
+
 /-- Area element discriminant `E * G - F ^ 2` of the first fundamental form. -/
 def areaFactorSq (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) : ℝ :=
   firstFundE z p * firstFundG z p - firstFundF z p ^ 2
+
 theorem firstFundE_def (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) :
     firstFundE z p = ⟪tangFst z p, tangFst z p⟫ := rfl
+
 theorem firstFundF_def (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) :
     firstFundF z p = ⟪tangFst z p, tangSnd z p⟫ := rfl
+
 theorem firstFundG_def (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) :
     firstFundG z p = ⟪tangSnd z p, tangSnd z p⟫ := rfl
+
 theorem areaFactorSq_def (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) :
     areaFactorSq z p = firstFundE z p * firstFundG z p - firstFundF z p ^ 2 := rfl
+
 theorem firstFundE_eq_norm_sq (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) :
     firstFundE z p = ‖tangFst z p‖ ^ 2 := real_inner_self_eq_norm_sq _
+
 theorem firstFundG_eq_norm_sq (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) :
     firstFundG z p = ‖tangSnd z p‖ ^ 2 := real_inner_self_eq_norm_sq _
+
 theorem firstFundE_nonneg (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) : 0 ≤ firstFundE z p := by
   rw [firstFundE_eq_norm_sq]; positivity
+
 theorem firstFundG_nonneg (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) : 0 ≤ firstFundG z p := by
   rw [firstFundG_eq_norm_sq]; positivity
+
 theorem areaFactorSq_nonneg (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) : 0 ≤ areaFactorSq z p := by
   rw [areaFactorSq_def, firstFundE_eq_norm_sq, firstFundG_eq_norm_sq, firstFundF_def]
   have hsq : ⟪tangFst z p, tangSnd z p⟫ ^ 2 ≤ (‖tangFst z p‖ * ‖tangSnd z p‖) ^ 2 := by
     rw [← sq_abs ⟪tangFst z p, tangSnd z p⟫]
     exact pow_le_pow_left₀ (abs_nonneg _) (abs_real_inner_le_norm _ _) 2
   nlinarith
+
 theorem areaFactorSq_eq_mul_of_firstFundF_eq_zero {z : ℝ × ℝ → ℝ⁴} {p : ℝ × ℝ}
     (hF : firstFundF z p = 0) : areaFactorSq z p = firstFundE z p * firstFundG z p := by
   simp [areaFactorSq_def, hF]
+
 theorem firstFundE_pos_of_areaFactorSq_pos {z : ℝ × ℝ → ℝ⁴} {p : ℝ × ℝ}
     (hD : 0 < areaFactorSq z p) : 0 < firstFundE z p := by
   have hEG : 0 < firstFundE z p * firstFundG z p := by
     have h0 : 0 ≤ firstFundF z p ^ 2 := sq_nonneg _; linarith [areaFactorSq_def z p]
   exact lt_of_le_of_ne (firstFundE_nonneg z p) fun h0 ↦ by simp [← h0] at hEG
+
 theorem firstFundG_pos_of_areaFactorSq_pos {z : ℝ × ℝ → ℝ⁴} {p : ℝ × ℝ}
     (hD : 0 < areaFactorSq z p) : 0 < firstFundG z p := by
   have hEG : 0 < firstFundE z p * firstFundG z p := by
@@ -125,12 +148,16 @@ theorem firstFundG_pos_of_areaFactorSq_pos {z : ℝ × ℝ → ℝ⁴} {p : ℝ 
 together with strict positivity `0 < E * G - F ^ 2`. -/
 def IsRegularAt (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) : Prop :=
   DifferentiableAt ℝ z p ∧ 0 < areaFactorSq z p
+
 theorem isRegularAt_def (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) :
     IsRegularAt z p ↔ DifferentiableAt ℝ z p ∧ 0 < areaFactorSq z p := Iff.rfl
+
 @[simp, grind =] theorem isRegularAt_iff (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) :
     IsRegularAt z p ↔ DifferentiableAt ℝ z p ∧ 0 < areaFactorSq z p := Iff.rfl
+
 theorem IsRegularAt.firstFundE_pos {z : ℝ × ℝ → ℝ⁴} {p : ℝ × ℝ} (h : IsRegularAt z p) :
     0 < firstFundE z p := firstFundE_pos_of_areaFactorSq_pos h.2
+
 theorem IsRegularAt.firstFundG_pos {z : ℝ × ℝ → ℝ⁴} {p : ℝ × ℝ} (h : IsRegularAt z p) :
     0 < firstFundG z p := firstFundG_pos_of_areaFactorSq_pos h.2
 
@@ -193,21 +220,26 @@ private lemma contDiffOn_partial_sub {m : ℕ∞} (hm : 1 ≤ m) {Ω : Set (ℝ 
 theorem contDiffOn_tangFst {m : ℕ∞} (hm : 1 ≤ m) {Ω : Set (ℝ × ℝ)} (hΩ : IsOpen Ω)
     {z : ℝ × ℝ → ℝ⁴} (hz : ContDiffOn ℝ (m : WithTop ℕ∞) z Ω) :
     ContDiffOn ℝ ((m - 1 : ℕ∞) : WithTop ℕ∞) (tangFst z) Ω := (contDiffOn_partial_sub hm hΩ hz).1
+
 theorem contDiffOn_tangSnd {m : ℕ∞} (hm : 1 ≤ m) {Ω : Set (ℝ × ℝ)} (hΩ : IsOpen Ω)
     {z : ℝ × ℝ → ℝ⁴} (hz : ContDiffOn ℝ (m : WithTop ℕ∞) z Ω) :
     ContDiffOn ℝ ((m - 1 : ℕ∞) : WithTop ℕ∞) (tangSnd z) Ω := (contDiffOn_partial_sub hm hΩ hz).2
+
 theorem contDiffOn_firstFundE {m : ℕ∞} (hm : 1 ≤ m) {Ω : Set (ℝ × ℝ)} (hΩ : IsOpen Ω)
     {z : ℝ × ℝ → ℝ⁴} (hz : ContDiffOn ℝ (m : WithTop ℕ∞) z Ω) :
     ContDiffOn ℝ ((m - 1 : ℕ∞) : WithTop ℕ∞) (firstFundE z) Ω :=
   (contDiffOn_tangFst hm hΩ hz).inner ℝ (contDiffOn_tangFst hm hΩ hz)
+
 theorem contDiffOn_firstFundF {m : ℕ∞} (hm : 1 ≤ m) {Ω : Set (ℝ × ℝ)} (hΩ : IsOpen Ω)
     {z : ℝ × ℝ → ℝ⁴} (hz : ContDiffOn ℝ (m : WithTop ℕ∞) z Ω) :
     ContDiffOn ℝ ((m - 1 : ℕ∞) : WithTop ℕ∞) (firstFundF z) Ω :=
   (contDiffOn_tangFst hm hΩ hz).inner ℝ (contDiffOn_tangSnd hm hΩ hz)
+
 theorem contDiffOn_firstFundG {m : ℕ∞} (hm : 1 ≤ m) {Ω : Set (ℝ × ℝ)} (hΩ : IsOpen Ω)
     {z : ℝ × ℝ → ℝ⁴} (hz : ContDiffOn ℝ (m : WithTop ℕ∞) z Ω) :
     ContDiffOn ℝ ((m - 1 : ℕ∞) : WithTop ℕ∞) (firstFundG z) Ω :=
   (contDiffOn_tangSnd hm hΩ hz).inner ℝ (contDiffOn_tangSnd hm hΩ hz)
+
 theorem contDiffOn_areaFactorSq {m : ℕ∞} (hm : 1 ≤ m) {Ω : Set (ℝ × ℝ)} (hΩ : IsOpen Ω)
     {z : ℝ × ℝ → ℝ⁴} (hz : ContDiffOn ℝ (m : WithTop ℕ∞) z Ω) :
     ContDiffOn ℝ ((m - 1 : ℕ∞) : WithTop ℕ∞) (areaFactorSq z) Ω :=
@@ -222,14 +254,19 @@ section SecondFundamentalFormAndWeingarten
 
 /-- Second partial derivative `z_{uu} = ∂_u ∂_u z` of a surface `z : ℝ × ℝ → ℝ⁴`. -/
 def secondDerivFstFst (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) : ℝ⁴ := partialFst (partialFst z) p
+
 /-- Mixed second partial derivative `z_{uv} = ∂_u ∂_v z` of a surface `z : ℝ × ℝ → ℝ⁴`. -/
 def secondDerivFstSnd (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) : ℝ⁴ := partialFst (partialSnd z) p
+
 /-- Second partial derivative `z_{vv} = ∂_v ∂_v z` of a surface `z : ℝ × ℝ → ℝ⁴`. -/
 def secondDerivSndSnd (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) : ℝ⁴ := partialSnd (partialSnd z) p
+
 theorem secondDerivFstFst_def (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) :
     secondDerivFstFst z p = partialFst (partialFst z) p := rfl
+
 theorem secondDerivFstSnd_def (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) :
     secondDerivFstSnd z p = partialFst (partialSnd z) p := rfl
+
 theorem secondDerivSndSnd_def (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) :
     secondDerivSndSnd z p = partialSnd (partialSnd z) p := rfl
 
@@ -246,6 +283,7 @@ theorem secondDerivFstFst_eq_fderiv {z : ℝ × ℝ → ℝ⁴} {p : ℝ × ℝ}
   rw [secondDerivFstFst_def, partialFst_def, hev.deriv_eq, (by
     simpa [Function.comp_def] using (hz.hasFDerivAt_fderiv_apply le_rfl (1, 0)).comp_hasDerivAt
       p.1 ((hasDerivAt_id p.1).prodMk (hasDerivAt_const p.1 p.2)) : HasDerivAt _ _ _).deriv]
+
 theorem secondDerivFstSnd_eq_fderiv {z : ℝ × ℝ → ℝ⁴} {p : ℝ × ℝ} (hz : ContDiffAt ℝ 2 z p) :
     secondDerivFstSnd z p = fderiv ℝ (fderiv ℝ z) p (1, 0) (0, 1) := by
   have hev : (fun x ↦ partialSnd z (x, p.2)) =ᶠ[𝓝 p.1] fun x ↦ fderiv ℝ z (x, p.2) (0, 1) :=
@@ -254,6 +292,7 @@ theorem secondDerivFstSnd_eq_fderiv {z : ℝ × ℝ → ℝ⁴} {p : ℝ × ℝ}
   rw [secondDerivFstSnd_def, partialFst_def, hev.deriv_eq, (by
     simpa [Function.comp_def] using (hz.hasFDerivAt_fderiv_apply le_rfl (0, 1)).comp_hasDerivAt
       p.1 ((hasDerivAt_id p.1).prodMk (hasDerivAt_const p.1 p.2)) : HasDerivAt _ _ _).deriv]
+
 theorem secondDerivSndSnd_eq_fderiv {z : ℝ × ℝ → ℝ⁴} {p : ℝ × ℝ} (hz : ContDiffAt ℝ 2 z p) :
     secondDerivSndSnd z p = fderiv ℝ (fderiv ℝ z) p (0, 1) (0, 1) := by
   have hev : (fun y ↦ partialSnd z (p.1, y)) =ᶠ[𝓝 p.2] fun y ↦ fderiv ℝ z (p.1, y) (0, 1) :=
@@ -266,6 +305,7 @@ theorem secondDerivSndSnd_eq_fderiv {z : ℝ × ℝ → ℝ⁴} {p : ℝ × ℝ}
 private lemma one_le_sub_one {m : ℕ∞} (hm : 2 ≤ m) : 1 ≤ m - 1 := by
   cases m with | top => simp | coe k =>
     rcases k with _ | _ | k <;> [simp at hm; exact absurd hm (by decide); simp]
+
 private lemma sub_one_sub_one {m : ℕ∞} : m - 1 - 1 = m - 2 := by
   cases m with | top => simp | coe k =>
     simp only [← ENat.natCast_one, ← ENat.natCast_sub]; norm_cast
@@ -275,11 +315,13 @@ theorem contDiffOn_secondDerivFstFst {m : ℕ∞} (hm : 2 ≤ m) {Ω : Set (ℝ 
     ContDiffOn ℝ ((m - 2 : ℕ∞) : WithTop ℕ∞) (secondDerivFstFst z) Ω := by
   rw [← sub_one_sub_one]; exact (contDiffOn_partial_sub (one_le_sub_one hm) hΩ
     (contDiffOn_partial_sub (le_trans (by decide) hm) hΩ hz).1).1
+
 theorem contDiffOn_secondDerivFstSnd {m : ℕ∞} (hm : 2 ≤ m) {Ω : Set (ℝ × ℝ)} (hΩ : IsOpen Ω)
     {z : ℝ × ℝ → ℝ⁴} (hz : ContDiffOn ℝ (m : WithTop ℕ∞) z Ω) :
     ContDiffOn ℝ ((m - 2 : ℕ∞) : WithTop ℕ∞) (secondDerivFstSnd z) Ω := by
   rw [← sub_one_sub_one]; exact (contDiffOn_partial_sub (one_le_sub_one hm) hΩ
     (contDiffOn_partial_sub (le_trans (by decide) hm) hΩ hz).2).1
+
 theorem contDiffOn_secondDerivSndSnd {m : ℕ∞} (hm : 2 ≤ m) {Ω : Set (ℝ × ℝ)} (hΩ : IsOpen Ω)
     {z : ℝ × ℝ → ℝ⁴} (hz : ContDiffOn ℝ (m : WithTop ℕ∞) z Ω) :
     ContDiffOn ℝ ((m - 2 : ℕ∞) : WithTop ℕ∞) (secondDerivSndSnd z) Ω := by
@@ -288,22 +330,30 @@ theorem contDiffOn_secondDerivSndSnd {m : ℕ∞} (hm : 2 ≤ m) {Ω : Set (ℝ 
 
 /-- Second fundamental form component `σ(z_u, z_u)` in the normal bundle. -/
 def sff11 (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) : ℝ⁴ := TauCeti.secondFundamentalForm ℝ z p (1, 0) (1, 0)
+
 /-- Second fundamental form component `σ(z_u, z_v)` in the normal bundle. -/
 def sff12 (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) : ℝ⁴ := TauCeti.secondFundamentalForm ℝ z p (1, 0) (0, 1)
+
 /-- Second fundamental form component `σ(z_v, z_v)` in the normal bundle. -/
 def sff22 (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) : ℝ⁴ := TauCeti.secondFundamentalForm ℝ z p (0, 1) (0, 1)
+
 theorem sff11_def (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) :
     sff11 z p = TauCeti.secondFundamentalForm ℝ z p (1, 0) (1, 0) := rfl
+
 theorem sff12_def (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) :
     sff12 z p = TauCeti.secondFundamentalForm ℝ z p (1, 0) (0, 1) := rfl
+
 theorem sff22_def (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) :
     sff22 z p = TauCeti.secondFundamentalForm ℝ z p (0, 1) (0, 1) := rfl
+
 @[simp] theorem sff11_mem_orthogonal (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) :
     sff11 z p ∈ (fderiv ℝ z p).rangeᗮ :=
   TauCeti.secondFundamentalForm_apply_mem_orthogonal z p (1, 0) (1, 0)
+
 @[simp] theorem sff12_mem_orthogonal (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) :
     sff12 z p ∈ (fderiv ℝ z p).rangeᗮ :=
   TauCeti.secondFundamentalForm_apply_mem_orthogonal z p (1, 0) (0, 1)
+
 @[simp] theorem sff22_mem_orthogonal (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) :
     sff22 z p ∈ (fderiv ℝ z p).rangeᗮ :=
   TauCeti.secondFundamentalForm_apply_mem_orthogonal z p (0, 1) (0, 1)
@@ -313,11 +363,13 @@ theorem inner_sff11_eq {z : ℝ × ℝ → ℝ⁴} {p : ℝ × ℝ} {n : ℝ⁴}
     ⟪n, sff11 z p⟫ = ⟪n, secondDerivFstFst z p⟫ := by
   rw [sff11_def, TauCeti.inner_secondFundamentalForm_apply_of_mem_orthogonal hn,
     secondDerivFstFst_eq_fderiv hz]
+
 theorem inner_sff12_eq {z : ℝ × ℝ → ℝ⁴} {p : ℝ × ℝ} {n : ℝ⁴}
     (hz : ContDiffAt ℝ 2 z p) (hn : n ∈ (fderiv ℝ z p).rangeᗮ) :
     ⟪n, sff12 z p⟫ = ⟪n, secondDerivFstSnd z p⟫ := by
   rw [sff12_def, TauCeti.inner_secondFundamentalForm_apply_of_mem_orthogonal hn,
     secondDerivFstSnd_eq_fderiv hz]
+
 theorem inner_sff22_eq {z : ℝ × ℝ → ℝ⁴} {p : ℝ × ℝ} {n : ℝ⁴}
     (hz : ContDiffAt ℝ 2 z p) (hn : n ∈ (fderiv ℝ z p).rangeᗮ) :
     ⟪n, sff22 z p⟫ = ⟪n, secondDerivSndSnd z p⟫ := by
@@ -377,12 +429,14 @@ theorem sff11_eq_of_orthogonal {z : ℝ × ℝ → ℝ⁴} {p : ℝ × ℝ} (hz 
       (⟪secondDerivFstFst z p, tangFst z p⟫ / firstFundE z p) • tangFst z p -
       (⟪secondDerivFstFst z p, tangSnd z p⟫ / firstFundG z p) • tangSnd z p :=
   sff_orth_aux hz hF hE hG (secondDerivFstFst_eq_fderiv hz).symm
+
 theorem sff12_eq_of_orthogonal {z : ℝ × ℝ → ℝ⁴} {p : ℝ × ℝ} (hz : ContDiffAt ℝ 2 z p)
     (hF : firstFundF z p = 0) (hE : 0 < firstFundE z p) (hG : 0 < firstFundG z p) :
     sff12 z p = secondDerivFstSnd z p -
       (⟪secondDerivFstSnd z p, tangFst z p⟫ / firstFundE z p) • tangFst z p -
       (⟪secondDerivFstSnd z p, tangSnd z p⟫ / firstFundG z p) • tangSnd z p :=
   sff_orth_aux hz hF hE hG (secondDerivFstSnd_eq_fderiv hz).symm
+
 theorem sff22_eq_of_orthogonal {z : ℝ × ℝ → ℝ⁴} {p : ℝ × ℝ} (hz : ContDiffAt ℝ 2 z p)
     (hF : firstFundF z p = 0) (hE : 0 < firstFundE z p) (hG : 0 < firstFundG z p) :
     sff22 z p = secondDerivSndSnd z p -
@@ -394,8 +448,10 @@ theorem sff22_eq_of_orthogonal {z : ℝ × ℝ → ℝ⁴} {p : ℝ × ℝ} (hz 
 surface `z : ℝ × ℝ → ℝ⁴`. -/
 def meanCurvatureVec4 (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) : ℝ⁴ :=
   (1 / 2 : ℝ) • TauCeti.meanCurvatureVector z p
+
 theorem meanCurvatureVec4_def (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) :
     meanCurvatureVec4 z p = (1 / 2 : ℝ) • TauCeti.meanCurvatureVector z p := rfl
+
 @[simp] theorem meanCurvatureVec4_mem_orthogonal (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) :
     meanCurvatureVec4 z p ∈ (fderiv ℝ z p).rangeᗮ :=
   Submodule.smul_mem _ _ (TauCeti.meanCurvatureVector_mem_orthogonal z p)
@@ -517,11 +573,13 @@ theorem contDiffOn_sff11 {m : ℕ∞} (hm : 2 ≤ m) {Ω : Set (ℝ × ℝ)} (h�
     ContDiffOn ℝ ((m - 2 : ℕ∞) : WithTop ℕ∞) (sff11 z) Ω :=
   contDiffOn_sff_apply hm hΩ hz hreg (contDiffOn_secondDerivFstFst hm hΩ hz)
     fun _ _ hc ↦ secondDerivFstFst_eq_fderiv hc
+
 theorem contDiffOn_sff12 {m : ℕ∞} (hm : 2 ≤ m) {Ω : Set (ℝ × ℝ)} (hΩ : IsOpen Ω)
     {z : ℝ × ℝ → ℝ⁴} (hz : ContDiffOn ℝ (m : WithTop ℕ∞) z Ω) (hreg : ∀ p ∈ Ω, IsRegularAt z p) :
     ContDiffOn ℝ ((m - 2 : ℕ∞) : WithTop ℕ∞) (sff12 z) Ω :=
   contDiffOn_sff_apply hm hΩ hz hreg (contDiffOn_secondDerivFstSnd hm hΩ hz)
     fun _ _ hc ↦ secondDerivFstSnd_eq_fderiv hc
+
 theorem contDiffOn_sff22 {m : ℕ∞} (hm : 2 ≤ m) {Ω : Set (ℝ × ℝ)} (hΩ : IsOpen Ω)
     {z : ℝ × ℝ → ℝ⁴} (hz : ContDiffOn ℝ (m : WithTop ℕ∞) z Ω) (hreg : ∀ p ∈ Ω, IsRegularAt z p) :
     ContDiffOn ℝ ((m - 2 : ℕ∞) : WithTop ℕ∞) (sff22 z) Ω :=
@@ -550,9 +608,11 @@ theorem contDiffOn_meanCurvatureVec4 {m : ℕ∞} (hm : 2 ≤ m) {Ω : Set (ℝ 
 def IsOrthonormalNormalPair (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) (n₁ n₂ : ℝ⁴) : Prop :=
   n₁ ∈ (fderiv ℝ z p).rangeᗮ ∧ n₂ ∈ (fderiv ℝ z p).rangeᗮ ∧
     ‖n₁‖ = 1 ∧ ‖n₂‖ = 1 ∧ ⟪n₁, n₂⟫ = 0
+
 theorem isOrthonormalNormalPair_def (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) (n₁ n₂ : ℝ⁴) :
     IsOrthonormalNormalPair z p n₁ n₂ ↔ n₁ ∈ (fderiv ℝ z p).rangeᗮ ∧
       n₂ ∈ (fderiv ℝ z p).rangeᗮ ∧ ‖n₁‖ = 1 ∧ ‖n₂‖ = 1 ∧ ⟪n₁, n₂⟫ = 0 := Iff.rfl
+
 @[simp, grind =] theorem isOrthonormalNormalPair_iff (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) (n₁ n₂ : ℝ⁴) :
     IsOrthonormalNormalPair z p n₁ n₂ ↔ n₁ ∈ (fderiv ℝ z p).rangeᗮ ∧
       n₂ ∈ (fderiv ℝ z p).rangeᗮ ∧ ‖n₁‖ = 1 ∧ ‖n₂‖ = 1 ∧ ⟪n₁, n₂⟫ = 0 := Iff.rfl
@@ -587,33 +647,42 @@ theorem IsOrthonormalNormalPair.repr_eq {z : ℝ × ℝ → ℝ⁴} {p : ℝ × 
 def sffL (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) (n₁ n₂ : ℝ⁴) : ℝ :=
   (2 / Real.sqrt (areaFactorSq z p)) *
     (⟪sff11 z p, n₁⟫ * ⟪sff12 z p, n₂⟫ - ⟪sff11 z p, n₂⟫ * ⟪sff12 z p, n₁⟫)
+
 /-- Second fundamental form coefficient `M` of a surface in `ℝ⁴` with respect to `(n₁, n₂)`. -/
 def sffM (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) (n₁ n₂ : ℝ⁴) : ℝ :=
   (1 / Real.sqrt (areaFactorSq z p)) *
     (⟪sff11 z p, n₁⟫ * ⟪sff22 z p, n₂⟫ - ⟪sff11 z p, n₂⟫ * ⟪sff22 z p, n₁⟫)
+
 /-- Second fundamental form coefficient `N` of a surface in `ℝ⁴` with respect to `(n₁, n₂)`. -/
 def sffN (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) (n₁ n₂ : ℝ⁴) : ℝ :=
   (2 / Real.sqrt (areaFactorSq z p)) *
     (⟪sff12 z p, n₁⟫ * ⟪sff22 z p, n₂⟫ - ⟪sff12 z p, n₂⟫ * ⟪sff22 z p, n₁⟫)
+
 /-- Weingarten determinant invariant `k = (L * N - M ^ 2) / (E * G - F ^ 2)`. -/
 def weingartenK (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) (n₁ n₂ : ℝ⁴) : ℝ :=
   (sffL z p n₁ n₂ * sffN z p n₁ n₂ - sffM z p n₁ n₂ ^ 2) / areaFactorSq z p
+
 /-- Normal curvature invariant `ϰ = (E * N - 2 * F * M + G * L) / (2 * (E * G - F ^ 2))`. -/
 def normalCurv (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) (n₁ n₂ : ℝ⁴) : ℝ :=
   (firstFundE z p * sffN z p n₁ n₂ - 2 * firstFundF z p * sffM z p n₁ n₂ +
     firstFundG z p * sffL z p n₁ n₂) / (2 * areaFactorSq z p)
+
 theorem sffL_def (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) (n₁ n₂ : ℝ⁴) :
     sffL z p n₁ n₂ = (2 / Real.sqrt (areaFactorSq z p)) *
       (⟪sff11 z p, n₁⟫ * ⟪sff12 z p, n₂⟫ - ⟪sff11 z p, n₂⟫ * ⟪sff12 z p, n₁⟫) := rfl
+
 theorem sffM_def (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) (n₁ n₂ : ℝ⁴) :
     sffM z p n₁ n₂ = (1 / Real.sqrt (areaFactorSq z p)) *
       (⟪sff11 z p, n₁⟫ * ⟪sff22 z p, n₂⟫ - ⟪sff11 z p, n₂⟫ * ⟪sff22 z p, n₁⟫) := rfl
+
 theorem sffN_def (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) (n₁ n₂ : ℝ⁴) :
     sffN z p n₁ n₂ = (2 / Real.sqrt (areaFactorSq z p)) *
       (⟪sff12 z p, n₁⟫ * ⟪sff22 z p, n₂⟫ - ⟪sff12 z p, n₂⟫ * ⟪sff22 z p, n₁⟫) := rfl
+
 theorem weingartenK_def (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) (n₁ n₂ : ℝ⁴) :
     weingartenK z p n₁ n₂ =
       (sffL z p n₁ n₂ * sffN z p n₁ n₂ - sffM z p n₁ n₂ ^ 2) / areaFactorSq z p := rfl
+
 theorem normalCurv_def (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) (n₁ n₂ : ℝ⁴) :
     normalCurv z p n₁ n₂ =
       (firstFundE z p * sffN z p n₁ n₂ - 2 * firstFundF z p * sffM z p n₁ n₂ +
@@ -774,16 +843,20 @@ section PrincipalAndGeometricFrame
 def IsPrincipalAt (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) : Prop :=
   IsRegularAt z p ∧ firstFundF z p = 0 ∧
     ∃ a b : ℝ, (a ≠ 0 ∨ b ≠ 0) ∧ a • sff11 z p + b • sff22 z p = 0
+
 theorem isPrincipalAt_def (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) :
     IsPrincipalAt z p ↔ IsRegularAt z p ∧ firstFundF z p = 0 ∧
       ∃ a b : ℝ, (a ≠ 0 ∨ b ≠ 0) ∧ a • sff11 z p + b • sff22 z p = 0 := Iff.rfl
+
 @[simp, grind =] theorem isPrincipalAt_iff (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) :
     IsPrincipalAt z p ↔ IsRegularAt z p ∧ firstFundF z p = 0 ∧
       ∃ a b : ℝ, (a ≠ 0 ∨ b ≠ 0) ∧ a • sff11 z p + b • sff22 z p = 0 := Iff.rfl
+
 theorem isPrincipalAt_iff_sffM_eq_zero {z : ℝ × ℝ → ℝ⁴} {p : ℝ × ℝ} {n₁ n₂ : ℝ⁴}
     (hreg : IsRegularAt z p) (hn : IsOrthonormalNormalPair z p n₁ n₂) :
     IsPrincipalAt z p ↔ firstFundF z p = 0 ∧ sffM z p n₁ n₂ = 0 := by
   rw [isPrincipalAt_iff, and_iff_right hreg, sffM_eq_zero_iff_exists_linear_comb hreg hn]
+
 theorem normalCurv_sq_sub_weingartenK_eq_zero_iff_of_principal
     {z : ℝ × ℝ → ℝ⁴} {p : ℝ × ℝ} {n₁ n₂ : ℝ⁴}
     (hp : IsPrincipalAt z p) (hz : ContDiffAt ℝ 2 z p) (hn : IsOrthonormalNormalPair z p n₁ n₂)
@@ -795,10 +868,13 @@ theorem normalCurv_sq_sub_weingartenK_eq_zero_iff_of_principal
 /-- Predicate asserting that `z` is regular and has nonvanishing mean curvature vector at `p`. -/
 def IsNowhereMinimalAt (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) : Prop :=
   IsRegularAt z p ∧ meanCurvatureVec4 z p ≠ 0
+
 theorem isNowhereMinimalAt_def (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) :
     IsNowhereMinimalAt z p ↔ IsRegularAt z p ∧ meanCurvatureVec4 z p ≠ 0 := Iff.rfl
+
 @[simp, grind =] theorem isNowhereMinimalAt_iff (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) :
     IsNowhereMinimalAt z p ↔ IsRegularAt z p ∧ meanCurvatureVec4 z p ≠ 0 := Iff.rfl
+
 theorem isNowhereMinimalAt_of_weingarten_pos {z : ℝ × ℝ → ℝ⁴} {p : ℝ × ℝ} {n₁ n₂ : ℝ⁴}
     (hreg : IsRegularAt z p) (hz : ContDiffAt ℝ 2 z p)
     (hpos : 0 < normalCurv z p n₁ n₂ ^ 2 - weingartenK z p n₁ n₂) : IsNowhereMinimalAt z p :=
@@ -808,20 +884,27 @@ theorem isNowhereMinimalAt_of_weingarten_pos {z : ℝ × ℝ → ℝ⁴} {p : �
 
 /-- First unit tangent vector `x = z_u / √E` of the geometric frame. -/
 def geomX (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) : ℝ⁴ := (Real.sqrt (firstFundE z p))⁻¹ • tangFst z p
+
 /-- Second unit tangent vector `y = z_v / √G` of the geometric frame. -/
 def geomY (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) : ℝ⁴ := (Real.sqrt (firstFundG z p))⁻¹ • tangSnd z p
+
 /-- First unit normal vector `b = H / ‖H‖` of the geometric frame. -/
 def geomB (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) : ℝ⁴ :=
   ‖meanCurvatureVec4 z p‖⁻¹ • meanCurvatureVec4 z p
+
 /-- Second unit normal vector `l = cross4 x y b` completing `{x, y, b, l}` to a positively
 oriented orthonormal frame. -/
 def geomL (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) : ℝ⁴ := cross4 (geomX z p) (geomY z p) (geomB z p)
+
 theorem geomX_def (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) :
     geomX z p = (Real.sqrt (firstFundE z p))⁻¹ • tangFst z p := rfl
+
 theorem geomY_def (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) :
     geomY z p = (Real.sqrt (firstFundG z p))⁻¹ • tangSnd z p := rfl
+
 theorem geomB_def (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) :
     geomB z p = ‖meanCurvatureVec4 z p‖⁻¹ • meanCurvatureVec4 z p := rfl
+
 theorem geomL_def (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) :
     geomL z p = cross4 (geomX z p) (geomY z p) (geomB z p) := rfl
 
@@ -829,30 +912,38 @@ theorem norm_geomX {z : ℝ × ℝ → ℝ⁴} {p : ℝ × ℝ} (hE : 0 < firstF
   rw [geomX_def, norm_smul, Real.norm_eq_abs, abs_inv, abs_of_nonneg (Real.sqrt_nonneg _),
     ← Real.sqrt_sq (norm_nonneg (tangFst z p)), ← firstFundE_eq_norm_sq,
     inv_mul_cancel₀ (Real.sqrt_pos.mpr hE).ne']
+
 theorem norm_geomY {z : ℝ × ℝ → ℝ⁴} {p : ℝ × ℝ} (hG : 0 < firstFundG z p) : ‖geomY z p‖ = 1 := by
   rw [geomY_def, norm_smul, Real.norm_eq_abs, abs_inv, abs_of_nonneg (Real.sqrt_nonneg _),
     ← Real.sqrt_sq (norm_nonneg (tangSnd z p)), ← firstFundG_eq_norm_sq,
     inv_mul_cancel₀ (Real.sqrt_pos.mpr hG).ne']
+
 theorem norm_geomB {z : ℝ × ℝ → ℝ⁴} {p : ℝ × ℝ} (hH : meanCurvatureVec4 z p ≠ 0) :
     ‖geomB z p‖ = 1 := norm_smul_inv_norm hH
+
 theorem inner_geomX_geomY {z : ℝ × ℝ → ℝ⁴} {p : ℝ × ℝ} (hF : firstFundF z p = 0) :
     ⟪geomX z p, geomY z p⟫ = 0 := by
   rw [geomX_def, geomY_def, real_inner_smul_left, real_inner_smul_right,
     show ⟪tangFst z p, tangSnd z p⟫ = firstFundF z p from rfl, hF, mul_zero, mul_zero]
+
 theorem inner_geomX_geomB {z : ℝ × ℝ → ℝ⁴} {p : ℝ × ℝ} (hd : DifferentiableAt ℝ z p) :
     ⟪geomX z p, geomB z p⟫ = 0 := by
   have hmem := (mem_orthogonal_range_fderiv_iff hd _).mp (meanCurvatureVec4_mem_orthogonal z p)
   rw [geomX_def, geomB_def, real_inner_smul_left, real_inner_smul_right, real_inner_comm, hmem.1]
   simp
+
 theorem inner_geomY_geomB {z : ℝ × ℝ → ℝ⁴} {p : ℝ × ℝ} (hd : DifferentiableAt ℝ z p) :
     ⟪geomY z p, geomB z p⟫ = 0 := by
   have hmem := (mem_orthogonal_range_fderiv_iff hd _).mp (meanCurvatureVec4_mem_orthogonal z p)
   rw [geomY_def, geomB_def, real_inner_smul_left, real_inner_smul_right, real_inner_comm, hmem.2]
   simp
+
 @[simp] theorem inner_geomX_geomL (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) :
     ⟪geomX z p, geomL z p⟫ = 0 := inner_zero_cross4 _ _ _
+
 @[simp] theorem inner_geomY_geomL (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) :
     ⟪geomY z p, geomL z p⟫ = 0 := inner_one_cross4 _ _ _
+
 @[simp] theorem inner_geomB_geomL (z : ℝ × ℝ → ℝ⁴) (p : ℝ × ℝ) :
     ⟪geomB z p, geomL z p⟫ = 0 := inner_two_cross4 _ _ _
 
@@ -893,12 +984,14 @@ theorem contDiffOn_geomX {m : ℕ∞} (hm : 1 ≤ m) {Ω : Set (ℝ × ℝ)} (h�
   (((contDiffOn_firstFundE hm hΩ hz).sqrt fun p hp ↦ (hreg p hp).firstFundE_pos.ne').inv
     fun p hp ↦ (Real.sqrt_pos.mpr (hreg p hp).firstFundE_pos).ne').smul
     (contDiffOn_tangFst hm hΩ hz)
+
 theorem contDiffOn_geomY {m : ℕ∞} (hm : 1 ≤ m) {Ω : Set (ℝ × ℝ)} (hΩ : IsOpen Ω)
     {z : ℝ × ℝ → ℝ⁴} (hz : ContDiffOn ℝ (m : WithTop ℕ∞) z Ω) (hreg : ∀ p ∈ Ω, IsRegularAt z p) :
     ContDiffOn ℝ ((m - 1 : ℕ∞) : WithTop ℕ∞) (geomY z) Ω :=
   (((contDiffOn_firstFundG hm hΩ hz).sqrt fun p hp ↦ (hreg p hp).firstFundG_pos.ne').inv
     fun p hp ↦ (Real.sqrt_pos.mpr (hreg p hp).firstFundG_pos).ne').smul
     (contDiffOn_tangSnd hm hΩ hz)
+
 theorem contDiffOn_geomB {m : ℕ∞} (hm : 2 ≤ m) {Ω : Set (ℝ × ℝ)} (hΩ : IsOpen Ω)
     {z : ℝ × ℝ → ℝ⁴} (hz : ContDiffOn ℝ (m : WithTop ℕ∞) z Ω)
     (hnm : ∀ p ∈ Ω, IsNowhereMinimalAt z p) :
@@ -906,6 +999,7 @@ theorem contDiffOn_geomB {m : ℕ∞} (hm : 2 ≤ m) {Ω : Set (ℝ × ℝ)} (h�
   (((contDiffOn_meanCurvatureVec4 hm hΩ hz fun p hp ↦ (hnm p hp).1).norm ℝ
     fun p hp ↦ (hnm p hp).2).inv fun p hp ↦ norm_ne_zero_iff.mpr (hnm p hp).2).smul
     (contDiffOn_meanCurvatureVec4 hm hΩ hz fun p hp ↦ (hnm p hp).1)
+
 theorem contDiffOn_geomL {m : ℕ∞} (hm : 2 ≤ m) {Ω : Set (ℝ × ℝ)} (hΩ : IsOpen Ω)
     {z : ℝ × ℝ → ℝ⁴} (hz : ContDiffOn ℝ (m : WithTop ℕ∞) z Ω)
     (hnm : ∀ p ∈ Ω, IsNowhereMinimalAt z p) :
@@ -915,6 +1009,7 @@ theorem contDiffOn_geomL {m : ℕ∞} (hm : 2 ≤ m) {Ω : Set (ℝ × ℝ)} (h�
     exact_mod_cast (show m - 2 ≤ m - 1 by rw [← sub_one_sub_one]; exact tsub_le_self)
   exact contDiffOn_cross4 ((contDiffOn_geomX hm1 hΩ hz fun p hp ↦ (hnm p hp).1).of_le hle)
     ((contDiffOn_geomY hm1 hΩ hz fun p hp ↦ (hnm p hp).1).of_le hle) (contDiffOn_geomB hm hΩ hz hnm)
+
 theorem contDiffOn_geomFrame {m : ℕ∞} (hm : 2 ≤ m) {Ω : Set (ℝ × ℝ)} (hΩ : IsOpen Ω)
     {z : ℝ × ℝ → ℝ⁴} (hz : ContDiffOn ℝ (m : WithTop ℕ∞) z Ω)
     (hnm : ∀ p ∈ Ω, IsNowhereMinimalAt z p) :
@@ -925,6 +1020,7 @@ theorem contDiffOn_geomFrame {m : ℕ∞} (hm : 2 ≤ m) {Ω : Set (ℝ × ℝ)}
   ⟨contDiffOn_geomX (le_trans (by decide) hm) hΩ hz fun p hp ↦ (hnm p hp).1,
     contDiffOn_geomY (le_trans (by decide) hm) hΩ hz fun p hp ↦ (hnm p hp).1,
     contDiffOn_geomB hm hΩ hz hnm, contDiffOn_geomL hm hΩ hz hnm⟩
+
 theorem contDiffOn_geomFrame_infty {Ω : Set (ℝ × ℝ)} (hΩ : IsOpen Ω)
     {z : ℝ × ℝ → ℝ⁴} (hz : ContDiffOn ℝ ∞ z Ω) (hnm : ∀ p ∈ Ω, IsNowhereMinimalAt z p) :
     ContDiffOn ℝ ∞ (geomX z) Ω ∧ ContDiffOn ℝ ∞ (geomY z) Ω ∧
@@ -973,10 +1069,12 @@ in `ℝ⁴`. -/
 def chenSurface (p : ℝ × ℝ) : ℝ⁴ :=
   toLp 2 ![Real.sin p.1 * Real.cos p.2, Real.cos p.1 * Real.sin p.2,
     1 - Real.cos p.1 * Real.cos p.2, Real.sin p.1 * Real.sin p.2]
+
 theorem contDiff_chenSurface {n : WithTop ℕ∞} : ContDiff ℝ n chenSurface :=
   contDiff_toLp4 (contDiff_fst.sin.mul contDiff_snd.cos) (contDiff_fst.cos.mul contDiff_snd.sin)
     (contDiff_const.sub (contDiff_fst.cos.mul contDiff_snd.cos))
     (contDiff_fst.sin.mul contDiff_snd.sin)
+
 theorem tangFst_chenSurface (p : ℝ × ℝ) : tangFst chenSurface p =
     toLp 2 ![Real.cos p.1 * Real.cos p.2, -Real.sin p.1 * Real.sin p.2,
       Real.sin p.1 * Real.cos p.2, Real.cos p.1 * Real.sin p.2] := by
@@ -985,6 +1083,7 @@ theorem tangFst_chenSurface (p : ℝ × ℝ) : tangFst chenSurface p =
     ((Real.hasDerivAt_cos p.1).mul_const (Real.sin p.2))
     ((hasDerivAt_const p.1 1).sub ((Real.hasDerivAt_cos p.1).mul_const (Real.cos p.2)))
     ((Real.hasDerivAt_sin p.1).mul_const (Real.sin p.2))
+
 theorem tangSnd_chenSurface (p : ℝ × ℝ) : tangSnd chenSurface p =
     toLp 2 ![-Real.sin p.1 * Real.sin p.2, Real.cos p.1 * Real.cos p.2,
       Real.cos p.1 * Real.sin p.2, Real.sin p.1 * Real.cos p.2] := by
@@ -993,11 +1092,14 @@ theorem tangSnd_chenSurface (p : ℝ × ℝ) : tangSnd chenSurface p =
     ((Real.hasDerivAt_sin p.2).const_mul (Real.cos p.1))
     ((hasDerivAt_const p.2 1).sub ((Real.hasDerivAt_cos p.2).const_mul (Real.cos p.1)))
     ((Real.hasDerivAt_sin p.2).const_mul (Real.sin p.1))
+
 theorem firstFundE_chenSurface (p : ℝ × ℝ) : firstFundE chenSurface p = 1 := by
   rw [firstFundE_def, tangFst_chenSurface, inner_toLp4]
   nlinarith [Real.sin_sq_add_cos_sq p.1, Real.sin_sq_add_cos_sq p.2]
+
 theorem firstFundF_chenSurface (p : ℝ × ℝ) : firstFundF chenSurface p = 0 := by
   rw [firstFundF_def, tangFst_chenSurface, tangSnd_chenSurface, inner_toLp4]; ring
+
 theorem firstFundG_chenSurface (p : ℝ × ℝ) : firstFundG chenSurface p = 1 := by
   rw [firstFundG_def, tangSnd_chenSurface, inner_toLp4]
   nlinarith [Real.sin_sq_add_cos_sq p.1, Real.sin_sq_add_cos_sq p.2]
@@ -1032,6 +1134,7 @@ private lemma sff_chenSurface (p : ℝ × ℝ) :
     (sff_eq_self_of_orth (sff22_eq_of_orthogonal contDiff_chenSurface.contDiffAt
       (firstFundF_chenSurface p) hE hG) (by rw [h22, h11, tangFst_chenSurface, inner_toLp4]; ring)
       (by rw [h22, h11, tangSnd_chenSurface, inner_toLp4]; ring)).trans h22⟩
+
 theorem meanCurvatureVec4_chenSurface (p : ℝ × ℝ) :
     meanCurvatureVec4 chenSurface p = secondDerivFstFst chenSurface p := by
   rw [meanCurvatureVec4_eq_of_orthogonal contDiff_chenSurface.contDiffAt (firstFundF_chenSurface p)
@@ -1039,6 +1142,7 @@ theorem meanCurvatureVec4_chenSurface (p : ℝ × ℝ) :
     (by rw [firstFundG_chenSurface]; exact zero_lt_one), firstFundE_chenSurface,
     firstFundG_chenSurface, (sff_chenSurface p).2.1, (sff_chenSurface p).2.2, inv_one, one_smul,
     ← two_smul ℝ, smul_smul]; norm_num
+
 theorem isRegularAt_isPrincipalAt_isNowhereMinimalAt_chenSurface (p : ℝ × ℝ) :
     IsRegularAt chenSurface p ∧ IsPrincipalAt chenSurface p ∧ IsNowhereMinimalAt chenSurface p ∧
       Orthonormal ℝ ![geomX chenSurface p, geomY chenSurface p,
@@ -1057,6 +1161,7 @@ theorem isRegularAt_isPrincipalAt_isNowhereMinimalAt_chenSurface (p : ℝ × ℝ
   exact ⟨hreg, ⟨hreg, firstFundF_chenSurface p, 1, -1, Or.inl one_ne_zero, by
     rw [(sff_chenSurface p).2.1, (sff_chenSurface p).2.2, one_smul, neg_one_smul, add_neg_cancel]⟩,
     hnm, geomFrame_orthonormal_and_det4 hnm (firstFundF_chenSurface p)⟩
+
 theorem weingarten_chenSurface_zero :
     weingartenK chenSurface (0, 0) (geomB chenSurface (0, 0)) (geomL chenSurface (0, 0)) = -4 ∧
       normalCurv chenSurface (0, 0) (geomB chenSurface (0, 0)) (geomL chenSurface (0, 0)) = 0 := by
@@ -1097,6 +1202,7 @@ theorem weingarten_chenSurface_zero :
 
 private def quadSurf4 (a b c : ℝ) (p : ℝ × ℝ) : ℝ⁴ :=
   toLp 2 ![p.1, p.2, a * p.1 ^ 2 + b * p.2 ^ 2, c * p.1 * p.2]
+
 private lemma quadSurf4_invariants (a b c : ℝ) :
     IsRegularAt (quadSurf4 a b c) (0, 0) ∧ firstFundF (quadSurf4 a b c) (0, 0) = 0 ∧
     sff11 (quadSurf4 a b c) (0, 0) = toLp 2 ![0, 0, 2 * a, 0] ∧
@@ -1160,6 +1266,7 @@ private lemma quadSurf4_invariants (a b c : ℝ) :
 
 /-- Coordinate plane `(u, v) ↦ (u, v, 0, 0)` in `ℝ⁴`. -/
 def planarSurface4 (p : ℝ × ℝ) : ℝ⁴ := toLp 2 ![p.1, p.2, 0, 0]
+
 theorem planarSurface4_witness_zero :
     IsRegularAt planarSurface4 (0, 0) ∧ IsPrincipalAt planarSurface4 (0, 0) ∧
       meanCurvatureVec4 planarSurface4 (0, 0) = 0 ∧ ¬ IsNowhereMinimalAt planarSurface4 (0, 0) := by
@@ -1167,8 +1274,10 @@ theorem planarSurface4_witness_zero :
   obtain ⟨hreg, hF, hs11, _, _, hH⟩ := quadSurf4_invariants 0 0 0; rw [← heq] at hreg hF hs11 hH
   have hH0 : meanCurvatureVec4 planarSurface4 (0, 0) = 0 := by rw [hH]; ext k; fin_cases k <;> simp
   exact ⟨hreg, ⟨hreg, hF, 1, 0, Or.inl one_ne_zero, by simp [hs11]⟩, hH0, fun hnm ↦ hnm.2 hH0⟩
+
 /-- Minimal saddle surface `(u, v) ↦ (u, v, u^2 - v^2, 2 u v)` in `ℝ⁴`. -/
 def minimalSaddle4 (p : ℝ × ℝ) : ℝ⁴ := toLp 2 ![p.1, p.2, p.1 ^ 2 - p.2 ^ 2, 2 * p.1 * p.2]
+
 theorem minimalSaddle4_witness_zero :
     IsRegularAt minimalSaddle4 (0, 0) ∧ sff11 minimalSaddle4 (0, 0) ≠ 0 ∧
       meanCurvatureVec4 minimalSaddle4 (0, 0) = 0 ∧ ¬ IsNowhereMinimalAt minimalSaddle4 (0, 0) := by
@@ -1178,8 +1287,10 @@ theorem minimalSaddle4_witness_zero :
   have hH0 : meanCurvatureVec4 minimalSaddle4 (0, 0) = 0 := by rw [hH]; ext k; fin_cases k <;> simp
   exact ⟨hreg, fun h0 ↦ by have h2 := congrArg (fun v : ℝ⁴ ↦ v 2) (h0 ▸ hs11); norm_num at h2,
     hH0, fun hnm ↦ hnm.2 hH0⟩
+
 /-- Three-space paraboloid `(u, v) ↦ (u, v, u^2 + v^2, 0)` embedded in `ℝ⁴`. -/
 def paraboloid3In4 (p : ℝ × ℝ) : ℝ⁴ := toLp 2 ![p.1, p.2, p.1 ^ 2 + p.2 ^ 2, 0]
+
 theorem paraboloid3In4_witness_zero :
     IsPrincipalAt paraboloid3In4 (0, 0) ∧ IsNowhereMinimalAt paraboloid3In4 (0, 0) ∧
       normalCurv paraboloid3In4 (0, 0) (geomB paraboloid3In4 (0, 0))
@@ -1196,8 +1307,10 @@ theorem paraboloid3In4_witness_zero :
     by rw [hs11, hs22, one_smul, neg_one_smul, add_neg_cancel]⟩, ⟨hreg, hH0⟩, ?_⟩
   simp [normalCurv_def, weingartenK_def, sffL_def, sffM_def, sffN_def, hs12', hs11, hs22,
     mul_comm]
+
 /-- Degenerate surface `(u, v) ↦ (u^2, v, 0, 0)` failing regularity at `(0, 0)`. -/
 def singularSurface4 (p : ℝ × ℝ) : ℝ⁴ := toLp 2 ![p.1 ^ 2, p.2, 0, 0]
+
 theorem not_isRegularAt_singularSurface4_zero : ¬ IsRegularAt singularSurface4 (0, 0) := by
   intro ⟨_, hD⟩
   have htf : tangFst singularSurface4 (0, 0) = 0 := by

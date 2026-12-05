@@ -343,20 +343,28 @@ section UnivariateProjections
 variable {κ : Kernel E E} {C : Set E} {V : E → ℝ} {lam b : ℝ}
 theorem SatisfiesUnivariateDrift.lam_nonneg (h : SatisfiesUnivariateDrift κ C V lam b) :
     0 ≤ lam := h.1
+
 theorem SatisfiesUnivariateDrift.lam_lt_one (h : SatisfiesUnivariateDrift κ C V lam b) :
     lam < 1 := h.2.1
+
 theorem SatisfiesUnivariateDrift.b_nonneg (h : SatisfiesUnivariateDrift κ C V lam b) :
     0 ≤ b := h.2.2.1
+
 theorem SatisfiesUnivariateDrift.measurable (h : SatisfiesUnivariateDrift κ C V lam b) :
     Measurable V := h.2.2.2.1
+
 theorem SatisfiesUnivariateDrift.one_le (h : SatisfiesUnivariateDrift κ C V lam b) (x : E) :
     1 ≤ V x := h.2.2.2.2.1 x
+
 theorem SatisfiesUnivariateDrift.integrable (h : SatisfiesUnivariateDrift κ C V lam b) (x : E) :
     Integrable V (κ x) := h.2.2.2.2.2.1 x
+
 theorem SatisfiesUnivariateDrift.integral_le_of_mem (h : SatisfiesUnivariateDrift κ C V lam b)
     {x : E} (hx : x ∈ C) : ∫ y, V y ∂(κ x) ≤ lam * V x + b := h.2.2.2.2.2.2.1 x hx
+
 theorem SatisfiesUnivariateDrift.integral_le_of_notMem (h : SatisfiesUnivariateDrift κ C V lam b)
     {x : E} (hx : x ∉ C) : ∫ y, V y ∂(κ x) ≤ lam * V x := h.2.2.2.2.2.2.2 x hx
+
 /-- Global additive drift inequality `∫ y, V y ∂(κ x) ≤ lam * V x + b`. -/
 theorem SatisfiesUnivariateDrift.integral_le_add (h : SatisfiesUnivariateDrift κ C V lam b)
     (x : E) : ∫ y, V y ∂(κ x) ≤ lam * V x + b := by
@@ -385,12 +393,16 @@ theorem satisfiesBivariateDrift_iff {κ : Kernel E E} {C : Set E} {h : E × E �
 section BivariateProjections
 variable {κ : Kernel E E} {C : Set E} {h : E × E → ℝ} {α : ℝ}
 theorem SatisfiesBivariateDrift.one_lt_alpha (hd : SatisfiesBivariateDrift κ C h α) : 1 < α := hd.1
+
 theorem SatisfiesBivariateDrift.measurable (hd : SatisfiesBivariateDrift κ C h α) :
     Measurable h := hd.2.1
+
 theorem SatisfiesBivariateDrift.one_le (hd : SatisfiesBivariateDrift κ C h α) (p : E × E) :
     1 ≤ h p := hd.2.2.1 p
+
 theorem SatisfiesBivariateDrift.integrable (hd : SatisfiesBivariateDrift κ C h α) (x y : E) :
     Integrable h ((κ x).prod (κ y)) := hd.2.2.2.1 x y
+
 theorem SatisfiesBivariateDrift.integral_le (hd : SatisfiesBivariateDrift κ C h α) {x y : E}
     (hxy : ¬ (x ∈ C ∧ y ∈ C)) : ∫ p, h p ∂((κ x).prod (κ y)) ≤ α⁻¹ * h (x, y) := hd.2.2.2.2 x y hxy
 end BivariateProjections
@@ -435,18 +447,24 @@ section UnivariateENNRealProjections
 variable {κ : Kernel E E} {C : Set E} {V : E → ℝ≥0∞} {lam b : ℝ≥0∞}
 theorem SatisfiesUnivariateDriftENNReal.lam_lt_one
     (h : SatisfiesUnivariateDriftENNReal κ C V lam b) : lam < 1 := h.1
+
 theorem SatisfiesUnivariateDriftENNReal.b_ne_top
     (h : SatisfiesUnivariateDriftENNReal κ C V lam b) : b ≠ ∞ := h.2.1
+
 theorem SatisfiesUnivariateDriftENNReal.measurable
     (h : SatisfiesUnivariateDriftENNReal κ C V lam b) : Measurable V := h.2.2.1
+
 theorem SatisfiesUnivariateDriftENNReal.one_le
     (h : SatisfiesUnivariateDriftENNReal κ C V lam b) (x : E) : 1 ≤ V x := h.2.2.2.1 x
+
 theorem SatisfiesUnivariateDriftENNReal.lintegral_le_of_mem
     (h : SatisfiesUnivariateDriftENNReal κ C V lam b) {x : E} (hx : x ∈ C) :
     ∫⁻ y, V y ∂(κ x) ≤ lam * V x + b := h.2.2.2.2.1 x hx
+
 theorem SatisfiesUnivariateDriftENNReal.lintegral_le_of_notMem
     (h : SatisfiesUnivariateDriftENNReal κ C V lam b) {x : E} (hx : x ∉ C) :
     ∫⁻ y, V y ∂(κ x) ≤ lam * V x := h.2.2.2.2.2 x hx
+
 /-- Global additive drift inequality in `ℝ≥0∞`. -/
 theorem SatisfiesUnivariateDriftENNReal.lintegral_le_add
     (h : SatisfiesUnivariateDriftENNReal κ C V lam b) (x : E) :
@@ -480,12 +498,16 @@ section BivariateENNRealProjections
 variable {κ : Kernel E E} {C : Set E} {h : E × E → ℝ≥0∞} {α : ℝ≥0∞}
 theorem SatisfiesBivariateDriftENNReal.one_lt_alpha
     (hd : SatisfiesBivariateDriftENNReal κ C h α) : 1 < α := hd.1
+
 theorem SatisfiesBivariateDriftENNReal.alpha_ne_top
     (hd : SatisfiesBivariateDriftENNReal κ C h α) : α ≠ ∞ := hd.2.1
+
 theorem SatisfiesBivariateDriftENNReal.measurable
     (hd : SatisfiesBivariateDriftENNReal κ C h α) : Measurable h := hd.2.2.1
+
 theorem SatisfiesBivariateDriftENNReal.one_le
     (hd : SatisfiesBivariateDriftENNReal κ C h α) (p : E × E) : 1 ≤ h p := hd.2.2.2.1 p
+
 theorem SatisfiesBivariateDriftENNReal.lintegral_le
     (hd : SatisfiesBivariateDriftENNReal κ C h α) {x y : E} (hxy : ¬ (x ∈ C ∧ y ∈ C)) :
     ∫⁻ p, h p ∂((κ x).prod (κ y)) ≤ α⁻¹ * h (x, y) := hd.2.2.2.2 x y hxy

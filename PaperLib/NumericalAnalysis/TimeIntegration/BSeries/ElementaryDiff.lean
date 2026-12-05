@@ -109,12 +109,15 @@ variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 private def symTupleEval {m : ℕ} (M : E [×m]→L[ℝ] F) (u : Fin m → E) : F :=
   (m.factorial : ℝ)⁻¹ • ∑ σ : Equiv.Perm (Fin m), M (u ∘ σ)
+
 private lemma symTupleEval_comp_perm {m : ℕ} (M : E [×m]→L[ℝ] F) (u : Fin m → E)
     (τ : Equiv.Perm (Fin m)) : symTupleEval M (u ∘ τ) = symTupleEval M u := by
   simp only [symTupleEval]; congr 1; exact Fintype.sum_equiv (Equiv.mulLeft τ) _ _ fun _ ↦ rfl
+
 private lemma symTupleEval_congr_arity (K : ∀ m : ℕ, E [×m]→L[ℝ] F) {m₁ m₂ : ℕ} (hm : m₁ = m₂)
     (u : Fin m₂ → E) : symTupleEval (K m₁) (u ∘ finCongr hm) = symTupleEval (K m₂) u := by
   subst hm; rfl
+
 private lemma symTupleEval_eq_of_symm {m : ℕ} (M : E [×m]→L[ℝ] F) (u : Fin m → E)
     (hsym : ∀ σ : Equiv.Perm (Fin m), M (u ∘ σ) = M u) : symTupleEval M u = M u := by
   simp only [symTupleEval, hsym, Finset.sum_const, Finset.card_univ, Fintype.card_perm,
@@ -148,10 +151,12 @@ private def symMultisetEval (K : ∀ m : ℕ, E [×m]→L[ℝ] F) (s : Multiset 
     let τ : Equiv.Perm (Fin L₁.length) := e.trans (finCongr hp.length_eq.symm)
     have hget : L₁.get = (L₂.get ∘ finCongr hp.length_eq) ∘ τ := by funext i; rw [he i]; simp [τ]
     rw [hget, symTupleEval_comp_perm, symTupleEval_congr_arity K hp.length_eq]
+
 private lemma symMultisetEval_zero (K : ∀ m : ℕ, E [×m]→L[ℝ] F) : symMultisetEval K 0 = K 0 0 := by
   change symTupleEval (K 0) [].get = K 0 0; rw [symTupleEval_eq_of_symm]
   · congr 1; exact Subsingleton.elim _ _
   · intro σ; congr 1; exact Subsingleton.elim _ _
+
 private lemma symMultisetEval_ofFn {m : ℕ} (K : ∀ k : ℕ, E [×k]→L[ℝ] F) (u : Fin m → E)
     (hsym : ∀ σ : Equiv.Perm (Fin m), K m (u ∘ σ) = K m u) :
     symMultisetEval K (List.ofFn u) = K m u := by
@@ -227,11 +232,14 @@ theorem contDiff_elementaryDiff {f : E → E} (hf : ContDiff ℝ ∞ f) (t : Roo
 `t' 0, …, t' (n - 1)` onto the root of `t` alongside `t.children`. -/
 def treeStump (t : RootedTree) (n : ℕ) (t' : Fin n → RootedTree) : RootedTree :=
   graft (t.children + List.ofFn t')
+
 /-- Definitional unfolding of `treeStump`. -/
 theorem treeStump_def (t : RootedTree) (n : ℕ) (t' : Fin n → RootedTree) :
     treeStump t n t' = graft (t.children + List.ofFn t') := by rfl
+
 @[simp, grind =] theorem treeStump_tau (n : ℕ) (t' : Fin n → RootedTree) :
     treeStump tau n t' = graft (List.ofFn t') := by rw [treeStump_def, children_tau, zero_add]
+
 @[simp, grind =] theorem treeStump_graft (g : Multiset RootedTree) (n : ℕ)
     (t' : Fin n → RootedTree) :
     treeStump (graft g) n t' = graft (g + List.ofFn t') := by rw [treeStump_def, children_graft]
@@ -244,10 +252,12 @@ private lemma sumElim_comp_finSumFinEquiv_symm {α : Type*} {m n : ℕ}
     (u : Fin m → α) (v : Fin n → α) :
     (fun i ↦ Sum.elim u v (finSumFinEquiv.symm i)) = Fin.append u v := by
   funext i; refine Fin.addCases (fun _ ↦ ?_) (fun _ ↦ ?_) i <;> simp
+
 private lemma iteratedFDeriv_congr_arity {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (f : E → F) (y₀ : E) {a b : ℕ} (hab : a = b) (v : Fin b → E) :
     iteratedFDeriv ℝ a f y₀ (v ∘ finCongr hab) = iteratedFDeriv ℝ b f y₀ v := by
   subst hab; rfl
+
 private lemma list_ofFn_append {α : Type*} {m n : ℕ} (u : Fin m → α) (v : Fin n → α) :
     List.ofFn (Fin.append u v) = List.ofFn u ++ List.ofFn v := by
   apply List.ext_getElem (by simp)
@@ -376,18 +386,24 @@ section FormalPowerSeries
 def ofCoeff {M : Type*} [Zero M] (c : ℕ → M) : HahnSeries ℕ M where
   coeff := c
   isPWO_support' := Set.IsPWO.of_linearOrder _
+
 /-- Definitional unfolding of `ofCoeff`. -/
 theorem ofCoeff_def {M : Type*} [Zero M] (c : ℕ → M) :
     ofCoeff c = ⟨c, Set.IsPWO.of_linearOrder _⟩ := by rfl
+
 @[simp, grind =] theorem coeff_ofCoeff {M : Type*} [Zero M] (c : ℕ → M) (k : ℕ) :
     (ofCoeff c).coeff k = c k := by rfl
+
 @[simp, grind =] theorem ofCoeff_coeff {M : Type*} [Zero M] (S : HahnSeries ℕ M) :
     ofCoeff S.coeff = S := by ext; rfl
+
 @[simp, grind =] theorem ofCoeff_zero {M : Type*} [Zero M] :
     ofCoeff (0 : ℕ → M) = 0 := by ext; rfl
+
 /-- Additivity of `ofCoeff` on coefficient sequences. -/
 theorem ofCoeff_add {M : Type*} [AddMonoid M] (c₁ c₂ : ℕ → M) :
     ofCoeff (c₁ + c₂) = ofCoeff c₁ + ofCoeff c₂ := by ext; rfl
+
 /-- Scalar-multiplication compatibility of `ofCoeff` on coefficient sequences. -/
 theorem ofCoeff_smul {R M : Type*} [Zero M] [SMulZeroClass R M] (r : R) (c : ℕ → M) :
     ofCoeff (r • c) = r • ofCoeff c := by ext; rfl
@@ -395,21 +411,28 @@ theorem ofCoeff_smul {R M : Type*} [Zero M] [SMulZeroClass R M] (r : R) (c : ℕ
 /-- Constant formal power series `m h^0` in `HahnSeries ℕ M` with degree-`0` coefficient `m` and
 vanishing positive-degree coefficients. -/
 def constSeries {M : Type*} [Zero M] (m : M) : HahnSeries ℕ M := HahnSeries.single 0 m
+
 /-- Definitional unfolding of `constSeries`. -/
 theorem constSeries_def {M : Type*} [Zero M] (m : M) :
     constSeries m = HahnSeries.single 0 m := by rfl
+
 @[simp, grind =] theorem coeff_constSeries_zero {M : Type*} [Zero M] (m : M) :
     (constSeries m).coeff 0 = m := by exact HahnSeries.coeff_single_same 0 m
+
 /-- Every positive-degree coefficient of `constSeries m` vanishes. -/
 theorem coeff_constSeries_of_ne_zero {M : Type*} [Zero M] (m : M) {k : ℕ} (hk : k ≠ 0) :
     (constSeries m).coeff k = 0 := by exact HahnSeries.coeff_single_of_ne hk
+
 @[simp, grind =] theorem coeff_constSeries_succ {M : Type*} [Zero M] (m : M) (k : ℕ) :
     (constSeries m).coeff (k + 1) = 0 := coeff_constSeries_of_ne_zero m (Nat.succ_ne_zero k)
+
 @[simp, grind =] theorem constSeries_zero {M : Type*} [Zero M] :
     constSeries (0 : M) = 0 := by exact HahnSeries.single_eq_zero
+
 @[simp, grind =] theorem constSeries_add {M : Type*} [AddMonoid M] (m₁ m₂ : M) :
     constSeries (m₁ + m₂) = constSeries m₁ + constSeries m₂ := by
   exact HahnSeries.single_add 0 m₁ m₂
+
 @[simp, grind =] theorem constSeries_smul {R M : Type*} [Zero M] [SMulZeroClass R M]
     (r : R) (m : M) : constSeries (r • m) = r • constSeries m := by
   ext k; by_cases hk : k = 0
@@ -419,13 +442,17 @@ theorem coeff_constSeries_of_ne_zero {M : Type*} [Zero M] (m : M) {k : ℕ} (hk 
 /-- Formal multiplication by `h^d` on `HahnSeries ℕ M`, shifting coefficients up by degree `d`. -/
 def hPowSMul {M : Type*} [Zero M] (d : ℕ) (S : HahnSeries ℕ M) : HahnSeries ℕ M :=
   ofCoeff fun k ↦ if d ≤ k then S.coeff (k - d) else 0
+
 /-- Definitional unfolding of `hPowSMul`. -/
 theorem hPowSMul_def {M : Type*} [Zero M] (d : ℕ) (S : HahnSeries ℕ M) :
     hPowSMul d S = ofCoeff fun k ↦ if d ≤ k then S.coeff (k - d) else 0 := by rfl
+
 @[simp, grind =] theorem coeff_hPowSMul {M : Type*} [Zero M] (d : ℕ) (S : HahnSeries ℕ M) (k : ℕ) :
     (hPowSMul d S).coeff k = if d ≤ k then S.coeff (k - d) else 0 := by rfl
+
 @[simp, grind =] theorem hPowSMul_zero {M : Type*} [Zero M] (S : HahnSeries ℕ M) :
     hPowSMul 0 S = S := by ext k; simp
+
 @[simp, grind =] theorem hPowSMul_zero_right {M : Type*} [Zero M] (d : ℕ) :
     hPowSMul d (0 : HahnSeries ℕ M) = 0 := by ext k; simp
 
@@ -452,6 +479,7 @@ theorem hPowSMul_constSeries {M : Type*} [Zero M] (d : ℕ) (m : M) :
 theorem hPowSMul_map_add {M : Type*} [AddMonoid M] (d : ℕ) (S₁ S₂ : HahnSeries ℕ M) :
     hPowSMul d (S₁ + S₂) = hPowSMul d S₁ + hPowSMul d S₂ := by
   ext k; simp only [coeff_hPowSMul, HahnSeries.coeff_add]; split_ifs <;> simp
+
 /-- Degree shift `hPowSMul d` commutes with scalar multiplication. -/
 theorem hPowSMul_map_smul {R M : Type*} [Zero M] [SMulZeroClass R M]
     (d : ℕ) (r : R) (S : HahnSeries ℕ M) : hPowSMul d (r • S) = r • hPowSMul d S := by
@@ -470,22 +498,27 @@ def formalMultilinearEval {m : ℕ} (A : HahnSeries ℕ (E [×m]→L[ℝ] F))
     (X : Fin m → HahnSeries ℕ E) : HahnSeries ℕ F :=
   ofCoeff fun k ↦ ∑ d ∈ Finset.Nat.antidiagonalTuple (m + 1) k,
     (A.coeff (d 0)) fun i : Fin m ↦ (X i).coeff (d i.succ)
+
 /-- Definitional unfolding of `formalMultilinearEval`. -/
 theorem formalMultilinearEval_def {m : ℕ} (A : HahnSeries ℕ (E [×m]→L[ℝ] F))
     (X : Fin m → HahnSeries ℕ E) :
     formalMultilinearEval A X = ofCoeff fun k ↦ ∑ d ∈ Finset.Nat.antidiagonalTuple (m + 1) k,
       (A.coeff (d 0)) fun i : Fin m ↦ (X i).coeff (d i.succ) := by rfl
+
 @[simp, grind =] theorem coeff_formalMultilinearEval {m : ℕ} (A : HahnSeries ℕ (E [×m]→L[ℝ] F))
     (X : Fin m → HahnSeries ℕ E) (k : ℕ) :
     (formalMultilinearEval A X).coeff k = ∑ d ∈ Finset.Nat.antidiagonalTuple (m + 1) k,
       (A.coeff (d 0)) fun i : Fin m ↦ (X i).coeff (d i.succ) := by rfl
+
 @[simp, grind =] theorem formalMultilinearEval_zero_left {m : ℕ} (X : Fin m → HahnSeries ℕ E) :
     formalMultilinearEval (0 : HahnSeries ℕ (E [×m]→L[ℝ] F)) X = 0 := by ext k; simp
+
 /-- Additivity of `formalMultilinearEval` in the operator series `A`. -/
 theorem formalMultilinearEval_add_left {m : ℕ} (A₁ A₂ : HahnSeries ℕ (E [×m]→L[ℝ] F))
     (X : Fin m → HahnSeries ℕ E) :
     formalMultilinearEval (A₁ + A₂) X = formalMultilinearEval A₁ X + formalMultilinearEval A₂ X :=
   by ext k; simp [HahnSeries.coeff_add, Finset.sum_add_distrib]
+
 /-- Real-scalar homogeneity of `formalMultilinearEval` in the operator series `A`. -/
 theorem formalMultilinearEval_smul_left {m : ℕ} (c : ℝ) (A : HahnSeries ℕ (E [×m]→L[ℝ] F))
     (X : Fin m → HahnSeries ℕ E) :
@@ -507,16 +540,21 @@ theorem formalMultilinearEval_zero_args (A : HahnSeries ℕ (E [×0]→L[ℝ] F)
 `α : Fin r → ℕ` satisfying `(∀ j, 0 < α j) ∧ ∑ j, α j = k`. -/
 def posCompositions (r k : ℕ) : Finset (Fin r → ℕ) :=
   (Finset.Nat.antidiagonalTuple r k).filter fun α ↦ ∀ j, 0 < α j
+
 /-- Definitional unfolding of `posCompositions`. -/
 theorem posCompositions_def (r k : ℕ) :
     posCompositions r k = (Finset.Nat.antidiagonalTuple r k).filter fun α ↦ ∀ j, 0 < α j := by rfl
+
 @[simp, grind =] theorem mem_posCompositions {r k : ℕ} {α : Fin r → ℕ} :
     α ∈ posCompositions r k ↔ (∀ j, 0 < α j) ∧ ∑ j, α j = k := by
   simp [posCompositions, Finset.Nat.mem_antidiagonalTuple, and_comm]
+
 @[simp, grind =] theorem posCompositions_zero_zero : posCompositions 0 0 = {0} := by
   ext α; simp [Subsingleton.elim α 0]
+
 @[simp, grind =] theorem posCompositions_zero_succ (k : ℕ) : posCompositions 0 (k + 1) = ∅ := by
   ext α; simp
+
 @[simp, grind =] theorem posCompositions_succ_zero (r : ℕ) : posCompositions (r + 1) 0 = ∅ := by
   ext α; simp only [mem_posCompositions, Finset.notMem_empty, iff_false, not_and]
   intro hpos hsum; have h0 := hpos 0
@@ -535,15 +573,18 @@ theorem posCompositions_eq_empty_of_lt {r k : ℕ} (hkr : k < r) : posCompositio
 def formalTaylorEval (G : E → M) (Y : HahnSeries ℕ E) : HahnSeries ℕ M :=
   ofCoeff fun k ↦ ∑ r ∈ Finset.range (k + 1), (r.factorial : ℝ)⁻¹ •
     ∑ α ∈ posCompositions r k, iteratedFDeriv ℝ r G (Y.coeff 0) fun j ↦ Y.coeff (α j)
+
 /-- Definitional unfolding of `formalTaylorEval`. -/
 theorem formalTaylorEval_def (G : E → M) (Y : HahnSeries ℕ E) :
     formalTaylorEval G Y = ofCoeff fun k ↦ ∑ r ∈ Finset.range (k + 1), (r.factorial : ℝ)⁻¹ •
       ∑ α ∈ posCompositions r k, iteratedFDeriv ℝ r G (Y.coeff 0) fun j ↦ Y.coeff (α j) := by rfl
+
 /-- Degree-`k` coefficient formula for `formalTaylorEval G Y`. -/
 theorem coeff_formalTaylorEval (G : E → M) (Y : HahnSeries ℕ E) (k : ℕ) :
     (formalTaylorEval G Y).coeff k = ∑ r ∈ Finset.range (k + 1), (r.factorial : ℝ)⁻¹ •
           ∑ α ∈ posCompositions r k, iteratedFDeriv ℝ r G (Y.coeff 0) fun j ↦ Y.coeff (α j) := by
   rfl
+
 @[simp, grind =] theorem coeff_formalTaylorEval_zero (G : E → M) (Y : HahnSeries ℕ E) :
     (formalTaylorEval G Y).coeff 0 = G (Y.coeff 0) := by
   rw [coeff_formalTaylorEval]; simp [Finset.range_one, posCompositions_zero_zero]
@@ -579,10 +620,12 @@ section JetAndMultilinear
 series `Y : HahnSeries ℕ E`. -/
 def jetPoly {E : Type*} [AddCommMonoid E] [Module ℝ E] (Y : HahnSeries ℕ E) (N : ℕ) (s : ℝ) : E :=
   ∑ j ∈ Finset.range (N + 1), s ^ j • Y.coeff j
+
 /-- Definitional unfolding of `jetPoly`. -/
 theorem jetPoly_def {E : Type*} [AddCommMonoid E] [Module ℝ E]
     (Y : HahnSeries ℕ E) (N : ℕ) (s : ℝ) :
     jetPoly Y N s = ∑ j ∈ Finset.range (N + 1), s ^ j • Y.coeff j := by rfl
+
 @[simp, grind =] theorem jetPoly_zero_right {E : Type*} [AddCommMonoid E] [Module ℝ E]
     (Y : HahnSeries ℕ E) (N : ℕ) : jetPoly Y N 0 = Y.coeff 0 := by
   rw [jetPoly_def, Finset.sum_eq_single 0]

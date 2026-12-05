@@ -234,40 +234,49 @@ private lemma one_le_x3cElemDeg_of_exactCover {J : ExactThreeCoverInstance}
 
 /-- Index scale parameter `N := J.numElts + J.triples.length + 4`. -/
 def x3cScale (J : ExactThreeCoverInstance) : ℕ := J.numElts + J.triples.length + 4
+
 /-- Definitional unfolding of `Computability.x3cScale`. -/
 lemma x3cScale_def (J : ExactThreeCoverInstance) :
     x3cScale J = J.numElts + J.triples.length + 4 := rfl
 
 /-- Zero-carry base `W := 8 * N`. -/
 def x3cRadix (J : ExactThreeCoverInstance) : ℕ := 8 * x3cScale J
+
 /-- Definitional unfolding of `Computability.x3cRadix`. -/
 lemma x3cRadix_def (J : ExactThreeCoverInstance) : x3cRadix J = 8 * x3cScale J := rfl
 
 /-- Uniform weight shift `M := 4 * W ^ 5 + 1`. -/
 def x3cShift (J : ExactThreeCoverInstance) : ℕ := 4 * x3cRadix J ^ 5 + 1
+
 /-- Definitional unfolding of `Computability.x3cShift`. -/
 lemma x3cShift_def (J : ExactThreeCoverInstance) : x3cShift J = 4 * x3cRadix J ^ 5 + 1 := rfl
 
 /-- Cyclic 4-cycle offset `(ρ₀, ρ₁, ρ₂, ρ₃) = (0, 3, 2, 1)`. -/
 def x3cRho (r : ℕ) : ℕ := if r = 0 then 0 else if r = 1 then 3 else if r = 2 then 2 else 1
+
 /-- Definitional unfolding of `Computability.x3cRho`. -/
 lemma x3cRho_def (r : ℕ) :
     x3cRho r = if r = 0 then 0 else if r = 1 then 3 else if r = 2 then 2 else 1 := rfl
 
 @[simp, grind =] lemma x3cRho_zero : x3cRho 0 = 0 := rfl
+
 @[simp, grind =] lemma x3cRho_one : x3cRho 1 = 3 := rfl
+
 @[simp, grind =] lemma x3cRho_two : x3cRho 2 = 2 := rfl
+
 @[simp, grind =] lemma x3cRho_three : x3cRho 3 = 1 := rfl
 
 /-- Active-triple token weight `S₁` with digits `(1, 0, 0, -3, 1)`. -/
 def x3cItemS1 (J : ExactThreeCoverInstance) : ℕ :=
   x3cShift J + 1 + x3cRadix J ^ 4 - 3 * x3cRadix J ^ 3
+
 /-- Definitional unfolding of `Computability.x3cItemS1`. -/
 lemma x3cItemS1_def (J : ExactThreeCoverInstance) :
     x3cItemS1 J = x3cShift J + 1 + x3cRadix J ^ 4 - 3 * x3cRadix J ^ 3 := rfl
 
 /-- Inactive-triple token weight `S₀` with digits `(1, 0, 0, 0, 1)`. -/
 def x3cItemS0 (J : ExactThreeCoverInstance) : ℕ := x3cShift J + 1 + x3cRadix J ^ 4
+
 /-- Definitional unfolding of `Computability.x3cItemS0`. -/
 lemma x3cItemS0_def (J : ExactThreeCoverInstance) :
     x3cItemS0 J = x3cShift J + 1 + x3cRadix J ^ 4 := rfl
@@ -275,6 +284,7 @@ lemma x3cItemS0_def (J : ExactThreeCoverInstance) :
 /-- Covered-element token weight `E₁(u)` with digits `(0, u + 1, 0, 1, 1)`. -/
 def x3cItemE1 (J : ExactThreeCoverInstance) (u : ℕ) : ℕ :=
   x3cShift J + (u + 1) * x3cRadix J + x3cRadix J ^ 3 + x3cRadix J ^ 4
+
 /-- Definitional unfolding of `Computability.x3cItemE1`. -/
 lemma x3cItemE1_def (J : ExactThreeCoverInstance) (u : ℕ) :
     x3cItemE1 J u = x3cShift J + (u + 1) * x3cRadix J + x3cRadix J ^ 3 + x3cRadix J ^ 4 := rfl
@@ -282,6 +292,7 @@ lemma x3cItemE1_def (J : ExactThreeCoverInstance) (u : ℕ) :
 /-- Uncovered-element token weight `E₀(u)` with digits `(0, u + 1, 0, 0, 1)`. -/
 def x3cItemE0 (J : ExactThreeCoverInstance) (u : ℕ) : ℕ :=
   x3cShift J + (u + 1) * x3cRadix J + x3cRadix J ^ 4
+
 /-- Definitional unfolding of `Computability.x3cItemE0`. -/
 lemma x3cItemE0_def (J : ExactThreeCoverInstance) (u : ℕ) :
     x3cItemE0 J u = x3cShift J + (u + 1) * x3cRadix J + x3cRadix J ^ 4 := rfl
@@ -289,6 +300,7 @@ lemma x3cItemE0_def (J : ExactThreeCoverInstance) (u : ℕ) :
 /-- Left connector weight `L_{k, r}` with digits `(0, 0, k + 1, ρ_r, 1)`. -/
 def x3cItemL (J : ExactThreeCoverInstance) (k r : ℕ) : ℕ :=
   x3cShift J + (k + 1) * x3cRadix J ^ 2 + x3cRho r * x3cRadix J ^ 3 + x3cRadix J ^ 4
+
 /-- Definitional unfolding of `Computability.x3cItemL`. -/
 lemma x3cItemL_def (J : ExactThreeCoverInstance) (k r : ℕ) :
     x3cItemL J k r =
@@ -301,6 +313,7 @@ def x3cItemR (J : ExactThreeCoverInstance) (k r : ℕ) : ℕ :=
   else if r = 1 then M - ((tripleA1 J k + 1) * W + (k + 1) * W ^ 2 + 3 * W ^ 3 + 2 * W ^ 4)
   else if r = 2 then M - ((tripleA2 J k + 1) * W + (k + 1) * W ^ 2 + 2 * W ^ 3 + 2 * W ^ 4)
   else M - ((tripleA3 J k + 1) * W + (k + 1) * W ^ 2 + W ^ 3 + 2 * W ^ 4)
+
 /-- Definitional unfolding of `Computability.x3cItemR`. -/
 lemma x3cItemR_def (J : ExactThreeCoverInstance) (k r : ℕ) :
     x3cItemR J k r =
@@ -312,14 +325,17 @@ lemma x3cItemR_def (J : ExactThreeCoverInstance) (k r : ℕ) :
 
 @[simp, grind =] lemma x3cItemR_zero (J : ExactThreeCoverInstance) (k : ℕ) :
     x3cItemR J k 0 = x3cShift J - (1 + (k + 1) * x3cRadix J ^ 2 + 2 * x3cRadix J ^ 4) := rfl
+
 @[simp, grind =] lemma x3cItemR_one (J : ExactThreeCoverInstance) (k : ℕ) :
     x3cItemR J k 1 = x3cShift J -
       ((tripleA1 J k + 1) * x3cRadix J + (k + 1) * x3cRadix J ^ 2 +
         3 * x3cRadix J ^ 3 + 2 * x3cRadix J ^ 4) := rfl
+
 @[simp, grind =] lemma x3cItemR_two (J : ExactThreeCoverInstance) (k : ℕ) :
     x3cItemR J k 2 = x3cShift J -
       ((tripleA2 J k + 1) * x3cRadix J + (k + 1) * x3cRadix J ^ 2 +
         2 * x3cRadix J ^ 3 + 2 * x3cRadix J ^ 4) := rfl
+
 @[simp, grind =] lemma x3cItemR_three (J : ExactThreeCoverInstance) (k : ℕ) :
     x3cItemR J k 3 = x3cShift J -
       ((tripleA3 J k + 1) * x3cRadix J + (k + 1) * x3cRadix J ^ 2 +
@@ -349,6 +365,7 @@ lemma x3cCoreItems_def (J : ExactThreeCoverInstance) :
 /-- Core 3-Partition instance constructed from an X3C instance `J`. -/
 def x3cCoreInstance (J : ExactThreeCoverInstance) : ThreePartitionInstance :=
   ⟨4 * J.triples.length, 3 * x3cShift J, x3cCoreItems J⟩
+
 /-- Definitional unfolding of `Computability.x3cCoreInstance`. -/
 lemma x3cCoreInstance_def (J : ExactThreeCoverInstance) :
     x3cCoreInstance J = ⟨4 * J.triples.length, 3 * x3cShift J, x3cCoreItems J⟩ := rfl
@@ -356,6 +373,7 @@ lemma x3cCoreInstance_def (J : ExactThreeCoverInstance) :
 /-- Boolean test for the trivial empty-universe yes-regime (`J.IsWellFormed ∧ J.numElts = 0`). -/
 def x3cIsYesTrivial (J : ExactThreeCoverInstance) : Bool :=
   decide J.IsWellFormed && decide (J.numElts = 0)
+
 /-- Definitional unfolding of `Computability.x3cIsYesTrivial`. -/
 lemma x3cIsYesTrivial_def (J : ExactThreeCoverInstance) :
     x3cIsYesTrivial J = (decide J.IsWellFormed && decide (J.numElts = 0)) := rfl
@@ -369,6 +387,7 @@ def x3cIsCoreRegime (J : ExactThreeCoverInstance) : Bool :=
   decide J.IsWellFormed && !decide (J.numElts = 0) &&
     decide (J.numElts / 3 ≤ J.triples.length) &&
     (List.range J.numElts).all fun u ↦ decide (1 ≤ x3cElemDeg J u)
+
 /-- Definitional unfolding of `Computability.x3cIsCoreRegime`. -/
 lemma x3cIsCoreRegime_def (J : ExactThreeCoverInstance) :
     x3cIsCoreRegime J =
@@ -389,6 +408,7 @@ def exactThreeCoverToThreePartition (J : ExactThreeCoverInstance) : ThreePartiti
   if x3cIsYesTrivial J then yesWitnessThreePartition
   else if x3cIsCoreRegime J then x3cCoreInstance J
   else noWitnessThreePartition
+
 /-- Definitional unfolding of `Computability.exactThreeCoverToThreePartition`. -/
 lemma exactThreeCoverToThreePartition_def (J : ExactThreeCoverInstance) :
     exactThreeCoverToThreePartition J =

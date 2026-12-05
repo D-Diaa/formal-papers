@@ -152,20 +152,28 @@ def apply (B : H →ₗ.[ℝ] H) : GraphDom B →L[ℝ] H :=
     exact Real.le_sqrt_of_sq_le (le_add_of_nonneg_left (sq_nonneg _))
 
 @[simp, grind =] theorem val_apply {B : H →ₗ.[ℝ] H} (u : GraphDom B) : val B u = (u : H) := by rfl
+
 @[simp, grind =] theorem apply_eq {B : H →ₗ.[ℝ] H} (u : GraphDom B) :
     apply B u = B ⟨(u : H), u.mem_domain⟩ :=
   (mem_graphSubmodule_iff.mp u.toGraphSubmodule.2).2.symm
+
 @[simp, grind =] theorem mk_coe {B : H →ₗ.[ℝ] H} (x : H) (hx : x ∈ B.domain) :
     ((mk x hx : GraphDom B) : H) = x := by rfl
+
 @[grind =] theorem apply_mk {B : H →ₗ.[ℝ] H} (x : H) (hx : x ∈ B.domain) :
     apply B (mk x hx) = B ⟨x, hx⟩ := by rfl
+
 @[simp] theorem coe_zero {B : H →ₗ.[ℝ] H} : ((0 : GraphDom B) : H) = 0 := rfl
+
 @[simp] theorem coe_add {B : H →ₗ.[ℝ] H} (u v : GraphDom B) :
     ((u + v : GraphDom B) : H) = (u : H) + (v : H) := rfl
+
 @[simp] theorem coe_sub {B : H →ₗ.[ℝ] H} (u v : GraphDom B) :
     ((u - v : GraphDom B) : H) = (u : H) - (v : H) := rfl
+
 @[simp] theorem coe_neg {B : H →ₗ.[ℝ] H} (u : GraphDom B) :
     ((-u : GraphDom B) : H) = -(u : H) := rfl
+
 @[simp] theorem coe_smul {B : H →ₗ.[ℝ] H} (c : ℝ) (u : GraphDom B) :
     ((c • u : GraphDom B) : H) = c • (u : H) := rfl
 
@@ -360,20 +368,25 @@ variable {B : H →ₗ.[ℝ] H} {f : ℝ → H} {F : H → H} {u₀ : H} {T : �
 
 theorem IsInhomogeneousClassicalSolutionOn.apply_zero
     (hu : IsInhomogeneousClassicalSolutionOn B f u₀ T u) : u 0 = u₀ := hu.2.1
+
 theorem IsInhomogeneousClassicalSolutionOn.mem_domain
     (hu : IsInhomogeneousClassicalSolutionOn B f u₀ T u) {t : ℝ} (ht : t ∈ Icc 0 T) :
     u t ∈ B.domain := (hu.2.2.choose_spec.2 t ht).choose
+
 theorem IsInhomogeneousClassicalSolutionOn.hasDerivWithinAt
     (hu : IsInhomogeneousClassicalSolutionOn B f u₀ T u) {t : ℝ} (ht : t ∈ Icc 0 T) :
     HasDerivWithinAt u (-B ⟨u t, hu.mem_domain ht⟩ + f t) (Icc 0 T) t := by
   obtain ⟨hBu, hder⟩ := (hu.2.2.choose_spec.2 t ht).choose_spec; rwa [← hBu]
+
 theorem IsInhomogeneousClassicalSolutionOn.continuousOn
     (hu : IsInhomogeneousClassicalSolutionOn B f u₀ T u) : ContinuousOn u (Icc 0 T) :=
   fun _ ht ↦ (hu.hasDerivWithinAt ht).continuousWithinAt
+
 theorem IsInhomogeneousClassicalSolutionOn.hasDerivAt_Ioo
     (hu : IsInhomogeneousClassicalSolutionOn B f u₀ T u) {t : ℝ} (ht : t ∈ Ioo 0 T) :
     HasDerivAt u (-B ⟨u t, hu.mem_domain (Ioo_subset_Icc_self ht)⟩ + f t) t :=
   (hu.hasDerivWithinAt (Ioo_subset_Icc_self ht)).hasDerivAt (Icc_mem_nhds ht.1 ht.2)
+
 theorem IsInhomogeneousClassicalSolutionOn.congr {f₁ f₂ u₁ u₂ : ℝ → H}
     (hu : IsInhomogeneousClassicalSolutionOn B f₁ u₀ T u₁)
     (hf : EqOn f₁ f₂ (Icc 0 T)) (hu_eq : EqOn u₁ u₂ (Icc 0 T)) :
@@ -391,22 +404,28 @@ theorem IsInhomogeneousClassicalSolutionOn.congr {f₁ f₂ u₁ u₂ : ℝ → 
 
 theorem IsClassicalSemilinearSolution.apply_zero
     (hu : IsClassicalSemilinearSolution B F u₀ T u) : u 0 = u₀ := hu.2.1
+
 theorem IsClassicalSemilinearSolution.continuousOn
     (hu : IsClassicalSemilinearSolution B F u₀ T u) : ContinuousOn u (Icc 0 T) := hu.2.2.1
+
 theorem IsClassicalSemilinearSolution.mem_domain
     (hu : IsClassicalSemilinearSolution B F u₀ T u) {t : ℝ} (ht : t ∈ Icc 0 T) :
     u t ∈ B.domain := (hu.2.2.2.choose_spec.2 t ht).choose
+
 theorem IsClassicalSemilinearSolution.hasDerivWithinAt
     (hu : IsClassicalSemilinearSolution B F u₀ T u) {t : ℝ} (ht : t ∈ Icc 0 T) :
     HasDerivWithinAt u (-B ⟨u t, hu.mem_domain ht⟩ + F (u t)) (Icc 0 T) t := by
   obtain ⟨hBu, hder⟩ := (hu.2.2.2.choose_spec.2 t ht).choose_spec; rwa [← hBu]
+
 theorem IsClassicalSemilinearSolution.hasDerivAt_Ioo
     (hu : IsClassicalSemilinearSolution B F u₀ T u) {t : ℝ} (ht : t ∈ Ioo 0 T) :
     HasDerivAt u (-B ⟨u t, hu.mem_domain (Ioo_subset_Icc_self ht)⟩ + F (u t)) t :=
   (hu.hasDerivWithinAt (Ioo_subset_Icc_self ht)).hasDerivAt (Icc_mem_nhds ht.1 ht.2)
+
 theorem IsInhomogeneousClassicalSolutionOn.toSemilinear
     (hu : IsInhomogeneousClassicalSolutionOn B (fun t ↦ F (u t)) u₀ T u) :
     IsClassicalSemilinearSolution B F u₀ T u := ⟨hu.1, hu.apply_zero, hu.continuousOn, hu.2.2⟩
+
 theorem IsClassicalSemilinearSolution.congr {u₁ u₂ : ℝ → H}
     (hu : IsClassicalSemilinearSolution B F u₀ T u₁) (hu_eq : EqOn u₁ u₂ (Icc 0 T)) :
     IsClassicalSemilinearSolution B F u₀ T u₂ :=
@@ -420,25 +439,31 @@ theorem IsClassicalSemilinearSolution.congr {u₁ u₂ : ℝ → H}
 
 theorem IsStrongSemilinearSolution.apply_zero
     (hu : IsStrongSemilinearSolution B F u₀ T u) : u 0 = u₀ := hu.2.1
+
 theorem IsStrongSemilinearSolution.continuousOn
     (hu : IsStrongSemilinearSolution B F u₀ T u) : ContinuousOn u (Icc 0 T) := hu.2.2.1
+
 theorem IsStrongSemilinearSolution.mem_domain
     (hu : IsStrongSemilinearSolution B F u₀ T u) {t : ℝ} (ht : t ∈ Ioc 0 T) :
     u t ∈ B.domain := (hu.2.2.2.choose_spec.2 t ht).choose
+
 theorem IsStrongSemilinearSolution.hasDerivWithinAt
     (hu : IsStrongSemilinearSolution B F u₀ T u) {t : ℝ} (ht : t ∈ Ioc 0 T) :
     HasDerivWithinAt u (-B ⟨u t, hu.mem_domain ht⟩ + F (u t)) (Ioc 0 T) t := by
   obtain ⟨hBu, hder⟩ := (hu.2.2.2.choose_spec.2 t ht).choose_spec; rwa [← hBu]
+
 theorem IsStrongSemilinearSolution.hasDerivAt_Ioo
     (hu : IsStrongSemilinearSolution B F u₀ T u) {t : ℝ} (ht : t ∈ Ioo 0 T) :
     HasDerivAt u (-B ⟨u t, hu.mem_domain (Ioo_subset_Ioc_self ht)⟩ + F (u t)) t :=
   (hu.hasDerivWithinAt (Ioo_subset_Ioc_self ht)).hasDerivAt (Ioc_mem_nhds ht.1 ht.2)
+
 theorem IsClassicalSemilinearSolution.isStrong
     (hu : IsClassicalSemilinearSolution B F u₀ T u) : IsStrongSemilinearSolution B F u₀ T u := by
   obtain ⟨hT, h0, hu_c, Bu, hBu_c, hBu⟩ := hu
   refine ⟨hT, h0, hu_c, Bu, hBu_c.mono Ioc_subset_Icc_self, fun t ht ↦ ?_⟩
   obtain ⟨hut, hBeq, hd⟩ := hBu t (Ioc_subset_Icc_self ht)
   exact ⟨hut, hBeq, hd.mono Ioc_subset_Icc_self⟩
+
 theorem IsStrongSemilinearSolution.congr {u₁ u₂ : ℝ → H}
     (hu : IsStrongSemilinearSolution B F u₀ T u₁) (hu_eq : EqOn u₁ u₂ (Icc 0 T)) :
     IsStrongSemilinearSolution B F u₀ T u₂ := by

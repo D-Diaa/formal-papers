@@ -58,15 +58,19 @@ variable [AddCommMonoid L] [SMul R L]
 
 /-- Weighted sum `∑ i, D i • H i` of Cartan generators. -/
 def principalH (D : B → R) (H : B → L) : L := ∑ i, D i • H i
+
 /-- Weighted sum `∑ i, p i • E i` of raising generators. -/
 def principalPos (p : B → R) (E : B → L) : L := ∑ i, p i • E i
+
 /-- Weighted sum `∑ i, q i • F i` of lowering generators. -/
 def principalNeg (q : B → R) (F : B → L) : L := ∑ i, q i • F i
 
 theorem principalH_def (D : B → R) (H : B → L) : principalH D H = ∑ i, D i • H i := by
   rw [principalH]
+
 theorem principalPos_def (p : B → R) (E : B → L) : principalPos p E = ∑ i, p i • E i := by
   rw [principalPos]
+
 theorem principalNeg_def (q : B → R) (F : B → L) : principalNeg q F = ∑ i, q i • F i := by
   rw [principalNeg]
 
@@ -78,34 +82,45 @@ variable [Semiring R] [AddCommMonoid L] [Module R L]
 
 @[simp] theorem principalH_zero (H : B → L) :
     principalH (0 : B → R) H = 0 := by simp [principalH_def]
+
 @[simp] theorem principalPos_zero (E : B → L) :
     principalPos (0 : B → R) E = 0 := by simp [principalPos_def]
+
 @[simp] theorem principalNeg_zero (F : B → L) :
     principalNeg (0 : B → R) F = 0 := by simp [principalNeg_def]
+
 @[simp] theorem principalH_add (D₁ D₂ : B → R) (H : B → L) :
     principalH (D₁ + D₂) H = principalH D₁ H + principalH D₂ H := by
   simp [principalH_def, add_smul, Finset.sum_add_distrib]
+
 @[simp] theorem principalPos_add (p₁ p₂ : B → R) (E : B → L) :
     principalPos (p₁ + p₂) E = principalPos p₁ E + principalPos p₂ E := by
   simp [principalPos_def, add_smul, Finset.sum_add_distrib]
+
 @[simp] theorem principalNeg_add (q₁ q₂ : B → R) (F : B → L) :
     principalNeg (q₁ + q₂) F = principalNeg q₁ F + principalNeg q₂ F := by
   simp [principalNeg_def, add_smul, Finset.sum_add_distrib]
+
 @[simp] theorem principalH_smul (c : R) (D : B → R) (H : B → L) :
     principalH (c • D) H = c • principalH D H := by
   simp [principalH_def, Finset.smul_sum, smul_smul]
+
 @[simp] theorem principalPos_smul (c : R) (p : B → R) (E : B → L) :
     principalPos (c • p) E = c • principalPos p E := by
   simp [principalPos_def, Finset.smul_sum, smul_smul]
+
 @[simp] theorem principalNeg_smul (c : R) (q : B → R) (F : B → L) :
     principalNeg (c • q) F = c • principalNeg q F := by
   simp [principalNeg_def, Finset.smul_sum, smul_smul]
+
 @[simp] theorem principalH_single [DecidableEq B] (i : B) (r : R) (H : B → L) :
     principalH (Pi.single i r) H = r • H i := by
   classical simp [principalH_def, Pi.single_apply]
+
 @[simp] theorem principalPos_single [DecidableEq B] (i : B) (r : R) (E : B → L) :
     principalPos (Pi.single i r) E = r • E i := by
   classical simp [principalPos_def, Pi.single_apply]
+
 @[simp] theorem principalNeg_single [DecidableEq B] (i : B) (r : R) (F : B → L) :
     principalNeg (Pi.single i r) F = r • F i := by
   classical simp [principalNeg_def, Pi.single_apply]
@@ -118,8 +133,10 @@ variable [Ring R] [AddCommGroup L] [Module R L]
 
 @[simp] theorem principalH_neg (D : B → R) (H : B → L) :
     principalH (-D) H = -principalH D H := by simp [principalH_def]
+
 @[simp] theorem principalPos_neg (p : B → R) (E : B → L) :
     principalPos (-p) E = -principalPos p E := by simp [principalPos_def]
+
 @[simp] theorem principalNeg_neg (q : B → R) (F : B → L) :
     principalNeg (-q) F = -principalNeg q F := by simp [principalNeg_def]
 
@@ -168,10 +185,13 @@ theorem principalSubalgebra_def (D p q : B → R) (H E F : B → L) :
     principalSubalgebra R D p q H E F =
       LieSubalgebra.lieSpan R L {principalH D H, principalPos p E, principalNeg q F} := by
   rw [principalSubalgebra]
+
 @[simp] theorem principalH_mem_principalSubalgebra (D p q : B → R) (H E F : B → L) :
     principalH D H ∈ principalSubalgebra R D p q H E F := LieSubalgebra.subset_lieSpan (by simp)
+
 @[simp] theorem principalPos_mem_principalSubalgebra (D p q : B → R) (H E F : B → L) :
     principalPos p E ∈ principalSubalgebra R D p q H E F := LieSubalgebra.subset_lieSpan (by simp)
+
 @[simp] theorem principalNeg_mem_principalSubalgebra (D p q : B → R) (H E F : B → L) :
     principalNeg q F ∈ principalSubalgebra R D p q H E F := LieSubalgebra.subset_lieSpan (by simp)
 

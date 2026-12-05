@@ -302,10 +302,13 @@ instance [Fact (∀ n, v n ≠ 0)] : NormedAddCommGroup (SeriesCoeffSpace v) whe
     rfl
 
 @[simp] theorem coe_zero [Fact (∀ n, v n ≠ 0)] : ((0 : SeriesCoeffSpace v) : ℕ → ℝ) = 0 := rfl
+
 @[simp] theorem coe_add [Fact (∀ n, v n ≠ 0)] (a b : SeriesCoeffSpace v) :
     ((a + b : SeriesCoeffSpace v) : ℕ → ℝ) = a + b := rfl
+
 @[simp] theorem coe_neg [Fact (∀ n, v n ≠ 0)] (a : SeriesCoeffSpace v) :
     ((-a : SeriesCoeffSpace v) : ℕ → ℝ) = -a := rfl
+
 @[simp] theorem coe_sub [Fact (∀ n, v n ≠ 0)] (a b : SeriesCoeffSpace v) :
     ((a - b : SeriesCoeffSpace v) : ℕ → ℝ) = a - b := rfl
 

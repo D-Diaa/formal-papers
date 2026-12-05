@@ -221,6 +221,7 @@ def cuspMat2 : SL(2, ℤ) := ⟨!![1, 0; 2, 1], by decide⟩
 
 @[simp] theorem coe_cuspMat3 :
     (cuspMat3 : Matrix (Fin 2) (Fin 2) ℤ) = !![1, 0; 3, 1] := by rfl
+
 @[simp] theorem coe_cuspMat2 :
     (cuspMat2 : Matrix (Fin 2) (Fin 2) ℤ) = !![1, 0; 2, 1] := by rfl
 
@@ -277,8 +278,10 @@ def gamma0SixT3 : SL(2, ℤ) := ⟨!![-5, 3; -12, 7], by decide⟩
 
 @[simp] theorem coe_gamma0SixT6 :
     (gamma0SixT6 : Matrix (Fin 2) (Fin 2) ℤ) = !![1, 0; -6, 1] := by rfl
+
 @[simp] theorem coe_gamma0SixT2 :
     (gamma0SixT2 : Matrix (Fin 2) (Fin 2) ℤ) = !![-5, 2; -18, 7] := by rfl
+
 @[simp] theorem coe_gamma0SixT3 :
     (gamma0SixT3 : Matrix (Fin 2) (Fin 2) ℤ) = !![-5, 3; -12, 7] := by rfl
 

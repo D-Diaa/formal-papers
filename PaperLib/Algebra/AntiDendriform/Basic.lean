@@ -1155,9 +1155,13 @@ instance instNontrivial : Nontrivial TruncatedCubic :=
   inferInstanceAs (Nontrivial (Fin 3 → ℚ))
 
 @[simp] theorem zero_apply (i : Fin 3) : (0 : TruncatedCubic) i = 0 := rfl
+
 @[simp] theorem add_apply (x y : TruncatedCubic) (i : Fin 3) : (x + y) i = x i + y i := rfl
+
 @[simp] theorem neg_apply (x : TruncatedCubic) (i : Fin 3) : (-x) i = -x i := rfl
+
 @[simp] theorem sub_apply (x y : TruncatedCubic) (i : Fin 3) : (x - y) i = x i - y i := rfl
+
 @[simp] theorem smul_apply (r : ℚ) (x : TruncatedCubic) (i : Fin 3) : (r • x) i = r * x i := rfl
 
 /-- Explicit `succ` operation on `TruncatedCubic`. -/
@@ -1224,7 +1228,9 @@ def e₁ : TruncatedCubic := fun i ↦ if i = 1 then 1 else 0
 def e₂ : TruncatedCubic := fun i ↦ if i = 2 then 1 else 0
 
 @[simp] theorem e₀_apply (i : Fin 3) : e₀ i = if i = 0 then 1 else 0 := rfl
+
 @[simp] theorem e₁_apply (i : Fin 3) : e₁ i = if i = 1 then 1 else 0 := rfl
+
 @[simp] theorem e₂_apply (i : Fin 3) : e₂ i = if i = 2 then 1 else 0 := rfl
 
 /-- `TruncatedCubic` is non-abelian and non-2-nilpotent:
@@ -1330,9 +1336,13 @@ instance instNontrivial : Nontrivial QuadraticNilpotent :=
   inferInstanceAs (Nontrivial (Fin 2 → ℚ))
 
 @[simp] theorem zero_apply (i : Fin 2) : (0 : QuadraticNilpotent) i = 0 := rfl
+
 @[simp] theorem add_apply (x y : QuadraticNilpotent) (i : Fin 2) : (x + y) i = x i + y i := rfl
+
 @[simp] theorem neg_apply (x : QuadraticNilpotent) (i : Fin 2) : (-x) i = -x i := rfl
+
 @[simp] theorem sub_apply (x y : QuadraticNilpotent) (i : Fin 2) : (x - y) i = x i - y i := rfl
+
 @[simp] theorem smul_apply (r : ℚ) (x : QuadraticNilpotent) (i : Fin 2) : (r • x) i = r * x i := rfl
 
 /-- Explicit `succ` operation on `QuadraticNilpotent`. -/

@@ -97,6 +97,7 @@ variable (G E : Type*) {X : Type*} [Group G] [MulAction G E] [MulAction G X]
 /-- Borel subspace $E \times_G^{\mathrm{sub}} A \subseteq E \times_G X$. -/
 def subspace (A : Set X) : Set (TauCeti.BalancedProduct G E X) :=
   Quotient.mk (MulAction.orbitRel G (E × X)) '' (Set.univ ×ˢ A)
+
 /-- Definitional unfolding of `PaperLib.BalancedProduct.subspace`. -/
 lemma subspace_def (A : Set X) : subspace G E A =
     Quotient.mk (MulAction.orbitRel G (E × X)) '' (Set.univ ×ˢ A) := (rfl)
@@ -105,14 +106,17 @@ variable {G E}
 @[grind =] theorem mem_subspace_iff {A : Set X} {z : TauCeti.BalancedProduct G E X} :
     z ∈ subspace G E A ↔ ∃ e : E, ∃ a ∈ A, TauCeti.BalancedProduct.mk G e a = z := by
   simp only [subspace_def, Set.mem_image, Prod.exists, Set.mem_prod, Set.mem_univ, true_and]
+
 /-- For $e \in E$ and $x \in A$, `TauCeti.BalancedProduct.mk G e x ∈ subspace G E A`. -/
 theorem mk_mem_subspace {A : Set X} (e : E) {x : X} (hx : x ∈ A) :
     TauCeti.BalancedProduct.mk G e x ∈ subspace G E A := mem_subspace_iff.mpr ⟨e, x, hx, rfl⟩
+
 /-- When $A$ is $G$-invariant, `TauCeti.BalancedProduct.mk G e x ∈ subspace G E A ↔ x ∈ A`. -/
 theorem mk_mem_subspace_iff {A : Set X} (hA : ∀ g : G, Set.MapsTo (g • ·) A A) (e : E) (x : X) :
     TauCeti.BalancedProduct.mk G e x ∈ subspace G E A ↔ x ∈ A := by
   refine ⟨fun h ↦ ?_, mk_mem_subspace e⟩; obtain ⟨_, a, ha, heq⟩ := mem_subspace_iff.mp h
   obtain ⟨g, _, hga⟩ := TauCeti.BalancedProduct.mk_eq_mk_iff.mp heq.symm; exact hga ▸ hA g ha
+
 /-- When $A$ is $G$-invariant, `Quotient.mk ⁻¹' subspace G E A = Set.univ ×ˢ A`. -/
 theorem preimage_mk_subspace {A : Set X} (hA : ∀ g : G, Set.MapsTo (g • ·) A A) :
     Quotient.mk (MulAction.orbitRel G (E × X)) ⁻¹' subspace G E A = Set.univ ×ˢ A := by
@@ -128,24 +132,30 @@ variable {ι : Type*} (G : ι → Type*) [∀ i, Group (G i)] (F : LowerSet (Set
 /-- Classifying-space Davis--Januszkiewicz space $\mathcal{DJ}_F(\underline{G})$. -/
 @[expose] noncomputable def davisJanuszkiewiczSpace : Set (∀ i, TauCeti.classifyingSpace (G i)) :=
   polyhedralProduct (fun i ↦ {TauCeti.classifyingSpaceBasepoint (G i)}) F
+
 /-- Definitional unfolding of `PaperLib.TopologicalSpace.davisJanuszkiewiczSpace`. -/
 lemma davisJanuszkiewiczSpace_def : davisJanuszkiewiczSpace G F =
     polyhedralProduct (fun i ↦ {TauCeti.classifyingSpaceBasepoint (G i)}) F := (rfl)
+
 /-- Milnor moment-angle cover $\widetilde{\mathcal{Z}}_F(\underline{G})$. -/
 @[expose] noncomputable def milnorMomentAngleCover : Set (∀ i, TauCeti.universalGSpace (G i)) :=
   polyhedralProduct (fun i ↦ MulAction.orbit (G i) (TauCeti.universalGSpaceBasepoint (G i))) F
+
 /-- Definitional unfolding of `PaperLib.TopologicalSpace.milnorMomentAngleCover`. -/
 lemma milnorMomentAngleCover_def : milnorMomentAngleCover G F = polyhedralProduct
     (fun i ↦ MulAction.orbit (G i) (TauCeti.universalGSpaceBasepoint (G i))) F := (rfl)
+
 /-- Basepoint orbits $G_i \cdot e_{0, i} \subseteq EG_i$ form a $G_i$-invariant pair. -/
 instance instIsInvariantPairOrbitUniversalGSpaceBasepoint :
     IsInvariantPair G (fun i ↦ MulAction.orbit (G i) (TauCeti.universalGSpaceBasepoint (G i))) :=
   ⟨fun _ g _ hx ↦ let ⟨h, hh⟩ := MulAction.mem_orbit_iff.mp hx
     hh ▸ MulAction.mem_orbit_iff.mpr ⟨g * h, mul_smul g h _⟩⟩
+
 /-- Coordinatewise action of $\prod_i G_i$ on `milnorMomentAngleCover G F`. -/
 noncomputable instance instMulActionMilnorMomentAngleCover :
     MulAction (∀ i, G i) (milnorMomentAngleCover G F) := inferInstanceAs (MulAction (∀ i, G i)
   (polyhedralProduct (fun i ↦ MulAction.orbit (G i) (TauCeti.universalGSpaceBasepoint (G i))) F))
+
 /-- Continuous-translation action of $\prod_i G_i$ on `milnorMomentAngleCover G F`. -/
 instance instContinuousConstSMulMilnorMomentAngleCover :
     ContinuousConstSMul (∀ i, G i) (milnorMomentAngleCover G F) :=
@@ -157,11 +167,13 @@ variable {G F}
     {b : ∀ i, TauCeti.classifyingSpace (G i)} : b ∈ davisJanuszkiewiczSpace G F ↔
       {i : ι | b i ≠ TauCeti.classifyingSpaceBasepoint (G i)} ∈ F := by
   rw [davisJanuszkiewiczSpace_def, mem_polyhedralProduct_iff]; congr! 1
+
 /-- Membership criterion for `PaperLib.TopologicalSpace.milnorMomentAngleCover`. -/
 @[simp, grind =] theorem mem_milnorMomentAngleCover_iff {e : ∀ i, TauCeti.universalGSpace (G i)} :
     e ∈ milnorMomentAngleCover G F ↔ {i : ι |
       e i ∉ MulAction.orbit (G i) (TauCeti.universalGSpaceBasepoint (G i))} ∈ F :=
   mem_polyhedralProduct_iff
+
 /-- Coercion from `milnorMomentAngleCover G F` commutes with the $(\prod_i G_i)$-action. -/
 @[simp, grind =] lemma coe_smul_milnorMomentAngleCover (F : LowerSet (Set ι)) (g : ∀ i, G i)
     (e : milnorMomentAngleCover G F) :
@@ -175,18 +187,22 @@ variable {ι : Type*} {E B : ι → Type*} {p : ∀ i, E i → B i} {A : ∀ i, 
 @[simp, grind =] theorem polyhedralSupport_piMap_preimage (p : ∀ i, E i → B i)
     (B' : ∀ i, Set (B i)) (e : ∀ i, E i) :
     polyhedralSupport B' (Pi.map p e) = polyhedralSupport (fun i ↦ p i ⁻¹' B' i) e := by ext i; simp
+
 /-- When $A_i = p_i^{-1}(B'_i)$, `Pi.map p` preserves outside-subspace coordinate supports. -/
 theorem polyhedralSupport_piMap (hA : ∀ i, A i = p i ⁻¹' B' i) (e : ∀ i, E i) :
     polyhedralSupport B' (Pi.map p e) = polyhedralSupport A e := by ext i; simp [hA i]
+
 /-- When $A_i = p_i^{-1}(B'_i)$, `Pi.map p ⁻¹' polyhedralProduct B' F = polyhedralProduct A F`. -/
 theorem preimage_piMap_polyhedralProduct (hA : ∀ i, A i = p i ⁻¹' B' i) (F : LowerSet (Set ι)) :
     Pi.map p ⁻¹' polyhedralProduct B' F = polyhedralProduct A F :=
   Set.ext fun e ↦ by simp [polyhedralSupport_piMap hA]
+
 /-- When $A_i = p_i^{-1}(B'_i)$, `Pi.map p` pulls back `complementPolyhedralProduct B' F`. -/
 theorem preimage_piMap_complementPolyhedralProduct (hA : ∀ i, A i = p i ⁻¹' B' i)
     (F : LowerSet (Set ι)) :
     Pi.map p ⁻¹' complementPolyhedralProduct B' F = complementPolyhedralProduct A F :=
   Set.ext fun e ↦ by simp [polyhedralSupport_piMap hA]
+
 /-- Saturated restriction of open quotient maps on `polyhedralProduct`. -/
 theorem isOpenQuotientMap_polyhedralProductFun [∀ i, TopologicalSpace (E i)]
     [∀ i, TopologicalSpace (B i)] (F : LowerSet (Set ι)) (hp : ∀ i, IsOpenQuotientMap (p i))
@@ -195,6 +211,7 @@ theorem isOpenQuotientMap_polyhedralProductFun [∀ i, TopologicalSpace (E i)]
     IsOpenQuotientMap (polyhedralProductFun F p hf) :=
   ((IsOpenQuotientMap.piMap hp).restrictPreimage (polyhedralProduct B' F)).comp
     (Homeomorph.setCongr (preimage_piMap_polyhedralProduct hA F).symm).isOpenQuotientMap
+
 /-- Saturated restriction of open quotient maps on `complementPolyhedralProduct`. -/
 theorem isOpenQuotientMap_complementPolyhedralProductFun [∀ i, TopologicalSpace (E i)]
     [∀ i, TopologicalSpace (B i)] (F : LowerSet (Set ι)) (hp : ∀ i, IsOpenQuotientMap (p i))
@@ -220,6 +237,7 @@ theorem isInvariantPair_of_eq_iff_mem_orbit (hA : ∀ i, A i = p i ⁻¹' B' i)
     (horb : ∀ i (e e' : E i), p i e = p i e' ↔ e ∈ MulAction.orbit (G i) e') :
     IsInvariantPair G A := ⟨fun i g e he ↦ by
   rw [hA i, Set.mem_preimage] at he ⊢; rwa [(horb i (g • e) e).mpr (MulAction.mem_orbit e g)]⟩
+
 /-- When fibers of each $p_i$ are $G_i$-orbits, fibers of `Pi.map p` are $(\prod_i G_i)$-orbits. -/
 theorem piMap_eq_iff_orbitRel
     (horb : ∀ i (e e' : E i), p i e = p i e' ↔ e ∈ MulAction.orbit (G i) e') (e e' : ∀ i, E i) :
@@ -228,6 +246,7 @@ theorem piMap_eq_iff_orbitRel
   refine ⟨fun h ↦ ?_, fun ⟨g, hg⟩ i ↦ hg ▸ (horb i _ _).mpr (MulAction.mem_orbit (e' i) (g i))⟩
   choose g hg using fun i ↦ MulAction.mem_orbit_iff.mp ((horb i (e i) (e' i)).mp (h i))
   exact ⟨g, funext hg⟩
+
 private lemma subtype_piMap_eq_iff_orbitRel
     (horb : ∀ i (e e' : E i), p i e = p i e' ↔ e ∈ MulAction.orbit (G i) e')
     {S : Set (∀ i, E i)} {T : Set (∀ i, B i)} [MulAction (∀ i, G i) S]
@@ -246,26 +265,31 @@ noncomputable def polyhedralProductOrbitHomeomorph :
     MulAction.orbitRel.Quotient (∀ i, G i) (polyhedralProduct A F) ≃ₜ polyhedralProduct B' F :=
   orbitQuotientHomeomorph (isOpenQuotientMap_polyhedralProductFun F hp hA)
     (subtype_piMap_eq_iff_orbitRel horb (coe_smul_polyhedralProduct F) fun _ ↦ rfl)
+
 /-- Evaluation of `polyhedralProductOrbitHomeomorph` on an orbit class `Quotient.mk'' x`. -/
 @[simp, grind =] lemma polyhedralProductOrbitHomeomorph_mk (x : polyhedralProduct A F) :
     (polyhedralProductOrbitHomeomorph F hp hA horb (Quotient.mk'' x) : ∀ i, B i) =
       fun i ↦ p i (x.1 i) := (rfl)
+
 /-- Evaluation of `(polyhedralProductOrbitHomeomorph ...).symm` on `polyhedralProductFun`. -/
 @[simp, grind =] theorem polyhedralProductOrbitHomeomorph_symm_polyhedralProductFun
     (hf : ∀ i, Set.MapsTo (p i) (A i) (B' i)) (e : polyhedralProduct A F) :
     (polyhedralProductOrbitHomeomorph F hp hA horb).symm (polyhedralProductFun F p hf e) =
       Quotient.mk'' e := by rw [Homeomorph.symm_apply_eq]; exact Subtype.ext rfl
+
 /-- Orbit homeomorphism on `complementPolyhedralProduct` for open quotient $G_i$-orbit maps. -/
 noncomputable def complementPolyhedralProductOrbitHomeomorph :
     MulAction.orbitRel.Quotient (∀ i, G i) (complementPolyhedralProduct A F) ≃ₜ
       complementPolyhedralProduct B' F :=
   orbitQuotientHomeomorph (isOpenQuotientMap_complementPolyhedralProductFun F hp hA)
     (subtype_piMap_eq_iff_orbitRel horb (coe_smul_complementPolyhedralProduct F) fun _ ↦ rfl)
+
 /-- Evaluation of `complementPolyhedralProductOrbitHomeomorph` on `Quotient.mk'' x`. -/
 @[simp, grind =] lemma complementPolyhedralProductOrbitHomeomorph_mk
     (x : complementPolyhedralProduct A F) :
     (complementPolyhedralProductOrbitHomeomorph F hp hA horb (Quotient.mk'' x) : ∀ i, B i) =
       fun i ↦ p i (x.1 i) := (rfl)
+
 /-- Evaluation of `(complementPolyhedralProductOrbitHomeomorph ...).symm` on
 `complementPolyhedralProductFun`. -/
 @[simp, grind =]
@@ -309,6 +333,7 @@ private def balancedProductPiShuffle {S : Set (∀ i, X i)} {T : Set (∀ i, E i
         funext_iff, funext_iff, funext_iff]
       exact ⟨fun ⟨he, hx⟩ i ↦ Prod.ext (he i) (hx i),
         fun h ↦ ⟨fun i ↦ congrArg Prod.fst (h i), fun i ↦ congrArg Prod.snd (h i)⟩⟩
+
 private lemma isInvariantPair_univProd {ι : Type*} {G : ι → Type*} (E : ι → Type*)
     {X : ι → Type*} [∀ i, Group (G i)] [∀ i, MulAction (G i) (E i)]
     [∀ i, MulAction (G i) (X i)] (A : ∀ i, Set (X i)) [IsInvariantPair G A] :
@@ -333,12 +358,14 @@ noncomputable def borelPolyhedralProductHomeomorph :
       (fun _ ↦ MulAction.isOpenQuotientMap_quotientMk)
       (fun i ↦ (BalancedProduct.preimage_mk_subspace (IsInvariantPair.mapsTo i)).symm)
       (fun _ _ _ ↦ Quotient.eq''.trans MulAction.orbitRel_apply))
+
 /-- Coordinate formula for `borelPolyhedralProductHomeomorph` on a balanced product class. -/
 @[simp, grind =] lemma coe_borelPolyhedralProductHomeomorph_mk (e : ∀ i, E i)
     (x : polyhedralProduct A F) (i : ι) :
     (borelPolyhedralProductHomeomorph E A F (TauCeti.BalancedProduct.mk (∀ i, G i) e x) :
         ∀ i, TauCeti.BalancedProduct (G i) (E i) (X i)) i =
       TauCeti.BalancedProduct.mk (G i) (e i) (x.1 i) := (rfl)
+
 /-- Evaluation of `(borelPolyhedralProductHomeomorph E A F).symm` on coordinatewise classes. -/
 @[simp, grind =] theorem borelPolyhedralProductHomeomorph_symm_mk (e : ∀ i, E i)
     (x : polyhedralProduct A F)
@@ -348,6 +375,7 @@ noncomputable def borelPolyhedralProductHomeomorph :
         ⟨fun i ↦ TauCeti.BalancedProduct.mk (G i) (e i) (x.1 i), hy⟩ =
       TauCeti.BalancedProduct.mk (∀ i, G i) e x := by
   rw [Homeomorph.symm_apply_eq]; exact Subtype.ext rfl
+
 /-- Borel--complement-polyhedral commutation homeomorphism for arbitrary `ι`. -/
 noncomputable def borelComplementPolyhedralProductHomeomorph :
     TauCeti.BalancedProduct (∀ i, G i) (∀ i, E i) (complementPolyhedralProduct A F) ≃ₜ
@@ -366,12 +394,14 @@ noncomputable def borelComplementPolyhedralProductHomeomorph :
       (fun _ ↦ MulAction.isOpenQuotientMap_quotientMk)
       (fun i ↦ (BalancedProduct.preimage_mk_subspace (IsInvariantPair.mapsTo i)).symm)
       (fun _ _ _ ↦ Quotient.eq''.trans MulAction.orbitRel_apply))
+
 /-- Coordinate formula for `borelComplementPolyhedralProductHomeomorph` on a balanced class. -/
 @[simp, grind =] lemma coe_borelComplementPolyhedralProductHomeomorph_mk (e : ∀ i, E i)
     (x : complementPolyhedralProduct A F) (i : ι) :
     (borelComplementPolyhedralProductHomeomorph E A F (TauCeti.BalancedProduct.mk (∀ i, G i) e x) :
         ∀ i, TauCeti.BalancedProduct (G i) (E i) (X i)) i =
       TauCeti.BalancedProduct.mk (G i) (e i) (x.1 i) := (rfl)
+
 /-- Evaluation of `(borelComplementPolyhedralProductHomeomorph E A F).symm` on classes. -/
 @[simp, grind =] theorem borelComplementPolyhedralProductHomeomorph_symm_mk (e : ∀ i, E i)
     (x : complementPolyhedralProduct A F)
@@ -388,6 +418,7 @@ scoped instance instContractibleSpacePi {ι : Type*} {E : ι → Type*} [∀ i, 
     [∀ i, ContractibleSpace (E i)] : ContractibleSpace (∀ i, E i) :=
   (ContinuousMap.HomotopyEquiv.piCongrRight
     fun i ↦ (ContractibleSpace.hequiv_unit (E i)).some).contractibleSpace
+
 private noncomputable def contractibleProdLeftHomotopyEquiv (W Y : Type*) [TopologicalSpace W]
     [TopologicalSpace Y] [ContractibleSpace W] : (W × Y) ≃ₕ Y :=
   let e₀ := (Homeomorph.prodComm W Y).toHomotopyEquiv.trans
@@ -404,23 +435,28 @@ variable {ι : Type*} (E : ι → Type*) {X : ι → Type*} [∀ i, TopologicalS
 noncomputable def contractibleProdPolyhedralProductHomotopyEquiv :
     ((∀ i, E i) × polyhedralProduct A F) ≃ₕ polyhedralProduct A F :=
   contractibleProdLeftHomotopyEquiv (∀ i, E i) (polyhedralProduct A F)
+
 /-- Forward map of `contractibleProdPolyhedralProductHomotopyEquiv` is second projection. -/
 @[simp, grind =] lemma contractibleProdPolyhedralProductHomotopyEquiv_apply
     (p : (∀ i, E i) × polyhedralProduct A F) :
     contractibleProdPolyhedralProductHomotopyEquiv E A F p = p.2 := (rfl)
+
 /-- Homotopy inverse of `contractibleProdPolyhedralProductHomotopyEquiv` pairs with a basepoint. -/
 @[simp, grind =] lemma contractibleProdPolyhedralProductHomotopyEquiv_symm_apply
     (y : polyhedralProduct A F) :
     (contractibleProdPolyhedralProductHomotopyEquiv E A F).symm y =
       (Classical.arbitrary (∀ i, E i), y) := (rfl)
+
 /-- Second-factor projection on `complementPolyhedralProduct` for contractible $E_i$. -/
 noncomputable def contractibleProdComplementPolyhedralProductHomotopyEquiv :
     ((∀ i, E i) × complementPolyhedralProduct A F) ≃ₕ complementPolyhedralProduct A F :=
   contractibleProdLeftHomotopyEquiv (∀ i, E i) (complementPolyhedralProduct A F)
+
 /-- Forward map of `contractibleProdComplementPolyhedralProductHomotopyEquiv` is `Prod.snd`. -/
 @[simp, grind =] lemma contractibleProdComplementPolyhedralProductHomotopyEquiv_apply
     (p : (∀ i, E i) × complementPolyhedralProduct A F) :
     contractibleProdComplementPolyhedralProductHomotopyEquiv E A F p = p.2 := (rfl)
+
 /-- Homotopy inverse of `contractibleProdComplementPolyhedralProductHomotopyEquiv`. -/
 @[simp, grind =] lemma contractibleProdComplementPolyhedralProductHomotopyEquiv_symm_apply
     (y : complementPolyhedralProduct A F) :
@@ -478,10 +514,12 @@ noncomputable def borelComplexDiskHomotopyEquiv :
       (continuous_subtype_val.comp continuous_snd)) _)
     (fun _ _ _ ↦ Subtype.ext (mul_left_comm _ _ _))
     (fun _ ↦ Subtype.ext (by simp)) (fun _ ↦ Subtype.ext (by simp))
+
 /-- Evaluation of `borelComplexDiskHomotopyEquiv E` on a balanced product class. -/
 @[simp, grind =] lemma borelComplexDiskHomotopyEquiv_mk (e : E) (z : unitComplexDisk) :
     borelComplexDiskHomotopyEquiv E (TauCeti.BalancedProduct.mk Circle e z) =
       Quotient.mk (MulAction.orbitRel Circle E) e := TauCeti.BalancedProduct.proj_mk _ _ e z
+
 /-- Evaluation of `(borelComplexDiskHomotopyEquiv E).symm` as the zero-section. -/
 @[simp, grind =] lemma borelComplexDiskHomotopyEquiv_symm_mk (e : E) :
     (borelComplexDiskHomotopyEquiv E).symm (Quotient.mk (MulAction.orbitRel Circle E) e) =
@@ -499,10 +537,12 @@ noncomputable def borelRealDiskHomotopyEquiv :
       (continuous_subtype_val.comp continuous_snd)) _)
     (fun _ _ _ ↦ Subtype.ext (mul_left_comm _ _ _))
     (fun _ ↦ Subtype.ext (by simp)) (fun _ ↦ Subtype.ext (by simp))
+
 /-- Evaluation of `borelRealDiskHomotopyEquiv E` on a balanced product class. -/
 @[simp, grind =] lemma borelRealDiskHomotopyEquiv_mk (e : E) (x : Set.Icc (-1 : ℝ) 1) :
     borelRealDiskHomotopyEquiv E (TauCeti.BalancedProduct.mk ℤˣ e x) =
       Quotient.mk (MulAction.orbitRel ℤˣ E) e := TauCeti.BalancedProduct.proj_mk _ _ e x
+
 /-- Evaluation of `(borelRealDiskHomotopyEquiv E).symm` as the zero-section. -/
 @[simp, grind =] lemma borelRealDiskHomotopyEquiv_symm_mk (e : E) :
     (borelRealDiskHomotopyEquiv E).symm (Quotient.mk (MulAction.orbitRel ℤˣ E) e) =
@@ -518,6 +558,7 @@ private def balancedProductHomeomorphSelf {G E X : Type*} [Group G] [Topological
     exact exists_congr fun g ↦ and_congr_right fun _ ↦ by
       change g • x₂ = x₁ ↔ g * φ x₂ = φ x₁
       rw [← hφ, φ.injective.eq_iff]).trans TauCeti.BalancedProduct.homeomorphSelf
+
 /-- Multiplicative `Circle`-action on `unitComplexCircle`. -/
 noncomputable scoped instance instMulActionCircleUnitComplexCircle :
     MulAction Circle unitComplexCircle where
@@ -526,13 +567,16 @@ noncomputable scoped instance instMulActionCircleUnitComplexCircle :
     exact mem_unitComplexCircle_iff.mp z.2⟩
   one_smul z := Subtype.ext (one_smul Circle z.1)
   mul_smul u v z := Subtype.ext (mul_smul u v z.1)
+
 /-- Coercion of the `Circle`-action on `unitComplexCircle` to `ℂ`. -/
 @[simp, grind =] lemma coe_smul_unitComplexCircle (u : Circle) (z : unitComplexCircle) :
     (((u • z : unitComplexCircle) : unitComplexDisk) : ℂ) = (u : ℂ) * (z.1 : ℂ) := (rfl)
+
 /-- Jointly continuous `Circle`-action on `unitComplexCircle`. -/
 scoped instance instContinuousSMulCircleUnitComplexCircle :
     ContinuousSMul Circle unitComplexCircle :=
   Topology.IsInducing.subtypeVal.continuousSMul continuous_id rfl
+
 private def unitComplexCircleHomeomorphCircle : unitComplexCircle ≃ₜ Circle where
   toFun z := ⟨(z.1 : ℂ), mem_sphere_zero_iff_norm.mpr (mem_unitComplexCircle_iff.mp z.2)⟩
   invFun u := ⟨⟨(u : ℂ), by simp⟩, by simp⟩
@@ -549,12 +593,14 @@ noncomputable def borelUnitComplexCircleHomeomorph :
     TauCeti.BalancedProduct Circle E unitComplexCircle ≃ₜ E :=
   balancedProductHomeomorphSelf unitComplexCircleHomeomorphCircle fun u z ↦
     Circle.ext (by rw [Circle.coe_mul]; exact coe_smul_unitComplexCircle u z)
+
 /-- Evaluation of `borelUnitComplexCircleHomeomorph E` on a balanced product class. -/
 @[simp, grind =] lemma borelUnitComplexCircleHomeomorph_mk (e : E) (z : unitComplexCircle) :
     borelUnitComplexCircleHomeomorph E (TauCeti.BalancedProduct.mk Circle e z) =
       Inv.inv (α := Circle)
         ⟨(z.1 : ℂ), mem_sphere_zero_iff_norm.mpr (mem_unitComplexCircle_iff.mp z.2)⟩ • e :=
   TauCeti.BalancedProduct.homeomorphSelf_mk e (unitComplexCircleHomeomorphCircle z)
+
 /-- Evaluation of `(borelUnitComplexCircleHomeomorph E).symm` at `e : E`. -/
 @[simp, grind =] lemma borelUnitComplexCircleHomeomorph_symm_apply (e : E) :
     (borelUnitComplexCircleHomeomorph E).symm e =
@@ -567,6 +613,7 @@ theorem contractibleSpace_borelUnitComplexCircle (E : Type*) [TopologicalSpace E
     [MulAction Circle E] [ContinuousSMul Circle E] [ContractibleSpace E] :
     ContractibleSpace (TauCeti.BalancedProduct Circle E unitComplexCircle) :=
   (borelUnitComplexCircleHomeomorph E).contractibleSpace
+
 /-- Sign-multiplication `ℤˣ`-action on `unitIntervalBoundary`. -/
 noncomputable scoped instance instMulActionIntUnitsUnitIntervalBoundary :
     MulAction ℤˣ unitIntervalBoundary where
@@ -576,13 +623,16 @@ noncomputable scoped instance instMulActionIntUnitsUnitIntervalBoundary :
       simpa [Units.val_neg] using mem_unitIntervalBoundary_iff_abs_eq_one.mp x.2⟩
   one_smul x := Subtype.ext (one_smul ℤˣ x.1)
   mul_smul u v x := Subtype.ext (mul_smul u v x.1)
+
 /-- Coercion of the `ℤˣ`-action on `unitIntervalBoundary` to `ℝ`. -/
 @[simp, grind =] lemma coe_smul_intUnits_unitIntervalBoundary (u : ℤˣ) (x : unitIntervalBoundary) :
     (((u • x : unitIntervalBoundary) : Set.Icc (-1 : ℝ) 1) : ℝ) = ((u : ℤ) : ℝ) * (x.1 : ℝ) := (rfl)
+
 /-- Continuous-translation `ℤˣ`-action on `unitIntervalBoundary`. -/
 scoped instance instContinuousConstSMulIntUnitsUnitIntervalBoundary :
     ContinuousConstSMul ℤˣ unitIntervalBoundary :=
   ⟨fun u ↦ Continuous.subtype_mk ((continuous_const_smul u).comp continuous_subtype_val) _⟩
+
 private noncomputable def unitIntervalBoundaryEquivIntUnits : unitIntervalBoundary ≃ ℤˣ where
   toFun x := @ite _ ((x.1 : ℝ) = 1) (Classical.propDecidable _) (1 : ℤˣ) (-1 : ℤˣ)
   invFun u := ⟨⟨((u : ℤ) : ℝ), by rcases Int.units_eq_one_or u with rfl | rfl <;> norm_num⟩, by
@@ -604,6 +654,7 @@ noncomputable def borelUnitIntervalBoundaryHomeomorph :
       change e.symm (e (g • x)) = e.symm (g * e x); rw [Equiv.symm_apply_apply]; ext
       rcases mem_unitIntervalBoundary_iff.mp x.2 with hx | hx <;>
         simp [e, unitIntervalBoundaryEquivIntUnits, hx, show (-1 : ℝ) ≠ 1 by norm_num])
+
 /-- Explicit evaluation formula for `borelUnitIntervalBoundaryHomeomorph E`. -/
 lemma borelUnitIntervalBoundaryHomeomorph_def (e : E) (x : unitIntervalBoundary) :
     borelUnitIntervalBoundaryHomeomorph E (TauCeti.BalancedProduct.mk ℤˣ e x) =
@@ -613,16 +664,19 @@ lemma borelUnitIntervalBoundaryHomeomorph_def (e : E) (x : unitIntervalBoundary)
   have : ContinuousSMul ℤˣ E := ⟨continuous_prod_of_discrete_left.mpr continuous_const_smul⟩
   refine (TauCeti.BalancedProduct.homeomorphSelf_mk e _).trans ?_
   dsimp [unitIntervalBoundaryEquivIntUnits]; split_ifs <;> simp
+
 /-- Evaluation of `borelUnitIntervalBoundaryHomeomorph E` at the boundary point $+1$. -/
 @[simp, grind =] lemma borelUnitIntervalBoundaryHomeomorph_mk_one (e : E) :
     borelUnitIntervalBoundaryHomeomorph E (TauCeti.BalancedProduct.mk ℤˣ e
       ⟨⟨1, by norm_num⟩, mem_unitIntervalBoundary_iff.mpr (Or.inr rfl)⟩) = e := by
   rw [borelUnitIntervalBoundaryHomeomorph_def]; simp
+
 /-- Evaluation of `borelUnitIntervalBoundaryHomeomorph E` at the boundary point $-1$. -/
 @[simp, grind =] lemma borelUnitIntervalBoundaryHomeomorph_mk_neg_one (e : E) :
     borelUnitIntervalBoundaryHomeomorph E (TauCeti.BalancedProduct.mk ℤˣ e
       ⟨⟨-1, by norm_num⟩, mem_unitIntervalBoundary_iff.mpr (Or.inl rfl)⟩) = (-1 : ℤˣ) • e := by
   rw [borelUnitIntervalBoundaryHomeomorph_def]; norm_num
+
 /-- Evaluation of `(borelUnitIntervalBoundaryHomeomorph E).symm` at `e : E`. -/
 @[simp, grind =] lemma borelUnitIntervalBoundaryHomeomorph_symm_apply (e : E) :
     (borelUnitIntervalBoundaryHomeomorph E).symm e = TauCeti.BalancedProduct.mk ℤˣ e
@@ -643,6 +697,7 @@ theorem orbit_basepoint_eq_preimage_singleton (i : ι) :
       TauCeti.classifyingSpaceProj (G i) ⁻¹' {TauCeti.classifyingSpaceBasepoint (G i)} := by
   rw [← TauCeti.classifyingSpaceProj_universalGSpaceBasepoint (G i),
     TauCeti.preimage_classifyingSpaceProj_singleton]
+
 /-- The action of $\prod_i G_i$ on `milnorMomentAngleCover G F` is free for arbitrary `ι`, `F`. -/
 theorem eq_one_of_smul_eq_milnorMomentAngleCover {G : ι → Type*} [∀ i, Group (G i)]
     {F : LowerSet (Set ι)} {g : ∀ i, G i} {x : milnorMomentAngleCover G F} (h : g • x = x) :
@@ -653,28 +708,34 @@ variable (F : LowerSet (Set ι))
 instance instIsCancelSMulMilnorMomentAngleCover :
     IsCancelSMul (∀ i, G i) (milnorMomentAngleCover G F) :=
   isCancelSMul_iff_eq_one_of_smul_eq.mpr fun _ _ ↦ eq_one_of_smul_eq_milnorMomentAngleCover
+
 /-- Restricted classifying projection on `milnorMomentAngleCover G F`. -/
 noncomputable def milnorToDavisJanuszkiewicz :
     C(milnorMomentAngleCover G F, davisJanuszkiewiczSpace G F) := polyhedralProductMap F
   (fun i ↦ ⟨TauCeti.classifyingSpaceProj (G i), TauCeti.continuous_classifyingSpaceProj (G i)⟩)
   fun i _ hx ↦ by rw [orbit_basepoint_eq_preimage_singleton G i] at hx; exact hx
+
 /-- Coordinate evaluation formula for `milnorToDavisJanuszkiewicz G F`. -/
 @[simp, grind =] lemma coe_milnorToDavisJanuszkiewicz_apply (x : milnorMomentAngleCover G F)
     (i : ι) : (milnorToDavisJanuszkiewicz G F x : ∀ i, TauCeti.classifyingSpace (G i)) i =
       TauCeti.classifyingSpaceProj (G i) (x.1 i) := (rfl)
+
 /-- `milnorToDavisJanuszkiewicz G F` is $(\prod_i G_i)$-invariant. -/
 @[simp] theorem milnorToDavisJanuszkiewicz_smul (g : ∀ i, G i) (x : milnorMomentAngleCover G F) :
     milnorToDavisJanuszkiewicz G F (g • x) = milnorToDavisJanuszkiewicz G F x := by
   ext i; exact TauCeti.classifyingSpaceProj_smul (g i) (x.1 i)
+
 /-- `milnorToDavisJanuszkiewicz G F` is an open quotient map for arbitrary `ι`. -/
 theorem isOpenQuotientMap_milnorToDavisJanuszkiewicz :
     IsOpenQuotientMap (milnorToDavisJanuszkiewicz G F) := isOpenQuotientMap_polyhedralProductFun F
   (fun i ↦ (TauCeti.isQuotientCoveringMap_classifyingSpaceProj (G i)).isOpenQuotientMap)
   (orbit_basepoint_eq_preimage_singleton G)
+
 /-- `milnorToDavisJanuszkiewicz G F` is surjective for arbitrary `ι`. -/
 theorem milnorToDavisJanuszkiewicz_surjective :
     Function.Surjective (milnorToDavisJanuszkiewicz G F) :=
   (isOpenQuotientMap_milnorToDavisJanuszkiewicz G F).surjective
+
 /-- Canonical orbit homeomorphism onto `davisJanuszkiewiczSpace G F`. -/
 noncomputable def milnorMomentAngleOrbitHomeomorphDavisJanuszkiewicz :
     MulAction.orbitRel.Quotient (∀ i, G i) (milnorMomentAngleCover G F) ≃ₜ
@@ -682,11 +743,13 @@ noncomputable def milnorMomentAngleOrbitHomeomorphDavisJanuszkiewicz :
   polyhedralProductOrbitHomeomorph (G := G) (p := fun i ↦ TauCeti.classifyingSpaceProj (G i)) F
     (fun i ↦ (TauCeti.isQuotientCoveringMap_classifyingSpaceProj (G i)).isOpenQuotientMap)
     (orbit_basepoint_eq_preimage_singleton G) (fun _ _ _ ↦ TauCeti.classifyingSpaceProj_eq_iff)
+
 /-- Evaluation of `milnorMomentAngleOrbitHomeomorphDavisJanuszkiewicz G F` on `Quotient.mk'' x`. -/
 @[simp, grind =] lemma milnorMomentAngleOrbitHomeomorphDavisJanuszkiewicz_mk
     (x : milnorMomentAngleCover G F) :
     milnorMomentAngleOrbitHomeomorphDavisJanuszkiewicz G F (Quotient.mk'' x) =
       milnorToDavisJanuszkiewicz G F x := Subtype.ext rfl
+
 /-- Evaluation of `(milnorMomentAngleOrbitHomeomorphDavisJanuszkiewicz G F).symm` on
 `milnorToDavisJanuszkiewicz G F x`. -/
 @[simp, grind =]
@@ -695,6 +758,7 @@ theorem milnorMomentAngleOrbitHomeomorphDavisJanuszkiewicz_symm_milnorToDavisJan
     (milnorMomentAngleOrbitHomeomorphDavisJanuszkiewicz G F).symm
         (milnorToDavisJanuszkiewicz G F x) = Quotient.mk'' x := by
   rw [Homeomorph.symm_apply_eq, milnorMomentAngleOrbitHomeomorphDavisJanuszkiewicz_mk]
+
 private lemma exists_nhds_smul_disjoint_milnorMomentAngleCover [Finite ι]
     (x : milnorMomentAngleCover G F) :
     ∃ U ∈ 𝓝 x, ∀ g : ∀ i, G i, ((g • ·) '' U ∩ U).Nonempty → g = 1 := by
@@ -711,6 +775,7 @@ theorem milnorToDavisJanuszkiewicz_eq_iff_mem_orbit {x y : milnorMomentAngleCove
       x ∈ MulAction.orbit (∀ i, G i) y :=
   (subtype_piMap_eq_iff_orbitRel (fun _ _ _ ↦ TauCeti.classifyingSpaceProj_eq_iff)
     (coe_smul_milnorMomentAngleCover F) (fun _ ↦ rfl) x y).trans MulAction.orbitRel_apply
+
 /-- Unique-element fiber characterization of `milnorToDavisJanuszkiewicz G F`. -/
 theorem milnorToDavisJanuszkiewicz_eq_iff_existsUnique {x y : milnorMomentAngleCover G F} :
     milnorToDavisJanuszkiewicz G F x = milnorToDavisJanuszkiewicz G F y ↔
@@ -718,6 +783,7 @@ theorem milnorToDavisJanuszkiewicz_eq_iff_existsUnique {x y : milnorMomentAngleC
   rw [milnorToDavisJanuszkiewicz_eq_iff_mem_orbit, MulAction.mem_orbit_iff]
   exact ⟨fun ⟨g, hg⟩ ↦ ⟨g, hg, fun g' hg' ↦ IsCancelSMul.right_cancel g' g y (hg'.trans hg.symm)⟩,
     ExistsUnique.exists⟩
+
 /-- Every fiber of `milnorToDavisJanuszkiewicz G F` is a free transitive $(\prod_i G_i)$-torsor. -/
 theorem existsUnique_smul_eq_of_mem_fiber_milnorToDavisJanuszkiewicz
     {b : davisJanuszkiewiczSpace G F} {x y : milnorMomentAngleCover G F}
@@ -731,14 +797,17 @@ theorem isQuotientCoveringMap_milnorToDavisJanuszkiewicz [Finite ι] :
   toIsQuotientMap := (isOpenQuotientMap_milnorToDavisJanuszkiewicz G F).isQuotientMap
   apply_eq_iff_mem_orbit := milnorToDavisJanuszkiewicz_eq_iff_mem_orbit
   disjoint := exists_nhds_smul_disjoint_milnorMomentAngleCover G F
+
 /-- Over finite `ι`, `milnorToDavisJanuszkiewicz G F` is a covering map. -/
 theorem isCoveringMap_milnorToDavisJanuszkiewicz [Finite ι] :
     IsCoveringMap (milnorToDavisJanuszkiewicz G F) :=
   (isQuotientCoveringMap_milnorToDavisJanuszkiewicz G F).isCoveringMap
+
 /-- Every fiber of `milnorToDavisJanuszkiewicz G F` is nonempty. -/
 theorem fiber_milnorToDavisJanuszkiewicz_nonempty (b : davisJanuszkiewiczSpace G F) :
     (milnorToDavisJanuszkiewicz G F ⁻¹' {b}).Nonempty :=
   let ⟨x, hx⟩ := milnorToDavisJanuszkiewicz_surjective G F b; ⟨x, hx⟩
+
 /-- The fiber of `milnorToDavisJanuszkiewicz G F` through $x$ is `MulAction.orbit (∀ i, G i) x`. -/
 theorem preimage_milnorToDavisJanuszkiewicz_singleton (x : milnorMomentAngleCover G F) :
     milnorToDavisJanuszkiewicz G F ⁻¹' {milnorToDavisJanuszkiewicz G F x} =
@@ -756,56 +825,67 @@ noncomputable def davisJanuszkiewiczSumJoinHomeomorph :
       davisJanuszkiewiczSpace G F × davisJanuszkiewiczSpace H L :=
   polyhedralProductSumJoinHomeomorph (X := fun k ↦ TauCeti.classifyingSpace (Sum.elim G H k))
     (fun k ↦ {TauCeti.classifyingSpaceBasepoint (Sum.elim G H k)}) F L
+
 /-- Definitional unfolding of `davisJanuszkiewiczSumJoinHomeomorph`. -/
 lemma davisJanuszkiewiczSumJoinHomeomorph_def : davisJanuszkiewiczSumJoinHomeomorph G H F L =
     polyhedralProductSumJoinHomeomorph (X := fun k ↦ TauCeti.classifyingSpace (Sum.elim G H k))
       (fun k ↦ {TauCeti.classifyingSpaceBasepoint (Sum.elim G H k)}) F L := (rfl)
+
 /-- First component coordinate formula for `davisJanuszkiewiczSumJoinHomeomorph`. -/
 @[simp, grind =] lemma fst_davisJanuszkiewiczSumJoinHomeomorph_apply
     (b : davisJanuszkiewiczSpace (Sum.elim G H) (F.sumJoin L)) (i : ι₁) :
     ((davisJanuszkiewiczSumJoinHomeomorph G H F L b).1 :
       ∀ i, TauCeti.classifyingSpace (G i)) i = b.1 (.inl i) := (rfl)
+
 /-- Second component coordinate formula for `davisJanuszkiewiczSumJoinHomeomorph`. -/
 @[simp, grind =] lemma snd_davisJanuszkiewiczSumJoinHomeomorph_apply
     (b : davisJanuszkiewiczSpace (Sum.elim G H) (F.sumJoin L)) (j : ι₂) :
     ((davisJanuszkiewiczSumJoinHomeomorph G H F L b).2 :
       ∀ j, TauCeti.classifyingSpace (H j)) j = b.1 (.inr j) := (rfl)
+
 /-- Left-summand coordinate formula for `(davisJanuszkiewiczSumJoinHomeomorph G H F L).symm`. -/
 @[simp, grind =] lemma coe_davisJanuszkiewiczSumJoinHomeomorph_symm_apply_inl
     (p : davisJanuszkiewiczSpace G F × davisJanuszkiewiczSpace H L) (i : ι₁) :
     ((davisJanuszkiewiczSumJoinHomeomorph G H F L).symm p :
       ∀ k, TauCeti.classifyingSpace (Sum.elim G H k)) (.inl i) = p.1.1 i := (rfl)
+
 /-- Right-summand coordinate formula for `(davisJanuszkiewiczSumJoinHomeomorph G H F L).symm`. -/
 @[simp, grind =] lemma coe_davisJanuszkiewiczSumJoinHomeomorph_symm_apply_inr
     (p : davisJanuszkiewiczSpace G F × davisJanuszkiewiczSpace H L) (j : ι₂) :
     ((davisJanuszkiewiczSumJoinHomeomorph G H F L).symm p :
       ∀ k, TauCeti.classifyingSpace (Sum.elim G H k)) (.inr j) = p.2.1 j := (rfl)
+
 /-- Join homeomorphism on `milnorMomentAngleCover`. -/
 noncomputable def milnorMomentAngleCoverSumJoinHomeomorph :
     milnorMomentAngleCover (Sum.elim G H) (F.sumJoin L) ≃ₜ
       milnorMomentAngleCover G F × milnorMomentAngleCover H L :=
   polyhedralProductSumJoinHomeomorph (X := fun k ↦ TauCeti.universalGSpace (Sum.elim G H k))
     (fun k ↦ MulAction.orbit _ (TauCeti.universalGSpaceBasepoint (Sum.elim G H k))) F L
+
 /-- Definitional unfolding of `milnorMomentAngleCoverSumJoinHomeomorph`. -/
 lemma milnorMomentAngleCoverSumJoinHomeomorph_def :
     milnorMomentAngleCoverSumJoinHomeomorph G H F L =
       polyhedralProductSumJoinHomeomorph (X := fun k ↦ TauCeti.universalGSpace (Sum.elim G H k))
         (fun k ↦ MulAction.orbit _ (TauCeti.universalGSpaceBasepoint (Sum.elim G H k))) F L := (rfl)
+
 /-- First component coordinate formula for `milnorMomentAngleCoverSumJoinHomeomorph`. -/
 @[simp, grind =] lemma fst_milnorMomentAngleCoverSumJoinHomeomorph_apply
     (x : milnorMomentAngleCover (Sum.elim G H) (F.sumJoin L)) (i : ι₁) :
     ((milnorMomentAngleCoverSumJoinHomeomorph G H F L x).1 :
       ∀ i, TauCeti.universalGSpace (G i)) i = x.1 (.inl i) := (rfl)
+
 /-- Second component coordinate formula for `milnorMomentAngleCoverSumJoinHomeomorph`. -/
 @[simp, grind =] lemma snd_milnorMomentAngleCoverSumJoinHomeomorph_apply
     (x : milnorMomentAngleCover (Sum.elim G H) (F.sumJoin L)) (j : ι₂) :
     ((milnorMomentAngleCoverSumJoinHomeomorph G H F L x).2 :
       ∀ j, TauCeti.universalGSpace (H j)) j = x.1 (.inr j) := (rfl)
+
 /-- Left-summand coordinate formula for `(milnorMomentAngleCoverSumJoinHomeomorph ...).symm`. -/
 @[simp, grind =] lemma coe_milnorMomentAngleCoverSumJoinHomeomorph_symm_apply_inl
     (p : milnorMomentAngleCover G F × milnorMomentAngleCover H L) (i : ι₁) :
     ((milnorMomentAngleCoverSumJoinHomeomorph G H F L).symm p :
       ∀ k, TauCeti.universalGSpace (Sum.elim G H k)) (.inl i) = p.1.1 i := (rfl)
+
 /-- Right-summand coordinate formula for `(milnorMomentAngleCoverSumJoinHomeomorph ...).symm`. -/
 @[simp, grind =] lemma coe_milnorMomentAngleCoverSumJoinHomeomorph_symm_apply_inr
     (p : milnorMomentAngleCover G F × milnorMomentAngleCover H L) (j : ι₂) :
@@ -824,28 +904,34 @@ noncomputable def milnorMomentAngleCoverMap :
     obtain ⟨g, rfl⟩ := MulAction.mem_orbit_iff.mp hx
     rw [(φ i).universalGSpaceMap_smul, (φ i).universalGSpaceMap_basepoint]
     exact MulAction.mem_orbit _ (φ i g)
+
 /-- Coordinate evaluation formula for `milnorMomentAngleCoverMap F φ`. -/
 @[simp, grind =] lemma coe_milnorMomentAngleCoverMap_apply (x : milnorMomentAngleCover G F)
     (i : ι) : (milnorMomentAngleCoverMap F φ x : ∀ i, TauCeti.universalGSpace (G' i)) i =
       (φ i).universalGSpaceMap (x.1 i) := (rfl)
+
 /-- `milnorMomentAngleCoverMap F φ` is equivariant along $g \mapsto (i \mapsto \varphi_i(g_i))$. -/
 theorem milnorMomentAngleCoverMap_smul (g : ∀ i, G i) (x : milnorMomentAngleCover G F) :
     milnorMomentAngleCoverMap F φ (g • x) = (fun i ↦ φ i (g i)) • milnorMomentAngleCoverMap F φ x :=
   Subtype.ext <| funext fun i ↦ (φ i).universalGSpaceMap_smul (g i) (x.1 i)
+
 /-- Induced map on `davisJanuszkiewiczSpace` along homomorphisms $\varphi_i : G_i \to G'_i$. -/
 noncomputable def davisJanuszkiewiczMap :
     C(davisJanuszkiewiczSpace G F, davisJanuszkiewiczSpace G' F) :=
   polyhedralProductMap F (fun i ↦ (φ i).classifyingSpaceMap) fun i _ hb ↦ by
     rw [Set.mem_singleton_iff] at hb ⊢; rw [hb, (φ i).classifyingSpaceMap_basepoint]
+
 /-- Coordinate evaluation formula for `davisJanuszkiewiczMap F φ`. -/
 @[simp, grind =] lemma coe_davisJanuszkiewiczMap_apply (b : davisJanuszkiewiczSpace G F) (i : ι) :
     (davisJanuszkiewiczMap F φ b : ∀ i, TauCeti.classifyingSpace (G' i)) i =
       (φ i).classifyingSpaceMap (b.1 i) := (rfl)
+
 /-- Induced Davis--Januszkiewicz and Milnor cover maps commute with `milnorToDavisJanuszkiewicz`. -/
 theorem davisJanuszkiewiczMap_comp_milnorToDavisJanuszkiewicz :
     (davisJanuszkiewiczMap F φ).comp (milnorToDavisJanuszkiewicz G F) =
       (milnorToDavisJanuszkiewicz G' F).comp (milnorMomentAngleCoverMap F φ) :=
   ContinuousMap.ext fun x ↦ Subtype.ext <| funext fun i ↦ (φ i).classifyingSpaceMap_proj (x.1 i)
+
 /-- Pointwise naturality of `milnorToDavisJanuszkiewicz` with respect to `φ`. -/
 @[simp, grind =] lemma davisJanuszkiewiczMap_milnorToDavisJanuszkiewicz_apply
     (x : milnorMomentAngleCover G F) :
@@ -857,15 +943,18 @@ end TwoGroups
 @[simp] theorem milnorMomentAngleCoverMap_id (G : ι → Type*) [∀ i, Group (G i)]
     (F : LowerSet (Set ι)) : milnorMomentAngleCoverMap F (fun i ↦ MonoidHom.id (G i)) =
       ContinuousMap.id (milnorMomentAngleCover G F) := by ext x i; simp
+
 /-- `milnorMomentAngleCoverMap` preserves coordinatewise homomorphism composition. -/
 @[simp] theorem milnorMomentAngleCoverMap_comp {G G' G'' : ι → Type*} [∀ i, Group (G i)]
     [∀ i, Group (G' i)] [∀ i, Group (G'' i)] (F : LowerSet (Set ι)) (ψ : ∀ i, G' i →* G'' i)
     (φ : ∀ i, G i →* G' i) : milnorMomentAngleCoverMap F (fun i ↦ (ψ i).comp (φ i)) =
       (milnorMomentAngleCoverMap F ψ).comp (milnorMomentAngleCoverMap F φ) := by ext x i; simp
+
 /-- `davisJanuszkiewiczMap` sends coordinatewise identities to `ContinuousMap.id`. -/
 @[simp] theorem davisJanuszkiewiczMap_id (G : ι → Type*) [∀ i, Group (G i)] (F : LowerSet (Set ι)) :
     davisJanuszkiewiczMap F (fun i ↦ MonoidHom.id (G i)) =
       ContinuousMap.id (davisJanuszkiewiczSpace G F) := by ext b i; simp
+
 /-- `davisJanuszkiewiczMap` preserves coordinatewise homomorphism composition. -/
 @[simp] theorem davisJanuszkiewiczMap_comp {G G' G'' : ι → Type*} [∀ i, Group (G i)]
     [∀ i, Group (G' i)] [∀ i, Group (G'' i)] (F : LowerSet (Set ι)) (ψ : ∀ i, G' i →* G'' i)
@@ -876,9 +965,11 @@ section ConcreteWitnesses
 /-- The join-index-$1$ unit vertex $v_1 = (1, 1_G) \in EG$. -/
 noncomputable def universalGSpaceVertexOne (G : Type*) [Group G] : TauCeti.universalGSpace G :=
   (TauCeti.indexedJoin fun _ : ℕ ↦ G).vertex ⟨1, 1⟩
+
 /-- Definitional unfolding of `PaperLib.TopologicalSpace.universalGSpaceVertexOne`. -/
 lemma universalGSpaceVertexOne_def (G : Type*) [Group G] :
     universalGSpaceVertexOne G = (TauCeti.indexedJoin fun _ : ℕ ↦ G).vertex ⟨1, 1⟩ := (rfl)
+
 /-- For every group `G`, `universalGSpaceVertexOne G` lies outside $G \cdot e_0$. -/
 theorem universalGSpaceVertexOne_notMem_orbit_basepoint (G : Type*) [Group G] :
     universalGSpaceVertexOne G ∉ MulAction.orbit G (TauCeti.universalGSpaceBasepoint G) := by
@@ -888,24 +979,28 @@ theorem universalGSpaceVertexOne_notMem_orbit_basepoint (G : Type*) [Group G] :
   classical simp only [AbstractSimplicialComplex.vertex_val, Finsupp.single_eq_same] at hval
   rw [Finsupp.single_eq_of_ne] at hval; · exact zero_ne_one hval
   exact fun heq ↦ Nat.zero_ne_one (congrArg Sigma.fst heq).symm
+
 /-- For every group `G`, `classifyingSpaceProj G (universalGSpaceVertexOne G) ≠ *`. -/
 theorem classifyingSpaceProj_universalGSpaceVertexOne_ne_basepoint (G : Type*) [Group G] :
     TauCeti.classifyingSpaceProj G (universalGSpaceVertexOne G) ≠
       TauCeti.classifyingSpaceBasepoint G := fun h ↦
   universalGSpaceVertexOne_notMem_orbit_basepoint G <| TauCeti.classifyingSpaceProj_eq_iff.mp
     (h.trans (TauCeti.classifyingSpaceProj_universalGSpaceBasepoint G).symm)
+
 /-- Membership criterion for $\mathcal{DJ}_{\partial \Delta^1}(G, G) \subseteq BG \times BG$. -/
 theorem mem_davisJanuszkiewiczSpace_simplexOneBoundary_iff {G : Type*} [Group G]
     {b : Fin 2 → TauCeti.classifyingSpace G} :
     b ∈ davisJanuszkiewiczSpace (fun _ : Fin 2 ↦ G) simplexOneBoundary ↔
       b 0 = TauCeti.classifyingSpaceBasepoint G ∨ b 1 = TauCeti.classifyingSpaceBasepoint G := by
   rw [mem_davisJanuszkiewiczSpace_iff, mem_simplexOneBoundary_iff_notMem]; simp
+
 /-- Negative witness: $(\pi(v_1), \pi(v_1)) \notin \mathcal{DJ}_{\partial \Delta^1}(G, G)$. -/
 theorem notMem_davisJanuszkiewiczSpace_simplexOneBoundary_diag_vertexOne (G : Type*) [Group G] :
     (fun _ : Fin 2 ↦ TauCeti.classifyingSpaceProj G (universalGSpaceVertexOne G)) ∉
       davisJanuszkiewiczSpace (fun _ : Fin 2 ↦ G) simplexOneBoundary := by
   rw [mem_davisJanuszkiewiczSpace_simplexOneBoundary_iff]
   rintro (h | h) <;> exact classifyingSpaceProj_universalGSpaceVertexOne_ne_basepoint G h
+
 /-- `davisJanuszkiewiczSpace (fun _ : Fin 2 ↦ G) simplexOneBoundary` is `Nontrivial`. -/
 scoped instance instNontrivialDavisJanuszkiewiczSpaceSimplexOneBoundary (G : Type*) [Group G] :
     Nontrivial (davisJanuszkiewiczSpace (fun _ : Fin 2 ↦ G) simplexOneBoundary) := by
@@ -916,16 +1011,20 @@ scoped instance instNontrivialDavisJanuszkiewiczSpaceSimplexOneBoundary (G : Typ
       mem_davisJanuszkiewiczSpace_simplexOneBoundary_iff.mpr (Or.inl rfl)⟩, fun h ↦ ?_⟩
   exact classifyingSpaceProj_universalGSpaceVertexOne_ne_basepoint G
     (by simpa using (congrFun (congrArg Subtype.val h) 1).symm)
+
 /-- `milnorMomentAngleCover (fun _ : Fin 2 ↦ G) simplexOneBoundary` is `Nontrivial`. -/
 scoped instance instNontrivialMilnorMomentAngleCoverSimplexOneBoundary (G : Type*) [Group G] :
     Nontrivial (milnorMomentAngleCover (fun _ : Fin 2 ↦ G) simplexOneBoundary) :=
   (milnorToDavisJanuszkiewicz_surjective (fun _ : Fin 2 ↦ G) simplexOneBoundary).nontrivial
+
 /-- `Nontrivial` witness on `davisJanuszkiewiczSpace` for `Multiplicative ℤ`. -/
 theorem nontrivial_davisJanuszkiewiczSpace_multiplicativeInt : Nontrivial
     (davisJanuszkiewiczSpace (fun _ : Fin 2 ↦ Multiplicative ℤ) simplexOneBoundary) := inferInstance
+
 /-- `Nontrivial` witness on `milnorMomentAngleCover` for `Multiplicative ℤ`. -/
 theorem nontrivial_milnorMomentAngleCover_multiplicativeInt : Nontrivial
     (milnorMomentAngleCover (fun _ : Fin 2 ↦ Multiplicative ℤ) simplexOneBoundary) := inferInstance
+
 /-- Active free-action witness on `milnorMomentAngleCover` for `Multiplicative ℤ`. -/
 theorem smul_ne_self_milnorMomentAngleCover_multiplicativeInt : ∃ (g : Fin 2 → Multiplicative ℤ)
     (x : milnorMomentAngleCover (fun _ : Fin 2 ↦ Multiplicative ℤ) simplexOneBoundary),
@@ -947,12 +1046,15 @@ variable {ι : Type*} (G : ι → Type*) [∀ i, Group (G i)] (K : PreAbstractSi
 /-- Classifying-space Davis--Januszkiewicz space over a precomplex `K`. -/
 noncomputable def davisJanuszkiewiczSpace : Set (∀ i, TauCeti.classifyingSpace (G i)) :=
   TopologicalSpace.davisJanuszkiewiczSpace G K.faceIdeal
+
 /-- Definitional unfolding of `PaperLib.PreAbstractSimplicialComplex.davisJanuszkiewiczSpace`. -/
 lemma davisJanuszkiewiczSpace_def : davisJanuszkiewiczSpace G K =
     TopologicalSpace.davisJanuszkiewiczSpace G K.faceIdeal := (rfl)
+
 /-- Milnor moment-angle cover over a precomplex `K`. -/
 noncomputable def milnorMomentAngleCover : Set (∀ i, TauCeti.universalGSpace (G i)) :=
   TopologicalSpace.milnorMomentAngleCover G K.faceIdeal
+
 /-- Definitional unfolding of `PaperLib.PreAbstractSimplicialComplex.milnorMomentAngleCover`. -/
 lemma milnorMomentAngleCover_def : milnorMomentAngleCover G K =
     TopologicalSpace.milnorMomentAngleCover G K.faceIdeal := (rfl)
@@ -962,6 +1064,7 @@ variable {G K}
     b ∈ davisJanuszkiewiczSpace G K ↔
       {i : ι | b i ≠ TauCeti.classifyingSpaceBasepoint (G i)} ∈ K.faceIdeal :=
   TopologicalSpace.mem_davisJanuszkiewiczSpace_iff
+
 /-- Membership criterion for `PaperLib.PreAbstractSimplicialComplex.milnorMomentAngleCover`. -/
 @[simp, grind =] lemma mem_milnorMomentAngleCover_iff {e : ∀ i, TauCeti.universalGSpace (G i)} :
     e ∈ milnorMomentAngleCover G K ↔ {i : ι |
@@ -974,12 +1077,15 @@ variable {ι : Type*} (G : ι → Type*) [∀ i, Group (G i)] (K : AbstractSimpl
 /-- Classifying-space Davis--Januszkiewicz space over an abstract simplicial complex `K`. -/
 noncomputable def davisJanuszkiewiczSpace : Set (∀ i, TauCeti.classifyingSpace (G i)) :=
   TopologicalSpace.davisJanuszkiewiczSpace G K.faceIdeal
+
 /-- Definitional unfolding of `PaperLib.AbstractSimplicialComplex.davisJanuszkiewiczSpace`. -/
 lemma davisJanuszkiewiczSpace_def : davisJanuszkiewiczSpace G K =
     TopologicalSpace.davisJanuszkiewiczSpace G K.faceIdeal := (rfl)
+
 /-- Milnor moment-angle cover over an abstract simplicial complex `K`. -/
 noncomputable def milnorMomentAngleCover : Set (∀ i, TauCeti.universalGSpace (G i)) :=
   TopologicalSpace.milnorMomentAngleCover G K.faceIdeal
+
 /-- Definitional unfolding of `PaperLib.AbstractSimplicialComplex.milnorMomentAngleCover`. -/
 lemma milnorMomentAngleCover_def : milnorMomentAngleCover G K =
     TopologicalSpace.milnorMomentAngleCover G K.faceIdeal := (rfl)
@@ -989,6 +1095,7 @@ variable {G K}
     b ∈ davisJanuszkiewiczSpace G K ↔ {i : ι |
       b i ≠ TauCeti.classifyingSpaceBasepoint (G i)} ∈ K.faceIdeal :=
   TopologicalSpace.mem_davisJanuszkiewiczSpace_iff
+
 /-- Membership criterion for `PaperLib.AbstractSimplicialComplex.milnorMomentAngleCover`. -/
 @[simp, grind =] lemma mem_milnorMomentAngleCover_iff {e : ∀ i, TauCeti.universalGSpace (G i)} :
     e ∈ milnorMomentAngleCover G K ↔ {i : ι |

@@ -1024,8 +1024,11 @@ section Witnesses
 namespace SimpleGraph
 
 private lemma starGraph_fin_three_adj_zero_one : (starGraph (0 : Fin 3)).Adj 0 1 := by decide
+
 private lemma starGraph_fin_three_adj_zero_two : (starGraph (0 : Fin 3)).Adj 0 2 := by decide
+
 private lemma starGraph_fin_three_adj_one_zero : (starGraph (0 : Fin 3)).Adj 1 0 := by decide
+
 private lemma starGraph_fin_three_adj_two_zero : (starGraph (0 : Fin 3)).Adj 2 0 := by decide
 
 private lemma ediam_starGraph_fin_three_le :

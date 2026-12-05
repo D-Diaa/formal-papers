@@ -109,24 +109,31 @@ noncomputable def gen (K : Type u) [CommRing K] (a : K) (d : ℕ) (i : Fin 8) :
 /-- First canonical generator `g₁ = α`. -/
 noncomputable abbrev gen1 (K : Type u) [CommRing K] (a : K) (d : ℕ) : CoordRing K a d :=
   gen K a d 0
+
 /-- Second canonical generator `g₂ = α² x`. -/
 noncomputable abbrev gen2 (K : Type u) [CommRing K] (a : K) (d : ℕ) : CoordRing K a d :=
   gen K a d 1
+
 /-- Third canonical generator `g₃ = α³ y`. -/
 noncomputable abbrev gen3 (K : Type u) [CommRing K] (a : K) (d : ℕ) : CoordRing K a d :=
   gen K a d 2
+
 /-- Fourth canonical generator `g₄ = α² x^d`. -/
 noncomputable abbrev gen4 (K : Type u) [CommRing K] (a : K) (d : ℕ) : CoordRing K a d :=
   gen K a d 3
+
 /-- Fifth canonical generator `g₅ = α³ y^d`. -/
 noncomputable abbrev gen5 (K : Type u) [CommRing K] (a : K) (d : ℕ) : CoordRing K a d :=
   gen K a d 4
+
 /-- Sixth canonical generator `g₆ = α⁴ (x² - a)^d`. -/
 noncomputable abbrev gen6 (K : Type u) [CommRing K] (a : K) (d : ℕ) : CoordRing K a d :=
   gen K a d 5
+
 /-- Seventh canonical generator `g₇ = α³ y^(d-1) x`. -/
 noncomputable abbrev gen7 (K : Type u) [CommRing K] (a : K) (d : ℕ) : CoordRing K a d :=
   gen K a d 6
+
 /-- Eighth canonical generator `g₈ = α³ y^(d-1)`. -/
 noncomputable abbrev gen8 (K : Type u) [CommRing K] (a : K) (d : ℕ) : CoordRing K a d :=
   gen K a d 7

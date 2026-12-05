@@ -29,18 +29,16 @@ Lean axioms:
    `¬ IsMulCommutative G` cannot be dropped.
 2. **Alternating groups**: `alternatingGroup α` is non-commutative for `4 ≤ Nat.card α`
    (`PaperLib.Group.not_isMulCommutative_alternatingGroup`) and has exact Jordan constant
-   `PaperLib.Group.jordanConstant (alternatingGroup α) = Nat.card (alternatingGroup α)`
-   (`PaperLib.Group.jordanConstant_alternatingGroup`), equivalently `(Nat.card α).factorial / 2`
-   (`PaperLib.Group.jordanConstant_alternatingGroup_eq_factorial_div_two`,
-   `PaperLib.Group.two_mul_jordanConstant_alternatingGroup`) for `5 ≤ Nat.card α`, specializing
-   on `Fin n` (`5 ≤ n`) to `PaperLib.Group.jordanConstant_alternatingGroup_fin` and
-   `PaperLib.Group.two_mul_jordanConstant_alternatingGroup_fin`.
-3. **Unbounded alternating- and symmetric-group obstructions**: any group `G` into which
-   `alternatingGroup (Fin n)` embeds for arbitrarily large `n` fails to be a Jordan group
-   (`PaperLib.Group.not_isJordanGroup_of_forall_injective_alternatingGroup`), with immediate
-   corollaries for `Equiv.Perm (Fin n)` and `Equiv.Perm (Fin (2 * n))`
-   (`PaperLib.Group.not_isJordanGroup_of_forall_injective_perm`,
-   `PaperLib.Group.not_isJordanGroup_of_forall_injective_perm_two_mul`). As concrete infinite
+   `PaperLib.Group.jordanConstant (alternatingGroup α) = Nat.card (alternatingGroup α)` for
+   `5 ≤ Nat.card α` (`PaperLib.Group.jordanConstant_alternatingGroup`), specializing on `Fin n`
+   (`5 ≤ n`) to `n.factorial / 2` (`PaperLib.Group.jordanConstant_alternatingGroup_fin`) and its
+   division-free form `2 * jordanConstant (alternatingGroup (Fin n)) = n.factorial`
+   (`PaperLib.Group.two_mul_jordanConstant_alternatingGroup_fin`).
+3. **Unbounded symmetric-group obstructions**: any group `G` into which `Equiv.Perm (Fin n)` embeds
+   for arbitrarily large `n` fails to be a Jordan group
+   (`PaperLib.Group.not_isJordanGroup_of_forall_injective_perm`), with an even-degree corollary
+   for `Equiv.Perm (Fin (2 * n))`
+   (`PaperLib.Group.not_isJordanGroup_of_forall_injective_perm_two_mul`). As concrete infinite
    examples, `Multiplicative ℤ` is a Jordan group of Jordan constant `1`
    (`PaperLib.Group.isJordanGroup_multiplicative_int`,
    `PaperLib.Group.jordanConstant_multiplicative_int`) while `Equiv.Perm ℕ` is not a Jordan
@@ -55,12 +53,9 @@ Lean axioms:
   `PaperLib.Group.jordanConstant_ne_natCard_multiplicative_zmod_two`.
 - `PaperLib.Group.not_isMulCommutative_alternatingGroup`,
   `PaperLib.Group.jordanConstant_alternatingGroup`,
-  `PaperLib.Group.jordanConstant_alternatingGroup_eq_factorial_div_two`,
-  `PaperLib.Group.two_mul_jordanConstant_alternatingGroup`,
   `PaperLib.Group.jordanConstant_alternatingGroup_fin`,
   `PaperLib.Group.two_mul_jordanConstant_alternatingGroup_fin`.
-- `PaperLib.Group.not_isJordanGroup_of_forall_injective_alternatingGroup`,
-  `PaperLib.Group.not_isJordanGroup_of_forall_injective_perm`,
+- `PaperLib.Group.not_isJordanGroup_of_forall_injective_perm`,
   `PaperLib.Group.not_isJordanGroup_of_forall_injective_perm_two_mul`,
   `PaperLib.Group.isJordanGroup_multiplicative_int`,
   `PaperLib.Group.jordanConstant_multiplicative_int`,

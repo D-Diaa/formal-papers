@@ -93,20 +93,26 @@ instance instPartialOrder : PartialOrder (InfTopSubsemilattice A) :=
   .ofSetLike (InfTopSubsemilattice A)
 
 @[ext] lemma ext {B C : InfTopSubsemilattice A} (h : ∀ x, x ∈ B ↔ x ∈ C) : B = C := SetLike.ext h
+
 @[simp] lemma mem_mk {s : Set A} {ht hinf} {x : A} : x ∈ mk s ht hinf ↔ x ∈ s := Iff.rfl
+
 @[simp, norm_cast] lemma coe_mk {s : Set A} {ht hinf} : (mk s ht hinf : Set A) = s := rfl
+
 @[simp] lemma top_mem (B : InfTopSubsemilattice A) : (⊤ : A) ∈ B := B.top_mem'
+
 /-- Every `PaperLib.Order.InfTopSubsemilattice A` is closed under binary meets `⊓`. -/
 lemma inf_mem {B : InfTopSubsemilattice A} {x y : A} (hx : x ∈ B) (hy : y ∈ B) : x ⊓ y ∈ B :=
   B.inf_mem' hx hy
 
 /-- Top element of a meet-subsemilattice with top. -/
 instance instTopCoe (B : InfTopSubsemilattice A) : Top B where top := ⟨⊤, B.top_mem⟩
+
 /-- Binary meet on a meet-subsemilattice with top. -/
 instance instInfCoe (B : InfTopSubsemilattice A) : Min B where
   min x y := ⟨x ⊓ y, B.inf_mem x.2 y.2⟩
 
 @[simp, norm_cast] lemma val_top (B : InfTopSubsemilattice A) : ((⊤ : B) : A) = ⊤ := rfl
+
 @[simp, norm_cast] lemma val_inf {B : InfTopSubsemilattice A} (x y : B) :
     ((x ⊓ y : B) : A) = (x : A) ⊓ y := rfl
 
@@ -127,6 +133,7 @@ instance instOrderTopCoe (B : InfTopSubsemilattice A) : OrderTop B where
 
 @[simp, norm_cast] lemma coe_subtype (B : InfTopSubsemilattice A) :
     ⇑B.subtype = ((↑) : B → A) := rfl
+
 @[simp, grind =] lemma subtype_apply (B : InfTopSubsemilattice A) (x : B) :
     B.subtype x = (x : A) := rfl
 
@@ -150,6 +157,7 @@ variable {A B : Type u} [SemilatticeInf A] [OrderTop A] [SemilatticeInf B] [Orde
 
 @[simp, norm_cast] lemma coe_rangeSubsemilattice (f : InfTopHom A B) :
     (rangeSubsemilattice f : Set B) = Set.range f := rfl
+
 @[simp, grind =] lemma mem_rangeSubsemilattice {f : InfTopHom A B} {y : B} :
     y ∈ rangeSubsemilattice f ↔ y ∈ Set.range f := Iff.rfl
 
@@ -161,6 +169,7 @@ variable {A B : Type u} [SemilatticeInf A] [OrderTop A] [SemilatticeInf B] [Orde
 
 @[simp, norm_cast, grind =] lemma coe_rangeRestrict (f : InfTopHom A B) (x : A) :
     (rangeRestrict f x : B) = f x := rfl
+
 /-- The corestriction `PaperLib.InfTopHom.rangeRestrict` is surjective onto
 `PaperLib.InfTopHom.rangeSubsemilattice f`. -/
 theorem rangeRestrict_surjective (f : InfTopHom A B) : Function.Surjective (rangeRestrict f) := by
@@ -226,6 +235,7 @@ variable (S : SelectionFunction.{u})
 /-- The empty subset is designated in every meet-semilattice with top. -/
 theorem empty_mem {A : Type u} [SemilatticeInf A] [OrderTop A] : (∅ : Set A) ∈ S.selected A :=
   S.finite_mem Set.finite_empty
+
 /-- Every unordered pair `{x, y}` is designated in every meet-semilattice with top. -/
 theorem pair_mem {A : Type u} [SemilatticeInf A] [OrderTop A] (x y : A) :
     ({x, y} : Set A) ∈ S.selected A := S.finite_mem ((Set.finite_singleton y).insert x)
@@ -338,10 +348,13 @@ theorem sJoin_eq_of_isLUB {L : Type*} [PartialOrder L] [OrderBot L] {B : Set L} 
 
 @[simp] lemma sJoin_empty {L : Type*} [PartialOrder L] [OrderBot L] :
     sJoin (∅ : Set L) = ⊥ := sJoin_eq_of_isLUB isLUB_empty
+
 @[simp] lemma sJoin_singleton {L : Type*} [PartialOrder L] [OrderBot L] (a : L) :
     sJoin ({a} : Set L) = a := sJoin_eq_of_isLUB isLUB_singleton
+
 @[simp] lemma sJoin_pair {L : Type*} [SemilatticeSup L] [OrderBot L] (a b : L) :
     sJoin ({a, b} : Set L) = a ⊔ b := sJoin_eq_of_isLUB isLUB_pair
+
 /-- On any complete lattice, `Order.PartialFrame.sJoin` agrees with `sSup`. -/
 theorem sJoin_eq_sSup {L : Type*} [CompleteLattice L] (B : Set L) : sJoin B = sSup B :=
   sJoin_eq_of_isLUB (isLUB_sSup B)
@@ -364,15 +377,19 @@ variable {S : SelectionFunction.{u}} {L : Type u} [DistribLattice L] [BoundedOrd
 bound. -/
 theorem isLUB_sJoin {B : Set L} (hB : B ∈ S.selected L) : IsLUB B (sJoin B) :=
   isLUB_sJoin_of_exists (PartialFrame.exists_isLUB hB)
+
 /-- Every element of a designated subset `B` lies below `Order.PartialFrame.sJoin B`. -/
 theorem le_sJoin {B : Set L} (hB : B ∈ S.selected L) {b : L} (hb : b ∈ B) : b ≤ sJoin B :=
   (isLUB_sJoin hB).1 hb
+
 /-- `Order.PartialFrame.sJoin B ≤ c` whenever every element of `B` lies below `c`. -/
 theorem sJoin_le {B : Set L} (hB : B ∈ S.selected L) {c : L} (hc : ∀ b ∈ B, b ≤ c) :
     sJoin B ≤ c := (isLUB_sJoin hB).2 hc
+
 /-- Characterization of upper bounds of a designated join `Order.PartialFrame.sJoin B`. -/
 theorem sJoin_le_iff {B : Set L} (hB : B ∈ S.selected L) {c : L} :
     sJoin B ≤ c ↔ ∀ b ∈ B, b ≤ c := ⟨fun h _ hb ↦ (le_sJoin hB hb).trans h, sJoin_le hB⟩
+
 /-- Monotonicity of `Order.PartialFrame.sJoin` on designated subsets. -/
 theorem sJoin_mono {B C : Set L} (hB : B ∈ S.selected L) (hC : C ∈ S.selected L)
     (hBC : B ⊆ C) : sJoin B ≤ sJoin C := sJoin_le hB fun _ hb ↦ le_sJoin hC (hBC hb)
@@ -381,6 +398,7 @@ theorem sJoin_mono {B C : Set L} (hB : B ∈ S.selected L) (hC : C ∈ S.selecte
 theorem inf_sJoin (a : L) {B : Set L} (hB : B ∈ S.selected L) :
     a ⊓ sJoin B = sJoin ((fun b ↦ a ⊓ b) '' B) :=
   (sJoin_eq_of_isLUB (PartialFrame.inf_isLUB a hB (isLUB_sJoin hB))).symm
+
 /-- Right distributivity of `⊓` over designated joins. -/
 theorem sJoin_inf {B : Set L} (hB : B ∈ S.selected L) (a : L) :
     sJoin B ⊓ a = sJoin ((fun b ↦ b ⊓ a) '' B) := by
@@ -574,13 +592,17 @@ instance instBoundedLatticeHomClass :
 
 @[simp] lemma coe_toBoundedLatticeHom (f : PartialFrameHom S L M) :
     ⇑f.toBoundedLatticeHom = f := rfl
+
 @[simp] lemma coe_mk (f : BoundedLatticeHom L M)
     (hf : ∀ {B : Set L} {s : L}, B ∈ S.selected L → IsLUB B s → IsLUB (f '' B) (f s)) :
     ⇑(PartialFrameHom.mk (S := S) f hf) = f := rfl
+
 @[ext] lemma ext {f g : PartialFrameHom S L M} (h : ∀ a, f a = g a) : f = g := DFunLike.ext f g h
+
 /-- A partial frame homomorphism preserves least upper bounds of all designated subsets. -/
 theorem map_isLUB (f : PartialFrameHom S L M) {B : Set L} {s : L}
     (hB : B ∈ S.selected L) (hs : IsLUB B s) : IsLUB (f '' B) (f s) := f.map_isLUB' hB hs
+
 @[simp] lemma id_apply (a : L) : PartialFrameHom.id S L a = a := rfl
 
 /-- Composition of partial frame homomorphisms. -/
@@ -593,10 +615,13 @@ theorem map_isLUB (f : PartialFrameHom S L M) {B : Set L} {s : L}
 
 @[simp] lemma comp_apply (g : PartialFrameHom S M N) (f : PartialFrameHom S L M) (a : L) :
     PartialFrameHom.comp g f a = g (f a) := rfl
+
 @[simp] lemma comp_id (f : PartialFrameHom S L M) :
     PartialFrameHom.comp f (PartialFrameHom.id S L) = f := ext fun _ ↦ rfl
+
 @[simp] lemma id_comp (f : PartialFrameHom S L M) :
     PartialFrameHom.comp (PartialFrameHom.id S M) f = f := ext fun _ ↦ rfl
+
 /-- Composition of partial frame homomorphisms is associative. -/
 theorem comp_assoc (h : PartialFrameHom S N K) (g : PartialFrameHom S M N)
     (f : PartialFrameHom S L M) :
@@ -643,21 +668,27 @@ theorem map_sJoin_image {α : Type*} [PartialFrame S L] (f : PartialFrameHom S L
 
 @[simp] lemma coe_toOrderIsoOfBijective (f : PartialFrameHom S L M)
     (hf : Function.Bijective f) : ⇑(f.toOrderIsoOfBijective hf) = f := rfl
+
 @[simp, grind =] lemma toOrderIsoOfBijective_apply (f : PartialFrameHom S L M)
     (hf : Function.Bijective f) (a : L) : f.toOrderIsoOfBijective hf a = f a := rfl
 
 /-- A partial frame homomorphism `h` is dense if `h a = ⊥` implies `a = ⊥`. -/
 @[expose] def IsDense (h : PartialFrameHom S L M) : Prop := ∀ a : L, h a = ⊥ → a = ⊥
+
 /-- Unfolding equation for `PaperLib.Order.PartialFrameHom.IsDense`. -/
 theorem isDense_def (h : PartialFrameHom S L M) :
     h.IsDense = (∀ a : L, h a = ⊥ → a = ⊥) := rfl
+
 @[grind =] lemma isDense_iff {h : PartialFrameHom S L M} :
     h.IsDense ↔ ∀ a : L, h a = ⊥ → a = ⊥ := Iff.rfl
+
 /-- Every injective partial frame homomorphism is dense. -/
 theorem IsDense.of_injective {h : PartialFrameHom S L M} (hinj : Function.Injective h) :
     h.IsDense := fun _ ha ↦ hinj (ha.trans (map_bot h).symm)
+
 /-- The identity partial frame homomorphism is dense. -/
 theorem isDense_id : (PartialFrameHom.id S L).IsDense := fun _ ha ↦ ha
+
 /-- Composition of dense partial frame homomorphisms is dense. -/
 theorem IsDense.comp {g : PartialFrameHom S M N} {f : PartialFrameHom S L M}
     (hg : g.IsDense) (hf : f.IsDense) : (PartialFrameHom.comp g f).IsDense :=
@@ -665,16 +696,21 @@ theorem IsDense.comp {g : PartialFrameHom S M N} {f : PartialFrameHom S L M}
 
 /-- A partial frame homomorphism `h` is codense if `h a = ⊤` implies `a = ⊤`. -/
 @[expose] def IsCodense (h : PartialFrameHom S L M) : Prop := ∀ a : L, h a = ⊤ → a = ⊤
+
 /-- Unfolding equation for `PaperLib.Order.PartialFrameHom.IsCodense`. -/
 theorem isCodense_def (h : PartialFrameHom S L M) :
     h.IsCodense = (∀ a : L, h a = ⊤ → a = ⊤) := rfl
+
 @[grind =] lemma isCodense_iff {h : PartialFrameHom S L M} :
     h.IsCodense ↔ ∀ a : L, h a = ⊤ → a = ⊤ := Iff.rfl
+
 /-- Every injective partial frame homomorphism is codense. -/
 theorem IsCodense.of_injective {h : PartialFrameHom S L M} (hinj : Function.Injective h) :
     h.IsCodense := fun _ ha ↦ hinj (ha.trans (map_top h).symm)
+
 /-- The identity partial frame homomorphism is codense. -/
 theorem isCodense_id : (PartialFrameHom.id S L).IsCodense := fun _ ha ↦ ha
+
 /-- Composition of codense partial frame homomorphisms is codense. -/
 theorem IsCodense.comp {g : PartialFrameHom S M N} {f : PartialFrameHom S L M}
     (hg : g.IsCodense) (hf : f.IsCodense) : (PartialFrameHom.comp g f).IsCodense :=
@@ -734,6 +770,7 @@ variable {S : SelectionFunction.{u}} {L M : Type u}
 @[simp] theorem invOfBijective_comp (f : PartialFrameHom S L M) (hf : Function.Bijective f) :
     PartialFrameHom.comp (f.invOfBijective hf) f = PartialFrameHom.id S L :=
   ext fun a ↦ (f.toOrderIsoOfBijective hf).symm_apply_apply a
+
 @[simp] theorem comp_invOfBijective (f : PartialFrameHom S L M) (hf : Function.Bijective f) :
     PartialFrameHom.comp f (f.invOfBijective hf) = PartialFrameHom.id S M :=
   ext fun b ↦ (f.toOrderIsoOfBijective hf).apply_symm_apply b
@@ -772,19 +809,26 @@ instance instPartialOrder : PartialOrder (SubPartialFrame S L) :=
 
 @[ext] lemma ext {T₁ T₂ : SubPartialFrame S L} (h : ∀ a, a ∈ T₁ ↔ a ∈ T₂) : T₁ = T₂ :=
   SetLike.ext h
+
 @[simp] lemma mem_mk {s : Set L} {ht hinf hsj} {a : L} :
     a ∈ SubPartialFrame.mk (S := S) s ht hinf hsj ↔ a ∈ s := Iff.rfl
+
 @[simp, norm_cast] lemma coe_mk {s : Set L} {ht hinf hsj} :
     (SubPartialFrame.mk (S := S) s ht hinf hsj : Set L) = s := rfl
+
 @[simp] lemma top_mem (T : SubPartialFrame S L) : (⊤ : L) ∈ T := T.top_mem'
+
 /-- Every sub-partial frame is closed under binary meets `⊓`. -/
 lemma inf_mem {T : SubPartialFrame S L} {a b : L} (ha : a ∈ T) (hb : b ∈ T) : a ⊓ b ∈ T :=
   T.inf_mem' ha hb
+
 /-- Every sub-partial frame is closed under designated joins `PaperLib.Order.PartialFrame.sJoin`. -/
 lemma sJoin_mem {T : SubPartialFrame S L} {B : Set L} (hB : B ⊆ T) (hBsel : B ∈ S.selected L) :
     PartialFrame.sJoin B ∈ T := T.sJoin_mem' hB hBsel
+
 @[simp] lemma bot_mem (T : SubPartialFrame S L) : (⊥ : L) ∈ T := by
   simpa [PartialFrame.sJoin_empty] using T.sJoin_mem (Set.empty_subset _) S.empty_mem
+
 /-- Every sub-partial frame is closed under binary joins `⊔`. -/
 theorem sup_mem {T : SubPartialFrame S L} {a b : L} (ha : a ∈ T) (hb : b ∈ T) : a ⊔ b ∈ T := by
   simpa [PartialFrame.sJoin_pair] using T.sJoin_mem (Set.pair_subset ha hb) (S.pair_mem a b)
@@ -796,27 +840,35 @@ theorem sup_mem {T : SubPartialFrame S L} {a b : L} (ha : a ∈ T) (hb : b ∈ T
 /-- The whole partial frame `Set.univ` as a `PaperLib.Order.SubPartialFrame S L`. -/
 instance instTop : Top (SubPartialFrame S L) where
   top := ⟨Set.univ, trivial, fun _ _ ↦ trivial, fun _ _ ↦ trivial⟩
+
 /-- Top element of a sub-partial frame. -/
 instance instTopCoe (T : SubPartialFrame S L) : Top T where top := ⟨⊤, T.top_mem⟩
+
 /-- Bottom element of a sub-partial frame. -/
 instance instBotCoe (T : SubPartialFrame S L) : Bot T where bot := ⟨⊥, T.bot_mem⟩
+
 /-- Binary join on a sub-partial frame. -/
 instance instSupCoe (T : SubPartialFrame S L) : Max T where
   max a b := ⟨a ⊔ b, T.sup_mem a.2 b.2⟩
+
 /-- Binary meet on a sub-partial frame. -/
 instance instInfCoe (T : SubPartialFrame S L) : Min T where
   min a b := ⟨a ⊓ b, T.inf_mem a.2 b.2⟩
 
 @[simp, norm_cast] lemma val_top (T : SubPartialFrame S L) : ((⊤ : T) : L) = ⊤ := rfl
+
 @[simp, norm_cast] lemma val_bot (T : SubPartialFrame S L) : ((⊥ : T) : L) = ⊥ := rfl
+
 @[simp, norm_cast] lemma val_sup {T : SubPartialFrame S L} (a b : T) :
     ((a ⊔ b : T) : L) = (a : L) ⊔ b := rfl
+
 @[simp, norm_cast] lemma val_inf {T : SubPartialFrame S L} (a b : T) :
     ((a ⊓ b : T) : L) = (a : L) ⊓ b := rfl
 
 /-- Every `PaperLib.Order.SubPartialFrame S L` inherits a `DistribLattice` structure from `L`. -/
 instance instDistribLatticeCoe (T : SubPartialFrame S L) : DistribLattice T :=
   Subtype.coe_injective.distribLattice ((↑) : T → L) .rfl .rfl (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 /-- Every `PaperLib.Order.SubPartialFrame S L` inherits a `BoundedOrder` structure from `L`. -/
 instance instBoundedOrderCoe (T : SubPartialFrame S L) : BoundedOrder T where
   top := ⊤; le_top _ := Subtype.coe_le_coe.mp le_top
@@ -865,8 +917,10 @@ theorem val_sJoin {T : SubPartialFrame S L} {G : Set T} (hG : G ∈ S.selected T
 
 @[simp, norm_cast] lemma coe_subtype (T : SubPartialFrame S L) :
     ⇑T.subtype = ((↑) : T → L) := rfl
+
 @[simp, grind =] lemma subtype_apply (T : SubPartialFrame S L) (a : T) :
     T.subtype a = (a : L) := rfl
+
 /-- The canonical partial frame homomorphism `PaperLib.Order.SubPartialFrame.subtype` is
 injective. -/
 theorem subtype_injective (T : SubPartialFrame S L) : Function.Injective T.subtype :=
@@ -918,6 +972,7 @@ def all : SelectionFunction.{u} where
 /-- Unfolding equation for `PaperLib.Order.SelectionFunction.all.selected`. -/
 theorem all_selected_def (A : Type u) [SemilatticeInf A] [OrderTop A] :
     all.selected A = Set.univ := by rfl
+
 @[simp] lemma mem_all_selected {A : Type u} [SemilatticeInf A] [OrderTop A] (G : Set A) :
     G ∈ all.selected A := by exact trivial
 
@@ -948,6 +1003,7 @@ def countable : SelectionFunction.{u} where
 /-- Unfolding equation for `PaperLib.Order.SelectionFunction.countable.selected`. -/
 theorem countable_selected_def (A : Type u) [SemilatticeInf A] [OrderTop A] :
     countable.selected A = {G : Set A | G.Countable} := by rfl
+
 @[simp, grind =] lemma mem_countable_selected {A : Type u} [SemilatticeInf A] [OrderTop A]
     {G : Set A} : G ∈ countable.selected A ↔ G.Countable := by rfl
 
@@ -988,6 +1044,7 @@ def cardLt (κ : Cardinal.{u}) (hκ : Cardinal.aleph0 ≤ κ) (hreg : κ.IsRegul
 theorem cardLt_selected_def (κ : Cardinal.{u}) (hκ : Cardinal.aleph0 ≤ κ) (hreg : κ.IsRegular)
     (A : Type u) [SemilatticeInf A] [OrderTop A] :
     (cardLt κ hκ hreg).selected A = {G : Set A | Cardinal.mk G < κ} := by rfl
+
 @[simp, grind =] lemma mem_cardLt_selected {κ : Cardinal.{u}} {hκ : Cardinal.aleph0 ≤ κ}
     {hreg : κ.IsRegular} {A : Type u} [SemilatticeInf A] [OrderTop A] {G : Set A} :
     G ∈ (cardLt κ hκ hreg).selected A ↔ Cardinal.mk G < κ := by rfl
@@ -1017,6 +1074,7 @@ def finite : SelectionFunction.{u} where
 /-- Unfolding equation for `PaperLib.Order.SelectionFunction.finite.selected`. -/
 theorem finite_selected_def (A : Type u) [SemilatticeInf A] [OrderTop A] :
     finite.selected A = {G : Set A | G.Finite} := by rfl
+
 @[simp, grind =] lemma mem_finite_selected {A : Type u} [SemilatticeInf A] [OrderTop A]
     {G : Set A} : G ∈ finite.selected A ↔ G.Finite := by rfl
 

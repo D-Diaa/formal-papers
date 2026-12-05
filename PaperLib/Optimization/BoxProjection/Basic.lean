@@ -55,51 +55,67 @@ variable {ι : Type*} [Fintype ι]
 /-- Feasibility predicate on `EuclideanSpace ℝ ι` for bounds `l ≤ g ≤ u` and sum `∑ i, g i = B`. -/
 def IsBoxSimplexFeasible (l u : ι → ℝ) (B : ℝ) (g : EuclideanSpace ℝ ι) : Prop :=
   (∀ i, l i ≤ g i ∧ g i ≤ u i) ∧ ∑ i, g i = B
+
 @[simp, grind =] theorem isBoxSimplexFeasible_iff {l u : ι → ℝ} {B : ℝ} {g : EuclideanSpace ℝ ι} :
     IsBoxSimplexFeasible l u B g ↔ (∀ i, l i ≤ g i ∧ g i ≤ u i) ∧ ∑ i, g i = B := Iff.rfl
+
 theorem IsBoxSimplexFeasible.lower_le_upper {l u : ι → ℝ} {B : ℝ} {g : EuclideanSpace ℝ ι}
     (hg : IsBoxSimplexFeasible l u B g) (i : ι) : l i ≤ u i := (hg.1 i).1.trans (hg.1 i).2
+
 theorem IsBoxSimplexFeasible.sum_lower_le {l u : ι → ℝ} {B : ℝ} {g : EuclideanSpace ℝ ι}
     (hg : IsBoxSimplexFeasible l u B g) : ∑ i, l i ≤ B :=
   hg.2 ▸ Finset.sum_le_sum fun i _ ↦ (hg.1 i).1
+
 theorem IsBoxSimplexFeasible.le_sum_upper {l u : ι → ℝ} {B : ℝ} {g : EuclideanSpace ℝ ι}
     (hg : IsBoxSimplexFeasible l u B g) : B ≤ ∑ i, u i :=
   hg.2 ▸ Finset.sum_le_sum fun i _ ↦ (hg.1 i).2
+
 /-- Box-constrained budget hyperplane `{g : EuclideanSpace ℝ ι | IsBoxSimplexFeasible l u B g}`. -/
 def boxSimplexSet (l u : ι → ℝ) (B : ℝ) : Set (EuclideanSpace ℝ ι) :=
   {g | IsBoxSimplexFeasible l u B g}
+
 @[simp, grind =] theorem mem_boxSimplexSet_iff {l u : ι → ℝ} {B : ℝ} {g : EuclideanSpace ℝ ι} :
     g ∈ boxSimplexSet l u B ↔ IsBoxSimplexFeasible l u B g := Iff.rfl
+
 /-- Uniform-bound specialization of box-simplex feasibility with scalar bounds `gMin`, `gMax`. -/
 def IsUniformBoxSimplexFeasible (gMin gMax B : ℝ) (g : EuclideanSpace ℝ ι) : Prop :=
   (∀ i, gMin ≤ g i ∧ g i ≤ gMax) ∧ ∑ i, g i = B
+
 @[simp, grind =] theorem isUniformBoxSimplexFeasible_iff {gMin gMax B : ℝ}
     {g : EuclideanSpace ℝ ι} :
     IsUniformBoxSimplexFeasible gMin gMax B g ↔
       (∀ i, gMin ≤ g i ∧ g i ≤ gMax) ∧ ∑ i, g i = B := Iff.rfl
+
 theorem isUniformBoxSimplexFeasible_iff_isBoxSimplexFeasible {gMin gMax B : ℝ}
     {g : EuclideanSpace ℝ ι} :
     IsUniformBoxSimplexFeasible gMin gMax B g ↔
       IsBoxSimplexFeasible (fun _ ↦ gMin) (fun _ ↦ gMax) B g := Iff.rfl
+
 /-- Uniform box-simplex feasible set `{g | IsUniformBoxSimplexFeasible gMin gMax B g}`. -/
 def uniformBoxSimplexSet (gMin gMax B : ℝ) : Set (EuclideanSpace ℝ ι) :=
   {g | IsUniformBoxSimplexFeasible gMin gMax B g}
+
 @[simp, grind =] theorem mem_uniformBoxSimplexSet_iff {gMin gMax B : ℝ} {g : EuclideanSpace ℝ ι} :
     g ∈ uniformBoxSimplexSet gMin gMax B ↔ IsUniformBoxSimplexFeasible gMin gMax B g := Iff.rfl
+
 theorem uniformBoxSimplexSet_eq_boxSimplexSet (gMin gMax B : ℝ) :
     uniformBoxSimplexSet (ι := ι) gMin gMax B =
       boxSimplexSet (fun _ ↦ gMin) (fun _ ↦ gMax) B := rfl
+
 /-- Guarded convex-combination feasibility witness in `EuclideanSpace ℝ ι`, returning `l` when
 `∑ j, u j = ∑ j, l j` to prevent `0 / 0` and interpolating `l` and `u` otherwise. -/
 noncomputable def boxSimplexWitness (l u : ι → ℝ) (B : ℝ) : EuclideanSpace ℝ ι :=
   WithLp.toLp 2 fun i ↦ if ∑ j, u j = ∑ j, l j then l i
     else l i + ((B - ∑ j, l j) / (∑ j, u j - ∑ j, l j)) * (u i - l i)
+
 theorem boxSimplexWitness_def (l u : ι → ℝ) (B : ℝ) :
     boxSimplexWitness l u B = WithLp.toLp 2 fun i ↦ if ∑ j, u j = ∑ j, l j then l i
       else l i + ((B - ∑ j, l j) / (∑ j, u j - ∑ j, l j)) * (u i - l i) := rfl
+
 @[simp, grind =] theorem boxSimplexWitness_apply (l u : ι → ℝ) (B : ℝ) (i : ι) :
     boxSimplexWitness l u B i = if ∑ j, u j = ∑ j, l j then l i
       else l i + ((B - ∑ j, l j) / (∑ j, u j - ∑ j, l j)) * (u i - l i) := rfl
+
 /-- Feasibility of `boxSimplexWitness` under compatibility bounds `l ≤ u` and `∑ l ≤ B ≤ ∑ u`. -/
 theorem isBoxSimplexFeasible_boxSimplexWitness {l u : ι → ℝ} {B : ℝ}
     (hlu : ∀ i, l i ≤ u i) (hlB : ∑ i, l i ≤ B) (hBu : B ≤ ∑ i, u i) :
@@ -118,6 +134,7 @@ theorem isBoxSimplexFeasible_boxSimplexWitness {l u : ι → ℝ} {B : ℝ}
     · simp only [boxSimplexWitness_apply, heq, ↓reduceIte, Finset.sum_add_distrib, ← Finset.mul_sum,
         Finset.sum_sub_distrib]
       linarith [div_mul_cancel₀ (B - ∑ j, l j) hden.ne']
+
 /-- Necessary and sufficient condition for existence of a box-simplex feasible vector. -/
 theorem exists_isBoxSimplexFeasible_iff {l u : ι → ℝ} {B : ℝ} :
     (∃ g : EuclideanSpace ℝ ι, IsBoxSimplexFeasible l u B g) ↔
@@ -125,21 +142,25 @@ theorem exists_isBoxSimplexFeasible_iff {l u : ι → ℝ} {B : ℝ} :
   ⟨fun ⟨_, hg⟩ ↦ ⟨hg.lower_le_upper, hg.sum_lower_le, hg.le_sum_upper⟩,
     fun ⟨hlu, hlB, hBu⟩ ↦ ⟨boxSimplexWitness l u B,
       isBoxSimplexFeasible_boxSimplexWitness hlu hlB hBu⟩⟩
+
 /-- Nonemptiness characterization of `boxSimplexSet l u B`. -/
 theorem boxSimplexSet_nonempty_iff {l u : ι → ℝ} {B : ℝ} :
     (boxSimplexSet l u B).Nonempty ↔ (∀ i, l i ≤ u i) ∧ ∑ i, l i ≤ B ∧ B ≤ ∑ i, u i :=
   exists_isBoxSimplexFeasible_iff
+
 /-- Uniform box-simplex feasibility characterization over a nonempty finite index type. -/
 theorem exists_isUniformBoxSimplexFeasible_iff [Nonempty ι] {gMin gMax B : ℝ} :
     (∃ g : EuclideanSpace ℝ ι, IsUniformBoxSimplexFeasible gMin gMax B g) ↔
       gMin ≤ gMax ∧ (Fintype.card ι : ℝ) * gMin ≤ B ∧ B ≤ (Fintype.card ι : ℝ) * gMax := by
   simp only [isUniformBoxSimplexFeasible_iff_isBoxSimplexFeasible, exists_isBoxSimplexFeasible_iff,
     Finset.sum_const, Finset.card_univ, nsmul_eq_mul, forall_const]
+
 /-- Uniform box-simplex nonemptiness characterization over a nonempty finite index type. -/
 theorem uniformBoxSimplexSet_nonempty_iff [Nonempty ι] {gMin gMax B : ℝ} :
     (uniformBoxSimplexSet (ι := ι) gMin gMax B).Nonempty ↔
       gMin ≤ gMax ∧ (Fintype.card ι : ℝ) * gMin ≤ B ∧ B ≤ (Fintype.card ι : ℝ) * gMax :=
   exists_isUniformBoxSimplexFeasible_iff
+
 /-- Convexity of `boxSimplexSet l u B` in `EuclideanSpace ℝ ι`. -/
 theorem convex_boxSimplexSet (l u : ι → ℝ) (B : ℝ) : Convex ℝ (boxSimplexSet l u B) := by
   intro x hx y hy a b ha hb hab
@@ -151,6 +172,7 @@ theorem convex_boxSimplexSet (l u : ι → ℝ) (B : ℝ) : Convex ℝ (boxSimpl
     exact ⟨by nlinarith [(hx.1 i).1, (hy.1 i).1], by nlinarith [(hx.1 i).2, (hy.1 i).2]⟩
   · simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, Finset.sum_add_distrib,
       ← Finset.mul_sum, hx.2, hy.2]; rw [← add_mul, hab, one_mul]
+
 /-- Closedness of `boxSimplexSet l u B` in `EuclideanSpace ℝ ι`. -/
 theorem isClosed_boxSimplexSet (l u : ι → ℝ) (B : ℝ) : IsClosed (boxSimplexSet l u B) := by
   have heq : boxSimplexSet l u B =
@@ -160,6 +182,7 @@ theorem isClosed_boxSimplexSet (l u : ι → ℝ) (B : ℝ) : IsClosed (boxSimpl
   exact (isClosed_iInter fun i ↦ (isClosed_le continuous_const (PiLp.continuous_apply 2 _ i)).inter
     (isClosed_le (PiLp.continuous_apply 2 _ i) continuous_const)).inter
     (isClosed_eq (continuous_finsetSum _ fun i _ ↦ PiLp.continuous_apply 2 _ i) continuous_const)
+
 /-- Boundedness of `boxSimplexSet l u B` in `EuclideanSpace ℝ ι`. -/
 theorem isBounded_boxSimplexSet (l u : ι → ℝ) (B : ℝ) :
     Bornology.IsBounded (boxSimplexSet l u B) := by
@@ -175,13 +198,16 @@ theorem isBounded_boxSimplexSet (l u : ι → ℝ) (B : ℝ) :
     ⟨by linarith [(hg.1 i).1, neg_abs_le (l i), le_max_left |l i| |u i|],
       (hg.1 i).2.trans ((le_abs_self (u i)).trans (le_max_right _ _))⟩
   simpa [sq_abs] using pow_le_pow_left₀ (abs_nonneg _) hgi 2
+
 /-- Compactness of `boxSimplexSet l u B` in `EuclideanSpace ℝ ι`. -/
 theorem isCompact_boxSimplexSet (l u : ι → ℝ) (B : ℝ) : IsCompact (boxSimplexSet l u B) :=
   Metric.isCompact_of_isClosed_isBounded (isClosed_boxSimplexSet l u B)
     (isBounded_boxSimplexSet l u B)
+
 /-- Completeness of `boxSimplexSet l u B` in `EuclideanSpace ℝ ι`. -/
 theorem isComplete_boxSimplexSet (l u : ι → ℝ) (B : ℝ) : IsComplete (boxSimplexSet l u B) :=
   (isCompact_boxSimplexSet l u B).isComplete
+
 /-- Translation invariance of box-simplex feasibility under vector shift `v`. -/
 theorem isBoxSimplexFeasible_add_iff (l u : ι → ℝ) (B : ℝ) (g v : EuclideanSpace ℝ ι) :
     IsBoxSimplexFeasible (fun i ↦ l i + v i) (fun i ↦ u i + v i) (B + ∑ i, v i) (g + v) ↔
@@ -189,6 +215,7 @@ theorem isBoxSimplexFeasible_add_iff (l u : ι → ℝ) (B : ℝ) (g v : Euclide
   simp only [isBoxSimplexFeasible_iff, PiLp.add_apply, Finset.sum_add_distrib]
   exact ⟨fun ⟨h, hs⟩ ↦ ⟨fun i ↦ ⟨by linarith [(h i).1], by linarith [(h i).2]⟩, by linarith⟩,
     fun ⟨h, hs⟩ ↦ ⟨fun i ↦ ⟨by linarith [(h i).1], by linarith [(h i).2]⟩, by linarith⟩⟩
+
 /-- Constant-shift invariance of box-simplex feasibility. -/
 theorem isBoxSimplexFeasible_sub_const_iff (l u : ι → ℝ) (B c : ℝ) (g : EuclideanSpace ℝ ι) :
     IsBoxSimplexFeasible (fun i ↦ l i - c) (fun i ↦ u i - c)
@@ -196,12 +223,14 @@ theorem isBoxSimplexFeasible_sub_const_iff (l u : ι → ℝ) (B c : ℝ) (g : E
       IsBoxSimplexFeasible l u B g := by
   simpa [sub_eq_add_neg, Finset.sum_const, nsmul_eq_mul, mul_neg] using
     isBoxSimplexFeasible_add_iff l u B g (WithLp.toLp 2 (fun _ ↦ -c))
+
 /-- Nonnegative scaling invariance of box-simplex feasibility (`0 ≤ c`). -/
 theorem IsBoxSimplexFeasible.smul {l u : ι → ℝ} {B : ℝ} {g : EuclideanSpace ℝ ι}
     (hg : IsBoxSimplexFeasible l u B g) {c : ℝ} (hc : 0 ≤ c) :
     IsBoxSimplexFeasible (fun i ↦ c * l i) (fun i ↦ c * u i) (c * B) (c • g) :=
   ⟨fun i ↦ ⟨mul_le_mul_of_nonneg_left (hg.1 i).1 hc, mul_le_mul_of_nonneg_left (hg.1 i).2 hc⟩,
     by simp only [PiLp.smul_apply, smul_eq_mul, ← Finset.mul_sum, hg.2]⟩
+
 /-- Positive scaling equivalence for box-simplex feasibility (`0 < c`). -/
 theorem isBoxSimplexFeasible_smul_iff {l u : ι → ℝ} {B : ℝ} {g : EuclideanSpace ℝ ι}
     {c : ℝ} (hc : 0 < c) :
@@ -220,26 +249,33 @@ variable {ι : Type*}
 `EuclideanSpace ℝ ι`. -/
 def waterFillVec (l u : ι → ℝ) (gHat : EuclideanSpace ℝ ι) (lam : ℝ) : EuclideanSpace ℝ ι :=
   WithLp.toLp 2 fun i ↦ max (l i) (min (u i) (gHat i - lam))
+
 theorem waterFillVec_def (l u : ι → ℝ) (gHat : EuclideanSpace ℝ ι) (lam : ℝ) :
     waterFillVec l u gHat lam = WithLp.toLp 2 fun i ↦ max (l i) (min (u i) (gHat i - lam)) := rfl
+
 @[simp, grind =] theorem waterFillVec_apply (l u : ι → ℝ) (gHat : EuclideanSpace ℝ ι) (lam : ℝ)
     (i : ι) : waterFillVec l u gHat lam i = max (l i) (min (u i) (gHat i - lam)) := rfl
+
 /-- Identification of each coordinate of `waterFillVec` with `Set.projIcc`. -/
 theorem waterFillVec_apply_eq_projIcc {l u : ι → ℝ} {gHat : EuclideanSpace ℝ ι} {lam : ℝ}
     {i : ι} (hlu : l i ≤ u i) :
     waterFillVec l u gHat lam i = (Set.projIcc (l i) (u i) hlu (gHat i - lam) : ℝ) := rfl
+
 /-- Lower-clipping branch of `waterFillVec`. -/
 theorem waterFillVec_of_le_left {l u : ι → ℝ} {gHat : EuclideanSpace ℝ ι} {lam : ℝ} {i : ι}
     (hx : gHat i - lam ≤ l i) : waterFillVec l u gHat lam i = l i :=
   max_eq_left ((min_le_right (u i) (gHat i - lam)).trans hx)
+
 /-- Interior branch of `waterFillVec`. -/
 theorem waterFillVec_of_mem_Icc {l u : ι → ℝ} {gHat : EuclideanSpace ℝ ι} {lam : ℝ} {i : ι}
     (hx : gHat i - lam ∈ Icc (l i) (u i)) : waterFillVec l u gHat lam i = gHat i - lam := by
   simp [waterFillVec_apply, min_eq_right hx.2, max_eq_right hx.1]
+
 /-- Upper-clipping branch of `waterFillVec`. -/
 theorem waterFillVec_of_ge_right {l u : ι → ℝ} {gHat : EuclideanSpace ℝ ι} {lam : ℝ} {i : ι}
     (hlu : l i ≤ u i) (hx : u i ≤ gHat i - lam) : waterFillVec l u gHat lam i = u i := by
   simp [waterFillVec_apply, min_eq_left hx, max_eq_right hlu]
+
 /-- Combined three-branch piecewise representation of `waterFillVec`. -/
 theorem waterFillVec_eq_ite {l u : ι → ℝ} {gHat : EuclideanSpace ℝ ι} {lam : ℝ} {i : ι}
     (hlu : l i ≤ u i) :
@@ -249,18 +285,22 @@ theorem waterFillVec_eq_ite {l u : ι → ℝ} {gHat : EuclideanSpace ℝ ι} {l
   · exact waterFillVec_of_le_left hlt.le
   · exact waterFillVec_of_mem_Icc ⟨not_lt.mp hlt, hle⟩
   · exact waterFillVec_of_ge_right hlu (not_le.mp hle).le
+
 theorem waterFillVec_mem_Icc {l u : ι → ℝ} (gHat : EuclideanSpace ℝ ι) (lam : ℝ) {i : ι}
     (hlu : l i ≤ u i) : waterFillVec l u gHat lam i ∈ Icc (l i) (u i) :=
   ⟨le_max_left _ _, max_le hlu (min_le_left _ _)⟩
+
 /-- Open-interior inversion via `TauCeti`'s `Set.eq_of_coe_projIcc_eq`. -/
 theorem eq_sub_of_waterFillVec_mem_Ioo {l u : ι → ℝ} {gHat : EuclideanSpace ℝ ι} {lam : ℝ}
     {i : ι} (hmem : waterFillVec l u gHat lam i ∈ Ioo (l i) (u i)) :
     gHat i - lam = waterFillVec l u gHat lam i :=
   Set.eq_of_coe_projIcc_eq (h := hmem.1.le.trans hmem.2.le) rfl hmem
+
 /-- Antitonicity of `lam ↦ waterFillVec l u gHat lam`. -/
 theorem waterFillVec_antitone (l u : ι → ℝ) (gHat : EuclideanSpace ℝ ι) :
     Antitone (waterFillVec l u gHat) := fun _ _ hlam i ↦
   max_le_max_left (l i) (min_le_min_left (u i) (sub_le_sub_left hlam (gHat i)))
+
 /-- Coordinatewise `1`-Lipschitz continuity of `lam ↦ waterFillVec l u gHat lam i`. -/
 theorem abs_waterFillVec_sub_le (l u : ι → ℝ) (gHat : EuclideanSpace ℝ ι)
     (lam₁ lam₂ : ℝ) (i : ι) :
@@ -272,6 +312,7 @@ theorem abs_waterFillVec_sub_le (l u : ι → ℝ) (gHat : EuclideanSpace ℝ ι
   have h3 : |(gHat i - lam₁) - (gHat i - lam₂)| = |lam₁ - lam₂| := by
     rw [show (gHat i - lam₁) - (gHat i - lam₂) = -(lam₁ - lam₂) by ring, abs_neg]
   exact h1.trans (h2.trans_eq h3)
+
 /-- Continuity of `lam ↦ waterFillVec l u gHat lam` in `EuclideanSpace ℝ ι`. -/
 theorem continuous_waterFillVec (l u : ι → ℝ) (gHat : EuclideanSpace ℝ ι) :
     Continuous (waterFillVec l u gHat) :=
@@ -295,15 +336,19 @@ theorem lipschitzWith_waterFillVec (l u : ι → ℝ) (gHat : EuclideanSpace ℝ
   exact Finset.sum_le_sum fun i _ ↦ by
     simpa [sq_abs] using pow_le_pow_left₀ (abs_nonneg _)
       (abs_waterFillVec_sub_le l u gHat lam₁ lam₂ i) 2
+
 /-- Dual budget sum `S(lam) = ∑ i, waterFillVec l u gHat lam i`. -/
 def waterFillSum (l u : ι → ℝ) (gHat : EuclideanSpace ℝ ι) (lam : ℝ) : ℝ :=
   ∑ i, waterFillVec l u gHat lam i
+
 theorem waterFillSum_def (l u : ι → ℝ) (gHat : EuclideanSpace ℝ ι) (lam : ℝ) :
     waterFillSum l u gHat lam = ∑ i, waterFillVec l u gHat lam i := rfl
+
 /-- Antitonicity of `lam ↦ waterFillSum l u gHat lam`. -/
 theorem waterFillSum_antitone (l u : ι → ℝ) (gHat : EuclideanSpace ℝ ι) :
     Antitone (waterFillSum l u gHat) :=
   fun _ _ hlam ↦ Finset.sum_le_sum fun i _ ↦ waterFillVec_antitone l u gHat hlam i
+
 /-- Global `(Fintype.card ι)`-Lipschitz bound on `waterFillSum`. -/
 theorem abs_waterFillSum_sub_le (l u : ι → ℝ) (gHat : EuclideanSpace ℝ ι) (lam₁ lam₂ : ℝ) :
     |waterFillSum l u gHat lam₁ - waterFillSum l u gHat lam₂| ≤
@@ -316,20 +361,24 @@ theorem abs_waterFillSum_sub_le (l u : ι → ℝ) (gHat : EuclideanSpace ℝ ι
     _ ≤ ∑ _i : ι, |lam₁ - lam₂| :=
           Finset.sum_le_sum fun i _ ↦ abs_waterFillVec_sub_le l u gHat lam₁ lam₂ i
     _ = (Fintype.card ι : ℝ) * |lam₁ - lam₂| := by simp [Finset.sum_const, nsmul_eq_mul]
+
 /-- Continuity of `lam ↦ waterFillSum l u gHat lam`. -/
 theorem continuous_waterFillSum (l u : ι → ℝ) (gHat : EuclideanSpace ℝ ι) :
     Continuous (waterFillSum l u gHat) :=
   continuous_finsetSum _ fun i _ ↦
     (PiLp.continuous_apply 2 _ i).comp (continuous_waterFillVec l u gHat)
+
 /-- Upper saturation threshold: `waterFillSum l u gHat lam = ∑ i, u i`. -/
 theorem waterFillSum_eq_sum_upper_of_le {l u : ι → ℝ} {gHat : EuclideanSpace ℝ ι} {lam : ℝ}
     (hlu : ∀ i, l i ≤ u i) (hlam : ∀ i, lam ≤ gHat i - u i) :
     waterFillSum l u gHat lam = ∑ i, u i :=
   Finset.sum_congr rfl fun i _ ↦ waterFillVec_of_ge_right (hlu i) (by linarith [hlam i])
+
 /-- Lower saturation threshold: `waterFillSum l u gHat lam = ∑ i, l i`. -/
 theorem waterFillSum_eq_sum_lower_of_ge {l u : ι → ℝ} {gHat : EuclideanSpace ℝ ι} {lam : ℝ}
     (hlam : ∀ i, gHat i - l i ≤ lam) : waterFillSum l u gHat lam = ∑ i, l i :=
   Finset.sum_congr rfl fun i _ ↦ waterFillVec_of_le_left (by linarith [hlam i])
+
 /-- Intermediate Value Theorem existence of a dual root solving `waterFillSum l u gHat lam = B`. -/
 theorem exists_waterFillSum_eq {l u : ι → ℝ} {B : ℝ} (hlu : ∀ i, l i ≤ u i)
     (hlB : ∑ i, l i ≤ B) (hBu : B ≤ ∑ i, u i) (gHat : EuclideanSpace ℝ ι) :
@@ -353,32 +402,40 @@ theorem exists_waterFillSum_eq {l u : ι → ℝ} {B : ℝ} (hlu : ∀ i, l i �
     have hB : B = 0 := by
       simp only [Finset.univ_eq_empty, Finset.sum_empty] at hlB hBu; linarith
     exact ⟨0, by simp [waterFillSum, hB]⟩
+
 /-- Canonical dual multiplier root solving `waterFillSum l u gHat lam = B` (`0` if none exists). -/
 noncomputable def waterFillDualRoot (l u : ι → ℝ) (gHat : EuclideanSpace ℝ ι) (B : ℝ) : ℝ :=
   @dite ℝ (∃ lam : ℝ, waterFillSum l u gHat lam = B) (Classical.propDecidable _)
     Classical.choose (fun _ ↦ 0)
+
 theorem waterFillDualRoot_def (l u : ι → ℝ) (gHat : EuclideanSpace ℝ ι) (B : ℝ) :
     waterFillDualRoot l u gHat B = @dite ℝ (∃ lam : ℝ, waterFillSum l u gHat lam = B)
       (Classical.propDecidable _) Classical.choose (fun _ ↦ 0) := rfl
+
 /-- `waterFillDualRoot` solves `waterFillSum l u gHat lam = B` under compatibility bounds. -/
 theorem waterFillSum_waterFillDualRoot {l u : ι → ℝ} {B : ℝ} (hlu : ∀ i, l i ≤ u i)
     (hlB : ∑ i, l i ≤ B) (hBu : B ≤ ∑ i, u i) (gHat : EuclideanSpace ℝ ι) :
     waterFillSum l u gHat (waterFillDualRoot l u gHat B) = B := by
   have hex := exists_waterFillSum_eq hlu hlB hBu gHat
   rw [waterFillDualRoot, dite_eq_left hex]; exact Classical.choose_spec hex
+
 /-- Water-filling box-simplex projection `waterFillVec l u gHat (waterFillDualRoot l u gHat B)`. -/
 noncomputable def boxSimplexProj (l u : ι → ℝ) (B : ℝ) (gHat : EuclideanSpace ℝ ι) :
     EuclideanSpace ℝ ι :=
   waterFillVec l u gHat (waterFillDualRoot l u gHat B)
+
 theorem boxSimplexProj_def (l u : ι → ℝ) (B : ℝ) (gHat : EuclideanSpace ℝ ι) :
     boxSimplexProj l u B gHat = waterFillVec l u gHat (waterFillDualRoot l u gHat B) := rfl
+
 @[simp, grind =] theorem boxSimplexProj_apply (l u : ι → ℝ) (B : ℝ) (gHat : EuclideanSpace ℝ ι)
     (i : ι) : boxSimplexProj l u B gHat i =
       max (l i) (min (u i) (gHat i - waterFillDualRoot l u gHat B)) := rfl
+
 theorem isBoxSimplexFeasible_waterFillVec {l u : ι → ℝ} {B : ℝ} {gHat : EuclideanSpace ℝ ι}
     {lam : ℝ} (hlu : ∀ i, l i ≤ u i) (hsum : waterFillSum l u gHat lam = B) :
     IsBoxSimplexFeasible l u B (waterFillVec l u gHat lam) :=
   ⟨fun i ↦ waterFillVec_mem_Icc gHat lam (hlu i), hsum⟩
+
 /-- Membership of `boxSimplexProj l u B gHat` in `boxSimplexSet l u B`. -/
 theorem boxSimplexProj_mem {l u : ι → ℝ} {B : ℝ} (hne : (boxSimplexSet l u B).Nonempty)
     (gHat : EuclideanSpace ℝ ι) : boxSimplexProj l u B gHat ∈ boxSimplexSet l u B := by
@@ -396,20 +453,26 @@ variable {ι : Type*}
 /-- Lower-bound water-filling multiplier `max 0 (l i - (gHat i - lam))`. -/
 def waterFillLowerMult (l : ι → ℝ) (gHat : EuclideanSpace ℝ ι) (lam : ℝ) (i : ι) : ℝ :=
   max 0 (l i - (gHat i - lam))
+
 @[simp, grind =] theorem waterFillLowerMult_apply (l : ι → ℝ) (gHat : EuclideanSpace ℝ ι)
     (lam : ℝ) (i : ι) : waterFillLowerMult l gHat lam i = max 0 (l i - (gHat i - lam)) := rfl
+
 /-- Upper-bound water-filling multiplier `max 0 ((gHat i - lam) - u i)`. -/
 def waterFillUpperMult (u : ι → ℝ) (gHat : EuclideanSpace ℝ ι) (lam : ℝ) (i : ι) : ℝ :=
   max 0 ((gHat i - lam) - u i)
+
 @[simp, grind =] theorem waterFillUpperMult_apply (u : ι → ℝ) (gHat : EuclideanSpace ℝ ι)
     (lam : ℝ) (i : ι) : waterFillUpperMult u gHat lam i = max 0 ((gHat i - lam) - u i) := rfl
+
 /-- Indexed family of `2 * |ι|` box inequality constraints `l i - y i ≤ 0` and `y i - u i ≤ 0`
 on `EuclideanSpace ℝ ι`, ordered as `ι ⊕ ι` for `TauCeti.ineqFeasibleSet`. -/
 def boxIneqConstraint (l u : ι → ℝ) : ι ⊕ ι → EuclideanSpace ℝ ι → ℝ
   | Sum.inl i => fun y ↦ l i - y i
   | Sum.inr i => fun y ↦ y i - u i
+
 @[simp, grind =] theorem boxIneqConstraint_inl (l u : ι → ℝ) (i : ι) (y : EuclideanSpace ℝ ι) :
     boxIneqConstraint l u (Sum.inl i) y = l i - y i := rfl
+
 @[simp, grind =] theorem boxIneqConstraint_inr (l u : ι → ℝ) (i : ι) (y : EuclideanSpace ℝ ι) :
     boxIneqConstraint l u (Sum.inr i) y = y i - u i := rfl
 
@@ -421,16 +484,20 @@ def IsBoxSimplexKKT (l u : ι → ℝ) (B : ℝ) (gHat p : EuclideanSpace ℝ ι
   IsBoxSimplexFeasible l u B p ∧ (∀ i, p i - gHat i + lam - muLow i + muUpp i = 0) ∧
     (∀ i, 0 ≤ muLow i) ∧ (∀ i, 0 ≤ muUpp i) ∧
     (∀ i, muLow i * (l i - p i) = 0) ∧ (∀ i, muUpp i * (p i - u i) = 0)
+
 @[simp, grind =] theorem isBoxSimplexKKT_iff {l u : ι → ℝ} {B : ℝ} {gHat p : EuclideanSpace ℝ ι}
     {lam : ℝ} {muLow muUpp : ι → ℝ} :
     IsBoxSimplexKKT l u B gHat p lam muLow muUpp ↔
       IsBoxSimplexFeasible l u B p ∧ (∀ i, p i - gHat i + lam - muLow i + muUpp i = 0) ∧
       (∀ i, 0 ≤ muLow i) ∧ (∀ i, 0 ≤ muUpp i) ∧
       (∀ i, muLow i * (l i - p i) = 0) ∧ (∀ i, muUpp i * (p i - u i) = 0) := Iff.rfl
+
 /-- The affine budget hyperplane `{y : EuclideanSpace ℝ ι | ∑ i, y i = B}`. -/
 def budgetHyperplane (B : ℝ) : Set (EuclideanSpace ℝ ι) := {y | ∑ i, y i = B}
+
 @[simp, grind =] theorem mem_budgetHyperplane_iff {B : ℝ} {y : EuclideanSpace ℝ ι} :
     y ∈ budgetHyperplane B ↔ ∑ i, y i = B := Iff.rfl
+
 /-- Identification of `TauCeti.ineqFeasibleSet (budgetHyperplane B) (boxIneqConstraint l u)` with
 `boxSimplexSet l u B`. -/
 theorem ineqFeasibleSet_budgetHyperplane_eq_boxSimplexSet (l u : ι → ℝ) (B : ℝ) :
@@ -442,6 +509,7 @@ theorem ineqFeasibleSet_budgetHyperplane_eq_boxSimplexSet (l u : ι → ℝ) (B 
     isBoxSimplexFeasible_iff]
   exact ⟨fun ⟨hs, hlo, hhi⟩ ↦ ⟨fun i ↦ ⟨hlo i, hhi i⟩, hs⟩,
     fun ⟨hlu, hs⟩ ↦ ⟨hs, fun i ↦ (hlu i).1, fun i ↦ (hlu i).2⟩⟩
+
 private lemma coord_waterFill_vi {l u y : ℝ} {x : ℝ} (hlu : l ≤ u) (hyl : l ≤ y) (hyu : y ≤ u) :
     (x - max l (min u x)) * (y - max l (min u x)) ≤ 0 := by
   rcases le_total x l with hxl | hxl
@@ -451,6 +519,7 @@ private lemma coord_waterFill_vi {l u y : ℝ} {x : ℝ} (hlu : l ≤ u) (hyl : 
     · rw [min_eq_right hxu, max_eq_right hxl, sub_self, zero_mul]
     · rw [min_eq_left hxu, max_eq_right hlu]
       exact mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr hxu) (sub_nonpos.mpr hyu)
+
 /-- Obtuse-angle variational inequality for any water-filling dual root:
 `inner ℝ (gHat - waterFillVec l u gHat lam) (y - waterFillVec l u gHat lam) ≤ 0`. -/
 theorem inner_waterFillVec_le_zero {l u : ι → ℝ} {B : ℝ} {gHat : EuclideanSpace ℝ ι} {lam : ℝ}
@@ -469,6 +538,7 @@ theorem inner_waterFillVec_le_zero {l u : ι → ℝ} {B : ℝ} {gHat : Euclidea
       _ = ∑ i, ((gHat i - lam) - p i) * (y i - p i) := by rw [hlam, add_zero]
   rw [hinner]
   exact Finset.sum_nonpos fun i _ ↦ coord_waterFill_vi (hlu i) (hy.1 i).1 (hy.1 i).2
+
 /-- Identification of `BoxProjection.boxSimplexProj` with `GameTheory.hilbertProjection`. -/
 theorem boxSimplexProj_eq_hilbertProjection {l u : ι → ℝ} {B : ℝ}
     (hne : (boxSimplexSet l u B).Nonempty) (gHat : EuclideanSpace ℝ ι) :
@@ -478,6 +548,7 @@ theorem boxSimplexProj_eq_hilbertProjection {l u : ι → ℝ} {B : ℝ}
   exact (GameTheory.eq_hilbertProjection_iff hne (isComplete_boxSimplexSet l u B)
     (convex_boxSimplexSet l u B)).mpr ⟨boxSimplexProj_mem hne gHat, fun _ hy ↦
       inner_waterFillVec_le_zero hlu (waterFillSum_waterFillDualRoot hlu hlB hBu gHat) hy⟩
+
 /-- `boxSimplexProj` solves the Stampacchia variational inequality for `x ↦ x - gHat`. -/
 theorem isVariationalInequalitySol_boxSimplexProj {l u : ι → ℝ} {B : ℝ}
     (hne : (boxSimplexSet l u B).Nonempty) (gHat : EuclideanSpace ℝ ι) :
@@ -489,6 +560,7 @@ theorem isVariationalInequalitySol_boxSimplexProj {l u : ι → ℝ} {B : ℝ}
   dsimp only
   rwa [show boxSimplexProj l u B gHat - gHat = -(gHat - boxSimplexProj l u B gHat) by abel,
     inner_neg_left, neg_nonneg]
+
 /-- Any dual root `lam` solving `waterFillSum = B` produces `boxSimplexProj l u B gHat`. -/
 theorem waterFillVec_eq_boxSimplexProj {l u : ι → ℝ} {B : ℝ} {gHat : EuclideanSpace ℝ ι}
     {lam : ℝ} (hlu : ∀ i, l i ≤ u i) (hsum : waterFillSum l u gHat lam = B) :
@@ -499,12 +571,14 @@ theorem waterFillVec_eq_boxSimplexProj {l u : ι → ℝ} {B : ℝ} {gHat : Eucl
   exact (GameTheory.eq_hilbertProjection_iff hne (isComplete_boxSimplexSet l u B)
     (convex_boxSimplexSet l u B)).mpr ⟨isBoxSimplexFeasible_waterFillVec hlu hsum,
       fun _ hy ↦ inner_waterFillVec_le_zero hlu hsum hy⟩
+
 /-- Primal invariance across arbitrary dual roots `lam₁, lam₂` of `waterFillSum = B`. -/
 theorem waterFillVec_eq_of_waterFillSum_eq {l u : ι → ℝ} {B : ℝ} {gHat : EuclideanSpace ℝ ι}
     {lam₁ lam₂ : ℝ} (hlu : ∀ i, l i ≤ u i) (h₁ : waterFillSum l u gHat lam₁ = B)
     (h₂ : waterFillSum l u gHat lam₂ = B) :
     waterFillVec l u gHat lam₁ = waterFillVec l u gHat lam₂ :=
   (waterFillVec_eq_boxSimplexProj hlu h₁).trans (waterFillVec_eq_boxSimplexProj hlu h₂).symm
+
 /-- Dual-root uniqueness when at least one coordinate lies strictly inside `(l i, u i)`. -/
 theorem eq_of_waterFillSum_eq_of_mem_Ioo {l u : ι → ℝ} {B : ℝ} {gHat : EuclideanSpace ℝ ι}
     {lam₁ lam₂ : ℝ} (hlu : ∀ i, l i ≤ u i) (h₁ : waterFillSum l u gHat lam₁ = B)
@@ -516,16 +590,19 @@ theorem eq_of_waterFillSum_eq_of_mem_Ioo {l u : ι → ℝ} {B : ℝ} {gHat : Eu
   have hc : waterFillVec l u gHat lam₁ i = waterFillVec l u gHat lam₂ i :=
     congrArg (fun v ↦ v i) hvec
   linarith
+
 @[simp] theorem boxSimplexProj_eq_self {l u : ι → ℝ} {B : ℝ} {g : EuclideanSpace ℝ ι}
     (hg : g ∈ boxSimplexSet l u B) : boxSimplexProj l u B g = g := by
   have hne : (boxSimplexSet l u B).Nonempty := ⟨g, hg⟩
   rw [boxSimplexProj_eq_hilbertProjection hne g]
   exact GameTheory.hilbertProjection_eq_self hne (isComplete_boxSimplexSet l u B)
     (convex_boxSimplexSet l u B) hg
+
 @[simp] theorem boxSimplexProj_idem {l u : ι → ℝ} {B : ℝ} (hne : (boxSimplexSet l u B).Nonempty)
     (gHat : EuclideanSpace ℝ ι) :
     boxSimplexProj l u B (boxSimplexProj l u B gHat) = boxSimplexProj l u B gHat :=
   boxSimplexProj_eq_self (boxSimplexProj_mem hne gHat)
+
 /-- Quadratic strong-convexity gap: `‖p - gHat‖ ^ 2 + ‖y - p‖ ^ 2 ≤ ‖y - gHat‖ ^ 2`. -/
 theorem norm_boxSimplexProj_sub_sq_add_le {l u : ι → ℝ} {B : ℝ}
     (hne : (boxSimplexSet l u B).Nonempty) (gHat : EuclideanSpace ℝ ι)
@@ -540,6 +617,7 @@ theorem norm_boxSimplexProj_sub_sq_add_le {l u : ι → ℝ} {B : ℝ}
   have hexp : ‖y - gHat‖ ^ 2 = ‖y - p‖ ^ 2 - 2 * inner ℝ (gHat - p) (y - p) + ‖gHat - p‖ ^ 2 := by
     rw [show y - gHat = (y - p) - (gHat - p) by abel, norm_sub_sq_real, real_inner_comm]
   rw [norm_sub_rev p gHat]; linarith
+
 /-- Global quadratic optimality: `(1 / 2) * ‖p - gHat‖ ^ 2 ≤ (1 / 2) * ‖y - gHat‖ ^ 2`. -/
 theorem half_norm_boxSimplexProj_sub_sq_le {l u : ι → ℝ} {B : ℝ}
     (hne : (boxSimplexSet l u B).Nonempty) (gHat : EuclideanSpace ℝ ι)
@@ -548,6 +626,7 @@ theorem half_norm_boxSimplexProj_sub_sq_le {l u : ι → ℝ} {B : ℝ}
   mul_le_mul_of_nonneg_left
     ((le_add_of_nonneg_right (sq_nonneg _)).trans (norm_boxSimplexProj_sub_sq_add_le hne gHat hy))
     (by norm_num)
+
 /-- Global distance optimality: `‖boxSimplexProj l u B gHat - gHat‖ ≤ ‖y - gHat‖`. -/
 theorem norm_boxSimplexProj_sub_le_norm {l u : ι → ℝ} {B : ℝ}
     (hne : (boxSimplexSet l u B).Nonempty) (gHat : EuclideanSpace ℝ ι)
@@ -556,12 +635,14 @@ theorem norm_boxSimplexProj_sub_le_norm {l u : ι → ℝ} {B : ℝ}
   le_of_sq_le_sq
     ((le_add_of_nonneg_right (sq_nonneg _)).trans (norm_boxSimplexProj_sub_sq_add_le hne gHat hy))
     (norm_nonneg _)
+
 /-- `IsMinOn` formulation of quadratic optimality for `boxSimplexProj`. -/
 theorem isMinOn_half_norm_sq_boxSimplexProj {l u : ι → ℝ} {B : ℝ}
     (hne : (boxSimplexSet l u B).Nonempty) (gHat : EuclideanSpace ℝ ι) :
     IsMinOn (fun y : EuclideanSpace ℝ ι ↦ (1 / 2 : ℝ) * ‖y - gHat‖ ^ 2)
       (boxSimplexSet l u B) (boxSimplexProj l u B gHat) :=
   isMinOn_iff.mpr fun _ hy ↦ half_norm_boxSimplexProj_sub_sq_le hne gHat hy
+
 /-- Strict uniqueness: any feasible point with `‖y - gHat‖ ≤ ‖p - gHat‖` equals `p`. -/
 theorem eq_boxSimplexProj_of_norm_sub_le {l u : ι → ℝ} {B : ℝ}
     (hne : (boxSimplexSet l u B).Nonempty) {gHat y : EuclideanSpace ℝ ι}
@@ -573,6 +654,7 @@ theorem eq_boxSimplexProj_of_norm_sub_le {l u : ι → ℝ} {B : ℝ}
     linarith [norm_boxSimplexProj_sub_sq_add_le hne gHat hy]
   exact sub_eq_zero.mp (norm_eq_zero.mp (le_antisymm
     (by nlinarith [norm_nonneg (y - boxSimplexProj l u B gHat)]) (norm_nonneg _)))
+
 /-- Any water-filling dual root satisfies `IsBoxSimplexKKT` with explicit multipliers. -/
 theorem isBoxSimplexKKT_waterFillVec {l u : ι → ℝ} {B : ℝ} {gHat : EuclideanSpace ℝ ι}
     {lam : ℝ} (hlu : ∀ i, l i ≤ u i) (hsum : waterFillSum l u gHat lam = B) :
@@ -593,6 +675,7 @@ theorem isBoxSimplexKKT_waterFillVec {l u : ι → ℝ} {B : ℝ} {gHat : Euclid
   · rcases le_total (u i) (gHat i - lam) with hhi | hhi
     · rw [waterFillVec_of_ge_right (hlu i) hhi]; simp
     · simp [sub_nonpos.mpr hhi]
+
 /-- `boxSimplexProj` satisfies `IsBoxSimplexKKT` at `waterFillDualRoot`. -/
 theorem isBoxSimplexKKT_boxSimplexProj {l u : ι → ℝ} {B : ℝ}
     (hne : (boxSimplexSet l u B).Nonempty) (gHat : EuclideanSpace ℝ ι) :
@@ -601,6 +684,7 @@ theorem isBoxSimplexKKT_boxSimplexProj {l u : ι → ℝ} {B : ℝ}
       (waterFillUpperMult u gHat (waterFillDualRoot l u gHat B)) := by
   obtain ⟨hlu, hlB, hBu⟩ := boxSimplexSet_nonempty_iff.mp hne
   exact isBoxSimplexKKT_waterFillVec hlu (waterFillSum_waterFillDualRoot hlu hlB hBu gHat)
+
 /-- Variational inequality implied by any `IsBoxSimplexKKT` tuple. -/
 theorem IsBoxSimplexKKT.inner_sub_le_zero {l u : ι → ℝ} {B : ℝ} {gHat p : EuclideanSpace ℝ ι}
     {lam : ℝ} {muLow muUpp : ι → ℝ}
@@ -623,6 +707,7 @@ theorem IsBoxSimplexKKT.inner_sub_le_zero {l u : ι → ℝ} {B : ℝ} {gHat p :
     rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun i _ ↦ by linear_combination -(y i - p i) * hstat i
   linarith
+
 /-- Any `IsBoxSimplexKKT` point equals `boxSimplexProj l u B gHat`. -/
 theorem IsBoxSimplexKKT.eq_boxSimplexProj {l u : ι → ℝ} {B : ℝ} {gHat p : EuclideanSpace ℝ ι}
     {lam : ℝ} {muLow muUpp : ι → ℝ}
@@ -631,6 +716,7 @@ theorem IsBoxSimplexKKT.eq_boxSimplexProj {l u : ι → ℝ} {B : ℝ} {gHat p :
   rw [boxSimplexProj_eq_hilbertProjection hne gHat]
   exact (GameTheory.eq_hilbertProjection_iff hne (isComplete_boxSimplexSet l u B)
     (convex_boxSimplexSet l u B)).mpr ⟨hkkt.1, fun _ hy ↦ hkkt.inner_sub_le_zero hy⟩
+
 /-- KKT characterization of `boxSimplexProj`: `p = boxSimplexProj l u B gHat` iff `p` admits KKT
 multipliers `(lam, muLow, muUpp)`. -/
 theorem exists_isBoxSimplexKKT_iff {l u : ι → ℝ} {B : ℝ}
@@ -639,6 +725,7 @@ theorem exists_isBoxSimplexKKT_iff {l u : ι → ℝ} {B : ℝ}
       p = boxSimplexProj l u B gHat :=
   ⟨fun ⟨_, _, _, hkkt⟩ ↦ hkkt.eq_boxSimplexProj, fun hp ↦ hp ▸
     ⟨_, _, _, isBoxSimplexKKT_boxSimplexProj hne gHat⟩⟩
+
 /-- Bridge from `IsBoxSimplexKKT` to `TauCeti.IsKKTPairOn` on `budgetHyperplane B` subject to
 the box inequality constraints `boxIneqConstraint l u`. -/
 theorem isKKTPairOn_of_isBoxSimplexKKT {l u : ι → ℝ} {B : ℝ} {gHat p : EuclideanSpace ℝ ι}
@@ -674,6 +761,7 @@ theorem isKKTPairOn_of_isBoxSimplexKKT {l u : ι → ℝ} {B : ℝ} {gHat p : Eu
       rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
       exact Finset.sum_congr rfl fun i _ ↦ by linear_combination (y i - p i) * hstat i
     linarith
+
 /-- Bridge from `IsBoxSimplexKKT` to `TauCeti.IsLagrangianSaddleOn` on `budgetHyperplane B`
 subject to `boxIneqConstraint l u`. -/
 theorem isLagrangianSaddleOn_of_isBoxSimplexKKT {l u : ι → ℝ} {B : ℝ}
@@ -710,6 +798,7 @@ theorem isLagrangianSaddleOn_of_isBoxSimplexKKT {l u : ι → ℝ} {B : ℝ}
       _ = ∑ i, (-lam) * (y i - p i) :=
             Finset.sum_congr rfl fun i _ ↦ by linear_combination (y i - p i) * hstat i
   linarith [sq_nonneg (‖y - p‖)]
+
 /-- `TauCeti.IsKKTPairOn` certificate specialized to `boxSimplexProj`. -/
 theorem isKKTPairOn_boxSimplexProj {l u : ι → ℝ} {B : ℝ}
     (hne : (boxSimplexSet l u B).Nonempty) (gHat : EuclideanSpace ℝ ι) :
@@ -721,6 +810,7 @@ theorem isKKTPairOn_boxSimplexProj {l u : ι → ℝ} {B : ℝ}
       (Sum.elim (waterFillLowerMult l gHat (waterFillDualRoot l u gHat B))
         (waterFillUpperMult u gHat (waterFillDualRoot l u gHat B))) :=
   isKKTPairOn_of_isBoxSimplexKKT (isBoxSimplexKKT_boxSimplexProj hne gHat)
+
 /-- `TauCeti.IsLagrangianSaddleOn` saddle-point certificate specialized to `boxSimplexProj`. -/
 theorem isLagrangianSaddleOn_boxSimplexProj {l u : ι → ℝ} {B : ℝ}
     (hne : (boxSimplexSet l u B).Nonempty) (gHat : EuclideanSpace ℝ ι) :
@@ -745,6 +835,7 @@ theorem norm_boxSimplexProj_sub_sq_le_inner {l u : ι → ℝ} {B : ℝ}
   rw [boxSimplexProj_eq_hilbertProjection hne gHat₁, boxSimplexProj_eq_hilbertProjection hne gHat₂]
   exact GameTheory.norm_hilbertProjection_sub_sq_le_inner hne
     (isComplete_boxSimplexSet l u B) (convex_boxSimplexSet l u B) gHat₁ gHat₂
+
 /-- Link 2 (Cauchy–Schwarz inner-product step):
 `inner ℝ (p₁ - p₂) (gHat₁ - gHat₂) ≤ ‖p₁ - p₂‖ * ‖gHat₁ - gHat₂‖`. -/
 theorem inner_boxSimplexProj_sub_le_norm_mul_norm (l u : ι → ℝ) (B : ℝ)
@@ -752,6 +843,7 @@ theorem inner_boxSimplexProj_sub_le_norm_mul_norm (l u : ι → ℝ) (B : ℝ)
     inner ℝ (boxSimplexProj l u B gHat₁ - boxSimplexProj l u B gHat₂) (gHat₁ - gHat₂) ≤
       ‖boxSimplexProj l u B gHat₁ - boxSimplexProj l u B gHat₂‖ * ‖gHat₁ - gHat₂‖ :=
   real_inner_le_norm _ _
+
 /-- Coordinate-sum / `Real.sqrt` Cauchy–Schwarz bridge for `boxSimplexProj`. -/
 theorem sum_boxSimplexProj_sub_mul_le_sqrt_mul_sqrt (l u : ι → ℝ) (B : ℝ)
     (gHat₁ gHat₂ : EuclideanSpace ℝ ι) :
@@ -759,6 +851,7 @@ theorem sum_boxSimplexProj_sub_mul_le_sqrt_mul_sqrt (l u : ι → ℝ) (B : ℝ)
       √(∑ i, (boxSimplexProj l u B gHat₁ i - boxSimplexProj l u B gHat₂ i) ^ 2) *
         √(∑ i, (gHat₁ i - gHat₂ i) ^ 2) :=
   Real.sum_mul_le_sqrt_mul_sqrt Finset.univ _ _
+
 /-- Link 3 (squared-norm non-expansiveness): `‖p₁ - p₂‖ ^ 2 ≤ ‖gHat₁ - gHat₂‖ ^ 2`. -/
 theorem norm_boxSimplexProj_sub_sq_le {l u : ι → ℝ} {B : ℝ}
     (hne : (boxSimplexSet l u B).Nonempty) (gHat₁ gHat₂ : EuclideanSpace ℝ ι) :
@@ -768,6 +861,7 @@ theorem norm_boxSimplexProj_sub_sq_le {l u : ι → ℝ} {B : ℝ}
   have hfirm := (norm_boxSimplexProj_sub_sq_le_inner hne gHat₁ gHat₂).trans hcs
   nlinarith [sq_nonneg (‖boxSimplexProj l u B gHat₁ - boxSimplexProj l u B gHat₂‖ -
     ‖gHat₁ - gHat₂‖)]
+
 /-- Link 4 (`1`-Lipschitz continuity of `boxSimplexProj`). -/
 theorem lipschitzWith_one_boxSimplexProj {l u : ι → ℝ} {B : ℝ}
     (hne : (boxSimplexSet l u B).Nonempty) : LipschitzWith 1 (boxSimplexProj l u B) := by
@@ -776,15 +870,18 @@ theorem lipschitzWith_one_boxSimplexProj {l u : ι → ℝ} {B : ℝ}
     funext (boxSimplexProj_eq_hilbertProjection hne)]
   exact GameTheory.lipschitzWith_one_hilbertProjection (boxSimplexSet l u B) hne
     (isComplete_boxSimplexSet l u B) (convex_boxSimplexSet l u B)
+
 /-- Link 4b (norm inequality form): `‖p₁ - p₂‖ ≤ ‖gHat₁ - gHat₂‖`. -/
 theorem norm_boxSimplexProj_sub_le {l u : ι → ℝ} {B : ℝ}
     (hne : (boxSimplexSet l u B).Nonempty) (gHat₁ gHat₂ : EuclideanSpace ℝ ι) :
     ‖boxSimplexProj l u B gHat₁ - boxSimplexProj l u B gHat₂‖ ≤ ‖gHat₁ - gHat₂‖ :=
   le_of_sq_le_sq (norm_boxSimplexProj_sub_sq_le hne gHat₁ gHat₂) (norm_nonneg _)
+
 /-- Continuity of `boxSimplexProj l u B`. -/
 theorem continuous_boxSimplexProj {l u : ι → ℝ} {B : ℝ}
     (hne : (boxSimplexSet l u B).Nonempty) : Continuous (boxSimplexProj l u B) :=
   (lipschitzWith_one_boxSimplexProj hne).continuous
+
 /-- Translation equivariance of `boxSimplexProj`. -/
 theorem boxSimplexProj_add {l u : ι → ℝ} {B : ℝ} (hne : (boxSimplexSet l u B).Nonempty)
     (gHat v : EuclideanSpace ℝ ι) :
@@ -806,6 +903,7 @@ theorem boxSimplexProj_add {l u : ι → ℝ} {B : ℝ} (hne : (boxSimplexSet l 
       (convex_boxSimplexSet l u B) gHat hy_sub
   rwa [show (gHat + v) - (boxSimplexProj l u B gHat + v) = gHat - boxSimplexProj l u B gHat by abel,
     show y - (boxSimplexProj l u B gHat + v) = (y - v) - boxSimplexProj l u B gHat by abel]
+
 /-- Positive scaling equivariance of `boxSimplexProj` (`0 < c`). -/
 theorem boxSimplexProj_smul {l u : ι → ℝ} {B c : ℝ} (hne : (boxSimplexSet l u B).Nonempty)
     (hc : 0 < c) (gHat : EuclideanSpace ℝ ι) :
@@ -841,12 +939,14 @@ section Witnesses
 private lemma fin3_vec_ne_zero {a b c : ℝ} (ha : a ≠ 0) :
     (!₂[a, b, c] : EuclideanSpace ℝ (Fin 3)) ≠ 0 := fun h ↦
   ha (by simpa using congrArg (fun v : EuclideanSpace ℝ (Fin 3) ↦ v 0) h)
+
 /-- Strictly nonzero positive witness for `IsBoxSimplexFeasible` on `EuclideanSpace ℝ (Fin 3)`. -/
 theorem exists_isBoxSimplexFeasible_fin3 :
     ∃ (l u : Fin 3 → ℝ) (B : ℝ) (g : EuclideanSpace ℝ (Fin 3)),
       g ≠ 0 ∧ IsBoxSimplexFeasible l u B g :=
   ⟨![1, 2, 3], ![5, 6, 7], 12, !₂[3, 4, 5], fin3_vec_ne_zero (by norm_num),
     ⟨fun i ↦ by fin_cases i <;> norm_num, by simp [Fin.sum_univ_three]; norm_num⟩⟩
+
 /-- Strictly nonzero negative witness for `IsBoxSimplexFeasible` violating the budget sum. -/
 theorem exists_not_isBoxSimplexFeasible_fin3 :
     ∃ (l u : Fin 3 → ℝ) (B : ℝ) (g : EuclideanSpace ℝ (Fin 3)),
@@ -854,6 +954,7 @@ theorem exists_not_isBoxSimplexFeasible_fin3 :
   ⟨![1, 2, 3], ![5, 6, 7], 12, !₂[3, 4, 6], fin3_vec_ne_zero (by norm_num),
     fun i ↦ by fin_cases i <;> norm_num, fun h ↦ by
       have hs := h.2; simp [Fin.sum_univ_three] at hs; norm_num at hs⟩
+
 /-- Budget-sharpness infeasibility witness on `EuclideanSpace ℝ (Fin 3)` with `∀ i, l i ≤ u i`. -/
 theorem not_exists_isBoxSimplexFeasible_fin3_budget :
     ∃ (l u : Fin 3 → ℝ) (B : ℝ), (∀ i, l i ≤ u i) ∧
@@ -861,18 +962,21 @@ theorem not_exists_isBoxSimplexFeasible_fin3_budget :
   ⟨![1, 2, 3], ![5, 6, 7], 20, fun i ↦ by fin_cases i <;> norm_num, by
     rw [exists_isBoxSimplexFeasible_iff]; rintro ⟨_, _, hBu⟩
     simp [Fin.sum_univ_three] at hBu; norm_num at hBu⟩
+
 /-- Strictly nonzero positive witness for `IsUniformBoxSimplexFeasible`. -/
 theorem exists_isUniformBoxSimplexFeasible_fin3 :
     ∃ (gMin gMax B : ℝ) (g : EuclideanSpace ℝ (Fin 3)),
       g ≠ 0 ∧ IsUniformBoxSimplexFeasible gMin gMax B g :=
   ⟨1, 5, 9, !₂[2, 3, 4], fin3_vec_ne_zero (by norm_num),
     ⟨fun i ↦ by fin_cases i <;> norm_num, by simp [Fin.sum_univ_three]; norm_num⟩⟩
+
 /-- Strictly nonzero negative witness for `IsUniformBoxSimplexFeasible` violating upper bound. -/
 theorem exists_not_isUniformBoxSimplexFeasible_fin3 :
     ∃ (gMin gMax B : ℝ) (g : EuclideanSpace ℝ (Fin 3)),
       g ≠ 0 ∧ ∑ i, g i = B ∧ ¬ IsUniformBoxSimplexFeasible gMin gMax B g :=
   ⟨1, 5, 9, !₂[1, 2, 6], fin3_vec_ne_zero (by norm_num),
     by simp [Fin.sum_univ_three]; norm_num, fun h ↦ by have h2 := (h.1 2).2; norm_num at h2⟩
+
 /-- Concrete three-regime `Fin 3` projection witness simultaneously exercising lower clipping
 (`i = 0`), interiority (`i = 1`), and upper clipping (`i = 2`). -/
 theorem boxSimplexProj_fin3_witness :
@@ -885,6 +989,7 @@ theorem boxSimplexProj_fin3_witness :
     norm_num
   rw [← waterFillVec_eq_boxSimplexProj hlu hsum]
   ext i; fin_cases i <;> simp <;> norm_num
+
 /-- Strictly nonzero positive witness for `IsBoxSimplexKKT` on `EuclideanSpace ℝ (Fin 3)`. -/
 theorem exists_isBoxSimplexKKT_fin3 :
     ∃ (l u : Fin 3 → ℝ) (B : ℝ) (gHat p : EuclideanSpace ℝ (Fin 3)) (lam : ℝ)
@@ -895,6 +1000,7 @@ theorem exists_isBoxSimplexKKT_fin3 :
       fun i ↦ by fin_cases i <;> norm_num, fun i ↦ by fin_cases i <;> norm_num,
       fun i ↦ by fin_cases i <;> norm_num, fun i ↦ by fin_cases i <;> norm_num,
       fun i ↦ by fin_cases i <;> norm_num⟩⟩
+
 /-- Strictly nonzero negative witness for `IsBoxSimplexKKT` violating stationarity. -/
 theorem exists_not_isBoxSimplexKKT_fin3 :
     ∃ (l u : Fin 3 → ℝ) (B : ℝ) (gHat p : EuclideanSpace ℝ (Fin 3)) (lam : ℝ)

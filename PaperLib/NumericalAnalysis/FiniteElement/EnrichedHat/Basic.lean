@@ -776,6 +776,7 @@ theorem dInterp_cutEdgePoint_eq_zero (T : Affine.Triangle ℝ (EuclideanSpace �
   field_simp [hden]; ring
 
 private noncomputable def cutT1 (dVals : Fin 3 → ℝ) : ℝ := dVals 0 / (dVals 0 - dVals 1)
+
 private noncomputable def cutT2 (dVals : Fin 3 → ℝ) : ℝ := dVals 0 / (dVals 0 - dVals 2)
 
 private noncomputable def cutM1 (dVals : Fin 3 → ℝ) : Fin 3 → Fin 3 → ℝ :=

@@ -98,17 +98,27 @@ def ElemUnaryOp.eval : ElemUnaryOp → ℝ → ℝ
   | .arctan, x => Real.arctan x
 
 @[simp] theorem ElemUnaryOp.eval_abs (x : ℝ) : ElemUnaryOp.abs.eval x = |x| := rfl
+
 @[simp] theorem ElemUnaryOp.eval_sign (x : ℝ) :
     ElemUnaryOp.sign.eval x = if x < 0 then -1 else if x = 0 then 0 else 1 := rfl
+
 @[simp] theorem ElemUnaryOp.eval_floor (x : ℝ) : ElemUnaryOp.floor.eval x = (⌊x⌋ : ℝ) := rfl
+
 @[simp] theorem ElemUnaryOp.eval_ceil (x : ℝ) : ElemUnaryOp.ceil.eval x = (⌈x⌉ : ℝ) := rfl
+
 @[simp] theorem ElemUnaryOp.eval_round (x : ℝ) :
     ElemUnaryOp.round.eval x = (_root_.round x : ℝ) := rfl
+
 @[simp] theorem ElemUnaryOp.eval_sin (x : ℝ) : ElemUnaryOp.sin.eval x = Real.sin x := rfl
+
 @[simp] theorem ElemUnaryOp.eval_cos (x : ℝ) : ElemUnaryOp.cos.eval x = Real.cos x := rfl
+
 @[simp] theorem ElemUnaryOp.eval_exp (x : ℝ) : ElemUnaryOp.exp.eval x = Real.exp x := rfl
+
 @[simp] theorem ElemUnaryOp.eval_log (x : ℝ) : ElemUnaryOp.log.eval x = Real.log x := rfl
+
 @[simp] theorem ElemUnaryOp.eval_tan (x : ℝ) : ElemUnaryOp.tan.eval x = Real.tan x := rfl
+
 @[simp] theorem ElemUnaryOp.eval_arctan (x : ℝ) : ElemUnaryOp.arctan.eval x = Real.arctan x := rfl
 
 private lemma measurable_real_sign :
@@ -167,9 +177,13 @@ def ElemBinaryOp.eval : ElemBinaryOp → ℝ → ℝ → ℝ
   | .mod, x, y => x - y * (Int.floor (x / y) : ℝ)
 
 @[simp] theorem ElemBinaryOp.eval_add (x y : ℝ) : ElemBinaryOp.add.eval x y = x + y := rfl
+
 @[simp] theorem ElemBinaryOp.eval_sub (x y : ℝ) : ElemBinaryOp.sub.eval x y = x - y := rfl
+
 @[simp] theorem ElemBinaryOp.eval_mul (x y : ℝ) : ElemBinaryOp.mul.eval x y = x * y := rfl
+
 @[simp] theorem ElemBinaryOp.eval_div (x y : ℝ) : ElemBinaryOp.div.eval x y = x / y := rfl
+
 @[simp] theorem ElemBinaryOp.eval_mod (x y : ℝ) :
     ElemBinaryOp.mod.eval x y = x - y * (⌊x / y⌋ : ℝ) := rfl
 

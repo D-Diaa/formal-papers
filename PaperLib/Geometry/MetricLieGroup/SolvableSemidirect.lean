@@ -84,26 +84,38 @@ variable {A : E →L[ℝ] E}
 
 /-- Construct a point of `SemidirectProdR A` from horizontal `v : E` and vertical `t : ℝ`. -/
 def mk (v : E) (t : ℝ) : SemidirectProdR A := (toProd A).symm (v, t)
+
 /-- Horizontal projection `SemidirectProdR A → E`. -/
 def horiz (p : SemidirectProdR A) : E := (toProd A p).1
+
 /-- Vertical projection `SemidirectProdR A → ℝ`. -/
 def vert (p : SemidirectProdR A) : ℝ := (toProd A p).2
 
 theorem mk_def (v : E) (t : ℝ) : mk (A := A) v t = (toProd A).symm (v, t) := (rfl)
+
 theorem horiz_def (p : SemidirectProdR A) : p.horiz = (toProd A p).1 := (rfl)
+
 theorem vert_def (p : SemidirectProdR A) : p.vert = (toProd A p).2 := (rfl)
+
 theorem toProd_symm_apply (v : E) (t : ℝ) : (toProd A).symm (v, t) = mk (A := A) v t := (rfl)
+
 @[simp, grind =] theorem horiz_mk (v : E) (t : ℝ) : (mk (A := A) v t).horiz = v := (rfl)
+
 @[simp, grind =] theorem vert_mk (v : E) (t : ℝ) : (mk (A := A) v t).vert = t := (rfl)
+
 @[simp, grind =] theorem toProd_mk (v : E) (t : ℝ) : toProd A (mk (A := A) v t) = (v, t) := (rfl)
+
 @[simp, grind =] theorem horiz_toProd_symm (x : E × ℝ) : ((toProd A).symm x).horiz = x.1 := (rfl)
+
 @[simp, grind =] theorem vert_toProd_symm (x : E × ℝ) : ((toProd A).symm x).vert = x.2 := (rfl)
 
 /-- Two points of `SemidirectProdR A` are equal iff their horizontal and vertical parts coincide. -/
 @[ext] theorem ext {p q : SemidirectProdR A} (hh : p.horiz = q.horiz) (hv : p.vert = q.vert) :
     p = q := (toProd A).injective (Prod.ext hh hv)
+
 @[simp, grind =] theorem mk_horiz_vert (p : SemidirectProdR A) : mk p.horiz p.vert = p :=
   ext rfl rfl
+
 @[simp] theorem mk_inj {v₁ v₂ : E} {t₁ t₂ : ℝ} :
     mk (A := A) v₁ t₁ = mk (A := A) v₂ t₂ ↔ v₁ = v₂ ∧ t₁ = t₂ :=
   ⟨fun h ↦ ⟨congrArg horiz h, congrArg vert h⟩, fun ⟨hv, ht⟩ ↦ by rw [hv, ht]⟩
@@ -111,20 +123,26 @@ theorem toProd_symm_apply (v : E) (t : ℝ) : (toProd A).symm (v, t) = mk (A := 
 /-- Topology on `SemidirectProdR A` inherited from `E × ℝ`. -/
 instance instTopologicalSpace : TopologicalSpace (SemidirectProdR A) :=
   inferInstanceAs (TopologicalSpace (E × ℝ))
+
 /-- `SemidirectProdR A` is Hausdorff. -/
 instance instT2Space : T2Space (SemidirectProdR A) := inferInstanceAs (T2Space (E × ℝ))
+
 /-- `SemidirectProdR A` is contractible, being homeomorphic to the real normed space `E × ℝ`. -/
 instance instContractibleSpace : ContractibleSpace (SemidirectProdR A) :=
   inferInstanceAs (ContractibleSpace (E × ℝ))
+
 /-- `SemidirectProdR A` is simply connected, as a contractible space. -/
 instance instSimplyConnectedSpace : SimplyConnectedSpace (SemidirectProdR A) :=
   SimplyConnectedSpace.ofContractible (SemidirectProdR A)
+
 /-- `SemidirectProdR A` is always nontrivial (even when `E` is trivial) because `ℝ` is. -/
 instance instNontrivial : Nontrivial (SemidirectProdR A) :=
   ⟨⟨mk 0 0, mk 0 1, fun h ↦ zero_ne_one (congrArg vert h)⟩⟩
+
 /-- Global chart of `SemidirectProdR A` modelled on `E × ℝ`. -/
 instance instChartedSpace : ChartedSpace (E × ℝ) (SemidirectProdR A) :=
   inferInstanceAs (ChartedSpace (E × ℝ) (E × ℝ))
+
 /-- `SemidirectProdR A` is a real-analytic (and hence `C^∞`) manifold modelled on `E × ℝ`. -/
 instance instIsManifold : IsManifold 𝓘(ℝ, E × ℝ) ω (SemidirectProdR A) :=
   inferInstanceAs (IsManifold 𝓘(ℝ, E × ℝ) ω (E × ℝ))
@@ -137,8 +155,10 @@ def toProdDiffeomorph (A : E →L[ℝ] E) :
   contMDiff_invFun := contMDiff_id
 
 @[simp] theorem coe_toProdDiffeomorph (A : E →L[ℝ] E) : ⇑(toProdDiffeomorph A) = toProd A := (rfl)
+
 @[simp] theorem coe_toProdDiffeomorph_symm (A : E →L[ℝ] E) :
     ⇑(toProdDiffeomorph A).symm = (toProd A).symm := (rfl)
+
 @[simp] theorem mfderiv_toProdDiffeomorph (p : SemidirectProdR A)
     (v : TangentSpace 𝓘(ℝ, E × ℝ) p) :
     mfderiv 𝓘(ℝ, E × ℝ) 𝓘(ℝ, E × ℝ) (toProdDiffeomorph A) p v =
@@ -147,6 +167,7 @@ def toProdDiffeomorph (A : E →L[ℝ] E) :
       (tangentSpaceCastModel 𝓘(ℝ, E × ℝ) p v) = tangentSpaceCastModel 𝓘(ℝ, E × ℝ) p v := by
     rw [mfderiv_id]; rfl
   exact h
+
 @[simp] theorem tangentSpaceCastModel_mfderiv_toProdDiffeomorph_symm (x v : E × ℝ) :
     tangentSpaceCastModel 𝓘(ℝ, E × ℝ) ((toProdDiffeomorph A).symm x)
       (mfderiv 𝓘(ℝ, E × ℝ) 𝓘(ℝ, E × ℝ) (toProdDiffeomorph A).symm x v) = v := by
@@ -165,7 +186,9 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (A : E →L[ℝ]
 def expOp (t : ℝ) : E →L[ℝ] E := NormedSpace.exp (t • A)
 
 theorem expOp_def (t : ℝ) : expOp A t = NormedSpace.exp (t • A) := (rfl)
+
 @[simp] theorem expOp_zero : expOp A 0 = 1 := by simp [expOp]
+
 @[simp] theorem expOp_zero_op (t : ℝ) : expOp (0 : E →L[ℝ] E) t = 1 := by simp [expOp]
 end ExponentialDef
 
@@ -176,27 +199,37 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E
 theorem expOp_add (s t : ℝ) : expOp A (s + t) = expOp A s * expOp A t := by
   rw [expOp_def, expOp_def, expOp_def, add_smul]
   exact NormedSpace.exp_add_of_commute ((Commute.refl A).smul_left s |>.smul_right t)
+
 /-- Pointwise homomorphism law `exp((s + t) A) u = exp(s A) (exp(t A) u)`. -/
 theorem expOp_apply_add (s t : ℝ) (u : E) : expOp A (s + t) u = expOp A s (expOp A t u) := by
   rw [expOp_add]; rfl
+
 @[simp] theorem expOp_neg_mul (t : ℝ) : expOp A (-t) * expOp A t = 1 := by
   rw [← expOp_add, neg_add_cancel, expOp_zero]
+
 @[simp] theorem expOp_mul_neg (t : ℝ) : expOp A t * expOp A (-t) = 1 := by
   rw [← expOp_add, add_neg_cancel, expOp_zero]
+
 @[simp] theorem expOp_neg_apply (t : ℝ) (u : E) : expOp A (-t) (expOp A t u) = u := by
   change (expOp A (-t) * expOp A t) u = u; rw [expOp_neg_mul]; rfl
+
 @[simp] theorem expOp_apply_neg (t : ℝ) (u : E) : expOp A t (expOp A (-t) u) = u := by
   change (expOp A t * expOp A (-t)) u = u; rw [expOp_mul_neg]; rfl
+
 /-- The operator exponential curve `t ↦ expOp A t` is real-analytic (`ContDiff ℝ ω`). -/
 theorem contDiff_expOp : ContDiff ℝ ω (expOp A) := TauCeti.contDiff_exp_smul A
+
 /-- For every `u : E`, the vector-valued orbit `t ↦ expOp A t u` is real-analytic. -/
 theorem contDiff_expOp_apply (u : E) : ContDiff ℝ ω (fun t : ℝ ↦ expOp A t u) :=
   (contDiff_expOp A).clm_apply contDiff_const
+
 /-- The derivative of `t ↦ expOp A t` at `t` is `expOp A t * A`. -/
 theorem hasDerivAt_expOp (t : ℝ) : HasDerivAt (expOp A) (expOp A t * A) t :=
   hasDerivAt_exp_smul_const A t
+
 /-- At `t = 0`, the derivative of `t ↦ expOp A t` is `A`. -/
 theorem hasDerivAt_expOp_zero : HasDerivAt (expOp A) A 0 := by simpa using hasDerivAt_expOp A 0
+
 /-- For any `u : E`, the derivative of `t ↦ expOp A t u` at `t` is `expOp A t (A u)`. -/
 theorem hasDerivAt_expOp_apply (u : E) (t : ℝ) :
     HasDerivAt (fun s : ℝ ↦ expOp A s u) (expOp A t (A u)) t :=
@@ -211,25 +244,36 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {A : E →L[ℝ]
 /-- Semidirect-product multiplication `(v, t) * (w, s) = (v + exp(t A) w, t + s)`. -/
 instance instMul : Mul (SemidirectProdR A) :=
   ⟨fun p q ↦ mk (p.horiz + expOp A p.vert q.horiz) (p.vert + q.vert)⟩
+
 /-- Identity element `(0, 0)` of `SemidirectProdR A`. -/
 instance instOne : One (SemidirectProdR A) := ⟨mk 0 0⟩
+
 /-- Inversion `(v, t)⁻¹ = (-exp(-t A) v, -t)` in `SemidirectProdR A`. -/
 instance instInv : Inv (SemidirectProdR A) :=
   ⟨fun p ↦ mk (-(expOp A (-p.vert) p.horiz)) (-p.vert)⟩
 
 theorem one_def : (1 : SemidirectProdR A) = mk 0 0 := (rfl)
+
 @[simp, grind =] theorem horiz_mul (p q : SemidirectProdR A) :
     (p * q).horiz = p.horiz + expOp A p.vert q.horiz := (rfl)
+
 @[simp, grind =] theorem vert_mul (p q : SemidirectProdR A) : (p * q).vert = p.vert + q.vert :=
   (rfl)
+
 @[simp, grind =] theorem horiz_one : (1 : SemidirectProdR A).horiz = 0 := (rfl)
+
 @[simp, grind =] theorem vert_one : (1 : SemidirectProdR A).vert = 0 := (rfl)
+
 @[simp, grind =] theorem toProd_one : toProd A (1 : SemidirectProdR A) = 0 := (rfl)
+
 @[simp, grind =] theorem horiz_inv (p : SemidirectProdR A) :
     p⁻¹.horiz = -(expOp A (-p.vert) p.horiz) := (rfl)
+
 @[simp, grind =] theorem vert_inv (p : SemidirectProdR A) : p⁻¹.vert = -p.vert := (rfl)
+
 theorem mk_mul_mk (v w : E) (t s : ℝ) :
     mk (A := A) v t * mk w s = mk (v + expOp A t w) (t + s) := (rfl)
+
 theorem inv_mk (v : E) (t : ℝ) : (mk (A := A) v t)⁻¹ = mk (-(expOp A (-t) v)) (-t) := (rfl)
 
 /-- Linear part `(u, τ) ↦ (exp(t A) u, τ)` of left multiplication at height `t`. -/
@@ -238,6 +282,7 @@ def mulLeftLinearPart (A : E →L[ℝ] E) (t : ℝ) : (E × ℝ) →L[ℝ] (E ×
 
 theorem mulLeftLinearPart_def (A : E →L[ℝ] E) (t : ℝ) :
     mulLeftLinearPart A t = (expOp A t).prodMap (ContinuousLinearMap.id ℝ ℝ) := (rfl)
+
 @[simp, grind =] theorem mulLeftLinearPart_apply (A : E →L[ℝ] E) (t : ℝ) (v : E × ℝ) :
     mulLeftLinearPart A t v = (expOp A t v.1, v.2) := (rfl)
 
@@ -318,12 +363,15 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E
 Lie algebra `GroupLieAlgebra 𝓘(ℝ, E × ℝ) (SemidirectProdR A)` at `1`. -/
 def ofProd (A : E →L[ℝ] E) : (E × ℝ) ≃L[ℝ] GroupLieAlgebra 𝓘(ℝ, E × ℝ) (SemidirectProdR A) :=
   (tangentSpaceCastModel 𝓘(ℝ, E × ℝ) (1 : SemidirectProdR A)).symm
+
 /-- Embed a horizontal vector `u : E` into `GroupLieAlgebra 𝓘(ℝ, E × ℝ) (SemidirectProdR A)`. -/
 def horizLie (A : E →L[ℝ] E) (u : E) : GroupLieAlgebra 𝓘(ℝ, E × ℝ) (SemidirectProdR A) :=
   ofProd A (u, 0)
+
 /-- Embed a vertical scalar `τ : ℝ` into `GroupLieAlgebra 𝓘(ℝ, E × ℝ) (SemidirectProdR A)`. -/
 def vertLie (A : E →L[ℝ] E) (τ : ℝ) : GroupLieAlgebra 𝓘(ℝ, E × ℝ) (SemidirectProdR A) :=
   ofProd A (0, τ)
+
 /-- Canonical vertical generator `(0, 1)` of `GroupLieAlgebra 𝓘(ℝ, E × ℝ) (SemidirectProdR A)`. -/
 def reebLie (A : E →L[ℝ] E) : GroupLieAlgebra 𝓘(ℝ, E × ℝ) (SemidirectProdR A) := ofProd A (0, 1)
 
@@ -331,44 +379,68 @@ section LieAlgebraAPI
 variable (A : E →L[ℝ] E)
 theorem ofProd_def :
     ofProd A = (tangentSpaceCastModel 𝓘(ℝ, E × ℝ) (1 : SemidirectProdR A)).symm := (rfl)
+
 theorem ofProd_symm_eq :
     (ofProd A).symm = tangentSpaceCastModel 𝓘(ℝ, E × ℝ) (1 : SemidirectProdR A) := (rfl)
+
 theorem horizLie_def (u : E) : horizLie A u = ofProd A (u, 0) := (rfl)
+
 theorem vertLie_def (τ : ℝ) : vertLie A τ = ofProd A (0, τ) := (rfl)
+
 theorem reebLie_def : reebLie A = ofProd A (0, 1) := (rfl)
+
 @[simp, grind =] theorem tangentSpaceCastModel_ofProd (v : E × ℝ) :
     tangentSpaceCastModel 𝓘(ℝ, E × ℝ) (1 : SemidirectProdR A) (ofProd A v) = v := (rfl)
+
 @[simp] theorem vertLie_one : vertLie A 1 = reebLie A := (rfl)
+
 @[simp] theorem horizLie_zero : horizLie A 0 = 0 := map_zero (ofProd A)
+
 @[simp] theorem vertLie_zero : vertLie A 0 = 0 := map_zero (ofProd A)
+
 @[simp] theorem horizLie_add (u v : E) : horizLie A (u + v) = horizLie A u + horizLie A v := by
   rw [horizLie_def, horizLie_def, horizLie_def, ← map_add, Prod.mk_add_mk, add_zero]
+
 @[simp] theorem horizLie_sub (u v : E) : horizLie A (u - v) = horizLie A u - horizLie A v := by
   rw [horizLie_def, horizLie_def, horizLie_def, ← map_sub, Prod.mk_sub_mk, sub_zero]
+
 @[simp] theorem horizLie_neg (u : E) : horizLie A (-u) = -horizLie A u := by
   rw [horizLie_def, horizLie_def, ← map_neg, Prod.neg_mk, neg_zero]
+
 @[simp] theorem horizLie_smul (c : ℝ) (u : E) : horizLie A (c • u) = c • horizLie A u := by
   rw [horizLie_def, horizLie_def, ← map_smul, Prod.smul_mk, smul_zero]
+
 theorem vertLie_eq_smul_reebLie (τ : ℝ) : vertLie A τ = τ • reebLie A := by
   rw [vertLie_def, reebLie_def, ← map_smul, Prod.smul_mk, smul_zero, smul_eq_mul, mul_one]
+
 theorem ofProd_eq_horizLie_add_vertLie (u : E) (τ : ℝ) :
     ofProd A (u, τ) = horizLie A u + vertLie A τ := by
   rw [horizLie_def, vertLie_def, ← map_add, Prod.mk_add_mk, add_zero, zero_add]
+
 @[simp, grind =] theorem tangentSpaceCastModel_horizLie (u : E) :
     tangentSpaceCastModel 𝓘(ℝ, E × ℝ) (1 : SemidirectProdR A) (horizLie A u) = (u, 0) := (rfl)
+
 @[simp, grind =] theorem tangentSpaceCastModel_vertLie (τ : ℝ) :
     tangentSpaceCastModel 𝓘(ℝ, E × ℝ) (1 : SemidirectProdR A) (vertLie A τ) = (0, τ) := (rfl)
+
 @[simp, grind =] theorem tangentSpaceCastModel_reebLie :
     tangentSpaceCastModel 𝓘(ℝ, E × ℝ) (1 : SemidirectProdR A) (reebLie A) = (0, 1) := (rfl)
+
 @[simp] theorem ofProd_symm_horizLie (u : E) : (ofProd A).symm (horizLie A u) = (u, 0) := (rfl)
+
 @[simp] theorem ofProd_symm_vertLie (τ : ℝ) : (ofProd A).symm (vertLie A τ) = (0, τ) := (rfl)
+
 @[simp] theorem ofProd_symm_reebLie : (ofProd A).symm (reebLie A) = (0, 1) := (rfl)
+
 theorem horizLie_injective : Function.Injective (horizLie A) :=
   fun _ _ h ↦ (Prod.mk.inj (congrArg (ofProd A).symm h)).1
+
 @[simp] theorem horizLie_inj {u v : E} : horizLie A u = horizLie A v ↔ u = v :=
   (horizLie_injective A).eq_iff
+
 @[simp] theorem horizLie_eq_zero_iff {u : E} : horizLie A u = 0 ↔ u = 0 := by
   rw [← horizLie_zero A, horizLie_inj]
+
 theorem reebLie_ne_zero : reebLie A ≠ 0 :=
   fun h ↦ one_ne_zero (congrArg (fun x ↦ ((ofProd A).symm x).2) h)
 end LieAlgebraAPI
@@ -487,12 +559,15 @@ theorem ofProd_symm_bracket (v w : GroupLieAlgebra 𝓘(ℝ, E × ℝ) (Semidire
 
 @[simp] theorem bracket_horizLie_horizLie (u v : E) : ⁅horizLie A u, horizLie A v⁆ = 0 := by
   change ⁅ofProd A (u, 0), ofProd A (v, 0)⁆ = 0; rw [bracket_apply]; simp
+
 @[simp] theorem bracket_reebLie_horizLie (u : E) :
     ⁅reebLie A, horizLie A u⁆ = horizLie A (A u) := by
   change ⁅ofProd A (0, 1), ofProd A (u, 0)⁆ = horizLie A (A u); rw [bracket_apply]; simp
+
 @[simp] theorem bracket_horizLie_reebLie (u : E) :
     ⁅horizLie A u, reebLie A⁆ = -horizLie A (A u) := by
   rw [← lie_skew, bracket_reebLie_horizLie]
+
 /-- The vertical generator `reebLie A` commutes with itself: `⁅reebLie A, reebLie A⁆ = 0`. -/
 theorem bracket_reebLie_reebLie : ⁅reebLie A, reebLie A⁆ = 0 := lie_self (reebLie A)
 
@@ -522,6 +597,7 @@ theorem blockBilin_def (bE : E →L[ℝ] E →L[ℝ] ℝ) (ε : ℝ) :
           (bE.comp (ContinuousLinearMap.fst ℝ E ℝ)) +
         ContinuousLinearMap.smulRight (ε • ContinuousLinearMap.snd ℝ E ℝ)
           (ContinuousLinearMap.snd ℝ E ℝ) := (rfl)
+
 @[simp, grind =] theorem blockBilin_apply (bE : E →L[ℝ] E →L[ℝ] ℝ) (ε : ℝ) (x y : E × ℝ) :
     blockBilin bE ε x y = bE x.1 y.1 + ε * x.2 * y.2 := by simp [blockBilin, mul_assoc]
 
@@ -559,6 +635,7 @@ def diagSignBilin {d : ℕ} (ε : Fin d → ℝ) :
 theorem diagSignBilin_def {d : ℕ} (ε : Fin d → ℝ) :
     diagSignBilin ε = ∑ i : Fin d,
       ContinuousLinearMap.smulRight (ε i • EuclideanSpace.proj i) (EuclideanSpace.proj i) := (rfl)
+
 @[simp, grind =] theorem diagSignBilin_apply {d : ℕ} (ε : Fin d → ℝ)
     (u v : EuclideanSpace ℝ (Fin d)) : diagSignBilin ε u v = ∑ i : Fin d, ε i * u i * v i := by
   simp [diagSignBilin, mul_assoc]
@@ -598,14 +675,18 @@ def pullbackForm :
 
 theorem pullbackForm_def : pullbackForm A b =
     (ofProd A).arrowCongr ((ofProd A).arrowCongr (ContinuousLinearEquiv.refl ℝ ℝ)) b := (rfl)
+
 @[simp, grind =] theorem pullbackForm_apply
     (v w : TangentSpace 𝓘(ℝ, E × ℝ) (1 : SemidirectProdR A)) :
     pullbackForm A b v w = b ((ofProd A).symm v) ((ofProd A).symm w) := (rfl)
+
 theorem pullbackForm_ofProd (u v : E × ℝ) :
     pullbackForm A b (ofProd A u) (ofProd A v) = b u v := (rfl)
+
 /-- Symmetry of `pullbackForm A b` from symmetry of `b`. -/
 theorem isSymm_pullbackForm {b : (E × ℝ) →L[ℝ] (E × ℝ) →L[ℝ] ℝ} (hsymm : b.toBilinForm.IsSymm) :
     (pullbackForm A b).toBilinForm.IsSymm := ⟨fun _ _ ↦ hsymm.eq _ _⟩
+
 /-- Nondegeneracy of `pullbackForm A b` from nondegeneracy of `b`. -/
 theorem nondegenerate_pullbackForm {b : (E × ℝ) →L[ℝ] (E × ℝ) →L[ℝ] ℝ}
     (hnd : b.toBilinForm.Nondegenerate) : (pullbackForm A b).toBilinForm.Nondegenerate := by
@@ -625,11 +706,14 @@ def leftInvariantMetric :
 theorem leftInvariantMetric_def : leftInvariantMetric A b hsymm hnd =
     TauCeti.Manifold.leftInvariantNondegenerateMetric (pullbackForm A b)
       (isSymm_pullbackForm A hsymm) (nondegenerate_pullbackForm A hnd) := (rfl)
+
 @[simp] theorem leftInvariantMetric_one : leftInvariantMetric A b hsymm hnd 1 = pullbackForm A b :=
   TauCeti.Manifold.leftInvariantNondegenerateMetric_one _ _ _
+
 theorem leftInvariantMetric_one_ofProd (u v : E × ℝ) :
     leftInvariantMetric A b hsymm hnd 1 (ofProd A u) (ofProd A v) = b u v := by
   rw [leftInvariantMetric_one]; rfl
+
 @[simp] theorem leftInvariantMetric_mulInvariantVectorField
     (x : SemidirectProdR A) (v w : GroupLieAlgebra 𝓘(ℝ, E × ℝ) (SemidirectProdR A)) :
     leftInvariantMetric A b hsymm hnd x
@@ -637,6 +721,7 @@ theorem leftInvariantMetric_one_ofProd (u v : E × ℝ) :
       b ((ofProd A).symm v) ((ofProd A).symm w) :=
   TauCeti.Manifold.leftInvariantNondegenerateMetric_mulInvariantVectorField
     (pullbackForm A b) (isSymm_pullbackForm A hsymm) (nondegenerate_pullbackForm A hnd) x v w
+
 theorem leftInvariantMetric_mulInvariantVectorField_ofProd (x : SemidirectProdR A) (u v : E × ℝ) :
     leftInvariantMetric A b hsymm hnd x
         (mulInvariantVectorField (ofProd A u) x) (mulInvariantVectorField (ofProd A v) x) =

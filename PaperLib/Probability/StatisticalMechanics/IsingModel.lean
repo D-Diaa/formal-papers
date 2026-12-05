@@ -61,15 +61,20 @@ section IsingDefs
 /-- Ising spin encoding $s : \mathrm{Bool} \to \{-1, +1\} \subseteq \mathbb{R}$ sending `true` to
 $+1$ and `false` to $-1$. -/
 def isingSpin (b : Bool) : ℝ := if b then 1 else -1
+
 /-- Definitional unfolding of the Ising spin encoding `isingSpin`. -/
 theorem isingSpin_def (b : Bool) : isingSpin b = if b then 1 else -1 := rfl
+
 /-- The Ising spin of `true` is $+1$. -/
 @[simp, grind =] theorem isingSpin_true : isingSpin true = 1 := rfl
+
 /-- The Ising spin of `false` is $-1$. -/
 @[simp, grind =] theorem isingSpin_false : isingSpin false = -1 := rfl
+
 /-- Boolean negation flips the sign of `isingSpin`. -/
 @[simp, grind =] theorem isingSpin_not (b : Bool) : isingSpin (!b) = -isingSpin b := by
   cases b <;> norm_num
+
 /-- Every Ising spin squares to $1$. -/
 @[simp, grind =] theorem isingSpin_sq (b : Bool) : isingSpin b ^ 2 = 1 := by cases b <;> norm_num
 
@@ -101,12 +106,15 @@ theorem isingSpin_supermodular (a₁ a₂ b₁ b₂ : Bool) :
 
 /-- Multi-spin observable $\sigma_A(\omega) = \prod_{i \in A} s(\omega_i)$ over $A \subseteq V$. -/
 def isingSpinProd {V : Type*} (A : Finset V) (ω : V → Bool) : ℝ := ∏ i ∈ A, isingSpin (ω i)
+
 /-- Definitional unfolding of the multi-spin observable `isingSpinProd`. -/
 theorem isingSpinProd_def {V : Type*} (A : Finset V) (ω : V → Bool) :
     isingSpinProd A ω = ∏ i ∈ A, isingSpin (ω i) := rfl
+
 /-- The empty multi-spin product $\sigma_\emptyset(\omega)$ equals $1$. -/
 @[simp, grind =] theorem isingSpinProd_empty {V : Type*} (ω : V → Bool) :
     isingSpinProd (∅ : Finset V) ω = 1 := rfl
+
 /-- The singleton multi-spin product $\sigma_{\{i\}}(\omega)$ equals $s(\omega_i)$. -/
 @[simp, grind =] theorem isingSpinProd_singleton {V : Type*} (i : V) (ω : V → Bool) :
     isingSpinProd ({i} : Finset V) ω = isingSpin (ω i) := Finset.prod_singleton _ _
@@ -121,9 +129,11 @@ theorem isingSpinProd_flipConfig {V : Type*} (A : Finset V) (ω : V → Bool) :
 /-- A coupling matrix $J \in \mathbb{R}^{V \times V}$ is ferromagnetic if $J_{i, j} \ge 0$ for all
 off-diagonal pairs $i \ne j$. -/
 def IsFerromagnetic {V : Type*} (J : Matrix V V ℝ) : Prop := ∀ i j, i ≠ j → 0 ≤ J i j
+
 /-- Definitional unfolding of `IsFerromagnetic`. -/
 theorem isFerromagnetic_def {V : Type*} (J : Matrix V V ℝ) :
     IsFerromagnetic J = (∀ i j, i ≠ j → 0 ≤ J i j) := rfl
+
 /-- Characterization of `IsFerromagnetic J` by nonnegativity of all off-diagonal couplings. -/
 @[simp, grind =] theorem isFerromagnetic_iff {V : Type*} {J : Matrix V V ℝ} :
     IsFerromagnetic J ↔ ∀ i j, i ≠ j → 0 ≤ J i j := Iff.rfl
@@ -149,6 +159,7 @@ noncomputable def isingHamiltonian {V : Type*} [Fintype V] (J : Matrix V V ℝ) 
     (ω : V → Bool) : ℝ :=
   -(1 / 2 : ℝ) * (∑ i : V, ∑ j : V, J i j * isingSpin (ω i) * isingSpin (ω j)) -
     ∑ i : V, h i * isingSpin (ω i)
+
 /-- Definitional unfolding of the finite-volume Ising Hamiltonian `isingHamiltonian`. -/
 theorem isingHamiltonian_def {V : Type*} [Fintype V] (J : Matrix V V ℝ) (h : V → ℝ)
     (ω : V → Bool) : isingHamiltonian J h ω =
@@ -159,6 +170,7 @@ theorem isingHamiltonian_def {V : Type*} [Fintype V] (J : Matrix V V ℝ) (h : V
 -/
 noncomputable def isingBoltzmannWeight {V : Type*} [Fintype V] (β : ℝ) (J : Matrix V V ℝ)
     (h : V → ℝ) (ω : V → Bool) : ℝ := Real.exp (-β * isingHamiltonian J h ω)
+
 /-- Definitional unfolding of the Ising Boltzmann weight `isingBoltzmannWeight`. -/
 theorem isingBoltzmannWeight_def {V : Type*} [Fintype V] (β : ℝ) (J : Matrix V V ℝ) (h : V → ℝ)
     (ω : V → Bool) : isingBoltzmannWeight β J h ω = Real.exp (-β * isingHamiltonian J h ω) := rfl
@@ -173,6 +185,7 @@ noncomputable def isingPartition {V : Type*} [Fintype V] (β : ℝ) (J : Matrix 
     (h : V → ℝ) : ℝ :=
   @Finset.sum (V → Bool) ℝ _ (@Finset.univ (V → Bool) (Fintype.ofFinite (V → Bool)))
     (isingBoltzmannWeight β J h)
+
 /-- Definitional unfolding of the finite-volume Ising partition function `isingPartition`. -/
 theorem isingPartition_def {V : Type*} [Fintype V] (β : ℝ) (J : Matrix V V ℝ) (h : V → ℝ) :
     isingPartition β J h =
@@ -195,6 +208,7 @@ theorem isingPartition_pos {V : Type*} [Fintype V] (β : ℝ) (J : Matrix V V �
 /-- Finite-volume Ising log-partition pressure $\Psi_V(\beta, J, h) = \log Z_V(\beta, J, h)$. -/
 noncomputable def isingPressure {V : Type*} [Fintype V] (β : ℝ) (J : Matrix V V ℝ)
     (h : V → ℝ) : ℝ := Real.log (isingPartition β J h)
+
 /-- Definitional unfolding of the finite-volume Ising pressure `isingPressure`. -/
 theorem isingPressure_def {V : Type*} [Fintype V] (β : ℝ) (J : Matrix V V ℝ) (h : V → ℝ) :
     isingPressure β J h = Real.log (isingPartition β J h) := rfl
@@ -204,6 +218,7 @@ defined via `latticeGibbsMeasure` of `isingBoltzmannWeight`. -/
 noncomputable def isingGibbsMeasure {V : Type*} [Fintype V] (β : ℝ) (J : Matrix V V ℝ)
     (h : V → ℝ) : Measure (V → Bool) :=
   @latticeGibbsMeasure (V → Bool) (Fintype.ofFinite (V → Bool)) _ (isingBoltzmannWeight β J h)
+
 /-- Definitional unfolding of the finite-volume Ising Gibbs measure `isingGibbsMeasure`. -/
 theorem isingGibbsMeasure_def {V : Type*} [Fintype V] (β : ℝ) (J : Matrix V V ℝ) (h : V → ℝ) :
     isingGibbsMeasure β J h =
@@ -240,6 +255,7 @@ of a spin configuration $\omega$. -/
 $f : (V \to \mathrm{Bool}) \to \mathbb{R}$ under the Ising Gibbs measure. -/
 noncomputable def isingExpect {V : Type*} [Fintype V] (β : ℝ) (J : Matrix V V ℝ) (h : V → ℝ)
     (f : (V → Bool) → ℝ) : ℝ := ∫ ω, f ω ∂isingGibbsMeasure β J h
+
 /-- Definitional unfolding of the Ising Gibbs expectation `isingExpect`. -/
 theorem isingExpect_def {V : Type*} [Fintype V] (β : ℝ) (J : Matrix V V ℝ) (h : V → ℝ)
     (f : (V → Bool) → ℝ) : isingExpect β J h f = ∫ ω, f ω ∂isingGibbsMeasure β J h := rfl
@@ -268,6 +284,7 @@ noncomputable def isingSpinCov {V : Type*} [Fintype V] (β : ℝ) (J : Matrix V 
     (A B : Finset V) : ℝ :=
   isingExpect β J h (fun ω ↦ isingSpinProd A ω * isingSpinProd B ω) -
     isingExpect β J h (isingSpinProd A) * isingExpect β J h (isingSpinProd B)
+
 /-- Definitional unfolding of the multi-spin covariance `isingSpinCov`. -/
 theorem isingSpinCov_def {V : Type*} [Fintype V] (β : ℝ) (J : Matrix V V ℝ) (h : V → ℝ)
     (A B : Finset V) : isingSpinCov β J h A B =
@@ -776,6 +793,7 @@ section NishimoriIdentities
 /-- Log-odds shift $\lambda_p = \log\frac{p}{1 - p}$ associated with a prior weight
 $p \in \mathbb{R}$. -/
 noncomputable def logOddsShift (p : ℝ) : ℝ := Real.log (p / (1 - p))
+
 /-- Definitional unfolding of the log-odds shift `logOddsShift`. -/
 theorem logOddsShift_def (p : ℝ) : logOddsShift p = Real.log (p / (1 - p)) := rfl
 
@@ -785,11 +803,13 @@ $P_2$ has density $\frac{p}{1 - p} e^{-x}$ with respect to $P_1$. -/
 def SatisfiesNishimori (p : ℝ) (P₁ P₂ : Measure ℝ) : Prop :=
   0 < p ∧ p < 1 ∧ IsProbabilityMeasure P₁ ∧ IsProbabilityMeasure P₂ ∧
     P₂ = P₁.withDensity (fun x ↦ ENNReal.ofReal ((p / (1 - p)) * Real.exp (-x)))
+
 /-- Definitional unfolding of `SatisfiesNishimori`. -/
 theorem satisfiesNishimori_def (p : ℝ) (P₁ P₂ : Measure ℝ) :
     SatisfiesNishimori p P₁ P₂ =
       (0 < p ∧ p < 1 ∧ IsProbabilityMeasure P₁ ∧ IsProbabilityMeasure P₂ ∧
         P₂ = P₁.withDensity (fun x ↦ ENNReal.ofReal ((p / (1 - p)) * Real.exp (-x)))) := rfl
+
 /-- Characterization of `SatisfiesNishimori p P₁ P₂` by prior range, probability measures, and the
 exponential Bayes-tilt density relation. -/
 @[simp, grind =] theorem satisfiesNishimori_iff {p : ℝ} {P₁ P₂ : Measure ℝ} :

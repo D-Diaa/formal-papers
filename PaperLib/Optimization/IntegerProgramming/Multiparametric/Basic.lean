@@ -182,6 +182,7 @@ lemma isCombOptimal_iff (X : Set (ι → ℝ)) (c x : ι → ℝ) :
 /-- An optimal vector for `P(c)` on `X` belongs to `X`. -/
 theorem IsCombOptimal.mem {X : Set (ι → ℝ)} {c x : ι → ℝ} (hx : IsCombOptimal X c x) :
     x ∈ X := hx.1
+
 /-- An optimal vector for `P(c)` on `X` minimizes `c ⬝ᵥ ·` over `X`. -/
 theorem IsCombOptimal.le_dotProduct {X : Set (ι → ℝ)} {c x : ι → ℝ} (hx : IsCombOptimal X c x)
     {x' : ι → ℝ} (hx' : x' ∈ X) : c ⬝ᵥ x ≤ c ⬝ᵥ x' := hx.2 x' hx'
@@ -256,6 +257,7 @@ lemma isEpsOMPS_iff (X Ω : Set (ι → ℝ)) (ε : ℝ) (S : Finset (ι → ℝ
 /-- An `(ε, Ω)`-omps `S` is nonempty. -/
 theorem IsEpsOMPS.nonempty {X Ω : Set (ι → ℝ)} {ε : ℝ} {S : Finset (ι → ℝ)}
     (h : IsEpsOMPS X Ω ε S) : S.Nonempty := h.1
+
 /-- Every vector in an `(ε, Ω)`-omps for `(X, Ω)` belongs to `X`. -/
 theorem IsEpsOMPS.mem_feasible {X Ω : Set (ι → ℝ)} {ε : ℝ} {S : Finset (ι → ℝ)}
     (h : IsEpsOMPS X Ω ε S) {x : ι → ℝ} (hx : x ∈ S) : x ∈ X := h.2.1 x hx
@@ -336,9 +338,11 @@ lemma isMpSepOptimal_iff (X Ω : Set (ι → ℝ)) (S : Finset (ι → ℝ)) (hS
 /-- An optimal pair `(c, x)` for `Q(S)` has `c ∈ Ω`. -/
 theorem IsMpSepOptimal.mem_domain {X Ω : Set (ι → ℝ)} {S : Finset (ι → ℝ)} {hS : S.Nonempty}
     {c x : ι → ℝ} (h : IsMpSepOptimal X Ω S hS c x) : c ∈ Ω := h.1
+
 /-- An optimal pair `(c, x)` for `Q(S)` has `x ∈ X`. -/
 theorem IsMpSepOptimal.mem_feasible {X Ω : Set (ι → ℝ)} {S : Finset (ι → ℝ)} {hS : S.Nonempty}
     {c x : ι → ℝ} (h : IsMpSepOptimal X Ω S hS c x) : x ∈ X := h.2.1
+
 /-- Maximality inequality for an optimal solution `(c, x)` of `Q(S)`. -/
 theorem IsMpSepOptimal.le {X Ω : Set (ι → ℝ)} {S : Finset (ι → ℝ)} {hS : S.Nonempty}
     {c x : ι → ℝ} (h : IsMpSepOptimal X Ω S hS c x) {c' x' : ι → ℝ} (hc' : c' ∈ Ω)
@@ -705,17 +709,21 @@ lemma isMpSepMILPFeasible_iff (X Ω : Set (ι → ℝ)) (U : ι → ℝ) (S : Fi
 /-- Parameter vector `c` of a MILP-feasible tuple lies in `Ω`. -/
 theorem IsMpSepMILPFeasible.mem_domain {X Ω : Set (ι → ℝ)} {U : ι → ℝ} {S : Finset (ι → ℝ)}
     {c x w : ι → ℝ} {σ : ℝ} (h : IsMpSepMILPFeasible X Ω U S c x w σ) : c ∈ Ω := h.1
+
 /-- Decision vector `x` of a MILP-feasible tuple lies in `X`. -/
 theorem IsMpSepMILPFeasible.mem_feasible {X Ω : Set (ι → ℝ)} {U : ι → ℝ} {S : Finset (ι → ℝ)}
     {c x w : ι → ℝ} {σ : ℝ} (h : IsMpSepMILPFeasible X Ω U S c x w σ) : x ∈ X := h.2.1
+
 /-- Nonnegativity of `w` in a MILP-feasible tuple. -/
 theorem IsMpSepMILPFeasible.w_nonneg {X Ω : Set (ι → ℝ)} {U : ι → ℝ} {S : Finset (ι → ℝ)}
     {c x w : ι → ℝ} {σ : ℝ} (h : IsMpSepMILPFeasible X Ω U S c x w σ) (j : ι) :
     0 ≤ w j := h.2.2.1 j
+
 /-- Epigraph constraint `σ ≤ c ⬝ᵥ y` for every `y ∈ S` in a MILP-feasible tuple. -/
 theorem IsMpSepMILPFeasible.le_dotProduct {X Ω : Set (ι → ℝ)} {U : ι → ℝ} {S : Finset (ι → ℝ)}
     {c x w : ι → ℝ} {σ : ℝ} (h : IsMpSepMILPFeasible X Ω U S c x w σ) {y : ι → ℝ}
     (hy : y ∈ S) : σ ≤ c ⬝ᵥ y := h.2.2.2.1 y hy
+
 /-- Big-$M$ constraint `c j - U j * (1 - x j) ≤ w j` in a MILP-feasible tuple. -/
 theorem IsMpSepMILPFeasible.bigM_le {X Ω : Set (ι → ℝ)} {U : ι → ℝ} {S : Finset (ι → ℝ)}
     {c x w : ι → ℝ} {σ : ℝ} (h : IsMpSepMILPFeasible X Ω U S c x w σ) (j : ι) :

@@ -119,6 +119,7 @@ theorem involutive_coe_of_symm_eq {R : Type*} [Semiring R] {σ : R ≃+* R}
     (hσ : σ.symm = σ) : Function.Involutive (σ : R →+* R) := fun x ↦ by
   change σ (σ x) = x; calc σ (σ x) = σ (σ.symm x) := by rw [hσ]
     _ = x := σ.apply_symm_apply x
+
 /-- A ring equivalence coerces to `RingHom.id R` iff it is `RingEquiv.refl R`. -/
 theorem coe_ne_id_iff {R : Type*} [Semiring R] (σ : R ≃+* R) :
     (σ : R →+* R) ≠ RingHom.id R ↔ σ ≠ RingEquiv.refl R := by
@@ -149,20 +150,29 @@ variable {B₁ : M₁ →ₛₗ[σ₁] M₁ →ₛₗ[σ₂] P} {B₂ : M₂ →
   coe f := f.toLinearEquiv; inv f := f.toLinearEquiv.symm
   left_inv f := f.toLinearEquiv.left_inv; right_inv f := f.toLinearEquiv.right_inv
   coe_injective' f g := by cases f; cases g; simp +contextual
+
 instance : LinearEquivClass (B₁.SesqIsometryEquiv B₂) R M₁ M₂ where
   map_add f := map_add f.toLinearEquiv; map_smulₛₗ f := map_smulₛₗ f.toLinearEquiv
+
 instance : CoeOut (B₁.SesqIsometryEquiv B₂) (M₁ ≃ₗ[R] M₂) := ⟨SesqIsometryEquiv.toLinearEquiv⟩
+
 @[ext] theorem ext ⦃f g : B₁.SesqIsometryEquiv B₂⦄ (h : ∀ x : M₁, f x = g x) : f = g :=
   DFunLike.ext f g h
+
 @[simp] theorem coe_toLinearEquiv (f : B₁.SesqIsometryEquiv B₂) : ⇑(f : M₁ ≃ₗ[R] M₂) = f := rfl
+
 @[simp, grind =] theorem map_app (f : B₁.SesqIsometryEquiv B₂) (x y : M₁) :
     B₂ (f x) (f y) = B₁ x y := f.map_app' x y
+
 theorem isSesqIsometry {B : M →ₛₗ[σ₁] M →ₛₗ[σ₂] P} (f : B.SesqIsometryEquiv B) :
     B.IsSesqIsometry f := f.map_app
+
 /-- The identity sesquilinear isometric equivalence. -/
 @[expose, refl] def refl (B : M →ₛₗ[σ₁] M →ₛₗ[σ₂] P) : B.SesqIsometryEquiv B where
   __ := LinearEquiv.refl R M; map_app' _ _ := rfl
+
 @[simp] theorem refl_apply (B : M →ₛₗ[σ₁] M →ₛₗ[σ₂] P) (x : M) : refl B x = x := rfl
+
 /-- The inverse of a sesquilinear isometric equivalence. -/
 @[expose, symm] def symm (f : B₁.SesqIsometryEquiv B₂) : B₂.SesqIsometryEquiv B₁ where
   __ := f.toLinearEquiv.symm
@@ -171,15 +181,19 @@ theorem isSesqIsometry {B : M →ₛₗ[σ₁] M →ₛₗ[σ₂] P} (f : B.Sesq
     change B₂ (f.toLinearEquiv (f.toLinearEquiv.symm x))
       (f.toLinearEquiv (f.toLinearEquiv.symm y)) = _ at hm
     rwa [f.toLinearEquiv.apply_symm_apply, f.toLinearEquiv.apply_symm_apply, eq_comm] at hm
+
 @[simp] theorem symm_apply_apply (f : B₁.SesqIsometryEquiv B₂) (x : M₁) : f.symm (f x) = x :=
   f.toLinearEquiv.symm_apply_apply x
+
 @[simp] theorem apply_symm_apply (f : B₁.SesqIsometryEquiv B₂) (x : M₂) : f (f.symm x) = x :=
   f.toLinearEquiv.apply_symm_apply x
+
 /-- Composition of two sesquilinear isometric equivalences. -/
 @[expose, trans] def trans (f : B₁.SesqIsometryEquiv B₂) (g : B₂.SesqIsometryEquiv B₃) :
     B₁.SesqIsometryEquiv B₃ where
   __ := f.toLinearEquiv.trans g.toLinearEquiv
   map_app' x y := by change B₃ (g (f x)) (g (f y)) = B₁ x y; rw [g.map_app, f.map_app]
+
 @[simp] theorem trans_apply (f : B₁.SesqIsometryEquiv B₂) (g : B₂.SesqIsometryEquiv B₃)
     (x : M₁) : f.trans g x = g (f x) := rfl
 end SesqIsometryEquiv
@@ -188,15 +202,19 @@ end SesqIsometryEquiv
 @[expose] def sesqProd (B₁ : M₁ →ₛₗ[σ₁] M₁ →ₛₗ[σ₂] P) (B₂ : M₂ →ₛₗ[σ₁] M₂ →ₛₗ[σ₂] P) :
     (M₁ × M₂) →ₛₗ[σ₁] (M₁ × M₂) →ₛₗ[σ₂] P :=
   (B₁.comp (fst R M₁ M₂)).compl₂ (fst R M₁ M₂) + (B₂.comp (snd R M₁ M₂)).compl₂ (snd R M₁ M₂)
+
 theorem sesqProd_def (B₁ : M₁ →ₛₗ[σ₁] M₁ →ₛₗ[σ₂] P) (B₂ : M₂ →ₛₗ[σ₁] M₂ →ₛₗ[σ₂] P) :
     B₁.sesqProd B₂ = (B₁.comp (fst R M₁ M₂)).compl₂ (fst R M₁ M₂) +
       (B₂.comp (snd R M₁ M₂)).compl₂ (snd R M₁ M₂) := rfl
+
 @[simp, grind =] theorem sesqProd_apply (B₁ : M₁ →ₛₗ[σ₁] M₁ →ₛₗ[σ₂] P)
     (B₂ : M₂ →ₛₗ[σ₁] M₂ →ₛₗ[σ₂] P) (x y : M₁ × M₂) :
     B₁.sesqProd B₂ x y = B₁ x.1 y.1 + B₂ x.2 y.2 := rfl
+
 theorem IsSymm.sesqProd {σ : R →+* R} {B₁ : M₁ →ₛₗ[σ] M₁ →ₗ[R] R} {B₂ : M₂ →ₛₗ[σ] M₂ →ₗ[R] R}
     (h₁ : B₁.IsSymm) (h₂ : B₂.IsSymm) : (B₁.sesqProd B₂).IsSymm where
   eq x y := by simp only [sesqProd_apply, map_add, h₁.eq x.1 y.1, h₂.eq x.2 y.2]
+
 theorem Nondegenerate.sesqProd {B₁ : M₁ →ₛₗ[σ₁] M₁ →ₛₗ[σ₂] P} {B₂ : M₂ →ₛₗ[σ₁] M₂ →ₛₗ[σ₂] P}
     (h₁ : B₁.Nondegenerate) (h₂ : B₂.Nondegenerate) : (B₁.sesqProd B₂).Nondegenerate where
   left x hx := Prod.ext (h₁.1 x.1 fun y₁ ↦ by simpa using hx (y₁, 0))
@@ -210,8 +228,10 @@ theorem Nondegenerate.sesqProd {B₁ : M₁ →ₛₗ[σ₁] M₁ →ₛₗ[σ�
   one_mem' _ _ := rfl
   mul_mem' {a b} ha hb x y := (ha (b x) (b y)).trans (hb x y)
   inv_mem' {a} ha x y := by simpa using (ha (a.symm x) (a.symm y)).symm
+
 theorem sesqIsometryGroup_def (B : M →ₛₗ[σ₁] M →ₛₗ[σ₂] P) :
     (B.sesqIsometryGroup : Set (M ≃ₗ[R] M)) = {e : M ≃ₗ[R] M | B.IsSesqIsometry e} := rfl
+
 @[simp, grind =] theorem mem_sesqIsometryGroup_iff {B : M →ₛₗ[σ₁] M →ₛₗ[σ₂] P}
     {e : M ≃ₗ[R] M} : e ∈ B.sesqIsometryGroup ↔ B.IsSesqIsometry e := Iff.rfl
 
@@ -221,9 +241,11 @@ theorem sesqIsometryGroup_def (B : M →ₛₗ[σ₁] M →ₛₗ[σ₂] P) :
   toFun e := ⟨e.1, mem_sesqIsometryGroup_iff.mp e.2⟩
   invFun e := ⟨e.toLinearEquiv, mem_sesqIsometryGroup_iff.mpr e.isSesqIsometry⟩
   left_inv _ := rfl; right_inv _ := rfl
+
 @[simp] theorem coe_sesqIsometryGroupEquivSesqIsometryEquiv (B : M →ₛₗ[σ₁] M →ₛₗ[σ₂] P)
     (e : B.sesqIsometryGroup) :
     ⇑(B.sesqIsometryGroupEquivSesqIsometryEquiv e) = ⇑(e : M ≃ₗ[R] M) := rfl
+
 @[simp] theorem coe_sesqIsometryGroupEquivSesqIsometryEquiv_symm (B : M →ₛₗ[σ₁] M →ₛₗ[σ₂] P)
     (e : B.SesqIsometryEquiv B) :
     (((B.sesqIsometryGroupEquivSesqIsometryEquiv.symm e : B.sesqIsometryGroup) :
@@ -238,14 +260,18 @@ variable {R M P : Type*} [CommRing R] [AddCommGroup M] [Module R M]
 @[expose] noncomputable def specialSesqIsometryGroup (B : M →ₛₗ[σ₁] M →ₛₗ[σ₂] P) :
     Subgroup (M ≃ₗ[R] M) :=
   B.sesqIsometryGroup ⊓ (LinearEquiv.det (R := R) (M := M)).ker
+
 theorem specialSesqIsometryGroup_def (B : M →ₛₗ[σ₁] M →ₛₗ[σ₂] P) :
     B.specialSesqIsometryGroup =
       B.sesqIsometryGroup ⊓ (LinearEquiv.det (R := R) (M := M)).ker := rfl
+
 @[grind =] theorem mem_specialSesqIsometryGroup_iff {B : M →ₛₗ[σ₁] M →ₛₗ[σ₂] P}
     {e : M ≃ₗ[R] M} :
     e ∈ B.specialSesqIsometryGroup ↔ B.IsSesqIsometry e ∧ LinearEquiv.det e = 1 := Iff.rfl
+
 theorem specialSesqIsometryGroup_le_sesqIsometryGroup (B : M →ₛₗ[σ₁] M →ₛₗ[σ₂] P) :
     B.specialSesqIsometryGroup ≤ B.sesqIsometryGroup := inf_le_left
+
 @[simp] theorem det_coe_specialSesqIsometryGroup {B : M →ₛₗ[σ₁] M →ₛₗ[σ₂] P}
     (e : B.specialSesqIsometryGroup) : LinearEquiv.det (e : M ≃ₗ[R] M) = 1 :=
   (mem_specialSesqIsometryGroup_iff.mp e.2).2
@@ -280,12 +306,15 @@ theorem sesqReflection_def (B : M →ₛₗ[σ] M →ₗ[R] R) (w : M) (lam : R)
     (hlam : lam + σ lam = lam * σ lam * B w w) :
     (sesqReflection B w lam hlam : M →ₗ[R] M) = LinearMap.id - (lam • B w).smulRight w := by
   ext x; rfl
+
 @[simp, grind =] theorem sesqReflection_apply (B : M →ₛₗ[σ] M →ₗ[R] R) (w : M) (lam : R)
     (hlam : lam + σ lam = lam * σ lam * B w w) (x : M) :
     sesqReflection B w lam hlam x = x - (lam * B w x) • w := rfl
+
 @[simp, grind =] theorem sesqReflection_symm_apply (B : M →ₛₗ[σ] M →ₗ[R] R) (w : M) (lam : R)
     (hlam : lam + σ lam = lam * σ lam * B w w) (x : M) :
     (sesqReflection B w lam hlam).symm x = x - (σ lam * B w x) • w := rfl
+
 theorem sesqReflection_mem_sesqIsometryGroup {B : M →ₛₗ[σ] M →ₗ[R] R} (hB : B.IsSymm) (w : M)
     (lam : R) (hlam : lam + σ lam = lam * σ lam * B w w) :
     sesqReflection B w lam hlam ∈ B.sesqIsometryGroup := by
@@ -298,27 +327,35 @@ theorem sesqReflection_mem_sesqIsometryGroup {B : M →ₛₗ[σ] M →ₗ[R] R}
 @[expose] def unitaryTransvection (B : M →ₛₗ[σ] M →ₗ[R] R) (v : M) (a : R) (hv : B v v = 0) :
     M ≃ₗ[R] M :=
   LinearEquiv.transvection (f := a • B v) (v := v) (by simp [hv])
+
 theorem unitaryTransvection_def (B : M →ₛₗ[σ] M →ₗ[R] R) (v : M) (a : R) (hv : B v v = 0) :
     unitaryTransvection B v a hv =
       LinearEquiv.transvection (f := a • B v) (v := v) (by simp [hv]) := rfl
+
 @[simp, grind =] theorem unitaryTransvection_apply (B : M →ₛₗ[σ] M →ₗ[R] R) (v : M) (a : R)
     (hv : B v v = 0) (x : M) : unitaryTransvection B v a hv x = x + (a * B v x) • v := rfl
+
 @[simp, grind =] theorem unitaryTransvection_symm_apply (B : M →ₛₗ[σ] M →ₗ[R] R) (v : M) (a : R)
     (hv : B v v = 0) (x : M) : (unitaryTransvection B v a hv).symm x = x - (a * B v x) • v := by
   change x + (a * B v x) • (-v) = x - (a * B v x) • v; rw [smul_neg, sub_eq_add_neg]
+
 @[simp, grind =] theorem unitaryTransvection_zero_right (B : M →ₛₗ[σ] M →ₗ[R] R) (v : M)
     (hv : B v v = 0) : unitaryTransvection B v 0 hv = 1 := by ext x; simp
+
 @[simp, grind =] theorem unitaryTransvection_zero_left (B : M →ₛₗ[σ] M →ₗ[R] R) (a : R)
     (h0 : B 0 0 = 0 := by simp) : unitaryTransvection B 0 a h0 = 1 := by ext x; simp
+
 @[simp, grind =] theorem unitaryTransvection_mul (B : M →ₛₗ[σ] M →ₗ[R] R) (v : M) (a b : R)
     (hv : B v v = 0) : unitaryTransvection B v a hv * unitaryTransvection B v b hv =
       unitaryTransvection B v (a + b) hv := by
   ext x; simp only [mul_apply_eq_comp, unitaryTransvection_apply, map_add, map_smul, hv, mul_zero]
   module
+
 @[simp, grind =] theorem unitaryTransvection_inv (B : M →ₛₗ[σ] M →ₗ[R] R) (v : M) (a : R)
     (hv : B v v = 0) : (unitaryTransvection B v a hv)⁻¹ = unitaryTransvection B v (-a) hv :=
   mul_eq_one_iff_inv_eq.mp (by rw [unitaryTransvection_mul, add_neg_cancel,
     unitaryTransvection_zero_right])
+
 /-- Scalar scaling law: $\tau_{c v, a} = \tau_{v, a c \sigma(c)}$. -/
 theorem unitaryTransvection_smul_left (B : M →ₛₗ[σ] M →ₗ[R] R) (c : R) (v : M) (a : R)
     (hv : B v v = 0) (hcv : B (c • v) (c • v) = 0 := by simp [map_smulₛₗ, hv]) :
@@ -326,11 +363,14 @@ theorem unitaryTransvection_smul_left (B : M →ₛₗ[σ] M →ₗ[R] R) (c : R
   ext x; simp only [unitaryTransvection_apply, map_smulₛₗ, LinearMap.smul_apply, smul_eq_mul]
   rw [smul_smul, mul_assoc a c (σ c), mul_comm c (σ c), ← mul_assoc a (σ c) c, mul_assoc (a * σ c)]
   module
+
 theorem unitaryTransvection_apply_eq_self (B : M →ₛₗ[σ] M →ₗ[R] R) {v x : M} (a : R)
     (hv : B v v = 0) (hx : B v x = 0) : unitaryTransvection B v a hv x = x := by simp [hx]
+
 @[simp, grind =] theorem det_unitaryTransvection (B : M →ₛₗ[σ] M →ₗ[R] R) (v : M) (a : R)
     (hv : B v v = 0) : LinearEquiv.det (unitaryTransvection B v a hv) = 1 :=
   LinearEquiv.transvection.det_eq_one _
+
 /-- **Isometry defect**: $B(\tau_{v, a}(x), \tau_{v, a}(y)) = B(x, y) + (a + \sigma(a)) B(x, v)
 B(v, y)$. -/
 theorem apply_unitaryTransvection {B : M →ₛₗ[σ] M →ₗ[R] R} (hB : B.IsSymm) {v : M} (hv : B v v = 0)
@@ -339,18 +379,21 @@ theorem apply_unitaryTransvection {B : M →ₛₗ[σ] M →ₗ[R] R} (hB : B.Is
       B x y + (a + σ a) * B x v * B v y := by
   simp only [unitaryTransvection_apply, map_add, map_smul, map_smulₛₗ₂, LinearMap.add_apply,
     smul_eq_mul, map_mul, hv, mul_zero, add_zero, ← hB.eq v x]; ring
+
 /-- When $a + \sigma(a) = 0$, `unitaryTransvection B v a hv ∈ B.sesqIsometryGroup`. -/
 theorem unitaryTransvection_mem_sesqIsometryGroup {B : M →ₛₗ[σ] M →ₗ[R] R} (hB : B.IsSymm)
     {v : M} (hv : B v v = 0) {a : R} (ha : a + σ a = 0) :
     unitaryTransvection B v a hv ∈ B.sesqIsometryGroup := by
   rw [mem_sesqIsometryGroup_iff, isSesqIsometry_iff]
   intro x y; rw [apply_unitaryTransvection hB hv a x y, ha, zero_mul, zero_mul, add_zero]
+
 /-- When $a + \sigma(a) = 0$, `unitaryTransvection B v a hv ∈ B.specialSesqIsometryGroup`. -/
 theorem unitaryTransvection_mem_specialSesqIsometryGroup {B : M →ₛₗ[σ] M →ₗ[R] R} (hB : B.IsSymm)
     {v : M} (hv : B v v = 0) {a : R} (ha : a + σ a = 0) :
     unitaryTransvection B v a hv ∈ B.specialSesqIsometryGroup :=
   mem_specialSesqIsometryGroup_iff.mpr ⟨isSesqIsometry_iff.mp (mem_sesqIsometryGroup_iff.mp
     (unitaryTransvection_mem_sesqIsometryGroup hB hv ha)), det_unitaryTransvection B v a hv⟩
+
 /-- **Conjugation law**: for $g \in B.\mathrm{sesqIsometryGroup}$, $g \tau_{v, a} g^{-1} =
 \tau_{g v, a}$. -/
 theorem mul_unitaryTransvection_inv {B : M →ₛₗ[σ] M →ₗ[R] R} {g : M ≃ₗ[R] M}
@@ -361,6 +404,7 @@ theorem mul_unitaryTransvection_inv {B : M →ₛₗ[σ] M →ₗ[R] R} {g : M �
   apply mul_inv_eq_iff_eq_mul.mpr; ext x
   simp only [mul_apply_eq_comp, unitaryTransvection_apply, map_add, map_smul,
     (isSesqIsometry_iff.mp (mem_sesqIsometryGroup_iff.mp hg)) v x]
+
 /-- Equivariance of unitary transvections across $\varphi : B.\mathrm{SesqIsometryEquiv}\; B'$. -/
 theorem autCongr_unitaryTransvection {B : M →ₛₗ[σ] M →ₗ[R] R} {B' : M' →ₛₗ[σ] M' →ₗ[R] R}
     (φ : B.SesqIsometryEquiv B') {v : M} (hv : B v v = 0) (a : R)
@@ -892,18 +936,22 @@ end HermitianWitt
 section CanonicalF4
 
 private lemma f4_card_eq_four : Nat.card (GaloisField 2 2) = 4 := GaloisField.card 2 2 two_ne_zero
+
 private lemma f4_one_add_one : (1 + 1 : GaloisField 2 2) = 0 := by
   simpa [one_add_one_eq_two] using TauCeti.two_eq_zero_of_natCard_eq_four f4_card_eq_four
+
 private lemma involutive_f4Frob_coe :
     Function.Involutive (iterateFrobeniusEquiv (GaloisField 2 2) 2 1 :
       GaloisField 2 2 →+* GaloisField 2 2) :=
   TauCeti.FiniteField.iterateFrobenius_involutive (K := GaloisField 2 2) (p := 2) (n := 1)
     (by simpa using f4_card_eq_four)
+
 private lemma f4Frob_coe_ne_id :
     (iterateFrobeniusEquiv (GaloisField 2 2) 2 1 : GaloisField 2 2 →+* GaloisField 2 2) ≠
       RingHom.id (GaloisField 2 2) := fun heq ↦
   FiniteField.isQuadraticInvolution_frobenius_galoisField_two_two.ne_id
     (RingHom.ext fun x ↦ DFunLike.congr_fun heq x)
+
 private lemma f4Frob_mul_self_of_ne_zero {c : GaloisField 2 2} (hc : c ≠ 0) :
     c * (iterateFrobeniusEquiv (GaloisField 2 2) 2 1 : GaloisField 2 2 →+* GaloisField 2 2) c =
       1 := by
@@ -913,9 +961,11 @@ private lemma f4Frob_mul_self_of_ne_zero {c : GaloisField 2 2} (hc : c ≠ 0) :
       Nat.card_eq_fintype_card.symm.trans f4_card_eq_four] using
       FiniteField.pow_card_sub_one_eq_one c hc
   rw [RingEquiv.coe_toRingHom, iterateFrobeniusEquiv_one_apply, ← pow_succ']; exact h3
+
 private lemma commutator_eq_one_iff_mul_eq {G : Type*} [Group G] (a b : G) :
     ⁅a, b⁆ = 1 ↔ a * b = b * a := by
   rw [commutatorElement_def, mul_inv_eq_one, mul_inv_eq_iff_eq_mul, eq_comm]
+
 private lemma unitaryTransvection_f4_sq {n : ℕ}
     (B : (Fin n → GaloisField 2 2) →ₛₗ[(iterateFrobeniusEquiv (GaloisField 2 2) 2 1 :
         GaloisField 2 2 →+* GaloisField 2 2)]
@@ -933,14 +983,17 @@ $\mathbb{F}_4^n$, with Frobenius involution `iterateFrobeniusEquiv (GaloisField 
   Matrix.toLinearMapₛₗ₂' (GaloisField 2 2)
     (iterateFrobeniusEquiv (GaloisField 2 2) 2 1 : GaloisField 2 2 →+* GaloisField 2 2)
     (RingHom.id (GaloisField 2 2)) 1
+
 theorem stdHermitianFormF4_def (n : ℕ) :
     stdHermitianFormF4 n = Matrix.toLinearMapₛₗ₂' (GaloisField 2 2)
       (iterateFrobeniusEquiv (GaloisField 2 2) 2 1 : GaloisField 2 2 →+* GaloisField 2 2)
       (RingHom.id (GaloisField 2 2)) 1 := rfl
+
 @[simp, grind =] theorem stdHermitianFormF4_apply (n : ℕ) (x y : Fin n → GaloisField 2 2) :
     stdHermitianFormF4 n x y =
       ∑ i : Fin n, (iterateFrobeniusEquiv (GaloisField 2 2) 2 1) (x i) * y i := by
   simp [stdHermitianFormF4, Matrix.toLinearMapₛₗ₂'_apply, Matrix.one_apply]
+
 theorem isSymm_stdHermitianFormF4 (n : ℕ) : (stdHermitianFormF4 n).IsSymm where
   eq x y := by
     simp only [stdHermitianFormF4_apply, map_sum, map_mul]
@@ -948,18 +1001,21 @@ theorem isSymm_stdHermitianFormF4 (n : ℕ) : (stdHermitianFormF4 n).IsSymm wher
     rw [show (iterateFrobeniusEquiv (GaloisField 2 2) 2 1 : GaloisField 2 2 →+* GaloisField 2 2)
         ((iterateFrobeniusEquiv (GaloisField 2 2) 2 1) (x i)) = x i from
       involutive_f4Frob_coe (x i), mul_comm]; rfl
+
 theorem nondegenerate_stdHermitianFormF4 (n : ℕ) : (stdHermitianFormF4 n).Nondegenerate := by
   rw [(isSymm_stdHermitianFormF4 n).isRefl.nondegenerate_iff_separatingLeft_sesq]
   intro x hx; ext i; have hi := hx (Pi.single i 1)
   simp only [stdHermitianFormF4_apply, Pi.single_apply, mul_ite, mul_one, mul_zero,
     Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte] at hi
   exact (iterateFrobeniusEquiv (GaloisField 2 2) 2 1).injective (hi.trans (map_zero _).symm)
+
 theorem unitaryTransvection_stdHermitianFormF4_mem_specialSesqIsometryGroup {n : ℕ}
     {v : Fin n → GaloisField 2 2} (hv : stdHermitianFormF4 n v v = 0) :
     unitaryTransvection (stdHermitianFormF4 n) v 1 hv ∈
       (stdHermitianFormF4 n).specialSesqIsometryGroup :=
   unitaryTransvection_mem_specialSesqIsometryGroup (isSymm_stdHermitianFormF4 n) hv
     (by simpa [map_one] using f4_one_add_one)
+
 theorem unitaryTransvection_stdHermitianFormF4_smul {n : ℕ}
     {v : Fin n → GaloisField 2 2} (hv : stdHermitianFormF4 n v v = 0)
     {c : GaloisField 2 2} (hc : c ≠ 0)

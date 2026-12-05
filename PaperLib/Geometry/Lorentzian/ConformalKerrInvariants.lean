@@ -212,6 +212,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 def covectorContraction (x : M) (α β : TangentSpace I x →L[ℝ] ℂ) : ℂ :=
   let b := Module.finBasis ℝ (TangentSpace I x)
   ∑ p, α ((g x).toBilinForm.dualBasis (g.nondegenerate x) b p) * β (b p)
+
 theorem covectorContraction_def (x : M) (α β : TangentSpace I x →L[ℝ] ℂ) :
     covectorContraction g x α β =
       let b := Module.finBasis ℝ (TangentSpace I x)
@@ -285,10 +286,12 @@ private lemma mdifferentiableAt_weylScalarW_im {x : M} (ha : weylScalarA g o x �
 def gradWeylScalarW (x : M) : TangentSpace I x →L[ℝ] ℂ :=
   Complex.ofRealCLM.comp (mvfderiv I (fun y ↦ (weylScalarW g o y).re) x) +
     Complex.I • Complex.ofRealCLM.comp (mvfderiv I (fun y ↦ (weylScalarW g o y).im) x)
+
 theorem gradWeylScalarW_def (x : M) :
     gradWeylScalarW g o x =
       Complex.ofRealCLM.comp (mvfderiv I (fun y ↦ (weylScalarW g o y).re) x) +
         Complex.I • Complex.ofRealCLM.comp (mvfderiv I (fun y ↦ (weylScalarW g o y).im) x) := by rfl
+
 @[simp, grind =] theorem gradWeylScalarW_apply (x : M) (v : TangentSpace I x) :
     gradWeylScalarW g o x v =
       (mvfderiv I (fun y ↦ (weylScalarW g o y).re) x v : ℂ) +
@@ -311,10 +314,12 @@ theorem gradWeylScalarW_neg_apply (x : M) (v : TangentSpace I x) :
 def conformalWeylOneForm (x : M) : TangentSpace I x →L[ℝ] ℂ :=
   (2 * weylScalarW g o x) • (Complex.ofRealCLM.comp (g.goverNurowskiForm x)) +
     gradWeylScalarW g o x
+
 theorem conformalWeylOneForm_def (x : M) :
     conformalWeylOneForm g o x =
       (2 * weylScalarW g o x) • (Complex.ofRealCLM.comp (g.goverNurowskiForm x)) +
         gradWeylScalarW g o x := by rfl
+
 @[simp, grind =] theorem conformalWeylOneForm_apply (x : M) (v : TangentSpace I x) :
     conformalWeylOneForm g o x v =
       2 * weylScalarW g o x * (g.goverNurowskiForm x v : ℂ) + gradWeylScalarW g o x v := by
@@ -336,6 +341,7 @@ theorem conformalWeylOneForm_eq_gradWeylScalarW_of_isEinstein {g} (hE : g.IsEins
 /-- The **complex Weyl gradient square scalar** $Z = g^{ab} (\nabla_a w)(\nabla_b w)$. -/
 def weylGradSqScalar (x : M) : ℂ :=
   covectorContraction g x (gradWeylScalarW g o x) (gradWeylScalarW g o x)
+
 theorem weylGradSqScalar_def (x : M) :
     weylGradSqScalar g o x =
       covectorContraction g x (gradWeylScalarW g o x) (gradWeylScalarW g o x) := by rfl
@@ -343,6 +349,7 @@ theorem weylGradSqScalar_def (x : M) :
 /-- The **conformal Kerr gradient square scalar** $z = g^{ab} \lambda_a \lambda_b$. -/
 def conformalKerrGradSqScalar (x : M) : ℂ :=
   covectorContraction g x (conformalWeylOneForm g o x) (conformalWeylOneForm g o x)
+
 theorem conformalKerrGradSqScalar_def (x : M) :
     conformalKerrGradSqScalar g o x =
       covectorContraction g x (conformalWeylOneForm g o x) (conformalWeylOneForm g o x) := by rfl
@@ -397,6 +404,7 @@ def weylContractionBilin (x : M) (α β : TangentSpace I x →L[ℝ] ℂ) :
     (fun _ _ _ ↦ by
       simp only [map_smul, LinearMap.smul_apply, Complex.real_smul, Finset.mul_sum]
       exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring)
+
 theorem weylContractionBilin_def (x : M) (α β : TangentSpace I x →L[ℝ] ℂ)
     (a c : TangentSpace I x) :
     weylContractionBilin g o x α β a c =
@@ -405,6 +413,7 @@ theorem weylContractionBilin_def (x : M) (α β : TangentSpace I x →L[ℝ] ℂ
       ∑ p, ∑ q,
         (selfDualWeyl g o x a (d p) c (d q) -
           weylScalarW g o x * selfDualMetricG g o x a (d p) c (d q)) * α (b p) * β (b q) := by rfl
+
 @[simp, grind =] theorem weylContractionBilin_apply (x : M) (α β : TangentSpace I x →L[ℝ] ℂ)
     (a c : TangentSpace I x) :
     weylContractionBilin g o x α β a c =
@@ -466,6 +475,7 @@ theorem weylContractionBilin_eq_sum_lorentzBasis (x : M)
 /-- The **Kerr Weyl-gradient obstruction bilinear form** $\Xi_{ac}$. -/
 def kerrWeylGradBilin (x : M) : TangentSpace I x →ₗ[ℝ] TangentSpace I x →ₗ[ℝ] ℂ :=
   weylContractionBilin g o x (gradWeylScalarW g o x) (gradWeylScalarW g o x)
+
 theorem kerrWeylGradBilin_def (x : M) :
     kerrWeylGradBilin g o x =
       weylContractionBilin g o x (gradWeylScalarW g o x) (gradWeylScalarW g o x) := by rfl
@@ -473,6 +483,7 @@ theorem kerrWeylGradBilin_def (x : M) :
 /-- The **conformal Kerr obstruction bilinear form** $\xi_{ac}$. -/
 def conformalKerrBilin (x : M) : TangentSpace I x →ₗ[ℝ] TangentSpace I x →ₗ[ℝ] ℂ :=
   weylContractionBilin g o x (conformalWeylOneForm g o x) (conformalWeylOneForm g o x)
+
 theorem conformalKerrBilin_def (x : M) :
     conformalKerrBilin g o x =
       weylContractionBilin g o x (conformalWeylOneForm g o x) (conformalWeylOneForm g o x) := by rfl
@@ -842,9 +853,11 @@ variable {V : Type*} [AddCommGroup V] [Module ℝ V]
 /-- The **Ferrando--Sáez complex rank-one real-direction condition** on a bilinear form `B`. -/
 def IsComplexSymmetricRankOne (B : V →ₗ[ℝ] V →ₗ[ℝ] ℂ) : Prop :=
   ∀ a b c d : V, B a b * star (B c d) - B a c * star (B b d) = 0
+
 theorem isComplexSymmetricRankOne_def (B : V →ₗ[ℝ] V →ₗ[ℝ] ℂ) :
     IsComplexSymmetricRankOne B ↔
       ∀ a b c d : V, B a b * star (B c d) - B a c * star (B b d) = 0 := Iff.rfl
+
 @[simp, grind =] theorem isComplexSymmetricRankOne_iff (B : V →ₗ[ℝ] V →ₗ[ℝ] ℂ) :
     IsComplexSymmetricRankOne B ↔
       ∀ a b c d : V, B a b * star (B c d) = B a c * star (B b d) := by
@@ -895,10 +908,12 @@ end RankOne
 
 /-- The **Ferrando--Sáez Kerr--NUT algebraic numerator** $Z^3 \bar{w}^8$. -/
 def kerrNutScalar (w Z : ℂ) : ℂ := Z ^ 3 * star w ^ 8
+
 theorem kerrNutScalar_def (w Z : ℂ) : kerrNutScalar w Z = Z ^ 3 * star w ^ 8 := by rfl
 
 /-- The **Ferrando--Sáez Kerr denominator** $18 \mathrm{Re}(w^3 \bar{Z}) - |Z|^2$. -/
 def kerrDenomScalar (w Z : ℂ) : ℝ := 18 * (w ^ 3 * star Z).re - Complex.normSq Z
+
 theorem kerrDenomScalar_def (w Z : ℂ) :
     kerrDenomScalar w Z = 18 * (w ^ 3 * star Z).re - Complex.normSq Z := by rfl
 
@@ -906,10 +921,12 @@ theorem kerrDenomScalar_def (w Z : ℂ) :
 def kerrSignCondition (w Z : ℂ) : Prop :=
   (kerrDenomScalar w Z ≠ 0 → (kerrNutScalar w Z).re / kerrDenomScalar w Z ^ 3 < 0) ∧
     (kerrDenomScalar w Z = 0 → (kerrNutScalar w Z).re = 0)
+
 theorem kerrSignCondition_def (w Z : ℂ) :
     kerrSignCondition w Z ↔
       (kerrDenomScalar w Z ≠ 0 → (kerrNutScalar w Z).re / kerrDenomScalar w Z ^ 3 < 0) ∧
         (kerrDenomScalar w Z = 0 → (kerrNutScalar w Z).re = 0) := Iff.rfl
+
 @[simp, grind =] theorem kerrSignCondition_iff (w Z : ℂ) :
     kerrSignCondition w Z ↔
       (kerrDenomScalar w Z ≠ 0 → (kerrNutScalar w Z).re / kerrDenomScalar w Z ^ 3 < 0) ∧

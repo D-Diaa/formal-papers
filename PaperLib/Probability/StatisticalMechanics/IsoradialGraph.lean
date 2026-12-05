@@ -100,10 +100,13 @@ def pos : RhombusVertex B W F → ℂ
 /-- Definitional unfolding of `BipartiteIsoradialGraph.pos`. -/
 theorem pos_def : G.pos = fun v => match v with
     | .black b => G.posB b | .white w => G.posW w | .face f => G.posF f := by rfl
+
 /-- Evaluation of `pos` on a black vertex. -/
 @[simp] theorem pos_black (b : B) : G.pos (.black b) = G.posB b := by rfl
+
 /-- Evaluation of `pos` on a white vertex. -/
 @[simp] theorem pos_white (w : W) : G.pos (.white w) = G.posW w := by rfl
+
 /-- Evaluation of `pos` on a face vertex. -/
 @[simp] theorem pos_face (f : F) : G.pos (.face f) = G.posF f := by rfl
 
@@ -117,14 +120,17 @@ theorem posB_sub_posW {b : B} {w : W} (h : G.adj b w) :
 theorem norm_posF_leftFace_sub_posW {b : B} {w : W} (h : G.adj b w) :
     ‖G.posF (G.leftFace h) - G.posW w‖ = 1 := by
   rw [G.pos_leftFace h, Complex.norm_exp_I_mul_ofReal]
+
 /-- Unit side-length from `leftFace h` to `b`. -/
 theorem norm_posB_sub_posF_leftFace {b : B} {w : W} (h : G.adj b w) :
     ‖G.posB b - G.posF (G.leftFace h)‖ = 1 := by
   rw [G.pos_black_sub_leftFace h, Complex.norm_exp_I_mul_ofReal]
+
 /-- Unit side-length from `w` to `rightFace h`. -/
 theorem norm_posF_rightFace_sub_posW {b : B} {w : W} (h : G.adj b w) :
     ‖G.posF (G.rightFace h) - G.posW w‖ = 1 := by
   rw [G.pos_rightFace h, Complex.norm_exp_I_mul_ofReal]
+
 /-- Unit side-length from `rightFace h` to `b`. -/
 theorem norm_posB_sub_posF_rightFace {b : B} {w : W} (h : G.adj b w) :
     ‖G.posB b - G.posF (G.rightFace h)‖ = 1 := by
@@ -141,9 +147,11 @@ theorem leftFace_sub_rightFace {b : B} {w : W} (h : G.adj b w) :
 /-- Critical dimer edge weight `2 sin((ϑ - φ) / 2)` attached to a primal edge `h : adj b w`. -/
 noncomputable def criticalWeight {b : B} {w : W} (h : G.adj b w) : ℝ :=
   2 * Real.sin ((G.theta h - G.phi h) / 2)
+
 /-- Definitional unfolding of `BipartiteIsoradialGraph.criticalWeight`. -/
 theorem criticalWeight_def {b : B} {w : W} (h : G.adj b w) :
     G.criticalWeight h = 2 * Real.sin ((G.theta h - G.phi h) / 2) := by rfl
+
 /-- Every critical edge weight is strictly positive. -/
 theorem criticalWeight_pos {b : B} {w : W} (h : G.adj b w) : 0 < G.criticalWeight h := by
   rw [criticalWeight_def]; have ⟨h1, h2⟩ := G.angle_bounds h
@@ -154,16 +162,19 @@ noncomputable def kasteleynBW (b : B) (w : W) : ℂ :=
   by classical exact if h : G.adj b w then
     Complex.I * (Complex.exp (Complex.I * G.theta h) - Complex.exp (Complex.I * G.phi h))
   else 0
+
 /-- Definitional unfolding of `BipartiteIsoradialGraph.kasteleynBW`. -/
 theorem kasteleynBW_def :
     G.kasteleynBW = fun b w => by classical exact if h : G.adj b w then
       Complex.I * (Complex.exp (Complex.I * G.theta h) - Complex.exp (Complex.I * G.phi h))
     else 0 := by rfl
+
 /-- Value of `kasteleynBW` on an adjacent black-white pair. -/
 @[simp] theorem kasteleynBW_of_adj {b : B} {w : W} (h : G.adj b w) :
     G.kasteleynBW b w =
       Complex.I * (Complex.exp (Complex.I * G.theta h) - Complex.exp (Complex.I * G.phi h)) := by
   rw [kasteleynBW_def]; exact dite_eq_left h
+
 /-- `kasteleynBW` vanishes on non-adjacent black-white pairs. -/
 @[simp] theorem kasteleynBW_of_not_adj {b : B} {w : W} (h : ¬ G.adj b w) :
     G.kasteleynBW b w = 0 := by
@@ -171,9 +182,11 @@ theorem kasteleynBW_def :
 
 /-- White-to-black block of the critical Kasteleyn operator, skew-opposite to `kasteleynBW`. -/
 noncomputable def kasteleynWB (w : W) (b : B) : ℂ := -G.kasteleynBW b w
+
 /-- Definitional unfolding of `BipartiteIsoradialGraph.kasteleynWB`. -/
 theorem kasteleynWB_def :
     G.kasteleynWB = fun w b => -G.kasteleynBW b w := by rfl
+
 /-- Evaluation of `kasteleynWB`. -/
 @[simp] theorem kasteleynWB_apply (w : W) (b : B) :
     G.kasteleynWB w b = -G.kasteleynBW b w := by rfl
@@ -181,23 +194,29 @@ theorem kasteleynWB_def :
 /-- Full block off-diagonal skew-symmetric Kasteleyn operator on `B ⊕ W`. -/
 noncomputable def kasteleynFull : (B ⊕ W) → (B ⊕ W) → ℂ
   | .inl b, .inr w => G.kasteleynBW b w | .inr w, .inl b => G.kasteleynWB w b | _, _ => 0
+
 /-- Definitional unfolding of `BipartiteIsoradialGraph.kasteleynFull`. -/
 theorem kasteleynFull_def :
     G.kasteleynFull = fun x y => match x, y with
       | .inl b, .inr w => G.kasteleynBW b w | .inr w, .inl b => G.kasteleynWB w b | _, _ => 0 := by
   rfl
+
 /-- Evaluation of `kasteleynFull` on `(inl b, inr w)`. -/
 @[simp] theorem kasteleynFull_inl_inr (b : B) (w : W) :
     G.kasteleynFull (.inl b) (.inr w) = G.kasteleynBW b w := by rfl
+
 /-- Evaluation of `kasteleynFull` on `(inr w, inl b)`. -/
 @[simp] theorem kasteleynFull_inr_inl (w : W) (b : B) :
     G.kasteleynFull (.inr w) (.inl b) = G.kasteleynWB w b := by rfl
+
 /-- Evaluation of `kasteleynFull` on `(inl b₁, inl b₂)`. -/
 @[simp] theorem kasteleynFull_inl_inl (b₁ b₂ : B) :
     G.kasteleynFull (.inl b₁) (.inl b₂) = 0 := by rfl
+
 /-- Evaluation of `kasteleynFull` on `(inr w₁, inr w₂)`. -/
 @[simp] theorem kasteleynFull_inr_inr (w₁ w₂ : W) :
     G.kasteleynFull (.inr w₁) (.inr w₂) = 0 := by rfl
+
 /-- Skew-symmetry of the full Kasteleyn operator `kasteleynFull`. -/
 theorem kasteleynFull_skew (x y : B ⊕ W) :
     G.kasteleynFull x y = -G.kasteleynFull y x := by cases x <;> cases y <;> simp
@@ -243,16 +262,19 @@ def RhombusStep (u v : RhombusVertex B W F) : Prop :=
   | .white w, .face f => ∃ b, ∃ h : G.adj b w, f = G.leftFace h ∨ f = G.rightFace h
   | .face f, .black b => ∃ w, ∃ h : G.adj b w, f = G.leftFace h ∨ f = G.rightFace h
   | _, _ => False
+
 /-- Definitional unfolding of `BipartiteIsoradialGraph.RhombusStep`. -/
 theorem rhombusStep_def :
     G.RhombusStep = fun u v => match u, v with
       | .white w, .face f => ∃ b, ∃ h : G.adj b w, f = G.leftFace h ∨ f = G.rightFace h
       | .face f, .black b => ∃ w, ∃ h : G.adj b w, f = G.leftFace h ∨ f = G.rightFace h
       | _, _ => False := by rfl
+
 /-- Characterization of `RhombusStep` from a white vertex to a face. -/
 @[simp] theorem rhombusStep_white_face_iff (w : W) (f : F) :
     G.RhombusStep (.white w) (.face f) ↔
       ∃ b, ∃ h : G.adj b w, f = G.leftFace h ∨ f = G.rightFace h := by rfl
+
 /-- Characterization of `RhombusStep` from a face to a black vertex. -/
 @[simp] theorem rhombusStep_face_black_iff (f : F) (b : B) :
     G.RhombusStep (.face f) (.black b) ↔
@@ -277,9 +299,11 @@ def rhombusGraph : SimpleGraph (RhombusVertex B W F) where
     have h1 : ‖G.pos u - G.pos u‖ = 1 := by
       rcases hu with h | h <;> exact G.rhombusStep_norm_eq_one h
     simp at h1⟩
+
 /-- Definitional unfolding of `BipartiteIsoradialGraph.rhombusGraph` adjacency. -/
 theorem rhombusGraph_adj_def :
     G.rhombusGraph.Adj = fun u v => G.RhombusStep u v ∨ G.RhombusStep v u := by rfl
+
 /-- Adjacency characterization for `rhombusGraph`. -/
 @[simp] theorem rhombusGraph_adj_iff (u v : RhombusVertex B W F) :
     G.rhombusGraph.Adj u v ↔ G.RhombusStep u v ∨ G.RhombusStep v u := by rfl
@@ -292,6 +316,7 @@ noncomputable def discreteExpEdgeFactor (u v : RhombusVertex B W F) (z : ℂ) : 
   | .face f, .white w => z - (G.posF f - G.posW w)
   | .black b, .face f => z - (G.posB b - G.posF f)
   | _, _ => 1
+
 /-- Definitional unfolding of `BipartiteIsoradialGraph.discreteExpEdgeFactor`. -/
 theorem discreteExpEdgeFactor_def :
     G.discreteExpEdgeFactor = fun u v z => match u, v with
@@ -300,18 +325,23 @@ theorem discreteExpEdgeFactor_def :
       | .face f, .white w => z - (G.posF f - G.posW w)
       | .black b, .face f => z - (G.posB b - G.posF f)
       | _, _ => 1 := by rfl
+
 /-- Evaluation of `discreteExpEdgeFactor` on a forward white-to-face step. -/
 @[simp] theorem discreteExpEdgeFactor_white_face (w : W) (f : F) (z : ℂ) :
     G.discreteExpEdgeFactor (.white w) (.face f) z = (z - (G.posF f - G.posW w))⁻¹ := by rfl
+
 /-- Evaluation of `discreteExpEdgeFactor` on a forward face-to-black step. -/
 @[simp] theorem discreteExpEdgeFactor_face_black (f : F) (b : B) (z : ℂ) :
     G.discreteExpEdgeFactor (.face f) (.black b) z = (z - (G.posB b - G.posF f))⁻¹ := by rfl
+
 /-- Evaluation of `discreteExpEdgeFactor` on a backward face-to-white step. -/
 @[simp] theorem discreteExpEdgeFactor_face_white (f : F) (w : W) (z : ℂ) :
     G.discreteExpEdgeFactor (.face f) (.white w) z = z - (G.posF f - G.posW w) := by rfl
+
 /-- Evaluation of `discreteExpEdgeFactor` on a backward black-to-face step. -/
 @[simp] theorem discreteExpEdgeFactor_black_face (b : B) (f : F) (z : ℂ) :
     G.discreteExpEdgeFactor (.black b) (.face f) z = z - (G.posB b - G.posF f) := by rfl
+
 /-- Reversing an oriented edge inverts its discrete exponential step factor. -/
 theorem discreteExpEdgeFactor_swap (u v : RhombusVertex B W F) (z : ℂ) :
     G.discreteExpEdgeFactor v u z = (G.discreteExpEdgeFactor u v z)⁻¹ := by
@@ -322,14 +352,17 @@ noncomputable def discreteExpWalk :
     ∀ ⦃u v : RhombusVertex B W F⦄, G.rhombusGraph.Walk u v → ℂ → ℂ
   | _, _, .nil, _ => 1
   | u, _, .cons (v := v) _ p, z => G.discreteExpEdgeFactor u v z * discreteExpWalk p z
+
 /-- Definitional unfolding of `discreteExpWalk` on an empty walk. -/
 @[simp] theorem discreteExpWalk_nil (u : RhombusVertex B W F) (z : ℂ) :
     G.discreteExpWalk (.nil : G.rhombusGraph.Walk u u) z = 1 := by rfl
+
 /-- Definitional unfolding of `discreteExpWalk` on a cons walk. -/
 @[simp] theorem discreteExpWalk_cons {u v w : RhombusVertex B W F}
     (h : G.rhombusGraph.Adj u v) (p : G.rhombusGraph.Walk v w) (z : ℂ) :
     G.discreteExpWalk (.cons h p) z = G.discreteExpEdgeFactor u v z * G.discreteExpWalk p z := by
   rfl
+
 /-- Multiplicativity of `discreteExpWalk` under walk concatenation. -/
 theorem discreteExpWalk_append {u v w : RhombusVertex B W F}
     (p : G.rhombusGraph.Walk u v) (q : G.rhombusGraph.Walk v w) (z : ℂ) :
@@ -337,6 +370,7 @@ theorem discreteExpWalk_append {u v w : RhombusVertex B W F}
   induction p with
   | nil => simp
   | cons h p ih => simp only [SimpleGraph.Walk.cons_append, discreteExpWalk_cons, ih, mul_assoc]
+
 /-- Reversing a walk inverts its discrete exponential. -/
 theorem discreteExpWalk_reverse {u v : RhombusVertex B W F}
     (p : G.rhombusGraph.Walk u v) (z : ℂ) :
@@ -354,6 +388,7 @@ def leftRhombusWalk {b : B} {w : W} (h : G.adj b w) :
   .cons (show G.rhombusGraph.Adj (.white w) (.face (G.leftFace h)) from Or.inl ⟨b, h, Or.inl rfl⟩)
     (.cons (show G.rhombusGraph.Adj (.face (G.leftFace h)) (.black b) from
       Or.inl ⟨w, h, Or.inl rfl⟩) .nil)
+
 /-- Definitional unfolding of `BipartiteIsoradialGraph.leftRhombusWalk`. -/
 theorem leftRhombusWalk_def {b : B} {w : W} (h : G.adj b w) :
     G.leftRhombusWalk h =
@@ -361,12 +396,14 @@ theorem leftRhombusWalk_def {b : B} {w : W} (h : G.adj b w) :
           (Or.inl ((G.rhombusStep_white_face_iff _ _).mpr ⟨b, h, Or.inl rfl⟩)))
         (.cons ((G.rhombusGraph_adj_iff _ _).mpr
           (Or.inl ((G.rhombusStep_face_black_iff _ _).mpr ⟨w, h, Or.inl rfl⟩))) .nil) := by rfl
+
 /-- Two-step walk `white w → rightFace h → black b` across the lower-right side of a rhombus. -/
 def rightRhombusWalk {b : B} {w : W} (h : G.adj b w) :
     G.rhombusGraph.Walk (.white w) (.black b) :=
   .cons (show G.rhombusGraph.Adj (.white w) (.face (G.rightFace h)) from Or.inl ⟨b, h, Or.inr rfl⟩)
     (.cons (show G.rhombusGraph.Adj (.face (G.rightFace h)) (.black b) from
       Or.inl ⟨w, h, Or.inr rfl⟩) .nil)
+
 /-- Definitional unfolding of `BipartiteIsoradialGraph.rightRhombusWalk`. -/
 theorem rightRhombusWalk_def {b : B} {w : W} (h : G.adj b w) :
     G.rightRhombusWalk h =
@@ -374,6 +411,7 @@ theorem rightRhombusWalk_def {b : B} {w : W} (h : G.adj b w) :
           (Or.inl ((G.rhombusStep_white_face_iff _ _).mpr ⟨b, h, Or.inr rfl⟩)))
         (.cons ((G.rhombusGraph_adj_iff _ _).mpr
           (Or.inl ((G.rhombusStep_face_black_iff _ _).mpr ⟨w, h, Or.inr rfl⟩))) .nil) := by rfl
+
 /-- Explicit value of `discreteExpWalk` along `leftRhombusWalk`. -/
 theorem discreteExpWalk_leftRhombusWalk {b : B} {w : W} (h : G.adj b w) (z : ℂ) :
     G.discreteExpWalk (G.leftRhombusWalk h) z =
@@ -382,6 +420,7 @@ theorem discreteExpWalk_leftRhombusWalk {b : B} {w : W} (h : G.adj b w) (z : ℂ
   rw [leftRhombusWalk, discreteExpWalk_cons, discreteExpWalk_cons, discreteExpWalk_nil, mul_one,
     discreteExpEdgeFactor_white_face, discreteExpEdgeFactor_face_black, G.pos_leftFace h,
     G.pos_black_sub_leftFace h, mul_inv]
+
 /-- Explicit value of `discreteExpWalk` along `rightRhombusWalk`. -/
 theorem discreteExpWalk_rightRhombusWalk {b : B} {w : W} (h : G.adj b w) (z : ℂ) :
     G.discreteExpWalk (G.rightRhombusWalk h) z =
@@ -390,6 +429,7 @@ theorem discreteExpWalk_rightRhombusWalk {b : B} {w : W} (h : G.adj b w) (z : �
   rw [rightRhombusWalk, discreteExpWalk_cons, discreteExpWalk_cons, discreteExpWalk_nil, mul_one,
     discreteExpEdgeFactor_white_face, discreteExpEdgeFactor_face_black, G.pos_rightFace h,
     G.pos_black_sub_rightFace h, mul_inv, mul_comm]
+
 /-- Rhombus path-independence: the two two-step walks around any rhombus have identical discrete
 exponential values. -/
 theorem discreteExpWalk_leftRhombusWalk_eq_rightRhombusWalk {b : B} {w : W} (h : G.adj b w)
@@ -524,15 +564,18 @@ noncomputable def invKasteleynRayIntegral (g : ℂ → ℂ) (φ : ℝ) : ℂ :=
   (1 / (2 * Real.pi : ℂ)) *
     ∫ t in Set.Ioi (0 : ℝ),
       (-Complex.exp (Complex.I * φ)) * g (-(t : ℂ) * Complex.exp (Complex.I * φ))
+
 /-- Definitional unfolding of `invKasteleynRayIntegral`. -/
 theorem invKasteleynRayIntegral_def (g : ℂ → ℂ) (φ : ℝ) :
     invKasteleynRayIntegral g φ =
       (1 / (2 * Real.pi : ℂ)) *
         ∫ t in Set.Ioi (0 : ℝ),
           (-Complex.exp (Complex.I * φ)) * g (-(t : ℂ) * Complex.exp (Complex.I * φ)) := by rfl
+
 /-- The ray integral of the zero function is zero. -/
 @[simp] theorem invKasteleynRayIntegral_zero (φ : ℝ) :
     invKasteleynRayIntegral (fun _ => 0) φ = 0 := by simp [invKasteleynRayIntegral_def]
+
 /-- Scaling the integrand by a constant scales `invKasteleynRayIntegral`. -/
 theorem invKasteleynRayIntegral_const_mul (c : ℂ) (g : ℂ → ℂ) (φ : ℝ) :
     invKasteleynRayIntegral (fun z => c * g z) φ = c * invKasteleynRayIntegral g φ := by
@@ -550,18 +593,21 @@ def IsoradialAngleRegularity (ε φ₀ : ℝ) (α β : List ℝ) : Prop :=
   0 < ε ∧
     (∀ b ∈ β, -Real.pi / 2 + ε < b - φ₀ ∧ b - φ₀ < Real.pi / 2 - ε) ∧
     (∀ a ∈ α, Real.pi / 2 + ε < a - φ₀ ∧ a - φ₀ < 3 * Real.pi / 2 - ε)
+
 /-- Definitional unfolding of `IsoradialAngleRegularity`. -/
 theorem isoradialAngleRegularity_def (ε φ₀ : ℝ) (α β : List ℝ) :
     IsoradialAngleRegularity ε φ₀ α β =
       (0 < ε ∧
         (∀ b ∈ β, -Real.pi / 2 + ε < b - φ₀ ∧ b - φ₀ < Real.pi / 2 - ε) ∧
         (∀ a ∈ α, Real.pi / 2 + ε < a - φ₀ ∧ a - φ₀ < 3 * Real.pi / 2 - ε)) := by rfl
+
 /-- Characterization of `IsoradialAngleRegularity`. -/
 @[simp] theorem isoradialAngleRegularity_iff (ε φ₀ : ℝ) (α β : List ℝ) :
     IsoradialAngleRegularity ε φ₀ α β ↔
       0 < ε ∧
         (∀ b ∈ β, -Real.pi / 2 + ε < b - φ₀ ∧ b - φ₀ < Real.pi / 2 - ε) ∧
         (∀ a ∈ α, Real.pi / 2 + ε < a - φ₀ ∧ a - φ₀ < 3 * Real.pi / 2 - ε) := by rfl
+
 /-- Concrete non-vacuity of `IsoradialAngleRegularity` with `φ₀ = 0` and `ε = π / 4`. -/
 theorem isoradialAngleRegularity_example :
     IsoradialAngleRegularity (Real.pi / 4) 0 [Real.pi] [0] := by
@@ -575,21 +621,25 @@ private lemma exp_I_pi4 : Complex.exp (Complex.I * (Real.pi / 4 : ℝ)) =
     (Real.sqrt 2 : ℂ) * ((1 / 2 : ℂ) + Complex.I * (1 / 2 : ℂ)) := by
   rw [mul_comm Complex.I, Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin,
     Real.cos_pi_div_four, Real.sin_pi_div_four]; push_cast; ring
+
 private lemma exp_I_3pi4 : Complex.exp (Complex.I * (3 * Real.pi / 4 : ℝ)) =
     (Real.sqrt 2 : ℂ) * (-(1 / 2 : ℂ) + Complex.I * (1 / 2 : ℂ)) := by
   rw [show Complex.I * ((3 * Real.pi / 4 : ℝ) : ℂ) =
     Complex.I * (Real.pi / 4 : ℝ) + ((Real.pi / 2 : ℝ) : ℂ) * Complex.I by push_cast; ring,
     Complex.exp_add, exp_I_pi4, Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin,
     Real.cos_pi_div_two, Real.sin_pi_div_two]; push_cast; ring_nf; simp [Complex.I_sq]; ring
+
 private lemma exp_I_5pi4 : Complex.exp (Complex.I * (5 * Real.pi / 4 : ℝ)) =
     (Real.sqrt 2 : ℂ) * (-(1 / 2 : ℂ) - Complex.I * (1 / 2 : ℂ)) := by
   rw [show Complex.I * ((5 * Real.pi / 4 : ℝ) : ℂ) =
     Complex.I * (Real.pi / 4 : ℝ) + (Real.pi : ℂ) * Complex.I by push_cast; ring,
     Complex.exp_add, exp_I_pi4, Complex.exp_pi_mul_I]; ring
+
 private lemma exp_I_npi4 : Complex.exp (Complex.I * (-(Real.pi / 4) : ℝ)) =
     (Real.sqrt 2 : ℂ) * ((1 / 2 : ℂ) - Complex.I * (1 / 2 : ℂ)) := by
   rw [mul_comm Complex.I, Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin,
     Real.cos_neg, Real.sin_neg, Real.cos_pi_div_four, Real.sin_pi_div_four]; push_cast; ring
+
 private lemma exp_I_n3pi4 : Complex.exp (Complex.I * (-(3 * Real.pi / 4) : ℝ)) =
     (Real.sqrt 2 : ℂ) * (-(1 / 2 : ℂ) - Complex.I * (1 / 2 : ℂ)) := by
   rw [show Complex.I * ((-(3 * Real.pi / 4) : ℝ) : ℂ) =
@@ -860,8 +910,11 @@ theorem squareDiagCoord₂_def :
 
 private abbrev SqV :=
   RhombusVertex {p : ℤ × ℤ // Even (p.1 + p.2)} {p : ℤ × ℤ // Odd (p.1 + p.2)} (ℤ × ℤ)
+
 private noncomputable def sqA : ℂ := Complex.exp (Complex.I * (Real.pi / 4 : ℝ))
+
 private noncomputable def sqB : ℂ := Complex.exp (Complex.I * (3 * Real.pi / 4 : ℝ))
+
 private noncomputable def sqExp (u v : SqV) (z : ℂ) : ℂ :=
   (z + sqA) ^ ((squareDiagCoord₁ v + 1) / 2 - (squareDiagCoord₁ u + 1) / 2) *
   (z - sqA) ^ (squareDiagCoord₁ u / 2 - squareDiagCoord₁ v / 2) *

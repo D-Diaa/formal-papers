@@ -387,14 +387,20 @@ private lemma lintegral_const_sub_eq_self (f : ℝ → ℝ≥0∞) (a : ℝ) :
     _ = ∫⁻ v, f v := lintegral_neg_eq_self (μ := volume) _
 
 private def arcDelta (M : ℕ) : ℝ := π / M
+
 private lemma arcDelta_pos {M : ℕ} (hM : 0 < M) : 0 < arcDelta M :=
   div_pos Real.pi_pos (Nat.cast_pos.2 hM)
+
 private lemma two_mul_nat_mul_arcDelta {M : ℕ} (hM : 0 < M) : (2 * M : ℝ) * arcDelta M = 2 * π := by
   have hM0 : (M : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hM.ne'; rw [arcDelta]; field_simp
+
 private def arcIoo (M : ℕ) (k : Fin (2 * M)) : Set ℝ :=
   Ioo (-π + (k : ℝ) * arcDelta M) (-π + ((k : ℝ) + 1) * arcDelta M)
+
 private def arcMid (M : ℕ) (k : Fin (2 * M)) : ℝ := -π + ((k : ℝ) + 1 / 2) * arcDelta M
+
 private def arcUnion (M : ℕ) (S : Finset (Fin (2 * M))) : Set ℝ := ⋃ k ∈ S, arcIoo M k
+
 private lemma measurableSet_arcUnion (M : ℕ) (S : Finset (Fin (2 * M))) :
     MeasurableSet (arcUnion M S) := Finset.measurableSet_biUnion S fun _ _ ↦ measurableSet_Ioo
 
@@ -428,6 +434,7 @@ private lemma volume_arcUnion {M : ℕ} (hM : 0 < M) (S : Finset (Fin (2 * M))) 
 
 private def arcWeight (M : ℕ) (r : ℝ) (i j : Fin (2 * M)) : ℝ :=
   (∫⁻ x in arcIoo M i, ∫⁻ y in arcIoo M j, (circleArc r).indicator 1 (x - y)).toReal
+
 private def arcPair (M : ℕ) (r : ℝ) (S T : Finset (Fin (2 * M))) : ℝ :=
   ∑ i ∈ S, ∑ j ∈ T, arcWeight M r i j
 
@@ -476,6 +483,7 @@ private lemma circleRieszSet_arcUnion {M : ℕ} (hM : 0 < M) (r : ℝ) (S T : Fi
     (ENNReal.ofReal_toReal (lintegral_arcIoo_ne_top M r i j)).symm
 
 private def reflAxis (M : ℕ) (s : ℤ) : ℝ := -π + (s : ℝ) * (arcDelta M / 2)
+
 private def reflectFin (M : ℕ) (hM : 0 < M) (s : ℤ) (k : Fin (2 * M)) : Fin (2 * M) :=
   ⟨((s - 1 - (k : ℤ)) % (2 * M : ℤ)).toNat, by
     have := Int.emod_lt_of_pos (s - 1 - (k : ℤ)) (by omega : (0 : ℤ) < 2 * M); omega⟩

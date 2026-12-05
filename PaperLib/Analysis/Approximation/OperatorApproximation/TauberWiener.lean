@@ -359,6 +359,7 @@ private def expInnerAtom (K : Set H) (w : H) : C(K, ℝ) :=
   ⟨fun x ↦ Real.exp ⟪w, (x : H)⟫_ℝ, by fun_prop⟩
 
 private lemma expInnerAtom_zero (K : Set H) : expInnerAtom K 0 = 1 := by ext x; simp [expInnerAtom]
+
 private lemma expInnerAtom_mul (K : Set H) (w₁ w₂ : H) :
     expInnerAtom K w₁ * expInnerAtom K w₂ = expInnerAtom K (w₁ + w₂) := by
   ext x; simp [expInnerAtom, inner_add_left, Real.exp_add]

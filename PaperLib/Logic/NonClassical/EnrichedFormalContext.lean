@@ -228,10 +228,13 @@ section BoxAdjoint
 variable (rBox : A → X → Prop) (hBox : IsICompatibleBox I rBox) (c c₁ c₂ : Concept A X I)
 
 @[simp] theorem boxOp_extent : (boxOp I rBox hBox c).extent = lowerPolar rBox c.intent := rfl
+
 @[simp] theorem boxOp_intent :
     (boxOp I rBox hBox c).intent = upperPolar I (lowerPolar rBox c.intent) := rfl
+
 @[simp] theorem diaBlackOp_extent :
     (diaBlackOp I rBox hBox c).extent = lowerPolar I (upperPolar rBox c.extent) := rfl
+
 @[simp] theorem diaBlackOp_intent :
     (diaBlackOp I rBox hBox c).intent = upperPolar rBox c.extent := rfl
 
@@ -275,9 +278,12 @@ variable (rDia : X → A → Prop) (hDia : IsICompatibleDia I rDia) (c c₁ c₂
 
 @[simp] theorem diaOp_extent :
     (diaOp I rDia hDia c).extent = lowerPolar I (lowerPolar rDia c.extent) := rfl
+
 @[simp] theorem diaOp_intent : (diaOp I rDia hDia c).intent = lowerPolar rDia c.extent := rfl
+
 @[simp] theorem boxBlackOp_extent :
     (boxBlackOp I rDia hDia c).extent = upperPolar rDia c.intent := rfl
+
 @[simp] theorem boxBlackOp_intent :
     (boxBlackOp I rDia hDia c).intent = upperPolar I (upperPolar rDia c.intent) := rfl
 
@@ -450,11 +456,17 @@ section SubstSimp
 variable (σ : PropVar → LEModalFormula PropVar G F) (φ ψ : LEModalFormula PropVar G F)
 
 @[simp] theorem subst_bot : (.bot : LEModalFormula PropVar G F).subst σ = .bot := rfl
+
 @[simp] theorem subst_top : (.top : LEModalFormula PropVar G F).subst σ = .top := rfl
+
 @[simp] theorem subst_var (p : PropVar) : (LEModalFormula.var p).subst σ = σ p := rfl
+
 @[simp] theorem subst_and : (φ.and ψ).subst σ = (φ.subst σ).and (ψ.subst σ) := rfl
+
 @[simp] theorem subst_or : (φ.or ψ).subst σ = (φ.subst σ).or (ψ.subst σ) := rfl
+
 @[simp] theorem subst_box (g : G) : (φ.box g).subst σ = (φ.subst σ).box g := rfl
+
 @[simp] theorem subst_dia (f : F) : (φ.dia f).subst σ = (φ.subst σ).dia f := rfl
 
 end SubstSimp
@@ -559,11 +571,17 @@ section EvalSimp
 variable (φ ψ : LEModalFormula PropVar G F)
 
 @[simp] theorem eval_bot : (.bot : LEModalFormula PropVar G F).eval M = ⊥ := rfl
+
 @[simp] theorem eval_top : (.top : LEModalFormula PropVar G F).eval M = ⊤ := rfl
+
 @[simp] theorem eval_var (p : PropVar) : (LEModalFormula.var p).eval M = M.val p := rfl
+
 @[simp] theorem eval_and : (φ.and ψ).eval M = φ.eval M ⊓ ψ.eval M := rfl
+
 @[simp] theorem eval_or : (φ.or ψ).eval M = φ.eval M ⊔ ψ.eval M := rfl
+
 @[simp] theorem eval_box (g : G) : (φ.box g).eval M = M.frame.box g (φ.eval M) := rfl
+
 @[simp] theorem eval_dia (f : F) : (φ.dia f).eval M = M.frame.dia f (φ.eval M) := rfl
 
 end EvalSimp
@@ -624,25 +642,38 @@ section ForcingSimp
 variable (a : A) (x : X) (p : PropVar) (g : G) (f : F) (φ ψ : LEModalFormula PropVar G F)
 
 @[simp] theorem forcesObj_bot : M.ForcesObj a .bot ↔ ∀ x : X, M.frame.I a x := Iff.rfl
+
 @[simp] theorem forcesFeat_bot : M.ForcesFeat x .bot ↔ True := Iff.rfl
+
 @[simp] theorem forcesObj_top : M.ForcesObj a .top ↔ True := Iff.rfl
+
 @[simp] theorem forcesFeat_top : M.ForcesFeat x .top ↔ ∀ a : A, M.frame.I a x := Iff.rfl
+
 @[simp] theorem forcesObj_var : M.ForcesObj a (.var p) ↔ a ∈ (M.val p).extent := Iff.rfl
+
 @[simp] theorem forcesFeat_var : M.ForcesFeat x (.var p) ↔ x ∈ (M.val p).intent := Iff.rfl
+
 @[simp] theorem forcesObj_and :
     M.ForcesObj a (φ.and ψ) ↔ M.ForcesObj a φ ∧ M.ForcesObj a ψ := Iff.rfl
+
 @[simp] theorem forcesFeat_and : M.ForcesFeat x (φ.and ψ) ↔
     ∀ a : A, M.ForcesObj a φ → M.ForcesObj a ψ → M.frame.I a x := Iff.rfl
+
 @[simp] theorem forcesObj_or : M.ForcesObj a (φ.or ψ) ↔
     ∀ x : X, M.ForcesFeat x φ → M.ForcesFeat x ψ → M.frame.I a x := Iff.rfl
+
 @[simp] theorem forcesFeat_or :
     M.ForcesFeat x (φ.or ψ) ↔ M.ForcesFeat x φ ∧ M.ForcesFeat x ψ := Iff.rfl
+
 @[simp] theorem forcesObj_box :
     M.ForcesObj a (φ.box g) ↔ ∀ x : X, M.ForcesFeat x φ → M.frame.rBox g a x := Iff.rfl
+
 @[simp] theorem forcesFeat_box :
     M.ForcesFeat x (φ.box g) ↔ ∀ a : A, M.ForcesObj a (φ.box g) → M.frame.I a x := Iff.rfl
+
 @[simp] theorem forcesObj_dia :
     M.ForcesObj a (φ.dia f) ↔ ∀ x : X, M.ForcesFeat x (φ.dia f) → M.frame.I a x := Iff.rfl
+
 @[simp] theorem forcesFeat_dia :
     M.ForcesFeat x (φ.dia f) ↔ ∀ a : A, M.ForcesObj a φ → M.frame.rDia f x a := Iff.rfl
 

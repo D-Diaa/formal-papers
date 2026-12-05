@@ -281,6 +281,7 @@ private lemma scale_abs_sum {α : Type*} {c : ℝ} (hc : 0 < c) (L : List (ℝ �
 variable {G : Type*} [Group G]
 
 private def evalLetter (p : G × Bool) : G := cond p.2 p.1 p.1⁻¹
+
 private def wordProd (L : List (G × Bool)) : G := (L.map evalLetter).prod
 
 private lemma wordProd_append (L₁ L₂ : List (G × Bool)) :

@@ -55,7 +55,9 @@ section AffineEtaleCoproduct
 private def mkZHom {A : AddCommGrpCat.{u}} (a : A) : AddCommGrpCat.of (ULift.{u} ℤ) ⟶ A :=
   AddCommGrpCat.ofHom ({ toFun := fun n ↦ n.down • a, map_zero' := by simp
                          map_add' := fun _ _ ↦ by simp [add_zsmul] } : ULift.{u} ℤ →+ A)
+
 private lemma mkZHom_one {A : AddCommGrpCat.{u}} (a : A) : (mkZHom a).hom ⟨1⟩ = a := one_zsmul a
+
 private lemma addCommGrpPiExt {α : Type u} {f : α → AddCommGrpCat.{u}} [HasProduct f]
     {x y : (∏ᶜ f : AddCommGrpCat.{u})} (h : ∀ a, (Pi.π f a).hom x = (Pi.π f a).hom y) : x = y := by
   have heq : mkZHom x = mkZHom y := Pi.hom_ext _ _ fun a ↦ AddCommGrpCat.hom_ext
@@ -63,9 +65,11 @@ private lemma addCommGrpPiExt {α : Type u} {f : α → AddCommGrpCat.{u}} [HasP
       change (Pi.π f a).hom (n.down • x) = (Pi.π f a).hom (n.down • y)
       rw [map_zsmul, map_zsmul, h a])
   exact (mkZHom_one x).symm.trans ((ConcreteCategory.congr_hom heq ⟨1⟩).trans (mkZHom_one y))
+
 private lemma overMkIdTerminal_from_left {C : Type*} [Category* C] {U : C} (X : Over U) :
     ((Over.mkIdTerminal (X := U)).from X).left = X.hom :=
   (Category.comp_id _).symm.trans (Over.w ((Over.mkIdTerminal (X := U)).from X))
+
 private lemma addCommGrp_finset_sum_apply {α : Type*} {A B : AddCommGrpCat.{u}}
     (s : Finset α) (f : α → (A ⟶ B)) (x : A) : (∑ j ∈ s, f j).hom x = ∑ j ∈ s, (f j).hom x := by
   classical
@@ -74,6 +78,7 @@ private lemma addCommGrp_finset_sum_apply {α : Type*} {A B : AddCommGrpCat.{u}}
   | @insert j s hj ih =>
     rw [Finset.sum_insert hj, Finset.sum_insert hj, AddCommGrpCat.hom_add,
       AddMonoidHom.add_apply, ih]
+
 private lemma directSum_finset_sum_apply {ι α : Type*} {M : ι → Type*}
     [∀ i, AddCommMonoid (M i)] (s : Finset α) (f : α → DirectSum ι M) (i : ι) :
     (∑ a ∈ s, f a) i = ∑ a ∈ s, f a i := by
@@ -81,17 +86,20 @@ private lemma directSum_finset_sum_apply {ι α : Type*} {M : ι → Type*}
   induction s using Finset.induction_on with
   | empty => simp
   | @insert a s ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, DFinsupp.add_apply, ih]
+
 private lemma subsingleton_H'_succ_of_injective {C : Type*} [Category.{u} C]
     (J : GrothendieckTopology C) [HasSheafify J AddCommGrpCat.{u}]
     [HasExt.{u} (Sheaf J AddCommGrpCat.{u})] (E : Sheaf J AddCommGrpCat.{u}) [Injective E]
     (n : ℕ) (U : C) : Subsingleton (E.H' (n + 1) U) :=
   (E.H'AddEquivExt (n + 1) U).toEquiv.subsingleton_congr.mpr
     (Abelian.Ext.subsingleton_of_injective _ _ _)
+
 private lemma sheaf_app_mono {C : Type*} [Category.{u} C] (J : GrothendieckTopology C)
     [HasSheafify J AddCommGrpCat.{u}] {F G : Sheaf J AddCommGrpCat.{u}} (f : F ⟶ G) [Mono f]
     (U : Cᵒᵖ) : Mono (f.hom.app U) :=
   (NatTrans.mono_iff_mono_app f.hom).mp
     (inferInstanceAs (Mono ((sheafToPresheaf J AddCommGrpCat.{u}).map f))) U
+
 private lemma epi_isLocallySurjective_ab {C : Type*} [Category.{u} C]
     (J : GrothendieckTopology C) [HasSheafify J AddCommGrpCat.{u}]
     [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -124,6 +132,7 @@ private lemma epi_isLocallySurjective_ab {C : Type*} [Category.{u} C]
     (cokernel.condition f.hom)) (cokernelIsCokernel f.hom)).map
     ((CategoryTheory.evaluation _ _).obj (op V))
   rw [ShortComplex.ab_exact_iff_function_exact] at hex; exact (hex _).mp hzero
+
 private lemma exists_finite_subcover_affineEtale {R : Type u} [CommRing R]
     (U : (specScheme R).AffineEtale) (S : Sieve U)
     (hS : S ∈ AffineEtale.topology (specScheme R) U) :
@@ -161,6 +170,7 @@ private lemma exists_finite_subcover_affineEtale {R : Type u} [CommRing R]
   obtain ⟨q, hqt, hx⟩ := Set.mem_iUnion₂.mp (ht (Set.mem_univ x))
   refine Set.mem_iUnion.mpr ⟨ULift.up (e ⟨q, hqt⟩), ?_⟩
   change x ∈ Set.range (sp.map (e.symm (e ⟨q, hqt⟩)).1.1.2).left; rw [e.symm_apply_apply]; exact hx
+
 private def directSumPresheaf {C : Type*} [Category* C] {ι : Type u} [DecidableEq ι]
     (P : ι → Cᵒᵖ ⥤ AddCommGrpCat.{u}) : Cᵒᵖ ⥤ AddCommGrpCat.{u} where
   obj U := AddCommGrpCat.of (DirectSum ι fun i ↦ (P i).obj U)
@@ -173,6 +183,7 @@ private def directSumPresheaf {C : Type*} [Category* C] {ι : Type u} [Decidable
     change DirectSum.map _ (DirectSum.of (fun j ↦ (P j).obj _) i x) =
       DirectSum.map _ (DirectSum.map _ (DirectSum.of (fun j ↦ (P j).obj _) i x))
     rw [DirectSum.map_of, DirectSum.map_of, DirectSum.map_of, (P i).map_comp]; rfl)
+
 private def directSumPresheafIn {C : Type*} [Category* C] {ι : Type u} [DecidableEq ι]
     (P : ι → Cᵒᵖ ⥤ AddCommGrpCat.{u}) (i : ι) : P i ⟶ directSumPresheaf P where
   app U := AddCommGrpCat.ofHom (DirectSum.of (fun j ↦ (P j).obj U) i)
@@ -180,6 +191,7 @@ private def directSumPresheafIn {C : Type*} [Category* C] {ι : Type u} [Decidab
     change DirectSum.of (fun j ↦ (P j).obj _) i (((P i).map f).hom x) =
       DirectSum.map _ (DirectSum.of (fun j ↦ (P j).obj _) i x)
     rw [DirectSum.map_of])
+
 private lemma directSumPresheaf_isSheaf {R : Type u} [CommRing R] {ι : Type u} [DecidableEq ι]
     (G : ι → Sheaf (AffineEtale.topology (specScheme R)) AddCommGrpCat.{u}) :
     Presheaf.IsSheaf (AffineEtale.topology (specScheme R))
@@ -261,14 +273,17 @@ private lemma directSumPresheaf_isSheaf {R : Type u} [CommRing R] {ι : Type u} 
     fun _ h hSh ↦ AddCommGrpCat.hom_ext (AddMonoidHom.ext fun e ↦ hf e h hSh),
     fun g hg ↦ AddCommGrpCat.hom_ext (AddMonoidHom.ext fun e ↦ hsep hS (g.hom e) (f e)
       fun _ h hSh ↦ (ConcreteCategory.congr_hom (hg h hSh) e).trans (hf e h hSh).symm)⟩
+
 private def directSumSheaf {R : Type u} [CommRing R] {ι : Type u} [DecidableEq ι]
     (G : ι → Sheaf (AffineEtale.topology (specScheme R)) AddCommGrpCat.{u}) :
     Sheaf (AffineEtale.topology (specScheme R)) AddCommGrpCat.{u} :=
   ⟨directSumPresheaf fun i ↦ (G i).obj, directSumPresheaf_isSheaf G⟩
+
 private def directSumSheafIn {R : Type u} [CommRing R] {ι : Type u} [DecidableEq ι]
     (G : ι → Sheaf (AffineEtale.topology (specScheme R)) AddCommGrpCat.{u}) (i : ι) :
     G i ⟶ directSumSheaf G :=
   ⟨directSumPresheafIn (fun j ↦ (G j).obj) i⟩
+
 private def directSumSheafMap {R : Type u} [CommRing R] {ι : Type u} [DecidableEq ι]
     {A B : ι → Sheaf (AffineEtale.topology (specScheme R)) AddCommGrpCat.{u}}
     (f : ∀ i, A i ⟶ B i) : directSumSheaf A ⟶ directSumSheaf B :=
@@ -279,6 +294,7 @@ private def directSumSheafMap {R : Type u} [CommRing R] {ι : Type u} [Decidable
        rw [DirectSum.map_of, DirectSum.map_of, DirectSum.map_of, DirectSum.map_of]
        exact congrArg (DirectSum.of (fun j ↦ (B j).obj.obj V) i)
          (ConcreteCategory.congr_hom ((f i).hom.naturality m) x)) }⟩
+
 private lemma directSumSheafMap_comp_zero {R : Type u} [CommRing R] {ι : Type u} [DecidableEq ι]
     {A B C : ι → Sheaf (AffineEtale.topology (specScheme R)) AddCommGrpCat.{u}}
     (f : ∀ i, A i ⟶ B i) (g : ∀ i, B i ⟶ C i) (hfg : ∀ i, f i ≫ g i = 0) :
@@ -290,6 +306,7 @@ private lemma directSumSheafMap_comp_zero {R : Type u} [CommRing R] {ι : Type u
       have h0 : ((g i).hom.app U).hom (((f i).hom.app U).hom x) = 0 :=
         ConcreteCategory.congr_hom (congrArg (fun φ : A i ⟶ C i ↦ φ.hom.app U) (hfg i)) x
       change DirectSum.of (fun j ↦ (C j).obj.obj U) i _ = 0; rw [h0, map_zero])))
+
 private def directSumSheafIsColimit {R : Type u} [CommRing R] {ι : Type u} [DecidableEq ι]
     (G : ι → Sheaf (AffineEtale.topology (specScheme R)) AddCommGrpCat.{u}) :
     IsColimit (Cofan.mk (directSumSheaf G) (directSumSheafIn G)) :=
@@ -313,11 +330,14 @@ private def directSumSheafIsColimit {R : Type u} [CommRing R] {ι : Type u} [Dec
           DirectSum.toAddMonoid (fun j ↦ ((c.inj j).hom.app U).hom)
             (DirectSum.of (fun j ↦ (G j).obj.obj U) i x)
         rw [DirectSum.toAddMonoid_of, ← hm i]; rfl))))
+
 private def overRes {C : Type*} [Category.{u} C] (U : C) :
     (Cᵒᵖ ⥤ AddCommGrpCat.{u}) ⥤ ((Over U)ᵒᵖ ⥤ AddCommGrpCat.{u}) :=
   (Functor.whiskeringLeft _ _ _).obj (Over.forget U).op
+
 private instance overRes_preservesZeroMorphisms {C : Type*} [Category.{u} C] (U : C) :
     (overRes U).PreservesZeroMorphisms where map_zero _ _ := rfl
+
 private def overExt {C : Type*} [Category.{u} C] (U : C) [∀ V : C, DecidableEq (V ⟶ U)] :
     ((Over U)ᵒᵖ ⥤ AddCommGrpCat.{u}) ⥤ (Cᵒᵖ ⥤ AddCommGrpCat.{u}) where
   obj Q :=
@@ -374,6 +394,7 @@ private def overExt {C : Type*} [Category.{u} C] (U : C) [∀ V : C, DecidableEq
         DirectSum.map _ (DirectSum.map _
           (DirectSum.of (fun k : V.unop ⟶ U ↦ Q₁.obj (op (Over.mk k))) h x))
       rw [DirectSum.map_of, DirectSum.map_of, DirectSum.map_of]; rfl))
+
 private lemma injective_overRes {C : Type*} [Category.{u} C] (U : C)
     (P : Cᵒᵖ ⥤ AddCommGrpCat.{u}) [Injective P] : Injective ((overRes U).obj P) := by
   classical
@@ -454,6 +475,7 @@ private lemma injective_overRes {C : Type*} [Category.{u} C] (U : C)
         ((NatTrans.mono_iff_mono_app f).mp inferInstance (op (Over.mk h)))
         (congrArg (fun z : DirectSum (V.unop ⟶ U) _ ↦ z h) hab)⟩
   exact hadj.map_injective P inferInstance
+
 private abbrev cechPi {C : Type*} [Category.{u} C] {J : Type u} (W : J → C)
     (P : Cᵒᵖ ⥤ AddCommGrpCat.{u}) [HasFiniteProducts C]
     (n : ℕ) (a : Fin (n + 1) → J) :
@@ -461,6 +483,7 @@ private abbrev cechPi {C : Type*} [Category.{u} C] {J : Type u} (W : J → C)
       P.obj (op ((unop ((Functor.rightOp (FormalCoproduct.mk J W).cech).obj ⟨n⟩)).obj a)) :=
   Pi.π (fun b : Fin (n + 1) → J ↦
     P.obj (op ((unop ((Functor.rightOp (FormalCoproduct.mk J W).cech).obj ⟨n⟩)).obj b))) a
+
 private def CechAcyclic {R : Type u} [CommRing R]
     (F : Sheaf (AffineEtale.topology (specScheme R)) AddCommGrpCat.{u}) : Prop :=
   ∀ (U : (specScheme R).AffineEtale) (m : ℕ) (W : ULift.{u} (Fin m) → Over U)
@@ -471,6 +494,7 @@ private def CechAcyclic {R : Type u} [CommRing R]
     [∀ n, HasProduct fun a : Fin (n + 1) → ULift.{u} (Fin m) ↦
       ((overRes U).obj F.obj).obj (op (∏ᶜ fun j ↦ W (a j)))],
     QuasiIso (cechAugmentation W (Over.mkIdTerminal (X := U)) ((overRes U).obj F.obj))
+
 private lemma quasiIsoAt_zero_of_sheaf {R : Type u} [CommRing R]
     (F : Sheaf (AffineEtale.topology (specScheme R)) AddCommGrpCat.{u})
     (U : (specScheme R).AffineEtale) (m : ℕ) (W : ULift.{u} (Fin m) → Over U)
@@ -523,6 +547,7 @@ private lemma quasiIsoAt_zero_of_sheaf {R : Type u} [CommRing R]
   have h1 : t' ≫ F.obj.map ((Over.mkIdTerminal (X := U)).from (W r)).left.op = _ :=
     ht' ((Over.mkIdTerminal (X := U)).from (W r)) ⟨r⟩
   rw [overMkIdTerminal_from_left] at h1; exact h1.trans (hfam r).symm
+
 private lemma cechAcyclic_of_injective {R : Type u} [CommRing R]
     (I : Sheaf (AffineEtale.topology (specScheme R)) AddCommGrpCat.{u}) [Injective I] :
     CechAcyclic I := by
@@ -534,6 +559,7 @@ private lemma cechAcyclic_of_injective {R : Type u} [CommRing R]
   exact (quasiIso_cechAugmentation_iff W (Over.mkIdTerminal (X := U)) ((overRes U).obj I.obj)).mpr
     ⟨quasiIsoAt_zero_of_sheaf I U m W hW,
       fun n ↦ exactAt_cechComplexFunctor_obj_of_injective W ((overRes U).obj I.obj) n⟩
+
 private lemma cechAcyclic_directSumSheaf {R : Type u} [CommRing R] {ι : Type u} [DecidableEq ι]
     (I : ι → Sheaf (AffineEtale.topology (specScheme R)) AddCommGrpCat.{u})
     [∀ i, Injective (I i)] : CechAcyclic (directSumSheaf I) := by
@@ -662,6 +688,7 @@ private lemma cechAcyclic_directSumSheaf {R : Type u} [CommRing R] {ι : Type u}
           DirectSum.of_eq_of_ne t.1 i _ (fun h ↦ hiK (h.symm ▸ t.2))
       rw [hb0]; exact (congrArg ((-1 : ℤ) ^ (j : ℕ) • ·) (map_zero _)).trans (smul_zero _)
   exact addCommGrpPiExt hpi
+
 private lemma subsingleton_H'_one_of_cechAcyclic {R : Type u} [CommRing R]
     (F : Sheaf (AffineEtale.topology (specScheme R)) AddCommGrpCat.{u}) (hF : CechAcyclic F)
     (U : (specScheme R).AffineEtale) : Subsingleton (F.H' 1 U) := by
@@ -952,6 +979,7 @@ private lemma subsingleton_H'_one_of_cechAcyclic {R : Type u} [CommRing R]
           (S.X₃.obj.map (W r).hom.op).hom (n.down • k)
         rw [map_zsmul, map_zsmul, hgeU])
   exact (mkZHom_one _).symm.trans ((ConcreteCategory.congr_hom heq3 ⟨1⟩).trans (mkZHom_one _))
+
 private lemma subsingleton_H'_succ_of_cechAcyclic {R : Type u} [CommRing R] :
     ∀ (p : ℕ) (F : Sheaf (AffineEtale.topology (specScheme R)) AddCommGrpCat.{u}),
       CechAcyclic F → ∀ U : (specScheme R).AffineEtale, Subsingleton (F.H' (p + 1) U)
@@ -973,6 +1001,7 @@ private lemma subsingleton_H'_succ_of_cechAcyclic {R : Type u} [CommRing R] :
     exact Sheaf.H'.subsingleton_X₁ hS U (p + 1)
       (subsingleton_H'_succ_of_cechAcyclic p S.X₃ hK_acyc U)
       (subsingleton_H'_succ_of_injective J (Injective.under F) (p + 1) U)
+
 private lemma directSumSheaf_exact {R : Type u} [CommRing R] {ι : Type u} [DecidableEq ι]
     {A B C : ι → Sheaf (AffineEtale.topology (specScheme R)) AddCommGrpCat.{u}}
     (f : ∀ i, A i ⟶ B i) (g : ∀ i, B i ⟶ C i) (hfg : ∀ i, f i ≫ g i = 0)
@@ -1071,8 +1100,10 @@ private lemma directSumSheaf_exact {R : Type u} [CommRing R] {ι : Type u} [Deci
     (Sheaf.isLocallySurjective_sheafToPresheaf_map_iff _).mp hLoc
   have _ : Epi (kernel.lift sc.g sc.f sc.zero) := inferInstance
   exact (ShortComplex.exact_iff_epi_kernel_lift sc).mpr inferInstance
+
 private def affineEtaleTerminal (R : Type u) [CommRing R] : (specScheme R).AffineEtale :=
   AffineEtale.mk (R := CommRingCat.of R) (𝟙 (specScheme R))
+
 private def isTerminalAffineEtaleTerminal (R : Type u) [CommRing R] :
     IsTerminal (affineEtaleTerminal R) :=
   IsTerminal.ofUniqueHom
@@ -1082,6 +1113,7 @@ private def isTerminalAffineEtaleTerminal (R : Type u) [CommRing R] :
       ((Category.comp_id _).symm.trans
         ((f.w : Scheme.Spec.map f.left ≫ 𝟙 (specScheme R) = U.hom).trans
           (Scheme.Spec.map_preimage U.hom).symm))))
+
 private def affineEtaleCohomologyEquiv {R : Type u} [CommRing R] (E : EtSh R) (p : ℕ) :
     Sheaf.H E p ≃+
       Sheaf.H ((AffineEtale.sheafEquiv (specScheme R) AddCommGrpCat.{u}).inverse.obj E) p :=
@@ -1113,6 +1145,7 @@ private def affineEtaleCohomologyEquiv {R : Type u} [CommRing R] (E : EtSh R) (p
           Abelian.Ext.mk₀_comp_mk₀, Iso.hom_inv_id, Abelian.Ext.mk₀_id_comp]
       map_add' := fun _ _ ↦ Abelian.Ext.comp_add _ _ _ (zero_add p) }
   ePre.trans (eqv.toAdjunction.extEquiv (n := p))
+
 private lemma directSumSheaf_H'_bijective {R : Type u} [CommRing R] {ι : Type u} [DecidableEq ι]
     (G : ι → Sheaf (AffineEtale.topology (specScheme R)) AddCommGrpCat.{u}) (p : ℕ) :
     Function.Bijective (DirectSum.toAddMonoid fun i ↦
@@ -1267,6 +1300,7 @@ private lemma directSumSheaf_H'_bijective {R : Type u} [CommRing R] {ι : Type u
             (∑ i ∈ s.support, DirectSum.of _ i (s i)) _ := hresSum s.support (fun i ↦ s i) hsi
       _ = Sheaf.H'.resolutionClass ιK hιK hιK' hK T s hs := by
           congr 1; exact DirectSum.sum_support_of s
+
 private def affineEtaleCoproductIso {R : Type u} [CommRing R] {ι : Type u} [DecidableEq ι]
     (F : ι → EtSh R) [HasCoproduct F] :
     (AffineEtale.sheafEquiv (specScheme R) AddCommGrpCat.{u}).inverse.obj (∐ F) ≅
@@ -1288,6 +1322,7 @@ private def affineEtaleCoproductIso {R : Type u} [CommRing R] {ι : Type u} [Dec
           (Cofan.mk (eqv.functor.obj s.pt) (fun j ↦ eAdj.homEquiv (F j) s.pt (s.inj j)))
           (Discrete.mk i)).symm)).trans ((eAdj.homEquiv (∐ F) s.pt).apply_symm_apply _).symm)
   IsColimit.coconePointUniqueUpToIso hcF (directSumSheafIsColimit G)
+
 /-- **Affine étale cohomology commutes with arbitrary coproducts**: for any commutative ring `R`,
 any index type `ι : Type u`, any family `F : ι → EtSh R`, and every degree `p ≥ 0`,
 `H^p(Spec R, ∐ F) ≃+ ⨁ i, H^p(Spec R, F i)`. -/

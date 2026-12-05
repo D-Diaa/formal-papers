@@ -357,27 +357,42 @@ def mul (K₁ K₂ : CausalKernelMeasure) : CausalKernelMeasure :=
       TauCeti.causalConv K₁.density K₂.density t⟩
 
 @[simp] theorem atom_zero : zero.atom = 0 := rfl
+
 @[simp] theorem density_zero (t : ℝ) : zero.density t = 0 := rfl
+
 @[simp] theorem atom_dirac (c : ℝ) : (dirac c).atom = c := rfl
+
 @[simp] theorem density_dirac (c t : ℝ) : (dirac c).density t = 0 := rfl
+
 @[simp] theorem atom_ofDensity (f : ℝ → ℝ) : (ofDensity f).atom = 0 := rfl
+
 @[simp] theorem density_ofDensity (f : ℝ → ℝ) (t : ℝ) : (ofDensity f).density t = f t := rfl
+
 @[simp] theorem atom_add (K₁ K₂ : CausalKernelMeasure) :
     (K₁.add K₂).atom = K₁.atom + K₂.atom := rfl
+
 @[simp] theorem density_add (K₁ K₂ : CausalKernelMeasure) (t : ℝ) :
     (K₁.add K₂).density t = K₁.density t + K₂.density t := rfl
+
 @[simp] theorem atom_neg (K : CausalKernelMeasure) : K.neg.atom = -K.atom := rfl
+
 @[simp] theorem density_neg (K : CausalKernelMeasure) (t : ℝ) :
     K.neg.density t = -K.density t := rfl
+
 @[simp] theorem atom_sub (K₁ K₂ : CausalKernelMeasure) :
     (K₁.sub K₂).atom = K₁.atom - K₂.atom := rfl
+
 @[simp] theorem density_sub (K₁ K₂ : CausalKernelMeasure) (t : ℝ) :
     (K₁.sub K₂).density t = K₁.density t - K₂.density t := rfl
+
 @[simp] theorem atom_smul (c : ℝ) (K : CausalKernelMeasure) : (smul c K).atom = c * K.atom := rfl
+
 @[simp] theorem density_smul (c : ℝ) (K : CausalKernelMeasure) (t : ℝ) :
     (smul c K).density t = c * K.density t := rfl
+
 @[simp] theorem atom_mul (K₁ K₂ : CausalKernelMeasure) :
     (K₁.mul K₂).atom = K₁.atom * K₂.atom := rfl
+
 @[simp] theorem density_mul (K₁ K₂ : CausalKernelMeasure) (t : ℝ) :
     (K₁.mul K₂).density t = K₁.atom * K₂.density t + K₂.atom * K₁.density t +
       TauCeti.causalConv K₁.density K₂.density t := rfl
@@ -563,7 +578,9 @@ theorem tvNorm_nonneg (K : CausalKernelMeasure) {t : ℝ} (ht : 0 ≤ t) : 0 ≤
   add_nonneg (abs_nonneg K.atom) (intervalIntegral.integral_nonneg ht fun _ _ ↦ abs_nonneg _)
 
 @[simp] theorem tvNorm_zero (t : ℝ) : zero.tvNorm t = 0 := by simp [tvNorm_def]
+
 @[simp] theorem tvNorm_dirac (c t : ℝ) : (dirac c).tvNorm t = |c| := by simp [tvNorm_def]
+
 @[simp] theorem tvNorm_ofDensity (f : ℝ → ℝ) (t : ℝ) :
     (ofDensity f).tvNorm t = ∫ τ in (0 : ℝ)..t, |f τ| := by simp [tvNorm_def]
 
@@ -656,7 +673,9 @@ theorem laplace_def (K : CausalKernelMeasure) (s : ℝ) :
     K.laplace s = K.atom + ∫ τ in Ioi (0 : ℝ), Real.exp (-(s * τ)) * K.density τ := rfl
 
 @[simp] theorem laplace_zero (s : ℝ) : zero.laplace s = 0 := by simp [laplace_def]
+
 @[simp] theorem laplace_dirac (c s : ℝ) : (dirac c).laplace s = c := by simp [laplace_def]
+
 @[simp] theorem laplace_ofDensity (f : ℝ → ℝ) (s : ℝ) :
     (ofDensity f).laplace s = ∫ τ in Ioi (0 : ℝ), Real.exp (-(s * τ)) * f τ := by
   simp [laplace_def]

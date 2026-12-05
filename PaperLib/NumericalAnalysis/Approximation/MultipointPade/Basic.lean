@@ -102,12 +102,16 @@ theorem hasPoleAt_iff (R : RatFunc K) (z : K) : R.HasPoleAt z ↔ R.denom.eval z
 
 /-- `0 : RatFunc K` has no poles. -/
 theorem not_hasPoleAt_zero (z : K) : ¬ (0 : RatFunc K).HasPoleAt z := by simp
+
 /-- `1 : RatFunc K` has no poles. -/
 theorem not_hasPoleAt_one (z : K) : ¬ (1 : RatFunc K).HasPoleAt z := by simp
+
 /-- A constant rational function `C c` has no poles. -/
 theorem not_hasPoleAt_C (c z : K) : ¬ (C c : RatFunc K).HasPoleAt z := by simp
+
 /-- The indeterminate `X : RatFunc K` has no poles. -/
 theorem not_hasPoleAt_X (z : K) : ¬ (X : RatFunc K).HasPoleAt z := by simp
+
 /-- A polynomial viewed in `RatFunc K` via `algebraMap` has no poles. -/
 theorem not_hasPoleAt_algebraMap (p : K[X]) (z : K) :
     ¬ (algebraMap K[X] (RatFunc K) p).HasPoleAt z := by simp
@@ -621,9 +625,11 @@ theorem revPoly_revPoly {d : ℕ} {P : K[X]} (hP : P.degree ≤ d) : revPoly d (
 
 /-- `revPoly d 0 = 0`. -/
 @[simp] theorem revPoly_zero (d : ℕ) : revPoly d (0 : K[X]) = 0 := by ext k; simp [coeff_revPoly]
+
 /-- Linearity of `revPoly d` under addition. -/
 theorem revPoly_add (d : ℕ) (P Q : K[X]) : revPoly d (P + Q) = revPoly d P + revPoly d Q := by
   ext k; by_cases hk : k ≤ d <;> simp [coeff_revPoly, hk]
+
 /-- Linearity of `revPoly d` under subtraction. -/
 theorem revPoly_sub (d : ℕ) (P Q : K[X]) : revPoly d (P - Q) = revPoly d P - revPoly d Q := by
   ext k; by_cases hk : k ≤ d <;> simp [coeff_revPoly, hk]

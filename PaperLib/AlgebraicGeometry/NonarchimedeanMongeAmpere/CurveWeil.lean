@@ -8,11 +8,11 @@ public import Mathlib.RingTheory.Norm.Basic
 public import Mathlib.RingTheory.Localization.FractionRing
 
 /-!
-# Weil Reciprocity on Proper Integral Curves
+# Algebraic Core of Weil Reciprocity
 
-Provides the purely algebraic Smith-normal-form determinant reciprocity identity for finite free
-`K[T]`-algebras glued via `S = T⁻¹`, and derives Weil reciprocity for disjoint effective Cartier
-divisors on proper integral curves over `K`.
+Provides the purely algebraic Smith-normal-form determinant reciprocity identity
+(`weil_algebraic_core`) for two finite free `K[T]`- and `K[S]`-algebra models of a field `E` glued
+via `S = T⁻¹`.
 -/
 
 public section

@@ -107,13 +107,17 @@ def euclideanSplitEquiv (hd : 0 < d) :
     rw [euclideanSplitJoin_tangentialCoord_verticalCoord] at hsq
     change ‖verticalCoord x‖ ^ 2 + ‖tangentialCoord x‖ ^ 2 = ‖x‖ ^ 2
     rw [Real.norm_eq_abs, sq_abs]; linarith
+
 /-- Definitional unfolding of `euclideanSplitEquiv`. -/
 theorem euclideanSplitEquiv_def (hd : 0 < d) (x : EuclideanSpace ℝ (Fin d)) :
     euclideanSplitEquiv hd x = WithLp.toLp 2 (verticalCoord x, tangentialCoord x) := by rfl
+
 @[simp, grind =] theorem fst_euclideanSplitEquiv (hd : 0 < d) (x : EuclideanSpace ℝ (Fin d)) :
     (euclideanSplitEquiv hd x).fst = verticalCoord x := by rfl
+
 @[simp, grind =] theorem snd_euclideanSplitEquiv (hd : 0 < d) (x : EuclideanSpace ℝ (Fin d)) :
     (euclideanSplitEquiv hd x).snd = tangentialCoord x := by rfl
+
 @[simp, grind =] theorem euclideanSplitEquiv_symm_apply (hd : 0 < d)
     (z : WithLp 2 (ℝ × EuclideanSpace ℝ (Fin (d - 1)))) :
     (euclideanSplitEquiv hd).symm z = euclideanSplitJoin z.snd z.fst := by rfl
@@ -183,18 +187,22 @@ theorem IsBoundedLipschitzDomain.exists_isLipschitzDomainWith_image
 def euclideanSurfaceMeasure (Ω : Set (EuclideanSpace ℝ (Fin d))) :
     Measure (EuclideanSpace ℝ (Fin d)) :=
   (μHE[d - 1] : Measure (EuclideanSpace ℝ (Fin d))).restrict (frontier Ω)
+
 /-- Definitional unfolding of `euclideanSurfaceMeasure`. -/
 theorem euclideanSurfaceMeasure_def (Ω : Set (EuclideanSpace ℝ (Fin d))) :
     euclideanSurfaceMeasure Ω =
       (μHE[d - 1] : Measure (EuclideanSpace ℝ (Fin d))).restrict (frontier Ω) := by rfl
+
 @[simp, grind =] theorem euclideanSurfaceMeasure_apply (Ω : Set (EuclideanSpace ℝ (Fin d)))
     {s : Set (EuclideanSpace ℝ (Fin d))} (hs : MeasurableSet s) :
     euclideanSurfaceMeasure Ω s = μHE[d - 1] (s ∩ frontier Ω) := Measure.restrict_apply hs
+
 /-- The total mass of `euclideanSurfaceMeasure Ω` equals $\mathcal{H}^{d-1}_{\mathrm{Euc}}
 (\partial\Omega)$. -/
 theorem euclideanSurfaceMeasure_univ (Ω : Set (EuclideanSpace ℝ (Fin d))) :
     euclideanSurfaceMeasure Ω univ = μHE[d - 1] (frontier Ω) := by
   rw [euclideanSurfaceMeasure_def, Measure.restrict_apply_univ]
+
 /-- `euclideanSurfaceMeasure Ω` vanishes on `s` iff `frontierSurfaceMeasure Ω` vanishes on `s`. -/
 theorem euclideanSurfaceMeasure_eq_zero_iff_frontierSurfaceMeasure
     (Ω s : Set (EuclideanSpace ℝ (Fin d))) :
@@ -203,6 +211,7 @@ theorem euclideanSurfaceMeasure_eq_zero_iff_frontierSurfaceMeasure
     Measure.restrict_apply' isClosed_frontier.measurableSet,
     Measure.restrict_apply' isClosed_frontier.measurableSet,
     Measure.euclideanHausdorffMeasure_eq_zero_iff]
+
 /-- `euclideanSurfaceMeasure Ω` is positive on `s` iff `frontierSurfaceMeasure Ω` is positive. -/
 theorem euclideanSurfaceMeasure_pos_iff_frontierSurfaceMeasure
     (Ω s : Set (EuclideanSpace ℝ (Fin d))) :
@@ -336,39 +345,49 @@ is bounded, nonempty, and admits uniform parameters $(r_0, M) \in (0, \infty)^2$
 `HasCkHolderBoundary`. -/
 def IsBoundedCkHolderDomain (k : ℕ) (γ : ℝ) (Ω : Set (EuclideanSpace ℝ (Fin d))) : Prop :=
   2 ≤ d ∧ Bornology.IsBounded Ω ∧ Ω.Nonempty ∧ ∃ r₀ M : ℝ, HasCkHolderBoundary k γ r₀ M Ω
+
 /-- Definitional unfolding of `IsBoundedCkHolderDomain`. -/
 theorem isBoundedCkHolderDomain_def (k : ℕ) (γ : ℝ) (Ω : Set (EuclideanSpace ℝ (Fin d))) :
     IsBoundedCkHolderDomain k γ Ω =
       (2 ≤ d ∧ Bornology.IsBounded Ω ∧ Ω.Nonempty ∧
         ∃ r₀ M : ℝ, HasCkHolderBoundary k γ r₀ M Ω) := by rfl
+
 @[simp, grind =] theorem isBoundedCkHolderDomain_iff :
     IsBoundedCkHolderDomain k γ Ω ↔
       2 ≤ d ∧ Bornology.IsBounded Ω ∧ Ω.Nonempty ∧
         ∃ r₀ M : ℝ, HasCkHolderBoundary k γ r₀ M Ω := by rfl
+
 /-- Every bounded $C^{k,\gamma}$ domain lies in ambient dimension $d \ge 2$. -/
 theorem IsBoundedCkHolderDomain.two_le_dim (hΩ : IsBoundedCkHolderDomain k γ Ω) : 2 ≤ d := hΩ.1
+
 /-- Every bounded $C^{k,\gamma}$ domain is metrically bounded. -/
 theorem IsBoundedCkHolderDomain.isBounded (hΩ : IsBoundedCkHolderDomain k γ Ω) :
     Bornology.IsBounded Ω := hΩ.2.1
+
 /-- Every bounded $C^{k,\gamma}$ domain is nonempty. -/
 theorem IsBoundedCkHolderDomain.nonempty (hΩ : IsBoundedCkHolderDomain k γ Ω) :
     Ω.Nonempty := hΩ.2.2.1
+
 /-- Every bounded $C^{k,\gamma}$ domain is open in $\mathbb{R}^d$. -/
 theorem IsBoundedCkHolderDomain.isOpen (hΩ : IsBoundedCkHolderDomain k γ Ω) : IsOpen Ω := by
   rcases hΩ.2.2.2 with ⟨_, _, hck⟩; exact hck.isOpen
+
 /-- Every bounded $C^{k,\gamma}$ domain is a bounded Lipschitz domain. -/
 theorem IsBoundedCkHolderDomain.isBoundedLipschitzDomain (hΩ : IsBoundedCkHolderDomain k γ Ω) :
     IsBoundedLipschitzDomain Ω := by
   rcases hΩ with ⟨_, hbdd, _, r₀, M, hck⟩
   exact isBoundedLipschitzDomain_iff.mpr ⟨hbdd, r₀, M, hck.hasLipschitzBoundary⟩
+
 /-- Every bounded $C^{k,\gamma}$ domain has finite Lebesgue volume. -/
 theorem IsBoundedCkHolderDomain.volume_lt_top (hΩ : IsBoundedCkHolderDomain k γ Ω) :
     volume Ω < ⊤ := by
   obtain ⟨R, hR⟩ := hΩ.isBounded.subset_closedBall (0 : EuclideanSpace ℝ (Fin d))
   exact (measure_mono hR).trans_lt (isCompact_closedBall 0 R).measure_lt_top
+
 /-- Every bounded $C^{k,\gamma}$ domain has strictly positive Lebesgue volume. -/
 theorem IsBoundedCkHolderDomain.volume_pos (hΩ : IsBoundedCkHolderDomain k γ Ω) :
     0 < volume Ω := hΩ.isOpen.measure_pos volume hΩ.nonempty
+
 /-- Every bounded $C^{k,\gamma}$ domain is in particular a bounded $C^{1,0}$ domain. -/
 theorem IsBoundedCkHolderDomain.isBoundedCkHolderDomain_one_zero
     (hΩ : IsBoundedCkHolderDomain k γ Ω) : IsBoundedCkHolderDomain 1 0 Ω := by
@@ -564,14 +583,17 @@ theorem isBoundedCkHolderDomain_ball {R : ℝ}
     (x₀ : EuclideanSpace ℝ (Fin d)) : IsBoundedCkHolderDomain k γ (ball x₀ R) :=
   ⟨hd, isBounded_ball, ⟨x₀, mem_ball_self hR⟩,
     exists_hasCkHolderBoundary_ball hd hk hγ₀ hγ₁ hR x₀⟩
+
 /-- Negative witness: the empty set is never a bounded $C^{k,\gamma}$ domain. -/
 theorem not_isBoundedCkHolderDomain_empty :
     ¬ IsBoundedCkHolderDomain k γ (∅ : Set (EuclideanSpace ℝ (Fin d))) :=
   fun h ↦ h.nonempty.ne_empty rfl
+
 /-- Negative witness: the whole space $\mathbb{R}^d$ is never a bounded $C^{k,\gamma}$ domain. -/
 theorem not_isBoundedCkHolderDomain_univ :
     ¬ IsBoundedCkHolderDomain k γ (univ : Set (EuclideanSpace ℝ (Fin d))) :=
   fun h ↦ not_isBounded_univ_euclidean (by have := h.two_le_dim; omega) h.isBounded
+
 /-- Negative witness: $\mathbb{R}^d_+$ is never a bounded $C^{k,\gamma}$ domain. -/
 theorem not_isBoundedCkHolderDomain_euclideanUpperHalfSpace :
     ¬ IsBoundedCkHolderDomain k γ (euclideanUpperHalfSpace d) :=
@@ -594,6 +616,7 @@ def IsBoundaryOutwardNormal (Ω : Set (EuclideanSpace ℝ (Fin d)))
   (∀ x ∈ frontier Ω, ‖ν x‖ = 1) ∧
     ∀ x ∈ frontier Ω, ∃ ε : ℝ, 0 < ε ∧
       ∀ t ∈ Ioo 0 ε, x - t • ν x ∈ Ω ∧ x + t • ν x ∉ closure Ω
+
 /-- Definitional unfolding of `IsBoundaryOutwardNormal`. -/
 theorem isBoundaryOutwardNormal_def (Ω : Set (EuclideanSpace ℝ (Fin d)))
     (ν : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) :
@@ -601,6 +624,7 @@ theorem isBoundaryOutwardNormal_def (Ω : Set (EuclideanSpace ℝ (Fin d)))
       ((∀ x ∈ frontier Ω, ‖ν x‖ = 1) ∧
         ∀ x ∈ frontier Ω, ∃ ε : ℝ, 0 < ε ∧
           ∀ t ∈ Ioo 0 ε, x - t • ν x ∈ Ω ∧ x + t • ν x ∉ closure Ω) := by rfl
+
 @[simp, grind =] theorem isBoundaryOutwardNormal_iff {Ω : Set (EuclideanSpace ℝ (Fin d))}
     {ν : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)} :
     IsBoundaryOutwardNormal Ω ν ↔
@@ -664,67 +688,83 @@ def IsSeparatedBoundaryPartition (k : ℕ) (γ : ℝ)
     (Ω ΓD ΓN : Set (EuclideanSpace ℝ (Fin d))) : Prop :=
   IsBoundedCkHolderDomain k γ Ω ∧ IsClosed ΓD ∧ IsClosed ΓN ∧
     ΓD ∪ ΓN = frontier Ω ∧ Disjoint ΓD ΓN
+
 /-- Definitional unfolding of `IsSeparatedBoundaryPartition`. -/
 theorem isSeparatedBoundaryPartition_def (k : ℕ) (γ : ℝ)
     (Ω ΓD ΓN : Set (EuclideanSpace ℝ (Fin d))) :
     IsSeparatedBoundaryPartition k γ Ω ΓD ΓN =
       (IsBoundedCkHolderDomain k γ Ω ∧ IsClosed ΓD ∧ IsClosed ΓN ∧
         ΓD ∪ ΓN = frontier Ω ∧ Disjoint ΓD ΓN) := by rfl
+
 @[simp, grind =] theorem isSeparatedBoundaryPartition_iff :
     IsSeparatedBoundaryPartition k γ Ω ΓD ΓN ↔
       IsBoundedCkHolderDomain k γ Ω ∧ IsClosed ΓD ∧ IsClosed ΓN ∧
         ΓD ∪ ΓN = frontier Ω ∧ Disjoint ΓD ΓN := by rfl
+
 /-- The ambient domain of a separated boundary partition is a bounded $C^{k,\gamma}$ domain. -/
 theorem IsSeparatedBoundaryPartition.isBoundedCkHolderDomain
     (h : IsSeparatedBoundaryPartition k γ Ω ΓD ΓN) : IsBoundedCkHolderDomain k γ Ω := h.1
+
 /-- The ambient domain of a separated boundary partition is a bounded Lipschitz domain. -/
 theorem IsSeparatedBoundaryPartition.isBoundedLipschitzDomain
     (h : IsSeparatedBoundaryPartition k γ Ω ΓD ΓN) : IsBoundedLipschitzDomain Ω :=
   h.1.isBoundedLipschitzDomain
+
 /-- The Dirichlet boundary piece is closed. -/
 theorem IsSeparatedBoundaryPartition.isClosed_dirichlet
     (h : IsSeparatedBoundaryPartition k γ Ω ΓD ΓN) : IsClosed ΓD := h.2.1
+
 /-- The Neumann boundary piece is closed. -/
 theorem IsSeparatedBoundaryPartition.isClosed_neumann
     (h : IsSeparatedBoundaryPartition k γ Ω ΓD ΓN) : IsClosed ΓN := h.2.2.1
+
 /-- The Dirichlet and Neumann boundary pieces cover $\partial\Omega$. -/
 theorem IsSeparatedBoundaryPartition.union_eq_frontier
     (h : IsSeparatedBoundaryPartition k γ Ω ΓD ΓN) : ΓD ∪ ΓN = frontier Ω := h.2.2.2.1
+
 /-- The Dirichlet and Neumann boundary pieces are disjoint. -/
 theorem IsSeparatedBoundaryPartition.disjoint
     (h : IsSeparatedBoundaryPartition k γ Ω ΓD ΓN) : Disjoint ΓD ΓN := h.2.2.2.2
+
 /-- The Dirichlet boundary piece is contained in $\partial\Omega$. -/
 theorem IsSeparatedBoundaryPartition.dirichlet_subset_frontier
     (h : IsSeparatedBoundaryPartition k γ Ω ΓD ΓN) : ΓD ⊆ frontier Ω :=
   h.union_eq_frontier ▸ subset_union_left
+
 /-- The Neumann boundary piece is contained in $\partial\Omega$. -/
 theorem IsSeparatedBoundaryPartition.neumann_subset_frontier
     (h : IsSeparatedBoundaryPartition k γ Ω ΓD ΓN) : ΓN ⊆ frontier Ω :=
   h.union_eq_frontier ▸ subset_union_right
+
 /-- Every separated $C^{k,\gamma}$ boundary partition is a separated $C^{1,0}$ partition. -/
 theorem IsSeparatedBoundaryPartition.mono_one_zero
     (h : IsSeparatedBoundaryPartition k γ Ω ΓD ΓN) : IsSeparatedBoundaryPartition 1 0 Ω ΓD ΓN :=
   ⟨h.1.isBoundedCkHolderDomain_one_zero, h.2⟩
+
 /-- Positive witness: pure-Dirichlet separated boundary partition $(\partial\Omega, \emptyset)$. -/
 theorem isSeparatedBoundaryPartition_pureDirichlet (hΩ : IsBoundedCkHolderDomain k γ Ω) :
     IsSeparatedBoundaryPartition k γ Ω (frontier Ω) ∅ :=
   ⟨hΩ, isClosed_frontier, isClosed_empty, union_empty _, disjoint_empty _⟩
+
 /-- Positive witness: pure-Neumann separated boundary partition $(\emptyset, \partial\Omega)$. -/
 theorem isSeparatedBoundaryPartition_pureNeumann (hΩ : IsBoundedCkHolderDomain k γ Ω) :
     IsSeparatedBoundaryPartition k γ Ω ∅ (frontier Ω) :=
   ⟨hΩ, isClosed_empty, isClosed_frontier, empty_union _, empty_disjoint _⟩
+
 /-- Positive witness: pure-Dirichlet separated $C^{k,\gamma}$ partition on $B(x_0, R)$. -/
 theorem isSeparatedBoundaryPartition_ball_pureDirichlet {R : ℝ}
     (hd : 2 ≤ d) (hk : 1 ≤ k) (hγ₀ : 0 ≤ γ) (hγ₁ : γ ≤ 1) (hR : 0 < R)
     (x₀ : EuclideanSpace ℝ (Fin d)) :
     IsSeparatedBoundaryPartition k γ (ball x₀ R) (frontier (ball x₀ R)) ∅ :=
   isSeparatedBoundaryPartition_pureDirichlet (isBoundedCkHolderDomain_ball hd hk hγ₀ hγ₁ hR x₀)
+
 /-- Positive witness: pure-Neumann separated $C^{k,\gamma}$ partition on $B(x_0, R)$. -/
 theorem isSeparatedBoundaryPartition_ball_pureNeumann {R : ℝ}
     (hd : 2 ≤ d) (hk : 1 ≤ k) (hγ₀ : 0 ≤ γ) (hγ₁ : γ ≤ 1) (hR : 0 < R)
     (x₀ : EuclideanSpace ℝ (Fin d)) :
     IsSeparatedBoundaryPartition k γ (ball x₀ R) ∅ (frontier (ball x₀ R)) :=
   isSeparatedBoundaryPartition_pureNeumann (isBoundedCkHolderDomain_ball hd hk hγ₀ hγ₁ hR x₀)
+
 /-- Negative witness: overlapping $\Gamma_D = \Gamma_N = \partial B(0, 1)$ ($d \ge 2$) fails
 `IsSeparatedBoundaryPartition`. -/
 theorem not_isSeparatedBoundaryPartition_overlapping (hd : 2 ≤ d) (γ : ℝ) :
@@ -736,6 +776,7 @@ theorem not_isSeparatedBoundaryPartition_overlapping (hd : 2 ≤ d) (γ : ℝ) :
   have he0 : e0 ∈ frontier (ball (0 : EuclideanSpace ℝ (Fin d)) 1) := by
     rw [frontier_ball 0 one_ne_zero, mem_sphere, dist_zero_right]; simp [e0]
   exact h.disjoint.le_bot ⟨he0, he0⟩
+
 /-- Negative witness: incomplete $\Gamma_D = \Gamma_N = \emptyset$ on $B(0, 1)$ ($d \ge 2$) fails
 `IsSeparatedBoundaryPartition`. -/
 theorem not_isSeparatedBoundaryPartition_incomplete (hd : 2 ≤ d) (γ : ℝ) :
@@ -761,6 +802,7 @@ def IsSeparatedFluidStructureDomain (k : ℕ) (γ : ℝ)
     Γout ⊆ frontier F \ frontier S ∧ ΓD = frontier F \ (Γout ∪ (frontier F ∩ frontier S)) ∧
     IsClosed ΓD ∧ IsClosed Γout ∧ IsClosed Γ2 ∧ Γ2 ⊆ frontier S \ (frontier F ∩ frontier S) ∧
     IsClosed (frontier S \ (Γ2 ∪ (frontier F ∩ frontier S)))
+
 /-- Definitional unfolding of `IsSeparatedFluidStructureDomain`. -/
 theorem isSeparatedFluidStructureDomain_def (k : ℕ) (γ : ℝ)
     (Ω F S Γout Γ2 ΓD : Set (EuclideanSpace ℝ (Fin d))) :
@@ -770,6 +812,7 @@ theorem isSeparatedFluidStructureDomain_def (k : ℕ) (γ : ℝ)
         Γout ⊆ frontier F \ frontier S ∧ ΓD = frontier F \ (Γout ∪ (frontier F ∩ frontier S)) ∧
         IsClosed ΓD ∧ IsClosed Γout ∧ IsClosed Γ2 ∧ Γ2 ⊆ frontier S \ (frontier F ∩ frontier S) ∧
         IsClosed (frontier S \ (Γ2 ∪ (frontier F ∩ frontier S)))) := by rfl
+
 @[simp, grind =] theorem isSeparatedFluidStructureDomain_iff :
     IsSeparatedFluidStructureDomain k γ Ω F S Γout Γ2 ΓD ↔
       F ⊆ Ω ∧ S ⊆ Ω ∧ Disjoint F S ∧ closure Ω = closure F ∪ closure S ∧
@@ -777,21 +820,26 @@ theorem isSeparatedFluidStructureDomain_def (k : ℕ) (γ : ℝ)
         Γout ⊆ frontier F \ frontier S ∧ ΓD = frontier F \ (Γout ∪ (frontier F ∩ frontier S)) ∧
         IsClosed ΓD ∧ IsClosed Γout ∧ IsClosed Γ2 ∧ Γ2 ⊆ frontier S \ (frontier F ∩ frontier S) ∧
         IsClosed (frontier S \ (Γ2 ∪ (frontier F ∩ frontier S))) := by rfl
+
 /-- The fluid subdomain is a bounded $C^{k,\gamma}$ domain. -/
 theorem IsSeparatedFluidStructureDomain.isBoundedCkHolderDomain_fluid
     (h : IsSeparatedFluidStructureDomain k γ Ω F S Γout Γ2 ΓD) :
     IsBoundedCkHolderDomain k γ F := h.2.2.2.2.1
+
 /-- The solid subdomain is a bounded $C^{k,\gamma}$ domain. -/
 theorem IsSeparatedFluidStructureDomain.isBoundedCkHolderDomain_solid
     (h : IsSeparatedFluidStructureDomain k γ Ω F S Γout Γ2 ΓD) :
     IsBoundedCkHolderDomain k γ S := h.2.2.2.2.2.1
+
 /-- The fluid and solid subdomains are disjoint. -/
 theorem IsSeparatedFluidStructureDomain.disjoint_fluid_solid
     (h : IsSeparatedFluidStructureDomain k γ Ω F S Γout Γ2 ΓD) : Disjoint F S := h.2.2.1
+
 /-- The fluid subdomain has strictly positive Lebesgue volume. -/
 theorem IsSeparatedFluidStructureDomain.volume_fluid_pos
     (h : IsSeparatedFluidStructureDomain k γ Ω F S Γout Γ2 ΓD) : 0 < volume F :=
   h.isBoundedCkHolderDomain_fluid.volume_pos
+
 /-- The solid subdomain has strictly positive Lebesgue volume. -/
 theorem IsSeparatedFluidStructureDomain.volume_solid_pos
     (h : IsSeparatedFluidStructureDomain k γ Ω F S Γout Γ2 ΓD) : 0 < volume S :=

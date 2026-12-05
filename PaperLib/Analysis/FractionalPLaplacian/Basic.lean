@@ -134,9 +134,11 @@ def planeReflectIsometryEquiv (lam : ℝ) :
 
 theorem planeReflectIsometryEquiv_def (lam : ℝ) (x : EuclideanSpace ℝ (Fin n)) :
     planeReflectIsometryEquiv lam x = planeReflect lam x := by rfl
+
 @[simp, grind =] theorem planeReflectIsometryEquiv_apply (lam : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : planeReflectIsometryEquiv lam x = planeReflect lam x := by
   rfl
+
 @[simp] theorem planeReflectIsometryEquiv_symm (lam : ℝ) :
     (planeReflectIsometryEquiv (n := n) lam).symm = planeReflectIsometryEquiv lam := by rfl
 
@@ -148,9 +150,11 @@ def planeReflectMeasurableEquiv (lam : ℝ) :
 theorem planeReflectMeasurableEquiv_def (lam : ℝ) :
     planeReflectMeasurableEquiv (n := n) lam =
       (planeReflectIsometryEquiv lam).toHomeomorph.toMeasurableEquiv := by rfl
+
 @[simp, grind =] theorem planeReflectMeasurableEquiv_apply (lam : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : planeReflectMeasurableEquiv lam x = planeReflect lam x := by
   rfl
+
 @[simp] theorem planeReflectMeasurableEquiv_symm (lam : ℝ) :
     (planeReflectMeasurableEquiv (n := n) lam).symm = planeReflectMeasurableEquiv lam := by rfl
 
@@ -246,9 +250,11 @@ def dirReflectIsometryEquiv {e : EuclideanSpace ℝ (Fin n)} (he : ‖e‖ = 1) 
 theorem dirReflectIsometryEquiv_def {e : EuclideanSpace ℝ (Fin n)} (he : ‖e‖ = 1) (lam : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : dirReflectIsometryEquiv he lam x = dirReflect e lam x := by
   rfl
+
 @[simp, grind =] theorem dirReflectIsometryEquiv_apply {e : EuclideanSpace ℝ (Fin n)}
     (he : ‖e‖ = 1) (lam : ℝ) (x : EuclideanSpace ℝ (Fin n)) :
     dirReflectIsometryEquiv he lam x = dirReflect e lam x := by rfl
+
 @[simp] theorem dirReflectIsometryEquiv_symm {e : EuclideanSpace ℝ (Fin n)} (he : ‖e‖ = 1)
     (lam : ℝ) : (dirReflectIsometryEquiv he lam).symm = dirReflectIsometryEquiv he lam := by rfl
 
@@ -321,12 +327,16 @@ variable {n : ℕ} [NeZero n]
 def leftHalfSpace (lam : ℝ) : Set (EuclideanSpace ℝ (Fin n)) := {x | x 0 < lam}
 
 theorem leftHalfSpace_def (lam : ℝ) : leftHalfSpace (n := n) lam = {x | x 0 < lam} := by rfl
+
 @[simp, grind =] theorem mem_leftHalfSpace_iff {lam : ℝ} {x : EuclideanSpace ℝ (Fin n)} :
     x ∈ leftHalfSpace lam ↔ x 0 < lam := Iff.rfl
+
 theorem isOpen_leftHalfSpace (lam : ℝ) : IsOpen (leftHalfSpace (n := n) lam) :=
   isOpen_lt (PiLp.continuous_apply 2 (fun _ : Fin n ↦ ℝ) 0) continuous_const
+
 theorem measurableSet_leftHalfSpace (lam : ℝ) : MeasurableSet (leftHalfSpace (n := n) lam) :=
   (isOpen_leftHalfSpace lam).measurableSet
+
 theorem planeReflect_mem_leftHalfSpace_iff (lam : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : planeReflect lam x ∈ leftHalfSpace lam ↔ lam < x 0 := by
   rw [mem_leftHalfSpace_iff, planeReflect_apply_zero]; constructor <;> intro h <;> linarith
@@ -337,8 +347,10 @@ def reflectedFun (lam : ℝ) (u : EuclideanSpace ℝ (Fin n) → ℝ)
 
 theorem reflectedFun_def (lam : ℝ) (u : EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : reflectedFun lam u x = u (planeReflect lam x) := by rfl
+
 @[simp, grind =] theorem reflectedFun_apply (lam : ℝ) (u : EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : reflectedFun lam u x = u (planeReflect lam x) := by rfl
+
 theorem reflectedFun_planeReflect (lam : ℝ) (u : EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : reflectedFun lam u (planeReflect lam x) = u x := by
   rw [reflectedFun_apply, planeReflect_involutive]
@@ -350,9 +362,11 @@ def antisymmDiff (lam : ℝ) (u : EuclideanSpace ℝ (Fin n) → ℝ)
 theorem antisymmDiff_def (lam : ℝ) (u : EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : antisymmDiff lam u x = u (planeReflect lam x) - u x := by
   rfl
+
 @[simp, grind =] theorem antisymmDiff_apply (lam : ℝ) (u : EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : antisymmDiff lam u x = u (planeReflect lam x) - u x := by
   rfl
+
 theorem antisymmDiff_planeReflect (lam : ℝ) (u : EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) :
     antisymmDiff lam u (planeReflect lam x) = -antisymmDiff lam u x := by
@@ -369,6 +383,7 @@ def IsAntisymmetricAbout (lam : ℝ) (w : EuclideanSpace ℝ (Fin n) → ℝ) : 
 
 theorem isAntisymmetricAbout_def (lam : ℝ) (w : EuclideanSpace ℝ (Fin n) → ℝ) :
     IsAntisymmetricAbout lam w ↔ ∀ x, w (planeReflect lam x) = -w x := Iff.rfl
+
 @[simp, grind =] theorem isAntisymmetricAbout_iff {lam : ℝ} {w : EuclideanSpace ℝ (Fin n) → ℝ} :
     IsAntisymmetricAbout lam w ↔ ∀ x, w (planeReflect lam x) = -w x := Iff.rfl
 
@@ -385,6 +400,7 @@ def IsConvexInFirstCoord (Ω : Set (EuclideanSpace ℝ (Fin n))) : Prop :=
 theorem isConvexInFirstCoord_def (Ω : Set (EuclideanSpace ℝ (Fin n))) :
     IsConvexInFirstCoord Ω ↔ ∀ x ∈ Ω, ∀ y ∈ Ω, (∀ i ≠ 0, x i = y i) →
       ∀ t ∈ Set.Icc (0 : ℝ) 1, (1 - t) • x + t • y ∈ Ω := Iff.rfl
+
 @[simp, grind =] theorem isConvexInFirstCoord_iff {Ω : Set (EuclideanSpace ℝ (Fin n))} :
     IsConvexInFirstCoord Ω ↔ ∀ x ∈ Ω, ∀ y ∈ Ω, (∀ i ≠ 0, x i = y i) →
       ∀ t ∈ Set.Icc (0 : ℝ) 1, (1 - t) • x + t • y ∈ Ω := Iff.rfl
@@ -400,6 +416,7 @@ def IsSymmetricInFirstCoord (Ω : Set (EuclideanSpace ℝ (Fin n))) : Prop :=
 
 theorem isSymmetricInFirstCoord_def (Ω : Set (EuclideanSpace ℝ (Fin n))) :
     IsSymmetricInFirstCoord Ω ↔ ∀ x ∈ Ω, planeReflect 0 x ∈ Ω := Iff.rfl
+
 @[simp, grind =] theorem isSymmetricInFirstCoord_iff {Ω : Set (EuclideanSpace ℝ (Fin n))} :
     IsSymmetricInFirstCoord Ω ↔ ∀ x ∈ Ω, planeReflect 0 x ∈ Ω := Iff.rfl
 

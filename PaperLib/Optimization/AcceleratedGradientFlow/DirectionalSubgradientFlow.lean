@@ -710,9 +710,9 @@ theorem isDirectionalSubgradient_lassoSparseSubgrad {m n : ℕ}
       hξ_le s hs))
   exact ⟨hconv, hdir, measurable_lassoSparseSubgrad A y lam⟩
 
-/-- Concrete non-vacuity witness for nonsmooth directional-subgradient damped trajectories on `ℝ`:
-for `f(x) = |x|` (`x₀ = 1`, `α = 2 √2`), `X(t) = 1 - t^2 / 8` solves `IsNonsmoothDampedSol 3` on
-`[0, 2 √2)` and satisfies `|X(t)| ≤ 2 / t^2` for all `t ∈ (0, 2 √2)`. -/
+/-- Non-vacuity witness on any nontrivial complete real Hilbert space `H`: there exist a globally
+convex locally Lipschitz function `f : H → ℝ`, a directional subgradient `G : H → H → H` with
+`IsDirectionalSubgradient f G`, and a nonzero point `x₀ : H`. -/
 theorem exists_nontrivial_directionalSubgradient_witness {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [CompleteSpace H] [Nontrivial H] :
     ∃ (f : H → ℝ) (G : H → H → H) (x₀ : H),

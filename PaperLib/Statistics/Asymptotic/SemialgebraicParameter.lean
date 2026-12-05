@@ -105,8 +105,10 @@ variable {k : ℕ}
 `WithLp.ofLp '' S` in `Fin k → ℝ` satisfies `TauCeti.IsSemialgebraic`. -/
 def IsSemialgebraicSet (S : Set (EuclideanSpace ℝ (Fin k))) : Prop :=
   TauCeti.IsSemialgebraic (WithLp.ofLp '' S)
+
 lemma isSemialgebraicSet_def (S : Set (EuclideanSpace ℝ (Fin k))) :
     IsSemialgebraicSet S = TauCeti.IsSemialgebraic (WithLp.ofLp '' S) := by rfl
+
 @[simp, grind =] theorem isSemialgebraicSet_iff {S : Set (EuclideanSpace ℝ (Fin k))} :
     IsSemialgebraicSet S ↔ TauCeti.IsSemialgebraic (WithLp.ofLp '' S) := by rfl
 
@@ -165,6 +167,7 @@ polynomials in `MvPolynomial (Fin k) ℝ` vanishing on `S`. -/
 noncomputable def euclideanZariskiClosure (S : Set (EuclideanSpace ℝ (Fin k))) :
     Set (EuclideanSpace ℝ (Fin k)) :=
   WithLp.toLp 2 '' MvPolynomial.zariskiClosure ℝ (WithLp.ofLp '' S)
+
 lemma euclideanZariskiClosure_def (S : Set (EuclideanSpace ℝ (Fin k))) :
     euclideanZariskiClosure S =
       WithLp.toLp 2 '' MvPolynomial.zariskiClosure ℝ (WithLp.ofLp '' S) := by rfl
@@ -240,9 +243,11 @@ variable {k : ℕ}
 `U = euclideanZariskiClosure S ∩ O` for some Euclidean-open set `O`. -/
 def IsZariskiRelOpen (U S : Set (EuclideanSpace ℝ (Fin k))) : Prop :=
   U ⊆ S ∧ ∃ O : Set (EuclideanSpace ℝ (Fin k)), IsOpen O ∧ U = euclideanZariskiClosure S ∩ O
+
 lemma isZariskiRelOpen_def (U S : Set (EuclideanSpace ℝ (Fin k))) :
     IsZariskiRelOpen U S = (U ⊆ S ∧ ∃ O : Set (EuclideanSpace ℝ (Fin k)),
       IsOpen O ∧ U = euclideanZariskiClosure S ∩ O) := by rfl
+
 @[grind =] theorem isZariskiRelOpen_iff {U S : Set (EuclideanSpace ℝ (Fin k))} :
     IsZariskiRelOpen U S ↔ U ⊆ S ∧ ∃ O : Set (EuclideanSpace ℝ (Fin k)),
       IsOpen O ∧ U = euclideanZariskiClosure S ∩ O := by rfl
@@ -251,8 +256,10 @@ lemma isZariskiRelOpen_def (U S : Set (EuclideanSpace ℝ (Fin k))) :
 `S`. -/
 def zariskiRelInterior (S : Set (EuclideanSpace ℝ (Fin k))) : Set (EuclideanSpace ℝ (Fin k)) :=
   ⋃₀ {U | IsZariskiRelOpen U S}
+
 lemma zariskiRelInterior_def (S : Set (EuclideanSpace ℝ (Fin k))) :
     zariskiRelInterior S = ⋃₀ {U | IsZariskiRelOpen U S} := by rfl
+
 @[grind =] theorem mem_zariskiRelInterior_iff {S : Set (EuclideanSpace ℝ (Fin k))}
     {x : EuclideanSpace ℝ (Fin k)} :
     x ∈ zariskiRelInterior S ↔ ∃ U, IsZariskiRelOpen U S ∧ x ∈ U := by exact mem_sUnion
@@ -260,8 +267,10 @@ lemma zariskiRelInterior_def (S : Set (EuclideanSpace ℝ (Fin k))) :
 /-- The Zariski-relative boundary of `S`: points of `S` outside `zariskiRelInterior S`. -/
 def zariskiRelBoundary (S : Set (EuclideanSpace ℝ (Fin k))) : Set (EuclideanSpace ℝ (Fin k)) :=
   S \ zariskiRelInterior S
+
 lemma zariskiRelBoundary_def (S : Set (EuclideanSpace ℝ (Fin k))) :
     zariskiRelBoundary S = S \ zariskiRelInterior S := by rfl
+
 @[simp, grind =] theorem mem_zariskiRelBoundary_iff {S : Set (EuclideanSpace ℝ (Fin k))}
     {x : EuclideanSpace ℝ (Fin k)} :
     x ∈ zariskiRelBoundary S ↔ x ∈ S ∧ x ∉ zariskiRelInterior S := by rfl
@@ -381,8 +390,10 @@ variable {k : ℕ}
 closure. -/
 def IsRealAlgebraicSet (V : Set (EuclideanSpace ℝ (Fin k))) : Prop :=
   euclideanZariskiClosure V = V
+
 lemma isRealAlgebraicSet_def (V : Set (EuclideanSpace ℝ (Fin k))) :
     IsRealAlgebraicSet V = (euclideanZariskiClosure V = V) := by rfl
+
 @[simp, grind =] theorem isRealAlgebraicSet_iff {V : Set (EuclideanSpace ℝ (Fin k))} :
     IsRealAlgebraicSet V ↔ euclideanZariskiClosure V = V := by rfl
 
@@ -395,10 +406,12 @@ real algebraic, and cannot be covered by two real algebraic sets without lying i
 def IsIrreducibleAlgebraicSet (V : Set (EuclideanSpace ℝ (Fin k))) : Prop :=
   V.Nonempty ∧ IsRealAlgebraicSet V ∧
     ∀ V₁ V₂, IsRealAlgebraicSet V₁ → IsRealAlgebraicSet V₂ → V ⊆ V₁ ∪ V₂ → V ⊆ V₁ ∨ V ⊆ V₂
+
 lemma isIrreducibleAlgebraicSet_def (V : Set (EuclideanSpace ℝ (Fin k))) :
     IsIrreducibleAlgebraicSet V = (V.Nonempty ∧ IsRealAlgebraicSet V ∧
       ∀ V₁ V₂, IsRealAlgebraicSet V₁ → IsRealAlgebraicSet V₂ →
         V ⊆ V₁ ∪ V₂ → V ⊆ V₁ ∨ V ⊆ V₂) := by rfl
+
 @[grind =] theorem isIrreducibleAlgebraicSet_iff {V : Set (EuclideanSpace ℝ (Fin k))} :
     IsIrreducibleAlgebraicSet V ↔ V.Nonempty ∧ IsRealAlgebraicSet V ∧
       ∀ V₁ V₂, IsRealAlgebraicSet V₁ → IsRealAlgebraicSet V₂ → V ⊆ V₁ ∪ V₂ → V ⊆ V₁ ∨ V ⊆ V₂ := by
@@ -409,10 +422,12 @@ irreducible real algebraic subset of `euclideanZariskiClosure S`. -/
 def IsAlgebraicComponent (W S : Set (EuclideanSpace ℝ (Fin k))) : Prop :=
   W ⊆ euclideanZariskiClosure S ∧ IsIrreducibleAlgebraicSet W ∧
     ∀ W', IsIrreducibleAlgebraicSet W' → W ⊆ W' → W' ⊆ euclideanZariskiClosure S → W' = W
+
 lemma isAlgebraicComponent_def (W S : Set (EuclideanSpace ℝ (Fin k))) :
     IsAlgebraicComponent W S = (W ⊆ euclideanZariskiClosure S ∧ IsIrreducibleAlgebraicSet W ∧
       ∀ W', IsIrreducibleAlgebraicSet W' → W ⊆ W' →
         W' ⊆ euclideanZariskiClosure S → W' = W) := by rfl
+
 @[grind =] theorem isAlgebraicComponent_iff {W S : Set (EuclideanSpace ℝ (Fin k))} :
     IsAlgebraicComponent W S ↔ W ⊆ euclideanZariskiClosure S ∧ IsIrreducibleAlgebraicSet W ∧
       ∀ W', IsIrreducibleAlgebraicSet W' → W ⊆ W' → W' ⊆ euclideanZariskiClosure S → W' = W := by
@@ -424,6 +439,7 @@ noncomputable def jacobianRowSpan (W : Set (EuclideanSpace ℝ (Fin k)))
     (x : EuclideanSpace ℝ (Fin k)) : Submodule ℝ (Fin k → ℝ) :=
   Submodule.span ℝ {g : Fin k → ℝ | ∃ p ∈ MvPolynomial.vanishingIdeal ℝ (WithLp.ofLp '' W),
     g = fun j : Fin k ↦ MvPolynomial.aeval x.ofLp (MvPolynomial.pderiv j p)}
+
 lemma jacobianRowSpan_def (W : Set (EuclideanSpace ℝ (Fin k))) (x : EuclideanSpace ℝ (Fin k)) :
     jacobianRowSpan W x = Submodule.span ℝ
       {g : Fin k → ℝ | ∃ p ∈ MvPolynomial.vanishingIdeal ℝ (WithLp.ofLp '' W),
@@ -441,6 +457,7 @@ theorem mem_jacobianRowSpan_of_mem_vanishingIdeal {W : Set (EuclideanSpace ℝ (
 noncomputable def jacobianRank (W : Set (EuclideanSpace ℝ (Fin k)))
     (x : EuclideanSpace ℝ (Fin k)) : ℕ :=
   Module.finrank ℝ (jacobianRowSpan W x)
+
 lemma jacobianRank_def (W : Set (EuclideanSpace ℝ (Fin k))) (x : EuclideanSpace ℝ (Fin k)) :
     jacobianRank W x = Module.finrank ℝ (jacobianRowSpan W x) := by rfl
 
@@ -457,8 +474,10 @@ theorem bddAbove_image_jacobianRank (W A : Set (EuclideanSpace ℝ (Fin k))) :
 /-- The generic Jacobian rank of `W ⊆ EuclideanSpace ℝ (Fin k)`: `sSup (jacobianRank W '' W)`. -/
 noncomputable def genericJacobianRank (W : Set (EuclideanSpace ℝ (Fin k))) : ℕ :=
   sSup (jacobianRank W '' W)
+
 lemma genericJacobianRank_def (W : Set (EuclideanSpace ℝ (Fin k))) :
     genericJacobianRank W = sSup (jacobianRank W '' W) := by rfl
+
 @[simp] theorem genericJacobianRank_empty :
     genericJacobianRank (∅ : Set (EuclideanSpace ℝ (Fin k))) = 0 := by simp [genericJacobianRank]
 
@@ -484,6 +503,7 @@ def IsParameterSingularity (S : Set (EuclideanSpace ℝ (Fin k)))
       x ∈ W₁ ∧ x ∈ W₂) ∨
     (∃ W, IsAlgebraicComponent W S ∧ x ∈ W ∧ (∀ W', IsAlgebraicComponent W' S → x ∈ W' → W' = W) ∧
       jacobianRank W x < genericJacobianRank W))
+
 lemma isParameterSingularity_def (S : Set (EuclideanSpace ℝ (Fin k)))
     (x : EuclideanSpace ℝ (Fin k)) :
     IsParameterSingularity S x = (x ∈ S ∧
@@ -492,6 +512,7 @@ lemma isParameterSingularity_def (S : Set (EuclideanSpace ℝ (Fin k)))
         (∃ W, IsAlgebraicComponent W S ∧ x ∈ W ∧
           (∀ W', IsAlgebraicComponent W' S → x ∈ W' → W' = W) ∧
           jacobianRank W x < genericJacobianRank W))) := by rfl
+
 @[grind =] theorem isParameterSingularity_iff {S : Set (EuclideanSpace ℝ (Fin k))}
     {x : EuclideanSpace ℝ (Fin k)} :
     IsParameterSingularity S x ↔ x ∈ S ∧
@@ -723,10 +744,12 @@ variable {E F : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
 `VariationalAnalysis.innerTangentCone S x` coincides with `posTangentConeAt S x`. -/
 def IsChernoffRegularAt (S : Set E) (x : E) : Prop :=
   VariationalAnalysis.innerTangentCone S x = posTangentConeAt S x
+
 lemma isChernoffRegularAt_def (S : Set E) (x : E) :
     IsChernoffRegularAt S x =
       (VariationalAnalysis.innerTangentCone S x = posTangentConeAt S x) := by
   rfl
+
 @[simp, grind =] theorem isChernoffRegularAt_iff {S : Set E} {x : E} :
     IsChernoffRegularAt S x ↔
       VariationalAnalysis.innerTangentCone S x = posTangentConeAt S x := by

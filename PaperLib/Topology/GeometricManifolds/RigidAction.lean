@@ -56,8 +56,10 @@ variable {k P V : Type*} [Ring k] [AddCommGroup V] [Module k V] [AddTorsor V P]
 /-- The group `P ≃ᵃ[k] P` of affine automorphisms acts on `P` by evaluation. -/
 instance applyMulAction : MulAction (P ≃ᵃ[k] P) P where
   smul e x := e x; one_smul _ := rfl; mul_smul _ _ _ := rfl
+
 /-- Scalar action of `P ≃ᵃ[k] P` on `P` is function evaluation. -/
 @[simp, grind =] theorem smul_def (e : P ≃ᵃ[k] P) (x : P) : e • x = e x := rfl
+
 /-- The evaluation action of `P ≃ᵃ[k] P` on `P` is faithful. -/
 instance applyFaithfulSMul : FaithfulSMul (P ≃ᵃ[k] P) P := ⟨fun h ↦ AffineEquiv.ext h⟩
 end AffineEquiv
@@ -71,23 +73,32 @@ instance instGroup : Group (P ≃ᴬ[k] P) where
   one := refl k P; mul e e' := e'.trans e; inv := symm
   mul_assoc e₁ e₂ e₃ := trans_assoc e₃ e₂ e₁
   one_mul := trans_refl; mul_one := refl_trans; inv_mul_cancel := self_trans_symm
+
 /-- The identity continuous affine automorphism coerces to `id`. -/
 @[simp, grind =] theorem coe_one : ⇑(1 : P ≃ᴬ[k] P) = id := rfl
+
 /-- Multiplication in `P ≃ᴬ[k] P` coerces to function composition `e ∘ e'`. -/
 @[simp, grind =] theorem coe_mul (e e' : P ≃ᴬ[k] P) : ⇑(e * e') = e ∘ e' := rfl
+
 /-- The identity continuous affine automorphism fixes every point. -/
 @[simp, grind =] theorem one_apply (x : P) : (1 : P ≃ᴬ[k] P) x = x := rfl
+
 /-- Pointwise evaluation of multiplication in `P ≃ᴬ[k] P`. -/
 @[simp, grind =] theorem mul_apply (e e' : P ≃ᴬ[k] P) (x : P) : (e * e') x = e (e' x) := rfl
+
 /-- Pointwise evaluation of the inverse in `P ≃ᴬ[k] P`. -/
 @[simp, grind =] theorem inv_apply (e : P ≃ᴬ[k] P) (x : P) : e⁻¹ x = e.symm x := rfl
+
 /-- The group `P ≃ᴬ[k] P` of continuous affine automorphisms acts on `P` by evaluation. -/
 instance applyMulAction : MulAction (P ≃ᴬ[k] P) P where
   smul e x := e x; one_smul _ := rfl; mul_smul _ _ _ := rfl
+
 /-- Scalar action of `P ≃ᴬ[k] P` on `P` is function evaluation. -/
 @[simp, grind =] theorem smul_def (e : P ≃ᴬ[k] P) (x : P) : e • x = e x := rfl
+
 /-- The evaluation action of `P ≃ᴬ[k] P` on `P` is faithful. -/
 instance applyFaithfulSMul : FaithfulSMul (P ≃ᴬ[k] P) P := ⟨fun h ↦ ContinuousAffineEquiv.ext h⟩
+
 /-- Each continuous affine automorphism acts continuously on `P`. -/
 instance applyContinuousConstSMul : ContinuousConstSMul (P ≃ᴬ[k] P) P := ⟨fun e ↦ e.continuous⟩
 end ContinuousAffineEquiv
@@ -97,10 +108,13 @@ variable {R M : Type*} [Semiring R] [AddCommMonoid M] [Module R M] [TopologicalS
 /-- The group `M ≃L[R] M` of continuous linear automorphisms acts on `M` by evaluation. -/
 instance applyMulAction : MulAction (M ≃L[R] M) M where
   smul e x := e x; one_smul _ := rfl; mul_smul _ _ _ := rfl
+
 /-- Scalar action of `M ≃L[R] M` on `M` is function evaluation. -/
 @[simp, grind =] theorem smul_def (e : M ≃L[R] M) (x : M) : e • x = e x := rfl
+
 /-- The evaluation action of `M ≃L[R] M` on `M` is faithful. -/
 instance applyFaithfulSMul : FaithfulSMul (M ≃L[R] M) M := ⟨fun h ↦ DFunLike.ext _ _ h⟩
+
 /-- Each continuous linear automorphism acts continuously on `M`. -/
 instance applyContinuousConstSMul : ContinuousConstSMul (M ≃L[R] M) M := ⟨fun e ↦ e.continuous⟩
 end ContinuousLinearEquiv
@@ -110,10 +124,13 @@ variable {R E : Type*} [Semiring R] [SeminormedAddCommGroup E] [Module R E]
 /-- The group `E ≃ₗᵢ[R] E` of linear isometric automorphisms acts on `E` by evaluation. -/
 instance applyMulAction : MulAction (E ≃ₗᵢ[R] E) E where
   smul e x := e x; one_smul _ := rfl; mul_smul _ _ _ := rfl
+
 /-- Scalar action of `E ≃ₗᵢ[R] E` on `E` is function evaluation. -/
 @[simp, grind =] theorem smul_def (e : E ≃ₗᵢ[R] E) (x : E) : e • x = e x := rfl
+
 /-- The evaluation action of `E ≃ₗᵢ[R] E` on `E` is faithful. -/
 instance applyFaithfulSMul : FaithfulSMul (E ≃ₗᵢ[R] E) E := ⟨fun h ↦ LinearIsometryEquiv.ext h⟩
+
 /-- Each linear isometric automorphism acts continuously on `E`. -/
 instance applyContinuousConstSMul : ContinuousConstSMul (E ≃ₗᵢ[R] E) E := ⟨fun e ↦ e.continuous⟩
 end LinearIsometryEquiv
@@ -172,6 +189,7 @@ class IsAnalyticalVAdd (G X : Type*) [VAdd G X] [TopologicalSpace X] : Prop wher
   /-- Two elements acting identically on a nonempty open subset of `X` are equal. -/
   eq_of_eqOn_isOpen : ∀ {g₁ g₂ : G} {U : Set X}, IsOpen U → U.Nonempty →
     Set.EqOn (g₁ +ᵥ ·) (g₂ +ᵥ ·) U → g₁ = g₂
+
 /-- Typeclass for locally rigid (*analytical*) scalar actions on a topological space: two elements
 whose actions coincide on a nonempty open set are equal. -/
 @[to_additive]
@@ -187,6 +205,7 @@ variable {G X : Type*} [SMul G X] [TopologicalSpace X]
 theorem isAnalyticalSMul_iff :
     IsAnalyticalSMul G X ↔ ∀ {g₁ g₂ : G} {U : Set X}, IsOpen U → U.Nonempty →
       Set.EqOn (g₁ • ·) (g₂ • ·) U → g₁ = g₂ := ⟨fun h ↦ h.eq_of_eqOn_isOpen, fun h ↦ ⟨h⟩⟩
+
 /-- Two elements of an analytical action whose orbit maps have the same germ at `x : X` are
 equal. -/
 @[to_additive /-- Two elements of an analytical additive action whose translations have the same
@@ -221,15 +240,18 @@ theorem isAnalyticalSMul_iff_eq_one_of_eqOn_isOpen {G X : Type*} [Group G] [MulA
     fun h ↦ ⟨fun {g₁ g₂ U} hU hne heq ↦ ?_⟩⟩
   refine (inv_mul_eq_one.mp (h hU hne fun x hx ↦ ?_)).symm
   rw [mul_smul, inv_smul_eq_iff]; exact heq hx
+
 /-- Left multiplication of a group on itself is analytical for any topology on `G`. -/
 @[to_additive /-- Left translation of an additive group on itself is analytical for any topology on
   `G`. -/]
 instance instIsAnalyticalSMulSelf (G : Type*) [Group G] [TopologicalSpace G] :
     IsAnalyticalSMul G G := ⟨fun _ ⟨_, hx⟩ h ↦ mul_right_cancel (h hx)⟩
+
 /-- `Multiplicative G` acts analytically whenever `G` acts additively and analytically. -/
 instance instIsAnalyticalSMulMultiplicative {G X : Type*} [VAdd G X] [TopologicalSpace X]
     [IsAnalyticalVAdd G X] : IsAnalyticalSMul (Multiplicative G) X :=
   ⟨fun hU hne h ↦ Multiplicative.toAdd.injective (IsAnalyticalVAdd.eq_of_eqOn_isOpen hU hne h)⟩
+
 /-- `Additive G` acts additively and analytically whenever `G` acts multiplicatively and
 analytically. -/
 instance instIsAnalyticalVAddAdditive {G X : Type*} [SMul G X] [TopologicalSpace X]
@@ -265,6 +287,7 @@ theorem IsAnalyticalSMul.of_equivariant {H G X Y : Type*} [SMul H X] [SMul G Y]
     IsAnalyticalSMul.eq_of_eqOn_isOpen (hf_open U hU) (hne.image f) fun _ ⟨x, hxU, hy⟩ ↦ by
       subst hy; have hx_eq : h₁ • x = h₂ • x := heq hxU
       dsimp only; rw [← hequiv h₁ x, ← hequiv h₂ x, hx_eq]
+
 /-- Pullback of local rigidity along an injective action homomorphism on the same space. -/
 @[to_additive /-- Pullback of additive local rigidity along an injective map on the same space. -/]
 theorem IsAnalyticalSMul.of_injective {H G X : Type*} [SMul H X] [SMul G X]
@@ -282,20 +305,24 @@ variable {V P : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [MetricSpace P
 `IsOpen.affineSpan_eq_top` and `AffineEquiv.ext_on`. -/
 instance instIsAnalyticalSMulAffineEquiv : IsAnalyticalSMul (P ≃ᵃ[ℝ] P) P :=
   ⟨fun hU hne h ↦ AffineEquiv.ext_on (hU.affineSpan_eq_top hne) _ _ h⟩
+
 /-- Continuous real affine automorphisms `P ≃ᴬ[ℝ] P` of a normed affine torsor act analytically. -/
 instance instIsAnalyticalSMulContinuousAffineEquiv : IsAnalyticalSMul (P ≃ᴬ[ℝ] P) P :=
   IsAnalyticalSMul.of_injective ContinuousAffineEquiv.toAffineEquiv_injective fun _ _ ↦ rfl
+
 /-- Continuous real linear automorphisms `V ≃L[ℝ] V` of a normed real vector space act
 analytically. -/
 instance instIsAnalyticalSMulContinuousLinearEquiv : IsAnalyticalSMul (V ≃L[ℝ] V) V :=
   IsAnalyticalSMul.of_injective (φ := fun e : V ≃L[ℝ] V ↦ e.toAffineEquiv)
     (fun _ _ h ↦ DFunLike.ext _ _ fun x ↦ congrArg (fun a : V ≃ᵃ[ℝ] V ↦ a x) h) fun _ _ ↦ rfl
+
 /-- Real linear isometry equivalences `V ≃ₗᵢ[ℝ] V` of a normed real vector space act
 analytically. -/
 instance instIsAnalyticalSMulLinearIsometryEquiv : IsAnalyticalSMul (V ≃ₗᵢ[ℝ] V) V :=
   IsAnalyticalSMul.of_injective (φ := LinearIsometryEquiv.toContinuousLinearEquiv)
     (fun _ _ h ↦ LinearIsometryEquiv.ext fun x ↦ congrArg (fun a : V ≃L[ℝ] V ↦ a x) h)
     fun _ _ ↦ rfl
+
 /-- Nonzero real scalar dilations `ℝˣ` act analytically on any nontrivial normed `ℝ`-vector space,
 by embedding `ℝˣ` into `V ≃L[ℝ] V` via `ContinuousLinearEquiv.smulLeft`. -/
 instance instIsAnalyticalSMulUnitsReal [Nontrivial V] : IsAnalyticalSMul ℝˣ V :=
@@ -316,6 +343,7 @@ private theorem piecewiseScale_eq_min_max (c : ℝ) :
     by_cases hx : x ≤ 0
     · simp [hx]
     · have hx' : 0 ≤ x := le_of_not_ge hx; simp [hx, min_eq_right hx', max_eq_left hx']
+
 /-- Explicit piecewise-linear homeomorphism of `ℝ` equal to the identity on `(-∞, 0]` and to
 multiplication by `2` on `(0, ∞)`. It fixes `(-2, -1)` pointwise yet sends `1` to `2`. -/
 noncomputable def piecewiseScaleHomeomorph : ℝ ≃ₜ ℝ where
@@ -339,23 +367,29 @@ noncomputable def piecewiseScaleHomeomorph : ℝ ≃ₜ ℝ where
     rw [piecewiseScale_eq_min_max (2⁻¹ : ℝ)]
     exact (continuous_id.min continuous_const).add
       ((continuous_id.max continuous_const).const_smul (2⁻¹ : ℝ))
+
 /-- Definitional unfolding lemma for `piecewiseScaleHomeomorph`. -/
 theorem piecewiseScaleHomeomorph_def (x : ℝ) :
     piecewiseScaleHomeomorph x = if x ≤ 0 then x else 2 * x := (rfl)
+
 /-- On `(-∞, 0]`, `piecewiseScaleHomeomorph` acts as the identity. -/
 @[simp, grind =] theorem piecewiseScaleHomeomorph_apply_of_nonpos {x : ℝ} (hx : x ≤ 0) :
     piecewiseScaleHomeomorph x = x := by simp [piecewiseScaleHomeomorph_def, hx]
+
 /-- On `(0, ∞)`, `piecewiseScaleHomeomorph` scales by `2`. -/
 @[simp, grind =] theorem piecewiseScaleHomeomorph_apply_of_pos {x : ℝ} (hx : 0 < x) :
     piecewiseScaleHomeomorph x = 2 * x := by simp [piecewiseScaleHomeomorph_def, not_le.mpr hx]
+
 /-- On `(-∞, 0]`, `piecewiseScaleHomeomorph.symm` acts as the identity. -/
 @[simp, grind =] theorem piecewiseScaleHomeomorph_symm_apply_of_nonpos {y : ℝ} (hy : y ≤ 0) :
     piecewiseScaleHomeomorph.symm y = y := by
   change (if y ≤ 0 then y else 2⁻¹ * y) = y; simp [hy]
+
 /-- On `(0, ∞)`, `piecewiseScaleHomeomorph.symm` scales by `2⁻¹`. -/
 @[simp, grind =] theorem piecewiseScaleHomeomorph_symm_apply_of_pos {y : ℝ} (hy : 0 < y) :
     piecewiseScaleHomeomorph.symm y = 2⁻¹ * y := by
   change (if y ≤ 0 then y else 2⁻¹ * y) = 2⁻¹ * y; simp [not_le.mpr hy]
+
 /-- Every integer power of `piecewiseScaleHomeomorph` fixes `(-∞, 0]` pointwise. -/
 @[simp, grind =] theorem piecewiseScaleHomeomorph_zpow_apply_of_nonpos {x : ℝ} (hx : x ≤ 0)
     (n : ℤ) : (piecewiseScaleHomeomorph ^ n) x = x := by
@@ -367,6 +401,7 @@ theorem piecewiseScaleHomeomorph_def (x : ℝ) :
   | pred k ih =>
     rw [sub_eq_neg_add, zpow_add, zpow_neg_one, Homeomorph.mul_def, Homeomorph.trans_apply, ih]
     exact piecewiseScaleHomeomorph_symm_apply_of_nonpos hx
+
 /-- On `[0, ∞)`, `(piecewiseScaleHomeomorph ^ n) x = 2 ^ n * x`. -/
 theorem piecewiseScaleHomeomorph_zpow_apply_of_nonneg {x : ℝ} (hx : 0 ≤ x) (n : ℤ) :
     (piecewiseScaleHomeomorph ^ n) x = (2 : ℝ) ^ n * x := by
@@ -383,6 +418,7 @@ theorem piecewiseScaleHomeomorph_zpow_apply_of_nonneg {x : ℝ} (hx : 0 ≤ x) (
       change piecewiseScaleHomeomorph.symm _ = _
       rw [piecewiseScaleHomeomorph_symm_apply_of_pos (mul_pos (zpow_pos two_pos (-k)) hx_pos),
         zpow_add₀ two_ne_zero, zpow_neg_one, mul_assoc]
+
 /-- Infinite-cyclic group isomorphism `Multiplicative ℤ ≃* Subgroup.zpowers σ` for
 `σ = piecewiseScaleHomeomorph`. -/
 noncomputable def piecewiseScaleZPowersMulEquiv :
@@ -392,10 +428,12 @@ noncomputable def piecewiseScaleZPowersMulEquiv :
     simp only [zpowersHom_apply, piecewiseScaleHomeomorph_zpow_apply_of_nonneg zero_le_one,
       mul_one] at h1
     exact Multiplicative.toAdd.injective (zpow_right_injective₀ two_pos (by norm_num) h1)
+
 /-- Coercion of `piecewiseScaleZPowersMulEquiv m` to `ℝ ≃ₜ ℝ` is
 `piecewiseScaleHomeomorph ^ m.toAdd`. -/
 @[simp, grind =] theorem piecewiseScaleZPowersMulEquiv_coe_apply (m : Multiplicative ℤ) :
     (piecewiseScaleZPowersMulEquiv m : ℝ ≃ₜ ℝ) = piecewiseScaleHomeomorph ^ m.toAdd := (rfl)
+
 /-- The infinite cyclic subgroup `H = ⟨piecewiseScaleHomeomorph⟩ ≤ (ℝ ≃ₜ ℝ)` acts continuously and
 faithfully on `ℝ`, yet not analytically. -/
 theorem not_isAnalyticalSMul_zpowers_piecewiseScaleHomeomorph :
@@ -413,6 +451,7 @@ theorem not_isAnalyticalSMul_zpowers_piecewiseScaleHomeomorph :
     (g : ℝ ≃ₜ ℝ) 1) heq
   change piecewiseScaleHomeomorph 1 = 1 at h1
   rw [piecewiseScaleHomeomorph_apply_of_pos zero_lt_one, mul_one] at h1; norm_num at h1
+
 /-- Positive non-vacuity witness on a nontrivial normed real space: `ℝ ≃ᵃ[ℝ] ℝ`, `ℝˣ`, and
 `Multiplicative ℝ` act faithfully and analytically on `ℝ`. -/
 theorem isAnalyticalSMul_affineEquiv_real :
@@ -422,6 +461,7 @@ theorem isAnalyticalSMul_affineEquiv_real :
     inferInstance, inferInstance, inferInstance⟩
   have h0 := congrArg (fun e : ℝ ≃ᵃ[ℝ] ℝ ↦ e 0) h
   norm_num [AffineEquiv.constVAdd_apply] at h0
+
 /-- Negative non-tautology witness separating `IsAnalyticalSMul` from `FaithfulSMul` on a nontrivial
 carrier: `ℝ ≃ₜ ℝ` acts faithfully on `ℝ`, yet its action is not analytical. -/
 theorem not_isAnalyticalSMul_homeomorph_real :
@@ -433,6 +473,7 @@ theorem not_isAnalyticalSMul_homeomorph_real :
   have hp1 : piecewiseScaleHomeomorph 1 = 2 := by
     rw [piecewiseScaleHomeomorph_apply_of_pos zero_lt_one, mul_one]
   linarith [show (1 : ℝ ≃ₜ ℝ) (1 : ℝ) = 1 from rfl]
+
 /-- Negative non-tautology witness for `IsAnalyticalVAdd` on a nontrivial carrier:
 `Additive (ℝ ≃ₜ ℝ)` acts faithfully by `+ᵥ` on `ℝ`, yet its additive action is not analytical. -/
 theorem not_isAnalyticalVAdd_additive_homeomorph_real :
@@ -460,30 +501,36 @@ theorem existsUnique_smul_eventuallyEq {f : X → X} {U : Set X}
     ∃! g : G, f =ᶠ[𝓝 (x : X)] (g • ·) :=
   let ⟨g, hg⟩ := smulPregroupoid_property.mp hf x.1 x.2
   ⟨g, hg, fun _ hg' ↦ eq_of_smul_eventuallyEq_nhds (hg'.symm.trans hg)⟩
+
 /-- The unique group element `g : G` representing the germ of `f` at `x : U` when `f` satisfies
 `(smulPregroupoid G X).property f U` for an analytical action. -/
 noncomputable def localSMulElem {f : X → X} {U : Set X}
     (hf : (smulPregroupoid G X).property f U) (x : U) : G :=
   (existsUnique_smul_eventuallyEq hf x).choose
+
 /-- Near `x : U`, `f` agrees with the scalar action of `localSMulElem hf x`. -/
 theorem localSMulElem_spec {f : X → X} {U : Set X}
     (hf : (smulPregroupoid G X).property f U) (x : U) :
     f =ᶠ[𝓝 (x : X)] (localSMulElem hf x • ·) := (existsUnique_smul_eventuallyEq hf x).choose_spec.1
+
 /-- Characterization of `localSMulElem hf x` by neighborhood germ equality. -/
 theorem localSMulElem_eq_iff {f : X → X} {U : Set X}
     (hf : (smulPregroupoid G X).property f U) {x : U} {g : G} :
     localSMulElem hf x = g ↔ f =ᶠ[𝓝 (x : X)] (g • ·) :=
   ⟨fun h ↦ h ▸ localSMulElem_spec hf x,
     fun h ↦ ((existsUnique_smul_eventuallyEq hf x).choose_spec.2 g h).symm⟩
+
 /-- The local group germ of `(g • ·)` at any point `x : U` is `g`. -/
 @[simp, grind =] theorem localSMulElem_smul (g : G) {U : Set X}
     (hg : (smulPregroupoid G X).property (g • ·) U) (x : U) :
     localSMulElem hg x = g := (localSMulElem_eq_iff hg).mpr EventuallyEq.rfl
+
 /-- The local group germ of `id` at any point `x : U` is `1`. -/
 @[simp, grind =] theorem localSMulElem_id {U : Set X}
     (hid : (smulPregroupoid G X).property id U) (x : U) :
     localSMulElem hid x = 1 :=
   (localSMulElem_eq_iff hid).mpr (Eventually.of_forall fun y ↦ (one_smul G y).symm)
+
 /-- The local group germ map `localSMulElem hf : U → G` is locally constant on `U`. -/
 theorem isLocallyConstant_localSMulElem {f : X → X} {U : Set X}
     (hf : (smulPregroupoid G X).property f U) : IsLocallyConstant (localSMulElem hf) :=
@@ -491,6 +538,7 @@ theorem isLocallyConstant_localSMulElem {f : X → X} {U : Set X}
     let ⟨V, hV_eq, hV_open, hxV⟩ := eventually_nhds_iff.mp (localSMulElem_spec hf x)
     ⟨Subtype.val ⁻¹' V, hV_open.preimage continuous_subtype_val, hxV, fun _ hyV ↦
       (localSMulElem_eq_iff hf).mpr (Filter.eventuallyEq_of_mem (hV_open.mem_nhds hyV) hV_eq)⟩
+
 /-- **Connected Extension Uniqueness**: on a connected open set `U ⊆ X`, any map `f : X → X` that is
 locally given by the analytical action of `G` agrees on all of `U` with a unique global element `g :
 G`. -/
@@ -506,6 +554,7 @@ theorem existsUnique_smul_eqOn_of_isConnected {f : X → X} {U : Set X} (hU : Is
     simpa only [hy_eq] using (localSMulElem_spec hf ⟨y, hy⟩).eq_of_nhds
   exact ⟨g₀, hg₀, fun g hg ↦ IsAnalyticalSMul.eq_of_eqOn_isOpen hU hconn.nonempty
     fun _ hy ↦ (hg hy).symm.trans (hg₀ hy)⟩
+
 /-- On *any* topological space `X`, a map `f` locally given by the analytical action of `G` on `U`
 agrees in a neighborhood of every `y ∈ connectedComponentIn U x` (`x ∈ U`) with a unique global
 element `g : G` (hence `Set.EqOn f (g • ·) (connectedComponentIn U x)`). -/
@@ -522,6 +571,7 @@ theorem existsUnique_eventuallyEq_nhds_connectedComponentIn {f : X → X} {U : S
   have hy_eq : localSMulElem hf ⟨y, connectedComponentIn_subset U x hy⟩ = g₀ :=
     hconst.apply_eq_of_preconnectedSpace ⟨y, hy⟩ ⟨x, mem_connectedComponentIn hx⟩
   simpa only [hy_eq] using localSMulElem_spec hf ⟨y, connectedComponentIn_subset U x hy⟩
+
 /-- Pointwise agreement `Set.EqOn f (localSMulElem hf ⟨x, hx⟩ • ·) (connectedComponentIn U x)` on
 any topological space `X` without local connectedness. -/
 theorem eqOn_connectedComponentIn_localSMulElem {f : X → X} {U : Set X}
@@ -530,6 +580,7 @@ theorem eqOn_connectedComponentIn_localSMulElem {f : X → X} {U : Set X}
   let ⟨_, hg, _⟩ := existsUnique_eventuallyEq_nhds_connectedComponentIn hf hx
   ((localSMulElem_eq_iff hf (x := ⟨x, hx⟩)).mpr (hg x (mem_connectedComponentIn hx))).symm ▸
     fun y hy ↦ (hg y hy).eq_of_nhds
+
 /-- Whenever `connectedComponentIn U x` (`x ∈ U`) is open in `X`, `f` agrees on
 `connectedComponentIn U x` with a unique global element of `G`. -/
 theorem existsUnique_smul_eqOn_of_isOpen_connectedComponentIn {f : X → X} {U : Set X}
@@ -539,6 +590,7 @@ theorem existsUnique_smul_eqOn_of_isOpen_connectedComponentIn {f : X → X} {U :
   existsUnique_smul_eqOn_of_isConnected hopen (isConnected_connectedComponentIn_iff.mpr hx)
     (smulPregroupoid_property.mpr fun y hy ↦
       smulPregroupoid_property.mp hf y (connectedComponentIn_subset U x hy))
+
 /-- On a locally connected model space `X`, a map locally given by the analytical action of `G` on
 an open set `U` agrees on each connected component `connectedComponentIn U x` (`x ∈ U`) with a
 unique global element of `G`. -/
@@ -564,9 +616,11 @@ end GroupoidExtension
 
 private def IsSMulWithinAt (G X : Type*) [Monoid G] [TopologicalSpace X] [MulAction G X]
     (f : X → X) (s : Set X) (x : X) : Prop := x ∈ s → ∃ g : G, f =ᶠ[𝓝[s] x] (g • ·)
+
 private theorem isSMulWithinAt_univ {G X : Type*} [Monoid G] [TopologicalSpace X] [MulAction G X]
     {f : X → X} {x : X} :
     IsSMulWithinAt G X f univ x ↔ ∃ g : G, f =ᶠ[𝓝 x] (g • ·) := by simp [IsSMulWithinAt]
+
 private theorem isSMulWithinAt_localInvariantProp (G X : Type*) [Group G] [TopologicalSpace X]
     [MulAction G X] [ContinuousConstSMul G X] :
     (smulGroupoid G X).LocalInvariantProp (smulGroupoid G X) (IsSMulWithinAt G X) where
@@ -608,6 +662,7 @@ def IsSMulChartedMapAt (G X : Type*) [Monoid G] [TopologicalSpace X] [MulAction 
     (f : M → N) (p : M) : Prop :=
   ContinuousAt f p ∧ ∃ g : G,
     chartAt X (f p) ∘ f ∘ (chartAt X p).symm =ᶠ[𝓝 (chartAt X p p)] (g • ·)
+
 /-- A map `f : M → N` between `X`-charted spaces is a `(G, X)`-map (or developing map when `N = X`)
 if it is a `(G, X)`-map at every point of `M`. -/
 def IsSMulChartedMap (G X : Type*) [Monoid G] [TopologicalSpace X] [MulAction G X]
@@ -623,18 +678,23 @@ variable {G X : Type*} [Monoid G] [TopologicalSpace X] [MulAction G X]
     IsSMulChartedMapAt G X f p ↔
       ContinuousAt f p ∧ ∃ g : G,
         chartAt X (f p) ∘ f ∘ (chartAt X p).symm =ᶠ[𝓝 (chartAt X p p)] (g • ·) := Iff.rfl
+
 /-- Definitional characterization of `IsSMulChartedMap`. -/
 @[simp, grind =] theorem isSMulChartedMap_iff {f : M → N} :
     IsSMulChartedMap G X f ↔ ∀ p : M, IsSMulChartedMapAt G X f p := Iff.rfl
+
 private theorem isSMulChartedMapAt_eq_liftPropAt (f : M → N) (p : M) :
     IsSMulChartedMapAt G X f p ↔ LiftPropAt (IsSMulWithinAt G X) f p := by
   rw [liftPropAt_iff, isSMulWithinAt_univ, isSMulChartedMapAt_iff]
+
 /-- Pointwise continuity extracted from `IsSMulChartedMapAt`. -/
 theorem IsSMulChartedMapAt.continuousAt {f : M → N} {p : M}
     (hf : IsSMulChartedMapAt G X f p) : ContinuousAt f p := hf.1
+
 /-- Global continuity extracted from `IsSMulChartedMap`. -/
 theorem IsSMulChartedMap.continuous {f : M → N} (hf : IsSMulChartedMap G X f) : Continuous f :=
   continuous_iff_continuousAt.mpr fun p ↦ (hf p).continuousAt
+
 /-- Pointwise congruence for `IsSMulChartedMapAt` under neighborhood germ equality. -/
 theorem IsSMulChartedMapAt.congr_of_eventuallyEq {f₁ f₂ : M → N} {p : M}
     (hf₁ : IsSMulChartedMapAt G X f₁ p) (h : f₂ =ᶠ[𝓝 p] f₁) :
@@ -644,10 +704,12 @@ theorem IsSMulChartedMapAt.congr_of_eventuallyEq {f₁ f₂ : M → N} {p : M}
   filter_upwards [((chartAt X p).tendsto_symm (mem_chart_source X p)).eventually h, hg]
     with x hx hgx
   simpa only [Function.comp_apply, h.eq_of_nhds, hx] using hgx
+
 /-- The identity map of any `X`-charted space is a `(G, X)`-map. -/
 theorem isSMulChartedMap_id : IsSMulChartedMap G X (id : M → M) := fun p ↦
   ⟨continuousAt_id, 1, ((chartAt X p).eventually_right_inverse' (mem_chart_source X p)).mono
     fun _ hxt ↦ by simp [hxt]⟩
+
 /-- The inclusion of an open subspace `U : Opens M` into `M` is a `(G, X)`-map. -/
 theorem isSMulChartedMap_subtypeVal (U : TopologicalSpace.Opens M) :
     IsSMulChartedMap G X (Subtype.val : U → M) := fun x ↦ by
@@ -658,6 +720,7 @@ theorem isSMulChartedMap_subtypeVal (U : TopologicalSpace.Opens M) :
   simp only [Function.comp_apply, one_smul]
   have hz' : Subtype.val ((chartAt X x).symm z) = (chartAt X x.val).symm z := hz
   rw [hz', hzt]
+
 variable (G) in
 /-- A local homeomorphism `p : E → M` is a `(G, X)`-map with respect to the charted-space structure
 `hp.chartedSpaceComap` pulled back from `M`. -/
@@ -682,6 +745,7 @@ theorem _root_.IsLocalHomeomorph.isSMulChartedMap_chartedSpaceComap
   simp only [OpenPartialHomeomorph.trans_symm_eq_symm_trans_symm, OpenPartialHomeomorph.symm_symm,
     OpenPartialHomeomorph.trans_apply]
   rw [hp.apply_localInverseAt_of_mem hzL, c.right_inv hzt]
+
 /-- Any continuous map `f : N → E` into the domain of a local homeomorphism `p : E → M` (equipped
 with `hp.chartedSpaceComap`) whose composite `p ∘ f` is a `(G, X)`-map is itself a `(G, X)`-map. -/
 theorem _root_.IsLocalHomeomorph.isSMulChartedMap_of_comp
@@ -713,19 +777,23 @@ theorem isSMulChartedMapAt_model_iff {D : M → X} {p : M} :
     filter_upwards [((chartAt X p).tendsto_symm (mem_chart_source X p)).eventually hg,
       (chartAt X p).eventually_right_inverse' (mem_chart_source X p)] with x hx hxt
     simpa [hxt] using hx
+
 /-- Global model-space characterization of `(G, X)`-maps `D : M → X` (developing maps). -/
 theorem isSMulChartedMap_model_iff {D : M → X} :
     IsSMulChartedMap G X D ↔ ∀ p : M, ∃ g : G, D =ᶠ[𝓝 p] fun z ↦ g • chartAt X p z :=
   forall_congr' fun _ ↦ isSMulChartedMapAt_model_iff
+
 /-- Left scalar multiplication by `g : G` on `X` is a `(G, X)`-map `X → X`. -/
 theorem isSMulChartedMap_const_smul_self (g : G) : IsSMulChartedMap G X (g • · : X → X) :=
   isSMulChartedMap_model_iff.mpr fun _ ↦ ⟨g, EventuallyEq.rfl⟩
+
 /-- Postcomposing a model-valued `(G, X)`-map `D : M → X` with `g • ·` yields a `(G, X)`-map. -/
 theorem IsSMulChartedMap.const_smul {D : M → X} (hD : IsSMulChartedMap G X D) (g : G) :
     IsSMulChartedMap G X (fun p ↦ g • D p) := fun p ↦ by
   obtain ⟨g₀, hg₀⟩ := isSMulChartedMapAt_model_iff.mp (hD p)
   refine isSMulChartedMapAt_model_iff.mpr ⟨g * g₀, hg₀.mono fun _ hz ↦ ?_⟩
   dsimp only; rw [hz, mul_smul]
+
 /-- Pointwise composition of `(G, X)`-maps. -/
 theorem IsSMulChartedMapAt.comp {g : N → P} {f : M → N} {p : M}
     (hg : IsSMulChartedMapAt G X g (f p)) (hf : IsSMulChartedMapAt G X f p) :
@@ -743,6 +811,7 @@ theorem IsSMulChartedMapAt.comp {g : N → P} {f : M → N} {p : M}
   simp only [Function.comp_apply] at hx₁ hx₂ ⊢
   have h_symm_ψ : ψ.symm (g₁ • x) = f (φ.symm x) := by rw [← hx₁, ψ.left_inv hfx]
   rw [← h_symm_ψ, hx₂, mul_smul]
+
 /-- Global composition of `(G, X)`-maps. -/
 theorem IsSMulChartedMap.comp {g : N → P} {f : M → N}
     (hg : IsSMulChartedMap G X g) (hf : IsSMulChartedMap G X f) :
@@ -760,6 +829,7 @@ theorem _root_.Structomorph.isSMulChartedMap (e : Structomorph (smulGroupoid G X
     (e.mem_groupoid (chartAt X p) (chartAt X (e.toHomeomorph p))
       (chart_mem_atlas X p) (chart_mem_atlas X (e.toHomeomorph p)))
     (chartAt X p p) (by simp [mem_chart_source])⟩
+
 /-- Chart-independence of `IsSMulChartedMapAt` across arbitrary charts in the maximal `(G, X)`-atlas
 around `p` and `f p`. -/
 theorem isSMulChartedMapAt_iff_of_mem_maximalAtlas {f : M → N} {p : M}
@@ -772,6 +842,7 @@ theorem isSMulChartedMapAt_iff_of_mem_maximalAtlas {f : M → N} {p : M}
   rw [isSMulChartedMapAt_eq_liftPropAt, ← liftPropWithinAt_univ,
     (isSMulWithinAt_localInvariantProp G X).liftPropWithinAt_indep_chart heM hp heN hfp,
     continuousWithinAt_univ, preimage_univ, isSMulWithinAt_univ]
+
 /-- Chart-independence of `IsSMulChartedMapAt` across arbitrary atlas charts of `(G, X)`-manifolds
 around `p` and `f p`. -/
 theorem isSMulChartedMapAt_iff_of_mem_atlas [HasGroupoid M (smulGroupoid G X)]
@@ -783,12 +854,14 @@ theorem isSMulChartedMapAt_iff_of_mem_atlas [HasGroupoid M (smulGroupoid G X)]
   isSMulChartedMapAt_iff_of_mem_maximalAtlas
     ((smulGroupoid G X).subset_maximalAtlas heM) hp
     ((smulGroupoid G X).subset_maximalAtlas heN) hfp
+
 /-- Every chart in the atlas of a `(G, X)`-manifold is a `(G, X)`-map at each point of its
 source. -/
 theorem isSMulChartedMapAt_of_mem_atlas [HasGroupoid M (smulGroupoid G X)]
     {e : OpenPartialHomeomorph M X} (he : e ∈ atlas X M) {p : M} (hp : p ∈ e.source) :
     IsSMulChartedMapAt G X e p :=
   isSMulChartedMapAt_model_iff.mpr (exists_smul_eventuallyEq_chartAt he hp)
+
 /-- Restricting a chart `e ∈ atlas X M` of a `(G, X)`-manifold to its open source yields a global
 `(G, X)`-map `e.source → X`. -/
 theorem isSMulChartedMap_restrict_of_mem_atlas [HasGroupoid M (smulGroupoid G X)]
@@ -796,6 +869,7 @@ theorem isSMulChartedMap_restrict_of_mem_atlas [HasGroupoid M (smulGroupoid G X)
     let U : TopologicalSpace.Opens M := ⟨e.source, e.open_source⟩
     IsSMulChartedMap G X (fun p : U ↦ e p.1) :=
   fun p ↦ (isSMulChartedMapAt_of_mem_atlas he p.2).comp (isSMulChartedMap_subtypeVal _ p)
+
 /-- A homeomorphism `e : M ≃ₜ N` between `(G, X)`-manifolds that is a `(G, X)`-map upgrades to a
 `Structomorph (smulGroupoid G X) M N`. -/
 def IsSMulChartedMap.toStructomorph [HasGroupoid M (smulGroupoid G X)]
@@ -806,11 +880,13 @@ def IsSMulChartedMap.toStructomorph [HasGroupoid M (smulGroupoid G X)]
     have h_at := (isSMulChartedMapAt_iff_of_mem_atlas hc (c.map_target hx.1) hc' hx.2.2).mp
       (he (c.symm x))
     rw [c.right_inv hx.1] at h_at; exact h_at.2
+
 /-- The underlying homeomorphism of `he.toStructomorph e` is `e`. -/
 @[simp, grind =]
 theorem IsSMulChartedMap.toStructomorph_toHomeomorph [HasGroupoid M (smulGroupoid G X)]
     [HasGroupoid N (smulGroupoid G X)] (e : M ≃ₜ N) (he : IsSMulChartedMap G X e) :
     (he.toStructomorph e).toHomeomorph = e := (rfl)
+
 /-- Characterization of `(G, X)`-structomorphisms among homeomorphisms. -/
 theorem isSMulChartedMap_homeomorph_iff [HasGroupoid M (smulGroupoid G X)]
     [HasGroupoid N (smulGroupoid G X)] {e : M ≃ₜ N} :
@@ -819,6 +895,7 @@ theorem isSMulChartedMap_homeomorph_iff [HasGroupoid M (smulGroupoid G X)]
         c.symm ≫ₕ e.toOpenPartialHomeomorph ≫ₕ c' ∈ smulGroupoid G X :=
   ⟨fun he c hc c' hc' ↦ (he.toStructomorph e).mem_groupoid c c' hc hc',
     fun h ↦ Structomorph.isSMulChartedMap ⟨e, fun c c' hc hc' ↦ h c hc c' hc'⟩⟩
+
 /-- **Every `(G, X)`-map is a local homeomorphism** when `G` is a group acting continuously on `X`:
 around each `p : M`, `f` agrees on an open neighborhood with `chartAt X p ≫ₕ (Homeomorph.smul
 g).toOpenPartialHomeomorph ≫ₕ (chartAt X (f p)).symm`. -/
@@ -842,6 +919,7 @@ theorem IsSMulChartedMap.isLocalHomeomorph {f : M → N} (hf : IsSMulChartedMap 
   refine ⟨e.restr U, ⟨hp_src, by rwa [interior_eq_iff_isOpen.mpr hU_open]⟩, fun z hz ↦ ?_⟩
   rw [OpenPartialHomeomorph.restr_source, interior_eq_iff_isOpen.mpr hU_open] at hz
   rw [OpenPartialHomeomorph.restr_apply]; exact hU_eq z hz.2
+
 /-- Every `(G, X)`-map is an open map. -/
 theorem IsSMulChartedMap.isOpenMap {f : M → N} (hf : IsSMulChartedMap G X f) : IsOpenMap f :=
   hf.isLocalHomeomorph.isOpenMap
@@ -895,6 +973,7 @@ theorem IsSMulChartedMap.eq_of_eventuallyEq {M N : Type*} [TopologicalSpace M] [
   funext p
   have hpS : f₁ =ᶠ[𝓝 p] f₂ := by have : p ∈ S := hS_univ ▸ mem_univ p; exact this
   exact hpS.eq_of_nhds
+
 /-- Open-set version of analytic continuation: two `(G, X)`-maps from a preconnected space `M` into
 a Hausdorff space `N` agreeing on a nonempty open subset of `M` are equal everywhere. -/
 theorem IsSMulChartedMap.eq_of_eqOn_isOpen {M N : Type*} [TopologicalSpace M] [ChartedSpace X M]
@@ -952,11 +1031,13 @@ noncomputable def developingHolonomyHom {D : M → X} (hD : IsSMulChartedMap G X
     refine ((existsUnique_smul_comp_of_isSMulChartedMap hD
       (hD.comp (hΓ (γ₁ * γ₂)))).choose_spec.2 _ fun p ↦ ?_).symm
     simp only [Function.comp_apply, mul_smul] at h₁ h₂ ⊢; rw [h₁ (γ₂ • p), h₂ p]
+
 /-- Pointwise equivariance of `D (γ • p)` in terms of `developingHolonomyHom`. -/
 theorem apply_smul_eq_developingHolonomyHom_smul {D : M → X} (hD : IsSMulChartedMap G X D)
     (hΓ : ∀ γ : Γ, IsSMulChartedMap G X (γ • · : M → M)) (γ : Γ) (p : M) :
     D (γ • p) = developingHolonomyHom hD hΓ γ • D p :=
   (existsUnique_smul_comp_of_isSMulChartedMap hD (hD.comp (hΓ γ))).choose_spec.1 p
+
 /-- Uniqueness characterization of `developingHolonomyHom hD hΓ γ` by pointwise equivariance. -/
 theorem developingHolonomyHom_eq_iff {D : M → X} (hD : IsSMulChartedMap G X D)
     (hΓ : ∀ γ : Γ, IsSMulChartedMap G X (γ • · : M → M)) {γ : Γ} {g : G} :
@@ -964,6 +1045,7 @@ theorem developingHolonomyHom_eq_iff {D : M → X} (hD : IsSMulChartedMap G X D)
   ⟨fun h p ↦ h ▸ apply_smul_eq_developingHolonomyHom_smul hD hΓ γ p,
     fun h ↦
       ((existsUnique_smul_comp_of_isSMulChartedMap hD (hD.comp (hΓ γ))).choose_spec.2 g h).symm⟩
+
 /-- Unique homomorphism characterization of `developingHolonomyHom`: any homomorphism `ρ : Γ →* G`
 for which `D` is `ρ`-equivariant equals `developingHolonomyHom hD hΓ`. -/
 theorem eq_developingHolonomyHom_of_forall_smul {D : M → X} (hD : IsSMulChartedMap G X D)
@@ -971,6 +1053,7 @@ theorem eq_developingHolonomyHom_of_forall_smul {D : M → X} (hD : IsSMulCharte
     (hρ : ∀ (γ : Γ) (p : M), D (γ • p) = ρ γ • D p) :
     ρ = developingHolonomyHom hD hΓ :=
   MonoidHom.ext fun γ ↦ ((developingHolonomyHom_eq_iff hD hΓ).mpr (hρ γ)).symm
+
 /-- Postcomposing a developing map `D` with left scalar multiplication by `g : G` conjugates
 `developingHolonomyHom` by `g` (`MulAut.conj g`). -/
 theorem developingHolonomyHom_const_smul {D : M → X} (hD : IsSMulChartedMap G X D)
@@ -1000,6 +1083,7 @@ theorem not_isSMulChartedMapAt_const_zero_real :
   have hr2_eq : g (r / 2) = 0 := (hU_eq (r / 2) hr2).symm
   have hzero : (r / 2 : ℝ) = 0 := g.injective (hr2_eq.trans h0.symm)
   linarith
+
 /-- Negative `[Nontrivial]` witness for `IsSMulChartedMap`: the constant zero map `ℝ → ℝ` is not a
 `(ℝ ≃ᴬ[ℝ] ℝ, ℝ)`-map. -/
 theorem not_isSMulChartedMap_const_zero_real :

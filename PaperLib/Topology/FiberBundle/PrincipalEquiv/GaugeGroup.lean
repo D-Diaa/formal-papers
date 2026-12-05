@@ -666,95 +666,151 @@ end Bundle.PrincipalBundle
 namespace TauCeti.PrincipalBundle
 
 @[reducible] alias GaugeGroup := Bundle.PrincipalBundle.GaugeGroup
+
 @[reducible] alias instGroupGaugeGroup := Bundle.PrincipalBundle.instGroupGaugeGroup
+
 alias GaugeGroup.one_def := Bundle.PrincipalBundle.GaugeGroup.one_def
+
 alias GaugeGroup.mul_def := Bundle.PrincipalBundle.GaugeGroup.mul_def
+
 alias GaugeGroup.inv_def := Bundle.PrincipalBundle.GaugeGroup.inv_def
+
 alias GaugeGroup.one_equivAt := Bundle.PrincipalBundle.GaugeGroup.one_equivAt
+
 alias GaugeGroup.mul_equivAt := Bundle.PrincipalBundle.GaugeGroup.mul_equivAt
+
 alias GaugeGroup.inv_equivAt := Bundle.PrincipalBundle.GaugeGroup.inv_equivAt
+
 alias GaugeGroup.toHomeomorph_one := Bundle.PrincipalBundle.GaugeGroup.toHomeomorph_one
+
 alias GaugeGroup.toHomeomorph_mul := Bundle.PrincipalBundle.GaugeGroup.toHomeomorph_mul
+
 alias GaugeGroup.toHomeomorph_inv := Bundle.PrincipalBundle.GaugeGroup.toHomeomorph_inv
+
 @[reducible] alias GaugeGroup.pullbackMonoidHom :=
   Bundle.PrincipalBundle.GaugeGroup.pullbackMonoidHom
+
 alias GaugeGroup.pullbackMonoidHom_def :=
   Bundle.PrincipalBundle.GaugeGroup.pullbackMonoidHom_def
+
 alias GaugeGroup.pullbackMonoidHom_apply :=
   Bundle.PrincipalBundle.GaugeGroup.pullbackMonoidHom_apply
+
 @[reducible] alias Equiv.gaugeGroupMulEquiv :=
   Bundle.PrincipalBundle.Equiv.gaugeGroupMulEquiv
+
 alias Equiv.gaugeGroupMulEquiv_def := Bundle.PrincipalBundle.Equiv.gaugeGroupMulEquiv_def
+
 alias Equiv.gaugeGroupMulEquiv_apply_equivAt :=
   Bundle.PrincipalBundle.Equiv.gaugeGroupMulEquiv_apply_equivAt
+
 alias Equiv.gaugeGroupMulEquiv_symm_apply_equivAt :=
   Bundle.PrincipalBundle.Equiv.gaugeGroupMulEquiv_symm_apply_equivAt
+
 alias Equiv.gaugeGroupMulEquiv_refl := Bundle.PrincipalBundle.Equiv.gaugeGroupMulEquiv_refl
+
 alias Equiv.gaugeGroupMulEquiv_symm := Bundle.PrincipalBundle.Equiv.gaugeGroupMulEquiv_symm
+
 alias Equiv.gaugeGroupMulEquiv_trans := Bundle.PrincipalBundle.Equiv.gaugeGroupMulEquiv_trans
+
 @[reducible] alias conjEquivariantSubgroup :=
   Bundle.PrincipalBundle.conjEquivariantSubgroup
+
 alias conjEquivariantSubgroup_def := Bundle.PrincipalBundle.conjEquivariantSubgroup_def
+
 alias mem_conjEquivariantSubgroup_iff :=
   Bundle.PrincipalBundle.mem_conjEquivariantSubgroup_iff
+
 @[reducible] alias gaugeGroupMulEquivConjEquivariant :=
   Bundle.PrincipalBundle.gaugeGroupMulEquivConjEquivariant
+
 alias gaugeGroupMulEquivConjEquivariant_def :=
   Bundle.PrincipalBundle.gaugeGroupMulEquivConjEquivariant_def
+
 alias gaugeGroupMulEquivConjEquivariant_apply :=
   Bundle.PrincipalBundle.gaugeGroupMulEquivConjEquivariant_apply
+
 alias gaugeGroupMulEquivConjEquivariant_symm_apply :=
   Bundle.PrincipalBundle.gaugeGroupMulEquivConjEquivariant_symm_apply
+
 alias gaugeGroupMulEquivConjEquivariant_symm_symm_apply :=
   Bundle.PrincipalBundle.gaugeGroupMulEquivConjEquivariant_symm_symm_apply
+
 alias conjEquivariant_apply_eq_of_comm :=
   Bundle.PrincipalBundle.conjEquivariant_apply_eq_of_comm
+
 @[reducible] alias conjEquivariantSubgroupMulEquivContinuousMapOfComm :=
   Bundle.PrincipalBundle.conjEquivariantSubgroupMulEquivContinuousMapOfComm
+
 alias conjEquivariantSubgroupMulEquivContinuousMapOfComm_apply :=
   Bundle.PrincipalBundle.conjEquivariantSubgroupMulEquivContinuousMapOfComm_apply
+
 alias conjEquivariantSubgroupMulEquivContinuousMapOfComm_symm_apply :=
   Bundle.PrincipalBundle.conjEquivariantSubgroupMulEquivContinuousMapOfComm_symm_apply
+
 @[reducible] alias gaugeGroupMulEquivContinuousMapOfComm :=
   Bundle.PrincipalBundle.gaugeGroupMulEquivContinuousMapOfComm
+
 alias gaugeGroupMulEquivContinuousMapOfComm_def :=
   Bundle.PrincipalBundle.gaugeGroupMulEquivContinuousMapOfComm_def
+
 alias gaugeGroupMulEquivContinuousMapOfComm_apply :=
   Bundle.PrincipalBundle.gaugeGroupMulEquivContinuousMapOfComm_apply
+
 alias gaugeGroupMulEquivContinuousMapOfComm_symm_apply :=
   Bundle.PrincipalBundle.gaugeGroupMulEquivContinuousMapOfComm_symm_apply
+
 @[reducible] alias gaugeGroupTrivialMulEquiv :=
   Bundle.PrincipalBundle.gaugeGroupTrivialMulEquiv
+
 alias gaugeGroupTrivialMulEquiv_apply :=
   Bundle.PrincipalBundle.gaugeGroupTrivialMulEquiv_apply
+
 alias gaugeGroupTrivialMulEquiv_symm_apply :=
   Bundle.PrincipalBundle.gaugeGroupTrivialMulEquiv_symm_apply
+
 @[reducible] alias GlobalTrivialization.gaugeGroupMulEquiv :=
   Bundle.PrincipalBundle.GlobalTrivialization.gaugeGroupMulEquiv
+
 alias GlobalTrivialization.gaugeGroupMulEquiv_def :=
   Bundle.PrincipalBundle.GlobalTrivialization.gaugeGroupMulEquiv_def
+
 alias GlobalTrivialization.gaugeGroupMulEquiv_apply :=
   Bundle.PrincipalBundle.GlobalTrivialization.gaugeGroupMulEquiv_apply
+
 alias GlobalTrivialization.gaugeGroupMulEquiv_symm_apply :=
   Bundle.PrincipalBundle.GlobalTrivialization.gaugeGroupMulEquiv_symm_apply
+
 @[reducible] alias realIntUnitsFlipGauge :=
   Bundle.PrincipalBundle.realIntUnitsFlipGauge
+
 alias realIntUnitsFlipGauge_def := Bundle.PrincipalBundle.realIntUnitsFlipGauge_def
+
 alias realIntUnitsFlipGauge_equivAt := Bundle.PrincipalBundle.realIntUnitsFlipGauge_equivAt
+
 alias realIntUnitsFlipGauge_ne_one := Bundle.PrincipalBundle.realIntUnitsFlipGauge_ne_one
+
 alias realIntUnitsFlipGauge_mul_self := Bundle.PrincipalBundle.realIntUnitsFlipGauge_mul_self
+
 alias instNontrivialGaugeGroupRealIntUnits :=
   Bundle.PrincipalBundle.instNontrivialGaugeGroupRealIntUnits
+
 alias instNontrivialConjEquivariantSubgroupRealIntUnits :=
   Bundle.PrincipalBundle.instNontrivialConjEquivariantSubgroupRealIntUnits
+
 @[reducible] alias realIntUnitsConstOneMap :=
   Bundle.PrincipalBundle.realIntUnitsConstOneMap
+
 alias realIntUnitsConstOneMap_def := Bundle.PrincipalBundle.realIntUnitsConstOneMap_def
+
 alias realIntUnitsConstOneMap_apply := Bundle.PrincipalBundle.realIntUnitsConstOneMap_apply
+
 alias continuous_totalSpace_realIntUnitsConstOneMap :=
   Bundle.PrincipalBundle.continuous_totalSpace_realIntUnitsConstOneMap
+
 alias not_equivariant_realIntUnitsConstOneMap :=
   Bundle.PrincipalBundle.not_equivariant_realIntUnitsConstOneMap
+
 alias not_bijective_realIntUnitsConstOneMap :=
   Bundle.PrincipalBundle.not_bijective_realIntUnitsConstOneMap
 

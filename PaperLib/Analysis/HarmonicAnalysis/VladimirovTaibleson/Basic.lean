@@ -64,6 +64,7 @@ variable {K}
 private lemma coe_nnreal_normalizedAbsoluteValue (a : K) :
     ((normalizedAbsoluteValue K a : ℝ≥0) : ℝ) = (normalizedAbsoluteValue K a : ℝ) := by
   exact_mod_cast rfl
+
 private lemma normalizedAbsoluteValue_neg (a : K) :
     normalizedAbsoluteValue K (-a) = normalizedAbsoluteValue K a := by
   have hle (b : K) : normalizedAbsoluteValue K (-b) ≤ normalizedAbsoluteValue K b := by
@@ -74,8 +75,10 @@ private lemma normalizedAbsoluteValue_neg (a : K) :
 
 @[simp, grind =] theorem localSupNorm_zero {n : ℕ} : localSupNorm K n 0 = 0 := by
   simp [localSupNorm]
+
 /-- The nonarchimedean supremum norm on $K^n$ is nonnegative. -/
 theorem localSupNorm_nonneg {n : ℕ} (x : Fin n → K) : 0 ≤ localSupNorm K n x := NNReal.coe_nonneg _
+
 private lemma norm_inv_rpow_eq_self {n : ℕ} {α : ℝ} (y : Fin n → K) :
     ‖((localSupNorm K n y) ^ ((n : ℝ) + α))⁻¹‖ = ((localSupNorm K n y) ^ ((n : ℝ) + α))⁻¹ :=
   Real.norm_of_nonneg (inv_nonneg.mpr (Real.rpow_nonneg (localSupNorm_nonneg y) _))
@@ -133,6 +136,7 @@ theorem localSupNorm_add_le {n : ℕ} (x y : Fin n → K) :
 theorem localSupNorm_sub_le {n : ℕ} (x y : Fin n → K) :
     localSupNorm K n (x - y) ≤ max (localSupNorm K n x) (localSupNorm K n y) := by
   simpa [sub_eq_add_neg] using localSupNorm_add_le x (-y)
+
 /-- Symmetry of distance: $\lVert x - y \rVert_{K^n} = \lVert y - x \rVert_{K^n}$. -/
 theorem localSupNorm_sub_comm {n : ℕ} (x y : Fin n → K) :
     localSupNorm K n (x - y) = localSupNorm K n (y - x) := by rw [← neg_sub, localSupNorm_neg]
@@ -151,11 +155,13 @@ theorem localSupNorm_eq_left_of_lt {n : ℕ} {x y : Fin n → K}
 theorem localSupNorm_eq_right_of_lt {n : ℕ} {x y : Fin n → K}
     (h : localSupNorm K n x < localSupNorm K n y) :
     localSupNorm K n (x + y) = localSupNorm K n y := by rw [add_comm, localSupNorm_eq_left_of_lt h]
+
 /-- Ultrametric equality on the left for subtraction. -/
 theorem localSupNorm_sub_eq_left_of_lt {n : ℕ} {x y : Fin n → K}
     (h : localSupNorm K n y < localSupNorm K n x) :
     localSupNorm K n (x - y) = localSupNorm K n x := by
   rw [sub_eq_add_neg]; exact localSupNorm_eq_left_of_lt (by simpa using h)
+
 /-- Ultrametric equality on the right for subtraction. -/
 theorem localSupNorm_sub_eq_right_of_lt {n : ℕ} {x y : Fin n → K}
     (h : localSupNorm K n x < localSupNorm K n y) :
@@ -189,6 +195,7 @@ theorem localSupNorm_smul {n : ℕ} (c : K) (x : Fin n → K) :
 
 @[simp] theorem localSupNorm_fin_zero (x : Fin 0 → K) : localSupNorm K 0 x = 0 := by
   simp [localSupNorm]
+
 @[simp] theorem localSupNorm_fin_one (x : Fin 1 → K) :
     localSupNorm K 1 x = (normalizedAbsoluteValue K (x 0) : ℝ) := by
   rw [localSupNorm_def, Finset.univ_unique, Fin.default_eq_zero, Finset.sup_singleton,
@@ -236,18 +243,21 @@ variable (K : Type*) [Field K] [ValuativeRel K] [TopologicalSpace K] [IsNonarchi
 /-- The closed ultrametric ball $B_N(K^n) = \{x \in K^n \mid \lVert x \rVert_{K^n} \le q^N\}$. -/
 def localClosedBall (n : ℕ) (N : ℤ) : Set (Fin n → K) :=
   {x : Fin n → K | localSupNorm K n x ≤ (Nat.card 𝓀[K] : ℝ) ^ N}
+
 theorem localClosedBall_def (n : ℕ) (N : ℤ) :
     localClosedBall K n N = {x : Fin n → K | localSupNorm K n x ≤ (Nat.card 𝓀[K] : ℝ) ^ N} := rfl
 
 /-- The ultrametric sphere $S_N(K^n) = \{x \in K^n \mid \lVert x \rVert_{K^n} = q^N\}$. -/
 def localSphere (n : ℕ) (N : ℤ) : Set (Fin n → K) :=
   {x : Fin n → K | localSupNorm K n x = (Nat.card 𝓀[K] : ℝ) ^ N}
+
 theorem localSphere_def (n : ℕ) (N : ℤ) :
     localSphere K n N = {x : Fin n → K | localSupNorm K n x = (Nat.card 𝓀[K] : ℝ) ^ N} := rfl
 
 variable {K}
 @[simp, grind =] theorem mem_localClosedBall_iff {n : ℕ} {N : ℤ} {x : Fin n → K} :
     x ∈ localClosedBall K n N ↔ localSupNorm K n x ≤ (Nat.card 𝓀[K] : ℝ) ^ N := Iff.rfl
+
 @[simp, grind =] theorem mem_localSphere_iff {n : ℕ} {N : ℤ} {x : Fin n → K} :
     x ∈ localSphere K n N ↔ localSupNorm K n x = (Nat.card 𝓀[K] : ℝ) ^ N := Iff.rfl
 
@@ -264,44 +274,55 @@ theorem localClosedBall_eq_localLatticeBox (n : ℕ) (N : ℤ) :
 private lemma localClosedBall_eq_pi_valuationBall (n : ℕ) (N : ℤ) :
     localClosedBall K n N = Set.univ.pi fun _ : Fin n ↦ valuationBall K (-N) := by
   ext x; simp [localClosedBall_eq_localLatticeBox]
+
 /-- In dimension $1$, $B_N(K^1) = \{x \mid x_0 \in B_K(-N)\}$. -/
 theorem localClosedBall_fin_one_eq (N : ℤ) :
     localClosedBall K 1 N = (fun x : Fin 1 → K ↦ x 0) ⁻¹' valuationBall K (-N) := by
   ext x; simp [localClosedBall_eq_localLatticeBox, Fin.forall_fin_one]
+
 /-- Membership in $B_N(K^1)$ is equivalent to membership of the unique coordinate in $B_K(-N)$. -/
 theorem mem_localClosedBall_fin_one_iff {N : ℤ} {x : Fin 1 → K} :
     x ∈ localClosedBall K 1 N ↔ x 0 ∈ valuationBall K (-N) := by
   rw [localClosedBall_fin_one_eq]; rfl
+
 /-- Every closed ultrametric ball $B_N(K^n)$ is open in $K^n$. -/
 theorem isOpen_localClosedBall (n : ℕ) (N : ℤ) : IsOpen (localClosedBall K n N) := by
   rw [localClosedBall_eq_localLatticeBox]; exact isOpen_localLatticeBox n (-N)
+
 /-- Every closed ultrametric ball $B_N(K^n)$ is compact in $K^n$. -/
 theorem isCompact_localClosedBall (n : ℕ) (N : ℤ) : IsCompact (localClosedBall K n N) := by
   rw [localClosedBall_eq_localLatticeBox]; exact isCompact_localLatticeBox n (-N)
+
 /-- Every closed ultrametric ball $B_N(K^n)$ is closed in $K^n$. -/
 theorem isClosed_localClosedBall (n : ℕ) (N : ℤ) : IsClosed (localClosedBall K n N) :=
   (isCompact_localClosedBall n N).isClosed
+
 /-- Every closed ultrametric ball $B_N(K^n)$ is measurable. -/
 theorem measurableSet_localClosedBall [MeasurableSpace K] [OpensMeasurableSpace K]
     (n : ℕ) (N : ℤ) : MeasurableSet (localClosedBall K n N) :=
   (isOpen_localClosedBall n N).measurableSet
+
 /-- Zero belongs to every closed ultrametric ball $B_N(K^n)$. -/
 theorem zero_mem_localClosedBall (n : ℕ) (N : ℤ) : (0 : Fin n → K) ∈ localClosedBall K n N := by
   rw [localClosedBall_eq_localLatticeBox]; exact (localLatticeBox K n (-N)).zero_mem
+
 /-- Ultrametric additive closure of $B_N(K^n)$. -/
 theorem add_mem_localClosedBall {n : ℕ} {N : ℤ} {x y : Fin n → K}
     (hx : x ∈ localClosedBall K n N) (hy : y ∈ localClosedBall K n N) :
     x + y ∈ localClosedBall K n N := by
   rw [localClosedBall_eq_localLatticeBox] at hx hy ⊢; exact (localLatticeBox K n (-N)).add_mem hx hy
+
 /-- Closure of $B_N(K^n)$ under negation. -/
 theorem neg_mem_localClosedBall {n : ℕ} {N : ℤ} {x : Fin n → K}
     (hx : x ∈ localClosedBall K n N) : -x ∈ localClosedBall K n N := by
   rw [localClosedBall_eq_localLatticeBox] at hx ⊢; exact (localLatticeBox K n (-N)).neg_mem hx
+
 /-- Closure of $B_N(K^n)$ under subtraction. -/
 theorem sub_mem_localClosedBall {n : ℕ} {N : ℤ} {x y : Fin n → K}
     (hx : x ∈ localClosedBall K n N) (hy : y ∈ localClosedBall K n N) :
     x - y ∈ localClosedBall K n N := by
   rw [localClosedBall_eq_localLatticeBox] at hx hy ⊢; exact (localLatticeBox K n (-N)).sub_mem hx hy
+
 /-- Monotonicity of $B_N(K^n)$ in the radius exponent $N \in \mathbb{Z}$. -/
 theorem localClosedBall_monotone (n : ℕ) : Monotone (localClosedBall K n) := fun _ _ hMN _ hx ↦ by
   rw [localClosedBall_eq_localLatticeBox] at hx ⊢
@@ -323,14 +344,17 @@ theorem localSphere_eq_diff (n : ℕ) (N : ℤ) :
 theorem isOpen_localSphere (n : ℕ) (N : ℤ) : IsOpen (localSphere K n N) := by
   rw [localSphere_eq_diff]
   exact (isOpen_localClosedBall n N).sdiff (isClosed_localClosedBall n (N - 1))
+
 /-- Every ultrametric sphere $S_N(K^n)$ is compact in $K^n$. -/
 theorem isCompact_localSphere (n : ℕ) (N : ℤ) : IsCompact (localSphere K n N) := by
   rw [localSphere_eq_diff]
   exact (isCompact_localClosedBall n N).diff (isOpen_localClosedBall n (N - 1))
+
 /-- Every ultrametric sphere $S_N(K^n)$ is measurable. -/
 theorem measurableSet_localSphere [MeasurableSpace K] [OpensMeasurableSpace K]
     (n : ℕ) (N : ℤ) : MeasurableSet (localSphere K n N) :=
   (isOpen_localSphere n N).measurableSet
+
 /-- Distinct ultrametric spheres $S_M(K^n)$ and $S_N(K^n)$ are disjoint. -/
 theorem pairwiseDisjoint_localSphere (n : ℕ) :
     Pairwise (Function.onFun Disjoint (localSphere K n)) := by
@@ -377,14 +401,18 @@ variable (K : Type*) [Field K] [ValuativeRel K] [TopologicalSpace K] [IsNonarchi
 /-- The normalized product additive Haar measure $\mu_{K^n} = \mu_K^{\otimes n}$ on $K^n$. -/
 noncomputable def localVecAddHaar (n : ℕ) : Measure (Fin n → K) :=
   Measure.pi fun _ : Fin n ↦ localAddHaar K
+
 theorem localVecAddHaar_def (n : ℕ) :
     localVecAddHaar K n = Measure.pi fun _ : Fin n ↦ localAddHaar K := rfl
+
 /-- `localVecAddHaar K n` is an additive Haar measure on $K^n$. -/
 instance instIsAddHaarMeasureLocalVecAddHaar (n : ℕ) : IsAddHaarMeasure (localVecAddHaar K n) :=
   Measure.pi.isAddHaarMeasure _
+
 /-- `localVecAddHaar K n` is $\sigma$-finite on $K^n$. -/
 instance instSigmaFiniteLocalVecAddHaar (n : ℕ) : SigmaFinite (localVecAddHaar K n) :=
   inferInstanceAs (SigmaFinite (Measure.pi fun _ : Fin n ↦ localAddHaar K))
+
 /-- `localAddHaar K` is invariant under negation $x \mapsto -x$. -/
 scoped instance instIsNegInvariantLocalAddHaar : IsNegInvariant (localAddHaar K) where
   neg_eq_self := by
@@ -395,6 +423,7 @@ scoped instance instIsNegInvariantLocalAddHaar : IsNegInvariant (localAddHaar K)
       normalizedAbsoluteValue_neg, map_one]
     change (((1 : ℚ≥0) : ℝ≥0) : ℝ≥0∞) * localAddHaar K s = localAddHaar K s
     rw [NNRat.cast_one, ENNReal.coe_one, one_mul]
+
 /-- `localVecAddHaar K n` is invariant under negation $x \mapsto -x$. -/
 instance instIsNegInvariantLocalVecAddHaar (n : ℕ) : IsNegInvariant (localVecAddHaar K n) :=
   Measure.pi.isNegInvariant _
@@ -406,6 +435,7 @@ theorem measurePreserving_sub_left_localVecAddHaar {n : ℕ} (x : Fin n → K) :
   rw [show (fun y : Fin n → K ↦ x - y) = (fun z ↦ x + z) ∘ Neg.neg by ext y; simp [sub_eq_add_neg]]
   exact (measurePreserving_add_left (localVecAddHaar K n) x).comp
     (measurePreserving_neg (localVecAddHaar K n))
+
 /-- Coordinate evaluation `(Fin 1 → K) ≃ᵐ K` is measure-preserving. -/
 theorem measurePreserving_funUnique_localVecAddHaar :
     MeasurePreserving (MeasurableEquiv.funUnique (Fin 1) K)
@@ -598,50 +628,64 @@ variable {K : Type*} [CommRing K] {n : ℕ}
 
 /-- The standard coordinate dot pairing $x \cdot \xi = \sum_{i = 1}^n x_i \xi_i$ on $K^n$. -/
 def localDotProduct (x ξ : Fin n → K) : K := ∑ i : Fin n, x i * ξ i
+
 theorem localDotProduct_def (x ξ : Fin n → K) : localDotProduct x ξ = ∑ i : Fin n, x i * ξ i := rfl
+
 /-- Symmetry of `localDotProduct`. -/
 theorem localDotProduct_comm (x ξ : Fin n → K) : localDotProduct x ξ = localDotProduct ξ x := by
   simp_rw [localDotProduct_def, mul_comm]
+
 @[simp, grind =] theorem localDotProduct_zero_left (ξ : Fin n → K) : localDotProduct 0 ξ = 0 := by
   simp [localDotProduct]
+
 @[simp, grind =] theorem localDotProduct_zero_right (x : Fin n → K) : localDotProduct x 0 = 0 := by
   simp [localDotProduct]
+
 /-- Left additivity of `localDotProduct`. -/
 theorem localDotProduct_add_left (x y ξ : Fin n → K) :
     localDotProduct (x + y) ξ = localDotProduct x ξ + localDotProduct y ξ := by
   simp [localDotProduct, add_mul, Finset.sum_add_distrib]
+
 /-- Right additivity of `localDotProduct`. -/
 theorem localDotProduct_add_right (x ξ η : Fin n → K) :
     localDotProduct x (ξ + η) = localDotProduct x ξ + localDotProduct x η := by
   simp [localDotProduct, mul_add, Finset.sum_add_distrib]
+
 @[simp, grind =] theorem localDotProduct_neg_left (x ξ : Fin n → K) :
     localDotProduct (-x) ξ = -localDotProduct x ξ := by
   simp [localDotProduct, Finset.sum_neg_distrib]
+
 @[simp, grind =] theorem localDotProduct_neg_right (x ξ : Fin n → K) :
     localDotProduct x (-ξ) = -localDotProduct x ξ := by
   simp [localDotProduct, Finset.sum_neg_distrib]
+
 /-- Left subtractivity of `localDotProduct`. -/
 theorem localDotProduct_sub_left (x y ξ : Fin n → K) :
     localDotProduct (x - y) ξ = localDotProduct x ξ - localDotProduct y ξ := by
   simp [sub_eq_add_neg, localDotProduct_add_left]
+
 /-- Right subtractivity of `localDotProduct`. -/
 theorem localDotProduct_sub_right (x ξ η : Fin n → K) :
     localDotProduct x (ξ - η) = localDotProduct x ξ - localDotProduct x η := by
   simp [sub_eq_add_neg, localDotProduct_add_right]
+
 /-- Left scalar linearity of `localDotProduct`. -/
 theorem localDotProduct_smul_left (c : K) (x ξ : Fin n → K) :
     localDotProduct (c • x) ξ = c * localDotProduct x ξ := by
   simp [localDotProduct, mul_assoc, Finset.mul_sum]
+
 /-- Right scalar linearity of `localDotProduct`. -/
 theorem localDotProduct_smul_right (c : K) (x ξ : Fin n → K) :
     localDotProduct x (c • ξ) = c * localDotProduct x ξ := by
   simp_rw [localDotProduct_def, Pi.smul_apply, smul_eq_mul, mul_left_comm, ← Finset.mul_sum]
+
 @[simp] theorem localDotProduct_single_left [DecidableEq (Fin n)] (i : Fin n) (a : K)
     (ξ : Fin n → K) : localDotProduct (Pi.single i a) ξ = a * ξ i := by
   rw [localDotProduct_def, Finset.sum_eq_single i]
   · simp [Pi.single_eq_same]
   · intro j _ hji; simp [Pi.single_eq_of_ne hji]
   · exact fun hi ↦ (hi (Finset.mem_univ i)).elim
+
 @[simp] theorem localDotProduct_fin_one (x ξ : Fin 1 → K) : localDotProduct x ξ = x 0 * ξ 0 := by
   simp [localDotProduct]
 end DotProduct
@@ -666,6 +710,7 @@ variable {K}
     IsRankZeroAddChar K χ ↔
       IsSmoothUnitaryAddChar χ ∧ (∀ x ∈ (𝒪[K] : Set K), χ x = 1) ∧
         ∃ x₀ : K, (normalizedAbsoluteValue K x₀ : ℝ) = Nat.card 𝓀[K] ∧ χ x₀ ≠ 1 := Iff.rfl
+
 /-- Every rank-zero additive character is a smooth nontrivial unitary character. -/
 theorem IsRankZeroAddChar.isSmoothUnitaryAddChar {χ : AddChar K ℂ}
     (hχ : IsRankZeroAddChar K χ) : IsSmoothUnitaryAddChar χ := hχ.1
@@ -761,6 +806,7 @@ theorem normalizedAbsoluteValue_localDotProduct_le {n : ℕ} (x ξ : Fin n → K
 /-- Continuity of `x ↦ localDotProduct x ξ` on $K^n$. -/
 theorem continuous_localDotProduct_left {n : ℕ} (ξ : Fin n → K) :
     Continuous (fun x : Fin n → K ↦ localDotProduct x ξ) := by unfold localDotProduct; fun_prop
+
 /-- Continuity of `ξ ↦ localDotProduct x ξ` on $K^n$. -/
 theorem continuous_localDotProduct_right {n : ℕ} (x : Fin n → K) :
     Continuous (fun ξ : Fin n → K ↦ localDotProduct x ξ) := by unfold localDotProduct; fun_prop
@@ -902,6 +948,7 @@ variable (K : Type*) [Field K] [ValuativeRel K] [TopologicalSpace K] [IsNonarchi
 /-- Vladimirov--Taibleson constant $c_{n, \alpha} = \frac{q^\alpha - 1}{1 - q^{-\alpha - n}}$. -/
 noncomputable def vladimirovConst (n : ℕ) (α : ℝ) : ℝ :=
   ((Nat.card 𝓀[K] : ℝ) ^ α - 1) / (1 - (Nat.card 𝓀[K] : ℝ) ^ (-α - (n : ℝ)))
+
 theorem vladimirovConst_def (n : ℕ) (α : ℝ) :
     vladimirovConst K n α =
       ((Nat.card 𝓀[K] : ℝ) ^ α - 1) / (1 - (Nat.card 𝓀[K] : ℝ) ^ (-α - (n : ℝ))) := rfl
@@ -913,6 +960,7 @@ theorem vladimirovConst_pos (n : ℕ) {α : ℝ} (hα : 0 < α) : 0 < vladimirov
   exact div_pos (sub_pos.mpr (Real.one_lt_rpow hq1 hα))
     (sub_pos.mpr (Real.rpow_lt_one_of_one_lt_of_neg hq1
       (by linarith [Nat.cast_nonneg (α := ℝ) n])))
+
 /-- For $\alpha > 0$, `vladimirovConst K n α ≠ 0`. -/
 theorem vladimirovConst_ne_zero (n : ℕ) {α : ℝ} (hα : 0 < α) : vladimirovConst K n α ≠ 0 :=
   (vladimirovConst_pos K n hα).ne'
@@ -961,6 +1009,7 @@ theorem vladimirovConst_one_mul_exterior {α : ℝ} (hα : 0 < α) (N : ℤ) :
 noncomputable def vladimirovOp (n : ℕ) (α : ℝ) (u : (Fin n → K) → ℝ) (x : Fin n → K) : ℝ :=
   vladimirovConst K n α *
     ∫ y, (u x - u y) / (localSupNorm K n (x - y)) ^ ((n : ℝ) + α) ∂(localVecAddHaar K n)
+
 theorem vladimirovOp_def (n : ℕ) (α : ℝ) (u : (Fin n → K) → ℝ) (x : Fin n → K) :
     vladimirovOp K n α u x = vladimirovConst K n α *
       ∫ y, (u x - u y) / (localSupNorm K n (x - y)) ^ ((n : ℝ) + α) ∂(localVecAddHaar K n) := rfl
@@ -969,6 +1018,7 @@ theorem vladimirovOp_def (n : ℕ) (α : ℝ) (u : (Fin n → K) → ℝ) (x : F
 noncomputable def vladimirovOpComplex (n : ℕ) (α : ℝ) (u : (Fin n → K) → ℂ) (x : Fin n → K) : ℂ :=
   (vladimirovConst K n α : ℂ) *
     ∫ y, (u x - u y) / (((localSupNorm K n (x - y)) ^ ((n : ℝ) + α) : ℝ) : ℂ) ∂(localVecAddHaar K n)
+
 theorem vladimirovOpComplex_def (n : ℕ) (α : ℝ) (u : (Fin n → K) → ℂ) (x : Fin n → K) :
     vladimirovOpComplex K n α u x = (vladimirovConst K n α : ℂ) *
       ∫ y, (u x - u y) / (((localSupNorm K n (x - y)) ^ ((n : ℝ) + α) : ℝ) : ℂ)
@@ -1143,6 +1193,7 @@ theorem norm_vladimirovOp_le_of_uniform_locallyConstant {n : ℕ} {α : ℝ} (h�
 
 @[simp] theorem vladimirovOp_const {n : ℕ} (α : ℝ) (c : ℝ) (x : Fin n → K) :
     vladimirovOp K n α (fun _ ↦ c) x = 0 := by simp [vladimirovOp]
+
 @[simp] theorem vladimirovOpComplex_const {n : ℕ} (α : ℝ) (c : ℂ) (x : Fin n → K) :
     vladimirovOpComplex K n α (fun _ ↦ c) x = 0 := by simp [vladimirovOpComplex]
 

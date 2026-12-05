@@ -107,15 +107,19 @@ private structure MtpCtx (X : Type*) [MetricSpace X] [MeasurableSpace X] [BorelS
 private noncomputable def MtpCtx.rf {X : Type*} [MetricSpace X] [MeasurableSpace X]
     [BorelSpace X] (ctx : MtpCtx X) (i : ℕ) : ℝ :=
   transformedRadius ctx.g ctx.f (ctx.r i)
+
 private noncomputable def MtpCtx.Ef {X : Type*} [MetricSpace X] [MeasurableSpace X]
     [BorelSpace X] (ctx : MtpCtx X) : Set X :=
   Filter.limsup (fun i ↦ transformedBall ctx.g ctx.f (ctx.x i) (ctx.r i)) Filter.atTop
+
 private noncomputable def MtpCtx.ρmax {X : Type*} [MetricSpace X] [MeasurableSpace X]
     [BorelSpace X] (ctx : MtpCtx X) : ℝ :=
   min (ctx.r₀ / 20) (min ctx.rg (min ctx.rf_scale ctx.r_div))
+
 private noncomputable def MtpCtx.c_round {X : Type*} [MetricSpace X] [MeasurableSpace X]
     [BorelSpace X] (ctx : MtpCtx X) : ℝ :=
   ctx.c₁ / (4 * ctx.c₂ * ctx.Cg ^ 2 * ctx.Cf)
+
 private noncomputable def MtpCtx.C_ball {X : Type*} [MetricSpace X] [MeasurableSpace X]
     [BorelSpace X] (ctx : MtpCtx X) : ℝ :=
   1 + (ctx.c_round⁻¹ + 1) * (ctx.c₂ * ctx.Cg / ctx.c₁)
@@ -126,16 +130,19 @@ variable {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
 
 private lemma MtpCtx.ρmax_pos (ctx : MtpCtx X) : 0 < ctx.ρmax :=
   lt_min (by linarith [ctx.hreg.r₀_pos]) (lt_min ctx.hrg (lt_min ctx.hrf_scale ctx.hr_div))
+
 private lemma MtpCtx.c_round_pos (ctx : MtpCtx X) : 0 < ctx.c_round := by
   dsimp only [MtpCtx.c_round]
   exact div_pos ctx.hreg.c₁_pos
     (by have := ctx.hreg.c₂_pos; have := ctx.hCg; have := ctx.hCf; positivity)
+
 private lemma MtpCtx.one_le_C_ball (ctx : MtpCtx X) : 1 ≤ ctx.C_ball := by
   dsimp only [MtpCtx.C_ball]
   have h1 : 0 ≤ (ctx.c_round⁻¹ + 1) * (ctx.c₂ * ctx.Cg / ctx.c₁) := by
     have := ctx.c_round_pos; have := ctx.hreg.c₁_pos; have := ctx.hreg.c₂_pos; have := ctx.hCg
     positivity
   linarith
+
 private lemma MtpCtx.C_ball_pos (ctx : MtpCtx X) : 0 < ctx.C_ball :=
   zero_lt_one.trans_le ctx.one_le_C_ball
 

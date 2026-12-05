@@ -356,11 +356,13 @@ private lemma lcm_div_rayPeriod_pos (k : ZMod N₁) (l : ZMod N₂) :
   Nat.div_pos
     (Nat.le_of_dvd (Nat.lcm_pos (NeZero.pos N₁) (NeZero.pos N₂)) (rayPeriod_dvd_lcm k l))
     (rayPeriod_pos k l)
+
 private lemma lcm_div_rayPeriod_dvd_fst (k : ZMod N₁) (l : ZMod N₂) :
     Nat.lcm N₁ N₂ / rayPeriod k l ∣ k.val * (N₂ / Nat.gcd N₁ N₂) := by
   rw [lcm_div_rayPeriod_eq_gcd]
   exact (Nat.gcd_dvd_right _ _).trans
     (by rw [mul_comm]; exact Nat.mul_dvd_mul_right (Nat.gcd_dvd_left k.val N₁) _)
+
 private lemma lcm_div_rayPeriod_dvd_snd (k : ZMod N₁) (l : ZMod N₂) :
     Nat.lcm N₁ N₂ / rayPeriod k l ∣ l.val * (N₁ / Nat.gcd N₁ N₂) := by
   rw [lcm_div_rayPeriod_eq_gcd]
@@ -372,12 +374,14 @@ private lemma rayCoeff_mul_mod_aux {N M D d v : ℕ} (hd_pos : 0 < d) (hd : d �
   Nat.eq_of_mul_eq_mul_left hd_pos <| by
     rw [show d * (N * (v * M / d)) = N * (d * (v * M / d)) by ring, Nat.mul_div_cancel' hd,
       show N * (v * M) = v * (N * M) by ring, hNM]; ring
+
 private lemma rayCoeff_fst_mul_mod (k : ZMod N₁) (l : ZMod N₂) :
     N₁ * (k.val * (N₂ / Nat.gcd N₁ N₂) / (Nat.lcm N₁ N₂ / rayPeriod k l)) =
       k.val * rayPeriod k l :=
   rayCoeff_mul_mod_aux (lcm_div_rayPeriod_pos k l) (lcm_div_rayPeriod_dvd_fst k l)
     ((lcm_eq_mul_div_gcd_right (NeZero.pos N₁)).trans
       (Nat.div_mul_cancel (rayPeriod_dvd_lcm k l)).symm)
+
 private lemma rayCoeff_snd_mul_mod (k : ZMod N₁) (l : ZMod N₂) :
     N₂ * (l.val * (N₁ / Nat.gcd N₁ N₂) / (Nat.lcm N₁ N₂ / rayPeriod k l)) =
       l.val * rayPeriod k l :=
@@ -474,6 +478,7 @@ private lemma zmod_one_val_mul_eq {N a : ℕ} [NeZero N] (h1 : N = 1 → a = 0) 
   rcases eq_or_ne N 1 with rfl | hN
   · simp [h1 rfl]
   · have : Fact (1 < N) := ⟨by have := NeZero.pos N; omega⟩; simp [ZMod.val_one]
+
 private lemma rayIndexHom_intCast (k : ZMod N₁) (l : ZMod N₂) (z₁ z₂ : ℤ) :
     rayIndexHom k l ((z₁ : ZMod N₁), (z₂ : ZMod N₂)) =
       (z₁ : ZMod (rayPeriod k l)) *
@@ -489,6 +494,7 @@ private lemma rayIndexHom_intCast (k : ZMod N₁) (l : ZMod N₂) (z₁ z₂ : �
   simp only [val_zero, zero_mul, add_zero, zero_add]
   rw [zmod_one_val_mul_eq (fun h ↦ by have := k.val_lt; subst h; simp [show k.val = 0 by omega]),
     zmod_one_val_mul_eq (fun h ↦ by have := l.val_lt; subst h; simp [show l.val = 0 by omega])]
+
 private lemma rayCoeff_factor_aux {v N M D d u : ℕ} (hd_pos : 0 < d) (hdv : d ∣ v * M)
     (hdu : d * u = M * Nat.gcd v N) (hNM : N * M = d * D) :
     v * M / d = v / Nat.gcd v N * u ∧ (N / Nat.gcd v N) * u = D := by

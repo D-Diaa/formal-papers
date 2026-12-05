@@ -111,10 +111,12 @@ variable {k G n : Type u} [Field k] [Group G] [TopologicalSpace G] [Fintype n] [
 /-- Framed tangent dimension $d_1^{\square} := \dim_k Z^1_{\mathrm{cont}}$. -/
 noncomputable abbrev mazurFramedTangentDim (ρ₀ : ContinuousResidualRep G n k) : ℕ :=
   Module.finrank k (ContZ1 k G (GaloisDeformation.AdjointModule ρ₀.hom))
+
 /-- Unframed tangent dimension $d_1 := \dim_k H^1_{\mathrm{cont}}(G, \mathrm{ad}\,\bar{\rho})$. -/
 noncomputable abbrev mazurTangentDim [IsTopologicalGroup G]
     (ρ₀ : ContinuousResidualRep G n k) : ℕ :=
   Module.finrank k (ContH1 k G (GaloisDeformation.AdjointModule ρ₀.hom))
+
 /-- Obstruction dimension $d_2 := \dim_k H^2_{\mathrm{cont}}(G, \mathrm{ad}\,\bar{\rho})$. -/
 noncomputable abbrev mazurObstructionDim [IsTopologicalGroup G]
     (ρ₀ : ContinuousResidualRep G n k) : ℕ :=
@@ -139,12 +141,14 @@ theorem existsUnique_cnlEquiv_of_proRepIso {D : ArtinLocalAlg O k ⥤ Type u} {R
       change (natIsoOfCNLEquiv e).hom = iso₀.hom ≫ iso.inv
       rw [← he, Category.assoc, iso.hom_inv_id, Category.comp_id]
     exact (proYonedaIsoEquiv R₀ R).injective ((Iso.ext hhom).trans hnat.symm)
+
 /-- Any pro-represented functor satisfies Schlessinger's condition `(H4)`. -/
 theorem hasSchlessingerH4_of_proRepIso {D : ArtinLocalAlg O k ⥤ Type u} {R : CNLAlg O k}
     (iso : proRepFunctor R ≅ D) : HasSchlessingerH4 D where
   bijective_pullback_self_of_isSmallExtension f hf :=
     bijective_schlessingerPullbackMap_of_iso iso f f hf.surjective
       ((hasSchlessingerH4_proRepFunctor R).bijective_pullback_self_of_isSmallExtension f hf)
+
 /-- Over `[IsResidueAlgebra O k]`, any pro-represented functor satisfies `(H3)`. -/
 theorem hasSchlessingerH3_of_proRepIso [IsLocalRing O] [IsResidueAlgebra O k]
     {D : ArtinLocalAlg O k ⥤ Type u} [HasSchlessingerH0 D] [HasSchlessingerH2 D]
@@ -168,6 +172,7 @@ noncomputable def mazurUniversalFramedRing : CNLAlg O k :=
   let _ : HasSchlessingerH3 (contFramedDeformationFunctor O ρ₀) :=
     hasSchlessingerH3_contFramedDeformationFunctor O ρ₀ p hPhi
   schlessingerHullCNLAlg (contFramedDeformationFunctor O ρ₀)
+
 /-- **Universal Framed Pro-Representing Isomorphism** $h_{R^{\square}(\bar{\rho})} \cong
 D^{\square}_{\bar{\rho}}$ (`\label{thm:ml-mazur-universal-deformation-ring}` (1)). -/
 noncomputable def mazurUniversalFramedIso :
@@ -175,6 +180,7 @@ noncomputable def mazurUniversalFramedIso :
   let _ : HasSchlessingerH3 (contFramedDeformationFunctor O ρ₀) :=
     hasSchlessingerH3_contFramedDeformationFunctor O ρ₀ p hPhi
   schlessingerHullNatIso (contFramedDeformationFunctor O ρ₀)
+
 /-- Reduced $\mathcal{O}$-cotangent dimension of `mazurUniversalFramedRing` is $d_1^{\square}$. -/
 @[scoped simp] theorem finrank_reducedCotangent_mazurUniversalFramedRing :
     Module.finrank k (ReducedCotangent O (mazurUniversalFramedRing O p ρ₀ hPhi)) =
@@ -184,6 +190,7 @@ noncomputable def mazurUniversalFramedIso :
   exact (finrank_reducedCotangent_schlessingerHullCNLAlg
     (contFramedDeformationFunctor O ρ₀)).trans
     (finrank_tangentSpace_contFramedDeformationFunctor O ρ₀)
+
 omit [IsNoetherianRing O] [IsLocalRing O] [IsAdicComplete (maximalIdeal O) O]
   [Finite k] [Fact p.Prime] [CharP k p] [IsResidueAlgebra O k] in
 /-- Canonical $k$-linear isomorphism $Z^1_{\mathrm{cont}}(G, \mathrm{ad}\,\bar{\rho}) \simeq_k
@@ -192,12 +199,14 @@ noncomputable def contFramedTangentIso :
     ContZ1 k G (GaloisDeformation.AdjointModule ρ₀.hom) ≃ₗ[k]
       TangentSpace (contFramedDeformationFunctor O ρ₀) :=
   contFramedTangentLinearEquiv O ρ₀
+
 /-- **Canonical Pro-Yoneda Uniqueness of $R^{\square}(\bar{\rho})$**. -/
 theorem existsUnique_cnlEquiv_mazurUniversalFramedRing (R : CNLAlg O k)
     (iso : proRepFunctor R ≅ contFramedDeformationFunctor O ρ₀) :
     ∃! e : CNLEquiv R (mazurUniversalFramedRing O p ρ₀ hPhi),
       (natIsoOfCNLEquiv e).hom ≫ iso.hom = (mazurUniversalFramedIso O p ρ₀ hPhi).hom :=
   existsUnique_cnlEquiv_of_proRepIso (mazurUniversalFramedIso O p ρ₀ hPhi) iso
+
 /-- Objectwise bijection between augmented morphisms $R^{\square}(\bar{\rho}) \to A$ and
 `ContFramedLift ρ₀ A`. -/
 noncomputable def mazurUniversalFramedEquiv (A : ArtinLocalAlg O k) :
@@ -205,17 +214,20 @@ noncomputable def mazurUniversalFramedEquiv (A : ArtinLocalAlg O k) :
         A.augmentation.comp φ = (mazurUniversalFramedRing O p ρ₀ hPhi).aug } ≃
       ContFramedLift ρ₀ A :=
   ((mazurUniversalFramedIso O p ρ₀ hPhi).app A).toEquiv
+
 /-- Pushforward of the universal framed representation along `φ`. -/
 noncomputable def mazurUniversalFramedLift {A : ArtinLocalAlg O k}
     (φ : (mazurUniversalFramedRing O p ρ₀ hPhi).carrier →ₐ[O] A.obj.left)
     (hφ : A.augmentation.comp φ = (mazurUniversalFramedRing O p ρ₀ hPhi).aug) :
     ContFramedLift ρ₀ A :=
   mazurUniversalFramedEquiv O p ρ₀ hPhi A ⟨φ, hφ⟩
+
 /-- `mazurUniversalFramedLift` agrees with `mazurUniversalFramedEquiv` on subtypes. -/
 @[simp] theorem mazurUniversalFramedEquiv_apply {A : ArtinLocalAlg O k}
     (φ : { φ : (mazurUniversalFramedRing O p ρ₀ hPhi).carrier →ₐ[O] A.obj.left //
       A.augmentation.comp φ = (mazurUniversalFramedRing O p ρ₀ hPhi).aug }) :
     mazurUniversalFramedEquiv O p ρ₀ hPhi A φ = mazurUniversalFramedLift O p ρ₀ hPhi φ.1 φ.2 := rfl
+
 omit [IsNoetherianRing O] [IsLocalRing O] [IsAdicComplete (maximalIdeal O) O]
   [Finite k] [Fact p.Prime] [CharP k p] [IsResidueAlgebra O k] in
 private theorem proRepIso_contFramedLift_map {R : CNLAlg O k}
@@ -229,6 +241,7 @@ private theorem proRepIso_contFramedLift_map {R : CNLAlg O k}
     iso.hom.app B ⟨f.hom.left.hom.comp φ, hφ'⟩
   rw [← hmap]
   exact (NatTrans.naturality_apply iso.hom f ⟨φ, hφ⟩).symm
+
 /-- Naturality of `mazurUniversalFramedLift` along `f : A ⟶ B` in `ArtinLocalAlg O k`. -/
 theorem mazurUniversalFramedLift_map {A B : ArtinLocalAlg O k} (f : A ⟶ B)
     (φ : (mazurUniversalFramedRing O p ρ₀ hPhi).carrier →ₐ[O] A.obj.left)
@@ -237,6 +250,7 @@ theorem mazurUniversalFramedLift_map {A B : ArtinLocalAlg O k} (f : A ⟶ B)
       mazurUniversalFramedLift O p ρ₀ hPhi (f.hom.left.hom.comp φ)
         (by rw [← AlgHom.comp_assoc, ArtinLocalAlg.augmentation_comp, hφ]) :=
   proRepIso_contFramedLift_map O ρ₀ (mazurUniversalFramedIso O p ρ₀ hPhi) f φ hφ _
+
 /-- **Universal Framed Lift Property**: every `ρ : ContFramedLift ρ₀ A` is induced via
 `mazurUniversalFramedLift` by a unique augmented $\mathcal{O}$-algebra morphism. -/
 theorem existsUnique_cnlAlgHom_of_contFramedLift {A : ArtinLocalAlg O k}
@@ -264,6 +278,7 @@ noncomputable def mazurVersalDeformationRing : CNLAlg O k :=
   let _ : HasSchlessingerH3 (contDeformationFunctor O ρ₀) :=
     hasSchlessingerH3_contDeformationFunctor O ρ₀ p hPhi
   schlessingerHullCNLAlg (contDeformationFunctor O ρ₀)
+
 /-- **Miniversal Hull Morphism** $h_{R^{\mathrm{versal}}(\bar{\rho})} \to D_{\bar{\rho}}$
 (`\label{thm:ml-mazur-universal-deformation-ring}` (2)). -/
 noncomputable def mazurVersalHullNatTrans :
@@ -271,6 +286,7 @@ noncomputable def mazurVersalHullNatTrans :
   let _ : HasSchlessingerH3 (contDeformationFunctor O ρ₀) :=
     hasSchlessingerH3_contDeformationFunctor O ρ₀ p hPhi
   schlessingerHullNatTrans (contDeformationFunctor O ρ₀)
+
 omit [IsNoetherianRing O] [IsLocalRing O] [IsAdicComplete (maximalIdeal O) O]
   [Finite k] [Fact p.Prime] [CharP k p] [IsResidueAlgebra O k] in
 /-- Canonical $k$-linear isomorphism $H^1_{\mathrm{cont}}(G, \mathrm{ad}\,\bar{\rho}) \simeq_k
@@ -279,24 +295,28 @@ noncomputable def contDeformationTangentIso :
     ContH1 k G (GaloisDeformation.AdjointModule ρ₀.hom) ≃ₗ[k]
       TangentSpace (contDeformationFunctor O ρ₀) :=
   contDeformationTangentLinearEquiv O ρ₀
+
 /-- `mazurVersalHullNatTrans O p ρ₀ hPhi` is formally smooth. -/
 theorem isFormallySmoothNatTrans_mazurVersalHullNatTrans :
     IsFormallySmoothNatTrans (mazurVersalHullNatTrans O p ρ₀ hPhi) :=
   let _ : HasSchlessingerH3 (contDeformationFunctor O ρ₀) :=
     hasSchlessingerH3_contDeformationFunctor O ρ₀ p hPhi
   instIsFormallySmoothNatTransSchlessingerHullNatTrans (contDeformationFunctor O ρ₀)
+
 /-- `mazurVersalHullNatTrans O p ρ₀ hPhi` is a miniversal hull (`IsMiniversalHull`). -/
 theorem isMiniversalHull_mazurVersalHullNatTrans :
     IsMiniversalHull (mazurVersalHullNatTrans O p ρ₀ hPhi) :=
   let _ : HasSchlessingerH3 (contDeformationFunctor O ρ₀) :=
     hasSchlessingerH3_contDeformationFunctor O ρ₀ p hPhi
   instIsMiniversalHullSchlessingerHullNatTrans (contDeformationFunctor O ρ₀)
+
 /-- `mazurVersalHullNatTrans O p ρ₀ hPhi` is a hull morphism (`IsHullMorphism`). -/
 theorem isHullMorphism_mazurVersalHullNatTrans :
     IsHullMorphism (mazurVersalHullNatTrans O p ρ₀ hPhi) :=
   let _ : HasSchlessingerH3 (contDeformationFunctor O ρ₀) :=
     hasSchlessingerH3_contDeformationFunctor O ρ₀ p hPhi
   instIsHullMorphismSchlessingerHullNatTrans (contDeformationFunctor O ρ₀)
+
 /-- Every component of `mazurVersalHullNatTrans O p ρ₀ hPhi` is surjective on Artinian rings. -/
 theorem surjective_mazurVersalHullNatTrans_app (A : ArtinLocalAlg O k) :
     Function.Surjective ((mazurVersalHullNatTrans O p ρ₀ hPhi).app A) := by
@@ -304,6 +324,7 @@ theorem surjective_mazurVersalHullNatTrans_app (A : ArtinLocalAlg O k) :
     isFormallySmoothNatTrans_mazurVersalHullNatTrans O p ρ₀ hPhi
   exact surjective_app_of_isFormallySmoothNatTrans (mazurVersalHullNatTrans O p ρ₀ hPhi)
     ⟨(uniqueProRepFunctorResidue (mazurVersalDeformationRing O p ρ₀ hPhi)).default⟩ A
+
 /-- Reduced $\mathcal{O}$-cotangent dimension of `mazurVersalDeformationRing` equals $d_1$. -/
 @[scoped simp] theorem finrank_reducedCotangent_mazurVersalDeformationRing :
     Module.finrank k (ReducedCotangent O (mazurVersalDeformationRing O p ρ₀ hPhi)) =
@@ -312,6 +333,7 @@ theorem surjective_mazurVersalHullNatTrans_app (A : ArtinLocalAlg O k) :
     hasSchlessingerH3_contDeformationFunctor O ρ₀ p hPhi
   exact (finrank_reducedCotangent_schlessingerHullCNLAlg (contDeformationFunctor O ρ₀)).trans
     (finrank_tangentSpace_contDeformationFunctor O ρ₀)
+
 /-- **Criterion for Upgrade from Miniversal Hull to Universal Ring**:
 `mazurVersalHullNatTrans O p ρ₀ hPhi` is an isomorphism iff `(H4)` holds. -/
 theorem isIso_mazurVersalHullNatTrans_iff :
@@ -344,28 +366,34 @@ noncomputable def mazurUniversalDeformationPair :
     hasSchlessingerH4_contDeformationFunctor_of_hasScalarCentralizer hcent
   ⟨schlessingerHullCNLAlg (contDeformationFunctor O ρ₀),
     schlessingerHullNatIso (contDeformationFunctor O ρ₀)⟩
+
 /-- **Mazur's Universal Unframed Deformation Ring** $R(\bar{\rho}) \in
 \widehat{\mathcal{C}}_{\mathcal{O}}$ (`\label{thm:ml-mazur-universal-deformation-ring}` (3)). -/
 noncomputable def mazurUniversalDeformationRing : CNLAlg O k :=
   (mazurUniversalDeformationPair O p ρ₀ hPhi hcent).1
+
 /-- **Mazur's Universal Unframed Pro-Representing Isomorphism**
 $h_{R(\bar{\rho})} \cong D_{\bar{\rho}}$ (`\label{thm:ml-mazur-universal-deformation-ring}` (3)). -/
 noncomputable def mazurUniversalDeformationIso :
     proRepFunctor (mazurUniversalDeformationRing O p ρ₀ hPhi hcent) ≅
       contDeformationFunctor O ρ₀ :=
   (mazurUniversalDeformationPair O p ρ₀ hPhi hcent).2
+
 /-- `mazurUniversalDeformationRing` coincides definitionally with `mazurVersalDeformationRing`. -/
 theorem mazurUniversalDeformationRing_eq_versal :
     mazurUniversalDeformationRing O p ρ₀ hPhi hcent = mazurVersalDeformationRing O p ρ₀ hPhi := rfl
+
 /-- Forward morphism of `mazurUniversalDeformationIso` agrees with `mazurVersalHullNatTrans`. -/
 @[scoped simp] theorem mazurUniversalDeformationIso_hom :
     (mazurUniversalDeformationIso O p ρ₀ hPhi hcent).hom =
       mazurVersalHullNatTrans O p ρ₀ hPhi := rfl
+
 /-- Reduced $\mathcal{O}$-cotangent dimension of `mazurUniversalDeformationRing` equals $d_1$. -/
 @[scoped simp] theorem finrank_reducedCotangent_mazurUniversalDeformationRing :
     Module.finrank k (ReducedCotangent O (mazurUniversalDeformationRing O p ρ₀ hPhi hcent)) =
       mazurTangentDim ρ₀ :=
   finrank_reducedCotangent_mazurVersalDeformationRing O p ρ₀ hPhi
+
 /-- **Canonical Pro-Yoneda Uniqueness of $R(\bar{\rho})$**. -/
 theorem existsUnique_cnlEquiv_mazurUniversalDeformationRing (R : CNLAlg O k)
     (iso : proRepFunctor R ≅ contDeformationFunctor O ρ₀) :
@@ -373,12 +401,14 @@ theorem existsUnique_cnlEquiv_mazurUniversalDeformationRing (R : CNLAlg O k)
       (natIsoOfCNLEquiv e).hom ≫ iso.hom =
         (mazurUniversalDeformationIso O p ρ₀ hPhi hcent).hom :=
   existsUnique_cnlEquiv_of_proRepIso (mazurUniversalDeformationIso O p ρ₀ hPhi hcent) iso
+
 /-- **Canonical Framing Morphism** $R(\bar{\rho}) \to R^{\square}(\bar{\rho})$ in `CNLAlg O k`. -/
 noncomputable def mazurUniversalFramingCNLHom :
     CNLHom (mazurUniversalDeformationRing O p ρ₀ hPhi hcent)
       (mazurUniversalFramedRing O p ρ₀ hPhi) :=
   cnlHomOfNatTrans ((mazurUniversalFramedIso O p ρ₀ hPhi).hom ≫
     toContDeformationNatTrans O ρ₀ ≫ (mazurUniversalDeformationIso O p ρ₀ hPhi hcent).inv)
+
 /-- `mazurUniversalFramingCNLHom` intertwines the universal framed and unframed deformations. -/
 theorem natTransOfCNLHom_mazurUniversalFramingCNLHom :
     natTransOfCNLHom (mazurUniversalFramingCNLHom O p ρ₀ hPhi hcent) ≫
@@ -386,6 +416,7 @@ theorem natTransOfCNLHom_mazurUniversalFramingCNLHom :
       (mazurUniversalFramedIso O p ρ₀ hPhi).hom ≫ toContDeformationNatTrans O ρ₀ := by
   rw [mazurUniversalFramingCNLHom, natTransOfCNLHom_cnlHomOfNatTrans, Category.assoc,
     Category.assoc, Iso.inv_hom_id, Category.comp_id]
+
 /-- Objectwise bijection between augmented morphisms $R(\bar{\rho}) \to A$ and
 `ContDeformation ρ₀ A`. -/
 noncomputable def mazurUniversalDeformationEquiv (A : ArtinLocalAlg O k) :
@@ -393,18 +424,21 @@ noncomputable def mazurUniversalDeformationEquiv (A : ArtinLocalAlg O k) :
         A.augmentation.comp φ = (mazurUniversalDeformationRing O p ρ₀ hPhi hcent).aug } ≃
       ContDeformation ρ₀ A :=
   ((mazurUniversalDeformationIso O p ρ₀ hPhi hcent).app A).toEquiv
+
 /-- Pushforward of the universal unframed deformation along `φ`. -/
 noncomputable def mazurUniversalDeformationLift {A : ArtinLocalAlg O k}
     (φ : (mazurUniversalDeformationRing O p ρ₀ hPhi hcent).carrier →ₐ[O] A.obj.left)
     (hφ : A.augmentation.comp φ = (mazurUniversalDeformationRing O p ρ₀ hPhi hcent).aug) :
     ContDeformation ρ₀ A :=
   mazurUniversalDeformationEquiv O p ρ₀ hPhi hcent A ⟨φ, hφ⟩
+
 /-- `mazurUniversalDeformationLift` agrees with `mazurUniversalDeformationEquiv` on subtypes. -/
 @[simp] theorem mazurUniversalDeformationEquiv_apply {A : ArtinLocalAlg O k}
     (φ : { φ : (mazurUniversalDeformationRing O p ρ₀ hPhi hcent).carrier →ₐ[O] A.obj.left //
       A.augmentation.comp φ = (mazurUniversalDeformationRing O p ρ₀ hPhi hcent).aug }) :
     mazurUniversalDeformationEquiv O p ρ₀ hPhi hcent A φ =
       mazurUniversalDeformationLift O p ρ₀ hPhi hcent φ.1 φ.2 := rfl
+
 /-- **Universal Unframed Deformation Property**: every `x : ContDeformation ρ₀ A` is induced via
 `mazurUniversalDeformationLift` by a unique augmented $\mathcal{O}$-algebra morphism. -/
 theorem existsUnique_cnlAlgHom_of_contDeformation {A : ArtinLocalAlg O k}
@@ -440,6 +474,7 @@ noncomputable def mazurUniversalDeformationIsoOfSpanEqTop
     proRepFunctor (mazurUniversalDeformationRing O p ρ₀ hPhi
       (hasScalarCentralizer_residual_of_span_eq_top hspan)) ≅ contDeformationFunctor O ρ₀ :=
   mazurUniversalDeformationIso O p ρ₀ hPhi (hasScalarCentralizer_residual_of_span_eq_top hspan)
+
 /-- **$S$-Ramified Galois Group Specialization** ($G_{F, S}$). -/
 noncomputable def mazurUniversalDeformationRingSRamified
     {G : Type u} {Places : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
@@ -448,6 +483,7 @@ noncomputable def mazurUniversalDeformationRingSRamified
     (ρ₀ : ContinuousResidualRep (SRamifiedGaloisGroup S inertia) n k)
     (hcent : GaloisDeformation.HasScalarCentralizer ρ₀.hom) : CNLAlg O k :=
   mazurUniversalDeformationRing O p ρ₀ (satisfiesMazurPhiP_sRamifiedGaloisGroup hG S inertia) hcent
+
 /-- Universal pro-representing isomorphism on `SRamifiedGaloisGroup S inertia`. -/
 noncomputable def mazurUniversalDeformationIsoSRamified
     {G : Type u} {Places : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
@@ -468,17 +504,20 @@ variable (O : Type) [CommRing O] [IsNoetherianRing O] [IsLocalRing O]
 noncomputable def mazurUniversalDeformationRingFinOne (ρ₀ : ContinuousResidualRep G (Fin 1) k)
     (hPhi : GaloisDeformation.SatisfiesMazurPhiP p G) : CNLAlg O k :=
   mazurUniversalDeformationRing O p ρ₀ hPhi (hasScalarCentralizer_residual_fin_one ρ₀)
+
 /-- Universal pro-representing isomorphism for any `ρ₀ : ContinuousResidualRep G (Fin 1) k`. -/
 noncomputable def mazurUniversalDeformationIsoFinOne (ρ₀ : ContinuousResidualRep G (Fin 1) k)
     (hPhi : GaloisDeformation.SatisfiesMazurPhiP p G) :
     proRepFunctor (mazurUniversalDeformationRingFinOne O p ρ₀ hPhi) ≅
       contDeformationFunctor O ρ₀ :=
   mazurUniversalDeformationIso O p ρ₀ hPhi (hasScalarCentralizer_residual_fin_one ρ₀)
+
 /-- **Surjective $\mathrm{GL}_2(k)$ Specialization** (characteristic-free, including $p = 2$). -/
 noncomputable def mazurUniversalDeformationRingOfSurjectiveGL2
     (ρ₀ : ContinuousResidualRep G (Fin 2) k) (hPhi : GaloisDeformation.SatisfiesMazurPhiP p G)
     (hsurj : Function.Surjective ρ₀.hom) : CNLAlg O k :=
   mazurUniversalDeformationRing O p ρ₀ hPhi (hasScalarCentralizer_residual_of_surjective_gl2 hsurj)
+
 /-- Pro-representing isomorphism for surjective `ρ₀ : ContinuousResidualRep G (Fin 2) k`. -/
 noncomputable def mazurUniversalDeformationIsoOfSurjectiveGL2
     (ρ₀ : ContinuousResidualRep G (Fin 2) k) (hPhi : GaloisDeformation.SatisfiesMazurPhiP p G)
@@ -569,6 +608,7 @@ theorem exists_presentation_mazurVersalDeformationRing
   exact exists_hull_presentation_of_finrank_eq
     (contDeformationObstructionTheory O ρ₀) (isComplete_contDeformationObstructionTheory O ρ₀)
     (finrank_tangentSpace_contDeformationFunctor O ρ₀) rfl
+
 /-- **Cohomological Power-Series Presentation of Mazur's Universal Ring $R(\bar{\rho})$**
 (`\label{thm:ml-mazur-universal-deformation-ring}` (4)). -/
 theorem exists_presentation_mazurUniversalDeformationRing
@@ -581,6 +621,7 @@ theorem exists_presentation_mazurUniversalDeformationRing
           ((span_range_le_firstOrderMvIdeal hf).trans
             (firstOrderMvIdeal_le_maximalIdeal O (mazurTangentDim ρ₀))))) :=
   exists_presentation_mazurVersalDeformationRing O p ρ₀ hPhi
+
 /-- **Cohomological Power-Series Presentation of $R^{\square}(\bar{\rho})$**
 (`\label{thm:ml-mazur-universal-deformation-ring}` (4)). -/
 theorem exists_presentation_mazurUniversalFramedRing
@@ -596,6 +637,7 @@ theorem exists_presentation_mazurUniversalFramedRing
   exact exists_hull_presentation_of_finrank_eq
     (contFramedObstructionTheory O ρ₀) (isComplete_contFramedObstructionTheory O ρ₀)
     (finrank_tangentSpace_contFramedDeformationFunctor O ρ₀) rfl
+
 /-- **General Krull Dimension Bound for $R^{\mathrm{versal}}(\bar{\rho})$** in `WithBot ℕ∞`. -/
 theorem ringKrullDim_mazurVersalDeformationRing_bound
     [Module.Finite k (ContH2 k G (GaloisDeformation.AdjointModule ρ₀.hom))] :
@@ -605,6 +647,7 @@ theorem ringKrullDim_mazurVersalDeformationRing_bound
     (exists_presentation_mazurVersalDeformationRing O p ρ₀ hPhi)
   exact IsObstructedPresentation.ringKrullDim_add_le (O := O) (mazurTangentDim ρ₀)
     (mazurObstructionDim ρ₀) (mazurVersalDeformationRing O p ρ₀ hPhi).carrier
+
 /-- **Natural-Number Krull Dimension Bound for $R^{\mathrm{versal}}(\bar{\rho})$**. -/
 theorem krullDimNat_mazurVersalDeformationRing_bound
     [Module.Finite k (ContH2 k G (GaloisDeformation.AdjointModule ρ₀.hom))] :
@@ -615,6 +658,7 @@ theorem krullDimNat_mazurVersalDeformationRing_bound
   have h := IsObstructedPresentation.krullDimNat_add_sub_le (O := O) (mazurTangentDim ρ₀)
     (mazurObstructionDim ρ₀) (mazurVersalDeformationRing O p ρ₀ hPhi).carrier
   omega
+
 /-- **General Krull Dimension Bound for Mazur's Universal Ring $R(\bar{\rho})$**
 (`\label{thm:ml-mazur-universal-deformation-ring}` (4)). -/
 theorem ringKrullDim_mazurUniversalDeformationRing_bound
@@ -624,6 +668,7 @@ theorem ringKrullDim_mazurUniversalDeformationRing_bound
       ringKrullDim (mazurUniversalDeformationRing O p ρ₀ hPhi hcent).carrier +
         mazurObstructionDim ρ₀ :=
   ringKrullDim_mazurVersalDeformationRing_bound O p ρ₀ hPhi
+
 /-- **Natural-Number Krull Dimension Bound for Mazur's Universal Ring $R(\bar{\rho})$**. -/
 theorem krullDimNat_mazurUniversalDeformationRing_bound
     (hcent : GaloisDeformation.HasScalarCentralizer ρ₀.hom)
@@ -632,6 +677,7 @@ theorem krullDimNat_mazurUniversalDeformationRing_bound
       krullDimNat (mazurUniversalDeformationRing O p ρ₀ hPhi hcent).carrier +
         mazurObstructionDim ρ₀ :=
   krullDimNat_mazurVersalDeformationRing_bound O p ρ₀ hPhi
+
 /-- **General Krull Dimension Bound for $R^{\square}(\bar{\rho})$** in `WithBot ℕ∞`. -/
 theorem ringKrullDim_mazurUniversalFramedRing_bound
     [Module.Finite k (ContH2 k G (GaloisDeformation.AdjointModule ρ₀.hom))] :
@@ -641,6 +687,7 @@ theorem ringKrullDim_mazurUniversalFramedRing_bound
     (exists_presentation_mazurUniversalFramedRing O p ρ₀ hPhi)
   exact IsObstructedPresentation.ringKrullDim_add_le (O := O) (mazurFramedTangentDim ρ₀)
     (mazurObstructionDim ρ₀) (mazurUniversalFramedRing O p ρ₀ hPhi).carrier
+
 /-- **Natural-Number Krull Dimension Bound for $R^{\square}(\bar{\rho})$**. -/
 theorem krullDimNat_mazurUniversalFramedRing_bound
     [Module.Finite k (ContH2 k G (GaloisDeformation.AdjointModule ρ₀.hom))] :
@@ -651,6 +698,7 @@ theorem krullDimNat_mazurUniversalFramedRing_bound
   have h := IsObstructedPresentation.krullDimNat_add_sub_le (O := O) (mazurFramedTangentDim ρ₀)
     (mazurObstructionDim ρ₀) (mazurUniversalFramedRing O p ρ₀ hPhi).carrier
   omega
+
 /-- **Unobstructed Power-Series Isomorphism for $R^{\mathrm{versal}}(\bar{\rho})$**. -/
 noncomputable def mazurVersalDeformationUnobstructedCNLEquiv
     [Subsingleton (ContH2 k G (GaloisDeformation.AdjointModule ρ₀.hom))] :
@@ -661,6 +709,7 @@ noncomputable def mazurVersalDeformationUnobstructedCNLEquiv
   unobstructedHullCNLEquivOfFinrankEq (contDeformationObstructionTheory O ρ₀)
     (isComplete_contDeformationObstructionTheory O ρ₀)
     (finrank_tangentSpace_contDeformationFunctor O ρ₀)
+
 /-- **Unobstructed Power-Series Isomorphism for $R(\bar{\rho})$**
 (`\label{thm:ml-mazur-universal-deformation-ring}` (4)). -/
 noncomputable def mazurUniversalDeformationUnobstructedCNLEquiv
@@ -669,6 +718,7 @@ noncomputable def mazurUniversalDeformationUnobstructedCNLEquiv
     CNLEquiv (mazurUniversalDeformationRing O p ρ₀ hPhi hcent)
       (mvPowerSeriesCNLAlg O k (mazurTangentDim ρ₀)) :=
   mazurVersalDeformationUnobstructedCNLEquiv O p ρ₀ hPhi
+
 /-- **Unobstructed Power-Series Isomorphism for $R^{\square}(\bar{\rho})$**
 (`\label{thm:ml-mazur-universal-deformation-ring}` (4)). -/
 noncomputable def mazurUniversalFramedUnobstructedCNLEquiv
@@ -680,6 +730,7 @@ noncomputable def mazurUniversalFramedUnobstructedCNLEquiv
   unobstructedHullCNLEquivOfFinrankEq (contFramedObstructionTheory O ρ₀)
     (isComplete_contFramedObstructionTheory O ρ₀)
     (finrank_tangentSpace_contFramedDeformationFunctor O ρ₀)
+
 /-- **Exact Unobstructed Krull Dimension of $R(\bar{\rho})$**: $\dim R = \dim \mathcal{O} + d_1$. -/
 theorem ringKrullDim_mazurUniversalDeformationRing_unobstructed
     (hcent : GaloisDeformation.HasScalarCentralizer ρ₀.hom)
@@ -689,6 +740,7 @@ theorem ringKrullDim_mazurUniversalDeformationRing_unobstructed
   rw [ringKrullDim_eq_of_ringEquiv
     (mazurUniversalDeformationUnobstructedCNLEquiv O p ρ₀ hPhi hcent).equiv.toRingEquiv]
   exact ringKrullDim_mvPowerSeries_fin O (mazurTangentDim ρ₀)
+
 /-- **Exact Unobstructed Natural-Number Krull Dimension of $R(\bar{\rho})$**. -/
 theorem krullDimNat_mazurUniversalDeformationRing_unobstructed
     (hcent : GaloisDeformation.HasScalarCentralizer ρ₀.hom)
@@ -698,6 +750,7 @@ theorem krullDimNat_mazurUniversalDeformationRing_unobstructed
   rw [krullDimNat_eq_of_ringEquiv
     (mazurUniversalDeformationUnobstructedCNLEquiv O p ρ₀ hPhi hcent).equiv.toRingEquiv]
   exact krullDimNat_mvPowerSeries_fin O (mazurTangentDim ρ₀)
+
 /-- **Exact Unobstructed Krull Dimension of $R^{\square}(\bar{\rho})$**. -/
 theorem ringKrullDim_mazurUniversalFramedRing_unobstructed
     [Subsingleton (ContH2 k G (GaloisDeformation.AdjointModule ρ₀.hom))] :
@@ -725,6 +778,7 @@ theorem mazur_dvr_krullDim_inequality_versal
     (exists_presentation_mazurVersalDeformationRing O p ρ₀ hPhi)
   exact IsObstructedPresentation.krullDimNat_dvr_sub_add_one_le (O := O) (mazurTangentDim ρ₀)
     (mazurObstructionDim ρ₀) (mazurVersalDeformationRing O p ρ₀ hPhi).carrier
+
 /-- **Mazur's DVR Krull Dimension Inequality for $R(\bar{\rho})$**
 (`\label{thm:ml-mazur-universal-deformation-ring}` (4), Mazur 1989, Section 1.6, Proposition 2). -/
 theorem mazur_dvr_krullDim_inequality
@@ -733,6 +787,7 @@ theorem mazur_dvr_krullDim_inequality
     (mazurTangentDim ρ₀ : ℤ) - (mazurObstructionDim ρ₀ : ℤ) + 1 ≤
       (krullDimNat (mazurUniversalDeformationRing O p ρ₀ hPhi hcent).carrier : ℤ) :=
   mazur_dvr_krullDim_inequality_versal O p ρ₀ hPhi
+
 /-- **Mazur's DVR Krull Dimension Inequality for $R^{\square}(\bar{\rho})$**
 (`\label{thm:ml-mazur-universal-deformation-ring}` (4)). -/
 theorem mazur_dvr_krullDim_inequality_framed
@@ -743,6 +798,7 @@ theorem mazur_dvr_krullDim_inequality_framed
     (exists_presentation_mazurUniversalFramedRing O p ρ₀ hPhi)
   exact IsObstructedPresentation.krullDimNat_dvr_sub_add_one_le (O := O) (mazurFramedTangentDim ρ₀)
     (mazurObstructionDim ρ₀) (mazurUniversalFramedRing O p ρ₀ hPhi).carrier
+
 /-- **Unobstructed DVR Krull Dimension of $R(\bar{\rho})$**
 (`\label{thm:ml-mazur-universal-deformation-ring}` (4)): $\dim R(\bar{\rho}) = d_1 + 1$. -/
 theorem krullDimNat_mazurUniversalDeformationRing_dvr_unobstructed
@@ -752,6 +808,7 @@ theorem krullDimNat_mazurUniversalDeformationRing_dvr_unobstructed
       mazurTangentDim ρ₀ + 1 := by
   rw [krullDimNat_mazurUniversalDeformationRing_unobstructed O p ρ₀ hPhi hcent, krullDimNat_dvr,
     add_comm]
+
 /-- **Unobstructed DVR Krull Dimension of $R^{\square}(\bar{\rho})$**:
 $\dim R^{\square}(\bar{\rho}) = d_1^{\square} + 1$. -/
 theorem krullDimNat_mazurUniversalFramedRing_dvr_unobstructed
@@ -785,6 +842,7 @@ theorem mazurTangentDim_and_obstructionDim_eq_zero_of_isUnit_card
   have _ : Subsingleton (ContH2 (ZMod p) G (GaloisDeformation.AdjointModule ρ₀.hom)) :=
     subsingleton_contH2_of_isUnit_card hcard
   exact ⟨Module.finrank_zero_of_subsingleton, Module.finrank_zero_of_subsingleton⟩
+
 /-- **Teichmüller Rigidity Isomorphism over $\mathbb{Z}_p$**
 (`\label{cor:ml-mazur-classical-witnesses}` (1)): $R(\bar{\rho}) \cong \mathbb{Z}_p$. -/
 noncomputable def mazurCoprimePadicCNLEquiv (ρ₀ : ContinuousResidualRep G n (ZMod p))
@@ -800,6 +858,7 @@ noncomputable def mazurCoprimePadicCNLEquiv (ρ₀ : ContinuousResidualRep G n (
     (GaloisDeformation.satisfiesMazurPhiP_of_finite p G) hcent).trans
     ((cnlEquivMvPowerSeriesOfEq (O := ℤ_[p]) (k := ZMod p) hd1).trans
       (mvPowerSeriesZeroCNLEquivBase ℤ_[p] (ZMod p)))
+
 /-- **Coprime Finite Group Teichmüller Rigidity over $\mathbb{Z}_p$**
 (`\label{cor:ml-mazur-classical-witnesses}` (1)). -/
 theorem mazur_coprime_teichmuller_rigidity (ρ₀ : ContinuousResidualRep G n (ZMod p))
@@ -814,6 +873,7 @@ theorem mazur_coprime_teichmuller_rigidity (ρ₀ : ContinuousResidualRep G n (Z
   let e := mazurCoprimePadicCNLEquiv p ρ₀ hcard hcent
   exact ⟨hd1, hd2, ⟨e⟩,
     (krullDimNat_eq_of_ringEquiv e.equiv.toRingEquiv).trans (krullDimNat_dvr ℤ_[p])⟩
+
 /-- Unconditional specialization of `mazur_coprime_teichmuller_rigidity` to
 `trivialResidualRep G (Fin 1) (ZMod p)`. -/
 theorem mazur_coprime_trivial_gl1_rigidity (hcard : IsUnit (Fintype.card G : ZMod p)) :
@@ -845,22 +905,26 @@ def gl2ZModTautologicalRep (p : ℕ) [Fact p.Prime] :
         Set.mem_singleton_iff, Units.ext_iff, Units.val_one]
     rw [hpre]
     exact (isOpen_discrete _).preimage Units.continuous_val
+
 /-- `gl2ZModTautologicalRep p` satisfies `GaloisDeformation.HasScalarCentralizer` for every $p$. -/
 theorem hasScalarCentralizer_gl2ZModTautologicalRep (p : ℕ) [Fact p.Prime] :
     GaloisDeformation.HasScalarCentralizer (gl2ZModTautologicalRep p).hom :=
   hasScalarCentralizer_id_gl2 (ZMod p)
+
 /-- Mazur's universal deformation ring $R(\mathrm{id}) \in \widehat{\mathcal{C}}_{\mathbb{Z}_p}$
 for `gl2ZModTautologicalRep p` (`\label{cor:ml-mazur-classical-witnesses}` (2)). -/
 noncomputable def gl2ZModUniversalDeformationRing (p : ℕ) [Fact p.Prime] :
     CNLAlg ℤ_[p] (ZMod p) :=
   mazurUniversalDeformationRing ℤ_[p] p (gl2ZModTautologicalRep p)
     (satisfiesMazurPhiP_gl2_zmod p) (hasScalarCentralizer_gl2ZModTautologicalRep p)
+
 /-- Universal pro-representing isomorphism for `gl2ZModUniversalDeformationRing p`. -/
 noncomputable def gl2ZModUniversalDeformationIso (p : ℕ) [Fact p.Prime] :
     proRepFunctor (gl2ZModUniversalDeformationRing p) ≅
       contDeformationFunctor ℤ_[p] (gl2ZModTautologicalRep p) :=
   mazurUniversalDeformationIso ℤ_[p] p (gl2ZModTautologicalRep p)
     (satisfiesMazurPhiP_gl2_zmod p) (hasScalarCentralizer_gl2ZModTautologicalRep p)
+
 /-- **Joint Tautological $\mathrm{GL}_2(\mathbb{F}_p)$ Universal Deformation Witness over
 $\mathbb{Z}_p$** (`\label{cor:ml-mazur-classical-witnesses}` (2)). -/
 theorem mazur_gl2_zmod_universal_witness (p : ℕ) [Fact p.Prime] :
@@ -892,11 +956,13 @@ $\mathrm{Multiplicative}(\mathbb{Z}/p\mathbb{Z}) \to \mathrm{GL}_2(\mathbb{F}_p)
 abbrev zmodTrivialGL2Rep (p : ℕ) [Fact p.Prime] :
     ContinuousResidualRep (Multiplicative (ZMod p)) (Fin 2) (ZMod p) :=
   trivialResidualRep (Multiplicative (ZMod p)) (Fin 2) (ZMod p)
+
 /-- Trivial rank-one residual character on
 $\prod_{i \in \mathbb{N}} \mathrm{Multiplicative}(\mathbb{Z}/p\mathbb{Z})$. -/
 abbrev piZModTrivialGL1Rep (p : ℕ) [Fact p.Prime] :
     ContinuousResidualRep (∀ _ : ℕ, Multiplicative (ZMod p)) (Fin 1) (ZMod p) :=
   trivialResidualRep (∀ _ : ℕ, Multiplicative (ZMod p)) (Fin 1) (ZMod p)
+
 /-- **Sharpness of Scalar Centralizer over $\mathbb{Z}_p$**
 (`\label{cor:ml-mazur-classical-witnesses}` (3)). -/
 theorem sharpness_dropping_scalarCentralizer_padicInt (p : ℕ) [Fact p.Prime] :
@@ -914,6 +980,7 @@ theorem sharpness_dropping_scalarCentralizer_padicInt (p : ℕ) [Fact p.Prime] :
   refine ⟨not_hasScalarCentralizer_trivialResidualRep_fin_two, hnotH4, hnotIso, ?_⟩
   rintro ⟨R, ⟨iso⟩⟩
   exact hnotH4 (hasSchlessingerH4_of_proRepIso iso)
+
 /-- **Sharpness of Mazur's $\Phi_p$ Condition over $\mathbb{Z}_p$**
 (`\label{cor:ml-mazur-classical-witnesses}` (3)). -/
 theorem sharpness_dropping_mazurPhiP_padicInt (p : ℕ) [Fact p.Prime] :
@@ -933,10 +1000,12 @@ theorem sharpness_dropping_mazurPhiP_padicInt (p : ℕ) [Fact p.Prime] :
 
 section ModTwoObstructedWitness
 local instance instFactPrimeTwo : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+
 /-- Trivial character $\mathbb{Z}/2\mathbb{Z} \to \mathrm{GL}_1(\mathbb{F}_2)$. -/
 abbrev modTwoTrivialGL1Rep :
     ContinuousResidualRep (Multiplicative (ZMod 2)) (Fin 1) (ZMod 2) :=
   trivialResidualRep (Multiplicative (ZMod 2)) (Fin 1) (ZMod 2)
+
 /-- Case elimination over `Multiplicative (ZMod 2)` at `1` and `Multiplicative.ofAdd 1`. -/
 theorem forall_multiplicative_zmod_two {P : Multiplicative (ZMod 2) → Prop}
     (h0 : P 1) (h1 : P (Multiplicative.ofAdd 1)) (g : Multiplicative (ZMod 2)) : P g := by
@@ -945,6 +1014,7 @@ theorem forall_multiplicative_zmod_two {P : Multiplicative (ZMod 2) → Prop}
   fin_cases a
   · exact h0
   · exact h1
+
 private theorem charTwo_add_self_eq_zero {R : Type*} [Ring R] [Algebra (ZMod 2) R] (x : R) :
     x + x = 0 := by
   have htwo : algebraMap (ZMod 2) R (1 + 1) = 0 := map_zero _
@@ -952,6 +1022,7 @@ private theorem charTwo_add_self_eq_zero {R : Type*} [Ring R] [Algebra (ZMod 2) 
   calc x + x = 1 * x + 1 * x := by rw [one_mul]
     _ = (1 + 1) * x := (add_mul 1 1 x).symm
     _ = 0 := by rw [htwo, zero_mul]
+
 /-- For `ρ : ContFramedLift modTwoTrivialGL1Rep A`, `ρ(1)_{0,0} - 1 ∈ 𝔪_A` has square `0`. -/
 theorem modTwo_lift_sub_one_mem_and_sq_zero {A : ArtinLocalAlg (ZMod 2) (ZMod 2)}
     (ρ : ContFramedLift modTwoTrivialGL1Rep A) :
@@ -979,6 +1050,7 @@ theorem modTwo_lift_sub_one_mem_and_sq_zero {A : ArtinLocalAlg (ZMod 2) (ZMod 2)
     rw [show (u - 1) * (u - 1) = u * u - (u + u) + 1 by ring, hu_sq,
       charTwo_add_self_eq_zero u, sub_zero, charTwo_add_self_eq_zero 1]
   exact ⟨ha_max, ha_sq⟩
+
 /-- Continuous framed lift of `modTwoTrivialGL1Rep` attached to `x ∈ {a ∈ 𝔪_A | a^2 = 0}`. -/
 noncomputable def modTwoFramedLiftOfSqZero {A : ArtinLocalAlg (ZMod 2) (ZMod 2)}
     (x : (sqZeroMaxIdealDefFunctor (ZMod 2) (ZMod 2)).obj A) :
@@ -1009,6 +1081,7 @@ noncomputable def modTwoFramedLiftOfSqZero {A : ArtinLocalAlg (ZMod 2) (ZMod 2)}
           · exact map_one _
           · exact GaloisDeformation.map_augmentation_kerAugmentationGL u }
     isOpen_ker := isOpen_discrete _ }
+
 /-- On `Fin 1`, strict equivalence of continuous framed lifts is equality. -/
 theorem areContStrictlyEquivalent_fin_one_iff {O k G : Type u} [CommRing O] [Field k]
     [Algebra O k] [Group G] [TopologicalSpace G] {ρ₀ : ContinuousResidualRep G (Fin 1) k}
@@ -1029,6 +1102,7 @@ theorem areContStrictlyEquivalent_fin_one_iff {O k G : Type u} [CommRing O] [Fie
       GaloisDeformation.scalarOneAddMaximal_apply, Matrix.scalar_apply, Matrix.diagonal_apply_eq,
       add_sub_cancel]
   rw [hu_eq, ContFramedLift.scalarOneAddMaximal_smul]
+
 /-- Componentwise bijection `ContDeformation modTwoTrivialGL1Rep A ≃ {a ∈ 𝔪_A | a^2 = 0}`. -/
 noncomputable def modTwoDeformationEquivSqZero (A : ArtinLocalAlg (ZMod 2) (ZMod 2)) :
     ContDeformation modTwoTrivialGL1Rep A ≃
@@ -1061,6 +1135,7 @@ noncomputable def modTwoDeformationEquivSqZero (A : ArtinLocalAlg (ZMod 2) (ZMod
       Matrix (Fin 1) (Fin 1) A.obj.left) 0 0 - 1 = x.1
     simp only [hne, ↓reduceIte, GaloisDeformation.scalarOneAddMaximal_apply,
       Matrix.scalar_apply, Matrix.diagonal_apply_eq, add_sub_cancel_left]
+
 /-- Natural isomorphism identifying `contDeformationFunctor (ZMod 2) modTwoTrivialGL1Rep` with
 `sqZeroMaxIdealDefFunctor (ZMod 2) (ZMod 2)` via $\chi \mapsto \chi(1) - 1$. -/
 noncomputable def contDeformationModTwoNatIso :
@@ -1077,10 +1152,12 @@ noncomputable def contDeformationModTwoNatIso :
     rw [ContFramedLift.map_hom_apply, Matrix.GeneralLinearGroup.map_apply,
       map_sub f.hom.left.hom, map_one f.hom.left.hom]
     rfl
+
 /-- Mazur's universal deformation ring $R(\bar{\rho}_{\mathrm{mod}\,2})$ over $\mathbb{F}_2$. -/
 noncomputable def mazurModTwoUniversalRing : CNLAlg (ZMod 2) (ZMod 2) :=
   mazurUniversalDeformationRingFinOne (ZMod 2) 2 modTwoTrivialGL1Rep
     (GaloisDeformation.satisfiesMazurPhiP_of_finite 2 (Multiplicative (ZMod 2)))
+
 /-- **Explicit Presentation Isomorphism $R(\bar{\rho}_{\mathrm{mod}\,2}) \cong
 \mathbb{F}_2[\![X_0]\!] / (X_0^2)$** (`\label{cor:ml-mazur-classical-witnesses}` (3)). -/
 noncomputable def mazurModTwoUniversalCNLEquiv :
@@ -1089,23 +1166,27 @@ noncomputable def mazurModTwoUniversalCNLEquiv :
     ((sqZeroQuotNatIso (ZMod 2)) ≪≫ contDeformationModTwoNatIso.symm ≪≫
       (mazurUniversalDeformationIsoFinOne (ZMod 2) 2 modTwoTrivialGL1Rep
         (GaloisDeformation.satisfiesMazurPhiP_of_finite 2 (Multiplicative (ZMod 2)))).symm)
+
 /-- The Krull dimension of `mazurModTwoUniversalRing` over $\mathbb{F}_2$ equals `0`. -/
 @[simp] theorem krullDimNat_mazurModTwoUniversalRing :
     krullDimNat mazurModTwoUniversalRing.carrier = 0 :=
   (krullDimNat_eq_of_ringEquiv mazurModTwoUniversalCNLEquiv.equiv.toRingEquiv).trans
     (krullDimNat_field_quotient_X_sq (ZMod 2))
+
 private theorem smul_modTwo_adjoint_eq_self (g : Multiplicative (ZMod 2))
     (m : GaloisDeformation.AdjointModule modTwoTrivialGL1Rep.hom) : g • m = m := by
   apply GaloisDeformation.AdjointModule.ext
   have h1 : modTwoTrivialGL1Rep.hom g = 1 := rfl
   rw [GaloisDeformation.AdjointModule.smul_toMatrix, h1, inv_one, Units.val_one, Matrix.one_mul,
     Matrix.mul_one]
+
 private theorem modTwo_zmod_smul_add_self {M : Type*} [AddCommGroup M] [Module (ZMod 2) M]
     (x : M) : x + x = 0 := by
   have htwo : ((1 : ZMod 2) + 1) = 0 := by decide
   calc x + x = (1 : ZMod 2) • x + (1 : ZMod 2) • x := by rw [one_smul]
     _ = ((1 : ZMod 2) + 1) • x := (add_smul 1 1 x).symm
     _ = 0 := by rw [htwo, zero_smul]
+
 /-- For $\bar{\rho}_{\mathrm{mod}\,2} : \mathbb{Z}/2\mathbb{Z} \to \mathrm{GL}_1(\mathbb{F}_2)$ over
 $\mathbb{F}_2$, the obstruction dimension $d_2 = \dim_{\mathbb{F}_2} H^2_{\mathrm{cont}}$ is `1`. -/
 theorem mazurObstructionDim_modTwo_trivial_gl1 :
@@ -1179,6 +1260,7 @@ theorem mazurObstructionDim_modTwo_trivial_gl1 :
     have h := LinearMap.finrank_le_finrank_of_injective hinj
     rwa [Module.finrank_self] at h
   exact le_antisymm hle hge
+
 /-- **Obstructed Characteristic-$2$ Sharpness Witness**
 (`\label{cor:ml-mazur-classical-witnesses}` (3)): $d_1 = 1$, $d_2 = 1$, non-vanishing `ContH2`
 obstruction, and $\dim R(\bar{\rho}_{\mathrm{mod}\,2}) = 0$. -/

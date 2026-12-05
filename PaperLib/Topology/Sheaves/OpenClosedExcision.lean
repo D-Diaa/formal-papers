@@ -189,12 +189,16 @@ lemma openZeroExtSequence_def (U : Opens X) (F : X.Sheaf AddCommGrpCat.{u}) :
 
 @[simp] lemma openZeroExtSequence_X₁ (U : Opens X) (F : X.Sheaf AddCommGrpCat.{u}) :
     (openZeroExtSequence U F).X₁ = openZeroExt U F := rfl
+
 @[simp] lemma openZeroExtSequence_X₂ (U : Opens X) (F : X.Sheaf AddCommGrpCat.{u}) :
     (openZeroExtSequence U F).X₂ = F := rfl
+
 @[simp] lemma openZeroExtSequence_X₃ (U : Opens X) (F : X.Sheaf AddCommGrpCat.{u}) :
     (openZeroExtSequence U F).X₃ = closedQuotient U.compl F := rfl
+
 @[simp] lemma openZeroExtSequence_f (U : Opens X) (F : X.Sheaf AddCommGrpCat.{u}) :
     (openZeroExtSequence U F).f = openZeroExtι U F := rfl
+
 @[simp] lemma openZeroExtSequence_g (U : Opens X) (F : X.Sheaf AddCommGrpCat.{u}) :
     (openZeroExtSequence U F).g = toClosedQuotient U.compl F := rfl
 
@@ -441,6 +445,7 @@ lemma locallyConstantOpenAddEquiv_def {X : TopCat.{u}} [PreirreducibleSpace X]
 @[simp] lemma locallyConstantOpenAddEquiv_apply {X : TopCat.{u}} [PreirreducibleSpace X]
     (V : Opens X) [Nonempty ↥V] (A : Type*) [AddCommGroup A] (a : A) :
     locallyConstantOpenAddEquiv V A a = LocallyConstant.const V a := rfl
+
 @[simp] lemma locallyConstantOpenAddEquiv_symm_const {X : TopCat.{u}} [PreirreducibleSpace X]
     (V : Opens X) [Nonempty ↥V] (A : Type*) [AddCommGroup A] (a : A) :
     (locallyConstantOpenAddEquiv V A).symm (LocallyConstant.const V a) = a := rfl
@@ -458,6 +463,7 @@ lemma locallyConstantOpenIntAddEquiv_def {X : TopCat.{u}} [PreirreducibleSpace X
 @[simp] lemma locallyConstantOpenIntAddEquiv_const {X : TopCat.{u}} [PreirreducibleSpace X]
     (V : Opens X) [Nonempty ↥V] (n : ℤ) :
     locallyConstantOpenIntAddEquiv V (LocallyConstant.const V (ULift.up n)) = n := rfl
+
 @[simp] lemma locallyConstantOpenIntAddEquiv_symm_apply {X : TopCat.{u}} [PreirreducibleSpace X]
     (V : Opens X) [Nonempty ↥V] (n : ℤ) :
     (locallyConstantOpenIntAddEquiv V).symm n = LocallyConstant.const V (ULift.up n) := rfl
@@ -707,6 +713,7 @@ lemma repSubobject_def (F : Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{
 
 @[simp] theorem repSubobject_empty (F : Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}) :
     repSubobject F ∅ = ⊥ := Finset.sup_empty
+
 @[simp] theorem repSubobject_insert {F : Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}}
     [DecidableEq (RepHom F)] (p : RepHom F) (t : Finset (RepHom F)) :
     repSubobject F (insert p t) = Limits.imageSubobject p.2 ⊔ repSubobject F t := Finset.sup_insert

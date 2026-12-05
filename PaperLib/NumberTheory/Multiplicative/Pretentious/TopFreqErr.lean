@@ -371,9 +371,12 @@ noncomputable def topG (X δ₀ η_t : ℝ) (f : ℕ → ℂ) (t ξ : ℝ) : ℂ
       topPlog X δ₀ f k (t - 2 * π * ξ) * topMk X η_t f k (t - 2 * π * ξ)
 
 theorem topT3Pcut_def (X : ℝ) : topT3Pcut X = Real.exp ((Real.log X) ^ (19 / 20 : ℝ)) := by rfl
+
 theorem topT3Phi_def (X δ₀ : ℝ) : topT3Phi X δ₀ = X ^ (1 - δ₀) := by rfl
+
 theorem topT3K_def (X δ₀ : ℝ) :
     topT3K X δ₀ = ⌈Real.log (topT3Phi X δ₀ / topT3Pcut X) / Real.log 2⌉₊ := by rfl
+
 theorem topT3Pk_def (X : ℝ) (k : ℕ) : topT3Pk X k = topT3Pcut X * (2 : ℝ) ^ k := by rfl
 
 @[simp]
@@ -381,29 +384,37 @@ theorem topT3Pk_zero (X : ℝ) : topT3Pk X 0 = topT3Pcut X := by simp [topT3Pk]
 
 theorem topT3Qk_def (X δ₀ : ℝ) (k : ℕ) :
     topT3Qk X δ₀ k = min (2 * topT3Pk X k) (topT3Phi X δ₀) := by rfl
+
 theorem topT3Pset_def (X δ₀ : ℝ) (k : ℕ) :
     topT3Pset X δ₀ k = Pretentious.primesInRange (topT3Pk X k) (topT3Qk X δ₀ k) := by rfl
+
 theorem topT3Y1_def (X η_t : ℝ) (k : ℕ) :
     topT3Y1 X η_t k = X * Real.exp (-η_t) / (2 * topT3Pk X k) := by rfl
+
 theorem topT3Y2_def (X η_t : ℝ) (k : ℕ) :
     topT3Y2 X η_t k = 4 * X * Real.exp η_t / topT3Pk X k := by rfl
+
 theorem topWSmooth_def (X δ₀ η_t : ℝ) (n : ℕ) :
     topWSmooth X δ₀ η_t n =
       trapTent (Real.log X) (Real.log (4 * X)) η_t (Real.log (n : ℝ)) *
         ((∑ p ∈ (Pretentious.primesInRange (topT3Pcut X) (topT3Phi X δ₀)).filter (· ∣ n),
           Real.log (p : ℝ)) / Real.log X) := by rfl
+
 theorem topBErr_def (X δ₀ η_t : ℝ) (f : ℕ → ℂ) (n : ℕ) :
     topBErr X δ₀ η_t f n =
       f n * (((if n ∈ Finset.Ioc ⌊X⌋₊ ⌊4 * X⌋₊ then (1 : ℝ) else 0) -
         topWSmooth X δ₀ η_t n : ℝ) : ℂ) := by rfl
+
 theorem topPlog_def (X δ₀ : ℝ) (f : ℕ → ℂ) (k : ℕ) (τ : ℝ) :
     topPlog X δ₀ f k τ =
       ∑ p ∈ topT3Pset X δ₀ k,
         f p * ((Real.log (p : ℝ) : ℝ) : ℂ) * (p : ℂ) ^ (-(1 : ℂ) - Complex.I * (τ : ℂ)) := by rfl
+
 theorem topMk_def (X η_t : ℝ) (f : ℕ → ℂ) (k : ℕ) (τ : ℝ) :
     topMk X η_t f k τ =
       ∑ m ∈ Finset.Ioc ⌊topT3Y1 X η_t k⌋₊ ⌊topT3Y2 X η_t k⌋₊,
         f m * (m : ℂ) ^ (-(1 : ℂ) - Complex.I * (τ : ℂ)) := by rfl
+
 theorem topG_def (X δ₀ η_t : ℝ) (f : ℕ → ℂ) (t ξ : ℝ) :
     topG X δ₀ η_t f t ξ =
       ((1 / Real.log X : ℝ) : ℂ) *

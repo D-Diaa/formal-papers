@@ -481,6 +481,7 @@ end RadixWeightFactor
 section Witnesses
 
 local instance instFactPrimeThree : Fact (Nat.Prime 3) := ⟨by decide⟩
+
 local instance instFactPrimeFive : Fact (Nat.Prime 5) := ⟨by decide⟩
 
 /-- Non-vacuity and sharpness witness over `ZMod 3`: for `t = 4`, `radixWeightFactor 3 4 = 4`,

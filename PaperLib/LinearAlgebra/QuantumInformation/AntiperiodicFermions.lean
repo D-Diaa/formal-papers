@@ -26,26 +26,33 @@ namespace QuantumInformation
 /-- The $m$-th antiperiodic (half-integer) lattice momentum $k_m = (2m + 1)\pi / L$. -/
 noncomputable def antiperiodicMomentum (L : ℕ) (m : Fin L) : ℝ :=
   ((2 * (m.1 : ℝ) + 1) * Real.pi) / L
+
 /-- Definitional expansion of `antiperiodicMomentum`. -/
 lemma antiperiodicMomentum_def (L : ℕ) (m : Fin L) :
     antiperiodicMomentum L m = ((2 * (m.1 : ℝ) + 1) * Real.pi) / L := by
   dsimp only [antiperiodicMomentum]
+
 /-- The reflection partner $\bar{m} = L - 1 - m$ pairing $k_m$ with $2\pi - k_m$. -/
 def antiperiodicPartner {L : ℕ} (m : Fin L) : Fin L := ⟨L - 1 - m.1, by omega⟩
+
 /-- Definitional expansion of `antiperiodicPartner`. -/
 lemma antiperiodicPartner_def {L : ℕ} (m : Fin L) :
     antiperiodicPartner m = ⟨L - 1 - m.1, by omega⟩ := by dsimp only [antiperiodicPartner]
+
 /-- `antiperiodicPartner` is an involution on `Fin L`. -/
 @[simp] theorem antiperiodicPartner_partner {L : ℕ} (m : Fin L) :
     antiperiodicPartner (antiperiodicPartner m) = m := by
   ext; simp only [antiperiodicPartner_def]; omega
+
 /-- For even chain length $L$, no antiperiodic mode index equals its own partner. -/
 theorem antiperiodicPartner_ne_self_of_even {L : ℕ} (hEven : Even L) (m : Fin L) :
     antiperiodicPartner m ≠ m := by
   rcases hEven with ⟨k, rfl⟩
   intro h; have hv := congrArg Fin.val h; simp only [antiperiodicPartner_def] at hv; omega
+
 /-- The antiperiodic bond sign: $+1$ on interior bonds $j + 1 < L$ and $-1$ on the boundary bond. -/
 def antiperiodicBondSign {L : ℕ} (j : Fin L) : ℂ := if j.1 + 1 < L then 1 else -1
+
 /-- Definitional expansion of `antiperiodicBondSign`. -/
 lemma antiperiodicBondSign_def {L : ℕ} (j : Fin L) :
     antiperiodicBondSign j = if j.1 + 1 < L then 1 else -1 := by dsimp only [antiperiodicBondSign]
@@ -57,6 +64,7 @@ theorem antiperiodicMomentum_partner {L : ℕ} (m : Fin L) :
   have hL : (L : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
   dsimp only; rw [Nat.cast_sub (by omega), Nat.cast_sub (by omega), Nat.cast_one]
   field_simp [hL]; ring
+
 /-- Every mode in the lower half $0 \le n < L / 2$ has momentum strictly inside $(0, \pi)$. -/
 theorem antiperiodicMomentum_mem_Ioo_of_lt_half {L : ℕ} (hEven : Even L) (n : Fin (L / 2)) :
     antiperiodicMomentum L ⟨n.1, by omega⟩ ∈ Set.Ioo 0 Real.pi := by
@@ -66,16 +74,19 @@ theorem antiperiodicMomentum_mem_Ioo_of_lt_half {L : ℕ} (hEven : Even L) (n : 
     exact_mod_cast (by omega : 2 * n.1 + 1 < k + k)
   exact ⟨div_pos (mul_pos (by positivity) Real.pi_pos) hkpos,
     (div_lt_iff₀ hkpos).mpr (by nlinarith [Real.pi_pos])⟩
+
 /-- Every lower-half antiperiodic mode has strictly positive sine. -/
 theorem sin_antiperiodicMomentum_pos {L : ℕ} (hEven : Even L) (n : Fin (L / 2)) :
     0 < Real.sin (antiperiodicMomentum L ⟨n.1, by omega⟩) :=
   let h := antiperiodicMomentum_mem_Ioo_of_lt_half hEven n
   Real.sin_pos_of_pos_of_lt_pi h.1 h.2
+
 /-- Cosines of partner momenta are equal. -/
 theorem cos_antiperiodicMomentum_partner {L : ℕ} (m : Fin L) :
     Real.cos (antiperiodicMomentum L (antiperiodicPartner m)) =
       Real.cos (antiperiodicMomentum L m) := by
   rw [antiperiodicMomentum_partner, Real.cos_two_pi_sub]
+
 /-- Sines of partner momenta are opposite. -/
 theorem sin_antiperiodicMomentum_partner {L : ℕ} (m : Fin L) :
     Real.sin (antiperiodicMomentum L (antiperiodicPartner m)) =
@@ -91,6 +102,7 @@ private lemma antiperiodicMomentum_rev_half {L : ℕ} (hEven : Even L) (n : Fin 
   have hk : (k : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
   rw [Nat.cast_sub (by omega), Nat.cast_sub (by omega), Nat.cast_one, Nat.cast_add]
   field_simp [hk]; ring
+
 /-- The half-Brillouin-zone sum of $\cos k_n$ vanishes for every even $L$. -/
 theorem sum_cos_antiperiodicMomentum_half {L : ℕ} (hEven : Even L) :
     ∑ n : Fin (L / 2), Real.cos (antiperiodicMomentum L ⟨n.1, by omega⟩) = 0 := by
@@ -101,6 +113,7 @@ theorem sum_cos_antiperiodicMomentum_half {L : ℕ} (hEven : Even L) :
     exact Finset.sum_congr rfl fun n _ ↦ by
       rw [Fin.revPerm_apply, antiperiodicMomentum_rev_half hEven n, Real.cos_pi_sub]
   linarith
+
 /-- Reversing the half-Brillouin-zone index flips the sign of $\cos k_n$ inside the Bogoliubov
 dispersion sum. -/
 theorem sum_sqrt_antiperiodicMomentum_cos_symm {L : ℕ} (hEven : Even L) (g : ℝ) :
@@ -122,6 +135,7 @@ theorem exp_antiperiodicMomentum_mul_nat {L : ℕ} (m : Fin L) :
       (m.1 : ℂ) * (2 * Real.pi * Complex.I) + Real.pi * Complex.I by
       rw [antiperiodicMomentum_def]; push_cast; field_simp [hL],
     Complex.exp_add, Complex.exp_nat_mul_two_pi_mul_I, Complex.exp_pi_mul_I, one_mul]
+
 /-- Antiperiodic bond shift for positive-frequency exponentials. -/
 theorem antiperiodicBondSign_mul_exp {L : ℕ} (m j : Fin L) :
     antiperiodicBondSign j *
@@ -137,9 +151,11 @@ theorem antiperiodicBondSign_mul_exp {L : ℕ} (m j : Fin L) :
         Complex.I * (antiperiodicMomentum L m : ℂ) * (j.1 : ℂ) =
         Complex.I * (antiperiodicMomentum L m : ℂ) * (L : ℂ) by rw [hL]; ring,
       exp_antiperiodicMomentum_mul_nat]
+
 private lemma conj_antiperiodicBondSign {L : ℕ} (j : Fin L) :
     (starRingEnd ℂ) (antiperiodicBondSign j) = antiperiodicBondSign j := by
   rw [antiperiodicBondSign_def]; split_ifs <;> simp only [map_one, map_neg]
+
 /-- Antiperiodic bond shift for negative-frequency exponentials. -/
 theorem antiperiodicBondSign_mul_exp_neg {L : ℕ} (m j : Fin L) :
     antiperiodicBondSign j *
@@ -178,11 +194,13 @@ private lemma sum_exp_two_pi_div (L : ℕ) (hL : 0 < L) (a : ℤ) :
           = (a : ℂ) * (2 * Real.pi * Complex.I) by push_cast; field_simp [hLc],
         Complex.exp_int_mul_two_pi_mul_I]
     rw [geom_sum_eq hz_ne, hzL, sub_self, zero_div, mul_zero]
+
 private lemma dvd_sub_fin_iff {L : ℕ} (a b : Fin L) :
     ((L : ℤ) ∣ (a.1 : ℤ) - (b.1 : ℤ)) ↔ a = b := by
   refine ⟨fun ⟨q, hq⟩ ↦ ?_, fun h ↦ by subst h; simp⟩
   have := a.2; have := b.2; have hq0 : q = 0 := by nlinarith
   subst hq0; ext; omega
+
 /-- Discrete Fourier orthogonality of antiperiodic modes. -/
 theorem antiperiodicDFT_orthogonality {L : ℕ} (hL : 0 < L) (m m' : Fin L) :
     ((L : ℂ)⁻¹) * ∑ j : Fin L, Complex.exp (Complex.I *
@@ -192,6 +210,7 @@ theorem antiperiodicDFT_orthogonality {L : ℕ} (hL : 0 < L) (m m' : Fin L) :
       2 * Real.pi * (((m.1 : ℤ) - (m'.1 : ℤ) : ℤ) : ℝ) / L by
       rw [antiperiodicMomentum_def, antiperiodicMomentum_def]; push_cast; ring,
     sum_exp_two_pi_div L hL ((m.1 : ℤ) - (m'.1 : ℤ)), if_congr (dvd_sub_fin_iff m m') rfl rfl]
+
 /-- Pairwise Fourier orthogonality coupling each mode $m$ uniquely to its partner $\bar{m}$. -/
 theorem antiperiodicDFT_pair_orthogonality {L : ℕ} (hL : 0 < L) (m m' : Fin L) :
     ((L : ℂ)⁻¹) * ∑ j : Fin L, Complex.exp (Complex.I *
@@ -205,6 +224,7 @@ theorem antiperiodicDFT_pair_orthogonality {L : ℕ} (hL : 0 < L) (m m' : Fin L)
   · have := m.2; have := m'.2; have hq1 : q = 1 := by nlinarith
     subst hq1; ext; simp only [antiperiodicPartner_def]; omega
   · subst h; refine ⟨1, ?_⟩; simp only [antiperiodicPartner_def]; have := m.2; omega
+
 /-- Inverse discrete Fourier orthogonality summed over all antiperiodic momenta. -/
 theorem antiperiodicDFT_inv_orthogonality {L : ℕ} (hL : 0 < L) (j l : Fin L) :
     ((L : ℂ)⁻¹) * ∑ m : Fin L,
@@ -220,6 +240,7 @@ theorem antiperiodicDFT_inv_orthogonality {L : ℕ} (hL : 0 < L) (j l : Fin L) :
   rw [mul_left_comm, sum_exp_two_pi_div L hL ((j.1 : ℤ) - (l.1 : ℤ)),
     if_congr (dvd_sub_fin_iff j l) rfl rfl]
   split_ifs with hjl <;> [ (subst hjl; simp [c]); simp ]
+
 /-- The sum of $e^{-i k_m}$ over all antiperiodic modes vanishes for $L \ge 2$. -/
 theorem sum_exp_neg_antiperiodicMomentum {L : ℕ} (hL : 2 ≤ L) :
     ∑ m : Fin L, Complex.exp (-Complex.I * (antiperiodicMomentum L m : ℂ)) = 0 := by
@@ -242,21 +263,25 @@ $\tilde{c}_m = L^{-1/2} \sum_j e^{-i k_m j} c_j$. -/
 noncomputable def antiperiodicAnnihilateOp (L : ℕ) (m : Fin L) : QubitSpace L →ₗ[ℂ] QubitSpace L :=
   ((Real.sqrt L : ℂ)⁻¹) • ∑ j : Fin L,
     Complex.exp (-Complex.I * (antiperiodicMomentum L m : ℂ) * (j.1 : ℂ)) • diracAnnihilateOp j
+
 /-- Definitional expansion of `antiperiodicAnnihilateOp`. -/
 lemma antiperiodicAnnihilateOp_def (L : ℕ) (m : Fin L) :
     antiperiodicAnnihilateOp L m = ((Real.sqrt L : ℂ)⁻¹) • ∑ j : Fin L,
       Complex.exp (-Complex.I * (antiperiodicMomentum L m : ℂ) * (j.1 : ℂ)) •
         diracAnnihilateOp j := by dsimp only [antiperiodicAnnihilateOp]
+
 /-- Momentum-space fermionic creation operator
 $\tilde{c}_m^\dagger = L^{-1/2} \sum_j e^{i k_m j} c_j^\dagger$. -/
 noncomputable def antiperiodicCreateOp (L : ℕ) (m : Fin L) : QubitSpace L →ₗ[ℂ] QubitSpace L :=
   ((Real.sqrt L : ℂ)⁻¹) • ∑ j : Fin L,
     Complex.exp (Complex.I * (antiperiodicMomentum L m : ℂ) * (j.1 : ℂ)) • diracCreateOp j
+
 /-- Definitional expansion of `antiperiodicCreateOp`. -/
 lemma antiperiodicCreateOp_def (L : ℕ) (m : Fin L) :
     antiperiodicCreateOp L m = ((Real.sqrt L : ℂ)⁻¹) • ∑ j : Fin L,
       Complex.exp (Complex.I * (antiperiodicMomentum L m : ℂ) * (j.1 : ℂ)) •
         diracCreateOp j := by dsimp only [antiperiodicCreateOp]
+
 private lemma inv_sqrt_mul_inv_sqrt (L : ℕ) :
     ((Real.sqrt L : ℂ)⁻¹) * ((Real.sqrt L : ℂ)⁻¹) = (L : ℂ)⁻¹ := by
   rw [← mul_inv, ← Complex.ofReal_mul, Real.mul_self_sqrt (Nat.cast_nonneg L),
@@ -270,6 +295,7 @@ theorem inner_antiperiodicCreateOp_left {L : ℕ} (m : Fin L) (ψ φ : QubitSpac
     sum_inner, inner_sum, map_inv₀, Complex.conj_ofReal]
   congr 1; refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [inner_diracCreateOp_left]; congr 1; rw [← Complex.exp_conj]; simp
+
 /-- `antiperiodicAnnihilateOp L m` is the Hilbert-space adjoint of `antiperiodicCreateOp L m`. -/
 theorem inner_antiperiodicAnnihilateOp_left {L : ℕ} (m : Fin L) (ψ φ : QubitSpace L) :
     ⟪antiperiodicAnnihilateOp L m ψ, φ⟫_ℂ = ⟪ψ, antiperiodicCreateOp L m φ⟫_ℂ := by
@@ -283,11 +309,13 @@ private lemma anticommutatorOp_sum_left {V ι : Type*} [AddCommGroup V] [Module 
   | empty => simp [anticommutatorOp_def]
   | @insert a s ha ih =>
     rw [Finset.sum_insert ha, anticommutatorOp_add_left, ih, Finset.sum_insert ha]
+
 private lemma anticommutatorOp_sum_right {V ι : Type*} [AddCommGroup V] [Module ℂ V]
     (A : V →ₗ[ℂ] V) (s : Finset ι) (g : ι → V →ₗ[ℂ] V) :
     anticommutatorOp A (∑ i ∈ s, g i) = ∑ i ∈ s, anticommutatorOp A (g i) := by
   rw [anticommutatorOp_comm, anticommutatorOp_sum_left]
   exact Finset.sum_congr rfl fun _ _ ↦ anticommutatorOp_comm _ _
+
 /-- Momentum-space annihilation operators anticommute: $\{\tilde{c}_m, \tilde{c}_{m'}\} = 0$. -/
 theorem anticommutatorOp_antiperiodicAnnihilateOp {L : ℕ} (m m' : Fin L) :
     anticommutatorOp (antiperiodicAnnihilateOp L m) (antiperiodicAnnihilateOp L m') = 0 := by
@@ -295,6 +323,7 @@ theorem anticommutatorOp_antiperiodicAnnihilateOp {L : ℕ} (m m' : Fin L) :
     anticommutatorOp_smul_right, anticommutatorOp_sum_left]
   simp only [anticommutatorOp_sum_right, anticommutatorOp_smul_left, anticommutatorOp_smul_right,
     anticommutatorOp_diracAnnihilateOp, smul_zero, Finset.sum_const_zero]
+
 /-- Momentum-space creation operators anticommute:
 $\{\tilde{c}_m^\dagger, \tilde{c}_{m'}^\dagger\} = 0$. -/
 theorem anticommutatorOp_antiperiodicCreateOp {L : ℕ} (m m' : Fin L) :
@@ -303,6 +332,7 @@ theorem anticommutatorOp_antiperiodicCreateOp {L : ℕ} (m m' : Fin L) :
     anticommutatorOp_smul_right, anticommutatorOp_sum_left]
   simp only [anticommutatorOp_sum_right, anticommutatorOp_smul_left, anticommutatorOp_smul_right,
     anticommutatorOp_diracCreateOp, smul_zero, Finset.sum_const_zero]
+
 /-- Canonical anticommutation relation
 $\{\tilde{c}_m, \tilde{c}_{m'}^\dagger\} = \delta_{mm'} I$. -/
 theorem anticommutatorOp_antiperiodicAnnihilateOp_createOp {L : ℕ} (hL : 0 < L) (m m' : Fin L) :
@@ -320,19 +350,23 @@ theorem anticommutatorOp_antiperiodicAnnihilateOp_createOp {L : ℕ} (hL : 0 < L
       Finset.sum_congr rfl fun j _ ↦ by rw [← Complex.exp_add]; congr 1; push_cast; ring,
     antiperiodicDFT_orthogonality hL m' m]
   by_cases h : m = m' <;> simp [h, eq_comm]
+
 private lemma comp_self_of_anticomm {V : Type*} [AddCommGroup V] [Module ℂ V] {A : V →ₗ[ℂ] V}
     (h : anticommutatorOp A A = 0) : A ∘ₗ A = 0 := by
   rw [anticommutatorOp_self] at h
   exact (smul_eq_zero.mp (show (2 : ℂ) • (A ∘ₗ A) = 0 by simpa [two_smul] using h)).resolve_left
     (by norm_num)
+
 /-- Momentum-space annihilation operators are nilpotent: $\tilde{c}_m^2 = 0$. -/
 theorem antiperiodicAnnihilateOp_comp_self {L : ℕ} (m : Fin L) :
     antiperiodicAnnihilateOp L m ∘ₗ antiperiodicAnnihilateOp L m = 0 :=
   comp_self_of_anticomm (anticommutatorOp_antiperiodicAnnihilateOp m m)
+
 /-- Momentum-space creation operators are nilpotent: $(\tilde{c}_m^\dagger)^2 = 0$. -/
 theorem antiperiodicCreateOp_comp_self {L : ℕ} (m : Fin L) :
     antiperiodicCreateOp L m ∘ₗ antiperiodicCreateOp L m = 0 :=
   comp_self_of_anticomm (anticommutatorOp_antiperiodicCreateOp m m)
+
 /-- Every momentum-space annihilation operator annihilates the Fock vacuum $|\mathbf{1}\rangle$. -/
 theorem antiperiodicAnnihilateOp_ket_true {L : ℕ} (m : Fin L) :
     antiperiodicAnnihilateOp L m (ket (fun _ : Fin L ↦ true)) = 0 := by
@@ -360,6 +394,7 @@ private lemma fourier_inv_reconstruct {L : ℕ} (hL : 0 < L) (s : ℂ) (hs : s =
         Finset.sum_smul]; congr 1
       exact Finset.sum_congr rfl fun m _ ↦ by rw [smul_smul, ← Complex.exp_add]; congr 2; ring
   simp_rw [hterm, ite_smul, one_smul, zero_smul]; simp
+
 /-- Inverse Fourier reconstruction of the site annihilation operator $c_j$. -/
 theorem diracAnnihilateOp_eq_sum_antiperiodic {L : ℕ} (hL : 0 < L) (j : Fin L) :
     diracAnnihilateOp j = ((Real.sqrt L : ℂ)⁻¹) • ∑ m : Fin L,
@@ -367,6 +402,7 @@ theorem diracAnnihilateOp_eq_sum_antiperiodic {L : ℕ} (hL : 0 < L) (j : Fin L)
         antiperiodicAnnihilateOp L m := by
   simpa only [antiperiodicAnnihilateOp_def, one_mul, neg_mul] using
     (fourier_inv_reconstruct hL 1 (Or.inl rfl) diracAnnihilateOp j).symm
+
 /-- Inverse Fourier reconstruction of the site creation operator $c_j^\dagger$. -/
 theorem diracCreateOp_eq_sum_antiperiodic {L : ℕ} (hL : 0 < L) (j : Fin L) :
     diracCreateOp j = ((Real.sqrt L : ℂ)⁻¹) • ∑ m : Fin L,
@@ -379,6 +415,7 @@ private lemma comp_sum {V ι : Type*} [AddCommGroup V] [Module ℂ V]
     (A : V →ₗ[ℂ] V) (s : Finset ι) (f : ι → V →ₗ[ℂ] V) :
     A ∘ₗ (∑ i ∈ s, f i) = ∑ i ∈ s, (A ∘ₗ f i) := by
   ext ψ; simp only [LinearMap.comp_apply, LinearMap.sum_apply, map_sum]
+
 private lemma sum_comp {V ι : Type*} [AddCommGroup V] [Module ℂ V]
     (s : Finset ι) (f : ι → V →ₗ[ℂ] V) (B : V →ₗ[ℂ] V) :
     (∑ i ∈ s, f i) ∘ₗ B = ∑ i ∈ s, (f i ∘ₗ B) := by
@@ -424,10 +461,12 @@ theorem pauliXOp_last_comp_zero_eq {L : ℕ} (hL : 2 ≤ L) (hEven : Even L) :
       _ = _ := by rw [hYS, hXZ]; simp only [LinearMap.comp_assoc]
   rw [hmid, jordanWignerStringOp_comp_self, LinearMap.id_comp, pauliYOp_comp_pauliZOp_same,
     LinearMap.smul_comp, smul_smul]; norm_num
+
 private lemma jordanWignerStringOp_comm {L : ℕ} (k l : ℕ) :
     jordanWignerStringOp (N := L) k ∘ₗ jordanWignerStringOp l =
       jordanWignerStringOp l ∘ₗ jordanWignerStringOp k := by
   ext ψ x; simp only [LinearMap.comp_apply, jordanWignerStringOp_apply]; ring
+
 /-- The total fermion-parity string $S_L$ anticommutes with every site creation operator. -/
 theorem jordanWignerStringOp_comp_diracCreateOp {L : ℕ} (j : Fin L) :
     jordanWignerStringOp L ∘ₗ diracCreateOp j = -(diracCreateOp j ∘ₗ jordanWignerStringOp L) := by
@@ -443,6 +482,7 @@ theorem jordanWignerStringOp_comp_diracCreateOp {L : ℕ} (j : Fin L) :
       jordanWignerStringOp_comp_pauliYOp_of_lt j.2, LinearMap.comp_neg, LinearMap.comp_assoc]
   rw [diracCreateOp_def, LinearMap.comp_smul, LinearMap.smul_comp, ← smul_neg, LinearMap.comp_add,
     LinearMap.add_comp, LinearMap.comp_smul, LinearMap.smul_comp, ha, hb, smul_neg, neg_add]
+
 /-- The total fermion-parity string $S_L$ commutes with any pair of momentum-space creation
 operators. -/
 theorem jordanWignerStringOp_comm_antiperiodicCreateOp_pair {L : ℕ} (m m' : Fin L) :
@@ -457,6 +497,7 @@ theorem jordanWignerStringOp_comm_antiperiodicCreateOp_pair {L : ℕ} (m m' : Fi
         smul_neg]
   rw [← LinearMap.comp_assoc, h1, LinearMap.neg_comp, LinearMap.comp_assoc, h1, LinearMap.comp_neg,
     neg_neg, LinearMap.comp_assoc]
+
 private lemma sum_fin_eq_sum_half_add_partner {α : Type*} [AddCommMonoid α]
     {L : ℕ} (hEven : Even L) (f : Fin L → α) : ∑ m : Fin L, f m =
       ∑ n : Fin (L / 2), (f ⟨n.1, by omega⟩ + f (antiperiodicPartner ⟨n.1, by omega⟩)) := by
@@ -497,6 +538,7 @@ private lemma sum_bilin_diag {L : ℕ} (w : Fin L → ℂ) (f₁ f₂ : Fin L �
   rw [Finset.sum_comm]
   simp_rw [← Finset.sum_smul, ← Finset.mul_sum, hcol, ite_smul, zero_smul, Finset.sum_ite_eq',
     Finset.mem_univ, ite_true]
+
 private lemma exp_I_partner {L : ℕ} (m : Fin L) :
     Complex.exp (Complex.I * (antiperiodicMomentum L (antiperiodicPartner m) : ℂ)) =
       Complex.exp (-Complex.I * (antiperiodicMomentum L m : ℂ)) := by
@@ -504,12 +546,14 @@ private lemma exp_I_partner {L : ℕ} (m : Fin L) :
   rw [show Complex.I * (2 * (Real.pi : ℂ) - (antiperiodicMomentum L m : ℂ)) =
       2 * Real.pi * Complex.I - Complex.I * (antiperiodicMomentum L m : ℂ) by ring,
     Complex.exp_sub, Complex.exp_two_pi_mul_I, one_div, ← Complex.exp_neg, neg_mul]
+
 private lemma exp_neg_I_partner {L : ℕ} (m : Fin L) :
     Complex.exp (-Complex.I * (antiperiodicMomentum L (antiperiodicPartner m) : ℂ)) =
       Complex.exp (Complex.I * (antiperiodicMomentum L m : ℂ)) := by
   have h := congrArg (starRingEnd ℂ) (exp_I_partner m)
   simp only [← Complex.exp_conj, map_mul, Complex.conj_I, Complex.conj_ofReal, map_neg,
     neg_neg] at h; exact h
+
 private lemma bond_dft {L : ℕ} (hL : 0 < L) (b : Bool) (m m' : Fin L) :
     ((L : ℂ)⁻¹) * ∑ j : Fin L, antiperiodicBondSign j *
         (Complex.exp ((if b then Complex.I else -Complex.I) * (antiperiodicMomentum L m : ℂ) *
@@ -533,6 +577,7 @@ private lemma bond_dft {L : ℕ} (hL : 0 < L) (b : Bool) (m m' : Fin L) :
     split_ifs with h <;> simp [h]
   · simp only [↓reduceIte]; rw [antiperiodicDFT_pair_orthogonality hL m m']
     split_ifs with h <;> simp [h, exp_I_partner]
+
 private lemma bond_dft_conj {L : ℕ} (hL : 0 < L) (b : Bool) (m m' : Fin L) :
     ((L : ℂ)⁻¹) * ∑ j : Fin L, antiperiodicBondSign j *
         (Complex.exp ((if b then -Complex.I else Complex.I) * (antiperiodicMomentum L m : ℂ) *

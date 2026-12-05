@@ -53,7 +53,9 @@ open scoped ENNReal RealInnerProductSpace
 namespace PaperLib.Analysis.PDE.MultiSpeciesBoltzmann
 
 private abbrev VelSpace (d : ℕ) := EuclideanSpace ℝ (Fin d)
+
 private abbrev VelPair (d : ℕ) := VelSpace d × VelSpace d
+
 private abbrev CollTriple (d : ℕ) := VelPair d × VelSpace d
 
 /-! ### Section 1: Angular Averaging of Post-Collisional Momentum Shift -/
@@ -80,6 +82,7 @@ theorem integral_sphereSurfaceMeasure_multiSigmaPostVel_sub {d : ℕ} {m₁ m₂
   rw [integral_add (integrable_const _) hlin,
     integral_const, integral_smul, integral_sphereSurfaceMeasure_id, smul_zero, add_zero,
     sphereSurfaceMeasure_real_univ, smul_neg, smul_smul, ← neg_smul]
+
 private lemma integrable_prod_smul {α β E : Type*} [MeasurableSpace α] [MeasurableSpace β]
     {μ : Measure α} {ν : Measure β} [SigmaFinite ν]
     [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -96,6 +99,7 @@ private lemma integrable_prod_smul {α β E : Type*} [MeasurableSpace α] [Measu
         Measure.quasiMeasurePreserving_snd))]
   simp_rw [lintegral_const_mul'' _ hψ.aestronglyMeasurable.eNorm]
   rw [lintegral_mul_const'' _ hφ.aestronglyMeasurable.eNorm]; exact ENNReal.mul_lt_top hφ.2 hψ.2
+
 private lemma integrable_prod_smul_swap {α β E : Type*} [MeasurableSpace α] [MeasurableSpace β]
     {μ : Measure α} {ν : Measure β} [SigmaFinite μ] [SigmaFinite ν]
     [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -104,6 +108,7 @@ private lemma integrable_prod_smul_swap {α β E : Type*} [MeasurableSpace α] [
   ((⟨measurable_swap, Measure.prod_swap⟩ :
     MeasurePreserving Prod.swap (μ.prod ν) (ν.prod μ)).integrable_comp_emb
     MeasurableEquiv.prodComm.measurableEmbedding).mpr (integrable_prod_smul hφ hψ)
+
 private lemma integrable_fst_on_sphereSurfaceMeasure {d : ℕ} {α E : Type*} [MeasurableSpace α]
     {μ : Measure α} [SigmaFinite μ] [NormedAddCommGroup E] [NormedSpace ℝ E]
     {F : α → E} (hF : Integrable F μ) :
@@ -119,6 +124,7 @@ theorem integrable_multiBoltzmannLossSmulIntegrand_id_of_prod {d : ℕ}
     Integrable (multiBoltzmannLossSmulIntegrand (fun z _ ↦ b z) f g id)
       ((volume.prod volume).prod (sphereSurfaceMeasure d)) := by
   rw [multiBoltzmannLossSmulIntegrand_def]; exact integrable_fst_on_sphereSurfaceMeasure h₁
+
 private lemma norm_multiSigmaPostVel_le {d : ℕ} (m₁ m₂ : ℝ) (v vStar : VelSpace d)
     {σ : VelSpace d} (hσ : ‖σ‖ = 1) :
     ‖multiSigmaPostVel m₁ m₂ v vStar σ‖ ≤
@@ -132,6 +138,7 @@ private lemma norm_multiSigmaPostVel_le {d : ℕ} (m₁ m₂ : ℝ) (v vStar : V
     exact mul_le_mul_of_nonneg_left (norm_sub_le v vStar) (abs_nonneg _)
   linarith [(norm_add_le ((m₁ / (m₁ + m₂)) • v + (m₂ / (m₁ + m₂)) • vStar)
     (((m₂ / (m₁ + m₂)) * ‖v - vStar‖) • σ)).trans (add_le_add h1 h2)]
+
 private lemma ae_gain_comp_multiSigmaTransform {d : ℕ} (hd : 1 ≤ d) {m₁ m₂ : ℝ}
     (hm : m₁ + m₂ ≠ 0) {b : VelSpace d → ℝ}
     (hb : ∀ᵐ q ∂((volume.prod volume).prod (sphereSurfaceMeasure d)),
@@ -150,6 +157,7 @@ private lemma ae_gain_comp_multiSigmaTransform {d : ℕ} (hd : 1 ≤ d) {m₁ m�
         (multiSigmaTransform m₁ m₂ q).1.2 (multiSigmaTransform m₁ m₂ q).2 = q.1.2 from by
       simpa [multiSigmaTransform_apply] using congrArg (·.1.2) hinv,
     multiSigmaTransform_apply]
+
 private lemma ae_radial_multiSigmaTransform {d : ℕ} {m₁ m₂ : ℝ} (hm : m₁ + m₂ ≠ 0)
     {b : VelSpace d → ℝ} (hb : ∀ z w : VelSpace d, ‖z‖ = ‖w‖ → b z = b w) :
     ∀ᵐ q ∂((volume.prod volume).prod (sphereSurfaceMeasure d)),
@@ -295,24 +303,29 @@ section PseudoMaxwellianExchange
 $K_{\mathrm{PM}}(d, C, m_1, m_2) = \frac{C \, |\mathbb{S}^{d-1}|}{m_1 + m_2}$. -/
 noncomputable def pseudoMaxwellianExchangeCoeff (d : ℕ) (C m₁ m₂ : ℝ) : ℝ :=
   C * KineticTransport.sphereArea d / (m₁ + m₂)
+
 /-- Unfolding identity for `pseudoMaxwellianExchangeCoeff`. -/
 theorem pseudoMaxwellianExchangeCoeff_def :
     pseudoMaxwellianExchangeCoeff = fun d C m₁ m₂ ↦
       C * KineticTransport.sphereArea d / (m₁ + m₂) := by rfl
+
 /-- Pointwise evaluation formula for `pseudoMaxwellianExchangeCoeff`. -/
 @[simp, grind =] lemma pseudoMaxwellianExchangeCoeff_apply (d : ℕ) (C m₁ m₂ : ℝ) :
     pseudoMaxwellianExchangeCoeff d C m₁ m₂ =
       C * KineticTransport.sphereArea d / (m₁ + m₂) := by rfl
+
 /-- Symmetry of `pseudoMaxwellianExchangeCoeff` under $(m_1, m_2) \mapsto (m_2, m_1)$. -/
 lemma pseudoMaxwellianExchangeCoeff_symm (d : ℕ) (C m₁ m₂ : ℝ) :
     pseudoMaxwellianExchangeCoeff d C m₁ m₂ = pseudoMaxwellianExchangeCoeff d C m₂ m₁ := by
   simp only [pseudoMaxwellianExchangeCoeff_apply, add_comm m₁ m₂]
+
 /-- Strict positivity of `pseudoMaxwellianExchangeCoeff` for $1 \le d$ and $C, m_1, m_2 > 0$. -/
 theorem pseudoMaxwellianExchangeCoeff_pos {d : ℕ} (hd : 1 ≤ d) {C m₁ m₂ : ℝ}
     (hC : 0 < C) (hm₁ : 0 < m₁) (hm₂ : 0 < m₂) :
     0 < pseudoMaxwellianExchangeCoeff d C m₁ m₂ := by
   rw [pseudoMaxwellianExchangeCoeff_apply]
   have hS := KineticTransport.sphereArea_pos hd; positivity
+
 /-- Nonnegativity of `pseudoMaxwellianExchangeCoeff` for $1 \le d$, $C \ge 0$, $m_1, m_2 > 0$. -/
 lemma pseudoMaxwellianExchangeCoeff_nonneg {d : ℕ} (hd : 1 ≤ d) {C m₁ m₂ : ℝ}
     (hC : 0 ≤ C) (hm₁ : 0 < m₁) (hm₂ : 0 < m₂) :
@@ -411,6 +424,7 @@ section TwoMaxwellianReduction
 /-- Species-swap symmetry of `collFactorMu`. -/
 lemma collFactorMu_symm (m₁ m₂ T : ℝ) : collFactorMu m₁ m₂ T = collFactorMu m₂ m₁ T := by
   simp only [collFactorMu_apply, add_comm m₁ m₂]
+
 /-- Species-swap symmetry of `collFactorGamma`. -/
 lemma collFactorGamma_symm (m₁ m₂ T : ℝ) : collFactorGamma m₁ m₂ T = collFactorGamma m₂ m₁ T := by
   simp only [collFactorGamma_apply, add_comm m₁ m₂, mul_comm m₁ m₂]
@@ -447,6 +461,7 @@ theorem pi_rpow_mul_collFactorMu_rpow_mul_collMaxwellianProdConst {d : ℕ} {m�
       n₁ * n₂ * (m₁ * m₂) ^ ((d : ℝ) / 2) / (2 * Real.pi * T) ^ d *
         ((2 * Real.pi * T) ^ d / (m₁ * m₂) ^ ((d : ℝ) / 2)) := by rw [← hprod_rpow]; ring
   rw [hrew]; field_simp [h2πT_ne, hm_rpow_ne]
+
 private noncomputable def centerDiffLinearEquiv {d : ℕ} (m₁ m₂ : ℝ) (hm : m₁ + m₂ ≠ 0) :
     VelPair d ≃ₗ[ℝ] VelPair d where
   toFun p := (collCenterOfMass m₁ m₂ p.1 p.2, p.1 - p.2)
@@ -459,6 +474,7 @@ private noncomputable def centerDiffLinearEquiv {d : ℕ} (m₁ m₂ : ℝ) (hm 
     (by ext i; simp [collCenterOfMass_def]; field_simp [hm]; ring)
   right_inv _ := Prod.ext (by ext i; simp [collCenterOfMass_def]; field_simp [hm]; ring)
     (by ext i; simp; field_simp [hm]; ring)
+
 private lemma abs_det_centerDiffLinearEquiv {d : ℕ} (m₁ m₂ : ℝ) (hm : m₁ + m₂ ≠ 0) :
     |LinearMap.det (centerDiffLinearEquiv (d := d) m₁ m₂ hm).toLinearMap| = 1 := by
   let L := centerDiffLinearEquiv (d := d) m₁ m₂ hm
@@ -489,6 +505,7 @@ private lemma abs_det_centerDiffLinearEquiv {d : ℕ} (m₁ m₂ : ℝ) (hm : m�
     hdet_of_inv S (LinearMap.ext fun p ↦ Prod.ext (by ext i; simp [S]) (by ext i; simp [S])),
     hdet_of_inv F (LinearMap.ext fun _ ↦ Prod.ext rfl (by simp [F])),
     hdet_of_inv D (LinearMap.ext fun _ ↦ Prod.ext rfl (by simp [D])), one_mul, one_mul]
+
 private lemma measurePreserving_centerDiff {d : ℕ} (m₁ m₂ : ℝ) (hm : m₁ + m₂ ≠ 0) :
     MeasurePreserving
       ((centerDiffLinearEquiv (d := d) m₁ m₂ hm
@@ -506,6 +523,7 @@ private lemma measurePreserving_centerDiff {d : ℕ} (m₁ m₂ : ℝ) (hm : m�
   rw [LinearMap.det_comp, LinearMap.det_id, abs_mul, abs_one,
     abs_det_centerDiffLinearEquiv m₁ m₂ hm, mul_one] at hmul
   rw [hmul, ENNReal.ofReal_one, one_mul]
+
 private lemma exp_collCenterOfMass_eq_multiMaxwellian {d : ℕ} {m₁ m₂ T : ℝ}
     (hm₁ : 0 < m₁) (hm₂ : 0 < m₂) (hT : 0 < T) (ucm V : VelSpace d) :
     Real.exp (-‖ucm - V‖ ^ 2 / collFactorMu m₁ m₂ T) =
@@ -518,6 +536,7 @@ private lemma exp_collCenterOfMass_eq_multiMaxwellian {d : ℕ} {m₁ m₂ T : �
     rw [collFactorMu_apply]; field_simp [hm.ne', Real.pi_pos.ne', hT.ne']
   rw [hbase, Real.one_rpow, one_mul, norm_sub_rev ucm V, collFactorMu_apply]
   congr 1; field_simp [hm.ne', hT.ne']
+
 private lemma prod_multiMaxwellian_smul_sub_eq {d : ℕ} {m₁ m₂ T : ℝ}
     (hm₁ : 0 < m₁) (hm₂ : 0 < m₂) (hT : 0 < T) (n₁ n₂ : ℝ)
     (u₁ u₂ : VelSpace d) (b : VelSpace d → ℝ) (p : VelPair d) :
@@ -618,27 +637,32 @@ $K_{\mathrm{HS}}(C, m_1, m_2, T, \nu) =
 noncomputable def hardSphereExchangeCoeff (C m₁ m₂ T : ℝ) (ν : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   (4 * C / (Real.sqrt Real.pi * (m₁ + m₂) * (collFactorGamma m₁ m₂ T) ^ (3 / 2 : ℝ))) *
     hardSphereDragFactor (collFactorGamma m₁ m₂ T) ν
+
 /-- Unfolding identity for `hardSphereExchangeCoeff`. -/
 theorem hardSphereExchangeCoeff_def :
     hardSphereExchangeCoeff = fun C m₁ m₂ T ν ↦
       (4 * C / (Real.sqrt Real.pi * (m₁ + m₂) * (collFactorGamma m₁ m₂ T) ^ (3 / 2 : ℝ))) *
         hardSphereDragFactor (collFactorGamma m₁ m₂ T) ν := by rfl
+
 /-- Pointwise evaluation formula for `hardSphereExchangeCoeff`. -/
 @[simp, grind =] lemma hardSphereExchangeCoeff_apply (C m₁ m₂ T : ℝ)
     (ν : EuclideanSpace ℝ (Fin 3)) :
     hardSphereExchangeCoeff C m₁ m₂ T ν =
       (4 * C / (Real.sqrt Real.pi * (m₁ + m₂) * (collFactorGamma m₁ m₂ T) ^ (3 / 2 : ℝ))) *
         hardSphereDragFactor (collFactorGamma m₁ m₂ T) ν := by rfl
+
 /-- Evenness of `hardSphereExchangeCoeff` under $\nu \mapsto -\nu$. -/
 lemma hardSphereExchangeCoeff_neg (C m₁ m₂ T : ℝ) (ν : EuclideanSpace ℝ (Fin 3)) :
     hardSphereExchangeCoeff C m₁ m₂ T (-ν) = hardSphereExchangeCoeff C m₁ m₂ T ν := by
   simp only [hardSphereExchangeCoeff_apply, hardSphereDragFactor_neg]
+
 /-- Species-swap symmetry of `hardSphereExchangeCoeff` for relative bulk velocities. -/
 theorem hardSphereExchangeCoeff_symm (C m₁ m₂ T : ℝ) (u₁ u₂ : EuclideanSpace ℝ (Fin 3)) :
     hardSphereExchangeCoeff C m₁ m₂ T (u₁ - u₂) =
       hardSphereExchangeCoeff C m₂ m₁ T (u₂ - u₁) := by
   rw [show u₂ - u₁ = -(u₁ - u₂) by abel, hardSphereExchangeCoeff_neg]
   simp only [hardSphereExchangeCoeff_apply, collFactorGamma_symm m₂ m₁ T, add_comm m₂ m₁]
+
 /-- Strict positivity of `hardSphereExchangeCoeff` for $C, m_1, m_2, T > 0$. -/
 theorem hardSphereExchangeCoeff_pos {C m₁ m₂ T : ℝ} (hC : 0 < C) (hm₁ : 0 < m₁)
     (hm₂ : 0 < m₂) (hT : 0 < T) (ν : EuclideanSpace ℝ (Fin 3)) :
@@ -646,6 +670,7 @@ theorem hardSphereExchangeCoeff_pos {C m₁ m₂ T : ℝ} (hC : 0 < C) (hm₁ : 
   rw [hardSphereExchangeCoeff_apply]
   have hD := hardSphereDragFactor_pos (collFactorGamma_pos hm₁ hm₂ hT) ν
   have hγ := collFactorGamma_pos hm₁ hm₂ hT; positivity
+
 /-- Nonnegativity of `hardSphereExchangeCoeff` for $C \ge 0$ and $m_1, m_2, T > 0$. -/
 lemma hardSphereExchangeCoeff_nonneg {C m₁ m₂ T : ℝ} (hC : 0 ≤ C) (hm₁ : 0 < m₁)
     (hm₂ : 0 < m₂) (hT : 0 < T) (ν : EuclideanSpace ℝ (Fin 3)) :
@@ -679,20 +704,24 @@ theorem tendsto_hardSphereExchangeCoeff_nhds_zero (C : ℝ) {m₁ m₂ T : ℝ}
   simpa only [hardSphereExchangeCoeff_def] using
     (tendsto_hardSphereDragFactor_nhds_zero (collFactorGamma_pos hm₁ hm₂ hT)).const_mul
       (4 * C / (Real.sqrt Real.pi * (m₁ + m₂) * (collFactorGamma m₁ m₂ T) ^ (3 / 2 : ℝ)))
+
 private lemma continuous_multiMaxwellian {d : ℕ} (m n : ℝ) (u : VelSpace d) (T : ℝ) :
     Continuous (multiMaxwellian m n u T) := by
   rw [multiMaxwellian_def]; exact continuous_const.mul (Real.continuous_exp.comp
     (continuous_const.mul ((continuous_id.sub continuous_const).norm.pow 2)))
+
 private lemma abs_multiMaxwellian {d : ℕ} {m T : ℝ} (hm : 0 < m) (hT : 0 < T)
     (n : ℝ) (u v : VelSpace d) : |multiMaxwellian m n u T v| = multiMaxwellian m |n| u T v := by
   rw [multiMaxwellian_apply, multiMaxwellian_apply, abs_mul, abs_mul,
     abs_of_pos (Real.rpow_pos_of_pos (by positivity) _), abs_of_pos (Real.exp_pos _)]
+
 private lemma integrable_one_add_norm_sq_multiMaxwellian {d : ℕ} {m T : ℝ}
     (hm : 0 < m) (hT : 0 < T) (n : ℝ) (u : VelSpace d) :
     Integrable (fun v : VelSpace d ↦ (1 + ‖v‖ ^ 2) * multiMaxwellian m n u T v) volume := by
   simp_rw [show ∀ v : VelSpace d, (1 + ‖v‖ ^ 2) * multiMaxwellian m n u T v =
     multiMaxwellian m n u T v + ‖v‖ ^ 2 * multiMaxwellian m n u T v from fun _ ↦ by ring]
   exact (integrable_multiMaxwellian hm n u hT).add (integrable_norm_sq_multiMaxwellian hm n u hT)
+
 private lemma integrable_vhs_one_multiMaxwellian_prod_fst {d : ℕ} {m₁ m₂ T : ℝ}
     (hm₁ : 0 < m₁) (hm₂ : 0 < m₂) (hT : 0 < T) (C n₁ n₂ : ℝ) (u₁ u₂ : VelSpace d) :
     Integrable (fun p : VelPair d ↦
@@ -724,6 +753,7 @@ private lemma integrable_vhs_one_multiMaxwellian_prod_fst {d : ℕ} {m₁ m₂ T
   linarith [mul_le_mul_of_nonneg_left hpoly
     (show 0 ≤ |C| * multiMaxwellian m₁ |n₁| u₁ T p.1 * multiMaxwellian m₂ |n₂| u₂ T p.2
       by positivity)]
+
 private lemma integrable_vhs_one_multiMaxwellian_prod_snd {d : ℕ} {m₁ m₂ T : ℝ}
     (hm₁ : 0 < m₁) (hm₂ : 0 < m₂) (hT : 0 < T) (C n₁ n₂ : ℝ) (u₁ u₂ : VelSpace d) :
     Integrable (fun p : VelPair d ↦

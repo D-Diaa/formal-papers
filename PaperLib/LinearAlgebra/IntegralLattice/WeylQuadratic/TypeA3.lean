@@ -216,6 +216,7 @@ def typeA3SqGLToSL : ((Fin 4 → ℤ) × (Fin 4 → ℤ)) →ₗ[ℤ] ((Fin 3 �
 
 @[simp] theorem typeA3SqGLToSL_fst (p : (Fin 4 → ℤ) × (Fin 4 → ℤ)) (i : Fin 3) :
     (typeA3SqGLToSL p).1 i = p.1 i.castSucc - p.1 3 := rfl
+
 @[simp] theorem typeA3SqGLToSL_snd (p : (Fin 4 → ℤ) × (Fin 4 → ℤ)) (i : Fin 3) :
     (typeA3SqGLToSL p).2 i = p.2 i.castSucc - p.2 3 := rfl
 
@@ -418,14 +419,19 @@ noncomputable def typeA3SqBasisPolyMap : MvPolynomial (Fin 6) ℤ →ₐ[ℤ] Mv
 
 @[simp] theorem typeA3SqBasisPolyMap_X0 :
     typeA3SqBasisPolyMap (X 0) = X 0 - X 1 := by simp [typeA3SqBasisPolyMap]
+
 @[simp] theorem typeA3SqBasisPolyMap_X1 :
     typeA3SqBasisPolyMap (X 1) = X 0 - X 2 := by simp [typeA3SqBasisPolyMap]
+
 @[simp] theorem typeA3SqBasisPolyMap_X2 :
     typeA3SqBasisPolyMap (X 2) = X 3 - X 4 := by simp [typeA3SqBasisPolyMap]
+
 @[simp] theorem typeA3SqBasisPolyMap_X3 :
     typeA3SqBasisPolyMap (X 3) = X 3 - X 5 := by simp [typeA3SqBasisPolyMap]
+
 @[simp] theorem typeA3SqBasisPolyMap_X4 :
     typeA3SqBasisPolyMap (X 4) = 2 * X 0 + 2 * X 3 := by simp [typeA3SqBasisPolyMap]
+
 @[simp] theorem typeA3SqBasisPolyMap_X5 :
     typeA3SqBasisPolyMap (X 5) = 2 * X 0 - 2 * X 3 := by simp [typeA3SqBasisPolyMap]
 
@@ -611,9 +617,11 @@ def sl4FundamentalChernJet {R : Type*} [CommRing R] (x₁ x₂ x₃ : R) : Chern
 
 @[simp] theorem sl4FundamentalChernJet_rank {R : Type*} [CommRing R] (x₁ x₂ x₃ : R) :
     (sl4FundamentalChernJet x₁ x₂ x₃).rank = 4 := rfl
+
 @[simp] theorem sl4FundamentalChernJet_c1 {R : Type*} [CommRing R] (x₁ x₂ x₃ : R) :
     (sl4FundamentalChernJet x₁ x₂ x₃).c1 = 0 := by
   simp only [sl4FundamentalChernJet, ChernJet.directSum_c1, lineChernJet_c1]; ring
+
 @[simp] theorem sl4FundamentalChernJet_c2 {R : Type*} [CommRing R] (x₁ x₂ x₃ : R) :
     (sl4FundamentalChernJet x₁ x₂ x₃).c2 =
       -(x₁ ^ 2 + x₂ ^ 2 + x₃ ^ 2 + x₁ * x₂ + x₁ * x₃ + x₂ * x₃) := by
@@ -630,9 +638,11 @@ def sl4Wedge2ChernJet {R : Type*} [CommRing R] (x₁ x₂ x₃ : R) : ChernJet R
 
 @[simp] theorem sl4Wedge2ChernJet_rank {R : Type*} [CommRing R] (x₁ x₂ x₃ : R) :
     (sl4Wedge2ChernJet x₁ x₂ x₃).rank = 6 := rfl
+
 @[simp] theorem sl4Wedge2ChernJet_c1 {R : Type*} [CommRing R] (x₁ x₂ x₃ : R) :
     (sl4Wedge2ChernJet x₁ x₂ x₃).c1 = 0 := by
   simp only [sl4Wedge2ChernJet, ChernJet.directSum_c1, lineChernJet_c1]; ring
+
 @[simp] theorem sl4Wedge2ChernJet_c2 {R : Type*} [CommRing R] (x₁ x₂ x₃ : R) :
     (sl4Wedge2ChernJet x₁ x₂ x₃).c2 =
       -2 * (x₁ ^ 2 + x₂ ^ 2 + x₃ ^ 2 + x₁ * x₂ + x₁ * x₃ + x₂ * x₃) := by
@@ -761,6 +771,7 @@ def typeA3SqGenerator : typeA3SqWeylQuadSubgroup :=
   ⟨(2, 6), by rw [mem_typeA3SqWeylQuadSubgroup_iff]; decide⟩
 
 @[simp] theorem typeA3SqGenerator_val : (typeA3SqGenerator : ℤ × ℤ) = (2, 6) := rfl
+
 theorem typeA3SqParityHom_generator : typeA3SqParityHom typeA3SqGenerator = 1 := by decide
 
 /-- The canonical additive isomorphism `S²(T_H^*)^W ⧸ Im(c₂) ≃+ ZMod 2` for

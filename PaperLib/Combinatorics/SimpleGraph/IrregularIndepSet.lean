@@ -50,10 +50,12 @@ private lemma two_le_two_pow_pred {k : ℕ} (hk : 2 ≤ k) : (2 : ℝ) ≤ (2 : 
   have h : 2 ≤ 2 ^ (k - 1) :=
     (show 2 = 2 ^ 1 by norm_num).trans_le (Nat.pow_le_pow_right (by decide) (by omega))
   simpa using (Nat.cast_le (α := ℝ)).mpr h
+
 private lemma nat_le_two_pow_sub_one (m : ℕ) : m ≤ 2 ^ m - 1 := by
   have h : m + 1 ≤ 2 ^ m := by
     induction m with | zero => simp | succ m ih => rw [pow_succ, mul_two]; omega
   omega
+
 private lemma rpow_add_coeff_nat_le (k j : ℕ) (hj : j + 1 < k) :
     k.choose (j + 1) * (2 ^ (k - 1)) ^ (k - 1 - j) ≤
       (k - 1).choose (j + 1) * (2 * 2 ^ (k - 1)) ^ (k - 2 - j) +

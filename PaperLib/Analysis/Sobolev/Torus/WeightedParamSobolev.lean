@@ -615,8 +615,11 @@ instance instCoeFun : CoeFun (ParamWeightedSpace P E q s γ O) (fun _ ↦ P → 
 
 instance instZero : Zero (ParamWeightedSpace P E q s γ O) :=
   ⟨⟨0, isParamWeighted_zero q s γ (O : Set P)⟩⟩
+
 instance instNeg : Neg (ParamWeightedSpace P E q s γ O) := ⟨fun f ↦ ⟨-f.toFun, f.mem.neg⟩⟩
+
 @[simp] theorem coe_zero : ((0 : ParamWeightedSpace P E q s γ O) : P → E s) = 0 := by rfl
+
 @[simp] theorem coe_neg (f : ParamWeightedSpace P E q s γ O) :
     ((-f : ParamWeightedSpace P E q s γ O) : P → E s) = -f := by rfl
 
@@ -633,17 +636,23 @@ theorem norm_def (f : ParamWeightedSpace P E q s γ O) :
 
 instance instSMulReal : SMul ℝ (ParamWeightedSpace P E q s γ O) :=
   ⟨fun c f ↦ ⟨c • f.toFun, f.mem.smul O.isOpen c⟩⟩
+
 instance instSMulNat : SMul ℕ (ParamWeightedSpace P E q s γ O) := ⟨fun n f ↦ (n : ℝ) • f⟩
+
 instance instSMulInt : SMul ℤ (ParamWeightedSpace P E q s γ O) := ⟨fun n f ↦ (n : ℝ) • f⟩
+
 @[simp] theorem coe_smul (c : ℝ) (f : ParamWeightedSpace P E q s γ O) :
     ((c • f : ParamWeightedSpace P E q s γ O) : P → E s) = c • f := by rfl
 
 instance instAdd : Add (ParamWeightedSpace P E q s γ O) :=
   ⟨fun f g ↦ ⟨f.toFun + g.toFun, f.mem.add O.isOpen γ.coe_nonneg g.mem⟩⟩
+
 instance instSub : Sub (ParamWeightedSpace P E q s γ O) :=
   ⟨fun f g ↦ ⟨f.toFun - g.toFun, f.mem.sub O.isOpen γ.coe_nonneg g.mem⟩⟩
+
 @[simp] theorem coe_add (f g : ParamWeightedSpace P E q s γ O) :
     ((f + g : ParamWeightedSpace P E q s γ O) : P → E s) = f + g := by rfl
+
 @[simp] theorem coe_sub (f g : ParamWeightedSpace P E q s γ O) :
     ((f - g : ParamWeightedSpace P E q s γ O) : P → E s) = f - g := by rfl
 

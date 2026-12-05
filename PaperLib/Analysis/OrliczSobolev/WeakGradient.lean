@@ -446,6 +446,7 @@ theorem coe_d1PhiSubmodule :
   rfl
 
 instance D1Phi.instNormedAddCommGroup : NormedAddCommGroup (D1Phi E Φ μ) := inferInstance
+
 instance D1Phi.instNormedSpace : NormedSpace ℝ (D1Phi E Φ μ) := inferInstance
 
 /-- `D1Phi E Φ μ` is complete as a closed subspace of the Banach space `OrliczSpace E Φ μ`. -/

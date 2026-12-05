@@ -321,13 +321,21 @@ instance instCompleteResiduatedLattice : CompleteResiduatedLattice (FrameScale L
   mul_le_iff_le_himp _ _ _ := le_himp_iff.symm
 
 @[simp] theorem le_iff (a b : FrameScale L) : a ≤ b ↔ a.val ≤ b.val := by rfl
+
 @[simp] theorem lt_iff (a b : FrameScale L) : a < b ↔ a.val < b.val := by rfl
+
 @[simp] theorem bot_val : (⊥ : FrameScale L).val = ⊥ := by rfl
+
 @[simp] theorem top_val : (⊤ : FrameScale L).val = ⊤ := by rfl
+
 @[simp] theorem inf_val (a b : FrameScale L) : (a ⊓ b).val = a.val ⊓ b.val := by rfl
+
 @[simp] theorem sup_val (a b : FrameScale L) : (a ⊔ b).val = a.val ⊔ b.val := by rfl
+
 @[simp] theorem mul_val (a b : FrameScale L) : (a * b).val = a.val ⊓ b.val := by rfl
+
 @[simp] theorem one_val : (1 : FrameScale L).val = ⊤ := by rfl
+
 @[simp] theorem himp_val (a b : FrameScale L) : (a ⇨ b).val = a.val ⇨ b.val := by rfl
 
 /-- Explicit supremum characterization of the frame residuum. -/
@@ -389,12 +397,19 @@ instance instCompleteResiduatedLattice : CompleteResiduatedLattice GodelUnit whe
       · exact absurd hbc' hbc
 
 @[simp] theorem le_iff (a b : GodelUnit) : a ≤ b ↔ a.val ≤ b.val := by rfl
+
 @[simp] theorem lt_iff (a b : GodelUnit) : a < b ↔ a.val < b.val := by rfl
+
 @[simp] theorem bot_val : (⊥ : GodelUnit).val = 0 := by rfl
+
 @[simp] theorem top_val : (⊤ : GodelUnit).val = 1 := by rfl
+
 @[simp] theorem inf_val (a b : GodelUnit) : (a ⊓ b).val = min a.val b.val := by rfl
+
 @[simp] theorem sup_val (a b : GodelUnit) : (a ⊔ b).val = max a.val b.val := by rfl
+
 @[simp] theorem mul_val (a b : GodelUnit) : (a * b).val = min a.val b.val := by rfl
+
 @[simp] theorem one_val : (1 : GodelUnit).val = 1 := by rfl
 
 @[simp]
@@ -466,14 +481,22 @@ instance instCompleteResiduatedLattice : CompleteResiduatedLattice LukasiewiczUn
       fun ⟨_, h⟩ => ⟨c.nonneg, by linarith [h]⟩⟩
 
 @[simp] theorem le_iff (a b : LukasiewiczUnit) : a ≤ b ↔ a.val ≤ b.val := by rfl
+
 @[simp] theorem lt_iff (a b : LukasiewiczUnit) : a < b ↔ a.val < b.val := by rfl
+
 @[simp] theorem bot_val : (⊥ : LukasiewiczUnit).val = 0 := by rfl
+
 @[simp] theorem top_val : (⊤ : LukasiewiczUnit).val = 1 := by rfl
+
 @[simp] theorem inf_val (a b : LukasiewiczUnit) : (a ⊓ b).val = min a.val b.val := by rfl
+
 @[simp] theorem sup_val (a b : LukasiewiczUnit) : (a ⊔ b).val = max a.val b.val := by rfl
+
 @[simp] theorem mul_val (a b : LukasiewiczUnit) :
     (a * b).val = max 0 (a.val + b.val - 1) := by rfl
+
 @[simp] theorem one_val : (1 : LukasiewiczUnit).val = 1 := by rfl
+
 @[simp] theorem himp_val (a b : LukasiewiczUnit) :
     (a ⇨ b).val = min 1 (1 - a.val + b.val) := by rfl
 
@@ -539,12 +562,19 @@ instance instCompleteResiduatedLattice : CompleteResiduatedLattice ProductUnit w
       exact (le_div_iff₀ hbpos).symm
 
 @[simp] theorem le_iff (a b : ProductUnit) : a ≤ b ↔ a.val ≤ b.val := by rfl
+
 @[simp] theorem lt_iff (a b : ProductUnit) : a < b ↔ a.val < b.val := by rfl
+
 @[simp] theorem bot_val : (⊥ : ProductUnit).val = 0 := by rfl
+
 @[simp] theorem top_val : (⊤ : ProductUnit).val = 1 := by rfl
+
 @[simp] theorem inf_val (a b : ProductUnit) : (a ⊓ b).val = min a.val b.val := by rfl
+
 @[simp] theorem sup_val (a b : ProductUnit) : (a ⊔ b).val = max a.val b.val := by rfl
+
 @[simp] theorem mul_val (a b : ProductUnit) : (a * b).val = a.val * b.val := by rfl
+
 @[simp] theorem one_val : (1 : ProductUnit).val = 1 := by rfl
 
 @[simp]
@@ -611,13 +641,21 @@ instance instCompleteResiduatedLattice : CompleteResiduatedLattice BoolScale whe
     cases a.val <;> cases b.val <;> cases c.val <;> decide
 
 @[simp] theorem le_iff (a b : BoolScale) : a ≤ b ↔ a.val ≤ b.val := by rfl
+
 @[simp] theorem lt_iff (a b : BoolScale) : a < b ↔ a.val < b.val := by rfl
+
 @[simp] theorem bot_val : (⊥ : BoolScale).val = false := by rfl
+
 @[simp] theorem top_val : (⊤ : BoolScale).val = true := by rfl
+
 @[simp] theorem inf_val (a b : BoolScale) : (a ⊓ b).val = a.val ⊓ b.val := by rfl
+
 @[simp] theorem sup_val (a b : BoolScale) : (a ⊔ b).val = a.val ⊔ b.val := by rfl
+
 @[simp] theorem mul_val (a b : BoolScale) : (a * b).val = (a.val && b.val) := by rfl
+
 @[simp] theorem one_val : (1 : BoolScale).val = true := by rfl
+
 @[simp] theorem himp_val (a b : BoolScale) : (a ⇨ b).val = (!a.val || b.val) := by rfl
 
 /-- The Boolean scale is integral. -/
@@ -1149,18 +1187,25 @@ theorem le_iff_intent_le {c₁ c₂ : FuzzyConcept I} : c₁ ≤ c₂ ↔ c₂.i
 
 theorem sInf_extent (S : Set (FuzzyConcept I)) :
     (sInf S).extent = fun x => ⨅ c ∈ S, c.extent x := by rfl
+
 @[simp] theorem sInf_extent_apply (S : Set (FuzzyConcept I)) (x : X) :
     (sInf S).extent x = ⨅ c ∈ S, c.extent x := by rfl
+
 theorem sInf_intent (S : Set (FuzzyConcept I)) :
     (sInf S).intent = fuzzyExtentDeriv I (fun x => ⨅ c ∈ S, c.extent x) := by rfl
+
 @[simp] theorem sInf_intent_apply (S : Set (FuzzyConcept I)) (y : Y) :
     (sInf S).intent y = fuzzyExtentDeriv I (fun x => ⨅ c ∈ S, c.extent x) y := by rfl
+
 theorem sSup_intent (S : Set (FuzzyConcept I)) :
     (sSup S).intent = fun y => ⨅ c ∈ S, c.intent y := by rfl
+
 @[simp] theorem sSup_intent_apply (S : Set (FuzzyConcept I)) (y : Y) :
     (sSup S).intent y = ⨅ c ∈ S, c.intent y := by rfl
+
 theorem sSup_extent (S : Set (FuzzyConcept I)) :
     (sSup S).extent = fuzzyIntentDeriv I (fun y => ⨅ c ∈ S, c.intent y) := by rfl
+
 @[simp] theorem sSup_extent_apply (S : Set (FuzzyConcept I)) (x : X) :
     (sSup S).extent x = fuzzyIntentDeriv I (fun y => ⨅ c ∈ S, c.intent y) x := by rfl
 
@@ -1183,15 +1228,22 @@ theorem iSup_intent {ι : Sort*} (f : ι → FuzzyConcept I) :
     (⨆ i, f i).intent y = ⨅ i, (f i).intent y := congrFun (iSup_intent f) y
 
 @[simp] theorem bot_intent : (⊥ : FuzzyConcept I).intent = ⊤ := by rfl
+
 @[simp] theorem bot_extent : (⊥ : FuzzyConcept I).extent = fuzzyIntentDeriv I ⊤ := by rfl
+
 @[simp] theorem top_extent : (⊤ : FuzzyConcept I).extent = ⊤ := by rfl
+
 @[simp] theorem top_intent : (⊤ : FuzzyConcept I).intent = fuzzyExtentDeriv I ⊤ := by rfl
+
 @[simp] theorem inf_extent (c₁ c₂ : FuzzyConcept I) :
     (c₁ ⊓ c₂).extent = c₁.extent ⊓ c₂.extent := by rfl
+
 @[simp] theorem inf_intent (c₁ c₂ : FuzzyConcept I) :
     (c₁ ⊓ c₂).intent = fuzzyExtentDeriv I (c₁.extent ⊓ c₂.extent) := by rfl
+
 @[simp] theorem sup_intent (c₁ c₂ : FuzzyConcept I) :
     (c₁ ⊔ c₂).intent = c₁.intent ⊓ c₂.intent := by rfl
+
 @[simp] theorem sup_extent (c₁ c₂ : FuzzyConcept I) :
     (c₁ ⊔ c₂).extent = fuzzyIntentDeriv I (c₁.intent ⊓ c₂.intent) := by rfl
 
@@ -1236,15 +1288,20 @@ def attributeConcept (I : X → Y → L) (y : Y) (b : L) : FuzzyConcept I where
 
 theorem objectConcept_intent (I : X → Y → L) (x : X) (a : L) :
     (objectConcept I x a).intent = fun y => a ⇨ I x y := by unfold objectConcept; rfl
+
 @[simp] theorem objectConcept_intent_apply (I : X → Y → L) (x : X) (a : L) (y : Y) :
     (objectConcept I x a).intent y = a ⇨ I x y := by unfold objectConcept; rfl
+
 theorem objectConcept_extent (I : X → Y → L) (x : X) (a : L) :
     (objectConcept I x a).extent = fuzzyIntentDeriv I (fun y => a ⇨ I x y) := by
   unfold objectConcept; rfl
+
 theorem attributeConcept_extent (I : X → Y → L) (y : Y) (b : L) :
     (attributeConcept I y b).extent = fun x => b ⇨ I x y := by unfold attributeConcept; rfl
+
 @[simp] theorem attributeConcept_extent_apply (I : X → Y → L) (y : Y) (b : L) (x : X) :
     (attributeConcept I y b).extent x = b ⇨ I x y := by unfold attributeConcept; rfl
+
 theorem attributeConcept_intent (I : X → Y → L) (y : Y) (b : L) :
     (attributeConcept I y b).intent = fuzzyExtentDeriv I (fun x => b ⇨ I x y) := by
   unfold attributeConcept; rfl

@@ -38,28 +38,36 @@ open PaperLib.NumberTheory (dyadicPrimes mem_dyadicPrimes_iff dyadicPrimes_nonem
 open Real (cos exp log pi sin sqrt)
 /-- The $1$-periodic complex exponential $e(x) = \exp(2 \pi i x)$ for $x \in \mathbb{R}$. -/
 noncomputable def addExp (x : ℝ) : ℂ := Complex.exp (2 * pi * Complex.I * x)
+
 /-- Definitional unfolding of `addExp`. -/
 theorem addExp_def (x : ℝ) : addExp x = Complex.exp (2 * pi * Complex.I * x) := rfl
+
 /-- `addExp` agrees pointwise with `CircleMethod.stdExp`. -/
 theorem addExp_eq_stdExp (x : ℝ) : addExp x = CircleMethod.stdExp x :=
     by rw [addExp_def, CircleMethod.stdExp_def]
+
 /-- Every value of `addExp` lies on the complex unit circle. -/
 theorem norm_addExp (x : ℝ) : ‖addExp x‖ = 1 := by
   rw [addExp_def, show 2 * pi * Complex.I * (x : ℂ) =
     ((2 * pi * x : ℝ) : ℂ) * Complex.I by push_cast; ring]
   exact Complex.norm_exp_ofReal_mul_I (2 * pi * x)
+
 /-- Multiplying the argument of `addExp` by $n \in \mathbb{N}$ raises `addExp x` to the $n$-th
 power. -/
 theorem addExp_nat_mul (n : ℕ) (x : ℝ) : addExp ((n : ℝ) * x) = addExp x ^ n :=
     by rw [addExp_eq_stdExp, addExp_eq_stdExp, GaussSum.stdExp_nat_mul]
+
 private lemma addExp_add (x y : ℝ) : addExp (x + y) = addExp x * addExp y :=
     by rw [addExp_def, addExp_def, addExp_def, ← Complex.exp_add]; congr 1; push_cast; ring
+
 private lemma addExp_intCast (m : ℤ) : addExp (m : ℝ) = 1 := by
   rw [addExp_eq_stdExp, show (m : ℝ) = (m : ℝ) / ((1 : ℕ) : ℝ) by simp,
     ← GaussSum.stdAddChar_intCast_eq_stdExp (m := 1) m,
     Subsingleton.elim (m : ZMod 1) 0, AddChar.map_zero_eq_one]
+
 private lemma addExp_add_intCast (x : ℝ) (m : ℤ) : addExp (x + (m : ℝ)) = addExp x :=
     by rw [addExp_add, addExp_intCast, mul_one]
+
 private lemma norm_addExp_sub_one (x : ℝ) : ‖addExp x - 1‖ = 2 * |sin (pi * x)| := by
   have hexp : addExp x - 1 = Complex.exp (((pi * x : ℝ) : ℂ) * Complex.I) * (2 * Complex.I * (sin
     (pi * x) : ℂ)) := by
@@ -74,22 +82,26 @@ private lemma norm_addExp_sub_one (x : ℝ) : ‖addExp x - 1‖ = 2 * |sin (pi 
       [Complex.cos_neg, Complex.sin_neg, Complex.ofReal_sin]; ring
   rw [hexp, norm_mul, norm_mul, norm_mul, Complex.norm_exp_ofReal_mul_I, Complex.norm_I,
     Complex.norm_real]; norm_num
+
 private lemma abs_sin_half {x : ℝ} (hx : |x| ≤ 1 / 2) : |sin (pi * x)| = sin (pi * |x|) := by
   have hsn : 0 ≤ sin (pi * |x|) := Real.sin_nonneg_of_nonneg_of_le_pi (mul_nonneg Real.pi_pos.le
     (abs_nonneg x)) (by nlinarith [Real.pi_pos]); rcases le_total 0 x with h0 | h0
   · rw [abs_of_nonneg h0] at hsn ⊢; exact abs_of_nonneg hsn
   · rw [abs_of_nonpos h0] at hsn ⊢; rw [show pi * x = -(pi * (-x)) by ring, Real.sin_neg, abs_neg];
       exact abs_of_nonneg hsn
+
 private lemma addExp_mul_val_div {N : ℕ} [NeZero N] (k : ℕ) (t : ZMod N) : addExp ((k : ℝ) * (t.val
     : ℝ) / (N : ℝ)) = ZMod.stdAddChar ((k : ZMod N) * t) := by
   rw [addExp_eq_stdExp,
     show (k : ℝ) * (t.val : ℝ) / (N : ℝ) = ((k * t.val : ℕ) : ℝ) / (N : ℝ) by push_cast; ring,
     ← GaussSum.stdAddChar_natCast_eq_stdExp, Nat.cast_mul, ZMod.natCast_zmod_val]
+
 /-- The normalized maximum nonzero-frequency Fourier coefficient of a multiset $T$ in
 $\mathbb{Z}/N\mathbb{Z}$. -/
 noncomputable def multisetFourierBias (N : ℕ) (T : Multiset (ZMod N)) : ℝ := (1 / (T.card : ℝ)) *
     ((Ico 1 N).fold max 0 fun (k : ℕ) ↦ ‖(T.map fun (s : ZMod N) ↦ addExp ((k : ℝ) * (s.val : ℝ) /
     (N : ℝ))).sum‖)
+
 /-- Definitional unfolding of `multisetFourierBias`. -/
 theorem multisetFourierBias_def (N : ℕ) (T : Multiset (ZMod N)) : multisetFourierBias N T = (1 /
     (T.card : ℝ)) * ((Ico 1 N).fold max 0 fun (k : ℕ) ↦ ‖(T.map fun (s : ZMod N) ↦ addExp ((k : ℝ) *
@@ -98,16 +110,21 @@ local notation "mBias" => multisetFourierBias
 /-- The normalized maximum nonzero-frequency Fourier coefficient of a finset $S \subseteq
 \mathbb{Z}/N\mathbb{Z}$. -/
 noncomputable def finsetFourierBias (N : ℕ) (S : Finset (ZMod N)) : ℝ := multisetFourierBias N S.val
+
 /-- Definitional unfolding of `finsetFourierBias`. -/
 theorem finsetFourierBias_def (N : ℕ) (S : Finset (ZMod N)) : finsetFourierBias N S =
     multisetFourierBias N S.val := rfl
+
 private noncomputable def fSum (N k : ℕ) (T : Multiset (ZMod N)) : ℂ := (T.map fun (s : ZMod N) ↦
     addExp ((k : ℝ) * (s.val : ℝ) / (N : ℝ))).sum
+
 private lemma le_fold_mem {α : Type*} (s : Finset α) (f : α → ℝ) {k : α} (hk : k ∈ s) : f k ≤ s.fold
     max 0 f := by classical rw [Finset.le_fold_max]; exact Or.inr ⟨k, hk, le_rfl⟩
+
 /-- `multisetFourierBias` is always nonnegative. -/
 theorem multisetFourierBias_nonneg (N : ℕ) (T : Multiset (ZMod N)) : 0 ≤ multisetFourierBias N T :=
     mul_nonneg (by positivity) (by classical rw [Finset.le_fold_max]; exact Or.inl le_rfl)
+
 /-- `multisetFourierBias` never exceeds $1$. -/
 theorem multisetFourierBias_le_one (N : ℕ) (T : Multiset (ZMod N)) : multisetFourierBias N T ≤ 1 :=
     by
@@ -116,6 +133,7 @@ theorem multisetFourierBias_le_one (N : ℕ) (T : Multiset (ZMod N)) : multisetF
   · have hcard : (0 : ℝ) < (T.card : ℝ) := Nat.cast_pos.mpr hpos; rw [one_div, inv_mul_le_iff₀
       hcard, mul_one, Finset.fold_max_le]; exact ⟨hcard.le, fun k _ ↦ (norm_multiset_sum_le
       _).trans_eq (by rw [Multiset.map_map]; simp [norm_addExp])⟩
+
 private lemma char_neg_conj {N : ℕ} [NeZero N] (x : ZMod N) : ZMod.stdAddChar (-x) = starRingEnd ℂ
     (ZMod.stdAddChar x) := by
   have hnorm : ‖ZMod.stdAddChar x‖ = 1 :=
@@ -128,6 +146,7 @@ private lemma char_neg_conj {N : ℕ} [NeZero N] (x : ZMod N) : ZMod.stdAddChar 
       = (ZMod.stdAddChar (-x) * ZMod.stdAddChar x) * starRingEnd ℂ (ZMod.stdAddChar x) := by
         linear_combination -ZMod.stdAddChar (-x) * hconj
     _ = starRingEnd ℂ (ZMod.stdAddChar x) := by rw [hmul, one_mul]
+
 private lemma norm_charSum_le {N : ℕ} [NeZero N] (T : Multiset (ZMod N)) {c : ZMod N} (hc : c ≠ 0) :
     ‖(T.map fun (s : ZMod N) ↦ ZMod.stdAddChar (c * s)).sum‖ ≤ mBias N T * (T.card : ℝ) := by
   rcases Nat.eq_zero_or_pos T.card with h0 | hpos
@@ -142,6 +161,7 @@ private lemma norm_charSum_le {N : ℕ} [NeZero N] (T : Multiset (ZMod N)) {c : 
     rw [heq, multisetFourierBias_def]; have hcard_ne : (T.card : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr
       hpos.ne'; have hle := le_fold_mem (Ico 1 N) (fun (k : ℕ) ↦ ‖fSum N k T‖) hc_mem; dsimp [fSum]
       at hle; exact hle.trans_eq (by field_simp [hcard_ne])
+
 /-- For $N \ge 1$ and $k \in \mathbb{N}$ not divisible by $N$, the exponential sum of any multiset
 $T$ in $\mathbb{Z}/N\mathbb{Z}$ at frequency $k$ is bounded by $|f_T| \cdot |T|$. -/
 theorem norm_sum_map_addExp_le_multisetFourierBias {N : ℕ} (hN : 1 ≤ N) (T : Multiset (ZMod N)) {k :
@@ -150,6 +170,7 @@ theorem norm_sum_map_addExp_le_multisetFourierBias {N : ℕ} (hN : 1 ≤ N) (T :
   refine (fun (inst : NeZero N) ↦ ?_) ⟨by omega⟩
   rw [Multiset.map_congr rfl fun s _ ↦ addExp_mul_val_div k s]; exact norm_charSum_le T fun h0 ↦ hk
     ((ZMod.natCast_eq_zero_iff k N).mp h0)
+
 private lemma bias_le_half {q : ℕ} (hq : q.Prime) (hq5 : 5 ≤ q) {T : Multiset (ZMod q)} (hT : 0 <
     T.card) {B : ℝ} (hB : 0 ≤ B) (hbound : ∀ k : ℕ, 1 ≤ k → 2 * k < q → ‖fSum q k T‖ ≤ B * (T.card :
     ℝ)) : mBias q T ≤ B := by
@@ -174,8 +195,10 @@ private lemma bias_le_half {q : ℕ} (hq : q.Prime) (hq5 : 5 ≤ q) {T : Multise
     have hnorm_eq : ‖fSum q k T‖ = ‖fSum q (q - k) T‖ :=
       (by dsimp [fSum]; rw [heq1, heq2, ← map_multiset_sum (starRingEnd ℂ), RCLike.norm_conj]); rw
       [hnorm_eq]; exact hbound (q - k) (by omega) (by omega)
+
 /-- Canonical lift in $\{0, \dots, b - 1\}$ of the modular inverse of $a$ modulo $b$. -/
 def modInvNat (a b : ℕ) : ℕ := ((a : ZMod b)⁻¹).val
+
 /-- Definitional unfolding of `modInvNat`. -/
 theorem modInvNat_def (a b : ℕ) : modInvNat a b = ((a : ZMod b)⁻¹).val := rfl
 local notation "mInv" => modInvNat
@@ -184,12 +207,14 @@ private lemma modInv_mul {a b : ℕ} (hb : 1 ≤ b) (hcop : Nat.Coprime a b) : (
   refine (fun (inst : NeZero b) ↦ ?_) ⟨by omega⟩
   rw [modInvNat_def, ZMod.natCast_zmod_val, mul_comm]; exact ZMod.mul_inv_of_unit (a : ZMod b)
     ((ZMod.isUnit_iff_coprime a b).mpr hcop)
+
 private lemma prime_cop_inv {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p < q) : Nat.Coprime p q
     ∧ ((p : ZMod q)⁻¹) * (p : ZMod q) = 1 := by
   have hcop : Nat.Coprime p q :=
     (hq.coprime_iff_not_dvd.mpr fun hd ↦ by have := Nat.le_of_dvd hp.pos hd; omega).symm
   exact ⟨hcop, by
     rw [mul_comm]; exact ZMod.mul_inv_of_unit _ ((ZMod.isUnit_iff_coprime p q).mpr hcop)⟩
+
 /-- Modular inverse reciprocity for coprime positive integers $a, b$: $\frac{(a^{-1})_b}{b} +
 \frac{(b^{-1})_a}{a} - \frac{1}{a b} \in \mathbb{Z}$. -/
 theorem modInv_reciprocity {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) (hcop : Nat.Coprime a b) : ∃ m : ℤ,
@@ -209,11 +234,13 @@ theorem modInv_reciprocity {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) (hcop : Nat
   calc (mInv a b : ℝ) / (b : ℝ) + (mInv b a : ℝ) / (a : ℝ) - 1 / ((a : ℝ) * (b : ℝ))
       = (N : ℝ) / ((a : ℝ) * (b : ℝ)) := by dsimp [N]; push_cast; field_simp [ha_ne, hb_ne]
     _ = (m : ℝ) := by rw [h1]; field_simp [ha_ne, hb_ne]
+
 /-- Multiset of residues $r + s p^{-1} \bmod q$ in $\mathbb{Z}/q\mathbb{Z}$ for $1 \le r \le R$,
 primes $p \in (P / 2, P]$, and $s \in S(p)$. -/
 noncomputable def iteratedResidueMultiset (q R : ℕ) (P : ℝ) (S : ℕ → Multiset ℤ) : Multiset (ZMod q)
     := (Icc 1 R).val.bind fun (r : ℕ) ↦ (dyadicPrimes P).val.bind fun (p : ℕ) ↦ (S p).map fun (s :
     ℤ) ↦ (r : ZMod q) + (s : ZMod q) * ((p : ZMod q)⁻¹)
+
 /-- Definitional unfolding of `iteratedResidueMultiset`. -/
 theorem iteratedResidueMultiset_def (q R : ℕ) (P : ℝ) (S : ℕ → Multiset ℤ) : iteratedResidueMultiset
     q R P S = (Icc 1 R).val.bind fun (r : ℕ) ↦ (dyadicPrimes P).val.bind fun (p : ℕ) ↦ (S p).map fun
@@ -223,9 +250,11 @@ local notation "iterM" => iteratedResidueMultiset
 `iteratedResidueMultiset`. -/
 noncomputable def iteratedResidueFinset (q R : ℕ) (P : ℝ) (S : ℕ → Finset ℤ) : Finset (ZMod q) :=
     (iteratedResidueMultiset q R P fun p ↦ (S p).val).toFinset
+
 /-- Definitional unfolding of `iteratedResidueFinset`. -/
 theorem iteratedResidueFinset_def (q R : ℕ) (P : ℝ) (S : ℕ → Finset ℤ) : iteratedResidueFinset q R P
     S = (iteratedResidueMultiset q R P fun p ↦ (S p).val).toFinset := rfl
+
 /-- Cardinality of `iteratedResidueMultiset`: $R \sum_{p \in \mathrm{dyadicPrimes}(P)} |S(p)|$. -/
 @[simp] theorem card_iteratedResidueMultiset (q R : ℕ) (P : ℝ) (S : ℕ → Multiset ℤ) :
     (iteratedResidueMultiset q R P S).card = R * ∑ p ∈ dyadicPrimes P, (S p).card := by
@@ -239,11 +268,13 @@ theorem iteratedResidueFinset_def (q R : ℕ) (P : ℝ) (S : ℕ → Finset ℤ)
     ℤ) ↦ (r : ZMod q) + (s : ZMod q) * ((p : ZMod q)⁻¹)) = fun (_ : ℕ) ↦ ∑ p ∈ dyadicPrimes P, (S
     p).card from funext hinner]; change ((Icc 1 R).sum fun _ ↦ ∑ p ∈ dyadicPrimes P, (S p).card) =
     _; rw [Finset.sum_const, Nat.card_Icc, show R + 1 - 1 = R by omega, smul_eq_mul]
+
 private lemma cast_natAbs (z : ℤ) : ((z.natAbs : ℕ) : ℝ) = |(z : ℝ)| := by
   rcases le_total 0 z with hz | hz
   · rw [abs_of_nonneg (by exact_mod_cast hz), ← Int.cast_natCast, Int.natAbs_of_nonneg hz]
   · rw [abs_of_nonpos (by exact_mod_cast hz), ← Int.cast_natCast, Int.ofNat_natAbs_of_nonpos hz,
       Int.cast_neg]
+
 private lemma iter_tuple_inj {q R : ℕ} {P : ℝ} {S : ℕ → Finset ℤ} (hP : 4 ≤ P) (hR : 1 ≤ R) (hq :
     q.Prime) (hq_ge : (R : ℝ) * P ^ 2 ≤ (q : ℝ)) (hS : ∀ p ∈ dyadicPrimes P, ∀ s ∈ S p, s ≠ 0 ∧ |(s
     : ℝ)| < (p : ℝ) / 2) {r₁ r₂ p₁ p₂ : ℕ} {s₁ s₂ : ℤ} (hr₁ : r₁ ∈ (Icc 1 R).val) (hr₂ : r₂ ∈ (Icc 1
@@ -302,6 +333,7 @@ private lemma iter_tuple_inj {q R : ℕ} {P : ℝ} {S : ℕ → Finset ℤ} (hP 
       at habs_lhs; linarith [abs_sub (s₂ : ℝ) (s₁ : ℝ), (hS p₁ (Finset.mem_val.mp hp₁) s₁
       (Finset.mem_val.mp hs₁)).2, (hS p₁ (Finset.mem_val.mp hp₁) s₂ (Finset.mem_val.mp hs₂)).2]
   subst hr_eq; exact ⟨rfl, rfl, by omega⟩
+
 /-- When $4 \le P$, $1 \le R$, $q$ is a prime with $R P^2 \le q$, and every $s \in S(p)$ for $p \in
 (P / 2, P]$ satisfies $s \ne 0$ and $|s| < p / 2$, the multiset `iteratedResidueMultiset q R P (fun
 p => (S p).val)` has no duplicate elements modulo $q$. -/
@@ -321,6 +353,7 @@ theorem iteratedResidue_nodup {q R : ℕ} {P : ℝ} {S : ℕ → Finset ℤ} (hP
       hs₁, rfl⟩; rcases Multiset.mem_bind.mp ht₂ with ⟨p₂, hp₂, ht₂'⟩; rcases Multiset.mem_map.mp
       ht₂' with ⟨s₂, hs₂, heq⟩; exact (iter_tuple_inj hP hR hq hq_ge hS hr₁ hr₂ hp₁ hp₂ hs₁ hs₂
       heq.symm).1
+
 /-- When `iteratedResidueMultiset` has no duplicates, the underlying multiset of
 `iteratedResidueFinset` equals `iteratedResidueMultiset` without multiplicity loss. -/
 theorem iteratedResidueFinset_val_of_nodup {q R : ℕ} {P : ℝ} {S : ℕ → Finset ℤ} (hP : 4 ≤ P) (hR : 1
@@ -329,6 +362,7 @@ theorem iteratedResidueFinset_val_of_nodup {q R : ℕ} {P : ℝ} {S : ℕ → Fi
     R P fun p ↦ (S p).val := by
   rw [iteratedResidueFinset_def, Multiset.toFinset_val]; exact Multiset.dedup_eq_self.mpr
     (iteratedResidue_nodup hP hR hq hq_ge hS)
+
 /-- Under the distinctness hypotheses, the cardinality of `iteratedResidueFinset q R P S` equals $R
 \sum_{p \in \mathrm{dyadicPrimes}(P)} |S(p)|$. -/
 theorem card_iteratedResidueFinset {q R : ℕ} {P : ℝ} {S : ℕ → Finset ℤ} (hP : 4 ≤ P) (hR : 1 ≤ R)
@@ -337,6 +371,7 @@ theorem card_iteratedResidueFinset {q R : ℕ} {P : ℝ} {S : ℕ → Finset ℤ
     p).card := by
   rw [Finset.card_def, iteratedResidueFinset_val_of_nodup hP hR hq hq_ge hS,
     card_iteratedResidueMultiset]; rfl
+
 /-- Under the distinctness hypotheses, `finsetFourierBias` on `iteratedResidueFinset` coincides with
 `multisetFourierBias` on `iteratedResidueMultiset`. -/
 theorem finsetFourierBias_iteratedResidueFinset_eq {q R : ℕ} {P : ℝ} {S : ℕ → Finset ℤ} (hP : 4 ≤ P)
@@ -344,6 +379,7 @@ theorem finsetFourierBias_iteratedResidueFinset_eq {q R : ℕ} {P : ℝ} {S : �
     ∈ S p, s ≠ 0 ∧ |(s : ℝ)| < (p : ℝ) / 2) : finsetFourierBias q (iteratedResidueFinset q R P S) =
     multisetFourierBias q (iteratedResidueMultiset q R P fun p ↦ (S p).val) :=
     by rw [finsetFourierBias_def, iteratedResidueFinset_val_of_nodup hP hR hq hq_ge hS]
+
 /-- Under $4 \le P$, $1 \le R$, prime $q \ge R P^2$, and $|s| < p / 2$ for $s \in S(p)$, every
 residue in `iteratedResidueFinset q R P S` is nonzero in $\mathbb{Z}/q\mathbb{Z}$. -/
 theorem ne_zero_of_mem_iteratedResidueFinset {q R : ℕ} {P : ℝ} {S : ℕ → Finset ℤ} (hP : 4 ≤ P) (hR :
@@ -374,6 +410,7 @@ theorem ne_zero_of_mem_iteratedResidueFinset {q R : ℕ} {P : ℝ} {S : ℕ → 
     have h1 : ((((r : ℤ) * p + s).natAbs : ℕ) : ℝ) < q :=
       (by rw [cast_natAbs]; push_cast; rw [abs_of_pos hposR]; exact hltR); exact_mod_cast h1
   have hge := Nat.le_of_dvd (Int.natAbs_pos.mpr hposZ.ne') hdvd; omega
+
 /-- Counterexample when zero shifts are allowed: at $P = 14$, $R = 1$, $q = 197$, if $0 \in S(11)$
 and $0 \in S(13)$, then $1 \in \mathbb{Z}/197\mathbb{Z}$ appears from both $p = 11$ and $p = 13$, so
 `iteratedResidueMultiset` is not `Nodup`. -/
@@ -395,8 +432,10 @@ theorem iteratedResidue_not_nodup_of_zero_mem {S : ℕ → Finset ℤ} (h11 : (0
     (1 : ZMod 197) ((S 11).val.map (f197 11)) := Multiset.count_pos.mpr (Multiset.mem_map.mpr
     ⟨0, h11, by simp [f197]⟩); have hc13 : 1 ≤ Multiset.count (1 : ZMod 197) ((S 13).val.map (f197
     13)) := Multiset.count_pos.mpr (Multiset.mem_map.mpr ⟨0, h13, by simp [f197]⟩); omega
+
 private noncomputable def pSum (q p k : ℕ) (Sp : Multiset ℤ) : ℂ := (Sp.map fun (s : ℤ) ↦ addExp ((k
     : ℝ) * (s : ℝ) * (mInv p q : ℝ) / (q : ℝ))).sum
+
 private lemma card_pdiv_le {P : ℝ} (hP : 2 < P) {N : ℕ} (hN : 1 ≤ N) {D : Finset ℕ} (hD : ∀ p ∈ D,
     p.Prime ∧ P / 2 < (p : ℝ) ∧ p ∣ N) : (D.card : ℝ) ≤ log N / log (P / 2) := by
   have hP2_pos : 0 < P / 2 := (by linarith); have hboth : (∏ p ∈ D, p) ∣ N ∧ (P / 2) ^ D.card ≤ ((∏
@@ -414,8 +453,10 @@ private lemma card_pdiv_le {P : ℝ} (hP : 2 < P) {N : ℕ} (hN : 1 ≤ N) {D : 
   have hpow_le : (P / 2) ^ D.card ≤ (N : ℝ) := hboth.2.trans
     (by exact_mod_cast Nat.le_of_dvd hN hboth.1); rw [le_div_iff₀ (Real.log_pos (by linarith)), ←
     Real.log_pow]; exact Real.log_le_log (pow_pos hP2_pos _) hpow_le
+
 private noncomputable def geomSum (R k q : ℕ) : ℂ := ∑ r ∈ Icc 1 R, addExp ((k : ℝ) * (r : ℝ) / (q :
     ℝ))
+
 private lemma iterSum_factor {q R : ℕ} [NeZero q] (P : ℝ) (S : ℕ → Multiset ℤ) (k : ℕ) : fSum q k
     (iterM q R P S) = geomSum R k q * ∑ p ∈ dyadicPrimes P, pSum q p k (S p) := by
   have hterm : ∀ (r p : ℕ) (s : ℤ),
@@ -445,6 +486,7 @@ private lemma iterSum_factor {q R : ℕ} [NeZero q] (P : ℝ) (S : ℕ → Multi
         rw [← Finset.mul_sum]
   simp_rw [hinner]; change (∑ r ∈ Icc 1 R, addExp ((k : ℝ) * (r : ℝ) / (q : ℝ)) * _) = _; rw [←
     Finset.sum_mul]; rfl
+
 private lemma norm_geomSum_le (R k q : ℕ) (hq : 1 ≤ q) (hk1 : 1 ≤ k) (hkq : k < q) : ‖geomSum R k q‖
     ≤ min (R : ℝ) (1 / |sin (pi * (k / q : ℝ))|) := by
   dsimp [geomSum]; refine le_min ((norm_sum_le _ _).trans_eq (by simp [norm_addExp])) ?_; set z : ℂ
@@ -467,9 +509,11 @@ private lemma norm_geomSum_le (R k q : ℕ) (hq : 1 ≤ q) (hk1 : 1 ≤ k) (hkq 
     rw [hz_sum, norm_mul, show ‖z‖ = 1 from norm_addExp _, one_mul, ← norm_mul, mul_geom_sum]; exact
       (norm_sub_le _ _).trans_eq (by rw [norm_pow, norm_addExp, one_pow, norm_one]; norm_num)
   rw [norm_addExp_sub_one] at hprod_le; rw [le_div_iff₀ hsin_pos]; linarith
+
 private lemma norm_pSum_triv (q p k : ℕ) (Sp : Multiset ℤ) : ‖pSum q p k Sp‖ ≤ (Sp.card : ℝ) := by
   dsimp [pSum]; exact (norm_multiset_sum_le _).trans_eq
     (by rw [Multiset.map_map]; simp [norm_addExp])
+
 private lemma norm_pSum_le {q p S_card k : ℕ} {ε : ℝ} {Sp : Multiset ℤ} (hp : p.Prime) (hq :
     q.Prime) (hpq : p < q) (hndvd : ¬ (p ∣ k)) (hcard : Sp.card = S_card) (habs : ∀ s ∈ Sp, |(s :
     ℝ)| < (p : ℝ) / 2) (hbias : mBias p (Sp.map Int.cast) ≤ ε) (h2k : 2 * k < q) : ‖pSum q p k Sp‖ ≤
@@ -528,6 +572,7 @@ private lemma norm_pSum_le {q p S_card k : ℕ} {ε : ℝ} {Sp : Multiset ℤ} (
             (by rw [Multiset.map_map]; exact Multiset.sum_map_le_sum_map _ _ hpw)
       _ = 2 * sin (pi * ((k : ℝ) / (2 * (q : ℝ)))) * (S_card : ℝ) := by simp [hcard, mul_comm]
   exact (norm_add_le _ _).trans ((add_le_add hfirst hsecond).trans_eq (by ring))
+
 /-- Iterative Fourier bias bound over dyadic primes in $(P / 2, P]$: if $4 \le P$, $2 \le
 S_{\mathrm{card}}$, $1 \le R$, $q > P$ is prime, and for each prime $p \in (P / 2, P]$, $S(p)$ is a
 multiset of $S_{\mathrm{card}}$ integers in $(-p / 2, p / 2)$ with $|f_{S(p)}| \le \varepsilon$,
@@ -633,15 +678,18 @@ theorem multisetFourierBias_iterated_le {q R S_card : ℕ} {P ε : ℝ} {S : ℕ
           (S_card : ℝ)) := add_le_add (mul_le_mul_of_nonneg_right (hA.trans (min_le_left _ _))
           (by positivity)) (mul_le_mul_of_nonneg_right htrig (by positivity))
       _ = _ := by field_simp [hR_pos.ne', hV_pos.ne', hlP2_pos.ne']; ring
+
 /-- All integers in $(-p / 2, p / 2)$, realized as $\mathbb{Z} \cap [-\lfloor (p - 1)/2 \rfloor,
 \lfloor (p - 1)/2 \rfloor]$. -/
 def symmIntervalFull (p : ℕ) : Finset ℤ := Icc (-(((p - 1) / 2 : ℕ) : ℤ)) (((p - 1) / 2 : ℕ) : ℤ)
+
 /-- Definitional unfolding of `symmIntervalFull`. -/
 theorem symmIntervalFull_def (p : ℕ) : symmIntervalFull p = Icc (-(((p - 1) / 2 : ℕ) : ℤ)) (((p - 1)
     / 2 : ℕ) : ℤ) := rfl
 local notation "sFull" => symmIntervalFull
 /-- Nonzero integers in $(-p / 2, p / 2)$, obtained by erasing $0$ from `symmIntervalFull p`. -/
 def symmIntervalNonzero (p : ℕ) : Finset ℤ := (symmIntervalFull p).erase 0
+
 /-- Definitional unfolding of `symmIntervalNonzero`. -/
 theorem symmIntervalNonzero_def (p : ℕ) : symmIntervalNonzero p = (symmIntervalFull p).erase 0 :=
     rfl
@@ -650,6 +698,7 @@ local notation "sNz" => symmIntervalNonzero
 theorem card_symmIntervalFull_odd {p : ℕ} (hp : Odd p) : (symmIntervalFull p).card = p := by
   rcases hp with ⟨m, rfl⟩; rw
     [symmIntervalFull_def, show (2 * m + 1 - 1) / 2 = m by omega, Int.card_Icc]; omega
+
 /-- For odd $p$, `symmIntervalNonzero p` has cardinality $p - 1$. -/
 theorem card_symmIntervalNonzero_odd {p : ℕ} (hp : Odd p) : (symmIntervalNonzero p).card = p - 1 :=
     by
@@ -657,6 +706,7 @@ theorem card_symmIntervalNonzero_odd {p : ℕ} (hp : Odd p) : (symmIntervalNonze
     rw [symmIntervalFull_def, Finset.mem_Icc]; exact ⟨neg_nonpos.mpr (Nat.cast_nonneg _),
       Nat.cast_nonneg _⟩
   rw [symmIntervalNonzero_def, Finset.card_erase_of_mem h0, card_symmIntervalFull_odd hp]
+
 /-- For odd $p$, every element $s \in \mathrm{symmIntervalFull}(p)$ satisfies $|s| < p / 2$. -/
 theorem abs_lt_half_of_mem_symmIntervalFull {p : ℕ} (hp : Odd p) {s : ℤ} (hs : s ∈ symmIntervalFull
     p) : |(s : ℝ)| < (p : ℝ) / 2 := by
@@ -664,12 +714,15 @@ theorem abs_lt_half_of_mem_symmIntervalFull {p : ℕ} (hp : Odd p) {s : ℤ} (hs
     [symmIntervalFull_def, show (2 * m + 1 - 1) / 2 = m by omega, Finset.mem_Icc] at hs; have h1 :
     (-(m : ℤ) : ℝ) ≤ s := (by exact_mod_cast hs.1); have h2 : (s : ℝ) ≤ (m : ℤ) :=
     (by exact_mod_cast hs.2); push_cast at h1 h2 ⊢; exact abs_lt.mpr ⟨by linarith, by linarith⟩
+
 /-- Every element of `symmIntervalNonzero p` is nonzero. -/
 theorem ne_zero_of_mem_symmIntervalNonzero {p : ℕ} {s : ℤ} (hs : s ∈ symmIntervalNonzero p) : s ≠ 0
     := (Finset.mem_erase.mp hs).1
+
 private lemma dyadic_ge3 {P : ℝ} (hP : 4 < P) {p : ℕ} (hp : p ∈ dyadicPrimes P) : 3 ≤ p := by
   have h2 : (2 : ℝ) < (p : ℝ) := (by linarith [(mem_dyadicPrimes_iff.mp hp).2.1]); have h2n : 2 < p
     := (by exact_mod_cast h2); omega
+
 private lemma dyadic_P_ge_13 {P : ℝ} (hP0 : 0 ≤ P) (hcard : 3 ≤ (dyadicPrimes P).card) : 13 ≤ P :=
     by
   by_contra hlt
@@ -677,6 +730,7 @@ private lemma dyadic_P_ge_13 {P : ℝ} (hP0 : 0 ≤ P) (hcard : 3 ≤ (dyadicPri
     dyadicPrimes_eq_of_mem_Ico (Nat.floor_le hP0) (Nat.lt_floor_add_one P); have hlt3 : ∀ m < 13,
     ((Ioc (m / 2) m).filter Nat.Prime).card < 3 := (by decide); exact absurd (heq ▸ hcard)
     (not_le_of_gt (hlt3 ⌊P⌋₊ hn_lt))
+
 private lemma dyadic_P_ge_31 {P : ℝ} (hP0 : 0 ≤ P) (hcard : 5 ≤ (dyadicPrimes P).card) : 31 ≤ P :=
     by
   by_contra hlt
@@ -684,6 +738,7 @@ private lemma dyadic_P_ge_31 {P : ℝ} (hP0 : 0 ≤ P) (hcard : 5 ≤ (dyadicPri
     dyadicPrimes_eq_of_mem_Ico (Nat.floor_le hP0) (Nat.lt_floor_add_one P); have hlt5 : ∀ m < 31,
     ((Ioc (m / 2) m).filter Nat.Prime).card < 5 := (by decide); exact absurd (heq ▸ hcard)
     (not_le_of_gt (hlt5 ⌊P⌋₊ hn_lt))
+
 private lemma sin_ge_31_10 {u : ℝ} (hu0 : 0 ≤ u) (hu12 : u ≤ 1 / 12) : (31 / 10 : ℝ) * u ≤ sin (pi *
     u) := by
   rcases eq_or_lt_of_le hu0 with rfl | hupos
@@ -691,6 +746,7 @@ private lemma sin_ge_31_10 {u : ℝ} (hu0 : 0 ≤ u) (hu12 : u ≤ 1 / 12) : (31
   · have hx_pos : 0 < pi * u := mul_pos Real.pi_pos hupos; have hx_hi : pi * u ≤ 31416 / 120000 :=
       (by nlinarith [Real.pi_lt_d4]); nlinarith [Real.sin_gt_sub_cube hx_pos, Real.pi_gt_d4,
       pow_le_pow_left₀ hx_pos.le hx_hi 2]
+
 private lemma inv_sin_le {u b : ℝ} (hb0 : 0 < b) (hb12 : b ≤ 1 / 12) (hu_lo : b ≤ u) (hu_hi : u < 1
     / 2) : 1 / sin (pi * u) ≤ (10 / 31 : ℝ) / b := by
   have hsin_ge : (31 / 10 : ℝ) * b ≤ sin (pi * u) := by
@@ -701,6 +757,7 @@ private lemma inv_sin_le {u b : ℝ} (hb0 : 0 < b) (hb12 : b ≤ 1 / 12) (hu_lo 
         [Real.sin_le_sin_of_le_of_le_pi_div_two (by nlinarith [Real.pi_pos])
         (by nlinarith [Real.pi_pos]) (mul_le_mul_of_nonneg_left (le_of_not_ge hu12) Real.pi_pos.le)]
   rw [div_le_div_iff₀ (lt_of_lt_of_le (by positivity) hsin_ge) hb0]; nlinarith
+
 private lemma log_lb {a b : ℕ} {x : ℝ} (hb : 1 ≤ b) (hx : 0 < x) (hpow : (68 / 25 : ℝ) ^ a ≤ x ^ b)
     : (a : ℝ) / (b : ℝ) ≤ log x := by
   have he_hi : exp 1 ≤ (68 / 25 : ℝ) := (by linarith [Real.exp_one_lt_d9]); rw
@@ -708,6 +765,7 @@ private lemma log_lb {a b : ℕ} {x : ℝ} (hb : 1 ≤ b) (hx : 0 < x) (hpow : (
   rw [← Real.exp_nat_mul, mul_div_cancel₀ _ (by positivity),
     show (a : ℝ) = (a : ℕ) * (1 : ℝ) by simp, Real.exp_nat_mul]
   exact (pow_le_pow_left₀ (Real.exp_pos 1).le he_hi a).trans hpow
+
 private lemma log_ub {a b : ℕ} {x : ℝ} (hb : 1 ≤ b) (hx : 0 < x) (hpow : x ^ b ≤ (679 / 250 : ℝ) ^
     a) : log x ≤ (a : ℝ) / (b : ℝ) := by
   have he_lo : (679 / 250 : ℝ) ≤ exp 1 := (by linarith [Real.exp_one_gt_d9]); rw
@@ -716,11 +774,16 @@ private lemma log_ub {a b : ℕ} {x : ℝ} (hb : 1 ≤ b) (hx : 0 < x) (hpow : x
   rw [← Real.exp_nat_mul, mul_div_cancel₀ _ (by positivity),
     show (a : ℝ) = (a : ℕ) * (1 : ℝ) by simp, Real.exp_nat_mul]
   exact hpow.trans (pow_le_pow_left₀ (by norm_num) he_lo a)
+
 private def bVal (p u : ℕ) : ℤ := if u ≤ (p - 1) / 2 then (u : ℤ) else (u : ℤ) - (p : ℤ)
+
 private def bLift (p k q : ℕ) : ℤ := bVal p ((k : ZMod p) * ((mInv q p : ℕ) : ZMod p)).val
+
 private def balIdx (p k q : ℕ) : ℕ := if 0 < bLift p k q then 2 * (bLift p k q).natAbs - 1 else 2 *
     (bLift p k q).natAbs
+
 private def bTgt (m k q : ℕ) : ℕ := if m % 2 = 1 then ((m + 1) / 2) * q - k else (m / 2) * q + k
+
 private lemma bTgt_bounds {m k q : ℕ} (hm : 1 ≤ m) (hk1 : 1 ≤ k) (h2k : 2 * k < q) : 1 ≤ bTgt m k q
     ∧ (bTgt m k q : ℝ) ≤ (m + 1 : ℝ) * (q / 2 : ℝ) := by
   have h2kR : 2 * (k : ℝ) < (q : ℝ) := (by exact_mod_cast h2k); unfold bTgt; split_ifs with hodd
@@ -732,6 +795,7 @@ private lemma bTgt_bounds {m k q : ℕ} (hm : 1 ≤ m) (hk1 : 1 ≤ k) (h2k : 2 
   · refine ⟨by omega, ?_⟩
     push_cast; have hm_eq : 2 * ((m / 2 : ℕ) : ℝ) = (m : ℝ) :=
       (by exact_mod_cast (show 2 * (m / 2) = m by omega)); nlinarith
+
 private lemma balIdx_props {p k q : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p) (hq : q.Prime) (hpq : p < q)
     (hk1 : 1 ≤ k) (h2k : 2 * k < q) (hndvd : ¬ (p ∣ k)) : 1 ≤ (bLift p k q).natAbs ∧ (bLift p k
     q).natAbs ≤ (p - 1) / 2 ∧ 1 ≤ balIdx p k q ∧ ((balIdx p k q : ℝ) / (2 * (p : ℝ)) ≤ |((k : ℝ) /
@@ -780,6 +844,7 @@ private lemma balIdx_props {p k q : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p) (hq : q.
         : ZMod p) = 0 :=
         (by rw [Nat.cast_add, Nat.cast_mul, ha_eq]; push_cast; linear_combination -hbq); exact
         Int.natCast_dvd_natCast.mp ((ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mp hz)
+
 private lemma norm_pSum_full {p k q : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p)
     (hq : q.Prime) (hpq : p < q) (hk1 : 1 ≤ k) (h2k : 2 * k < q) (hndvd : ¬ (p ∣ k)) :
     let α : ℝ := ((k : ℝ) / (q : ℝ) - (bLift p k q : ℝ)) / (p : ℝ)
@@ -843,6 +908,7 @@ private lemma norm_pSum_full {p k q : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p)
     rw [hsum_eq, norm_mul, norm_addExp, one_mul, ← abs_sin_half hα_hi.le, ← norm_addExp_sub_one, ←
       norm_mul, hmul, norm_addExp_sub_one]
   rw [le_div_iff₀ hsinα_pos]; linarith
+
 private lemma sum_tele_step (f g : ℕ → ℝ) {M : ℕ} (hM : 1 ≤ M) (hstep : ∀ m : ℕ, 1 ≤ m → f (m + 1) ≤
     g (m + 1) - g m) : (∑ a ∈ Icc 1 M, f a) ≤ f 1 + g M - g 1 := by
   induction M with
@@ -852,13 +918,16 @@ private lemma sum_tele_step (f g : ℕ → ℝ) {M : ℕ} (hM : 1 ≤ M) (hstep 
     · rw [show K = 0 by omega]; simp
     · rw [Finset.sum_Icc_succ_top (by omega : 1 ≤ K + 1)]; linarith [ih (by omega), hstep K
         (by omega)]
+
 private lemma inv_le_log_sub {m : ℕ} (hm : 1 ≤ m) : 1 / ((m + 1 : ℕ) : ℝ) ≤ log ((m + 1 : ℕ) : ℝ) -
     log m := by
   have hm_pos : (0 : ℝ) < m := Nat.cast_pos.mpr hm; have hm1_pos : (0 : ℝ) < (m + 1 : ℕ) :=
     (by positivity); have hp := Real.one_sub_inv_le_log_of_pos (div_pos hm1_pos hm_pos); rw
     [inv_div, Real.log_div hm1_pos.ne' hm_pos.ne'] at hp; have hsub : 1 - (m : ℝ) / ((m + 1 : ℕ) :
     ℝ) = 1 / ((m + 1 : ℕ) : ℝ) := (by field_simp [hm1_pos.ne']; push_cast; ring); linarith
+
 private noncomputable def quadU (u : ℝ) : ℝ := (70 / 100 : ℝ) + u ^ 2 / 2 + (76 / 100 : ℝ) * u
+
 private lemma sum_telescopes {M : ℕ} (hM : 1 ≤ M) : (∑ m ∈ Icc 1 M, 1 / (m : ℝ)) ≤ 1 + log M ∧ (∑ m
     ∈ Icc 1 M, log (m + 1 : ℝ) / (m : ℝ)) ≤ quadU (log M) := by
   have h1 := sum_tele_step (fun m ↦ 1 / (m : ℝ)) (fun m ↦ log m) hM fun m hm ↦ inv_le_log_sub hm;
@@ -883,6 +952,7 @@ private lemma sum_telescopes {M : ℕ} (hM : 1 ≤ M) : (∑ m ∈ Icc 1 M, 1 / 
           log (((m + 1 : ℕ) : ℝ) + 1) * (1 / ((m + 1 : ℕ) : ℝ)) by ring]
   simp only [Nat.cast_one, div_one, Real.log_one] at h1 h2; exact
     ⟨by linarith, by unfold quadU; norm_num at h2; linarith [Real.log_two_lt_d9]⟩
+
 private lemma signed_quad_neg {u u₀ c : ℝ} (hu₀ : 0 ≤ u₀) (hu : u₀ ≤ u) (hQ : ∀ s : ℝ, 0 ≤ s → (40 /
     31 : ℝ) * (1 / 2 + (u₀ + s) / 4) * ((u₀ + s) + 4 / 3) + (10 / 31 : ℝ) * quadU (u₀ + s) - c *
     ((u₀ + s) + 4 / 3) ≤ (1 + ((u₀ + s) - 69315 / 100000) / 2) * ((u₀ + s) + 4 / 3)) : (40 / 31 : ℝ)
@@ -894,6 +964,7 @@ private lemma signed_quad_neg {u u₀ c : ℝ} (hu₀ : 0 ≤ u₀) (hu : u₀ �
     / 31 : ℝ) * (1 / 2 + u / 4) - c + (10 / (31 * (u + 4 / 3))) * quadU u) * (u + 4 / 3) ≤ (1 + (u -
     69315 / 100000) / 2) * (u + 4 / 3) := (by rw [add_mul, sub_mul, hcancel]; linarith); linarith
     [le_of_mul_le_mul_right hmul hu_pos, Real.log_two_lt_d9]
+
 private lemma signed_quad_all {M : ℕ} {u : ℝ} (hM2 : 2 ≤ M) (hu_def : log M = u) : (40 / 31 : ℝ) *
     (1 / 2 + u / 4) - (19 / 20 : ℝ) / (M + 3 : ℝ) + (10 / (31 * (u + 4 / 3))) * quadU u ≤ 1 + (u -
     log 2) / 2 := by
@@ -924,6 +995,7 @@ private lemma signed_quad_all {M : ℕ} {u : ℝ} (hM2 : 2 ≤ M) (hu_def : log 
         · linarith [show (0 : ℝ) ≤ (19 / 20 : ℝ) / (M + 3 : ℝ) by positivity,
             signed_quad_neg (u := u) (c := 0) (by norm_num) (hulb 15 4 43 (by decide) (by decide)
               (by omega) (by norm_num)) fun s hs ↦ by unfold quadU; nlinarith [sq_nonneg s]]
+
 private lemma abel_closure {P V W : ℝ} {M : ℕ} (hP13 : 13 ≤ P) (hW4 : 4 < W) (hWV : W < 2 * V) (hV :
     V = ((dyadicPrimes P).card : ℝ)) (hM : M = ⌊2 * V / W⌋₊) : 1 ≤ M ∧ (M : ℝ) + 1 ≤ P / 6 ∧ (40 /
     31 : ℝ) * (V / (M + 1 : ℝ) + (W / 4) * (log M + 1 / (M + 1 : ℝ)) + (1 / log (P / 2)) * quadU
@@ -1009,6 +1081,7 @@ private lemma abel_closure {P V W : ℝ} {M : ℕ} (hP13 : 13 ≤ P) (hW4 : 4 < 
     rw [show (2 + t) / (2 * (M + 3 : ℝ)) = ((2 + t) / (M + 3 : ℝ)) / 2 by
       rw [mul_comm 2 (M + 3 : ℝ), div_mul_eq_div_div]] at hm2
     rw [hV_id]; linear_combination hm1 + hm2 + hm3 + hL_term
+
 private lemma abel_ndvd_bound {q R k : ℕ} {P V W : ℝ} (hP13 : 13 ≤ P) (hR : 1 ≤ R) (hq :
     q.Prime) (hqP : P < (q : ℝ)) (hk1 : 1 ≤ k) (h2k : 2 * k < q) (hW4 : 4 < W) (hWV : W < 2 * V) (hV
     : V = ((dyadicPrimes P).card : ℝ)) (hW : W = 4 * log (q / 2 : ℝ) / log (P / 2)) : ‖geomSum R k
@@ -1118,6 +1191,7 @@ private lemma abel_ndvd_bound {q R k : ℕ} {P V W : ℝ} (hP13 : 13 ≤ P) (hR 
         rw [show (W / ((R : ℝ) * V)) * (1 + log (1 + V / W) / 2) =
           (W * (1 + log (1 + V / W) / 2)) / ((R : ℝ) * V) by ring]
         exact div_le_div_of_nonneg_right hsum_final (by positivity)
+
 /-- Refined Fourier bias bound for the full symmetric integer intervals $S(p) = \mathbb{Z} \cap (-p
 / 2, p / 2)$: for $4 \le P$, $1 \le R$, and prime $q > P$, $|f_T| \le \frac{W}{2 V} + \frac{W}{R
 V}\left(1 + \frac{\log(1 + V / W)}{2}\right)$, where $V = |\mathrm{dyadicPrimes}(P)|$ and $W = 4
@@ -1198,6 +1272,7 @@ theorem multisetFourierBias_symmIntervalFull_le {q R : ℕ} {P : ℝ}
               ∣ k)), ‖pSum q p k (sFull p).val‖) :=
           mul_le_mul_of_nonneg_left ((norm_sum_le _ _).trans_eq hsp) (norm_nonneg _)
       _ ≤ _ := by rw [mul_add]; linarith
+
 private lemma full_15_half {q R : ℕ} {P : ℝ} (hP : 250 ≤ P) (hq : q.Prime) (hqP : P < (q : ℝ)) (hR1
     : 1 ≤ R) (hR : 1 + log (1 + (26 / 100 : ℝ) * P / log (2 * (q : ℝ))) / 2 ≤ (R : ℝ)) : mBias q
     (iterM q R P fun p ↦ (sFull p).val) ≤ 15 * log (q / 2 : ℝ) / P := by
@@ -1239,6 +1314,7 @@ private lemma full_15_half {q R : ℕ} {P : ℝ} (hP : 250 ≤ P) (hq : q.Prime)
     [show W / (2 * V) = (1 / 2 : ℝ) * (W / V) by ring] at hmain
   linarith [show (1 / 2 : ℝ) * (10 * log (q / 2 : ℝ) / P) +
     10 * log (q / 2 : ℝ) / P = 15 * log (q / 2 : ℝ) / P by ring]
+
 /-- Explicit base-step Fourier bias bound for `symmIntervalFull`: for $250 \le P$, prime $q > P$,
 and $R \ge 1 + \frac{1}{2} \log(1 + 0.26 P / \log(2 q))$, the iterated multiset over
 `symmIntervalFull` satisfies $|f_T| \le 15 \frac{\log q}{P}$. -/
@@ -1249,6 +1325,7 @@ theorem multisetFourierBias_symmIntervalFull_fifteen_le {q R : ℕ} {P : ℝ} (h
   have hq_pos : (0 : ℝ) < (q : ℝ) := (by exact_mod_cast hq.pos); exact (full_15_half hP hq hqP hR1
     hR).trans (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left (Real.log_le_log
     (by positivity) (by linarith)) (by norm_num)) (by linarith))
+
 /-- Explicit base-step Fourier bias bound for `symmIntervalNonzero`: for $250 \le P$, prime $q > P$,
 and $R \ge 1 + \frac{1}{2} \log(1 + 0.26 P / \log(2 q))$, the iterated multiset over nonzero
 integers in $(-p / 2, p / 2)$ satisfies $|f_T| \le 15 \frac{\log q}{P}$. -/
@@ -1330,6 +1407,7 @@ theorem multisetFourierBias_symmInterval_fifteen_le {q R : ℕ} {P : ℝ} (hP : 
       ((2 / (P - 2)) * (T_nz.card : ℝ)) = (4 / (P - 2)) * (T_nz.card : ℝ) by ring).trans_le
       (mul_le_mul_of_nonneg_right h2 (by positivity))); linarith [show (15 * log (q / 2 : ℝ) / P +
       15 * log 2 / P) * (T_nz.card : ℝ) = (15 * log q / P) * (T_nz.card : ℝ) by rw [hlq2_lt]; ring]
+
 /-- Concrete instance of the symmetric nonzero residue iteration at $P = 250, q = 257, R = 3$. -/
 theorem thinFourierIteration_witness : multisetFourierBias 257 (iteratedResidueMultiset 257 3 250
     fun p ↦ (symmIntervalNonzero p).val) ≤ 15 * log 257 / 250 := by

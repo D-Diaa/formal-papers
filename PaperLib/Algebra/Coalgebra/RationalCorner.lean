@@ -426,7 +426,9 @@ instance instSMul : SMul R (CornerCoalgebra he) :=
   ⟨fun r x ↦ ⟨r • x.val, by rw [map_smul, x.property]⟩⟩
 
 @[simp, grind =] theorem val_zero : (0 : CornerCoalgebra he).val = 0 := (rfl)
+
 @[simp, grind =] theorem val_add (x y : CornerCoalgebra he) : (x + y).val = x.val + y.val := (rfl)
+
 @[simp, grind =] theorem val_smul (r : R) (x : CornerCoalgebra he) : (r • x).val = r • x.val :=
   (rfl)
 
@@ -465,6 +467,7 @@ noncomputable def proj : C →ₗ[R] CornerCoalgebra he where
   map_smul' _ _ := CornerCoalgebra.ext (map_smul (cornerProj e) _ _)
 
 @[simp, grind =] theorem incl_apply (x : CornerCoalgebra he) : incl he x = x.val := (rfl)
+
 @[simp, grind =] theorem val_proj (c : C) : (proj he c).val = cornerProj e c := (rfl)
 
 @[simp]
@@ -693,6 +696,7 @@ instance instSub : Sub (CornerCoalgebra he) :=
   ⟨fun x y ↦ ⟨x.val - y.val, by rw [map_sub, x.property, y.property]⟩⟩
 
 @[simp, grind =] theorem val_neg (x : CornerCoalgebra he) : (-x).val = -x.val := (rfl)
+
 @[simp, grind =] theorem val_sub (x y : CornerCoalgebra he) : (x - y).val = x.val - y.val := (rfl)
 
 /-- `AddCommGroup` instance on `Coalgebra.CornerCoalgebra he` when `C` is an additive group. -/

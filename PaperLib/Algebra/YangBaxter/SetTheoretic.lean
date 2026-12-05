@@ -55,8 +55,10 @@ $(\mathrm{id}_X \times \tau_X) \circ r_{12} \circ (\mathrm{id}_X \times \tau_X)$
 first and third coordinates of $X \times X \times X$ by $r$ and fixing the middle coordinate. -/
 def map13 (r : X × X → X × X) (t : X × X × X) : X × X × X :=
   ((r (t.1, t.2.2)).1, t.2.1, (r (t.1, t.2.2)).2)
+
 lemma map13_def (r : X × X → X × X) (t : X × X × X) :
     map13 r t = ((r (t.1, t.2.2)).1, t.2.1, (r (t.1, t.2.2)).2) := rfl
+
 @[simp, grind =] lemma map13_apply (r : X × X → X × X) (x y z : X) :
     map13 r (x, y, z) = ((r (x, z)).1, y, (r (x, z)).2) := rfl
 
@@ -70,8 +72,10 @@ theorem map13_eq_swap_comp (r : X × X → X × X) :
 equation (QYBE) if $r^{12} \circ r^{13} \circ r^{23} = r^{23} \circ r^{13} \circ r^{12}$. -/
 def IsQYBESolution (r : X × X → X × X) : Prop :=
   map12 r ∘ map13 r ∘ map23 r = map23 r ∘ map13 r ∘ map12 r
+
 lemma isQYBESolution_def (r : X × X → X × X) :
     IsQYBESolution r = (map12 r ∘ map13 r ∘ map23 r = map23 r ∘ map13 r ∘ map12 r) := rfl
+
 @[simp, grind =] lemma isQYBESolution_iff (r : X × X → X × X) :
     IsQYBESolution r ↔
       map12 r ∘ map13 r ∘ map23 r = map23 r ∘ map13 r ∘ map12 r := Iff.rfl
@@ -126,8 +130,10 @@ theorem isQYBESolution_iff_isYBESolution_swap_comp (r : X × X → X × X) :
 /-- A map $r : X \times X \to X \times X$ is unitary if $r^{21} \circ r = \mathrm{id}_{X \times X}$,
 where $r^{21} = \tau_X \circ r \circ \tau_X$. -/
 def IsUnitary (r : X × X → X × X) : Prop := (Prod.swap ∘ r ∘ Prod.swap) ∘ r = id
+
 lemma isUnitary_def (r : X × X → X × X) :
     IsUnitary r = ((Prod.swap ∘ r ∘ Prod.swap) ∘ r = id) := rfl
+
 @[simp, grind =] lemma isUnitary_iff (r : X × X → X × X) :
     IsUnitary r ↔ (Prod.swap ∘ r ∘ Prod.swap) ∘ r = id := Iff.rfl
 
@@ -152,7 +158,9 @@ theorem IsUnitary.bijective {r : X × X → X × X} (h : IsUnitary r) : Function
 /-- A map $r : X \times X \to X \times X$ is of diagonal type if $r(x, x) = (x, x)$ for all
 $x \in X$. -/
 def IsDiagonal (r : X × X → X × X) : Prop := ∀ x : X, r (x, x) = (x, x)
+
 lemma isDiagonal_def (r : X × X → X × X) : IsDiagonal r = (∀ x : X, r (x, x) = (x, x)) := rfl
+
 @[simp, grind =] lemma isDiagonal_iff (r : X × X → X × X) :
     IsDiagonal r ↔ ∀ x : X, r (x, x) = (x, x) := Iff.rfl
 
@@ -167,9 +175,11 @@ theorem isDiagonal_swap_comp_iff (R : X × X → X × X) :
 $y \mapsto (r(x, y))_1$ and every right translation $x \mapsto (r(x, y))_2$ is bijective. -/
 def IsLeftRightNondegenerate (r : X × X → X × X) : Prop :=
   (∀ x : X, Function.Bijective (ybeLeft r x)) ∧ (∀ y : X, Function.Bijective (ybeRight r y))
+
 lemma isLeftRightNondegenerate_def (r : X × X → X × X) :
     IsLeftRightNondegenerate r = ((∀ x : X, Function.Bijective (ybeLeft r x)) ∧
       (∀ y : X, Function.Bijective (ybeRight r y))) := rfl
+
 @[simp, grind =] lemma isLeftRightNondegenerate_iff (r : X × X → X × X) :
     IsLeftRightNondegenerate r ↔ (∀ x : X, Function.Bijective (ybeLeft r x)) ∧
       (∀ y : X, Function.Bijective (ybeRight r y)) := Iff.rfl
@@ -185,9 +195,11 @@ of the second operation is bijective. -/
 def IsRightLeftNondegenerate (r : X × X → X × X) : Prop :=
   (∀ a : X, Function.Bijective (fun x ↦ (r (x, a)).1)) ∧
     (∀ a : X, Function.Bijective (fun x ↦ (r (a, x)).2))
+
 lemma isRightLeftNondegenerate_def (r : X × X → X × X) :
     IsRightLeftNondegenerate r = ((∀ a : X, Function.Bijective (fun x ↦ (r (x, a)).1)) ∧
       (∀ a : X, Function.Bijective (fun x ↦ (r (a, x)).2))) := rfl
+
 @[simp, grind =] lemma isRightLeftNondegenerate_iff (r : X × X → X × X) :
     IsRightLeftNondegenerate r ↔ (∀ a : X, Function.Bijective (fun x ↦ (r (x, a)).1)) ∧
       (∀ a : X, Function.Bijective (fun x ↦ (r (a, x)).2)) := Iff.rfl
@@ -209,23 +221,29 @@ variable {X : Type*}
 
 /-- A map $r : X \times X \to X \times X$ is commutative if $r^{12} r^{13} = r^{13} r^{12}$. -/
 def IsCommutative (r : X × X → X × X) : Prop := map12 r ∘ map13 r = map13 r ∘ map12 r
+
 lemma isCommutative_def (r : X × X → X × X) :
     IsCommutative r = (map12 r ∘ map13 r = map13 r ∘ map12 r) := rfl
+
 @[simp, grind =] lemma isCommutative_iff (r : X × X → X × X) :
     IsCommutative r ↔ map12 r ∘ map13 r = map13 r ∘ map12 r := Iff.rfl
 
 /-- A map $r : X \times X \to X \times X$ is cocommutative if $r^{13} r^{23} = r^{23} r^{13}$. -/
 def IsCocommutative (r : X × X → X × X) : Prop := map13 r ∘ map23 r = map23 r ∘ map13 r
+
 lemma isCocommutative_def (r : X × X → X × X) :
     IsCocommutative r = (map13 r ∘ map23 r = map23 r ∘ map13 r) := rfl
+
 @[simp, grind =] lemma isCocommutative_iff (r : X × X → X × X) :
     IsCocommutative r ↔ map13 r ∘ map23 r = map23 r ∘ map13 r := Iff.rfl
 
 /-- A map $r : X \times X \to X \times X$ satisfies the set-theoretic Long equation if
 $r^{12} \circ r^{23} = r^{23} \circ r^{12}$. -/
 def IsLongSolution (r : X × X → X × X) : Prop := map12 r ∘ map23 r = map23 r ∘ map12 r
+
 lemma isLongSolution_def (r : X × X → X × X) :
     IsLongSolution r = (map12 r ∘ map23 r = map23 r ∘ map12 r) := rfl
+
 @[simp, grind =] lemma isLongSolution_iff (r : X × X → X × X) :
     IsLongSolution r ↔ map12 r ∘ map23 r = map23 r ∘ map12 r := Iff.rfl
 
@@ -233,8 +251,10 @@ lemma isLongSolution_def (r : X × X → X × X) :
 commutative, cocommutative, and a solution of the Long equation. -/
 def IsBLS (r : X × X → X × X) : Prop :=
   IsCommutative r ∧ IsCocommutative r ∧ IsLongSolution r
+
 lemma isBLS_def (r : X × X → X × X) :
     IsBLS r = (IsCommutative r ∧ IsCocommutative r ∧ IsLongSolution r) := rfl
+
 @[simp, grind =] lemma isBLS_iff (r : X × X → X × X) :
     IsBLS r ↔ IsCommutative r ∧ IsCocommutative r ∧ IsLongSolution r := Iff.rfl
 
@@ -253,10 +273,12 @@ def IsLyubashenkoType (r : X × X → X × X) : Prop :=
   IsQYBESolution r ∧ ∃ (s : Setoid X) (f g : X → X),
     (∀ x, s.r (f x) x) ∧ (∀ x, s.r (g x) x) ∧ (∀ x, g (f x) = f (g x)) ∧
       (∀ x y, s.r x y → r (x, y) = (f x, g y))
+
 lemma isLyubashenkoType_def (r : X × X → X × X) :
     IsLyubashenkoType r = (IsQYBESolution r ∧ ∃ (s : Setoid X) (f g : X → X),
       (∀ x, s.r (f x) x) ∧ (∀ x, s.r (g x) x) ∧ (∀ x, g (f x) = f (g x)) ∧
         (∀ x y, s.r x y → r (x, y) = (f x, g y))) := rfl
+
 @[simp, grind =] lemma isLyubashenkoType_iff (r : X × X → X × X) :
     IsLyubashenkoType r ↔ IsQYBESolution r ∧ ∃ (s : Setoid X) (f g : X → X),
       (∀ x, s.r (f x) x) ∧ (∀ x, s.r (g x) x) ∧ (∀ x, g (f x) = f (g x)) ∧
@@ -313,10 +335,12 @@ theorem IsLyubashenkoType.of_comm {f g : X → X} (hfg : ∀ x, g (f x) = f (g x
 Frobenius--Separability (FS) equation if $R^{12} R^{23} = R^{23} R^{13} = R^{13} R^{12}$. -/
 def IsFSSolution (R : X × X → X × X) : Prop :=
   map12 R ∘ map23 R = map23 R ∘ map13 R ∧ map23 R ∘ map13 R = map13 R ∘ map12 R
+
 lemma isFSSolution_def (R : X × X → X × X) :
     IsFSSolution R =
       (map12 R ∘ map23 R = map23 R ∘ map13 R ∧
         map23 R ∘ map13 R = map13 R ∘ map12 R) := rfl
+
 @[simp, grind =] lemma isFSSolution_iff (R : X × X → X × X) :
     IsFSSolution R ↔
       map12 R ∘ map23 R = map23 R ∘ map13 R ∧
@@ -342,8 +366,10 @@ variable {X X' X'' : Type*}
 $(X', r')$ if $(\sigma \times \sigma) \circ r = r' \circ (\sigma \times \sigma)$. -/
 def IsSolHom (r : X × X → X × X) (r' : X' × X' → X' × X') (σ : X → X') : Prop :=
   ∀ x y : X, r' (σ x, σ y) = (σ (r (x, y)).1, σ (r (x, y)).2)
+
 lemma isSolHom_def (r : X × X → X × X) (r' : X' × X' → X' × X') (σ : X → X') :
     IsSolHom r r' σ = ∀ x y : X, r' (σ x, σ y) = (σ (r (x, y)).1, σ (r (x, y)).2) := rfl
+
 @[simp, grind =] lemma isSolHom_iff (r : X × X → X × X) (r' : X' × X' → X' × X')
     (σ : X → X') :
     IsSolHom r r' σ ↔
@@ -386,9 +412,12 @@ instance instEquivLike : EquivLike (SolEquiv r r') X X' where
   coe_injective' e₁ e₂ h₁ _ := by
     cases e₁ with | mk f₁ _ =>
       cases e₂ with | mk f₂ _ => congr; exact Equiv.ext (congr_fun h₁)
+
 @[ext] lemma ext {e₁ e₂ : SolEquiv r r'} (h : ∀ x : X, e₁ x = e₂ x) : e₁ = e₂ :=
   DFunLike.ext e₁ e₂ h
+
 @[simp, grind =] lemma coe_toEquiv (e : SolEquiv r r') (x : X) : e.toEquiv x = e x := rfl
+
 lemma map_pair (e : SolEquiv r r') (x y : X) :
     r' (e x, e y) = (e (r (x, y)).1, e (r (x, y)).2) := e.map_sol x y
 
@@ -397,6 +426,7 @@ theorem isSolHom (e : SolEquiv r r') : IsSolHom r r' e := e.map_sol
 
 /-- Reflexivity of `YangBaxter.SolEquiv`. -/
 def refl (r : X × X → X × X) : SolEquiv r r := ⟨Equiv.refl X, fun _ _ ↦ rfl⟩
+
 @[simp, grind =] lemma refl_apply (r : X × X → X × X) (x : X) : refl r x = x := rfl
 
 /-- Symmetry (inverse) of `YangBaxter.SolEquiv`. -/
@@ -410,12 +440,16 @@ def symm (e : SolEquiv r r') : SolEquiv r' r where
     exact Prod.ext
       (e.toEquiv.injective ((congr_arg Prod.fst h).symm.trans (e.toEquiv.apply_symm_apply _).symm))
       (e.toEquiv.injective ((congr_arg Prod.snd h).symm.trans (e.toEquiv.apply_symm_apply _).symm))
+
 @[simp, grind =] lemma symm_toEquiv (e : SolEquiv r r') :
     (SolEquiv.symm e).toEquiv = e.toEquiv.symm := rfl
+
 @[simp, grind =] lemma apply_symm_apply (e : SolEquiv r r') (x' : X') :
     e (SolEquiv.symm e x') = x' := e.toEquiv.apply_symm_apply x'
+
 @[simp, grind =] lemma symm_apply_apply (e : SolEquiv r r') (x : X) :
     SolEquiv.symm e (e x) = x := e.toEquiv.symm_apply_apply x
+
 @[simp, grind =] lemma symm_symm (e : SolEquiv r r') :
     SolEquiv.symm (SolEquiv.symm e) = e := ext fun _ ↦ rfl
 
@@ -423,6 +457,7 @@ def symm (e : SolEquiv r r') : SolEquiv r' r where
 def trans (e₁ : SolEquiv r r') (e₂ : SolEquiv r' r'') : SolEquiv r r'' where
   toEquiv := e₁.toEquiv.trans e₂.toEquiv
   map_sol x y := isSolHom_comp e₂.isSolHom e₁.isSolHom x y
+
 @[simp, grind =] lemma trans_apply (e₁ : SolEquiv r r') (e₂ : SolEquiv r' r'') (x : X) :
     e₁.trans e₂ x = e₂ (e₁ x) := rfl
 
@@ -432,19 +467,24 @@ def toSwapComp : SolEquiv r r' ≃ SolEquiv (Prod.swap ∘ r) (Prod.swap ∘ r')
   invFun e := ⟨e.toEquiv, (isSolHom_swap_comp_iff r r' e).mp e.isSolHom⟩
   left_inv _ := ext fun _ ↦ rfl
   right_inv _ := ext fun _ ↦ rfl
+
 @[simp, grind =] lemma toSwapComp_apply (e : SolEquiv r r') (x : X) : toSwapComp e x = e x := rfl
+
 @[simp, grind =] lemma toSwapComp_symm_apply (e : SolEquiv (Prod.swap ∘ r) (Prod.swap ∘ r'))
     (x : X) : toSwapComp.symm e x = e x := rfl
 
 /-- Compatibility of `Prod.map e e` with $r$ and $r'$. -/
 theorem map_prod (e : SolEquiv r r') (p : X × X) :
     r' (Prod.map e e p) = Prod.map e e (r p) := e.map_pair p.1 p.2
+
 private theorem map_map12 (e : SolEquiv r r') (t : X × X × X) :
     map12 r' (Prod.map e (Prod.map e e) t) = Prod.map e (Prod.map e e) (map12 r t) := by
   rcases t with ⟨x, y, z⟩; simp only [map12_apply, Prod.map_apply, e.map_pair]
+
 private theorem map_map23 (e : SolEquiv r r') (t : X × X × X) :
     map23 r' (Prod.map e (Prod.map e e) t) = Prod.map e (Prod.map e e) (map23 r t) := by
   rcases t with ⟨x, y, z⟩; simp only [map23_apply, Prod.map_apply, e.map_pair]
+
 private theorem isLeftRightNondegenerate_mp (e : SolEquiv r r') (h : IsLeftRightNondegenerate r) :
     IsLeftRightNondegenerate r' := by
   refine ⟨fun a' ↦ ?_, fun b' ↦ ?_⟩
@@ -473,6 +513,7 @@ theorem isRightLeftNondegenerate_iff (e : SolEquiv r r') :
   have hs2 : Prod.swap ∘ (Prod.swap ∘ r') = r' := funext fun p ↦ Prod.swap_swap (r' p)
   rw [hs1] at h1; rw [hs2] at h2
   exact h1.symm.trans ((toSwapComp e).isLeftRightNondegenerate_iff.trans h2)
+
 private theorem bijective_mp (e : SolEquiv r r') (hr : Function.Bijective r) :
     Function.Bijective r' := by
   have hc : r' = Prod.map e e ∘ r ∘ Prod.map (SolEquiv.symm e) (SolEquiv.symm e) :=
@@ -486,6 +527,7 @@ private theorem bijective_mp (e : SolEquiv r r') (hr : Function.Bijective r) :
 /-- Invariance of bijectivity under `SolEquiv`. -/
 theorem bijective_iff (e : SolEquiv r r') : Function.Bijective r ↔ Function.Bijective r' :=
   ⟨e.bijective_mp, (SolEquiv.symm e).bijective_mp⟩
+
 private theorem involutive_mp (e : SolEquiv r r') (hr : Function.Involutive r) :
     Function.Involutive r' := fun ⟨x', y'⟩ ↦ by
   have h1 : r' (x', y') = Prod.map e e (r (SolEquiv.symm e x', SolEquiv.symm e y')) := by
@@ -496,6 +538,7 @@ private theorem involutive_mp (e : SolEquiv r r') (hr : Function.Involutive r) :
 /-- Invariance of involutivity under `SolEquiv`. -/
 theorem involutive_iff (e : SolEquiv r r') : Function.Involutive r ↔ Function.Involutive r' :=
   ⟨e.involutive_mp, (SolEquiv.symm e).involutive_mp⟩
+
 private theorem isDiagonal_mp (e : SolEquiv r r') (hr : IsDiagonal r) :
     IsDiagonal r' := fun x' ↦ by
   have h := e.map_pair (SolEquiv.symm e x') (SolEquiv.symm e x')
@@ -513,6 +556,7 @@ theorem isUnitary_iff (e : SolEquiv r r') : IsUnitary r ↔ IsUnitary r' := by
   have hs2 : Prod.swap ∘ (Prod.swap ∘ r') = r' := funext fun p ↦ Prod.swap_swap (r' p)
   rw [hs1] at h1; rw [hs2] at h2
   exact h1.trans ((toSwapComp e).involutive_iff.trans h2.symm)
+
 private theorem isYBESolution_mp (e : SolEquiv r r') (hr : IsYBESolution r) :
     IsYBESolution r' := (isYBESolution_iff_forall r').mpr fun x' y' z' ↦ by
   have hpre : (x', y', z') =
@@ -529,6 +573,7 @@ theorem isYBESolution_iff (e : SolEquiv r r') : IsYBESolution r ↔ IsYBESolutio
 theorem isQYBESolution_iff (e : SolEquiv r r') : IsQYBESolution r ↔ IsQYBESolution r' := by
   rw [isQYBESolution_iff_isYBESolution_swap_comp, isQYBESolution_iff_isYBESolution_swap_comp]
   exact (toSwapComp e).isYBESolution_iff
+
 private theorem isLyubashenkoType_mp (e : SolEquiv r r') (hr : IsLyubashenkoType r) :
     IsLyubashenkoType r' := by
   rcases hr with ⟨hq, rel, f, g, hfr, hgr, hfg, hsr⟩
@@ -566,8 +611,11 @@ instance instGroup : Group (SolAut r) where
   one_mul _ := SolEquiv.ext fun _ ↦ rfl
   mul_one _ := SolEquiv.ext fun _ ↦ rfl
   inv_mul_cancel f := SolEquiv.ext fun x ↦ f.symm_apply_apply x
+
 @[simp, grind =] lemma one_apply (x : X) : (1 : SolAut r) x = x := rfl
+
 @[simp, grind =] lemma mul_apply (f g : SolAut r) (x : X) : (f * g) x = f (g x) := rfl
+
 @[simp, grind =] lemma inv_apply (f : SolAut r) (x : X) : f⁻¹ x = SolEquiv.symm f x := rfl
 
 /-- The canonical injective group homomorphism `SolAut r →* Equiv.Perm X`. -/
@@ -575,6 +623,7 @@ def toPermHom (r : X × X → X × X) : SolAut r →* Equiv.Perm X where
   toFun f := f.toEquiv
   map_one' := Equiv.ext fun _ ↦ rfl
   map_mul' _ _ := Equiv.ext fun _ ↦ rfl
+
 @[simp, grind =] lemma toPermHom_apply (f : SolAut r) (x : X) : toPermHom r f x = f x := rfl
 
 /-- `YangBaxter.SolAut.toPermHom` is injective. -/
@@ -587,8 +636,10 @@ end SolAut
 def solAutSwapCompMulEquiv (R : X × X → X × X) : SolAut R ≃* SolAut (Prod.swap ∘ R) where
   toEquiv := SolEquiv.toSwapComp
   map_mul' _ _ := SolEquiv.ext fun _ ↦ rfl
+
 @[simp, grind =] lemma solAutSwapCompMulEquiv_apply (R : X × X → X × X) (f : SolAut R) (x : X) :
     solAutSwapCompMulEquiv R f x = f x := rfl
+
 @[simp, grind =] lemma solAutSwapCompMulEquiv_symm_apply (R : X × X → X × X)
     (f : SolAut (Prod.swap ∘ R)) (x : X) : (solAutSwapCompMulEquiv R).symm f x = f x := rfl
 
@@ -616,6 +667,7 @@ namespace QSolCat
   toFun : A.carrier → B.carrier
   /-- Proof that `toFun` commutes with the solutions. -/
   isSolHom' : IsSolHom A.sol B.sol toFun
+
 instance : Category.{u} QSolCat.{u} where
   Hom A B := Hom A B
   id A := ⟨id, isSolHom_id A.sol⟩
@@ -623,7 +675,9 @@ instance : Category.{u} QSolCat.{u} where
   id_comp _ := Hom.ext rfl
   comp_id _ := Hom.ext rfl
   assoc _ _ _ := Hom.ext rfl
+
 @[simp, grind =] lemma id_toFun (A : QSolCat.{u}) : (𝟙 A : A ⟶ A).toFun = id := rfl
+
 @[simp, grind =] lemma comp_toFun {A B C : QSolCat.{u}} (f : A ⟶ B) (g : B ⟶ C) :
     (f ≫ g).toFun = g.toFun ∘ f.toFun := rfl
 
@@ -645,6 +699,7 @@ def autMulEquivSolAut (A : QSolCat.{u}) : Aut A ≃* SolAut A.sol where
   left_inv _ := Aut.ext (Iso.ext (Hom.ext rfl))
   right_inv _ := SolEquiv.ext fun _ ↦ rfl
   map_mul' _ _ := SolEquiv.ext fun _ ↦ rfl
+
 @[simp, grind =] lemma autMulEquivSolAut_apply (A : QSolCat.{u}) (f : Aut A) (x : A.carrier) :
     autMulEquivSolAut A f x = f.asIso.hom.toFun x := rfl
 
@@ -668,6 +723,7 @@ sets. -/
   toFun : A.carrier → B.carrier
   /-- Proof that `toFun` commutes with the braid solutions. -/
   isSolHom' : IsSolHom A.sol B.sol toFun
+
 instance : Category.{u} BraidSolCat.{u} where
   Hom A B := Hom A B
   id A := ⟨id, isSolHom_id A.sol⟩
@@ -675,7 +731,9 @@ instance : Category.{u} BraidSolCat.{u} where
   id_comp _ := Hom.ext rfl
   comp_id _ := Hom.ext rfl
   assoc _ _ _ := Hom.ext rfl
+
 @[simp, grind =] lemma id_toFun (A : BraidSolCat.{u}) : (𝟙 A : A ⟶ A).toFun = id := rfl
+
 @[simp, grind =] lemma comp_toFun {A B C : BraidSolCat.{u}} (f : A ⟶ B) (g : B ⟶ C) :
     (f ≫ g).toFun = g.toFun ∘ f.toFun := rfl
 
@@ -697,6 +755,7 @@ def autMulEquivSolAut (A : BraidSolCat.{u}) : Aut A ≃* SolAut A.sol where
   left_inv _ := Aut.ext (Iso.ext (Hom.ext rfl))
   right_inv _ := SolEquiv.ext fun _ ↦ rfl
   map_mul' _ _ := SolEquiv.ext fun _ ↦ rfl
+
 @[simp, grind =] lemma autMulEquivSolAut_apply (A : BraidSolCat.{u}) (f : Aut A) (x : A.carrier) :
     autMulEquivSolAut A f x = f.asIso.hom.toFun x := rfl
 
@@ -751,9 +810,11 @@ def prodSol {X X' : Type*} (r : X × X → X × X) (r' : X' × X' → X' × X') 
     (X × X') × (X × X') → (X × X') × (X × X') :=
   fun p ↦ (((r (p.1.1, p.2.1)).1, (r' (p.1.2, p.2.2)).1),
     ((r (p.1.1, p.2.1)).2, (r' (p.1.2, p.2.2)).2))
+
 lemma prodSol_def {X X' : Type*} (r : X × X → X × X) (r' : X' × X' → X' × X') :
     prodSol r r' = fun p ↦ (((r (p.1.1, p.2.1)).1, (r' (p.1.2, p.2.2)).1),
       ((r (p.1.1, p.2.1)).2, (r' (p.1.2, p.2.2)).2)) := rfl
+
 @[simp, grind =] lemma prodSol_apply {X X' : Type*} (r : X × X → X × X)
     (r' : X' × X' → X' × X') (x y : X) (x' y' : X') :
     prodSol r r' ((x, x'), (y, y')) =
@@ -849,6 +910,7 @@ sets. -/
   toFun : A.carrier → B.carrier
   /-- Proof that `toFun` commutes with the solutions. -/
   isSolHom' : IsSolHom A.sol B.sol toFun
+
 instance : Category.{u} LyubashenkoCat.{u} where
   Hom A B := Hom A B
   id A := ⟨id, isSolHom_id A.sol⟩
@@ -856,7 +918,9 @@ instance : Category.{u} LyubashenkoCat.{u} where
   id_comp _ := Hom.ext rfl
   comp_id _ := Hom.ext rfl
   assoc _ _ _ := Hom.ext rfl
+
 @[simp, grind =] lemma id_toFun (A : LyubashenkoCat.{u}) : (𝟙 A : A ⟶ A).toFun = id := rfl
+
 @[simp, grind =] lemma comp_toFun {A B C : LyubashenkoCat.{u}} (f : A ⟶ B) (g : B ⟶ C) :
     (f ≫ g).toFun = g.toFun ∘ f.toFun := rfl
 
@@ -902,8 +966,10 @@ def lyubashenkoToQSolFullyFaithful : lyubashenkoToQSol.{u}.FullyFaithful where
   preimage f := ⟨f.toFun, f.isSolHom'⟩
   map_preimage _ := QSolCat.Hom.ext rfl
   preimage_map _ := LyubashenkoCat.Hom.ext rfl
+
 instance instFullLyubashenkoToQSol : lyubashenkoToQSol.{u}.Full :=
   lyubashenkoToQSolFullyFaithful.full
+
 instance instFaithfulLyubashenkoToQSol : lyubashenkoToQSol.{u}.Faithful :=
   lyubashenkoToQSolFullyFaithful.faithful
 

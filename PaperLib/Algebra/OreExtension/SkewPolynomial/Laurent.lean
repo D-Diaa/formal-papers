@@ -72,8 +72,10 @@ def laurentActionHom (σ : R ≃+* R) : Multiplicative ℤ →* (R →+* R) wher
 
 @[simp] theorem laurentActionHom_ofAdd (σ : R ≃+* R) (z : ℤ) :
     laurentActionHom σ (Multiplicative.ofAdd z) = ((σ ^ z : R ≃+* R) : R →+* R) := by rfl
+
 theorem laurentActionHom_ofAdd_one (σ : R ≃+* R) :
     laurentActionHom σ (Multiplicative.ofAdd 1) = (σ : R →+* R) := by simp
+
 theorem laurentActionHom_ofAdd_neg_one (σ : R ≃+* R) :
     laurentActionHom σ (Multiplicative.ofAdd (-1)) = (σ.symm : R →+* R) := by
   rw [laurentActionHom_ofAdd, zpow_neg_one]; rfl
@@ -89,13 +91,16 @@ variable {R : Type*} [Zero R] [Mul R] [Add R] {σ : R ≃+* R}
 
 theorem toFinsupp_injective : Function.Injective (toFinsupp : SkewLaurentPolynomial σ → ℤ →₀ R)
   | ⟨_⟩, ⟨_⟩, rfl => rfl
+
 theorem ofFinsupp_injective :
     Function.Injective (ofFinsupp : (ℤ →₀ R) → SkewLaurentPolynomial σ) :=
   fun _ _ h ↦ congrArg toFinsupp h
 
 /-- Left coefficient `coeff p z` of `t ^ z` in a skew Laurent polynomial `p`. -/
 def coeff (p : SkewLaurentPolynomial σ) (z : ℤ) : R := p.toFinsupp z
+
 theorem coeff_def (p : SkewLaurentPolynomial σ) (z : ℤ) : p.coeff z = p.toFinsupp z := by rfl
+
 @[simp] theorem coeff_ofFinsupp (f : ℤ →₀ R) (z : ℤ) :
     (ofFinsupp (σ := σ) f).coeff z = f z := by rfl
 
@@ -105,22 +110,31 @@ theorem coeff_def (p : SkewLaurentPolynomial σ) (z : ℤ) : p.coeff z = p.toFin
 
 /-- The finite set of exponents `z : ℤ` at which `p` has a nonzero coefficient. -/
 def support (p : SkewLaurentPolynomial σ) : Finset ℤ := p.toFinsupp.support
+
 theorem support_def (p : SkewLaurentPolynomial σ) : p.support = p.toFinsupp.support := by rfl
+
 @[simp, grind =] theorem mem_support_iff {p : SkewLaurentPolynomial σ} {z : ℤ} :
     z ∈ p.support ↔ p.coeff z ≠ 0 := Finsupp.mem_support_iff
+
 theorem notMem_support_iff {p : SkewLaurentPolynomial σ} {z : ℤ} :
     z ∉ p.support ↔ p.coeff z = 0 := Finsupp.notMem_support_iff
 
 instance instZero : Zero (SkewLaurentPolynomial σ) := ⟨⟨0⟩⟩
+
 instance instInhabited : Inhabited (SkewLaurentPolynomial σ) := ⟨0⟩
+
 @[simp] theorem toFinsupp_zero : (0 : SkewLaurentPolynomial σ).toFinsupp = 0 := by rfl
+
 @[simp] theorem coeff_zero (z : ℤ) : (0 : SkewLaurentPolynomial σ).coeff z = 0 := by rfl
+
 @[simp] theorem support_zero : (0 : SkewLaurentPolynomial σ).support = ∅ := by rfl
+
 @[simp] theorem support_eq_empty {p : SkewLaurentPolynomial σ} : p.support = ∅ ↔ p = 0 := by
   rw [support_def, Finsupp.support_eq_empty, ← toFinsupp_zero, toFinsupp_injective.eq_iff]
 
 instance instNontrivial [Nontrivial R] : Nontrivial (SkewLaurentPolynomial σ) :=
   (ofFinsupp_injective.comp (Finsupp.single_injective 0)).nontrivial
+
 instance instUnique [Subsingleton R] : Unique (SkewLaurentPolynomial σ) :=
   toFinsupp_injective.unique
 
@@ -131,6 +145,7 @@ instance instSMulZeroClass {S : Type*} [SMulZeroClass S R] :
 
 @[simp] theorem toFinsupp_smul {S : Type*} [SMulZeroClass S R] (s : S)
     (p : SkewLaurentPolynomial σ) : (s • p).toFinsupp = s • p.toFinsupp := by rfl
+
 @[simp] theorem coeff_smul {S : Type*} [SMulZeroClass S R] (s : S)
     (p : SkewLaurentPolynomial σ) (z : ℤ) : (s • p).coeff z = s • p.coeff z := by rfl
 
@@ -142,8 +157,10 @@ section AddCommMonoid
 variable {R : Type*} [AddCommMonoid R] [Mul R] {σ : R ≃+* R}
 
 instance instAdd : Add (SkewLaurentPolynomial σ) := ⟨fun p q ↦ ⟨p.toFinsupp + q.toFinsupp⟩⟩
+
 @[simp] theorem toFinsupp_add (p q : SkewLaurentPolynomial σ) :
     (p + q).toFinsupp = p.toFinsupp + q.toFinsupp := by rfl
+
 @[simp] theorem coeff_add (p q : SkewLaurentPolynomial σ) (z : ℤ) :
     (p + q).coeff z = p.coeff z + q.coeff z := by rfl
 
@@ -162,9 +179,11 @@ instance instModule {S : Type*} [Semiring S] [Module S R] :
     Module S (SkewLaurentPolynomial σ) :=
   Function.Injective.module S ⟨⟨toFinsupp, toFinsupp_zero⟩, toFinsupp_add⟩
     toFinsupp_injective toFinsupp_smul
+
 instance instSMulCommClass {S₁ S₂ : Type*} [SMulZeroClass S₁ R] [SMulZeroClass S₂ R]
     [SMulCommClass S₁ S₂ R] : SMulCommClass S₁ S₂ (SkewLaurentPolynomial σ) :=
   ⟨fun s₁ s₂ p ↦ toFinsupp_injective (smul_comm s₁ s₂ p.toFinsupp)⟩
+
 instance instIsScalarTower {S₁ S₂ : Type*} [SMul S₁ S₂] [SMulZeroClass S₁ R] [SMulZeroClass S₂ R]
     [IsScalarTower S₁ S₂ R] : IsScalarTower S₁ S₂ (SkewLaurentPolynomial σ) :=
   ⟨fun s₁ s₂ p ↦ toFinsupp_injective (smul_assoc s₁ s₂ p.toFinsupp)⟩
@@ -175,13 +194,18 @@ section AddCommGroup
 variable {R : Type*} [AddCommGroup R] [Mul R] {σ : R ≃+* R}
 
 instance instNeg : Neg (SkewLaurentPolynomial σ) := ⟨fun p ↦ ⟨-p.toFinsupp⟩⟩
+
 instance instSub : Sub (SkewLaurentPolynomial σ) := ⟨fun p q ↦ ⟨p.toFinsupp - q.toFinsupp⟩⟩
+
 @[simp] theorem toFinsupp_neg (p : SkewLaurentPolynomial σ) :
     (-p).toFinsupp = -p.toFinsupp := by rfl
+
 @[simp] theorem toFinsupp_sub (p q : SkewLaurentPolynomial σ) :
     (p - q).toFinsupp = p.toFinsupp - q.toFinsupp := by rfl
+
 @[simp] theorem coeff_neg (p : SkewLaurentPolynomial σ) (z : ℤ) :
     (-p).coeff z = -p.coeff z := by rfl
+
 @[simp] theorem coeff_sub (p q : SkewLaurentPolynomial σ) (z : ℤ) :
     (p - q).coeff z = p.coeff z - q.coeff z := by rfl
 
@@ -198,8 +222,10 @@ variable {R : Type*} [Semiring R] {σ : R ≃+* R}
 
 private abbrev laurentAction (σ : R ≃+* R) : MulSemiringAction (Multiplicative ℤ) R :=
   MulSemiringAction.compHom R (laurentActionHom σ)
+
 private def toSMA (p : SkewLaurentPolynomial σ) : SkewMonoidAlgebra R (Multiplicative ℤ) :=
   ⟨Finsupp.equivMapDomain Multiplicative.ofAdd p.toFinsupp⟩
+
 private def ofSMA (f : SkewMonoidAlgebra R (Multiplicative ℤ)) : SkewLaurentPolynomial σ :=
   ⟨Finsupp.equivMapDomain Multiplicative.ofAdd.symm f.coeff⟩
 
@@ -207,19 +233,25 @@ private lemma toSMA_ofSMA (f : SkewMonoidAlgebra R (Multiplicative ℤ)) :
     toSMA (σ := σ) (ofSMA f) = f := by
   rcases f with ⟨g⟩; apply SkewMonoidAlgebra.coeff_injective; ext x
   simp [toSMA, ofSMA, Finsupp.equivMapDomain_apply]
+
 private lemma ofSMA_toSMA (p : SkewLaurentPolynomial σ) : ofSMA (toSMA p) = p := by
   ext z; simp [toSMA, ofSMA, coeff_def, Finsupp.equivMapDomain_apply]
+
 private lemma toSMA_injective : Function.Injective (toSMA (σ := σ)) := fun p q h ↦ by
   rw [← ofSMA_toSMA p, ← ofSMA_toSMA q, h]
+
 private lemma coeff_toSMA (p : SkewLaurentPolynomial σ) (z : ℤ) :
     (toSMA p).coeff (Multiplicative.ofAdd z) = p.coeff z := by
   simp [toSMA, coeff_def, Finsupp.equivMapDomain_apply]
+
 private lemma toSMA_zero : toSMA (0 : SkewLaurentPolynomial σ) = 0 := by
   apply SkewMonoidAlgebra.coeff_injective; ext x; simp [toSMA]
+
 private lemma toSMA_add (p q : SkewLaurentPolynomial σ) : toSMA (p + q) = toSMA p + toSMA q := by
   apply SkewMonoidAlgebra.coeff_injective; ext x; simp [toSMA, Finsupp.equivMapDomain_apply]
 
 instance instOne : One (SkewLaurentPolynomial σ) := ⟨⟨Finsupp.single 0 1⟩⟩
+
 instance instMul : Mul (SkewLaurentPolynomial σ) :=
   ⟨fun p q ↦
     let _ : MulSemiringAction (Multiplicative ℤ) R :=
@@ -228,6 +260,7 @@ instance instMul : Mul (SkewLaurentPolynomial σ) :=
       ((⟨Finsupp.equivMapDomain Multiplicative.ofAdd p.toFinsupp⟩ :
           SkewMonoidAlgebra R (Multiplicative ℤ)) *
         ⟨Finsupp.equivMapDomain Multiplicative.ofAdd q.toFinsupp⟩).coeff⟩⟩
+
 instance instNatCast : NatCast (SkewLaurentPolynomial σ) := ⟨fun n ↦ ⟨Finsupp.single 0 (n : R)⟩⟩
 
 private lemma toSMA_one : toSMA (1 : SkewLaurentPolynomial σ) = 1 := by
@@ -235,12 +268,14 @@ private lemma toSMA_one : toSMA (1 : SkewLaurentPolynomial σ) = 1 := by
   change Finsupp.equivMapDomain Multiplicative.ofAdd (Finsupp.single (0 : ℤ) (1 : R)) =
     Finsupp.single (1 : Multiplicative ℤ) (1 : R)
   rw [Finsupp.equivMapDomain_single, ofAdd_zero]
+
 private lemma toSMA_natCast (n : ℕ) :
     toSMA (n : SkewLaurentPolynomial σ) = (n : SkewMonoidAlgebra R (Multiplicative ℤ)) := by
   rw [SkewMonoidAlgebra.natCast_def]; apply SkewMonoidAlgebra.coeff_injective
   change Finsupp.equivMapDomain Multiplicative.ofAdd (Finsupp.single (0 : ℤ) (n : R)) =
     Finsupp.single (1 : Multiplicative ℤ) (n : R)
   rw [Finsupp.equivMapDomain_single, ofAdd_zero]
+
 private lemma toSMA_mul (p q : SkewLaurentPolynomial σ) :
     @Eq (SkewMonoidAlgebra R (Multiplicative ℤ)) (toSMA (p * q))
       (let _ := laurentAction σ; toSMA p * toSMA q) := by
@@ -331,12 +366,16 @@ variable {R : Type*} [Zero R] [Mul R] [Add R] {σ : R ≃+* R}
 
 /-- The monomial `r * t ^ z` as a skew Laurent polynomial. -/
 def monomial (z : ℤ) (r : R) : SkewLaurentPolynomial σ := ⟨Finsupp.single z r⟩
+
 theorem monomial_def (z : ℤ) (r : R) : monomial (σ := σ) z r = ⟨Finsupp.single z r⟩ := by rfl
+
 @[simp] theorem coeff_monomial (z w : ℤ) (r : R) :
     (monomial (σ := σ) z r).coeff w = if z = w then r else 0 := by
   classical
   change (Finsupp.single z r) w = if z = w then r else 0; rw [Finsupp.single_apply]
+
 @[simp] theorem monomial_zero_right (z : ℤ) : monomial (σ := σ) z (0 : R) = 0 := by ext w; simp
+
 theorem monomial_injective (z : ℤ) : Function.Injective (monomial (σ := σ) z) :=
   fun _ _ h ↦ Finsupp.single_injective z (congrArg toFinsupp h)
 
@@ -348,6 +387,7 @@ variable {R : Type*} [Semiring R] {σ : R ≃+* R}
 theorem monomial_add (z : ℤ) (a b : R) :
     monomial (σ := σ) z (a + b) = monomial z a + monomial z b := by
   ext w; simp only [coeff_monomial, coeff_add]; split_ifs <;> simp
+
 theorem smul_monomial {S : Type*} [SMulZeroClass S R] (s : S) (z : ℤ) (a : R) :
     s • monomial (σ := σ) z a = monomial z (s • a) := by
   ext w; simp only [coeff_smul, coeff_monomial]; split_ifs <;> simp
@@ -367,22 +407,32 @@ def C : R →+* SkewLaurentPolynomial σ where
   map_add' a b := monomial_add 0 a b
 
 theorem C_def (r : R) : C (σ := σ) r = monomial 0 r := by rfl
+
 @[simp] theorem coeff_C (r : R) (z : ℤ) : (C (σ := σ) r).coeff z = if z = 0 then r else 0 := by
   rw [C_def, coeff_monomial]; simp [eq_comm]
+
 theorem coeff_C_zero (r : R) : (C (σ := σ) r).coeff 0 = r := by simp
+
 theorem C_injective : Function.Injective (C (σ := σ)) := monomial_injective 0
+
 @[simp] theorem C_inj {a b : R} : C (σ := σ) a = C b ↔ a = b := C_injective.eq_iff
 
 /-- The pure monomial `t ^ z` (`monomial z 1`) for `z : ℤ`. -/
 def tpow (z : ℤ) : SkewLaurentPolynomial σ := monomial z 1
+
 theorem tpow_def (z : ℤ) : tpow (σ := σ) z = monomial z 1 := by rfl
+
 @[simp] theorem coeff_tpow (z w : ℤ) : (tpow (σ := σ) z).coeff w = if z = w then 1 else 0 :=
   coeff_monomial z w 1
+
 /-- The Laurent indeterminate `t = tpow 1`. -/
 def T : SkewLaurentPolynomial σ := tpow 1
+
 theorem T_def : (T : SkewLaurentPolynomial σ) = tpow 1 := by rfl
+
 /-- The inverse Laurent indeterminate `t⁻¹ = tpow (-1)`. -/
 def TInv : SkewLaurentPolynomial σ := tpow (-1)
+
 theorem TInv_def : (TInv : SkewLaurentPolynomial σ) = tpow (-1) := by rfl
 
 private lemma toSMA_monomial (z : ℤ) (r : R) :
@@ -400,20 +450,27 @@ private lemma toSMA_monomial (z : ℤ) (r : R) :
   congr 1
 
 @[simp] theorem tpow_zero : tpow (σ := σ) 0 = 1 := by rfl
+
 @[simp] theorem tpow_one : tpow (σ := σ) 1 = T := by rfl
+
 @[simp] theorem tpow_neg_one : tpow (σ := σ) (-1) = TInv := by rfl
+
 theorem tpow_add (m n : ℤ) : tpow (σ := σ) (m + n) = tpow m * tpow n := by simp [tpow_def]
+
 @[simp] theorem tpow_mul_tpow (m n : ℤ) : tpow (σ := σ) m * tpow n = tpow (m + n) :=
   (tpow_add m n).symm
 
 @[simp] theorem T_pow (n : ℕ) : (T : SkewLaurentPolynomial σ) ^ n = tpow (n : ℤ) := by
   induction n with | zero => simp | succ n ih =>
     rw [pow_succ, ih, T_def, tpow_mul_tpow, Nat.cast_succ]
+
 @[simp] theorem TInv_pow (n : ℕ) : (TInv : SkewLaurentPolynomial σ) ^ n = tpow (-(n : ℤ)) := by
   induction n with | zero => simp | succ n ih =>
     rw [pow_succ, ih, TInv_def, tpow_mul_tpow, Nat.cast_succ, neg_add]
+
 @[simp] theorem T_mul_TInv : (T : SkewLaurentPolynomial σ) * TInv = 1 := by
   rw [T_def, TInv_def, tpow_mul_tpow, add_neg_cancel, tpow_zero]
+
 @[simp] theorem TInv_mul_T : (TInv : SkewLaurentPolynomial σ) * T = 1 := by
   rw [T_def, TInv_def, tpow_mul_tpow, neg_add_cancel, tpow_zero]
 
@@ -422,8 +479,10 @@ def TUnit : (SkewLaurentPolynomial σ)ˣ where
   val := T; inv := TInv; val_inv := T_mul_TInv; inv_val := TInv_mul_T
 
 @[simp] theorem val_TUnit : (TUnit (σ := σ) : SkewLaurentPolynomial σ) = T := by rfl
+
 @[simp] theorem val_inv_TUnit :
     ((TUnit (σ := σ))⁻¹ : (SkewLaurentPolynomial σ)ˣ).val = TInv := by rfl
+
 @[simp] theorem tpow_zpow (z : ℤ) :
     ((TUnit (σ := σ) ^ z : (SkewLaurentPolynomial σ)ˣ) : SkewLaurentPolynomial σ) = tpow z := by
   rcases z with n | n
@@ -433,13 +492,17 @@ def TUnit : (SkewLaurentPolynomial σ)ˣ where
 
 @[simp] theorem tpow_mul_C (z : ℤ) (r : R) :
     tpow (σ := σ) z * C r = C ((σ ^ z) r) * tpow z := by simp [tpow_def, C_def]
+
 @[simp] theorem T_mul_C (r : R) : (T : SkewLaurentPolynomial σ) * C r = C (σ r) * T := by
   rw [T_def, tpow_mul_C, zpow_one]
+
 @[simp] theorem TInv_mul_C (r : R) :
     (TInv : SkewLaurentPolynomial σ) * C r = C (σ.symm r) * TInv := by
   rw [TInv_def, tpow_mul_C, zpow_neg_one, RingAut.inv_apply]
+
 theorem C_mul_tpow (r : R) (z : ℤ) : C (σ := σ) r * tpow z = monomial z r := by
   simp [C_def, tpow_def]
+
 theorem monomial_eq_C_mul_tpow (z : ℤ) (r : R) : monomial (σ := σ) z r = C r * tpow z :=
   (C_mul_tpow r z).symm
 
@@ -542,16 +605,20 @@ def lift (g : R →+* S) (y : Sˣ)
   change SkewMonoidAlgebra.liftNCRingHom g ((Units.coeHom S).comp (zpowersHom Sˣ y))
     (lift_comm g y hy) (toSMA (monomial (σ := σ) z r)) = g r * ((y ^ z : Sˣ) : S)
   rw [toSMA_monomial]; simp [SkewMonoidAlgebra.liftNCRingHom, SkewMonoidAlgebra.liftNC_single]
+
 @[simp] theorem lift_C (g : R →+* S) (y : Sˣ)
     (hy : ∀ r : R, (y : S) * g r = g (σ r) * (y : S)) (r : R) : lift g y hy (C r) = g r := by
   rw [C_def, lift_monomial, zpow_zero, Units.val_one, mul_one]
+
 @[simp] theorem lift_tpow (g : R →+* S) (y : Sˣ)
     (hy : ∀ r : R, (y : S) * g r = g (σ r) * (y : S)) (z : ℤ) :
     lift g y hy (tpow z) = ((y ^ z : Sˣ) : S) := by
   rw [tpow_def, lift_monomial, map_one, one_mul]
+
 @[simp] theorem lift_T (g : R →+* S) (y : Sˣ)
     (hy : ∀ r : R, (y : S) * g r = g (σ r) * (y : S)) : lift g y hy T = (y : S) := by
   rw [T_def, lift_tpow, zpow_one]
+
 @[simp] theorem lift_TInv (g : R →+* S) (y : Sˣ)
     (hy : ∀ r : R, (y : S) * g r = g (σ r) * (y : S)) :
     lift g y hy TInv = ((y⁻¹ : Sˣ) : S) := by
@@ -642,9 +709,11 @@ def ofOreExtension (σ : R ≃+* R) :
 @[simp] theorem ofOreExtension_C (σ : R ≃+* R) (r : R) :
     ofOreExtension σ (TauCeti.OreExtension.C r) = C r := by
   rw [ofOreExtension, TauCeti.OreExtension.lift_C]
+
 @[simp] theorem ofOreExtension_X (σ : R ≃+* R) :
     ofOreExtension σ TauCeti.OreExtension.X = T := by
   rw [ofOreExtension, TauCeti.OreExtension.lift_X]
+
 @[simp] theorem ofOreExtension_monomial (σ : R ≃+* R) (n : ℕ) (r : R) :
     ofOreExtension σ (TauCeti.OreExtension.monomial n r) = monomial (n : ℤ) r := by
   rw [← TauCeti.OreExtension.C_mul_X_pow_eq_monomial, map_mul, map_pow, ofOreExtension_C,
@@ -740,14 +809,17 @@ def toGoldieQuotient (σ : D ≃+* D) :
     toGoldieQuotient σ (C d) = OreLocalization.numeratorRingHom
       (TauCeti.OreExtension.C (σ := (σ : D →+* D).toIntAlgHom) (δ := 0) d) := by
   rw [toGoldieQuotient, lift_C, RingHom.comp_apply, TauCeti.OreExtension.CRingHom_eq_C]
+
 @[simp] theorem toGoldieQuotient_T (σ : D ≃+* D) :
     toGoldieQuotient σ T = OreLocalization.numeratorRingHom
       (TauCeti.OreExtension.X : TauCeti.OreExtension (σ : D →+* D).toIntAlgHom 0) := by
   rw [toGoldieQuotient, lift_T, Units.val_mk0]
+
 @[simp] theorem toGoldieQuotient_TInv (σ : D ≃+* D) :
     toGoldieQuotient σ TInv = (OreLocalization.numeratorRingHom
       (TauCeti.OreExtension.X : TauCeti.OreExtension (σ : D →+* D).toIntAlgHom 0))⁻¹ := by
   rw [toGoldieQuotient, lift_TInv]; rfl
+
 @[simp] theorem toGoldieQuotient_ofOreExtension (σ : D ≃+* D)
     (p : TauCeti.OreExtension (σ : D →+* D).toIntAlgHom 0) :
     toGoldieQuotient σ (ofOreExtension σ p) = OreLocalization.numeratorRingHom p := by
@@ -818,6 +890,7 @@ def equivLaurentSubringGoldieQuotient (σ : D ≃+* D) :
     ((equivLaurentSubringGoldieQuotient σ p : laurentSubringGoldieQuotient σ) :
       GoldieQuotient (TauCeti.OreExtension (σ : D →+* D).toIntAlgHom 0)) =
       toGoldieQuotient σ p := by rfl
+
 @[simp] theorem equivLaurentSubringGoldieQuotient_symm_toGoldieQuotient (σ : D ≃+* D)
     (p : SkewLaurentPolynomial σ) (hp : toGoldieQuotient σ p ∈ laurentSubringGoldieQuotient σ) :
     (equivLaurentSubringGoldieQuotient σ).symm ⟨toGoldieQuotient σ p, hp⟩ = p :=

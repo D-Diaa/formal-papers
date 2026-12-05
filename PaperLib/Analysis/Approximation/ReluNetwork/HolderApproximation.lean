@@ -28,13 +28,16 @@ namespace ReluNetwork
 section UnitCubeApprox
 
 private abbrev BranchIdx (d s M : ℕ) := (Fin d → Fin (M + 1)) × TaylorTermIdx d s
+
 private lemma card_branchIdx_le (d s M : ℕ) :
     Fintype.card (BranchIdx d s M) ≤ (M + 1) ^ d * ((s + 1) * (2 * d + 1) ^ s) := by
   rw [Fintype.card_prod, Fintype.card_fun, Fintype.card_fin, Fintype.card_fin]
   exact Nat.mul_le_mul_left _ (card_taylorTermIdx_le d s)
+
 private lemma prod_idx_pos (d s M : ℕ) : 1 ≤ (s + 1) * (2 * d + 1) ^ s * (M + 1) ^ d :=
   Nat.mul_pos (Nat.mul_pos (Nat.succ_pos s) (Nat.pow_pos (Nat.succ_pos _)))
     (Nat.pow_pos (Nat.succ_pos M))
+
 private lemma err_combine_le {K s_inv c_m β : ℝ} (hK : 0 ≤ K) (hs : 0 ≤ s_inv) (hc : 0 ≤ c_m)
     (M m : ℕ) : K * s_inv * (M : ℝ) ^ (-β) + c_m * K * (4⁻¹ : ℝ) ^ (m + 1) ≤
       K * (s_inv + c_m) * ((M : ℝ) ^ (-β) + (4⁻¹ : ℝ) ^ (m + 1)) := by
@@ -45,9 +48,11 @@ private lemma err_combine_le {K s_inv c_m β : ℝ} (hK : 0 ≤ K) (hs : 0 ≤ s
 
 /-- Doubling exponent `Nat.clog 2 (Nat.ceil (max K 1) + 1) + 1` normalizing `|c| ≤ K`. -/
 @[expose] def holderApproxScaleExp (K : ℝ) : ℕ := Nat.clog 2 (Nat.ceil (max K 1) + 1) + 1
+
 /-- `1 ≤ holderApproxScaleExp K` for all `K : ℝ`. -/
 theorem one_le_holderApproxScaleExp (K : ℝ) : 1 ≤ holderApproxScaleExp K := by
   rw [holderApproxScaleExp]; omega
+
 private lemma le_two_pow_holderApproxScaleExp (K : ℝ) : K ≤ (2 : ℝ) ^ holderApproxScaleExp K := by
   have h1 : K ≤ ((Nat.ceil (max K 1) + 1 : ℕ) : ℝ) := by
     push_cast; linarith [le_max_left K 1, Nat.le_ceil (max K 1)]
@@ -60,9 +65,11 @@ private lemma le_two_pow_holderApproxScaleExp (K : ℝ) : K ≤ (2 : ℝ) ^ hold
 @[expose] def holderApproxDepth (d s : ℕ) (K : ℝ) (M m : ℕ) : ℕ :=
   (0 + 1 + hatGridDepth M + prodUnitDepth (d + s) m + 1) + 1 +
     (holderApproxScaleExp K + 1 + (1 + 1 + holderApproxScaleExp K))
+
 /-- `1 ≤ holderApproxDepth d s K M m` for all parameters. -/
 theorem one_le_holderApproxDepth (d s : ℕ) (K : ℝ) (M m : ℕ) :
     1 ≤ holderApproxDepth d s K M m := by rw [holderApproxDepth]; omega
+
 /-- Logarithmic-in-`M`, linear-in-`m` upper bound for `holderApproxDepth d s K M m`. -/
 theorem holderApproxDepth_le (d s : ℕ) (K : ℝ) (M m : ℕ) : holderApproxDepth d s K M m ≤
     (7 * (d + s + 1) + 2 * holderApproxScaleExp K + 12) * (Nat.clog 2 (max M 1) + m + 1) := by
@@ -77,6 +84,7 @@ private abbrev holderApproxSumArch (d s M m : ℕ) :
     castDepthArch (show taylorBranchDepth d s M m =
         0 + 1 + hatGridDepth M + prodUnitDepth (d + s) m + 1 by rw [taylorBranchDepth_def]; omega)
       (taylorBranchArch d s M m)
+
 /-- Uniform architecture profile for `holderApproxParams d s K M m f`. -/
 @[expose] def holderApproxArch (d s : ℕ) (K : ℝ) (M m : ℕ) :
     Fin (holderApproxDepth d s K M m + 2) → ℕ :=
@@ -88,19 +96,23 @@ private abbrev holderApproxSumArch (d s M m : ℕ) :
           rw [taylorBranchDepth_def]; omega) (taylorBranchArch d s M m))
       (compArch (scaleByTwoPowArch 1 (holderApproxScaleExp K))
         (affine1DUnifArch (holderApproxScaleExp K))) k.succ
+
 /-- Input width of `holderApproxArch d s K M m` equals `d`. -/
 @[simp, grind =] theorem holderApproxArch_zero (d s : ℕ) (K : ℝ) (M m : ℕ) :
     holderApproxArch d s K M m 0 = d := rfl
+
 /-- Output width of `holderApproxArch d s K M m` equals `1`. -/
 @[simp, grind =] theorem holderApproxArch_last (d s : ℕ) (K : ℝ) (M m : ℕ) :
     holderApproxArch d s K M m (Fin.last (holderApproxDepth d s K M m + 1)) = 1 := by
   rw [holderApproxArch, show (Fin.last (holderApproxDepth d s K M m + 1) :
     Fin (holderApproxDepth d s K M m + 2)) = (Fin.last _).succ from rfl, Fin.cases_succ]
   exact (compArch_last _ _).trans ((compArch_last _ _).trans (affine1DUnifArch_last _))
+
 /-- Output width of `holderApproxArch d s K M m` is nonzero. -/
 instance instNeZeroHolderApproxArchLast (d s : ℕ) (K : ℝ) (M m : ℕ) :
     NeZero (holderApproxArch d s K M m (Fin.last (holderApproxDepth d s K M m + 1))) :=
   ⟨by rw [holderApproxArch_last]; exact Nat.one_ne_zero⟩
+
 /-- Every layer width of `holderApproxArch d s K M m` is at most
 `52 * (d + s + 1) * (s + 1) * (2 * d + 1) ^ s * (M + 1) ^ d`. -/
 theorem holderApproxArch_le (d s : ℕ) (K : ℝ) (M m : ℕ)
@@ -154,15 +166,18 @@ private def holderApproxSumParams (d s : ℕ) (K : ℝ) (M m : ℕ) (f : (Fin d 
       (transportParams hL (taylorBranchParams d s M m (e i).1 (e i).2) (fun _ ↦ rfl)))
     (fun _ ↦ (castDepthArch_zero hL _).trans (taylorBranchArch_zero d s M m))
     (fun _ ↦ (castDepthArch_last hL _).trans (taylorBranchArch_last d s M m))
+
 private lemma holderApproxDepth_eq_raw (d s : ℕ) (K : ℝ) (M m : ℕ) :
     (0 + 1 + hatGridDepth M + prodUnitDepth (d + s) m + 1) + 1 +
       (holderApproxScaleExp K + 1 + (1 + 1 + holderApproxScaleExp K)) =
       holderApproxDepth d s K M m := by rw [holderApproxDepth]
+
 private lemma holderApproxSumBridge (d s K_exp M m : ℕ) :
     holderApproxSumArch d s M m (Fin.last (0 + 1 + hatGridDepth M + prodUnitDepth (d + s) m + 2)) =
       compArch (scaleByTwoPowArch 1 K_exp) (affine1DUnifArch K_exp) 0 :=
   (sumFinArch_last _ fun _ ↦ (castDepthArch_last _ _).trans (taylorBranchArch_last d s M m)).trans
     ((compArch_lt _ _ (Nat.zero_le _)).trans (scaleByTwoPowArch_zero 1 K_exp)).symm
+
 private def holderApproxRaw (d s : ℕ) (K : ℝ) (M m : ℕ) (f : (Fin d → ℝ) → ℝ) :
     Params ((0 + 1 + hatGridDepth M + prodUnitDepth (d + s) m + 1) + 1 +
         (holderApproxScaleExp K + 1 + (1 + 1 + holderApproxScaleExp K)))
@@ -174,6 +189,7 @@ private def holderApproxRaw (d s : ℕ) (K : ℝ) (M m : ℕ) (f : (Fin d → �
       (clipIccParamsUnif (holderApproxScaleExp K) (-K) K)
       ((scaleByTwoPowArch_last 1 _).trans (affine1DUnifArch_zero _).symm))
     (holderApproxSumBridge d s (holderApproxScaleExp K) M m)
+
 private lemma holderApproxRaw_eq (d s : ℕ) (K : ℝ) (M m : ℕ)
     (j : Fin (holderApproxDepth d s K M m + 2)) :
     castDepthArch (holderApproxDepth_eq_raw d s K M m)
@@ -244,6 +260,7 @@ theorem isWeightBounded_holderApproxParams_of_bound (d s : ℕ) {K : ℝ} (hK : 
   have h2pos : (0 : ℝ) < (2 : ℝ) ^ kC := by positivity
   rw [abs_div, abs_of_pos h2pos]
   exact (div_le_one h2pos).mpr ((hcoeff p.1 p.2).trans (le_two_pow_holderApproxScaleExp K))
+
 /-- For `f ∈ IsHolderBall d β K (openBox d 0 1)` and `1 ≤ M`, `holderApproxParams` is
 `1`-weight-bounded. -/
 theorem isWeightBounded_holderApproxParams (d : ℕ) {β K : ℝ} {f : (Fin d → ℝ) → ℝ}
@@ -252,6 +269,7 @@ theorem isWeightBounded_holderApproxParams (d : ℕ) {β K : ℝ} {f : (Fin d �
   isWeightBounded_holderApproxParams_of_bound d (holderOrder β)
     (hf.nonneg_radius (nonempty_openBox zero_lt_one)) M m fun a idx ↦
       abs_taylorTermCoeff_le_of_isHolderBall hf (taylorGridPoint_mem_openBox hM a) idx
+
 /-- Global range bound: `eval (holderApproxParams d s K M m f) z i ∈ Set.Icc (-K) K`
 when `0 ≤ K`. -/
 theorem eval_holderApproxParams_mem_Icc (d s : ℕ) {K : ℝ} (hK : 0 ≤ K) (M m : ℕ)
@@ -263,6 +281,7 @@ theorem eval_holderApproxParams_mem_Icc (d s : ℕ) {K : ℝ} (hK : 0 ≤ K) (M 
   let z' : Fin d → ℝ := z; change eval (holderApproxParams d s K M m f) z' 0 ∈ _
   rw [eval_holderApproxParams d s hK M m f z']
   exact ⟨le_max_left _ _, max_le (by linarith) (min_le_left _ _)⟩
+
 /-- Total sparsity bound for `holderApproxParams d s K M m f`. -/
 theorem totalSparsity_holderApproxParams_le (d s : ℕ) (K : ℝ) (M m : ℕ) (f : (Fin d → ℝ) → ℝ) :
     totalSparsity (holderApproxParams d s K M m f) ≤ holderApproxSparsityBound d s K M m := by
@@ -290,6 +309,7 @@ theorem totalSparsity_holderApproxParams_le (d s : ℕ) (K : ℝ) (M m : ℕ) (f
       192 * (kC + 1) * ((s + 1) * (2 * d + 1) ^ s * (M + 1) ^ d * (kM + m + 1)) :=
     Nat.le_mul_of_pos_right _ (Nat.mul_pos (prod_idx_pos d s M) (Nat.succ_pos _))
   rw [holderApproxSparsityBound]; nlinarith [hc, hsum, htail, h192]
+
 /-- Hidden sparsity bound for `holderApproxParams d s K M m f`. -/
 theorem hiddenSparsity_holderApproxParams_le (d s : ℕ) (K : ℝ) (M m : ℕ) (f : (Fin d → ℝ) → ℝ) :
     hiddenSparsity (holderApproxParams d s K M m f) ≤ holderApproxSparsityBound d s K M m :=
@@ -438,10 +458,12 @@ theorem boxExtend_affineFromUnit {d : ℕ} {β K a b : ℝ} {f : (Fin d → ℝ)
 
 /-- Rescaled Hölder radius `K * (max 1 (2 * K)) ^ (s + 1)` covering `[a, b]^d ⊆ [-K, K]^d`. -/
 @[expose] def rescaledHolderRadius (K : ℝ) (s : ℕ) : ℝ := K * (max 1 (2 * K)) ^ (s + 1)
+
 /-- `0 ≤ rescaledHolderRadius K s` whenever `0 ≤ K`. -/
 theorem rescaledHolderRadius_nonneg {K : ℝ} (hK : 0 ≤ K) (s : ℕ) :
     0 ≤ rescaledHolderRadius K s :=
   mul_nonneg hK (pow_nonneg (zero_le_one.trans (le_max_left _ _)) _)
+
 /-- `K ≤ rescaledHolderRadius K s` whenever `0 ≤ K`. -/
 theorem le_rescaledHolderRadius {K : ℝ} (hK : 0 ≤ K) (s : ℕ) :
     K ≤ rescaledHolderRadius K s :=
@@ -451,6 +473,7 @@ theorem le_rescaledHolderRadius {K : ℝ} (hK : 0 ≤ K) (s : ℕ) :
 to `[0, 1]`. -/
 @[expose] def holderBoxAffExp (K δ_scale : ℝ) : ℕ :=
   Nat.clog 2 (Nat.ceil (max δ_scale⁻¹ (K * δ_scale⁻¹)) + 1)
+
 private lemma le_two_pow_holderBoxAffExp {K δ_scale : ℝ} :
     δ_scale⁻¹ ≤ (2 : ℝ) ^ holderBoxAffExp K δ_scale ∧
       K * δ_scale⁻¹ ≤ (2 : ℝ) ^ holderBoxAffExp K δ_scale := by
@@ -467,9 +490,11 @@ private lemma le_two_pow_holderBoxAffExp {K δ_scale : ℝ} :
 @[expose] def holderBoxDepth (d s : ℕ) (K : ℝ) (k_aff M m : ℕ) : ℕ :=
   ((0 + 1 + (1 + 1 + k_aff)) + 1 + holderApproxDepth d s (rescaledHolderRadius K s) M m) + 1 +
     (1 + 1 + holderApproxScaleExp K)
+
 /-- `1 ≤ holderBoxDepth d s K k_aff M m` for all parameters. -/
 theorem one_le_holderBoxDepth (d s : ℕ) (K : ℝ) (k_aff M m : ℕ) :
     1 ≤ holderBoxDepth d s K k_aff M m := by rw [holderBoxDepth]; omega
+
 /-- Explicit upper bound on `holderBoxDepth d s K k_aff M m`. -/
 theorem holderBoxDepth_le (d s : ℕ) (K : ℝ) (k_aff M m : ℕ) :
     holderBoxDepth d s K k_aff M m ≤
@@ -477,6 +502,7 @@ theorem holderBoxDepth_le (d s : ℕ) (K : ℝ) (k_aff M m : ℕ) :
         holderApproxScaleExp K + k_aff + 19) * (Nat.clog 2 (max M 1) + m + 1) := by
   have := holderApproxDepth_le d s (rescaledHolderRadius K s) M m
   rw [holderBoxDepth]; nlinarith [show 1 ≤ Nat.clog 2 (max M 1) + m + 1 by omega]
+
 /-- Additive-in-`k_aff` sharp upper bound on `holderBoxDepth d s K k_aff M m`. -/
 theorem holderBoxDepth_le_add (d s : ℕ) (K : ℝ) (k_aff M m : ℕ) :
     holderBoxDepth d s K k_aff M m ≤
@@ -487,11 +513,13 @@ theorem holderBoxDepth_le_add (d s : ℕ) (K : ℝ) (k_aff M m : ℕ) :
 
 private abbrev affineBankArch (d k_aff : ℕ) : Fin (0 + 1 + (1 + 1 + k_aff) + 2) → ℕ :=
   parallelFinArch d fun _ : Fin d ↦ compArch ![d, 1] (affine1DUnifArch k_aff)
+
 private lemma affineBankArch_last (d k_aff : ℕ) :
     affineBankArch d k_aff (Fin.last (0 + 1 + (1 + 1 + k_aff) + 1)) = d := by
   rw [show (Fin.last (0 + 1 + (1 + 1 + k_aff) + 1) : Fin _) =
     (Fin.last (0 + 1 + (1 + 1 + k_aff))).succ from rfl, affineBankArch, parallelFinArch_succ]
   simp [compArch_last, affine1DUnifArch_last]
+
 private lemma affineBankArch_le (d k_aff : ℕ) (j : Fin (0 + 1 + (1 + 1 + k_aff) + 2)) :
     affineBankArch d k_aff j ≤ 4 * d := by
   dsimp only [affineBankArch]; cases j using Fin.cases with
@@ -515,17 +543,21 @@ width `d` at input, `1` at output, and at least `4` in every hidden layer. -/
         compArch ![d, 1] (affine1DUnifArch k_aff))
       (holderApproxArch d s (rescaledHolderRadius K s) M m))
       (affine1DUnifArch (holderApproxScaleExp K)) j) 4
+
 /-- Input width of `holderBoxArch` equals `d`. -/
 @[simp, grind =] theorem holderBoxArch_zero (d s : ℕ) (K : ℝ) (k_aff M m : ℕ) :
     holderBoxArch d s K k_aff M m 0 = d := rfl
+
 /-- Output width of `holderBoxArch` equals `1`. -/
 @[simp, grind =] theorem holderBoxArch_last (d s : ℕ) (K : ℝ) (k_aff M m : ℕ) :
     holderBoxArch d s K k_aff M m (Fin.last (holderBoxDepth d s K k_aff M m + 1)) = 1 := by
   simp [holderBoxArch]
+
 /-- Output width of `holderBoxArch` is nonzero. -/
 instance instNeZeroHolderBoxArchLast (d s : ℕ) (K : ℝ) (k_aff M m : ℕ) :
     NeZero (holderBoxArch d s K k_aff M m (Fin.last (holderBoxDepth d s K k_aff M m + 1))) :=
   ⟨by rw [holderBoxArch_last]; exact Nat.one_ne_zero⟩
+
 /-- Every layer width of `holderBoxArch d s K k_aff M m` is at most
 `52 * (d + s + 1) * (s + 1) * (2 * d + 1) ^ s * (M + 1) ^ d`. -/
 theorem holderBoxArch_le (d s : ℕ) (K : ℝ) (k_aff M m : ℕ)
@@ -549,6 +581,7 @@ def holderBoxSparsityBound (d s : ℕ) (K : ℝ) (k_aff M m : ℕ) : ℕ :=
   4 * holderApproxSparsityBound d s (rescaledHolderRadius K s) M m +
     264 * d * (k_aff + 1) + 128 * (holderApproxScaleExp K + 1) +
     4 * holderBoxDepth d s K k_aff M m
+
 /-- Polynomial-in-`(M + 1)^d * (log M + m)` upper bound for `holderBoxSparsityBound`. -/
 theorem holderBoxSparsityBound_le (d s : ℕ) (K : ℝ) (k_aff M m : ℕ) :
     holderBoxSparsityBound d s K k_aff M m ≤
@@ -564,6 +597,7 @@ theorem holderBoxSparsityBound_le (d s : ℕ) (K : ℝ) (k_aff M m : ℕ) :
   have := Nat.le_mul_of_pos_right (264 * d * (k_aff + 1)) h1
   have := Nat.le_mul_of_pos_right (128 * (holderApproxScaleExp K + 1)) h1
   rw [holderBoxSparsityBound, holderApproxSparsityBound]; linarith
+
 /-- Additive-in-`k_aff` upper bound for `holderBoxSparsityBound d s K k_aff M m`. -/
 theorem holderBoxSparsityBound_le_add (d s : ℕ) (K : ℝ) (k_aff M m : ℕ) :
     holderBoxSparsityBound d s K k_aff M m ≤
@@ -586,6 +620,7 @@ private abbrev boxRawArch (d s : ℕ) (K : ℝ) (k_aff M m : ℕ) :=
   compArch (compArch (affineBankArch d k_aff)
     (holderApproxArch d s (rescaledHolderRadius K s) M m))
     (affine1DUnifArch (holderApproxScaleExp K))
+
 private lemma cast_rawArch_le (d s : ℕ) (K : ℝ) (k_aff M m : ℕ)
     (hL : (0 + 1 + (1 + 1 + k_aff)) + 1 + holderApproxDepth d s (rescaledHolderRadius K s) M m +
       1 + (1 + 1 + holderApproxScaleExp K) = holderBoxDepth d s K k_aff M m)

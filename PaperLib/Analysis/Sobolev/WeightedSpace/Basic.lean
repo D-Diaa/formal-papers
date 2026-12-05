@@ -390,16 +390,21 @@ private lemma value_eq_jet_value (u : WeightedH1 w Ω) :
 
 /-- `WeightedH1.valueL` applied to `u` equals `WeightedH1.value u`. -/
 @[simp, grind =] theorem valueL_apply (u : WeightedH1 w Ω) : valueL u = value u := rfl
+
 /-- Value component of `0 : WeightedH1 w Ω`. -/
 @[simp, grind =] theorem value_zero : value (0 : WeightedH1 w Ω) = 0 := map_zero valueL
+
 /-- Value component of a sum in `WeightedH1 w Ω`. -/
 @[simp, grind =] theorem value_add (u v : WeightedH1 w Ω) :
     value (u + v) = value u + value v := map_add valueL u v
+
 /-- Value component of a negation in `WeightedH1 w Ω`. -/
 @[simp, grind =] theorem value_neg (u : WeightedH1 w Ω) : value (-u) = -value u := map_neg valueL u
+
 /-- Value component of a difference in `WeightedH1 w Ω`. -/
 @[simp, grind =] theorem value_sub (u v : WeightedH1 w Ω) :
     value (u - v) = value u - value v := map_sub valueL u v
+
 /-- Value component of a scalar multiple in `WeightedH1 w Ω`. -/
 @[simp, grind =] theorem value_smul (c : ℝ) (u : WeightedH1 w Ω) :
     value (c • u) = c • value u := map_smul valueL c u
@@ -417,23 +422,30 @@ private lemma gradient_eq_jet_gradient (u : WeightedH1 w Ω) :
 
 /-- `WeightedH1.gradientL` applied to `u` equals `WeightedH1.gradient u`. -/
 @[simp, grind =] theorem gradientL_apply (u : WeightedH1 w Ω) : gradientL u = gradient u := rfl
+
 /-- Weak-gradient component of `0 : WeightedH1 w Ω`. -/
 @[simp, grind =] theorem gradient_zero : gradient (0 : WeightedH1 w Ω) = 0 := map_zero gradientL
+
 /-- Weak-gradient component of a sum in `WeightedH1 w Ω`. -/
 @[simp, grind =] theorem gradient_add (u v : WeightedH1 w Ω) :
     gradient (u + v) = gradient u + gradient v := map_add gradientL u v
+
 /-- Weak-gradient component of a negation in `WeightedH1 w Ω`. -/
 @[simp, grind =] theorem gradient_neg (u : WeightedH1 w Ω) :
     gradient (-u) = -gradient u := map_neg gradientL u
+
 /-- Weak-gradient component of a difference in `WeightedH1 w Ω`. -/
 @[simp, grind =] theorem gradient_sub (u v : WeightedH1 w Ω) :
     gradient (u - v) = gradient u - gradient v := map_sub gradientL u v
+
 /-- Weak-gradient component of a scalar multiple in `WeightedH1 w Ω`. -/
 @[simp, grind =] theorem gradient_smul (c : ℝ) (u : WeightedH1 w Ω) :
     gradient (c • u) = c • gradient u := map_smul gradientL c u
+
 /-- Jet value of `WeightedH1.subtypeₗᵢ u` equals `WeightedH1.value u`. -/
 @[simp, grind =] theorem value_subtypeₗᵢ (u : WeightedH1 w Ω) :
     Sobolev1JetLp.value (subtypeₗᵢ u) = value u := (value_eq_jet_value u).symm
+
 /-- Jet gradient of `WeightedH1.subtypeₗᵢ u` equals `WeightedH1.gradient u`. -/
 @[simp, grind =] theorem gradient_subtypeₗᵢ (u : WeightedH1 w Ω) :
     Sobolev1JetLp.gradient (subtypeₗᵢ u) = gradient u := (gradient_eq_jet_gradient u).symm

@@ -607,7 +607,9 @@ private lemma weightIntegral_C_mul (μ : ℕ → ℝ) (c : MvPolynomial σ ℝ)
     rw [Polynomial.C_mul_monomial, weightIntegral_monomial, weightIntegral_monomial]; ring
 
 private noncomputable def μ₀ (k : ℕ) : ℝ := 1 / ((k + 1 : ℝ) * (k + 2 : ℝ))
+
 private noncomputable def μ₁ (k : ℕ) : ℝ := 2 / ((k + 1 : ℝ) * (k + 2 : ℝ) * (k + 3 : ℝ))
+
 private noncomputable def μ₂ (k : ℕ) : ℝ := 1 / ((k + 2 : ℝ) * (k + 3 : ℝ))
 
 private lemma μ₀_sub_succ (k : ℕ) : μ₀ k - μ₀ (k + 1) = μ₁ k := by

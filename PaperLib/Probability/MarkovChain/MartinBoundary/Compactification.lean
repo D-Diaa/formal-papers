@@ -101,16 +101,20 @@ def DiscreteState.equiv (V : Type*) : DiscreteState V ≃ V where
 
 @[simp, grind =] theorem DiscreteState.equiv_apply (x : DiscreteState V) :
     DiscreteState.equiv V x = x.val := rfl
+
 @[simp, grind =] theorem DiscreteState.equiv_symm_apply (v : V) :
     (DiscreteState.equiv V).symm v = ⟨v⟩ := rfl
 
 /-- Discrete topology `⊥` on `DiscreteState V`. -/
 instance instTopologicalSpaceDiscreteState : TopologicalSpace (DiscreteState V) := ⊥
+
 /-- `DiscreteState V` always carries the discrete topology. -/
 instance instDiscreteTopologyDiscreteState : DiscreteTopology (DiscreteState V) := ⟨rfl⟩
+
 /-- `DiscreteState V` is countable whenever `V` is countable. -/
 instance instCountableDiscreteState [Countable V] : Countable (DiscreteState V) :=
   (DiscreteState.equiv V).injective.countable
+
 /-- `DiscreteState V` is finite whenever `V` is finite. -/
 instance instFiniteDiscreteState [Finite V] : Finite (DiscreteState V) :=
   Finite.of_equiv V (DiscreteState.equiv V).symm
@@ -190,8 +194,10 @@ theorem martinEmbed_def (P : V → V → ℝ) (o : V) (v : V) :
       ⟨min (martinKernel P o u v) (martinBound P o u),
         le_min (martinKernel_nonneg P o u v) (martinBound_nonneg P o u),
         min_le_right _ _⟩) := rfl
+
 @[simp, grind =] theorem martinEmbed_fst (P : V → V → ℝ) (o : V) (v : V) :
     (martinEmbed P o v).1 = OnePoint.some ⟨v⟩ := rfl
+
 @[simp, grind =] theorem martinEmbed_snd_val (P : V → V → ℝ) (o u v : V) :
     ((martinEmbed P o v).2 u : ℝ) = min (martinKernel P o u v) (martinBound P o u) := rfl
 
@@ -210,12 +216,14 @@ namespace MartinCompactification
 /-- Underlying ambient point of `z : MartinCompactification P o`. -/
 def val {P : V → V → ℝ} {o : V} (z : MartinCompactification P o) :
     OnePoint (DiscreteState V) × ∀ u : V, Set.Icc (0 : ℝ) (martinBound P o u) := Subtype.val z
+
 /-- First coordinate of `z : MartinCompactification P o` in `OnePoint (DiscreteState V)`. -/
 def toOnePoint {P : V → V → ℝ} {o : V} (z : MartinCompactification P o) :
     OnePoint (DiscreteState V) := z.val.1
 
 theorem val_mem_closure {P : V → V → ℝ} {o : V} (z : MartinCompactification P o) :
     z.val ∈ closure (Set.range (martinEmbed P o)) := Subtype.property z
+
 theorem val_injective {P : V → V → ℝ} {o : V} :
     Function.Injective (MartinCompactification.val (P := P) (o := o)) := Subtype.val_injective
 
@@ -223,26 +231,33 @@ theorem val_injective {P : V → V → ℝ} {o : V} :
 instance instTopologicalSpace (P : V → V → ℝ) (o : V) :
     TopologicalSpace (MartinCompactification P o) :=
   inferInstanceAs (TopologicalSpace ↥(closure (Set.range (martinEmbed P o))))
+
 /-- `MartinCompactification P o` is compact (closed subset of a compact Tychonoff product). -/
 instance instCompactSpace (P : V → V → ℝ) (o : V) : CompactSpace (MartinCompactification P o) :=
   isCompact_iff_compactSpace.mp isClosed_closure.isCompact
+
 /-- `MartinCompactification P o` is Hausdorff (`T2Space`). -/
 instance instT2Space (P : V → V → ℝ) (o : V) : T2Space (MartinCompactification P o) :=
   inferInstanceAs (T2Space ↥(closure (Set.range (martinEmbed P o))))
+
 /-- `MartinCompactification P o` is second-countable (hence first-countable and separable). -/
 instance instSecondCountableTopology (P : V → V → ℝ) (o : V) :
     SecondCountableTopology (MartinCompactification P o) :=
   inferInstanceAs (SecondCountableTopology ↥(closure (Set.range (martinEmbed P o))))
+
 /-- `MartinCompactification P o` is Polish (compact Hausdorff second-countable). -/
 instance instPolishSpace (P : V → V → ℝ) (o : V) : PolishSpace (MartinCompactification P o) :=
   polishSpace_of_compact_t2_secondCountable (MartinCompactification P o)
+
 /-- `MartinCompactification P o` is metrizable (by Urysohn metrization). -/
 instance instMetrizableSpace (P : V → V → ℝ) (o : V) :
     TopologicalSpace.MetrizableSpace (MartinCompactification P o) :=
   TopologicalSpace.metrizableSpace_of_t3_secondCountable (MartinCompactification P o)
+
 /-- Borel `σ`-algebra on `MartinCompactification P o`. -/
 instance instMeasurableSpace (P : V → V → ℝ) (o : V) :
     MeasurableSpace (MartinCompactification P o) := borel (MartinCompactification P o)
+
 /-- `MartinCompactification P o` is a `BorelSpace`. -/
 instance instBorelSpace (P : V → V → ℝ) (o : V) : BorelSpace (MartinCompactification P o) := ⟨rfl⟩
 
@@ -250,10 +265,12 @@ instance instBorelSpace (P : V → V → ℝ) (o : V) : BorelSpace (MartinCompac
 theorem isClosedEmbedding_val (P : V → V → ℝ) (o : V) :
     IsClosedEmbedding (MartinCompactification.val (P := P) (o := o)) :=
   isClosed_closure.isClosedEmbedding_subtypeVal
+
 /-- `MartinCompactification.val` is continuous. -/
 theorem continuous_val (P : V → V → ℝ) (o : V) :
     Continuous (MartinCompactification.val (P := P) (o := o)) :=
   (isClosedEmbedding_val P o).continuous
+
 /-- `MartinCompactification.toOnePoint` is continuous. -/
 theorem continuous_toOnePoint (P : V → V → ℝ) (o : V) :
     Continuous (MartinCompactification.toOnePoint (P := P) (o := o)) :=
@@ -268,8 +285,10 @@ noncomputable def toMartinCompactification (P : V → V → ℝ) (o : V) (v : V)
 
 theorem toMartinCompactification_def (P : V → V → ℝ) (o : V) (v : V) :
     toMartinCompactification P o v = ⟨martinEmbed P o v, subset_closure ⟨v, rfl⟩⟩ := rfl
+
 @[simp, grind =] theorem toMartinCompactification_val (P : V → V → ℝ) (o : V) (v : V) :
     (toMartinCompactification P o v).val = martinEmbed P o v := rfl
+
 @[simp, grind =] theorem toOnePoint_toMartinCompactification (P : V → V → ℝ) (o : V) (v : V) :
     (toMartinCompactification P o v).toOnePoint = OnePoint.some ⟨v⟩ := rfl
 
@@ -354,6 +373,7 @@ noncomputable def martinBoundarySet (P : V → V → ℝ) (o : V) : Set (MartinC
 
 theorem martinBoundarySet_def (P : V → V → ℝ) (o : V) :
     martinBoundarySet P o = (Set.range (toMartinCompactification P o))ᶜ := rfl
+
 @[simp, grind =] theorem mem_martinBoundarySet_iff {P : V → V → ℝ} {o : V}
     {z : MartinCompactification P o} :
     z ∈ martinBoundarySet P o ↔ z ∉ Set.range (toMartinCompactification P o) := Iff.rfl
@@ -368,6 +388,7 @@ theorem mem_martinBoundarySet_iff_toOnePoint_eq_infty {P : V → V → ℝ} {o :
 /-- `martinBoundarySet P o` is closed in `MartinCompactification P o`. -/
 theorem isClosed_martinBoundarySet (P : V → V → ℝ) (o : V) : IsClosed (martinBoundarySet P o) :=
   (isOpen_range_toMartinCompactification P o).isClosed_compl
+
 /-- `martinBoundarySet P o` is Borel measurable in `MartinCompactification P o`. -/
 theorem measurableSet_martinBoundarySet (P : V → V → ℝ) (o : V) :
     MeasurableSet (martinBoundarySet P o) := (isClosed_martinBoundarySet P o).measurableSet
@@ -384,10 +405,12 @@ def toCompactification {P : V → V → ℝ} {o : V} (ξ : MartinBoundary P o) :
 theorem toCompactification_injective {P : V → V → ℝ} {o : V} :
     Function.Injective (MartinBoundary.toCompactification (P := P) (o := o)) :=
   Subtype.val_injective
+
 @[simp, grind =] theorem toCompactification_eq_iff {P : V → V → ℝ} {o : V}
     {ξ₁ ξ₂ : MartinBoundary P o} :
     ξ₁.toCompactification = ξ₂.toCompactification ↔ ξ₁ = ξ₂ :=
   toCompactification_injective.eq_iff
+
 theorem toCompactification_mem_martinBoundarySet {P : V → V → ℝ} {o : V}
     (ξ : MartinBoundary P o) :
     ξ.toCompactification ∈ martinBoundarySet P o := Subtype.property ξ
@@ -411,26 +434,33 @@ theorem range_toCompactification (P : V → V → ℝ) (o : V) :
 /-- Induced subspace topology on `MartinBoundary P o`. -/
 instance instTopologicalSpace (P : V → V → ℝ) (o : V) : TopologicalSpace (MartinBoundary P o) :=
   inferInstanceAs (TopologicalSpace ↥(martinBoundarySet P o))
+
 /-- `MartinBoundary P o` is compact (closed subset of compact `MartinCompactification P o`). -/
 instance instCompactSpace (P : V → V → ℝ) (o : V) : CompactSpace (MartinBoundary P o) :=
   isCompact_iff_compactSpace.mp (isClosed_martinBoundarySet P o).isCompact
+
 /-- `MartinBoundary P o` is Hausdorff (`T2Space`). -/
 instance instT2Space (P : V → V → ℝ) (o : V) : T2Space (MartinBoundary P o) :=
   inferInstanceAs (T2Space ↥(martinBoundarySet P o))
+
 /-- `MartinBoundary P o` is second-countable. -/
 instance instSecondCountableTopology (P : V → V → ℝ) (o : V) :
     SecondCountableTopology (MartinBoundary P o) :=
   inferInstanceAs (SecondCountableTopology ↥(martinBoundarySet P o))
+
 /-- `MartinBoundary P o` is Polish (compact Hausdorff second-countable). -/
 instance instPolishSpace (P : V → V → ℝ) (o : V) : PolishSpace (MartinBoundary P o) :=
   polishSpace_of_compact_t2_secondCountable (MartinBoundary P o)
+
 /-- `MartinBoundary P o` is metrizable. -/
 instance instMetrizableSpace (P : V → V → ℝ) (o : V) :
     TopologicalSpace.MetrizableSpace (MartinBoundary P o) :=
   TopologicalSpace.metrizableSpace_of_t3_secondCountable (MartinBoundary P o)
+
 /-- Borel `σ`-algebra on `MartinBoundary P o`. -/
 instance instMeasurableSpace (P : V → V → ℝ) (o : V) :
     MeasurableSpace (MartinBoundary P o) := borel (MartinBoundary P o)
+
 /-- `MartinBoundary P o` is a `BorelSpace`. -/
 instance instBorelSpace (P : V → V → ℝ) (o : V) : BorelSpace (MartinBoundary P o) := ⟨rfl⟩
 
@@ -440,10 +470,12 @@ end MartinBoundary
 theorem isClosedEmbedding_toCompactification (P : V → V → ℝ) (o : V) :
     IsClosedEmbedding (MartinBoundary.toCompactification (P := P) (o := o)) :=
   (isClosed_martinBoundarySet P o).isClosedEmbedding_subtypeVal
+
 /-- `MartinBoundary.toCompactification` is continuous. -/
 theorem continuous_toCompactification (P : V → V → ℝ) (o : V) :
     Continuous (MartinBoundary.toCompactification (P := P) (o := o)) :=
   (isClosedEmbedding_toCompactification P o).continuous
+
 /-- `MartinBoundary.toCompactification` is Borel measurable. -/
 theorem measurable_toCompactification (P : V → V → ℝ) (o : V) :
     Measurable (MartinBoundary.toCompactification (P := P) (o := o)) :=
@@ -467,6 +499,7 @@ noncomputable def martinKernelCompact (P : V → V → ℝ) (o : V) (u : V)
 
 theorem martinKernelCompact_def (P : V → V → ℝ) (o u : V) (z : MartinCompactification P o) :
     martinKernelCompact P o u z = (z.val.2 u : ℝ) := rfl
+
 @[simp, grind =] theorem martinKernelCompact_toMartinCompactification_eq_min
     (P : V → V → ℝ) (o u v : V) :
     martinKernelCompact P o u (toMartinCompactification P o v) =
@@ -491,11 +524,14 @@ theorem continuous_martinKernelCompact (P : V → V → ℝ) (o u : V) :
     Continuous (martinKernelCompact P o u) :=
   continuous_subtype_val.comp ((continuous_apply u).comp
     (continuous_snd.comp (MartinCompactification.continuous_val P o)))
+
 /-- `z ↦ martinKernelCompact P o u z` is Borel measurable on `MartinCompactification P o`. -/
 theorem measurable_martinKernelCompact (P : V → V → ℝ) (o u : V) :
     Measurable (martinKernelCompact P o u) := (continuous_martinKernelCompact P o u).measurable
+
 theorem martinKernelCompact_nonneg (P : V → V → ℝ) (o u : V) (z : MartinCompactification P o) :
     0 ≤ martinKernelCompact P o u z := (z.val.2 u).2.1
+
 theorem martinKernelCompact_le_martinBound (P : V → V → ℝ) (o u : V)
     (z : MartinCompactification P o) : martinKernelCompact P o u z ≤ martinBound P o u :=
   (z.val.2 u).2.2
@@ -525,15 +561,19 @@ noncomputable def martinKernelBoundary (P : V → V → ℝ) (o u : V) (ξ : Mar
 
 theorem martinKernelBoundary_def (P : V → V → ℝ) (o u : V) (ξ : MartinBoundary P o) :
     martinKernelBoundary P o u ξ = martinKernelCompact P o u ξ.toCompactification := rfl
+
 /-- `ξ ↦ martinKernelBoundary P o u ξ` is continuous on `MartinBoundary P o`. -/
 theorem continuous_martinKernelBoundary (P : V → V → ℝ) (o u : V) :
     Continuous (martinKernelBoundary P o u) :=
   (continuous_martinKernelCompact P o u).comp (continuous_toCompactification P o)
+
 /-- `ξ ↦ martinKernelBoundary P o u ξ` is Borel measurable on `MartinBoundary P o`. -/
 theorem measurable_martinKernelBoundary (P : V → V → ℝ) (o u : V) :
     Measurable (martinKernelBoundary P o u) := (continuous_martinKernelBoundary P o u).measurable
+
 theorem martinKernelBoundary_nonneg (P : V → V → ℝ) (o u : V) (ξ : MartinBoundary P o) :
     0 ≤ martinKernelBoundary P o u ξ := martinKernelCompact_nonneg P o u ξ.toCompactification
+
 theorem martinKernelBoundary_le_martinBound (P : V → V → ℝ) (o u : V) (ξ : MartinBoundary P o) :
     martinKernelBoundary P o u ξ ≤ martinBound P o u :=
   martinKernelCompact_le_martinBound P o u ξ.toCompactification

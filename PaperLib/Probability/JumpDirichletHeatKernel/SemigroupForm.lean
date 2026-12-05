@@ -23,14 +23,14 @@ import TauCeti.MeasureTheory.Function.Lp.Subtype
 import TauCeti.MeasureTheory.Integral.SchurTest
 
 /-!
-# Killed Jump Semigroups, Dirichlet Form Identification, and Parabolic Comparison
+# Killed Jump Semigroups and Self-Adjoint Semigroup Quadratic Forms
 
 Constructs the self-adjoint `L²(D)` contraction semigroup `killedSemigroup` associated with any
-pure-jump Hunt heat-kernel system `IsJumpHuntHeatKernel`, proves convexity of semigroup inner
-products and monotonicity/closedness of the associated quadratic form `semigroupForm`, identifies
-the form with `½ nonlocalEuclideanDirichletForm` on `ℝᵈ` and on domains with the local
-inward-translation property (including balls, bounded convex open sets, and `C^{1,η}` open sets),
-and establishes the parabolic negative-part comparison principle.
+pure-jump Hunt heat-kernel system `IsJumpHuntHeatKernel`, and develops the spectral-theorem-free
+theory of the quadratic form `semigroupForm` and bilinear form `semigroupFormBilin` of a
+self-adjoint contraction semigroup, including convexity of `s ↦ ⟪S(s) u, u⟫`, antitonicity of the
+difference-quotient approximations `semigroupFormApprox`, lower semicontinuity (closedness),
+generator identification on the generator domain, and the square-root triangle inequality.
 -/
 
 @[expose] public section

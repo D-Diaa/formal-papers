@@ -72,14 +72,17 @@ lemma isBoundedOrthonormalSystem_def (Φ₀ : Matrix n n ℂ) (p : PMF n) (K : �
 /-- Nonnegativity $K \ge 0$ of the coherence parameter in `IsBoundedOrthonormalSystem`. -/
 theorem IsBoundedOrthonormalSystem.K_nonneg {Φ₀ : Matrix n n ℂ} {p : PMF n} {K : ℝ}
     (h : IsBoundedOrthonormalSystem Φ₀ p K) : 0 ≤ K := h.1
+
 /-- Entrywise modulus bound $\|\Phi_0(i, j)\| \le K$ for a $K$-bounded orthonormal system. -/
 theorem IsBoundedOrthonormalSystem.norm_entry_le {Φ₀ : Matrix n n ℂ} {p : PMF n} {K : ℝ}
     (h : IsBoundedOrthonormalSystem Φ₀ p K) (i j : n) : ‖Φ₀ i j‖ ≤ K := h.2.1 i j
+
 /-- Weighted Parseval identity $\sum_{i \in n} p(i)\,\|(\Phi_0 x)_i\|^2 = \|x\|_2^2$ for a
 $K$-bounded orthonormal system. -/
 theorem IsBoundedOrthonormalSystem.sum_toReal_mul_norm_mulVec_sq {Φ₀ : Matrix n n ℂ} {p : PMF n}
     {K : ℝ} (h : IsBoundedOrthonormalSystem Φ₀ p K) (x : n → ℂ) :
     ∑ i : n, (p i).toReal * ‖(Φ₀.mulVec x) i‖ ^ 2 = ‖WithLp.toLp 2 x‖ ^ 2 := h.2.2 x
+
 /-- Monotonicity of `IsBoundedOrthonormalSystem` in the coherence bound $K_1 \le K_2$. -/
 theorem IsBoundedOrthonormalSystem.mono {Φ₀ : Matrix n n ℂ} {p : PMF n} {K₁ K₂ : ℝ}
     (h : IsBoundedOrthonormalSystem Φ₀ p K₁) (hK : K₁ ≤ K₂) :
@@ -199,28 +202,39 @@ namespace ProbabilityTheory
 /-- Universal sample-complexity constant $C_{\mathrm{BOS}} = 36{,}000{,}000$ in the expected and
 high-probability restricted isometry bounds for discrete bounded orthonormal systems. -/
 def boundedOrthonormalConstC : ℝ := 36000000
+
 lemma boundedOrthonormalConstC_def : boundedOrthonormalConstC = 36000000 := rfl
+
 /-- Positivity of `boundedOrthonormalConstC`. -/
 theorem boundedOrthonormalConstC_pos : 0 < boundedOrthonormalConstC := by
   norm_num [boundedOrthonormalConstC_def]
+
 /-- Universal tail-concentration constant $D_{\mathrm{BOS}} = 1{,}536$ in the high-probability
 restricted isometry bound for discrete bounded orthonormal systems. -/
 def boundedOrthonormalConstD : ℝ := 1536
+
 lemma boundedOrthonormalConstD_def : boundedOrthonormalConstD = 1536 := rfl
+
 /-- Positivity of `boundedOrthonormalConstD`. -/
 theorem boundedOrthonormalConstD_pos : 0 < boundedOrthonormalConstD := by
   norm_num [boundedOrthonormalConstD_def]
+
 /-- Universal sample-complexity constant $C_\star = 2{,}592{,}000{,}000$ for order-$2 s$ sparse
 recovery at restricted isometry constant $\delta = 1 / 3$. -/
 def boundedOrthonormalRecoveryConstC : ℝ := 2592000000
+
 lemma boundedOrthonormalRecoveryConstC_def : boundedOrthonormalRecoveryConstC = 2592000000 := rfl
+
 /-- Positivity of `boundedOrthonormalRecoveryConstC`. -/
 theorem boundedOrthonormalRecoveryConstC_pos : 0 < boundedOrthonormalRecoveryConstC := by
   norm_num [boundedOrthonormalRecoveryConstC_def]
+
 /-- Universal tail-concentration constant $D_\star = 27{,}648$ for order-$2 s$ sparse recovery at
 restricted isometry constant $\delta = 1 / 3$. -/
 def boundedOrthonormalRecoveryConstD : ℝ := 27648
+
 lemma boundedOrthonormalRecoveryConstD_def : boundedOrthonormalRecoveryConstD = 27648 := rfl
+
 /-- Positivity of `boundedOrthonormalRecoveryConstD`. -/
 theorem boundedOrthonormalRecoveryConstD_pos : 0 < boundedOrthonormalRecoveryConstD := by
   norm_num [boundedOrthonormalRecoveryConstD_def]

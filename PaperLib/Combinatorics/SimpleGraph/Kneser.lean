@@ -83,25 +83,30 @@ theorem cliqueNum_eq_of_iso {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g 
   have heq : {n | ∃ s, G.IsNClique n s} = {n | ∃ t, H.IsNClique n t} := Set.ext fun n ↦
     ⟨fun ⟨s, hs⟩ ↦ ⟨_, map_isNClique e hs⟩, fun ⟨t, ht⟩ ↦ ⟨_, map_isNClique e.symm ht⟩⟩
   simp only [cliqueNum, heq]
+
 /-- Graph isomorphisms preserve the independence number. -/
 theorem indepNum_eq_of_iso {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H) :
     G.indepNum = H.indepNum := by
   rw [← cliqueNum_compl, ← cliqueNum_compl]; exact cliqueNum_eq_of_iso (isoCompl e)
+
 private lemma cliqueNum_mono_embedding [Finite V] {G : SimpleGraph V} {H : SimpleGraph W}
     (f : H ↪g G) : H.cliqueNum ≤ G.cliqueNum := by
   have he : H ≃g G.induce (Set.range f) :=
     { toEquiv := Equiv.ofInjective f f.injective, map_rel_iff' := fun {a b} ↦ f.map_rel_iff' }
   rw [cliqueNum_eq_of_iso he]; exact G.cliqueNum_induce_le (Set.range f)
+
 /-- Adding edges cannot decrease the clique number of a finite simple graph. -/
 theorem cliqueNum_mono [Finite V] {G H : SimpleGraph V} (h : G ≤ H) :
     G.cliqueNum ≤ H.cliqueNum := by
   obtain ⟨s, hs⟩ := G.exists_isNClique_cliqueNum
   exact hs.card_eq ▸ (show H.IsClique (s : Set V) from fun _ hu _ hv huv ↦
     h (hs.isClique hu hv huv)).card_le_cliqueNum
+
 /-- Adding edges cannot increase the independence number of a finite simple graph. -/
 theorem indepNum_anti [Finite V] {G H : SimpleGraph V} (h : G ≤ H) :
     H.indepNum ≤ G.indepNum := by
   rw [← cliqueNum_compl, ← cliqueNum_compl]; exact cliqueNum_mono (compl_le_compl h)
+
 /-- An induced embedding `H ↪g G` satisfies `H.indepNum ≤ G.indepNum` when `V` is finite. -/
 theorem indepNum_mono_embedding [Finite V] {G : SimpleGraph V} {H : SimpleGraph W}
     (f : H ↪g G) : H.indepNum ≤ G.indepNum := by
@@ -110,16 +115,20 @@ theorem indepNum_mono_embedding [Finite V] {G : SimpleGraph V} {H : SimpleGraph 
     ({ toEmbedding := f.toEmbedding
        map_rel_iff' := fun {a b} ↦ by
          simp only [compl_adj, ne_eq, EmbeddingLike.apply_eq_iff_eq, f.map_rel_iff'] } : Hᶜ ↪g Gᶜ)
+
 /-- Every graph on an empty vertex type has independence number `0`. -/
 @[simp] theorem indepNum_of_isEmpty [IsEmpty V] (G : SimpleGraph V) : G.indepNum = 0 := by
   rw [← cliqueNum_compl]; exact cliqueNum_of_isEmpty Gᶜ
+
 /-- The independence number of an edgeless graph equals `Nat.card V`. -/
 @[simp] theorem indepNum_bot (V : Type*) : (⊥ : SimpleGraph V).indepNum = Nat.card V := by
   rw [← cliqueNum_compl, compl_bot, cliqueNum_top]
+
 /-- The independence number of a complete graph on a nonempty finite vertex type is `1`. -/
 @[simp] theorem indepNum_top_of_nonempty [Nonempty V] [Finite V] :
     (⊤ : SimpleGraph V).indepNum = 1 := by
   rw [← cliqueNum_compl, compl_top, cliqueNum_bot]
+
 /-- The independence number of a complete graph on an empty vertex type is `0`. -/
 theorem indepNum_top_of_isEmpty [IsEmpty V] : (⊤ : SimpleGraph V).indepNum = 0 :=
   indepNum_of_isEmpty ⊤
@@ -179,15 +188,19 @@ def disjointUnion {ι : Type*} {W : ι → Type*} (G : ∀ i, SimpleGraph (W i))
   symm.symm := by
     rintro ⟨i, u⟩ ⟨j, v⟩ ⟨h, hadj⟩; dsimp only at h hadj; subst h; exact ⟨rfl, (G i).adj_symm hadj⟩
   loopless := ⟨fun x ⟨_, hadj⟩ ↦ (G x.1).loopless.irrefl x.2 hadj⟩
+
 /-- Definitional unfolding of `SimpleGraph.disjointUnion` adjacency. -/
 theorem disjointUnion_def {ι : Type*} {W : ι → Type*} (G : ∀ i, SimpleGraph (W i)) :
     (disjointUnion G).Adj = fun x y ↦ ∃ h : x.1 = y.1, (G x.1).Adj x.2 (h ▸ y.2) := rfl
+
 @[simp, grind =] theorem disjointUnion_adj {ι : Type*} {W : ι → Type*}
     (G : ∀ i, SimpleGraph (W i)) (x y : Σ i, W i) :
     (disjointUnion G).Adj x y ↔ ∃ h : x.1 = y.1, (G x.1).Adj x.2 (h ▸ y.2) := Iff.rfl
+
 @[grind =] theorem disjointUnion_adj_mk_mk {ι : Type*} {W : ι → Type*}
     (G : ∀ i, SimpleGraph (W i)) (i : ι) (u v : W i) :
     (disjointUnion G).Adj ⟨i, u⟩ ⟨i, v⟩ ↔ (G i).Adj u v := ⟨fun ⟨_, h⟩ ↦ h, fun h ↦ ⟨rfl, h⟩⟩
+
 /-- Vertices in distinct fibers of `disjointUnion G` are never adjacent. -/
 theorem not_disjointUnion_adj_of_ne {ι : Type*} {W : ι → Type*} (G : ∀ i, SimpleGraph (W i))
     {x y : Σ i, W i} (h : x.1 ≠ y.1) : ¬ (disjointUnion G).Adj x y := fun ⟨heq, _⟩ ↦ h heq
@@ -259,10 +272,13 @@ theorem completeJoin_def (G : SimpleGraph V) (H : SimpleGraph W) (x y : V ⊕ W)
 
 @[simp, grind =] theorem completeJoin_adj_inl (G : SimpleGraph V) (H : SimpleGraph W) (u v : V) :
     (G.completeJoin H).Adj (.inl u) (.inl v) ↔ G.Adj u v := Iff.rfl
+
 @[simp, grind =] theorem completeJoin_adj_inr (G : SimpleGraph V) (H : SimpleGraph W) (u v : W) :
     (G.completeJoin H).Adj (.inr u) (.inr v) ↔ H.Adj u v := Iff.rfl
+
 @[simp] theorem completeJoin_adj_inl_inr (G : SimpleGraph V) (H : SimpleGraph W) (u : V) (v : W) :
     (G.completeJoin H).Adj (.inl u) (.inr v) := trivial
+
 @[simp] theorem completeJoin_adj_inr_inl (G : SimpleGraph V) (H : SimpleGraph W) (u : W) (v : V) :
     (G.completeJoin H).Adj (.inr u) (.inl v) := trivial
 
@@ -364,6 +380,7 @@ noncomputable def kneserGraphOneIsoTop (V : Type*) : kneserGraph V 1 ≃g (⊤ :
 
 @[simp] theorem kneserGraphOneIsoTop_symm_apply (v : V) :
     (kneserGraphOneIsoTop V).symm v = ⟨{v}, Finset.card_singleton v⟩ := rfl
+
 @[simp] theorem kneserGraphOneIsoTop_apply_singleton (v : V) :
     kneserGraphOneIsoTop V ⟨{v}, Finset.card_singleton v⟩ = v :=
   (kneserGraphOneIsoTop V).apply_symm_apply v
@@ -376,10 +393,13 @@ def kneserGraphMap (f : V ↪ W) (r : ℕ) : kneserGraph V r ↪g kneserGraph W 
     change (⟨s.1.map f, _⟩ : {u : Finset W // u.card = r}) ≠ ⟨t.1.map f, _⟩ ∧
         Disjoint (s.1.map f) (t.1.map f) ↔ s ≠ t ∧ Disjoint s.1 t.1
     simp [Subtype.ext_iff, Finset.map_inj]
+
 @[simp, grind =] theorem kneserGraphMap_apply_val (f : V ↪ W) (r : ℕ)
     (s : {s : Finset V // s.card = r}) : (kneserGraphMap f r s).1 = s.1.map f := rfl
+
 theorem kneserGraphMap_id (V : Type*) (r : ℕ) :
     kneserGraphMap (Function.Embedding.refl V) r = Embedding.refl := by ext s; simp
+
 theorem kneserGraphMap_comp (g : W ↪ U) (f : V ↪ W) (r : ℕ) :
     kneserGraphMap (f.trans g) r = (kneserGraphMap g r).comp (kneserGraphMap f r) := by
   ext s; simp [Finset.map_map]
@@ -391,13 +411,17 @@ def kneserGraphIso (e : V ≃ W) (r : ℕ) : kneserGraph V r ≃g kneserGraph W 
   left_inv _ := by ext x; simp
   right_inv _ := by ext y; simp
   map_rel_iff' := (kneserGraphMap e.toEmbedding r).map_rel_iff'
+
 @[simp, grind =] theorem kneserGraphIso_apply_val (e : V ≃ W) (r : ℕ)
     (s : {s : Finset V // s.card = r}) : (kneserGraphIso e r s).1 = s.1.map e.toEmbedding := rfl
+
 @[simp, grind =] theorem kneserGraphIso_symm_apply_val (e : V ≃ W) (r : ℕ)
     (t : {t : Finset W // t.card = r}) :
     ((kneserGraphIso e r).symm t).1 = t.1.map e.symm.toEmbedding := rfl
+
 theorem kneserGraphIso_refl (V : Type*) (r : ℕ) :
     kneserGraphIso (Equiv.refl V) r = Iso.refl := by ext s; simp
+
 theorem kneserGraphIso_trans (e₁ : V ≃ W) (e₂ : W ≃ U) (r : ℕ) :
     kneserGraphIso (e₁.trans e₂) r = (kneserGraphIso e₁ r).trans (kneserGraphIso e₂ r) := by
   ext s x
@@ -412,25 +436,31 @@ def johnsonGraph (V : Type*) [DecidableEq V] (r : ℕ) :
   Adj s t := (s.1 ∩ t.1).card + 1 = r
   symm.symm _ _ h := by rwa [Finset.inter_comm]
   loopless := ⟨fun s h ↦ by rw [Finset.inter_self, s.2] at h; omega⟩
+
 /-- Definitional unfolding of `SimpleGraph.johnsonGraph` adjacency. -/
 theorem johnsonGraph_def (V : Type*) [DecidableEq V] (r : ℕ) :
     (johnsonGraph V r).Adj = fun s t ↦ (s.1 ∩ t.1).card + 1 = r := rfl
+
 @[simp, grind =] theorem johnsonGraph_adj [DecidableEq V] (r : ℕ)
     (s t : {s : Finset V // s.card = r}) :
     (johnsonGraph V r).Adj s t ↔ (s.1 ∩ t.1).card + 1 = r := Iff.rfl
+
 /-- Decidable adjacency for `SimpleGraph.johnsonGraph`. -/
 instance instDecidableRelJohnsonGraphAdj [DecidableEq V] (r : ℕ) :
     DecidableRel (johnsonGraph V r).Adj :=
   fun s t ↦ inferInstanceAs (Decidable ((s.1 ∩ t.1).card + 1 = r))
+
 /-- Two `r`-subsets are adjacent in `johnsonGraph V r` iff `(s.1 ∪ t.1).card = r + 1`. -/
 theorem johnsonGraph_adj_iff_card_union [DecidableEq V] (r : ℕ)
     (s t : {s : Finset V // s.card = r}) :
     (johnsonGraph V r).Adj s t ↔ (s.1 ∪ t.1).card = r + 1 := by
   have h := Finset.card_union_add_card_inter s.1 t.1
   rw [s.2, t.2] at h; rw [johnsonGraph_adj]; omega
+
 /-- The Johnson graph `J(V, 0)` is edgeless. -/
 @[simp, grind =] theorem johnsonGraph_zero (V : Type*) [DecidableEq V] :
     johnsonGraph V 0 = ⊥ := by ext s t; simp
+
 /-- At `r = 1`, `johnsonGraph V 1 = kneserGraph V 1`. -/
 @[simp, grind =] theorem johnsonGraph_one_eq_kneserGraph_one (V : Type*) [DecidableEq V] :
     johnsonGraph V 1 = kneserGraph V 1 := by
@@ -438,6 +468,7 @@ theorem johnsonGraph_adj_iff_card_union [DecidableEq V] (r : ℕ)
   rw [johnsonGraph_adj, kneserGraph_adj_iff_disjoint le_rfl, Finset.disjoint_iff_inter_eq_empty,
     ← Finset.card_eq_zero]
   omega
+
 /-- Canonical graph isomorphism `johnsonGraph V 1 ≃g (⊤ : SimpleGraph V)`. -/
 noncomputable def johnsonGraphOneIsoTop (V : Type*) [DecidableEq V] :
     johnsonGraph V 1 ≃g (⊤ : SimpleGraph V) :=
@@ -461,6 +492,7 @@ noncomputable def johnsonGraphOneIsoTop (V : Type*) [DecidableEq V] :
   · intro h
     refine ⟨fun heq ↦ by subst heq; rw [Finset.inter_self, s.2] at h; omega, ?_⟩
     rw [Finset.disjoint_iff_inter_eq_empty, ← Finset.card_eq_zero]; omega
+
 /-- Complement of `J(V, 2)`: `(johnsonGraph V 2)ᶜ = kneserGraph V 2`. -/
 @[simp, grind =] theorem compl_johnsonGraph_two (V : Type*) [DecidableEq V] :
     (johnsonGraph V 2)ᶜ = kneserGraph V 2 := by rw [← compl_kneserGraph_two, compl_compl]
@@ -473,10 +505,13 @@ def johnsonGraphMap [DecidableEq V] [DecidableEq W] (f : V ↪ W) (r : ℕ) :
   map_rel_iff' {s t} := by
     change (s.1.map f ∩ t.1.map f).card + 1 = r ↔ (s.1 ∩ t.1).card + 1 = r
     rw [← Finset.map_inter, Finset.card_map]
+
 @[simp, grind =] theorem johnsonGraphMap_apply_val [DecidableEq V] [DecidableEq W] (f : V ↪ W)
     (r : ℕ) (s : {s : Finset V // s.card = r}) : (johnsonGraphMap f r s).1 = s.1.map f := rfl
+
 theorem johnsonGraphMap_id [DecidableEq V] (r : ℕ) :
     johnsonGraphMap (Function.Embedding.refl V) r = Embedding.refl := by ext s; simp
+
 theorem johnsonGraphMap_comp [DecidableEq V] [DecidableEq W] [DecidableEq U]
     (g : W ↪ U) (f : V ↪ W) (r : ℕ) :
     johnsonGraphMap (f.trans g) r = (johnsonGraphMap g r).comp (johnsonGraphMap f r) := by
@@ -490,14 +525,18 @@ def johnsonGraphIso [DecidableEq V] [DecidableEq W] (e : V ≃ W) (r : ℕ) :
   left_inv _ := by ext x; simp
   right_inv _ := by ext y; simp
   map_rel_iff' := (johnsonGraphMap e.toEmbedding r).map_rel_iff'
+
 @[simp, grind =] theorem johnsonGraphIso_apply_val [DecidableEq V] [DecidableEq W] (e : V ≃ W)
     (r : ℕ) (s : {s : Finset V // s.card = r}) :
     (johnsonGraphIso e r s).1 = s.1.map e.toEmbedding := rfl
+
 @[simp, grind =] theorem johnsonGraphIso_symm_apply_val [DecidableEq V] [DecidableEq W]
     (e : V ≃ W) (r : ℕ) (t : {t : Finset W // t.card = r}) :
     ((johnsonGraphIso e r).symm t).1 = t.1.map e.symm.toEmbedding := rfl
+
 theorem johnsonGraphIso_refl [DecidableEq V] (r : ℕ) :
     johnsonGraphIso (Equiv.refl V) r = Iso.refl := by ext s; simp
+
 theorem johnsonGraphIso_trans [DecidableEq V] [DecidableEq W] [DecidableEq U]
     (e₁ : V ≃ W) (e₂ : W ≃ U) (r : ℕ) :
     johnsonGraphIso (e₁.trans e₂) r = (johnsonGraphIso e₁ r).trans (johnsonGraphIso e₂ r) := by
@@ -636,21 +675,27 @@ theorem cliqueNum_johnsonGraph_two [Fintype V] [DecidableEq V] (h4 : 4 ≤ Finty
 /-- The Petersen graph `KG(5, 2)` has independence number `4`. -/
 theorem indepNum_kneserGraph_fin_five_two : (kneserGraph (Fin 5) 2).indepNum = 4 := by
   rw [indepNum_kneserGraph (by omega) (by decide)]; decide
+
 /-- The Petersen graph `KG(5, 2)` has clique number `2`. -/
 theorem cliqueNum_kneserGraph_fin_five_two : (kneserGraph (Fin 5) 2).cliqueNum = 2 := by
   rw [cliqueNum_kneserGraph (by omega)]; decide
+
 /-- `KG(4, 2)` has independence number `3`. -/
 theorem indepNum_kneserGraph_fin_four_two : (kneserGraph (Fin 4) 2).indepNum = 3 := by
   rw [indepNum_kneserGraph (by omega) (by decide)]; decide
+
 /-- `KG(4, 2)` has clique number `2`. -/
 theorem cliqueNum_kneserGraph_fin_four_two : (kneserGraph (Fin 4) 2).cliqueNum = 2 := by
   rw [cliqueNum_kneserGraph (by omega)]; decide
+
 /-- Threshold witness below `2 * r`: `KG(3, 2)` has independence number `3 > 2`. -/
 theorem indepNum_kneserGraph_fin_three_two : (kneserGraph (Fin 3) 2).indepNum = 3 := by
   rw [indepNum_kneserGraph_of_lt_two_mul (by decide)]; decide
+
 /-- The Johnson graph `J(5, 2)` has independence number `2`. -/
 theorem indepNum_johnsonGraph_fin_five_two : (johnsonGraph (Fin 5) 2).indepNum = 2 := by
   rw [indepNum_johnsonGraph_two]; decide
+
 /-- Guard sharpness for `1 ≤ r` in `cliqueNum_kneserGraph`: `(kneserGraph (Fin 4) 0).cliqueNum = 1`
 whereas totalized division gives `4 / 0 = 0`. -/
 theorem cliqueNum_kneserGraph_fin_four_zero :
@@ -752,11 +797,13 @@ theorem copyCount_mul_card_aut_eq_card_copy [Fintype V] [Finite W]
   exact Nat.card_congr <| (Equiv.subtypeEquivRight fun _ ↦ by
     rw [Subtype.ext_iff]; exact ⟨fun h ↦ h.trans hc₀.symm, fun h ↦ h.trans hc₀⟩).trans
     (copyFiberEquivAut c₀)
+
 /-- **Orbit-stabilizer identity for unlabeled subgraph copies** (`labelledCopyCount` form). -/
 theorem copyCount_mul_card_aut [Fintype V] [Fintype W] (G : SimpleGraph V) (H : SimpleGraph W) :
     G.copyCount H * Nat.card (H ≃g H) = G.labelledCopyCount H := by
   classical
   rw [copyCount_mul_card_aut_eq_card_copy, labelledCopyCount, Nat.card_eq_fintype_card]
+
 /-- **Orbit-stabilizer identity for unlabeled subgraph copies** (embedding-subtype form). -/
 theorem copyCount_mul_card_aut_eq_card_emb [Fintype V] [Finite W]
     (G : SimpleGraph V) (H : SimpleGraph W) :
@@ -772,9 +819,11 @@ theorem copyCount_mul_card_aut_eq_card_emb [Fintype V] [Finite W]
 `S : Set V` whose induced subgraph `G.induce S` is isomorphic to `H`. -/
 noncomputable def inducedSubgraphCopyCount (G : SimpleGraph V) (H : SimpleGraph W) : ℕ :=
   Nat.card {S : Set V // Nonempty (H ≃g G.induce S)}
+
 /-- Definitional unfolding of `SimpleGraph.inducedSubgraphCopyCount`. -/
 theorem inducedSubgraphCopyCount_def (G : SimpleGraph V) (H : SimpleGraph W) :
     G.inducedSubgraphCopyCount H = Nat.card {S : Set V // Nonempty (H ≃g G.induce S)} := rfl
+
 /-- On `[Fintype V]`, `G.inducedSubgraphCopyCount H` counts `Finset V` subsets inducing `H`. -/
 theorem inducedSubgraphCopyCount_eq_card_finset [Fintype V] (G : SimpleGraph V)
     (H : SimpleGraph W) [DecidablePred fun S : Finset V ↦ Nonempty (H ≃g G.induce (S : Set V))] :
@@ -789,6 +838,7 @@ theorem inducedSubgraphCopyCount_eq_card_finset [Fintype V] (G : SimpleGraph V)
       left_inv := fun ⟨S, _⟩ ↦ Subtype.ext (Set.coe_toFinset S)
       right_inv := fun ⟨S, _⟩ ↦ Subtype.ext (by ext x; simp) }
   rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_subtype]
+
 /-- Unlabeled induced copy count is invariant under simultaneous graph complementation. -/
 @[simp, grind =] theorem inducedSubgraphCopyCount_compl (G : SimpleGraph V) (H : SimpleGraph W) :
     Gᶜ.inducedSubgraphCopyCount Hᶜ = G.inducedSubgraphCopyCount H := by
@@ -801,6 +851,7 @@ theorem inducedSubgraphCopyCount_eq_card_finset [Fintype V] (G : SimpleGraph V)
       invFun := fun ⟨S, hS⟩ ↦ ⟨S, hS.map fun e ↦ by
         have e' := isoCompl e; rwa [hcompl S] at e'⟩
       left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl }
+
 /-- Congruence of `inducedSubgraphCopyCount` in the host graph `G`. -/
 theorem inducedSubgraphCopyCount_congr_left {G₁ : SimpleGraph V₁} {G₂ : SimpleGraph V₂}
     (e : G₁ ≃g G₂) (H : SimpleGraph W) :
@@ -816,6 +867,7 @@ theorem inducedSubgraphCopyCount_congr_left {G₁ : SimpleGraph V₁} {G₂ : Si
       invFun := fun ⟨T, hT⟩ ↦ ⟨e.symm '' T, hT.map fun f ↦ f.trans (imgIsoSymm T)⟩
       left_inv := fun ⟨S, _⟩ ↦ Subtype.ext (by ext x; simp)
       right_inv := fun ⟨T, _⟩ ↦ Subtype.ext (by ext y; simp) }
+
 /-- Congruence of `inducedSubgraphCopyCount` in the pattern graph `H`. -/
 theorem inducedSubgraphCopyCount_congr_right (G : SimpleGraph V) {H₁ : SimpleGraph W₁}
     {H₂ : SimpleGraph W₂} (e : H₁ ≃g H₂) :
@@ -825,6 +877,7 @@ theorem inducedSubgraphCopyCount_congr_right (G : SimpleGraph V) {H₁ : SimpleG
     { toFun := fun ⟨S, hS⟩ ↦ ⟨S, hS.map fun f ↦ e.symm.trans f⟩
       invFun := fun ⟨S, hS⟩ ↦ ⟨S, hS.map fun f ↦ e.trans f⟩
       left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl }
+
 /-- On a finite host graph, `G.inducedSubgraphCopyCount H = 0 ↔ ¬ (H ⊴ G)`. -/
 theorem inducedSubgraphCopyCount_eq_zero_iff [Finite V] (G : SimpleGraph V) (H : SimpleGraph W) :
     G.inducedSubgraphCopyCount H = 0 ↔ ¬ (H ⊴ G) := by
@@ -833,10 +886,12 @@ theorem inducedSubgraphCopyCount_eq_zero_iff [Finite V] (G : SimpleGraph V) (H :
     or_iff_left (not_infinite_iff_finite.mpr inferInstance), isEmpty_subtype,
     isIndContained_iff_exists_iso_induce]
   push Not; exact Iff.rfl
+
 /-- On a finite host graph, `0 < G.inducedSubgraphCopyCount H ↔ H ⊴ G`. -/
 theorem inducedSubgraphCopyCount_pos_iff [Finite V] (G : SimpleGraph V) (H : SimpleGraph W) :
     0 < G.inducedSubgraphCopyCount H ↔ H ⊴ G := by
   rw [Nat.pos_iff_ne_zero, ne_eq, inducedSubgraphCopyCount_eq_zero_iff, not_not]
+
 /-- The empty pattern has exactly one induced copy in every graph `G`. -/
 @[simp] theorem inducedSubgraphCopyCount_of_isEmpty [IsEmpty W] (G : SimpleGraph V)
     (H : SimpleGraph W) : G.inducedSubgraphCopyCount H = 1 := by
@@ -887,6 +942,7 @@ theorem inducedSubgraphCopyCount_mul_card_aut [Finite V] [Finite W]
   exact Nat.card_congr <| (Equiv.subtypeEquivRight fun _ ↦ by
     rw [Subtype.ext_iff]; exact ⟨fun h ↦ h.trans hf₀.symm, fun h ↦ h.trans hf₀⟩).trans
     (embFiberEquivAut f₀)
+
 /-- Unlabeled induced copies are bounded above by labeled induced embeddings. -/
 theorem inducedSubgraphCopyCount_le_card_embedding [Finite V] [Finite W]
     (G : SimpleGraph V) (H : SimpleGraph W) :
@@ -895,6 +951,7 @@ theorem inducedSubgraphCopyCount_le_card_embedding [Finite V] [Finite W]
     Finite.of_injective (fun e : H ≃g H ↦ (e : W → W)) DFunLike.coe_injective
   have hpos : 0 < Nat.card (H ≃g H) := Nat.card_pos_iff.mpr ⟨⟨Iso.refl⟩, inferInstance⟩
   rw [← inducedSubgraphCopyCount_mul_card_aut]; exact Nat.le_mul_of_pos_right _ hpos
+
 /-- Every finite graph `G` has exactly one induced copy of itself: `Set.univ`. -/
 @[simp] theorem inducedSubgraphCopyCount_self [Finite V] (G : SimpleGraph V) :
     G.inducedSubgraphCopyCount G = 1 := by
@@ -911,6 +968,7 @@ theorem inducedSubgraphCopyCount_le_card_embedding [Finite V] [Finite W]
         have huniv : S.toFinset = Finset.univ := Finset.eq_univ_of_card _ hcard
         rw [← Set.coe_toFinset S, huniv, Finset.coe_univ] }
   exact Nat.card_unique
+
 /-- For a complete pattern `⊤ : SimpleGraph W`, `G.inducedSubgraphCopyCount ⊤ = G.copyCount ⊤`. -/
 theorem inducedSubgraphCopyCount_top [Fintype V] [Finite W] (G : SimpleGraph V) :
     G.inducedSubgraphCopyCount (⊤ : SimpleGraph W) = G.copyCount (⊤ : SimpleGraph W) := by
@@ -930,6 +988,7 @@ private lemma card_aut_top_fin_two :
     { toFun := fun e ↦ e.toEquiv, invFun := fun σ ↦ ⟨σ, fun {a b} ↦ σ.injective.ne_iff⟩
       left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl }
   rw [Nat.card_congr he, Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]; decide
+
 /-- There are `3` unlabeled copies of `K_2` in `K_3`. -/
 theorem copyCount_top_fin_two_top_fin_three :
     (⊤ : SimpleGraph (Fin 3)).copyCount (⊤ : SimpleGraph (Fin 2)) = 3 := by
@@ -938,20 +997,24 @@ theorem copyCount_top_fin_two_top_fin_three :
     rw [← card_injective_hom_eq_labelledCopyCount, card_injective_hom_top]
     simp only [Nat.card_eq_fintype_card, Fintype.card_fin]; decide
   rw [card_aut_top_fin_two, hlab] at hmul; omega
+
 /-- There are `3` unlabeled induced copies of `K_2` in `K_3`. -/
 theorem inducedSubgraphCopyCount_top_fin_two_top_fin_three :
     (⊤ : SimpleGraph (Fin 3)).inducedSubgraphCopyCount (⊤ : SimpleGraph (Fin 2)) = 3 := by
   rw [inducedSubgraphCopyCount_top, copyCount_top_fin_two_top_fin_three]
+
 /-- `K_3` contains `0` induced copies of `pathGraph 3`. -/
 theorem inducedSubgraphCopyCount_pathGraph_three_top_fin_three :
     (⊤ : SimpleGraph (Fin 3)).inducedSubgraphCopyCount (pathGraph 3) = 0 := by
   rw [inducedSubgraphCopyCount_eq_zero_iff]; rintro ⟨f⟩
   exact (show ¬ (pathGraph 3).Adj 0 2 by decide)
     (f.map_rel_iff'.mp (f.injective.ne (show (0 : Fin 3) ≠ 2 by decide)))
+
 /-- `pathGraph 3` contains `1` induced copy of itself. -/
 theorem inducedSubgraphCopyCount_pathGraph_three_self :
     (pathGraph 3).inducedSubgraphCopyCount (pathGraph 3) = 1 :=
   inducedSubgraphCopyCount_self (pathGraph 3)
+
 private lemma card_aut_pathGraph_three : Nat.card (pathGraph 3 ≃g pathGraph 3) = 2 := by
   have he : (pathGraph 3 ≃g pathGraph 3) ≃
       {σ : Equiv.Perm (Fin 3) //
@@ -960,6 +1023,7 @@ private lemma card_aut_pathGraph_three : Nat.card (pathGraph 3 ≃g pathGraph 3)
       invFun := fun σ ↦ ⟨σ.1, fun {a b} ↦ σ.2 a b⟩
       left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl }
   rw [Nat.card_congr he, Nat.card_eq_fintype_card]; decide
+
 /-- Separation witness: `K_3` contains `3` non-induced copies of `pathGraph 3` (whereas
 `inducedSubgraphCopyCount` is `0`). -/
 theorem copyCount_pathGraph_three_top_fin_three :

@@ -62,52 +62,65 @@ instance instSetLike (K : Type u) : SetLike (ClassicalModalLogic K) (ModalFormul
 
 @[simp, grind =] theorem mem_carrier {L : ClassicalModalLogic K} {φ : ModalFormula K} :
     φ ∈ L.carrier ↔ φ ∈ L := Iff.rfl
+
 @[simp, grind =] theorem coe_mk (s : Set (ModalFormula K)) (h₁ h₂ h₃ h₄ h₅) :
     (ClassicalModalLogic.mk s h₁ h₂ h₃ h₄ h₅ : Set (ModalFormula K)) = s := rfl
+
 @[simp, grind =] theorem mem_mk {s : Set (ModalFormula K)} {h₁ h₂ h₃ h₄ h₅} {φ : ModalFormula K} :
     φ ∈ ClassicalModalLogic.mk s h₁ h₂ h₃ h₄ h₅ ↔ φ ∈ s := Iff.rfl
 
 /-- Extensionality of classical modal logics by formula membership. -/
 theorem ext_mem {L₁ L₂ : ClassicalModalLogic K} (h : ∀ φ : ModalFormula K, φ ∈ L₁ ↔ φ ∈ L₂) :
     L₁ = L₂ := SetLike.ext h
+
 /-- Every propositional tautology belongs to `L : ClassicalModalLogic K`. -/
 theorem prop_taut (L : ClassicalModalLogic K) {φ : ModalFormula K} (hφ : φ.IsPropTautology) :
     φ ∈ L := L.prop_taut' hφ
+
 /-- Classical duality $\Box\varphi \leftrightarrow \neg\Diamond\neg\varphi \in L$. -/
 theorem box_dual (L : ClassicalModalLogic K) (φ : ModalFormula K) :
     φ.box.biff φ.neg.dia.neg ∈ L := L.box_dual' φ
+
 /-- Modus ponens in `L : ClassicalModalLogic K`. -/
 theorem mp (L : ClassicalModalLogic K) {φ ψ : ModalFormula K} (himp : φ.imp ψ ∈ L) (hφ : φ ∈ L) :
     ψ ∈ L := L.mp' himp hφ
+
 /-- Uniform substitution in `L : ClassicalModalLogic K`. -/
 theorem subst (L : ClassicalModalLogic K) (σ : K → ModalFormula K) {φ : ModalFormula K}
     (hφ : φ ∈ L) : φ.bindVar σ ∈ L := L.subst' σ hφ
+
 /-- Replacement of equivalents under $\Diamond$ in `L : ClassicalModalLogic K`. -/
 theorem re_dia (L : ClassicalModalLogic K) {φ ψ : ModalFormula K} (h : φ.biff ψ ∈ L) :
     φ.dia.biff ψ.dia ∈ L := L.re_dia' h
 
 private lemma taut_biff_refl (φ : ModalFormula K) : (φ.biff φ).IsPropTautology := fun a b c ↦ by
   rw [ModalFormula.evalProp_biff]; cases φ.evalProp a b c <;> rfl
+
 private lemma taut_biff_symm (φ ψ : ModalFormula K) :
     ((φ.biff ψ).imp (ψ.biff φ)).IsPropTautology := fun a b c ↦ by
   simp only [ModalFormula.evalProp_imp, ModalFormula.evalProp_biff]
   cases φ.evalProp a b c <;> cases ψ.evalProp a b c <;> rfl
+
 private lemma taut_biff_trans (φ ψ χ : ModalFormula K) :
     ((φ.biff ψ).imp ((ψ.biff χ).imp (φ.biff χ))).IsPropTautology := fun a b c ↦ by
   simp only [ModalFormula.evalProp_imp, ModalFormula.evalProp_biff]
   cases φ.evalProp a b c <;> cases ψ.evalProp a b c <;> cases χ.evalProp a b c <;> rfl
+
 private lemma taut_biff_neg (φ ψ : ModalFormula K) :
     ((φ.biff ψ).imp (φ.neg.biff ψ.neg)).IsPropTautology := fun a b c ↦ by
   simp only [ModalFormula.evalProp_imp, ModalFormula.evalProp_biff, ModalFormula.evalProp_neg]
   cases φ.evalProp a b c <;> cases ψ.evalProp a b c <;> rfl
+
 private lemma taut_neg_neg_biff (φ : ModalFormula K) : (φ.neg.neg.biff φ).IsPropTautology :=
   fun a b c ↦ by
     simp only [ModalFormula.evalProp_biff, ModalFormula.evalProp_neg]
     cases φ.evalProp a b c <;> rfl
+
 private lemma taut_biff_mp_left (φ ψ : ModalFormula K) :
     ((φ.biff ψ).imp (φ.imp ψ)).IsPropTautology := fun a b c ↦ by
   simp only [ModalFormula.evalProp_imp, ModalFormula.evalProp_biff]
   cases φ.evalProp a b c <;> cases ψ.evalProp a b c <;> rfl
+
 private lemma taut_biff_mp_right (φ ψ : ModalFormula K) :
     ((φ.biff ψ).imp (ψ.imp φ)).IsPropTautology := fun a b c ↦ by
   simp only [ModalFormula.evalProp_imp, ModalFormula.evalProp_biff]
@@ -154,6 +167,7 @@ theorem re_dia_iff_re_box {S : Set (ModalFormula K)}
 theorem dia_dual (L : ClassicalModalLogic K) (φ : ModalFormula K) :
     φ.dia.biff φ.neg.box.neg ∈ L :=
   ((box_dual_and_re_dia_iff_dia_dual_and_re_box L.prop_taut' L.mp').mp ⟨L.box_dual', L.re_dia'⟩).1 φ
+
 /-- Derived replacement of equivalents under $\Box$: $\varphi \leftrightarrow \psi \in L$ implies
 $\Box\varphi \leftrightarrow \Box\psi \in L$. -/
 theorem re_box (L : ClassicalModalLogic K) {φ ψ : ModalFormula K} (h : φ.biff ψ ∈ L) :
@@ -162,29 +176,37 @@ theorem re_box (L : ClassicalModalLogic K) {φ ψ : ModalFormula K} (h : φ.biff
 
 /-- Provable equivalence $\varphi \equiv_L \psi$ (`φ.biff ψ ∈ L`) in `L : ClassicalModalLogic K`. -/
 def Equiv (L : ClassicalModalLogic K) (φ ψ : ModalFormula K) : Prop := φ.biff ψ ∈ L
+
 lemma equiv_def (L : ClassicalModalLogic K) (φ ψ : ModalFormula K) :
     L.Equiv φ ψ = (φ.biff ψ ∈ L) := rfl
+
 @[simp, grind =] theorem equiv_iff {L : ClassicalModalLogic K} {φ ψ : ModalFormula K} :
     L.Equiv φ ψ ↔ φ.biff ψ ∈ L := Iff.rfl
 
 /-- Reflexivity of `ClassicalModalLogic.Equiv`. -/
 theorem Equiv.refl (L : ClassicalModalLogic K) (φ : ModalFormula K) : L.Equiv φ φ :=
   L.prop_taut (taut_biff_refl φ)
+
 /-- Symmetry of `ClassicalModalLogic.Equiv`. -/
 theorem Equiv.symm {L : ClassicalModalLogic K} {φ ψ : ModalFormula K} (h : L.Equiv φ ψ) :
     L.Equiv ψ φ := L.mp (L.prop_taut (taut_biff_symm φ ψ)) h
+
 /-- Transitivity of `ClassicalModalLogic.Equiv`. -/
 theorem Equiv.trans {L : ClassicalModalLogic K} {φ ψ χ : ModalFormula K} (h₁ : L.Equiv φ ψ)
     (h₂ : L.Equiv ψ χ) : L.Equiv φ χ := L.mp (L.mp (L.prop_taut (taut_biff_trans φ ψ χ)) h₁) h₂
+
 /-- Forward transport of theoremhood across `ClassicalModalLogic.Equiv`. -/
 theorem Equiv.mp {L : ClassicalModalLogic K} {φ ψ : ModalFormula K} (h : L.Equiv φ ψ)
     (hφ : φ ∈ L) : ψ ∈ L := L.mp (L.mp (L.prop_taut (taut_biff_mp_left φ ψ)) h) hφ
+
 /-- Backward transport of theoremhood across `ClassicalModalLogic.Equiv`. -/
 theorem Equiv.mpr {L : ClassicalModalLogic K} {φ ψ : ModalFormula K} (h : L.Equiv φ ψ)
     (hψ : ψ ∈ L) : φ ∈ L := L.mp (L.mp (L.prop_taut (taut_biff_mp_right φ ψ)) h) hψ
+
 /-- Congruence of `ClassicalModalLogic.Equiv` under negation `ModalFormula.neg`. -/
 theorem Equiv.neg {L : ClassicalModalLogic K} {φ ψ : ModalFormula K} (h : L.Equiv φ ψ) :
     L.Equiv φ.neg ψ.neg := L.mp (L.prop_taut (taut_biff_neg φ ψ)) h
+
 /-- Congruence of `ClassicalModalLogic.Equiv` under conjunction `ModalFormula.and`. -/
 theorem Equiv.and {L : ClassicalModalLogic K} {φ₁ ψ₁ φ₂ ψ₂ : ModalFormula K}
     (h₁ : L.Equiv φ₁ ψ₁) (h₂ : L.Equiv φ₂ ψ₂) : L.Equiv (φ₁.and φ₂) (ψ₁.and ψ₂) := by
@@ -192,6 +214,7 @@ theorem Equiv.and {L : ClassicalModalLogic K} {φ₁ ψ₁ φ₂ ψ₂ : ModalFo
   simp only [ModalFormula.evalProp_imp, ModalFormula.evalProp_biff, ModalFormula.evalProp_and]
   cases φ₁.evalProp a b c <;> cases ψ₁.evalProp a b c <;>
     cases φ₂.evalProp a b c <;> cases ψ₂.evalProp a b c <;> rfl
+
 /-- Congruence of `ClassicalModalLogic.Equiv` under disjunction `ModalFormula.or`. -/
 theorem Equiv.or {L : ClassicalModalLogic K} {φ₁ ψ₁ φ₂ ψ₂ : ModalFormula K}
     (h₁ : L.Equiv φ₁ ψ₁) (h₂ : L.Equiv φ₂ ψ₂) : L.Equiv (φ₁.or φ₂) (ψ₁.or ψ₂) := by
@@ -199,24 +222,30 @@ theorem Equiv.or {L : ClassicalModalLogic K} {φ₁ ψ₁ φ₂ ψ₂ : ModalFor
   simp only [ModalFormula.evalProp_imp, ModalFormula.evalProp_biff, ModalFormula.evalProp_or]
   cases φ₁.evalProp a b c <;> cases ψ₁.evalProp a b c <;>
     cases φ₂.evalProp a b c <;> cases ψ₂.evalProp a b c <;> rfl
+
 /-- Congruence of `ClassicalModalLogic.Equiv` under material implication `ModalFormula.imp`. -/
 theorem Equiv.imp {L : ClassicalModalLogic K} {φ₁ ψ₁ φ₂ ψ₂ : ModalFormula K}
     (h₁ : L.Equiv φ₁ ψ₁) (h₂ : L.Equiv φ₂ ψ₂) : L.Equiv (φ₁.imp φ₂) (ψ₁.imp ψ₂) := h₁.neg.or h₂
+
 /-- Congruence of `ClassicalModalLogic.Equiv` under bi-implication `ModalFormula.biff`. -/
 theorem Equiv.biff {L : ClassicalModalLogic K} {φ₁ ψ₁ φ₂ ψ₂ : ModalFormula K}
     (h₁ : L.Equiv φ₁ ψ₁) (h₂ : L.Equiv φ₂ ψ₂) : L.Equiv (φ₁.biff φ₂) (ψ₁.biff ψ₂) :=
   (h₁.imp h₂).and (h₂.imp h₁)
+
 /-- Congruence of `ClassicalModalLogic.Equiv` under possibility `ModalFormula.dia`. -/
 theorem Equiv.dia {L : ClassicalModalLogic K} {φ ψ : ModalFormula K} (h : L.Equiv φ ψ) :
     L.Equiv φ.dia ψ.dia := L.re_dia h
+
 /-- Congruence of `ClassicalModalLogic.Equiv` under necessity `ModalFormula.box`. -/
 theorem Equiv.box {L : ClassicalModalLogic K} {φ ψ : ModalFormula K} (h : L.Equiv φ ψ) :
     L.Equiv φ.box ψ.box := L.re_box h
+
 /-- Congruence of `ClassicalModalLogic.Equiv` under `ModalFormula.conjList`. -/
 theorem Equiv.conjList {L : ClassicalModalLogic K} {l₁ l₂ : List (ModalFormula K)}
     (h : List.Forall₂ L.Equiv l₁ l₂) :
     L.Equiv (ModalFormula.conjList l₁) (ModalFormula.conjList l₂) := by
   induction h with | nil => exact Equiv.refl L .top | cons hhd _ ih => exact hhd.and ih
+
 /-- Congruence of `ClassicalModalLogic.Equiv` under `ModalFormula.disjList`. -/
 theorem Equiv.disjList {L : ClassicalModalLogic K} {l₁ l₂ : List (ModalFormula K)}
     (h : List.Forall₂ L.Equiv l₁ l₂) :
@@ -288,16 +317,21 @@ def extend (A : Set (ModalFormula K)) : ClassicalModalLogic K where
   mp' _ _ := .mp
   subst' _ σ := .subst σ
   re_dia' _ _ := .re_dia
+
 lemma extend_def (A : Set (ModalFormula K)) :
     (extend A : Set (ModalFormula K)) = {φ : ModalFormula K | Derivable A φ} := rfl
+
 @[simp, grind =] theorem mem_extend {A : Set (ModalFormula K)} {φ : ModalFormula K} :
     φ ∈ extend A ↔ Derivable A φ := Iff.rfl
+
 /-- Every generating set $A$ is contained in `extend A`. -/
 theorem subset_extend (A : Set (ModalFormula K)) : A ⊆ (extend A : Set (ModalFormula K)) :=
   fun _ ↦ Derivable.ax
+
 /-- Partial order on `ClassicalModalLogic K` given by set inclusion of theorem sets. -/
 instance instPartialOrder (K : Type u) : PartialOrder (ClassicalModalLogic K) :=
   PartialOrder.ofSetLike (ClassicalModalLogic K)
+
 /-- Galois characterization of `extend`: `extend A ≤ L` iff `A ⊆ L`. -/
 @[simp, grind =] theorem extend_le_iff {A : Set (ModalFormula K)} {L : ClassicalModalLogic K} :
     extend A ≤ L ↔ A ⊆ (L : Set (ModalFormula K)) :=
@@ -340,28 +374,38 @@ instance instCompleteLattice (K : Type u) : CompleteLattice (ClassicalModalLogic
       fun _ hB ↦ extend_le_iff.mpr (Set.iUnion₂_subset fun _ hL ↦ hB hL)⟩
 
 @[simp] theorem coe_top : ((⊤ : ClassicalModalLogic K) : Set (ModalFormula K)) = Set.univ := rfl
+
 @[simp] theorem mem_top (φ : ModalFormula K) : φ ∈ (⊤ : ClassicalModalLogic K) := trivial
+
 @[simp] theorem extend_empty : extend (∅ : Set (ModalFormula K)) = ⊥ := rfl
+
 /-- Membership in $\bot = \mathbf{E}$ holds iff `Derivable ∅ φ`. -/
 theorem mem_bot_iff_derivable {φ : ModalFormula K} :
     φ ∈ (⊥ : ClassicalModalLogic K) ↔ Derivable ∅ φ := Iff.rfl
+
 @[simp] theorem coe_inf (L₁ L₂ : ClassicalModalLogic K) :
     ((L₁ ⊓ L₂ : ClassicalModalLogic K) : Set (ModalFormula K)) =
       (L₁ : Set (ModalFormula K)) ∩ L₂ := rfl
+
 @[simp, grind =] theorem mem_inf {L₁ L₂ : ClassicalModalLogic K} {φ : ModalFormula K} :
     φ ∈ L₁ ⊓ L₂ ↔ φ ∈ L₁ ∧ φ ∈ L₂ := Iff.rfl
+
 @[simp] theorem coe_sInf (S : Set (ClassicalModalLogic K)) :
     ((sInf S : ClassicalModalLogic K) : Set (ModalFormula K)) = ⋂ L ∈ S, (L : Set _) := by
   ext φ; simp [sInf]
+
 @[simp, grind =] theorem mem_sInf {S : Set (ClassicalModalLogic K)} {φ : ModalFormula K} :
     φ ∈ sInf S ↔ ∀ L ∈ S, φ ∈ L := Iff.rfl
+
 /-- `extend A` equals the infimum of all classical modal logics containing $A$. -/
 theorem extend_eq_sInf (A : Set (ModalFormula K)) :
     extend A = sInf {L : ClassicalModalLogic K | A ⊆ (L : Set (ModalFormula K))} :=
   le_antisymm (le_sInf fun _ hL ↦ extend_le_iff.mpr hL) (sInf_le (subset_extend A))
+
 /-- Binary supremum $L_1 \sqcup L_2$ equals `extend (L₁ ∪ L₂)`. -/
 theorem sup_eq_extend (L₁ L₂ : ClassicalModalLogic K) :
     L₁ ⊔ L₂ = extend ((L₁ : Set (ModalFormula K)) ∪ L₂) := rfl
+
 /-- Inconsistency characterization: $\bot \in L$ if and only if $L = \top$. -/
 @[simp, grind =] theorem bot_mem_iff_eq_top {L : ClassicalModalLogic K} :
     ModalFormula.bot ∈ L ↔ L = ⊤ :=
@@ -421,22 +465,27 @@ def ofNbhdFrame (N : W → Set (Set W)) : ClassicalModalLogic K where
       Set.ext fun u ↦ ModalFormula.smSatisfies_biff.mp (h V u)
     exact ModalFormula.smSatisfies_biff.mpr
       (by simp only [ModalFormula.smSatisfies_dia, hset])
+
 lemma ofNbhdFrame_def (N : W → Set (Set W)) :
     (ofNbhdFrame N : ClassicalModalLogic K).carrier =
       {φ : ModalFormula K | φ.SmValidOnFrame N} := rfl
+
 @[simp, grind =] theorem mem_ofNbhdFrame {N : W → Set (Set W)} {φ : ModalFormula K} :
     φ ∈ (ofNbhdFrame N : ClassicalModalLogic K) ↔ φ.SmValidOnFrame N := Iff.rfl
+
 /-- Soundness of minimal classical modal logic $\mathbf{E}$ on any neighborhood frame $(W, N)$ in
 any universe `Type w`. -/
 theorem Derivable.smValidOnFrame {φ : ModalFormula K} (h : Derivable ∅ φ)
     (N : W → Set (Set W)) : φ.SmValidOnFrame N :=
   h.mem_of_subset (L := ofNbhdFrame N) (Set.empty_subset _)
+
 /-- Over any nonempty world carrier $W$, `ofNbhdFrame N` is consistent ($\ne \top$). -/
 theorem ofNbhdFrame_ne_top [hW : Nonempty W] (N : W → Set (Set W)) :
     (ofNbhdFrame N : ClassicalModalLogic K) ≠ ⊤ := by
   obtain ⟨w₀⟩ := hW; intro htop
   exact ModalFormula.smSatisfies_bot N (fun _ ↦ ∅) w₀
     ((bot_mem_iff_eq_top.mpr htop) (fun _ ↦ ∅) w₀)
+
 /-- A classical modal logic $L$ is bounded by `ofNbhdFrame N` iff every theorem of $L$ is valid on
 $(W, N)$. -/
 theorem le_ofNbhdFrame_iff {L : ClassicalModalLogic K} {N : W → Set (Set W)} :
@@ -447,11 +496,14 @@ $\mathbf{E}$ by $\Box\top$ and $\Box(\varphi \to \psi) \to (\Box\varphi \to \Box
 def normalK (K : Type u) : ClassicalModalLogic K :=
   extend ({ModalFormula.top.box} ∪
     {((φ.imp ψ).box.imp (φ.box.imp ψ.box)) | (φ : ModalFormula K) (ψ : ModalFormula K)})
+
 lemma normalK_def (K : Type u) :
     normalK K = extend ({ModalFormula.top.box} ∪
       {((φ.imp ψ).box.imp (φ.box.imp ψ.box)) | (φ : ModalFormula K) (ψ : ModalFormula K)}) := rfl
+
 /-- Necessitation of $\top$ belongs to `normalK K`. -/
 theorem top_box_mem_normalK : ModalFormula.top.box ∈ normalK K := Derivable.ax (Or.inl rfl)
+
 /-- Every normal distribution instance $\Box(\varphi \to \psi) \to (\Box\varphi \to \Box\psi)$
 belongs to `normalK K`. -/
 theorem box_imp_dist_mem_normalK (φ ψ : ModalFormula K) :
@@ -512,6 +564,7 @@ theorem LocalDed.mono {L : ClassicalModalLogic K} {Γ Δ : Set (ModalFormula K)}
     {φ : ModalFormula K} (hd : LocalDed L Γ φ) : LocalDed L Δ φ := by
   induction hd with
   | mem hφ => exact .mem (h hφ) | thm hφ => exact .thm hφ | mp _ _ ih₁ ih₂ => exact .mp ih₁ ih₂
+
 /-- Local $L$-deducibility from the empty set coincides with membership in $L$. -/
 @[simp, grind =] theorem localDed_empty_iff {L : ClassicalModalLogic K} {φ : ModalFormula K} :
     LocalDed L ∅ φ ↔ φ ∈ L :=
@@ -558,10 +611,13 @@ private lemma localDed_sUnion_of_isChain {L : ClassicalModalLogic K}
 $\Gamma$. -/
 def IsConsistent (L : ClassicalModalLogic K) (Γ : Set (ModalFormula K)) : Prop :=
   ¬ LocalDed L Γ .bot
+
 lemma isConsistent_def (L : ClassicalModalLogic K) (Γ : Set (ModalFormula K)) :
     IsConsistent L Γ = ¬ LocalDed L Γ .bot := rfl
+
 @[simp, grind =] theorem isConsistent_iff {L : ClassicalModalLogic K} {Γ : Set (ModalFormula K)} :
     IsConsistent L Γ ↔ ¬ LocalDed L Γ .bot := Iff.rfl
+
 /-- Refutation criterion: $\{\neg\varphi\}$ is $L$-consistent if and only if $\varphi \notin L$. -/
 theorem isConsistent_singleton_neg_iff {L : ClassicalModalLogic K} {φ : ModalFormula K} :
     IsConsistent L {φ.neg} ↔ φ ∉ L := by
@@ -578,12 +634,15 @@ theorem isConsistent_singleton_neg_iff {L : ClassicalModalLogic K} {φ : ModalFo
 strictly larger $L$-consistent superset. -/
 def IsMaxConsistent (L : ClassicalModalLogic K) (Γ : Set (ModalFormula K)) : Prop :=
   IsConsistent L Γ ∧ ∀ ⦃Δ : Set (ModalFormula K)⦄, IsConsistent L Δ → Γ ⊆ Δ → Δ ⊆ Γ
+
 lemma isMaxConsistent_def (L : ClassicalModalLogic K) (Γ : Set (ModalFormula K)) :
     IsMaxConsistent L Γ =
       (IsConsistent L Γ ∧ ∀ ⦃Δ : Set (ModalFormula K)⦄, IsConsistent L Δ → Γ ⊆ Δ → Δ ⊆ Γ) := rfl
+
 @[simp, grind =] theorem isMaxConsistent_iff {L : ClassicalModalLogic K}
     {Γ : Set (ModalFormula K)} : IsMaxConsistent L Γ ↔
       IsConsistent L Γ ∧ ∀ ⦃Δ : Set (ModalFormula K)⦄, IsConsistent L Δ → Γ ⊆ Δ → Δ ⊆ Γ := Iff.rfl
+
 /-- Lindenbaum's Lemma: every $L$-consistent set $\Gamma$ extends to a maximal $L$-consistent set.
 -/
 theorem exists_isMaxConsistent_superset {L : ClassicalModalLogic K} {Γ : Set (ModalFormula K)}
@@ -605,10 +664,12 @@ theorem IsMaxConsistent.mem_of_localDed {L : ClassicalModalLogic K} {Γ : Set (M
     (hΓ : IsMaxConsistent L Γ) {φ : ModalFormula K} (hd : LocalDed L Γ φ) : φ ∈ Γ :=
   hΓ.2 (fun hbot ↦ hΓ.1 (.mp (localDed_insert_iff.mp hbot) hd))
     (Set.subset_insert φ Γ) (Set.mem_insert φ Γ)
+
 /-- Every maximal $L$-consistent set contains all theorems of $L$. -/
 theorem IsMaxConsistent.mem_of_mem_logic {L : ClassicalModalLogic K} {Γ : Set (ModalFormula K)}
     (hΓ : IsMaxConsistent L Γ) {φ : ModalFormula K} (hφ : φ ∈ L) : φ ∈ Γ :=
   hΓ.mem_of_localDed (.thm hφ)
+
 /-- Modus ponens closure of a maximal $L$-consistent set. -/
 theorem IsMaxConsistent.mp {L : ClassicalModalLogic K} {Γ : Set (ModalFormula K)}
     (hΓ : IsMaxConsistent L Γ) {φ ψ : ModalFormula K} (himp : φ.imp ψ ∈ Γ) (hφ : φ ∈ Γ) : ψ ∈ Γ :=
@@ -677,6 +738,7 @@ def canonNbhd (L : ClassicalModalLogic K)
     (w : {Γ : Set (ModalFormula K) // IsMaxConsistent L Γ}) :
     Set (Set {Γ : Set (ModalFormula K) // IsMaxConsistent L Γ}) :=
   {X | ∃ ψ : ModalFormula K, X = {u | ψ ∈ u.val} ∧ ψ.box ∈ w.val}
+
 lemma canonNbhd_def (L : ClassicalModalLogic K)
     (w : {Γ : Set (ModalFormula K) // IsMaxConsistent L Γ}) :
     canonNbhd L w = {X | ∃ ψ : ModalFormula K, X = {u | ψ ∈ u.val} ∧ ψ.box ∈ w.val} := rfl
@@ -684,6 +746,7 @@ lemma canonNbhd_def (L : ClassicalModalLogic K)
 /-- Canonical atomic valuation $V^{\mathrm{can}}_L$ on maximal $L$-consistent sets. -/
 def canonVal (L : ClassicalModalLogic K) (k : K) :
     Set {Γ : Set (ModalFormula K) // IsMaxConsistent L Γ} := {u | .var k ∈ u.val}
+
 lemma canonVal_def (L : ClassicalModalLogic K) (k : K) :
     canonVal L k = {u | .var k ∈ u.val} := rfl
 

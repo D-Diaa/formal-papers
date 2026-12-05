@@ -62,36 +62,48 @@ variable {m : ℕ} (s : Fin m → ℕ)
 
 /-- Vertices of `B_s`: poles `v₀, v₁` (`Fin 2`) and `s i - 1` internal vertices per branch. -/
 abbrev BananaVertex : Type := Fin 2 ⊕ Σ i : Fin m, Fin (s i - 1)
+
 /-- The initial pole `v₀` of `B_s`. -/
 def bananaPoleZero : BananaVertex s := Sum.inl 0
+
 /-- The terminal pole `v₁` of `B_s`. -/
 def bananaPoleOne : BananaVertex s := Sum.inl 1
+
 /-- The `(k + 1)`-st internal vertex on branch `i` of `B_s`, ordered from `v₀` toward `v₁`. -/
 def bananaBranchVertex (i : Fin m) (k : Fin (s i - 1)) : BananaVertex s := Sum.inr ⟨i, k⟩
 
 theorem bananaPoleZero_def : bananaPoleZero s = Sum.inl 0 := (rfl)
+
 theorem bananaPoleOne_def : bananaPoleOne s = Sum.inl 1 := (rfl)
+
 theorem bananaBranchVertex_def (i : Fin m) (k : Fin (s i - 1)) :
     bananaBranchVertex s i k = Sum.inr ⟨i, k⟩ := (rfl)
 
 @[simp] theorem bananaPoleZero_ne_bananaPoleOne : bananaPoleZero s ≠ bananaPoleOne s := by
   simp [bananaPoleZero_def, bananaPoleOne_def]
+
 @[simp] theorem bananaPoleOne_ne_bananaPoleZero : bananaPoleOne s ≠ bananaPoleZero s :=
   (bananaPoleZero_ne_bananaPoleOne s).symm
+
 @[simp] theorem bananaPoleZero_ne_bananaBranchVertex (i : Fin m) (k : Fin (s i - 1)) :
     bananaPoleZero s ≠ bananaBranchVertex s i k := by
   simp [bananaPoleZero_def, bananaBranchVertex_def]
+
 @[simp] theorem bananaBranchVertex_ne_bananaPoleZero (i : Fin m) (k : Fin (s i - 1)) :
     bananaBranchVertex s i k ≠ bananaPoleZero s :=
   (bananaPoleZero_ne_bananaBranchVertex s i k).symm
+
 @[simp] theorem bananaPoleOne_ne_bananaBranchVertex (i : Fin m) (k : Fin (s i - 1)) :
     bananaPoleOne s ≠ bananaBranchVertex s i k := by
   simp [bananaPoleOne_def, bananaBranchVertex_def]
+
 @[simp] theorem bananaBranchVertex_ne_bananaPoleOne (i : Fin m) (k : Fin (s i - 1)) :
     bananaBranchVertex s i k ≠ bananaPoleOne s := (bananaPoleOne_ne_bananaBranchVertex s i k).symm
+
 @[simp, grind =] theorem bananaBranchVertex_inj_same (i : Fin m) (k l : Fin (s i - 1)) :
     bananaBranchVertex s i k = bananaBranchVertex s i l ↔ k = l := by
   simp [bananaBranchVertex_def]
+
 theorem bananaBranchVertex_ne_of_ne {i j : Fin m} (hij : i ≠ j) (k : Fin (s i - 1))
     (l : Fin (s j - 1)) : bananaBranchVertex s i k ≠ bananaBranchVertex s j l := by
   simp [bananaBranchVertex_def, hij]
@@ -119,16 +131,21 @@ theorem bananaPathEndpoint_def (i : Fin m) (k : ℕ) : bananaPathEndpoint s hs i
     if hk0 : k = 0 then bananaPoleZero s
     else if hk : k < s i then bananaBranchVertex s i ⟨k - 1, by omega⟩
     else bananaPoleOne s := (rfl)
+
 @[simp, grind =] theorem bananaPathEndpoint_zero (i : Fin m) :
     bananaPathEndpoint s hs i 0 = bananaPoleZero s := by simp [bananaPathEndpoint_def]
+
 @[simp, grind =] theorem bananaPathEndpoint_of_ge (i : Fin m) {k : ℕ} (hk : s i ≤ k) :
     bananaPathEndpoint s hs i k = bananaPoleOne s := by
   have := hs i; simp [bananaPathEndpoint_def, show k ≠ 0 by omega, show ¬ k < s i by omega]
+
 @[grind =] theorem bananaPathEndpoint_self (i : Fin m) :
     bananaPathEndpoint s hs i (s i) = bananaPoleOne s := bananaPathEndpoint_of_ge s hs i le_rfl
+
 theorem bananaPathEndpoint_of_pos_lt (i : Fin m) {k : ℕ} (hk0 : 0 < k) (hki : k < s i) :
     bananaPathEndpoint s hs i k = bananaBranchVertex s i ⟨k - 1, by omega⟩ := by
   simp [bananaPathEndpoint_def, hk0.ne', hki]
+
 theorem bananaPathEndpoint_succ_of_lt (i : Fin m) {k : ℕ} (hk : k + 1 < s i) :
     bananaPathEndpoint s hs i (k + 1) = bananaBranchVertex s i ⟨k, by omega⟩ := by
   simpa using bananaPathEndpoint_of_pos_lt s hs i (Nat.succ_pos k) hk
@@ -167,13 +184,16 @@ def subdividedBananaGraph : Graph (BananaVertex s) (BananaEdge s) where
 
 @[simp, grind =] theorem subdividedBananaGraph_vertexSet :
     V(subdividedBananaGraph s hs) = Set.univ := (rfl)
+
 @[simp, grind =] theorem subdividedBananaGraph_edgeSet :
     E(subdividedBananaGraph s hs) = Set.univ := (rfl)
+
 @[simp, grind =] theorem subdividedBananaGraph_isLink (e : BananaEdge s) (x y : BananaVertex s) :
     (subdividedBananaGraph s hs).IsLink e x y ↔
       (x = bananaPathEndpoint s hs e.1 e.2.1 ∧ y = bananaPathEndpoint s hs e.1 (e.2.1 + 1)) ∨
       (x = bananaPathEndpoint s hs e.1 (e.2.1 + 1) ∧ y = bananaPathEndpoint s hs e.1 e.2.1) :=
   Iff.rfl
+
 theorem subdividedBananaGraph_inc_iff (e : BananaEdge s) (x : BananaVertex s) :
     (subdividedBananaGraph s hs).Inc e x ↔
       x = bananaPathEndpoint s hs e.1 e.2.1 ∨ x = bananaPathEndpoint s hs e.1 (e.2.1 + 1) :=
@@ -183,9 +203,11 @@ theorem subdividedBananaGraph_inc_iff (e : BananaEdge s) (x : BananaVertex s) :
 /-- Finite-type instance on `V(subdividedBananaGraph s hs)`. -/
 instance instFintypeVertexSetSubdividedBananaGraph : Fintype V(subdividedBananaGraph s hs) :=
   inferInstanceAs (Fintype (Set.univ : Set (BananaVertex s)))
+
 /-- Finite-type instance on `E(subdividedBananaGraph s hs)`. -/
 instance instFintypeEdgeSetSubdividedBananaGraph : Fintype E(subdividedBananaGraph s hs) :=
   inferInstanceAs (Fintype (Set.univ : Set (BananaEdge s)))
+
 /-- Looplessness instance for `subdividedBananaGraph s hs`. -/
 instance instLooplessSubdividedBananaGraph : (subdividedBananaGraph s hs).Loopless where
   not_isLoopAt e _ h := by
@@ -266,19 +288,24 @@ variable {m : ℕ} (s : Fin m → ℕ)
 
 /-- The branch weight `b_i = ∏_{j ≠ i} s_j` for branch `i : Fin m`. -/
 def bananaBranchWeight (i : Fin m) : ℕ := ∏ j ∈ Finset.univ.erase i, s j
+
 theorem bananaBranchWeight_def (i : Fin m) :
     bananaBranchWeight s i = ∏ j ∈ Finset.univ.erase i, s j := (rfl)
+
 theorem mul_bananaBranchWeight (i : Fin m) : s i * bananaBranchWeight s i = ∏ j : Fin m, s j := by
   rw [bananaBranchWeight_def]; exact Finset.mul_prod_erase Finset.univ s (Finset.mem_univ i)
+
 theorem bananaBranchWeight_pos (hs : ∀ j, 0 < s j) (i : Fin m) : 0 < bananaBranchWeight s i := by
   rw [bananaBranchWeight_def]; exact Finset.prod_pos fun j _ ↦ hs j
 
 /-- Spanning-tree edge set keeping all of branch `i` and omitting `⟨j, f j⟩` on each `j ≠ i`. -/
 def bananaSpanningTreeEdgeSet (i : Fin m) (f : ∀ j : {j : Fin m // j ≠ i}, Fin (s j)) :
     Set (BananaEdge s) := {e : BananaEdge s | ∀ h : e.1 ≠ i, e.2 ≠ f ⟨e.1, h⟩}
+
 theorem bananaSpanningTreeEdgeSet_def (i : Fin m) (f : ∀ j : {j : Fin m // j ≠ i}, Fin (s j)) :
     bananaSpanningTreeEdgeSet s i f =
       {e : BananaEdge s | ∀ h : e.1 ≠ i, e.2 ≠ f ⟨e.1, h⟩} := (rfl)
+
 @[simp, grind =] theorem mem_bananaSpanningTreeEdgeSet_iff (i : Fin m)
     (f : ∀ j : {j : Fin m // j ≠ i}, Fin (s j)) (e : BananaEdge s) :
     e ∈ bananaSpanningTreeEdgeSet s i f ↔ ∀ h : e.1 ≠ i, e.2 ≠ f ⟨e.1, h⟩ := by
@@ -508,14 +535,18 @@ def bananaPotential : BananaVertex s → ℤ
   | Sum.inl 0 => (∏ j : Fin m, s j : ℤ)
   | Sum.inl 1 => 0
   | Sum.inr ⟨i, k⟩ => ((s i - (k.1 + 1) : ℕ) : ℤ) * (bananaBranchWeight s i : ℤ)
+
 theorem bananaPotential_def (v : BananaVertex s) : bananaPotential s v = match v with
     | Sum.inl 0 => (∏ j : Fin m, s j : ℤ) | Sum.inl 1 => 0
     | Sum.inr ⟨i, k⟩ => ((s i - (k.1 + 1) : ℕ) : ℤ) * (bananaBranchWeight s i : ℤ) := (rfl)
+
 @[simp, grind =] theorem bananaPotential_poleZero :
     bananaPotential s (bananaPoleZero s) = (∏ j : Fin m, s j : ℤ) := by
   rw [bananaPotential_def, bananaPoleZero_def]
+
 @[simp, grind =] theorem bananaPotential_poleOne :
     bananaPotential s (bananaPoleOne s) = 0 := by rw [bananaPotential_def, bananaPoleOne_def]
+
 @[simp, grind =] theorem bananaPotential_branchVertex (i : Fin m) (k : Fin (s i - 1)) :
     bananaPotential s (bananaBranchVertex s i k) =
       ((s i - (k.1 + 1) : ℕ) : ℤ) * (bananaBranchWeight s i : ℤ) := by
@@ -527,20 +558,26 @@ variable (hs : ∀ i, 0 < s i)
 
 /-- The distinguished sink vertex `v₁ = bananaPoleOne s` of `subdividedBananaGraph s hs`. -/
 def bananaSink : V(subdividedBananaGraph s hs) := ⟨bananaPoleOne s, Set.mem_univ _⟩
+
 theorem bananaSink_def : (bananaSink s hs).1 = bananaPoleOne s := (rfl)
+
 /-- The pole `v₀` viewed as a non-sink vertex of
 `(subdividedBananaGraph s hs, bananaSink s hs)`. -/
 def bananaPoleZeroNonSink : NonSink (subdividedBananaGraph s hs) (bananaSink s hs) :=
   ⟨⟨bananaPoleZero s, Set.mem_univ _⟩,
    fun h ↦ bananaPoleZero_ne_bananaPoleOne s (congrArg Subtype.val h)⟩
+
 theorem bananaPoleZeroNonSink_def : (bananaPoleZeroNonSink s hs).1.1 = bananaPoleZero s := (rfl)
+
 /-- An internal branch vertex viewed as a non-sink vertex. -/
 def bananaBranchVertexNonSink (i : Fin m) (k : Fin (s i - 1)) :
     NonSink (subdividedBananaGraph s hs) (bananaSink s hs) :=
   ⟨⟨bananaBranchVertex s i k, Set.mem_univ _⟩,
    fun h ↦ bananaBranchVertex_ne_bananaPoleOne s i k (congrArg Subtype.val h)⟩
+
 theorem bananaBranchVertexNonSink_def (i : Fin m) (k : Fin (s i - 1)) :
     (bananaBranchVertexNonSink s hs i k).1.1 = bananaBranchVertex s i k := (rfl)
+
 /-- The `k`-th vertex along branch `i` (`k < s i`) viewed as a non-sink vertex. -/
 def bananaPathEndpointNonSink (i : Fin m) {k : ℕ} (hk : k < s i) :
     NonSink (subdividedBananaGraph s hs) (bananaSink s hs) :=
@@ -549,12 +586,15 @@ def bananaPathEndpointNonSink (i : Fin m) {k : ℕ} (hk : k < s i) :
     · subst hk0; rw [bananaPathEndpoint_zero] at hv; exact bananaPoleZero_ne_bananaPoleOne s hv
     · rw [bananaPathEndpoint_of_pos_lt s hs i (Nat.pos_of_ne_zero hk0) hk] at hv
       exact bananaBranchVertex_ne_bananaPoleOne s i _ hv⟩
+
 theorem bananaPathEndpointNonSink_def (i : Fin m) {k : ℕ} (hk : k < s i) :
     (bananaPathEndpointNonSink s hs i hk).1.1 = bananaPathEndpoint s hs i k := (rfl)
+
 @[simp, grind =] theorem bananaPathEndpointNonSink_zero (i : Fin m) :
     bananaPathEndpointNonSink s hs i (hs i) = bananaPoleZeroNonSink s hs := by
   exact Subtype.ext (Subtype.ext (by
     rw [bananaPathEndpointNonSink_def, bananaPathEndpoint_zero, bananaPoleZeroNonSink_def]))
+
 @[simp, grind =] theorem bananaPathEndpointNonSink_succ (i : Fin m) (k : Fin (s i - 1)) :
     bananaPathEndpointNonSink s hs i (by omega : k.1 + 1 < s i) =
       bananaBranchVertexNonSink s hs i k := by
@@ -565,11 +605,14 @@ theorem bananaPathEndpointNonSink_def (i : Fin m) {k : ℕ} (hk : k < s i) :
 /-- The pole-difference divisor `D = v₀ - v₁` on `NonSink B_s v₁`. -/
 noncomputable def bananaPoleDiff : NonSink (subdividedBananaGraph s hs) (bananaSink s hs) → ℤ :=
   Pi.single (bananaPoleZeroNonSink s hs) 1
+
 theorem bananaPoleDiff_def :
     bananaPoleDiff s hs = Pi.single (bananaPoleZeroNonSink s hs) 1 := (rfl)
+
 @[simp, grind =] theorem bananaPoleDiff_apply_poleZero :
     bananaPoleDiff s hs (bananaPoleZeroNonSink s hs) = 1 := by
   rw [bananaPoleDiff_def, Pi.single_eq_same]
+
 @[simp, grind =] theorem bananaPoleDiff_apply_of_ne
     {v : NonSink (subdividedBananaGraph s hs) (bananaSink s hs)}
     (hv : v ≠ bananaPoleZeroNonSink s hs) : bananaPoleDiff s hs v = 0 := by
@@ -592,9 +635,11 @@ private def extendByZeroSink {A : Type*} [AddCommGroup A]
     (f : NonSink (subdividedBananaGraph s hs) (bananaSink s hs) → A) : BananaVertex s → A :=
   fun x ↦ if hx : x = bananaPoleOne s then 0 else
     f ⟨⟨x, Set.mem_univ _⟩, fun h ↦ hx (congrArg Subtype.val h)⟩
+
 private lemma extendByZeroSink_poleOne {A : Type*} [AddCommGroup A]
     (f : NonSink (subdividedBananaGraph s hs) (bananaSink s hs) → A) :
     extendByZeroSink s hs f (bananaPoleOne s) = 0 := by simp [extendByZeroSink]
+
 private lemma extendByZeroSink_nonSink {A : Type*} [AddCommGroup A]
     (f : NonSink (subdividedBananaGraph s hs) (bananaSink s hs) → A)
     (v : NonSink (subdividedBananaGraph s hs) (bananaSink s hs)) :
@@ -789,6 +834,7 @@ noncomputable def bananaPotentialEval :
   toFun f := ∑ v, f v * bananaPotential s v.1
   map_zero' := by simp
   map_add' f g := by simp [add_mul, Finset.sum_add_distrib]
+
 @[simp, grind =] theorem bananaPotentialEval_apply
     (f : NonSink (subdividedBananaGraph s hs) (bananaSink s hs) → ℤ) :
     bananaPotentialEval s hs f = ∑ v, f v * bananaPotential s v.1 := (rfl)
@@ -851,6 +897,7 @@ noncomputable def bananaBranchGen (i : Fin m) :
     SandpileGroup (subdividedBananaGraph s hs) (bananaSink s hs) :=
   Submodule.Quotient.mk
     (Pi.single (bananaPathEndpointNonSink s hs i (Nat.sub_lt (hs i) zero_lt_one)) 1)
+
 theorem bananaBranchGen_def (i : Fin m) : bananaBranchGen s hs i =
     Submodule.Quotient.mk
       (Pi.single (bananaPathEndpointNonSink s hs i (Nat.sub_lt (hs i) zero_lt_one)) 1) := (rfl)
@@ -986,9 +1033,11 @@ noncomputable def bananaMonodromyPairing (hm : 0 < m) :
       SandpileGroup (subdividedBananaGraph s hs) (bananaSink s hs) →+ AddCircle (1 : ℝ) :=
   -sandpilePairingSelf (subdividedBananaGraph s hs) (bananaSink s hs)
     (subdividedBananaGraph_connected s hs hm)
+
 theorem bananaMonodromyPairing_def (hm : 0 < m) : bananaMonodromyPairing s hs hm =
     -sandpilePairingSelf (subdividedBananaGraph s hs) (bananaSink s hs)
       (subdividedBananaGraph_connected s hs hm) := (rfl)
+
 @[simp, grind =] theorem bananaMonodromyPairing_apply (hm : 0 < m)
     (x y : SandpileGroup (subdividedBananaGraph s hs) (bananaSink s hs)) :
     bananaMonodromyPairing s hs hm x y = -sandpilePairingSelf (subdividedBananaGraph s hs)
@@ -1212,12 +1261,16 @@ section Witnesses
 
 /-- Branch lengths `(1, 2)` for the cyclic witness `B_{(1, 2)}` (`p = 3`, `r = 1`). -/
 def bananaOneTwoLengths : Fin 2 → ℕ := fun i ↦ if i = 0 then 1 else 2
+
 theorem bananaOneTwoLengths_def :
     bananaOneTwoLengths = fun i : Fin 2 ↦ if i = 0 then 1 else 2 := (rfl)
+
 @[simp, grind =] theorem bananaOneTwoLengths_zero : bananaOneTwoLengths 0 = 1 := by
   simp [bananaOneTwoLengths_def]
+
 @[simp, grind =] theorem bananaOneTwoLengths_one : bananaOneTwoLengths 1 = 2 := by
   simp [bananaOneTwoLengths_def]
+
 theorem bananaOneTwo_pos : ∀ i : Fin 2, 0 < bananaOneTwoLengths i := fun i ↦ by
   fin_cases i <;> simp
 
@@ -1278,10 +1331,13 @@ theorem bananaOneTwo_witness :
 
 /-- Branch lengths `(3, 3, 3)` for the sharpness witness `B_{(3, 3, 3)}` (`p = 3`, `r = 3`). -/
 def bananaThreeThreeThreeLengths : Fin 3 → ℕ := fun _ ↦ 3
+
 theorem bananaThreeThreeThreeLengths_def :
     bananaThreeThreeThreeLengths = fun _ : Fin 3 ↦ 3 := (rfl)
+
 @[simp, grind =] theorem bananaThreeThreeThreeLengths_apply (i : Fin 3) :
     bananaThreeThreeThreeLengths i = 3 := by rw [bananaThreeThreeThreeLengths_def]
+
 theorem bananaThreeThreeThree_pos : ∀ i : Fin 3, 0 < bananaThreeThreeThreeLengths i :=
   fun _ ↦ by simp
 

@@ -51,10 +51,12 @@ noncomputable section
 /-- `F` is a 1D range function for `f` on subintervals of `I₀`. -/
 def IsRangeFunctionOn1D (I₀ : RealInterval) (f : ℝ → ℝ) (F : RealInterval → RealInterval) :
     Prop := ∀ I : RealInterval, I.subset I₀ → f '' I.toSet ⊆ (F I).toSet
+
 theorem isRangeFunctionOn1D_def (I₀ : RealInterval) (f : ℝ → ℝ)
     (F : RealInterval → RealInterval) :
     IsRangeFunctionOn1D I₀ f F ↔ ∀ I : RealInterval, I.subset I₀ → f '' I.toSet ⊆ (F I).toSet := by
   rfl
+
 @[simp, grind =] theorem isRangeFunctionOn1D_iff {I₀ : RealInterval} {f : ℝ → ℝ}
     {F : RealInterval → RealInterval} :
     IsRangeFunctionOn1D I₀ f F ↔ ∀ I : RealInterval, I.subset I₀ → f '' I.toSet ⊆ (F I).toSet := by
@@ -63,8 +65,10 @@ theorem isRangeFunctionOn1D_def (I₀ : RealInterval) (f : ℝ → ℝ)
 /-- `F` is a global 1D range function for `f`. -/
 def IsRangeFunction1D (f : ℝ → ℝ) (F : RealInterval → RealInterval) : Prop :=
   ∀ I : RealInterval, f '' I.toSet ⊆ (F I).toSet
+
 theorem isRangeFunction1D_def (f : ℝ → ℝ) (F : RealInterval → RealInterval) :
     IsRangeFunction1D f F ↔ ∀ I : RealInterval, f '' I.toSet ⊆ (F I).toSet := by rfl
+
 @[simp, grind =] theorem isRangeFunction1D_iff {f : ℝ → ℝ} {F : RealInterval → RealInterval} :
     IsRangeFunction1D f F ↔ ∀ I : RealInterval, f '' I.toSet ⊆ (F I).toSet := by rfl
 
@@ -77,10 +81,12 @@ theorem IsRangeFunction1D.isRangeFunctionOn1D {f : ℝ → ℝ} {F : RealInterva
 def IsBoundedRangeFunctionOn1D (I₀ : RealInterval) (f : ℝ → ℝ)
     (F : RealInterval → RealInterval) : Prop :=
   IsRangeFunctionOn1D I₀ f F ∧ ∃ M : ℝ, 0 ≤ M ∧ ∀ I : RealInterval, I.subset I₀ → (F I).mag ≤ M
+
 theorem isBoundedRangeFunctionOn1D_def (I₀ : RealInterval) (f : ℝ → ℝ)
     (F : RealInterval → RealInterval) :
     IsBoundedRangeFunctionOn1D I₀ f F ↔ IsRangeFunctionOn1D I₀ f F ∧
       ∃ M : ℝ, 0 ≤ M ∧ ∀ I : RealInterval, I.subset I₀ → (F I).mag ≤ M := by rfl
+
 @[simp, grind =] theorem isBoundedRangeFunctionOn1D_iff {I₀ : RealInterval} {f : ℝ → ℝ}
     {F : RealInterval → RealInterval} :
     IsBoundedRangeFunctionOn1D I₀ f F ↔ IsRangeFunctionOn1D I₀ f F ∧
@@ -91,11 +97,13 @@ def HasConvergenceOrder1D (m : ℕ) (I₀ : RealInterval) (f : ℝ → ℝ)
     (F : RealInterval → RealInterval) : Prop :=
   IsRangeFunctionOn1D I₀ f F ∧ ∃ C : ℝ, 0 < C ∧ ∀ I : RealInterval, I.subset I₀ →
     Metric.hausdorffDist (f '' I.toSet) (F I).toSet ≤ C * I.wid ^ m
+
 theorem hasConvergenceOrder1D_def (m : ℕ) (I₀ : RealInterval) (f : ℝ → ℝ)
     (F : RealInterval → RealInterval) :
     HasConvergenceOrder1D m I₀ f F ↔ IsRangeFunctionOn1D I₀ f F ∧
       ∃ C : ℝ, 0 < C ∧ ∀ I : RealInterval, I.subset I₀ →
         Metric.hausdorffDist (f '' I.toSet) (F I).toSet ≤ C * I.wid ^ m := by rfl
+
 @[simp, grind =] theorem hasConvergenceOrder1D_iff {m : ℕ} {I₀ : RealInterval} {f : ℝ → ℝ}
     {F : RealInterval → RealInterval} :
     HasConvergenceOrder1D m I₀ f F ↔ IsRangeFunctionOn1D I₀ f F ∧
@@ -105,8 +113,10 @@ theorem hasConvergenceOrder1D_def (m : ℕ) (I₀ : RealInterval) (f : ℝ → �
 /-- `F` is a 2D range function for `f` on subboxes of `B₀`. -/
 def IsRangeFunctionOn2D (B₀ : Box2D) (f : ℝ × ℝ → ℝ) (F : Box2D → RealInterval) : Prop :=
   ∀ B : Box2D, B.subset B₀ → f '' B.toSet ⊆ (F B).toSet
+
 theorem isRangeFunctionOn2D_def (B₀ : Box2D) (f : ℝ × ℝ → ℝ) (F : Box2D → RealInterval) :
     IsRangeFunctionOn2D B₀ f F ↔ ∀ B : Box2D, B.subset B₀ → f '' B.toSet ⊆ (F B).toSet := by rfl
+
 @[simp, grind =] theorem isRangeFunctionOn2D_iff {B₀ : Box2D} {f : ℝ × ℝ → ℝ}
     {F : Box2D → RealInterval} :
     IsRangeFunctionOn2D B₀ f F ↔ ∀ B : Box2D, B.subset B₀ → f '' B.toSet ⊆ (F B).toSet := by rfl
@@ -114,8 +124,10 @@ theorem isRangeFunctionOn2D_def (B₀ : Box2D) (f : ℝ × ℝ → ℝ) (F : Box
 /-- `F` is a global 2D range function for `f`. -/
 def IsRangeFunction2D (f : ℝ × ℝ → ℝ) (F : Box2D → RealInterval) : Prop :=
   ∀ B : Box2D, f '' B.toSet ⊆ (F B).toSet
+
 theorem isRangeFunction2D_def (f : ℝ × ℝ → ℝ) (F : Box2D → RealInterval) :
     IsRangeFunction2D f F ↔ ∀ B : Box2D, f '' B.toSet ⊆ (F B).toSet := by rfl
+
 @[simp, grind =] theorem isRangeFunction2D_iff {f : ℝ × ℝ → ℝ} {F : Box2D → RealInterval} :
     IsRangeFunction2D f F ↔ ∀ B : Box2D, f '' B.toSet ⊆ (F B).toSet := by rfl
 
@@ -127,9 +139,11 @@ theorem IsRangeFunction2D.isRangeFunctionOn2D {f : ℝ × ℝ → ℝ} {F : Box2
 /-- `F` is a uniformly bounded 2D range function for `f` on `B₀`. -/
 def IsBoundedRangeFunctionOn2D (B₀ : Box2D) (f : ℝ × ℝ → ℝ) (F : Box2D → RealInterval) : Prop :=
   IsRangeFunctionOn2D B₀ f F ∧ ∃ M : ℝ, 0 ≤ M ∧ ∀ B : Box2D, B.subset B₀ → (F B).mag ≤ M
+
 theorem isBoundedRangeFunctionOn2D_def (B₀ : Box2D) (f : ℝ × ℝ → ℝ) (F : Box2D → RealInterval) :
     IsBoundedRangeFunctionOn2D B₀ f F ↔ IsRangeFunctionOn2D B₀ f F ∧
       ∃ M : ℝ, 0 ≤ M ∧ ∀ B : Box2D, B.subset B₀ → (F B).mag ≤ M := by rfl
+
 @[simp, grind =] theorem isBoundedRangeFunctionOn2D_iff {B₀ : Box2D} {f : ℝ × ℝ → ℝ}
     {F : Box2D → RealInterval} :
     IsBoundedRangeFunctionOn2D B₀ f F ↔ IsRangeFunctionOn2D B₀ f F ∧
@@ -151,11 +165,13 @@ def HasConvergenceOrder2D (m : ℕ) (B₀ : Box2D) (f : ℝ × ℝ → ℝ)
     (F : Box2D → RealInterval) : Prop :=
   IsRangeFunctionOn2D B₀ f F ∧ ∃ C : ℝ, 0 < C ∧ ∀ B : Box2D, B.subset B₀ →
     Metric.hausdorffDist (f '' B.toSet) (F B).toSet ≤ C * B.wid ^ m
+
 theorem hasConvergenceOrder2D_def (m : ℕ) (B₀ : Box2D) (f : ℝ × ℝ → ℝ)
     (F : Box2D → RealInterval) :
     HasConvergenceOrder2D m B₀ f F ↔ IsRangeFunctionOn2D B₀ f F ∧
       ∃ C : ℝ, 0 < C ∧ ∀ B : Box2D, B.subset B₀ →
         Metric.hausdorffDist (f '' B.toSet) (F B).toSet ≤ C * B.wid ^ m := by rfl
+
 @[simp, grind =] theorem hasConvergenceOrder2D_iff {m : ℕ} {B₀ : Box2D} {f : ℝ × ℝ → ℝ}
     {F : Box2D → RealInterval} :
     HasConvergenceOrder2D m B₀ f F ↔ IsRangeFunctionOn2D B₀ f F ∧
@@ -165,9 +181,11 @@ theorem hasConvergenceOrder2D_def (m : ℕ) (B₀ : Box2D) (f : ℝ × ℝ → �
 /-- `F` is a 2D range function for `f` restricted to square subboxes of `B₀`. -/
 def IsSquareRangeFunctionOn2D (B₀ : Box2D) (f : ℝ × ℝ → ℝ) (F : Box2D → RealInterval) : Prop :=
   ∀ B : Box2D, B.IsSquare → B.subset B₀ → f '' B.toSet ⊆ (F B).toSet
+
 theorem isSquareRangeFunctionOn2D_def (B₀ : Box2D) (f : ℝ × ℝ → ℝ) (F : Box2D → RealInterval) :
     IsSquareRangeFunctionOn2D B₀ f F ↔
       ∀ B : Box2D, B.IsSquare → B.subset B₀ → f '' B.toSet ⊆ (F B).toSet := by rfl
+
 @[simp, grind =] theorem isSquareRangeFunctionOn2D_iff {B₀ : Box2D} {f : ℝ × ℝ → ℝ}
     {F : Box2D → RealInterval} :
     IsSquareRangeFunctionOn2D B₀ f F ↔
@@ -184,11 +202,13 @@ def HasSquareConvergenceOrder2D (m : ℕ) (B₀ : Box2D) (f : ℝ × ℝ → ℝ
     (F : Box2D → RealInterval) : Prop :=
   IsSquareRangeFunctionOn2D B₀ f F ∧ ∃ C : ℝ, 0 < C ∧ ∀ B : Box2D, B.IsSquare → B.subset B₀ →
     Metric.hausdorffDist (f '' B.toSet) (F B).toSet ≤ C * B.wid ^ m
+
 theorem hasSquareConvergenceOrder2D_def (m : ℕ) (B₀ : Box2D) (f : ℝ × ℝ → ℝ)
     (F : Box2D → RealInterval) :
     HasSquareConvergenceOrder2D m B₀ f F ↔ IsSquareRangeFunctionOn2D B₀ f F ∧
       ∃ C : ℝ, 0 < C ∧ ∀ B : Box2D, B.IsSquare → B.subset B₀ →
         Metric.hausdorffDist (f '' B.toSet) (F B).toSet ≤ C * B.wid ^ m := by rfl
+
 @[simp, grind =] theorem hasSquareConvergenceOrder2D_iff {m : ℕ} {B₀ : Box2D} {f : ℝ × ℝ → ℝ}
     {F : Box2D → RealInterval} :
     HasSquareConvergenceOrder2D m B₀ f F ↔ IsSquareRangeFunctionOn2D B₀ f F ∧
@@ -403,6 +423,7 @@ def RealInterval.hullRange1D (I : RealInterval) {f : ℝ → ℝ} (hf : Continuo
     (R : RealInterval) (hR : r '' I.toSet ⊆ R.toSet) :
     (RealInterval.hullRange1D I hf g r hdecomp R hR).lo = sInf (g '' I.toSet) :=
   RealInterval.ofBddNonempty_lo _ _ _ _
+
 @[simp] theorem RealInterval.hullRange1D_hi (I : RealInterval) {f : ℝ → ℝ}
     (hf : ContinuousOn f I.toSet) (g r : ℝ → ℝ) (hdecomp : ∀ x ∈ I.toSet, f x = g x + r x)
     (R : RealInterval) (hR : r '' I.toSet ⊆ R.toSet) :
@@ -430,6 +451,7 @@ def RealInterval.hullRange2D (B : Box2D) {f : ℝ × ℝ → ℝ} (hf : Continuo
     (R : RealInterval) (hR : r '' B.toSet ⊆ R.toSet) :
     (RealInterval.hullRange2D B hf g r hdecomp R hR).lo = sInf (g '' B.toSet) :=
   RealInterval.ofBddNonempty_lo _ _ _ _
+
 @[simp] theorem RealInterval.hullRange2D_hi (B : Box2D) {f : ℝ × ℝ → ℝ}
     (hf : ContinuousOn f B.toSet) (g r : ℝ × ℝ → ℝ) (hdecomp : ∀ p ∈ B.toSet, f p = g p + r p)
     (R : RealInterval) (hR : r '' B.toSet ⊆ R.toSet) :

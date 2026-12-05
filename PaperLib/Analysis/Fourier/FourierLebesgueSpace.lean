@@ -45,31 +45,41 @@ def fourierBesselWeight (s : ℝ) (ξ : E) : ℂ := (((1 + ‖ξ‖ ^ 2) ^ (s / 
 
 theorem fourierBesselWeight_def (s : ℝ) :
     fourierBesselWeight (E := E) s = fun ξ ↦ (((1 + ‖ξ‖ ^ 2) ^ (s / 2) : ℝ) : ℂ) := by rfl
+
 theorem fourierBesselWeight_apply (s : ℝ) (ξ : E) :
     fourierBesselWeight s ξ = (((1 + ‖ξ‖ ^ 2) ^ (s / 2) : ℝ) : ℂ) := by rfl
+
 @[simp] theorem fourierBesselWeight_zero : fourierBesselWeight (E := E) 0 = fun _ ↦ 1 := by
   ext ξ; simp [fourierBesselWeight_apply]
+
 @[simp] theorem fourierBesselWeight_zero_apply (ξ : E) : fourierBesselWeight 0 ξ = 1 := by
   simp [fourierBesselWeight_apply]
+
 @[simp] theorem fourierBesselWeight_at_zero (s : ℝ) : fourierBesselWeight s (0 : E) = 1 := by
   simp [fourierBesselWeight_apply]
+
 @[simp] theorem fourierBesselWeight_mul (s t : ℝ) :
     fourierBesselWeight (E := E) s * fourierBesselWeight t = fourierBesselWeight (s + t) := by
   ext ξ; rw [Pi.mul_apply, fourierBesselWeight_apply, fourierBesselWeight_apply,
     fourierBesselWeight_apply, ← Complex.ofReal_mul, ← Real.rpow_add (by positivity), add_div]
+
 @[simp] theorem fourierBesselWeight_mul_apply (s t : ℝ) (ξ : E) :
     fourierBesselWeight s ξ * fourierBesselWeight t ξ = fourierBesselWeight (s + t) ξ :=
   congrFun (fourierBesselWeight_mul s t) ξ
+
 @[simp] theorem norm_fourierBesselWeight (s : ℝ) (ξ : E) :
     ‖fourierBesselWeight s ξ‖ = (1 + ‖ξ‖ ^ 2) ^ (s / 2) := by
   rw [fourierBesselWeight_apply, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
+
 theorem continuous_fourierBesselWeight (s : ℝ) : Continuous (fourierBesselWeight (E := E) s) := by
   rw [fourierBesselWeight_def]
   exact Complex.continuous_ofReal.comp ((continuous_const.add (continuous_norm.pow 2)).rpow_const
     fun x ↦ Or.inl (add_pos_of_pos_of_nonneg zero_lt_one (sq_nonneg ‖x‖)).ne')
+
 @[simp, fun_prop] theorem hasTemperateGrowth_fourierBesselWeight [InnerProductSpace ℝ E] (s : ℝ) :
     (fourierBesselWeight (E := E) s).HasTemperateGrowth := by
   rw [fourierBesselWeight_def]; fun_prop
+
 private theorem norm_fourierBesselWeight_sub_le_one {s₁ s₂ : ℝ} (h : s₁ ≤ s₂) (ξ : E) :
     ‖fourierBesselWeight (s₁ - s₂) ξ‖ ≤ 1 := by
   rw [norm_fourierBesselWeight]
@@ -83,6 +93,7 @@ variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteD
 
 theorem besselPotential_eq_fourierMultiplierCLM (t : ℝ) :
     besselPotential E F t = fourierMultiplierCLM F (fourierBesselWeight t) := by rfl
+
 @[simp] theorem fourier_besselPotential_eq (t : ℝ) (f : 𝓢'(E, F)) :
     𝓕 (besselPotential E F t f) = smulLeftCLM F (fourierBesselWeight t) (𝓕 f) := by
   rw [besselPotential_eq_fourierMultiplierCLM, fourierMultiplierCLM_apply, fourier_fourierInv_eq]
@@ -98,14 +109,18 @@ def MemFourierLebesgue (s : ℝ) (p : ℝ≥0∞) [hp : Fact (1 ≤ p)] (f : �
 theorem memFourierLebesgue_def (s : ℝ) (p : ℝ≥0∞) [Fact (1 ≤ p)] :
     MemFourierLebesgue (E := E) (F := F) s p = fun f ↦ ∃ g : Lp F p (volume : Measure E),
       smulLeftCLM F (fourierBesselWeight s) (𝓕 f) = (g : 𝓢'(E, F)) := by rfl
+
 theorem memFourierLebesgue_iff {s : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {f : 𝓢'(E, F)} :
     f.MemFourierLebesgue s p ↔ ∃ g : Lp F p (volume : Measure E),
       smulLeftCLM F (fourierBesselWeight s) (𝓕 f) = (g : 𝓢'(E, F)) := by rfl
+
 theorem memFourierLebesgue_zero_iff {p : ℝ≥0∞} [Fact (1 ≤ p)] {f : 𝓢'(E, F)} :
     f.MemFourierLebesgue 0 p ↔ ∃ g : Lp F p (volume : Measure E), 𝓕 f = (g : 𝓢'(E, F)) := by
   simp [memFourierLebesgue_iff]
+
 @[simp] theorem MemFourierLebesgue.zero (s : ℝ) (p : ℝ≥0∞) [Fact (1 ≤ p)] :
     (0 : 𝓢'(E, F)).MemFourierLebesgue s p := ⟨0, by ext ψ; simp⟩
+
 theorem MemFourierLebesgue.add {s : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {f₁ f₂ : 𝓢'(E, F)}
     (h₁ : f₁.MemFourierLebesgue s p) (h₂ : f₂.MemFourierLebesgue s p) :
     (f₁ + f₂).MemFourierLebesgue s p := by
@@ -113,22 +128,27 @@ theorem MemFourierLebesgue.add {s : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {f₁
   exact ⟨g₁ + g₂, by
     rw [← Lp.toTemperedDistributionCLM_apply]
     simp [FourierTransform.fourier_add, map_add, hg₁, hg₂]⟩
+
 theorem MemFourierLebesgue.smul {s : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] (c : ℂ) {f : 𝓢'(E, F)}
     (hf : f.MemFourierLebesgue s p) : (c • f).MemFourierLebesgue s p := by
   obtain ⟨g, hg⟩ := hf
   exact ⟨c • g, by
     rw [← Lp.toTemperedDistributionCLM_apply]; simp [FourierTransform.fourier_smul, hg]⟩
+
 theorem MemFourierLebesgue.neg {s : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {f : 𝓢'(E, F)}
     (hf : f.MemFourierLebesgue s p) : (-f).MemFourierLebesgue s p := by
   simpa using hf.smul (-1 : ℂ)
+
 theorem MemFourierLebesgue.sub {s : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {f₁ f₂ : 𝓢'(E, F)}
     (h₁ : f₁.MemFourierLebesgue s p) (h₂ : f₂.MemFourierLebesgue s p) :
     (f₁ - f₂).MemFourierLebesgue s p := sub_eq_add_neg f₁ f₂ ▸ h₁.add h₂.neg
+
 @[simp] theorem memFourierLebesgue_besselPotential_iff {s t : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)]
     {f : 𝓢'(E, F)} :
     (besselPotential E F t f).MemFourierLebesgue s p ↔ f.MemFourierLebesgue (s + t) p := by
   rw [memFourierLebesgue_iff, memFourierLebesgue_iff, fourier_besselPotential_eq,
     smulLeftCLM_smulLeftCLM_apply (by fun_prop) (by fun_prop), fourierBesselWeight_mul, add_comm]
+
 theorem memFourierLebesgue_two_iff_memSobolev {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] [CompleteSpace H] {s : ℝ} {f : 𝓢'(E, H)} :
     f.MemFourierLebesgue s 2 ↔ f.MemSobolev s 2 := by
@@ -160,58 +180,76 @@ section BanachSpace
 variable {s : ℝ} {p : ℝ≥0∞} [hp : Fact (1 ≤ p)]
 
 instance instCoeHead : CoeHead (FourierLebesgueSpace E F s p) 𝓢'(E, F) := ⟨toDistr⟩
+
 private theorem ext_fields {u v : FourierLebesgueSpace E F s p}
     (h₁ : u.toDistr = v.toDistr) (h₂ : u.toFourierLp = v.toFourierLp) : u = v := by
   cases u; cases v; congr
+
 theorem memFourierLebesgue_toDistr (u : FourierLebesgueSpace E F s p) :
     u.toDistr.MemFourierLebesgue s p := ⟨u.toFourierLp, u.smul_fourier_toDistr_eq⟩
+
 theorem toFourierLp_unique {f : 𝓢'(E, F)} {g₁ g₂ : Lp F p (volume : Measure E)}
     (h₁ : smulLeftCLM F (fourierBesselWeight s) (𝓕 f) = (g₁ : 𝓢'(E, F)))
     (h₂ : smulLeftCLM F (fourierBesselWeight s) (𝓕 f) = (g₂ : 𝓢'(E, F))) : g₁ = g₂ := by
   refine LinearMap.ker_eq_bot.mp (MeasureTheory.Lp.ker_toTemperedDistributionCLM_eq_bot
     (F := F) (μ := volume) (p := p)) ?_
   simp only [ContinuousLinearMap.coe_coe, Lp.toTemperedDistributionCLM_apply, ← h₁, ← h₂]
+
 @[ext] theorem ext {u v : FourierLebesgueSpace E F s p} (h : u.toDistr = v.toDistr) : u = v :=
   ext_fields h (toFourierLp_unique u.smul_fourier_toDistr_eq (h ▸ v.smul_fourier_toDistr_eq))
+
 @[simp] theorem fourierInv_smul_neg_toFourierLp_eq (u : FourierLebesgueSpace E F s p) :
     𝓕⁻ (smulLeftCLM F (fourierBesselWeight (-s)) (u.toFourierLp : 𝓢'(E, F))) = u.toDistr := by
   rw [← u.smul_fourier_toDistr_eq, smulLeftCLM_smulLeftCLM_apply (by fun_prop) (by fun_prop),
     fourierBesselWeight_mul, add_neg_cancel, fourierBesselWeight_zero, smulLeftCLM_const,
     one_smul, fourierInv_fourier_eq]
+
 theorem injective_toFourierLp :
     Function.Injective (toFourierLp (E := E) (F := F) (s := s) (p := p)) := fun u v huv ↦
   ext_fields (by rw [← u.fourierInv_smul_neg_toFourierLp_eq, huv,
     v.fourierInv_smul_neg_toFourierLp_eq]) huv
 
 instance instZero : Zero (FourierLebesgueSpace E F s p) where zero := ⟨0, 0, by ext ψ; simp⟩
+
 @[simp, norm_cast] theorem toDistr_zero : (0 : FourierLebesgueSpace E F s p).toDistr = 0 := by rfl
+
 @[simp] theorem toFourierLp_zero : (0 : FourierLebesgueSpace E F s p).toFourierLp = 0 := by rfl
+
 instance instAdd : Add (FourierLebesgueSpace E F s p) where
   add u v := ⟨u.toDistr + v.toDistr, u.toFourierLp + v.toFourierLp, by
     rw [← Lp.toTemperedDistributionCLM_apply]
     simp [FourierTransform.fourier_add, map_add, u.smul_fourier_toDistr_eq,
       v.smul_fourier_toDistr_eq]⟩
+
 @[simp, norm_cast] theorem toDistr_add (u v : FourierLebesgueSpace E F s p) :
     (u + v).toDistr = u.toDistr + v.toDistr := by rfl
+
 @[simp] theorem toFourierLp_add (u v : FourierLebesgueSpace E F s p) :
     (u + v).toFourierLp = u.toFourierLp + v.toFourierLp := by rfl
+
 instance instSMul : SMul ℂ (FourierLebesgueSpace E F s p) where
   smul c u := ⟨c • u.toDistr, c • u.toFourierLp, by
     rw [← Lp.toTemperedDistributionCLM_apply]
     simp [FourierTransform.fourier_smul, u.smul_fourier_toDistr_eq]⟩
+
 @[simp, norm_cast] theorem toDistr_smul (c : ℂ) (u : FourierLebesgueSpace E F s p) :
     (c • u).toDistr = c • u.toDistr := by rfl
+
 @[simp] theorem toFourierLp_smul (c : ℂ) (u : FourierLebesgueSpace E F s p) :
     (c • u).toFourierLp = c • u.toFourierLp := by rfl
+
 instance instNeg : Neg (FourierLebesgueSpace E F s p) where
   neg u := ⟨-u.toDistr, -u.toFourierLp, by
     have hneg : 𝓕 (-u.toDistr) = -𝓕 u.toDistr := by
       rw [← neg_one_smul ℂ u.toDistr, FourierTransform.fourier_smul, neg_one_smul]
     rw [← Lp.toTemperedDistributionCLM_apply]; simp [hneg, map_neg, u.smul_fourier_toDistr_eq]⟩
+
 @[simp, norm_cast] theorem toDistr_neg (u : FourierLebesgueSpace E F s p) :
     (-u).toDistr = -u.toDistr := by rfl
+
 @[simp] theorem toFourierLp_neg (u : FourierLebesgueSpace E F s p) :
     (-u).toFourierLp = -u.toFourierLp := by rfl
+
 instance instSub : Sub (FourierLebesgueSpace E F s p) where
   sub u v := ⟨u.toDistr - v.toDistr, u.toFourierLp - v.toFourierLp, by
     have hsub : 𝓕 (u.toDistr - v.toDistr) = 𝓕 u.toDistr - 𝓕 v.toDistr := by
@@ -219,31 +257,41 @@ instance instSub : Sub (FourierLebesgueSpace E F s p) where
         FourierTransform.fourier_smul, neg_one_smul, ← sub_eq_add_neg]
     rw [← Lp.toTemperedDistributionCLM_apply]
     simp [hsub, map_sub, u.smul_fourier_toDistr_eq, v.smul_fourier_toDistr_eq]⟩
+
 @[simp, norm_cast] theorem toDistr_sub (u v : FourierLebesgueSpace E F s p) :
     (u - v).toDistr = u.toDistr - v.toDistr := by rfl
+
 @[simp] theorem toFourierLp_sub (u v : FourierLebesgueSpace E F s p) :
     (u - v).toFourierLp = u.toFourierLp - v.toFourierLp := by rfl
+
 instance instSMulNat : SMul ℕ (FourierLebesgueSpace E F s p) where smul n u := (n : ℂ) • u
+
 instance instSMulInt : SMul ℤ (FourierLebesgueSpace E F s p) where smul z u := (z : ℂ) • u
+
 instance instAddCommGroup : AddCommGroup (FourierLebesgueSpace E F s p) :=
   fast_instance% (injective_toFourierLp (E := E) (F := F) (s := s) (p := p)).addCommGroup
     toFourierLp (by rfl) (fun _ _ ↦ by rfl) (fun _ ↦ by rfl) (fun _ _ ↦ by rfl)
     (fun u n ↦ Nat.cast_smul_eq_nsmul ℂ n u.toFourierLp)
     (fun u z ↦ Int.cast_smul_eq_zsmul ℂ z u.toFourierLp)
+
 /-- Coercion to `𝓢'(E, F)` as an additive monoid homomorphism. -/
 def coeAddMonoidHom : FourierLebesgueSpace E F s p →+ 𝓢'(E, F) where
   toFun := toDistr
   map_zero' := by rfl
   map_add' _ _ := by rfl
+
 theorem coeAddMonoidHom_injective :
     Function.Injective (coeAddMonoidHom (E := E) (F := F) (s := s) (p := p)) := fun _ _ h ↦ ext h
+
 instance instModule : Module ℂ (FourierLebesgueSpace E F s p) :=
   fast_instance% coeAddMonoidHom_injective.module ℂ coeAddMonoidHom fun _ _ ↦ by rfl
+
 /-- The `ℂ`-linear map sending `u` to `u.toFourierLp`. -/
 def toFourierLpₗ : FourierLebesgueSpace E F s p →ₗ[ℂ] Lp F p (volume : Measure E) where
   toFun := toFourierLp
   map_add' _ _ := by rfl
   map_smul' _ _ := by rfl
+
 variable (s) in
 /-- Construct an element of `FourierLebesgueSpace E F s p` from `g : Lp F p volume`. -/
 def ofFourierLp (g : Lp F p (volume : Measure E)) : FourierLebesgueSpace E F s p where
@@ -253,23 +301,31 @@ def ofFourierLp (g : Lp F p (volume : Measure E)) : FourierLebesgueSpace E F s p
     rw [fourier_fourierInv_eq, smulLeftCLM_smulLeftCLM_apply (by fun_prop) (by fun_prop),
       fourierBesselWeight_mul, neg_add_cancel, fourierBesselWeight_zero, smulLeftCLM_const,
       one_smul]
+
 variable (s) in
 @[simp] theorem toFourierLp_ofFourierLp (g : Lp F p (volume : Measure E)) :
     (ofFourierLp s g).toFourierLp = g := by rfl
+
 variable (s) in
 @[simp] theorem toDistr_ofFourierLp (g : Lp F p (volume : Measure E)) :
     (ofFourierLp s g).toDistr =
       𝓕⁻ (smulLeftCLM F (fourierBesselWeight (-s)) (g : 𝓢'(E, F))) := by rfl
+
 @[simp] theorem ofFourierLp_toFourierLp (u : FourierLebesgueSpace E F s p) :
     ofFourierLp s u.toFourierLp = u := injective_toFourierLp (by rfl)
+
 instance instNormedAddCommGroup : NormedAddCommGroup (FourierLebesgueSpace E F s p) :=
   fast_instance% NormedAddCommGroup.induced (FourierLebesgueSpace E F s p)
     (Lp F p (volume : Measure E)) toFourierLpₗ (by exact injective_toFourierLp)
+
 theorem norm_def (u : FourierLebesgueSpace E F s p) : ‖u‖ = ‖u.toFourierLp‖ := by rfl
+
 @[simp] theorem norm_toFourierLp_eq (u : FourierLebesgueSpace E F s p) :
     ‖u.toFourierLp‖ = ‖u‖ := by rfl
+
 instance instNormedSpace : NormedSpace ℂ (FourierLebesgueSpace E F s p) where
   norm_smul_le c u := by rw [norm_def, toFourierLp_smul, norm_smul, norm_toFourierLp_eq]
+
 variable (s p) in
 /-- Canonical `ℂ`-linear isometric isomorphism identifying `FourierLebesgueSpace E F s p` with
 `Lp F p volume`. -/
@@ -281,12 +337,15 @@ def toFourierLpₗᵢ : FourierLebesgueSpace E F s p ≃ₗᵢ[ℂ] Lp F p (volu
   left_inv := ofFourierLp_toFourierLp
   right_inv := toFourierLp_ofFourierLp s
   norm_map' _ := by rfl
+
 variable (s p) in
 @[simp] theorem toFourierLpₗᵢ_apply (u : FourierLebesgueSpace E F s p) :
     toFourierLpₗᵢ s p u = u.toFourierLp := by rfl
+
 variable (s p) in
 @[simp] theorem toFourierLpₗᵢ_symm_apply (g : Lp F p (volume : Measure E)) :
     (toFourierLpₗᵢ s p).symm g = ofFourierLp s g := by rfl
+
 instance instCompleteSpace : CompleteSpace (FourierLebesgueSpace E F s p) :=
   (toFourierLpₗᵢ s p).toIsometryEquiv.completeSpace
 end BanachSpace
@@ -308,12 +367,16 @@ def weightShiftₗᵢ : FourierLebesgueSpace E F (s + t) p ≃ₗᵢ[ℂ] Fourie
   left_inv _ := by ext1; simp
   right_inv _ := by ext1; simp
   norm_map' _ := by rfl
+
 @[simp] theorem toDistr_weightShiftₗᵢ (u : FourierLebesgueSpace E F (s + t) p) :
     (weightShiftₗᵢ s t p u).toDistr = besselPotential E F s u.toDistr := by rfl
+
 @[simp] theorem toFourierLp_weightShiftₗᵢ (u : FourierLebesgueSpace E F (s + t) p) :
     (weightShiftₗᵢ s t p u).toFourierLp = u.toFourierLp := by rfl
+
 @[simp] theorem toDistr_weightShiftₗᵢ_symm (v : FourierLebesgueSpace E F t p) :
     ((weightShiftₗᵢ s t p).symm v).toDistr = besselPotential E F (-s) v.toDistr := by rfl
+
 @[simp] theorem toFourierLp_weightShiftₗᵢ_symm (v : FourierLebesgueSpace E F t p) :
     ((weightShiftₗᵢ s t p).symm v).toFourierLp = v.toFourierLp := by rfl
 
@@ -333,12 +396,16 @@ def toUnweightedₗᵢ : FourierLebesgueSpace E F s p ≃ₗᵢ[ℂ] FourierLebe
   left_inv _ := by ext1; simp
   right_inv _ := by ext1; simp
   norm_map' _ := by rfl
+
 @[simp] theorem toDistr_toUnweightedₗᵢ (u : FourierLebesgueSpace E F s p) :
     (toUnweightedₗᵢ s p u).toDistr = besselPotential E F s u.toDistr := by rfl
+
 @[simp] theorem toFourierLp_toUnweightedₗᵢ (u : FourierLebesgueSpace E F s p) :
     (toUnweightedₗᵢ s p u).toFourierLp = u.toFourierLp := by rfl
+
 @[simp] theorem toDistr_toUnweightedₗᵢ_symm (v : FourierLebesgueSpace E F 0 p) :
     ((toUnweightedₗᵢ s p).symm v).toDistr = besselPotential E F (-s) v.toDistr := by rfl
+
 @[simp] theorem toFourierLp_toUnweightedₗᵢ_symm (v : FourierLebesgueSpace E F 0 p) :
     ((toUnweightedₗᵢ s p).symm v).toFourierLp = v.toFourierLp := by rfl
 end Shifts
@@ -371,11 +438,14 @@ private theorem norm_inclusionLinearMap_le {s₁ s₂ : ℝ} (h : s₁ ≤ s₂)
 def inclusionCLM {s₁ s₂ : ℝ} (h : s₁ ≤ s₂) (p : ℝ≥0∞) [Fact (1 ≤ p)] :
     FourierLebesgueSpace E F s₂ p →L[ℂ] FourierLebesgueSpace E F s₁ p :=
   (inclusionLinearMap h p).mkContinuous 1 (norm_inclusionLinearMap_le h p)
+
 @[simp] theorem toDistr_inclusionCLM {s₁ s₂ : ℝ} (h : s₁ ≤ s₂) (p : ℝ≥0∞) [Fact (1 ≤ p)]
     (u : FourierLebesgueSpace E F s₂ p) : (inclusionCLM h p u).toDistr = u.toDistr := by rfl
+
 theorem norm_inclusionCLM_le {s₁ s₂ : ℝ} (h : s₁ ≤ s₂) (p : ℝ≥0∞) [Fact (1 ≤ p)] :
     ‖inclusionCLM (E := E) (F := F) h p‖ ≤ 1 :=
   LinearMap.mkContinuous_norm_le _ zero_le_one (norm_inclusionLinearMap_le h p)
+
 theorem norm_inclusionCLM_apply_le {s₁ s₂ : ℝ} (h : s₁ ≤ s₂) (p : ℝ≥0∞) [Fact (1 ≤ p)]
     (u : FourierLebesgueSpace E F s₂ p) : ‖inclusionCLM h p u‖ ≤ ‖u‖ :=
   ((inclusionCLM h p).le_opNorm u).trans
@@ -399,6 +469,7 @@ def equivBesselPotentialSpace {H : Type*} [NormedAddCommGroup H] [InnerProductSp
   norm_map' u := by
     rw [← BesselPotentialSpace.norm_toLp_eq]
     exact (Lp.fourierTransformₗᵢ E H).symm.norm_map u.toFourierLp
+
 @[simp] theorem toDistr_equivBesselPotentialSpace {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] [CompleteSpace H] (s : ℝ) (u : FourierLebesgueSpace E H s 2) :
     (equivBesselPotentialSpace s u).toDistr = u.toDistr := by rfl
@@ -408,13 +479,17 @@ def equivBesselPotentialSpace {H : Type*} [NormedAddCommGroup H] [InnerProductSp
 def equivBesselPotentialSpaceTwo (s : ℝ) :
     FourierLebesgueSpace E ℂ s 2 ≃ₗᵢ[ℂ] BesselPotentialSpace E ℂ s 2 :=
   equivBesselPotentialSpace s
+
 @[simp] theorem toDistr_equivBesselPotentialSpaceTwo (s : ℝ) (u : FourierLebesgueSpace E ℂ s 2) :
     (equivBesselPotentialSpaceTwo s u).toDistr = u.toDistr := by rfl
+
 @[simp] theorem toLp_equivBesselPotentialSpaceTwo (s : ℝ) (u : FourierLebesgueSpace E ℂ s 2) :
     (equivBesselPotentialSpaceTwo s u).toLp = 𝓕⁻ u.toFourierLp := by rfl
+
 @[simp] theorem toDistr_equivBesselPotentialSpaceTwo_symm (s : ℝ)
     (v : BesselPotentialSpace E ℂ s 2) :
     ((equivBesselPotentialSpaceTwo s).symm v).toDistr = v.toDistr := by rfl
+
 @[simp] theorem toFourierLp_equivBesselPotentialSpaceTwo_symm (s : ℝ)
     (v : BesselPotentialSpace E ℂ s 2) :
     ((equivBesselPotentialSpaceTwo s).symm v).toFourierLp = 𝓕 v.toLp := by rfl
@@ -430,24 +505,30 @@ weighted Fourier–Lebesgue spaces via `toFourierLpₗᵢ`. -/
 def conjFourierLpCLM : FourierLebesgueSpace E F s p →L[ℂ] FourierLebesgueSpace E' G t q :=
   (toFourierLpₗᵢ (E := E') (F := G) t q).symm.toContinuousLinearEquiv.toContinuousLinearMap ∘L
     S ∘L (toFourierLpₗᵢ (E := E) (F := F) s p).toContinuousLinearEquiv.toContinuousLinearMap
+
 theorem conjFourierLpCLM_def : conjFourierLpCLM s t S =
     (toFourierLpₗᵢ (E := E') (F := G) t q).symm.toContinuousLinearEquiv.toContinuousLinearMap ∘L
       S ∘L
       (toFourierLpₗᵢ (E := E) (F := F) s p).toContinuousLinearEquiv.toContinuousLinearMap := by
   rfl
+
 @[simp] theorem toFourierLp_conjFourierLpCLM (u : FourierLebesgueSpace E F s p) :
     (conjFourierLpCLM s t S u).toFourierLp = S u.toFourierLp := by rfl
+
 @[simp] theorem toDistr_conjFourierLpCLM (u : FourierLebesgueSpace E F s p) :
     (conjFourierLpCLM s t S u).toDistr =
       𝓕⁻ (smulLeftCLM G (fourierBesselWeight (-t)) (S u.toFourierLp : 𝓢'(E', G))) := by rfl
+
 theorem norm_conjFourierLpCLM_le : ‖conjFourierLpCLM s t S‖ ≤ ‖S‖ :=
   ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg S) fun u ↦ by
     rw [norm_def, toFourierLp_conjFourierLpCLM, ← norm_toFourierLp_eq u]
     exact S.le_opNorm u.toFourierLp
+
 @[simp] theorem norm_conjFourierLpCLM_eq : ‖conjFourierLpCLM s t S‖ = ‖S‖ :=
   le_antisymm (norm_conjFourierLpCLM_le s t S) <|
     ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) fun g ↦ by
       simpa [norm_def] using (conjFourierLpCLM s t S).le_opNorm (ofFourierLp s g)
+
 @[simp] theorem conjFourierLpCLM_id :
     conjFourierLpCLM s s (ContinuousLinearMap.id ℂ (Lp F p (volume : Measure E))) =
       ContinuousLinearMap.id ℂ (FourierLebesgueSpace E F s p) := by
@@ -463,8 +544,10 @@ variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteD
 /-- Lift `hf : f.MemFourierLebesgue s p` to `FourierLebesgueSpace E F s p`. -/
 def MemFourierLebesgue.toFourierLebesgueSpace {f : 𝓢'(E, F)}
     (hf : f.MemFourierLebesgue s p) : FourierLebesgueSpace E F s p := ⟨f, hf.choose, hf.choose_spec⟩
+
 @[simp] theorem MemFourierLebesgue.toDistr_toFourierLebesgueSpace {f : 𝓢'(E, F)}
     (hf : f.MemFourierLebesgue s p) : hf.toFourierLebesgueSpace.toDistr = f := by rfl
+
 theorem MemFourierLebesgue.mono (h : s₁ ≤ s₂) {f : 𝓢'(E, F)} (hf : f.MemFourierLebesgue s₂ p) :
     f.MemFourierLebesgue s₁ p := by
   simpa using (FourierLebesgueSpace.inclusionCLM h p
@@ -500,9 +583,11 @@ def toFourierLebesgueSpaceCLM (s : ℝ) (p : ℝ≥0∞) [Fact (1 ≤ p)] :
       ).symm.toContinuousLinearEquiv.toContinuousLinearMap ∘L
     toLpCLM ℂ F p volume ∘L smulLeftCLM F (TemperedDistribution.fourierBesselWeight s) ∘L
     fourierCLM ℂ 𝓢(E, F)
+
 @[simp] theorem toFourierLp_toFourierLebesgueSpaceCLM (s : ℝ) (p : ℝ≥0∞) [Fact (1 ≤ p)]
     (u : 𝓢(E, F)) : (toFourierLebesgueSpaceCLM s p u).toFourierLp =
       (smulLeftCLM F (TemperedDistribution.fourierBesselWeight s) (𝓕 u)).toLp p volume := by rfl
+
 @[simp] theorem toDistr_toFourierLebesgueSpaceCLM (s : ℝ) (p : ℝ≥0∞) [Fact (1 ≤ p)]
     (u : 𝓢(E, F)) : (toFourierLebesgueSpaceCLM s p u).toDistr = (u : 𝓢'(E, F)) := by
   have h : toFourierLebesgueSpaceCLM s p u =
@@ -516,6 +601,7 @@ def toFourierLebesgueSpaceCLM (s : ℝ) (p : ℝ≥0∞) [Fact (1 ≤ p)] :
     TemperedDistribution.fourierBesselWeight_mul, add_neg_cancel,
     TemperedDistribution.fourierBesselWeight_zero, TemperedDistribution.smulLeftCLM_const,
     one_smul, fourierInv_fourier_eq]
+
 theorem coeFn_toFourierLp_toFourierLebesgueSpaceCLM (s : ℝ) (p : ℝ≥0∞) [Fact (1 ≤ p)]
     (u : 𝓢(E, F)) : (toFourierLebesgueSpaceCLM s p u).toFourierLp =ᵐ[volume]
       fun ξ ↦ TemperedDistribution.fourierBesselWeight s ξ • 𝓕 u ξ := by
@@ -523,6 +609,7 @@ theorem coeFn_toFourierLp_toFourierLebesgueSpaceCLM (s : ℝ) (p : ℝ≥0∞) [
   filter_upwards [coeFn_toLp
     (smulLeftCLM F (TemperedDistribution.fourierBesselWeight s) (𝓕 u)) p volume] with ξ hξ
   rw [hξ, smulLeftCLM_apply_apply (by fun_prop)]
+
 theorem norm_toFourierLebesgueSpaceCLM (s : ℝ) (p : ℝ≥0∞) [Fact (1 ≤ p)] (u : 𝓢(E, F)) :
     ‖toFourierLebesgueSpaceCLM s p u‖ = (eLpNorm (fun ξ ↦
       TemperedDistribution.fourierBesselWeight s ξ • 𝓕 u ξ) p volume).toReal := by

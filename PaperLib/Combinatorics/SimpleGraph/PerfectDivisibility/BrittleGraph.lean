@@ -123,12 +123,16 @@ variable {t c₁ c₂ c₃ c₄ : V}
 
 @[simp] theorem houseGraphEmbeddingOfVertices_apply_zero :
     houseGraphEmbeddingOfVertices ht1 ht4 h14 h12 h23 h34 h13 h24 ht2 ht3 0 = c₁ := rfl
+
 @[simp] theorem houseGraphEmbeddingOfVertices_apply_one :
     houseGraphEmbeddingOfVertices ht1 ht4 h14 h12 h23 h34 h13 h24 ht2 ht3 1 = c₃ := rfl
+
 @[simp] theorem houseGraphEmbeddingOfVertices_apply_two :
     houseGraphEmbeddingOfVertices ht1 ht4 h14 h12 h23 h34 h13 h24 ht2 ht3 2 = t := rfl
+
 @[simp] theorem houseGraphEmbeddingOfVertices_apply_three :
     houseGraphEmbeddingOfVertices ht1 ht4 h14 h12 h23 h34 h13 h24 ht2 ht3 3 = c₂ := rfl
+
 @[simp] theorem houseGraphEmbeddingOfVertices_apply_four :
     houseGraphEmbeddingOfVertices ht1 ht4 h14 h12 h23 h34 h13 h24 ht2 ht3 4 = c₄ := rfl
 end HouseSimp
@@ -217,18 +221,23 @@ variable {v₀ v₁ v₂ v₃ v₄ v₅ : V}
 @[simp] theorem dominoGraphEmbeddingOfVertices_apply_zero :
     dominoGraphEmbeddingOfVertices h01 h12 h23 h34 h45 h50 h25
       h02 h03 h04 h13 h14 h15 h24 h35 0 = v₀ := rfl
+
 @[simp] theorem dominoGraphEmbeddingOfVertices_apply_one :
     dominoGraphEmbeddingOfVertices h01 h12 h23 h34 h45 h50 h25
       h02 h03 h04 h13 h14 h15 h24 h35 1 = v₁ := rfl
+
 @[simp] theorem dominoGraphEmbeddingOfVertices_apply_two :
     dominoGraphEmbeddingOfVertices h01 h12 h23 h34 h45 h50 h25
       h02 h03 h04 h13 h14 h15 h24 h35 2 = v₂ := rfl
+
 @[simp] theorem dominoGraphEmbeddingOfVertices_apply_three :
     dominoGraphEmbeddingOfVertices h01 h12 h23 h34 h45 h50 h25
       h02 h03 h04 h13 h14 h15 h24 h35 3 = v₃ := rfl
+
 @[simp] theorem dominoGraphEmbeddingOfVertices_apply_four :
     dominoGraphEmbeddingOfVertices h01 h12 h23 h34 h45 h50 h25
       h02 h03 h04 h13 h14 h15 h24 h35 4 = v₄ := rfl
+
 @[simp] theorem dominoGraphEmbeddingOfVertices_apply_five :
     dominoGraphEmbeddingOfVertices h01 h12 h23 h34 h45 h50 h25
       h02 h03 h04 h13 h14 h15 h24 h35 5 = v₅ := rfl

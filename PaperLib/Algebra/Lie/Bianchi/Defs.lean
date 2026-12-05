@@ -85,17 +85,28 @@ def isClassB : BianchiType → Bool
   | .III | .IV | .V | .VIh _ _ _ | .VIIh _ _ => true
 
 @[simp] theorem isClassA_I : BianchiType.I.isClassA = true := rfl
+
 @[simp] theorem isClassA_II : BianchiType.II.isClassA = true := rfl
+
 @[simp] theorem isClassA_VI₀ : BianchiType.VI₀.isClassA = true := rfl
+
 @[simp] theorem isClassA_VII₀ : BianchiType.VII₀.isClassA = true := rfl
+
 @[simp] theorem isClassA_VIII : BianchiType.VIII.isClassA = true := rfl
+
 @[simp] theorem isClassA_IX : BianchiType.IX.isClassA = true := rfl
+
 @[simp] theorem isClassA_III : BianchiType.III.isClassA = false := rfl
+
 @[simp] theorem isClassA_IV : BianchiType.IV.isClassA = false := rfl
+
 @[simp] theorem isClassA_V : BianchiType.V.isClassA = false := rfl
+
 @[simp] theorem isClassA_VIh (h : ℝ) (hh0 : h < 0) (hh1 : h ≠ -1) :
     (BianchiType.VIh h hh0 hh1).isClassA = false := rfl
+
 @[simp] theorem isClassA_VIIh (h : ℝ) (hh : 0 < h) : (BianchiType.VIIh h hh).isClassA = false := rfl
+
 @[simp] theorem isClassB_eq_not_isClassA (T : BianchiType) :
     T.isClassB = !T.isClassA := by cases T <;> rfl
 
@@ -140,16 +151,22 @@ theorem structConst_antisymm (p : BianchiParams) (i j k : Fin 3) :
 
 @[simp] theorem structConst_self (p : BianchiParams) (i k : Fin 3) :
     p.structConst i i k = 0 := by fin_cases i <;> simp [structConst]
+
 @[simp] theorem structConst_zero_one (p : BianchiParams) (k : Fin 3) :
     p.structConst 0 1 k = ![0, -p.a, p.n₃] k := rfl
+
 @[simp] theorem structConst_one_zero (p : BianchiParams) (k : Fin 3) :
     p.structConst 1 0 k = ![0, p.a, -p.n₃] k := rfl
+
 @[simp] theorem structConst_one_two (p : BianchiParams) (k : Fin 3) :
     p.structConst 1 2 k = ![p.n₁, 0, 0] k := rfl
+
 @[simp] theorem structConst_two_one (p : BianchiParams) (k : Fin 3) :
     p.structConst 2 1 k = ![-p.n₁, 0, 0] k := rfl
+
 @[simp] theorem structConst_two_zero (p : BianchiParams) (k : Fin 3) :
     p.structConst 2 0 k = ![0, p.n₂, p.a] k := rfl
+
 @[simp] theorem structConst_zero_two (p : BianchiParams) (k : Fin 3) :
     p.structConst 0 2 k = ![0, -p.n₂, -p.a] k := rfl
 
@@ -166,16 +183,26 @@ noncomputable def params : BianchiType → BianchiParams
   | .VIIh h _ => ⟨Real.sqrt h, 0, 1, 1⟩
 
 @[simp] theorem params_I : BianchiType.I.params = ⟨0, 0, 0, 0⟩ := rfl
+
 @[simp] theorem params_II : BianchiType.II.params = ⟨0, 1, 0, 0⟩ := rfl
+
 @[simp] theorem params_VI₀ : BianchiType.VI₀.params = ⟨0, 0, 1, -1⟩ := rfl
+
 @[simp] theorem params_VII₀ : BianchiType.VII₀.params = ⟨0, 0, 1, 1⟩ := rfl
+
 @[simp] theorem params_VIII : BianchiType.VIII.params = ⟨0, -1, 1, 1⟩ := rfl
+
 @[simp] theorem params_IX : BianchiType.IX.params = ⟨0, 1, 1, 1⟩ := rfl
+
 @[simp] theorem params_III : BianchiType.III.params = ⟨1, 0, 1, -1⟩ := rfl
+
 @[simp] theorem params_IV : BianchiType.IV.params = ⟨1, 0, 0, 1⟩ := rfl
+
 @[simp] theorem params_V : BianchiType.V.params = ⟨1, 0, 0, 0⟩ := rfl
+
 @[simp] theorem params_VIh (h : ℝ) (hh0 : h < 0) (hh1 : h ≠ -1) :
     (BianchiType.VIh h hh0 hh1).params = ⟨Real.sqrt (-h), 0, 1, -1⟩ := rfl
+
 @[simp] theorem params_VIIh (h : ℝ) (hh : 0 < h) :
     (BianchiType.VIIh h hh).params = ⟨Real.sqrt h, 0, 1, 1⟩ := rfl
 
@@ -224,31 +251,47 @@ instance {S : Type*} [SMul S ℝ] : SMul S (BianchiLie p hp) :=
 
 @[simp, grind =] theorem smul_x₁ {S : Type*} [SMul S ℝ] (s : S) (x : BianchiLie p hp) :
     (s • x).x₁ = s • x.x₁ := rfl
+
 @[simp, grind =] theorem smul_x₂ {S : Type*} [SMul S ℝ] (s : S) (x : BianchiLie p hp) :
     (s • x).x₂ = s • x.x₂ := rfl
+
 @[simp, grind =] theorem smul_x₃ {S : Type*} [SMul S ℝ] (s : S) (x : BianchiLie p hp) :
     (s • x).x₃ = s • x.x₃ := rfl
 
 /-- Zero element of `BianchiLie p hp`. -/
 instance : Zero (BianchiLie p hp) := ⟨⟨0, 0, 0⟩⟩
+
 /-- Componentwise addition on `BianchiLie p hp`. -/
 instance : Add (BianchiLie p hp) := ⟨fun x y ↦ ⟨x.x₁ + y.x₁, x.x₂ + y.x₂, x.x₃ + y.x₃⟩⟩
+
 /-- Componentwise negation on `BianchiLie p hp`. -/
 instance : Neg (BianchiLie p hp) := ⟨fun x ↦ ⟨-x.x₁, -x.x₂, -x.x₃⟩⟩
+
 /-- Componentwise subtraction on `BianchiLie p hp`. -/
 instance : Sub (BianchiLie p hp) := ⟨fun x y ↦ ⟨x.x₁ - y.x₁, x.x₂ - y.x₂, x.x₃ - y.x₃⟩⟩
 
 @[simp, grind =] theorem zero_x₁ : (0 : BianchiLie p hp).x₁ = 0 := rfl
+
 @[simp, grind =] theorem zero_x₂ : (0 : BianchiLie p hp).x₂ = 0 := rfl
+
 @[simp, grind =] theorem zero_x₃ : (0 : BianchiLie p hp).x₃ = 0 := rfl
+
 @[simp, grind =] theorem add_x₁ (x y : BianchiLie p hp) : (x + y).x₁ = x.x₁ + y.x₁ := rfl
+
 @[simp, grind =] theorem add_x₂ (x y : BianchiLie p hp) : (x + y).x₂ = x.x₂ + y.x₂ := rfl
+
 @[simp, grind =] theorem add_x₃ (x y : BianchiLie p hp) : (x + y).x₃ = x.x₃ + y.x₃ := rfl
+
 @[simp, grind =] theorem neg_x₁ (x : BianchiLie p hp) : (-x).x₁ = -x.x₁ := rfl
+
 @[simp, grind =] theorem neg_x₂ (x : BianchiLie p hp) : (-x).x₂ = -x.x₂ := rfl
+
 @[simp, grind =] theorem neg_x₃ (x : BianchiLie p hp) : (-x).x₃ = -x.x₃ := rfl
+
 @[simp, grind =] theorem sub_x₁ (x y : BianchiLie p hp) : (x - y).x₁ = x.x₁ - y.x₁ := rfl
+
 @[simp, grind =] theorem sub_x₂ (x y : BianchiLie p hp) : (x - y).x₂ = x.x₂ - y.x₂ := rfl
+
 @[simp, grind =] theorem sub_x₃ (x y : BianchiLie p hp) : (x - y).x₃ = x.x₃ - y.x₃ := rfl
 
 /-- Componentwise additive commutative group structure on `BianchiLie p hp`. -/
@@ -283,8 +326,10 @@ instance : Bracket (BianchiLie p hp) (BianchiLie p hp) where
 
 @[simp, grind =] theorem lie_x₁ (x y : BianchiLie p hp) :
     ⁅x, y⁆.x₁ = p.n₁ * (x.x₂ * y.x₃ - x.x₃ * y.x₂) := rfl
+
 @[simp, grind =] theorem lie_x₂ (x y : BianchiLie p hp) :
     ⁅x, y⁆.x₂ = p.n₂ * (x.x₃ * y.x₁ - x.x₁ * y.x₃) - p.a * (x.x₁ * y.x₂ - x.x₂ * y.x₁) := rfl
+
 @[simp, grind =] theorem lie_x₃ (x y : BianchiLie p hp) :
     ⁅x, y⁆.x₃ = p.n₃ * (x.x₁ * y.x₂ - x.x₂ * y.x₁) + p.a * (x.x₃ * y.x₁ - x.x₁ * y.x₃) := rfl
 
@@ -314,30 +359,47 @@ variable (p hp)
 
 /-- Canonical first basis vector `e₁ = ⟨1, 0, 0⟩` of `BianchiLie p hp`. -/
 def e₁ : BianchiLie p hp := ⟨1, 0, 0⟩
+
 /-- Canonical second basis vector `e₂ = ⟨0, 1, 0⟩` of `BianchiLie p hp`. -/
 def e₂ : BianchiLie p hp := ⟨0, 1, 0⟩
+
 /-- Canonical third basis vector `e₃ = ⟨0, 0, 1⟩` of `BianchiLie p hp`. -/
 def e₃ : BianchiLie p hp := ⟨0, 0, 1⟩
 
 theorem e₁_def : e₁ p hp = ⟨1, 0, 0⟩ := rfl
+
 theorem e₂_def : e₂ p hp = ⟨0, 1, 0⟩ := rfl
+
 theorem e₃_def : e₃ p hp = ⟨0, 0, 1⟩ := rfl
 
 @[simp] theorem e₁_x₁ : (e₁ p hp).x₁ = 1 := rfl
+
 @[simp] theorem e₁_x₂ : (e₁ p hp).x₂ = 0 := rfl
+
 @[simp] theorem e₁_x₃ : (e₁ p hp).x₃ = 0 := rfl
+
 @[simp] theorem e₂_x₁ : (e₂ p hp).x₁ = 0 := rfl
+
 @[simp] theorem e₂_x₂ : (e₂ p hp).x₂ = 1 := rfl
+
 @[simp] theorem e₂_x₃ : (e₂ p hp).x₃ = 0 := rfl
+
 @[simp] theorem e₃_x₁ : (e₃ p hp).x₁ = 0 := rfl
+
 @[simp] theorem e₃_x₂ : (e₃ p hp).x₂ = 0 := rfl
+
 @[simp] theorem e₃_x₃ : (e₃ p hp).x₃ = 1 := rfl
 
 @[simp] theorem lie_e₁_e₂ : ⁅e₁ p hp, e₂ p hp⁆ = p.n₃ • e₃ p hp - p.a • e₂ p hp := by ext <;> simp
+
 @[simp] theorem lie_e₂_e₁ : ⁅e₂ p hp, e₁ p hp⁆ = p.a • e₂ p hp - p.n₃ • e₃ p hp := by ext <;> simp
+
 @[simp] theorem lie_e₂_e₃ : ⁅e₂ p hp, e₃ p hp⁆ = p.n₁ • e₁ p hp := by ext <;> simp
+
 @[simp] theorem lie_e₃_e₂ : ⁅e₃ p hp, e₂ p hp⁆ = -(p.n₁ • e₁ p hp) := by ext <;> simp
+
 @[simp] theorem lie_e₃_e₁ : ⁅e₃ p hp, e₁ p hp⁆ = p.n₂ • e₂ p hp + p.a • e₃ p hp := by ext <;> simp
+
 @[simp] theorem lie_e₁_e₃ :
     ⁅e₁ p hp, e₃ p hp⁆ = -(p.n₂ • e₂ p hp + p.a • e₃ p hp) := by ext <;> simp
 
@@ -352,8 +414,10 @@ def toFunLinearEquiv : BianchiLie p hp ≃ₗ[ℝ] (Fin 3 → ℝ) where
 
 theorem toFunLinearEquiv_def (x : BianchiLie p hp) :
     toFunLinearEquiv p hp x = ![x.x₁, x.x₂, x.x₃] := rfl
+
 @[simp, grind =] theorem toFunLinearEquiv_apply (x : BianchiLie p hp) :
     toFunLinearEquiv p hp x = ![x.x₁, x.x₂, x.x₃] := rfl
+
 @[simp, grind =] theorem toFunLinearEquiv_symm_apply (v : Fin 3 → ℝ) :
     (toFunLinearEquiv p hp).symm v = ⟨v 0, v 1, v 2⟩ := rfl
 
@@ -362,16 +426,22 @@ noncomputable def basis : Module.Basis (Fin 3) ℝ (BianchiLie p hp) :=
   Module.Basis.ofEquivFun (toFunLinearEquiv p hp)
 
 theorem basis_def : basis p hp = Module.Basis.ofEquivFun (toFunLinearEquiv p hp) := rfl
+
 @[simp] theorem basis_equivFun : (basis p hp).equivFun = toFunLinearEquiv p hp :=
   Module.Basis.equivFun_ofEquivFun _
+
 @[simp] theorem basis_zero : basis p hp 0 = e₁ p hp := by ext <;> simp [basis]
+
 @[simp] theorem basis_one : basis p hp 1 = e₂ p hp := by ext <;> simp [basis]
+
 @[simp] theorem basis_two : basis p hp 2 = e₃ p hp := by ext <;> simp [basis]
 
 /-- `BianchiLie p hp` is a free `ℝ`-module of rank `3`. -/
 instance : Module.Free ℝ (BianchiLie p hp) := Module.Free.of_equiv (toFunLinearEquiv p hp).symm
+
 /-- `BianchiLie p hp` is a finite-dimensional `ℝ`-vector space. -/
 instance : Module.Finite ℝ (BianchiLie p hp) := Module.Finite.equiv (toFunLinearEquiv p hp).symm
+
 /-- `BianchiLie p hp` is nontrivial. -/
 instance : Nontrivial (BianchiLie p hp) := (toFunLinearEquiv p hp).symm.injective.nontrivial
 
@@ -404,16 +474,26 @@ def derivedDim : BianchiType → ℕ
   | .VIII | .IX => 3
 
 @[simp] theorem derivedDim_I : derivedDim .I = 0 := rfl
+
 @[simp] theorem derivedDim_II : derivedDim .II = 1 := rfl
+
 @[simp] theorem derivedDim_III : derivedDim .III = 1 := rfl
+
 @[simp] theorem derivedDim_VI₀ : derivedDim .VI₀ = 2 := rfl
+
 @[simp] theorem derivedDim_VII₀ : derivedDim .VII₀ = 2 := rfl
+
 @[simp] theorem derivedDim_IV : derivedDim .IV = 2 := rfl
+
 @[simp] theorem derivedDim_V : derivedDim .V = 2 := rfl
+
 @[simp] theorem derivedDim_VIh (h : ℝ) (hh0 : h < 0) (hh1 : h ≠ -1) :
     derivedDim (.VIh h hh0 hh1) = 2 := rfl
+
 @[simp] theorem derivedDim_VIIh (h : ℝ) (hh : 0 < h) : derivedDim (.VIIh h hh) = 2 := rfl
+
 @[simp] theorem derivedDim_VIII : derivedDim .VIII = 3 := rfl
+
 @[simp] theorem derivedDim_IX : derivedDim .IX = 3 := rfl
 
 private lemma mem_derivedSeries_one_of_n₁_eq_zero (p : BianchiParams) (hp : p.a * p.n₁ = 0)
@@ -809,32 +889,50 @@ variable {T : BianchiTable2Type}
 /-- Componentwise scalar multiplication on `BianchiTable2Algebra T`. -/
 instance {S : Type*} [SMul S ℝ] : SMul S (BianchiTable2Algebra T) :=
   ⟨fun s x ↦ ⟨s • x.x₁, s • x.x₂, s • x.x₃⟩⟩
+
 @[simp, grind =] theorem smul_x₁ {S : Type*} [SMul S ℝ] (s : S) (x : BianchiTable2Algebra T) :
     (s • x).x₁ = s • x.x₁ := rfl
+
 @[simp, grind =] theorem smul_x₂ {S : Type*} [SMul S ℝ] (s : S) (x : BianchiTable2Algebra T) :
     (s • x).x₂ = s • x.x₂ := rfl
+
 @[simp, grind =] theorem smul_x₃ {S : Type*} [SMul S ℝ] (s : S) (x : BianchiTable2Algebra T) :
     (s • x).x₃ = s • x.x₃ := rfl
 
 /-- Zero element of `BianchiTable2Algebra T`. -/
 instance : Zero (BianchiTable2Algebra T) := ⟨⟨0, 0, 0⟩⟩
+
 /-- Componentwise addition on `BianchiTable2Algebra T`. -/
 instance : Add (BianchiTable2Algebra T) := ⟨fun x y ↦ ⟨x.x₁ + y.x₁, x.x₂ + y.x₂, x.x₃ + y.x₃⟩⟩
+
 /-- Componentwise negation on `BianchiTable2Algebra T`. -/
 instance : Neg (BianchiTable2Algebra T) := ⟨fun x ↦ ⟨-x.x₁, -x.x₂, -x.x₃⟩⟩
+
 /-- Componentwise subtraction on `BianchiTable2Algebra T`. -/
 instance : Sub (BianchiTable2Algebra T) := ⟨fun x y ↦ ⟨x.x₁ - y.x₁, x.x₂ - y.x₂, x.x₃ - y.x₃⟩⟩
+
 @[simp, grind =] theorem zero_x₁ : (0 : BianchiTable2Algebra T).x₁ = 0 := rfl
+
 @[simp, grind =] theorem zero_x₂ : (0 : BianchiTable2Algebra T).x₂ = 0 := rfl
+
 @[simp, grind =] theorem zero_x₃ : (0 : BianchiTable2Algebra T).x₃ = 0 := rfl
+
 @[simp, grind =] theorem add_x₁ (x y : BianchiTable2Algebra T) : (x + y).x₁ = x.x₁ + y.x₁ := rfl
+
 @[simp, grind =] theorem add_x₂ (x y : BianchiTable2Algebra T) : (x + y).x₂ = x.x₂ + y.x₂ := rfl
+
 @[simp, grind =] theorem add_x₃ (x y : BianchiTable2Algebra T) : (x + y).x₃ = x.x₃ + y.x₃ := rfl
+
 @[simp, grind =] theorem neg_x₁ (x : BianchiTable2Algebra T) : (-x).x₁ = -x.x₁ := rfl
+
 @[simp, grind =] theorem neg_x₂ (x : BianchiTable2Algebra T) : (-x).x₂ = -x.x₂ := rfl
+
 @[simp, grind =] theorem neg_x₃ (x : BianchiTable2Algebra T) : (-x).x₃ = -x.x₃ := rfl
+
 @[simp, grind =] theorem sub_x₁ (x y : BianchiTable2Algebra T) : (x - y).x₁ = x.x₁ - y.x₁ := rfl
+
 @[simp, grind =] theorem sub_x₂ (x y : BianchiTable2Algebra T) : (x - y).x₂ = x.x₂ - y.x₂ := rfl
+
 @[simp, grind =] theorem sub_x₃ (x y : BianchiTable2Algebra T) : (x - y).x₃ = x.x₃ - y.x₃ := rfl
 
 /-- Componentwise additive commutative group structure on `BianchiTable2Algebra T`. -/
@@ -891,12 +989,17 @@ variable (T : BianchiTable2Type)
 
 /-- Canonical first basis vector `e₁ = ⟨1, 0, 0⟩` of `BianchiTable2Algebra T`. -/
 def e₁ : BianchiTable2Algebra T := ⟨1, 0, 0⟩
+
 /-- Canonical second basis vector `e₂ = ⟨0, 1, 0⟩` of `BianchiTable2Algebra T`. -/
 def e₂ : BianchiTable2Algebra T := ⟨0, 1, 0⟩
+
 /-- Canonical third basis vector `e₃ = ⟨0, 0, 1⟩` of `BianchiTable2Algebra T`. -/
 def e₃ : BianchiTable2Algebra T := ⟨0, 0, 1⟩
+
 theorem e₁_def : e₁ T = ⟨1, 0, 0⟩ := rfl
+
 theorem e₂_def : e₂ T = ⟨0, 1, 0⟩ := rfl
+
 theorem e₃_def : e₃ T = ⟨0, 0, 1⟩ := rfl
 
 /-- Coordinate `ℝ`-linear equivalence `BianchiTable2Algebra T ≃ₗ[ℝ] (Fin 3 → ℝ)`. -/
@@ -907,27 +1010,37 @@ def toFunLinearEquiv : BianchiTable2Algebra T ≃ₗ[ℝ] (Fin 3 → ℝ) where
   right_inv v := by ext i; fin_cases i <;> rfl
   map_add' _ _ := by ext i; fin_cases i <;> rfl
   map_smul' _ _ := by ext i; fin_cases i <;> rfl
+
 theorem toFunLinearEquiv_def (x : BianchiTable2Algebra T) :
     toFunLinearEquiv T x = ![x.x₁, x.x₂, x.x₃] := rfl
+
 @[simp, grind =] theorem toFunLinearEquiv_apply (x : BianchiTable2Algebra T) :
     toFunLinearEquiv T x = ![x.x₁, x.x₂, x.x₃] := rfl
+
 @[simp, grind =] theorem toFunLinearEquiv_symm_apply (v : Fin 3 → ℝ) :
     (toFunLinearEquiv T).symm v = ⟨v 0, v 1, v 2⟩ := rfl
 
 /-- Canonical `ℝ`-basis `(e₁, e₂, e₃)` of `BianchiTable2Algebra T`. -/
 noncomputable def basis : Module.Basis (Fin 3) ℝ (BianchiTable2Algebra T) :=
   Module.Basis.ofEquivFun (toFunLinearEquiv T)
+
 theorem basis_def : basis T = Module.Basis.ofEquivFun (toFunLinearEquiv T) := rfl
+
 @[simp] theorem basis_equivFun : (basis T).equivFun = toFunLinearEquiv T :=
   Module.Basis.equivFun_ofEquivFun _
+
 @[simp] theorem basis_zero : basis T 0 = e₁ T := by ext <;> simp [basis, e₁_def]
+
 @[simp] theorem basis_one : basis T 1 = e₂ T := by ext <;> simp [basis, e₂_def]
+
 @[simp] theorem basis_two : basis T 2 = e₃ T := by ext <;> simp [basis, e₃_def]
 
 /-- `BianchiTable2Algebra T` is a free `ℝ`-module of rank `3`. -/
 instance : Module.Free ℝ (BianchiTable2Algebra T) := Module.Free.of_equiv (toFunLinearEquiv T).symm
+
 /-- `BianchiTable2Algebra T` is a finite-dimensional `ℝ`-vector space. -/
 instance : Module.Finite ℝ (BianchiTable2Algebra T) := Module.Finite.equiv (toFunLinearEquiv T).symm
+
 /-- `BianchiTable2Algebra T` is nontrivial. -/
 instance : Nontrivial (BianchiTable2Algebra T) := (toFunLinearEquiv T).symm.injective.nontrivial
 

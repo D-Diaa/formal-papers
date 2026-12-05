@@ -44,14 +44,17 @@ open MeasureTheory ProbabilityTheory
 section FlipAndProjection
 
 private def gridFlip {n d : ℕ} (x : Fin d → Fin n) (j : Fin d) : Fin n := Fin.rev (x j)
+
 private lemma gridFlip_gridFlip {n d : ℕ} (x : Fin d → Fin n) : gridFlip (gridFlip x) = x := by
   funext j; simp [gridFlip]
+
 private lemma gridFlip_eq_self_iff {n d : ℕ} (hn : 1 ≤ n) {x : Fin d → Fin n} :
     gridFlip x = x ↔ ∀ j : Fin d, 2 * (x j : ℕ) = n - 1 := by
   refine ⟨fun h j ↦ ?_, fun h ↦ funext fun j ↦ Fin.ext ?_⟩
   · have hj : ((x j).rev : ℕ) = (x j : ℕ) := congr_arg Fin.val (congr_fun h j)
     have hlt := (x j).2; rw [Fin.val_rev] at hj; omega
   · have hj := h j; have hlt := (x j).2; simp only [gridFlip, Fin.val_rev]; omega
+
 private lemma card_filter_gridFlip_eq_self_le_one {n d : ℕ} (hn : 1 ≤ n) :
     (Finset.univ.filter (fun x : Fin d → Fin n ↦ gridFlip x = x)).card ≤ 1 := by
   refine Finset.card_le_one.mpr fun x₁ hx₁ x₂ hx₂ ↦ funext fun j ↦ Fin.ext ?_
@@ -62,6 +65,7 @@ private lemma card_filter_gridFlip_eq_self_le_one {n d : ℕ} (hn : 1 ≤ n) :
 private noncomputable def lexOrient {n d : ℕ} (x : Fin d → Fin n) : ℤ :=
   @ite ℤ (toLex x < toLex (gridFlip x)) (Classical.propDecidable _) 1
     (@ite ℤ (toLex (gridFlip x) < toLex x) (Classical.propDecidable _) (-1) 0)
+
 private lemma lexOrient_gridFlip {n d : ℕ} (x : Fin d → Fin n) :
     lexOrient (gridFlip x) = -lexOrient x := by
   have hFF : gridFlip (gridFlip x) = x := gridFlip_gridFlip x
@@ -81,9 +85,11 @@ private lemma lexOrient_gridFlip {n d : ℕ} (x : Fin d → Fin n) :
       rw [lexOrient, lexOrient, ite_eq_right_of_eq_false _ _ (eq_false hNotQ'),
         ite_eq_right_of_eq_false _ _ (eq_false hNotP'), ite_eq_right_of_eq_false _ _ (eq_false hP),
         ite_eq_right_of_eq_false _ _ (eq_false hQ)]; norm_num
+
 private lemma lexOrient_cases {n d : ℕ} (x : Fin d → Fin n) :
     lexOrient x = 1 ∨ lexOrient x = -1 ∨ lexOrient x = 0 := by
   simp only [lexOrient]; split_ifs <;> simp
+
 private lemma lexOrient_eq_zero_iff {n d : ℕ} {x : Fin d → Fin n} :
     lexOrient x = 0 ↔ gridFlip x = x := by
   by_cases hP : toLex x < toLex (gridFlip x)
@@ -102,13 +108,16 @@ private lemma lexOrient_eq_zero_iff {n d : ℕ} {x : Fin d → Fin n} :
       · exact absurd hlt hP
       · exact (toLex_inj.mp heq).symm
       · exact absurd hgt hQ
+
 private lemma lexOrient_eq_one_or_neg_one_of_ne_zero {n d : ℕ} {x : Fin d → Fin n}
     (h : lexOrient x ≠ 0) : lexOrient x = 1 ∨ lexOrient x = -1 :=
   (lexOrient_cases x).imp id fun h' ↦ h'.resolve_right h
+
 private lemma lexOrient_eq_one_of_first_lt {n d : ℕ} {x : Fin d → Fin n} {j₁ : Fin d}
     (hpre : ∀ j < j₁, x j = gridFlip x j) (hlt : x j₁ < gridFlip x j₁) : lexOrient x = 1 :=
   have hLex : toLex x < toLex (gridFlip x) := ⟨j₁, hpre, hlt⟩
   by rw [lexOrient, ite_eq_left_of_eq_true _ _ (eq_true hLex)]
+
 private lemma lexOrient_eq_neg_one_of_first_gt {n d : ℕ} {x : Fin d → Fin n} {j₁ : Fin d}
     (hpre : ∀ j < j₁, x j = gridFlip x j) (hgt : gridFlip x j₁ < x j₁) : lexOrient x = -1 := by
   have hLex : toLex (gridFlip x) < toLex x := ⟨j₁, fun j hj ↦ (hpre j hj).symm, hgt⟩
@@ -118,14 +127,20 @@ private lemma lexOrient_eq_neg_one_of_first_gt {n d : ℕ} {x : Fin d → Fin n}
 
 private def centeredCoord {n d : ℕ} (x : Fin d → Fin n) (j : Fin d) : ℤ :=
   2 * ((x j : ℕ) : ℤ) - ((n : ℤ) - 1)
+
 private lemma centeredCoord_gridFlip {n d : ℕ} (x : Fin d → Fin n) (j : Fin d) :
     centeredCoord (gridFlip x) j = -centeredCoord x j := by
   have hlt := (x j).2; simp only [centeredCoord, gridFlip, Fin.val_rev]; omega
+
 private def linCoordSum {n d : ℕ} (x : Fin d → Fin n) : ℤ := ∑ j : Fin d, centeredCoord x j
+
 private def quadCoordSum {n d : ℕ} (x : Fin d → Fin n) : ℤ := ∑ j : Fin d, centeredCoord x j ^ 2
+
 private noncomputable def projGrid {n d : ℕ} (x : Fin d → Fin n) : ℤ × ℤ × ℤ :=
   (linCoordSum x, quadCoordSum x, lexOrient x)
+
 private def projFlip (y : ℤ × ℤ × ℤ) : ℤ × ℤ × ℤ := (-y.1, y.2.1, -y.2.2)
+
 private lemma projGrid_gridFlip {n d : ℕ} (x : Fin d → Fin n) :
     projGrid (gridFlip x) = projFlip (projGrid x) := by
   have h1 : linCoordSum (gridFlip x) = -linCoordSum x := by
@@ -133,6 +148,7 @@ private lemma projGrid_gridFlip {n d : ℕ} (x : Fin d → Fin n) :
   have h2 : quadCoordSum (gridFlip x) = quadCoordSum x := by
     simp [quadCoordSum, centeredCoord_gridFlip]
   ext <;> simp [projGrid, projFlip, h1, h2, lexOrient_gridFlip]
+
 private lemma lexOrient_ne_zero_of_quadCoordSum_pos {n d : ℕ} (hn : 1 ≤ n) {x : Fin d → Fin n}
     (hpos : 0 < quadCoordSum x) : lexOrient x ≠ 0 := by
   intro h0
@@ -144,12 +160,15 @@ private lemma lexOrient_ne_zero_of_quadCoordSum_pos {n d : ℕ} (hn : 1 ≤ n) {
 
 private def coinOfProj (y : ℤ × ℤ × ℤ) : ℤ × ℤ :=
   if y.2.2 = 1 then (y.1, y.2.1) else (-y.1, y.2.1)
+
 private lemma snd_coinOfProj (y : ℤ × ℤ × ℤ) : (coinOfProj y).2 = y.2.1 := by
   simp only [coinOfProj]; split_ifs <;> rfl
+
 private lemma coinOfProj_projFlip {y : ℤ × ℤ × ℤ} (hy : y.2.2 = 1 ∨ y.2.2 = -1) :
     coinOfProj (projFlip y) = coinOfProj y := by
   rcases y with ⟨z₁, z₂, s⟩; dsimp only at hy
   rcases hy with rfl | rfl <;> simp [coinOfProj, projFlip]
+
 private lemma coinOfProj_eq_iff {y y' : ℤ × ℤ × ℤ}
     (hy : y.2.2 = 1 ∨ y.2.2 = -1) (hy' : y'.2.2 = 1 ∨ y'.2.2 = -1) :
     coinOfProj y = coinOfProj y' ↔ y' = y ∨ y' = projFlip y := by
@@ -166,10 +185,12 @@ private lemma coinOfProj_eq_iff {y y' : ℤ × ℤ × ℤ}
 
 private def projColor (ω : ℤ × ℤ → Bool) (y : ℤ × ℤ × ℤ) : Bool :=
   if y.2.2 = 1 then ω (y.1, y.2.1) else if y.2.2 = -1 then !(ω (-y.1, y.2.1)) else true
+
 private lemma projColor_projFlip {y : ℤ × ℤ × ℤ} (hy : y.2.2 = 1 ∨ y.2.2 = -1)
     (ω : ℤ × ℤ → Bool) : projColor ω (projFlip y) = !(projColor ω y) := by
   rcases y with ⟨z₁, z₂, s⟩; dsimp only at hy
   rcases hy with rfl | rfl <;> simp [projColor, projFlip]
+
 private lemma projColor_eq_iff_coin {y : ℤ × ℤ × ℤ} (hy : y.2.2 = 1 ∨ y.2.2 = -1)
     (ω : ℤ × ℤ → Bool) (b : Bool) :
     projColor ω y = b ↔ ω (coinOfProj y) = (if y.2.2 = 1 then b else !b) := by
@@ -180,15 +201,18 @@ private lemma projColor_eq_iff_coin {y : ℤ × ℤ × ℤ} (hy : y.2.2 = 1 ∨ 
 
 private noncomputable def gridRandColor {n d : ℕ} (ω : ℤ × ℤ → Bool) (x : Fin d → Fin n) : Bool :=
   projColor ω (projGrid x)
+
 private lemma gridRandColor_gridFlip_of_ne {n d : ℕ} (ω : ℤ × ℤ → Bool)
     {x : Fin d → Fin n} (hne : gridFlip x ≠ x) :
     gridRandColor ω (gridFlip x) = !(gridRandColor ω x) := by
   rw [gridRandColor, gridRandColor, projGrid_gridFlip]
   exact projColor_projFlip
     (lexOrient_eq_one_or_neg_one_of_ne_zero (mt lexOrient_eq_zero_iff.mp hne)) ω
+
 private lemma gridRandColor_of_gridFlip_eq {n d : ℕ} (ω : ℤ × ℤ → Bool) {x : Fin d → Fin n}
     (hFix : gridFlip x = x) : gridRandColor ω x = true := by
   simp [gridRandColor, projGrid, projColor, lexOrient_eq_zero_iff.mpr hFix]
+
 private lemma isHalvingColoring_gridRandColor {n d : ℕ} (hn : 1 ≤ n) (ω : ℤ × ℤ → Bool) :
     IsHalvingColoring (gridRandColor (n := n) (d := d) ω) := by
   rw [isHalvingColoring_def]
@@ -233,13 +257,17 @@ section LineProfilesAndProbBound
 
 private def posCount {n d : ℕ} (w : Fin d → Bool ⊕ Fin n) : ℕ :=
   (Finset.univ.filter (fun j : Fin d ↦ w j = Sum.inl true)).card
+
 private def negCount {n d : ℕ} (w : Fin d → Bool ⊕ Fin n) : ℕ :=
   (Finset.univ.filter (fun j : Fin d ↦ w j = Sum.inl false)).card
+
 private def constQuadSum {n d : ℕ} (w : Fin d → Bool ⊕ Fin n) : ℤ :=
   ∑ j : Fin d, match w j with
     | Sum.inl _ => 0 | Sum.inr c => (2 * ((c : ℕ) : ℤ) - ((n : ℤ) - 1)) ^ 2
+
 private lemma constQuadSum_nonneg {n d : ℕ} (w : Fin d → Bool ⊕ Fin n) : 0 ≤ constQuadSum w :=
   Finset.sum_nonneg fun j _ ↦ by rcases w j with _ | _ <;> [exact le_rfl; exact sq_nonneg _]
+
 private lemma one_le_posCount_add_negCount {n d : ℕ} {w : Fin d → Bool ⊕ Fin n}
     (hw : ∃ j, (w j).isLeft) : 1 ≤ posCount w + negCount w := by
   obtain ⟨j₀, hj₀⟩ := hw
@@ -260,6 +288,7 @@ private lemma sum_word_inl_const {n d : ℕ} (w : Fin d → Bool ⊕ Fin n) (a b
     Finset.sum_ite, Finset.sum_const_zero, add_zero, Finset.sum_const, Finset.sum_const,
     nsmul_eq_mul, nsmul_eq_mul]
   rfl
+
 private lemma linCoordSum_geometricLineOfWord {n d : ℕ} (hn : 1 ≤ n)
     (w : Fin d → Bool ⊕ Fin n) (k : Fin n) :
     linCoordSum (geometricLineOfWord w k) =
@@ -279,6 +308,7 @@ private lemma linCoordSum_geometricLineOfWord {n d : ℕ} (hn : 1 ≤ n)
         Sum.inl.injEq, Bool.true_eq_false, add_zero]; omega
     · simp [centeredCoord, geometricLineOfWord_def, hj]
   rw [sum_word_inl_const] at hDiff; linarith
+
 private lemma quadCoordSum_geometricLineOfWord {n d : ℕ}
     (w : Fin d → Bool ⊕ Fin n) (k : Fin n) :
     quadCoordSum (geometricLineOfWord w k) =
@@ -303,13 +333,16 @@ private lemma quadCoordSum_geometricLineOfWord {n d : ℕ}
 
 private noncomputable def fairCoinMeasure : Measure (ℤ × ℤ → Bool) :=
   bernoulliHomMeasure (ℤ × ℤ) ⟨1 / 2, by norm_num, by norm_num⟩
+
 private instance instIsProbabilityMeasureFairCoin : IsProbabilityMeasure fairCoinMeasure := by
   rw [fairCoinMeasure]; infer_instance
+
 private lemma fairCoinMeasure_real_eval (u : ℤ × ℤ) (b : Bool) :
     fairCoinMeasure.real {ω | ω u = b} = 1 / 2 := by
   cases b
   · rw [fairCoinMeasure, bernoulliHomMeasure_def, bernoulliProdMeasure_real_eval_false]; norm_num
   · rw [fairCoinMeasure, bernoulliHomMeasure_def, bernoulliProdMeasure_real_eval_true]
+
 private lemma fairCoinMeasure_real_forall_projColor {n : ℕ} (e : Fin n → ℤ × ℤ × ℤ)
     (I : Finset (Fin n)) (b : Bool)
     (hSign : ∀ k ∈ I, (e k).2.2 = 1 ∨ (e k).2.2 = -1)
@@ -346,14 +379,17 @@ private lemma fairCoinMeasure_real_forall_projColor {n : ℕ} (e : Fin n → ℤ
 
 private def badTupleEvent {n : ℕ} (e : Fin n → ℤ × ℤ × ℤ) : Set (ℤ × ℤ → Bool) :=
   {ω | ∃ b : Bool, ∀ k : Fin n, projColor ω (e k) = b}
+
 private lemma badTupleEvent_eq_union {n : ℕ} (e : Fin n → ℤ × ℤ × ℤ) :
     badTupleEvent e =
       {ω | ∀ k : Fin n, projColor ω (e k) = true} ∪
         {ω | ∀ k : Fin n, projColor ω (e k) = false} := by
   ext ω; simp only [badTupleEvent, Set.mem_ofPred_eq, Set.mem_union, Bool.exists_bool]
   exact Or.comm
+
 private def tupleCoins {n : ℕ} (e : Fin n → ℤ × ℤ × ℤ) : Finset (ℤ × ℤ) :=
   (Finset.univ.filter (fun k : Fin n ↦ (e k).2.2 ≠ 0)).image (fun k ↦ coinOfProj (e k))
+
 private lemma measurableSet_blockSigma_badTupleEvent {n : ℕ} (e : Fin n → ℤ × ℤ × ℤ) :
     MeasurableSet[TauCeti.Probability.blockSigma (fun v (ω : ℤ × ℤ → Bool) ↦ ω v)
       (tupleCoins e : Set (ℤ × ℤ))] (badTupleEvent e) := by
@@ -393,6 +429,7 @@ private lemma card_filter_val_lt {n m : ℕ} (hm : m ≤ n) :
       (fun r hr ↦ ⟨⟨r, (Finset.mem_range.mp hr).trans_le hm⟩,
         Finset.mem_filter.mpr ⟨Finset.mem_univ _, Finset.mem_range.mp hr⟩, rfl⟩)
   rw [hBij, Finset.card_range]
+
 private lemma injOn_coinOfProj_of_two_mul_le {n d : ℕ}
     {w : Fin d → Bool ⊕ Fin n} (hw : ∃ j, (w j).isLeft) {I : Finset (Fin n)}
     (hI : ∀ k ∈ I, 2 * (k : ℕ) ≤ n - 1) :
@@ -410,6 +447,7 @@ private lemma injOn_coinOfProj_of_two_mul_le {n d : ℕ}
   have hk₂Z : 2 * ((k₂ : ℕ) : ℤ) ≤ (n : ℤ) - 1 := by omega
   apply Fin.ext; have hIntEq : ((k₁ : ℕ) : ℤ) = ((k₂ : ℕ) : ℤ) := by nlinarith
   omega
+
 private lemma sign_projGrid_of_two_mul_lt {n d : ℕ} (hn : 1 ≤ n)
     {w : Fin d → Bool ⊕ Fin n} (hw : ∃ j, (w j).isLeft) {k : Fin n} (hk : 2 * (k : ℕ) < n - 1) :
     (projGrid (geometricLineOfWord w k)).2.2 = 1 ∨
@@ -422,8 +460,10 @@ private lemma sign_projGrid_of_two_mul_lt {n d : ℕ} (hn : 1 ≤ n)
   have hkZ : 2 * ((k : ℕ) : ℤ) ≤ (n : ℤ) - 2 := by omega
   have hSq : (1 : ℤ) ≤ (2 * ((k : ℕ) : ℤ) - ((n : ℤ) - 1)) ^ 2 := by nlinarith
   nlinarith
+
 private lemma half_pow_eq_two_rpow_neg (m : ℕ) : (1 / 2 : ℝ) ^ m = (2 : ℝ) ^ (-(m : ℝ)) := by
   rw [one_div, inv_pow, ← Real.rpow_natCast, ← Real.rpow_neg two_pos.le]
+
 private lemma fairCoinMeasure_real_badTupleEvent_le_two_mul_pow {n : ℕ}
     (e : Fin n → ℤ × ℤ × ℤ) (I : Finset (Fin n))
     (hSign : ∀ k ∈ I, (e k).2.2 = 1 ∨ (e k).2.2 = -1)
@@ -436,6 +476,7 @@ private lemma fairCoinMeasure_real_badTupleEvent_le_two_mul_pow {n : ℕ}
   refine (measureReal_mono hSub).trans ((measureReal_union_le _ _).trans_eq ?_)
   rw [fairCoinMeasure_real_forall_projColor e I true hSign hInj,
     fairCoinMeasure_real_forall_projColor e I false hSign hInj]; ring
+
 private lemma fairCoinMeasure_real_badTupleEvent_le {n d : ℕ} (hn : 3 ≤ n)
     {w : Fin d → Bool ⊕ Fin n} (hw : ∃ j, (w j).isLeft) :
     fairCoinMeasure.real (badTupleEvent (fun k ↦ projGrid (geometricLineOfWord w k))) ≤
@@ -500,8 +541,10 @@ private def signProfile (n : ℕ) (idx : Fin 8) (r : Fin n) : ℤ :=
   | 5 => if 2 * (r : ℕ) < n - 1 then -1 else if n - 1 < 2 * (r : ℕ) then 1 else -1
   | 6 => if 2 * (r : ℕ) < n - 1 then -1 else if n - 1 < 2 * (r : ℕ) then 1 else 0
   | _ => if 2 * (r : ℕ) < n - 1 then -1 else if n - 1 < 2 * (r : ℕ) then 1 else 1
+
 private def isNonCenterSym (n : ℕ) : Bool ⊕ Fin n → Bool
   | Sum.inl _ => true | Sum.inr c => decide (2 * (c : ℕ) ≠ n - 1)
+
 private lemma exists_idx_signProfile_of_step {n : ℕ} {f : Fin n → ℤ} {s₀ : ℤ}
     (hs₀ : s₀ = 1 ∨ s₀ = -1)
     (hNonMid : ∀ r : Fin n, 2 * (r : ℕ) ≠ n - 1 → f r = if 2 * (r : ℕ) < n - 1 then s₀ else -s₀)
@@ -569,6 +612,7 @@ private lemma exists_signProfile_of_isLeft {n d : ℕ} (hn : 1 ≤ n) {w : Fin d
 
 private def tupleSupportDigraph (n : ℕ) : Digraph (Fin n → ℤ × ℤ × ℤ) where
   Adj e e' := ¬ Disjoint (tupleCoins e) (tupleCoins e')
+
 private lemma isEventDependencyDigraph_tupleSupportDigraph (n : ℕ) :
     IsEventDependencyDigraph (tupleSupportDigraph n) badTupleEvent fairCoinMeasure :=
   isEventDependencyDigraph_of_blockSigma (Ξ := fun v (ω : ℤ × ℤ → Bool) ↦ ω v)
@@ -576,6 +620,7 @@ private lemma isEventDependencyDigraph_tupleSupportDigraph (n : ℕ) :
     (by rw [fairCoinMeasure, bernoulliHomMeasure_def]; exact iIndepFun_eval_bernoulliProdMeasure _)
     (fun e ↦ (tupleCoins e : Set (ℤ × ℤ))) measurableSet_blockSigma_badTupleEvent
     (fun _ _ _ hnd ↦ Finset.disjoint_coe.not.mp hnd)
+
 private def reconstructTuple {n : ℕ} (e : Fin n → ℤ × ℤ × ℤ)
     (param : Bool × Fin n × Fin n × (ℕ × ℕ) × Fin 8) (r : Fin n) : ℤ × ℤ × ℤ :=
   let yStar := if param.1 then projFlip (e param.2.1) else e param.2.1
@@ -584,6 +629,7 @@ private def reconstructTuple {n : ℕ} (e : Fin n → ℤ × ℤ × ℤ)
    yStar.2.1 + ((p' : ℤ) + (q' : ℤ)) *
      ((2 * (r : ℤ) - ((n : ℤ) - 1)) ^ 2 - (2 * (k' : ℤ) - ((n : ℤ) - 1)) ^ 2),
    signProfile n param.2.2.2.2 r)
+
 private lemma outDegree_tupleSupportDigraph_le {n d : ℕ} (hn : 3 ≤ n)
     {ℰ : Finset (Fin n → ℤ × ℤ × ℤ)}
     (hℰ : ∀ e ∈ ℰ, ∃ w : Fin d → Bool ⊕ Fin n,
@@ -773,12 +819,14 @@ theorem beck_pegden_vijay_halvingHalesJewett {n : ℕ} (hn : 3 ≤ n) :
     have hFracLe : (2 : ℝ) ^ (((n : ℝ) - 2) / 4) / (3 * ((n : ℝ) - 2) ^ 4) ≤ 2 := by
       rw [div_le_iff₀ (by linarith)]; linarith
     exact hFracLe.trans (by exact_mod_cast hTwoLe)
+
 /-- **Beck–Pegden–Vijay Exponential Lower Bound (geometric Hales–Jewett number)**:
 for every integer $n \ge 3$, $2^{(n - 2)/4} / (3 (n - 2)^4) \le \mathrm{HJ}(n)$. -/
 theorem beck_pegden_vijay_geometricHalesJewett {n : ℕ} (hn : 3 ≤ n) :
     (2 : ℝ) ^ (((n : ℝ) - 2) / 4) / (3 * ((n : ℝ) - 2) ^ 4) ≤ (geometricHalesJewett n : ℝ) :=
   (beck_pegden_vijay_halvingHalesJewett hn).trans
     (Nat.cast_le.mpr (halvingHalesJewett_le_geometricHalesJewett n))
+
 /-- **Beck–Pegden–Vijay Exponential Lower Bound**: for every integer $n \ge 3$,
 $2^{(n - 2)/4} / (3 (n - 2)^4) \le \mathrm{HJ}_{1/2}(n) \le \mathrm{HJ}(n)$. -/
 theorem beck_pegden_vijay {n : ℕ} (hn : 3 ≤ n) :
@@ -786,6 +834,7 @@ theorem beck_pegden_vijay {n : ℕ} (hn : 3 ≤ n) :
       (halvingHalesJewett n : ℝ) ≤ (geometricHalesJewett n : ℝ) :=
   ⟨beck_pegden_vijay_halvingHalesJewett hn,
     Nat.cast_le.mpr (halvingHalesJewett_le_geometricHalesJewett n)⟩
+
 /-- For every integer $n \ge 1$ with $n \ne 2$,
 $2^{(n - 2)/4} / (3 (n - 2)^4) \le \mathrm{HJ}_{1/2}(n)$. -/
 theorem beck_pegden_vijay_of_ne_two {n : ℕ} (hn : 1 ≤ n) (hne : n ≠ 2) :
@@ -798,6 +847,7 @@ theorem beck_pegden_vijay_of_ne_two {n : ℕ} (hn : 1 ≤ n) (hne : n ≠ 2) :
       Real.rpow_le_one_of_one_le_of_nonpos (by norm_num) (by norm_num)
     have hDenEq : 3 * ((1 : ℝ) - 2) ^ 4 = 3 := by norm_num
     rw [hDenEq, div_le_iff₀ (by norm_num : (0 : ℝ) < 3)]; linarith
+
 /-- Whenever $n \ge 3$ and $d < 2^{(n - 2)/4} / (3 (n - 2)^4)$, the hypercube grid $[n]^d$ admits
 a proper halving $2$-coloring. -/
 theorem exists_isHalvingColoring_and_isProperGeometricColoring_of_lt {n d : ℕ} (hn : 3 ≤ n)
@@ -809,6 +859,7 @@ theorem exists_isHalvingColoring_and_isProperGeometricColoring_of_lt {n d : ℕ}
     · rw [isProperGeometricColoring_def, geometricLines_zero (by omega)]; simp
   · exact exists_isHalvingColoring_and_isProper_of_lt_halvingHalesJewett hd1
       (Nat.cast_lt.mp (hd.trans_le (beck_pegden_vijay_halvingHalesJewett hn)))
+
 /-- Concrete non-vacuity witness in the exponential regime at $n = 130$: the Beck–Pegden–Vijay
 lower bound equals $16 / 3 > 5$, forcing $\mathrm{HJ}_{1/2}(130) \ge 6$. -/
 theorem six_le_halvingHalesJewett_130 : 6 ≤ halvingHalesJewett 130 := by
@@ -823,10 +874,12 @@ theorem six_le_halvingHalesJewett_130 : 6 ≤ halvingHalesJewett 130 := by
   have hFiveLt : ((5 : ℕ) : ℝ) < (halvingHalesJewett 130 : ℝ) := by
     rw [hVal] at hBPV; push_cast; linarith
   exact Nat.lt_iff_add_one_le.mp (Nat.cast_lt.mp hFiveLt)
+
 /-- Concrete non-vacuity witness in the exponential regime at $n = 130$:
 $\mathrm{HJ}(130) \ge 6$. -/
 theorem six_le_geometricHalesJewett_130 : 6 ≤ geometricHalesJewett 130 :=
   six_le_halvingHalesJewett_130.trans (halvingHalesJewett_le_geometricHalesJewett 130)
+
 /-- Concrete non-vacuity witness in dimension $d = 5$ at $n = 130$: the $5$-dimensional grid
 $[130]^5$ admits a proper halving $2$-coloring. -/
 theorem exists_isHalvingColoring_and_isProperGeometricColoring_fin_five_130 :

@@ -314,27 +314,38 @@ variable {R M : Type*}
 
 /-- Zero element `⟨0⟩` of `Abelian M`. -/
 instance [Zero M] : Zero (Abelian M) := ⟨⟨0⟩⟩
+
 /-- Default inhabited element `0` of `Abelian M`. -/
 instance [Zero M] : Inhabited (Abelian M) := ⟨0⟩
+
 /-- Componentwise addition on `Abelian M`. -/
 instance [Add M] : Add (Abelian M) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 /-- Componentwise negation on `Abelian M`. -/
 instance [Neg M] : Neg (Abelian M) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 /-- Componentwise subtraction on `Abelian M`. -/
 instance [Sub M] : Sub (Abelian M) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 /-- Trivial multiplication `x * y = 0` on `Abelian M`. -/
 instance [Zero M] : Mul (Abelian M) := ⟨fun _ _ ↦ ⟨0⟩⟩
+
 /-- Componentwise scalar multiplication on `Abelian M`. -/
 instance {S : Type*} [SMul S M] : SMul S (Abelian M) := ⟨fun s x ↦ ⟨s • x.val⟩⟩
 
 @[simp, grind =] theorem zero_val [Zero M] : (0 : Abelian M).val = 0 := rfl
+
 @[simp, grind =] theorem add_val [Add M] (x y : Abelian M) :
     (x + y).val = x.val + y.val := rfl
+
 @[simp, grind =] theorem neg_val [Neg M] (x : Abelian M) : (-x).val = -x.val := rfl
+
 @[simp, grind =] theorem sub_val [Sub M] (x y : Abelian M) :
     (x - y).val = x.val - y.val := rfl
+
 @[simp, grind =] theorem smul_val {S : Type*} [SMul S M] (s : S) (x : Abelian M) :
     (s • x).val = s • x.val := rfl
+
 @[simp, grind =] theorem mul_eq_zero [Zero M] (x y : Abelian M) : x * y = 0 := rfl
 
 section AddGroup
@@ -398,6 +409,7 @@ def toLinearEquiv : Abelian M ≃ₗ[R] M where
 
 @[simp, grind =] theorem toLinearEquiv_apply (x : Abelian M) :
     toLinearEquiv R M x = x.val := rfl
+
 @[simp, grind =] theorem toLinearEquiv_symm_apply (x : M) :
     ((toLinearEquiv R M).symm x).val = x := rfl
 

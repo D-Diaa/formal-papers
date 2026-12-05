@@ -45,6 +45,7 @@ over an algebraically closed field of characteristic zero.
 public section
 
 private abbrev LAlgOne (K : Type*) [CommSemiring K] := AddMonoidAlgebra K (Fin 1 → ℤ)
+
 private abbrev WDerOne (K : Type*) [CommRing K] :=
   Derivation K (AddMonoidAlgebra K (Fin 1 → ℤ)) (AddMonoidAlgebra K (Fin 1 → ℤ))
 

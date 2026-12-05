@@ -175,9 +175,11 @@ variable {𝒜 : Type*}
 @[expose] noncomputable def ireCycleSegment (σ : IRScheme 𝒜) (x : IRLabel 𝒜 → ℝ)
     (c : Quotient (Equiv.Perm.SameCycle.setoid σ)) : Set ℝ :=
   Set.Ico (x (cycleFirstB σ c)) (x (cycleRightE σ c))
+
 theorem ireCycleSegment_def (σ : IRScheme 𝒜) (x : IRLabel 𝒜 → ℝ)
     (c : Quotient (Equiv.Perm.SameCycle.setoid σ)) :
     ireCycleSegment σ x c = Set.Ico (x (cycleFirstB σ c)) (x (cycleRightE σ c)) := rfl
+
 @[simp] theorem mem_ireCycleSegment_iff {σ : IRScheme 𝒜} {x : IRLabel 𝒜 → ℝ}
     {c : Quotient (Equiv.Perm.SameCycle.setoid σ)} {t : ℝ} :
     t ∈ ireCycleSegment σ x c ↔ x (cycleFirstB σ c) ≤ t ∧ t < x (cycleRightE σ c) := Iff.rfl
@@ -198,11 +200,13 @@ theorem irPhaseSpace_ext {σ : IRScheme 𝒜} {x : IRLabel 𝒜 → ℝ} {p q : 
     Set (IRPhaseSpace σ x) :=
   { p | p.1 = Quotient.mk (Equiv.Perm.SameCycle.setoid σ) (α, .b) ∧
     p.2.1 ∈ Set.Ico (x (α, .b)) (x (σ (α, .b))) }
+
 theorem ireBeginInterval_def (σ : IRScheme 𝒜) (x : IRLabel 𝒜 → ℝ) (α : 𝒜) :
     ireBeginInterval σ x α =
       { p : IRPhaseSpace σ x |
         p.1 = Quotient.mk (Equiv.Perm.SameCycle.setoid σ) (α, .b) ∧
           p.2.1 ∈ Set.Ico (x (α, .b)) (x (σ (α, .b))) } := rfl
+
 @[simp] theorem mem_ireBeginInterval_iff {σ : IRScheme 𝒜} {x : IRLabel 𝒜 → ℝ} {α : 𝒜}
     {p : IRPhaseSpace σ x} :
     p ∈ ireBeginInterval σ x α ↔
@@ -214,11 +218,13 @@ theorem ireBeginInterval_def (σ : IRScheme 𝒜) (x : IRLabel 𝒜 → ℝ) (α
     Set (IRPhaseSpace σ x) :=
   { p | p.1 = Quotient.mk (Equiv.Perm.SameCycle.setoid σ) (α, .e) ∧
     p.2.1 ∈ Set.Ico (x (σ (α, .e))) (x (α, .e)) }
+
 theorem ireEndInterval_def (σ : IRScheme 𝒜) (x : IRLabel 𝒜 → ℝ) (α : 𝒜) :
     ireEndInterval σ x α =
       { p : IRPhaseSpace σ x |
         p.1 = Quotient.mk (Equiv.Perm.SameCycle.setoid σ) (α, .e) ∧
           p.2.1 ∈ Set.Ico (x (σ (α, .e))) (x (α, .e)) } := rfl
+
 @[simp] theorem mem_ireEndInterval_iff {σ : IRScheme 𝒜} {x : IRLabel 𝒜 → ℝ} {α : 𝒜}
     {p : IRPhaseSpace σ x} :
     p ∈ ireEndInterval σ x α ↔
@@ -509,6 +515,7 @@ theorem bijective_ireShiftMap (hpos : IsPositiveIRE σ x) (htwo : IsTwoArcIRSche
 
 @[simp] theorem ireShiftEquiv_apply (hpos : IsPositiveIRE σ x) (htwo : IsTwoArcIRScheme σ)
     (p : IRPhaseSpace σ x) : ireShiftEquiv hpos htwo p = ireShiftMap σ x p := rfl
+
 @[simp] theorem ireShiftEquiv_symm_apply (hpos : IsPositiveIRE σ x) (htwo : IsTwoArcIRScheme σ)
     (q : IRPhaseSpace σ x) : (ireShiftEquiv hpos htwo).symm q = ireShiftInvMap σ x q := rfl
 end PhaseSpacePartition

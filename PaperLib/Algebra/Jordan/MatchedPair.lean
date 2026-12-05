@@ -186,16 +186,20 @@ variable {actR : V →ₗ[R] A →ₗ[R] V} {actL : V →ₗ[R] A →ₗ[R] A}
 
 /-- Right action property extracted from a matched pair. -/
 theorem IsMatchedPair.rightAction (h : IsMatchedPair actR actL) : IsRightAction actR := h.1
+
 /-- Left action property extracted from a matched pair. -/
 theorem IsMatchedPair.leftAction (h : IsMatchedPair actR actL) : IsLeftAction actL := h.2.1
+
 /-- Compatibility `(MP1)` of a Jordan matched pair. -/
 theorem IsMatchedPair.mp1 (h : IsMatchedPair actR actL) (a : A) (x : V) :
     a * actL x (a * a) + actL (actR x (a * a)) a =
       a * a * actL x a + actL (actR x a) (a * a) := h.2.2.1 a x
+
 /-- Compatibility `(MP2)` of a Jordan matched pair. -/
 theorem IsMatchedPair.mp2 (h : IsMatchedPair actR actL) (a : A) (x : V) :
     actR x (actL (x * x) a) + actR (x * x) a * x =
       actR (x * x) (actL x a) + x * x * actR x a := h.2.2.2.1 a x
+
 /-- Compatibility `(MP3)` of a Jordan matched pair. -/
 theorem IsMatchedPair.mp3 (h : IsMatchedPair actR actL) (a b : A) (x : V) :
     (2 : R) • (actR (actR (actR x a) b) a + actR x (actL x a * b) +
@@ -204,6 +208,7 @@ theorem IsMatchedPair.mp3 (h : IsMatchedPair actR actL) (a b : A) (x : V) :
     (2 : R) • (actR (actR x a) (b * a) + actR (actR x a) (actL x b) +
         actR (actR x b) (actL x a) + actR x a * actR x b) +
       actR (x * x) (b * a) + actR (actR x b) (a * a) := h.2.2.2.2.1 a b x
+
 /-- Compatibility `(MP4)` of a Jordan matched pair. -/
 theorem IsMatchedPair.mp4 (h : IsMatchedPair actR actL) (a : A) (x y : V) :
     (2 : R) • (actL y (actL x a) * a + actL x (actL y (actL x a)) +
@@ -212,6 +217,7 @@ theorem IsMatchedPair.mp4 (h : IsMatchedPair actR actL) (a : A) (x y : V) :
     (2 : R) • (actL y a * actL x a + actL (x * y) (actL x a) +
         actL (actR y a) (actL x a) + actL (actR x a) (actL y a)) +
       actL (x * x) (actL y a) + actL (x * y) (a * a) := h.2.2.2.2.2.1 a x y
+
 /-- Compatibility `(MP5)` of a Jordan matched pair. -/
 theorem IsMatchedPair.mp5 (h : IsMatchedPair actR actL) (a : A) (x y : V) :
     (2 : R) • (actR (actR y (actL x a)) a + actR (actR x a * y) a +
@@ -221,6 +227,7 @@ theorem IsMatchedPair.mp5 (h : IsMatchedPair actR actL) (a : A) (x y : V) :
         actR (x * y) (actL x a) + actR x a * (x * y) + actR x a * actR y a) +
       actR (x * x) (actL y a) + actR (x * y) (a * a) + x * x * actR y a :=
   h.2.2.2.2.2.2.1 a x y
+
 /-- Compatibility `(MP6)` of a Jordan matched pair. -/
 theorem IsMatchedPair.mp6 (h : IsMatchedPair actR actL) (a b : A) (x : V) :
     (2 : R) • (actL x a * b * a + actL (actR x a) b * a +
@@ -323,17 +330,23 @@ variable {R A V : Type*} [CommRing R]
 
 /-- Zero element `⟨0, 0⟩` of `Bicrossed actR actL`. -/
 instance : Zero (Bicrossed actR actL) := ⟨⟨0, 0⟩⟩
+
 /-- Default inhabited element `0` of `Bicrossed actR actL`. -/
 instance : Inhabited (Bicrossed actR actL) := ⟨0⟩
+
 /-- Componentwise addition on `Bicrossed actR actL`. -/
 instance : Add (Bicrossed actR actL) := ⟨fun u v ↦ ⟨u.fst + v.fst, u.snd + v.snd⟩⟩
+
 /-- Componentwise negation on `Bicrossed actR actL`. -/
 instance : Neg (Bicrossed actR actL) := ⟨fun u ↦ ⟨-u.fst, -u.snd⟩⟩
+
 /-- Componentwise subtraction on `Bicrossed actR actL`. -/
 instance : Sub (Bicrossed actR actL) := ⟨fun u v ↦ ⟨u.fst - v.fst, u.snd - v.snd⟩⟩
+
 /-- Componentwise scalar multiplication by `S` acting on `A` and `V`. -/
 instance {S : Type*} [SMul S A] [SMul S V] : SMul S (Bicrossed actR actL) :=
   ⟨fun s u ↦ ⟨s • u.fst, s • u.snd⟩⟩
+
 /-- Bicrossed product multiplication on `Bicrossed actR actL`. -/
 instance : Mul (Bicrossed actR actL) :=
   ⟨fun u v ↦
@@ -341,23 +354,34 @@ instance : Mul (Bicrossed actR actL) :=
      actR u.snd v.fst + actR v.snd u.fst + u.snd * v.snd⟩⟩
 
 @[simp, grind =] theorem zero_fst : (0 : Bicrossed actR actL).fst = 0 := rfl
+
 @[simp, grind =] theorem zero_snd : (0 : Bicrossed actR actL).snd = 0 := rfl
+
 @[simp, grind =] theorem add_fst (u v : Bicrossed actR actL) :
     (u + v).fst = u.fst + v.fst := rfl
+
 @[simp, grind =] theorem add_snd (u v : Bicrossed actR actL) :
     (u + v).snd = u.snd + v.snd := rfl
+
 @[simp, grind =] theorem neg_fst (u : Bicrossed actR actL) : (-u).fst = -u.fst := rfl
+
 @[simp, grind =] theorem neg_snd (u : Bicrossed actR actL) : (-u).snd = -u.snd := rfl
+
 @[simp, grind =] theorem sub_fst (u v : Bicrossed actR actL) :
     (u - v).fst = u.fst - v.fst := rfl
+
 @[simp, grind =] theorem sub_snd (u v : Bicrossed actR actL) :
     (u - v).snd = u.snd - v.snd := rfl
+
 @[simp, grind =] theorem smul_fst {S : Type*} [SMul S A] [SMul S V] (s : S)
     (u : Bicrossed actR actL) : (s • u).fst = s • u.fst := rfl
+
 @[simp, grind =] theorem smul_snd {S : Type*} [SMul S A] [SMul S V] (s : S)
     (u : Bicrossed actR actL) : (s • u).snd = s • u.snd := rfl
+
 @[simp, grind =] theorem mul_fst (u v : Bicrossed actR actL) :
     (u * v).fst = u.fst * v.fst + actL u.snd v.fst + actL v.snd u.fst := rfl
+
 @[simp, grind =] theorem mul_snd (u v : Bicrossed actR actL) :
     (u * v).snd = actR u.snd v.fst + actR v.snd u.fst + u.snd * v.snd := rfl
 
@@ -409,8 +433,10 @@ def toProdEquiv : Bicrossed actR actL ≃ₗ[R] A × V where
 
 @[simp, grind =] theorem toProdEquiv_apply (u : Bicrossed actR actL) :
     toProdEquiv actR actL u = (u.fst, u.snd) := rfl
+
 @[simp, grind =] theorem toProdEquiv_symm_fst (p : A × V) :
     ((toProdEquiv actR actL).symm p).fst = p.1 := rfl
+
 @[simp, grind =] theorem toProdEquiv_symm_snd (p : A × V) :
     ((toProdEquiv actR actL).symm p).snd = p.2 := rfl
 
@@ -456,8 +482,11 @@ def inr : V →ₙₐ[R] Bicrossed actR actL where
   map_mul' _ _ := by ext <;> simp
 
 @[simp, grind =] theorem inl_fst (a : A) : (inl actR actL a).fst = a := rfl
+
 @[simp, grind =] theorem inl_snd (a : A) : (inl actR actL a).snd = 0 := rfl
+
 @[simp, grind =] theorem inr_fst (x : V) : (inr actR actL x).fst = 0 := rfl
+
 @[simp, grind =] theorem inr_snd (x : V) : (inr actR actL x).snd = x := rfl
 
 /-- Injectivity of the left inclusion `inl`. -/
@@ -1124,19 +1153,27 @@ private structure Jordan3Rat where
   val : Fin 3 → ℚ
 
 private instance : Zero Jordan3Rat := ⟨⟨0⟩⟩
+
 private instance : Add Jordan3Rat := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 private instance : Neg Jordan3Rat := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 private instance : Sub Jordan3Rat := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 private instance : SMul ℚ Jordan3Rat := ⟨fun r x ↦ ⟨r • x.val⟩⟩
+
 private instance : Mul Jordan3Rat :=
   ⟨fun x y ↦ ⟨![x.val 0 * y.val 0, x.val 0 * y.val 1 + x.val 1 * y.val 0,
     (1 / 2 : ℚ) * (x.val 0 * y.val 2 + x.val 2 * y.val 0)]⟩⟩
 
 @[simp] private theorem Jordan3Rat.zero_val (i : Fin 3) : (0 : Jordan3Rat).val i = 0 := rfl
+
 @[simp] private theorem Jordan3Rat.add_val (x y : Jordan3Rat) (i : Fin 3) :
     (x + y).val i = x.val i + y.val i := rfl
+
 @[simp] private theorem Jordan3Rat.smul_val (r : ℚ) (x : Jordan3Rat) (i : Fin 3) :
     (r • x).val i = r * x.val i := rfl
+
 @[simp] private theorem Jordan3Rat.mul_val (x y : Jordan3Rat) :
     (x * y).val = ![x.val 0 * y.val 0, x.val 0 * y.val 1 + x.val 1 * y.val 0,
       (1 / 2 : ℚ) * (x.val 0 * y.val 2 + x.val 2 * y.val 0)] := rfl
@@ -1181,18 +1218,26 @@ private structure Jordan2Rat where
   val : Fin 2 → ℚ
 
 private instance : Zero Jordan2Rat := ⟨⟨0⟩⟩
+
 private instance : Add Jordan2Rat := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 private instance : Neg Jordan2Rat := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 private instance : Sub Jordan2Rat := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 private instance : SMul ℚ Jordan2Rat := ⟨fun r x ↦ ⟨r • x.val⟩⟩
+
 private instance : Mul Jordan2Rat :=
   ⟨fun x y ↦ ⟨![x.val 0 * y.val 0, (1 / 2 : ℚ) * (x.val 0 * y.val 1 + x.val 1 * y.val 0)]⟩⟩
 
 @[simp] private theorem Jordan2Rat.zero_val (i : Fin 2) : (0 : Jordan2Rat).val i = 0 := rfl
+
 @[simp] private theorem Jordan2Rat.add_val (x y : Jordan2Rat) (i : Fin 2) :
     (x + y).val i = x.val i + y.val i := rfl
+
 @[simp] private theorem Jordan2Rat.smul_val (r : ℚ) (x : Jordan2Rat) (i : Fin 2) :
     (r • x).val i = r * x.val i := rfl
+
 @[simp] private theorem Jordan2Rat.mul_val (x y : Jordan2Rat) :
     (x * y).val = ![x.val 0 * y.val 0, (1 / 2 : ℚ) * (x.val 0 * y.val 1 + x.val 1 * y.val 0)] :=
   rfl

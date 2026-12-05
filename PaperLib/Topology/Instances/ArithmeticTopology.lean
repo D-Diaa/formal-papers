@@ -336,6 +336,7 @@ def equivPNat : GolombSpace ≃ ℕ+ where
   right_inv _ := rfl
 
 @[simp, grind =] theorem equivPNat_apply (x : GolombSpace) : equivPNat x = x.val := rfl
+
 @[simp, grind =] theorem equivPNat_symm_apply (n : ℕ+) : equivPNat.symm n = ⟨n⟩ := rfl
 
 /-- Decidable equality on `GolombSpace` inherited from `ℕ+`. -/
@@ -366,6 +367,7 @@ def natVal (x : GolombSpace) : ℕ := x.val.val
 theorem natVal_def (x : GolombSpace) : x.natVal = x.val.val := rfl
 
 @[simp, grind =] theorem natVal_mk (n : ℕ+) : (⟨n⟩ : GolombSpace).natVal = n := rfl
+
 @[simp, grind =] theorem natVal_ofNat (n : ℕ) (hn : 0 < n) : (ofNat n hn).natVal = n := rfl
 
 /-- Every point of `GolombSpace` has positive natural-number value. -/
@@ -538,6 +540,7 @@ def equivPNat : KirchSpace ≃ ℕ+ where
   right_inv _ := rfl
 
 @[simp, grind =] theorem equivPNat_apply (x : KirchSpace) : equivPNat x = x.val := rfl
+
 @[simp, grind =] theorem equivPNat_symm_apply (n : ℕ+) : equivPNat.symm n = ⟨n⟩ := rfl
 
 /-- Decidable equality on `KirchSpace` inherited from `ℕ+`. -/
@@ -568,6 +571,7 @@ def natVal (x : KirchSpace) : ℕ := x.val.val
 theorem natVal_def (x : KirchSpace) : x.natVal = x.val.val := rfl
 
 @[simp, grind =] theorem natVal_mk (n : ℕ+) : (⟨n⟩ : KirchSpace).natVal = n := rfl
+
 @[simp, grind =] theorem natVal_ofNat (n : ℕ) (hn : 0 < n) : (ofNat n hn).natVal = n := rfl
 
 /-- Every point of `KirchSpace` has positive natural-number value. -/
@@ -586,6 +590,7 @@ def toGolombSpace (x : KirchSpace) : GolombSpace := ⟨x.val⟩
 theorem toGolombSpace_def (x : KirchSpace) : x.toGolombSpace = ⟨x.val⟩ := rfl
 
 @[simp, grind =] theorem val_toGolombSpace (x : KirchSpace) : x.toGolombSpace.val = x.val := rfl
+
 @[simp, grind =] theorem natVal_toGolombSpace (x : KirchSpace) :
     x.toGolombSpace.natVal = x.natVal := rfl
 
@@ -600,8 +605,10 @@ def toKirchSpace (x : GolombSpace) : KirchSpace := ⟨x.val⟩
 theorem toKirchSpace_def (x : GolombSpace) : x.toKirchSpace = ⟨x.val⟩ := rfl
 
 @[simp, grind =] theorem val_toKirchSpace (x : GolombSpace) : x.toKirchSpace.val = x.val := rfl
+
 @[simp, grind =] theorem natVal_toKirchSpace (x : GolombSpace) :
     x.toKirchSpace.natVal = x.natVal := rfl
+
 @[simp, grind =] theorem toGolombSpace_toKirchSpace (x : GolombSpace) :
     x.toKirchSpace.toGolombSpace = x := rfl
 
@@ -923,6 +930,7 @@ def equivPNat : MaciasSpace ≃ ℕ+ where
   right_inv _ := rfl
 
 @[simp, grind =] theorem equivPNat_apply (x : MaciasSpace) : equivPNat x = x.val := rfl
+
 @[simp, grind =] theorem equivPNat_symm_apply (n : ℕ+) : equivPNat.symm n = ⟨n⟩ := rfl
 
 /-- Decidable equality on `MaciasSpace` inherited from `ℕ+`. -/
@@ -953,6 +961,7 @@ def natVal (x : MaciasSpace) : ℕ := x.val.val
 theorem natVal_def (x : MaciasSpace) : x.natVal = x.val.val := rfl
 
 @[simp, grind =] theorem natVal_mk (n : ℕ+) : (⟨n⟩ : MaciasSpace).natVal = n := rfl
+
 @[simp, grind =] theorem natVal_ofNat (n : ℕ) (hn : 0 < n) : (ofNat n hn).natVal = n := rfl
 
 /-- Every point of `MaciasSpace` has positive natural-number value. -/
@@ -974,8 +983,11 @@ instance : CommMonoid MaciasSpace where
   mul_comm x y := MaciasSpace.ext (mul_comm x.val y.val)
 
 @[simp, grind =] theorem val_one : (1 : MaciasSpace).val = 1 := rfl
+
 @[simp, grind =] theorem natVal_one : (1 : MaciasSpace).natVal = 1 := rfl
+
 @[simp, grind =] theorem val_mul (x y : MaciasSpace) : (x * y).val = x.val * y.val := rfl
+
 @[simp, grind =]
 theorem natVal_mul (x y : MaciasSpace) : (x * y).natVal = x.natVal * y.natVal := rfl
 
@@ -986,6 +998,7 @@ def toGolombSpace (x : MaciasSpace) : GolombSpace := ⟨x.val⟩
 theorem toGolombSpace_def (x : MaciasSpace) : x.toGolombSpace = ⟨x.val⟩ := rfl
 
 @[simp, grind =] theorem val_toGolombSpace (x : MaciasSpace) : x.toGolombSpace.val = x.val := rfl
+
 @[simp, grind =] theorem natVal_toGolombSpace (x : MaciasSpace) :
     x.toGolombSpace.natVal = x.natVal := rfl
 
@@ -996,6 +1009,7 @@ def toKirchSpace (x : MaciasSpace) : KirchSpace := ⟨x.val⟩
 theorem toKirchSpace_def (x : MaciasSpace) : x.toKirchSpace = ⟨x.val⟩ := rfl
 
 @[simp, grind =] theorem val_toKirchSpace (x : MaciasSpace) : x.toKirchSpace.val = x.val := rfl
+
 @[simp, grind =] theorem natVal_toKirchSpace (x : MaciasSpace) :
     x.toKirchSpace.natVal = x.natVal := rfl
 
@@ -1010,8 +1024,10 @@ def toMaciasSpace (x : GolombSpace) : MaciasSpace := ⟨x.val⟩
 theorem toMaciasSpace_def (x : GolombSpace) : x.toMaciasSpace = ⟨x.val⟩ := rfl
 
 @[simp, grind =] theorem val_toMaciasSpace (x : GolombSpace) : x.toMaciasSpace.val = x.val := rfl
+
 @[simp, grind =] theorem natVal_toMaciasSpace (x : GolombSpace) :
     x.toMaciasSpace.natVal = x.natVal := rfl
+
 @[simp, grind =] theorem toGolombSpace_toMaciasSpace (x : GolombSpace) :
     x.toMaciasSpace.toGolombSpace = x := rfl
 
@@ -1030,8 +1046,10 @@ def toMaciasSpace (x : KirchSpace) : MaciasSpace := ⟨x.val⟩
 theorem toMaciasSpace_def (x : KirchSpace) : x.toMaciasSpace = ⟨x.val⟩ := rfl
 
 @[simp, grind =] theorem val_toMaciasSpace (x : KirchSpace) : x.toMaciasSpace.val = x.val := rfl
+
 @[simp, grind =] theorem natVal_toMaciasSpace (x : KirchSpace) :
     x.toMaciasSpace.natVal = x.natVal := rfl
+
 @[simp, grind =] theorem toKirchSpace_toMaciasSpace (x : KirchSpace) :
     x.toMaciasSpace.toKirchSpace = x := rfl
 
@@ -1045,6 +1063,7 @@ namespace MaciasSpace
 
 @[simp, grind =] theorem toMaciasSpace_toGolombSpace (x : MaciasSpace) :
     x.toGolombSpace.toMaciasSpace = x := rfl
+
 @[simp, grind =] theorem toMaciasSpace_toKirchSpace (x : MaciasSpace) :
     x.toKirchSpace.toMaciasSpace = x := rfl
 

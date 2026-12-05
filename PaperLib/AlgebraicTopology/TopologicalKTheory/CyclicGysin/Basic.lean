@@ -126,7 +126,9 @@ variable (R₀ : Type u) [CommRing R₀]
   if i = 0 then 0 else Finsupp.single (i - 1) 1
 
 theorem kuGen_def (i : ℕ) : kuGen R₀ i = if i = 0 then 0 else Finsupp.single (i - 1) 1 := rfl
+
 @[simp] theorem kuGen_zero : kuGen R₀ 0 = 0 := by simp [kuGen]
+
 @[simp] theorem kuGen_succ (i : ℕ) : kuGen R₀ (i + 1) = Finsupp.single i 1 := by simp [kuGen]
 
 /-- Raw index shift $S_{\mathrm{raw}} \colon F \to F$ with `(rawShift R₀ x) k = x (k + 1)`. -/
@@ -136,15 +138,18 @@ theorem kuGen_def (i : ℕ) : kuGen R₀ i = if i = 0 then 0 else Finsupp.single
   map_smul' _ _ := by ext k; simp
 
 @[simp] theorem rawShift_apply (x : kuFree R₀) (k : ℕ) : rawShift R₀ x k = x (k + 1) := rfl
+
 @[simp] theorem rawShift_pow_apply (m : ℕ) (x : kuFree R₀) (k : ℕ) :
     (rawShift R₀ ^ m) x k = x (k + m) := by
   induction m generalizing k with
   | zero => simp
   | succ m ih => rw [pow_succ', mul_apply_eq_comp, rawShift_apply, ih, add_assoc, add_comm 1 m]
+
 @[simp] theorem rawShift_kuGen (i : ℕ) : rawShift R₀ (kuGen R₀ i) = kuGen R₀ (i - 1) := by
   refine Finsupp.ext fun k ↦ ?_; cases i with
   | zero => simp
   | succ i => cases i <;> simp [Finsupp.single_apply]
+
 @[simp] theorem rawShift_pow_kuGen (k i : ℕ) :
     (rawShift R₀ ^ k) (kuGen R₀ i) = kuGen R₀ (i - k) := by
   induction k with
@@ -156,8 +161,10 @@ theorem kuGen_def (i : ℕ) : kuGen R₀ i = if i = 0 then 0 else Finsupp.single
   (Polynomial.X : kuCoeff R₀) • rawShift R₀
 
 theorem vShift_def : vShift R₀ = (Polynomial.X : kuCoeff R₀) • rawShift R₀ := rfl
+
 @[simp] theorem vShift_apply (x : kuFree R₀) (k : ℕ) :
     vShift R₀ x k = Polynomial.X * x (k + 1) := rfl
+
 theorem vShift_pow_eq (m : ℕ) :
     vShift R₀ ^ m = ((Polynomial.X : kuCoeff R₀) ^ m) • (rawShift R₀ ^ m) := by
   induction m with
@@ -166,13 +173,17 @@ theorem vShift_pow_eq (m : ℕ) :
     refine LinearMap.ext fun _ ↦ Finsupp.ext fun _ ↦ ?_
     rw [pow_succ', pow_succ', mul_apply_eq_comp, ih, vShift_def]
     simp [pow_succ', mul_assoc, mul_left_comm]
+
 @[simp] theorem vShift_pow_apply (m : ℕ) (x : kuFree R₀) (k : ℕ) :
     (vShift R₀ ^ m) x k = Polynomial.X ^ m * x (k + m) := by rw [vShift_pow_eq]; simp
+
 @[simp] theorem vShift_kuGen (i : ℕ) :
     vShift R₀ (kuGen R₀ i) = (Polynomial.X : kuCoeff R₀) • kuGen R₀ (i - 1) := by simp [vShift]
+
 @[simp] theorem vShift_pow_kuGen (t i : ℕ) :
     (vShift R₀ ^ t) (kuGen R₀ i) = ((Polynomial.X : kuCoeff R₀) ^ t) • kuGen R₀ (i - t) := by
   rw [vShift_pow_eq, LinearMap.smul_apply, rawShift_pow_kuGen]
+
 theorem vShift_pow_eq_zero_of_support_lt {x : kuFree R₀} {N : ℕ}
     (hx : ∀ k, N ≤ k → x k = 0) : (vShift R₀ ^ N) x = 0 := by
   ext k; simp [hx (k + N) (by omega)]
@@ -187,8 +198,10 @@ theorem vShift_pow_eq_zero_of_support_lt {x : kuFree R₀} {N : ℕ}
 
 theorem polyOpR_def (f : Polynomial R₀) :
     polyOpR R₀ f = Polynomial.aeval (vShift R₀) (f.map Polynomial.C) := rfl
+
 theorem polyOp_eq_polyOpR (f : Polynomial ℤ) :
     polyOp R₀ f = polyOpR R₀ (f.map (Int.castRingHom R₀)) := rfl
+
 theorem polyOp_eq_aeval (f : Polynomial ℤ) : polyOp R₀ f = Polynomial.aeval (vShift R₀) f := by
   rw [polyOp, polyOpR, Polynomial.map_map]; induction f using Polynomial.induction_on' with
   | add _ _ hp hq => simp only [Polynomial.map_add, map_add, hp, hq]
@@ -197,15 +210,21 @@ theorem polyOp_eq_aeval (f : Polynomial ℤ) : polyOp R₀ f = Polynomial.aeval 
       simp [Polynomial.aeval_monomial, Polynomial.map_monomial]
 
 @[simp] theorem polyOpR_zero : polyOpR R₀ 0 = 0 := by simp [polyOpR]
+
 @[simp] theorem polyOpR_one : polyOpR R₀ 1 = 1 := by simp [polyOpR]
+
 @[simp] theorem polyOpR_X : polyOpR R₀ Polynomial.X = vShift R₀ := by simp [polyOpR]
+
 theorem polyOpR_add (f g : Polynomial R₀) : polyOpR R₀ (f + g) = polyOpR R₀ f + polyOpR R₀ g := by
   simp [polyOpR]
+
 theorem polyOpR_sub (f g : Polynomial R₀) : polyOpR R₀ (f - g) = polyOpR R₀ f - polyOpR R₀ g := by
   simp [polyOpR]
+
 theorem polyOpR_mul (f g : Polynomial R₀) :
     polyOpR R₀ (f * g) = (polyOpR R₀ f).comp (polyOpR R₀ g) := by
   simp [polyOpR, Module.End.mul_eq_comp]
+
 theorem polyOpR_pow (f : Polynomial R₀) (k : ℕ) : polyOpR R₀ (f ^ k) = polyOpR R₀ f ^ k := by
   simp [polyOpR]
 
@@ -223,15 +242,21 @@ theorem polyOpR_comm_rawShift (f : Polynomial R₀) :
   LinearMap.ext fun _ ↦ Finsupp.ext fun _ ↦ by simp [polyOpR_apply, add_right_comm]
 
 @[simp] theorem polyOp_zero : polyOp R₀ 0 = 0 := by simp [polyOp]
+
 @[simp] theorem polyOp_one : polyOp R₀ 1 = 1 := by simp [polyOp]
+
 @[simp] theorem polyOp_X : polyOp R₀ Polynomial.X = vShift R₀ := by simp [polyOp]
+
 theorem polyOp_add (f g : Polynomial ℤ) : polyOp R₀ (f + g) = polyOp R₀ f + polyOp R₀ g := by
   simp [polyOp, polyOpR_add]
+
 theorem polyOp_mul (f g : Polynomial ℤ) : polyOp R₀ (f * g) = (polyOp R₀ f).comp (polyOp R₀ g) := by
   simp [polyOp, polyOpR_mul]
+
 theorem polyOp_comm (f g : Polynomial ℤ) :
     (polyOp R₀ f).comp (polyOp R₀ g) = (polyOp R₀ g).comp (polyOp R₀ f) := by
   rw [← polyOp_mul, ← polyOp_mul, mul_comm]
+
 theorem polyOp_comm_rawShift (f : Polynomial ℤ) :
     (polyOp R₀ f).comp (rawShift R₀) = (rawShift R₀).comp (polyOp R₀ f) :=
   polyOpR_comm_rawShift R₀ _
@@ -325,12 +350,15 @@ abbrev kuCyclic (p n : ℕ) := kuFree R₀ ⧸ LinearMap.range (gysinDiff R₀ p
 /-- Canonical generator $e_{i,n} \in ku_*(B\mathbb{Z}_{p^n})$. -/
 @[expose] noncomputable def kuCyclicGen (p n i : ℕ) : kuCyclic R₀ p n :=
   Submodule.Quotient.mk (kuGen R₀ i)
+
 theorem kuCyclicGen_def (p n i : ℕ) :
     kuCyclicGen R₀ p n i = Submodule.Quotient.mk (kuGen R₀ i) := rfl
+
 @[simp] theorem kuCyclicGen_zero (p n : ℕ) : kuCyclicGen R₀ p n 0 = 0 := by simp [kuCyclicGen]
 
 /-- The bottom toral class $e_{1,n} \in ku_*(B\mathbb{Z}_{p^n})$. -/
 @[expose] noncomputable def kuToral (p n : ℕ) : kuCyclic R₀ p n := kuCyclicGen R₀ p n 1
+
 theorem kuToral_def (p n : ℕ) : kuToral R₀ p n = kuCyclicGen R₀ p n 1 := rfl
 
 /-- Raw shift operator induced on $ku_*(B\mathbb{Z}_{p^n})$. -/
@@ -343,13 +371,16 @@ theorem kuToral_def (p n : ℕ) : kuToral R₀ p n = kuCyclicGen R₀ p n 1 := r
 
 @[simp] theorem rawShiftQuot_mk (p n : ℕ) (x : kuFree R₀) :
     rawShiftQuot R₀ p n (Submodule.Quotient.mk x) = Submodule.Quotient.mk (rawShift R₀ x) := rfl
+
 @[simp] theorem rawShiftQuot_pow_mk (p n k : ℕ) (x : kuFree R₀) :
     (rawShiftQuot R₀ p n ^ k) (Submodule.Quotient.mk x) =
       Submodule.Quotient.mk ((rawShift R₀ ^ k) x) := by
   induction k with | zero => rfl | succ k ih =>
     rw [pow_succ', pow_succ', mul_apply_eq_comp, mul_apply_eq_comp, ih, rawShiftQuot_mk]
+
 @[simp] theorem rawShiftQuot_kuCyclicGen (p n i : ℕ) :
     rawShiftQuot R₀ p n (kuCyclicGen R₀ p n i) = kuCyclicGen R₀ p n (i - 1) := by simp [kuCyclicGen]
+
 @[simp] theorem rawShiftQuot_pow_kuCyclicGen (p n k i : ℕ) :
     (rawShiftQuot R₀ p n ^ k) (kuCyclicGen R₀ p n i) = kuCyclicGen R₀ p n (i - k) := by
   simp [kuCyclicGen]
@@ -361,14 +392,17 @@ theorem kuToral_def (p n : ℕ) : kuToral R₀ p n = kuCyclicGen R₀ p n 1 := r
 
 @[simp] theorem vShiftQuot_mk (p n : ℕ) (x : kuFree R₀) :
     vShiftQuot R₀ p n (Submodule.Quotient.mk x) = Submodule.Quotient.mk (vShift R₀ x) := rfl
+
 @[simp] theorem vShiftQuot_pow_mk (p n k : ℕ) (x : kuFree R₀) :
     (vShiftQuot R₀ p n ^ k) (Submodule.Quotient.mk x) =
       Submodule.Quotient.mk ((vShift R₀ ^ k) x) := by
   induction k with | zero => rfl | succ k ih =>
     rw [pow_succ', pow_succ', mul_apply_eq_comp, mul_apply_eq_comp, ih, vShiftQuot_mk]
+
 @[simp] theorem vShiftQuot_kuCyclicGen (p n i : ℕ) :
     vShiftQuot R₀ p n (kuCyclicGen R₀ p n i) =
       (Polynomial.X : kuCoeff R₀) • kuCyclicGen R₀ p n (i - 1) := by simp [vShiftQuot]
+
 @[simp] theorem vShiftQuot_pow_kuCyclicGen (p n t i : ℕ) :
     (vShiftQuot R₀ p n ^ t) (kuCyclicGen R₀ p n i) =
       ((Polynomial.X : kuCoeff R₀) ^ t) • kuCyclicGen R₀ p n (i - t) := by
@@ -397,20 +431,27 @@ theorem kuToral_def (p n : ℕ) : kuToral R₀ p n = kuCyclicGen R₀ p n 1 := r
 @[simp] theorem polyOpQuot_mk (p n : ℕ) (f : Polynomial ℤ) (x : kuFree R₀) :
     polyOpQuot R₀ p n f (Submodule.Quotient.mk x) = Submodule.Quotient.mk (polyOp R₀ f x) :=
   polyOpQuotR_mk R₀ p n _ x
+
 @[simp] theorem polyOpQuotR_one (p n : ℕ) : polyOpQuotR R₀ p n 1 = 1 := by simp [polyOpQuotR]
+
 @[simp] theorem polyOpQuotR_X (p n : ℕ) : polyOpQuotR R₀ p n Polynomial.X = vShiftQuot R₀ p n := by
   simp [polyOpQuotR]
+
 theorem polyOpQuotR_add (p n : ℕ) (f g : Polynomial R₀) :
     polyOpQuotR R₀ p n (f + g) = polyOpQuotR R₀ p n f + polyOpQuotR R₀ p n g := by
   simp [polyOpQuotR]
+
 theorem polyOpQuotR_mul (p n : ℕ) (f g : Polynomial R₀) :
     polyOpQuotR R₀ p n (f * g) = (polyOpQuotR R₀ p n f).comp (polyOpQuotR R₀ p n g) := by
   simp [polyOpQuotR, Module.End.mul_eq_comp]
+
 theorem polyOpQuotR_pow (p n : ℕ) (f : Polynomial R₀) (k : ℕ) :
     polyOpQuotR R₀ p n (f ^ k) = polyOpQuotR R₀ p n f ^ k := by simp [polyOpQuotR]
+
 theorem polyOpQuot_mul (p n : ℕ) (f g : Polynomial ℤ) :
     polyOpQuot R₀ p n (f * g) = (polyOpQuot R₀ p n f).comp (polyOpQuot R₀ p n g) := by
   simp [polyOpQuot, polyOpQuotR_mul]
+
 theorem polyOpQuot_comm (p n : ℕ) (f g : Polynomial ℤ) :
     (polyOpQuot R₀ p n f).comp (polyOpQuot R₀ p n g) =
       (polyOpQuot R₀ p n g).comp (polyOpQuot R₀ p n f) := by
@@ -579,15 +620,19 @@ abbrev kuTensor (p n : ℕ) := kuFree R₀ ⊗[kuCoeff R₀] kuCyclic R₀ p n
 /-- Bracket generator $[a, b] = \alpha_a \otimes e_{b,n}$. -/
 @[expose] noncomputable def bracket (p n a b : ℕ) : kuTensor R₀ p n :=
   kuGen R₀ a ⊗ₜ[kuCoeff R₀] kuCyclicGen R₀ p n b
+
 theorem bracket_def (p n a b : ℕ) :
     bracket R₀ p n a b = kuGen R₀ a ⊗ₜ[kuCoeff R₀] kuCyclicGen R₀ p n b := rfl
+
 @[simp] theorem bracket_zero_left (p n b : ℕ) : bracket R₀ p n 0 b = 0 := by simp [bracket]
+
 @[simp] theorem bracket_zero_right (p n a : ℕ) : bracket R₀ p n a 0 = 0 := by simp [bracket]
 
 /-- The tensor differential $\partial_m \otimes \mathrm{id}$ on `kuTensor`. -/
 @[expose] noncomputable def tensorDiff (p m n : ℕ) :
     kuTensor R₀ p n →ₗ[kuCoeff R₀] kuTensor R₀ p n :=
   (gysinDiff R₀ p m).rTensor (kuCyclic R₀ p n)
+
 theorem tensorDiff_def (p m n : ℕ) :
     tensorDiff R₀ p m n = (gysinDiff R₀ p m).rTensor (kuCyclic R₀ p n) := rfl
 
@@ -611,10 +656,12 @@ theorem tensorDiff_bracket (p m n a b : ℕ) :
     vShiftLeft R₀ p n (bracket R₀ p n a b) =
       (Polynomial.X : kuCoeff R₀) • bracket R₀ p n (a - 1) b := by
   simp [vShiftLeft, bracket, TensorProduct.smul_tmul']
+
 @[simp] theorem vShiftRight_bracket (p n a b : ℕ) :
     vShiftRight R₀ p n (bracket R₀ p n a b) =
       (Polynomial.X : kuCoeff R₀) • bracket R₀ p n a (b - 1) := by
   simp [vShiftRight, bracket, TensorProduct.tmul_smul]
+
 theorem vShiftLeft_comm_vShiftRight (p n : ℕ) :
     (vShiftLeft R₀ p n).comp (vShiftRight R₀ p n) =
       (vShiftRight R₀ p n).comp (vShiftLeft R₀ p n) :=
@@ -627,9 +674,11 @@ theorem vShiftLeft_comm_vShiftRight (p n : ℕ) :
 
 theorem smithMap_def (p n i j : ℕ) :
     smithMap R₀ p n i j = TensorProduct.map (rawShift R₀ ^ i) (rawShiftQuot R₀ p n ^ j) := rfl
+
 @[simp] theorem smithMap_bracket (p n i j a b : ℕ) :
     smithMap R₀ p n i j (bracket R₀ p n a b) = bracket R₀ p n (a - i) (b - j) := by
   simp [smithMap, bracket]
+
 @[simp] theorem smithMap_zero_zero (p n : ℕ) : smithMap R₀ p n 0 0 = LinearMap.id :=
   TensorProduct.ext' fun _ _ ↦ by simp [smithMap]
 

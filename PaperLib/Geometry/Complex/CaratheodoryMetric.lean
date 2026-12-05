@@ -43,22 +43,26 @@ private lemma hasDerivAt_unitDiscMoebiusFormula_self {a : ℂ} (ha : ‖a‖ < 1
   have h := TauCeti.hasDerivAt_unitDiscMoebiusFormula a a hden
   rwa [show (1 - starRingEnd ℂ a * a) / (1 - starRingEnd ℂ a * a) ^ 2 =
     1 / (1 - starRingEnd ℂ a * a) by rw [sq, ← div_div, div_self hden]] at h
+
 private lemma sSup_pseudoHyperbolic_bddAbove {X : Type*} {P Q : (X → ℂ) → Prop} {x y : X}
     (hball : ∀ f, Q f → f x ∈ Metric.ball (0 : ℂ) 1 ∧ f y ∈ Metric.ball (0 : ℂ) 1) :
     BddAbove {r : ℝ | ∃ f : X → ℂ, P f ∧ Q f ∧ r = TauCeti.pseudoHyperbolicExpr (f x) (f y)} :=
   ⟨1, by rintro _ ⟨f, -, hQ, rfl⟩; exact
     (TauCeti.pseudoHyperbolicExpr_lt_one_of_mem_ball (hball f hQ).1 (hball f hQ).2).le⟩
+
 private lemma sSup_pseudoHyperbolic_le {X : Type*} {P Q : (X → ℂ) → Prop}
     (h0 : P (fun _ ↦ 0) ∧ Q (fun _ ↦ 0)) {x y : X} {B : ℝ}
     (hB : ∀ f, P f → Q f → TauCeti.pseudoHyperbolicExpr (f x) (f y) ≤ B) :
     sSup {r : ℝ | ∃ f : X → ℂ, P f ∧ Q f ∧ r = TauCeti.pseudoHyperbolicExpr (f x) (f y)} ≤ B := by
   refine csSup_le ⟨0, fun _ ↦ 0, h0.1, h0.2, by simp⟩ ?_
   rintro _ ⟨f, hP, hQ, rfl⟩; exact hB f hP hQ
+
 private lemma sSup_pseudoHyperbolic_self {X : Type*} {P Q : (X → ℂ) → Prop}
     (h0 : P (fun _ ↦ 0) ∧ Q (fun _ ↦ 0)) (x : X) :
     sSup {r : ℝ | ∃ f : X → ℂ, P f ∧ Q f ∧ r = TauCeti.pseudoHyperbolicExpr (f x) (f x)} = 0 :=
   le_antisymm (sSup_pseudoHyperbolic_le h0 fun _ _ _ ↦ by simp)
     (le_csSup ⟨0, by rintro _ ⟨_, -, -, rfl⟩; simp⟩ ⟨fun _ ↦ 0, h0.1, h0.2, by simp⟩)
+
 private lemma sSup_pseudoHyperbolic_triangle {X : Type*} {P Q : (X → ℂ) → Prop}
     (h0 : P (fun _ ↦ 0) ∧ Q (fun _ ↦ 0)) {x y z : X}
     (hx : ∀ f, Q f → f x ∈ Metric.ball (0 : ℂ) 1) (hy : ∀ f, Q f → f y ∈ Metric.ball (0 : ℂ) 1)
@@ -73,6 +77,7 @@ private lemma sSup_pseudoHyperbolic_triangle {X : Type*} {P Q : (X → ℂ) → 
         ⟨f, hP, hQ, rfl⟩)
         (le_csSup (sSup_pseudoHyperbolic_bddAbove fun g hQg ↦ ⟨hy g hQg, hz g hQg⟩)
           ⟨f, hP, hQ, rfl⟩))
+
 private lemma sSup_clm_smul {X V : Type*} [TopologicalSpace V] [AddCommGroup V] [Module ℂ V]
     {P Q : (X → ℂ) → Prop} (h0 : P (fun _ ↦ 0) ∧ Q (fun _ ↦ 0)) {p : X}
     {D : (X → ℂ) → V →L[ℂ] ℂ} (hD0 : D (fun _ ↦ 0) = 0)
@@ -95,6 +100,7 @@ private lemma sSup_clm_smul {X V : Type*} [TopologicalSpace V] [AddCommGroup V] 
       exact mul_le_mul_of_nonneg_left (le_csSup (hbdd v) ⟨f, hP, hQ, hfp, rfl⟩) (norm_nonneg c)
     · rw [le_div_iff₀' hcn, ← norm_smul, ← (D f).map_smul c v]
       exact le_csSup (hbdd (c • v)) ⟨f, hP, hQ, hfp, rfl⟩
+
 private lemma sSup_clm_add_le {X V : Type*} [TopologicalSpace V] [AddCommGroup V] [Module ℂ V]
     {P Q : (X → ℂ) → Prop} (h0 : P (fun _ ↦ 0) ∧ Q (fun _ ↦ 0)) {p : X}
     {D : (X → ℂ) → V →L[ℂ] ℂ} (hD0 : D (fun _ ↦ 0) = 0)
@@ -106,6 +112,7 @@ private lemma sSup_clm_add_le {X V : Type*} [TopologicalSpace V] [AddCommGroup V
   rintro _ ⟨f, hP, hQ, hfp, rfl⟩; rw [(D f).map_add v w]
   exact (norm_add_le _ _).trans (add_le_add (le_csSup (hbdd v) ⟨f, hP, hQ, hfp, rfl⟩)
     (le_csSup (hbdd w) ⟨f, hP, hQ, hfp, rfl⟩))
+
 private lemma extremal_seq_of_sSup {X : Type*} {P : (X → ℂ) → Prop} (hP0 : P (fun _ ↦ 0))
     {x y : X} {c : ℝ} (hc : sSup {r : ℝ | ∃ f : X → ℂ, P f ∧ f y = 0 ∧ r = ‖f x‖} = c) :
     ∃ h : ℕ → X → ℂ, (∀ n : ℕ, P (h n)) ∧ (∀ n : ℕ, h n y = 0) ∧
@@ -117,6 +124,7 @@ private lemma extremal_seq_of_sSup {X : Type*} {P : (X → ℂ) → Prop} (hP0 :
       rw [hc]; linarith [show (0 : ℝ) < 1 / ((n : ℝ) + 1) by positivity]
     obtain ⟨_, ⟨f, hf, hfy, rfl⟩, hrl⟩ := exists_lt_of_lt_csSup hne hlt; exact ⟨f, hf, hfy, hrl⟩
   choose h hh1 hh2 hh3 using hseq; exact ⟨h, hh1, hh2, hh3⟩
+
 private lemma tendsto_sub_inv_strictMono {ψ : ℕ → ℕ} (hψ : StrictMono ψ) (c : ℝ) :
     Tendsto (fun k : ℕ ↦ c - 1 / ((ψ k : ℝ) + 1)) atTop (𝓝 c) := by
   have htop : Tendsto (fun k : ℕ ↦ (ψ k : ℝ) + 1) atTop atTop := tendsto_atTop_mono
@@ -131,6 +139,7 @@ private lemma inner_complex_eq (x y : ℂ) : inner ℂ x y = starRingEnd ℂ x *
   calc inner ℂ x y = inner ℂ (x • (1 : ℂ)) (y • (1 : ℂ)) := by simp
     _ = starRingEnd ℂ x * (y * inner ℂ (1 : ℂ) (1 : ℂ)) := by rw [inner_smul_left, inner_smul_right]
     _ = starRingEnd ℂ x * y := by rw [inner_self_eq_norm_sq_to_K, norm_one]; simp
+
 /-- On `ℂ`, `Complex.unitBallMobius` equals `-((z - a) / (1 - conj a * z))`. -/
 theorem unitBallMobius_complex_eq (a z : ℂ) :
     unitBallMobius a z = -((z - a) / (1 - starRingEnd ℂ a * z)) := by
@@ -141,18 +150,22 @@ theorem unitBallMobius_complex_eq (a z : ℂ) :
     have hproj : (inner ℂ a z / (‖a‖ ^ 2 : ℂ)) • a = z := by
       rw [inner_complex_eq, smul_eq_mul, ← Complex.conj_mul']; field_simp [ha, hconj]
     rw [hproj, sub_self, smul_zero, sub_zero, inner_complex_eq, smul_eq_mul]; ring
+
 /-- Bridge identifying `Complex.unitBallMobius` on `UnitDisc` with `-TauCeti.unitDiscMoebius`. -/
 theorem unitBallMobius_complex_eq_neg_unitDiscMoebius (a z : Complex.UnitDisc) :
     unitBallMobius (a : ℂ) (z : ℂ) = -(TauCeti.unitDiscMoebius a z : ℂ) := by
   rw [unitBallMobius_complex_eq, TauCeti.coe_unitDiscMoebius]
+
 @[simp] theorem norm_unitBallMobius_complex (a z : ℂ) :
     ‖unitBallMobius a z‖ = TauCeti.pseudoHyperbolicExpr z a := by
   rw [unitBallMobius_complex_eq, norm_neg, TauCeti.pseudoHyperbolicExpr_def]
+
 /-- Ahlfors identity for `TauCeti.pseudoHyperbolicExpr` via `one_sub_norm_unitBallMobius_sq`. -/
 theorem one_sub_pseudoHyperbolicExpr_sq {a z : ℂ} (ha : a ∈ Metric.ball (0 : ℂ) 1)
     (hz : z ∈ Metric.ball (0 : ℂ) 1) : 1 - TauCeti.pseudoHyperbolicExpr z a ^ 2 =
       (1 - ‖a‖ ^ 2) * (1 - ‖z‖ ^ 2) / ‖1 - starRingEnd ℂ a * z‖ ^ 2 := by
   rw [← norm_unitBallMobius_complex, one_sub_norm_unitBallMobius_sq ha hz, inner_complex_eq]
+
 /-- Möbius invariance of `TauCeti.pseudoHyperbolicExpr` under `Complex.unitBallMobius`. -/
 theorem pseudoHyperbolicExpr_unitBallMobius {a z w : ℂ} (ha : a ∈ Metric.ball (0 : ℂ) 1)
     (hz : z ∈ Metric.ball (0 : ℂ) 1) (hw : w ∈ Metric.ball (0 : ℂ) 1) :
@@ -163,6 +176,7 @@ theorem pseudoHyperbolicExpr_unitBallMobius {a z w : ℂ} (ha : a ∈ Metric.bal
       simpa [unitBallMobius_unitBallMobius ha hz, unitBallMobius_unitBallMobius ha hw] using
         TauCeti.pseudoHyperbolicExpr_map_le (differentiableOn_unitBallMobius ha)
           (mapsTo_unitBallMobius ha) (mapsTo_unitBallMobius ha hz) (mapsTo_unitBallMobius ha hw))
+
 /-- **Schwarz rotation rigidity on the unit disc**: a holomorphic self-map `f` of
 `Metric.ball (0 : ℂ) 1` with `f 0 = 0` preserving `‖z₀‖` at `z₀ ≠ 0` is a unimodular rotation. -/
 theorem eqOn_mul_of_norm_eq_of_mapsTo_unitDisc {f : ℂ → ℂ}
@@ -177,6 +191,7 @@ theorem eqOn_mul_of_norm_eq_of_mapsTo_unitDisc {f : ℂ → ℂ}
       div_self (norm_ne_zero_iff.mpr hz₀_ne), div_one]
   have haff := Complex.affine_of_mapsTo_ball_of_norm_dslope_eq_div hf hmaps_cl hz₀ hd
   exact ⟨dslope f 0 z₀, by simpa using hd, fun z hz ↦ by simpa [hf0, mul_comm] using haff hz⟩
+
 /-- Converse of Schwarz rotation rigidity for unimodular rotations on `Metric.ball (0 : ℂ) 1`. -/
 theorem mapsTo_unitDisc_const_mul {c : ℂ} (hc : ‖c‖ = 1) :
     DifferentiableOn ℂ (fun z : ℂ ↦ c * z) (Metric.ball (0 : ℂ) 1) ∧
@@ -194,36 +209,44 @@ variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 noncomputable def caratheodoryDistOn (U : Set E) (x y : E) : ℝ :=
   sSup {r : ℝ | ∃ f : E → ℂ, DifferentiableOn ℂ f U ∧
     MapsTo f U (Metric.ball (0 : ℂ) 1) ∧ r = TauCeti.pseudoHyperbolicExpr (f x) (f y)}
+
 lemma caratheodoryDistOn_def (U : Set E) (x y : E) :
     caratheodoryDistOn U x y = sSup {r : ℝ | ∃ f : E → ℂ, DifferentiableOn ℂ f U ∧
       MapsTo f U (Metric.ball (0 : ℂ) 1) ∧ r = TauCeti.pseudoHyperbolicExpr (f x) (f y)} := rfl
+
 /-- Lower bound for `Complex.caratheodoryDistOn` from an admissible holomorphic map. -/
 theorem le_caratheodoryDistOn {U : Set E} {x y : E} (hx : x ∈ U) (hy : y ∈ U) {f : E → ℂ}
     (hf : DifferentiableOn ℂ f U) (hmaps : MapsTo f U (Metric.ball (0 : ℂ) 1)) :
     TauCeti.pseudoHyperbolicExpr (f x) (f y) ≤ caratheodoryDistOn U x y :=
   le_csSup (sSup_pseudoHyperbolic_bddAbove fun _ hm ↦ ⟨hm hx, hm hy⟩) ⟨f, hf, hmaps, rfl⟩
+
 /-- Upper-bound characterization of `Complex.caratheodoryDistOn`. -/
 theorem caratheodoryDistOn_le {U : Set E} {x y : E} {M : ℝ}
     (hM : ∀ f : E → ℂ, DifferentiableOn ℂ f U → MapsTo f U (Metric.ball (0 : ℂ) 1) →
       TauCeti.pseudoHyperbolicExpr (f x) (f y) ≤ M) : caratheodoryDistOn U x y ≤ M :=
   sSup_pseudoHyperbolic_le ⟨differentiableOn_const 0, fun _ _ ↦ mem_ball_self zero_lt_one⟩ hM
+
 /-- Nonnegativity of `Complex.caratheodoryDistOn` for points in `U`. -/
 theorem caratheodoryDistOn_nonneg {U : Set E} {x y : E} (hx : x ∈ U) (hy : y ∈ U) :
     0 ≤ caratheodoryDistOn U x y := by
   simpa using le_caratheodoryDistOn hx hy (differentiableOn_const 0)
     (fun _ _ ↦ mem_ball_self zero_lt_one)
+
 /-- `Complex.caratheodoryDistOn U x y ≤ 1` for all `x, y ∈ U`. -/
 theorem caratheodoryDistOn_le_one {U : Set E} {x y : E} (hx : x ∈ U) (hy : y ∈ U) :
     caratheodoryDistOn U x y ≤ 1 :=
   caratheodoryDistOn_le fun _ _ hm ↦
     (TauCeti.pseudoHyperbolicExpr_lt_one_of_mem_ball (hm hx) (hm hy)).le
+
 @[simp] theorem caratheodoryDistOn_self (U : Set E) (x : E) : caratheodoryDistOn U x x = 0 :=
   sSup_pseudoHyperbolic_self ⟨differentiableOn_const 0, fun _ _ ↦ mem_ball_self zero_lt_one⟩ x
+
 /-- Symmetry of `Complex.caratheodoryDistOn`. -/
 theorem caratheodoryDistOn_comm (U : Set E) (x y : E) :
     caratheodoryDistOn U x y = caratheodoryDistOn U y x := by
   rw [caratheodoryDistOn_def, caratheodoryDistOn_def]
   congr 1; ext r; simp only [Set.mem_ofPred_eq, TauCeti.pseudoHyperbolicExpr_comm]
+
 /-- Normalized characterization of `Complex.caratheodoryDistOn` via maps with `f y = 0`. -/
 theorem caratheodoryDistOn_eq_sSup_zero {U : Set E} (x : E) {y : E} (hy : y ∈ U) :
     caratheodoryDistOn U x y = sSup {r : ℝ | ∃ f : E → ℂ, DifferentiableOn ℂ f U ∧
@@ -236,21 +259,25 @@ theorem caratheodoryDistOn_eq_sSup_zero {U : Set E} (x : E) {y : E} (hy : y ∈ 
   exact ⟨M ∘ f, (TauCeti.differentiableOn_unitDiscMoebiusFormula_of_norm_lt_one hfy).comp hf hmaps,
     (TauCeti.mapsTo_ball_unitDiscMoebiusFormula_of_norm_lt_one hfy).comp hmaps,
     by simp [M], by simp [M, TauCeti.pseudoHyperbolicExpr_def]⟩
+
 /-- Triangle inequality for `Complex.caratheodoryDistOn`. -/
 theorem caratheodoryDistOn_triangle {U : Set E} {x y z : E} (hx : x ∈ U) (hy : y ∈ U)
     (hz : z ∈ U) : caratheodoryDistOn U x z ≤ caratheodoryDistOn U x y + caratheodoryDistOn U y z :=
   sSup_pseudoHyperbolic_triangle ⟨differentiableOn_const 0, fun _ _ ↦ mem_ball_self zero_lt_one⟩
     (fun _ hm ↦ hm hx) (fun _ hm ↦ hm hy) (fun _ hm ↦ hm hz)
+
 /-- **Holomorphic distance-decreasing property** of `Complex.caratheodoryDistOn`. -/
 theorem caratheodoryDistOn_map_le {U : Set E} {V : Set F} {Φ : E → F}
     (hΦ : DifferentiableOn ℂ Φ U) (hmaps : MapsTo Φ U V) {x y : E} (hx : x ∈ U) (hy : y ∈ U) :
     caratheodoryDistOn V (Φ x) (Φ y) ≤ caratheodoryDistOn U x y :=
   caratheodoryDistOn_le fun _ hf hfmaps ↦
     le_caratheodoryDistOn hx hy (hf.comp hΦ hmaps) (hfmaps.comp hmaps)
+
 /-- Monotonicity under domain inclusion. -/
 theorem caratheodoryDistOn_mono {U V : Set E} (hUV : U ⊆ V) {x y : E} (hx : x ∈ U) (hy : y ∈ U) :
     caratheodoryDistOn V x y ≤ caratheodoryDistOn U x y :=
   caratheodoryDistOn_map_le differentiableOn_id hUV hx hy
+
 /-- **Biholomorphic invariance** of `Complex.caratheodoryDistOn`. -/
 theorem caratheodoryDistOn_of_isBiholomorphicOn {U : Set E} {V : Set F} {Φ : E → F}
     (hΦ : IsBiholomorphicOn Φ U V) {x y : E} (hx : x ∈ U) (hy : y ∈ U) :
@@ -261,12 +288,14 @@ theorem caratheodoryDistOn_of_isBiholomorphicOn {U : Set E} {V : Set F} {Φ : E 
   refine le_antisymm (caratheodoryDistOn_map_le hΦd hΦbij.mapsTo hx hy) ?_
   have h := caratheodoryDistOn_map_le hΨd hΨm (hΦbij.mapsTo hx) (hΦbij.mapsTo hy)
   rwa [hleft hx, hleft hy] at h
+
 /-- On `Metric.ball (0 : ℂ) 1`, `caratheodoryDistOn` equals `TauCeti.pseudoHyperbolicExpr`. -/
 theorem caratheodoryDistOn_unitDisc {z w : ℂ} (hz : z ∈ Metric.ball (0 : ℂ) 1)
     (hw : w ∈ Metric.ball (0 : ℂ) 1) :
     caratheodoryDistOn (Metric.ball (0 : ℂ) 1) z w = TauCeti.pseudoHyperbolicExpr z w :=
   le_antisymm (caratheodoryDistOn_le fun _ hf hmaps ↦ TauCeti.pseudoHyperbolicExpr_map_le hf hmaps
     hz hw) (le_caratheodoryDistOn hz hw differentiableOn_id (mapsTo_id _))
+
 /-- Separation and strict `< 1` bound for `caratheodoryDistOn` on `Metric.ball (0 : ℂ) 1`. -/
 theorem caratheodoryDistOn_unitDisc_eq_zero_iff {z w : ℂ} (hz : z ∈ Metric.ball (0 : ℂ) 1)
     (hw : w ∈ Metric.ball (0 : ℂ) 1) :
@@ -275,6 +304,7 @@ theorem caratheodoryDistOn_unitDisc_eq_zero_iff {z w : ℂ} (hz : z ∈ Metric.b
   rw [caratheodoryDistOn_unitDisc hz hw]
   exact ⟨TauCeti.pseudoHyperbolicExpr_eq_zero_iff_of_mem_ball hz hw,
     TauCeti.pseudoHyperbolicExpr_lt_one_of_mem_ball hz hw⟩
+
 private lemma exists_unitBall_linear_norm_eq {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] (z : H) :
     ∃ L : H →L[ℂ] ℂ, MapsTo L (Metric.ball (0 : H) 1) (Metric.ball (0 : ℂ) 1) ∧ ‖L z‖ = ‖z‖ := by
@@ -292,6 +322,7 @@ private lemma exists_unitBall_linear_norm_eq {H : Type*} [NormedAddCommGroup H]
         rw [inner_smul_left, inner_self_eq_norm_sq_to_K, RCLike.ofReal_eq_complex_ofReal,
           map_inv₀, Complex.conj_ofReal, sq, inv_mul_cancel_left₀ hnz]
       rw [hval, norm_real, Real.norm_of_nonneg (norm_nonneg z)]
+
 /-- On `Metric.ball (0 : H) 1` in any complex inner product space, `c(z, 0) = ‖z‖`. -/
 theorem caratheodoryDistOn_unitBall_zero {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     {z : H} (hz : z ∈ Metric.ball (0 : H) 1) :
@@ -307,6 +338,7 @@ theorem caratheodoryDistOn_unitBall_zero {H : Type*} [NormedAddCommGroup H] [Inn
   exact le_antisymm (csSup_le ⟨0, fun _ ↦ 0, differentiableOn_const 0,
     fun _ _ ↦ mem_ball_self zero_lt_one, rfl, by simp⟩ hupp)
     (le_csSup ⟨‖z‖, hupp⟩ ⟨L, L.differentiable.differentiableOn, hLm, map_zero L, hLz.symm⟩)
+
 /-- Positive `[Nontrivial]` witness on `Metric.ball (0 : ℂ) 1`: `c(1/2, 0) = 1/2 > 0`. -/
 theorem caratheodoryDistOn_unitDisc_half_zero :
     caratheodoryDistOn (Metric.ball (0 : ℂ) 1) (1 / 2 : ℂ) 0 = 1 / 2 ∧
@@ -315,6 +347,7 @@ theorem caratheodoryDistOn_unitDisc_half_zero :
     rw [caratheodoryDistOn_unitDisc (by rw [mem_ball_zero_iff]; norm_num)
       (mem_ball_self zero_lt_one), TauCeti.pseudoHyperbolicExpr_zero_right]; norm_num
   exact ⟨hval, by linarith⟩
+
 /-- Negative `[Nontrivial]` witness on `ℂ` (Liouville): `caratheodoryDistOn Set.univ z w = 0`. -/
 theorem caratheodoryDistOn_univ_complex (z w : ℂ) :
     caratheodoryDistOn (Set.univ : Set ℂ) z w = 0 :=
@@ -331,9 +364,11 @@ variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 noncomputable def caratheodoryReiffenOn (U : Set E) (p v : E) : ℝ :=
   sSup {r : ℝ | ∃ f : E → ℂ, DifferentiableOn ℂ f U ∧
     MapsTo f U (Metric.ball (0 : ℂ) 1) ∧ f p = 0 ∧ r = ‖fderiv ℂ f p v‖}
+
 lemma caratheodoryReiffenOn_def (U : Set E) (p v : E) :
     caratheodoryReiffenOn U p v = sSup {r : ℝ | ∃ f : E → ℂ, DifferentiableOn ℂ f U ∧
       MapsTo f U (Metric.ball (0 : ℂ) 1) ∧ f p = 0 ∧ r = ‖fderiv ℂ f p v‖} := rfl
+
 private lemma caratheodoryReiffenOn_set_bddAbove {U : Set E} (hU : IsOpen U) {p : E}
     (hp : p ∈ U) (v : E) : BddAbove {r : ℝ | ∃ f : E → ℂ, DifferentiableOn ℂ f U ∧
       MapsTo f U (Metric.ball (0 : ℂ) 1) ∧ f p = 0 ∧ r = ‖fderiv ℂ f p v‖} := by
@@ -344,11 +379,13 @@ private lemma caratheodoryReiffenOn_set_bddAbove {U : Set E} (hU : IsOpen U) {p 
   exact (ContinuousLinearMap.le_opNorm _ v).trans ((mul_le_mul_of_nonneg_right
     (Complex.norm_fderiv_le_div_of_mapsTo_ball (hf.mono hball) hcl hρ) (norm_nonneg v)).trans_eq
     (by ring))
+
 /-- Lower bound for `Complex.caratheodoryReiffenOn` from a normalized holomorphic map. -/
 theorem le_caratheodoryReiffenOn {U : Set E} (hU : IsOpen U) {p : E} (hp : p ∈ U) (v : E)
     {f : E → ℂ} (hf : DifferentiableOn ℂ f U) (hmaps : MapsTo f U (Metric.ball (0 : ℂ) 1))
     (hfp : f p = 0) : ‖fderiv ℂ f p v‖ ≤ caratheodoryReiffenOn U p v :=
   le_csSup (caratheodoryReiffenOn_set_bddAbove hU hp v) ⟨f, hf, hmaps, hfp, rfl⟩
+
 /-- Upper-bound characterization of `Complex.caratheodoryReiffenOn`. -/
 theorem caratheodoryReiffenOn_le {U : Set E} {p v : E} {M : ℝ}
     (hM : ∀ f : E → ℂ, DifferentiableOn ℂ f U → MapsTo f U (Metric.ball (0 : ℂ) 1) →
@@ -356,28 +393,33 @@ theorem caratheodoryReiffenOn_le {U : Set E} {p v : E} {M : ℝ}
   refine csSup_le ⟨0, fun _ ↦ 0, differentiableOn_const 0,
     fun _ _ ↦ mem_ball_self zero_lt_one, rfl, by simp⟩ ?_
   rintro _ ⟨f, hf, hm, hfp, rfl⟩; exact hM f hf hm hfp
+
 /-- Nonnegativity of `Complex.caratheodoryReiffenOn` on an open set `U`. -/
 theorem caratheodoryReiffenOn_nonneg {U : Set E} (hU : IsOpen U) {p : E} (hp : p ∈ U) (v : E) :
     0 ≤ caratheodoryReiffenOn U p v := by
   simpa using le_caratheodoryReiffenOn hU hp v (differentiableOn_const 0)
     (fun _ _ ↦ mem_ball_self zero_lt_one) rfl
+
 @[simp] theorem caratheodoryReiffenOn_zero_vec (U : Set E) (p : E) :
     caratheodoryReiffenOn U p 0 = 0 :=
   le_antisymm (caratheodoryReiffenOn_le fun _ _ _ _ ↦ by simp)
     (le_csSup ⟨0, by rintro _ ⟨_, -, -, -, rfl⟩; simp⟩
       ⟨fun _ ↦ 0, differentiableOn_const 0, fun _ _ ↦ mem_ball_self zero_lt_one, rfl, by simp⟩)
+
 /-- Complex homogeneity `γ_U(p; c • v) = ‖c‖ * γ_U(p; v)` of `Complex.caratheodoryReiffenOn`. -/
 theorem caratheodoryReiffenOn_smul {U : Set E} (hU : IsOpen U) {p : E} (hp : p ∈ U)
     (c : ℂ) (v : E) : caratheodoryReiffenOn U p (c • v) = ‖c‖ * caratheodoryReiffenOn U p v :=
   sSup_clm_smul (D := fun f ↦ fderiv ℂ f p)
     ⟨differentiableOn_const 0, fun _ _ ↦ mem_ball_self zero_lt_one⟩
     (fderiv_const_apply (0 : ℂ)) (caratheodoryReiffenOn_set_bddAbove hU hp) c v
+
 /-- Subadditivity of `Complex.caratheodoryReiffenOn` in the tangent vector. -/
 theorem caratheodoryReiffenOn_add_le {U : Set E} (hU : IsOpen U) {p : E} (hp : p ∈ U) (v w : E) :
     caratheodoryReiffenOn U p (v + w) ≤ caratheodoryReiffenOn U p v + caratheodoryReiffenOn U p w :=
   sSup_clm_add_le (D := fun f ↦ fderiv ℂ f p)
     ⟨differentiableOn_const 0, fun _ _ ↦ mem_ball_self zero_lt_one⟩
     (fderiv_const_apply (0 : ℂ)) (caratheodoryReiffenOn_set_bddAbove hU hp) v w
+
 /-- **Holomorphic contraction** of `Complex.caratheodoryReiffenOn`. -/
 theorem caratheodoryReiffenOn_map_le {U : Set E} {V : Set F} (hU : IsOpen U) (hV : IsOpen V)
     {Φ : E → F} (hΦ : DifferentiableOn ℂ Φ U) (hmaps : MapsTo Φ U V) {p : E} (hp : p ∈ U) (v : E) :
@@ -386,6 +428,7 @@ theorem caratheodoryReiffenOn_map_le {U : Set E} {V : Set F} (hU : IsOpen U) (hV
   rw [← ContinuousLinearMap.comp_apply, ← fderiv_comp p (hf.differentiableAt (hV.mem_nhds
     (hmaps hp))) (hΦ.differentiableAt (hU.mem_nhds hp))]
   exact le_caratheodoryReiffenOn hU hp v (hf.comp hΦ hmaps) (hfmaps.comp hmaps) hfp
+
 /-- **Biholomorphic invariance** of `Complex.caratheodoryReiffenOn`. -/
 theorem caratheodoryReiffenOn_of_isBiholomorphicOn {U : Set E} {V : Set F} (hU : IsOpen U)
     (hV : IsOpen V) {Φ : E → F} (hΦ : IsBiholomorphicOn Φ U V) {p : E} (hp : p ∈ U) (v : E) :
@@ -400,6 +443,7 @@ theorem caratheodoryReiffenOn_of_isBiholomorphicOn {U : Set E} {V : Set F} (hU :
       (hΦd.differentiableAt (hU.mem_nhds hp))).symm.trans (hev.fderiv_eq.trans fderiv_id)) v
   have h := caratheodoryReiffenOn_map_le hV hU hΨd hΨm (hΦbij.mapsTo hp) (fderiv ℂ Φ p v)
   rwa [hleft hp, hinv] at h
+
 /-- **Unnormalized Schwarz–Pick comparison**: `‖fderiv ℂ f p v‖ / (1 - ‖f p‖ ^ 2) ≤ γ_U(p; v)`. -/
 theorem norm_fderiv_div_one_sub_norm_sq_le_caratheodoryReiffenOn {U : Set E} (hU : IsOpen U)
     {p : E} (hp : p ∈ U) (v : E) {f : E → ℂ} (hf : DifferentiableOn ℂ f U)
@@ -417,6 +461,7 @@ theorem norm_fderiv_div_one_sub_norm_sq_le_caratheodoryReiffenOn {U : Set E} (hU
   exact le_caratheodoryReiffenOn hU hp v
     ((TauCeti.differentiableOn_unitDiscMoebiusFormula_of_norm_lt_one hfp_lt).comp hf hmaps)
     ((TauCeti.mapsTo_ball_unitDiscMoebiusFormula_of_norm_lt_one hfp_lt).comp hmaps) (by simp [M])
+
 private lemma norm_fderiv_le_caratheodoryReiffenOn {U : Set E} (hU : IsOpen U) {p : E} (hp : p ∈ U)
     (v : E) {f : E → ℂ} (hf : DifferentiableOn ℂ f U)
     (hmaps : MapsTo f U (Metric.ball (0 : ℂ) 1)) : ‖fderiv ℂ f p v‖ ≤ caratheodoryReiffenOn U p v :=
@@ -437,12 +482,14 @@ theorem re_leviForm_unitBallPotential_eq {p : H} (hp : p ∈ Metric.ball (0 : H)
   rw [leviForm_unitBallPotential hp v v, inner_self_eq_norm_sq_to_K, hprod]
   simp only [RCLike.ofReal_eq_complex_ofReal, ← ofReal_inv, ← ofReal_mul, ← ofReal_add,
     ofReal_re, ← ofReal_pow, inv_mul_eq_div]
+
 /-- The square-root Levi form of `Complex.unitBallPotential` at the origin equals the norm. -/
 theorem sqrt_re_leviForm_unitBallPotential_zero (v : H) :
     Real.sqrt (TauCeti.leviForm unitBallPotential (0 : H) v v).re = ‖v‖ := by
   rw [leviForm_unitBallPotential_zero, inner_self_eq_norm_sq_to_K]
   simp only [RCLike.ofReal_eq_complex_ofReal, ← ofReal_pow, ofReal_re]
   exact Real.sqrt_sq (norm_nonneg v)
+
 /-- Möbius invariance of the Bergman/Poincaré norm on `Metric.ball (0 : H) 1`. -/
 theorem sqrt_re_leviForm_unitBallPotential_unitBallMobius {a p : H}
     (ha : a ∈ Metric.ball (0 : H) 1) (hp : p ∈ Metric.ball (0 : H) 1) (v : H) :
@@ -450,6 +497,7 @@ theorem sqrt_re_leviForm_unitBallPotential_unitBallMobius {a p : H}
         (fderiv ℂ (unitBallMobius a) p v) (fderiv ℂ (unitBallMobius a) p v)).re =
       Real.sqrt (TauCeti.leviForm unitBallPotential p v v).re := by
   rw [leviForm_unitBallPotential_unitBallMobius ha hp v v]
+
 /-- At the origin of `Metric.ball (0 : H) 1`, the Carathéodory–Reiffen metric equals `‖v‖`. -/
 theorem caratheodoryReiffenOn_unitBall_zero (v : H) :
     caratheodoryReiffenOn (Metric.ball (0 : H) 1) 0 v = ‖v‖ := by
@@ -461,6 +509,7 @@ theorem caratheodoryReiffenOn_unitBall_zero (v : H) :
   · obtain ⟨L, hLm, hLv⟩ := exists_unitBall_linear_norm_eq v
     simpa [L.fderiv, hLv] using le_caratheodoryReiffenOn isOpen_ball (mem_ball_self zero_lt_one) v
       L.differentiable.differentiableOn hLm (map_zero L)
+
 /-- **Carathéodory–Reiffen metric of the complex Hilbert unit ball**: on `Metric.ball (0 : H) 1`,
 `caratheodoryReiffenOn` equals `Real.sqrt (TauCeti.leviForm Complex.unitBallPotential p v v).re`. -/
 theorem caratheodoryReiffenOn_unitBall {p : H} (hp : p ∈ Metric.ball (0 : H) 1) (v : H) :
@@ -470,12 +519,14 @@ theorem caratheodoryReiffenOn_unitBall {p : H} (hp : p ∈ Metric.ball (0 : H) 1
     (isBiholomorphicOn_unitBallMobius hp) hp v, unitBallMobius_self,
     caratheodoryReiffenOn_unitBall_zero, ← sqrt_re_leviForm_unitBallPotential_zero,
     ← unitBallMobius_self p, sqrt_re_leviForm_unitBallPotential_unitBallMobius hp hp v]
+
 /-- Explicit coordinate formula for `caratheodoryReiffenOn` on the Euclidean unit ball. -/
 theorem caratheodoryReiffenOn_euclideanUnitBall (n : ℕ) {p : EuclideanSpace ℂ (Fin n)}
     (hp : p ∈ Metric.ball (0 : EuclideanSpace ℂ (Fin n)) 1) (v : EuclideanSpace ℂ (Fin n)) :
     caratheodoryReiffenOn (Metric.ball (0 : EuclideanSpace ℂ (Fin n)) 1) p v =
       Real.sqrt (‖v‖ ^ 2 / (1 - ‖p‖ ^ 2) + ‖inner ℂ p v‖ ^ 2 / (1 - ‖p‖ ^ 2) ^ 2) := by
   rw [caratheodoryReiffenOn_unitBall hp v, re_leviForm_unitBallPotential_eq hp v]
+
 /-- Dimensional Bergman factor `√(n + 1)` on `Metric.ball (0 : EuclideanSpace ℂ (Fin n)) 1`. -/
 theorem sqrt_bergman_unitBall_eq (n : ℕ) {p : EuclideanSpace ℂ (Fin n)}
     (hp : p ∈ Metric.ball (0 : EuclideanSpace ℂ (Fin n)) 1) (v : EuclideanSpace ℂ (Fin n)) :
@@ -490,25 +541,30 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 /-- Carathéodory–Reiffen length of a curve `σ : ℝ → E` over `[0, 1]` in `U ⊆ E`. -/
 noncomputable def caratheodoryCurveLengthOn (U : Set E) (σ : ℝ → E) : ℝ :=
   ∫ t in (0 : ℝ)..(1 : ℝ), caratheodoryReiffenOn U (σ t) (deriv σ t)
+
 lemma caratheodoryCurveLengthOn_def (U : Set E) (σ : ℝ → E) :
     caratheodoryCurveLengthOn U σ =
       ∫ t in (0 : ℝ)..(1 : ℝ), caratheodoryReiffenOn U (σ t) (deriv σ t) := rfl
+
 /-- Nonnegativity of `Complex.caratheodoryCurveLengthOn` for curves staying in an open set `U`. -/
 theorem caratheodoryCurveLengthOn_nonneg {U : Set E} (hU : IsOpen U) {σ : ℝ → E}
     (hσ_maps : MapsTo σ (Set.Icc 0 1) U) : 0 ≤ caratheodoryCurveLengthOn U σ :=
   intervalIntegral.integral_nonneg zero_le_one fun t ht ↦
     caratheodoryReiffenOn_nonneg hU (hσ_maps ht) (deriv σ t)
+
 /-- Inner Carathéodory pseudo-distance `c_U^i(x, y)` on `U ⊆ E`. -/
 noncomputable def innerCaratheodoryDistOn (U : Set E) (x y : E) : ℝ :=
   sInf {L : ℝ | ∃ σ : ℝ → E, ContinuousOn σ (Set.Icc 0 1) ∧ DifferentiableOn ℝ σ (Set.Ioo 0 1) ∧
     MapsTo σ (Set.Icc 0 1) U ∧ σ 0 = x ∧ σ 1 = y ∧
     IntervalIntegrable (fun t ↦ caratheodoryReiffenOn U (σ t) (deriv σ t)) volume 0 1 ∧
     L = caratheodoryCurveLengthOn U σ}
+
 lemma innerCaratheodoryDistOn_def (U : Set E) (x y : E) :
     innerCaratheodoryDistOn U x y = sInf {L : ℝ | ∃ σ : ℝ → E, ContinuousOn σ (Set.Icc 0 1) ∧
       DifferentiableOn ℝ σ (Set.Ioo 0 1) ∧ MapsTo σ (Set.Icc 0 1) U ∧ σ 0 = x ∧ σ 1 = y ∧
       IntervalIntegrable (fun t ↦ caratheodoryReiffenOn U (σ t) (deriv σ t)) volume 0 1 ∧
       L = caratheodoryCurveLengthOn U σ} := rfl
+
 /-- Along an admissible curve `σ` in an open set `U`, `c_U(x, y)` is bounded by its length. -/
 theorem caratheodoryDistOn_le_caratheodoryCurveLengthOn {U : Set E} (hU : IsOpen U) {x y : E}
     {σ : ℝ → E} (hσ_cont : ContinuousOn σ (Set.Icc 0 1))
@@ -533,6 +589,7 @@ theorem caratheodoryDistOn_le_caratheodoryCurveLengthOn {U : Set E} (hU : IsOpen
   simpa [Function.comp_apply, hσ0, hσ1, hfy, caratheodoryCurveLengthOn_def] using
     norm_sub_le_integral_of_norm_deriv_le_of_le zero_le_one (hf.continuousOn.comp hσ_cont hσ_maps)
       ((hf.restrictScalars ℝ).comp hσ_diff (hσ_maps.mono_left Ioo_subset_Icc_self)) hbound hInt
+
 /-- **Carathéodory vs inner Carathéodory inequality**: whenever `x, y ∈ U` (open) are joined by
 an admissible curve in `U`, `0 ≤ c_U(x, y) ≤ c_U^i(x, y)`. -/
 theorem caratheodoryDistOn_le_innerCaratheodoryDistOn {U : Set E} (hU : IsOpen U) {x y : E}
@@ -582,6 +639,7 @@ private lemma exists_open_exhaustion {E : Type*} [NormedAddCommGroup E] [NormedS
       fun _ ↦ isBounded_ball.isCompact_closure, fun _ ↦ subset_univ _, ?_⟩
     ext z; simp only [mem_iUnion, mem_ball_zero_iff, mem_univ, iff_true]
     obtain ⟨k, hk⟩ := exists_nat_gt ‖z‖; exact ⟨k, hk.trans (by linarith)⟩
+
 /-- **Montel existence of a normalized Carathéodory-extremal holomorphic map**: on any connected
 open domain `U` in a finite-dimensional complex normed space `E`, for every `x, y ∈ U`, there
 exists a holomorphic map `f : U → Metric.ball (0 : ℂ) 1` with `f y = 0` and
@@ -665,6 +723,7 @@ variable (E : Type*) [NormedAddCommGroup E] [NormedSpace ℂ E]
 noncomputable def caratheodoryDist (x y : M) : ℝ :=
   sSup {r : ℝ | ∃ f : M → ℂ, MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ, ℂ) f ∧
     (∀ z : M, f z ∈ Metric.ball (0 : ℂ) 1) ∧ r = pseudoHyperbolicExpr (f x) (f y)}
+
 lemma caratheodoryDist_def (x y : M) :
     caratheodoryDist E M x y = sSup {r : ℝ | ∃ f : M → ℂ, MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ, ℂ) f ∧
       (∀ z : M, f z ∈ Metric.ball (0 : ℂ) 1) ∧ r = pseudoHyperbolicExpr (f x) (f y)} := rfl
@@ -674,30 +733,37 @@ theorem le_caratheodoryDist (x y : M) {f : M → ℂ} (hf : MDifferentiable 𝓘
     (hmaps : ∀ z : M, f z ∈ Metric.ball (0 : ℂ) 1) :
     pseudoHyperbolicExpr (f x) (f y) ≤ caratheodoryDist E M x y :=
   le_csSup (sSup_pseudoHyperbolic_bddAbove fun _ hm ↦ ⟨hm x, hm y⟩) ⟨f, hf, hmaps, rfl⟩
+
 /-- Upper-bound characterization of `TauCeti.caratheodoryDist`. -/
 theorem caratheodoryDist_le (x y : M) {B : ℝ}
     (hB : ∀ f : M → ℂ, MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ, ℂ) f →
       (∀ z : M, f z ∈ Metric.ball (0 : ℂ) 1) → pseudoHyperbolicExpr (f x) (f y) ≤ B) :
     caratheodoryDist E M x y ≤ B :=
   sSup_pseudoHyperbolic_le ⟨mdifferentiable_const, fun _ ↦ mem_ball_self zero_lt_one⟩ hB
+
 /-- Nonnegativity of `TauCeti.caratheodoryDist`. -/
 theorem caratheodoryDist_nonneg (x y : M) : 0 ≤ caratheodoryDist E M x y := by
   simpa using le_caratheodoryDist x y mdifferentiable_const fun _ ↦ mem_ball_self zero_lt_one
+
 /-- `TauCeti.caratheodoryDist E M x y ≤ 1`. -/
 theorem caratheodoryDist_le_one (x y : M) : caratheodoryDist E M x y ≤ 1 :=
   caratheodoryDist_le x y fun _ _ hm ↦ (pseudoHyperbolicExpr_lt_one_of_mem_ball (hm x) (hm y)).le
+
 @[simp] theorem caratheodoryDist_self (x : M) : caratheodoryDist E M x x = 0 :=
   sSup_pseudoHyperbolic_self ⟨mdifferentiable_const, fun _ ↦ mem_ball_self zero_lt_one⟩ x
+
 /-- Symmetry of `TauCeti.caratheodoryDist`. -/
 theorem caratheodoryDist_comm (x y : M) :
     caratheodoryDist E M x y = caratheodoryDist E M y x := by
   rw [caratheodoryDist_def, caratheodoryDist_def]
   congr 1; ext r; simp only [Set.mem_ofPred_eq, pseudoHyperbolicExpr_comm]
+
 /-- Triangle inequality for `TauCeti.caratheodoryDist`. -/
 theorem caratheodoryDist_triangle (x y z : M) :
     caratheodoryDist E M x z ≤ caratheodoryDist E M x y + caratheodoryDist E M y z :=
   sSup_pseudoHyperbolic_triangle ⟨mdifferentiable_const, fun _ ↦ mem_ball_self zero_lt_one⟩
     (fun _ hm ↦ hm x) (fun _ hm ↦ hm y) (fun _ hm ↦ hm z)
+
 /-- Normalized characterization of `TauCeti.caratheodoryDist` via maps with `f y = 0`. -/
 theorem caratheodoryDist_eq_sSup_zero (x y : M) :
     caratheodoryDist E M x y = sSup {r : ℝ | ∃ f : M → ℂ, MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ, ℂ) f ∧
@@ -722,9 +788,11 @@ variable (E : Type*) [NormedAddCommGroup E] [NormedSpace ℂ E]
 noncomputable def caratheodoryReiffen (p : M) (v : TangentSpace 𝓘(ℂ, E) p) : ℝ :=
   sSup {r : ℝ | ∃ f : M → ℂ, MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ, ℂ) f ∧
     (∀ z : M, f z ∈ Metric.ball (0 : ℂ) 1) ∧ f p = 0 ∧ r = ‖mvfderiv 𝓘(ℂ, E) f p v‖}
+
 lemma caratheodoryReiffen_def (p : M) (v : TangentSpace 𝓘(ℂ, E) p) :
     caratheodoryReiffen E M p v = sSup {r : ℝ | ∃ f : M → ℂ, MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ, ℂ) f ∧
       (∀ z : M, f z ∈ Metric.ball (0 : ℂ) 1) ∧ f p = 0 ∧ r = ‖mvfderiv 𝓘(ℂ, E) f p v‖} := rfl
+
 private lemma chart_comp_differentiableOn [IsManifold 𝓘(ℂ, E) 1 M] (p : M) {f : M → ℂ}
     (hf : MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ, ℂ) f) :
     DifferentiableOn ℂ (f ∘ (chartAt E p).symm) (chartAt E p).target := fun w hw ↦ by
@@ -733,6 +801,7 @@ private lemma chart_comp_differentiableOn [IsManifold 𝓘(ℂ, E) 1 M] (p : M) 
       one_ne_zero).mdifferentiableAt ((chartAt E p).open_target.mem_nhds hw)
   exact (mdifferentiableAt_iff_differentiableAt.mp
     ((hf ((chartAt E p).symm w)).comp w hsymm)).differentiableWithinAt
+
 private lemma caratheodoryReiffen_set_bddAbove [IsManifold 𝓘(ℂ, E) 1 M]
     (p : M) (v : TangentSpace 𝓘(ℂ, E) p) : BddAbove {r : ℝ | ∃ f : M → ℂ,
       MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ, ℂ) f ∧ (∀ z : M, f z ∈ Metric.ball (0 : ℂ) 1) ∧
@@ -763,6 +832,7 @@ theorem le_caratheodoryReiffen [IsManifold 𝓘(ℂ, E) 1 M] (p : M) (v : Tangen
     (hmaps : ∀ z : M, f z ∈ Metric.ball (0 : ℂ) 1) (hfp : f p = 0) :
     ‖mvfderiv 𝓘(ℂ, E) f p v‖ ≤ caratheodoryReiffen E M p v :=
   le_csSup (caratheodoryReiffen_set_bddAbove E M p v) ⟨f, hf, hmaps, hfp, rfl⟩
+
 /-- Upper-bound characterization of `TauCeti.caratheodoryReiffen`. -/
 theorem caratheodoryReiffen_le (p : M) (v : TangentSpace 𝓘(ℂ, E) p) {B : ℝ}
     (hB : ∀ f : M → ℂ, MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ, ℂ) f →
@@ -771,20 +841,24 @@ theorem caratheodoryReiffen_le (p : M) (v : TangentSpace 𝓘(ℂ, E) p) {B : �
   refine csSup_le ⟨0, fun _ ↦ 0, mdifferentiable_const,
     fun _ ↦ mem_ball_self zero_lt_one, rfl, by simp [mvfderiv_const]⟩ ?_
   rintro _ ⟨f, hf, hm, hfp, rfl⟩; exact hB f hf hm hfp
+
 /-- Nonnegativity of `TauCeti.caratheodoryReiffen`. -/
 theorem caratheodoryReiffen_nonneg [IsManifold 𝓘(ℂ, E) 1 M] (p : M) (v : TangentSpace 𝓘(ℂ, E) p) :
     0 ≤ caratheodoryReiffen E M p v := by
   simpa [mvfderiv_const] using le_caratheodoryReiffen p v mdifferentiable_const
     (fun _ ↦ mem_ball_self zero_lt_one) rfl
+
 @[simp] theorem caratheodoryReiffen_zero_vec [IsManifold 𝓘(ℂ, E) 1 M] (p : M) :
     caratheodoryReiffen E M p 0 = 0 :=
   le_antisymm (caratheodoryReiffen_le p 0 fun _ _ _ _ ↦ by simp) (caratheodoryReiffen_nonneg p 0)
+
 /-- Complex homogeneity of `TauCeti.caratheodoryReiffen`. -/
 theorem caratheodoryReiffen_smul [IsManifold 𝓘(ℂ, E) 1 M] (p : M) (c : ℂ)
     (v : TangentSpace 𝓘(ℂ, E) p) :
     caratheodoryReiffen E M p (c • v) = ‖c‖ * caratheodoryReiffen E M p v :=
   sSup_clm_smul ⟨mdifferentiable_const, fun _ ↦ mem_ball_self zero_lt_one⟩ (mvfderiv_const 0)
     (caratheodoryReiffen_set_bddAbove E M p) c v
+
 /-- Subadditivity of `TauCeti.caratheodoryReiffen` in the tangent vector. -/
 theorem caratheodoryReiffen_add_le [IsManifold 𝓘(ℂ, E) 1 M] (p : M)
     (v w : TangentSpace 𝓘(ℂ, E) p) :
@@ -792,6 +866,7 @@ theorem caratheodoryReiffen_add_le [IsManifold 𝓘(ℂ, E) 1 M] (p : M)
       caratheodoryReiffen E M p v + caratheodoryReiffen E M p w :=
   sSup_clm_add_le ⟨mdifferentiable_const, fun _ ↦ mem_ball_self zero_lt_one⟩ (mvfderiv_const 0)
     (caratheodoryReiffen_set_bddAbove E M p) v w
+
 private lemma norm_mvfderiv_le_caratheodoryReiffen [IsManifold 𝓘(ℂ, E) 1 M] (p : M)
     (v : TangentSpace 𝓘(ℂ, E) p) {f : M → ℂ} (hf : MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ, ℂ) f)
     (hmaps : ∀ z : M, f z ∈ Metric.ball (0 : ℂ) 1) :
@@ -820,18 +895,22 @@ noncomputable def complexCurveVelocity (σ : ℝ → M) (t : ℝ) : TangentSpace
   RestrictScalars.addEquiv ℝ ℂ _
     ((tangentSpaceRestrictScalarsSelfLinearEquiv ℝ (A := ℂ) (σ t)).symm
       (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, E) σ t ((NormedSpace.fromTangentSpace (𝕜 := ℝ) t).symm 1)))
+
 /-- Carathéodory–Reiffen length of a curve `σ : ℝ → M` over `[0, 1]` on a complex manifold `M`. -/
 noncomputable def caratheodoryCurveLength (σ : ℝ → M) : ℝ :=
   ∫ t in (0 : ℝ)..(1 : ℝ), caratheodoryReiffen E M (σ t) (complexCurveVelocity E M σ t)
+
 lemma caratheodoryCurveLength_def (σ : ℝ → M) :
     caratheodoryCurveLength E M σ =
       ∫ t in (0 : ℝ)..(1 : ℝ), caratheodoryReiffen E M (σ t) (complexCurveVelocity E M σ t) := rfl
+
 /-- Inner Carathéodory pseudo-distance `c_M^i(x, y)` on a complex manifold `M`. -/
 noncomputable def innerCaratheodoryDist (x y : M) : ℝ :=
   sInf {L : ℝ | ∃ σ : ℝ → M, ContinuousOn σ (Set.Icc 0 1) ∧
     MDifferentiableOn 𝓘(ℝ, ℝ) 𝓘(ℝ, E) σ (Set.Ioo 0 1) ∧ σ 0 = x ∧ σ 1 = y ∧
     IntervalIntegrable (fun t ↦ caratheodoryReiffen E M (σ t) (complexCurveVelocity E M σ t))
       volume 0 1 ∧ L = caratheodoryCurveLength E M σ}
+
 lemma innerCaratheodoryDist_def (x y : M) :
     innerCaratheodoryDist E M x y = sInf {L : ℝ | ∃ σ : ℝ → M, ContinuousOn σ (Set.Icc 0 1) ∧
       MDifferentiableOn 𝓘(ℝ, ℝ) 𝓘(ℝ, E) σ (Set.Ioo 0 1) ∧ σ 0 = x ∧ σ 1 = y ∧
@@ -875,6 +954,7 @@ theorem caratheodoryDist_le_innerCaratheodoryDist [IsManifold 𝓘(ℂ, E) 1 M] 
   simpa [Function.comp_apply, hσ0, hσ1, hfy, caratheodoryCurveLength_def] using
     norm_sub_le_integral_of_norm_deriv_le_of_le zero_le_one
       (hf.continuous.comp_continuousOn hσ_cont) hfd hbound hInt
+
 /-- **Manifold Carathéodory extremal existence**: on a connected complex manifold `M` with
 normal-family sequential compactness for holomorphic maps into `Metric.ball (0 : ℂ) 1`, for every
 `x, y : M` there exists a holomorphic map `f : M → Metric.ball (0 : ℂ) 1` with `f y = 0` and
@@ -937,11 +1017,13 @@ theorem caratheodoryDist_map_le {Φ : M₁ → M₂} (hΦ : MDifferentiable 𝓘
     (x y : M₁) : caratheodoryDist E₂ M₂ (Φ x) (Φ y) ≤ caratheodoryDist E₁ M₁ x y :=
   caratheodoryDist_le (Φ x) (Φ y) fun _ hf hmaps ↦
     le_caratheodoryDist x y (hf.comp hΦ) fun z ↦ hmaps (Φ z)
+
 /-- **Biholomorphism invariance** of `TauCeti.caratheodoryDist`. -/
 theorem caratheodoryDist_of_diffeomorph (Φ : M₁ ≃ₘ^∞⟮𝓘(ℂ, E₁), 𝓘(ℂ, E₂)⟯ M₂) (x y : M₁) :
     caratheodoryDist E₂ M₂ (Φ x) (Φ y) = caratheodoryDist E₁ M₁ x y := by
   refine le_antisymm (caratheodoryDist_map_le (Φ.mdifferentiable (by simp)) x y) ?_
   simpa using caratheodoryDist_map_le (Φ.symm.mdifferentiable (by simp)) (Φ x) (Φ y)
+
 /-- **Holomorphic contraction** of `TauCeti.caratheodoryReiffen` between complex manifolds. -/
 theorem caratheodoryReiffen_map_le [IsManifold 𝓘(ℂ, E₁) 1 M₁] {Φ : M₁ → M₂}
     (hΦ : MDifferentiable 𝓘(ℂ, E₁) 𝓘(ℂ, E₂) Φ) (p : M₁) (v : TangentSpace 𝓘(ℂ, E₁) p) :
@@ -950,6 +1032,7 @@ theorem caratheodoryReiffen_map_le [IsManifold 𝓘(ℂ, E₁) 1 M₁] {Φ : M�
   refine caratheodoryReiffen_le (Φ p) (mfderiv 𝓘(ℂ, E₁) 𝓘(ℂ, E₂) Φ p v) fun f hf hmaps hfp ↦ ?_
   rw [← mvfderiv_comp_apply p (hf (Φ p)) (hΦ p) v]
   exact le_caratheodoryReiffen p v (hf.comp hΦ) (fun z ↦ hmaps (Φ z)) hfp
+
 /-- **Biholomorphism invariance** of `TauCeti.caratheodoryReiffen`. -/
 theorem caratheodoryReiffen_of_diffeomorph [IsManifold 𝓘(ℂ, E₁) 1 M₁] [IsManifold 𝓘(ℂ, E₂) 1 M₂]
     (Φ : M₁ ≃ₘ^∞⟮𝓘(ℂ, E₁), 𝓘(ℂ, E₂)⟯ M₂) (p : M₁) (v : TangentSpace 𝓘(ℂ, E₁) p) :

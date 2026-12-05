@@ -67,10 +67,13 @@ namespace TensorArray
 
 private theorem ifPos {P : Prop} {_ : Decidable P} {α : Sort*} {a b : α} (h : P) :
     (if P then a else b) = a := by split_ifs; rfl
+
 private theorem ifNeg {P : Prop} {_ : Decidable P} {α : Sort*} {a b : α} (h : ¬ P) :
     (if P then a else b) = b := by split_ifs; rfl
+
 private theorem difPos {P : Prop} {_ : Decidable P} {α : Sort*} {a : P → α} {b : ¬ P → α}
     (h : P) : (if h' : P then a h' else b h') = a h := by split_ifs; rfl
+
 private theorem difNeg {P : Prop} {_ : Decidable P} {α : Sort*} {a : P → α} {b : ¬ P → α}
     (h : ¬ P) : (if h' : P then a h' else b h') = b h := by split_ifs; rfl
 

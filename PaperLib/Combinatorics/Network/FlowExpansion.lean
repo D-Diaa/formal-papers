@@ -523,10 +523,13 @@ lemma MSFProblem.comp_def (π₂ π₁ : MSFProblem V) :
 
 @[simp, grind =] theorem MSFProblem.comp_source (π₂ π₁ : MSFProblem V) :
     (π₂.comp π₁).source = π₁.source := rfl
+
 @[simp, grind =] theorem MSFProblem.comp_target (π₂ π₁ : MSFProblem V) :
     (π₂.comp π₁).target = π₂.target := rfl
+
 @[simp, grind =] theorem MSFProblem.comp_surplus (π₂ π₁ : MSFProblem V) :
     (π₂.comp π₁).surplus = π₁.surplus := rfl
+
 @[simp, grind =] theorem MSFProblem.comp_demand (π₂ π₁ : MSFProblem V) :
     (π₂.comp π₁).demand = π₂.demand := rfl
 
@@ -563,6 +566,7 @@ lemma MSFProblem.add_def [DecidableEq V] (π₁ π₂ : MSFProblem V) :
 
 @[simp, grind =] theorem MSFProblem.add_source [DecidableEq V] (π₁ π₂ : MSFProblem V) :
     (π₁.add π₂).source = π₁.source ∪ π₂.source := rfl
+
 @[simp, grind =] theorem MSFProblem.add_target [DecidableEq V] (π₁ π₂ : MSFProblem V) :
     (π₁.add π₂).target = π₁.target ∪ π₂.target := rfl
 
@@ -584,6 +588,7 @@ lemma MSFProblem.finsetSum_def [DecidableEq V] {ι : Type*} (s : Finset ι)
 @[simp, grind =] theorem MSFProblem.finsetSum_source [DecidableEq V] {ι : Type*} (s : Finset ι)
     (π : ι → MSFProblem V) :
     (MSFProblem.finsetSum s π).source = s.biUnion fun i ↦ (π i).source := rfl
+
 @[simp, grind =] theorem MSFProblem.finsetSum_target [DecidableEq V] {ι : Type*} (s : Finset ι)
     (π : ι → MSFProblem V) :
     (MSFProblem.finsetSum s π).target = s.biUnion fun i ↦ (π i).target := rfl
@@ -657,8 +662,10 @@ theorem MSFProblem.sameNet_iff [DecidableEq V] (π₁ π₂ : MSFProblem V) :
   classical rw [sameNet_def]; convert Iff.rfl
 
 theorem MSFProblem.SameNet.refl (π : MSFProblem V) : π.SameNet π := ⟨fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 theorem MSFProblem.SameNet.symm {π₁ π₂ : MSFProblem V} (h : π₁.SameNet π₂) : π₂.SameNet π₁ :=
   ⟨fun v ↦ (h.1 v).symm, fun v ↦ (h.2 v).symm⟩
+
 theorem MSFProblem.SameNet.trans {π₁ π₂ π₃ : MSFProblem V} (h₁₂ : π₁.SameNet π₂)
     (h₂₃ : π₂.SameNet π₃) : π₁.SameNet π₃ :=
   ⟨fun v ↦ (h₁₂.1 v).trans (h₂₃.1 v), fun v ↦ (h₁₂.2 v).trans (h₂₃.2 v)⟩
@@ -711,11 +718,14 @@ lemma symmRev_def {G : SimpleGraph V} {K : Type*}
 @[simp, grind =] theorem symmRev_apply {G : SimpleGraph V} {K : Type*}
     (f : Assignment G.toDigraph.AdjHom K) {u v : V} (e : G.toDigraph.AdjHom u v) :
     f.symmRev e = f ⟨e.down.symm⟩ := rfl
+
 @[simp, grind =] theorem symmRev_symmRev {G : SimpleGraph V} {K : Type*}
     (f : Assignment G.toDigraph.AdjHom K) : f.symmRev.symmRev = f := rfl
+
 theorem symmRev_nonneg {G : SimpleGraph V} {K : Type*} [Zero K] [LE K]
     {f : Assignment G.toDigraph.AdjHom K} (hf : 0 ≤ f) : 0 ≤ f.symmRev :=
   fun u v e ↦ hf v u ⟨e.down.symm⟩
+
 @[simp] theorem symmRev_add {G : SimpleGraph V} {K : Type*} [Add K]
     (f g : Assignment G.toDigraph.AdjHom K) : (f + g).symmRev = f.symmRev + g.symmRev := rfl
 
@@ -750,12 +760,17 @@ def MSFProblem.rev (π : MSFProblem V) : MSFProblem V :=
 
 lemma MSFProblem.rev_def (π : MSFProblem V) :
     π.rev = ⟨π.target, π.source, π.demand, π.surplus⟩ := rfl
+
 @[simp, grind =] theorem MSFProblem.rev_source (π : MSFProblem V) : π.rev.source = π.target := rfl
+
 @[simp, grind =] theorem MSFProblem.rev_target (π : MSFProblem V) : π.rev.target = π.source := rfl
+
 @[simp, grind =] theorem MSFProblem.rev_surplus (π : MSFProblem V) :
     π.rev.surplus = π.demand := rfl
+
 @[simp, grind =] theorem MSFProblem.rev_demand (π : MSFProblem V) :
     π.rev.demand = π.surplus := rfl
+
 @[simp] theorem MSFProblem.rev_rev (π : MSFProblem V) : π.rev.rev = π := rfl
 
 /-- Mirror-image symmetry for MSF solutions: if `f` solves `π`, then `f.symmRev` solves
@@ -1148,6 +1163,7 @@ lemma MSFProblem.map_def (φ : W ↪ V) (π : MSFProblem W) :
 
 @[simp, grind =] theorem MSFProblem.map_source (φ : W ↪ V) (π : MSFProblem W) :
     (π.map φ).source = π.source.map φ := rfl
+
 @[simp, grind =] theorem MSFProblem.map_target (φ : W ↪ V) (π : MSFProblem W) :
     (π.map φ).target = π.target.map φ := rfl
 

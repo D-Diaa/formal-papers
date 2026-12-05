@@ -448,13 +448,16 @@ namespace CombPoset
 
 /-- The `i`-th spine element of `Order.CombPoset n`. -/
 def spine {n : ℕ} (i : Fin n) : CombPoset n := ⟨Sum.inl i⟩
+
 /-- The `i`-th tooth element of `Order.CombPoset n`. -/
 def tooth {n : ℕ} (i : Fin n) : CombPoset n := ⟨Sum.inr i⟩
 
 @[simp] lemma spine_inj {n : ℕ} {i j : Fin n} : (spine i : CombPoset n) = spine j ↔ i = j :=
   ⟨fun h ↦ by cases h; rfl, congrArg spine⟩
+
 @[simp] lemma tooth_inj {n : ℕ} {i j : Fin n} : (tooth i : CombPoset n) = tooth j ↔ i = j :=
   ⟨fun h ↦ by cases h; rfl, congrArg tooth⟩
+
 @[simp] lemma spine_ne_tooth {n : ℕ} (i j : Fin n) : (spine i : CombPoset n) ≠ tooth j :=
   fun h ↦ by cases h
 
@@ -485,8 +488,11 @@ instance instPartialOrder (n : ℕ) : PartialOrder (CombPoset n) where
     | .inr _, .inl _ => hxy.elim
 
 @[simp] lemma spine_le_spine_iff {n : ℕ} (i j : Fin n) : spine i ≤ spine j ↔ i ≤ j := Iff.rfl
+
 @[simp] lemma spine_le_tooth_iff {n : ℕ} (i j : Fin n) : spine i ≤ tooth j ↔ i ≤ j := Iff.rfl
+
 @[simp] lemma not_tooth_le_spine {n : ℕ} (i j : Fin n) : ¬ (tooth i ≤ spine j) := id
+
 @[simp] lemma tooth_le_tooth_iff {n : ℕ} (i j : Fin n) : tooth i ≤ tooth j ↔ i = j := Iff.rfl
 
 /-- The teeth of `Order.CombPoset n` form an antichain. -/
@@ -603,13 +609,16 @@ namespace BrokenCombPoset
 
 /-- The `i`-th spine element of `Order.BrokenCombPoset n R`. -/
 def spine {n : ℕ} {R : Fin n → Fin n → Prop} (i : Fin n) : BrokenCombPoset n R := ⟨Sum.inl i⟩
+
 /-- The `i`-th tooth element of `Order.BrokenCombPoset n R`. -/
 def tooth {n : ℕ} {R : Fin n → Fin n → Prop} (i : Fin n) : BrokenCombPoset n R := ⟨Sum.inr i⟩
 
 @[simp] lemma spine_inj {n : ℕ} {R : Fin n → Fin n → Prop} {i j : Fin n} :
     (spine i : BrokenCombPoset n R) = spine j ↔ i = j := ⟨fun h ↦ by cases h; rfl, congrArg spine⟩
+
 @[simp] lemma tooth_inj {n : ℕ} {R : Fin n → Fin n → Prop} {i j : Fin n} :
     (tooth i : BrokenCombPoset n R) = tooth j ↔ i = j := ⟨fun h ↦ by cases h; rfl, congrArg tooth⟩
+
 @[simp] lemma spine_ne_tooth {n : ℕ} {R : Fin n → Fin n → Prop} (i j : Fin n) :
     (spine i : BrokenCombPoset n R) ≠ tooth j := fun h ↦ by cases h
 
@@ -648,10 +657,13 @@ variable {n : ℕ} {R : Fin n → Fin n → Prop} [Fact (IsBrokenCombRelation R)
 
 @[simp] lemma spine_le_spine_iff (i j : Fin n) :
     (spine i : BrokenCombPoset n R) ≤ spine j ↔ i ≤ j := Iff.rfl
+
 @[simp] lemma spine_le_tooth_iff (i j : Fin n) :
     (spine i : BrokenCombPoset n R) ≤ tooth j ↔ i ≤ j := Iff.rfl
+
 @[simp] lemma not_tooth_le_spine (i j : Fin n) :
     ¬ ((tooth i : BrokenCombPoset n R) ≤ spine j) := id
+
 @[simp] lemma tooth_le_tooth_iff (i j : Fin n) :
     (tooth i : BrokenCombPoset n R) ≤ tooth j ↔ R i j := Iff.rfl
 

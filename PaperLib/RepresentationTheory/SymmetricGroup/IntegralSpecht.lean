@@ -98,16 +98,19 @@ private theorem nsmul_right_injective_monoidAlgebra_int {X : Type*} {k : ℕ} (h
   ext x; have hx := congrArg (fun u : MonoidAlgebra ℤ X ↦ u.coeff x) h
   simp only [MonoidAlgebra.coeff_smul, Finsupp.smul_apply, nsmul_eq_mul] at hx
   exact mul_left_cancel₀ (Nat.cast_ne_zero.mpr hk) hx
+
 private noncomputable def permModuleScalarMap {n : ℕ} (μ : n.Partition) :
     (permutationModule (R := R) μ).V →ₗ[R] (permutationModule (R := S) μ).V :=
   ((baseChangeOfMulActionEquiv R S (Equiv.Perm (Fin n))
     (Equiv.Perm (Fin n) ⧸ youngSubgroup μ)).toLinearMap.restrictScalars R).comp
     (TensorProduct.mk R S (permutationModule (R := R) μ).V 1)
+
 private theorem permModuleScalarMap_single {n : ℕ} (μ : n.Partition)
     (q : Equiv.Perm (Fin n) ⧸ youngSubgroup μ) (r : R) :
     permModuleScalarMap R S μ (MonoidAlgebra.single q r) =
       MonoidAlgebra.single q (algebraMap R S r) := by
   simp [permModuleScalarMap, Algebra.smul_def]
+
 private theorem permModuleScalarMap_rho {n : ℕ} (μ : n.Partition) (σ : Equiv.Perm (Fin n))
     (v : (permutationModule (R := R) μ).V) :
     permModuleScalarMap R S μ ((permutationModule (R := R) μ).ρ σ v) =
@@ -117,6 +120,7 @@ private theorem permModuleScalarMap_rho {n : ℕ} (μ : n.Partition) (σ : Equiv
   simpa only [permModuleScalarMap, LinearMap.comp_apply, LinearMap.restrictScalars_apply,
     TensorProduct.mk_apply, _root_.Representation.Equiv.coe_toLinearMap,
     _root_.Representation.baseChange_apply, LinearMap.baseChange_tmul] using h
+
 private theorem permModuleScalarMap_polytabloid {μ : YoungDiagram} (t : YoungTableau μ) :
     permModuleScalarMap R S (shapePartition μ) (polytabloid (R := R) t) =
       polytabloid (R := S) t := by
@@ -124,6 +128,7 @@ private theorem permModuleScalarMap_polytabloid {μ : YoungDiagram} (t : YoungTa
   rw [polytabloid_eq_sum, polytabloid_eq_sum, map_sum]
   exact Finset.sum_congr rfl fun q _ ↦ by
     rw [map_smul, permModuleScalarMap_single, map_one, ← algebraMap_smul S, map_intCast]
+
 private theorem baseChangeOfMulActionEquiv_tmul_polytabloid {μ : YoungDiagram} (a : S)
     (t : YoungTableau μ) :
     baseChangeOfMulActionEquiv R S (Equiv.Perm (Fin μ.card))
@@ -132,6 +137,7 @@ private theorem baseChangeOfMulActionEquiv_tmul_polytabloid {μ : YoungDiagram} 
   have ht : a ⊗ₜ[R] polytabloid (R := R) t = a • (1 ⊗ₜ[R] polytabloid (R := R) t) := by
     rw [TensorProduct.smul_tmul', smul_eq_mul, mul_one]
   rw [ht, map_smul]; exact congrArg (a • ·) (permModuleScalarMap_polytabloid R S t)
+
 private theorem permModuleScalarMap_asAlgebraHom_columnAntisymmetrizer {lam : YoungDiagram}
     (t : YoungTableau lam) (μ : lam.card.Partition) (v : (permutationModule (R := R) μ).V) :
     permModuleScalarMap R S μ
@@ -330,8 +336,11 @@ theorem polytabloid_mem_span_polytabloid_relabel_garnirSet_ring (R : Type u) [Co
 /-! #### Straightening Measure and Induction -/
 
 private def colMoment (t : YoungTableau μ) : ℕ := ∑ k : Fin μ.card, colIndex t k * (k : ℕ)
+
 private def rowMoment (t : YoungTableau μ) : ℕ := ∑ k : Fin μ.card, rowIndex t k * (k : ℕ)
+
 private def straightWeight (t : YoungTableau μ) : ℕ := (μ.card ^ 3 + 1) * colMoment t + rowMoment t
+
 private def straightBound (μ : YoungDiagram) : ℕ := (μ.card ^ 3 + 1) * μ.card ^ 3 + μ.card ^ 3
 
 private theorem moment_le (f : Fin μ.card → ℕ) (hf : ∀ k, f k ≤ μ.card) :
@@ -339,17 +348,22 @@ private theorem moment_le (f : Fin μ.card → ℕ) (hf : ∀ k, f k ≤ μ.card
   calc ∑ k : Fin μ.card, f k * (k : ℕ) ≤ ∑ _k : Fin μ.card, μ.card * μ.card :=
         Finset.sum_le_sum fun k _ ↦ Nat.mul_le_mul (hf k) (le_of_lt k.isLt)
     _ = μ.card ^ 3 := by simp [pow_three]
+
 private theorem colMoment_le (t : YoungTableau μ) : colMoment t ≤ μ.card ^ 3 :=
   moment_le _ fun k ↦ le_of_lt <| (colIndex_lt_rowLen t k).trans_le <| by
     rw [YoungDiagram.rowLen_eq_card]; exact Finset.card_le_card (Finset.filter_subset ..)
+
 private theorem rowMoment_le (t : YoungTableau μ) : rowMoment t ≤ μ.card ^ 3 :=
   moment_le _ fun k ↦ le_of_lt <| (rowIndex_lt_colLen_zero t k).trans_le <| by
     rw [YoungDiagram.colLen_eq_card]; exact Finset.card_le_card (Finset.filter_subset ..)
+
 private theorem straightWeight_le (t : YoungTableau μ) : straightWeight t ≤ straightBound μ :=
   Nat.add_le_add (Nat.mul_le_mul le_rfl (colMoment_le t)) (rowMoment_le t)
+
 private theorem moment_relabel (f : Fin μ.card → ℕ) (σ : Equiv.Perm (Fin μ.card)) :
     ∑ k : Fin μ.card, f (σ⁻¹ k) * (k : ℕ) = ∑ k : Fin μ.card, f k * ((σ k : Fin μ.card) : ℕ) := by
   rw [← Equiv.sum_comp σ fun k ↦ f (σ⁻¹ k) * (k : ℕ)]; simp
+
 private theorem straightWeight_lt_of_colMoment_lt {t t' : YoungTableau μ}
     (h : colMoment t < colMoment t') : straightWeight t < straightWeight t' :=
   calc straightWeight t < (μ.card ^ 3 + 1) * colMoment t + (μ.card ^ 3 + 1) :=

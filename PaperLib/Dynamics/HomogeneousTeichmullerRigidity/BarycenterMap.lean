@@ -60,9 +60,13 @@ namespace HyperboloidTangent
 variable {p : hyperboloid V}
 
 instance : Zero (HyperboloidTangent p) := ⟨⟨0⟩⟩
+
 instance : Add (HyperboloidTangent p) := ⟨fun u v ↦ ⟨u.val + v.val⟩⟩
+
 instance : Neg (HyperboloidTangent p) := ⟨fun u ↦ ⟨-u.val⟩⟩
+
 instance : Sub (HyperboloidTangent p) := ⟨fun u v ↦ ⟨u.val - v.val⟩⟩
+
 instance : SMul ℝ (HyperboloidTangent p) := ⟨fun c u ↦ ⟨c • u.val⟩⟩
 
 instance : AddCommGroup (HyperboloidTangent p) where
@@ -101,6 +105,7 @@ def core : InnerProductSpace.Core ℝ (HyperboloidTangent p) where
     ext1; by_contra hne; exact (Hyperboloid.lorentzForm_self_pos p u.val hne).ne' hu
 
 instance : NormedAddCommGroup (HyperboloidTangent p) := (core p).toNormedAddCommGroup
+
 instance : InnerProductSpace ℝ (HyperboloidTangent p) := InnerProductSpace.ofCore (core p).toCore
 
 theorem inner_def (u v : HyperboloidTangent p) :

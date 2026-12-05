@@ -58,17 +58,22 @@ variable {Λ : ∀ i : ι, H →L[𝕜] K i}
 /-- `Λ` is an exact g-frame if it is a g-frame and deleting any index `j` breaks g-frameness. -/
 def IsExactGFrame (Λ : ∀ i : ι, H →L[𝕜] K i) : Prop :=
   IsGFrame Λ ∧ ∀ j : ι, ¬ IsGFrame (fun i : {i : ι // i ≠ j} ↦ Λ i.1)
+
 /-- Definitional equation for `InnerProductSpace.IsExactGFrame`. -/
 theorem isExactGFrame_def (Λ : ∀ i : ι, H →L[𝕜] K i) : IsExactGFrame Λ =
     (IsGFrame Λ ∧ ∀ j : ι, ¬ IsGFrame (fun i : {i : ι // i ≠ j} ↦ Λ i.1)) := by rfl
+
 /-- Characterization of `InnerProductSpace.IsExactGFrame`. -/
 @[simp, grind =] theorem isExactGFrame_iff : IsExactGFrame Λ ↔
     IsGFrame Λ ∧ ∀ j : ι, ¬ IsGFrame (fun i : {i : ι // i ≠ j} ↦ Λ i.1) := by rfl
+
 /-- Every exact g-frame is a g-frame. -/
 theorem IsExactGFrame.isGFrame (hΛ : IsExactGFrame Λ) : IsGFrame Λ := hΛ.1
+
 /-- Deleting any single index from an exact g-frame leaves a non-g-frame. -/
 theorem IsExactGFrame.not_isGFrame_erase (hΛ : IsExactGFrame Λ) (j : ι) :
     ¬ IsGFrame (fun i : {i : ι // i ≠ j} ↦ Λ i.1) := hΛ.2 j
+
 /-- Every constituent operator `Λ j` of an exact g-frame is nonzero. -/
 theorem IsExactGFrame.ne_zero (hΛ : IsExactGFrame Λ) (j : ι) : Λ j ≠ 0 := by
   intro hj0; obtain ⟨A, B, hAB⟩ := isGFrame_iff.mp hΛ.isGFrame
@@ -96,6 +101,7 @@ theorem isExactGFrame_comp_equiv_iff {ι' : Type*} (σ : ι' ≃ ι) :
       (equivSubtypeNe σ.symm j).symm).mpr ?_)
     simpa [equivSubtypeNe] using hG
   · exact h (σ j') ((isGFrame_comp_equiv_iff (equivSubtypeNe σ j')).mp hG)
+
 /-- Over a `Unique` index type on a nontrivial space `H`, every g-frame is exact. -/
 theorem IsGFrame.isExactGFrame_of_unique [Unique ι] [Nontrivial H] (hΛ : IsGFrame Λ) :
     IsExactGFrame Λ := by
@@ -125,6 +131,7 @@ theorem IsGRieszBasis.isExactGFrame [∀ i, Nontrivial (K i)] (hΛ : IsGRieszBas
   have hzero : ∀ i : {i : ι // i ≠ j}, Λ i.1 w = 0 := fun i ↦ (inner_self_eq_zero (𝕜 := 𝕜)).mp
     (by rw [← ContinuousLinearMap.adjoint_inner_left]; exact hbio.2 i.1 j i.2 (Λ i.1 w) v)
   exact hw_ne ((isGComplete_iff.mp hsub.isGComplete) w hzero)
+
 /-- Every g-orthonormal basis with nontrivial fibers is an exact g-frame. -/
 theorem IsGOrthonormalBasis.isExactGFrame [∀ i, Nontrivial (K i)] (hΛ : IsGOrthonormalBasis Λ) :
     IsExactGFrame Λ := hΛ.isGRieszBasis.isExactGFrame
@@ -140,6 +147,7 @@ theorem isExactGFrame_scalarGFamily_basisFun_finTwo :
     IsExactGFrame
       (scalarGFamily 𝕜 (EuclideanSpace.basisFun (Fin 2) 𝕜 : Fin 2 → EuclideanSpace 𝕜 (Fin 2))) :=
   (isGOrthonormalBasis_scalarGFamily_basisFun_finTwo (𝕜 := 𝕜)).isExactGFrame
+
 /-- Two copies of `id` on `EuclideanSpace 𝕜 (Fin 2)` do not form an exact g-frame. -/
 theorem not_isExactGFrame_const_id_finTwo :
     ¬ IsExactGFrame (fun _ : Fin 2 ↦ ContinuousLinearMap.id 𝕜 (EuclideanSpace 𝕜 (Fin 2))) := by
@@ -150,6 +158,7 @@ theorem not_isExactGFrame_const_id_finTwo :
     have hcard : Fintype.card {i : Fin 2 // i ≠ 0} = 1 := by decide
     rw [tsum_fintype, Finset.sum_const, Finset.card_univ, hcard, nsmul_eq_mul]; simp
   exact ⟨Summable.of_finite, hsum.ge, hsum.le⟩
+
 /-- Witness on `EuclideanSpace 𝕜 (Fin 2)` separating exact and redundant tight g-frames. -/
 theorem exists_exact_and_redundant_tight_gframe_finTwo :
     (∃ Λ : Fin 2 → (EuclideanSpace 𝕜 (Fin 2) →L[𝕜] 𝕜), IsParsevalGFrame Λ ∧ IsExactGFrame Λ) ∧
@@ -175,11 +184,13 @@ private lemma isSelfAdjoint_ofReal_smul_id (c : ℝ) :
     IsSelfAdjoint ((c : 𝕜) • ContinuousLinearMap.id 𝕜 H) := by
   rw [IsSelfAdjoint, star_smul, ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_id,
     RCLike.star_def, RCLike.conj_ofReal]
+
 omit [CompleteSpace H] in
 private lemma re_inner_ofReal_smul_self (c : ℝ) (f : H) :
     RCLike.re ⟪(c : 𝕜) • f, f⟫_𝕜 = c * ‖f‖ ^ 2 := by
   rw [inner_smul_left, RCLike.conj_ofReal, inner_self_eq_norm_sq_to_K, ← RCLike.ofReal_pow,
     ← RCLike.ofReal_mul, RCLike.ofReal_re]
+
 private lemma smul_id_le_iff_of_isSelfAdjoint {S : H →L[𝕜] H} (hS : IsSelfAdjoint S) (c : ℝ) :
     (c : 𝕜) • ContinuousLinearMap.id 𝕜 H ≤ S ↔ ∀ f : H, c * ‖f‖ ^ 2 ≤ RCLike.re ⟪S f, f⟫_𝕜 := by
   rw [ContinuousLinearMap.le_def, ContinuousLinearMap.isPositive_def']
@@ -189,6 +200,7 @@ private lemma smul_id_le_iff_of_isSelfAdjoint {S : H →L[𝕜] H} (hS : IsSelfA
       ContinuousLinearMap.id_apply, inner_sub_left, map_sub, re_inner_ofReal_smul_self]
   exact ⟨fun ⟨_, hpos⟩ f ↦ sub_nonneg.mp ((hsub f).symm ▸ hpos f), fun hle ↦
     ⟨hS.sub (isSelfAdjoint_ofReal_smul_id c), fun f ↦ (hsub f).symm ▸ sub_nonneg.mpr (hle f)⟩⟩
+
 private lemma le_smul_id_iff_of_isSelfAdjoint {S : H →L[𝕜] H} (hS : IsSelfAdjoint S) (c : ℝ) :
     S ≤ (c : 𝕜) • ContinuousLinearMap.id 𝕜 H ↔ ∀ f : H, RCLike.re ⟪S f, f⟫_𝕜 ≤ c * ‖f‖ ^ 2 := by
   rw [ContinuousLinearMap.le_def, ContinuousLinearMap.isPositive_def']
@@ -198,6 +210,7 @@ private lemma le_smul_id_iff_of_isSelfAdjoint {S : H →L[𝕜] H} (hS : IsSelfA
       ContinuousLinearMap.id_apply, inner_sub_left, map_sub, re_inner_ofReal_smul_self]
   exact ⟨fun ⟨_, hpos⟩ f ↦ sub_nonneg.mp ((hsub f).symm ▸ hpos f), fun hle ↦
     ⟨(isSelfAdjoint_ofReal_smul_id c).sub hS, fun f ↦ (hsub f).symm ▸ sub_nonneg.mpr (hle f)⟩⟩
+
 /-- Characterization of `(A, B)`-g-frames via a positive bounded operator `S` with
 `(A : 𝕜) • id ≤ S ≤ (B : 𝕜) • id` representing `∑ i, (Λ i).adjoint (Λ i f)`. -/
 theorem isGFrameWithBounds_iff_gFrameCLM (hA : 0 < A) (hAB : A ≤ B) :
@@ -213,6 +226,7 @@ theorem isGFrameWithBounds_iff_gFrameCLM (hA : 0 < A) (hAB : A ≤ B) :
   exact ⟨h2.summable,
     h2.tsum_eq.symm ▸ (smul_id_le_iff_of_isSelfAdjoint hSpos.isSelfAdjoint A).mp hlow f,
     h2.tsum_eq.symm ▸ (le_smul_id_iff_of_isSelfAdjoint hSpos.isSelfAdjoint B).mp hupp f⟩
+
 /-- Direct sufficient condition for `IsGFrameWithBounds Λ A B` from a `HasSum` operator
 representation bounded between `(A : 𝕜) • id` and `(B : 𝕜) • id`. -/
 theorem isGFrameWithBounds_of_hasSum_gFrameCLM (hA : 0 < A) (hAB : A ≤ B) {S : H →L[𝕜] H}
@@ -224,16 +238,19 @@ theorem isGFrameWithBounds_of_hasSum_gFrameCLM (hA : 0 < A) (hAB : A ≤ B) {S :
       (ContinuousLinearMap.isPositive_id.smul_of_nonneg (RCLike.ofReal_nonneg.mpr hA.le))
   exact (isGFrameWithBounds_iff_gFrameCLM hA hAB).mpr
     ⟨S, ContinuousLinearMap.nonneg_iff_isPositive.mp (hApos.trans hlow), hlow, hupp, hsum⟩
+
 /-- Loewner lower bound characterization for `gFrameCLM Λ` of a g-Bessel family `Λ`. -/
 theorem smul_id_le_gFrameCLM_iff (hΛ : IsGBessel Λ) (A : ℝ) :
     (A : 𝕜) • ContinuousLinearMap.id 𝕜 H ≤ gFrameCLM Λ ↔
       ∀ f : H, A * ‖f‖ ^ 2 ≤ ∑' i, ‖Λ i f‖ ^ 2 := by
   simp_rw [smul_id_le_iff_of_isSelfAdjoint (isSelfAdjoint_gFrameCLM Λ), re_inner_gFrameCLM_self hΛ]
+
 /-- Loewner upper bound characterization for `gFrameCLM Λ` of a g-Bessel family `Λ`. -/
 theorem gFrameCLM_le_smul_id_iff (hΛ : IsGBessel Λ) (B : ℝ) :
     gFrameCLM Λ ≤ (B : 𝕜) • ContinuousLinearMap.id 𝕜 H ↔
       ∀ f : H, (∑' i, ‖Λ i f‖ ^ 2) ≤ B * ‖f‖ ^ 2 := by
   simp_rw [le_smul_id_iff_of_isSelfAdjoint (isSelfAdjoint_gFrameCLM Λ), re_inner_gFrameCLM_self hΛ]
+
 /-- Equivalence between `IsGFrameWithBounds Λ A B` and Loewner bounds on `gFrameCLM Λ`. -/
 theorem isGFrameWithBounds_iff_smul_id_le_gFrameCLM (hΛ : IsGBessel Λ) (hA : 0 < A) (hAB : A ≤ B) :
     IsGFrameWithBounds Λ A B ↔ (A : 𝕜) • ContinuousLinearMap.id 𝕜 H ≤ gFrameCLM Λ ∧
@@ -241,6 +258,7 @@ theorem isGFrameWithBounds_iff_smul_id_le_gFrameCLM (hΛ : IsGBessel Λ) (hA : 0
   rw [smul_id_le_gFrameCLM_iff hΛ, gFrameCLM_le_smul_id_iff hΛ, isGFrameWithBounds_iff]
   exact ⟨fun ⟨_, _, hf⟩ ↦ ⟨fun f ↦ (hf f).2.1, fun f ↦ (hf f).2.2⟩,
     fun ⟨hlow, hupp⟩ ↦ ⟨hA, hAB, fun f ↦ ⟨hΛ.summable f, hlow f, hupp f⟩⟩⟩
+
 /-- The g-frame operator of `canonicalDualGFrame Λ` equals `Ring.inverse (gFrameCLM Λ)`. -/
 theorem gFrameCLM_canonicalDualGFrame (hΛ : IsGFrame Λ) :
     gFrameCLM (canonicalDualGFrame Λ) = Ring.inverse (gFrameCLM Λ) := by
@@ -252,15 +270,18 @@ theorem gFrameCLM_canonicalDualGFrame (hΛ : IsGFrame Λ) :
   rw [gFrameCLM_def, hsyn, ContinuousLinearMap.comp_assoc, gAnalysisCLM_canonicalDualGFrame hΛ,
     ← ContinuousLinearMap.comp_assoc (gSynthesisCLM Λ), ← gFrameCLM_def,
     gFrameCLM_comp_ringInverse hΛ, ContinuousLinearMap.one_def, ContinuousLinearMap.comp_id]
+
 /-- Real quadratic form identity for `Ring.inverse (gFrameCLM Λ)` of a g-frame `Λ`. -/
 theorem re_inner_ringInverse_gFrameCLM_self (hΛ : IsGFrame Λ) (f : H) :
     RCLike.re ⟪Ring.inverse (gFrameCLM Λ) f, f⟫_𝕜 = ∑' i, ‖canonicalDualGFrame Λ i f‖ ^ 2 := by
   rw [← gFrameCLM_canonicalDualGFrame hΛ, re_inner_gFrameCLM_self hΛ.canonicalDualGFrame.isGBessel]
+
 /-- Loewner lower bound `(B⁻¹ : 𝕜) • id ≤ Ring.inverse (gFrameCLM Λ)` for an `(A, B)`-g-frame. -/
 theorem IsGFrameWithBounds.inv_smul_id_le_ringInverse_gFrameCLM (hΛ : IsGFrameWithBounds Λ A B) :
     (B⁻¹ : 𝕜) • ContinuousLinearMap.id 𝕜 H ≤ Ring.inverse (gFrameCLM Λ) := by
   rw [← gFrameCLM_canonicalDualGFrame hΛ.isGFrame]
   simpa only [RCLike.ofReal_inv] using hΛ.canonicalDualGFrame.smul_id_le_gFrameCLM
+
 /-- Loewner upper bound `Ring.inverse (gFrameCLM Λ) ≤ (A⁻¹ : 𝕜) • id` for an `(A, B)`-g-frame. -/
 theorem IsGFrameWithBounds.ringInverse_gFrameCLM_le_inv_smul_id (hΛ : IsGFrameWithBounds Λ A B) :
     Ring.inverse (gFrameCLM Λ) ≤ (A⁻¹ : 𝕜) • ContinuousLinearMap.id 𝕜 H := by
@@ -281,24 +302,30 @@ variable (𝕜) in
 def IsDualFramePair (u v : ι → H) : Prop :=
   (∃ A₁ B₁, IsHilbertFrame 𝕜 u A₁ B₁) ∧ (∃ A₂ B₂, IsHilbertFrame 𝕜 v A₂ B₂) ∧
     ∀ f : H, HasSum (fun i ↦ ⟪u i, f⟫_𝕜 • v i) f
+
 variable (𝕜) in
 /-- Definitional equation for `InnerProductSpace.IsDualFramePair`. -/
 theorem isDualFramePair_def (u v : ι → H) : IsDualFramePair 𝕜 u v =
     ((∃ A₁ B₁, IsHilbertFrame 𝕜 u A₁ B₁) ∧ (∃ A₂ B₂, IsHilbertFrame 𝕜 v A₂ B₂) ∧
       ∀ f : H, HasSum (fun i ↦ ⟪u i, f⟫_𝕜 • v i) f) := by rfl
+
 /-- Characterization of `InnerProductSpace.IsDualFramePair`. -/
 @[simp, grind =] theorem isDualFramePair_iff {u v : ι → H} : IsDualFramePair 𝕜 u v ↔
     (∃ A₁ B₁, IsHilbertFrame 𝕜 u A₁ B₁) ∧ (∃ A₂ B₂, IsHilbertFrame 𝕜 v A₂ B₂) ∧
       ∀ f : H, HasSum (fun i ↦ ⟪u i, f⟫_𝕜 • v i) f := by rfl
+
 /-- The first family of a dual frame pair is a Hilbert frame. -/
 theorem IsDualFramePair.exists_isHilbertFrame_left {u v : ι → H} (h : IsDualFramePair 𝕜 u v) :
     ∃ A₁ B₁, IsHilbertFrame 𝕜 u A₁ B₁ := h.1
+
 /-- The second family of a dual frame pair is a Hilbert frame. -/
 theorem IsDualFramePair.exists_isHilbertFrame_right {u v : ι → H} (h : IsDualFramePair 𝕜 u v) :
     ∃ A₂ B₂, IsHilbertFrame 𝕜 v A₂ B₂ := h.2.1
+
 /-- Unconditional reconstruction `HasSum (fun i ↦ ⟪u i, f⟫_𝕜 • v i) f` for a dual frame pair. -/
 theorem IsDualFramePair.hasSum {u v : ι → H} (h : IsDualFramePair 𝕜 u v) (f : H) :
     HasSum (fun i ↦ ⟪u i, f⟫_𝕜 • v i) f := h.2.2 f
+
 /-- Equivalence of `IsDualFramePair` under index reparametrization `σ : ι' ≃ ι`. -/
 theorem isDualFramePair_comp_equiv_iff {ι' : Type*} {u v : ι → H} (σ : ι' ≃ ι) :
     IsDualFramePair 𝕜 (u ∘ σ) (v ∘ σ) ↔ IsDualFramePair 𝕜 u v := by
@@ -371,9 +398,11 @@ theorem IsDualFramePair.symm {u v : ι → H} (h : IsDualFramePair 𝕜 u v) : I
   have hs2 := hasSum_gMixedFrameCLM hΛ.isGBessel hΓ.isGBessel f
   rw [hmix2, one_apply_eq_self] at hs2
   simpa only [scalarGFamily_apply, adjoint_scalarGFamily_apply] using hs2
+
 /-- Symmetric unconditional reconstruction `HasSum (fun i ↦ ⟪v i, f⟫_𝕜 • u i) f`. -/
 theorem IsDualFramePair.hasSum_symm {u v : ι → H} (h : IsDualFramePair 𝕜 u v) (f : H) :
     HasSum (fun i ↦ ⟪v i, f⟫_𝕜 • u i) f := h.symm.hasSum f
+
 /-- Every Hilbert frame and its canonical dual family form a dual frame pair. -/
 theorem IsHilbertFrame.isDualFramePair_dualFamily {u : ι → H} {A B : ℝ}
     (hu : IsHilbertFrame 𝕜 u A B) : IsDualFramePair 𝕜 u hu.dualFamily := by
@@ -396,19 +425,25 @@ variable [CompleteSpace H] [∀ i, CompleteSpace (K i)] {Λ Γ : ∀ i : ι, H �
 -/
 def IsDualGFramePair (Λ Γ : ∀ i : ι, H →L[𝕜] K i) : Prop :=
   IsGFrame Λ ∧ IsGFrame Γ ∧ gMixedFrameCLM Γ Λ = 1
+
 /-- Definitional equation for `InnerProductSpace.IsDualGFramePair`. -/
 theorem isDualGFramePair_def (Λ Γ : ∀ i : ι, H →L[𝕜] K i) :
     IsDualGFramePair Λ Γ = (IsGFrame Λ ∧ IsGFrame Γ ∧ gMixedFrameCLM Γ Λ = 1) := by rfl
+
 /-- Characterization of `InnerProductSpace.IsDualGFramePair`. -/
 @[simp, grind =] theorem isDualGFramePair_iff :
     IsDualGFramePair Λ Γ ↔ IsGFrame Λ ∧ IsGFrame Γ ∧ gMixedFrameCLM Γ Λ = 1 := by rfl
+
 /-- The first family of a dual g-frame pair is a g-frame. -/
 theorem IsDualGFramePair.isGFrame_left (h : IsDualGFramePair Λ Γ) : IsGFrame Λ := h.1
+
 /-- The second family of a dual g-frame pair is a g-frame. -/
 theorem IsDualGFramePair.isGFrame_right (h : IsDualGFramePair Λ Γ) : IsGFrame Γ := h.2.1
+
 /-- Mixed g-frame operator identity `gMixedFrameCLM Γ Λ = 1` for a dual g-frame pair. -/
 theorem IsDualGFramePair.gMixedFrameCLM_eq_one (h : IsDualGFramePair Λ Γ) :
     gMixedFrameCLM Γ Λ = 1 := h.2.2
+
 /-- Pointwise series characterization of `IsDualGFramePair`. -/
 theorem isDualGFramePair_iff_forall_hasSum : IsDualGFramePair Λ Γ ↔
     IsGFrame Λ ∧ IsGFrame Γ ∧ ∀ f : H, HasSum (fun i ↦ (Γ i).adjoint (Λ i f)) f := by
@@ -416,28 +451,34 @@ theorem isDualGFramePair_iff_forall_hasSum : IsDualGFramePair Λ Γ ↔
   refine and_congr_right fun hΛ ↦ and_congr_right fun hΓ ↦ ⟨fun h f ↦ ?_, fun h ↦ ?_⟩
   · simpa [h] using hasSum_gMixedFrameCLM hΓ.isGBessel hΛ.isGBessel f
   · ext f; exact (hasSum_gMixedFrameCLM hΓ.isGBessel hΛ.isGBessel f).unique (h f)
+
 /-- Unconditional reconstruction `HasSum (fun i ↦ (Γ i).adjoint (Λ i f)) f`. -/
 theorem IsDualGFramePair.hasSum_left (h : IsDualGFramePair Λ Γ) (f : H) :
     HasSum (fun i ↦ (Γ i).adjoint (Λ i f)) f := (isDualGFramePair_iff_forall_hasSum.mp h).2.2 f
+
 /-- Symmetry of `IsDualGFramePair`. -/
 theorem IsDualGFramePair.symm (h : IsDualGFramePair Λ Γ) : IsDualGFramePair Γ Λ := by
   refine ⟨h.isGFrame_right, h.isGFrame_left, ?_⟩
   simpa only [adjoint_gMixedFrameCLM, ContinuousLinearMap.one_def,
     ContinuousLinearMap.adjoint_id] using
     congr_arg ContinuousLinearMap.adjoint h.gMixedFrameCLM_eq_one
+
 /-- Symmetric unconditional reconstruction `HasSum (fun i ↦ (Λ i).adjoint (Γ i f)) f`. -/
 theorem IsDualGFramePair.hasSum_right (h : IsDualGFramePair Λ Γ) (f : H) :
     HasSum (fun i ↦ (Λ i).adjoint (Γ i f)) f := h.symm.hasSum_left f
+
 /-- Every g-frame forms a dual g-frame pair with its canonical dual g-frame. -/
 theorem IsGFrame.isDualGFramePair_canonicalDualGFrame (hΛ : IsGFrame Λ) :
     IsDualGFramePair Λ (InnerProductSpace.canonicalDualGFrame Λ) :=
   ⟨hΛ, hΛ.canonicalDualGFrame, gMixedFrameCLM_canonicalDualGFrame_left hΛ⟩
+
 /-- Bridge between `IsDualGFramePair` for scalar g-families and `IsDualFramePair`. -/
 theorem isDualGFramePair_scalarGFamily_iff {u v : ι → H} :
     IsDualGFramePair (scalarGFamily 𝕜 u) (scalarGFamily 𝕜 v) ↔ IsDualFramePair 𝕜 u v := by
   rw [isDualGFramePair_iff_forall_hasSum, isDualFramePair_iff,
     isGFrame_scalarGFamily_iff, isGFrame_scalarGFamily_iff]
   simp only [scalarGFamily_apply, adjoint_scalarGFamily_apply]
+
 /-- Invariance of `IsDualGFramePair` under index reparametrization `σ : ι' ≃ ι`. -/
 theorem isDualGFramePair_comp_equiv_iff {ι' : Type*} (σ : ι' ≃ ι) :
     IsDualGFramePair (fun j ↦ Λ (σ j)) (fun j ↦ Γ (σ j)) ↔ IsDualGFramePair Λ Γ := by
@@ -479,6 +520,7 @@ theorem IsGBesselWithBound.cascade_isBesselFamily {Λ : ∀ i : ι, H →L[𝕜]
     _ ≤ D * (DΛ * ‖f‖ ^ 2) := by
         rw [tsum_mul_left]; exact mul_le_mul_of_nonneg_left (hΛ.tsum_le f) hD
     _ = (D * DΛ) * ‖f‖ ^ 2 := by ring
+
 /-- **Cascade frame theorem**: if `Λ` is a `(CΛ, DΛ)`-g-frame and each `u i` is an
 `(A i, B i)`-Hilbert frame with uniform `0 < C ≤ A i ≤ B i ≤ D`, then
 `p ↦ (Λ p.1).adjoint (u p.1 p.2)` is a `(C * CΛ, D * DΛ)`-Hilbert frame for `H`. -/
@@ -505,6 +547,7 @@ theorem IsGFrameWithBounds.cascade_isHilbertFrame {Λ : ∀ i : ι, H →L[𝕜]
         rw [tsum_mul_left]; exact mul_le_mul_of_nonneg_left (hΛ.lower_le f) hC.le
     _ ≤ ∑' i : ι, ∑' j : J i, ‖⟪(Λ i).adjoint (u i j), f⟫_𝕜‖ ^ 2 :=
         ((hΛ.summable f).const_smul C).tsum_le_tsum hle_fib ((hBess.summable f).sigma' hfib)
+
 private lemma cascade_isDualFramePair_of_frames {Λ Γ : ∀ i : ι, H →L[𝕜] K i}
     (hΛΓ : IsDualGFramePair Λ Γ) {u v : ∀ i : ι, J i → K i}
     (huv : ∀ i : ι, IsDualFramePair 𝕜 (u i) (v i)) {AU BU AV BV : ℝ}
@@ -522,6 +565,7 @@ private lemma cascade_isDualFramePair_of_frames {Λ Γ : ∀ i : ι, H →L[𝕜
       funext j; simp [ContinuousLinearMap.adjoint_inner_left]
     rw [hterm]; exact (Γ i).adjoint.hasSum ((huv i).hasSum (Λ i f))
   exact HasSum.sigma_of_hasSum (hΛΓ.hasSum_left f) hfib hsum.summable
+
 /-- **Cascade Dual Frame Theorem**: given a dual g-frame pair `(Λ, Γ)` and fiberwise dual
 frame pairs `(u i, v i)` with uniform bounds `0 < C₁ ≤ A₁ i ≤ B₁ i ≤ D₁` on `u` and
 `B₂ i ≤ D₂` on `v`, the cascaded families form a dual frame pair on `H`. -/
@@ -545,6 +589,7 @@ theorem IsDualGFramePair.cascade_isDualFramePair {Λ Γ : ∀ i : ι, H →L[�
   exact cascade_isDualFramePair_of_frames hΛΓ huv (hΛ.cascade_isHilbertFrame hC₁ hCD₁ hu hCA₁ hB₁D)
     (hΓ.cascade_isHilbertFrame (inv_pos.mpr hD₁) (le_max_left _ _) hv_frame
       (fun _ ↦ le_rfl) (fun _ ↦ le_rfl))
+
 /-- Symmetric form of the Cascade Dual Frame Theorem when both `u i` and `v i` satisfy uniform
 two-sided Hilbert frame bounds `0 < C₁ ≤ A₁ i ≤ B₁ i ≤ D₁` and `0 < C₂ ≤ A₂ i ≤ B₂ i ≤ D₂`. -/
 theorem IsDualGFramePair.cascade_isDualFramePair_of_isHilbertFrame {Λ Γ : ∀ i : ι, H →L[𝕜] K i}
@@ -560,6 +605,7 @@ theorem IsDualGFramePair.cascade_isDualFramePair_of_isHilbertFrame {Λ Γ : ∀ 
   obtain ⟨_, _, hΓ⟩ := isGFrame_iff.mp hΛΓ.isGFrame_right
   exact cascade_isDualFramePair_of_frames hΛΓ huv (hΛ.cascade_isHilbertFrame hC₁ hCD₁ hu hCA₁ hB₁D)
     (hΓ.cascade_isHilbertFrame hC₂ hCD₂ hv hCA₂ hB₂D)
+
 /-- For an `A`-tight frame `u` on a Hilbert space `E`, its frame operator equals `(A : 𝕜) • id`. -/
 theorem IsTightFrame.frameCLM_eq_smul_id {E α : Type*} [NormedAddCommGroup E]
     [InnerProductSpace 𝕜 E] [CompleteSpace E] {u : α → E} {A : ℝ} (hu : IsTightFrame 𝕜 u A) :
@@ -577,6 +623,7 @@ theorem IsTightFrame.frameCLM_eq_smul_id {E α : Type*} [NormedAddCommGroup E]
     hu'.isBesselFamily.inner_frameCLM_self, inner_smul_left, RCLike.conj_ofReal,
     inner_self_eq_norm_sq_to_K, ← RCLike.ofReal_pow, ← RCLike.ofReal_mul]
   have hy := (isHilbertFrame_iff.mp hu').2.2 y; rw [le_antisymm hy.2.2 hy.2.1, sub_self]
+
 /-- For an `A`-tight frame `u`, `(isTightFrame_iff.mp hu).dualFamily j = (A⁻¹ : 𝕜) • u j`. -/
 theorem IsTightFrame.dualFamily_eq_inv_smul {E α : Type*} [NormedAddCommGroup E]
     [InnerProductSpace 𝕜 E] [CompleteSpace E] {u : α → E} {A : ℝ}
@@ -587,6 +634,7 @@ theorem IsTightFrame.dualFamily_eq_inv_smul {E α : Type*} [NormedAddCommGroup E
   rw [hu'.frameEquiv.apply_symm_apply, hu'.frameEquiv_apply, hu.frameCLM_eq_smul_id, smul_apply,
     ContinuousLinearMap.id_apply, smul_smul, ← RCLike.ofReal_inv, ← RCLike.ofReal_mul,
     mul_inv_cancel₀ hA, RCLike.ofReal_one, one_smul]
+
 /-- When `Λ` is a g-frame and each `u i` is `A`-tight, the frame operator of the cascaded
 family `p ↦ (Λ p.1).adjoint (u p.1 p.2)` equals `(A : 𝕜) • gFrameCLM Λ`. -/
 theorem gFrameCLM_cascade_eq_smul_of_isTight {Λ : ∀ i : ι, H →L[𝕜] K i}
@@ -611,6 +659,7 @@ theorem gFrameCLM_cascade_eq_smul_of_isTight {Λ : ∀ i : ι, H →L[𝕜] K i}
       rw [hterm, ← map_smul]; exact (Λ i).adjoint.hasSum hinner_sum
   have houter := ((A : 𝕜) • ContinuousLinearMap.id 𝕜 H).hasSum (hasSum_gFrameCLM hΛ.isGBessel f)
   exact (hsum_w.sigma hfib).unique houter
+
 /-- **Tight-fiber canonical dual cascade corollary**: when each `u i` is `A`-tight (`A > 0`),
 the canonical dual of the cascaded frame equals the cascade of `canonicalDualGFrame Λ` and
 `(isTightFrame_iff.mp (htight i)).dualFamily`. -/
@@ -634,6 +683,7 @@ theorem canonicalDual_cascade_eq_of_isTight {Λ : ∀ i : ι, H →L[𝕜] K i}
   rw [hcan, map_smul, smul_smul, ← RCLike.ofReal_inv, ← RCLike.ofReal_mul, mul_inv_cancel₀ hA,
     RCLike.ofReal_one, one_smul]
   exact (DFunLike.congr_fun (gFrameCLM_comp_ringInverse hΛ) ((Λ i).adjoint (u i j))).symm
+
 /-- For a `(CΛ, DΛ)`-g-frame `Λ` and uniformly `A`-tight fiber frames `u i` (`0 < A`), the
 cascaded frame and the canonical-dual cascade form a canonical dual frame pair on `H`. -/
 theorem IsGFrameWithBounds.isDualFramePair_canonicalDual_cascade_of_isTight
@@ -660,6 +710,7 @@ private noncomputable def anisoDiagTwo :
     { toFun := fun x ↦ WithLp.toLp 2 ![x 0, (2 : ℂ) * x 1]
       map_add' := fun x y ↦ by ext i; fin_cases i <;> simp [mul_add]
       map_smul' := fun c x ↦ by ext i; fin_cases i <;> simp; ring }
+
 private lemma isGFrameWithBounds_const_anisoDiagTwo :
     IsGFrameWithBounds (fun _ : Fin 2 ↦ anisoDiagTwo) 2 8 := by
   rw [isGFrameWithBounds_iff]; refine ⟨by norm_num, by norm_num, fun x ↦ ?_⟩

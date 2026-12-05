@@ -65,6 +65,7 @@ variable {R V V₁ V₂ V₃ : Type*} [CommSemiring R] [AddCommMonoid V] [Module
 `c ∈ R` if `ω₂ (f u) (f v) = c * ω₁ u v` for all `u, v ∈ V₁`. -/
 def IsConformalMap (ω₁ : BilinForm R V₁) (ω₂ : BilinForm R V₂) (c : R) (f : V₁ →ₗ[R] V₂) : Prop :=
   ∀ u v : V₁, ω₂ (f u) (f v) = c * ω₁ u v
+
 lemma isConformalMap_def (ω₁ : BilinForm R V₁) (ω₂ : BilinForm R V₂) (c : R) (f : V₁ →ₗ[R] V₂) :
     IsConformalMap ω₁ ω₂ c f = ∀ u v : V₁, ω₂ (f u) (f v) = c * ω₁ u v := rfl
 
@@ -261,15 +262,19 @@ variable {R V V₁ V₂ : Type*} [CommSemiring R] [AddCommMonoid V] [Module R V]
 `IsCompl L₁ L₂` holds. -/
 def AreTransverseLagrangians (ω : BilinForm R V) (L₁ L₂ : Submodule R V) : Prop :=
   IsLagrangian ω L₁ ∧ IsLagrangian ω L₂ ∧ IsCompl L₁ L₂
+
 lemma areTransverseLagrangians_def (ω : BilinForm R V) (L₁ L₂ : Submodule R V) :
     ω.AreTransverseLagrangians L₁ L₂ =
       (IsLagrangian ω L₁ ∧ IsLagrangian ω L₂ ∧ IsCompl L₁ L₂) := rfl
+
 @[simp, grind =] lemma areTransverseLagrangians_iff {L₁ L₂ : Submodule R V} :
     ω.AreTransverseLagrangians L₁ L₂ ↔
       IsLagrangian ω L₁ ∧ IsLagrangian ω L₂ ∧ IsCompl L₁ L₂ := Iff.rfl
+
 lemma areTransverseLagrangians_iff_orthogonal_eq {L₁ L₂ : Submodule R V} :
     ω.AreTransverseLagrangians L₁ L₂ ↔
       ω.orthogonal L₁ = L₁ ∧ ω.orthogonal L₂ = L₂ ∧ IsCompl L₁ L₂ := Iff.rfl
+
 /-- The left submodule of a transverse Lagrangian pair is `ω`-Lagrangian. -/
 lemma AreTransverseLagrangians.isLagrangian_left {L₁ L₂ : Submodule R V}
     (h : ω.AreTransverseLagrangians L₁ L₂) : IsLagrangian ω L₁ := h.1
@@ -393,6 +398,7 @@ noncomputable def transversePairingEquiv (hnd : ω.Nondegenerate)
       have h2 := htr.isLagrangian_right.two_mul_finrank hnd
       rw [Subspace.dual_finrank_eq]; omega
     exact ⟨hinj, (LinearMap.injective_iff_surjective_of_finrank_eq_finrank hdim).mp hinj⟩
+
 @[simp, grind =] lemma transversePairingEquiv_apply (hnd : ω.Nondegenerate)
     (htr : ω.AreTransverseLagrangians L₁ L₂) (y : L₂) (x : L₁) :
     ω.transversePairingEquiv hnd htr y x = ω x.1 y.1 := rfl
@@ -409,10 +415,12 @@ noncomputable def transverseCotangentEquiv (hnd : ω.Nondegenerate)
     (htr : ω.AreTransverseLagrangians L₁ L₂) : (L₁ × Module.Dual F L₁) ≃ₗ[F] V :=
   ((LinearEquiv.refl F L₁).prodCongr (ω.transversePairingEquiv hnd htr).symm).trans
     (Submodule.prodEquivOfIsCompl L₁ L₂ htr.isCompl)
+
 lemma transverseCotangentEquiv_def (hnd : ω.Nondegenerate)
     (htr : ω.AreTransverseLagrangians L₁ L₂) : ω.transverseCotangentEquiv hnd htr =
       ((LinearEquiv.refl F L₁).prodCongr (ω.transversePairingEquiv hnd htr).symm).trans
         (Submodule.prodEquivOfIsCompl L₁ L₂ htr.isCompl) := rfl
+
 @[simp, grind =] lemma transverseCotangentEquiv_apply (hnd : ω.Nondegenerate)
     (htr : ω.AreTransverseLagrangians L₁ L₂) (p : L₁ × Module.Dual F L₁) :
     ω.transverseCotangentEquiv hnd htr p =
@@ -484,8 +492,10 @@ instance instCoeOutSubmodule (ω : BilinForm R V) :
 instance instSetLike (ω : BilinForm R V) : SetLike (LagrangianGrassmannian ω) V where
   coe L := (L.1 : Set V)
   coe_injective _ _ h := Subtype.ext (SetLike.coe_injective h)
+
 @[simp] lemma coe_mk (L : Submodule R V) (hL : IsLagrangian ω L) :
     ((⟨L, hL⟩ : LagrangianGrassmannian ω) : Submodule R V) = L := rfl
+
 @[simp, grind =] lemma mem_coe {L : LagrangianGrassmannian ω} {x : V} :
     x ∈ (L : Submodule R V) ↔ x ∈ L := Iff.rfl
 
@@ -520,12 +530,15 @@ def conformalRescaleEquiv (ω : BilinForm R V) (u : Rˣ) :
   invFun L := ⟨L.1, LinearMap.BilinForm.isLagrangian_units_smul_iff.mpr L.2⟩
   left_inv _ := rfl
   right_inv _ := rfl
+
 lemma conformalRescaleEquiv_def (ω : BilinForm R V) (u : Rˣ) (L : LagrangianGrassmannian (u • ω)) :
     conformalRescaleEquiv ω u L =
       ⟨L.1, LinearMap.BilinForm.isLagrangian_units_smul_iff.mp L.2⟩ := rfl
+
 @[simp, grind =] lemma coe_conformalRescaleEquiv (ω : BilinForm R V) (u : Rˣ)
     (L : LagrangianGrassmannian (u • ω)) :
     (conformalRescaleEquiv ω u L : Submodule R V) = (L : Submodule R V) := rfl
+
 @[simp, grind =] lemma coe_conformalRescaleEquiv_symm (ω : BilinForm R V) (u : Rˣ)
     (L : LagrangianGrassmannian ω) :
     ((conformalRescaleEquiv ω u).symm L : Submodule R V) = (L : Submodule R V) := rfl
@@ -550,14 +563,17 @@ def conformalMapEquiv {u : Rˣ} (e : V₁ ≃ₗ[R] V₂)
     rw [coe_mk, coe_mk, ← Submodule.map_comp, LinearEquiv.symm_comp, Submodule.map_id]
   right_inv L := ext <| by
     rw [coe_mk, coe_mk, ← Submodule.map_comp, LinearEquiv.comp_symm, Submodule.map_id]
+
 lemma conformalMapEquiv_def {u : Rˣ} (e : V₁ ≃ₗ[R] V₂)
     (he : LinearMap.BilinForm.IsConformalMap ω₁ ω₂ (u : R) e.toLinearMap)
     (L : LagrangianGrassmannian ω₁) : conformalMapEquiv e he L =
       ⟨(L : Submodule R V₁).map e.toLinearMap, he.isLagrangian_map_iff.mpr L.2⟩ := rfl
+
 @[simp, grind =] lemma coe_conformalMapEquiv {u : Rˣ} (e : V₁ ≃ₗ[R] V₂)
     (he : LinearMap.BilinForm.IsConformalMap ω₁ ω₂ (u : R) e.toLinearMap)
     (L : LagrangianGrassmannian ω₁) :
     (conformalMapEquiv e he L : Submodule R V₂) = (L : Submodule R V₁).map e.toLinearMap := rfl
+
 @[simp, grind =] lemma coe_conformalMapEquiv_symm {u : Rˣ} (e : V₁ ≃ₗ[R] V₂)
     (he : LinearMap.BilinForm.IsConformalMap ω₁ ω₂ (u : R) e.toLinearMap)
     (L : LagrangianGrassmannian ω₂) : ((conformalMapEquiv e he).symm L : Submodule R V₁) =
@@ -585,6 +601,7 @@ instance instSMulSimilitudeGroup (ω : BilinForm R V) :
   smul g L := ⟨(L : Submodule R V).map (g : (V ≃ₗ[R] V) × Rˣ).1.toLinearMap,
     (LinearMap.BilinForm.isConformalMap_self_iff.mpr
       (PaperLib.LinearMap.BilinForm.mem_similitudeGroup_iff.mp g.2)).isLagrangian_map_iff.mpr L.2⟩
+
 @[simp, grind =] lemma coe_smul_similitudeGroup (g : similitudeGroup ω)
     (L : LagrangianGrassmannian ω) : ((g • L : LagrangianGrassmannian ω) : Submodule R V) =
       (L : Submodule R V).map (g : (V ≃ₗ[R] V) × Rˣ).1.toLinearMap := rfl
@@ -601,6 +618,7 @@ instance instSMulSimilitudeAutSubgroup (ω : BilinForm R V) :
   smul g L := ⟨(L : Submodule R V).map (g : V ≃ₗ[R] V).toLinearMap, by
     obtain ⟨u, hu⟩ := PaperLib.LinearMap.BilinForm.mem_similitudeAutSubgroup_iff.mp g.2
     exact (LinearMap.BilinForm.isConformalMap_self_iff.mpr hu).isLagrangian_map_iff.mpr L.2⟩
+
 @[simp, grind =] lemma coe_smul_similitudeAutSubgroup (g : similitudeAutSubgroup ω)
     (L : LagrangianGrassmannian ω) : ((g • L : LagrangianGrassmannian ω) : Submodule R V) =
       (L : Submodule R V).map (g : V ≃ₗ[R] V).toLinearMap := rfl
@@ -616,6 +634,7 @@ instance instSMulIsometryGroup (ω : BilinForm R V) :
     SMul ω.isometryGroup (LagrangianGrassmannian ω) where
   smul g L := (⟨g.1, LinearMap.BilinForm.isometryGroup_le_similitudeAutSubgroup ω g.2⟩ :
     similitudeAutSubgroup ω) • L
+
 @[simp, grind =] lemma coe_smul_isometryGroup (g : ω.isometryGroup)
     (L : LagrangianGrassmannian ω) : ((g • L : LagrangianGrassmannian ω) : Submodule R V) =
       (L : Submodule R V).map (g : V ≃ₗ[R] V).toLinearMap := rfl
@@ -633,9 +652,11 @@ def cotangentZeroPoint (R M : Type*) [CommRing R] [AddCommGroup M] [Module R M] 
     LagrangianGrassmannian (PaperLib.LinearMap.BilinForm.cotangent R M) :=
   ⟨PaperLib.LinearMap.BilinForm.cotangentZeroSection R M,
     PaperLib.LinearMap.BilinForm.isLagrangian_cotangentZeroSection⟩
+
 lemma cotangentZeroPoint_def (R M : Type*) [CommRing R] [AddCommGroup M] [Module R M] :
     cotangentZeroPoint R M = ⟨PaperLib.LinearMap.BilinForm.cotangentZeroSection R M,
       PaperLib.LinearMap.BilinForm.isLagrangian_cotangentZeroSection⟩ := rfl
+
 @[simp, grind =] lemma coe_cotangentZeroPoint (R M : Type*) [CommRing R] [AddCommGroup M]
     [Module R M] : (cotangentZeroPoint R M : Submodule R (M × Module.Dual R M)) =
       PaperLib.LinearMap.BilinForm.cotangentZeroSection R M := rfl
@@ -646,10 +667,12 @@ def cotangentFiberPoint (R M : Type*) [CommRing R] [AddCommGroup M] [Module R M]
     [Module.Projective R M] : LagrangianGrassmannian (PaperLib.LinearMap.BilinForm.cotangent R M) :=
   ⟨PaperLib.LinearMap.BilinForm.cotangentFiber R M,
     PaperLib.LinearMap.BilinForm.isLagrangian_cotangentFiber⟩
+
 lemma cotangentFiberPoint_def (R M : Type*) [CommRing R] [AddCommGroup M] [Module R M]
     [Module.Projective R M] :
     cotangentFiberPoint R M = ⟨PaperLib.LinearMap.BilinForm.cotangentFiber R M,
       PaperLib.LinearMap.BilinForm.isLagrangian_cotangentFiber⟩ := rfl
+
 @[simp, grind =] lemma coe_cotangentFiberPoint (R M : Type*) [CommRing R] [AddCommGroup M]
     [Module R M] [Module.Projective R M] :
     (cotangentFiberPoint R M : Submodule R (M × Module.Dual R M)) =
@@ -766,11 +789,13 @@ def IsConformalSymplecticBasis [DecidableEq ι] (ω : BilinForm R V) (r : Rˣ)
   (∀ i j : ι, ω (b (Sum.inl i)) (b (Sum.inl j)) = 0) ∧
   (∀ i j : ι, ω (b (Sum.inr i)) (b (Sum.inr j)) = 0) ∧
   (∀ i j : ι, ω (b (Sum.inl i)) (b (Sum.inr j)) = if i = j then (r : R) else 0)
+
 lemma isConformalSymplecticBasis_def [DecidableEq ι] (ω : BilinForm R V) (r : Rˣ)
     (b : Module.Basis (ι ⊕ ι) R V) : ω.IsConformalSymplecticBasis r b =
       ((∀ i j : ι, ω (b (Sum.inl i)) (b (Sum.inl j)) = 0) ∧
       (∀ i j : ι, ω (b (Sum.inr i)) (b (Sum.inr j)) = 0) ∧
       (∀ i j : ι, ω (b (Sum.inl i)) (b (Sum.inr j)) = if i = j then (r : R) else 0)) := rfl
+
 @[simp, grind =] lemma isConformalSymplecticBasis_iff [DecidableEq ι] {ω : BilinForm R V} {r : Rˣ}
     {b : Module.Basis (ι ⊕ ι) R V} : ω.IsConformalSymplecticBasis r b ↔
       (∀ i j : ι, ω (b (Sum.inl i)) (b (Sum.inl j)) = 0) ∧
@@ -817,16 +842,19 @@ noncomputable def transverseCSBasis [Fintype ι] [DecidableEq ι] (hnd : ω.Nond
     Module.Basis (ι ⊕ ι) F V :=
   (b₁.prod ((b₁.dualBasis.map (DistribMulAction.toLinearEquiv F (Module.Dual F L₁) r)).map
     (ω.transversePairingEquiv hnd htr).symm)).map (Submodule.prodEquivOfIsCompl L₁ L₂ htr.isCompl)
+
 lemma transverseCSBasis_def [Fintype ι] [DecidableEq ι] (hnd : ω.Nondegenerate)
     (htr : ω.AreTransverseLagrangians L₁ L₂) (b₁ : Module.Basis ι F L₁) (r : Fˣ) :
     ω.transverseCSBasis hnd htr b₁ r =
       (b₁.prod ((b₁.dualBasis.map (DistribMulAction.toLinearEquiv F (Module.Dual F L₁) r)).map
         (ω.transversePairingEquiv hnd htr).symm)).map
         (Submodule.prodEquivOfIsCompl L₁ L₂ htr.isCompl) := rfl
+
 @[simp, grind =] lemma transverseCSBasis_apply_inl [Fintype ι] [DecidableEq ι]
     (hnd : ω.Nondegenerate) (htr : ω.AreTransverseLagrangians L₁ L₂) (b₁ : Module.Basis ι F L₁)
     (r : Fˣ) (i : ι) : ω.transverseCSBasis hnd htr b₁ r (Sum.inl i) = (b₁ i : V) := by
   simp [transverseCSBasis]
+
 @[simp, grind =] lemma transverseCSBasis_apply_inr [Fintype ι] [DecidableEq ι]
     (hnd : ω.Nondegenerate) (htr : ω.AreTransverseLagrangians L₁ L₂) (b₁ : Module.Basis ι F L₁)
     (r : Fˣ) (j : ι) : ω.transverseCSBasis hnd htr b₁ r (Sum.inr j) =
@@ -900,6 +928,7 @@ def conformalSymplecticStdForm [Fintype ι] (r : Rˣ) : BilinForm R (ι ⊕ ι �
   ∑ i : ι, (r : R) •
     ((LinearMap.mul R R).compl₁₂ (LinearMap.proj (Sum.inl i)) (LinearMap.proj (Sum.inr i)) -
       (LinearMap.mul R R).compl₁₂ (LinearMap.proj (Sum.inr i)) (LinearMap.proj (Sum.inl i)))
+
 @[simp, grind =] lemma conformalSymplecticStdForm_apply [Fintype ι] (r : Rˣ) (x y : ι ⊕ ι → R) :
     conformalSymplecticStdForm r x y =
       ∑ i : ι, (r : R) * (x (Sum.inl i) * y (Sum.inr i) - x (Sum.inr i) * y (Sum.inl i)) := by

@@ -60,10 +60,12 @@ namespace ProbabilityTheory
 def weightedSampleCovMatrix {ι κ : Type*} [Fintype κ] [DecidableEq κ]
     (Y : Matrix ι κ ℂ) (w : κ → ℝ) : Matrix ι ι ℂ :=
   ((Fintype.card κ : ℂ)⁻¹) • (Y * Matrix.diagonal (fun ℓ ↦ (w ℓ : ℂ)) * Yᴴ)
+
 /-- Definitional equation for `ProbabilityTheory.weightedSampleCovMatrix`. -/
 theorem weightedSampleCovMatrix_def {ι κ : Type*} [Fintype κ] [DecidableEq κ]
     (Y : Matrix ι κ ℂ) (w : κ → ℝ) : weightedSampleCovMatrix Y w =
       ((Fintype.card κ : ℂ)⁻¹) • (Y * Matrix.diagonal (fun ℓ ↦ (w ℓ : ℂ)) * Yᴴ) := by rfl
+
 /-- Entrywise formula for `ProbabilityTheory.weightedSampleCovMatrix`. -/
 @[simp, grind =]
 theorem weightedSampleCovMatrix_apply {ι κ : Type*} [Fintype κ] [DecidableEq κ]
@@ -71,6 +73,7 @@ theorem weightedSampleCovMatrix_apply {ι κ : Type*} [Fintype κ] [DecidableEq 
       ((Fintype.card κ : ℂ)⁻¹) * ∑ ℓ : κ, Y i ℓ * (w ℓ : ℂ) * star (Y j ℓ) := by
   conv_lhs => rw [weightedSampleCovMatrix_def, Matrix.smul_apply, Matrix.mul_apply]
   simp [Matrix.mul_diagonal, mul_assoc]
+
 /-- Rank-one outer-product decomposition of `weightedSampleCovMatrix Y w` over columns. -/
 theorem weightedSampleCovMatrix_eq_inv_smul_sum_vecMulVec {ι κ : Type*} [Fintype κ]
     [DecidableEq κ] (Y : Matrix ι κ ℂ) (w : κ → ℝ) :
@@ -80,16 +83,19 @@ theorem weightedSampleCovMatrix_eq_inv_smul_sum_vecMulVec {ι κ : Type*} [Finty
   simp only [weightedSampleCovMatrix_apply, Matrix.smul_apply, Matrix.sum_apply,
     Matrix.vecMulVec_apply, Pi.star_apply, smul_eq_mul]
   exact congrArg _ (Finset.sum_congr rfl fun _ _ ↦ by ring)
+
 /-- With constant unit weights `fun _ ↦ 1`, `weightedSampleCovMatrix` equals
 `Y.sampleCovariance`. -/
 @[simp]
 theorem weightedSampleCovMatrix_const_one {ι κ : Type*} [Fintype κ] [DecidableEq κ]
     (Y : Matrix ι κ ℂ) : weightedSampleCovMatrix Y (fun _ ↦ 1) = Y.sampleCovariance := by
   ext i j; simp [Matrix.sampleCovariance_apply, one_div, Complex.real_smul]
+
 /-- With unit weights `1 : κ → ℝ`, `weightedSampleCovMatrix Y 1 = Y.sampleCovariance`. -/
 theorem weightedSampleCovMatrix_one {ι κ : Type*} [Fintype κ] [DecidableEq κ]
     (Y : Matrix ι κ ℂ) : weightedSampleCovMatrix Y 1 = Y.sampleCovariance :=
   weightedSampleCovMatrix_const_one Y
+
 /-- For any real weight vector `w : κ → ℝ`, `weightedSampleCovMatrix Y w` is Hermitian. -/
 theorem isHermitian_weightedSampleCovMatrix {ι κ : Type*} [Fintype κ] [DecidableEq κ]
     (Y : Matrix ι κ ℂ) (w : κ → ℝ) : (weightedSampleCovMatrix Y w).IsHermitian := by
@@ -99,6 +105,7 @@ theorem isHermitian_weightedSampleCovMatrix {ι κ : Type*} [Fintype κ] [Decida
     simpa only [Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc] using
       Matrix.isHermitian_conjTranspose_mul_mul Yᴴ hD
   rw [weightedSampleCovMatrix_def]; exact IsSelfAdjoint.smul (by simp) hprod
+
 /-- When all weights are nonnegative, `weightedSampleCovMatrix Y w` is positive semidefinite. -/
 theorem posSemidef_weightedSampleCovMatrix {ι κ : Type*} [Finite ι] [Fintype κ]
     [DecidableEq κ] (Y : Matrix ι κ ℂ) {w : κ → ℝ} (hw : ∀ ℓ, 0 ≤ w ℓ) :
@@ -118,6 +125,7 @@ def scatterMObjective {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq ι]
     (ρ : ℝ → ℝ) (b : ℝ) (Y : Matrix ι κ ℂ) (S : Matrix ι ι ℂ) : ℝ :=
   ((Fintype.card κ : ℝ) * b)⁻¹ *
       (∑ ℓ : κ, ρ ((star (fun i ↦ Y i ℓ) ⬝ᵥ S⁻¹ *ᵥ (fun i ↦ Y i ℓ)).re)) - Real.log S⁻¹.det.re
+
 /-- Definitional equation for `ProbabilityTheory.scatterMObjective`. -/
 theorem scatterMObjective_def {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq ι]
     (ρ : ℝ → ℝ) (b : ℝ) (Y : Matrix ι κ ℂ) (S : Matrix ι ι ℂ) :
@@ -132,6 +140,7 @@ def tylerConsistencyFactor {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableE
   (Fintype.card κ : ℝ)⁻¹ *
     ∑ ℓ : κ, tylerScatterWeight (Fintype.card ι)
       ((star (fun i ↦ Y i ℓ) ⬝ᵥ S⁻¹ *ᵥ (fun i ↦ Y i ℓ)).re)
+
 /-- Definitional equation for `ProbabilityTheory.tylerConsistencyFactor`. -/
 theorem tylerConsistencyFactor_def {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq ι]
     (Y : Matrix ι κ ℂ) (S : Matrix ι ι ℂ) :

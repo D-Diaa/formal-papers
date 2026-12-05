@@ -45,6 +45,7 @@ variable (R : Type*) [CommRing R]
 noncomputable def degreeSubmodule (n : ℕ) : Submodule R (SchurQAlg R) :=
   Submodule.map
     ((thetaHom R).toLinearMap.comp (DirectSum.lof R ℕ (fun m ↦ stableSymmetricSubmodule R m) n)) ⊤
+
 /-- Definitional expansion of `SchurQ.degreeSubmodule`. -/
 theorem degreeSubmodule_def (n : ℕ) :
     degreeSubmodule R n = Submodule.map ((thetaHom R).toLinearMap.comp
@@ -57,13 +58,16 @@ theorem mem_degreeSubmodule_iff {n : ℕ} {x : SchurQAlg R} :
       thetaHom R (DirectSum.of _ n f) = x := by
   simp only [degreeSubmodule_def, Submodule.mem_map, Submodule.mem_top, true_and,
     LinearMap.comp_apply, AlgHom.toLinearMap_apply]; rfl
+
 /-- Every generator `qGen R n` belongs to `degreeSubmodule R n`. -/
 theorem qGen_mem_degreeSubmodule (n : ℕ) : qGen R n ∈ degreeSubmodule R n :=
   mem_degreeSubmodule_iff.mpr ⟨stableHsymm R n, (qGen_def R n).symm⟩
+
 /-- Every partition product `qPartition R μ` ($\mu \vdash n$) belongs to `degreeSubmodule R n`. -/
 theorem qPartition_mem_degreeSubmodule {n : ℕ} (μ : n.Partition) :
     qPartition R μ ∈ degreeSubmodule R n :=
   mem_degreeSubmodule_iff.mpr ⟨stableHsymmPart R μ, thetaHom_of_stableHsymmPart R μ⟩
+
 /-- Graded multiplication: $\Omega_R^m \cdot \Omega_R^n \subseteq \Omega_R^{m+n}$. -/
 theorem mul_mem_degreeSubmodule {m n : ℕ} {x y : SchurQAlg R}
     (hx : x ∈ degreeSubmodule R m) (hy : y ∈ degreeSubmodule R n) :
@@ -71,6 +75,7 @@ theorem mul_mem_degreeSubmodule {m n : ℕ} {x y : SchurQAlg R}
   obtain ⟨f, rfl⟩ := mem_degreeSubmodule_iff.mp hx; obtain ⟨g, rfl⟩ := mem_degreeSubmodule_iff.mp hy
   exact mem_degreeSubmodule_iff.mpr ⟨stableSymmetricMul R m n f g, by
     rw [← map_mul, DirectSum.of_mul_of]; rfl⟩
+
 /-- For `x ∈ degreeSubmodule R n`, `toSym R x` vanishes in every degree `m ≠ n`. -/
 theorem toSym_mem_degreeSubmodule_apply_ne {n m : ℕ} (hmn : m ≠ n) {x : SchurQAlg R}
     (hx : x ∈ degreeSubmodule R n) : toSym R x m = 0 := by
@@ -84,13 +89,16 @@ section StrictBasis
 /-- `qPartition R μ` packaged as a member of `degreeSubmodule R n`. -/
 noncomputable def qPartitionDeg (R : Type*) [CommRing R] {n : ℕ} (μ : n.Partition) :
     degreeSubmodule R n := ⟨qPartition R μ, qPartition_mem_degreeSubmodule μ⟩
+
 /-- Definitional expansion of `SchurQ.qPartitionDeg`. -/
 theorem qPartitionDeg_def (R : Type*) [CommRing R] {n : ℕ} (μ : n.Partition) :
     qPartitionDeg R μ = ⟨qPartition R μ, qPartition_mem_degreeSubmodule μ⟩ := (rfl)
+
 @[simp, grind =] theorem coe_qPartitionDeg (R : Type*) [CommRing R] {n : ℕ} (μ : n.Partition) :
     (qPartitionDeg R μ : SchurQAlg R) = qPartition R μ := (rfl)
 
 private def partSumSq {n : ℕ} (μ : n.Partition) : ℕ := (μ.parts.map fun a ↦ a ^ 2).sum
+
 private lemma multiset_sumSq_le_sq_sum (s : Multiset ℕ) :
     (s.map fun a ↦ a ^ 2).sum ≤ s.sum ^ 2 := by
   induction s using Multiset.induction_on with
@@ -98,6 +106,7 @@ private lemma multiset_sumSq_le_sq_sum (s : Multiset ℕ) :
   | cons a s ih =>
     rw [Multiset.map_cons, Multiset.sum_cons, Multiset.sum_cons, add_sq]
     linarith [Nat.zero_le (2 * a * s.sum)]
+
 private lemma partSumSq_le {n : ℕ} (μ : n.Partition) : partSumSq μ ≤ n ^ 2 :=
   (multiset_sumSq_le_sq_sum μ.parts).trans (by rw [μ.parts_sum])
 
@@ -188,14 +197,17 @@ private noncomputable def toSymDeg (R : Type*) [CommRing R] (n : ℕ) :
     degreeSubmodule R n →ₗ[R] stableSymmetricSubmodule R n :=
   (DirectSum.component R ℕ (fun m ↦ stableSymmetricSubmodule R m) n).comp
     ((toSym R).toLinearMap.comp (degreeSubmodule R n).subtype)
+
 private lemma toSymDeg_apply {R : Type*} [CommRing R] {n : ℕ} (x : degreeSubmodule R n) :
     toSymDeg R n x = toSym R x.1 n := rfl
+
 private lemma degree_proj_eq_zero {R : Type*} [CommRing R] {y : SymmetricFunction R}
     (hy : toSym R (thetaHom R y) = 0) (n : ℕ) :
     toSym R (thetaHom R (DirectSum.of _ n (y n))) n = 0 := by
   have h0 := congrArg (fun z : SymmetricFunction R ↦ z n) hy
   rw [toSym_thetaHom, thetaEndo_degree, DirectSum.zero_apply] at h0
   rw [toSym_thetaHom]; exact h0
+
 private lemma map_finset_sum {R S ι : Type*} [CommRing R] [CommRing S] (f : R →+* S)
     (s : Finset ι) (g : ι → SchurQAlg R) :
     SchurQAlg.map f (∑ i ∈ s, g i) = ∑ i ∈ s, SchurQAlg.map f (g i) := by
@@ -204,6 +216,7 @@ private lemma map_finset_sum {R S ι : Type*} [CommRing R] [CommRing S] (f : R �
   | empty => rw [Finset.sum_empty, Finset.sum_empty]; exact RingHom.map_zero (SchurQAlg.map f)
   | insert a s ha ih =>
     rw [Finset.sum_insert ha, Finset.sum_insert ha, RingHom.map_add (SchurQAlg.map f), ih]
+
 private lemma linearEquiv_map_sum {R M N ι : Type*} [Semiring R] [AddCommMonoid M]
     [AddCommMonoid N] [Module R M] [Module R N] (e : M ≃ₗ[R] N) (s : Finset ι) (g : ι → M) :
     e (∑ i ∈ s, g i) = ∑ i ∈ s, e (g i) := by
@@ -288,6 +301,7 @@ private lemma qPartitionDeg_int_linearIndependent (n : ℕ) :
       rw [SetLike.val_smul, coe_qPartitionDeg, SchurQAlg.map_smul, SchurQAlg.map_qPartition]; rfl
   have hli := (toSymDeg_rat_comp_distincts_linearIndependent n).of_comp (toSymDeg ℚ n)
   exact fun μ ↦ Int.cast_eq_zero.mp (Fintype.linearIndependent_iff.mp hli _ hdeg μ)
+
 private noncomputable def qStrictBasisDegreeInt (n : ℕ) :
     Module.Basis (distincts n) ℤ (degreeSubmodule ℤ n) :=
   Module.Basis.mk (qPartitionDeg_int_linearIndependent n) (span_distincts_eq_top ℤ n).ge
@@ -328,6 +342,7 @@ theorem toSym_injective_int : Function.Injective (toSym ℤ) := by
     toSym_injective_rat (by rw [toSym_map, hsym0, map_zero, map_zero])
   exact congrArg Subtype.val (map_intCast_rat_eq_zero_of_deg
     (x := ⟨thetaHom ℤ (DirectSum.of _ n (y n)), mem_degreeSubmodule_iff.mpr ⟨_, rfl⟩⟩) hmap0)
+
 /-- Base change `SchurQAlg ℤ →+* SchurQAlg ℚ` is injective. -/
 theorem map_intCast_rat_injective : Function.Injective (SchurQAlg.map (Int.castRingHom ℚ)) :=
   fun _ _ hxy ↦ toSym_injective_int <|
@@ -338,25 +353,31 @@ theorem map_intCast_rat_injective : Function.Injective (SchurQAlg.map (Int.castR
 
 private noncomputable def intCoord (n : ℕ) (lam : n.Partition) (μ : distincts n) : ℤ :=
   (qStrictBasisDegreeInt n).repr (qPartitionDeg ℤ lam) μ
+
 private lemma intCoord_of_distinct {n : ℕ} (μ ν : distincts n) :
     intCoord n μ.1 ν = if μ = ν then 1 else 0 := by
   have hb : qStrictBasisDegreeInt n μ = qPartitionDeg ℤ μ.1 := by simp [qStrictBasisDegreeInt]
   rw [intCoord, ← hb, Module.Basis.repr_self, Finsupp.single_apply]
+
 private noncomputable def coordDegSym (R : Type*) [CommRing R] (n : ℕ) :
     stableSymmetricSubmodule R n →ₗ[R] ((Σ k : ℕ, distincts k) →₀ R) :=
   (stableHsymmBasis R n).constr R fun lam ↦
     ∑ μ : distincts n, (intCoord n lam μ : R) • Finsupp.single ⟨n, μ⟩ (1 : R)
+
 private noncomputable def coordSym (R : Type*) [CommRing R] :
     SymmetricFunction R →ₗ[R] ((Σ k : ℕ, distincts k) →₀ R) :=
   DirectSum.toModule R ℕ _ (coordDegSym R)
+
 private lemma coordSym_of (R : Type*) [CommRing R] (n : ℕ) (f : stableSymmetricSubmodule R n) :
     coordSym R (DirectSum.of _ n f) = coordDegSym R n f := by
   change coordSym R (DirectSum.lof R ℕ (fun m ↦ stableSymmetricSubmodule R m) n f) = _
   rw [coordSym, DirectSum.toModule_lof]
+
 private lemma coordSym_of_stableHsymmPart (R : Type*) [CommRing R] {n : ℕ} (lam : n.Partition) :
     coordSym R (DirectSum.of _ n (stableHsymmPart R lam)) =
       ∑ μ : distincts n, (intCoord n lam μ : R) • Finsupp.single ⟨n, μ⟩ (1 : R) := by
   rw [coordSym_of, coordDegSym, ← stableHsymmBasis_apply, Module.Basis.constr_basis]
+
 private lemma coordSym_symMap_intCast (R : Type*) [CommRing R] (z : SymmetricFunction ℤ) :
     coordSym R (symMap (Int.castRingHom R) z) =
       Finsupp.mapRange (Int.castRingHom R) (map_zero _) (coordSym ℤ z) := by
@@ -374,6 +395,7 @@ private lemma coordSym_symMap_intCast (R : Type*) [CommRing R] (z : SymmetricFun
     simp only [Finsupp.smul_apply, Finsupp.finsetSum_apply, Finsupp.single_apply, smul_eq_mul,
       Int.coe_castRingHom, Int.cast_mul, Int.cast_sum, Finset.mul_sum]
     exact Finset.sum_congr rfl fun μ _ ↦ by split_ifs <;> simp
+
 private lemma coordSym_int_eq_zero_of_thetaHom_eq_zero {z : SymmetricFunction ℤ}
     (hz : thetaHom ℤ z = 0) : coordSym ℤ z = 0 := by
   have hto : toSym ℤ (thetaHom ℤ z) = 0 := by rw [hz, map_zero]
@@ -410,6 +432,7 @@ private lemma coordSym_int_eq_zero_of_thetaHom_eq_zero {z : SymmetricFunction �
       Finset.sum_eq_zero fun μ _ ↦ by
         have : (⟨n, μ⟩ : Σ m, distincts m) ≠ ⟨k, ν⟩ := fun h ↦ hkn (congrArg Sigma.fst h).symm
         simp [this]
+
 private lemma coordSym_eulerIdeal_eq_zero (R : Type*) [CommRing R]
     {x : SymmetricFunction R} (hx : x ∈ eulerIdeal R) : coordSym R x = 0 := by
   have hmul_gen (k : ℕ) (ν : k.Partition) (m : ℕ) :
@@ -442,13 +465,16 @@ private lemma coordSym_eulerIdeal_eq_zero (R : Type*) [CommRing R]
       hx
     obtain ⟨m, rfl⟩ := hy; exact hmul a m
   simpa [one_mul] using hall 1
+
 private noncomputable def coordQ (R : Type*) [CommRing R] :
     SchurQAlg R →ₗ[R] ((Σ n : ℕ, distincts n) →₀ R) :=
   Submodule.liftQ ((eulerIdeal R).restrictScalars R) (coordSym R) fun _ hx ↦
     LinearMap.mem_ker.mpr (coordSym_eulerIdeal_eq_zero R hx)
+
 private lemma coordQ_thetaHom (R : Type*) [CommRing R] (x : SymmetricFunction R) :
     coordQ R (thetaHom R x) = coordSym R x := by
   rw [thetaHom_def, Ideal.Quotient.mkₐ_eq_mk]; rfl
+
 private lemma coordQ_qPartition_distinct (R : Type*) [CommRing R] (i : Σ n : ℕ, distincts n) :
     coordQ R (qPartition R i.2.1) = Finsupp.single i (1 : R) := by
   rcases i with ⟨n, μ₀⟩
@@ -466,6 +492,7 @@ private lemma coordQ_qPartition_distinct (R : Type*) [CommRing R] (i : Σ n : �
   · have hne (μ : distincts n) : (⟨n, μ⟩ : Σ m, distincts m) ≠ ⟨k, ν⟩ :=
       fun h ↦ hkn (congrArg Sigma.fst h)
     simp [hne]
+
 private lemma coordQ_apply_ne_of_mem_degreeSubmodule {R : Type*} [CommRing R] {n k : ℕ}
     (hkn : k ≠ n) {x : SchurQAlg R} (hx : x ∈ degreeSubmodule R n) (μ : distincts k) :
     coordQ R x ⟨k, μ⟩ = 0 := by
@@ -486,6 +513,7 @@ theorem linearIndependent_qPartition_distincts (R : Type*) [CommRing R] :
   have hc := congrArg (fun x ↦ coordQ R x i) hg
   rw [map_zero, Finsupp.zero_apply, map_sum, Finsupp.finsetSum_apply] at hc
   simpa [map_smul, coordQ_qPartition_distinct, Finsupp.single_apply, sum_ite_eq', hi] using hc
+
 /-- **Strict-partition global basis of `SchurQAlg R`** over EVERY commutative ring $R$:
 $\{q_\mu \mid n \in \mathbb{N},\; \mu \vdash n \text{ strict}\}$ is an $R$-basis of $\Omega_R$. -/
 noncomputable def qStrictBasis (R : Type*) [CommRing R] :
@@ -499,8 +527,10 @@ noncomputable def qStrictBasis (R : Type*) [CommRing R] :
     rw [stableHsymmBasis_apply, DirectSum.of_smul, map_smul, thetaHom_of_stableHsymmPart]
     refine Submodule.smul_mem _ _ (Submodule.span_mono ?_ (qPartition_mem_span_distincts R lam))
     rintro _ ⟨μ, hμ, rfl⟩; exact ⟨⟨n, ⟨μ, Finset.mem_coe.mp hμ⟩⟩, rfl⟩
+
 @[simp, grind =] theorem qStrictBasis_apply (R : Type*) [CommRing R] (i : Σ n : ℕ, distincts n) :
     qStrictBasis R i = qPartition R i.2.1 := by simp [qStrictBasis]
+
 /-- **Degree-$n$ strict-partition basis of `degreeSubmodule R n`** over every commutative ring. -/
 noncomputable def qStrictBasisDegree (R : Type*) [CommRing R] (n : ℕ) :
     Module.Basis (distincts n) R (degreeSubmodule R n) :=
@@ -511,6 +541,7 @@ noncomputable def qStrictBasisDegree (R : Type*) [CommRing R] (n : ℕ) :
           (fun μ : distincts n ↦ (⟨n, μ⟩ : Σ k, distincts k)) (fun _ _ h ↦ by cases h; rfl)
       exact hli.of_comp (degreeSubmodule R n).subtype)
     (span_distincts_eq_top R n).ge
+
 @[simp, grind =] theorem coe_qStrictBasisDegree_apply (R : Type*) [CommRing R] (n : ℕ)
     (μ : distincts n) : (qStrictBasisDegree R n μ : SchurQAlg R) = qPartition R μ.1 := by
   simp [qStrictBasisDegree]
@@ -552,6 +583,7 @@ noncomputable def schurQSubalgebraEquiv : SchurQAlg ℤ ≃ₐ[ℤ] (thetaEndo �
       obtain ⟨y, rfl⟩ := thetaHom_surjective ℤ x; exact ⟨y, (toSym_thetaHom ℤ y).symm⟩)
     ⟨fun _ _ hxy ↦ toSym_injective_int (congrArg Subtype.val hxy),
       fun ⟨_, y, rfl⟩ ↦ ⟨thetaHom ℤ y, Subtype.ext (toSym_thetaHom ℤ y)⟩⟩
+
 /-- Coercion of `schurQSubalgebraEquiv x` to `SymmetricFunction ℤ` equals `toSym ℤ x`. -/
 @[simp, grind =] theorem coe_schurQSubalgebraEquiv_apply (x : SchurQAlg ℤ) :
     (schurQSubalgebraEquiv x : SymmetricFunction ℤ) = toSym ℤ x := by
@@ -572,11 +604,13 @@ instance instNontrivial {R : Type*} [CommRing R] [Nontrivial R] : Nontrivial (Sc
   rw [← qPartition_zero R i₀.2.1, coordQ_qPartition_distinct, map_zero, Finsupp.single_eq_same,
     Finsupp.zero_apply] at h1
   exact one_ne_zero h1
+
 /-- `SchurQAlg ℤ` is an integral domain. -/
 instance instIsDomainInt : IsDomain (SchurQAlg ℤ) :=
   Function.Injective.isDomain
     ((SymmetricFunction.hsymmAlgEquiv ℤ).symm.toRingHom.comp (toSym ℤ).toRingHom)
     ((SymmetricFunction.hsymmAlgEquiv ℤ).symm.injective.comp toSym_injective_int)
+
 /-- `SchurQAlg ℤ` has characteristic zero. -/
 instance instCharZeroInt : CharZero (SchurQAlg ℤ) :=
   ⟨fun _ _ h ↦ by
@@ -593,11 +627,14 @@ section OddGenerators
 /-- The $R$-algebra map $R[X_0, X_1, \dots] \to \Omega_R$ sending $X_k \mapsto q_{2k+1}$. -/
 noncomputable def oddPolyAlgHom (R : Type*) [CommRing R] : MvPolynomial ℕ R →ₐ[R] SchurQAlg R :=
   MvPolynomial.aeval fun k ↦ qGen R (2 * k + 1)
+
 /-- Definitional expansion of `SchurQ.oddPolyAlgHom`. -/
 theorem oddPolyAlgHom_def (R : Type*) [CommRing R] :
     oddPolyAlgHom R = MvPolynomial.aeval fun k ↦ qGen R (2 * k + 1) := (rfl)
+
 @[simp, grind =] theorem oddPolyAlgHom_X (R : Type*) [CommRing R] (k : ℕ) :
     oddPolyAlgHom R (X k) = qGen R (2 * k + 1) := MvPolynomial.aeval_X _ k
+
 /-- Base-change naturality of `oddPolyAlgHom` under `SchurQAlg.map` and `MvPolynomial.map`. -/
 theorem map_oddPolyAlgHom {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S)
     (p : MvPolynomial ℕ R) :
@@ -617,10 +654,13 @@ theorem map_oddPolyAlgHom {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S
 
 /-- Weighted degree $\sum_k (2k + 1) m_k$ of $m : \mathbb{N} \to_0 \mathbb{N}$. -/
 def oddMonomialWeight (m : ℕ →₀ ℕ) : ℕ := m.sum fun k e ↦ (2 * k + 1) * e
+
 /-- Definitional expansion of `SchurQ.oddMonomialWeight`. -/
 theorem oddMonomialWeight_def (m : ℕ →₀ ℕ) :
     oddMonomialWeight m = m.sum fun k e ↦ (2 * k + 1) * e := (rfl)
+
 @[simp] theorem oddMonomialWeight_zero : oddMonomialWeight 0 = 0 := by simp [oddMonomialWeight_def]
+
 @[simp] theorem oddMonomialWeight_single (k e : ℕ) :
     oddMonomialWeight (Finsupp.single k e) = (2 * k + 1) * e := by simp [oddMonomialWeight_def]
 
@@ -639,6 +679,7 @@ private noncomputable def oddMonomialToPartition {n : ℕ} (m : ℕ →₀ ℕ)
     refine ⟨Finset.mem_univ _, fun a ha ↦ ?_⟩
     rw [Multiset.mem_sum] at ha; obtain ⟨k, _, hak⟩ := ha
     rw [(Multiset.mem_replicate.mp hak).2]; exact Nat.not_even_iff_odd.mpr ⟨k, rfl⟩⟩
+
 private lemma oddMonomialToPartition_injective {n : ℕ} {m₁ m₂ : ℕ →₀ ℕ}
     (h₁ : oddMonomialWeight m₁ = n) (h₂ : oddMonomialWeight m₂ = n)
     (heq : oddMonomialToPartition m₁ h₁ = oddMonomialToPartition m₂ h₂) : m₁ = m₂ := by
@@ -656,6 +697,7 @@ private lemma oddMonomialToPartition_injective {n : ℕ} {m₁ m₂ : ℕ →₀
       have hjk : j ≠ k := fun h ↦ hk (h ▸ hj)
       rw [Multiset.count_replicate, ite_eq_right (by omega)]
   rwa [hcount m₁ h₁, hcount m₂ h₂] at hc
+
 private lemma oddPolyAlgHom_monomial_eq_qPartition (R : Type*) [CommRing R] {n : ℕ}
     (m : ℕ →₀ ℕ) (hm : oddMonomialWeight m = n) :
     oddPolyAlgHom R (monomial m (1 : R)) = qPartition R (oddMonomialToPartition m hm).1 := by
@@ -667,6 +709,7 @@ private lemma oddPolyAlgHom_monomial_eq_qPartition (R : Type*) [CommRing R] {n :
   | insert k s hk ih =>
     rw [Finset.prod_insert hk, Finset.sum_insert hk, Multiset.map_add, Multiset.prod_add,
       Multiset.map_replicate, Multiset.prod_replicate, ih]
+
 private lemma oddPolyAlgHom_rat_surjective : Function.Surjective (oddPolyAlgHom ℚ) := by
   have hgen : ∀ n : ℕ, qGen ℚ n ∈ (oddPolyAlgHom ℚ).range := by
     intro n; induction n using Nat.strong_induction_on with
@@ -708,6 +751,7 @@ private lemma oddPolyAlgHom_rat_surjective : Function.Surjective (oddPolyAlgHom 
     exact ⟨q₁ * q₂, by
       rw [map_mul, map_mul, map_mul, hq₁, hq₂]; congr 1
       rw [SymmetricFunction.hsymmAlgEquiv_apply, SymmetricFunction.hsymmAlgHom_X, ← qGen_def]⟩
+
 private lemma toSym_oddPolyAlgHom_apply_deg (p : MvPolynomial ℕ ℚ) (n : ℕ) :
     toSym ℚ (oddPolyAlgHom ℚ p) n =
       toSym ℚ (∑ m ∈ p.support.filter (fun u ↦ oddMonomialWeight u = n),
@@ -727,6 +771,7 @@ private lemma toSym_oddPolyAlgHom_apply_deg (p : MvPolynomial ℕ ℚ) (n : ℕ)
       oddPolyAlgHom_monomial_eq_qPartition ℚ m rfl,
       toSym_mem_degreeSubmodule_apply_ne (Ne.symm hwm) (qPartition_mem_degreeSubmodule _),
       smul_zero]
+
 private lemma oddPolyAlgHom_filter_eq_of_mem_deg {p : MvPolynomial ℕ ℚ} {n : ℕ}
     (hp : oddPolyAlgHom ℚ p ∈ degreeSubmodule ℚ n) :
     oddPolyAlgHom ℚ p =
@@ -740,6 +785,7 @@ private lemma oddPolyAlgHom_filter_eq_of_mem_deg {p : MvPolynomial ℕ ℚ} {n :
     have hwm := (Finset.mem_filter.mp hm).2
     rw [map_smul, DirectSum.smul_apply, oddPolyAlgHom_monomial_eq_qPartition ℚ m hwm,
       toSym_mem_degreeSubmodule_apply_ne hkn (qPartition_mem_degreeSubmodule _), smul_zero]
+
 private lemma qPartitionDeg_odds_linearIndependent_rat (n : ℕ) :
     LinearIndependent ℚ (fun ρ : odds n ↦ qPartitionDeg ℚ ρ.1) := by
   have hspan : ⊤ ≤ Submodule.span ℚ (Set.range fun ρ : odds n ↦ qPartitionDeg ℚ ρ.1) := by
@@ -760,6 +806,7 @@ private lemma qPartitionDeg_odds_linearIndependent_rat (n : ℕ) :
   exact linearIndependent_of_span_le_span_of_card_eq (qStrictBasisDegree ℚ n).linearIndependent
     (le_trans le_top hspan)
     (by simpa [Fintype.card_coe] using (Nat.Partition.card_odds_eq_card_distincts n).symm)
+
 private lemma oddPolyAlgHom_rat_injective : Function.Injective (oddPolyAlgHom ℚ) := by
   rw [injective_iff_map_eq_zero]; intro p hp; ext m
   rw [AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply]
@@ -791,15 +838,20 @@ private lemma oddPolyAlgHom_rat_injective : Function.Injective (oddPolyAlgHom �
 
 private noncomputable def oddPolyAlgEquiv : MvPolynomial ℕ ℚ ≃ₐ[ℚ] SchurQAlg ℚ :=
   AlgEquiv.ofBijective (oddPolyAlgHom ℚ) ⟨oddPolyAlgHom_rat_injective, oddPolyAlgHom_rat_surjective⟩
+
 /-- **Rational isomorphism with the odd-generator polynomial ring**:
 $\Omega_{\mathbb{Q}} \simeq_{\mathbb{Q}} \mathbb{Q}[X_0, X_1, \dots]$ ($q_{2k+1} \mapsto X_k$). -/
 noncomputable def oddSpecEquiv : SchurQAlg ℚ ≃ₐ[ℚ] MvPolynomial ℕ ℚ := oddPolyAlgEquiv.symm
+
 @[simp, grind =] theorem oddSpecEquiv_symm_apply (p : MvPolynomial ℕ ℚ) :
     oddSpecEquiv.symm p = oddPolyAlgHom ℚ p := (rfl)
+
 @[simp, grind =] theorem oddSpecEquiv_oddPolyAlgHom (p : MvPolynomial ℕ ℚ) :
     oddSpecEquiv (oddPolyAlgHom ℚ p) = p := oddPolyAlgEquiv.symm_apply_apply p
+
 @[simp, grind =] theorem oddPolyAlgHom_oddSpecEquiv (x : SchurQAlg ℚ) :
     oddPolyAlgHom ℚ (oddSpecEquiv x) = x := oddPolyAlgEquiv.apply_symm_apply x
+
 @[simp, grind =] theorem oddSpecEquiv_qGen_odd (k : ℕ) :
     oddSpecEquiv (qGen ℚ (2 * k + 1)) = MvPolynomial.X k := by
   rw [← oddPolyAlgHom_X ℚ k, oddSpecEquiv_oddPolyAlgHom]
@@ -807,12 +859,15 @@ noncomputable def oddSpecEquiv : SchurQAlg ℚ ≃ₐ[ℚ] MvPolynomial ℕ ℚ 
 /-- **Injective embedding** $\Omega_{\mathbb{Z}} \hookrightarrow \mathbb{Q}[X_0, X_1, \dots]$. -/
 noncomputable def oddSpecHom : SchurQAlg ℤ →+* MvPolynomial ℕ ℚ :=
   oddSpecEquiv.toRingHom.comp (SchurQAlg.map (Int.castRingHom ℚ))
+
 /-- Definitional expansion of `SchurQ.oddSpecHom`. -/
 theorem oddSpecHom_def :
     oddSpecHom = oddSpecEquiv.toRingHom.comp (SchurQAlg.map (Int.castRingHom ℚ)) := (rfl)
+
 /-- `oddSpecHom` is injective. -/
 theorem oddSpecHom_injective : Function.Injective oddSpecHom :=
   oddSpecEquiv.injective.comp map_intCast_rat_injective
+
 @[simp, grind =] theorem oddSpecHom_oddPolyAlgHom (p : MvPolynomial ℕ ℤ) :
     oddSpecHom (oddPolyAlgHom ℤ p) = MvPolynomial.map (Int.castRingHom ℚ) p := by
   change oddSpecEquiv (SchurQAlg.map (Int.castRingHom ℚ) (oddPolyAlgHom ℤ p)) = _
@@ -838,6 +893,7 @@ theorem mem_range_oddPolyAlgHom_iff (x : SchurQAlg ℤ) :
     · rw [Finset.sum_ite_eq' q.support m z, ite_eq_left hm]; exact hz m
     · rw [Finset.sum_ite_eq' q.support m z, ite_eq_right hm, map_zero,
         MvPolynomial.notMem_support_iff.mp hm]
+
 /-- Concrete identity: `oddSpecHom (qGen ℤ 2) = (1 / 2) • X 0 ^ 2`. -/
 theorem oddSpecHom_qGen_two :
     oddSpecHom (qGen ℤ 2) = (1 / 2 : ℚ) • MvPolynomial.X 0 ^ 2 := by
@@ -850,6 +906,7 @@ theorem oddSpecHom_qGen_two :
   have hval := congrArg (fun a : MvPolynomial ℕ ℚ ↦ (1 / 2 : ℚ) • a) hq.symm
   change oddSpecEquiv (SchurQAlg.map (Int.castRingHom ℚ) (qGen ℤ 2)) = _
   rw [SchurQAlg.map_qGen]; simpa [smul_smul] using hval
+
 /-- Negative separation witness: `qGen ℤ 2` does NOT belong to `Set.range (oddPolyAlgHom ℤ)`. -/
 theorem qGen_two_notMem_range_oddPolyAlgHom :
     qGen ℤ 2 ∉ Set.range (oddPolyAlgHom ℤ) := by
@@ -873,24 +930,30 @@ variable (R : Type*) [CommRing R]
 \theta(s_{\mathrm{outer}/\mathrm{inner}}) \in \Omega_R$. -/
 noncomputable def skewSchurQ (inner outer : YoungDiagram) : SchurQAlg R :=
   thetaHom R (DirectSum.of _ (outer.card - inner.card) (stableSkewSchur R inner outer))
+
 /-- Definitional expansion of `SchurQ.skewSchurQ`. -/
 theorem skewSchurQ_def (inner outer : YoungDiagram) :
     skewSchurQ R inner outer =
       thetaHom R (DirectSum.of _ (outer.card - inner.card) (stableSkewSchur R inner outer)) := (rfl)
+
 /-- When `inner` is not contained in `outer`, `skewSchurQ R inner outer` vanishes. -/
 theorem skewSchurQ_eq_zero_of_not_le {inner outer : YoungDiagram} (h : ¬ inner ≤ outer) :
     skewSchurQ R inner outer = 0 := by
   rw [skewSchurQ_def, SymmetricFunction.of_stableSkewSchur_eq_zero_of_not_le h, map_zero]
+
 @[simp, grind =] theorem skewSchurQ_self (μ : YoungDiagram) : skewSchurQ R μ μ = 1 := by
   rw [skewSchurQ_def, SymmetricFunction.of_stableSkewSchur_self, map_one]
+
 /-- `skewSchurQ R inner outer` is homogeneous of degree `outer.card - inner.card`. -/
 theorem skewSchurQ_mem_degreeSubmodule (inner outer : YoungDiagram) :
     skewSchurQ R inner outer ∈ degreeSubmodule R (outer.card - inner.card) :=
   mem_degreeSubmodule_iff.mpr ⟨stableSkewSchur R inner outer, rfl⟩
+
 /-- **Transpose invariance of skew Schur $Q$-functions**. -/
 @[simp, grind =] theorem skewSchurQ_transpose (inner outer : YoungDiagram) :
     skewSchurQ R inner.transpose outer.transpose = skewSchurQ R inner outer := by
   rw [skewSchurQ_def, skewSchurQ_def, ← SymmetricFunction.omega_of_stableSkewSchur, thetaHom_omega]
+
 /-- Image of `skewSchurQ R inner outer` under `toSym R`. -/
 theorem toSym_skewSchurQ (inner outer : YoungDiagram) [DecidablePred (inner ≤ ·)] :
     toSym R (skewSchurQ R inner outer) =
@@ -899,6 +962,7 @@ theorem toSym_skewSchurQ (inner outer : YoungDiagram) [DecidablePred (inner ≤ 
           (stableSkewSchur R inner.transpose ν.transpose) : SymmetricFunction R) *
         DirectSum.of _ (outer.card - ν.card) (stableSkewSchur R ν outer) := by
   rw [skewSchurQ_def, toSym_thetaHom, thetaEndo_of_stableSkewSchur]
+
 /-- Specialization of `toSym R (skewSchurQ R inner outer)` to `Fin N`. -/
 theorem specialization_toSym_skewSchurQ (N : ℕ) (inner outer : YoungDiagram)
     [DecidablePred (inner ≤ ·)] :
@@ -906,6 +970,7 @@ theorem specialization_toSym_skewSchurQ (N : ℕ) (inner outer : YoungDiagram)
       ∑ ν ∈ outer.subdiagrams.filter (inner ≤ ·),
         skewSchurPoly N R inner.transpose ν.transpose * skewSchurPoly N R ν outer := by
   rw [skewSchurQ_def, toSym_thetaHom, specialization_thetaEndo_of_stableSkewSchur]
+
 /-- Single-row straight shape `⊥ → ofPartition (indiscrete n)` yields `qGen R n`. -/
 @[simp] theorem skewSchurQ_bot_indiscrete (n : ℕ) :
     skewSchurQ R ⊥ (ofPartition (.indiscrete n)) = qGen R n := by
@@ -918,11 +983,13 @@ theorem specialization_toSym_skewSchurQ (N : ℕ) (inner outer : YoungDiagram)
 
 private noncomputable def stableHsymmInt (m : ℤ) : SymmetricFunction R :=
   if 0 ≤ m then DirectSum.of _ m.toNat (stableHsymm R m.toNat) else 0
+
 private lemma specialization_stableHsymmInt (d : ℕ) (m : ℤ) :
     SymmetricFunction.specialization R d (stableHsymmInt R m) = hsymmInt (Fin d) R m := by
   by_cases hm : 0 ≤ m
   · simp [stableHsymmInt, hm]
   · simp [stableHsymmInt, hm, hsymmInt_of_neg (not_le.mp hm)]
+
 private lemma thetaHom_stableHsymmInt (m : ℤ) :
     thetaHom R (stableHsymmInt R m) = qGenInt R m := by
   by_cases hm : 0 ≤ m
@@ -946,6 +1013,7 @@ theorem skewSchurQ_eq_det_qGen (inner outer : YoungDiagram) {r : ℕ}
       congr 1; ext i j; simp [specialization_stableHsymmInt]
   rw [skewSchurQ_def, hsym, AlgHom.map_det]
   congr 1; ext i j; simp [thetaHom_stableHsymmInt]
+
 /-- Nested-shape form of `skewSchurQ_eq_det_qGen` for `inner ≤ outer` and `outer.colLen 0 ≤ r`. -/
 theorem skewSchurQ_eq_det_qGen_of_le {inner outer : YoungDiagram} (hle : inner ≤ outer) {r : ℕ}
     (houter : outer.colLen 0 ≤ r) :
@@ -1000,6 +1068,7 @@ theorem qGen_one_ne_zero {R : Type*} [CommRing R] [Nontrivial R] : qGen R 1 ≠ 
   have hq : qPartition R i₁.2.1 = qGen R 1 := by simp [qPartition_def, i₁]
   rw [← hq, coordQ_qPartition_distinct, map_zero, Finsupp.single_eq_same, Finsupp.zero_apply] at hc
   exact one_ne_zero hc
+
 /-- Separation witness in characteristic $2$: `qGen (ZMod 2) 1 ≠ 0`, yet
 `toSym (ZMod 2) (qGen (ZMod 2) 1) = 0`, so `toSym (ZMod 2)` fails to be injective. -/
 theorem toSym_zmod_two_not_injective :

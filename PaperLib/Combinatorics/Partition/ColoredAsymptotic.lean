@@ -255,6 +255,7 @@ private lemma weightedPartitionCount_const_eq_fourier_integral (t m : ℕ) {ρ :
 /-! ### 3. Minor-Arc Factorwise Cosine Decay -/
 
 private noncomputable def saddleRho (t m : ℕ) : ℝ := Real.pi * Real.sqrt ((t : ℝ) / (6 * (m : ℝ)))
+
 private noncomputable def majorCutoff (m : ℕ) : ℝ := (m : ℝ) ^ (-(2 / 3 : ℝ))
 
 private lemma saddleRho_pos {t m : ℕ} (ht : 1 ≤ t) (hm : 1 ≤ m) : 0 < saddleRho t m := by

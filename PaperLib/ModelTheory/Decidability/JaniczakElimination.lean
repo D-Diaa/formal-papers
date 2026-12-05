@@ -861,7 +861,9 @@ theorem toSentence_def :
   cases e <;> rfl
 
 @[simp] theorem toSentence_bot : JaniczakBoolExpr.bot.toSentence = ⊥ := by rfl
+
 @[simp] theorem toSentence_atom (n : ℕ) : (JaniczakBoolExpr.atom n).toSentence = sentA n := by rfl
+
 @[simp] theorem toSentence_imp (e₁ e₂ : JaniczakBoolExpr) :
     (e₁.imp e₂).toSentence = e₁.toSentence ⟹ e₂.toSentence := by rfl
 
@@ -880,7 +882,9 @@ theorem eval_def (v : ℕ → Bool) :
   cases e <;> rfl
 
 @[simp] theorem eval_bot (v : ℕ → Bool) : JaniczakBoolExpr.bot.eval v = false := by rfl
+
 @[simp] theorem eval_atom (v : ℕ → Bool) (n : ℕ) : (JaniczakBoolExpr.atom n).eval v = v n := by rfl
+
 @[simp] theorem eval_imp (v : ℕ → Bool) (e₁ e₂ : JaniczakBoolExpr) :
     (e₁.imp e₂).eval v = (!(e₁.eval v) || e₂.eval v) := by rfl
 
@@ -891,7 +895,9 @@ def atoms : JaniczakBoolExpr → Finset ℕ
   | .imp e₁ e₂ => e₁.atoms ∪ e₂.atoms
 
 @[simp] theorem atoms_bot : JaniczakBoolExpr.bot.atoms = ∅ := by rfl
+
 @[simp] theorem atoms_atom (n : ℕ) : (JaniczakBoolExpr.atom n).atoms = {n} := by rfl
+
 @[simp] theorem atoms_imp (e₁ e₂ : JaniczakBoolExpr) :
     (e₁.imp e₂).atoms = e₁.atoms ∪ e₂.atoms := by rfl
 
@@ -902,7 +908,9 @@ def bound : JaniczakBoolExpr → ℕ
   | .imp e₁ e₂ => max e₁.bound e₂.bound
 
 @[simp] theorem bound_bot : JaniczakBoolExpr.bot.bound = 0 := by rfl
+
 @[simp] theorem bound_atom (n : ℕ) : (JaniczakBoolExpr.atom n).bound = n + 1 := by rfl
+
 @[simp] theorem bound_imp (e₁ e₂ : JaniczakBoolExpr) :
     (e₁.imp e₂).bound = max e₁.bound e₂.bound := by rfl
 

@@ -487,6 +487,7 @@ def toCPSH (φ : DarvasCPSH L p) : CPSHMetric L := toCPSHEquiv φ
 def ofCPSH (φ : CPSHMetric L) : DarvasCPSH L p := toCPSHEquiv.symm φ
 
 @[simp] theorem toCPSH_ofCPSH (φ : CPSHMetric L) : toCPSH (ofCPSH (p := p) φ) = φ := rfl
+
 @[simp] theorem ofCPSH_toCPSH (φ : DarvasCPSH L p) : ofCPSH (toCPSH φ) = φ := rfl
 
 end DarvasCPSH

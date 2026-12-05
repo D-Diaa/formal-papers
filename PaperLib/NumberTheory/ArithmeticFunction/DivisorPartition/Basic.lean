@@ -226,19 +226,24 @@ open Nat.Partition
 /-- The finset of divisor-chain partitions of `n : ℕ`. -/
 def divisorChainPartitions (n : ℕ) : Finset (Partition n) :=
   Finset.univ.filter Partition.IsDivisorChain
+
 /-- Unfolded equality for `Nat.divisorChainPartitions`. -/
 theorem divisorChainPartitions_def (n : ℕ) :
     divisorChainPartitions n = Finset.univ.filter Partition.IsDivisorChain := by rfl
+
 /-- The finset of distinct divisor-chain partitions of `n : ℕ`. -/
 def distinctDivisorChainPartitions (n : ℕ) : Finset (Partition n) :=
   Finset.univ.filter Partition.IsDistinctDivisorChain
+
 /-- Unfolded equality for `Nat.distinctDivisorChainPartitions`. -/
 theorem distinctDivisorChainPartitions_def (n : ℕ) :
     distinctDivisorChainPartitions n =
       Finset.univ.filter Partition.IsDistinctDivisorChain := by rfl
+
 /-- The finset of strict divisor-chain partitions of `n : ℕ` (without part `1`). -/
 def strictDivisorChainPartitions (n : ℕ) : Finset (Partition n) :=
   (distinctDivisorChainPartitions n).filter fun p ↦ 1 ∉ p.parts
+
 /-- Unfolded equality for `Nat.strictDivisorChainPartitions`. -/
 theorem strictDivisorChainPartitions_def (n : ℕ) :
     strictDivisorChainPartitions n =
@@ -247,10 +252,12 @@ theorem strictDivisorChainPartitions_def (n : ℕ) :
 /-- Membership characterization for `Nat.divisorChainPartitions`. -/
 @[simp] theorem mem_divisorChainPartitions {n : ℕ} {p : Partition n} :
     p ∈ divisorChainPartitions n ↔ p.IsDivisorChain := by simp [divisorChainPartitions]
+
 /-- Membership characterization for `Nat.distinctDivisorChainPartitions`. -/
 @[simp] theorem mem_distinctDivisorChainPartitions {n : ℕ} {p : Partition n} :
     p ∈ distinctDivisorChainPartitions n ↔ p.IsDistinctDivisorChain := by
   simp [distinctDivisorChainPartitions]
+
 /-- Membership characterization for `Nat.strictDivisorChainPartitions`. -/
 @[simp] theorem mem_strictDivisorChainPartitions {n : ℕ} {p : Partition n} :
     p ∈ strictDivisorChainPartitions n ↔ p.IsDistinctDivisorChain ∧ 1 ∉ p.parts := by
@@ -258,16 +265,21 @@ theorem strictDivisorChainPartitions_def (n : ℕ) :
 
 /-- The number `f(n)` of divisor-chain partitions of `n : ℕ`. -/
 def divisorChainCount (n : ℕ) : ℕ := #(divisorChainPartitions n)
+
 /-- Unfolded equality for `Nat.divisorChainCount`. -/
 theorem divisorChainCount_def (n : ℕ) :
     divisorChainCount n = #(divisorChainPartitions n) := by rfl
+
 /-- The number `a(n)` of distinct divisor-chain partitions of `n : ℕ`. -/
 def distinctDivisorChainCount (n : ℕ) : ℕ := #(distinctDivisorChainPartitions n)
+
 /-- Unfolded equality for `Nat.distinctDivisorChainCount`. -/
 theorem distinctDivisorChainCount_def (n : ℕ) :
     distinctDivisorChainCount n = #(distinctDivisorChainPartitions n) := by rfl
+
 /-- The number `b(n)` of distinct divisor-chain partitions of `n : ℕ` without part `1`. -/
 def strictDivisorChainCount (n : ℕ) : ℕ := #(strictDivisorChainPartitions n)
+
 /-- Unfolded equality for `Nat.strictDivisorChainCount`. -/
 theorem strictDivisorChainCount_def (n : ℕ) :
     strictDivisorChainCount n = #(strictDivisorChainPartitions n) := by rfl
@@ -275,13 +287,16 @@ theorem strictDivisorChainCount_def (n : ℕ) :
 /-- Partial sum `A(x) = ∑_{1 ≤ n ≤ ⌊x⌋₊} a(n)` of distinct divisor-chain counts. -/
 noncomputable def distinctDivisorChainSum (x : ℝ) : ℝ :=
   ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (distinctDivisorChainCount n : ℝ)
+
 /-- Unfolded equality for `Nat.distinctDivisorChainSum`. -/
 theorem distinctDivisorChainSum_def (x : ℝ) :
     distinctDivisorChainSum x =
       ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (distinctDivisorChainCount n : ℝ) := by rfl
+
 /-- Partial sum `B(x) = ∑_{1 ≤ n ≤ ⌊x⌋₊} b(n)` of strict divisor-chain counts. -/
 noncomputable def strictDivisorChainSum (x : ℝ) : ℝ :=
   ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (strictDivisorChainCount n : ℝ)
+
 /-- Unfolded equality for `Nat.strictDivisorChainSum`. -/
 theorem strictDivisorChainSum_def (x : ℝ) :
     strictDivisorChainSum x =
@@ -296,20 +311,25 @@ private lemma card_eq_one_of_unique_mem {α : Type*} [Unique α] {s : Finset α}
 /-- Base value `divisorChainCount 0 = 1`. -/
 @[simp] theorem divisorChainCount_zero : divisorChainCount 0 = 1 :=
   card_eq_one_of_unique_mem fun p ↦ mem_divisorChainPartitions.2 (isDivisorChain_zero p)
+
 /-- Base value `divisorChainCount 1 = 1`. -/
 @[simp] theorem divisorChainCount_one : divisorChainCount 1 = 1 :=
   card_eq_one_of_unique_mem fun p ↦ mem_divisorChainPartitions.2 (isDivisorChain_one p)
+
 /-- Base value `distinctDivisorChainCount 0 = 1`. -/
 @[simp] theorem distinctDivisorChainCount_zero : distinctDivisorChainCount 0 = 1 :=
   card_eq_one_of_unique_mem fun p ↦
     mem_distinctDivisorChainPartitions.2 (isDistinctDivisorChain_zero p)
+
 /-- Base value `distinctDivisorChainCount 1 = 1`. -/
 @[simp] theorem distinctDivisorChainCount_one : distinctDivisorChainCount 1 = 1 :=
   card_eq_one_of_unique_mem fun p ↦
     mem_distinctDivisorChainPartitions.2 (isDistinctDivisorChain_one p)
+
 /-- Base value `strictDivisorChainCount 0 = 1`. -/
 @[simp] theorem strictDivisorChainCount_zero : strictDivisorChainCount 0 = 1 :=
   card_eq_one_of_unique_mem fun p ↦ by simp
+
 /-- Base value `strictDivisorChainCount 1 = 0`. -/
 @[simp] theorem strictDivisorChainCount_one : strictDivisorChainCount 1 = 0 := by
   have hemp : strictDivisorChainPartitions 1 = ∅ := by ext p; simp
@@ -319,30 +339,37 @@ private lemma card_eq_one_of_unique_mem {α : Type*} [Unique α] {s : Finset α}
 @[simp] theorem strictDivisorChainSum_of_lt_one {x : ℝ} (hx : x < 1) :
     strictDivisorChainSum x = 0 := by
   rw [strictDivisorChainSum_def, Nat.floor_eq_zero.2 hx, Icc_eq_empty (by omega), sum_empty]
+
 /-- For `x < 1`, the partial sum `distinctDivisorChainSum x` vanishes. -/
 @[simp] theorem distinctDivisorChainSum_of_lt_one {x : ℝ} (hx : x < 1) :
     distinctDivisorChainSum x = 0 := by
   rw [distinctDivisorChainSum_def, Nat.floor_eq_zero.2 hx, Icc_eq_empty (by omega), sum_empty]
+
 /-- Evaluation of `strictDivisorChainSum` at a natural number. -/
 @[simp] theorem strictDivisorChainSum_natCast (n : ℕ) :
     strictDivisorChainSum (n : ℝ) = ∑ k ∈ Finset.Icc 1 n, (strictDivisorChainCount k : ℝ) := by
   rw [strictDivisorChainSum_def, Nat.floor_natCast]
+
 /-- Evaluation of `distinctDivisorChainSum` at a natural number. -/
 @[simp] theorem distinctDivisorChainSum_natCast (n : ℕ) :
     distinctDivisorChainSum (n : ℝ) =
       ∑ k ∈ Finset.Icc 1 n, (distinctDivisorChainCount k : ℝ) := by
   rw [distinctDivisorChainSum_def, Nat.floor_natCast]
+
 /-- `strictDivisorChainSum` is everywhere nonnegative. -/
 theorem strictDivisorChainSum_nonneg (x : ℝ) : 0 ≤ strictDivisorChainSum x := by
   rw [strictDivisorChainSum_def]; exact Finset.sum_nonneg fun _ _ ↦ Nat.cast_nonneg _
+
 /-- `strictDivisorChainSum` is monotone increasing on `ℝ`. -/
 theorem strictDivisorChainSum_mono : Monotone strictDivisorChainSum := fun _ _ hxy ↦ by
   rw [strictDivisorChainSum_def, strictDivisorChainSum_def]
   exact Finset.sum_le_sum_of_subset_of_nonneg
     (Finset.Icc_subset_Icc_right (Nat.floor_mono hxy)) fun _ _ _ ↦ Nat.cast_nonneg _
+
 /-- `distinctDivisorChainSum` is everywhere nonnegative. -/
 theorem distinctDivisorChainSum_nonneg (x : ℝ) : 0 ≤ distinctDivisorChainSum x := by
   rw [distinctDivisorChainSum_def]; exact Finset.sum_nonneg fun _ _ ↦ Nat.cast_nonneg _
+
 /-- `distinctDivisorChainSum` is monotone increasing on `ℝ`. -/
 theorem distinctDivisorChainSum_mono : Monotone distinctDivisorChainSum := fun _ _ hxy ↦ by
   rw [distinctDivisorChainSum_def, distinctDivisorChainSum_def]

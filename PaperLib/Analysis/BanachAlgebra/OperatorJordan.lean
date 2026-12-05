@@ -96,16 +96,23 @@ theorem dualOp_def (S : X →L[ℂ] X) (f : StrongDual ℂ X) : dualOp S f = f.c
     dualOp S f x = f (S x) := rfl
 
 @[simp] theorem dualOp_zero : dualOp (0 : X →L[ℂ] X) = 0 := by ext f x; simp
+
 @[simp] theorem dualOp_one : dualOp (1 : X →L[ℂ] X) = 1 := by ext f x; rfl
+
 @[simp] theorem dualOp_add (S T : X →L[ℂ] X) : dualOp (S + T) = dualOp S + dualOp T := by
   ext f x; simp
+
 @[simp] theorem dualOp_sub (S T : X →L[ℂ] X) : dualOp (S - T) = dualOp S - dualOp T := by
   ext f x; simp
+
 @[simp] theorem dualOp_neg (S : X →L[ℂ] X) : dualOp (-S) = -dualOp S := by ext f x; simp
+
 @[simp] theorem dualOp_smul (c : ℂ) (S : X →L[ℂ] X) : dualOp (c • S) = c • dualOp S := by
   ext f x; simp
+
 @[simp] theorem dualOp_comp (S T : X →L[ℂ] X) :
     dualOp (S.comp T) = (dualOp T).comp (dualOp S) := by ext f x; rfl
+
 @[simp] theorem dualOp_mul (S T : X →L[ℂ] X) : dualOp (S * T) = dualOp T * dualOp S := by
   ext f x; rfl
 
@@ -140,22 +147,31 @@ theorem rankOneOp_def (x : X) (f : StrongDual ℂ X) : rankOneOp x f = f.smulRig
 
 @[simp] theorem rankOneOp_zero_left (f : StrongDual ℂ X) : rankOneOp (0 : X) f = 0 := by
   ext z; simp
+
 @[simp] theorem rankOneOp_zero_right (x : X) : rankOneOp x (0 : StrongDual ℂ X) = 0 := by
   ext z; simp
+
 theorem rankOneOp_add_left (x y : X) (f : StrongDual ℂ X) :
     rankOneOp (x + y) f = rankOneOp x f + rankOneOp y f := by ext z; simp [smul_add]
+
 theorem rankOneOp_add_right (x : X) (f g : StrongDual ℂ X) :
     rankOneOp x (f + g) = rankOneOp x f + rankOneOp x g := by ext z; simp [add_smul]
+
 @[simp] theorem rankOneOp_smul_left (c : ℂ) (x : X) (f : StrongDual ℂ X) :
     rankOneOp (c • x) f = c • rankOneOp x f := by ext z; exact smul_comm (f z) c x
+
 @[simp] theorem rankOneOp_smul_right (c : ℂ) (x : X) (f : StrongDual ℂ X) :
     rankOneOp x (c • f) = c • rankOneOp x f := by ext z; simp [mul_smul]
+
 @[simp] theorem comp_rankOneOp (S : X →L[ℂ] X) (x : X) (f : StrongDual ℂ X) :
     S.comp (rankOneOp x f) = rankOneOp (S x) f := by ext z; simp
+
 @[simp] theorem mul_rankOneOp (S : X →L[ℂ] X) (x : X) (f : StrongDual ℂ X) :
     S * rankOneOp x f = rankOneOp (S x) f := by ext z; simp
+
 @[simp] theorem rankOneOp_comp (x : X) (f : StrongDual ℂ X) (S : X →L[ℂ] X) :
     (rankOneOp x f).comp S = rankOneOp x (dualOp S f) := by ext z; rfl
+
 @[simp] theorem rankOneOp_mul (x : X) (f : StrongDual ℂ X) (S : X →L[ℂ] X) :
     rankOneOp x f * S = rankOneOp x (dualOp S f) := by ext z; rfl
 

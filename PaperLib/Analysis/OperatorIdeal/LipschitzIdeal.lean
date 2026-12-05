@@ -225,18 +225,24 @@ instance instFunLike : FunLike (LipschitzGauge 𝕜 X E) (PointedLipschitz X E) 
 
 @[ext] theorem ext {g₁ g₂ : LipschitzGauge 𝕜 X E} (h : ∀ f, g₁ f = g₂ f) : g₁ = g₂ :=
   DFunLike.ext g₁ g₂ h
+
 theorem coe_mk (φ : PointedLipschitz X E → ℝ≥0∞) (h₁ h₂ h₃) :
     ⇑(⟨φ, h₁, h₂, h₃⟩ : LipschitzGauge 𝕜 X E) = φ := rfl
 
 variable (g : LipschitzGauge 𝕜 X E)
 
 theorem map_add_le (f₁ f₂ : PointedLipschitz X E) : g (f₁ + f₂) ≤ g f₁ + g f₂ := g.map_add_le' f₁ f₂
+
 @[simp] theorem map_smul (c : 𝕜) (f : PointedLipschitz X E) : g (c • f) = ‖c‖ₑ * g f :=
   g.map_smul' c f
+
 theorem lip_enorm_le (f : PointedLipschitz X E) : ‖f‖ₑ ≤ g f := g.lip_enorm_le' f
+
 @[simp] theorem map_zero : g 0 = 0 := by simpa using g.map_smul (0 : 𝕜) 0
+
 @[simp] theorem map_neg (f : PointedLipschitz X E) : g (-f) = g f := by
   simpa using g.map_smul (-1 : 𝕜) f
+
 @[simp] theorem map_eq_zero_iff {f : PointedLipschitz X E} : g f = 0 ↔ f = 0 :=
   ⟨fun hf ↦ eNorm_eq_zero.mp (le_antisymm ((g.lip_enorm_le f).trans hf.le) zero_le),
     fun hf ↦ by simp [hf]⟩
@@ -263,33 +269,45 @@ namespace Carrier
 variable {g}
 
 theorem gauge_lt_top (f : g.Carrier) : g f.toPointedLipschitz < ∞ := f.mem_finiteSubmodule
+
 theorem toPointedLipschitz_injective :
     Function.Injective (toPointedLipschitz : g.Carrier → PointedLipschitz X E) :=
   fun _ _ ↦ Carrier.ext
 
 instance instZero : Zero g.Carrier := ⟨⟨0, g.finiteSubmodule.zero_mem⟩⟩
+
 instance instAdd : Add g.Carrier := ⟨fun a b ↦ ⟨a.1 + b.1, g.finiteSubmodule.add_mem a.2 b.2⟩⟩
+
 instance instNeg : Neg g.Carrier := ⟨fun a ↦ ⟨-a.1, g.finiteSubmodule.neg_mem a.2⟩⟩
+
 instance instSub : Sub g.Carrier := ⟨fun a b ↦ ⟨a.1 - b.1, g.finiteSubmodule.sub_mem a.2 b.2⟩⟩
+
 instance instSMulNat : SMul ℕ g.Carrier :=
   ⟨fun n a ↦ ⟨n • a.1, g.finiteSubmodule.toAddSubgroup.nsmul_mem a.2 n⟩⟩
+
 instance instSMulInt : SMul ℤ g.Carrier :=
   ⟨fun z a ↦ ⟨z • a.1, g.finiteSubmodule.toAddSubgroup.zsmul_mem a.2 z⟩⟩
+
 instance instSMul : SMul 𝕜 g.Carrier := ⟨fun c a ↦ ⟨c • a.1, g.finiteSubmodule.smul_mem c a.2⟩⟩
 
 @[simp] theorem toPointedLipschitz_zero : (0 : g.Carrier).toPointedLipschitz = 0 := rfl
+
 @[simp] theorem toPointedLipschitz_add (f₁ f₂ : g.Carrier) :
     (f₁ + f₂).toPointedLipschitz = f₁.toPointedLipschitz + f₂.toPointedLipschitz := rfl
+
 @[simp] theorem toPointedLipschitz_neg (f : g.Carrier) :
     (-f).toPointedLipschitz = -f.toPointedLipschitz := rfl
+
 @[simp] theorem toPointedLipschitz_sub (f₁ f₂ : g.Carrier) :
     (f₁ - f₂).toPointedLipschitz = f₁.toPointedLipschitz - f₂.toPointedLipschitz := rfl
+
 @[simp] theorem toPointedLipschitz_smul (c : 𝕜) (f : g.Carrier) :
     (c • f).toPointedLipschitz = c • f.toPointedLipschitz := rfl
 
 instance instAddCommGroup : AddCommGroup g.Carrier :=
   toPointedLipschitz_injective.addCommGroup _ rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl)
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 instance instModule : Module 𝕜 g.Carrier :=
   toPointedLipschitz_injective.module 𝕜 ⟨⟨toPointedLipschitz, rfl⟩, fun _ _ ↦ rfl⟩ fun _ _ ↦ rfl
 
@@ -309,14 +327,19 @@ def addGroupNorm : AddGroupNorm g.Carrier where
 
 noncomputable instance instNormedAddCommGroup : NormedAddCommGroup g.Carrier :=
   (addGroupNorm g).toNormedAddCommGroup
+
 theorem norm_def (f : g.Carrier) : ‖f‖ = (g f.toPointedLipschitz).toReal := by rfl
+
 @[simp] theorem enorm_eq_gauge (f : g.Carrier) : ‖f‖ₑ = g f.toPointedLipschitz := by
   rw [← _root_.ofReal_norm, norm_def, ENNReal.ofReal_toReal f.gauge_lt_top.ne]
+
 theorem ofReal_norm_eq_gauge (f : g.Carrier) :
     ENNReal.ofReal ‖f‖ = g f.toPointedLipschitz := by rw [_root_.ofReal_norm, enorm_eq_gauge]
+
 noncomputable instance instNormedSpace : NormedSpace 𝕜 g.Carrier where
   norm_smul_le c f := by
     rw [norm_def, norm_def, toPointedLipschitz_smul, g.map_smul, ENNReal.toReal_mul, toReal_eNorm]
+
 theorem norm_toPointedLipschitz_le (f : g.Carrier) : ‖f.toPointedLipschitz‖ ≤ ‖f‖ := by
   rw [← eNorm_le_iff_norm_le, enorm_eq_gauge]; exact g.lip_enorm_le _
 
@@ -328,6 +351,7 @@ def toPointedLipschitzL : g.Carrier →L[𝕜] PointedLipschitz X E :=
 
 @[simp] theorem toPointedLipschitzL_apply (f : g.Carrier) :
     toPointedLipschitzL g f = f.toPointedLipschitz := by rfl
+
 theorem norm_toPointedLipschitzL_le : ‖toPointedLipschitzL g‖ ≤ 1 :=
   LinearMap.mkContinuous_norm_le _ zero_le_one _
 
@@ -437,8 +461,10 @@ variable {X E : Type v} [NormedAddCommGroup X] [NormedSpace 𝕜 X] [CompleteSpa
 
 @[simp] theorem eNorm_zero (𝒜 : BanachLipschitzIdeal.{u, v} 𝕜) :
     𝒜.enorm (0 : PointedLipschitz X E) = 0 := (𝒜.gauge X E).map_zero
+
 @[simp] theorem enorm_neg (𝒜 : BanachLipschitzIdeal.{u, v} 𝕜) (f : PointedLipschitz X E) :
     𝒜.enorm (-f) = 𝒜.enorm f := (𝒜.gauge X E).map_neg f
+
 @[simp] theorem enorm_eq_zero_iff (𝒜 : BanachLipschitzIdeal.{u, v} 𝕜)
     {f : PointedLipschitz X E} : 𝒜.enorm f = 0 ↔ f = 0 := (𝒜.gauge X E).map_eq_zero_iff
 end Components

@@ -401,25 +401,41 @@ section CommRingStructure
 variable {R : Type u} [CommRing R] {d : ℕ}
 
 instance instZero : Zero (RamifiedQuadRing R d) := ⟨⟨0, 0⟩⟩
+
 instance instOne : One (RamifiedQuadRing R d) := ⟨⟨1, 0⟩⟩
+
 instance instAdd : Add (RamifiedQuadRing R d) := ⟨fun x y ↦ ⟨x.re + y.re, x.im + y.im⟩⟩
+
 instance instNeg : Neg (RamifiedQuadRing R d) := ⟨fun x ↦ ⟨-x.re, -x.im⟩⟩
+
 instance instSub : Sub (RamifiedQuadRing R d) := ⟨fun x y ↦ ⟨x.re - y.re, x.im - y.im⟩⟩
+
 instance instMul : Mul (RamifiedQuadRing R d) :=
   ⟨fun x y ↦ ⟨x.re * y.re - (d : R) * x.im * y.im, x.re * y.im + x.im * y.re⟩⟩
 
 @[simp] lemma zero_re : (0 : RamifiedQuadRing R d).re = 0 := rfl
+
 @[simp] lemma zero_im : (0 : RamifiedQuadRing R d).im = 0 := rfl
+
 @[simp] lemma one_re : (1 : RamifiedQuadRing R d).re = 1 := rfl
+
 @[simp] lemma one_im : (1 : RamifiedQuadRing R d).im = 0 := rfl
+
 @[simp] lemma add_re (x y : RamifiedQuadRing R d) : (x + y).re = x.re + y.re := rfl
+
 @[simp] lemma add_im (x y : RamifiedQuadRing R d) : (x + y).im = x.im + y.im := rfl
+
 @[simp] lemma neg_re (x : RamifiedQuadRing R d) : (-x).re = -x.re := rfl
+
 @[simp] lemma neg_im (x : RamifiedQuadRing R d) : (-x).im = -x.im := rfl
+
 @[simp] lemma sub_re (x y : RamifiedQuadRing R d) : (x - y).re = x.re - y.re := rfl
+
 @[simp] lemma sub_im (x y : RamifiedQuadRing R d) : (x - y).im = x.im - y.im := rfl
+
 @[simp] lemma mul_re (x y : RamifiedQuadRing R d) :
     (x * y).re = x.re * y.re - (d : R) * x.im * y.im := rfl
+
 @[simp] lemma mul_im (x y : RamifiedQuadRing R d) :
     (x * y).im = x.re * y.im + x.im * y.re := rfl
 
@@ -521,6 +537,7 @@ instance instStarRing : StarRing (RamifiedQuadRing R d) where
       ring
 
 @[simp] lemma star_re (x : RamifiedQuadRing R d) : (star x).re = x.re := rfl
+
 @[simp] lemma star_im (x : RamifiedQuadRing R d) : (star x).im = -x.im := rfl
 
 end CommRingStructure
@@ -550,6 +567,7 @@ section QuadNormStructure
 variable {R : Type u} [CommRing R] {d : ℕ}
 
 @[simp] lemma scalar_re (a : R) : (scalar (d := d) a).re = a := rfl
+
 @[simp] lemma scalar_im (a : R) : (scalar (d := d) a).im = 0 := rfl
 
 /-- Relative quadratic norm $N(a, b) = a^2 + d b^2 \in R$ on `RamifiedQuadRing R d`
@@ -562,9 +580,12 @@ lemma quadNorm_apply (z : RamifiedQuadRing R d) :
     quadNorm z = z.re ^ 2 + (d : R) * z.im ^ 2 := rfl
 
 @[simp] lemma quadNorm_zero : quadNorm (0 : RamifiedQuadRing R d) = 0 := by simp [quadNorm]
+
 @[simp] lemma quadNorm_one : quadNorm (1 : RamifiedQuadRing R d) = 1 := by simp [quadNorm]
+
 @[simp] lemma quadNorm_neg (z : RamifiedQuadRing R d) : quadNorm (-z) = quadNorm z := by
   simp [quadNorm]
+
 @[simp] lemma quadNorm_star (z : RamifiedQuadRing R d) : quadNorm (star z) = quadNorm z := by
   simp [quadNorm]
 

@@ -762,7 +762,9 @@ end GaloisCohomology
 section Examples
 
 private instance instFactPrime2 : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+
 private instance instFactPrime3 : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+
 private instance instFactPrime5 : Fact (Nat.Prime 5) := ⟨by decide⟩
 
 -- Non-vacuity over `𝔽₃`, `𝔽₅`, `𝔽₉`, and characteristic-`p` vanishing sharpness at `q = 3`.

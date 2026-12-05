@@ -65,8 +65,11 @@ theorem thetaMain_eq (t : ℝ) :
   rw [thetaMain]
 
 private noncomputable def emPoly1 (u : ℝ) : ℝ := u - 1 / 2
+
 private noncomputable def emPoly2 (u : ℝ) : ℝ := (u ^ 2 - u + 1 / 6) / 2
+
 private noncomputable def emPoly3 (u : ℝ) : ℝ := (u ^ 3 - 3 / 2 * u ^ 2 + 1 / 2 * u) / 6
+
 private noncomputable def emPoly4 (u : ℝ) : ℝ := (u ^ 4 - 2 * u ^ 3 + u ^ 2 - 1 / 30) / 24
 
 private lemma abs_emPoly4_le {u : ℝ} (hu0 : 0 ≤ u) (hu1 : u ≤ 1) :

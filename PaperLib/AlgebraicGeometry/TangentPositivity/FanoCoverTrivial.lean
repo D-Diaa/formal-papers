@@ -20,12 +20,24 @@ import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.GlobalSections
 import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.TensorProduct
 
 /-!
-# Triviality of Free Quotients of Smooth Fano Covers
+# Projective Embeddings, Group Actions, and Pullback Surjectivity
 
-Over an algebraically closed field $K$ of characteristic zero, if $p : W \to X$ is a finite
-étale cover of a smooth projective Fano variety $X / K$ equipped with a finite group action $\sigma$
-of $G$ on $W$ over $X$ having an invariant affine quotient basis and acting freely on $K$-points of
-$W$, then $G$ is subsingleton.
+Auxiliary results on projective embeddings from bases of global sections, group actions on
+invertible sheaves, and surjectivity of pullback on global sections of twisting sheaves:
+
+- `exists_eigenbasis_of_pow_eq_one` and `isClosedImmersion_toProjectiveSpace_of_basis`:
+  finite-order endomorphisms over an algebraically closed field of characteristic zero admit an
+  eigenbasis, and any basis of global sections of a very ample invertible sheaf on a proper
+  scheme yields a closed immersion into projective space.
+- `subsingleton_of_finrank_eq_one`, `isInvariant_nonvanishingLocus_of_eigen`, and
+  `pullbackSectionsAct_sectionRatio`: a group acting freely on $K$-points of a proper smooth
+  variety admitting a very ample invertible sheaf with 1-dimensional global sections is
+  subsingleton, and eigensections under a pullback action yield invariant nonvanishing loci and
+  equivariant section ratios.
+- `pullbackNpowIso`, `symTwistingOneNpowIso`, and
+  `surjective_toProjectiveSpace_pullbackSections_npow`: compatibility of invertible-sheaf
+  tensor powers with pullback and twisting sheaves, and surjectivity of pullback on global
+  sections of $\mathcal{O}_{\mathbb{P}^k}(d)$ for sufficiently large $d$.
 -/
 
 @[expose] public section

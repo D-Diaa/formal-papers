@@ -153,11 +153,17 @@ instance instZSMul : SMul ℤ (SmoothMap n) :=
     exact f.contDiff.const_smul (k : ℂ)⟩⟩
 
 instance : IsZeroApply (SmoothMap n) where
+
 instance : IsAddApply (SmoothMap n) where
+
 instance : IsNegApply (SmoothMap n) where
+
 instance : IsSubApply (SmoothMap n) where
+
 instance : IsSMulApply ℂ (SmoothMap n) where
+
 instance : IsSMulApply ℕ (SmoothMap n) where
+
 instance : IsSMulApply ℤ (SmoothMap n) where
 
 @[simp, grind =]

@@ -588,6 +588,7 @@ noncomputable def oneRightMulEquiv {n : ℤ} (hn : n ≠ 0) :
       (MonoidHom.ext fun q ↦ by
         rw [show q = Multiplicative.ofAdd (Multiplicative.toAdd q) from rfl]
         simp [← SemidirectProduct.inr.map_zpow, ofAdd_one_zpow]))
+
 /-- Forward evaluation of `BaumslagSolitar.oneRightMulEquiv` on `a 1 n`. -/
 @[simp, grind =] theorem oneRightMulEquiv_a {n : ℤ} (hn : n ≠ 0) :
     oneRightMulEquiv hn (a 1 n) = SemidirectProduct.inl (Multiplicative.ofAdd 1) := by
@@ -832,6 +833,7 @@ private lemma unitShiftPerm_zpow_apply (k : ℤ) (j : ℕ) (x : ℤ) :
       show unitShiftPerm⁻¹ (j, x) = (j, x + -1) from rfl, ih]; exact Prod.ext rfl (by omega)
 
 private def negSecondPerm : Equiv.Perm (ℕ × ℤ) := (Equiv.refl ℕ).prodCongr (Equiv.neg ℤ)
+
 private lemma negSecondPerm_inv : negSecondPerm⁻¹ = negSecondPerm := by ext ⟨j, x⟩ <;> rfl
 
 private def posShiftEquiv (d : ℕ) (hd : 0 < d) : Equiv.Perm (ℕ × ℤ) where

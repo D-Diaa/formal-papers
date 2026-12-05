@@ -198,16 +198,21 @@ instance instInhabited (LY : Algebra R G) : Inhabited (Representation LY V) := �
 
 /-- Definitional equality for the `rho` map of `Representation.trivial`. -/
 theorem trivial_rho (LY : Algebra R G) : (trivial LY V).rho = 0 := by rfl
+
 /-- Definitional equality for the `theta` map of `Representation.trivial`. -/
 theorem trivial_theta (LY : Algebra R G) : (trivial LY V).theta = 0 := by rfl
+
 /-- Definitional equality for the `derivOp` map of `Representation.trivial`. -/
 theorem trivial_derivOp (LY : Algebra R G) : (trivial LY V).derivOp = 0 := by rfl
+
 /-- Evaluating `(trivial LY V).rho` yields `0`. -/
 @[simp] theorem trivial_rho_apply (LY : Algebra R G) (x : G) (v : V) :
     (trivial LY V).rho x v = 0 := by rfl
+
 /-- Evaluating `(trivial LY V).theta` yields `0`. -/
 @[simp] theorem trivial_theta_apply (LY : Algebra R G) (x y : G) (v : V) :
     (trivial LY V).theta x y v = 0 := by rfl
+
 /-- Evaluating `(trivial LY V).derivOp` yields `0`. -/
 @[simp] theorem trivial_derivOp_apply (LY : Algebra R G) (x y : G) (v : V) :
     (trivial LY V).derivOp x y v = 0 := by rfl
@@ -275,14 +280,18 @@ def adjoint (LY : Algebra R G) : Representation LY G where
 
 /-- Definitional equality for `(adjoint LY).rho`. -/
 theorem adjoint_rho (LY : Algebra R G) : (adjoint LY).rho = LY.bracket := by rfl
+
 /-- Definitional equality for `(adjoint LY).derivOp`. -/
 theorem adjoint_derivOp (LY : Algebra R G) : (adjoint LY).derivOp = LY.triple := by rfl
+
 /-- Evaluating `(adjoint LY).rho x y` yields `LY.bracket x y`. -/
 @[simp] theorem adjoint_rho_apply (LY : Algebra R G) (x y : G) :
     (adjoint LY).rho x y = LY.bracket x y := by rfl
+
 /-- Evaluating `(adjoint LY).theta x y z` yields `LY.triple z x y`. -/
 @[simp] theorem adjoint_theta_apply (LY : Algebra R G) (x y z : G) :
     (adjoint LY).theta x y z = LY.triple z x y := by rfl
+
 /-- Evaluating `(adjoint LY).derivOp x y z` yields `LY.triple x y z`. -/
 @[simp] theorem adjoint_derivOp_apply (LY : Algebra R G) (x y z : G) :
     (adjoint LY).derivOp x y z = LY.triple x y z := by rfl
@@ -336,11 +345,13 @@ def comap {G₁ : Type v} {G₂ : Type w₁} [AddCommGroup G₁] [Module R G₁]
     [AddCommGroup G₂] [Module R G₂] {LY₁ : Algebra R G₁} {LY₂ : Algebra R G₂}
     (φ : LieYamaguti.Hom LY₁ LY₂) (rep : Representation LY₂ V) (x : G₁) :
     (rep.comap φ).rho x = rep.rho (φ x) := by rfl
+
 /-- Evaluating `(rep.comap φ).theta x y` gives `rep.theta (φ x) (φ y)`. -/
 @[simp] theorem comap_theta_apply {G₁ : Type v} {G₂ : Type w₁} [AddCommGroup G₁] [Module R G₁]
     [AddCommGroup G₂] [Module R G₂] {LY₁ : Algebra R G₁} {LY₂ : Algebra R G₂}
     (φ : LieYamaguti.Hom LY₁ LY₂) (rep : Representation LY₂ V) (x y : G₁) :
     (rep.comap φ).theta x y = rep.theta (φ x) (φ y) := by rfl
+
 /-- Evaluating `(rep.comap φ).derivOp x y` gives `rep.derivOp (φ x) (φ y)`. -/
 @[simp] theorem comap_derivOp_apply {G₁ : Type v} {G₂ : Type w₁} [AddCommGroup G₁] [Module R G₁]
     [AddCommGroup G₂] [Module R G₂] {LY₁ : Algebra R G₁} {LY₂ : Algebra R G₂}
@@ -392,20 +403,26 @@ instance instLinearMapClass : LinearMapClass (Hom rep₁ rep₂) R V₁ V₂ whe
 
 /-- The underlying function `f.toFun` of a `Representation.Hom` agrees with `⇑f`. -/
 theorem toFun_eq_coe (f : Hom rep₁ rep₂) : f.toFun = ⇑f := by rfl
+
 /-- Coercing `f : Hom rep₁ rep₂` via its underlying `R`-linear map gives `⇑f`. -/
 @[simp, norm_cast] theorem coe_toLinearMap (f : Hom rep₁ rep₂) : ⇑(f : V₁ →ₗ[R] V₂) = f := by rfl
+
 /-- Evaluating a constructed `Representation.Hom` agrees with its underlying linear map. -/
 @[simp] theorem mk_apply (f : V₁ →ₗ[R] V₂) (hρ) (hθ) (v : V₁) :
     (⟨f, hρ, hθ⟩ : Hom rep₁ rep₂) v = f v := by rfl
+
 /-- The underlying `R`-linear map of a constructed `Representation.Hom` is `f`. -/
 @[simp] theorem toLinearMap_mk (f : V₁ →ₗ[R] V₂) (hρ) (hθ) :
     ((⟨f, hρ, hθ⟩ : Hom rep₁ rep₂) : V₁ →ₗ[R] V₂) = f := by rfl
+
 /-- A representation homomorphism intertwines `rho`. -/
 @[simp, grind =] theorem map_rho (f : Hom rep₁ rep₂) (x : G) (v : V₁) :
     f (rep₁.rho x v) = rep₂.rho x (f v) := f.map_rho' x v
+
 /-- A representation homomorphism intertwines `theta`. -/
 @[simp, grind =] theorem map_theta (f : Hom rep₁ rep₂) (x y : G) (v : V₁) :
     f (rep₁.theta x y v) = rep₂.theta x y (f v) := f.map_theta' x y v
+
 /-- By axiom (R1), every representation homomorphism automatically intertwines `derivOp`. -/
 @[simp, grind =] theorem map_derivOp (f : Hom rep₁ rep₂) (x y : G) (v : V₁) :
     f (rep₁.derivOp x y v) = rep₂.derivOp x y (f v) := by
@@ -416,10 +433,12 @@ theorem toFun_eq_coe (f : Hom rep₁ rep₂) : f.toFun = ⇑f := by rfl
 theorem toLinearMap_comp_rho (f : Hom rep₁ rep₂) (x : G) :
     (f : V₁ →ₗ[R] V₂) ∘ₗ rep₁.rho x = rep₂.rho x ∘ₗ (f : V₁ →ₗ[R] V₂) := by
   ext v; exact f.map_rho x v
+
 /-- Operator-composition form of `theta`-intertwining for a representation homomorphism. -/
 theorem toLinearMap_comp_theta (f : Hom rep₁ rep₂) (x y : G) :
     (f : V₁ →ₗ[R] V₂) ∘ₗ rep₁.theta x y = rep₂.theta x y ∘ₗ (f : V₁ →ₗ[R] V₂) := by
   ext v; exact f.map_theta x y v
+
 /-- Operator-composition form of `derivOp`-intertwining for a representation homomorphism. -/
 theorem toLinearMap_comp_derivOp (f : Hom rep₁ rep₂) (x y : G) :
     (f : V₁ →ₗ[R] V₂) ∘ₗ rep₁.derivOp x y = rep₂.derivOp x y ∘ₗ (f : V₁ →ₗ[R] V₂) := by
@@ -430,18 +449,23 @@ theorem toLinearMap_comp_derivOp (f : Hom rep₁ rep₂) (x y : G) :
 
 /-- The identity homomorphism on a Lie-Yamaguti representation `rep₁`. -/
 def id : Hom rep₁ rep₁ := ⟨LinearMap.id, fun _ _ ↦ rfl, fun _ _ _ ↦ rfl⟩
+
 /-- The identity `Representation.Hom` coerces to the identity function. -/
 @[simp, norm_cast] theorem coe_id : ⇑(id : Hom rep₁ rep₁) = _root_.id := by rfl
+
 /-- Applying `Representation.Hom.id` leaves every vector unchanged. -/
 theorem id_apply (v : V₁) : (id : Hom rep₁ rep₁) v = v := by rfl
+
 /-- The underlying `R`-linear map of `Representation.Hom.id` is `LinearMap.id`. -/
 @[simp] theorem toLinearMap_id : ((id : Hom rep₁ rep₁) : V₁ →ₗ[R] V₁) = LinearMap.id := by rfl
 
 /-- The zero homomorphism between Lie-Yamaguti representations. -/
 instance instZero : Zero (Hom rep₁ rep₂) :=
   ⟨{ toLinearMap := 0, map_rho' := fun _ _ ↦ by simp, map_theta' := fun _ _ _ ↦ by simp }⟩
+
 /-- Applying the zero `Representation.Hom` yields `0`. -/
 @[simp] theorem zero_apply (v : V₁) : (0 : Hom rep₁ rep₂) v = 0 := by rfl
+
 /-- `Representation.Hom rep₁ rep₂` is inhabited by the zero homomorphism. -/
 instance instInhabited : Inhabited (Hom rep₁ rep₂) := ⟨0⟩
 
@@ -454,16 +478,21 @@ def comp (f : Hom rep₂ rep₃) (g : Hom rep₁ rep₂) : Hom rep₁ rep₃ whe
 /-- Composition of `Representation.Hom`s coerces to function composition. -/
 @[simp, norm_cast] theorem coe_comp (f : Hom rep₂ rep₃) (g : Hom rep₁ rep₂) :
     ⇑(f.comp g) = f ∘ g := by rfl
+
 /-- Evaluating `f.comp g` at `v` yields `f (g v)`. -/
 theorem comp_apply (f : Hom rep₂ rep₃) (g : Hom rep₁ rep₂) (v : V₁) :
     f.comp g v = f (g v) := by rfl
+
 /-- The underlying `R`-linear map of `f.comp g` is the linear composition of `f` and `g`. -/
 @[simp] theorem toLinearMap_comp (f : Hom rep₂ rep₃) (g : Hom rep₁ rep₂) :
     (f.comp g : V₁ →ₗ[R] V₃) = (f : V₂ →ₗ[R] V₃).comp (g : V₁ →ₗ[R] V₂) := by rfl
+
 /-- Right-composing with `Representation.Hom.id` leaves a homomorphism unchanged. -/
 @[simp] theorem comp_id (f : Hom rep₁ rep₂) : f.comp id = f := by rfl
+
 /-- Left-composing with `Representation.Hom.id` leaves a homomorphism unchanged. -/
 @[simp] theorem id_comp (f : Hom rep₁ rep₂) : id.comp f = f := by rfl
+
 /-- Associativity of composition of Lie-Yamaguti representation homomorphisms. -/
 theorem comp_assoc {V₄ : Type*} [AddCommGroup V₄] [Module R V₄] {rep₄ : Representation LY V₄}
     (f : Hom rep₃ rep₄) (g : Hom rep₂ rep₃) (h : Hom rep₁ rep₂) :
@@ -522,25 +551,33 @@ instance instLinearEquivClass : LinearEquivClass (Equiv rep₁ rep₂) R V₁ V�
 
 /-- The underlying function `e.toFun` of a `Representation.Equiv` agrees with `⇑e`. -/
 theorem toFun_eq_coe (e : Equiv rep₁ rep₂) : e.toFun = ⇑e := by rfl
+
 /-- Coercing `e : Equiv rep₁ rep₂` via its underlying `LinearEquiv` gives `⇑e`. -/
 @[simp, norm_cast] theorem coe_toLinearEquiv (e : Equiv rep₁ rep₂) :
     ⇑(e : V₁ ≃ₗ[R] V₂) = e := by rfl
+
 /-- Coercing `e.toHom` to a function agrees with `⇑e`. -/
 @[simp] theorem coe_toHom (e : Equiv rep₁ rep₂) : ⇑e.toHom = e := by rfl
+
 /-- Evaluating `e.toHom` at `v` yields `e v`. -/
 theorem toHom_apply (e : Equiv rep₁ rep₂) (v : V₁) : e.toHom v = e v := by rfl
+
 /-- Evaluating a constructed `Representation.Equiv` agrees with its underlying linear equiv. -/
 @[simp] theorem mk_apply (e : V₁ ≃ₗ[R] V₂) (hρ) (hθ) (v : V₁) :
     (⟨e, hρ, hθ⟩ : Equiv rep₁ rep₂) v = e v := by rfl
+
 /-- The underlying `LinearEquiv` of a constructed `Representation.Equiv` is `e`. -/
 @[simp] theorem toLinearEquiv_mk (e : V₁ ≃ₗ[R] V₂) (hρ) (hθ) :
     ((⟨e, hρ, hθ⟩ : Equiv rep₁ rep₂) : V₁ ≃ₗ[R] V₂) = e := by rfl
+
 /-- A representation equivalence intertwines `rho`. -/
 @[simp, grind =] theorem map_rho (e : Equiv rep₁ rep₂) (x : G) (v : V₁) :
     e (rep₁.rho x v) = rep₂.rho x (e v) := e.map_rho' x v
+
 /-- A representation equivalence intertwines `theta`. -/
 @[simp, grind =] theorem map_theta (e : Equiv rep₁ rep₂) (x y : G) (v : V₁) :
     e (rep₁.theta x y v) = rep₂.theta x y (e v) := e.map_theta' x y v
+
 /-- By axiom (R1), every representation equivalence automatically intertwines `derivOp`. -/
 @[simp, grind =] theorem map_derivOp (e : Equiv rep₁ rep₂) (x y : G) (v : V₁) :
     e (rep₁.derivOp x y v) = rep₂.derivOp x y (e v) := e.toHom.map_derivOp x y v
@@ -549,10 +586,12 @@ theorem toHom_apply (e : Equiv rep₁ rep₂) (v : V₁) : e.toHom v = e v := by
 theorem toLinearMap_comp_rho (e : Equiv rep₁ rep₂) (x : G) :
     (e : V₁ ≃ₗ[R] V₂).toLinearMap ∘ₗ rep₁.rho x =
       rep₂.rho x ∘ₗ (e : V₁ ≃ₗ[R] V₂).toLinearMap := e.toHom.toLinearMap_comp_rho x
+
 /-- Operator-composition form of `theta`-intertwining for a representation equivalence. -/
 theorem toLinearMap_comp_theta (e : Equiv rep₁ rep₂) (x y : G) :
     (e : V₁ ≃ₗ[R] V₂).toLinearMap ∘ₗ rep₁.theta x y =
       rep₂.theta x y ∘ₗ (e : V₁ ≃ₗ[R] V₂).toLinearMap := e.toHom.toLinearMap_comp_theta x y
+
 /-- Operator-composition form of `derivOp`-intertwining for a representation equivalence. -/
 theorem toLinearMap_comp_derivOp (e : Equiv rep₁ rep₂) (x y : G) :
     (e : V₁ ≃ₗ[R] V₂).toLinearMap ∘ₗ rep₁.derivOp x y =
@@ -564,10 +603,13 @@ theorem toLinearMap_comp_derivOp (e : Equiv rep₁ rep₂) (x y : G) :
 
 /-- The identity equivalence on a Lie-Yamaguti representation `rep₁`. -/
 def refl : Equiv rep₁ rep₁ := ⟨LinearEquiv.refl R V₁, fun _ _ ↦ rfl, fun _ _ _ ↦ rfl⟩
+
 /-- Applying `Representation.Equiv.refl` leaves every vector unchanged. -/
 @[simp] theorem refl_apply (v : V₁) : (refl : Equiv rep₁ rep₁) v = v := by rfl
+
 /-- The underlying `Hom` of `Representation.Equiv.refl` is `Representation.Hom.id`. -/
 @[simp] theorem toHom_refl : (refl : Equiv rep₁ rep₁).toHom = Hom.id := by rfl
+
 /-- `Representation.Equiv rep₁ rep₁` is inhabited by `refl`. -/
 instance instInhabited : Inhabited (Equiv rep₁ rep₁) := ⟨refl⟩
 
@@ -587,14 +629,18 @@ def symm (e : Equiv rep₁ rep₂) : Equiv rep₂ rep₁ where
 /-- Left-inverse cancellation `e.symm (e v) = v` for a `Representation.Equiv`. -/
 @[simp] theorem symm_apply_apply (e : Equiv rep₁ rep₂) (v : V₁) :
     e.symm (e v) = v := e.toLinearEquiv.symm_apply_apply v
+
 /-- Right-inverse cancellation `e (e.symm v) = v` for a `Representation.Equiv`. -/
 @[simp] theorem apply_symm_apply (e : Equiv rep₁ rep₂) (v : V₂) :
     e (e.symm v) = v := e.toLinearEquiv.apply_symm_apply v
+
 /-- The underlying `LinearEquiv` of `e.symm` is `(e : V₁ ≃ₗ[R] V₂).symm`. -/
 @[simp] theorem toLinearEquiv_symm (e : Equiv rep₁ rep₂) :
     (e.symm : V₂ ≃ₗ[R] V₁) = (e : V₁ ≃ₗ[R] V₂).symm := by rfl
+
 /-- Double inversion of a `Representation.Equiv` recovers `e`. -/
 @[simp] theorem symm_symm (e : Equiv rep₁ rep₂) : e.symm.symm = e := by rfl
+
 /-- The inverse of `Representation.Equiv.refl` is `Representation.Equiv.refl`. -/
 @[simp] theorem symm_refl : (refl : Equiv rep₁ rep₁).symm = refl := by rfl
 
@@ -608,16 +654,21 @@ def trans (e₁ : Equiv rep₁ rep₂) (e₂ : Equiv rep₂ rep₃) : Equiv rep�
 /-- Evaluating `e₁.trans e₂` at `v` yields `e₂ (e₁ v)`. -/
 @[simp] theorem trans_apply (e₁ : Equiv rep₁ rep₂) (e₂ : Equiv rep₂ rep₃) (v : V₁) :
     (e₁.trans e₂) v = e₂ (e₁ v) := by rfl
+
 /-- The underlying `Hom` of `e₁.trans e₂` is `e₂.toHom.comp e₁.toHom`. -/
 @[simp] theorem toHom_trans (e₁ : Equiv rep₁ rep₂) (e₂ : Equiv rep₂ rep₃) :
     (e₁.trans e₂).toHom = e₂.toHom.comp e₁.toHom := by rfl
+
 /-- Left-composing `Representation.Equiv.refl` with `e` yields `e`. -/
 @[simp] theorem refl_trans (e : Equiv rep₁ rep₂) : refl.trans e = e := by rfl
+
 /-- Right-composing `e` with `Representation.Equiv.refl` yields `e`. -/
 @[simp] theorem trans_refl (e : Equiv rep₁ rep₂) : e.trans refl = e := by rfl
+
 /-- Composing `e` with `e.symm` yields `Representation.Equiv.refl`. -/
 @[simp] theorem self_trans_symm (e : Equiv rep₁ rep₂) : e.trans e.symm = refl :=
   ext e.symm_apply_apply
+
 /-- Composing `e.symm` with `e` yields `Representation.Equiv.refl`. -/
 @[simp] theorem symm_trans_self (e : Equiv rep₁ rep₂) : e.symm.trans e = refl :=
   ext e.apply_symm_apply

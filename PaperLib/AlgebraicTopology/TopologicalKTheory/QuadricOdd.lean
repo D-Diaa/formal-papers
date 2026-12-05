@@ -98,61 +98,86 @@ lemma oddRatMul_assoc {k : ℕ} (a b c : OddQuadricRatAlg k) :
 
 /-- Zero element `⟨0, 0⟩` of `OddQuadricRatAlg k`. -/
 noncomputable instance instZeroOddQuadricRatAlg (k : ℕ) : Zero (OddQuadricRatAlg k) := ⟨⟨0, 0⟩⟩
+
 /-- Multiplicative identity `⟨1, 0⟩` of `OddQuadricRatAlg k`. -/
 noncomputable instance instOneOddQuadricRatAlg (k : ℕ) : One (OddQuadricRatAlg k) := ⟨⟨1, 0⟩⟩
+
 /-- Coordinatewise addition on `OddQuadricRatAlg k`. -/
 noncomputable instance instAddOddQuadricRatAlg (k : ℕ) : Add (OddQuadricRatAlg k) :=
   ⟨fun x y ↦ ⟨x.poly + y.poly, x.diff + y.diff⟩⟩
+
 /-- Coordinatewise negation on `OddQuadricRatAlg k`. -/
 noncomputable instance instNegOddQuadricRatAlg (k : ℕ) : Neg (OddQuadricRatAlg k) :=
   ⟨fun x ↦ ⟨-x.poly, -x.diff⟩⟩
+
 /-- Coordinatewise subtraction on `OddQuadricRatAlg k`. -/
 noncomputable instance instSubOddQuadricRatAlg (k : ℕ) : Sub (OddQuadricRatAlg k) :=
   ⟨fun x y ↦ ⟨x.poly - y.poly, x.diff - y.diff⟩⟩
+
 /-- Twisted multiplication on `OddQuadricRatAlg k` given by `oddRatMul`. -/
 noncomputable instance instMulOddQuadricRatAlg (k : ℕ) : Mul (OddQuadricRatAlg k) := ⟨oddRatMul⟩
+
 /-- Coordinatewise `ℕ`-scalar action on `OddQuadricRatAlg k`. -/
 noncomputable instance instNatSMulOddQuadricRatAlg (k : ℕ) : SMul ℕ (OddQuadricRatAlg k) :=
   ⟨fun n x ↦ ⟨n • x.poly, n • x.diff⟩⟩
+
 /-- Coordinatewise `ℤ`-scalar action on `OddQuadricRatAlg k`. -/
 noncomputable instance instIntSMulOddQuadricRatAlg (k : ℕ) : SMul ℤ (OddQuadricRatAlg k) :=
   ⟨fun z x ↦ ⟨z • x.poly, z • x.diff⟩⟩
+
 /-- Coordinatewise `ℚ`-scalar action on `OddQuadricRatAlg k`. -/
 noncomputable instance instRatSMulOddQuadricRatAlg (k : ℕ) : SMul ℚ (OddQuadricRatAlg k) :=
   ⟨fun q x ↦ ⟨q • x.poly, q * x.diff⟩⟩
 
 @[simp] theorem OddQuadricRatAlg.zero_poly (k : ℕ) : (0 : OddQuadricRatAlg k).poly = 0 := rfl
+
 @[simp] theorem OddQuadricRatAlg.zero_diff (k : ℕ) : (0 : OddQuadricRatAlg k).diff = 0 := rfl
+
 @[simp] theorem OddQuadricRatAlg.one_poly (k : ℕ) : (1 : OddQuadricRatAlg k).poly = 1 := rfl
+
 @[simp] theorem OddQuadricRatAlg.one_diff (k : ℕ) : (1 : OddQuadricRatAlg k).diff = 0 := rfl
+
 @[simp] theorem OddQuadricRatAlg.add_poly {k : ℕ} (x y : OddQuadricRatAlg k) :
     (x + y).poly = x.poly + y.poly := rfl
+
 @[simp] theorem OddQuadricRatAlg.add_diff {k : ℕ} (x y : OddQuadricRatAlg k) :
     (x + y).diff = x.diff + y.diff := rfl
+
 @[simp] theorem OddQuadricRatAlg.neg_poly {k : ℕ} (x : OddQuadricRatAlg k) :
     (-x).poly = -x.poly := rfl
+
 @[simp] theorem OddQuadricRatAlg.neg_diff {k : ℕ} (x : OddQuadricRatAlg k) :
     (-x).diff = -x.diff := rfl
+
 @[simp] theorem OddQuadricRatAlg.sub_poly {k : ℕ} (x y : OddQuadricRatAlg k) :
     (x - y).poly = x.poly - y.poly := rfl
+
 @[simp] theorem OddQuadricRatAlg.sub_diff {k : ℕ} (x y : OddQuadricRatAlg k) :
     (x - y).diff = x.diff - y.diff := rfl
+
 @[simp] theorem OddQuadricRatAlg.nsmul_poly {k : ℕ} (n : ℕ) (x : OddQuadricRatAlg k) :
     (n • x).poly = n • x.poly := rfl
+
 @[simp] theorem OddQuadricRatAlg.nsmul_diff {k : ℕ} (n : ℕ) (x : OddQuadricRatAlg k) :
     (n • x).diff = n • x.diff := rfl
+
 @[simp] theorem OddQuadricRatAlg.zsmul_poly {k : ℕ} (z : ℤ) (x : OddQuadricRatAlg k) :
     (z • x).poly = z • x.poly := rfl
+
 @[simp] theorem OddQuadricRatAlg.zsmul_diff {k : ℕ} (z : ℤ) (x : OddQuadricRatAlg k) :
     (z • x).diff = z • x.diff := rfl
+
 @[simp] theorem OddQuadricRatAlg.smul_poly {k : ℕ} (q : ℚ) (x : OddQuadricRatAlg k) :
     (q • x).poly = q • x.poly := rfl
+
 @[simp] theorem OddQuadricRatAlg.smul_diff {k : ℕ} (q : ℚ) (x : OddQuadricRatAlg k) :
     (q • x).diff = q * x.diff := rfl
+
 @[simp] theorem OddQuadricRatAlg.mul_poly {k : ℕ} (x y : OddQuadricRatAlg k) :
     (x * y).poly = x.poly * y.poly +
       (if k = 0 then 0 else (-1 : ℚ) ^ k * x.diff * y.diff) • polyModX (2 * k + 1) ^ (2 * k) :=
   rfl
+
 @[simp] theorem OddQuadricRatAlg.mul_diff {k : ℕ} (x y : OddQuadricRatAlg k) :
     (x * y).diff = polyModEval0 (2 * k + 1) (by omega) x.poly * y.diff +
       polyModEval0 (2 * k + 1) (by omega) y.poly * x.diff := rfl

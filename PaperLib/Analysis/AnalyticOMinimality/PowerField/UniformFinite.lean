@@ -33,6 +33,7 @@ namespace Real
 /-! ### 1. Compactification and Local Constancy of Fiber Cardinality -/
 
 private noncomputable def compactifyReal (y : ℝ) : ℝ := y / (1 + |y|)
+
 private noncomputable def uncompactifyReal (z : ℝ) : ℝ := z / (1 - |z|)
 
 private lemma abs_compactifyReal_lt_one (y : ℝ) : |compactifyReal y| < 1 := by

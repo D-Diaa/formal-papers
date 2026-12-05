@@ -151,22 +151,28 @@ variable {n : ℕ}
 
 /-- First component $p$ of an ordered distinct triple $t = (p, q, r)$. -/
 def fst (t : SpeyerTriple n) : SpeyerMark n := t.1.1
+
 /-- Second component $q$ of an ordered distinct triple $t = (p, q, r)$. -/
 def snd (t : SpeyerTriple n) : SpeyerMark n := t.1.2.1
+
 /-- Third component $r$ of an ordered distinct triple $t = (p, q, r)$. -/
 def trd (t : SpeyerTriple n) : SpeyerMark n := t.1.2.2
 
 /-- Definitional projection of `SpeyerTriple.fst`. -/
 theorem fst_def (t : SpeyerTriple n) : t.fst = t.1.1 := rfl
+
 /-- Definitional projection of `SpeyerTriple.snd`. -/
 theorem snd_def (t : SpeyerTriple n) : t.snd = t.1.2.1 := rfl
+
 /-- Definitional projection of `SpeyerTriple.trd`. -/
 theorem trd_def (t : SpeyerTriple n) : t.trd = t.1.2.2 := rfl
 
 /-- Distinctness of the first and second components of `t : SpeyerTriple n`. -/
 theorem fst_ne_snd (t : SpeyerTriple n) : t.fst ≠ t.snd := t.2.1
+
 /-- Distinctness of the first and third components of `t : SpeyerTriple n`. -/
 theorem fst_ne_trd (t : SpeyerTriple n) : t.fst ≠ t.trd := t.2.2.1
+
 /-- Distinctness of the second and third components of `t : SpeyerTriple n`. -/
 theorem snd_ne_trd (t : SpeyerTriple n) : t.snd ≠ t.trd := t.2.2.2
 

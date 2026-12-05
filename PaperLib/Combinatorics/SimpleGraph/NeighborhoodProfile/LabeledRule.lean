@@ -105,12 +105,16 @@ instance instFunLike (H₁ H₂ : LabeledRootedGraph L) :
 
 @[ext] theorem ext {H₁ H₂ : LabeledRootedGraph L} {e₁ e₂ : LabeledRootedIso H₁ H₂}
     (h : ∀ v, e₁ v = e₂ v) : e₁ = e₂ := DFunLike.ext e₁ e₂ h
+
 @[simp] theorem coe_toRootedIso {H₁ H₂ : LabeledRootedGraph L} (e : LabeledRootedIso H₁ H₂)
     (v : H₁.rooted.base.V) : e.toRootedIso v = e v := rfl
+
 @[simp, grind =] theorem map_root {H₁ H₂ : LabeledRootedGraph L} (e : LabeledRootedIso H₁ H₂) :
     e H₁.rooted.root = H₂.rooted.root := e.toRootedIso.map_root
+
 @[simp, grind =] theorem map_label {H₁ H₂ : LabeledRootedGraph L} (e : LabeledRootedIso H₁ H₂)
     (v : H₁.rooted.base.V) : H₂.label (e v) = H₁.label v := e.map_label' v
+
 @[simp] theorem map_adj_iff {H₁ H₂ : LabeledRootedGraph L} (e : LabeledRootedIso H₁ H₂)
     (u v : H₁.rooted.base.V) :
     H₂.rooted.base.graph.Adj (e u) (e v) ↔ H₁.rooted.base.graph.Adj u v :=
@@ -136,9 +140,11 @@ instance instFunLike (H₁ H₂ : LabeledRootedGraph L) :
 @[simp, grind =] theorem symm_apply_apply {H₁ H₂ : LabeledRootedGraph L}
     (e : LabeledRootedIso H₁ H₂) (v : H₁.rooted.base.V) :
     e.symm (e v) = v := e.toRootedIso.symm_apply_apply v
+
 @[simp, grind =] theorem apply_symm_apply {H₁ H₂ : LabeledRootedGraph L}
     (e : LabeledRootedIso H₁ H₂) (w : H₂.rooted.base.V) :
     e (e.symm w) = w := e.toRootedIso.apply_symm_apply w
+
 @[simp] theorem symm_symm {H₁ H₂ : LabeledRootedGraph L} (e : LabeledRootedIso H₁ H₂) :
     e.symm.symm = e := ext fun _ ↦ rfl
 
@@ -153,8 +159,10 @@ instance instFunLike (H₁ H₂ : LabeledRootedGraph L) :
 @[simp, grind =] theorem trans_apply {H₁ H₂ H₃ : LabeledRootedGraph L}
     (e₁ : LabeledRootedIso H₁ H₂) (e₂ : LabeledRootedIso H₂ H₃) (v : H₁.rooted.base.V) :
     (e₁.trans e₂) v = e₂ (e₁ v) := rfl
+
 @[simp] theorem refl_trans {H₁ H₂ : LabeledRootedGraph L} (e : LabeledRootedIso H₁ H₂) :
     (refl H₁).trans e = e := ext fun _ ↦ rfl
+
 @[simp] theorem trans_refl {H₁ H₂ : LabeledRootedGraph L} (e : LabeledRootedIso H₁ H₂) :
     e.trans (refl H₂) = e := ext fun _ ↦ rfl
 
@@ -173,26 +181,34 @@ graph isomorphism `LabeledRootedIso H₁ H₂`. -/
 
 theorem isIso_def (H₁ H₂ : LabeledRootedGraph L) :
     H₁.IsIso H₂ = Nonempty (LabeledRootedIso H₁ H₂) := rfl
+
 @[simp, grind =] theorem isIso_iff {H₁ H₂ : LabeledRootedGraph L} :
     H₁.IsIso H₂ ↔ Nonempty (LabeledRootedIso H₁ H₂) := Iff.rfl
+
 /-- Lift an explicit labeled rooted isomorphism to `LabeledRootedGraph.IsIso`. -/
 theorem IsIso.of_iso {H₁ H₂ : LabeledRootedGraph L} (e : LabeledRootedIso H₁ H₂) :
     H₁.IsIso H₂ := ⟨e⟩
+
 /-- Reflexivity of `PaperLib.SimpleGraph.LabeledRootedGraph.IsIso`. -/
 @[refl] theorem IsIso.refl (H : LabeledRootedGraph L) : H.IsIso H := ⟨LabeledRootedIso.refl H⟩
+
 /-- Symmetry of `PaperLib.SimpleGraph.LabeledRootedGraph.IsIso`. -/
 @[symm] theorem IsIso.symm {H₁ H₂ : LabeledRootedGraph L} (h : H₁.IsIso H₂) : H₂.IsIso H₁ :=
   h.elim fun e ↦ ⟨e.symm⟩
+
 /-- Transitivity of `PaperLib.SimpleGraph.LabeledRootedGraph.IsIso`. -/
 @[trans] theorem IsIso.trans {H₁ H₂ H₃ : LabeledRootedGraph L} (h₁ : H₁.IsIso H₂)
     (h₂ : H₂.IsIso H₃) : H₁.IsIso H₃ := h₁.elim fun e₁ ↦ h₂.elim fun e₂ ↦ ⟨e₁.trans e₂⟩
+
 /-- `PaperLib.SimpleGraph.LabeledRootedGraph.IsIso` is an equivalence relation on
 `LabeledRootedGraph L`. -/
 theorem IsIso.equivalence : Equivalence (IsIso (L := L)) :=
   ⟨IsIso.refl, fun h ↦ h.symm, fun h₁ h₂ ↦ h₁.trans h₂⟩
+
 /-- Labeled rooted isomorphism implies isomorphism of the underlying rooted graphs. -/
 theorem IsIso.toRooted {H₁ H₂ : LabeledRootedGraph L} (h : H₁.IsIso H₂) :
     H₁.rooted.IsIso H₂.rooted := h.elim fun e ↦ RootedGraph.IsIso.of_iso e.toRootedIso
+
 /-- Isomorphic labeled rooted graphs have equal root labels. -/
 theorem IsIso.rootLabel_eq {H₁ H₂ : LabeledRootedGraph L} (h : H₁.IsIso H₂) :
     H₁.rootLabel = H₂.rootLabel := by
@@ -203,6 +219,7 @@ theorem IsIso.rootLabel_eq {H₁ H₂ : LabeledRootedGraph L} (h : H₁.IsIso H�
 @[expose] def isoSetoid : Setoid (LabeledRootedGraph L) := ⟨IsIso, IsIso.equivalence⟩
 
 theorem isoSetoid_def : isoSetoid (L := L) = ⟨IsIso, IsIso.equivalence⟩ := rfl
+
 @[simp, grind =] theorem isoSetoid_r_iff {H₁ H₂ : LabeledRootedGraph L} :
     isoSetoid.r H₁ H₂ ↔ H₁.IsIso H₂ := Iff.rfl
 
@@ -262,19 +279,24 @@ variable {L : Type*}
 
 theorem mk_def (H : LabeledRootedGraph L) :
     mk H = Quotient.mk LabeledRootedGraph.isoSetoid H := rfl
+
 theorem mk_eq_iff {H₁ H₂ : LabeledRootedGraph L} : mk H₁ = mk H₂ ↔ H₁.IsIso H₂ :=
   Quotient.eq (r := LabeledRootedGraph.isoSetoid)
+
 /-- Induction principle for `PaperLib.SimpleGraph.LabeledRootedGraphClass`. -/
 theorem ind {p : LabeledRootedGraphClass L → Prop} (h : ∀ H : LabeledRootedGraph L, p (mk H))
     (q : LabeledRootedGraphClass L) : p q := Quotient.ind h q
+
 /-- Lift an isomorphism-invariant function from `LabeledRootedGraph L` to
 `LabeledRootedGraphClass L`. -/
 @[expose] def lift {α : Sort*} (f : LabeledRootedGraph L → α)
     (hf : ∀ H₁ H₂, H₁.IsIso H₂ → f H₁ = f H₂) : LabeledRootedGraphClass L → α :=
   Quotient.lift f hf
+
 @[simp, grind =] theorem lift_mk {α : Sort*} (f : LabeledRootedGraph L → α)
     (hf : ∀ H₁ H₂, H₁.IsIso H₂ → f H₁ = f H₂) (H : LabeledRootedGraph L) :
     lift f hf (mk H) = f H := rfl
+
 /-- Every labeled rooted isomorphism class has a representative `LabeledRootedGraph L`. -/
 theorem exists_rep (q : LabeledRootedGraphClass L) : ∃ H : LabeledRootedGraph L, mk H = q :=
   Quotient.exists_rep q
@@ -288,6 +310,7 @@ theorem toRootedGraphClass_def (q : LabeledRootedGraphClass L) :
     q.toRootedGraphClass =
       lift (fun H ↦ RootedGraphClass.mk H.rooted)
         (fun _ _ h ↦ RootedGraphClass.mk_eq_iff.mpr h.toRooted) q := rfl
+
 @[simp, grind =] theorem toRootedGraphClass_mk (H : LabeledRootedGraph L) :
     (mk H).toRootedGraphClass = RootedGraphClass.mk H.rooted := rfl
 
@@ -297,6 +320,7 @@ theorem toRootedGraphClass_def (q : LabeledRootedGraphClass L) :
 
 theorem rootLabel_def (q : LabeledRootedGraphClass L) :
     q.rootLabel = lift LabeledRootedGraph.rootLabel (fun _ _ h ↦ h.rootLabel_eq) q := rfl
+
 @[simp, grind =] theorem rootLabel_mk (H : LabeledRootedGraph L) :
     (mk H).rootLabel = H.rootLabel := rfl
 
@@ -320,11 +344,14 @@ labels `f : G.V → L`. -/
 
 theorem labeledRootedBall_def (G : FiniteGraph) (r : ℕ) (f : G.V → L) (x : G.V) :
     G.labeledRootedBall r f x = ⟨G.rootedBall r x, fun v ↦ f v.1⟩ := rfl
+
 theorem labeledRootedBall_rooted (G : FiniteGraph) (r : ℕ) (f : G.V → L) (x : G.V) :
     (G.labeledRootedBall r f x).rooted = G.rootedBall r x := rfl
+
 theorem labeledRootedBall_label (G : FiniteGraph) (r : ℕ) (f : G.V → L) (x : G.V)
     (v : (G.rootedBall r x).base.V) :
     (G.labeledRootedBall r f x).label v = f v.1 := rfl
+
 theorem labeledRootedBall_rootLabel (G : FiniteGraph) (r : ℕ) (f : G.V → L) (x : G.V) :
     (G.labeledRootedBall r f x).rootLabel = f x := rfl
 
@@ -336,14 +363,17 @@ vertex labels `f : G.V → L`. -/
 
 theorem labeledRootedBallClass_def (G : FiniteGraph) (r : ℕ) (f : G.V → L) (x : G.V) :
     G.labeledRootedBallClass r f x = LabeledRootedGraphClass.mk (G.labeledRootedBall r f x) := rfl
+
 theorem labeledRootedBallClass_eq_iff {G₁ G₂ : FiniteGraph} {r₁ r₂ : ℕ}
     {f₁ : G₁.V → L} {f₂ : G₂.V → L} {x₁ : G₁.V} {x₂ : G₂.V} :
     G₁.labeledRootedBallClass r₁ f₁ x₁ = G₂.labeledRootedBallClass r₂ f₂ x₂ ↔
       (G₁.labeledRootedBall r₁ f₁ x₁).IsIso (G₂.labeledRootedBall r₂ f₂ x₂) :=
   LabeledRootedGraphClass.mk_eq_iff
+
 @[simp, grind =] theorem toRootedGraphClass_labeledRootedBallClass (G : FiniteGraph) (r : ℕ)
     (f : G.V → L) (x : G.V) :
     (G.labeledRootedBallClass r f x).toRootedGraphClass = G.rootedBallClass r x := rfl
+
 @[simp, grind =] theorem rootLabel_labeledRootedBallClass (G : FiniteGraph) (r : ℕ) (f : G.V → L)
     (x : G.V) : (G.labeledRootedBallClass r f x).rootLabel = f x := rfl
 
@@ -356,6 +386,7 @@ input vertex labeling `f : G.V → L₁`. -/
 theorem evalLocalRule_def (G : FiniteGraph) (r : ℕ) (Φ : LabeledRootedGraphClass L₁ → L₂)
     (f : G.V → L₁) :
     G.evalLocalRule r Φ f = fun x ↦ Φ (G.labeledRootedBallClass r f x) := rfl
+
 @[simp, grind =] theorem evalLocalRule_apply (G : FiniteGraph) (r : ℕ)
     (Φ : LabeledRootedGraphClass L₁ → L₂) (f : G.V → L₁) (x : G.V) :
     G.evalLocalRule r Φ f x = Φ (G.labeledRootedBallClass r f x) := rfl

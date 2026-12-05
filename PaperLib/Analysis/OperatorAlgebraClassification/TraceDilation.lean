@@ -60,10 +60,13 @@ def fin2Mat {A : Type*} (a00 a01 a10 a11 : A) : Fin 2 → Fin 2 → A :=
 
 @[simp] lemma fin2Mat_00 {A : Type*} (a00 a01 a10 a11 : A) :
     fin2Mat a00 a01 a10 a11 0 0 = a00 := rfl
+
 @[simp] lemma fin2Mat_01 {A : Type*} (a00 a01 a10 a11 : A) :
     fin2Mat a00 a01 a10 a11 0 1 = a01 := rfl
+
 @[simp] lemma fin2Mat_10 {A : Type*} (a00 a01 a10 a11 : A) :
     fin2Mat a00 a01 a10 a11 1 0 = a10 := rfl
+
 @[simp] lemma fin2Mat_11 {A : Type*} (a00 a01 a10 a11 : A) :
     fin2Mat a00 a01 a10 a11 1 1 = a11 := rfl
 
@@ -160,6 +163,7 @@ lemma halmos_unitary_dilation [CompleteSpace E] (L : E →L[ℂ] E) (hL : ‖L�
 
 /-- Embed into the first direct summand of `Hn E 2`. -/
 def lift0 (x : E) : Hn E 2 := PiLp.single 2 (0 : Fin 2) x
+
 /-- Embed into the second direct summand of `Hn E 2`. -/
 def lift1 (x : E) : Hn E 2 := PiLp.single 2 (1 : Fin 2) x
 

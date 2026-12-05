@@ -90,9 +90,12 @@ instance instFunLike : FunLike (CodeLayer ι m r) (Fin r → Fin m) ι where
 
 @[ext] lemma ext {w₁ w₂ : CodeLayer ι m r} (h : ∀ ε : Fin r → Fin m, w₁ ε = w₂ ε) : w₁ = w₂ :=
   DFunLike.ext w₁ w₂ h
+
 @[simp, grind =] lemma coe_mk (f : (Fin r → Fin m) → ι) : ⇑(mk f) = f := rfl
+
 @[simp, grind =] lemma mk_apply (f : (Fin r → Fin m) → ι) (ε : Fin r → Fin m) :
     (mk f) ε = f ε := rfl
+
 @[simp, grind =] lemma ofPath_eq_coe (w : CodeLayer ι m r) : w.ofPath = ⇑w := rfl
 
 /-- Canonical equivalence between `CodeLayer ι m r` and `(Fin r → Fin m) → ι`. -/
@@ -104,7 +107,9 @@ instance instFunLike : FunLike (CodeLayer ι m r) (Fin r → Fin m) ι where
 
 /-- Constant code layer assigning `a : ι` to every path of length `r`. -/
 def const (m r : ℕ) (a : ι) : CodeLayer ι m r := ⟨fun _ ↦ a⟩
+
 lemma const_def (m r : ℕ) (a : ι) : const m r a = ⟨fun _ ↦ a⟩ := rfl
+
 @[simp, grind =] lemma const_apply (m r : ℕ) (a : ι) (ε : Fin r → Fin m) : const m r a ε = a := rfl
 
 /-- Inhabited instance on `CodeLayer` induced by `[Inhabited ι]`. -/
@@ -137,10 +142,13 @@ instance instFintype [Fintype ι] : Fintype (CodeLayer ι m r) :=
 /-- The $i$-th child layer $\gamma^{(i)} \in \Omega_{r+1}(\iota, m)$ of a depth-$(r + 1)$ layer
 $\gamma \in \Omega_{r+2}(\iota, m)$, obtained by fixing the first branch $i \in \mathrm{Fin}\,m$. -/
 def child (w : CodeLayer ι m (r + 1)) (i : Fin m) : CodeLayer ι m r := ⟨fun ε ↦ w (Fin.cons i ε)⟩
+
 lemma child_def (w : CodeLayer ι m (r + 1)) (i : Fin m) :
     w.child i = ⟨fun ε ↦ w (Fin.cons i ε)⟩ := rfl
+
 @[simp, grind =] lemma child_apply (w : CodeLayer ι m (r + 1)) (i : Fin m) (ε : Fin r → Fin m) :
     w.child i ε = w (Fin.cons i ε) := rfl
+
 @[simp, grind =] lemma child_const (m r : ℕ) (a : ι) (i : Fin m) :
     (const m (r + 1) a).child i = const m r a := rfl
 
@@ -152,8 +160,10 @@ def succEquiv (ι : Type*) (m r : ℕ) : (Fin m → CodeLayer ι m r) ≃ CodeLa
   invFun w := w.child
   left_inv g := funext fun i ↦ ext fun ε ↦ by simp
   right_inv w := ext fun ε ↦ by simp
+
 @[simp, grind =] lemma succEquiv_apply_apply (g : Fin m → CodeLayer ι m r)
     (ε : Fin (r + 1) → Fin m) : succEquiv ι m r g ε = g (ε 0) (Fin.tail ε) := rfl
+
 @[simp, grind =] lemma child_succEquiv (g : Fin m → CodeLayer ι m r) (i : Fin m) :
     (succEquiv ι m r g).child i = g i := by ext ε; simp
 
@@ -161,21 +171,28 @@ def succEquiv (ι : Type*) (m r : ℕ) : (Fin m → CodeLayer ι m r) ≃ CodeLa
 $p + r$ along a prefix path $\epsilon : \mathrm{Fin}\,p \to \mathrm{Fin}\,m$. -/
 def subtree (w : CodeLayer ι m (p + r)) (ε : Fin p → Fin m) : CodeLayer ι m r :=
   ⟨fun δ ↦ w (Fin.append ε δ)⟩
+
 lemma subtree_def (w : CodeLayer ι m (p + r)) (ε : Fin p → Fin m) :
     w.subtree ε = ⟨fun δ ↦ w (Fin.append ε δ)⟩ := rfl
+
 @[simp, grind =] lemma subtree_apply (w : CodeLayer ι m (p + r)) (ε : Fin p → Fin m)
     (δ : Fin r → Fin m) : w.subtree ε δ = w (Fin.append ε δ) := rfl
+
 @[simp, grind =] lemma subtree_const (m p r : ℕ) (a : ι) (ε : Fin p → Fin m) :
     (const m (p + r) a).subtree ε = const m r a := rfl
 
 /-- Reindexing of a `CodeLayer` along a depth equality `r₁ = r₂`. -/
 def reindex {r₁ r₂ : ℕ} (hr : r₁ = r₂) (w : CodeLayer ι m r₁) : CodeLayer ι m r₂ :=
   ⟨fun ε ↦ w (ε ∘ Fin.cast hr)⟩
+
 lemma reindex_def {r₁ r₂ : ℕ} (hr : r₁ = r₂) (w : CodeLayer ι m r₁) :
     w.reindex hr = ⟨fun ε ↦ w (ε ∘ Fin.cast hr)⟩ := rfl
+
 @[simp, grind =] lemma reindex_apply {r₁ r₂ : ℕ} (hr : r₁ = r₂) (w : CodeLayer ι m r₁)
     (ε : Fin r₂ → Fin m) : w.reindex hr ε = w (ε ∘ Fin.cast hr) := rfl
+
 @[simp] lemma reindex_rfl (w : CodeLayer ι m r) : w.reindex rfl = w := rfl
+
 @[simp, grind =] lemma reindex_reindex {r₁ r₂ r₃ : ℕ} (h₁₂ : r₁ = r₂) (h₂₃ : r₂ = r₃)
     (w : CodeLayer ι m r₁) : (w.reindex h₁₂).reindex h₂₃ = w.reindex (h₁₂.trans h₂₃) := by
   subst h₁₂; subst h₂₃; rfl
@@ -213,6 +230,7 @@ namespace CodePrefix
 
 @[ext] lemma ext {α β : CodePrefix ι m k} (h : ∀ r : Fin k, α.layer r = β.layer r) : α = β := by
   rcases α with ⟨_⟩; rcases β with ⟨_⟩; exact congr_arg mk (funext h)
+
 @[simp] lemma mk_layer (g : ∀ r : Fin k, CodeLayer ι m r) (r : Fin k) : (mk g).layer r = g r := rfl
 
 /-- Canonical equivalence between `CodePrefix ι m k` and `∀ r : Fin k, CodeLayer ι m r`. -/
@@ -224,12 +242,15 @@ namespace CodePrefix
 
 /-- Constant code prefix of depth `k` assigning `a : ι` to every node of every layer. -/
 def const (m k : ℕ) (a : ι) : CodePrefix ι m k := ⟨fun r ↦ CodeLayer.const m r a⟩
+
 lemma const_def (m k : ℕ) (a : ι) : const m k a = ⟨fun r ↦ CodeLayer.const m r a⟩ := rfl
+
 @[simp, grind =] lemma const_layer (m k : ℕ) (a : ι) (r : Fin k) :
     (const m k a).layer r = CodeLayer.const m r a := rfl
 
 /-- Unique empty code prefix at depth `0`. -/
 def empty (ι : Type*) (m : ℕ) : CodePrefix ι m 0 := ⟨fun r ↦ r.elim0⟩
+
 lemma empty_def (ι : Type*) (m : ℕ) : empty ι m = ⟨fun r ↦ r.elim0⟩ := rfl
 
 /-- At depth `0`, `CodePrefix ι m 0` has a unique empty element. -/
@@ -268,7 +289,9 @@ instance instFintype [Fintype ι] : Fintype (CodePrefix ι m k) :=
 
 /-- Singleton depth-$1$ prefix determined by a root symbol `a : ι`. -/
 def singleton (m : ℕ) (a : ι) : CodePrefix ι m 1 := const m 1 a
+
 lemma singleton_def (m : ℕ) (a : ι) : singleton m a = const m 1 a := rfl
+
 @[simp, grind =] lemma singleton_layer (m : ℕ) (a : ι) (r : Fin 1) :
     (singleton m a).layer r = CodeLayer.const m r a := rfl
 
@@ -276,20 +299,27 @@ lemma singleton_def (m : ℕ) (a : ι) : singleton m a = const m 1 a := rfl
 $\alpha \widehat{\;}\gamma \in {}_{k+1}\Omega(\iota, m)$. -/
 def snoc (α : CodePrefix ι m k) (γ : CodeLayer ι m k) : CodePrefix ι m (k + 1) :=
   ⟨Fin.snoc α.layer γ⟩
+
 lemma snoc_def (α : CodePrefix ι m k) (γ : CodeLayer ι m k) :
     α.snoc γ = ⟨Fin.snoc α.layer γ⟩ := rfl
+
 @[simp, grind =] lemma snoc_layer_castSucc (α : CodePrefix ι m k) (γ : CodeLayer ι m k)
     (r : Fin k) : (α.snoc γ).layer r.castSucc = α.layer r := by simp [snoc]
+
 @[simp, grind =] lemma snoc_layer_last (α : CodePrefix ι m k) (γ : CodeLayer ι m k) :
     (α.snoc γ).layer (Fin.last k) = γ := by simp [snoc]
 
 /-- Initial depth-$k$ prefix obtained by dropping the bottom layer of a depth-$(k + 1)$ prefix. -/
 def init (α : CodePrefix ι m (k + 1)) : CodePrefix ι m k := ⟨fun r ↦ α.layer r.castSucc⟩
+
 lemma init_def (α : CodePrefix ι m (k + 1)) : α.init = ⟨fun r ↦ α.layer r.castSucc⟩ := rfl
+
 @[simp, grind =] lemma init_layer (α : CodePrefix ι m (k + 1)) (r : Fin k) :
     α.init.layer r = α.layer r.castSucc := rfl
+
 @[simp, grind =] lemma init_snoc (α : CodePrefix ι m k) (γ : CodeLayer ι m k) :
     (α.snoc γ).init = α := by apply ext; intro r; simp
+
 @[simp, grind =] lemma snoc_init_last (α : CodePrefix ι m (k + 1)) :
     α.init.snoc (α.layer (Fin.last k)) = α := by
   apply ext; intro r; refine Fin.lastCases ?_ (fun r ↦ ?_) r <;> simp
@@ -306,10 +336,14 @@ $({}_k\Omega(\iota, m) \times \Omega_{k+1}(\iota, m)) \simeq {}_{k+1}\Omega(\iot
 /-- Root symbol $\alpha_{\mathrm{root}} = \alpha_0(\emptyset) \in \iota$ of a nonempty prefix
 $\alpha \in {}_{k+1}\Omega(\iota, m)$. -/
 def rootSymbol (α : CodePrefix ι m (k + 1)) : ι := α.layer 0 Fin.elim0
+
 lemma rootSymbol_def (α : CodePrefix ι m (k + 1)) : α.rootSymbol = α.layer 0 Fin.elim0 := rfl
+
 @[simp] lemma rootSymbol_mk (g : ∀ r : Fin (k + 1), CodeLayer ι m r) :
     (mk g).rootSymbol = g 0 Fin.elim0 := rfl
+
 @[simp, grind =] lemma rootSymbol_singleton (m : ℕ) (a : ι) : (singleton m a).rootSymbol = a := rfl
+
 @[simp, grind =] lemma rootSymbol_const (m k : ℕ) (a : ι) :
     (const m (k + 1) a).rootSymbol = a := rfl
 
@@ -318,12 +352,16 @@ lemma rootSymbol_def (α : CodePrefix ι m (k + 1)) : α.rootSymbol = α.layer 0
 $(\alpha_{r+1})^{(i)}$. -/
 def child (α : CodePrefix ι m (k + 1)) (i : Fin m) : CodePrefix ι m k :=
   ⟨fun r ↦ (α.layer r.succ).child i⟩
+
 lemma child_def (α : CodePrefix ι m (k + 1)) (i : Fin m) :
     α.child i = ⟨fun r ↦ (α.layer r.succ).child i⟩ := rfl
+
 @[simp, grind =] lemma child_layer (α : CodePrefix ι m (k + 1)) (i : Fin m) (r : Fin k) :
     (α.child i).layer r = (α.layer r.succ).child i := rfl
+
 lemma child_layer_apply (α : CodePrefix ι m (k + 1)) (i : Fin m) (r : Fin k)
     (ε : Fin r → Fin m) : (α.child i).layer r ε = α.layer r.succ (Fin.cons i ε) := rfl
+
 @[simp, grind =] lemma child_const (m k : ℕ) (a : ι) (i : Fin m) :
     (const m (k + 1) a).child i = const m k a := rfl
 
@@ -332,17 +370,23 @@ prefixes `β : Fin m → CodePrefix ι m k` into `CodePrefix ι m (k + 1)`. -/
 def cons (a : ι) (β : Fin m → CodePrefix ι m k) : CodePrefix ι m (k + 1) :=
   ⟨Fin.cases (motive := fun r : Fin (k + 1) ↦ CodeLayer ι m r) (CodeLayer.const m 0 a)
     (fun r ↦ CodeLayer.succEquiv ι m r (fun i ↦ (β i).layer r))⟩
+
 lemma cons_def (a : ι) (β : Fin m → CodePrefix ι m k) :
     cons a β = ⟨Fin.cases (motive := fun r : Fin (k + 1) ↦ CodeLayer ι m r) (CodeLayer.const m 0 a)
       (fun r ↦ CodeLayer.succEquiv ι m r (fun i ↦ (β i).layer r))⟩ := rfl
+
 @[simp, grind =] lemma rootSymbol_cons (a : ι) (β : Fin m → CodePrefix ι m k) :
     (cons a β).rootSymbol = a := rfl
+
 @[simp, grind =] lemma cons_layer_zero (a : ι) (β : Fin m → CodePrefix ι m k) :
     (cons a β).layer 0 = CodeLayer.const m 0 a := rfl
+
 @[simp, grind =] lemma cons_layer_succ (a : ι) (β : Fin m → CodePrefix ι m k) (r : Fin k) :
     (cons a β).layer r.succ = CodeLayer.succEquiv ι m r (fun i ↦ (β i).layer r) := rfl
+
 @[simp, grind =] lemma child_cons (a : ι) (β : Fin m → CodePrefix ι m k) (i : Fin m) :
     (cons a β).child i = β i := by apply ext; intro r; simp
+
 @[simp, grind =] lemma cons_rootSymbol_child (α : CodePrefix ι m (k + 1)) :
     cons α.rootSymbol α.child = α := by
   refine ext fun r ↦ Fin.cases ?_ (fun r ↦ ?_) r
@@ -364,10 +408,13 @@ lemma cons_def (a : ι) (β : Fin m → CodePrefix ι m k) :
 {}_{p+q}\Omega(\iota, m)$, retaining layers $0, \dots, p - 1$. -/
 def truncate (α : CodePrefix ι m (p + q)) : CodePrefix ι m p :=
   ⟨fun r ↦ α.layer (Fin.castAdd q r)⟩
+
 lemma truncate_def (α : CodePrefix ι m (p + q)) :
     α.truncate = ⟨fun r ↦ α.layer (Fin.castAdd q r)⟩ := rfl
+
 @[simp, grind =] lemma truncate_layer (α : CodePrefix ι m (p + q)) (r : Fin p) :
     α.truncate.layer r = α.layer (Fin.castAdd q r) := rfl
+
 @[simp, grind =] lemma truncate_snoc (α : CodePrefix ι m k) (γ : CodeLayer ι m k) :
     (α.snoc γ : CodePrefix ι m (k + 1)).truncate = α :=
   ext fun r ↦ snoc_layer_castSucc α γ r
@@ -377,13 +424,17 @@ lemma truncate_def (α : CodePrefix ι m (p + q)) :
 layer $(\alpha_{p+r})^{(\epsilon)}$. -/
 def subtree (α : CodePrefix ι m (p + q)) (ε : Fin p → Fin m) : CodePrefix ι m q :=
   ⟨fun r ↦ (α.layer (Fin.natAdd p r)).subtree ε⟩
+
 lemma subtree_def (α : CodePrefix ι m (p + q)) (ε : Fin p → Fin m) :
     α.subtree ε = ⟨fun r ↦ (α.layer (Fin.natAdd p r)).subtree ε⟩ := rfl
+
 @[simp, grind =] lemma subtree_layer (α : CodePrefix ι m (p + q)) (ε : Fin p → Fin m) (r : Fin q) :
     (α.subtree ε).layer r = (α.layer (Fin.natAdd p r)).subtree ε := rfl
+
 lemma subtree_layer_apply (α : CodePrefix ι m (p + q)) (ε : Fin p → Fin m) (r : Fin q)
     (δ : Fin r → Fin m) :
     (α.subtree ε).layer r δ = α.layer (Fin.natAdd p r) (Fin.append ε δ) := rfl
+
 @[simp, grind =] lemma subtree_snoc (α : CodePrefix ι m k) (γ : CodeLayer ι m k)
     (ε : Fin k → Fin m) :
     ((α.snoc γ : CodePrefix ι m (k + 1)).subtree ε : CodePrefix ι m 1) =
@@ -405,24 +456,30 @@ def graft (α : CodePrefix ι m p) (β : (Fin p → Fin m) → CodePrefix ι m q
     CodePrefix ι m (p + q) :=
   ⟨Fin.addCases (fun r ↦ α.layer r)
     (fun r ↦ ⟨fun γ ↦ (β (fun j ↦ γ (Fin.castAdd r j))).layer r (fun j ↦ γ (Fin.natAdd p j))⟩)⟩
+
 lemma graft_def (α : CodePrefix ι m p) (β : (Fin p → Fin m) → CodePrefix ι m q) :
     α.graft β = ⟨Fin.addCases (fun r ↦ α.layer r)
       (fun r ↦ ⟨fun γ ↦ (β (fun j ↦ γ (Fin.castAdd r j))).layer r
         (fun j ↦ γ (Fin.natAdd p j))⟩)⟩ := rfl
+
 @[simp, grind =] lemma graft_layer_castAdd (α : CodePrefix ι m p)
     (β : (Fin p → Fin m) → CodePrefix ι m q) (r : Fin p) :
     (α.graft β).layer (Fin.castAdd q r) = α.layer r := by simp [graft]
+
 @[simp, grind =] lemma graft_layer_natAdd (α : CodePrefix ι m p)
     (β : (Fin p → Fin m) → CodePrefix ι m q) (r : Fin q) :
     (α.graft β).layer (Fin.natAdd p r) =
       ⟨fun γ ↦ (β (fun j ↦ γ (Fin.castAdd r j))).layer r (fun j ↦ γ (Fin.natAdd p j))⟩ := by
   simp [graft]
+
 @[simp, grind =] lemma truncate_graft (α : CodePrefix ι m p)
     (β : (Fin p → Fin m) → CodePrefix ι m q) : (α.graft β).truncate = α := by
   apply ext; intro r; simp
+
 @[simp, grind =] lemma subtree_graft (α : CodePrefix ι m p)
     (β : (Fin p → Fin m) → CodePrefix ι m q) (ε : Fin p → Fin m) :
     (α.graft β).subtree ε = β ε := by apply ext; intro r; ext δ; simp [subtree, graft]
+
 @[simp, grind =] lemma graft_truncate_subtree (α : CodePrefix ι m (p + q)) :
     graft α.truncate α.subtree = α := by
   apply ext; intro r; refine Fin.addCases (fun r ↦ ?_) (fun r ↦ ?_) r
@@ -432,15 +489,20 @@ lemma graft_def (α : CodePrefix ι m p) (β : (Fin p → Fin m) → CodePrefix 
 /-- Reindexing of a `CodePrefix` along a depth equality `k₁ = k₂`. -/
 def reindex {k₁ k₂ : ℕ} (hk : k₁ = k₂) (α : CodePrefix ι m k₁) : CodePrefix ι m k₂ :=
   ⟨fun r ↦ (α.layer (Fin.cast hk.symm r)).reindex (by simp)⟩
+
 lemma reindex_def {k₁ k₂ : ℕ} (hk : k₁ = k₂) (α : CodePrefix ι m k₁) :
     α.reindex hk = ⟨fun r ↦ (α.layer (Fin.cast hk.symm r)).reindex (by simp)⟩ := rfl
+
 @[simp, grind =] lemma reindex_layer_apply {k₁ k₂ : ℕ} (hk : k₁ = k₂) (α : CodePrefix ι m k₁)
     (r : Fin k₂) (ε : Fin r → Fin m) :
     (α.reindex hk).layer r ε = α.layer (Fin.cast hk.symm r) (ε ∘ Fin.cast (by simp)) := rfl
+
 @[simp] lemma reindex_rfl (α : CodePrefix ι m k) : α.reindex rfl = α := rfl
+
 @[simp, grind =] lemma reindex_reindex {k₁ k₂ k₃ : ℕ} (h₁₂ : k₁ = k₂) (h₂₃ : k₂ = k₃)
     (α : CodePrefix ι m k₁) : (α.reindex h₁₂).reindex h₂₃ = α.reindex (h₁₂.trans h₂₃) := by
   subst h₁₂; subst h₂₃; rfl
+
 lemma layer_reindex_eq {k₁ k₂ : ℕ} (hk : k₁ = k₂) (α : CodePrefix ι m k₁)
     (r₁ : Fin k₁) (r₂ : Fin k₂) (hr : (r₁ : ℕ) = r₂) (ε : Fin r₂ → Fin m) :
     (α.reindex hk).layer r₂ ε = α.layer r₁ (ε ∘ Fin.cast hr) := by
@@ -500,9 +562,11 @@ canonically equivalent to finite words $\mathrm{Fin}\,k \to \iota$. -/
   invFun w := ⟨fun r ↦ (CodeLayer.equivUnary ι r).symm (w r)⟩
   left_inv α := ext fun r ↦ (CodeLayer.equivUnary ι r).symm_apply_apply (α.layer r)
   right_inv w := funext fun r ↦ (CodeLayer.equivUnary ι r).apply_symm_apply (w r)
+
 lemma equivUnary_zero_eq_rootSymbol (α : CodePrefix ι 1 (k + 1)) :
     equivUnary ι (k + 1) α 0 = α.rootSymbol :=
   congr_arg (α.layer 0) (Subsingleton.elim _ _)
+
 @[simp, grind =] lemma equivUnary_child_zero (α : CodePrefix ι 1 (k + 1)) :
     equivUnary ι k (α.child 0) = Fin.tail (equivUnary ι (k + 1) α) := by
   ext r
@@ -542,6 +606,7 @@ structure CodeWord (ι : Type*) (m : ℕ) where
 namespace CodeWord
 
 @[simp] lemma mk_depth (k : ℕ) (α : CodePrefix ι m k) : (mk k α).depth = k := rfl
+
 @[simp] lemma mk_toPrefix (k : ℕ) (α : CodePrefix ι m k) : (mk k α).toPrefix = α := rfl
 
 /-- Canonical equivalence between `CodeWord ι m` and `Σ k : ℕ, CodePrefix ι m k`. -/
@@ -574,6 +639,7 @@ namespace CodeSpace
 
 @[ext] lemma ext {ω₁ ω₂ : CodeSpace ι m} (h : ∀ r : ℕ, ω₁.layer r = ω₂.layer r) : ω₁ = ω₂ := by
   rcases ω₁ with ⟨_⟩; rcases ω₂ with ⟨_⟩; exact congr_arg mk (funext h)
+
 @[simp] lemma mk_layer (g : ∀ r : ℕ, CodeLayer ι m r) (r : ℕ) : (mk g).layer r = g r := rfl
 
 /-- Canonical equivalence between `CodeSpace ι m` and `∀ r : ℕ, CodeLayer ι m r`. -/
@@ -585,7 +651,9 @@ namespace CodeSpace
 
 /-- Constant infinite tree code assigning `a : ι` to every node at every depth. -/
 def const (m : ℕ) (a : ι) : CodeSpace ι m := ⟨fun r ↦ CodeLayer.const m r a⟩
+
 lemma const_def (m : ℕ) (a : ι) : const m a = ⟨fun r ↦ CodeLayer.const m r a⟩ := rfl
+
 @[simp, grind =] lemma const_layer (m : ℕ) (a : ι) (r : ℕ) :
     (const m a).layer r = CodeLayer.const m r a := rfl
 
@@ -599,20 +667,27 @@ instance instNonempty [Nonempty ι] : Nonempty (CodeSpace ι m) :=
 /-- Root symbol $\omega_0(\emptyset) \in \iota$ of an infinite tree code $\omega \in
 \Omega(\iota, m)$. -/
 def rootSymbol (ω : CodeSpace ι m) : ι := ω.layer 0 Fin.elim0
+
 lemma rootSymbol_def (ω : CodeSpace ι m) : ω.rootSymbol = ω.layer 0 Fin.elim0 := rfl
+
 @[simp] lemma rootSymbol_mk (g : ∀ r : ℕ, CodeLayer ι m r) :
     (mk g).rootSymbol = g 0 Fin.elim0 := rfl
+
 @[simp, grind =] lemma rootSymbol_const (m : ℕ) (a : ι) : (const m a).rootSymbol = a := rfl
 
 /-- Branch shift $\omega(i) \in \Omega(\iota, m)$ of an infinite code $\omega$ along branch
 $i \in \mathrm{Fin}\,m$, with $r$-th layer $(\omega_{r+1})^{(i)}$. -/
 def child (ω : CodeSpace ι m) (i : Fin m) : CodeSpace ι m := ⟨fun r ↦ (ω.layer (r + 1)).child i⟩
+
 lemma child_def (ω : CodeSpace ι m) (i : Fin m) :
     ω.child i = ⟨fun r ↦ (ω.layer (r + 1)).child i⟩ := rfl
+
 @[simp, grind =] lemma child_layer (ω : CodeSpace ι m) (i : Fin m) (r : ℕ) :
     (ω.child i).layer r = (ω.layer (r + 1)).child i := rfl
+
 lemma child_layer_apply (ω : CodeSpace ι m) (i : Fin m) (r : ℕ) (ε : Fin r → Fin m) :
     (ω.child i).layer r ε = ω.layer (r + 1) (Fin.cons i ε) := rfl
+
 @[simp, grind =] lemma child_const (m : ℕ) (a : ι) (i : Fin m) : (const m a).child i = const m a :=
   rfl
 
@@ -621,23 +696,31 @@ finite path $\epsilon : \mathrm{Fin}\,p \to \mathrm{Fin}\,m$, with $r$-th layer
 $(\omega_{p+r})^{(\epsilon)}$. -/
 def subtree (ω : CodeSpace ι m) (ε : Fin p → Fin m) : CodeSpace ι m :=
   ⟨fun r ↦ (ω.layer (p + r)).subtree ε⟩
+
 lemma subtree_def (ω : CodeSpace ι m) (ε : Fin p → Fin m) :
     ω.subtree ε = ⟨fun r ↦ (ω.layer (p + r)).subtree ε⟩ := rfl
+
 @[simp, grind =] lemma subtree_layer (ω : CodeSpace ι m) (ε : Fin p → Fin m) (r : ℕ) :
     (ω.subtree ε).layer r = (ω.layer (p + r)).subtree ε := rfl
+
 lemma subtree_layer_apply (ω : CodeSpace ι m) (ε : Fin p → Fin m) (r : ℕ) (δ : Fin r → Fin m) :
     (ω.subtree ε).layer r δ = ω.layer (p + r) (Fin.append ε δ) := rfl
+
 @[simp, grind =] lemma subtree_const (m : ℕ) (a : ι) (ε : Fin p → Fin m) :
     (const m a).subtree ε = const m a := rfl
 
 /-- Depth-$k$ prefix truncation $\omega|_k \in {}_k\Omega(\iota, m)$ of $\omega \in
 \Omega(\iota, m)$. -/
 def prefixOf (ω : CodeSpace ι m) (k : ℕ) : CodePrefix ι m k := ⟨fun r ↦ ω.layer r⟩
+
 lemma prefixOf_def (ω : CodeSpace ι m) (k : ℕ) : ω.prefixOf k = ⟨fun r ↦ ω.layer r⟩ := rfl
+
 @[simp, grind =] lemma prefixOf_layer (ω : CodeSpace ι m) (k : ℕ) (r : Fin k) :
     (ω.prefixOf k).layer r = ω.layer r := rfl
+
 @[simp, grind =] lemma prefixOf_const (m : ℕ) (a : ι) (k : ℕ) :
     (const m a).prefixOf k = CodePrefix.const m k a := rfl
+
 @[simp, grind =] lemma rootSymbol_prefixOf (ω : CodeSpace ι m) (k : ℕ) :
     (ω.prefixOf (k + 1)).rootSymbol = ω.rootSymbol := rfl
 
@@ -664,14 +747,18 @@ end CodeSpace
 layers at depths `r ≥ k` with the constant layer assigning `a : ι`. -/
 def CodePrefix.extendConst (α : CodePrefix ι m k) (a : ι) : CodeSpace ι m :=
   ⟨fun r ↦ if hr : r < k then α.layer ⟨r, hr⟩ else CodeLayer.const m r a⟩
+
 lemma CodePrefix.extendConst_def (α : CodePrefix ι m k) (a : ι) :
     α.extendConst a =
       ⟨fun r ↦ if hr : r < k then α.layer ⟨r, hr⟩ else CodeLayer.const m r a⟩ := rfl
+
 @[simp, grind =] lemma CodePrefix.extendConst_layer_of_lt (α : CodePrefix ι m k) (a : ι) {r : ℕ}
     (hr : r < k) : (α.extendConst a).layer r = α.layer ⟨r, hr⟩ := by simp [extendConst, hr]
+
 @[simp, grind =] lemma CodePrefix.extendConst_layer_of_ge (α : CodePrefix ι m k) (a : ι) {r : ℕ}
     (hr : k ≤ r) : (α.extendConst a).layer r = CodeLayer.const m r a := by
   simp [extendConst, not_lt.mpr hr]
+
 @[simp, grind =] lemma CodeSpace.prefixOf_extendConst (α : CodePrefix ι m k) (a : ι) :
     (α.extendConst a).prefixOf k = α := by apply CodePrefix.ext; intro r; simp
 
@@ -697,6 +784,7 @@ section IteratedProducts
 $\sum_{i < k} \epsilon_i m^{k - 1 - i}$. -/
 def pathRadixEquiv (m k : ℕ) : (Fin k → Fin m) ≃ Fin (m ^ k) :=
   (Equiv.arrowCongr Fin.revPerm (Equiv.refl (Fin m))).trans finFunctionFinEquiv
+
 lemma pathRadixEquiv_def (m k : ℕ) :
     pathRadixEquiv m k =
       (Equiv.arrowCongr Fin.revPerm (Equiv.refl (Fin m))).trans finFunctionFinEquiv := rfl
@@ -742,6 +830,7 @@ def IteratedProduct (m : ℕ) (X : Type*) : ℕ → Type _
 namespace IteratedProduct
 
 lemma zero_def (m : ℕ) (X : Type*) : IteratedProduct m X 0 = X := rfl
+
 lemma succ_def (m : ℕ) (X : Type*) (k : ℕ) :
     IteratedProduct m X (k + 1) = (Fin m → IteratedProduct m X k) := rfl
 
@@ -758,20 +847,27 @@ def equivFun (m : ℕ) (X : Type*) : ∀ k : ℕ, IteratedProduct m X k ≃ ((Fi
       invFun := fun f i ↦ (equivFun m X k).symm (fun ε ↦ f (Fin.cons i ε))
       left_inv := fun x ↦ funext fun i ↦ by simp
       right_inv := fun f ↦ funext fun ε ↦ by simp }
+
 lemma equivFun_zero_def (m : ℕ) {X : Type*} (x : IteratedProduct m X 0) :
     equivFun m X 0 x = fun _ ↦ x := rfl
+
 lemma equivFun_succ_def (m : ℕ) {X : Type*} (k : ℕ) (x : IteratedProduct m X (k + 1)) :
     equivFun m X (k + 1) x = fun ε ↦ equivFun m X k (x (ε 0)) (Fin.tail ε) := rfl
+
 @[simp, grind =] lemma equivFun_zero_apply (m : ℕ) {X : Type*} (x : IteratedProduct m X 0)
     (ε : Fin 0 → Fin m) : equivFun m X 0 x ε = x := rfl
+
 @[simp, grind =] lemma equivFun_zero_symm_apply (m : ℕ) {X : Type*} (f : (Fin 0 → Fin m) → X) :
     (equivFun m X 0).symm f = f Fin.elim0 := rfl
+
 @[simp, grind =] lemma equivFun_succ_apply (m : ℕ) {X : Type*} (k : ℕ)
     (x : IteratedProduct m X (k + 1)) (ε : Fin (k + 1) → Fin m) :
     equivFun m X (k + 1) x ε = equivFun m X k (x (ε 0)) (Fin.tail ε) := rfl
+
 @[simp, grind =] lemma equivFun_succ_symm_apply (m : ℕ) {X : Type*} (k : ℕ)
     (f : (Fin (k + 1) → Fin m) → X) (i : Fin m) :
     (equivFun m X (k + 1)).symm f i = (equivFun m X k).symm (fun ε ↦ f (Fin.cons i ε)) := rfl
+
 lemma equivFun_succ_cons (m : ℕ) {X : Type*} (k : ℕ) (x : IteratedProduct m X (k + 1))
     (i : Fin m) (ε : Fin k → Fin m) :
     equivFun m X (k + 1) x (Fin.cons i ε) = equivFun m X k (x i) ε := by simp
@@ -787,6 +883,7 @@ noncomputable instance instPseudoMetricSpace (m : ℕ) (X : Type*) [PseudoMetric
   Nat.rec (motive := fun k ↦ PseudoMetricSpace (IteratedProduct m X k))
     ‹PseudoMetricSpace X›
     (fun k ih ↦ @pseudoMetricSpacePi (Fin m) (fun _ ↦ IteratedProduct m X k) _ (fun _ ↦ ih)) k
+
 lemma edist_equivFun (m : ℕ) {X : Type*} [PseudoMetricSpace X] (k : ℕ)
     (x y : IteratedProduct m X k) :
     edist (equivFun m X k x) (equivFun m X k y) = edist x y := by
@@ -810,11 +907,14 @@ noncomputable def isometryEquivFun (m : ℕ) (X : Type*) [PseudoMetricSpace X] (
     IteratedProduct m X k ≃ᵢ ((Fin k → Fin m) → X) where
   toEquiv := equivFun m X k
   isometry_toFun x y := edist_equivFun m k x y
+
 lemma isometryEquivFun_def (m : ℕ) (X : Type*) [PseudoMetricSpace X] (k : ℕ) :
     isometryEquivFun m X k =
       { toEquiv := equivFun m X k, isometry_toFun := fun x y ↦ edist_equivFun m k x y } := rfl
+
 @[simp, grind =] lemma isometryEquivFun_apply (m : ℕ) {X : Type*} [PseudoMetricSpace X] (k : ℕ)
     (x : IteratedProduct m X k) : isometryEquivFun m X k x = equivFun m X k x := rfl
+
 @[simp, grind =] lemma isometryEquivFun_symm_apply (m : ℕ) {X : Type*} [PseudoMetricSpace X]
     (k : ℕ) (f : (Fin k → Fin m) → X) :
     (isometryEquivFun m X k).symm f = (equivFun m X k).symm f := rfl
@@ -837,13 +937,16 @@ instance instCompleteSpace (m : ℕ) (X : Type*) [PseudoMetricSpace X] [Complete
 noncomputable def pathIsometryEquivFlat (m : ℕ) (X : Type*) [PseudoMetricSpace X] (k : ℕ) :
     ((Fin k → Fin m) → X) ≃ᵢ (Fin (m ^ k) → X) :=
   IsometryEquiv.piCongrLeft (Y := fun _ ↦ X) (pathRadixEquiv m k)
+
 lemma pathIsometryEquivFlat_def (m : ℕ) (X : Type*) [PseudoMetricSpace X] (k : ℕ) :
     pathIsometryEquivFlat m X k =
       IsometryEquiv.piCongrLeft (Y := fun _ ↦ X) (pathRadixEquiv m k) := rfl
+
 @[simp, grind =] lemma pathIsometryEquivFlat_apply (m : ℕ) {X : Type*} [PseudoMetricSpace X]
     (k : ℕ) (f : (Fin k → Fin m) → X) (p : Fin (m ^ k)) :
     pathIsometryEquivFlat m X k f p = f ((pathRadixEquiv m k).symm p) := by
   simp [pathIsometryEquivFlat]
+
 @[simp, grind =] lemma pathIsometryEquivFlat_symm_apply (m : ℕ) {X : Type*} [PseudoMetricSpace X]
     (k : ℕ) (g : Fin (m ^ k) → X) (ε : Fin k → Fin m) :
     (pathIsometryEquivFlat m X k).symm g ε = g (pathRadixEquiv m k ε) := by
@@ -854,12 +957,15 @@ big-endian base-$m$ path order. -/
 noncomputable def isometryEquivFlat (m : ℕ) (X : Type*) [PseudoMetricSpace X] (k : ℕ) :
     IteratedProduct m X k ≃ᵢ (Fin (m ^ k) → X) :=
   (isometryEquivFun m X k).trans (pathIsometryEquivFlat m X k)
+
 lemma isometryEquivFlat_def (m : ℕ) (X : Type*) [PseudoMetricSpace X] (k : ℕ) :
     isometryEquivFlat m X k = (isometryEquivFun m X k).trans (pathIsometryEquivFlat m X k) := rfl
+
 @[simp, grind =] lemma isometryEquivFlat_apply (m : ℕ) {X : Type*} [PseudoMetricSpace X] (k : ℕ)
     (x : IteratedProduct m X k) (p : Fin (m ^ k)) :
     isometryEquivFlat m X k x p = equivFun m X k x ((pathRadixEquiv m k).symm p) := by
   simp [isometryEquivFlat]
+
 @[simp, grind =] lemma isometryEquivFlat_symm_apply (m : ℕ) {X : Type*} [PseudoMetricSpace X]
     (k : ℕ) (g : Fin (m ^ k) → X) :
     (isometryEquivFlat m X k).symm g =
@@ -874,10 +980,13 @@ in the classical unary case $m = 1$. -/
 noncomputable def unaryPathIsometryEquiv (X : Type*) [PseudoMetricSpace X] (k : ℕ) :
     ((Fin k → Fin 1) → X) ≃ᵢ X :=
   IsometryEquiv.funUnique (Fin k → Fin 1) X
+
 lemma unaryPathIsometryEquiv_def (X : Type*) [PseudoMetricSpace X] (k : ℕ) :
     unaryPathIsometryEquiv X k = IsometryEquiv.funUnique (Fin k → Fin 1) X := rfl
+
 @[simp, grind =] lemma unaryPathIsometryEquiv_apply {X : Type*} [PseudoMetricSpace X] (k : ℕ)
     (x : (Fin k → Fin 1) → X) : unaryPathIsometryEquiv X k x = x (fun _ ↦ 0) := rfl
+
 @[simp, grind =] lemma unaryPathIsometryEquiv_symm_apply {X : Type*} [PseudoMetricSpace X] (k : ℕ)
     (x : X) (ε : Fin k → Fin 1) : (unaryPathIsometryEquiv X k).symm x ε = x := rfl
 

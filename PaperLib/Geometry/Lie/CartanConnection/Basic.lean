@@ -169,35 +169,45 @@ theorem matWedge_def [Fintype κ] (A : Matrix ι κ (SmoothForm I M ℝ k))
 @[simp, grind =] theorem matWedge_apply [Fintype κ] (A : Matrix ι κ (SmoothForm I M ℝ k))
     (B : Matrix κ ν (SmoothForm I M ℝ l)) (i : ι) (j : ν) :
     matWedge A B i j = ∑ r, SmoothForm.wedge (A i r) (B r j) := by rfl
+
 @[simp, grind =] theorem matWedge_zero_left [Fintype κ] (B : Matrix κ ν (SmoothForm I M ℝ l)) :
     matWedge (0 : Matrix ι κ (SmoothForm I M ℝ k)) B = 0 := Matrix.ext fun _ _ ↦ by simp
+
 @[simp, grind =] theorem matWedge_zero_right [Fintype κ] (A : Matrix ι κ (SmoothForm I M ℝ k)) :
     matWedge A (0 : Matrix κ ν (SmoothForm I M ℝ l)) = 0 := Matrix.ext fun _ _ ↦ by simp
+
 @[simp, grind =] theorem matWedge_add_left [Fintype κ] (A₁ A₂ : Matrix ι κ (SmoothForm I M ℝ k))
     (B : Matrix κ ν (SmoothForm I M ℝ l)) :
     matWedge (A₁ + A₂) B = matWedge A₁ B + matWedge A₂ B :=
   Matrix.ext fun _ _ ↦ by simp [Finset.sum_add_distrib]
+
 @[simp, grind =] theorem matWedge_add_right [Fintype κ] (A : Matrix ι κ (SmoothForm I M ℝ k))
     (B₁ B₂ : Matrix κ ν (SmoothForm I M ℝ l)) :
     matWedge A (B₁ + B₂) = matWedge A B₁ + matWedge A B₂ :=
   Matrix.ext fun _ _ ↦ by simp [Finset.sum_add_distrib]
+
 @[simp, grind =] theorem matWedge_neg_left [Fintype κ] (A : Matrix ι κ (SmoothForm I M ℝ k))
     (B : Matrix κ ν (SmoothForm I M ℝ l)) : matWedge (-A) B = -matWedge A B :=
   Matrix.ext fun _ _ ↦ by simp
+
 @[simp, grind =] theorem matWedge_neg_right [Fintype κ] (A : Matrix ι κ (SmoothForm I M ℝ k))
     (B : Matrix κ ν (SmoothForm I M ℝ l)) : matWedge A (-B) = -matWedge A B :=
   Matrix.ext fun _ _ ↦ by simp
+
 @[simp, grind =] theorem matWedge_sub_left [Fintype κ] (A₁ A₂ : Matrix ι κ (SmoothForm I M ℝ k))
     (B : Matrix κ ν (SmoothForm I M ℝ l)) :
     matWedge (A₁ - A₂) B = matWedge A₁ B - matWedge A₂ B := by
   rw [sub_eq_add_neg, matWedge_add_left, matWedge_neg_left, sub_eq_add_neg]
+
 @[simp, grind =] theorem matWedge_sub_right [Fintype κ] (A : Matrix ι κ (SmoothForm I M ℝ k))
     (B₁ B₂ : Matrix κ ν (SmoothForm I M ℝ l)) :
     matWedge A (B₁ - B₂) = matWedge A B₁ - matWedge A B₂ := by
   rw [sub_eq_add_neg, matWedge_add_right, matWedge_neg_right, sub_eq_add_neg]
+
 @[simp, grind =] theorem matWedge_smul_left [Fintype κ] (c : ℝ)
     (A : Matrix ι κ (SmoothForm I M ℝ k)) (B : Matrix κ ν (SmoothForm I M ℝ l)) :
     matWedge (c • A) B = c • matWedge A B := Matrix.ext fun _ _ ↦ by simp [Finset.smul_sum]
+
 @[simp, grind =] theorem matWedge_smul_right [Fintype κ] (c : ℝ)
     (A : Matrix ι κ (SmoothForm I M ℝ k)) (B : Matrix κ ν (SmoothForm I M ℝ l)) :
     matWedge A (c • B) = c • matWedge A B := Matrix.ext fun _ _ ↦ by simp [Finset.smul_sum]
@@ -218,33 +228,43 @@ theorem matVecWedge_def [Fintype κ] (A : Matrix ι κ (SmoothForm I M ℝ k))
 @[simp, grind =] theorem matVecWedge_apply [Fintype κ] (A : Matrix ι κ (SmoothForm I M ℝ k))
     (α : κ → SmoothForm I M ℝ l) (i : ι) :
     matVecWedge A α i = ∑ r, SmoothForm.wedge (A i r) (α r) := by rfl
+
 @[simp, grind =] theorem matVecWedge_zero_left [Fintype κ] (α : κ → SmoothForm I M ℝ l) :
     matVecWedge (0 : Matrix ι κ (SmoothForm I M ℝ k)) α = 0 := funext fun _ ↦ by simp
+
 @[simp, grind =] theorem matVecWedge_zero_right [Fintype κ] (A : Matrix ι κ (SmoothForm I M ℝ k)) :
     matVecWedge A (0 : κ → SmoothForm I M ℝ l) = 0 := funext fun _ ↦ by simp
+
 @[simp, grind =] theorem matVecWedge_add_left [Fintype κ] (A₁ A₂ : Matrix ι κ (SmoothForm I M ℝ k))
     (α : κ → SmoothForm I M ℝ l) :
     matVecWedge (A₁ + A₂) α = matVecWedge A₁ α + matVecWedge A₂ α :=
   funext fun _ ↦ by simp [Finset.sum_add_distrib]
+
 @[simp, grind =] theorem matVecWedge_add_right [Fintype κ] (A : Matrix ι κ (SmoothForm I M ℝ k))
     (α₁ α₂ : κ → SmoothForm I M ℝ l) :
     matVecWedge A (α₁ + α₂) = matVecWedge A α₁ + matVecWedge A α₂ :=
   funext fun _ ↦ by simp [Finset.sum_add_distrib]
+
 @[simp, grind =] theorem matVecWedge_neg_left [Fintype κ] (A : Matrix ι κ (SmoothForm I M ℝ k))
     (α : κ → SmoothForm I M ℝ l) : matVecWedge (-A) α = -matVecWedge A α := funext fun _ ↦ by simp
+
 @[simp, grind =] theorem matVecWedge_neg_right [Fintype κ] (A : Matrix ι κ (SmoothForm I M ℝ k))
     (α : κ → SmoothForm I M ℝ l) : matVecWedge A (-α) = -matVecWedge A α := funext fun _ ↦ by simp
+
 @[simp, grind =] theorem matVecWedge_sub_left [Fintype κ] (A₁ A₂ : Matrix ι κ (SmoothForm I M ℝ k))
     (α : κ → SmoothForm I M ℝ l) :
     matVecWedge (A₁ - A₂) α = matVecWedge A₁ α - matVecWedge A₂ α := by
   rw [sub_eq_add_neg, matVecWedge_add_left, matVecWedge_neg_left, sub_eq_add_neg]
+
 @[simp, grind =] theorem matVecWedge_sub_right [Fintype κ] (A : Matrix ι κ (SmoothForm I M ℝ k))
     (α₁ α₂ : κ → SmoothForm I M ℝ l) :
     matVecWedge A (α₁ - α₂) = matVecWedge A α₁ - matVecWedge A α₂ := by
   rw [sub_eq_add_neg, matVecWedge_add_right, matVecWedge_neg_right, sub_eq_add_neg]
+
 @[simp, grind =] theorem matVecWedge_smul_left [Fintype κ] (c : ℝ)
     (A : Matrix ι κ (SmoothForm I M ℝ k)) (α : κ → SmoothForm I M ℝ l) :
     matVecWedge (c • A) α = c • matVecWedge A α := funext fun _ ↦ by simp [Finset.smul_sum]
+
 @[simp, grind =] theorem matVecWedge_smul_right [Fintype κ] (c : ℝ)
     (A : Matrix ι κ (SmoothForm I M ℝ k)) (α : κ → SmoothForm I M ℝ l) :
     matVecWedge A (c • α) = c • matVecWedge A α := funext fun _ ↦ by simp [Finset.smul_sum]
@@ -265,35 +285,45 @@ theorem vecMatWedge_def [Fintype κ] (β : κ → SmoothForm I M ℝ k)
 @[simp, grind =] theorem vecMatWedge_apply [Fintype κ] (β : κ → SmoothForm I M ℝ k)
     (A : Matrix κ ι (SmoothForm I M ℝ l)) (i : ι) :
     vecMatWedge β A i = ∑ r, SmoothForm.wedge (β r) (A r i) := by rfl
+
 @[simp, grind =] theorem vecMatWedge_zero_left [Fintype κ] (A : Matrix κ ι (SmoothForm I M ℝ l)) :
     vecMatWedge (0 : κ → SmoothForm I M ℝ k) A = 0 := funext fun _ ↦ by simp
+
 @[simp, grind =] theorem vecMatWedge_zero_right [Fintype κ] (β : κ → SmoothForm I M ℝ k) :
     vecMatWedge β (0 : Matrix κ ι (SmoothForm I M ℝ l)) = 0 := funext fun _ ↦ by simp
+
 @[simp, grind =] theorem vecMatWedge_add_left [Fintype κ] (β₁ β₂ : κ → SmoothForm I M ℝ k)
     (A : Matrix κ ι (SmoothForm I M ℝ l)) :
     vecMatWedge (β₁ + β₂) A = vecMatWedge β₁ A + vecMatWedge β₂ A :=
   funext fun _ ↦ by simp [Finset.sum_add_distrib]
+
 @[simp, grind =] theorem vecMatWedge_add_right [Fintype κ] (β : κ → SmoothForm I M ℝ k)
     (A₁ A₂ : Matrix κ ι (SmoothForm I M ℝ l)) :
     vecMatWedge β (A₁ + A₂) = vecMatWedge β A₁ + vecMatWedge β A₂ :=
   funext fun _ ↦ by simp [Finset.sum_add_distrib]
+
 @[simp, grind =] theorem vecMatWedge_neg_left [Fintype κ] (β : κ → SmoothForm I M ℝ k)
     (A : Matrix κ ι (SmoothForm I M ℝ l)) : vecMatWedge (-β) A = -vecMatWedge β A :=
   funext fun _ ↦ by simp
+
 @[simp, grind =] theorem vecMatWedge_neg_right [Fintype κ] (β : κ → SmoothForm I M ℝ k)
     (A : Matrix κ ι (SmoothForm I M ℝ l)) : vecMatWedge β (-A) = -vecMatWedge β A :=
   funext fun _ ↦ by simp
+
 @[simp, grind =] theorem vecMatWedge_sub_left [Fintype κ] (β₁ β₂ : κ → SmoothForm I M ℝ k)
     (A : Matrix κ ι (SmoothForm I M ℝ l)) :
     vecMatWedge (β₁ - β₂) A = vecMatWedge β₁ A - vecMatWedge β₂ A := by
   rw [sub_eq_add_neg, vecMatWedge_add_left, vecMatWedge_neg_left, sub_eq_add_neg]
+
 @[simp, grind =] theorem vecMatWedge_sub_right [Fintype κ] (β : κ → SmoothForm I M ℝ k)
     (A₁ A₂ : Matrix κ ι (SmoothForm I M ℝ l)) :
     vecMatWedge β (A₁ - A₂) = vecMatWedge β A₁ - vecMatWedge β A₂ := by
   rw [sub_eq_add_neg, vecMatWedge_add_right, vecMatWedge_neg_right, sub_eq_add_neg]
+
 @[simp, grind =] theorem vecMatWedge_smul_left [Fintype κ] (c : ℝ) (β : κ → SmoothForm I M ℝ k)
     (A : Matrix κ ι (SmoothForm I M ℝ l)) : vecMatWedge (c • β) A = c • vecMatWedge β A :=
   funext fun _ ↦ by simp [Finset.smul_sum]
+
 @[simp, grind =] theorem vecMatWedge_smul_right [Fintype κ] (c : ℝ) (β : κ → SmoothForm I M ℝ k)
     (A : Matrix κ ι (SmoothForm I M ℝ l)) : vecMatWedge β (c • A) = c • vecMatWedge β A :=
   funext fun _ ↦ by simp [Finset.smul_sum]
@@ -321,29 +351,39 @@ private lemma sum_smoothForm_apply {γ : Type*} {n : ℕ} (s : Finset γ)
     (α : ι → SmoothForm I M ℝ l) (x : M) (v : Fin (k + l) → TangentSpace I x) :
     (pairWedge β α).1 x v = ∑ i, (SmoothForm.wedge (β i) (α i)).1 x v :=
   sum_smoothForm_apply Finset.univ (fun i ↦ SmoothForm.wedge (β i) (α i)) x v
+
 @[simp, grind =] theorem pairWedge_zero_left [Fintype ι] (α : ι → SmoothForm I M ℝ l) :
     pairWedge (0 : ι → SmoothForm I M ℝ k) α = 0 := by simp [pairWedge_def]
+
 @[simp, grind =] theorem pairWedge_zero_right [Fintype ι] (β : ι → SmoothForm I M ℝ k) :
     pairWedge β (0 : ι → SmoothForm I M ℝ l) = 0 := by simp [pairWedge_def]
+
 @[simp, grind =] theorem pairWedge_add_left [Fintype ι] (β₁ β₂ : ι → SmoothForm I M ℝ k)
     (α : ι → SmoothForm I M ℝ l) : pairWedge (β₁ + β₂) α = pairWedge β₁ α + pairWedge β₂ α := by
   simp [pairWedge_def, Finset.sum_add_distrib]
+
 @[simp, grind =] theorem pairWedge_add_right [Fintype ι] (β : ι → SmoothForm I M ℝ k)
     (α₁ α₂ : ι → SmoothForm I M ℝ l) : pairWedge β (α₁ + α₂) = pairWedge β α₁ + pairWedge β α₂ := by
   simp [pairWedge_def, Finset.sum_add_distrib]
+
 @[simp, grind =] theorem pairWedge_neg_left [Fintype ι] (β : ι → SmoothForm I M ℝ k)
     (α : ι → SmoothForm I M ℝ l) : pairWedge (-β) α = -pairWedge β α := by simp [pairWedge_def]
+
 @[simp, grind =] theorem pairWedge_neg_right [Fintype ι] (β : ι → SmoothForm I M ℝ k)
     (α : ι → SmoothForm I M ℝ l) : pairWedge β (-α) = -pairWedge β α := by simp [pairWedge_def]
+
 @[simp, grind =] theorem pairWedge_sub_left [Fintype ι] (β₁ β₂ : ι → SmoothForm I M ℝ k)
     (α : ι → SmoothForm I M ℝ l) : pairWedge (β₁ - β₂) α = pairWedge β₁ α - pairWedge β₂ α := by
   rw [sub_eq_add_neg, pairWedge_add_left, pairWedge_neg_left, sub_eq_add_neg]
+
 @[simp, grind =] theorem pairWedge_sub_right [Fintype ι] (β : ι → SmoothForm I M ℝ k)
     (α₁ α₂ : ι → SmoothForm I M ℝ l) : pairWedge β (α₁ - α₂) = pairWedge β α₁ - pairWedge β α₂ := by
   rw [sub_eq_add_neg, pairWedge_add_right, pairWedge_neg_right, sub_eq_add_neg]
+
 @[simp, grind =] theorem pairWedge_smul_left [Fintype ι] (c : ℝ) (β : ι → SmoothForm I M ℝ k)
     (α : ι → SmoothForm I M ℝ l) : pairWedge (c • β) α = c • pairWedge β α := by
   simp [pairWedge_def, Finset.smul_sum]
+
 @[simp, grind =] theorem pairWedge_smul_right [Fintype ι] (c : ℝ) (β : ι → SmoothForm I M ℝ k)
     (α : ι → SmoothForm I M ℝ l) : pairWedge β (c • α) = c • pairWedge β α := by
   simp [pairWedge_def, Finset.smul_sum]
@@ -384,37 +424,47 @@ theorem traceWedge_eq_sum_diag [Fintype ι] [Fintype κ] (B : Matrix ι κ (Smoo
     (traceWedge B A).1 x v = ∑ i, ∑ j, (SmoothForm.wedge (B i j) (A j i)).1 x v := by
   rw [traceWedge_def, sum_smoothForm_apply]
   exact Finset.sum_congr rfl fun _ _ ↦ sum_smoothForm_apply Finset.univ _ x v
+
 @[simp, grind =] theorem traceWedge_zero_left [Fintype ι] [Fintype κ]
     (A : Matrix κ ι (SmoothForm I M ℝ l)) :
     traceWedge (0 : Matrix ι κ (SmoothForm I M ℝ k)) A = 0 := by simp [traceWedge_def]
+
 @[simp, grind =] theorem traceWedge_zero_right [Fintype ι] [Fintype κ]
     (B : Matrix ι κ (SmoothForm I M ℝ k)) :
     traceWedge B (0 : Matrix κ ι (SmoothForm I M ℝ l)) = 0 := by simp [traceWedge_def]
+
 @[simp, grind =] theorem traceWedge_add_left [Fintype ι] [Fintype κ]
     (B₁ B₂ : Matrix ι κ (SmoothForm I M ℝ k)) (A : Matrix κ ι (SmoothForm I M ℝ l)) :
     traceWedge (B₁ + B₂) A = traceWedge B₁ A + traceWedge B₂ A := by
   simp [traceWedge_def, Finset.sum_add_distrib]
+
 @[simp, grind =] theorem traceWedge_add_right [Fintype ι] [Fintype κ]
     (B : Matrix ι κ (SmoothForm I M ℝ k)) (A₁ A₂ : Matrix κ ι (SmoothForm I M ℝ l)) :
     traceWedge B (A₁ + A₂) = traceWedge B A₁ + traceWedge B A₂ := by
   simp [traceWedge_def, Finset.sum_add_distrib]
+
 @[simp, grind =] theorem traceWedge_neg_left [Fintype ι] [Fintype κ]
     (B : Matrix ι κ (SmoothForm I M ℝ k)) (A : Matrix κ ι (SmoothForm I M ℝ l)) :
     traceWedge (-B) A = -traceWedge B A := by simp [traceWedge_def]
+
 @[simp, grind =] theorem traceWedge_neg_right [Fintype ι] [Fintype κ]
     (B : Matrix ι κ (SmoothForm I M ℝ k)) (A : Matrix κ ι (SmoothForm I M ℝ l)) :
     traceWedge B (-A) = -traceWedge B A := by simp [traceWedge_def]
+
 @[simp, grind =] theorem traceWedge_sub_left [Fintype ι] [Fintype κ]
     (B₁ B₂ : Matrix ι κ (SmoothForm I M ℝ k)) (A : Matrix κ ι (SmoothForm I M ℝ l)) :
     traceWedge (B₁ - B₂) A = traceWedge B₁ A - traceWedge B₂ A := by
   rw [sub_eq_add_neg, traceWedge_add_left, traceWedge_neg_left, sub_eq_add_neg]
+
 @[simp, grind =] theorem traceWedge_sub_right [Fintype ι] [Fintype κ]
     (B : Matrix ι κ (SmoothForm I M ℝ k)) (A₁ A₂ : Matrix κ ι (SmoothForm I M ℝ l)) :
     traceWedge B (A₁ - A₂) = traceWedge B A₁ - traceWedge B A₂ := by
   rw [sub_eq_add_neg, traceWedge_add_right, traceWedge_neg_right, sub_eq_add_neg]
+
 @[simp, grind =] theorem traceWedge_smul_left [Fintype ι] [Fintype κ] (c : ℝ)
     (B : Matrix ι κ (SmoothForm I M ℝ k)) (A : Matrix κ ι (SmoothForm I M ℝ l)) :
     traceWedge (c • B) A = c • traceWedge B A := by simp [traceWedge_def, Finset.smul_sum]
+
 @[simp, grind =] theorem traceWedge_smul_right [Fintype ι] [Fintype κ] (c : ℝ)
     (B : Matrix ι κ (SmoothForm I M ℝ k)) (A : Matrix κ ι (SmoothForm I M ℝ l)) :
     traceWedge B (c • A) = c • traceWedge B A := by simp [traceWedge_def, Finset.smul_sum]
@@ -638,6 +688,7 @@ def skewFormSubmodule : Submodule ℝ (Matrix ι ι (SmoothForm I M ℝ k)) wher
 
 @[simp, grind =] theorem mem_skewFormSubmodule {A : Matrix ι ι (SmoothForm I M ℝ k)} :
     A ∈ skewFormSubmodule I M ι k ↔ IsSkewForm A := Iff.rfl
+
 @[simp, grind =] theorem skewFormSubmodule_coe_apply_self (A : skewFormSubmodule I M ι k)
     (i : ι) : A.1 i i = 0 := A.2.apply_self_eq_zero i
 
@@ -759,25 +810,31 @@ theorem extCovDeriv_def (ω : Matrix ι ι (SmoothForm I M ℝ 1)) (α : ι → 
     LinearEquiv.cast (R := ℝ) (M := fun q : ℕ ↦ SmoothForm I M ℝ q) (Nat.add_comm 1 p)
       (matVecWedge ω α i) = _
   rw [matVecWedge_apply, map_sum]
+
 @[simp, grind =] theorem extCovDeriv_zero (ω : Matrix ι ι (SmoothForm I M ℝ 1)) :
     extCovDeriv ω (0 : ι → SmoothForm I M ℝ p) = 0 :=
   funext fun _ ↦ by simp only [extCovDeriv_def, Pi.zero_apply, matVecWedge_zero_right, map_zero,
     add_zero]
+
 @[simp, grind =] theorem extCovDeriv_zero_conn (α : ι → SmoothForm I M ℝ p) :
     extCovDeriv (0 : Matrix ι ι (SmoothForm I M ℝ 1)) α = fun i ↦ mextDerivₗ I p (α i) :=
   funext fun _ ↦ by simp only [extCovDeriv_def, matVecWedge_zero_left, Pi.zero_apply, map_zero,
     add_zero]
+
 @[simp, grind =] theorem extCovDeriv_add (ω : Matrix ι ι (SmoothForm I M ℝ 1))
     (α₁ α₂ : ι → SmoothForm I M ℝ p) :
     extCovDeriv ω (α₁ + α₂) = extCovDeriv ω α₁ + extCovDeriv ω α₂ := by
   funext i; simp only [extCovDeriv_def, Pi.add_apply, map_add, matVecWedge_add_right]; abel
+
 @[simp, grind =] theorem extCovDeriv_neg (ω : Matrix ι ι (SmoothForm I M ℝ 1))
     (α : ι → SmoothForm I M ℝ p) : extCovDeriv ω (-α) = -extCovDeriv ω α := by
   funext i; simp only [extCovDeriv_def, Pi.neg_apply, map_neg, matVecWedge_neg_right]; abel
+
 @[simp, grind =] theorem extCovDeriv_sub (ω : Matrix ι ι (SmoothForm I M ℝ 1))
     (α₁ α₂ : ι → SmoothForm I M ℝ p) :
     extCovDeriv ω (α₁ - α₂) = extCovDeriv ω α₁ - extCovDeriv ω α₂ := by
   rw [sub_eq_add_neg, extCovDeriv_add, extCovDeriv_neg, sub_eq_add_neg]
+
 @[simp, grind =] theorem extCovDeriv_smul (c : ℝ) (ω : Matrix ι ι (SmoothForm I M ℝ 1))
     (α : ι → SmoothForm I M ℝ p) : extCovDeriv ω (c • α) = c • extCovDeriv ω α := by
   funext i; simp only [extCovDeriv_def, Pi.smul_apply, map_smul, matVecWedge_smul_right, smul_add]
@@ -847,25 +904,30 @@ theorem dualExtCovDeriv_eq_sub_vecMatWedge (ω : Matrix ι ι (SmoothForm I M �
     dualExtCovDeriv ω (0 : ι → SmoothForm I M ℝ p) = 0 :=
   funext fun _ ↦ by simp only [dualExtCovDeriv_eq_sub_vecMatWedge, Pi.zero_apply, map_zero,
     vecMatWedge_zero_left, smul_zero, sub_zero]
+
 @[simp, grind =] theorem dualExtCovDeriv_zero_conn (β : ι → SmoothForm I M ℝ p) :
     dualExtCovDeriv (0 : Matrix ι ι (SmoothForm I M ℝ 1)) β = fun i ↦ mextDerivₗ I p (β i) :=
   funext fun _ ↦ by simp only [dualExtCovDeriv_eq_sub_vecMatWedge, vecMatWedge_zero_right,
     Pi.zero_apply, smul_zero, sub_zero]
+
 @[simp, grind =] theorem dualExtCovDeriv_add (ω : Matrix ι ι (SmoothForm I M ℝ 1))
     (β₁ β₂ : ι → SmoothForm I M ℝ p) :
     dualExtCovDeriv ω (β₁ + β₂) = dualExtCovDeriv ω β₁ + dualExtCovDeriv ω β₂ := by
   funext i
   simp only [dualExtCovDeriv_eq_sub_vecMatWedge, Pi.add_apply, map_add, vecMatWedge_add_left,
     smul_add]; abel
+
 @[simp, grind =] theorem dualExtCovDeriv_neg (ω : Matrix ι ι (SmoothForm I M ℝ 1))
     (β : ι → SmoothForm I M ℝ p) : dualExtCovDeriv ω (-β) = -dualExtCovDeriv ω β := by
   funext i
   simp only [dualExtCovDeriv_eq_sub_vecMatWedge, Pi.neg_apply, map_neg, vecMatWedge_neg_left,
     smul_neg]; abel
+
 @[simp, grind =] theorem dualExtCovDeriv_sub (ω : Matrix ι ι (SmoothForm I M ℝ 1))
     (β₁ β₂ : ι → SmoothForm I M ℝ p) :
     dualExtCovDeriv ω (β₁ - β₂) = dualExtCovDeriv ω β₁ - dualExtCovDeriv ω β₂ := by
   rw [sub_eq_add_neg, dualExtCovDeriv_add, dualExtCovDeriv_neg, sub_eq_add_neg]
+
 @[simp, grind =] theorem dualExtCovDeriv_smul (c : ℝ) (ω : Matrix ι ι (SmoothForm I M ℝ 1))
     (β : ι → SmoothForm I M ℝ p) : dualExtCovDeriv ω (c • β) = c • dualExtCovDeriv ω β := by
   funext i
@@ -944,12 +1006,14 @@ theorem endExtCovDeriv_eq_add_matWedge_sub (ω : Matrix ι ι (SmoothForm I M �
   refine Matrix.ext fun _ _ ↦ ?_
   simp only [Matrix.sub_apply, Matrix.add_apply, Matrix.map_apply, Matrix.zero_apply, map_zero,
     matWedge_zero_right, matWedge_zero_left, smul_zero, add_zero, sub_zero]
+
 @[simp, grind =] theorem endExtCovDeriv_zero_conn (A : Matrix ι ι (SmoothForm I M ℝ p)) :
     endExtCovDeriv (0 : Matrix ι ι (SmoothForm I M ℝ 1)) A = A.map (mextDerivₗ I p) := by
   rw [endExtCovDeriv_eq_add_matWedge_sub]
   refine Matrix.ext fun _ _ ↦ ?_
   simp only [Matrix.sub_apply, Matrix.add_apply, Matrix.map_apply, matWedge_zero_left,
     matWedge_zero_right, Matrix.zero_apply, map_zero, smul_zero, add_zero, sub_zero]
+
 @[simp, grind =] theorem endExtCovDeriv_add (ω : Matrix ι ι (SmoothForm I M ℝ 1))
     (A₁ A₂ : Matrix ι ι (SmoothForm I M ℝ p)) :
     endExtCovDeriv ω (A₁ + A₂) = endExtCovDeriv ω A₁ + endExtCovDeriv ω A₂ := by
@@ -958,16 +1022,19 @@ theorem endExtCovDeriv_eq_add_matWedge_sub (ω : Matrix ι ι (SmoothForm I M �
   refine Matrix.ext fun i j ↦ ?_
   simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, Matrix.map_apply, map_add,
     matWedge_add_right, matWedge_add_left, smul_add]; abel
+
 @[simp, grind =] theorem endExtCovDeriv_neg (ω : Matrix ι ι (SmoothForm I M ℝ 1))
     (A : Matrix ι ι (SmoothForm I M ℝ p)) : endExtCovDeriv ω (-A) = -endExtCovDeriv ω A := by
   rw [endExtCovDeriv_eq_add_matWedge_sub, endExtCovDeriv_eq_add_matWedge_sub]
   refine Matrix.ext fun i j ↦ ?_
   simp only [Matrix.neg_apply, Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply,
     Matrix.map_apply, map_neg, matWedge_neg_right, matWedge_neg_left, smul_neg]; abel
+
 @[simp, grind =] theorem endExtCovDeriv_sub (ω : Matrix ι ι (SmoothForm I M ℝ 1))
     (A₁ A₂ : Matrix ι ι (SmoothForm I M ℝ p)) :
     endExtCovDeriv ω (A₁ - A₂) = endExtCovDeriv ω A₁ - endExtCovDeriv ω A₂ := by
   rw [sub_eq_add_neg, endExtCovDeriv_add, endExtCovDeriv_neg, sub_eq_add_neg]
+
 @[simp, grind =] theorem endExtCovDeriv_smul (c : ℝ) (ω : Matrix ι ι (SmoothForm I M ℝ 1))
     (A : Matrix ι ι (SmoothForm I M ℝ p)) : endExtCovDeriv ω (c • A) = c • endExtCovDeriv ω A := by
   rw [endExtCovDeriv_eq_add_matWedge_sub, endExtCovDeriv_eq_add_matWedge_sub]

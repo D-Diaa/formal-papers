@@ -188,10 +188,13 @@ private def IsSubstochastic {S : Type*} (A : S → S → ℝ) : Prop :=
 
 private lemma IsSubstochastic.nonneg {S : Type*} {A : S → S → ℝ} (hA : IsSubstochastic A)
     (u v : S) : 0 ≤ A u v := hA.1 u v
+
 private lemma IsSubstochastic.summable {S : Type*} {A : S → S → ℝ} (hA : IsSubstochastic A)
     (u : S) : Summable (A u) := (hA.2 u).1
+
 private lemma IsSubstochastic.tsum_le_one {S : Type*} {A : S → S → ℝ} (hA : IsSubstochastic A)
     (u : S) : ∑' v, A u v ≤ 1 := (hA.2 u).2
+
 private lemma IsSubstochastic.le_one {S : Type*} {A : S → S → ℝ} (hA : IsSubstochastic A)
     (u v : S) : A u v ≤ 1 :=
   (Summable.le_tsum (hA.summable u) v fun w _ ↦ hA.nonneg u w).trans (hA.tsum_le_one u)
@@ -296,6 +299,7 @@ private lemma matPow_substochastic {S : Type*} {A : S → S → ℝ} (hA : IsSub
 
 private lemma matPow_nonneg {S : Type*} {A : S → S → ℝ} (hA : IsSubstochastic A)
     (n : ℕ) (u v : S) : 0 ≤ matPow A n u v := (matPow_substochastic hA n).nonneg u v
+
 private lemma matPow_le_one {S : Type*} {A : S → S → ℝ} (hA : IsSubstochastic A)
     (n : ℕ) (u v : S) : matPow A n u v ≤ 1 := (matPow_substochastic hA n).le_one u v
 

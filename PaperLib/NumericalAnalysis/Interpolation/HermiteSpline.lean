@@ -52,53 +52,69 @@ open Polynomial
 
 /-- Left-value reference Hermite cubic polynomial `2 X³ - 3 X² + 1 ∈ ℝ[X]`. -/
 @[expose] def hermiteH00Poly : ℝ[X] := 2 * X ^ 3 - 3 * X ^ 2 + 1
+
 /-- Left-slope reference Hermite cubic polynomial `X³ - 2 X² + X ∈ ℝ[X]`. -/
 @[expose] def hermiteH10Poly : ℝ[X] := X ^ 3 - 2 * X ^ 2 + X
+
 /-- Right-value reference Hermite cubic polynomial `-2 X³ + 3 X² ∈ ℝ[X]`. -/
 @[expose] def hermiteH01Poly : ℝ[X] := -2 * X ^ 3 + 3 * X ^ 2
+
 /-- Right-slope reference Hermite cubic polynomial `X³ - X² ∈ ℝ[X]`. -/
 @[expose] def hermiteH11Poly : ℝ[X] := X ^ 3 - X ^ 2
 
 /-- Unfolding of `hermiteH00Poly`. -/
 theorem hermiteH00Poly_def : hermiteH00Poly = 2 * X ^ 3 - 3 * X ^ 2 + 1 := rfl
+
 /-- Unfolding of `hermiteH10Poly`. -/
 theorem hermiteH10Poly_def : hermiteH10Poly = X ^ 3 - 2 * X ^ 2 + X := rfl
+
 /-- Unfolding of `hermiteH01Poly`. -/
 theorem hermiteH01Poly_def : hermiteH01Poly = -2 * X ^ 3 + 3 * X ^ 2 := rfl
+
 /-- Unfolding of `hermiteH11Poly`. -/
 theorem hermiteH11Poly_def : hermiteH11Poly = X ^ 3 - X ^ 2 := rfl
 
 /-- Exact `natDegree` of `hermiteH00Poly`. -/
 @[simp, grind =] theorem natDegree_hermiteH00Poly : hermiteH00Poly.natDegree = 3 := by
   rw [hermiteH00Poly_def]; compute_degree!
+
 /-- Exact `natDegree` of `hermiteH10Poly`. -/
 @[simp, grind =] theorem natDegree_hermiteH10Poly : hermiteH10Poly.natDegree = 3 := by
   rw [hermiteH10Poly_def]; compute_degree!
+
 /-- Exact `natDegree` of `hermiteH01Poly`. -/
 @[simp, grind =] theorem natDegree_hermiteH01Poly : hermiteH01Poly.natDegree = 3 := by
   rw [hermiteH01Poly_def]; compute_degree!
+
 /-- Exact `natDegree` of `hermiteH11Poly`. -/
 @[simp, grind =] theorem natDegree_hermiteH11Poly : hermiteH11Poly.natDegree = 3 := by
   rw [hermiteH11Poly_def]; compute_degree!
+
 /-- Exact `degree` of `hermiteH00Poly`. -/
 @[simp, grind =] theorem degree_hermiteH00Poly : hermiteH00Poly.degree = 3 := by
   rw [hermiteH00Poly_def]; compute_degree!
+
 /-- Exact `degree` of `hermiteH10Poly`. -/
 @[simp, grind =] theorem degree_hermiteH10Poly : hermiteH10Poly.degree = 3 := by
   rw [hermiteH10Poly_def]; compute_degree!
+
 /-- Exact `degree` of `hermiteH01Poly`. -/
 @[simp, grind =] theorem degree_hermiteH01Poly : hermiteH01Poly.degree = 3 := by
   rw [hermiteH01Poly_def]; compute_degree!
+
 /-- Exact `degree` of `hermiteH11Poly`. -/
 @[simp, grind =] theorem degree_hermiteH11Poly : hermiteH11Poly.degree = 3 := by
   rw [hermiteH11Poly_def]; compute_degree!
 
 /-- `hermiteH00Poly` has polynomial degree at most `3`. -/
 theorem degree_hermiteH00Poly_le_three : hermiteH00Poly.degree ≤ 3 := degree_hermiteH00Poly.le
+
 /-- `hermiteH10Poly` has polynomial degree at most `3`. -/
 theorem degree_hermiteH10Poly_le_three : hermiteH10Poly.degree ≤ 3 := degree_hermiteH10Poly.le
+
 /-- `hermiteH01Poly` has polynomial degree at most `3`. -/
 theorem degree_hermiteH01Poly_le_three : hermiteH01Poly.degree ≤ 3 := degree_hermiteH01Poly.le
+
 /-- `hermiteH11Poly` has polynomial degree at most `3`. -/
 theorem degree_hermiteH11Poly_le_three : hermiteH11Poly.degree ≤ 3 := degree_hermiteH11Poly.le
 
@@ -108,18 +124,21 @@ theorem derivative_hermiteH00Poly : derivative hermiteH00Poly = 6 * X ^ 2 - 6 * 
   rw [hermiteH00Poly_def]
   simp only [derivative_add, derivative_sub, derivative_mul, derivative_ofNat, derivative_one,
     derivative_X_pow, Nat.cast_ofNat, map_ofNat, zero_mul, zero_add, add_zero]; ring
+
 /-- Formal polynomial derivative of `hermiteH10Poly`. -/
 @[simp, grind =]
 theorem derivative_hermiteH10Poly : derivative hermiteH10Poly = 3 * X ^ 2 - 4 * X + 1 := by
   rw [hermiteH10Poly_def]
   simp only [derivative_add, derivative_sub, derivative_mul, derivative_ofNat, derivative_X_pow,
     derivative_X, Nat.cast_ofNat, map_ofNat, zero_mul, zero_add]; ring
+
 /-- Formal polynomial derivative of `hermiteH01Poly`. -/
 @[simp, grind =]
 theorem derivative_hermiteH01Poly : derivative hermiteH01Poly = -6 * X ^ 2 + 6 * X := by
   rw [hermiteH01Poly_def]
   simp only [derivative_add, derivative_neg, derivative_mul, derivative_ofNat, derivative_X_pow,
     Nat.cast_ofNat, map_ofNat, zero_mul, zero_add]; ring
+
 /-- Formal polynomial derivative of `hermiteH11Poly`. -/
 @[simp, grind =]
 theorem derivative_hermiteH11Poly : derivative hermiteH11Poly = 3 * X ^ 2 - 2 * X := by
@@ -129,12 +148,15 @@ theorem derivative_hermiteH11Poly : derivative hermiteH11Poly = 3 * X ^ 2 - 2 * 
 /-- Evaluating `hermiteH00Poly` at `τ` agrees with `hermiteH00 τ`. -/
 @[simp, grind =] theorem eval_hermiteH00Poly (τ : ℝ) : hermiteH00Poly.eval τ = hermiteH00 τ := by
   simp [hermiteH00Poly_def]
+
 /-- Evaluating `hermiteH10Poly` at `τ` agrees with `hermiteH10 τ`. -/
 @[simp, grind =] theorem eval_hermiteH10Poly (τ : ℝ) : hermiteH10Poly.eval τ = hermiteH10 τ := by
   simp [hermiteH10Poly_def]
+
 /-- Evaluating `hermiteH01Poly` at `τ` agrees with `hermiteH01 τ`. -/
 @[simp, grind =] theorem eval_hermiteH01Poly (τ : ℝ) : hermiteH01Poly.eval τ = hermiteH01 τ := by
   simp [hermiteH01Poly_def]
+
 /-- Evaluating `hermiteH11Poly` at `τ` agrees with `hermiteH11 τ`. -/
 @[simp, grind =] theorem eval_hermiteH11Poly (τ : ℝ) : hermiteH11Poly.eval τ = hermiteH11 τ := by
   simp [hermiteH11Poly_def]
@@ -142,12 +164,15 @@ theorem derivative_hermiteH11Poly : derivative hermiteH11Poly = 3 * X ^ 2 - 2 * 
 /-- Evaluating `derivative hermiteH00Poly` at `τ` agrees with `hermiteH00Deriv τ`. -/
 theorem eval_derivative_hermiteH00Poly (τ : ℝ) :
     (derivative hermiteH00Poly).eval τ = hermiteH00Deriv τ := by simp
+
 /-- Evaluating `derivative hermiteH10Poly` at `τ` agrees with `hermiteH10Deriv τ`. -/
 theorem eval_derivative_hermiteH10Poly (τ : ℝ) :
     (derivative hermiteH10Poly).eval τ = hermiteH10Deriv τ := by simp
+
 /-- Evaluating `derivative hermiteH01Poly` at `τ` agrees with `hermiteH01Deriv τ`. -/
 theorem eval_derivative_hermiteH01Poly (τ : ℝ) :
     (derivative hermiteH01Poly).eval τ = hermiteH01Deriv τ := by simp
+
 /-- Evaluating `derivative hermiteH11Poly` at `τ` agrees with `hermiteH11Deriv τ`. -/
 theorem eval_derivative_hermiteH11Poly (τ : ℝ) :
     (derivative hermiteH11Poly).eval τ = hermiteH11Deriv τ := by simp
@@ -232,6 +257,7 @@ exist vectors `c₀, c₁, c₂, c₃ : E` such that `f t = c₀ + t • c₁ + 
 theorem isCubicVecPoly_def (f : ℝ → E) :
     IsCubicVecPoly f =
       (∃ c₀ c₁ c₂ c₃ : E, ∀ t : ℝ, f t = c₀ + t • c₁ + t ^ 2 • c₂ + t ^ 3 • c₃) := rfl
+
 /-- Characterization of `IsCubicVecPoly`. -/
 theorem isCubicVecPoly_iff {f : ℝ → E} :
     IsCubicVecPoly f ↔
@@ -240,34 +266,41 @@ theorem isCubicVecPoly_iff {f : ℝ → E} :
 /-- Constant maps `t ↦ v` are cubic vector-valued polynomials. -/
 theorem IsCubicVecPoly.const (v : E) : IsCubicVecPoly (fun _ : ℝ ↦ v) :=
   ⟨v, 0, 0, 0, fun _ ↦ by simp⟩
+
 /-- The zero curve `0 : ℝ → E` is a cubic vector-valued polynomial. -/
 theorem IsCubicVecPoly.zero : IsCubicVecPoly (0 : ℝ → E) := ⟨0, 0, 0, 0, fun _ ↦ by simp⟩
+
 /-- Pointwise sum of two cubic vector-valued polynomials is a cubic vector-valued polynomial. -/
 theorem IsCubicVecPoly.add {f g : ℝ → E} (hf : IsCubicVecPoly f) (hg : IsCubicVecPoly g) :
     IsCubicVecPoly (fun t ↦ f t + g t) := by
   rcases hf with ⟨c₀, c₁, c₂, c₃, hf⟩; rcases hg with ⟨d₀, d₁, d₂, d₃, hg⟩
   refine ⟨c₀ + d₀, c₁ + d₁, c₂ + d₂, c₃ + d₃, fun t ↦ ?_⟩; dsimp only; rw [hf t, hg t]; module
+
 /-- Pointwise negation of a cubic vector-valued polynomial is a cubic vector-valued polynomial. -/
 theorem IsCubicVecPoly.neg {f : ℝ → E} (hf : IsCubicVecPoly f) :
     IsCubicVecPoly (fun t ↦ -f t) := by
   rcases hf with ⟨c₀, c₁, c₂, c₃, hf⟩
   refine ⟨-c₀, -c₁, -c₂, -c₃, fun t ↦ ?_⟩; dsimp only; rw [hf t]; module
+
 /-- Pointwise difference of two cubic vector-valued polynomials is a cubic vector-valued
 polynomial. -/
 theorem IsCubicVecPoly.sub {f g : ℝ → E} (hf : IsCubicVecPoly f) (hg : IsCubicVecPoly g) :
     IsCubicVecPoly (fun t ↦ f t - g t) := by
   rcases hf with ⟨c₀, c₁, c₂, c₃, hf⟩; rcases hg with ⟨d₀, d₁, d₂, d₃, hg⟩
   refine ⟨c₀ - d₀, c₁ - d₁, c₂ - d₂, c₃ - d₃, fun t ↦ ?_⟩; dsimp only; rw [hf t, hg t]; module
+
 /-- Real scalar multiple of a cubic vector-valued polynomial is a cubic vector-valued
 polynomial. -/
 theorem IsCubicVecPoly.smul {f : ℝ → E} (c : ℝ) (hf : IsCubicVecPoly f) :
     IsCubicVecPoly (fun t ↦ c • f t) := by
   rcases hf with ⟨c₀, c₁, c₂, c₃, hf⟩
   refine ⟨c • c₀, c • c₁, c • c₂, c • c₃, fun t ↦ ?_⟩; dsimp only; rw [hf t]; module
+
 /-- Every cubic vector-valued polynomial is globally `C^∞` (`ContDiff ℝ ⊤`). -/
 theorem IsCubicVecPoly.contDiff {f : ℝ → E} (hf : IsCubicVecPoly f) : ContDiff ℝ ⊤ f := by
   rcases hf with ⟨c₀, c₁, c₂, c₃, hf⟩
   rw [show f = fun t : ℝ ↦ c₀ + t • c₁ + t ^ 2 • c₂ + t ^ 3 • c₃ from funext hf]; fun_prop
+
 /-- Every cubic vector-valued polynomial is globally differentiable on `ℝ`. -/
 theorem IsCubicVecPoly.differentiable {f : ℝ → E} (hf : IsCubicVecPoly f) :
     Differentiable ℝ f := hf.contDiff.differentiable (by simp)
@@ -370,14 +403,17 @@ theorem hermiteCubicPieceDeriv_def (a b : ℝ) (xa dxa xb dxb : E) (t : ℝ) :
 /-- Evaluating `hermiteCubicPiece` at the left endpoint `a` recovers `xa`. -/
 @[simp, grind =] theorem hermiteCubicPiece_left (a b : ℝ) (xa dxa xb dxb : E) :
     hermiteCubicPiece a b xa dxa xb dxb a = xa := cubicHermite_left a (b - a) xa dxa xb dxb
+
 /-- Evaluating `hermiteCubicPiece` at the right endpoint `b` (`a < b`) recovers `xb`. -/
 theorem hermiteCubicPiece_right {a b : ℝ} (hab : a < b) (xa dxa xb dxb : E) :
     hermiteCubicPiece a b xa dxa xb dxb b = xb := by
   simpa only [hermiteCubicPiece_eq_cubicHermite, add_sub_cancel] using
     cubicHermite_right (t₀ := a) (sub_ne_zero.mpr hab.ne') xa dxa xb dxb
+
 /-- Evaluating `hermiteCubicPieceDeriv` at the left endpoint `a` recovers `dxa`. -/
 @[simp, grind =] theorem hermiteCubicPieceDeriv_left (a b : ℝ) (xa dxa xb dxb : E) :
     hermiteCubicPieceDeriv a b xa dxa xb dxb a = dxa := by simp [hermiteCubicPieceDeriv_def]
+
 /-- Evaluating `hermiteCubicPieceDeriv` at the right endpoint `b` (`a < b`) recovers `dxb`. -/
 theorem hermiteCubicPieceDeriv_right {a b : ℝ} (hab : a < b) (xa dxa xb dxb : E) :
     hermiteCubicPieceDeriv a b xa dxa xb dxb b = dxb := by
@@ -396,10 +432,12 @@ theorem deriv_hermiteCubicPiece {a b : ℝ} (hab : a < b) (xa dxa xb dxb : E) (t
     deriv (hermiteCubicPiece a b xa dxa xb dxb) t =
       hermiteCubicPieceDeriv a b xa dxa xb dxb t :=
   (hasDerivAt_hermiteCubicPiece hab xa dxa xb dxb t).deriv
+
 /-- Left-endpoint derivative interpolation `deriv (hermiteCubicPiece ...) a = dxa` when `a < b`. -/
 theorem deriv_hermiteCubicPiece_left {a b : ℝ} (hab : a < b) (xa dxa xb dxb : E) :
     deriv (hermiteCubicPiece a b xa dxa xb dxb) a = dxa := by
   rw [deriv_hermiteCubicPiece hab, hermiteCubicPieceDeriv_left]
+
 /-- Right-endpoint derivative interpolation `deriv (hermiteCubicPiece ...) b = dxb` when `a < b`. -/
 theorem deriv_hermiteCubicPiece_right {a b : ℝ} (hab : a < b) (xa dxa xb dxb : E) :
     deriv (hermiteCubicPiece a b xa dxa xb dxb) b = dxb := by
@@ -413,11 +451,13 @@ theorem derivWithin_hermiteCubicPiece_Icc {a b : ℝ} (hab : a < b) (xa dxa xb d
       hermiteCubicPieceDeriv a b xa dxa xb dxb t :=
   (hasDerivAt_hermiteCubicPiece hab xa dxa xb dxb t).hasDerivWithinAt.derivWithin
     (uniqueDiffOn_Icc hab t ht)
+
 /-- Left-endpoint relative derivative on `Set.Icc a b` (`a < b`) equals `dxa`. -/
 theorem derivWithin_hermiteCubicPiece_Icc_left {a b : ℝ} (hab : a < b) (xa dxa xb dxb : E) :
     derivWithin (hermiteCubicPiece a b xa dxa xb dxb) (Set.Icc a b) a = dxa := by
   rw [derivWithin_hermiteCubicPiece_Icc hab xa dxa xb dxb (Set.left_mem_Icc.mpr hab.le),
     hermiteCubicPieceDeriv_left]
+
 /-- Right-endpoint relative derivative on `Set.Icc a b` (`a < b`) equals `dxb`. -/
 theorem derivWithin_hermiteCubicPiece_Icc_right {a b : ℝ} (hab : a < b) (xa dxa xb dxb : E) :
     derivWithin (hermiteCubicPiece a b xa dxa xb dxb) (Set.Icc a b) b = dxb := by
@@ -428,6 +468,7 @@ theorem derivWithin_hermiteCubicPiece_Icc_right {a b : ℝ} (hab : a < b) (xa dx
 @[fun_prop] theorem contDiff_hermiteCubicPiece {n : WithTop ℕ∞} (a b : ℝ) (xa dxa xb dxb : E) :
     ContDiff ℝ n (hermiteCubicPiece a b xa dxa xb dxb) :=
   contDiff_cubicHermite a (b - a) xa dxa xb dxb n
+
 /-- Smoothness (`ContDiff ℝ n`) of `hermiteCubicPieceDeriv` of arbitrary order `n`. -/
 @[fun_prop] theorem contDiff_hermiteCubicPieceDeriv {n : WithTop ℕ∞} (a b : ℝ)
     (xa dxa xb dxb : E) : ContDiff ℝ n (hermiteCubicPieceDeriv a b xa dxa xb dxb) := by
@@ -453,39 +494,47 @@ theorem isCubicVecPoly_hermiteCubicPiece (a b : ℝ) (xa dxa xb dxb : E) :
 /-- Zero endpoint data maps to the identically zero function under `hermiteCubicPiece`. -/
 @[grind =] theorem hermiteCubicPiece_zero (a b : ℝ) (t : ℝ) :
     hermiteCubicPiece a b (0 : E) 0 0 0 t = 0 := by simp [hermiteCubicPiece_def]
+
 /-- Zero endpoint data maps to the identically zero function under `hermiteCubicPieceDeriv`. -/
 @[simp, grind =] theorem hermiteCubicPieceDeriv_zero (a b : ℝ) (t : ℝ) :
     hermiteCubicPieceDeriv a b (0 : E) 0 0 0 t = 0 := by simp [hermiteCubicPieceDeriv_def]
+
 /-- Additivity of `hermiteCubicPiece` in the endpoint data `(xa, dxa, xb, dxb)`. -/
 theorem hermiteCubicPiece_add (a b : ℝ) (xa₁ dxa₁ xb₁ dxb₁ xa₂ dxa₂ xb₂ dxb₂ : E) (t : ℝ) :
     hermiteCubicPiece a b (xa₁ + xa₂) (dxa₁ + dxa₂) (xb₁ + xb₂) (dxb₁ + dxb₂) t =
       hermiteCubicPiece a b xa₁ dxa₁ xb₁ dxb₁ t +
         hermiteCubicPiece a b xa₂ dxa₂ xb₂ dxb₂ t := by simp only [hermiteCubicPiece_def]; module
+
 /-- Additivity of `hermiteCubicPieceDeriv` in the endpoint data `(xa, dxa, xb, dxb)`. -/
 theorem hermiteCubicPieceDeriv_add (a b : ℝ) (xa₁ dxa₁ xb₁ dxb₁ xa₂ dxa₂ xb₂ dxb₂ : E) (t : ℝ) :
     hermiteCubicPieceDeriv a b (xa₁ + xa₂) (dxa₁ + dxa₂) (xb₁ + xb₂) (dxb₁ + dxb₂) t =
       hermiteCubicPieceDeriv a b xa₁ dxa₁ xb₁ dxb₁ t +
         hermiteCubicPieceDeriv a b xa₂ dxa₂ xb₂ dxb₂ t := by
   simp only [hermiteCubicPieceDeriv_def]; module
+
 /-- Negation preservation of `hermiteCubicPiece` in the endpoint data. -/
 theorem hermiteCubicPiece_neg (a b : ℝ) (xa dxa xb dxb : E) (t : ℝ) :
     hermiteCubicPiece a b (-xa) (-dxa) (-xb) (-dxb) t =
       -hermiteCubicPiece a b xa dxa xb dxb t := by simp only [hermiteCubicPiece_def]; module
+
 /-- Subtraction preservation of `hermiteCubicPiece` in the endpoint data. -/
 theorem hermiteCubicPiece_sub (a b : ℝ) (xa₁ dxa₁ xb₁ dxb₁ xa₂ dxa₂ xb₂ dxb₂ : E) (t : ℝ) :
     hermiteCubicPiece a b (xa₁ - xa₂) (dxa₁ - dxa₂) (xb₁ - xb₂) (dxb₁ - dxb₂) t =
       hermiteCubicPiece a b xa₁ dxa₁ xb₁ dxb₁ t -
         hermiteCubicPiece a b xa₂ dxa₂ xb₂ dxb₂ t := by simp only [hermiteCubicPiece_def]; module
+
 /-- Subtraction preservation of `hermiteCubicPieceDeriv` in the endpoint data. -/
 theorem hermiteCubicPieceDeriv_sub (a b : ℝ) (xa₁ dxa₁ xb₁ dxb₁ xa₂ dxa₂ xb₂ dxb₂ : E) (t : ℝ) :
     hermiteCubicPieceDeriv a b (xa₁ - xa₂) (dxa₁ - dxa₂) (xb₁ - xb₂) (dxb₁ - dxb₂) t =
       hermiteCubicPieceDeriv a b xa₁ dxa₁ xb₁ dxb₁ t -
         hermiteCubicPieceDeriv a b xa₂ dxa₂ xb₂ dxb₂ t := by
   simp only [hermiteCubicPieceDeriv_def]; module
+
 /-- Real scalar homogeneity of `hermiteCubicPiece` in the endpoint data. -/
 theorem hermiteCubicPiece_smul (a b : ℝ) (c : ℝ) (xa dxa xb dxb : E) (t : ℝ) :
     hermiteCubicPiece a b (c • xa) (c • dxa) (c • xb) (c • dxb) t =
       c • hermiteCubicPiece a b xa dxa xb dxb t := by simp only [hermiteCubicPiece_def]; module
+
 /-- Real scalar homogeneity of `hermiteCubicPieceDeriv` in the endpoint data. -/
 theorem hermiteCubicPieceDeriv_smul (a b : ℝ) (c : ℝ) (xa dxa xb dxb : E) (t : ℝ) :
     hermiteCubicPieceDeriv a b (c • xa) (c • dxa) (c • xb) (c • dxb) t =

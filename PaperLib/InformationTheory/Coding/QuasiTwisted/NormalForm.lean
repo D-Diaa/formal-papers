@@ -781,8 +781,10 @@ theorem ternaryIndexTwoQCCode_def :
       (qtIndexTwoSubmodule (X ^ 2 - C (1 : ZMod 3)) (X - 1) 1 (X ^ 2 - 1)) := (rfl)
 
 private lemma ternary_X_sq_sub_one_monic : (X ^ 2 - 1 : (ZMod 3)[X]).Monic := by monicity!
+
 private lemma ternary_X_sq_sub_one_deg : (X ^ 2 - 1 : (ZMod 3)[X]).natDegree = 2 := by
   compute_degree!
+
 private lemma ternary_X_sub_one_deg : (X - 1 : (ZMod 3)[X]).natDegree = 1 := by compute_degree!
 
 /-- `(X - 1, 1, X ^ 2 - 1)` fails `g₁₁ * g₂₂ ∣ P * g₁₂`, whereas `(X - 1, X - 1, X ^ 2 - 1)`

@@ -37,7 +37,9 @@ namespace Nat
 open PaperLib.Nat
 
 private noncomputable abbrev arcZ (u ψ : ℝ) : ℂ := Complex.exp (-(u : ℂ) + Complex.I * ψ)
+
 private noncomputable abbrev realZ (u : ℝ) : ℂ := Complex.exp (-(u : ℂ))
+
 private noncomputable abbrev bre (u : ℝ) : ℝ := (binaryPartitionGen (realZ u)).re
 
 /-! ### Part 1: Elementary Trigonometric and Exponential Bounds -/

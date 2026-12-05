@@ -102,14 +102,17 @@ variable {R : Type*} [Ring R]
 `n ↦ ∑ k ∈ Finset.range (n + 1), (-1)^k * C(n, k) * a k`. -/
 def binomialTransformSeq (a : ℕ → R) (n : ℕ) : R :=
   ∑ k ∈ Finset.range (n + 1), (-1 : R) ^ k * (Nat.choose n k : R) * a k
+
 theorem binomialTransformSeq_def (a : ℕ → R) :
     binomialTransformSeq a =
       fun n ↦ ∑ k ∈ Finset.range (n + 1), (-1 : R) ^ k * (Nat.choose n k : R) * a k := rfl
+
 @[simp, grind =] theorem binomialTransformSeq_apply (a : ℕ → R) (n : ℕ) :
     binomialTransformSeq a n =
       ∑ k ∈ Finset.range (n + 1), (-1 : R) ^ k * (Nat.choose n k : R) * a k := rfl
 
 @[simp] theorem binomialTransformSeq_zero : binomialTransformSeq (0 : ℕ → R) = 0 := by ext n; simp
+
 @[simp] theorem binomialTransformSeq_add (a b : ℕ → R) :
     binomialTransformSeq (a + b) = binomialTransformSeq a + binomialTransformSeq b := by
   ext n; simp only [Pi.add_apply, binomialTransformSeq_apply, mul_add, Finset.sum_add_distrib]
@@ -163,8 +166,10 @@ def binomialTransform (R : Type*) [Ring R] : (ℕ → R) ≃ₗ[R] (ℕ → R) w
 
 theorem binomialTransform_def (R : Type*) [Ring R] :
     ⇑(binomialTransform R) = binomialTransformSeq (R := R) := rfl
+
 @[simp, grind =] theorem binomialTransform_apply {R : Type*} [Ring R] (a : ℕ → R) :
     binomialTransform R a = binomialTransformSeq a := rfl
+
 @[simp] theorem binomialTransform_symm (R : Type*) [Ring R] :
     (binomialTransform R).symm = binomialTransform R := rfl
 
@@ -179,31 +184,40 @@ variable (N : ℕ) (R : Type*) [Semiring R]
 
 /-- The `N × N` lower-triangular Pascal matrix $\Psi_N$ with `(j, k)` entry $\binom{j}{k}$. -/
 def lowerPascal : Matrix (Fin N) (Fin N) R := Matrix.of fun j k ↦ (Nat.choose j k : R)
+
 theorem lowerPascal_def : lowerPascal N R = Matrix.of fun j k : Fin N ↦ (Nat.choose j k : R) := rfl
+
 @[simp, grind =] theorem lowerPascal_apply (j k : Fin N) :
     lowerPascal N R j k = (Nat.choose j k : R) := rfl
 
 /-- The `N × N` upper-triangular Pascal matrix $\Psi_N^{\mathsf{T}}$ with `(j, k)` entry
 $\binom{k}{j}$. -/
 def upperPascal : Matrix (Fin N) (Fin N) R := Matrix.of fun j k ↦ (Nat.choose k j : R)
+
 theorem upperPascal_def : upperPascal N R = Matrix.of fun j k : Fin N ↦ (Nat.choose k j : R) := rfl
+
 @[simp, grind =] theorem upperPascal_apply (j k : Fin N) :
     upperPascal N R j k = (Nat.choose k j : R) := rfl
 
 @[simp] theorem transpose_lowerPascal : (lowerPascal N R)ᵀ = upperPascal N R := by ext j k; rfl
+
 @[simp] theorem transpose_upperPascal : (upperPascal N R)ᵀ = lowerPascal N R := by ext j k; rfl
 
 /-- The `N × N` symmetric Pascal matrix $T_N$ with `(j, k)` entry $\binom{j + k}{j}$. -/
 def symmPascal : Matrix (Fin N) (Fin N) R :=
   Matrix.of fun j k ↦ (Nat.choose ((j : ℕ) + (k : ℕ)) (j : ℕ) : R)
+
 theorem symmPascal_def :
     symmPascal N R = Matrix.of fun j k : Fin N ↦ (Nat.choose ((j : ℕ) + (k : ℕ)) (j : ℕ) : R) := rfl
+
 @[simp, grind =] theorem symmPascal_apply (j k : Fin N) :
     symmPascal N R j k = (Nat.choose ((j : ℕ) + (k : ℕ)) (j : ℕ) : R) := rfl
 
 /-- The `N × N` dual Pascal matrix $S_N = \Psi_N^{\mathsf{T}} \Psi_N$. -/
 def dualPascal : Matrix (Fin N) (Fin N) R := (lowerPascal N R)ᵀ * lowerPascal N R
+
 theorem dualPascal_def : dualPascal N R = (lowerPascal N R)ᵀ * lowerPascal N R := rfl
+
 @[simp, grind =] theorem dualPascal_apply (j k : Fin N) :
     dualPascal N R j k = ∑ l : Fin N, (Nat.choose l j : R) * (Nat.choose l k : R) := by
   simp [dualPascal_def, Matrix.mul_apply]
@@ -270,16 +284,20 @@ variable (N : ℕ) (R : Type*) [Ring R]
 /-- The `N × N` alternating sign diagonal matrix $\Lambda_N = \mathrm{diag}(1, -1, \dots,
 (-1)^{N - 1})$. -/
 def altSignDiag : Matrix (Fin N) (Fin N) R := Matrix.diagonal fun j : Fin N ↦ (-1 : R) ^ (j : ℕ)
+
 theorem altSignDiag_def :
     altSignDiag N R = Matrix.diagonal fun j : Fin N ↦ (-1 : R) ^ (j : ℕ) := rfl
+
 @[simp, grind =] theorem altSignDiag_apply (j k : Fin N) :
     altSignDiag N R j k = if j = k then (-1 : R) ^ (j : ℕ) else 0 :=
   Matrix.diagonal_apply (fun i : Fin N ↦ (-1 : R) ^ (i : ℕ)) j k
 
 /-- The `N × N` finite binomial transform matrix $B_N = \Psi_N \Lambda_N$. -/
 def binomialTransformMatrix : Matrix (Fin N) (Fin N) R := lowerPascal N R * altSignDiag N R
+
 theorem binomialTransformMatrix_def :
     binomialTransformMatrix N R = lowerPascal N R * altSignDiag N R := rfl
+
 @[simp, grind =] theorem binomialTransformMatrix_apply (j k : Fin N) :
     binomialTransformMatrix N R j k = (-1 : R) ^ (k : ℕ) * (Nat.choose j k : R) := by
   rw [binomialTransformMatrix_def, altSignDiag_def, Matrix.mul_diagonal]
@@ -478,31 +496,40 @@ variable [Zero R]
 
 /-- A matrix `A : Matrix ι κ R` is row-finite if every row has finite support. -/
 def IsRowFiniteMatrix (A : Matrix ι κ R) : Prop := ∀ i : ι, {j : κ | A i j ≠ 0}.Finite
+
 theorem isRowFiniteMatrix_def (A : Matrix ι κ R) :
     A.IsRowFiniteMatrix = ∀ i : ι, {j : κ | A i j ≠ 0}.Finite := rfl
+
 @[grind =] theorem isRowFiniteMatrix_iff {A : Matrix ι κ R} :
     A.IsRowFiniteMatrix ↔ ∀ i : ι, {j : κ | A i j ≠ 0}.Finite := Iff.rfl
 
 /-- A matrix `A : Matrix ι κ R` is column-finite if every column has finite support. -/
 def IsColFiniteMatrix (A : Matrix ι κ R) : Prop := ∀ j : κ, {i : ι | A i j ≠ 0}.Finite
+
 theorem isColFiniteMatrix_def (A : Matrix ι κ R) :
     A.IsColFiniteMatrix = ∀ j : κ, {i : ι | A i j ≠ 0}.Finite := rfl
+
 @[grind =] theorem isColFiniteMatrix_iff {A : Matrix ι κ R} :
     A.IsColFiniteMatrix ↔ ∀ j : κ, {i : ι | A i j ≠ 0}.Finite := Iff.rfl
 
 @[simp] theorem isRowFiniteMatrix_transpose_iff {A : Matrix ι κ R} :
     Aᵀ.IsRowFiniteMatrix ↔ A.IsColFiniteMatrix := Iff.rfl
+
 @[simp] theorem isColFiniteMatrix_transpose_iff {A : Matrix ι κ R} :
     Aᵀ.IsColFiniteMatrix ↔ A.IsRowFiniteMatrix := Iff.rfl
+
 @[simp] theorem isRowFiniteMatrix_zero : (0 : Matrix ι κ R).IsRowFiniteMatrix := fun _ ↦ by simp
+
 @[simp] theorem isColFiniteMatrix_zero : (0 : Matrix ι κ R).IsColFiniteMatrix := fun _ ↦ by simp
 
 /-- An `ℕ × ℕ` matrix `A` has finite bandwidth if `∃ b, ∀ i j, |j - i| > b → A i j = 0`. -/
 def HasFiniteBandwidth (A : Matrix ℕ ℕ R) : Prop :=
   ∃ b : ℕ, ∀ i j : ℕ, b < Int.natAbs ((j : ℤ) - (i : ℤ)) → A i j = 0
+
 theorem hasFiniteBandwidth_def (A : Matrix ℕ ℕ R) :
     A.HasFiniteBandwidth =
       ∃ b : ℕ, ∀ i j : ℕ, b < Int.natAbs ((j : ℤ) - (i : ℤ)) → A i j = 0 := rfl
+
 @[grind =] theorem hasFiniteBandwidth_iff {A : Matrix ℕ ℕ R} :
     A.HasFiniteBandwidth ↔
       ∃ b : ℕ, ∀ i j : ℕ, b < Int.natAbs ((j : ℤ) - (i : ℤ)) → A i j = 0 := Iff.rfl
@@ -524,6 +551,7 @@ theorem HasFiniteBandwidth.isColFiniteMatrix {A : Matrix ℕ ℕ R} (hA : A.HasF
 /-- Canonical lift of a finite-bandwidth `ℕ × ℕ` matrix to `Matrix.RcfMatrix ℕ R`. -/
 def HasFiniteBandwidth.toRcfMatrix {A : Matrix ℕ ℕ R} (hA : A.HasFiniteBandwidth) :
     Matrix.RcfMatrix ℕ R := ⟨A, hA.isRowFiniteMatrix, hA.isColFiniteMatrix⟩
+
 @[simp, grind =] theorem HasFiniteBandwidth.entry_toRcfMatrix {A : Matrix ℕ ℕ R}
     (hA : A.HasFiniteBandwidth) : hA.toRcfMatrix.entry = A := rfl
 
@@ -601,8 +629,10 @@ variable {ι κ μ ν R : Type*} [Semiring R]
 A_{i, j} B_{j, k}$. -/
 noncomputable def semiInfMul (A : Matrix ι κ R) (B : Matrix κ μ R) : Matrix ι μ R :=
   Matrix.of fun i k ↦ ∑ᶠ j : κ, A i j * B j k
+
 theorem semiInfMul_def (A : Matrix ι κ R) (B : Matrix κ μ R) :
     semiInfMul A B = Matrix.of fun i k ↦ ∑ᶠ j : κ, A i j * B j k := rfl
+
 @[simp, grind =] theorem semiInfMul_apply (A : Matrix ι κ R) (B : Matrix κ μ R) (i : ι) (k : μ) :
     semiInfMul A B i k = ∑ᶠ j : κ, A i j * B j k := rfl
 
@@ -648,6 +678,7 @@ theorem IsColFiniteMatrix.semiInfMul {A : Matrix ι κ R} {B : Matrix κ μ R}
 
 @[simp] theorem semiInfMul_zero (A : Matrix ι κ R) : semiInfMul A (0 : Matrix κ μ R) = 0 := by
   ext i k; simp
+
 @[simp] theorem zero_semiInfMul (B : Matrix κ μ R) : semiInfMul (0 : Matrix ι κ R) B = 0 := by
   ext i k; simp
 
@@ -803,23 +834,29 @@ variable (R : Type*) [Semiring R]
 
 /-- The semi-infinite lower-triangular Pascal matrix $\Psi \in R^{\mathbb{N} \times \mathbb{N}}$. -/
 def lowerPascalInf : Matrix ℕ ℕ R := Matrix.of fun j k ↦ (Nat.choose j k : R)
+
 theorem lowerPascalInf_def : lowerPascalInf R = Matrix.of fun j k ↦ (Nat.choose j k : R) := rfl
+
 @[simp, grind =] theorem lowerPascalInf_apply (j k : ℕ) :
     lowerPascalInf R j k = (Nat.choose j k : R) := rfl
 
 /-- The semi-infinite symmetric Pascal matrix $T \in R^{\mathbb{N} \times \mathbb{N}}$. -/
 def symmPascalInf : Matrix ℕ ℕ R := Matrix.of fun j k ↦ (Nat.choose (j + k) j : R)
+
 theorem symmPascalInf_def :
     symmPascalInf R = Matrix.of fun j k ↦ (Nat.choose (j + k) j : R) := rfl
+
 @[simp, grind =] theorem symmPascalInf_apply (j k : ℕ) :
     symmPascalInf R j k = (Nat.choose (j + k) j : R) := rfl
 
 @[simp] theorem submatrix_lowerPascalInf_fin (N : ℕ) :
     (lowerPascalInf R).submatrix (Fin.val : Fin N → ℕ) (Fin.val : Fin N → ℕ) = lowerPascal N R := by
   ext j k; rfl
+
 @[simp] theorem submatrix_transpose_lowerPascalInf_fin (N : ℕ) :
     (lowerPascalInf R)ᵀ.submatrix (Fin.val : Fin N → ℕ) (Fin.val : Fin N → ℕ) =
       upperPascal N R := by ext j k; rfl
+
 @[simp] theorem submatrix_symmPascalInf_fin (N : ℕ) :
     (symmPascalInf R).submatrix (Fin.val : Fin N → ℕ) (Fin.val : Fin N → ℕ) = symmPascal N R := by
   ext j k; rfl
@@ -856,15 +893,19 @@ variable (R : Type*) [Ring R]
 /-- The semi-infinite alternating sign diagonal matrix $\Lambda \in R^{\mathbb{N} \times
 \mathbb{N}}$. -/
 def altSignDiagInf : Matrix ℕ ℕ R := Matrix.of fun j k ↦ if j = k then (-1 : R) ^ j else 0
+
 theorem altSignDiagInf_def :
     altSignDiagInf R = Matrix.of fun j k ↦ if j = k then (-1 : R) ^ j else 0 := rfl
+
 @[simp, grind =] theorem altSignDiagInf_apply (j k : ℕ) :
     altSignDiagInf R j k = if j = k then (-1 : R) ^ j else 0 := rfl
 
 /-- The semi-infinite binomial transform matrix $B \in R^{\mathbb{N} \times \mathbb{N}}$. -/
 def binomialTransformInf : Matrix ℕ ℕ R := Matrix.of fun j k ↦ (-1 : R) ^ k * (Nat.choose j k : R)
+
 theorem binomialTransformInf_def :
     binomialTransformInf R = Matrix.of fun j k ↦ (-1 : R) ^ k * (Nat.choose j k : R) := rfl
+
 @[simp, grind =] theorem binomialTransformInf_apply (j k : ℕ) :
     binomialTransformInf R j k = (-1 : R) ^ k * (Nat.choose j k : R) := rfl
 

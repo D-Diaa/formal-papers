@@ -985,16 +985,21 @@ private def mhMsgLen (S : MapReduceScheme Q N V K) (H : Finset (Fin K)) :
 
 private lemma mhMapFiles_last (S : MapReduceScheme Q N V K) (H : Finset (Fin K)) :
     mhMapFiles S H (Fin.last _) = H.biUnion S.mapFiles := Fin.lastCases_last
+
 private lemma mhMapFiles_castSucc (S : MapReduceScheme Q N V K) (H : Finset (Fin K))
     (i : Fin (Finset.univ \ H).card) :
     mhMapFiles S H i.castSucc = S.mapFiles (solverNode H i) := Fin.lastCases_castSucc i
+
 private lemma mhReduceFuncs_last (S : MapReduceScheme Q N V K) (H : Finset (Fin K)) :
     mhReduceFuncs S H (Fin.last _) = ∅ := Fin.lastCases_last
+
 private lemma mhReduceFuncs_castSucc (S : MapReduceScheme Q N V K) (H : Finset (Fin K))
     (i : Fin (Finset.univ \ H).card) :
     mhReduceFuncs S H i.castSucc = S.reduceFuncs (solverNode H i) := Fin.lastCases_castSucc i
+
 private lemma mhMsgLen_last (S : MapReduceScheme Q N V K) (H : Finset (Fin K)) :
     mhMsgLen S H (Fin.last _) = ∑ j ∈ H, S.msgLen j := Fin.lastCases_last
+
 private lemma mhMsgLen_castSucc (S : MapReduceScheme Q N V K) (H : Finset (Fin K))
     (i : Fin (Finset.univ \ H).card) :
     mhMsgLen S H i.castSucc = S.msgLen (solverNode H i) := Fin.lastCases_castSucc i

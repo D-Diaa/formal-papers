@@ -730,6 +730,7 @@ abbrev GridElem (N : ℕ) : Type := ↥(Finset.Icc 1 N)
 lemma card_gridElem (N : ℕ) : Fintype.card (GridElem N) = N := by simp [GridElem]
 
 private lemma gridElem_ge_one {N : ℕ} (x : GridElem N) : 1 ≤ (x : ℕ) := (Finset.mem_Icc.mp x.2).1
+
 private lemma gridElem_le {N : ℕ} (x : GridElem N) : (x : ℕ) ≤ N := (Finset.mem_Icc.mp x.2).2
 
 /-- General `k`-player NOF Exactly-`T` function on `[N]^k`: outputs `true` iff

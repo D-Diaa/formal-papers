@@ -85,6 +85,7 @@ has its terminating `p = true` entry rotated to the front of the block. -/
     | c :: w => if p a then a :: c :: w else c :: a :: w
 
 @[simp, grind =] theorem foataAux_nil (p : α → Bool) : foataAux p ([] : List α) = [] := rfl
+
 @[simp, grind =] theorem foataAux_singleton (p : α → Bool) (a : α) : foataAux p [a] = [a] := rfl
 
 /-- Stepwise unfolding of `PaperLib.List.foataAux` on a list of length at least `2`. -/
@@ -116,8 +117,10 @@ theorem perm_foataAux (p : α → Bool) : ∀ u : List α, (foataAux p u).Perm u
 
 @[simp, grind =] theorem length_foataAux (p : α → Bool) (u : List α) :
     (foataAux p u).length = u.length := (perm_foataAux p u).length_eq
+
 @[simp, grind =] theorem mem_foataAux {p : α → Bool} {u : List α} {x : α} :
     x ∈ foataAux p u ↔ x ∈ u := (perm_foataAux p u).mem_iff
+
 @[simp, grind =] theorem foataAux_eq_nil_iff {p : α → Bool} {u : List α} :
     foataAux p u = [] ↔ u = [] := by rw [← length_eq_zero_iff, length_foataAux, length_eq_zero_iff]
 
@@ -433,6 +436,7 @@ ordered alphabet, folding `PaperLib.List.foataStep` from left to right. -/
 theorem foataWord_def (l : List α) : foataWord l = l.foldl foataStep [] := rfl
 
 @[simp, grind =] theorem foataWord_nil : foataWord ([] : List α) = [] := rfl
+
 @[simp, grind =] theorem foataWord_singleton (a : α) : foataWord ([a] : List α) = [a] := rfl
 
 @[simp, grind =]
@@ -450,8 +454,10 @@ theorem perm_foataWord (l : List α) : (foataWord l).Perm l := by
 
 @[simp, grind =] theorem length_foataWord (l : List α) : (foataWord l).length = l.length :=
   (perm_foataWord l).length_eq
+
 @[simp, grind =] theorem mem_foataWord {l : List α} {x : α} : x ∈ foataWord l ↔ x ∈ l :=
   (perm_foataWord l).mem_iff
+
 @[simp, grind =] theorem foataWord_eq_nil_iff {l : List α} : foataWord l = [] ↔ l = [] := by
   rw [← length_eq_zero_iff, length_foataWord, length_eq_zero_iff]
 
@@ -753,14 +759,19 @@ noncomputable def foataEquiv (n : ℕ) : Perm (Fin n) ≃ Perm (Fin n) :=
 
 @[simp, grind =] theorem foataEquiv_apply (n : ℕ) (σ : Perm (Fin n)) :
     foataEquiv n σ = foataPerm σ := by rfl
+
 /-- `PaperLib.Equiv.Perm.foataEquiv n` fixes the identity permutation `1`. -/
 @[grind =] theorem foataEquiv_one (n : ℕ) : foataEquiv n 1 = 1 := foataPerm_one n
+
 @[simp] theorem foataEquiv_symm_one (n : ℕ) : (foataEquiv n).symm 1 = 1 :=
   (foataEquiv n).symm_apply_eq.mpr (foataEquiv_one n).symm
+
 @[simp] theorem foataPerm_foataEquiv_symm (n : ℕ) (σ : Perm (Fin n)) :
     foataPerm ((foataEquiv n).symm σ) = σ := (foataEquiv n).apply_symm_apply σ
+
 @[simp] theorem foataEquiv_symm_foataPerm (n : ℕ) (σ : Perm (Fin n)) :
     (foataEquiv n).symm (foataPerm σ) = σ := (foataEquiv n).symm_apply_apply σ
+
 /-- `PaperLib.Equiv.Perm.foataEquiv n` sends `majorIndex` to `invCount`. -/
 @[grind =] theorem invCount_foataEquiv (n : ℕ) (σ : Perm (Fin n)) :
     PaperLib.Equiv.Perm.invCount (foataEquiv n σ) = σ.majorIndex := invCount_foataPerm σ
@@ -886,6 +897,7 @@ noncomputable def foataSymmEquiv (n : ℕ) : Perm (Fin n) ≃ Perm (Fin n) where
 
 @[simp, grind =] theorem foataSymmEquiv_apply (n : ℕ) (σ : Perm (Fin n)) :
     foataSymmEquiv n σ = foataSymmPerm σ := by rfl
+
 @[simp] theorem foataSymmEquiv_symm (n : ℕ) :
     (foataSymmEquiv n).symm = foataSymmEquiv n := by rfl
 

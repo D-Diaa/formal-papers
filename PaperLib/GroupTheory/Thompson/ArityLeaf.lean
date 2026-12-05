@@ -43,20 +43,25 @@ variable (ι : Type*) [LinearOrder ι] [Fintype ι]
 /-- Canonical strictly increasing list of all elements of a finite linearly ordered alphabet
 `ι`. -/
 def orderedAlphabet : List ι := (Finset.univ : Finset ι).sort (· ≤ ·)
+
 /-- Definitional expansion of `ArityTree.orderedAlphabet`. -/
 theorem orderedAlphabet_def :
     orderedAlphabet ι = (Finset.univ : Finset ι).sort (· ≤ ·) := by rfl
+
 /-- The length of `ArityTree.orderedAlphabet ι` equals `Fintype.card ι`. -/
 @[simp] theorem length_orderedAlphabet : (orderedAlphabet ι).length = Fintype.card ι := by
   rw [orderedAlphabet_def, Finset.length_sort, Finset.card_univ]
+
 /-- `ArityTree.orderedAlphabet ι` contains no duplicate elements. -/
 theorem nodup_orderedAlphabet : (orderedAlphabet ι).Nodup := by
   rw [orderedAlphabet_def]; exact Finset.sort_nodup _ _
+
 /-- `ArityTree.orderedAlphabet ι` is strictly increasing under `<`. -/
 theorem pairwise_orderedAlphabet : (orderedAlphabet ι).Pairwise (· < ·) := by
   rw [orderedAlphabet_def]
   exact ((Finset.pairwise_sort _ _).and (Finset.sort_nodup _ _)).imp
     fun ⟨hle, hne⟩ ↦ lt_of_le_of_ne hle hne
+
 /-- Every element of `ι` belongs to `ArityTree.orderedAlphabet ι`. -/
 @[simp] theorem mem_orderedAlphabet (a : ι) : a ∈ orderedAlphabet ι := by
   rw [orderedAlphabet_def, Finset.mem_sort]; exact Finset.mem_univ a
@@ -84,27 +89,35 @@ variable {ι : Type*}
 /-- Two addresses `u, v : List ι` are prefix-incomparable when neither is a prefix of the
 other. -/
 def AddrIncomparable (u v : List ι) : Prop := ¬ u <+: v ∧ ¬ v <+: u
+
 /-- Definitional expansion of `ArityTree.AddrIncomparable`. -/
 theorem addrIncomparable_def (u v : List ι) :
     AddrIncomparable u v = (¬ u <+: v ∧ ¬ v <+: u) := by rfl
+
 /-- Logical equivalence unfolding `ArityTree.AddrIncomparable`. -/
 @[simp, grind =] theorem addrIncomparable_iff {u v : List ι} :
     AddrIncomparable u v ↔ ¬ u <+: v ∧ ¬ v <+: u := by rfl
+
 /-- Decidability of prefix-incomparability `ArityTree.AddrIncomparable`. -/
 instance instDecidableRelAddrIncomparable [DecidableEq ι] :
     DecidableRel (AddrIncomparable (ι := ι)) :=
   fun u v ↦ decidable_of_iff (¬ u <+: v ∧ ¬ v <+: u) addrIncomparable_iff.symm
+
 /-- Prefix-incomparability `ArityTree.AddrIncomparable` is symmetric. -/
 theorem AddrIncomparable.symm {u v : List ι} (h : AddrIncomparable u v) : AddrIncomparable v u :=
   ⟨h.2, h.1⟩
+
 /-- Symmetry equivalence for `ArityTree.AddrIncomparable`. -/
 theorem addrIncomparable_comm {u v : List ι} : AddrIncomparable u v ↔ AddrIncomparable v u :=
   ⟨AddrIncomparable.symm, AddrIncomparable.symm⟩
+
 /-- No address is prefix-incomparable with itself. -/
 theorem not_addrIncomparable_self (u : List ι) : ¬ AddrIncomparable u u := by simp
+
 /-- Prefix-incomparable addresses are distinct. -/
 theorem AddrIncomparable.ne {u v : List ι} (h : AddrIncomparable u v) : u ≠ v := by
   rintro rfl; exact not_addrIncomparable_self u h
+
 /-- Prepending a common prefix `w` preserves and reflects `ArityTree.AddrIncomparable`. -/
 theorem addrIncomparable_append_left {w u v : List ι} :
     AddrIncomparable (w ++ u) (w ++ v) ↔ AddrIncomparable u v := by simp
@@ -136,18 +149,22 @@ theorem disjoint_wordCylinder_iff_addrIncomparable [Nonempty ι] {u v : List ι}
 share a prefix `p` at whose next coordinate `u` takes `a` and `v` takes `b` with `a < b`. -/
 def AddrLt [LT ι] (u v : List ι) : Prop :=
   ∃ p a b u' v', a < b ∧ u = p ++ a :: u' ∧ v = p ++ b :: v'
+
 /-- Definitional expansion of `ArityTree.AddrLt`. -/
 theorem addrLt_def [LT ι] (u v : List ι) :
     AddrLt u v = ∃ p a b u' v', a < b ∧ u = p ++ a :: u' ∧ v = p ++ b :: v' := by rfl
+
 /-- Logical equivalence unfolding `ArityTree.AddrLt`. -/
 @[grind =] theorem addrLt_iff [LT ι] {u v : List ι} :
     AddrLt u v ↔ ∃ p a b u' v', a < b ∧ u = p ++ a :: u' ∧ v = p ++ b :: v' := by rfl
+
 /-- If `a < b`, then `a :: u` lies strictly left of `b :: v`. -/
 theorem addrLt_cons_cons_of_lt [LT ι] {a b : ι} (hab : a < b) (u v : List ι) :
     AddrLt (a :: u) (b :: v) := ⟨[], a, b, u, v, hab, rfl, rfl⟩
 
 private lemma not_addrLt_nil_left [LT ι] (v : List ι) : ¬ AddrLt [] v := by
   rintro ⟨_ | ⟨c, p⟩, _, _, _, _, _, h, _⟩ <;> simp at h
+
 private lemma not_addrLt_nil_right [LT ι] (u : List ι) : ¬ AddrLt u [] := by
   rintro ⟨_ | ⟨c, p⟩, _, _, _, _, _, _, h⟩ <;> simp at h
 
@@ -185,9 +202,11 @@ theorem AddrLt.addrIncomparable [Preorder ι] {u v : List ι} (h : AddrLt u v) :
     AddrIncomparable u v := by
   obtain ⟨p, a, b, u', v', hab, rfl, rfl⟩ := h
   exact addrIncomparable_append_left.mpr (addrIncomparable_cons_cons_of_ne (ne_of_lt hab) u' v')
+
 /-- The strict horizontal order `ArityTree.AddrLt` is irreflexive. -/
 theorem AddrLt.irrefl [Preorder ι] (u : List ι) : ¬ AddrLt u u :=
   fun h ↦ not_addrIncomparable_self u h.addrIncomparable
+
 /-- Strictly horizontally ordered addresses are distinct. -/
 theorem AddrLt.ne [Preorder ι] {u v : List ι} (h : AddrLt u v) : u ≠ v :=
   h.addrIncomparable.ne
@@ -246,18 +265,21 @@ theorem addrIncomparable_iff_addrLt_or_addrLt [LinearOrder ι] {u v : List ι} :
 /-- `ArityTree.AddrLt u v` implies lexicographic list order `List.Lex (· < ·) u v`. -/
 theorem AddrLt.lex [LT ι] {u v : List ι} (h : AddrLt u v) : List.Lex (· < ·) u v := by
   obtain ⟨p, a, b, u', v', hab, rfl, rfl⟩ := h; exact List.Lex.append_left (· < ·) (.rel hab) p
+
 /-- On prefix-incomparable addresses over a linear order, `ArityTree.AddrLt` coincides with
 `List.Lex (· < ·)`. -/
 theorem addrLt_iff_lex_of_addrIncomparable [LinearOrder ι] {u v : List ι}
     (h : AddrIncomparable u v) : AddrLt u v ↔ List.Lex (· < ·) u v :=
   ⟨AddrLt.lex, fun hlex ↦ (addrIncomparable_iff_addrLt_or_addrLt.mp h).elim id
     fun hvu ↦ False.elim (asymm hlex hvu.lex)⟩
+
 /-- Characterization of `ArityTree.AddrLt` as prefix-incomparability together with
 `List.Lex (· < ·)`. -/
 theorem addrLt_iff_addrIncomparable_and_lex [LinearOrder ι] {u v : List ι} :
     AddrLt u v ↔ AddrIncomparable u v ∧ List.Lex (· < ·) u v :=
   ⟨fun h ↦ ⟨h.addrIncomparable, h.lex⟩, fun ⟨hinc, hlex⟩ ↦
     (addrLt_iff_lex_of_addrIncomparable hinc).mpr hlex⟩
+
 /-- Decidability of the strict horizontal order `ArityTree.AddrLt` on linearly ordered
 alphabets. -/
 instance instDecidableRelAddrLt [LinearOrder ι] : DecidableRel (AddrLt (ι := ι)) :=
@@ -326,14 +348,17 @@ variable {ι : Type*} [LinearOrder ι] [Fintype ι]
 def leaves : ArityTree ι → List (List ι)
   | .leaf => [[]]
   | .node c => (orderedAlphabet ι).flatMap fun a ↦ (c a).leaves.map (a :: ·)
+
 /-- Definitional expansion of `ArityTree.leaves`. -/
 theorem leaves_def (t : ArityTree ι) :
     t.leaves = match t with
       | .leaf => [[]]
       | .node c => (orderedAlphabet ι).flatMap fun a ↦ (c a).leaves.map (a :: ·) := by
   cases t <;> rfl
+
 /-- The single-leaf tree `.leaf` has leaf list `[[]]`. -/
 @[simp, grind =] theorem leaves_leaf : (.leaf : ArityTree ι).leaves = [[]] := by rfl
+
 /-- The leaf list of `.node c` concatenates `(c a).leaves.map (a :: ·)` along
 `orderedAlphabet ι`. -/
 @[simp, grind =] theorem leaves_node (c : ι → ArityTree ι) :
@@ -354,9 +379,11 @@ private lemma sum_map_orderedAlphabet (f : ι → ℕ) :
 /-- Over a nonempty alphabet `ι`, every `ArityTree ι` has a nonempty leaf list. -/
 theorem leaves_ne_nil [Nonempty ι] (t : ArityTree ι) : t.leaves ≠ [] := by
   intro h; have hpos := t.numLeaves_pos; rw [← t.length_leaves, h] at hpos; simp at hpos
+
 /-- The empty word `[]` is a leaf address of `t` if and only if `t = .leaf`. -/
 @[simp] theorem nil_mem_leaves_iff {t : ArityTree ι} : [] ∈ t.leaves ↔ t = .leaf := by
   cases t <;> simp
+
 /-- A nonempty address `a :: u` belongs to `t.leaves` iff `t = .node c` with `u ∈ (c a).leaves`. -/
 theorem cons_mem_leaves_iff {t : ArityTree ι} {a : ι} {u : List ι} :
     (a :: u) ∈ t.leaves ↔ ∃ c, t = .node c ∧ u ∈ (c a).leaves := by cases t <;> simp
@@ -497,9 +524,11 @@ theorem lt_iff_of_nodeLeafEquiv (c : ι → ArityTree ι) (i₁ i₂ : Fin (node
 /-- The `i`-th leaf address of `t : ArityTree ι` in left-to-right order. -/
 def leafAddr (t : ArityTree ι) (i : Fin t.numLeaves) : List ι :=
   t.leaves[i.1]'(by rw [t.length_leaves]; exact i.2)
+
 /-- Definitional expansion of `ArityTree.leafAddr`. -/
 theorem leafAddr_def (t : ArityTree ι) (i : Fin t.numLeaves) :
     t.leafAddr i = t.leaves[i.1]'(by rw [t.length_leaves]; exact i.2) := by rfl
+
 /-- The unique leaf of `.leaf` has empty address `[]`. -/
 @[simp, grind =] theorem leafAddr_leaf (i : Fin (.leaf : ArityTree ι).numLeaves) :
     (.leaf : ArityTree ι).leafAddr i = [] := by
@@ -539,15 +568,18 @@ theorem leafAddr_node (c : ι → ArityTree ι) (i : Fin (node c).numLeaves) :
 /-- Every `t.leafAddr i` belongs to `t.leaves`. -/
 theorem leafAddr_mem_leaves (t : ArityTree ι) (i : Fin t.numLeaves) :
     t.leafAddr i ∈ t.leaves := List.getElem_mem _
+
 /-- An address belongs to `t.leaves` if and only if it equals `t.leafAddr i` for some `i`. -/
 theorem mem_leaves_iff_exists_leafAddr {t : ArityTree ι} {u : List ι} :
     u ∈ t.leaves ↔ ∃ i : Fin t.numLeaves, t.leafAddr i = u := by
   rw [List.mem_iff_getElem]
   exact ⟨fun ⟨n, hn, hnu⟩ ↦ ⟨⟨n, t.length_leaves ▸ hn⟩, hnu⟩,
     fun ⟨⟨n, hn⟩, hnu⟩ ↦ ⟨n, by simpa using hn, hnu⟩⟩
+
 /-- `ArityTree.leafAddr t` is injective. -/
 theorem leafAddr_injective (t : ArityTree ι) : Function.Injective t.leafAddr :=
   fun _ _ hij ↦ Fin.ext (t.nodup_leaves.getElem_inj_iff.mp hij)
+
 /-- Equality of leaf addresses in `t` is equivalent to equality of leaf indices. -/
 @[simp, grind =] theorem leafAddr_inj {t : ArityTree ι} {i j : Fin t.numLeaves} :
     t.leafAddr i = t.leafAddr j ↔ i = j := t.leafAddr_injective.eq_iff
@@ -570,6 +602,7 @@ theorem addrIncomparable_leafAddr_of_ne {t : ArityTree ι} {i j : Fin t.numLeave
     AddrIncomparable (t.leafAddr i) (t.leafAddr j) :=
   (lt_or_gt_of_ne hij).elim (fun h ↦ (addrLt_leafAddr_iff.mpr h).addrIncomparable)
     (fun h ↦ (addrLt_leafAddr_iff.mpr h).addrIncomparable.symm)
+
 /-- Distinct addresses in `t.leaves` are prefix-incomparable. -/
 theorem addrIncomparable_of_mem_leaves {t : ArityTree ι} {u v : List ι}
     (hu : u ∈ t.leaves) (hv : v ∈ t.leaves) (huv : u ≠ v) : AddrIncomparable u v := by
@@ -586,12 +619,15 @@ variable (ι : Type*) [LinearOrder ι] [Fintype ι] [Nonempty ι]
 /-- The least branching index in a nonempty finite linearly ordered alphabet `ι`. -/
 def minBranch : ι :=
   Finset.univ.min' Finset.univ_nonempty
+
 /-- Definitional expansion of `ArityTree.minBranch`. -/
 theorem minBranch_def :
     minBranch ι = Finset.univ.min' Finset.univ_nonempty := by rfl
+
 /-- The greatest branching index in a nonempty finite linearly ordered alphabet `ι`. -/
 def maxBranch : ι :=
   Finset.univ.max' Finset.univ_nonempty
+
 /-- Definitional expansion of `ArityTree.maxBranch`. -/
 theorem maxBranch_def :
     maxBranch ι = Finset.univ.max' Finset.univ_nonempty := by rfl
@@ -604,11 +640,14 @@ variable {ι : Type*} [LinearOrder ι] [Fintype ι] [Nonempty ι]
 
 /-- Every element of `ι` is at least `minBranch ι`. -/
 @[simp] theorem minBranch_le (a : ι) : minBranch ι ≤ a := Finset.min'_le _ a (Finset.mem_univ a)
+
 /-- Every element of `ι` is at most `maxBranch ι`. -/
 @[simp] theorem le_maxBranch (a : ι) : a ≤ maxBranch ι := Finset.le_max' _ a (Finset.mem_univ a)
+
 /-- On `Bool`, `minBranch Bool = false`. -/
 @[simp] theorem minBranch_bool : minBranch Bool = false :=
   le_antisymm (minBranch_le false) (Bool.false_le _)
+
 /-- On `Bool`, `maxBranch Bool = true`. -/
 @[simp] theorem maxBranch_bool : maxBranch Bool = true :=
   le_antisymm (Bool.le_true _) (le_maxBranch true)
@@ -693,13 +732,16 @@ variable {ι : Type*}
 def leafTail : ArityTree ι → (ℕ → ι) → (ℕ → ι)
   | .leaf, x => x
   | .node c, x => (c (x 0)).leafTail fun n ↦ x (n + 1)
+
 /-- Definitional expansion of `ArityTree.leafTail`. -/
 theorem leafTail_def (t : ArityTree ι) (x : ℕ → ι) :
     t.leafTail x = match t with
       | .leaf => x
       | .node c => (c (x 0)).leafTail fun n ↦ x (n + 1) := by cases t <;> rfl
+
 /-- On `.leaf`, `ArityTree.leafTail` is the identity map on `ℕ → ι`. -/
 @[simp, grind =] theorem leafTail_leaf (x : ℕ → ι) : (.leaf : ArityTree ι).leafTail x = x := by rfl
+
 /-- On `.node c`, `ArityTree.leafTail` branches on `x 0` and shifts `x` by `1`. -/
 @[simp, grind =] theorem leafTail_node (c : ι → ArityTree ι) (x : ℕ → ι) :
     (node c).leafTail x = (c (x 0)).leafTail fun n ↦ x (n + 1) := by rfl
@@ -736,15 +778,18 @@ variable {ι : Type*} [LinearOrder ι] [Fintype ι]
 def leafIdx : (t : ArityTree ι) → (ℕ → ι) → Fin t.numLeaves
   | .leaf, _ => ⟨0, Nat.zero_lt_one⟩
   | .node c, x => (nodeLeafEquiv c).symm ⟨x 0, (c (x 0)).leafIdx fun n ↦ x (n + 1)⟩
+
 /-- Definitional expansion of `ArityTree.leafIdx`. -/
 theorem leafIdx_def (t : ArityTree ι) (x : ℕ → ι) :
     t.leafIdx x = match t with
       | .leaf => ⟨0, Nat.zero_lt_one⟩
       | .node c => (nodeLeafEquiv c).symm ⟨x 0, (c (x 0)).leafIdx fun n ↦ x (n + 1)⟩ := by
   cases t <;> rfl
+
 /-- On `.leaf`, `ArityTree.leafIdx` is identically `0`. -/
 @[simp, grind =] theorem leafIdx_leaf (x : ℕ → ι) :
     (.leaf : ArityTree ι).leafIdx x = ⟨0, Nat.zero_lt_one⟩ := by rfl
+
 /-- On `.node c`, `ArityTree.leafIdx` encodes `(x 0, (c (x 0)).leafIdx (x ∘ (· + 1)))` via
 `nodeLeafEquiv`. -/
 @[simp, grind =] theorem leafIdx_node (c : ι → ArityTree ι) (x : ℕ → ι) :
@@ -832,15 +877,18 @@ section AllRightAndBridges
 def allRightTree (ι : Type*) [LinearOrder ι] [Fintype ι] [Nonempty ι] : ℕ → ArityTree ι
   | 0 => .leaf
   | k + 1 => .node fun a ↦ if a = maxBranch ι then allRightTree ι k else .leaf
+
 /-- Definitional expansion of `ArityTree.allRightTree`. -/
 theorem allRightTree_def (ι : Type*) [LinearOrder ι] [Fintype ι] [Nonempty ι] (k : ℕ) :
     allRightTree ι k = match k with
       | 0 => .leaf
       | k' + 1 => .node fun a ↦ if a = maxBranch ι then allRightTree ι k' else .leaf := by
   cases k <;> rfl
+
 /-- `ArityTree.allRightTree ι 0` is `.leaf`. -/
 @[simp, grind =] theorem allRightTree_zero (ι : Type*) [LinearOrder ι] [Fintype ι] [Nonempty ι] :
     allRightTree ι 0 = .leaf := by rfl
+
 /-- `ArityTree.allRightTree ι (k + 1)` branches into `allRightTree ι k` at `maxBranch ι` and
 `.leaf` elsewhere. -/
 @[simp, grind =] theorem allRightTree_succ (ι : Type*) [LinearOrder ι] [Fintype ι] [Nonempty ι]
@@ -918,10 +966,12 @@ theorem leafAddr_allRightTree_last (ι : Type*) [LinearOrder ι] [Fintype ι] [N
   | node c ih =>
     simp [boolEquivBinaryTree_node, BinaryTree.leaves_node, leaves_node, orderedAlphabet_bool,
       ih false, ih true]
+
 /-- `(boolEquivBinaryTree.symm b).leaves` equals `b.leaves`. -/
 @[simp] theorem leaves_boolEquivBinaryTree_symm (b : BinaryTree Unit) :
     (boolEquivBinaryTree.symm b).leaves = b.leaves := by
   simpa using (leaves_boolEquivBinaryTree (boolEquivBinaryTree.symm b)).symm
+
 /-- `boolEquivBinaryTree.symm` preserves leaf counts. -/
 @[simp] theorem numLeaves_boolEquivBinaryTree_symm (b : BinaryTree Unit) :
     (boolEquivBinaryTree.symm b).numLeaves = b.numLeaves := by
@@ -957,18 +1007,22 @@ theorem leaves_equivBinaryTree_symm (b : BinaryTree Unit) :
 theorem numLeaves_pos_boolEquivBinaryTree (t : ArityTree Bool) :
     0 < (boolEquivBinaryTree t).numLeaves :=
   (numLeaves_boolEquivBinaryTree t).symm ▸ t.numLeaves_pos
+
 /-- `equivBinaryTree` preserves leaf positivity on `ArityTree (Fin 2)`. -/
 theorem numLeaves_pos_equivBinaryTree (t : ArityTree (Fin 2)) :
     0 < (equivBinaryTree t).numLeaves :=
   (numLeaves_equivBinaryTree t).symm ▸ t.numLeaves_pos
+
 /-- `ArityTree.boolEquivBinaryTree` preserves `leafAddr` under the `numLeaves` cast. -/
 @[simp] theorem leafAddr_boolEquivBinaryTree (t : ArityTree Bool) (i : Fin t.numLeaves) :
     (boolEquivBinaryTree t).leafAddr (i.cast (numLeaves_boolEquivBinaryTree t).symm) =
       t.leafAddr i := by simp [BinaryTree.leafAddr_def, leafAddr_def]
+
 /-- `boolEquivBinaryTree.symm` preserves `leafAddr` under the `numLeaves` cast. -/
 @[simp] theorem leafAddr_boolEquivBinaryTree_symm (b : BinaryTree Unit) (i : Fin b.numLeaves) :
     (boolEquivBinaryTree.symm b).leafAddr (i.cast (numLeaves_boolEquivBinaryTree_symm b).symm) =
       b.leafAddr i := by simp [BinaryTree.leafAddr_def, leafAddr_def]
+
 /-- `ArityTree.boolEquivBinaryTree` preserves the leftmost leaf address `0`. -/
 theorem leafAddr_boolEquivBinaryTree_zero (t : ArityTree Bool) :
     (boolEquivBinaryTree t).leafAddr ⟨0, (boolEquivBinaryTree t).numLeaves_pos⟩ =
@@ -992,12 +1046,14 @@ theorem leafAddr_equivBinaryTree (t : ArityTree (Fin 2)) (i : Fin t.numLeaves) :
     (equivBinaryTree t).leafAddr (i.cast (numLeaves_equivBinaryTree t).symm) =
       (t.leafAddr i).map fun j : Fin 2 ↦ decide (j = 1) := by
   simp [BinaryTree.leafAddr_def, leafAddr_def, leaves_equivBinaryTree]
+
 /-- `ArityTree.boolEquivBinaryTree` preserves `leafIdx` up to `Fin.cast`. -/
 @[simp] theorem leafIdx_boolEquivBinaryTree (t : ArityTree Bool) (x : ℕ → Bool) :
     (boolEquivBinaryTree t).leafIdx x =
       (t.leafIdx x).cast (numLeaves_boolEquivBinaryTree t).symm := by
   rw [← BinaryTree.mem_wordCylinder_leafAddr_iff, leafAddr_boolEquivBinaryTree]
   exact mem_wordCylinder_leafAddr_leafIdx t x
+
 /-- `ArityTree.boolEquivBinaryTree` preserves `leafTail`. -/
 @[simp] theorem leafTail_boolEquivBinaryTree (t : ArityTree Bool) (x : ℕ → Bool) :
     (boolEquivBinaryTree t).leafTail x = t.leafTail x := by

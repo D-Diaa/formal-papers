@@ -237,6 +237,7 @@ instance instNeg : Neg (DiskWeightedBanachSpace ν) where
       ⟨‖f‖, by rintro _ ⟨z, rfl⟩; simpa using f.mul_norm_apply_le_norm z.2⟩⟩
 
 @[simp, grind =] theorem zero_apply (z : ℂ) : (0 : DiskWeightedBanachSpace ν) z = 0 := rfl
+
 @[simp, grind =] theorem neg_apply (f : DiskWeightedBanachSpace ν) (z : ℂ) :
     (-f) z = -f z := rfl
 
@@ -313,10 +314,13 @@ instance instSMulReal : SMul ℝ (DiskWeightedBanachSpace ν) where
 
 @[simp, grind =] theorem add_apply (f g : DiskWeightedBanachSpace ν) (z : ℂ) :
     (f + g) z = f z + g z := rfl
+
 @[simp, grind =] theorem sub_apply (f g : DiskWeightedBanachSpace ν) (z : ℂ) :
     (f - g) z = f z - g z := rfl
+
 @[simp, grind =] theorem smul_apply (c : ℂ) (f : DiskWeightedBanachSpace ν) (z : ℂ) :
     (c • f) z = c * f z := rfl
+
 @[simp, grind =] theorem real_smul_apply (r : ℝ) (f : DiskWeightedBanachSpace ν) (z : ℂ) :
     (r • f) z = (r : ℂ) * f z := by change r • f z = _; rw [Complex.real_smul]
 

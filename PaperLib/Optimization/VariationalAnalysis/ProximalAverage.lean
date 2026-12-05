@@ -140,13 +140,19 @@ variable {E : Type*} [AddCommMonoid E] [SMul ℝ E] [TopologicalSpace E] {f : E 
 
 theorem inGamma0_def (f : E → EReal) : InGamma0 f = (IsProperPotential f ∧ LowerSemicontinuous f ∧
     Convex ℝ {p : E × ℝ | f p.1 ≤ (p.2 : EReal)}) := rfl
+
 @[grind =] theorem inGamma0_iff : InGamma0 f ↔ IsProperPotential f ∧ LowerSemicontinuous f ∧
     Convex ℝ {p : E × ℝ | f p.1 ≤ (p.2 : EReal)} := Iff.rfl
+
 theorem InGamma0.isProperPotential (hf : InGamma0 f) : IsProperPotential f := hf.1
+
 theorem InGamma0.lowerSemicontinuous (hf : InGamma0 f) : LowerSemicontinuous f := hf.2.1
+
 theorem InGamma0.convex_epigraph (hf : InGamma0 f) :
     Convex ℝ {p : E × ℝ | f p.1 ≤ (p.2 : EReal)} := hf.2.2
+
 theorem InGamma0.ne_bot (hf : InGamma0 f) (x : E) : f x ≠ ⊥ := hf.1.ne_bot x
+
 theorem InGamma0.exists_ne_top (hf : InGamma0 f) : ∃ x₀ : E, f x₀ ≠ ⊤ := hf.1.exists_ne_top
 
 /-- A characteristic indicator $\delta_C$ belongs to $\Gamma_0(E)$ iff $C$ is nonempty, closed, and
@@ -218,20 +224,28 @@ end InGamma0API
 /-- The quadratic potential $q(x) = \frac{1}{2}\|x\|^2$ taking values in $\overline{\mathbb{R}}$. -/
 noncomputable def halfNormSq {E : Type*} [Norm E] (x : E) : EReal :=
   (((2 : ℝ)⁻¹ * ‖x‖ ^ 2 : ℝ) : EReal)
+
 theorem halfNormSq_def {E : Type*} [Norm E] (x : E) :
     halfNormSq x = (((2 : ℝ)⁻¹ * ‖x‖ ^ 2 : ℝ) : EReal) := rfl
+
 @[grind =] theorem halfNormSq_apply {E : Type*} [Norm E] (x : E) :
     halfNormSq x = (((2 : ℝ)⁻¹ * ‖x‖ ^ 2 : ℝ) : EReal) := rfl
+
 @[simp] theorem halfNormSq_ne_bot {E : Type*} [Norm E] (x : E) : halfNormSq x ≠ ⊥ :=
   EReal.coe_ne_bot _
+
 @[simp] theorem halfNormSq_ne_top {E : Type*} [Norm E] (x : E) : halfNormSq x ≠ ⊤ :=
   EReal.coe_ne_top _
+
 theorem halfNormSq_nonneg {E : Type*} [SeminormedAddCommGroup E] (x : E) : 0 ≤ halfNormSq x :=
   EReal.coe_nonneg.2 (by positivity)
+
 @[simp] theorem toReal_halfNormSq {E : Type*} [Norm E] (x : E) :
     (halfNormSq x).toReal = (2 : ℝ)⁻¹ * ‖x‖ ^ 2 := rfl
+
 @[simp] theorem halfNormSq_zero {E : Type*} [SeminormedAddCommGroup E] :
     halfNormSq (0 : E) = 0 := by simp [halfNormSq_apply]
+
 @[simp] theorem halfNormSq_neg {E : Type*} [SeminormedAddCommGroup E] (x : E) :
     halfNormSq (-x) = halfNormSq x := by simp [halfNormSq_apply]
 

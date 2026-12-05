@@ -54,10 +54,12 @@ open Turing StateTransition
 `L' ∈ InSigma2P ea` polynomial-time many-one reduces to `L`. -/
 def IsSigma2PHard {α αΓ : Type} (ea : α → List αΓ) (L : Set α) : Prop :=
   ∀ L' : Set α, InSigma2P ea L' → PolyTimeManyOneReducible ea ea L' L
+
 /-- Definitional unfolding of `Computability.IsSigma2PHard`. -/
 lemma isSigma2PHard_def {α αΓ : Type} (ea : α → List αΓ) (L : Set α) :
     IsSigma2PHard ea L =
       (∀ L' : Set α, InSigma2P ea L' → PolyTimeManyOneReducible ea ea L' L) := rfl
+
 /-- Equivalence characterization of `Computability.IsSigma2PHard`. -/
 @[simp, grind =] lemma isSigma2PHard_iff {α αΓ : Type} {ea : α → List αΓ} {L : Set α} :
     IsSigma2PHard ea L ↔ ∀ L' : Set α, InSigma2P ea L' → PolyTimeManyOneReducible ea ea L' L := .rfl
@@ -66,9 +68,11 @@ lemma isSigma2PHard_def {α αΓ : Type} (ea : α → List αΓ) (L : Set α) :
 `IsSigma2PHard ea`. -/
 def IsSigma2PComplete {α αΓ : Type} (ea : α → List αΓ) (L : Set α) : Prop :=
   InSigma2P ea L ∧ IsSigma2PHard ea L
+
 /-- Definitional unfolding of `Computability.IsSigma2PComplete`. -/
 lemma isSigma2PComplete_def {α αΓ : Type} (ea : α → List αΓ) (L : Set α) :
     IsSigma2PComplete ea L = (InSigma2P ea L ∧ IsSigma2PHard ea L) := rfl
+
 /-- Equivalence characterization of `Computability.IsSigma2PComplete`. -/
 @[simp, grind =] lemma isSigma2PComplete_iff {α αΓ : Type} {ea : α → List αΓ} {L : Set α} :
     IsSigma2PComplete ea L ↔ InSigma2P ea L ∧ IsSigma2PHard ea L := Iff.rfl
@@ -170,12 +174,15 @@ namespace ThreeSATClause
 /-- Predicate asserting that the three literal variable indices of `c` are pairwise distinct. -/
 def IsDistinctVar {n : ℕ} (c : ThreeSATClause n) : Prop :=
   c.1.1 ≠ c.2.1.1 ∧ c.1.1 ≠ c.2.2.1 ∧ c.2.1.1 ≠ c.2.2.1
+
 /-- Definitional unfolding of `ThreeSATClause.IsDistinctVar`. -/
 lemma isDistinctVar_def {n : ℕ} (c : ThreeSATClause n) :
     c.IsDistinctVar = (c.1.1 ≠ c.2.1.1 ∧ c.1.1 ≠ c.2.2.1 ∧ c.2.1.1 ≠ c.2.2.1) := rfl
+
 /-- Equivalence characterization of `ThreeSATClause.IsDistinctVar`. -/
 @[simp, grind =] lemma isDistinctVar_iff {n : ℕ} {c : ThreeSATClause n} :
     c.IsDistinctVar ↔ c.1.1 ≠ c.2.1.1 ∧ c.1.1 ≠ c.2.2.1 ∧ c.2.1.1 ≠ c.2.2.1 := Iff.rfl
+
 /-- Decidability of `ThreeSATClause.IsDistinctVar`. -/
 instance instDecidableIsDistinctVar {n : ℕ} (c : ThreeSATClause n) : Decidable c.IsDistinctVar :=
   inferInstanceAs (Decidable (c.1.1 ≠ c.2.1.1 ∧ c.1.1 ≠ c.2.2.1 ∧ c.2.1.1 ≠ c.2.2.1))
@@ -188,19 +195,23 @@ no `Y : Fin Φ.numY → Bool` satisfies every clause of `Φ` under `qbfAssign X 
 def Holds (Φ : Sigma2ThreeSATInstance) : Prop :=
   ∃ X : Fin Φ.numX → Bool, ¬ ∃ Y : Fin Φ.numY → Bool,
     ∀ c ∈ Φ.clauses, c.Satisfies (fun k ↦ qbfAssign X Y k.1)
+
 /-- Definitional unfolding of `Sigma2ThreeSATInstance.Holds`. -/
 lemma holds_def (Φ : Sigma2ThreeSATInstance) :
     Φ.Holds = (∃ X : Fin Φ.numX → Bool, ¬ ∃ Y : Fin Φ.numY → Bool,
       ∀ c ∈ Φ.clauses, c.Satisfies (fun k ↦ qbfAssign X Y k.1)) := rfl
+
 /-- Equivalence characterization of `Sigma2ThreeSATInstance.Holds`. -/
 @[simp, grind =] lemma holds_iff {Φ : Sigma2ThreeSATInstance} :
     Φ.Holds ↔ ∃ X : Fin Φ.numX → Bool, ¬ ∃ Y : Fin Φ.numY → Bool,
       ∀ c ∈ Φ.clauses, c.Satisfies (fun k ↦ qbfAssign X Y k.1) := Iff.rfl
+
 /-- Universal-inner characterization of `Sigma2ThreeSATInstance.Holds`. -/
 lemma holds_iff_forall {Φ : Sigma2ThreeSATInstance} :
     Φ.Holds ↔ ∃ X : Fin Φ.numX → Bool, ∀ Y : Fin Φ.numY → Bool,
       ¬ ∀ c ∈ Φ.clauses, c.Satisfies (fun k ↦ qbfAssign X Y k.1) := by
   simp only [holds_iff, not_exists]
+
 /-- Decidability of `Sigma2ThreeSATInstance.Holds`. -/
 instance instDecidableHolds (Φ : Sigma2ThreeSATInstance) : Decidable Φ.Holds :=
   inferInstanceAs (Decidable (∃ X : Fin Φ.numX → Bool, ¬ ∃ Y : Fin Φ.numY → Bool,
@@ -208,12 +219,15 @@ instance instDecidableHolds (Φ : Sigma2ThreeSATInstance) : Decidable Φ.Holds :
 
 /-- Predicate asserting that every clause of `Φ` has three pairwise distinct variable indices. -/
 def IsDistinctVar (Φ : Sigma2ThreeSATInstance) : Prop := ∀ c ∈ Φ.clauses, c.IsDistinctVar
+
 /-- Definitional unfolding of `Sigma2ThreeSATInstance.IsDistinctVar`. -/
 lemma isDistinctVar_def (Φ : Sigma2ThreeSATInstance) :
     Φ.IsDistinctVar = (∀ c ∈ Φ.clauses, c.IsDistinctVar) := rfl
+
 /-- Equivalence characterization of `Sigma2ThreeSATInstance.IsDistinctVar`. -/
 @[simp, grind =] lemma isDistinctVar_iff {Φ : Sigma2ThreeSATInstance} :
     Φ.IsDistinctVar ↔ ∀ c ∈ Φ.clauses, c.IsDistinctVar := Iff.rfl
+
 /-- Decidability of `Sigma2ThreeSATInstance.IsDistinctVar`. -/
 instance instDecidableIsDistinctVar (Φ : Sigma2ThreeSATInstance) : Decidable Φ.IsDistinctVar :=
   inferInstanceAs (Decidable (∀ c ∈ Φ.clauses, c.IsDistinctVar))
@@ -222,19 +236,24 @@ end Sigma2ThreeSATInstance
 
 /-- Canonical $\Sigma_2$-3-SAT decision language over `Sigma2ThreeSATInstance`. -/
 def sigma2ThreeSATLanguage : Set Sigma2ThreeSATInstance := {Φ | Φ.Holds}
+
 /-- Definitional unfolding of `Computability.sigma2ThreeSATLanguage`. -/
 lemma sigma2ThreeSATLanguage_def :
     sigma2ThreeSATLanguage = {Φ : Sigma2ThreeSATInstance | Φ.Holds} := rfl
+
 /-- Membership characterization for `Computability.sigma2ThreeSATLanguage`. -/
 @[simp, grind =] lemma mem_sigma2ThreeSATLanguage_iff {Φ : Sigma2ThreeSATInstance} :
     Φ ∈ sigma2ThreeSATLanguage ↔ Φ.Holds := Iff.rfl
+
 /-- Distinct-variable $\Sigma_2$-3-SAT decision language with at least seven clauses. -/
 def sigma2DistinctThreeSATLanguage : Set Sigma2ThreeSATInstance :=
   {Φ | Φ.Holds ∧ Φ.IsDistinctVar ∧ 6 < Φ.clauses.length}
+
 /-- Definitional unfolding of `Computability.sigma2DistinctThreeSATLanguage`. -/
 lemma sigma2DistinctThreeSATLanguage_def :
     sigma2DistinctThreeSATLanguage =
       {Φ : Sigma2ThreeSATInstance | Φ.Holds ∧ Φ.IsDistinctVar ∧ 6 < Φ.clauses.length} := rfl
+
 /-- Membership characterization for `Computability.sigma2DistinctThreeSATLanguage`. -/
 @[simp, grind =] lemma mem_sigma2DistinctThreeSATLanguage_iff {Φ : Sigma2ThreeSATInstance} :
     Φ ∈ sigma2DistinctThreeSATLanguage ↔ Φ.Holds ∧ Φ.IsDistinctVar ∧ 6 < Φ.clauses.length :=
@@ -370,30 +389,38 @@ variable {α β αΓ βΓ : Type} {ea : α → List αΓ} {eb : β → List βΓ
 
 private lemma pfst [Finite αΓ] [Finite βΓ] :
     ComputableInPolyTime (encodeProdList ea eb) ea Prod.fst := computableInPolyTime_fst ea eb
+
 private lemma psnd [Finite αΓ] [Finite βΓ] :
     ComputableInPolyTime (encodeProdList ea eb) eb Prod.snd := computableInPolyTime_snd ea eb
+
 private lemma pconst [Finite αΓ] (b : β) :
     ComputableInPolyTime ea eb (fun _ ↦ b) := computableInPolyTime_const ea eb b
+
 private lemma padd {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x + g x) :=
   (hf.prodMk hg).comp computableInPolyTime_add_unary
+
 private lemma psub {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x - g x) :=
   (hf.prodMk hg).comp computableInPolyTime_sub_unary
+
 private lemma plt {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ decide (f x < g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_lt_unary
+
 private lemma peq {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ decide (f x = g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_eq_unary
+
 private lemma papp {f g : α → List Bool} (hf : ComputableInPolyTime ea id f)
     (hg : ComputableInPolyTime ea id g) :
     ComputableInPolyTime ea (id : List Bool → List Bool) (fun x ↦ f x ++ g x) :=
   (hf.prodMk hg).comp computableInPolyTime_list_append
+
 private lemma pgetD {f : α → List Bool} {g : α → ℕ} (hf : ComputableInPolyTime ea id f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ (f x).getD (g x) false) :=

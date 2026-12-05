@@ -111,8 +111,8 @@ lemma isGradCutoffProfile_iff :
         ∀ᵐ s ∂volume.restrict (Set.Icc (-1 : ℝ) 1), 0 < b s := Iff.rfl
 
 /-- Definitional characterization of `IsVillaniGuoInitialPerturbation` in terms of
-non-negativity, $C^N$ lifted regularity, conserved mass, momentum, and kinetic energy, and the
-$H^N$ bound $\le \delta_N$. -/
+non-negativity, $C^\infty$ lifted regularity, conserved mass, momentum, and kinetic energy,
+and the $H^N$ bound $\le \delta_N$. -/
 @[grind =]
 lemma isVillaniGuoInitialPerturbation_iff :
     IsVillaniGuoInitialPerturbation N δN h₀ ↔

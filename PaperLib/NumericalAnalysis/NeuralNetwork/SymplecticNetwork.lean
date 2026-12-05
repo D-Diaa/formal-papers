@@ -304,8 +304,11 @@ variable {E : Type*} [AddCommGroup E]
 def sympUp (g : E → E) (z : E × E) : E × E := (z.1, z.2 + g z.1)
 
 lemma sympUp_def (g : E → E) (z : E × E) : sympUp g z = (z.1, z.2 + g z.1) := by rfl
+
 @[simp, grind =] lemma sympUp_fst (g : E → E) (z : E × E) : (sympUp g z).1 = z.1 := by rfl
+
 @[simp, grind =] lemma sympUp_snd (g : E → E) (z : E × E) : (sympUp g z).2 = z.2 + g z.1 := by rfl
+
 @[simp, grind =] lemma sympUp_apply (g : E → E) (x p : E) :
     sympUp g (x, p) = (x, p + g x) := by rfl
 
@@ -313,9 +316,12 @@ lemma sympUp_def (g : E → E) (z : E × E) : sympUp g z = (z.1, z.2 + g z.1) :=
 def sympUpInv (g : E → E) (z : E × E) : E × E := (z.1, z.2 - g z.1)
 
 lemma sympUpInv_def (g : E → E) (z : E × E) : sympUpInv g z = (z.1, z.2 - g z.1) := by rfl
+
 @[simp, grind =] lemma sympUpInv_fst (g : E → E) (z : E × E) : (sympUpInv g z).1 = z.1 := by rfl
+
 @[simp, grind =] lemma sympUpInv_snd (g : E → E) (z : E × E) :
     (sympUpInv g z).2 = z.2 - g z.1 := by rfl
+
 @[simp, grind =] lemma sympUpInv_apply (g : E → E) (x p : E) :
     sympUpInv g (x, p) = (x, p - g x) := by rfl
 
@@ -323,9 +329,12 @@ lemma sympUpInv_def (g : E → E) (z : E × E) : sympUpInv g z = (z.1, z.2 - g z
 def sympLow (g : E → E) (z : E × E) : E × E := (g z.2 + z.1, z.2)
 
 lemma sympLow_def (g : E → E) (z : E × E) : sympLow g z = (g z.2 + z.1, z.2) := by rfl
+
 @[simp, grind =] lemma sympLow_fst (g : E → E) (z : E × E) :
     (sympLow g z).1 = g z.2 + z.1 := by rfl
+
 @[simp, grind =] lemma sympLow_snd (g : E → E) (z : E × E) : (sympLow g z).2 = z.2 := by rfl
+
 @[simp, grind =] lemma sympLow_apply (g : E → E) (x p : E) :
     sympLow g (x, p) = (g p + x, p) := by rfl
 
@@ -333,10 +342,13 @@ lemma sympLow_def (g : E → E) (z : E × E) : sympLow g z = (g z.2 + z.1, z.2) 
 def sympLowInv (g : E → E) (z : E × E) : E × E := (z.1 - g z.2, z.2)
 
 lemma sympLowInv_def (g : E → E) (z : E × E) : sympLowInv g z = (z.1 - g z.2, z.2) := by rfl
+
 @[simp, grind =] lemma sympLowInv_fst (g : E → E) (z : E × E) :
     (sympLowInv g z).1 = z.1 - g z.2 := by rfl
+
 @[simp, grind =] lemma sympLowInv_snd (g : E → E) (z : E × E) :
     (sympLowInv g z).2 = z.2 := by rfl
+
 @[simp, grind =] lemma sympLowInv_apply (g : E → E) (x p : E) :
     sympLowInv g (x, p) = (x - g p, p) := by rfl
 
@@ -371,8 +383,10 @@ def sympUpEquiv (g : E → E) : (E × E) ≃ (E × E) where
 
 lemma sympUpEquiv_def (g : E → E) :
     sympUpEquiv g = ⟨sympUp g, sympUpInv g, sympUpInv_sympUp g, sympUp_sympUpInv g⟩ := by rfl
+
 @[simp, grind =] lemma sympUpEquiv_apply (g : E → E) (z : E × E) :
     sympUpEquiv g z = sympUp g z := by rfl
+
 @[simp, grind =] lemma sympUpEquiv_symm_apply (g : E → E) (z : E × E) :
     (sympUpEquiv g).symm z = sympUpInv g z := by rfl
 
@@ -386,8 +400,10 @@ def sympLowEquiv (g : E → E) : (E × E) ≃ (E × E) where
 lemma sympLowEquiv_def (g : E → E) :
     sympLowEquiv g =
       ⟨sympLow g, sympLowInv g, sympLowInv_sympLow g, sympLow_sympLowInv g⟩ := by rfl
+
 @[simp, grind =] lemma sympLowEquiv_apply (g : E → E) (z : E × E) :
     sympLowEquiv g z = sympLow g z := by rfl
+
 @[simp, grind =] lemma sympLowEquiv_symm_apply (g : E → E) (z : E × E) :
     (sympLowEquiv g).symm z = sympLowInv g z := by rfl
 
@@ -421,8 +437,10 @@ def sympUpHomeomorph {g : E → E} (hg : Continuous g) : (E × E) ≃ₜ (E × E
 
 lemma sympUpHomeomorph_toEquiv {g : E → E} (hg : Continuous g) :
     (sympUpHomeomorph hg).toEquiv = sympUpEquiv g := by rfl
+
 @[simp, grind =] lemma sympUpHomeomorph_apply {g : E → E} (hg : Continuous g) (z : E × E) :
     sympUpHomeomorph hg z = sympUp g z := by rfl
+
 @[simp, grind =] lemma sympUpHomeomorph_symm_apply {g : E → E} (hg : Continuous g) (z : E × E) :
     (sympUpHomeomorph hg).symm z = sympUpInv g z := by rfl
 
@@ -434,8 +452,10 @@ def sympLowHomeomorph {g : E → E} (hg : Continuous g) : (E × E) ≃ₜ (E × 
 
 lemma sympLowHomeomorph_toEquiv {g : E → E} (hg : Continuous g) :
     (sympLowHomeomorph hg).toEquiv = sympLowEquiv g := by rfl
+
 @[simp, grind =] lemma sympLowHomeomorph_apply {g : E → E} (hg : Continuous g) (z : E × E) :
     sympLowHomeomorph hg z = sympLow g z := by rfl
+
 @[simp, grind =] lemma sympLowHomeomorph_symm_apply {g : E → E} (hg : Continuous g) (z : E × E) :
     (sympLowHomeomorph hg).symm z = sympLowInv g z := by rfl
 
@@ -623,8 +643,10 @@ namespace GSympLayer
 
 lemma up_def {n l : ℕ} (K : Matrix (Fin l) (Fin n) ℝ) (a b : Fin l → ℝ) :
     up K a b = ⟨.up, l, K, a, b⟩ := by rfl
+
 @[simp, grind =] lemma up_kind {n l : ℕ} (K : Matrix (Fin l) (Fin n) ℝ) (a b : Fin l → ℝ) :
     (up K a b).kind = .up := by rfl
+
 @[simp, grind =] lemma up_width {n l : ℕ} (K : Matrix (Fin l) (Fin n) ℝ) (a b : Fin l → ℝ) :
     (up K a b).width = l := by rfl
 
@@ -634,8 +656,10 @@ lemma up_def {n l : ℕ} (K : Matrix (Fin l) (Fin n) ℝ) (a b : Fin l → ℝ) 
 
 lemma low_def {n l : ℕ} (K : Matrix (Fin l) (Fin n) ℝ) (a b : Fin l → ℝ) :
     low K a b = ⟨.low, l, K, a, b⟩ := by rfl
+
 @[simp, grind =] lemma low_kind {n l : ℕ} (K : Matrix (Fin l) (Fin n) ℝ) (a b : Fin l → ℝ) :
     (low K a b).kind = .low := by rfl
+
 @[simp, grind =] lemma low_width {n l : ℕ} (K : Matrix (Fin l) (Fin n) ℝ) (a b : Fin l → ℝ) :
     (low K a b).width = l := by rfl
 
@@ -651,8 +675,10 @@ lemma eval_def {n : ℕ} (L : GSympLayer n) (σ : ℝ → ℝ) :
     L.eval σ = match L.kind with
       | .up => sympUp (gradModule σ L.K L.a L.b)
       | .low => sympLow (gradModule σ L.K L.a L.b) := by rfl
+
 @[simp, grind =] lemma eval_up {n l : ℕ} (K : Matrix (Fin l) (Fin n) ℝ) (a b : Fin l → ℝ)
     (σ : ℝ → ℝ) : (up K a b).eval σ = sympUp (gradModule σ K a b) := by rfl
+
 @[simp, grind =] lemma eval_low {n l : ℕ} (K : Matrix (Fin l) (Fin n) ℝ) (a b : Fin l → ℝ)
     (σ : ℝ → ℝ) : (low K a b).eval σ = sympLow (gradModule σ K a b) := by rfl
 
@@ -668,8 +694,10 @@ lemma evalInv_def {n : ℕ} (L : GSympLayer n) (σ : ℝ → ℝ) :
     L.evalInv σ = match L.kind with
       | .up => sympUpInv (gradModule σ L.K L.a L.b)
       | .low => sympLowInv (gradModule σ L.K L.a L.b) := by rfl
+
 @[simp, grind =] lemma evalInv_up {n l : ℕ} (K : Matrix (Fin l) (Fin n) ℝ) (a b : Fin l → ℝ)
     (σ : ℝ → ℝ) : (up K a b).evalInv σ = sympUpInv (gradModule σ K a b) := by rfl
+
 @[simp, grind =] lemma evalInv_low {n l : ℕ} (K : Matrix (Fin l) (Fin n) ℝ) (a b : Fin l → ℝ)
     (σ : ℝ → ℝ) : (low K a b).evalInv σ = sympLowInv (gradModule σ K a b) := by rfl
 
@@ -696,9 +724,11 @@ def equiv {n : ℕ} (L : GSympLayer n) (σ : ℝ → ℝ) :
 
 lemma equiv_def {n : ℕ} (L : GSympLayer n) (σ : ℝ → ℝ) :
     L.equiv σ = ⟨L.eval σ, L.evalInv σ, L.evalInv_eval σ, L.eval_evalInv σ⟩ := by rfl
+
 @[simp, grind =] lemma equiv_apply {n : ℕ} (L : GSympLayer n) (σ : ℝ → ℝ)
     (z : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) :
     L.equiv σ z = L.eval σ z := by rfl
+
 @[simp, grind =] lemma equiv_symm_apply {n : ℕ} (L : GSympLayer n) (σ : ℝ → ℝ)
     (z : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) :
     (L.equiv σ).symm z = L.evalInv σ z := by rfl
@@ -728,9 +758,11 @@ def homeomorph {n : ℕ} (L : GSympLayer n) {σ : ℝ → ℝ} (hσ : Continuous
 
 lemma homeomorph_toEquiv {n : ℕ} (L : GSympLayer n) {σ : ℝ → ℝ} (hσ : Continuous σ) :
     (L.homeomorph hσ).toEquiv = L.equiv σ := by rfl
+
 @[simp, grind =] lemma homeomorph_apply {n : ℕ} (L : GSympLayer n) {σ : ℝ → ℝ}
     (hσ : Continuous σ) (z : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) :
     L.homeomorph hσ z = L.eval σ z := by rfl
+
 @[simp, grind =] lemma homeomorph_symm_apply {n : ℕ} (L : GSympLayer n) {σ : ℝ → ℝ}
     (hσ : Continuous σ) (z : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) :
     (L.homeomorph hσ).symm z = L.evalInv σ z := by rfl
@@ -790,7 +822,9 @@ def IsAlternating {n : ℕ} : GSympNet n → Prop
   | L₁ :: L₂ :: rest => L₁.kind ≠ L₂.kind ∧ IsAlternating (L₂ :: rest)
 
 @[simp] lemma isAlternating_nil {n : ℕ} : IsAlternating ([] : GSympNet n) := by trivial
+
 @[simp] lemma isAlternating_singleton {n : ℕ} (L : GSympLayer n) : IsAlternating [L] := by trivial
+
 @[simp, grind =] lemma isAlternating_cons_cons {n : ℕ} (L₁ L₂ : GSympLayer n) (rest : GSympNet n) :
     IsAlternating (L₁ :: L₂ :: rest) ↔ L₁.kind ≠ L₂.kind ∧ IsAlternating (L₂ :: rest) := Iff.rfl
 
@@ -804,8 +838,10 @@ def eval {n : ℕ} : GSympNet n → (ℝ → ℝ) →
 
 @[simp, grind =] lemma eval_nil {n : ℕ} (σ : ℝ → ℝ) :
     eval ([] : GSympNet n) σ = id := by rfl
+
 lemma eval_cons {n : ℕ} (L : GSympLayer n) (rest : GSympNet n) (σ : ℝ → ℝ) :
     eval (L :: rest) σ = eval rest σ ∘ L.eval σ := by rfl
+
 @[simp, grind =] lemma eval_cons_apply {n : ℕ} (L : GSympLayer n) (rest : GSympNet n) (σ : ℝ → ℝ)
     (z : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) :
     eval (L :: rest) σ z = eval rest σ (L.eval σ z) := by rfl
@@ -821,8 +857,10 @@ def evalInv {n : ℕ} : GSympNet n → (ℝ → ℝ) →
 
 @[simp, grind =] lemma evalInv_nil {n : ℕ} (σ : ℝ → ℝ) :
     evalInv ([] : GSympNet n) σ = id := by rfl
+
 lemma evalInv_cons {n : ℕ} (L : GSympLayer n) (rest : GSympNet n) (σ : ℝ → ℝ) :
     evalInv (L :: rest) σ = L.evalInv σ ∘ evalInv rest σ := by rfl
+
 @[simp, grind =] lemma evalInv_cons_apply {n : ℕ} (L : GSympLayer n) (rest : GSympNet n)
     (σ : ℝ → ℝ) (z : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) :
     evalInv (L :: rest) σ z = L.evalInv σ (evalInv rest σ z) := by rfl
@@ -871,9 +909,11 @@ def equiv {n : ℕ} (net : GSympNet n) (σ : ℝ → ℝ) :
 lemma equiv_def {n : ℕ} (net : GSympNet n) (σ : ℝ → ℝ) :
     equiv net σ =
       ⟨eval net σ, evalInv net σ, evalInv_eval net σ, eval_evalInv net σ⟩ := by rfl
+
 @[simp, grind =] lemma equiv_apply {n : ℕ} (net : GSympNet n) (σ : ℝ → ℝ)
     (z : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) :
     equiv net σ z = eval net σ z := by rfl
+
 @[simp, grind =] lemma equiv_symm_apply {n : ℕ} (net : GSympNet n) (σ : ℝ → ℝ)
     (z : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) :
     (equiv net σ).symm z = evalInv net σ z := by rfl
@@ -903,9 +943,11 @@ def homeomorph {n : ℕ} (net : GSympNet n) {σ : ℝ → ℝ} (hσ : Continuous
 
 lemma homeomorph_toEquiv {n : ℕ} (net : GSympNet n) {σ : ℝ → ℝ} (hσ : Continuous σ) :
     (homeomorph net hσ).toEquiv = equiv net σ := by rfl
+
 @[simp, grind =] lemma homeomorph_apply {n : ℕ} (net : GSympNet n) {σ : ℝ → ℝ}
     (hσ : Continuous σ) (z : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) :
     homeomorph net hσ z = eval net σ z := by rfl
+
 @[simp, grind =] lemma homeomorph_symm_apply {n : ℕ} (net : GSympNet n) {σ : ℝ → ℝ}
     (hσ : Continuous σ) (z : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) :
     (homeomorph net hσ).symm z = evalInv net σ z := by rfl

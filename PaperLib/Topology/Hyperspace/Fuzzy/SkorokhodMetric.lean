@@ -516,17 +516,22 @@ instance : FunLike (FuzzySkorokhodSpace X) X unitInterval where
 
 /-- Extracting `toNormal` from `ofNormal u` returns `u`. -/
 @[simp] lemma toNormal_ofNormal (u : NormalFuzzySet X) : (ofNormal u).toNormal = u := rfl
+
 /-- Wrapping `u.toNormal` in `ofNormal` returns `u`. -/
 @[simp, grind =] lemma ofNormal_toNormal (u : FuzzySkorokhodSpace X) :
     ofNormal u.toNormal = u := rfl
+
 /-- Coercion of `ofNormal u` to `X → unitInterval` equals `⇑u`. -/
 lemma coe_ofNormal (u : NormalFuzzySet X) : ⇑(ofNormal u) = u := rfl
+
 /-- Pointwise evaluation of `ofNormal u` equals `u x`. -/
 @[simp, grind =] lemma ofNormal_apply (u : NormalFuzzySet X) (x : X) : ofNormal u x = u x := rfl
+
 /-- `FuzzySkorokhodSpace.ofNormal` is injective. -/
 lemma ofNormal_injective :
     Function.Injective (ofNormal : NormalFuzzySet X → FuzzySkorokhodSpace X) :=
   fun _ _ h ↦ congrArg toNormal h
+
 /-- `FuzzySkorokhodSpace.toNormal` is injective. -/
 lemma toNormal_injective :
     Function.Injective (toNormal : FuzzySkorokhodSpace X → NormalFuzzySet X) :=
@@ -542,6 +547,7 @@ def equivNormalFuzzySet : FuzzySkorokhodSpace X ≃ NormalFuzzySet X where
 /-- Forward evaluation of `equivNormalFuzzySet`. -/
 @[simp, grind =] lemma equivNormalFuzzySet_apply (u : FuzzySkorokhodSpace X) :
     equivNormalFuzzySet u = u.toNormal := rfl
+
 /-- Inverse evaluation of `equivNormalFuzzySet`. -/
 @[simp, grind =] lemma equivNormalFuzzySet_symm_apply (u : NormalFuzzySet X) :
     equivNormalFuzzySet.symm u = ofNormal u := rfl
@@ -556,6 +562,7 @@ def equivFuzzySupSpace : FuzzySkorokhodSpace X ≃ FuzzySupSpace X where
 /-- Forward evaluation of `equivFuzzySupSpace`. -/
 @[simp, grind =] lemma equivFuzzySupSpace_apply (u : FuzzySkorokhodSpace X) :
     equivFuzzySupSpace u = FuzzySupSpace.ofNormal u.toNormal := rfl
+
 /-- Inverse evaluation of `equivFuzzySupSpace`. -/
 @[simp, grind =] lemma equivFuzzySupSpace_symm_apply (u : FuzzySupSpace X) :
     equivFuzzySupSpace.symm u = ofNormal u.toNormal := rfl
@@ -568,9 +575,11 @@ variable {X : Type*} [TopologicalSpace X] [T2Space X]
 /-- Characteristic normal fuzzy set $\chi_K$ embedded into `FuzzySkorokhodSpace X`. -/
 noncomputable def ofCompact (K : TopologicalSpace.NonemptyCompacts X) : FuzzySkorokhodSpace X :=
   ofNormal (NormalFuzzySet.ofCompact K)
+
 /-- Underlying normal fuzzy set of `FuzzySkorokhodSpace.ofCompact K`. -/
 @[simp, grind =] lemma toNormal_ofCompact (K : TopologicalSpace.NonemptyCompacts X) :
     (ofCompact K).toNormal = NormalFuzzySet.ofCompact K := rfl
+
 /-- The characteristic embedding `ofCompact` into `FuzzySkorokhodSpace X` is injective. -/
 lemma ofCompact_injective :
     Function.Injective (ofCompact : TopologicalSpace.NonemptyCompacts X → FuzzySkorokhodSpace X) :=
@@ -580,12 +589,15 @@ lemma ofCompact_injective :
 noncomputable def zadehMap (f : X → X) (hf : Continuous f) (u : FuzzySkorokhodSpace X) :
     FuzzySkorokhodSpace X :=
   ofNormal (u.toNormal.zadehMap f hf)
+
 /-- Definitional unfolding of `FuzzySkorokhodSpace.zadehMap`. -/
 lemma zadehMap_def (f : X → X) (hf : Continuous f) (u : FuzzySkorokhodSpace X) :
     zadehMap f hf u = ofNormal (u.toNormal.zadehMap f hf) := rfl
+
 /-- Pointwise evaluation of `FuzzySkorokhodSpace.zadehMap`. -/
 lemma zadehMap_apply (f : X → X) (hf : Continuous f) (u : FuzzySkorokhodSpace X) (y : X) :
     zadehMap f hf u y = u.toNormal.zadehMap f hf y := rfl
+
 /-- Underlying normal fuzzy set of `zadehMap f hf u`. -/
 @[simp, grind =] lemma toNormal_zadehMap (f : X → X) (hf : Continuous f)
     (u : FuzzySkorokhodSpace X) : (zadehMap f hf u).toNormal = u.toNormal.zadehMap f hf := rfl

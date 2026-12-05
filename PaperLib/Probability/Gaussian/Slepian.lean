@@ -70,10 +70,13 @@ namespace ProbabilityTheory
 section SmoothInterpolation
 
 private def smoothStep (ε x : ℝ) : ℝ := gaussianQ (x / ε)
+
 private def smoothStepDeriv (ε x : ℝ) : ℝ := -(ε⁻¹ * gaussianPDFReal 0 1 (x / ε))
+
 private def smoothStepDeriv₂ (ε x : ℝ) : ℝ := (x / ε ^ 3) * gaussianPDFReal 0 1 (x / ε)
 
 private lemma smoothStep_nonneg (ε x : ℝ) : 0 ≤ smoothStep ε x := (gaussianQ_pos (x / ε)).le
+
 private lemma smoothStep_le_one (ε x : ℝ) : smoothStep ε x ≤ 1 := (gaussianQ_lt_one (x / ε)).le
 
 private lemma continuous_gaussianPDFReal_zero_one : Continuous (gaussianPDFReal 0 1) := by

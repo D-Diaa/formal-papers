@@ -116,8 +116,10 @@ target judgement rather than `hW`. -/
 
 private theorem e₁ {X : MLType} {Γ Δ Γ₀ : List MLType} (e : Γ = Δ ++ Γ₀) :
     X :: Γ = (X :: Δ) ++ Γ₀ := congrArg (X :: ·) e
+
 private theorem e₂ {X Y : MLType} {Γ Δ Γ₀ : List MLType} (e : Γ = Δ ++ Γ₀) :
     Y :: X :: Γ = (Y :: X :: Δ) ++ Γ₀ := congrArg (fun l ↦ Y :: X :: l) e
+
 private theorem e₃ {X Y Z : MLType} {Γ Δ Γ₀ : List MLType} (e : Γ = Δ ++ Γ₀) :
     Z :: Y :: X :: Γ = (Z :: Y :: X :: Δ) ++ Γ₀ := congrArg (fun l ↦ Z :: Y :: X :: l) e
 

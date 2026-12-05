@@ -53,52 +53,67 @@ variable {V W : Type*}
 /-- A vertex `u` is active (non-isolated) in `D` if it is incident to at least one outgoing or
 incoming arc (including a self-loop `(u, u)`). -/
 def IsActive (D : Digraph V) (u : V) : Prop := ∃ w : V, D.Adj u w ∨ D.Adj w u
+
 /-- Definitional unfolding of `Digraph.IsActive`. -/
 lemma isActive_def (D : Digraph V) (u : V) : D.IsActive u = ∃ w : V, D.Adj u w ∨ D.Adj w u := rfl
+
 /-- A vertex `u` is active in `D` if and only if some vertex `w` is joined to `u` in either
 direction. -/
 @[grind =] theorem isActive_iff {D : Digraph V} {u : V} :
     D.IsActive u ↔ ∃ w : V, D.Adj u w ∨ D.Adj w u := .rfl
+
 /-- An outgoing arc from `u` renders `u` active. -/
 theorem IsActive.of_adj_left {D : Digraph V} {u w : V} (h : D.Adj u w) : D.IsActive u := ⟨w, .inl h⟩
+
 /-- An incoming arc into `u` renders `u` active. -/
 theorem IsActive.of_adj_right {D : Digraph V} {u w : V} (h : D.Adj w u) : D.IsActive u :=
   ⟨w, .inr h⟩
+
 /-- Vertex activity is monotone with respect to spanning subdigraph inclusion. -/
 theorem IsActive.mono {D₁ D₂ : Digraph V} (hle : D₁ ≤ D₂) {u : V} (h : D₁.IsActive u) :
     D₂.IsActive u := let ⟨w, hw⟩ := h; ⟨w, hw.imp (@hle _ _) (@hle _ _)⟩
+
 /-- No vertex is active in the empty digraph `⊥`. -/
 @[simp] theorem not_isActive_bot (u : V) : ¬ (⊥ : Digraph V).IsActive u := by
   rintro ⟨_, h | h⟩ <;> exact h
+
 /-- Arc reversal preserves active vertices. -/
 @[simp] theorem isActive_reverse_iff {D : Digraph V} {u : V} :
     D.reverse.IsActive u ↔ D.IsActive u := ⟨fun ⟨w, h⟩ ↦ ⟨w, h.symm⟩, fun ⟨w, h⟩ ↦ ⟨w, h.symm⟩⟩
+
 /-- Digraph isomorphisms preserve and reflect active vertices. -/
 theorem Iso.isActive_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E) {u : V} :
     E.IsActive (φ u) ↔ D.IsActive u := by
   refine ⟨fun ⟨y, hy⟩ ↦ ?_, fun ⟨w, hw⟩ ↦ ⟨φ w, hw.imp φ.map_rel_iff.mpr φ.map_rel_iff.mpr⟩⟩
   obtain ⟨w, rfl⟩ := φ.surjective y; exact ⟨w, hy.imp φ.map_rel_iff.mp φ.map_rel_iff.mp⟩
+
 /-- A directed walk `p` from `s` to `t` in `D` is a directed Eulerian trail if its traversed arrow
 list is duplicate-free and contains every arrow of `D`. -/
 def IsEulerianTrail {s t : V} (D : Digraph V) (p : TauCeti.ArrowWalk D.AdjHom s t) : Prop :=
   p.arrows.Nodup ∧ ∀ a : Σ x y, D.AdjHom x y, a ∈ p.arrows
+
 /-- Definitional unfolding of `Digraph.IsEulerianTrail`. -/
 lemma isEulerianTrail_def {s t : V} (D : Digraph V) (p : TauCeti.ArrowWalk D.AdjHom s t) :
     D.IsEulerianTrail p = (p.arrows.Nodup ∧ ∀ a : Σ x y, D.AdjHom x y, a ∈ p.arrows) := rfl
+
 /-- Characterization of `Digraph.IsEulerianTrail` by duplicate-freeness and surjectivity of the
 traversed arrow list. -/
 @[grind =] theorem isEulerianTrail_iff {s t : V} {D : Digraph V}
     {p : TauCeti.ArrowWalk D.AdjHom s t} :
     D.IsEulerianTrail p ↔ p.arrows.Nodup ∧ ∀ a : Σ x y, D.AdjHom x y, a ∈ p.arrows := .rfl
+
 /-- A directed Eulerian trail traverses no arrow twice. -/
 theorem IsEulerianTrail.nodup_arrows {s t : V} {D : Digraph V}
     {p : TauCeti.ArrowWalk D.AdjHom s t} (h : D.IsEulerianTrail p) : p.arrows.Nodup := h.1
+
 /-- A directed Eulerian trail traverses every arrow of `D`. -/
 theorem IsEulerianTrail.mem_arrows {s t : V} {D : Digraph V}
     {p : TauCeti.ArrowWalk D.AdjHom s t} (h : D.IsEulerianTrail p) (a) : a ∈ p.arrows := h.2 a
+
 /-- The trivial walk at any vertex `v` is an Eulerian trail in the empty digraph `⊥`. -/
 @[simp] theorem isEulerianTrail_nil_bot (v : V) :
     (⊥ : Digraph V).IsEulerianTrail (TauCeti.ArrowWalk.nil v) := ⟨by simp, fun a ↦ a.2.2.down.elim⟩
+
 /-- Pushing a directed walk along a digraph homomorphism maps its traversed arrow list. -/
 @[simp] theorem Hom.arrows_mapArrowWalk {D : Digraph V} {E : Digraph W} (φ : D.Hom E)
     {s t : V} (p : TauCeti.ArrowWalk D.AdjHom s t) :
@@ -111,6 +126,7 @@ theorem IsEulerianTrail.mem_arrows {s t : V} {D : Digraph V}
         TauCeti.ArrowWalk.cons (φ.mapArrowWalk p) ⟨φ.map_rel e.down⟩ := rfl
     rw [hcons, TauCeti.ArrowWalk.arrows_cons, TauCeti.ArrowWalk.arrows_cons, List.map_append,
       List.map_singleton, ih]
+
 /-- Directed reachability in `D` implies undirected reachability in `D.toSimpleGraphInclusive`. -/
 theorem reflTransGen_imp_reachable {D : Digraph V} {u w : V}
     (h : ReflTransGen D.Adj u w) : D.toSimpleGraphInclusive.Reachable u w := by
@@ -118,6 +134,7 @@ theorem reflTransGen_imp_reachable {D : Digraph V} {u w : V}
   | refl => exact .refl _
   | @tail x y _ hxy ih =>
     by_cases hne : x = y; exacts [hne ▸ ih, ih.trans (SimpleGraph.Adj.reachable ⟨hne, .inl hxy⟩)]
+
 /-- Every active vertex of `D` is reachable by a directed walk from the start vertex `s` of any
 directed Eulerian trail `p` in `D`. -/
 theorem IsEulerianTrail.reflTransGen_of_isActive {s t u : V} {D : Digraph V}
@@ -130,15 +147,18 @@ theorem IsEulerianTrail.reflTransGen_of_isActive {s t u : V} {D : Digraph V}
   · obtain ⟨p₁, _, _⟩ :=
       TauCeti.ArrowWalk.exists_eq_comp_cons_comp_of_mem_arrows (hp.mem_arrows ⟨w, u, ⟨hwu⟩⟩)
     exact nonempty_arrowWalk_iff_reflTransGen.mp ⟨p₁.cons ⟨hwu⟩⟩
+
 /-- Every active vertex of `D` is reachable from `s` in `D.toSimpleGraphInclusive` whenever `D`
 admits a directed Eulerian trail starting at `s`. -/
 theorem IsEulerianTrail.reachable_of_isActive {s t u : V} {D : Digraph V}
     {p : TauCeti.ArrowWalk D.AdjHom s t} (hp : D.IsEulerianTrail p) (hu : D.IsActive u) :
     D.toSimpleGraphInclusive.Reachable s u :=
   reflTransGen_imp_reachable (hp.reflTransGen_of_isActive hu)
+
 private lemma length_comp_arrowWalk {U : Type*} {Q : U → U → Type*} {a b c : U}
     (p : TauCeti.ArrowWalk Q a b) (q : TauCeti.ArrowWalk Q b c) :
     (p.comp q).length = p.length + q.length := @Quiver.Path.length_comp U ⟨Q⟩ a b p c q
+
 private lemma count_fst_arrows_add_ite_eq {U : Type*} [DecidableEq U] {Q : U → U → Type*}
     {s t : U} (p : TauCeti.ArrowWalk Q s t) (u : U) :
     (p.arrows.map (·.1)).count u + (if u = t then 1 else 0) =
@@ -148,6 +168,7 @@ private lemma count_fst_arrows_add_ite_eq {U : Type*} [DecidableEq U] {Q : U →
   | @cons y z p e ih =>
     simp only [TauCeti.ArrowWalk.arrows_cons, List.map_append, List.map_singleton,
       List.count_append, List.count_singleton, beq_iff_eq, eq_comm (b := u)]; omega
+
 private lemma count_fst_flatMap_eq_count_snd [DecidableEq V] {D : Digraph V}
     (C : List (Σ v : V, TauCeti.ArrowWalk D.AdjHom v v)) (u : V) :
     ((C.flatMap (·.2.arrows)).map (·.1)).count u =
@@ -157,6 +178,7 @@ private lemma count_fst_flatMap_eq_count_snd [DecidableEq V] {D : Digraph V}
   | cons c C ih =>
     have htel := count_fst_arrows_add_ite_eq c.2 u
     simp only [List.flatMap_cons, List.map_append, List.count_append, ih]; omega
+
 private lemma nodup_flatMap_arrows {D : Digraph V}
     {C : List (Σ v : V, TauCeti.ArrowWalk D.AdjHom v v)} (hcyc : ∀ c ∈ C, c.2.IsCycle)
     (hdisj : C.Pairwise (fun c₁ c₂ ↦ c₁.2.arrows.Disjoint c₂.2.arrows)) :
@@ -168,6 +190,7 @@ private lemma nodup_flatMap_arrows {D : Digraph V}
     refine (hcyc c List.mem_cons_self).nodup_arrows.append
       (ih (fun c' hc' ↦ hcyc c' (List.mem_cons_of_mem c hc')) hdisj.2) fun a ha₁ ha₂ ↦ ?_
     obtain ⟨c', hc', ha'⟩ := List.mem_flatMap.mp ha₂; exact hdisj.1 c' hc' ha₁ ha'
+
 private lemma card_filter_toFinset_eq_count {α : Type*} [DecidableEq α] [DecidableEq V]
     (L : List α) (hL : L.Nodup) (f : α → V) (u : V) :
     #(L.toFinset.filter fun a ↦ f a = u) = (L.map f).count u := by
@@ -180,16 +203,20 @@ private lemma card_filter_toFinset_eq_count {α : Type*} [DecidableEq α] [Decid
       simp only [List.filter_cons, List.map_cons, List.count_cons]
       split_ifs <;> simp [List.length_cons, ih]
   rw [hfeq, List.toFinset_card_of_nodup (hL.filter _), hlen L]
+
 private abbrev deleteArrowsHom (D : Digraph V) (F : Set (Σ x y, D.AdjHom x y)) :
     (D.deleteArrows F).Hom D := ⟨id, fun hadj ↦ (deleteArrows_adj.mp hadj).choose.down⟩
+
 private def liftDeletedArrow {D : Digraph V} {F : Set (Σ x y, D.AdjHom x y)}
     (a : Σ x y, (D.deleteArrows F).AdjHom x y) : Σ x y, D.AdjHom x y :=
   ⟨a.1, a.2.1, ⟨(deleteArrows_adj.mp a.2.2.down).choose.down⟩⟩
+
 private lemma liftDeletedArrow_injective {D : Digraph V} {F : Set (Σ x y, D.AdjHom x y)} :
     Injective (liftDeletedArrow (D := D) (F := F)) := by
   rintro ⟨x₁, y₁, e₁⟩ ⟨x₂, y₂, e₂⟩ h
   obtain ⟨rfl, hy⟩ := Sigma.mk.inj_iff.mp h
   obtain ⟨rfl, -⟩ := Sigma.mk.inj_iff.mp (eq_of_heq hy); simp [Subsingleton.elim e₁ e₂]
+
 private lemma liftDeletedArrow_notMem {D : Digraph V} {F : Set (Σ x y, D.AdjHom x y)}
     (a : Σ x y, (D.deleteArrows F).AdjHom x y) : liftDeletedArrow a ∉ F := by
   obtain ⟨e, he⟩ := deleteArrows_adj.mp a.2.2.down
@@ -203,6 +230,7 @@ variable {V W : Type*} [Fintype V]
 theorem isActive_iff_outDegree_add_inDegree_pos {D : Digraph V} {u : V} :
     D.IsActive u ↔ 0 < D.outDegree u + D.inDegree u := by
   rw [Nat.add_pos_iff_pos_or_pos, outDegree_pos_iff, inDegree_pos_iff, isActive_iff, exists_or]
+
 /-- The length of any directed Eulerian trail on a finite digraph equals `D.arcCount`. -/
 theorem IsEulerianTrail.length_eq_arcCount {s t : V} {D : Digraph V}
     {p : TauCeti.ArrowWalk D.AdjHom s t} (h : D.IsEulerianTrail p) : p.length = D.arcCount := by
@@ -211,35 +239,47 @@ theorem IsEulerianTrail.length_eq_arcCount {s t : V} {D : Digraph V}
     ext a; simp [h.mem_arrows a]
   rw [arcCount_eq_card_sigmaAdjHom, Nat.card_eq_fintype_card, ← card_univ, ← huniv,
     List.toFinset_card_of_nodup h.nodup_arrows, TauCeti.ArrowWalk.length_arrows]
+
 /-- A digraph on a finite vertex type is balanced if indegree equals outdegree everywhere. -/
 def IsBalanced (D : Digraph V) : Prop := ∀ v : V, D.inDegree v = D.outDegree v
+
 /-- Definitional unfolding of `Digraph.IsBalanced`. -/
 lemma isBalanced_def (D : Digraph V) : D.IsBalanced = ∀ v : V, D.inDegree v = D.outDegree v := rfl
+
 /-- A finite digraph is balanced if and only if indegree equals outdegree at every vertex. -/
 @[grind =] theorem isBalanced_iff {D : Digraph V} :
     D.IsBalanced ↔ ∀ v : V, D.inDegree v = D.outDegree v := .rfl
+
 /-- At every vertex of a balanced digraph, indegree equals outdegree. -/
 theorem IsBalanced.inDegree_eq_outDegree {D : Digraph V} (h : D.IsBalanced) (v : V) :
     D.inDegree v = D.outDegree v := h v
+
 /-- At every vertex of a balanced digraph, outdegree equals indegree. -/
 theorem IsBalanced.outDegree_eq_inDegree {D : Digraph V} (h : D.IsBalanced) (v : V) :
     D.outDegree v = D.inDegree v := (h v).symm
+
 /-- The empty digraph `⊥` on a finite vertex type is balanced. -/
 @[simp] theorem isBalanced_bot : (⊥ : Digraph V).IsBalanced := fun v ↦ by simp
+
 /-- The complete digraph `⊤` on a finite vertex type is balanced. -/
 @[simp] theorem isBalanced_top : (⊤ : Digraph V).IsBalanced := fun v ↦ by simp
+
 /-- Every symmetric finite digraph is balanced. -/
 theorem IsSymmetric.isBalanced {D : Digraph V} (h : D.IsSymmetric) : D.IsBalanced := by
   intro v; conv_lhs => rw [← isSymmetric_iff_reverse_eq.mp h, inDegree_reverse]
+
 /-- The diagonal (all-self-loops) digraph `diagDigraph V` on a finite vertex type is balanced. -/
 @[simp] theorem isBalanced_diagDigraph : (diagDigraph V).IsBalanced :=
   isSymmetric_diagDigraph.isBalanced
+
 /-- The converse of a balanced digraph is balanced. -/
 theorem IsBalanced.reverse {D : Digraph V} (h : D.IsBalanced) : D.reverse.IsBalanced := fun v ↦ by
   rw [inDegree_reverse, outDegree_reverse, h.outDegree_eq_inDegree v]
+
 /-- Arc reversal preserves and reflects degree balance on a finite vertex type. -/
 @[simp] theorem isBalanced_reverse_iff {D : Digraph V} : D.reverse.IsBalanced ↔ D.IsBalanced :=
   ⟨fun h ↦ reverse_reverse D ▸ h.reverse, IsBalanced.reverse⟩
+
 private lemma outDegree_sup_of_disjoint {D₁ D₂ : Digraph V} (hdisj : Disjoint D₁ D₂) (v : V) :
     (D₁ ⊔ D₂).outDegree v = D₁.outDegree v + D₂.outDegree v := by
   rw [outDegree_eq_ncard, outDegree_eq_ncard, outDegree_eq_ncard,
@@ -247,6 +287,7 @@ private lemma outDegree_sup_of_disjoint {D₁ D₂ : Digraph V} (hdisj : Disjoin
   refine Set.ncard_union_eq (Set.disjoint_left.mpr fun w hw₁ hw₂ ↦ ?_)
     (Set.toFinite _) (Set.toFinite _)
   have hbot : (D₁ ⊓ D₂).Adj v w := ⟨hw₁, hw₂⟩; rwa [disjoint_iff.mp hdisj] at hbot
+
 /-- Arc-disjoint suprema of balanced digraphs are balanced. -/
 theorem IsBalanced.sup_of_disjoint {D₁ D₂ : Digraph V} (hdisj : Disjoint D₁ D₂)
     (h₁ : D₁.IsBalanced) (h₂ : D₂.IsBalanced) : (D₁ ⊔ D₂).IsBalanced := by
@@ -257,6 +298,7 @@ theorem IsBalanced.sup_of_disjoint {D₁ D₂ : Digraph V} (hdisj : Disjoint D�
     rw [← outDegree_reverse, reverse_sup, outDegree_sup_of_disjoint hdisj_rev v,
       outDegree_reverse, outDegree_reverse]
   rw [hin, outDegree_sup_of_disjoint hdisj v, h₁ v, h₂ v]
+
 /-- Digraph isomorphisms preserve and reflect degree balance on finite vertex types. -/
 theorem Iso.isBalanced_iff [Fintype W] {D : Digraph V} {E : Digraph W} (φ : D.Iso E) :
     D.IsBalanced ↔ E.IsBalanced := by
@@ -271,47 +313,59 @@ variable {V : Type*} [Fintype V]
 /-- The number of arcs of `D` leaving a finite vertex subset `S` (`x ∈ S` and `y ∉ S`). -/
 noncomputable def outCutArcCount (D : Digraph V) (S : Finset V) : ℕ := by
   classical exact #{p : V × V | p.1 ∈ S ∧ p.2 ∉ S ∧ D.Adj p.1 p.2}
+
 /-- Definitional `Set.ncard` characterization of `Digraph.outCutArcCount`. -/
 lemma outCutArcCount_def (D : Digraph V) (S : Finset V) :
     D.outCutArcCount S = {p : V × V | p.1 ∈ S ∧ p.2 ∉ S ∧ D.Adj p.1 p.2}.ncard := by
   classical
   rw [outCutArcCount, ← Set.ncard_coe_finset]; congr 1; ext; simp
+
 /-- On decidable vertex equality and adjacency, `D.outCutArcCount S` equals the cardinality of
 `{p : V × V | p.1 ∈ S ∧ p.2 ∉ S ∧ D.Adj p.1 p.2}`. -/
 theorem outCutArcCount_eq_card_filter [DecidableEq V] (D : Digraph V) [DecidableRel D.Adj]
     (S : Finset V) : D.outCutArcCount S = #{p : V × V | p.1 ∈ S ∧ p.2 ∉ S ∧ D.Adj p.1 p.2} := by
   rw [outCutArcCount]; congr
+
 /-- The number of arcs of `D` entering a finite vertex subset `S` (`x ∉ S` and `y ∈ S`). -/
 noncomputable def inCutArcCount (D : Digraph V) (S : Finset V) : ℕ := by
   classical exact #{p : V × V | p.1 ∉ S ∧ p.2 ∈ S ∧ D.Adj p.1 p.2}
+
 /-- Definitional `Set.ncard` characterization of `Digraph.inCutArcCount`. -/
 lemma inCutArcCount_def (D : Digraph V) (S : Finset V) :
     D.inCutArcCount S = {p : V × V | p.1 ∉ S ∧ p.2 ∈ S ∧ D.Adj p.1 p.2}.ncard := by
   classical
   rw [inCutArcCount, ← Set.ncard_coe_finset]; congr 1; ext; simp
+
 /-- On decidable vertex equality and adjacency, `D.inCutArcCount S` equals the cardinality of
 `{p : V × V | p.1 ∉ S ∧ p.2 ∈ S ∧ D.Adj p.1 p.2}`. -/
 theorem inCutArcCount_eq_card_filter [DecidableEq V] (D : Digraph V) [DecidableRel D.Adj]
     (S : Finset V) : D.inCutArcCount S = #{p : V × V | p.1 ∉ S ∧ p.2 ∈ S ∧ D.Adj p.1 p.2} := by
   rw [inCutArcCount]; congr
+
 /-- No arcs leave the empty vertex subset `∅`. -/
 @[simp] theorem outCutArcCount_empty (D : Digraph V) : D.outCutArcCount ∅ = 0 := by
   simp [outCutArcCount_def]
+
 /-- No arcs enter the empty vertex subset `∅`. -/
 @[simp] theorem inCutArcCount_empty (D : Digraph V) : D.inCutArcCount ∅ = 0 := by
   simp [inCutArcCount_def]
+
 /-- No arcs leave the full vertex set `Finset.univ`. -/
 @[simp] theorem outCutArcCount_univ (D : Digraph V) : D.outCutArcCount univ = 0 := by
   simp [outCutArcCount_def]
+
 /-- No arcs enter the full vertex set `Finset.univ`. -/
 @[simp] theorem inCutArcCount_univ (D : Digraph V) : D.inCutArcCount univ = 0 := by
   simp [inCutArcCount_def]
+
 /-- The empty digraph `⊥` has zero arcs leaving any subset `S`. -/
 @[simp] theorem outCutArcCount_bot (S : Finset V) : (⊥ : Digraph V).outCutArcCount S = 0 := by
   simp [outCutArcCount_def]
+
 /-- The empty digraph `⊥` has zero arcs entering any subset `S`. -/
 @[simp] theorem inCutArcCount_bot (S : Finset V) : (⊥ : Digraph V).inCutArcCount S = 0 := by
   simp [inCutArcCount_def]
+
 private lemma card_filter_prod_swap {P Q : V → Prop} [DecidablePred P] [DecidablePred Q]
     (D : Digraph V) [DecidableRel D.Adj] [DecidableRel D.reverse.Adj] :
     #{p : V × V | P p.1 ∧ Q p.2 ∧ D.reverse.Adj p.1 p.2} =
@@ -323,16 +377,19 @@ private lemma card_filter_prod_swap {P Q : V → Prop} [DecidablePred P] [Decida
     (fun p hp ↦ ⟨p.swap, by
       simp only [mem_filter, mem_univ, true_and, reverse_adj] at hp ⊢
       exact ⟨hp.2.1, hp.1, hp.2.2⟩, by simp⟩)
+
 /-- Outgoing cut-arc count in `D.reverse` equals incoming cut-arc count in `D`. -/
 @[simp] theorem outCutArcCount_reverse (D : Digraph V) (S : Finset V) :
     D.reverse.outCutArcCount S = D.inCutArcCount S := by
   classical
   rw [outCutArcCount_eq_card_filter, inCutArcCount_eq_card_filter]
   exact card_filter_prod_swap (P := (· ∈ S)) (Q := (· ∉ S)) D
+
 /-- Incoming cut-arc count in `D.reverse` equals outgoing cut-arc count in `D`. -/
 @[simp] theorem inCutArcCount_reverse (D : Digraph V) (S : Finset V) :
     D.reverse.inCutArcCount S = D.outCutArcCount S := by
   simpa using (outCutArcCount_reverse D.reverse S).symm
+
 private lemma sum_outDegree_eq_internal_add_outCutArcCount [DecidableEq V] (D : Digraph V)
     [DecidableRel D.Adj] (S : Finset V) :
     ∑ x ∈ S, D.outDegree x =
@@ -348,6 +405,7 @@ private lemma sum_outDegree_eq_internal_add_outCutArcCount [DecidableEq V] (D : 
     (Finset.disjoint_filter.mpr fun _ _ h₁ h₂ ↦ h₂.2.1 h₁.2.1)]
   congr 1; ext p; simp only [mem_filter, mem_univ, true_and, mem_union]
   by_cases hp2 : p.2 ∈ S <;> simp [hp2]
+
 /-- **Cut-degree conservation**: on a finite digraph, outdegree sum on `S` plus in-cut arcs equals
 indegree sum on `S` plus out-cut arcs. -/
 theorem sum_outDegree_add_inCutArcCount_eq (D : Digraph V) (S : Finset V) :
@@ -358,6 +416,7 @@ theorem sum_outDegree_add_inCutArcCount_eq (D : Digraph V) (S : Finset V) :
   have hin_rev := sum_outDegree_eq_internal_add_outCutArcCount D.reverse S
   simp only [outDegree_reverse, outCutArcCount_reverse] at hin_rev
   rw [card_filter_prod_swap (P := (· ∈ S)) (Q := (· ∈ S)) D] at hin_rev; omega
+
 /-- **Cut-balance symmetry**: a finite digraph `D` is balanced if and only if for every subset
 `S : Finset V`, the number of arcs leaving `S` equals the number of arcs entering `S`. -/
 theorem isBalanced_iff_forall_outCutArcCount_eq_inCutArcCount {D : Digraph V} :
@@ -369,12 +428,14 @@ theorem isBalanced_iff_forall_outCutArcCount_eq_inCutArcCount {D : Digraph V} :
     have hcut := sum_outDegree_add_inCutArcCount_eq D S; omega
   · have hcut := sum_outDegree_add_inCutArcCount_eq D {v}
     have heq := h {v}; simp only [sum_singleton] at hcut; omega
+
 private lemma sum_count_eq_length [DecidableEq V] (l : List V) :
     ∑ u : V, l.count u = l.length := by
   induction l with
   | nil => simp
   | cons a l ih =>
     simp_rw [List.count_cons, Finset.sum_add_distrib, ih, List.length_cons]; simp [beq_iff_eq]
+
 private lemma outDegree_eq_deleteArrows_add_count [DecidableEq V] (D : Digraph V)
     (L : List (Σ x y, D.AdjHom x y)) (hL : L.Nodup) (u : V) :
     D.outDegree u = (D.deleteArrows {a | a ∈ L}).outDegree u + (L.map (·.1)).count u := by
@@ -398,6 +459,7 @@ private lemma outDegree_eq_deleteArrows_add_count [DecidableEq V] (D : Digraph V
   · by_cases hmem : (⟨u, w, ⟨hadj⟩⟩ : Σ x y, D.AdjHom x y) ∈ L
     exacts [.inr ⟨⟨u, w, ⟨hadj⟩⟩, ⟨hmem, rfl⟩, rfl⟩, .inl ⟨⟨hadj⟩, hmem⟩]
   · rcases h with ⟨e, _⟩ | ⟨⟨_, _, e⟩, ⟨_, rfl⟩, rfl⟩ <;> exact e.down
+
 private lemma inDegree_eq_deleteArrows_add_count [DecidableEq V] (D : Digraph V)
     (L : List (Σ x y, D.AdjHom x y)) (hL : L.Nodup) (u : V) :
     D.inDegree u = (D.deleteArrows {a | a ∈ L}).inDegree u + (L.map (·.2.1)).count u := by
@@ -419,6 +481,7 @@ private lemma inDegree_eq_deleteArrows_add_count [DecidableEq V] (D : Digraph V)
       outDegree_eq_deleteArrows_add_count D.reverse (L.map rev) (hL.map hrev_inj) u
     _ = (D.deleteArrows {a | a ∈ L}).inDegree u + (L.map (·.2.1)).count u := by
       rw [← hdel, outDegree_reverse, List.map_map]; rfl
+
 private lemma arcCount_eq_deleteArrows_add_length (D : Digraph V)
     (L : List (Σ x y, D.AdjHom x y)) (hL : L.Nodup) :
     D.arcCount = (D.deleteArrows {a | a ∈ L}).arcCount + L.length := by
@@ -426,6 +489,7 @@ private lemma arcCount_eq_deleteArrows_add_length (D : Digraph V)
   rw [← sum_outDegree_eq_arcCount, ← sum_outDegree_eq_arcCount]
   simp_rw [outDegree_eq_deleteArrows_add_count D L hL, Finset.sum_add_distrib,
     sum_count_eq_length, List.length_map]
+
 private lemma degrees_eq_count_of_forall_mem [DecidableEq V] (D : Digraph V)
     (L : List (Σ x y, D.AdjHom x y)) (hL : L.Nodup) (hall : ∀ a, a ∈ L) (u : V) :
     D.outDegree u = (L.map (·.1)).count u ∧ D.inDegree u = (L.map (·.2.1)).count u := by
@@ -435,11 +499,13 @@ private lemma degrees_eq_count_of_forall_mem [DecidableEq V] (D : Digraph V)
   rw [huniv, deleteArrows_univ, outDegree_bot, zero_add] at hout
   rw [huniv, deleteArrows_univ, inDegree_bot, zero_add] at hin
   exact ⟨hout, hin⟩
+
 private lemma IsEulerianTrail.outDegree_add_ite_eq [DecidableEq V] {s t : V} {D : Digraph V}
     {p : TauCeti.ArrowWalk D.AdjHom s t} (hp : D.IsEulerianTrail p) (u : V) :
     D.outDegree u + (if u = t then 1 else 0) = D.inDegree u + (if u = s then 1 else 0) := by
   obtain ⟨hout, hin⟩ := degrees_eq_count_of_forall_mem D p.arrows hp.nodup_arrows hp.mem_arrows u
   rw [hout, hin]; exact count_fst_arrows_add_ite_eq p u
+
 /-- Deleting the arrows of any closed walk with duplicate-free arrows preserves degree balance. -/
 theorem IsBalanced.deleteArrows_of_closed_nodup {D : Digraph V} (hD : D.IsBalanced) {v : V}
     (p : TauCeti.ArrowWalk D.AdjHom v v) (hp : p.arrows.Nodup) :
@@ -449,11 +515,13 @@ theorem IsBalanced.deleteArrows_of_closed_nodup {D : Digraph V} (hD : D.IsBalanc
   have hout := outDegree_eq_deleteArrows_add_count D p.arrows hp u
   have hin := inDegree_eq_deleteArrows_add_count D p.arrows hp u
   have htel := count_fst_arrows_add_ite_eq p u; have hbal := hD u; omega
+
 /-- Deleting the arrows of any simple directed cycle (loops included) preserves degree balance. -/
 theorem IsBalanced.deleteArrows_of_isCycle {D : Digraph V} (hD : D.IsBalanced) {v : V}
     (c : TauCeti.ArrowWalk D.AdjHom v v) (hc : c.IsCycle) :
     (D.deleteArrows {a | a ∈ c.arrows}).IsBalanced :=
   hD.deleteArrows_of_closed_nodup c hc.nodup_arrows
+
 /-- On a balanced finite digraph, every arc `u → w` admits a return directed walk `w →* u`. -/
 theorem IsBalanced.reflTransGen_of_adj {D : Digraph V} (hD : D.IsBalanced) {u w : V}
     (huw : D.Adj u w) : ReflTransGen D.Adj w u := by
@@ -470,6 +538,7 @@ theorem IsBalanced.reflTransGen_of_adj {D : Digraph V} (hD : D.IsBalanced) {u w 
   have hmem : (u, w) ∈ {p : V × V | p.1 ∉ S ∧ p.2 ∈ S ∧ D.Adj p.1 p.2} :=
     ⟨by simpa [S] using hnot, mem_filter.mpr ⟨mem_univ w, .refl⟩, huw⟩
   rw [(Set.ncard_eq_zero (Set.toFinite _)).mp hin_zero] at hmem; exact hmem
+
 /-- **Equivalence of directed and weak reachability on balanced finite digraphs**: `u →* w` in `D`
 holds if and only if `u` and `w` are reachable in `D.toSimpleGraphInclusive`. -/
 theorem IsBalanced.reflTransGen_iff_reachable {D : Digraph V} (hD : D.IsBalanced) {u w : V} :
@@ -480,10 +549,12 @@ theorem IsBalanced.reflTransGen_iff_reachable {D : Digraph V} (hD : D.IsBalanced
   | @cons x y z hadj _ ih =>
     exact hadj.2.elim (fun hxy ↦ (ReflTransGen.single hxy).trans ih)
       fun hyx ↦ (hD.reflTransGen_of_adj hyx).trans ih
+
 /-- Directed reachability on a balanced finite digraph is symmetric. -/
 theorem IsBalanced.reflTransGen_comm {D : Digraph V} (hD : D.IsBalanced) {u w : V} :
     ReflTransGen D.Adj u w ↔ ReflTransGen D.Adj w u := by
   rw [hD.reflTransGen_iff_reachable, hD.reflTransGen_iff_reachable, SimpleGraph.reachable_comm]
+
 /-- On a balanced finite digraph, reflexive-transitive directed reachability is an equivalence
 relation. -/
 theorem IsBalanced.equivalence_reflTransGen {D : Digraph V} (hD : D.IsBalanced) :
@@ -539,6 +610,7 @@ private lemma exists_cycle_decomposition_aux :
             rcases a with ⟨x, y, e⟩; simp [liftDeletedArrow, Subsingleton.elim _ e]
           exact ⟨liftCycle c', List.mem_cons_of_mem _ (List.mem_map_of_mem hc'),
             (hlift_arrows c').symm ▸ heq ▸ List.mem_map_of_mem ha'⟩
+
 /-- **Veblen's directed cycle decomposition theorem**: a digraph `D` on a finite vertex type (with
 self-loops permitted as length-`1` cycles) is balanced if and only if its arrows partition into the
 traversed arrow lists of a finite family of pairwise arc-disjoint simple directed cycles. -/
@@ -562,14 +634,19 @@ private def auxEulerDigraph (D : Digraph V) (s t : V) : Digraph (Option V) where
   Adj x y := match x, y with
     | some u, some w => D.Adj u w | some u, none => u = t
     | none, some w => w = s | none, none => False
+
 @[simp] private lemma auxEulerDigraph_adj_some_some (D : Digraph V) (s t u w : V) :
     (auxEulerDigraph D s t).Adj (some u) (some w) ↔ D.Adj u w := .rfl
+
 @[simp] private lemma auxEulerDigraph_adj_some_none (D : Digraph V) (s t u : V) :
     (auxEulerDigraph D s t).Adj (some u) none ↔ u = t := .rfl
+
 @[simp] private lemma auxEulerDigraph_adj_none_some (D : Digraph V) (s t w : V) :
     (auxEulerDigraph D s t).Adj none (some w) ↔ w = s := .rfl
+
 @[simp] private lemma auxEulerDigraph_adj_none_none (D : Digraph V) (s t : V) :
     ¬ (auxEulerDigraph D s t).Adj none none := id
+
 private lemma auxEulerDigraph_arrow_fst_none_iff {D : Digraph V} {s t : V}
     (a : Σ x y, (auxEulerDigraph D s t).AdjHom x y) :
     a.1 = none ↔ a = ⟨none, some s, ⟨rfl⟩⟩ := by
@@ -577,6 +654,7 @@ private lemma auxEulerDigraph_arrow_fst_none_iff {D : Digraph V} {s t : V}
   rcases a with ⟨x, y, e⟩; dsimp at h; subst h; cases y with
   | none => exact e.down.elim
   | some w => have hw : w = s := e.down; subst w; simp [Subsingleton.elim e ⟨rfl⟩]
+
 private lemma auxEulerDigraph_arrow_snd_none_iff {D : Digraph V} {s t : V}
     (a : Σ x y, (auxEulerDigraph D s t).AdjHom x y) :
     a.2.1 = none ↔ a = ⟨some t, none, ⟨rfl⟩⟩ := by
@@ -584,6 +662,7 @@ private lemma auxEulerDigraph_arrow_snd_none_iff {D : Digraph V} {s t : V}
   rcases a with ⟨x, y, e⟩; dsimp at h; subst h; cases x with
   | none => exact e.down.elim
   | some u => have hu : u = t := e.down; subst u; simp [Subsingleton.elim e ⟨rfl⟩]
+
 private lemma auxEulerDigraph_reachable_some {D : Digraph V} {s t u w : V}
     (h : D.toSimpleGraphInclusive.Reachable u w) :
     (auxEulerDigraph D s t).toSimpleGraphInclusive.Reachable (some u) (some w) := by
@@ -593,6 +672,7 @@ private lemma auxEulerDigraph_reachable_some {D : Digraph V} {s t u w : V}
     have hadj' : (auxEulerDigraph D s t).toSimpleGraphInclusive.Adj (some x) (some y) :=
       ⟨fun hEq ↦ hadj.1 (Option.some.inj hEq), hadj.2⟩
     exact (SimpleGraph.Adj.reachable hadj').trans ih
+
 private lemma arrowWalk_eq_nil_or_cons_comp {U : Type*} {Q : U → U → Type*} {x z : U}
     (q : TauCeti.ArrowWalk Q x z) : (∃ h : x = z, q = h ▸ TauCeti.ArrowWalk.nil x) ∨
       ∃ (y : U) (e : Q x y) (r : TauCeti.ArrowWalk Q y z),
@@ -602,6 +682,7 @@ private lemma arrowWalk_eq_nil_or_cons_comp {U : Type*} {Q : U → U → Type*} 
   | @cons _ w _ e' ih =>
     rcases ih with ⟨rfl, rfl⟩ | ⟨y₀, e₀, r, rfl⟩
     exacts [.inr ⟨w, e', .nil w, rfl⟩, .inr ⟨y₀, e₀, r.cons e', rfl⟩]
+
 private lemma descend_auxEulerDigraph_walk {D : Digraph V} {s t : V} :
     ∀ {y : Option V} (q : TauCeti.ArrowWalk (auxEulerDigraph D s t).AdjHom (some s) y)
       {w : V}, y = some w → (∀ a ∈ q.arrows, a.1 ≠ none ∧ a.2.1 ≠ none) →
@@ -625,6 +706,7 @@ private lemma descend_auxEulerDigraph_walk {D : Digraph V} {s t : V} :
       refine ⟨p'.cons ⟨hed⟩, ?_⟩
       rw [TauCeti.ArrowWalk.arrows_cons, TauCeti.ArrowWalk.arrows_cons, List.map_append,
         List.map_singleton, hp']
+
 private lemma eulerianTrail_of_auxEulerDigraph {D : Digraph V} {s t : V}
     (P : TauCeti.ArrowWalk (auxEulerDigraph D s t).AdjHom none none)
     (hP : (auxEulerDigraph D s t).IsEulerianTrail P) :
@@ -735,6 +817,7 @@ private lemma exists_closed_nodup_longer_of_not_eulerian {D : Digraph V} (hD : D
         (List.disjoint_append_left.mpr ⟨hp₁₂, hp_d₂.symm⟩)
   · rw [hp_eq, length_comp_arrowWalk, length_comp_arrowWalk (p₁.comp qD) p₂,
       length_comp_arrowWalk p₁ qD]; omega
+
 private lemma exists_closed_isEulerianTrail_of_nodup {D : Digraph V} (hD : D.IsBalanced) {v : V}
     (hreach : ∀ u : V, D.IsActive u → D.toSimpleGraphInclusive.Reachable v u) :
     ∀ (rem : ℕ) (p : TauCeti.ArrowWalk D.AdjHom v v),
@@ -749,6 +832,7 @@ private lemma exists_closed_isEulerianTrail_of_nodup {D : Digraph V} (hD : D.IsB
         have harc := arcCount_eq_deleteArrows_add_length D p'.arrows hp'
         rw [TauCeti.ArrowWalk.length_arrows] at harc; omega
       exact ih (D.arcCount - p'.length) (by omega) p' hp' rfl
+
 /-- **Euler's directed circuit theorem**: a finite digraph `D` (with self-loops and isolated
 vertices permitted) admits a closed directed Eulerian trail based at `v` if and only if `D` is
 balanced and every active vertex of `D` is reachable from `v` in `D.toSimpleGraphInclusive`. -/
@@ -762,6 +846,7 @@ theorem exists_closed_isEulerianTrail_iff (D : Digraph V) (v : V) :
   · rintro ⟨hD, hreach⟩
     exact exists_closed_isEulerianTrail_of_nodup hD hreach
       (D.arcCount - (TauCeti.ArrowWalk.nil v).length) (TauCeti.ArrowWalk.nil v) (by simp) rfl
+
 private lemma card_option_pred (P : V → Prop) [DecidablePred P] (b : Prop) [Decidable b]
     (Q : Option V → Prop) [DecidablePred Q] (hnone : Q none ↔ b)
     (hsome : ∀ w : V, Q (some w) ↔ P w) :
@@ -777,6 +862,7 @@ private lemma card_option_pred (P : V → Prop) [DecidablePred P] (b : Prop) [De
     Finset.card_image_of_injective _ (Option.some_injective V)
   have hcnone : #S_none = if b then 1 else 0 := by dsimp [S_none]; split_ifs <;> simp
   rw [hunion, Finset.card_union_of_disjoint hdisj, hcsome, hcnone]
+
 /-- **Euler's directed open trail theorem**: for distinct vertices `s ≠ t` of a finite digraph `D`
 (loops and isolated vertices permitted), `D` admits a directed Eulerian trail from `s` to `t` if
 and only if `D.outDegree s = D.inDegree s + 1`, `D.inDegree t = D.outDegree t + 1`,
@@ -857,6 +943,7 @@ theorem exists_fin_two_eulerian_and_non_eulerian :
       simp only [outDegree_eq_card_filter, inDegree_eq_card_filter]
       refine ⟨by decide, by decide, by decide, fun u _ ↦ ?_⟩; fin_cases u
       exacts [.refl 0, SimpleGraph.Adj.reachable ⟨Fin.zero_ne_one, .inl ⟨rfl, rfl⟩⟩]
+
 /-- On `Fin 3`, a balanced digraph with an isolated vertex (`0 ↔ 1` and isolated `2`) admits a
 closed Eulerian trail based at `0` yet no closed Eulerian trail based at the isolated vertex `2`,
 while the directed path `0 → 1 → 2` admits an open Eulerian trail from `0` to `2` and no open

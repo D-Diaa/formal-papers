@@ -138,12 +138,14 @@ private lemma continuousOn_iteratedDeriv_Ioo {k m : ℕ} {a b : ℝ} {f : ℝ �
   ((hcd.mono Set.Ioo_subset_Icc_self).continuousOn_iteratedDerivWithin (m := m)
     (by exact_mod_cast hm) isOpen_Ioo.uniqueDiffOn).congr fun _ hx ↦
     (iteratedDerivWithin_of_isOpen isOpen_Ioo hx).symm
+
 private lemma differentiableOn_iteratedDeriv_Ioo {k m : ℕ} {a b : ℝ} {f : ℝ → ℝ}
     (hm : m < k) (hcd : ContDiffOn ℝ (k : ℕ∞) f (Set.Icc a b)) :
     DifferentiableOn ℝ (iteratedDeriv m f) (Set.Ioo a b) :=
   ((hcd.mono Set.Ioo_subset_Icc_self).differentiableOn_iteratedDerivWithin (m := m)
     (by exact_mod_cast hm) isOpen_Ioo.uniqueDiffOn).congr fun _ hx ↦
     (iteratedDerivWithin_of_isOpen isOpen_Ioo hx).symm
+
 private lemma const_sign_of_continuousOn_Ioo {a b L U : ℝ} {φ : ℝ → ℝ}
     (hab : a < b) (hL : 0 < L) (hf : ContinuousOn φ (Set.Ioo a b))
     (hbd : ∀ x ∈ Set.Ioo a b, L ≤ |φ x| ∧ |φ x| ≤ U) :
@@ -213,6 +215,7 @@ private lemma exists_second_deriv_eq_second_diff {M N m : ℕ} {g : ℝ → ℝ}
   rw [show ξ + 1 - ξ = 1 by ring, div_one] at hs2
   rw [show ((m + 2 : ℕ) : ℝ) = ((m + 1 : ℕ) : ℝ) + 1 by push_cast; ring,
     show iteratedDeriv 2 g c = deriv (deriv g) c by simp [iteratedDeriv_succ]]; linarith
+
 private lemma pair_step_bounds_of_second_diff {M N : ℕ} {Δ : ℕ → ℝ} {lam2 U2 : ℝ}
     (hstep_lo : ∀ n ∈ Finset.Ico (M + 1) (N - 1), lam2 ≤ Δ (n + 1) - Δ n)
     (hstep_hi : ∀ n ∈ Finset.Ico (M + 1) (N - 1), Δ (n + 1) - Δ n ≤ U2) :
@@ -230,6 +233,7 @@ private lemma pair_step_bounds_of_second_diff {M N : ℕ} {Δ : ℕ → ℝ} {la
   intro n₁ hn₁ n₂ hn₂ hle; rw [Finset.mem_Ico] at hn₁ hn₂
   obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hle
   simpa [Nat.add_sub_cancel_left] using hdiff d n₁ hn₁.1 hn₂.2
+
 private lemma pairwiseDisjoint_Ico_filter (I : Finset ℕ) (Ks : Finset ℤ)
     (P : ℤ → ℕ → Prop) [∀ k, DecidablePred (P k)]
     (h : ∀ a b : ℤ, a < b → ∀ n, P a n → P b n → False) :
@@ -238,6 +242,7 @@ private lemma pairwiseDisjoint_Ico_filter (I : Finset ℕ) (Ks : Finset ℤ)
   simp only [Finset.mem_filter] at hna hnb
   exact (lt_or_gt_of_ne hab).elim (fun hlt ↦ h a b hlt n hna.2 hnb.2)
     (fun hgt ↦ h b a hgt n hnb.2 hna.2)
+
 private lemma norm_sum_stdExp_inc_second_deriv {M N : ℕ} {φ Δ : ℕ → ℝ} {lam2 U2 : ℝ}
     (hMN : M + 2 < N) (hlam2 : 0 < lam2) (hU2_lt : U2 < Real.sqrt lam2)
     (hΔ_def : ∀ n, Δ n = φ (n + 1) - φ n)
@@ -526,6 +531,7 @@ private lemma sum_Ico_rpow_neg_le {H : ℕ} {α : ℝ} (hH : 1 ≤ H) (hα0 : 0 
   refine ((le_div_iff₀' h1α).mpr hsum).trans ?_; rw [div_eq_mul_inv, mul_comm]
   exact mul_le_mul_of_nonneg_right ((inv_le_iff_one_le_mul₀' h1α).mpr (by linarith))
     (Real.rpow_nonneg (Nat.cast_nonneg _) _)
+
 private lemma shift_sub_cond {k M N r : ℕ} {f : ℝ → ℝ} {lam h : ℝ}
     (hMrN : M + r < N) (hlam : 0 < lam)
     (hcd : ContDiffOn ℝ ((k + 1 : ℕ) : ℕ∞) f (Set.Icc (M : ℝ) (N : ℝ)))
@@ -583,6 +589,7 @@ private lemma shift_sub_cond {k M N r : ℕ} {f : ℝ → ℝ} {lam h : ℝ}
       simpa [neg_mul] using intervalIntegral.integral_mono_on hr_nn hit
         intervalIntegrable_const fun u hu ↦ (hn (x + u) (hsub u hu)).2
     rw [abs_of_nonpos (by linarith [mul_nonneg hr_nn hlam.le])]; exact ⟨by linarith, by linarith⟩
+
 private lemma triv_bound_of_out_of_range {k M N : ℕ} {f : ℝ → ℝ} {lam h : ℝ}
     (hk : 2 ≤ k) (hMN : M < N) (hlam : 0 < lam) (hh : 1 ≤ h)
     (hcase : lam ^ (-(1 / (2 * (2 : ℝ) ^ (k - 1) - 1))) < 1 ∨
@@ -625,6 +632,7 @@ private lemma triv_bound_of_out_of_range {k M N : ℕ} {f : ℝ → ℝ} {lam h 
               show (1 / 2 : ℝ) + 1 / 2 = 1 by norm_num, Real.rpow_one]
         _ ≤ _ := mul_le_mul hL_pow hlam_pow (Real.rpow_nonneg hL_nn _) (Real.rpow_nonneg hL_nn _)
     nlinarith [htriv, show 0 ≤ L * lam ^ (1 / (2 * (2 : ℝ) ^ k - 2)) by positivity]
+
 private lemma weylVanDerCorput_kth_deriv_step {m M N : ℕ} {f : ℝ → ℝ} {lam h : ℝ}
     (hm : 2 ≤ m) (hMN : M < N) (hlam : 0 < lam) (hh : 1 ≤ h)
     (hcd : ContDiffOn ℝ ((m + 1 : ℕ) : ℕ∞) f (Set.Icc (M : ℝ) (N : ℝ)))
@@ -903,6 +911,7 @@ private lemma dyadic_rpow_lam_min {B α : ℝ} {k : ℕ} (hB : 0 < B) (hαk : α
     ((∏ i ∈ Finset.range k, |α - (i : ℝ)|) * (2 : ℝ) ^ (α - (k : ℝ))) * B ^ (α - (k : ℝ)) := by
   rw [min_eq_right (Real.rpow_le_rpow_of_nonpos hB (by linarith) (by linarith)),
     Real.mul_rpow zero_le_two hB.le]; ring
+
 private lemma dyadic_rpow_factor {B C a b p e : ℝ} (hB : 0 < B) (hC : 0 ≤ C)
     (he : a + b * p = e) : B ^ a * (C * B ^ b) ^ p = C ^ p * B ^ e := by
   rw [Real.mul_rpow hC (Real.rpow_nonneg hB.le _), ← Real.rpow_mul hB.le,

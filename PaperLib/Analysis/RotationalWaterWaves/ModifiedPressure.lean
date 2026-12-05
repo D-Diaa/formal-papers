@@ -45,10 +45,13 @@ open scoped ContDiff Gradient RealInnerProductSpace Topology
 section Definitions
 /-- Euclidean planar point $(x, y) \in \mathbb{R}^2$ in `EuclideanSpace ℝ (Fin 2)`. -/
 def planarPoint (x y : ℝ) : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![x, y]
+
 /-- Definitional formula for `planarPoint`. -/
 lemma planarPoint_def (x y : ℝ) : planarPoint x y = WithLp.toLp 2 ![x, y] := rfl
+
 /-- First coordinate of `planarPoint x y`. -/
 @[simp, grind =] lemma planarPoint_zero (x y : ℝ) : planarPoint x y 0 = x := rfl
+
 /-- Second coordinate of `planarPoint x y`. -/
 @[simp, grind =] lemma planarPoint_one (x y : ℝ) : planarPoint x y 1 = y := rfl
 
@@ -77,9 +80,11 @@ def planarEquivProd : EuclideanSpace ℝ (Fin 2) ≃L[ℝ] ℝ × ℝ where
     have heq : (fun q : ℝ × ℝ ↦ planarPoint q.1 q.2) = s :=
       funext fun q ↦ planarPoint_eq_single_add q.1 q.2
     rw [heq]; fun_prop
+
 /-- Pointwise evaluation of `planarEquivProd`. -/
 @[simp, grind =] lemma planarEquivProd_apply (z : EuclideanSpace ℝ (Fin 2)) :
     planarEquivProd z = (z 0, z 1) := rfl
+
 /-- Pointwise evaluation of `planarEquivProd.symm`. -/
 @[simp, grind =] lemma planarEquivProd_symm_apply (q : ℝ × ℝ) :
     planarEquivProd.symm q = planarPoint q.1 q.2 := rfl
@@ -87,9 +92,11 @@ def planarEquivProd : EuclideanSpace ℝ (Fin 2) ≃L[ℝ] ℝ × ℝ where
 /-- Open Euclidean fluid domain $\Omega_{\mathrm{fluid}}(d, \eta) = \{-d < z_1 < \eta(z_0)\}$. -/
 def euclidFluidDomain (d : ℝ) (η : ℝ → ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
   {z | -d < z 1 ∧ z 1 < η (z 0)}
+
 /-- Definitional set formula for `euclidFluidDomain`. -/
 lemma euclidFluidDomain_def (d : ℝ) (η : ℝ → ℝ) :
     euclidFluidDomain d η = {z | -d < z 1 ∧ z 1 < η (z 0)} := rfl
+
 /-- Membership characterization of `euclidFluidDomain`. -/
 @[simp, grind =] lemma mem_euclidFluidDomain {d : ℝ} {η : ℝ → ℝ} {z : EuclideanSpace ℝ (Fin 2)} :
     z ∈ euclidFluidDomain d η ↔ -d < z 1 ∧ z 1 < η (z 0) := Iff.rfl
@@ -98,9 +105,11 @@ lemma euclidFluidDomain_def (d : ℝ) (η : ℝ → ℝ) :
 $\overline{\Omega}_{\mathrm{fluid}}(d, \eta) = \{-d \le z_1 \le \eta(z_0)\}$. -/
 def closedEuclidFluidDomain (d : ℝ) (η : ℝ → ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
   {z | -d ≤ z 1 ∧ z 1 ≤ η (z 0)}
+
 /-- Definitional set formula for `closedEuclidFluidDomain`. -/
 lemma closedEuclidFluidDomain_def (d : ℝ) (η : ℝ → ℝ) :
     closedEuclidFluidDomain d η = {z | -d ≤ z 1 ∧ z 1 ≤ η (z 0)} := rfl
+
 /-- Membership characterization of `closedEuclidFluidDomain`. -/
 @[simp, grind =] lemma mem_closedEuclidFluidDomain {d : ℝ} {η : ℝ → ℝ}
     {z : EuclideanSpace ℝ (Fin 2)} :
@@ -158,9 +167,11 @@ theorem isPreconnected_euclidFluidDomain {d : ℝ} {η : ℝ → ℝ}
 /-- Kinetic energy density $K_{\mathrm{kin}}(\Psi, z) = \frac{1}{2}\|\nabla \Psi(z)\|^2$. -/
 def relativeKineticEnergy (Ψ : EuclideanSpace ℝ (Fin 2) → ℝ)
     (z : EuclideanSpace ℝ (Fin 2)) : ℝ := ‖∇ Ψ z‖ ^ 2 / 2
+
 /-- Definitional function formula for `relativeKineticEnergy`. -/
 lemma relativeKineticEnergy_def (Ψ : EuclideanSpace ℝ (Fin 2) → ℝ) :
     relativeKineticEnergy Ψ = fun z ↦ ‖∇ Ψ z‖ ^ 2 / 2 := rfl
+
 /-- Pointwise evaluation of `relativeKineticEnergy`. -/
 @[simp, grind =] lemma relativeKineticEnergy_apply (Ψ : EuclideanSpace ℝ (Fin 2) → ℝ)
     (z : EuclideanSpace ℝ (Fin 2)) : relativeKineticEnergy Ψ z = ‖∇ Ψ z‖ ^ 2 / 2 := rfl
@@ -169,9 +180,11 @@ lemma relativeKineticEnergy_def (Ψ : EuclideanSpace ℝ (Fin 2) → ℝ) :
 \frac{Q}{2} - \frac{1}{2}\|\nabla \Psi(z)\|^2 - g(z_1 + d)$. -/
 def modifiedPressure (Ψ : EuclideanSpace ℝ (Fin 2) → ℝ) (d g Q : ℝ)
     (z : EuclideanSpace ℝ (Fin 2)) : ℝ := Q / 2 - ‖∇ Ψ z‖ ^ 2 / 2 - g * (z 1 + d)
+
 /-- Definitional function formula for `modifiedPressure`. -/
 lemma modifiedPressure_def (Ψ : EuclideanSpace ℝ (Fin 2) → ℝ) (d g Q : ℝ) :
     modifiedPressure Ψ d g Q = fun z ↦ Q / 2 - ‖∇ Ψ z‖ ^ 2 / 2 - g * (z 1 + d) := rfl
+
 /-- Pointwise evaluation of `modifiedPressure`. -/
 @[simp, grind =] lemma modifiedPressure_apply (Ψ : EuclideanSpace ℝ (Fin 2) → ℝ) (d g Q : ℝ)
     (z : EuclideanSpace ℝ (Fin 2)) :
@@ -181,9 +194,11 @@ lemma modifiedPressure_def (Ψ : EuclideanSpace ℝ (Fin 2) → ℝ) (d g Q : �
 \widetilde{P}_{\mathrm{mod}}(\Psi, d, g, Q, z) - \Gamma(\Psi(z)) + \Gamma(0)$ on $\mathbb{R}^2$. -/
 def euclidStreamPressure (Ψ : EuclideanSpace ℝ (Fin 2) → ℝ) (Γ : ℝ → ℝ) (d g Q : ℝ)
     (z : EuclideanSpace ℝ (Fin 2)) : ℝ := modifiedPressure Ψ d g Q z - Γ (Ψ z) + Γ 0
+
 /-- Definitional function formula for `euclidStreamPressure`. -/
 lemma euclidStreamPressure_def (Ψ : EuclideanSpace ℝ (Fin 2) → ℝ) (Γ : ℝ → ℝ) (d g Q : ℝ) :
     euclidStreamPressure Ψ Γ d g Q = fun z ↦ modifiedPressure Ψ d g Q z - Γ (Ψ z) + Γ 0 := rfl
+
 /-- Pointwise evaluation of `euclidStreamPressure`. -/
 @[simp, grind =] lemma euclidStreamPressure_apply (Ψ : EuclideanSpace ℝ (Fin 2) → ℝ) (Γ : ℝ → ℝ)
     (d g Q : ℝ) (z : EuclideanSpace ℝ (Fin 2)) :
@@ -193,10 +208,12 @@ lemma euclidStreamPressure_def (Ψ : EuclideanSpace ℝ (Fin 2) → ℝ) (Γ : �
 def hessianHSNormSq (Ψ : EuclideanSpace ℝ (Fin 2) → ℝ) (z : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   ∑ i : Fin 2, ∑ j : Fin 2,
     (fderiv ℝ (fderiv ℝ Ψ) z (EuclideanSpace.single i 1) (EuclideanSpace.single j 1)) ^ 2
+
 /-- Definitional function formula for `hessianHSNormSq`. -/
 lemma hessianHSNormSq_def (Ψ : EuclideanSpace ℝ (Fin 2) → ℝ) :
     hessianHSNormSq Ψ = fun z ↦ ∑ i : Fin 2, ∑ j : Fin 2,
       (fderiv ℝ (fderiv ℝ Ψ) z (EuclideanSpace.single i 1) (EuclideanSpace.single j 1)) ^ 2 := rfl
+
 /-- Pointwise evaluation of `hessianHSNormSq`. -/
 @[simp, grind =] lemma hessianHSNormSq_apply (Ψ : EuclideanSpace ℝ (Fin 2) → ℝ)
     (z : EuclideanSpace ℝ (Fin 2)) : hessianHSNormSq Ψ z = ∑ i : Fin 2, ∑ j : Fin 2,
@@ -210,13 +227,16 @@ theorem hessianHSNormSq_nonneg (Ψ : EuclideanSpace ℝ (Fin 2) → ℝ)
 /-- Upward unit normal $\nu_{\mathrm{surf}}(\eta, x) = (1 + \eta'(x)^2)^{-1/2}(-\eta'(x), 1)$. -/
 def surfaceNormal (η : ℝ → ℝ) (x : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   planarPoint (-deriv η x / Real.sqrt (1 + deriv η x ^ 2)) (1 / Real.sqrt (1 + deriv η x ^ 2))
+
 /-- Definitional function formula for `surfaceNormal`. -/
 lemma surfaceNormal_def (η : ℝ → ℝ) :
     surfaceNormal η = fun x ↦ planarPoint (-deriv η x / Real.sqrt (1 + deriv η x ^ 2))
       (1 / Real.sqrt (1 + deriv η x ^ 2)) := rfl
+
 /-- Horizontal component of `surfaceNormal`. -/
 @[simp, grind =] lemma surfaceNormal_zero (η : ℝ → ℝ) (x : ℝ) :
     surfaceNormal η x 0 = -deriv η x / Real.sqrt (1 + deriv η x ^ 2) := rfl
+
 /-- Vertical component of `surfaceNormal`. -/
 @[simp, grind =] lemma surfaceNormal_one (η : ℝ → ℝ) (x : ℝ) :
     surfaceNormal η x 1 = 1 / Real.sqrt (1 + deriv η x ^ 2) := rfl
@@ -235,6 +255,7 @@ lemma surfaceNormal_def (η : ℝ → ℝ) :
 $D P(x, \eta(x))(\nu_{\mathrm{surf}}(\eta, x)) < 0$. -/
 def SatisfiesRayleighTaylorAt (P : EuclideanSpace ℝ (Fin 2) → ℝ) (η : ℝ → ℝ) (x : ℝ) : Prop :=
   fderiv ℝ P (planarPoint x (η x)) (surfaceNormal η x) < 0
+
 /-- Definitional unfolding of `SatisfiesRayleighTaylorAt`. -/
 @[simp, grind =] lemma satisfiesRayleighTaylorAt_iff {P : EuclideanSpace ℝ (Fin 2) → ℝ}
     {η : ℝ → ℝ} {x : ℝ} : SatisfiesRayleighTaylorAt P η x ↔

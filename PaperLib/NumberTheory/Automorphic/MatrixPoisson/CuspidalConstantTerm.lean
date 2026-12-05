@@ -82,19 +82,23 @@ variable {n : ℕ} {R : Type*}
 def upperParabolicNilpotent [Zero R] (r : ℕ) (B : Matrix (Fin n) (Fin n) R) :
     Matrix (Fin n) (Fin n) R :=
   Matrix.of fun i j ↦ if i.1 < r ∧ r ≤ j.1 then B i j else 0
+
 /-- Definitional unfolding of `upperParabolicNilpotent`. -/
 theorem upperParabolicNilpotent_def [Zero R] (r : ℕ) (B : Matrix (Fin n) (Fin n) R) :
     upperParabolicNilpotent r B =
       Matrix.of fun i j ↦ if i.1 < r ∧ r ≤ j.1 then B i j else 0 := rfl
+
 /-- Entrywise evaluation of `upperParabolicNilpotent`. -/
 @[scoped simp]
 theorem upperParabolicNilpotent_apply [Zero R] (r : ℕ) (B : Matrix (Fin n) (Fin n) R)
     (i j : Fin n) :
     upperParabolicNilpotent r B i j = if i.1 < r ∧ r ≤ j.1 then B i j else 0 := rfl
+
 /-- At `B = 0`, the upper-block nilpotent matrix vanishes identically. -/
 @[scoped simp]
 theorem upperParabolicNilpotent_zero [Zero R] (r : ℕ) :
     upperParabolicNilpotent r (0 : Matrix (Fin n) (Fin n) R) = 0 := Matrix.ext fun _ _ ↦ by simp
+
 /-- Additivity of `upperParabolicNilpotent` in the block matrix parameter `B`. -/
 theorem upperParabolicNilpotent_add [AddZeroClass R] (r : ℕ) (B₁ B₂ : Matrix (Fin n) (Fin n) R) :
     upperParabolicNilpotent r (B₁ + B₂) =
@@ -102,12 +106,14 @@ theorem upperParabolicNilpotent_add [AddZeroClass R] (r : ℕ) (B₁ B₂ : Matr
   by_cases h : i.1 < r ∧ r ≤ j.1
   · simp [h]
   · simp [h]
+
 /-- Negation equivariance of `upperParabolicNilpotent`. -/
 theorem upperParabolicNilpotent_neg [NegZeroClass R] (r : ℕ) (B : Matrix (Fin n) (Fin n) R) :
     upperParabolicNilpotent r (-B) = -upperParabolicNilpotent r B := Matrix.ext fun i j ↦ by
   by_cases h : i.1 < r ∧ r ≤ j.1
   · simp [h]
   · simp [h]
+
 /-- Any two `(r, n - r)`-upper-block nilpotent matrices multiply to `0`. -/
 theorem upperParabolicNilpotent_mul_eq_zero [NonUnitalNonAssocSemiring R] (r : ℕ)
     (B₁ B₂ : Matrix (Fin n) (Fin n) R) :
@@ -123,31 +129,37 @@ def upperParabolicMatrix [AddMonoidWithOne R] (r : ℕ) (B : Matrix (Fin n) (Fin
     Matrix (Fin n) (Fin n) R :=
   Matrix.of fun i j ↦
     (1 : Matrix (Fin n) (Fin n) R) i j + if i.1 < r ∧ r ≤ j.1 then B i j else 0
+
 /-- Definitional unfolding of `upperParabolicMatrix`. -/
 theorem upperParabolicMatrix_def [AddMonoidWithOne R] (r : ℕ) (B : Matrix (Fin n) (Fin n) R) :
     upperParabolicMatrix r B =
       Matrix.of fun i j ↦
         (1 : Matrix (Fin n) (Fin n) R) i j + if i.1 < r ∧ r ≤ j.1 then B i j else 0 := rfl
+
 /-- Entrywise evaluation of `upperParabolicMatrix`. -/
 @[scoped simp]
 theorem upperParabolicMatrix_apply [AddMonoidWithOne R] (r : ℕ) (B : Matrix (Fin n) (Fin n) R)
     (i j : Fin n) :
     upperParabolicMatrix r B i j =
       (1 : Matrix (Fin n) (Fin n) R) i j + if i.1 < r ∧ r ≤ j.1 then B i j else 0 := rfl
+
 /-- Decomposition `upperParabolicMatrix r B = 1 + upperParabolicNilpotent r B`. -/
 theorem upperParabolicMatrix_eq_one_add_nilpotent [AddMonoidWithOne R] (r : ℕ)
     (B : Matrix (Fin n) (Fin n) R) :
     upperParabolicMatrix r B = 1 + upperParabolicNilpotent r B := Matrix.ext fun _ _ ↦ rfl
+
 /-- At `B = 0`, `upperParabolicMatrix r 0` is the identity matrix. -/
 @[scoped simp]
 theorem upperParabolicMatrix_zero [AddMonoidWithOne R] (r : ℕ) :
     upperParabolicMatrix r (0 : Matrix (Fin n) (Fin n) R) = 1 := by
   rw [upperParabolicMatrix_eq_one_add_nilpotent, upperParabolicNilpotent_zero, add_zero]
+
 /-- Every diagonal entry of `upperParabolicMatrix r B` equals `1`. -/
 @[scoped simp]
 theorem upperParabolicMatrix_diag [AddMonoidWithOne R] (r : ℕ) (B : Matrix (Fin n) (Fin n) R)
     (i : Fin n) : upperParabolicMatrix r B i i = 1 := by
   simp [show ¬(i.1 < r ∧ r ≤ i.1) from fun h ↦ Nat.lt_irrefl i.1 (Nat.lt_of_lt_of_le h.1 h.2)]
+
 /-- Every `upperParabolicMatrix r B` is upper triangular (`j < i → M i j = 0`). -/
 theorem upperParabolicMatrix_isUpperTriangular [AddMonoidWithOne R] (r : ℕ)
     (B : Matrix (Fin n) (Fin n) R) : (upperParabolicMatrix r B).IsUpperTriangular :=
@@ -155,6 +167,7 @@ theorem upperParabolicMatrix_isUpperTriangular [AddMonoidWithOne R] (r : ℕ)
     have hlt : j < i := hij
     rw [upperParabolicMatrix_apply, Matrix.one_apply_ne (ne_of_gt hlt)]
     simp [show ¬(i.1 < r ∧ r ≤ j.1) by omega]
+
 /-- Group law `u_r(B₁) * u_r(B₂) = u_r(B₁ + B₂)` for upper-block parabolic unipotent matrices. -/
 theorem upperParabolicMatrix_mul [Semiring R] (r : ℕ) (B₁ B₂ : Matrix (Fin n) (Fin n) R) :
     upperParabolicMatrix r B₁ * upperParabolicMatrix r B₂ = upperParabolicMatrix r (B₁ + B₂) := by
@@ -164,14 +177,17 @@ theorem upperParabolicMatrix_mul [Semiring R] (r : ℕ) (B₁ B₂ : Matrix (Fin
     Matrix.add_mul, Matrix.one_mul, Matrix.mul_add, Matrix.mul_one,
     upperParabolicNilpotent_mul_eq_zero, add_zero, add_assoc,
     add_comm (upperParabolicNilpotent r B₂), upperParabolicNilpotent_add]
+
 /-- Right inverse identity `u_r(B) * u_r(-B) = 1`. -/
 theorem upperParabolicMatrix_mul_neg [Ring R] (r : ℕ) (B : Matrix (Fin n) (Fin n) R) :
     upperParabolicMatrix r B * upperParabolicMatrix r (-B) = 1 := by
   rw [upperParabolicMatrix_mul, add_neg_cancel, upperParabolicMatrix_zero]
+
 /-- Left inverse identity `u_r(-B) * u_r(B) = 1`. -/
 theorem upperParabolicMatrix_neg_mul [Ring R] (r : ℕ) (B : Matrix (Fin n) (Fin n) R) :
     upperParabolicMatrix r (-B) * upperParabolicMatrix r B = 1 := by
   rw [upperParabolicMatrix_mul, neg_add_cancel, upperParabolicMatrix_zero]
+
 /-- Right-column annihilation: if columns `j < r` of `γ` vanish,
 `γ * upperParabolicMatrix r B = γ`. -/
 theorem mul_upperParabolicMatrix_eq_self [Semiring R] (r : ℕ) (γ B : Matrix (Fin n) (Fin n) R)
@@ -184,6 +200,7 @@ theorem mul_upperParabolicMatrix_eq_self [Semiring R] (r : ℕ) (γ B : Matrix (
   by_cases hk : k.1 < r
   · rw [hγ i k hk, zero_mul]
   · simp [hk]
+
 /-- Left-row annihilation: if rows `r ≤ i` of `γ` vanish, `upperParabolicMatrix r B * γ = γ`. -/
 theorem upperParabolicMatrix_mul_eq_self [Semiring R] (r : ℕ) (γ B : Matrix (Fin n) (Fin n) R)
     (hγ : ∀ (i : Fin n) j, r ≤ i.1 → γ i j = 0) : upperParabolicMatrix r B * γ = γ := by
@@ -206,33 +223,41 @@ theorem det_upperParabolicMatrix (r : ℕ) (B : Matrix (Fin n) (Fin n) R) :
     (upperParabolicMatrix r B).det = 1 := by
   rw [Matrix.det_of_isUpperTriangular (upperParabolicMatrix_isUpperTriangular r B)]
   exact Finset.prod_eq_one fun i _ ↦ upperParabolicMatrix_diag r B i
+
 /-- Bundled element `u_r(B)` in `GL (Fin n) R` with explicit inverse `u_r(-B)`. -/
 def upperParabolicGL (r : ℕ) (B : Matrix (Fin n) (Fin n) R) : GL (Fin n) R :=
   ⟨upperParabolicMatrix r B, upperParabolicMatrix r (-B),
     upperParabolicMatrix_mul_neg r B, upperParabolicMatrix_neg_mul r B⟩
+
 /-- Definitional unfolding of the underlying matrix of `upperParabolicGL`. -/
 theorem upperParabolicGL_def (r : ℕ) (B : Matrix (Fin n) (Fin n) R) :
     (upperParabolicGL r B).val = upperParabolicMatrix r B := rfl
+
 /-- Coercion from `upperParabolicGL r B` to `Matrix (Fin n) (Fin n) R`. -/
 theorem coe_upperParabolicGL (r : ℕ) (B : Matrix (Fin n) (Fin n) R) :
     (upperParabolicGL r B : Matrix (Fin n) (Fin n) R) = upperParabolicMatrix r B := rfl
+
 /-- Underlying matrix of the group inverse `(upperParabolicGL r B)⁻¹`. -/
 theorem coe_inv_upperParabolicGL (r : ℕ) (B : Matrix (Fin n) (Fin n) R) :
     ((upperParabolicGL r B)⁻¹ : GL (Fin n) R).val = upperParabolicMatrix r (-B) := rfl
+
 /-- At `B = 0`, `upperParabolicGL r 0 = 1`. -/
 @[scoped simp]
 theorem upperParabolicGL_zero (r : ℕ) : upperParabolicGL r (0 : Matrix (Fin n) (Fin n) R) = 1 := by
   ext i j
   simp [coe_upperParabolicGL]
+
 /-- Homomorphism law for `upperParabolicGL` on matrix addition. -/
 theorem upperParabolicGL_add (r : ℕ) (B₁ B₂ : Matrix (Fin n) (Fin n) R) :
     upperParabolicGL r (B₁ + B₂) = upperParabolicGL r B₁ * upperParabolicGL r B₂ :=
   Units.ext <| by
     rw [Units.val_mul, coe_upperParabolicGL, coe_upperParabolicGL, coe_upperParabolicGL,
       upperParabolicMatrix_mul]
+
 /-- Inversion law `upperParabolicGL r (-B) = (upperParabolicGL r B)⁻¹`. -/
 theorem upperParabolicGL_neg (r : ℕ) (B : Matrix (Fin n) (Fin n) R) :
     upperParabolicGL r (-B) = (upperParabolicGL r B)⁻¹ := Units.ext rfl
+
 /-- Any two `(r, n - r)`-upper-block unipotent elements in `GL (Fin n) R` commute. -/
 theorem upperParabolicGL_comm (r : ℕ) (B₁ B₂ : Matrix (Fin n) (Fin n) R) :
     upperParabolicGL r B₁ * upperParabolicGL r B₂ =
@@ -242,17 +267,21 @@ theorem upperParabolicGL_comm (r : ℕ) (B₁ B₂ : Matrix (Fin n) (Fin n) R) :
 /-- Vector-parameterized `(n - 1, 1)` last-column upper unipotent element in `GL (Fin n) R`. -/
 def upperUnipotentGL (v : Fin n → R) : GL (Fin n) R :=
   upperParabolicGL (n - 1) (Matrix.of fun i _ ↦ v i)
+
 /-- Definitional unfolding of `upperUnipotentGL`. -/
 theorem upperUnipotentGL_def (v : Fin n → R) :
     upperUnipotentGL v = upperParabolicGL (n - 1) (Matrix.of fun i _ ↦ v i) := rfl
+
 /-- Underlying matrix of `upperUnipotentGL v`. -/
 theorem coe_upperUnipotentGL (v : Fin n → R) :
     (upperUnipotentGL v : Matrix (Fin n) (Fin n) R) =
       upperParabolicMatrix (n - 1) (Matrix.of fun i _ ↦ v i) := rfl
+
 /-- The `(0, n - 1)` corner root transvection `I_n + t E_{0, n - 1}` in `GL (Fin n) R`. -/
 def cornerUnipotentGL (hn : 2 ≤ n) (t : R) : GL (Fin n) R :=
   upperParabolicGL 1
     (Matrix.of fun i j ↦ if i = ⟨0, by omega⟩ ∧ j = ⟨n - 1, by omega⟩ then t else 0)
+
 /-- Definitional unfolding of `cornerUnipotentGL`. -/
 theorem cornerUnipotentGL_def (hn : 2 ≤ n) (t : R) :
     cornerUnipotentGL hn t =
@@ -271,13 +300,16 @@ def parabolicUnipotentSubgroup (n r : ℕ) (R : Type*) [CommRing R] : Subgroup (
   inv_mem' := by
     rintro _ ⟨B, rfl⟩
     exact ⟨-B, (upperParabolicGL_neg r B).symm⟩
+
 /-- Definitional unfolding of the carrier of `parabolicUnipotentSubgroup`. -/
 theorem parabolicUnipotentSubgroup_def (n r : ℕ) (R : Type*) [CommRing R] :
     (parabolicUnipotentSubgroup n r R : Set (GL (Fin n) R)) =
       {u : GL (Fin n) R | ∃ B : Matrix (Fin n) (Fin n) R, u = upperParabolicGL r B} := rfl
+
 /-- The `(n - 1, 1)` last-column upper unipotent subgroup $U_{n - 1, 1}(R) \le \mathrm{GL}_n(R)$. -/
 def lastColUnipotentSubgroup (n : ℕ) (R : Type*) [CommRing R] : Subgroup (GL (Fin n) R) :=
   parabolicUnipotentSubgroup n (n - 1) R
+
 /-- Definitional unfolding of `lastColUnipotentSubgroup`. -/
 theorem lastColUnipotentSubgroup_def (n : ℕ) (R : Type*) [CommRing R] :
     lastColUnipotentSubgroup n R = parabolicUnipotentSubgroup n (n - 1) R := rfl
@@ -289,9 +321,11 @@ variable {n r : ℕ} {R : Type*} [CommRing R]
 theorem mem_parabolicUnipotentSubgroup_iff {u : GL (Fin n) R} :
     u ∈ parabolicUnipotentSubgroup n r R ↔
       ∃ B : Matrix (Fin n) (Fin n) R, u = upperParabolicGL r B := Iff.rfl
+
 /-- Every `upperParabolicGL r B` belongs to `parabolicUnipotentSubgroup n r R`. -/
 theorem upperParabolicGL_mem_parabolicUnipotentSubgroup (r : ℕ) (B : Matrix (Fin n) (Fin n) R) :
     upperParabolicGL r B ∈ parabolicUnipotentSubgroup n r R := ⟨B, rfl⟩
+
 /-- Membership characterization for `lastColUnipotentSubgroup`. -/
 theorem mem_lastColUnipotentSubgroup_iff {u : GL (Fin n) R} :
     u ∈ lastColUnipotentSubgroup n R ↔
@@ -414,22 +448,26 @@ theorem exists_ne_one_mem_parabolicUnipotentSubgroup [Nontrivial R] (hr₁ : 1 �
   ⟨cornerUnipotentGL (by omega) 1,
     cornerUnipotentGL_mem_parabolicUnipotentSubgroup (by omega) hr₁ hr₂ 1,
     cornerUnipotentGL_ne_one (by omega) one_ne_zero⟩
+
 /-- Right-column annihilation for `parabolicUnipotentSubgroup`. -/
 theorem mul_parabolicUnipotent_eq_self (γ : Matrix (Fin n) (Fin n) R)
     (hγ : ∀ i (j : Fin n), j.1 < r → γ i j = 0) {u : GL (Fin n) R}
     (hu : u ∈ parabolicUnipotentSubgroup n r R) : γ * u.1 = γ := by
   rcases hu with ⟨B, rfl⟩
   exact mul_upperParabolicMatrix_eq_self r γ B hγ
+
 /-- Left-row annihilation for `parabolicUnipotentSubgroup`. -/
 theorem parabolicUnipotent_mul_eq_self (γ : Matrix (Fin n) (Fin n) R)
     (hγ : ∀ (i : Fin n) j, r ≤ i.1 → γ i j = 0) {u : GL (Fin n) R}
     (hu : u ∈ parabolicUnipotentSubgroup n r R) : u.1 * γ = γ := by
   rcases hu with ⟨B, rfl⟩
   exact upperParabolicMatrix_mul_eq_self r γ B hγ
+
 /-- Right annihilation of `0` by `parabolicUnipotentSubgroup n r R`. -/
 theorem zero_mul_parabolicUnipotent {u : GL (Fin n) R}
     (hu : u ∈ parabolicUnipotentSubgroup n r R) : (0 : Matrix (Fin n) (Fin n) R) * u.1 = 0 :=
   mul_parabolicUnipotent_eq_self 0 (fun _ _ _ ↦ rfl) hu
+
 /-- Left annihilation of `0` by `parabolicUnipotentSubgroup n r R`. -/
 theorem parabolicUnipotent_mul_zero {u : GL (Fin n) R}
     (hu : u ∈ parabolicUnipotentSubgroup n r R) : u.1 * (0 : Matrix (Fin n) (Fin n) R) = 0 :=
@@ -444,6 +482,7 @@ variable {n : ℕ} {F : Type*} [Field F]
 
 private def colPivotMat (i₀ : Fin n) (v : Fin n → F) : Matrix (Fin n) (Fin n) F :=
   Matrix.of fun i j ↦ if j = i₀ then v i else (1 : Matrix (Fin n) (Fin n) F) i j
+
 private def colPivotInvMat (i₀ : Fin n) (v : Fin n → F) : Matrix (Fin n) (Fin n) F :=
   Matrix.of fun i j ↦
     if j = i₀ then if i = i₀ then (v i₀)⁻¹ else -(v i * (v i₀)⁻¹)
@@ -536,14 +575,17 @@ theorem exists_col_eq_zero_of_det_eq_zero {γ : Matrix (Fin n) (Fin n) F} (hdet 
   refine ⟨h, fun i ↦ ?_⟩
   rw [Matrix.mul_apply, show (∑ k : Fin n, γ i k * h.1 k c) = (γ *ᵥ v) i by
     simp [Matrix.mulVec, dotProduct, hh], hv_ker, Pi.zero_apply]
+
 /-- For `1 ≤ n` and `γ.det = 0`, some `h : GL (Fin n) F` annihilates column `0` of `γ * h.1`. -/
 theorem exists_first_col_eq_zero_of_det_eq_zero (hn : 1 ≤ n) {γ : Matrix (Fin n) (Fin n) F}
     (hdet : γ.det = 0) : ∃ h : GL (Fin n) F, ∀ i : Fin n, (γ * h.1) i ⟨0, by omega⟩ = 0 :=
   exists_col_eq_zero_of_det_eq_zero hdet ⟨0, by omega⟩
+
 /-- For `1 ≤ n` and `γ.det = 0`, some `h : GL (Fin n) F` annihilates column `n - 1` of `γ * h.1`. -/
 theorem exists_last_col_eq_zero_of_det_eq_zero (hn : 1 ≤ n) {γ : Matrix (Fin n) (Fin n) F}
     (hdet : γ.det = 0) : ∃ h : GL (Fin n) F, ∀ i : Fin n, (γ * h.1) i ⟨n - 1, by omega⟩ = 0 :=
   exists_col_eq_zero_of_det_eq_zero hdet ⟨n - 1, by omega⟩
+
 /-- For `1 ≤ n` and `γ.det = 0`, some `h : GL (Fin n) F` annihilates row `n - 1` of `h.1 * γ`. -/
 theorem exists_last_row_eq_zero_of_det_eq_zero (hn : 1 ≤ n) {γ : Matrix (Fin n) (Fin n) F}
     (hdet : γ.det = 0) : ∃ h : GL (Fin n) F, ∀ j : Fin n, (h.1 * γ) ⟨n - 1, by omega⟩ j = 0 := by
@@ -621,42 +663,51 @@ unipotent constant term vanishes for every proper cut `1 ≤ r < n` and all `g�
 def IsParabolicCuspidal (β : GL (Fin n) F → ℂ) : Prop :=
   ∀ r : ℕ, 1 ≤ r → r < n → ∀ g₁ g₂ : GL (Fin n) F,
     ∑ u : parabolicUnipotentSubgroup n r F, β (g₁ * u.1 * g₂) = 0
+
 /-- Definitional unfolding of `IsParabolicCuspidal`. -/
 theorem isParabolicCuspidal_def (β : GL (Fin n) F → ℂ) :
     IsParabolicCuspidal β =
       (∀ r : ℕ, 1 ≤ r → r < n → ∀ g₁ g₂ : GL (Fin n) F,
         ∑ u : parabolicUnipotentSubgroup n r F, β (g₁ * u.1 * g₂) = 0) := rfl
+
 /-- Logical characterization of `IsParabolicCuspidal`. -/
 @[scoped simp]
 theorem isParabolicCuspidal_iff {β : GL (Fin n) F → ℂ} :
     IsParabolicCuspidal β ↔
       ∀ r : ℕ, 1 ≤ r → r < n → ∀ g₁ g₂ : GL (Fin n) F,
         ∑ u : parabolicUnipotentSubgroup n r F, β (g₁ * u.1 * g₂) = 0 := Iff.rfl
+
 /-- The zero function on `GL (Fin n) F` is parabolic cuspidal. -/
 theorem isParabolicCuspidal_zero : IsParabolicCuspidal (0 : GL (Fin n) F → ℂ) :=
   fun _ _ _ _ _ ↦ by simp
+
 /-- Parabolic cuspidal functions are closed under pointwise addition. -/
 theorem IsParabolicCuspidal.add {β₁ β₂ : GL (Fin n) F → ℂ} (h₁ : IsParabolicCuspidal β₁)
     (h₂ : IsParabolicCuspidal β₂) : IsParabolicCuspidal (β₁ + β₂) := fun r hr₁ hr₂ g₁ g₂ ↦ by
   simp [Pi.add_apply, Finset.sum_add_distrib, h₁ r hr₁ hr₂ g₁ g₂, h₂ r hr₁ hr₂ g₁ g₂]
+
 /-- Parabolic cuspidal functions are closed under pointwise negation. -/
 theorem IsParabolicCuspidal.neg {β : GL (Fin n) F → ℂ} (hβ : IsParabolicCuspidal β) :
     IsParabolicCuspidal (-β) := fun r hr₁ hr₂ g₁ g₂ ↦ by
   simp [Pi.neg_apply, Finset.sum_neg_distrib, hβ r hr₁ hr₂ g₁ g₂]
+
 /-- Parabolic cuspidal functions are closed under pointwise subtraction. -/
 theorem IsParabolicCuspidal.sub {β₁ β₂ : GL (Fin n) F → ℂ} (h₁ : IsParabolicCuspidal β₁)
     (h₂ : IsParabolicCuspidal β₂) : IsParabolicCuspidal (β₁ - β₂) :=
   sub_eq_add_neg β₁ β₂ ▸ h₁.add h₂.neg
+
 /-- Parabolic cuspidal functions are closed under complex scalar multiplication. -/
 theorem IsParabolicCuspidal.smul (c : ℂ) {β : GL (Fin n) F → ℂ} (hβ : IsParabolicCuspidal β) :
     IsParabolicCuspidal (c • β) := fun r hr₁ hr₂ g₁ g₂ ↦ by
   simp [Pi.smul_apply, ← Finset.mul_sum, hβ r hr₁ hr₂ g₁ g₂]
+
 /-- Two-sided `GL (Fin n) F`-translation invariance of `IsParabolicCuspidal`. -/
 theorem IsParabolicCuspidal.translate {β : GL (Fin n) F → ℂ} (hβ : IsParabolicCuspidal β)
     (a b : GL (Fin n) F) : IsParabolicCuspidal (fun g ↦ β (a * g * b)) := fun r hr₁ hr₂ g₁ g₂ ↦ by
   simp_rw [show ∀ u : parabolicUnipotentSubgroup n r F,
     a * (g₁ * u.1 * g₂) * b = (a * g₁) * u.1 * (g₂ * b) from fun _ ↦ by group]
   exact hβ r hr₁ hr₂ (a * g₁) (g₂ * b)
+
 /-- Harish-Chandra representation criterion for matrix coefficients. -/
 theorem isParabolicCuspidal_matrixCoeff_of_sum_eq_zero {d : ℕ} (ρ : GL (Fin n) F →* GL (Fin d) ℂ)
     (hρ : ∀ r : ℕ, 1 ≤ r → r < n → ∑ u : parabolicUnipotentSubgroup n r F, (ρ u.1).val = 0)
@@ -668,6 +719,7 @@ theorem isParabolicCuspidal_matrixCoeff_of_sum_eq_zero {d : ℕ} (ρ : GL (Fin n
     (fun u : parabolicUnipotentSubgroup n r F ↦ (ρ (g₁ * u.1 * g₂)).val)
   rw [hmat, Matrix.zero_apply] at hentry
   exact hentry.symm
+
 /-- Harish-Chandra representation criterion for characters `g ↦ (ρ g).val.trace`. -/
 theorem isParabolicCuspidal_trace_of_sum_eq_zero {d : ℕ} (ρ : GL (Fin n) F →* GL (Fin d) ℂ)
     (hρ : ∀ r : ℕ, 1 ≤ r → r < n → ∑ u : parabolicUnipotentSubgroup n r F, (ρ u.1).val = 0) :
@@ -686,9 +738,11 @@ def cuspidalSubmodule (n : ℕ) (F : Type*) [Field F] [Fintype F] :
   zero_mem' := isParabolicCuspidal_zero
   add_mem' h₁ h₂ := h₁.add h₂
   smul_mem' c _ hβ := hβ.smul c
+
 /-- Definitional unfolding of the carrier of `cuspidalSubmodule`. -/
 theorem cuspidalSubmodule_def (n : ℕ) (F : Type*) [Field F] [Fintype F] :
     (cuspidalSubmodule n F : Set (GL (Fin n) F → ℂ)) = {β | IsParabolicCuspidal β} := rfl
+
 /-- Membership characterization for `cuspidalSubmodule`. -/
 theorem mem_cuspidalSubmodule_iff {n : ℕ} {F : Type*} [Field F] [Fintype F]
     {β : GL (Fin n) F → ℂ} : β ∈ cuspidalSubmodule n F ↔ IsParabolicCuspidal β := Iff.rfl
@@ -806,6 +860,7 @@ theorem sum_mul_eq_zero_of_det_eq_zero_of_cuspidal (hn : 2 ≤ n) {β : GL (Fin 
     ∑ g : GL (Fin n) F, Φ (γ * g.1) * β (g * x) = 0 := by
   obtain ⟨h, hstab, _⟩ := exists_conj_unipotent_stabilizer_of_det_eq_zero hn hdet
   exact sum_mul_eq_zero_of_unipotent_stabilizer (Nat.le_refl 1) hn hβ Φ x h γ hstab
+
 /-- **Godement–Jacquet Left Singular Matrix Annihilation** for `γ.det = 0` (`2 ≤ n`). -/
 theorem sum_left_mul_eq_zero_of_det_eq_zero_of_cuspidal (hn : 2 ≤ n) {β : GL (Fin n) F → ℂ}
     (hβ : IsParabolicCuspidal β) (Φ : Matrix (Fin n) (Fin n) F → ℂ) (x : GL (Fin n) F)
@@ -813,6 +868,7 @@ theorem sum_left_mul_eq_zero_of_det_eq_zero_of_cuspidal (hn : 2 ≤ n) {β : GL 
     ∑ g : GL (Fin n) F, Φ (g.1 * γ) * β (x * g) = 0 := by
   obtain ⟨h, hstab, _⟩ := exists_left_conj_unipotent_stabilizer_of_det_eq_zero hn hdet
   exact sum_left_mul_eq_zero_of_unipotent_stabilizer (by omega) (by omega) hβ Φ x h γ hstab
+
 /-- At `γ = 0` for `2 ≤ n`, the origin boundary term `Φ 0 * ∑ g, β (g * x)` vanishes. -/
 theorem sum_zero_matrix_eq_zero_of_cuspidal (hn : 2 ≤ n) {β : GL (Fin n) F → ℂ}
     (hβ : IsParabolicCuspidal β) (Φ : Matrix (Fin n) (Fin n) F → ℂ) (x : GL (Fin n) F) :
@@ -820,10 +876,12 @@ theorem sum_zero_matrix_eq_zero_of_cuspidal (hn : 2 ≤ n) {β : GL (Fin n) F �
   have hne : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
   simpa [Matrix.zero_mul, ← Finset.mul_sum] using
     sum_mul_eq_zero_of_det_eq_zero_of_cuspidal hn hβ Φ x Matrix.det_zero
+
 /-- For `2 ≤ n`, every parabolic cuspidal `β` has total sum `0` over `GL (Fin n) F`. -/
 theorem sum_gl_eq_zero_of_cuspidal (hn : 2 ≤ n) {β : GL (Fin n) F → ℂ}
     (hβ : IsParabolicCuspidal β) : ∑ g : GL (Fin n) F, β g = 0 := by
   simpa using sum_zero_matrix_eq_zero_of_cuspidal hn hβ (fun _ ↦ 1) 1
+
 /-- Summing over `{γ ∈ M_n(F) | γ.det = 0}` yields `0` for `2 ≤ n` and cuspidal `β`. -/
 theorem sum_singular_matrices_eq_zero_of_cuspidal (hn : 2 ≤ n) {β : GL (Fin n) F → ℂ}
     (hβ : IsParabolicCuspidal β) (Φ : Matrix (Fin n) (Fin n) F → ℂ) (x : GL (Fin n) F) :
@@ -831,6 +889,7 @@ theorem sum_singular_matrices_eq_zero_of_cuspidal (hn : 2 ≤ n) {β : GL (Fin n
       (∑ g : GL (Fin n) F, Φ (γ * g.1) * β (g * x)) = 0 :=
   Finset.sum_eq_zero fun _ hγ ↦
     sum_mul_eq_zero_of_det_eq_zero_of_cuspidal hn hβ Φ x (Finset.mem_filter.mp hγ).2
+
 /-- Dual left singular-locus vanishing over `{γ ∈ M_n(F) | γ.det = 0}` for `2 ≤ n`. -/
 theorem sum_left_singular_matrices_eq_zero_of_cuspidal (hn : 2 ≤ n) {β : GL (Fin n) F → ℂ}
     (hβ : IsParabolicCuspidal β) (Φ : Matrix (Fin n) (Fin n) F → ℂ) (x : GL (Fin n) F) :
@@ -857,12 +916,14 @@ theorem sum_matrix_eq_sum_gl_of_cuspidal (hn : 2 ≤ n) {β : GL (Fin n) F → �
     ∑ γ : Matrix (Fin n) (Fin n) F, (∑ g : GL (Fin n) F, Φ (γ * g.1) * β (g * x)) =
       ∑ γ : GL (Fin n) F, (∑ g : GL (Fin n) F, Φ (γ.1 * g.1) * β (g * x)) :=
   sum_matrix_eq_sum_gl_of_det_zero _ (sum_singular_matrices_eq_zero_of_cuspidal hn hβ Φ x)
+
 /-- Dual left-action full matrix-to-`GL (Fin n) F` collapse theorem (`2 ≤ n`). -/
 theorem sum_left_matrix_eq_sum_gl_of_cuspidal (hn : 2 ≤ n) {β : GL (Fin n) F → ℂ}
     (hβ : IsParabolicCuspidal β) (Φ : Matrix (Fin n) (Fin n) F → ℂ) (x : GL (Fin n) F) :
     ∑ γ : Matrix (Fin n) (Fin n) F, (∑ g : GL (Fin n) F, Φ (g.1 * γ) * β (x * g)) =
       ∑ γ : GL (Fin n) F, (∑ g : GL (Fin n) F, Φ (g.1 * γ.1) * β (x * g)) :=
   sum_matrix_eq_sum_gl_of_det_zero _ (sum_left_singular_matrices_eq_zero_of_cuspidal hn hβ Φ x)
+
 /-- Fubini-interchanged Godement–Jacquet Poisson-summation collapse form on `GL (Fin n) F`. -/
 theorem sum_gl_sum_matrix_eq_sum_gl_of_cuspidal (hn : 2 ≤ n) {β : GL (Fin n) F → ℂ}
     (hβ : IsParabolicCuspidal β) (Φ : Matrix (Fin n) (Fin n) F → ℂ) (x : GL (Fin n) F) :
@@ -870,6 +931,7 @@ theorem sum_gl_sum_matrix_eq_sum_gl_of_cuspidal (hn : 2 ≤ n) {β : GL (Fin n) 
       ∑ g : GL (Fin n) F, (∑ γ : GL (Fin n) F, Φ (γ.1 * g.1)) * β (g * x) := by
   simp_rw [Finset.sum_mul]
   rw [Finset.sum_comm, sum_matrix_eq_sum_gl_of_cuspidal hn hβ Φ x, Finset.sum_comm]
+
 /-- Left-action Fubini-interchanged Godement–Jacquet Poisson-summation collapse form. -/
 theorem sum_left_gl_sum_matrix_eq_sum_gl_of_cuspidal (hn : 2 ≤ n) {β : GL (Fin n) F → ℂ}
     (hβ : IsParabolicCuspidal β) (Φ : Matrix (Fin n) (Fin n) F → ℂ) (x : GL (Fin n) F) :
@@ -888,25 +950,32 @@ private lemma fin2_ind {P : Fin 2 → Prop} (h0 : P 0) (h1 : P 1) (i : Fin 2) : 
   fin_cases i
   · exact h0
   · exact h1
+
 private lemma fin3_ind {P : Fin 3 → Prop} (h0 : P 0) (h1 : P 1) (h2 : P 2) (i : Fin 3) : P i := by
   fin_cases i
   · exact h0
   · exact h1
   · exact h2
+
 private def mulTwo (A B : Matrix (Fin 2) (Fin 2) (ZMod 3)) : Matrix (Fin 2) (Fin 2) (ZMod 3) :=
   Matrix.of fun i j ↦ A i 0 * B 0 j + A i 1 * B 1 j
+
 private lemma mulTwo_eq (A B : Matrix (Fin 2) (Fin 2) (ZMod 3)) : mulTwo A B = A * B :=
   Matrix.ext fun i j ↦ (Fin.sum_univ_two fun k ↦ A i k * B k j).symm
+
 private def detTwo (M : Matrix (Fin 2) (Fin 2) (ZMod 3)) : ZMod 3 :=
   M 0 0 * M 1 1 - M 0 1 * M 1 0
+
 private lemma detTwo_eq (M : Matrix (Fin 2) (Fin 2) (ZMod 3)) : detTwo M = M.det :=
   (Matrix.det_fin_two M).symm
+
 private def glTwoF3FastInt (M : Matrix (Fin 2) (Fin 2) (ZMod 3)) : ℤ :=
   if detTwo M = 1 then (if mulTwo (mulTwo M M) (mulTwo M M) = 1 then 2 else -1) else 0
 
 /-- Integer-valued degree-`2` cuspidal character on `GL (Fin 2) (ZMod 3)` (order `48`). -/
 def glTwoF3CuspidalInt (g : GL (Fin 2) (ZMod 3)) : ℤ :=
   if g.1.det = 1 then if g ^ 4 = 1 then 2 else -1 else 0
+
 /-- Definitional unfolding of `glTwoF3CuspidalInt`. -/
 theorem glTwoF3CuspidalInt_def (g : GL (Fin 2) (ZMod 3)) :
     glTwoF3CuspidalInt g = if g.1.det = 1 then (if g ^ 4 = 1 then 2 else -1) else 0 := rfl
@@ -920,20 +989,25 @@ private lemma glTwoF3CuspidalInt_eq_fast (g : GL (Fin 2) (ZMod 3)) :
 
 /-- Complex-valued degree-`2` cuspidal character on the non-abelian group `GL (Fin 2) (ZMod 3)`. -/
 def glTwoF3CuspidalCoeff (g : GL (Fin 2) (ZMod 3)) : ℂ := (glTwoF3CuspidalInt g : ℂ)
+
 /-- Definitional unfolding of `glTwoF3CuspidalCoeff`. -/
 theorem glTwoF3CuspidalCoeff_def (g : GL (Fin 2) (ZMod 3)) :
     glTwoF3CuspidalCoeff g = (glTwoF3CuspidalInt g : ℂ) := rfl
+
 /-- At `1 ∈ GL (Fin 2) (ZMod 3)`, `glTwoF3CuspidalCoeff 1 = 2`. -/
 @[scoped simp]
 theorem glTwoF3CuspidalCoeff_one : glTwoF3CuspidalCoeff 1 = 2 := by
   simp [glTwoF3CuspidalCoeff, glTwoF3CuspidalInt]
+
 /-- Non-vanishing at `1`: `glTwoF3CuspidalCoeff 1 ≠ 0`. -/
 theorem glTwoF3CuspidalCoeff_one_ne_zero : glTwoF3CuspidalCoeff 1 ≠ 0 := by
   rw [glTwoF3CuspidalCoeff_one]
   norm_num
+
 /-- `glTwoF3CuspidalCoeff` is nonzero on `GL (Fin 2) (ZMod 3)`. -/
 theorem glTwoF3CuspidalCoeff_ne_zero : glTwoF3CuspidalCoeff ≠ 0 :=
   fun h ↦ glTwoF3CuspidalCoeff_one_ne_zero (congrFun h 1)
+
 /-- Conjugation invariance of `glTwoF3CuspidalCoeff` on `GL (Fin 2) (ZMod 3)`. -/
 theorem glTwoF3CuspidalCoeff_conj (x g : GL (Fin 2) (ZMod 3)) :
     glTwoF3CuspidalCoeff (x * g * x⁻¹) = glTwoF3CuspidalCoeff g := by
@@ -948,6 +1022,7 @@ theorem glTwoF3CuspidalCoeff_conj (x g : GL (Fin 2) (ZMod 3)) :
     exact ⟨fun h ↦ (MulAut.conj x).injective (h.trans (map_one _).symm),
       fun h ↦ by rw [h, map_one]⟩
   simp only [glTwoF3CuspidalCoeff, glTwoF3CuspidalInt, hdet, hpow]
+
 /-- Explicit non-commuting elements witnessing that `GL (Fin 2) (ZMod 3)` is non-abelian. -/
 theorem exists_mul_ne_comm_gl_two_zmod_three :
     ∃ x y : GL (Fin 2) (ZMod 3), x * y ≠ y * x := by
@@ -1032,16 +1107,20 @@ theorem sum_matrix_eq_sum_gl_glTwoF3CuspidalCoeff
 
 private def mulThree (A B : Matrix (Fin 3) (Fin 3) (ZMod 2)) : Matrix (Fin 3) (Fin 3) (ZMod 2) :=
   Matrix.of fun i j ↦ A i 0 * B 0 j + A i 1 * B 1 j + A i 2 * B 2 j
+
 private lemma mulThree_eq (A B : Matrix (Fin 3) (Fin 3) (ZMod 2)) : mulThree A B = A * B :=
   Matrix.ext fun i j ↦ (Fin.sum_univ_three fun k ↦ A i k * B k j).symm
+
 private def detThree (M : Matrix (Fin 3) (Fin 3) (ZMod 2)) : ZMod 2 :=
   M 0 0 * (M 1 1 * M 2 2 - M 1 2 * M 2 1) -
     M 0 1 * (M 1 0 * M 2 2 - M 1 2 * M 2 0) +
     M 0 2 * (M 1 0 * M 2 1 - M 1 1 * M 2 0)
+
 private lemma detThree_eq (M : Matrix (Fin 3) (Fin 3) (ZMod 2)) : detThree M = M.det := by
   rw [Matrix.det_fin_three]
   dsimp [detThree]
   ring
+
 private def glThreeF2FastInt (M : Matrix (Fin 3) (Fin 3) (ZMod 2)) : ℤ :=
   if M = 1 then 6
   else
@@ -1053,6 +1132,7 @@ degree-`3` cuspidal characters on `GL (Fin 3) (ZMod 2)` (order `168`). -/
 def glThreeF2CuspidalTwoInt (g : GL (Fin 3) (ZMod 2)) : ℤ :=
   if g = 1 then 6 else if g ^ 2 = 1 then -2 else if g ^ 3 = 1 then 0
   else if g ^ 4 = 1 then 2 else -1
+
 /-- Definitional unfolding of `glThreeF2CuspidalTwoInt`. -/
 theorem glThreeF2CuspidalTwoInt_def (g : GL (Fin 3) (ZMod 2)) :
     glThreeF2CuspidalTwoInt g =
@@ -1076,22 +1156,27 @@ private lemma glThreeF2CuspidalTwoInt_eq_fast (g : GL (Fin 3) (ZMod 2)) :
 degree-`3` cuspidal character on the simple group `GL (Fin 3) (ZMod 2)` (order `168`). -/
 noncomputable def glThreeF2CuspidalCoeff (g : GL (Fin 3) (ZMod 2)) : ℂ :=
   (glThreeF2CuspidalTwoInt g : ℂ) / 2
+
 /-- Definitional unfolding of `glThreeF2CuspidalCoeff`. -/
 theorem glThreeF2CuspidalCoeff_def (g : GL (Fin 3) (ZMod 2)) :
     glThreeF2CuspidalCoeff g = (glThreeF2CuspidalTwoInt g : ℂ) / 2 := rfl
+
 /-- At `1 ∈ GL (Fin 3) (ZMod 2)`, `glThreeF2CuspidalCoeff 1 = 3`. -/
 @[scoped simp]
 theorem glThreeF2CuspidalCoeff_one : glThreeF2CuspidalCoeff 1 = 3 := by
   rw [glThreeF2CuspidalCoeff_def]
   simp [glThreeF2CuspidalTwoInt]
   norm_num
+
 /-- Non-vanishing at `1`: `glThreeF2CuspidalCoeff 1 ≠ 0`. -/
 theorem glThreeF2CuspidalCoeff_one_ne_zero : glThreeF2CuspidalCoeff 1 ≠ 0 := by
   rw [glThreeF2CuspidalCoeff_one]
   norm_num
+
 /-- `glThreeF2CuspidalCoeff` is nonzero on `GL (Fin 3) (ZMod 2)`. -/
 theorem glThreeF2CuspidalCoeff_ne_zero : glThreeF2CuspidalCoeff ≠ 0 :=
   fun h ↦ glThreeF2CuspidalCoeff_one_ne_zero (congrFun h 1)
+
 /-- Conjugation invariance of `glThreeF2CuspidalCoeff` on `GL (Fin 3) (ZMod 2)`. -/
 theorem glThreeF2CuspidalCoeff_conj (x g : GL (Fin 3) (ZMod 2)) :
     glThreeF2CuspidalCoeff (x * g * x⁻¹) = glThreeF2CuspidalCoeff g := by
@@ -1103,6 +1188,7 @@ theorem glThreeF2CuspidalCoeff_conj (x g : GL (Fin 3) (ZMod 2)) :
     have hp := hpow 1
     rwa [pow_one, pow_one] at hp
   simp only [glThreeF2CuspidalCoeff, glThreeF2CuspidalTwoInt, h1, hpow 2, hpow 3, hpow 4]
+
 /-- Explicit non-commuting elements witnessing that `GL (Fin 3) (ZMod 2)` is non-abelian. -/
 theorem exists_mul_ne_comm_gl_three_zmod_two :
     ∃ x y : GL (Fin 3) (ZMod 2), x * y ≠ y * x := by
@@ -1120,45 +1206,58 @@ theorem exists_mul_ne_comm_gl_three_zmod_two :
 private def u12Mat (b₁ b₂ : ZMod 2) : Matrix (Fin 3) (Fin 3) (ZMod 2) :=
   upperParabolicMatrix 1
     (Matrix.of fun i j ↦ if i.1 = 0 ∧ j.1 = 1 then b₁ else if i.1 = 0 ∧ j.1 = 2 then b₂ else 0)
+
 private def u21Mat (c₀ c₁ : ZMod 2) : Matrix (Fin 3) (Fin 3) (ZMod 2) :=
   upperParabolicMatrix 2
     (Matrix.of fun i j ↦ if i.1 = 0 ∧ j.1 = 2 then c₀ else if i.1 = 1 ∧ j.1 = 2 then c₁ else 0)
+
 private def u21GL (c₀ c₁ : ZMod 2) : GL (Fin 3) (ZMod 2) :=
   upperParabolicGL 2
     (Matrix.of fun i j ↦ if i.1 = 0 ∧ j.1 = 2 then c₀ else if i.1 = 1 ∧ j.1 = 2 then c₁ else 0)
+
 private def mkThreeMat (a₀ a₁ x₀ x₁ x₂ x₃ x₄ x₅ x₆ : ZMod 2) : Matrix (Fin 3) (Fin 3) (ZMod 2) :=
   Matrix.of fun i j ↦
     match i.1, j.1 with
     | 0, 0 => a₀ | 1, 0 => a₁ | _, 0 => x₀
     | 0, 1 => x₁ | 1, 1 => x₂ | _, 1 => x₃
     | 0, _ => x₄ | 1, _ => x₅ | _, _ => x₆
+
 private def sumFastU12 (M : Matrix (Fin 3) (Fin 3) (ZMod 2)) : ℤ :=
   glThreeF2FastInt (mulThree (u12Mat 0 0) M) + glThreeF2FastInt (mulThree (u12Mat 0 1) M) +
     glThreeF2FastInt (mulThree (u12Mat 1 0) M) + glThreeF2FastInt (mulThree (u12Mat 1 1) M)
+
 private def sumFastU21 (M : Matrix (Fin 3) (Fin 3) (ZMod 2)) : ℤ :=
   glThreeF2FastInt (mulThree (u21Mat 0 0) M) + glThreeF2FastInt (mulThree (u21Mat 0 1) M) +
     glThreeF2FastInt (mulThree (u21Mat 1 0) M) + glThreeF2FastInt (mulThree (u21Mat 1 1) M)
+
 private lemma sum_u12_00 : ∀ x₀ x₁ x₂ x₃ x₄ x₅ x₆ : ZMod 2,
     detThree (mkThreeMat 0 0 x₀ x₁ x₂ x₃ x₄ x₅ x₆) ≠ 0 →
       sumFastU12 (mkThreeMat 0 0 x₀ x₁ x₂ x₃ x₄ x₅ x₆) = 0 := by decide
+
 private lemma sum_u12_01 : ∀ x₀ x₁ x₂ x₃ x₄ x₅ x₆ : ZMod 2,
     detThree (mkThreeMat 0 1 x₀ x₁ x₂ x₃ x₄ x₅ x₆) ≠ 0 →
       sumFastU12 (mkThreeMat 0 1 x₀ x₁ x₂ x₃ x₄ x₅ x₆) = 0 := by decide
+
 private lemma sum_u12_10 : ∀ x₀ x₁ x₂ x₃ x₄ x₅ x₆ : ZMod 2,
     detThree (mkThreeMat 1 0 x₀ x₁ x₂ x₃ x₄ x₅ x₆) ≠ 0 →
       sumFastU12 (mkThreeMat 1 0 x₀ x₁ x₂ x₃ x₄ x₅ x₆) = 0 := by decide
+
 private lemma sum_u12_11 : ∀ x₀ x₁ x₂ x₃ x₄ x₅ x₆ : ZMod 2,
     detThree (mkThreeMat 1 1 x₀ x₁ x₂ x₃ x₄ x₅ x₆) ≠ 0 →
       sumFastU12 (mkThreeMat 1 1 x₀ x₁ x₂ x₃ x₄ x₅ x₆) = 0 := by decide
+
 private lemma sum_u21_00 : ∀ x₀ x₁ x₂ x₃ x₄ x₅ x₆ : ZMod 2,
     detThree (mkThreeMat 0 0 x₀ x₁ x₂ x₃ x₄ x₅ x₆) ≠ 0 →
       sumFastU21 (mkThreeMat 0 0 x₀ x₁ x₂ x₃ x₄ x₅ x₆) = 0 := by decide
+
 private lemma sum_u21_01 : ∀ x₀ x₁ x₂ x₃ x₄ x₅ x₆ : ZMod 2,
     detThree (mkThreeMat 0 1 x₀ x₁ x₂ x₃ x₄ x₅ x₆) ≠ 0 →
       sumFastU21 (mkThreeMat 0 1 x₀ x₁ x₂ x₃ x₄ x₅ x₆) = 0 := by decide
+
 private lemma sum_u21_10 : ∀ x₀ x₁ x₂ x₃ x₄ x₅ x₆ : ZMod 2,
     detThree (mkThreeMat 1 0 x₀ x₁ x₂ x₃ x₄ x₅ x₆) ≠ 0 →
       sumFastU21 (mkThreeMat 1 0 x₀ x₁ x₂ x₃ x₄ x₅ x₆) = 0 := by decide
+
 private lemma sum_u21_11 : ∀ x₀ x₁ x₂ x₃ x₄ x₅ x₆ : ZMod 2,
     detThree (mkThreeMat 1 1 x₀ x₁ x₂ x₃ x₄ x₅ x₆) ≠ 0 →
       sumFastU21 (mkThreeMat 1 1 x₀ x₁ x₂ x₃ x₄ x₅ x₆) = 0 := by decide
@@ -1166,6 +1265,7 @@ private lemma sum_u21_11 : ∀ x₀ x₁ x₂ x₃ x₄ x₅ x₆ : ZMod 2,
 private lemma mkThreeMat_self (M : Matrix (Fin 3) (Fin 3) (ZMod 2)) :
     mkThreeMat (M 0 0) (M 1 0) (M 2 0) (M 0 1) (M 1 1) (M 2 1) (M 0 2) (M 1 2) (M 2 2) = M :=
   Matrix.ext <| fin3_ind (fin3_ind rfl rfl rfl) (fin3_ind rfl rfl rfl) (fin3_ind rfl rfl rfl)
+
 private lemma four_half_sum_eq_zero {a b c d : ℤ} (h : a + b + c + d = 0) :
     (a : ℂ) / 2 + ((b : ℂ) / 2 + ((c : ℂ) / 2 + (d : ℂ) / 2)) = 0 := by
   have hcast : ((a + b + c + d : ℤ) : ℂ) / 2 =
@@ -1271,14 +1371,17 @@ theorem sum_matrix_eq_sum_gl_glThreeF2CuspidalCoeff
     ∑ γ : GL (Fin 3) (ZMod 2),
       (∑ g : GL (Fin 3) (ZMod 2), Φ (γ.1 * g.1) * glThreeF2CuspidalCoeff (g * x)) :=
   sum_matrix_eq_sum_gl_of_cuspidal (by omega) isParabolicCuspidal_glThreeF2CuspidalCoeff Φ x
+
 /-- At `n = 1`, every `β : GL (Fin 1) F → ℂ` vacuously satisfies `IsParabolicCuspidal`. -/
 theorem isParabolicCuspidal_fin_one {F : Type*} [Field F] [Fintype F]
     (β : GL (Fin 1) F → ℂ) : IsParabolicCuspidal β := fun _ _ _ ↦ by omega
+
 /-- At `n = 1` over `ZMod 3`, `∑ g : GL (Fin 1) (ZMod 3), 1 = 2`. -/
 theorem sum_gl_one_zmod_three_const_one :
     ∑ _g : GL (Fin 1) (ZMod 3), (1 : ℂ) = 2 := by
   have hcard : Fintype.card (GL (Fin 1) (ZMod 3)) = 2 := by decide
   simp [hcard]
+
 /-- Sharpness of `2 ≤ n`: at `n = 1` over `ZMod 3` with `Φ = 1`, `β = 1`, the `M_1` sum (`6`)
 differs from the `GL_1` sum (`4`). -/
 theorem sum_matrix_ne_sum_gl_fin_one_zmod_three :
@@ -1290,6 +1393,7 @@ theorem sum_matrix_ne_sum_gl_fin_one_zmod_three :
   have hgl : Fintype.card (GL (Fin 1) (ZMod 3)) = 2 := by decide
   simp only [mul_one, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, hmat, hgl]
   norm_num
+
 /-- Sharpness of `IsParabolicCuspidal`: for `2 ≤ n`, constant `1` is not parabolic cuspidal. -/
 theorem not_isParabolicCuspidal_const_one {n : ℕ} {F : Type*} [Field F] [Fintype F]
     (hn : 2 ≤ n) : ¬IsParabolicCuspidal (fun _ : GL (Fin n) F ↦ (1 : ℂ)) := by
@@ -1301,20 +1405,25 @@ theorem not_isParabolicCuspidal_const_one {n : ℕ} {F : Type*} [Field F] [Finty
   rw [hcard] at hsum
   have hpos := Fintype.card_pos (α := parabolicUnipotentSubgroup n 1 F)
   omega
+
 /-- At `n = 2` over `ZMod 3`, dropping `IsParabolicCuspidal` leaves a nonzero `γ = 0` sum. -/
 theorem sum_zero_matrix_gl_two_zmod_three_const_one_ne_zero :
     ∑ _g : GL (Fin 2) (ZMod 3), (1 : ℂ) * (1 : ℂ) ≠ 0 := by
   simp only [mul_one, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
   rw [Nat.cast_ne_zero]
   exact Nat.pos_iff_ne_zero.mp (Fintype.card_pos (α := GL (Fin 2) (ZMod 3)))
+
 /-- Rank-`2` singular diagonal matrix `diag(1, 1, 0)` in `M_3(ZMod 2)`. -/
 def rankTwoDiagMat : Matrix (Fin 3) (Fin 3) (ZMod 2) :=
   Matrix.of fun i j ↦ if i = j ∧ i.1 < 2 then 1 else 0
+
 /-- `rankTwoDiagMat` is singular (`det = 0`). -/
 theorem det_rankTwoDiagMat : rankTwoDiagMat.det = 0 := by
   rw [← detThree_eq]
   decide
+
 private lemma eq_of_ne_zero_zmod_two : ∀ a b : ZMod 2, a ≠ 0 → b ≠ 0 → a = b := by decide
+
 /-- Left–right parabolic duality witness at `n = 3`: `rankTwoDiagMat` has `det = 0`, yet no
 conjugate of `parabolicUnipotentSubgroup 3 2 (ZMod 2)` fixes `rankTwoDiagMat` on the right. -/
 theorem not_exists_right_conj_lastCol_stabilizer_rankTwoDiagMat :

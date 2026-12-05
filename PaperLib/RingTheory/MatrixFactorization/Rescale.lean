@@ -59,6 +59,7 @@ variable {S : Type u} [CommRing S]
 
 private theorem eqToHom_hom_f₀ {v : S} {X Y : MatrixFactorization S v} (h : X = Y) :
     (eqToHom h).hom.f₀ = eqToHom (congrArg (fun Z ↦ Z.obj.X₀) h) := by subst h; rfl
+
 private theorem eqToHom_hom_f₁ {v : S} {X Y : MatrixFactorization S v} (h : X = Y) :
     (eqToHom h).hom.f₁ = eqToHom (congrArg (fun Z ↦ Z.obj.X₁) h) := by subst h; rfl
 
@@ -104,14 +105,19 @@ differentials, and morphism components definitionally unchanged. -/
 
 @[simp] theorem castFunctor_obj_X₀ {w w' : S} (h : w = w') (X : MatrixFactorization S w) :
     ((castFunctor h).obj X).obj.X₀ = X.obj.X₀ := rfl
+
 @[simp] theorem castFunctor_obj_X₁ {w w' : S} (h : w = w') (X : MatrixFactorization S w) :
     ((castFunctor h).obj X).obj.X₁ = X.obj.X₁ := rfl
+
 @[simp] theorem castFunctor_obj_d₀ {w w' : S} (h : w = w') (X : MatrixFactorization S w) :
     ((castFunctor h).obj X).obj.d₀ = X.obj.d₀ := rfl
+
 @[simp] theorem castFunctor_obj_d₁ {w w' : S} (h : w = w') (X : MatrixFactorization S w) :
     ((castFunctor h).obj X).obj.d₁ = X.obj.d₁ := rfl
+
 @[simp] theorem castFunctor_map_f₀ {w w' : S} (h : w = w') {X Y : MatrixFactorization S w}
     (f : X ⟶ Y) : ((castFunctor h).map f).hom.f₀ = f.hom.f₀ := rfl
+
 @[simp] theorem castFunctor_map_f₁ {w w' : S} (h : w = w') {X Y : MatrixFactorization S w}
     (f : X ⟶ Y) : ((castFunctor h).map f).hom.f₁ = f.hom.f₁ := rfl
 
@@ -196,14 +202,19 @@ variable {S : Type u} [CommRing S] {w : S}
 
 @[simp] theorem rescaleFunctor_obj_X₀ (u : Sˣ) (X : MatrixFactorization S w) :
     ((rescaleFunctor (S := S) (w := w) u).obj X).obj.X₀ = X.obj.X₀ := rfl
+
 @[simp] theorem rescaleFunctor_obj_X₁ (u : Sˣ) (X : MatrixFactorization S w) :
     ((rescaleFunctor (S := S) (w := w) u).obj X).obj.X₁ = X.obj.X₁ := rfl
+
 @[simp] theorem rescaleFunctor_obj_d₀ (u : Sˣ) (X : MatrixFactorization S w) :
     ((rescaleFunctor (S := S) (w := w) u).obj X).obj.d₀ = u • X.obj.d₀ := rfl
+
 @[simp] theorem rescaleFunctor_obj_d₁ (u : Sˣ) (X : MatrixFactorization S w) :
     ((rescaleFunctor (S := S) (w := w) u).obj X).obj.d₁ = X.obj.d₁ := rfl
+
 @[simp] theorem rescaleFunctor_map_f₀ (u : Sˣ) {X Y : MatrixFactorization S w} (f : X ⟶ Y) :
     ((rescaleFunctor (S := S) (w := w) u).map f).hom.f₀ = f.hom.f₀ := rfl
+
 @[simp] theorem rescaleFunctor_map_f₁ (u : Sˣ) {X Y : MatrixFactorization S w} (f : X ⟶ Y) :
     ((rescaleFunctor (S := S) (w := w) u).map f).hom.f₁ = f.hom.f₁ := rfl
 
@@ -298,14 +309,17 @@ def rescaleFunctorCompParityShiftIso (u : Sˣ) :
     (X : MatrixFactorization S w) :
     ((rescaleFunctorCompParityShiftIso (S := S) (w := w) u).hom.app X).hom.f₀ = 𝟙 X.obj.X₁ := by
   unfold rescaleFunctorCompParityShiftIso; rfl
+
 @[simp] theorem rescaleFunctorCompParityShiftIso_hom_app_f₁ (u : Sˣ)
     (X : MatrixFactorization S w) :
     ((rescaleFunctorCompParityShiftIso (S := S) (w := w) u).hom.app X).hom.f₁ =
       u • 𝟙 X.obj.X₀ := by unfold rescaleFunctorCompParityShiftIso fgModuleUnitIso; rfl
+
 @[simp] theorem rescaleFunctorCompParityShiftIso_inv_app_f₀ (u : Sˣ)
     (X : MatrixFactorization S w) :
     ((rescaleFunctorCompParityShiftIso (S := S) (w := w) u).inv.app X).hom.f₀ = 𝟙 X.obj.X₁ := by
   unfold rescaleFunctorCompParityShiftIso; rfl
+
 @[simp] theorem rescaleFunctorCompParityShiftIso_inv_app_f₁ (u : Sˣ)
     (X : MatrixFactorization S w) :
     ((rescaleFunctorCompParityShiftIso (S := S) (w := w) u).inv.app X).hom.f₁ =
@@ -573,10 +587,14 @@ the homotopy annihilators of `X` and `Y`. -/
 
 /-- Definitional equation for `rankOneSwap`. -/
 theorem rankOneSwap_def (a b : S) : rankOneSwap a b = rankOne b a (mul_comm b a) := rfl
+
 @[simp] theorem rankOneSwap_X₀ (a b : S) : (rankOneSwap a b).obj.X₀ = FGModuleCat.of S S := rfl
+
 @[simp] theorem rankOneSwap_X₁ (a b : S) : (rankOneSwap a b).obj.X₁ = FGModuleCat.of S S := rfl
+
 @[simp] theorem rankOneSwap_d₀ (a b : S) :
     (rankOneSwap a b).obj.d₀ = b • 𝟙 (FGModuleCat.of S S) := rfl
+
 @[simp] theorem rankOneSwap_d₁ (a b : S) :
     (rankOneSwap a b).obj.d₁ = a • 𝟙 (FGModuleCat.of S S) := rfl
 
@@ -599,12 +617,15 @@ noncomputable def rankOneSwapIsoParityShift (a b : S) :
 @[simp] theorem rankOneSwapIsoParityShift_hom_f₀ (a b : S) :
     (rankOneSwapIsoParityShift a b).hom.hom.f₀ = 𝟙 (FGModuleCat.of S S) :=
   parityShiftRankOneIso_hom_f₀ a b rfl
+
 @[simp] theorem rankOneSwapIsoParityShift_hom_f₁ (a b : S) :
     (rankOneSwapIsoParityShift a b).hom.hom.f₁ = -𝟙 (FGModuleCat.of S S) :=
   parityShiftRankOneIso_hom_f₁ a b rfl
+
 @[simp] theorem rankOneSwapIsoParityShift_inv_f₀ (a b : S) :
     (rankOneSwapIsoParityShift a b).inv.hom.f₀ = 𝟙 (FGModuleCat.of S S) :=
   parityShiftRankOneIso_inv_f₀ a b rfl
+
 @[simp] theorem rankOneSwapIsoParityShift_inv_f₁ (a b : S) :
     (rankOneSwapIsoParityShift a b).inv.hom.f₁ = -𝟙 (FGModuleCat.of S S) :=
   parityShiftRankOneIso_inv_f₁ a b rfl

@@ -977,15 +977,19 @@ theorem wiedemannConjectureAt_of_prime_fermat {n : ℕ} (hp : Nat.Prime (2 ^ (2 
 /-- Unconditional verification of `WiedemannConjectureAt 0` ($F_0 = 3$). -/
 theorem wiedemannConjectureAt_zero : WiedemannConjectureAt 0 :=
   wiedemannConjectureAt_of_prime_fermat (by norm_num)
+
 /-- Unconditional verification of `WiedemannConjectureAt 1` ($F_1 = 5$). -/
 theorem wiedemannConjectureAt_one : WiedemannConjectureAt 1 :=
   wiedemannConjectureAt_of_prime_fermat (by norm_num)
+
 /-- Unconditional verification of `WiedemannConjectureAt 2` ($F_2 = 17$). -/
 theorem wiedemannConjectureAt_two : WiedemannConjectureAt 2 :=
   wiedemannConjectureAt_of_prime_fermat (by norm_num)
+
 /-- Unconditional verification of `WiedemannConjectureAt 3` ($F_3 = 257$). -/
 theorem wiedemannConjectureAt_three : WiedemannConjectureAt 3 :=
   wiedemannConjectureAt_of_prime_fermat (by norm_num)
+
 /-- Unconditional verification of `WiedemannConjectureAt 4` ($F_4 = 65537$). -/
 theorem wiedemannConjectureAt_four : WiedemannConjectureAt 4 :=
   wiedemannConjectureAt_of_prime_fermat (by norm_num)

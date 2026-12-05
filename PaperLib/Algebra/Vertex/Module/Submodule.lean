@@ -398,6 +398,7 @@ namespace IsIrreducible
 variable {W : FormalVertexModule A M}
 /-- The underlying `R`-module of an irreducible vertex module is nontrivial. -/
 theorem nontrivial (hW : W.IsIrreducible) : Nontrivial M := hW.1
+
 /-- Every vertex submodule of an irreducible vertex module is `⊥` or `⊤`. -/
 theorem eq_bot_or_eq_top (hW : W.IsIrreducible) {U : Submodule R M} (hU : W.IsSubmodule U) :
     U = ⊥ ∨ U = ⊤ := hW.2 U hU

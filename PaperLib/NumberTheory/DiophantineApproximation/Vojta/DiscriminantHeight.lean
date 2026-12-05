@@ -100,8 +100,11 @@ theorem absLogHeight_nonneg (f : k[X]) : 0 ≤ absLogHeight f := by
   exact div_nonneg f.logHeight_nonneg (Nat.cast_nonneg _)
 
 @[simp] theorem absLogHeight_zero : absLogHeight (0 : k[X]) = 0 := by simp [absLogHeight_def]
+
 @[simp] theorem absLogHeight_one : absLogHeight (1 : k[X]) = 0 := by simp [absLogHeight_def]
+
 @[simp] theorem absLogHeight_C (c : k) : absLogHeight (C c) = 0 := by simp [absLogHeight_def]
+
 @[simp] theorem absLogHeight_X : absLogHeight (X : k[X]) = 0 := by simp [absLogHeight_def]
 
 @[simp]

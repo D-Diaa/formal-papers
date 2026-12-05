@@ -94,15 +94,19 @@ instance instCategory : Category.{v'} (InertiaCat D) where
   Hom := Hom
   id X := { hom := 𝟙 X.obj }
   comp f g := { hom := f.hom ≫ g.hom }
+
 /-- Two morphisms in `InertiaCat D` are equal if their underlying morphisms in $D$ are equal. -/
 @[ext]
 lemma hom_ext {X Y : InertiaCat D} {f g : X ⟶ Y} (h : f.hom = g.hom) : f = g := Hom.ext h
+
 /-- The underlying morphism of the identity in `InertiaCat D` is the identity in $D$. -/
 @[simp, grind =]
 lemma id_hom (X : InertiaCat D) : Hom.hom (𝟙 X) = 𝟙 X.obj := rfl
+
 /-- Composition in `InertiaCat D` acts on underlying morphisms by composition in $D$. -/
 @[simp, reassoc, grind =]
 lemma comp_hom {X Y Z : InertiaCat D} (f : X ⟶ Y) (g : Y ⟶ Z) : (f ≫ g).hom = f.hom ≫ g.hom := rfl
+
 /-- Construct an isomorphism in `InertiaCat D` from an isomorphism of underlying objects in $D$
 intertwining the distinguished automorphisms. -/
 @[simps]
@@ -114,6 +118,7 @@ def isoMk {X Y : InertiaCat D} (e : X.obj ≅ Y.obj)
       comm := by
         rw [← cancel_mono e.hom, Category.assoc, Category.assoc, e.inv_hom_id,
           Category.comp_id, ← cancel_epi e.hom, e.hom_inv_id_assoc, comm] }
+
 /-- Unfolding formula for the forward underlying morphism of `InertiaCat.isoMk`. -/
 lemma isoMk_def {X Y : InertiaCat D} (e : X.obj ≅ Y.obj)
     (comm : X.aut.asIso.hom ≫ e.hom = e.hom ≫ Y.aut.asIso.hom) :
@@ -126,6 +131,7 @@ automorphism. -/
 def forget : InertiaCat D ⥤ D where
   obj X := X.obj
   map f := f.hom
+
 /-- Explicit formula for the forgetful functor `InertiaCat.forget`. -/
 lemma forget_def : forget D = { obj := fun X ↦ X.obj, map := fun f ↦ f.hom } := rfl
 
@@ -136,28 +142,35 @@ each object $x \in D$ to $(x, \mathrm{id}_x)$. -/
 def idSection : D ⥤ InertiaCat D where
   obj X := { obj := X, aut := 1 }
   map f := { hom := f, comm := by simp }
+
 /-- Explicit formula for the identity-automorphism section functor `InertiaCat.idSection`. -/
 lemma idSection_def :
     idSection D =
       { obj := fun X ↦ { obj := X, aut := 1 }, map := fun f ↦ { hom := f, comm := by simp } } := rfl
+
 /-- The identity section $e_D$ is a strict section of the forgetful functor $\pi_D$. -/
 @[simp, grind =]
 lemma idSection_comp_forget : idSection D ⋙ forget D = 𝟭 D := rfl
+
 /-- The forgetful functor $\mathrm{Inertia}(D) \to D$ is faithful. -/
 instance instFaithfulForget : (forget D).Faithful where
   map_injective h := hom_ext h
+
 /-- The identity-automorphism section functor $D \to \mathrm{Inertia}(D)$ is faithful. -/
 instance instFaithfulIdSection : (idSection D).Faithful :=
   Functor.Faithful.of_comp_iso (G := forget D) (Iso.refl (𝟭 D))
+
 /-- The forgetful functor $\mathrm{Inertia}(D) \to D$ is essentially surjective. -/
 instance instEssSurjForget : (forget D).EssSurj where
   mem_essImage X := ⟨(idSection D).obj X, ⟨Iso.refl X⟩⟩
+
 /-- The forgetful functor $\mathrm{Inertia}(D) \to D$ reflects isomorphisms. -/
 instance instReflectsIsomorphismsForget : (forget D).ReflectsIsomorphisms where
   reflects {X Y} f hf := by
     have : IsIso f.hom := hf
     let e : X.obj ≅ Y.obj := asIso f.hom
     exact ⟨(isoMk e (by exact f.comm)).inv, by ext; exact e.hom_inv_id, by ext; exact e.inv_hom_id⟩
+
 /-- If $D$ is a groupoid, then its inertia category $\mathrm{Inertia}(D)$ is a groupoid. -/
 instance instIsGroupoid [IsGroupoid D] : IsGroupoid (InertiaCat D) :=
   isGroupoid_of_reflects_iso (forget D)
@@ -173,40 +186,49 @@ $(x, g)$ to $(G(x), G(g))$. -/
 def map {E : Type*} [Category* E] (G : D ⥤ E) : InertiaCat D ⥤ InertiaCat E where
   obj X := { obj := G.obj X.obj, aut := Functor.mapAut X.obj G X.aut }
   map f := { hom := G.map f.hom, comm := by dsimp; rw [← G.map_comp, f.comm, G.map_comp] }
+
 /-- Explicit formula for `InertiaCat.map`. -/
 lemma map_def {E : Type*} [Category* E] (G : D ⥤ E) :
     map G =
       { obj := fun X ↦ { obj := G.obj X.obj, aut := Functor.mapAut X.obj G X.aut }
         map := fun f ↦
           { hom := G.map f.hom, comm := by dsimp; rw [← G.map_comp, f.comm, G.map_comp] } } := rfl
+
 /-- Applying `InertiaCat.map` to the identity functor gives the identity functor. -/
 @[simp, grind =]
 lemma map_id (D : Type u') [Category.{v'} D] : map (𝟭 D) = 𝟭 (InertiaCat D) := rfl
+
 /-- `InertiaCat.map` commutes strictly with composition of functors. -/
 @[simp, grind =]
 lemma map_comp {E K : Type*} [Category* E] [Category* K] (G : D ⥤ E) (H : E ⥤ K) :
     map (G ⋙ H) = map G ⋙ map H := rfl
+
 /-- `InertiaCat.map` intertwines the forgetful functors `InertiaCat.forget`. -/
 @[simp, grind =]
 lemma map_comp_forget {E : Type*} [Category* E] (G : D ⥤ E) :
     map G ⋙ forget E = forget D ⋙ G := rfl
+
 /-- A natural transformation $\eta : G \to H$ induces a natural transformation between the induced
 functors on inertia categories. -/
 @[simps]
 def mapNatTrans {E : Type*} [Category* E] {G H : D ⥤ E} (η : G ⟶ H) : map G ⟶ map H where
   app X := { hom := η.app X.obj, comm := η.naturality X.aut.asIso.hom }
   naturality _ _ f := by ext; exact η.naturality f.hom
+
 /-- Explicit component formula for `InertiaCat.mapNatTrans`. -/
 lemma mapNatTrans_def {E : Type*} [Category* E] {G H : D ⥤ E} (η : G ⟶ H) :
     (mapNatTrans η).app = fun X ↦ { hom := η.app X.obj, comm := η.naturality X.aut.asIso.hom } :=
   rfl
+
 /-- `InertiaCat.mapNatTrans` sends identity natural transformations to identities. -/
 @[simp, grind =]
 lemma mapNatTrans_id {E : Type*} [Category* E] (G : D ⥤ E) : mapNatTrans (𝟙 G) = 𝟙 (map G) := rfl
+
 /-- `InertiaCat.mapNatTrans` preserves vertical composition of natural transformations. -/
 @[simp, grind =]
 lemma mapNatTrans_comp {E : Type*} [Category* E] {G H K : D ⥤ E} (η : G ⟶ H) (θ : H ⟶ K) :
     mapNatTrans (η ≫ θ) = mapNatTrans η ≫ mapNatTrans θ := rfl
+
 /-- A natural isomorphism $e : G \cong H$ induces a natural isomorphism between the induced
 functors on inertia categories. -/
 @[simps]
@@ -215,6 +237,7 @@ def mapNatIso {E : Type*} [Category* E] {G H : D ⥤ E} (e : G ≅ H) : map G �
   inv := mapNatTrans e.inv
   hom_inv_id := by rw [← mapNatTrans_comp, e.hom_inv_id, mapNatTrans_id]
   inv_hom_id := by rw [← mapNatTrans_comp, e.inv_hom_id, mapNatTrans_id]
+
 /-- Explicit forward-hom formula for `InertiaCat.mapNatIso`. -/
 lemma mapNatIso_def {E : Type*} [Category* E] {G H : D ⥤ E} (e : G ≅ H) :
     (mapNatIso e).hom = mapNatTrans e.hom := rfl
@@ -231,6 +254,7 @@ variable {D : Type u'} [Category.{v'} D]
 lemma subsingleton_aut_iff_forall_eq_one {x : D} :
     Subsingleton (Aut x) ↔ ∀ g : Aut x, g = 1 :=
   ⟨fun _ g ↦ Subsingleton.elim g 1, fun h ↦ ⟨fun g₁ g₂ ↦ (h g₁).trans (h g₂).symm⟩⟩
+
 /-- The forgetful functor $\pi_D : \mathrm{Inertia}(D) \to D$ is an equivalence of categories if
 and only if its identity section $e_D : D \to \mathrm{Inertia}(D)$ is an equivalence. -/
 theorem isEquivalence_forget_iff_isEquivalence_idSection :
@@ -238,6 +262,7 @@ theorem isEquivalence_forget_iff_isEquivalence_idSection :
   have : (idSection D ⋙ forget D).IsEquivalence := by rw [idSection_comp_forget]; infer_instance
   exact ⟨fun _ ↦ Functor.isEquivalence_of_comp_right (idSection D) (forget D),
     fun _ ↦ Functor.isEquivalence_of_comp_left (idSection D) (forget D)⟩
+
 /-- For any category $D$, the inertia forgetful functor $\pi_D : \mathrm{Inertia}(D) \to D$ is an
 equivalence of categories if and only if every object of $D$ has trivial automorphism group. -/
 theorem isEquivalence_forget_iff_forall_subsingleton_aut :
@@ -259,6 +284,7 @@ theorem isEquivalence_forget_iff_forall_subsingleton_aut :
           ⟨{ hom := φ
              comm := by rw [Subsingleton.elim X.aut 1, Subsingleton.elim Y.aut 1]; simp }, rfl⟩ }
     exact { }
+
 /-- In a groupoid $D$, every object has trivial automorphism group if and only if $D$ is thin
 (at most one morphism between any two objects). -/
 theorem forall_subsingleton_aut_iff_isThin [IsGroupoid D] :
@@ -267,6 +293,7 @@ theorem forall_subsingleton_aut_iff_isThin [IsGroupoid D] :
   rw [Groupoid.isThin_iff]
   exact forall_congr' fun x ↦
     ((Groupoid.isoEquivHom x x).symm.trans Aut.isoEquiv.symm).subsingleton_congr.symm
+
 /-- **Rigidity criterion for groupoids**: for a groupoid $D$, the following conditions are
 equivalent: (1) every automorphism in $D$ equals `1`, (2) every `Aut x` is a subsingleton,
 (3) `Quiver.IsThin D`, (4) `(forget D).IsEquivalence`, and (5) `(idSection D).IsEquivalence`. -/
@@ -288,6 +315,7 @@ theorem rigidity_tfae [IsGroupoid D] :
   simp only [List.mem_cons, List.not_mem_nil, or_false] at ha hb
   rcases ha with rfl | rfl | rfl | rfl | rfl <;>
     rcases hb with rfl | rfl | rfl | rfl | rfl <;> tauto
+
 /-- Positive `[Nontrivial]` rigidity witness: the discrete groupoid on `Bool` has two distinct
 objects, is a thin groupoid, and has an equivalence `InertiaCat.forget (Discrete Bool)`. -/
 theorem isEquivalence_forget_discrete_bool :
@@ -327,6 +355,7 @@ def pullAut {T₁ T₂ : (Over S)ᵒᵖ} (u : T₁ ⟶ T₂) :
       inv_hom_id := by simp [pullHom, ← Functor.map_comp_assoc, ← reassoc_of% Cat.Hom₂.comp_app] }
   map_one' := by ext; simp [pullHom]
   map_mul' f g := by ext; dsimp [pullHom]; simp [Functor.map_comp, ← reassoc_of% Cat.Hom₂.comp_app]
+
 /-- Explicit formula for the underlying morphism of `pullAut`. -/
 lemma pullAut_def {T₁ T₂ : (Over S)ᵒᵖ} (u : T₁ ⟶ T₂)
     (g : Aut ((F.map T₁.unop.hom.op.toLoc).toFunctor.obj x)) :
@@ -354,25 +383,30 @@ def autPresheaf : (Over S)ᵒᵖ ⥤ GrpCat.{v'} where
   map_comp u v := GrpCat.hom_ext <| MonoidHom.ext fun g ↦ Aut.ext <| Iso.ext <| by
     change pullHom g.asIso.hom (v.unop.left ≫ u.unop.left) _ _ =
       pullHom (pullHom g.asIso.hom u.unop.left _ _) v.unop.left _ _; simp
+
 /-- Object evaluation formula for `Pseudofunctor.autPresheaf`. -/
 lemma autPresheaf_def {T : (Over S)ᵒᵖ} :
     (F.autPresheaf x).obj T = GrpCat.of (Aut ((F.map T.unop.hom.op.toLoc).toFunctor.obj x)) := rfl
+
 /-- Restriction maps of `Pseudofunctor.autPresheaf` act on underlying morphisms via `pullHom`. -/
 @[grind =]
 lemma autPresheaf_map_apply_asIso_hom {T₁ T₂ : (Over S)ᵒᵖ} (u : T₁ ⟶ T₂)
     (g : Aut ((F.map T₁.unop.hom.op.toLoc).toFunctor.obj x)) :
     (((F.autPresheaf x).map u).hom g).asIso.hom =
       pullHom g.asIso.hom u.unop.left T₂.unop.hom T₂.unop.hom := rfl
+
 /-- Canonical group isomorphism between `Aut x` and the sections of `F.autPresheaf x` over the
 terminal slice object `Over.mk (𝟙 S)`. -/
 @[simps! -isSimp]
 def autPresheafObjAutEquiv :
     Aut x ≃* (F.autPresheaf x).obj (op (Over.mk (𝟙 S))) :=
   Aut.autMulEquivOfIso ((Cat.Hom.toNatIso (F.mapId (.mk (op S)))).symm.app x)
+
 /-- Explicit formula for `Pseudofunctor.autPresheafObjAutEquiv`. -/
 lemma autPresheafObjAutEquiv_def :
     F.autPresheafObjAutEquiv x =
       Aut.autMulEquivOfIso ((Cat.Hom.toNatIso (F.mapId (.mk (op S)))).symm.app x) := rfl
+
 /-- If $\mathcal{F}$ is a prestack for $J$, then for every $S \in \mathcal{C}$ and
 $x \in \mathcal{F}(S)$, the automorphism group presheaf $\underline{\mathrm{Aut}}_{\mathcal{F}}(x)$
 is a sheaf of groups on the localized site $(\mathcal{C}/S, J/S)$. -/
@@ -442,6 +476,7 @@ theorem isSheaf_autPresheaf (J : GrothendieckTopology C) [F.IsPrestack J] :
   apply GrpCat.hom_ext; ext e : 1
   exact hR_for.isSeparatedFor.ext fun Z u hu ↦
     (ConcreteCategory.congr_hom (hψ u hu) e).trans (hφ_glue e u hu).symm
+
 /-- The sheaf of automorphism groups $\underline{\mathrm{Aut}}_{\mathcal{F}}(x)$ on
 $(\mathcal{C}/S, J/S)$ attached to an object $x \in \mathcal{F}(S)$ of a prestack $\mathcal{F}$. -/
 @[simps]
@@ -449,6 +484,7 @@ def autSheaf (J : GrothendieckTopology C) [F.IsPrestack J] :
     Sheaf (J.over S) GrpCat.{v'} where
   obj := F.autPresheaf x
   property := F.isSheaf_autPresheaf x J
+
 /-- Underlying presheaf formula for `Pseudofunctor.autSheaf`. -/
 lemma autSheaf_def (J : GrothendieckTopology C) [F.IsPrestack J] :
     (F.autSheaf x J).obj = F.autPresheaf x := rfl
@@ -487,9 +523,11 @@ def inertiaPseudofunctor (F : B ⥤ᵖ Cat.{v', w'}) : B ⥤ᵖ Cat.{v', max w' 
   map₂_right_unitor f := by
     apply Cat.Hom₂.ext; ext X; apply InertiaCat.hom_ext
     have H := congrArg (·.toNatTrans.app X.obj) (F.map₂_right_unitor f); dsimp at H ⊢; exact H
+
 /-- Object evaluation formula for `Pseudofunctor.inertiaPseudofunctor`. -/
 lemma inertiaPseudofunctor_def (F : B ⥤ᵖ Cat.{v', w'}) (X : B) :
     F.inertiaPseudofunctor.obj X = Cat.of (InertiaCat (F.obj X)) := rfl
+
 /-- Fiberwise groupoid permanence: whenever a fiber $\mathcal{F}(X)$ is a groupoid, the
 corresponding inertia fiber $\mathcal{I}_{\mathcal{F}}(X)$ is also a groupoid. -/
 instance instIsGroupoidInertiaPseudofunctorObj (F : B ⥤ᵖ Cat.{v', w'}) (X : B)
@@ -524,9 +562,11 @@ def inertiaForget : StrongTrans F.inertiaPseudofunctor F where
     change 𝟙 _ ≫ (F.mapComp f g).hom.toNatTrans.app X.obj =
       (F.mapComp f g).hom.toNatTrans.app X.obj ≫ 𝟙 _ ≫ 𝟙 _ ≫ 𝟙 _ ≫
         (F.map g).toFunctor.map (𝟙 _) ≫ 𝟙 _; simp
+
 /-- Component functor formula for `Pseudofunctor.inertiaForget`. -/
 lemma inertiaForget_def (X : B) :
     (F.inertiaForget.app X).toFunctor = InertiaCat.forget (F.obj X) := rfl
+
 /-- The canonical identity-automorphism section strong transformation
 $e_{\mathcal{F}} : \mathcal{F} \to \mathcal{I}_{\mathcal{F}}$ equipping each object $x$ in the
 fiber over $X$ with $\mathrm{id}_x$. -/
@@ -552,9 +592,11 @@ def inertiaIdSection : StrongTrans F F.inertiaPseudofunctor where
     change 𝟙 _ ≫ (F.mapComp f g).hom.toNatTrans.app X =
       (F.mapComp f g).hom.toNatTrans.app X ≫ 𝟙 _ ≫ 𝟙 _ ≫ 𝟙 _ ≫
         (F.map g).toFunctor.map (𝟙 _) ≫ 𝟙 _; simp
+
 /-- Component functor formula for `Pseudofunctor.inertiaIdSection`. -/
 lemma inertiaIdSection_def (X : B) :
     (F.inertiaIdSection.app X).toFunctor = InertiaCat.idSection (F.obj X) := rfl
+
 /-- Composing `inertiaIdSection` with `inertiaForget` yields the identity component 1-morphism on
 every object $X \in B$. -/
 @[simp, grind =]
@@ -596,6 +638,7 @@ private lemma inertiaPseudofunctor_pullHom_hom
       pullHom (F := F) φ.hom g gf₁ gf₂ hgf₁ hgf₂ := by
   dsimp [pullHom]
   rw [inertiaPseudofunctor_mapComp'_hom_app_hom, inertiaPseudofunctor_mapComp'_inv_app_hom]
+
 /-- Forgetful functor from descent data for `F.inertiaPseudofunctor` to descent data for `F`,
 forgetting the local automorphisms on each piece of the covering family. -/
 @[simps, implicit_reducible]
@@ -614,10 +657,12 @@ def descentDataInertiaForget {ι : Type t} {S : C} {X : ι → C} (f : ∀ i, X 
   map φ :=
     { hom i := (φ.hom i).hom
       comm Y q i₁ i₂ f₁ f₂ hf₁ hf₂ := congrArg InertiaCat.Hom.hom (φ.comm q f₁ f₂ hf₁ hf₂) }
+
 /-- Component object formula for `Pseudofunctor.descentDataInertiaForget`. -/
 lemma descentDataInertiaForget_def {ι : Type t} {S : C} {X : ι → C} (f : ∀ i, X i ⟶ S)
     (D : F.inertiaPseudofunctor.DescentData f) (i : ι) :
     ((F.descentDataInertiaForget f).obj D).obj i = (D.obj i).obj := rfl
+
 /-- Descent of morphisms along a presieve $R$ transfers from $\mathcal{F}$ to its inertia
 pseudofunctor $\mathcal{I}_{\mathcal{F}}$. -/
 theorem isPrestackFor_inertiaPseudofunctor {S : C} {R : Presieve S} (hF : F.IsPrestackFor R) :
@@ -654,6 +699,7 @@ theorem isPrestackFor_inertiaPseudofunctor {S : C} {R : Presieve S} (hF : F.IsPr
       rw [Functor.map_comp, Functor.map_comp, hφ₀_i i]
       exact (ψ.hom i).comm) },
     by ext i; exact InertiaCat.hom_ext (hφ₀_i i)⟩
+
 /-- **Prestack permanence for inertia**: if $\mathcal{F}$ is a prestack for $J$, then its inertia
 pseudofunctor $\mathcal{I}_{\mathcal{F}}$ is a prestack for $J$. -/
 instance instIsPrestackInertiaPseudofunctor {J : GrothendieckTopology C} [F.IsPrestack J] :
@@ -681,6 +727,7 @@ private lemma conj_descent_comm {ι : Type t} {S : C} {X : ι → C} {f : ∀ i,
     ← Category.assoc ((F.map f₁.op.toLoc).toFunctor.map (e i₁)),
     he q f₁ f₂ hf₁ hf₂, Category.assoc, ← Category.assoc, α.hom.comm q f₁ f₂ hf₁ hf₂,
     Category.assoc]
+
 /-- Effective descent along a presieve $R$ transfers from $\mathcal{F}$ to its inertia
 pseudofunctor $\mathcal{I}_{\mathcal{F}}$. -/
 theorem isStackFor_inertiaPseudofunctor {S : C} {R : Presieve S} (hF : F.IsStackFor R) :
@@ -759,6 +806,7 @@ theorem isStackFor_inertiaPseudofunctor {S : C} {R : Presieve S} (hF : F.IsStack
           rwa [inertiaPseudofunctor_mapComp'_inv_app_hom,
             inertiaPseudofunctor_mapComp'_hom_app_hom] }
   exact { }
+
 /-- **Stack permanence for inertia**: if $\mathcal{F}$ is a stack for $J$, then its inertia
 pseudofunctor $\mathcal{I}_{\mathcal{F}}$ is a stack for $J$. -/
 instance instIsStackInertiaPseudofunctor {J : GrothendieckTopology C} [F.IsStack J] :
@@ -784,6 +832,7 @@ theorem fiber_rigidity_tfae (F : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat.{v', u'}) (S
         (InertiaCat.forget (F.obj (.mk (op S)))).IsEquivalence,
         (InertiaCat.idSection (F.obj (.mk (op S)))).IsEquivalence ] :=
   InertiaCat.rigidity_tfae
+
 /-- When `F : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat.{v', max w' v'}`, the component functor of the strong
 transformation `F.inertiaForget` over $S$ is an equivalence if and only if the groupoid fiber
 $\mathcal{F}(S)$ is thin. -/
@@ -813,14 +862,17 @@ def singleObjAutMulEquiv (G : Type u') [Group G] : G ≃* Aut (SingleObj.star G)
   left_inv _ := rfl
   right_inv e := by ext; exact rfl
   map_mul' _ _ := by ext; exact rfl
+
 /-- Explicit forward-hom formula for `CategoryTheory.singleObjAutMulEquiv`. -/
 lemma singleObjAutMulEquiv_def (G : Type u') [Group G] (g : G) :
     (singleObjAutMulEquiv G g).asIso.hom = g := rfl
+
 /-- For any nontrivial group $G$, the unique object of `SingleObj G` has a nontrivial automorphism
 group. -/
 theorem nontrivial_aut_singleObj (G : Type u') [Group G] [Nontrivial G] :
     Nontrivial (Aut (SingleObj.star G)) :=
   (singleObjAutMulEquiv G).symm.toEquiv.nontrivial
+
 /-- For any nontrivial group $G$, the one-object groupoid `SingleObj G` is not thin. -/
 theorem not_isThin_singleObj (G : Type u') [Group G] [Nontrivial G] :
     ¬ Quiver.IsThin (SingleObj G) := by
@@ -829,6 +881,7 @@ theorem not_isThin_singleObj (G : Type u') [Group G] [Nontrivial G] :
   have := hSub (SingleObj.star G)
   have := nontrivial_aut_singleObj G
   exact false_of_nontrivial_of_subsingleton (Aut (SingleObj.star G))
+
 /-- For any nontrivial group $G$, the inertia forgetful functor on `SingleObj G` is not an
 equivalence of categories. -/
 theorem not_isEquivalence_forget_singleObj (G : Type u') [Group G] [Nontrivial G] :
@@ -849,19 +902,23 @@ variable (C : Type u) [Category.{v} C] (G : Type u') [Group G]
 the identity functor. -/
 def constSingleObjPseudofunctor : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat.{u', 0} :=
   ((Functor.const Cᵒᵖ).obj (Cat.of (SingleObj G))).toPseudofunctor'
+
 /-- Every fiber of `constSingleObjPseudofunctor C G` is `Cat.of (SingleObj G)`. -/
 @[simp, grind =]
 lemma constSingleObjPseudofunctor_obj (X : LocallyDiscrete Cᵒᵖ) :
     (constSingleObjPseudofunctor C G).obj X = Cat.of (SingleObj G) := rfl
+
 /-- Every 1-morphism under `constSingleObjPseudofunctor C G` maps to the identity on
 `Cat.of (SingleObj G)`. -/
 @[simp, grind =]
 lemma constSingleObjPseudofunctor_map {X Y : LocallyDiscrete Cᵒᵖ} (f : X ⟶ Y) :
     (constSingleObjPseudofunctor C G).map f = 𝟙 (Cat.of (SingleObj G)) := rfl
+
 /-- Unfolding formula for `Pseudofunctor.constSingleObjPseudofunctor`. -/
 lemma constSingleObjPseudofunctor_def :
     constSingleObjPseudofunctor C G =
       ((Functor.const Cᵒᵖ).obj (Cat.of (SingleObj G))).toPseudofunctor' := rfl
+
 /-- Every fiber of `constSingleObjPseudofunctor C G` is a groupoid. -/
 scoped instance instIsGroupoidConstSingleObjPseudofunctorObj (X : LocallyDiscrete Cᵒᵖ) :
     IsGroupoid ((constSingleObjPseudofunctor C G).obj X) := by
@@ -877,6 +934,7 @@ theorem isStack_bot_inertia_constSingleObj :
   have hBase : (constSingleObjPseudofunctor C G).IsStack (⊥ : GrothendieckTopology C) :=
     inferInstance
   exact ⟨hBase, inferInstance⟩
+
 /-- For any nontrivial group $G$ and any object $S \in \mathcal{C}$, the fiber of
 `constSingleObjPseudofunctor C G` over $S$ has nontrivial inertia (`Nontrivial` inertia objects)
 and fails all equivalent rigidity conditions. -/
@@ -890,6 +948,7 @@ theorem not_isEquivalence_inertiaForget_constSingleObj [Nontrivial G] (S : C) :
       { obj := SingleObj.star G, aut := g₂ },
       fun h ↦ by cases h; exact hne rfl⟩
   exact ⟨hNontriv, not_isThin_singleObj G, not_isEquivalence_forget_singleObj G⟩
+
 /-- Concrete specialization of the non-rigidity witness to the cyclic group of order $2$,
 `Multiplicative (ZMod 2)`, over any base category $\mathcal{C}$. -/
 theorem not_isEquivalence_inertiaForget_constSingleObj_zmod2 (S : C) :

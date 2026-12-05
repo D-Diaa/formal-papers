@@ -693,9 +693,11 @@ private lemma norm_upperShiftFinTwo : ‖upperShiftFinTwo‖ = 1 := by
     simpa [he₁, hse₁] using upperShiftFinTwo.le_opNorm e₁
 
 private def finTwoE₀ : EuclideanSpace ℂ (Fin 2) := PiLp.single 2 0 1
+
 private def finTwoE₁ : EuclideanSpace ℂ (Fin 2) := PiLp.single 2 1 1
 
 private lemma norm_finTwoE₀ : ‖finTwoE₀‖ = 1 := by simp [finTwoE₀]
+
 private lemma norm_finTwoE₁ : ‖finTwoE₁‖ = 1 := by simp [finTwoE₁]
 
 private lemma inner_finTwoE₀_E₁ : ⟪finTwoE₀, finTwoE₁⟫_ℂ = 0 := by

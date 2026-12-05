@@ -106,37 +106,61 @@ structure ProjBundle {A : Type*} (β : A) where
 variable {A : Type*} [CommRing A] {β : A}
 
 instance instZeroProjBundle : Zero (ProjBundle β) := ⟨⟨0, 0⟩⟩
+
 instance instOneProjBundle : One (ProjBundle β) := ⟨⟨1, 0⟩⟩
+
 instance instAddProjBundle : Add (ProjBundle β) :=
   ⟨fun x y ↦ ⟨x.fst + y.fst, x.snd + y.snd⟩⟩
+
 instance instNegProjBundle : Neg (ProjBundle β) := ⟨fun x ↦ ⟨-x.fst, -x.snd⟩⟩
+
 instance instSubProjBundle : Sub (ProjBundle β) :=
   ⟨fun x y ↦ ⟨x.fst - y.fst, x.snd - y.snd⟩⟩
+
 instance instMulProjBundle : Mul (ProjBundle β) :=
   ⟨fun x y ↦ ⟨x.fst * y.fst, x.fst * y.snd + x.snd * y.fst + β * (x.snd * y.snd)⟩⟩
+
 instance instNSMulProjBundle : SMul ℕ (ProjBundle β) :=
   ⟨fun n x ↦ ⟨n • x.fst, n • x.snd⟩⟩
+
 instance instZSMulProjBundle : SMul ℤ (ProjBundle β) :=
   ⟨fun z x ↦ ⟨z • x.fst, z • x.snd⟩⟩
+
 instance instNatCastProjBundle : NatCast (ProjBundle β) := ⟨fun n ↦ ⟨n, 0⟩⟩
+
 instance instIntCastProjBundle : IntCast (ProjBundle β) := ⟨fun z ↦ ⟨z, 0⟩⟩
 
 @[simp] lemma ProjBundle.zero_fst : (0 : ProjBundle β).fst = 0 := rfl
+
 @[simp] lemma ProjBundle.zero_snd : (0 : ProjBundle β).snd = 0 := rfl
+
 @[simp] lemma ProjBundle.one_fst : (1 : ProjBundle β).fst = 1 := rfl
+
 @[simp] lemma ProjBundle.one_snd : (1 : ProjBundle β).snd = 0 := rfl
+
 @[simp] lemma ProjBundle.add_fst (x y : ProjBundle β) : (x + y).fst = x.fst + y.fst := rfl
+
 @[simp] lemma ProjBundle.add_snd (x y : ProjBundle β) : (x + y).snd = x.snd + y.snd := rfl
+
 @[simp] lemma ProjBundle.neg_fst (x : ProjBundle β) : (-x).fst = -x.fst := rfl
+
 @[simp] lemma ProjBundle.neg_snd (x : ProjBundle β) : (-x).snd = -x.snd := rfl
+
 @[simp] lemma ProjBundle.sub_fst (x y : ProjBundle β) : (x - y).fst = x.fst - y.fst := rfl
+
 @[simp] lemma ProjBundle.sub_snd (x y : ProjBundle β) : (x - y).snd = x.snd - y.snd := rfl
+
 @[simp] lemma ProjBundle.mul_fst (x y : ProjBundle β) : (x * y).fst = x.fst * y.fst := rfl
+
 @[simp] lemma ProjBundle.mul_snd (x y : ProjBundle β) :
     (x * y).snd = x.fst * y.snd + x.snd * y.fst + β * (x.snd * y.snd) := rfl
+
 @[simp] lemma ProjBundle.nsmul_fst (n : ℕ) (x : ProjBundle β) : (n • x).fst = n • x.fst := rfl
+
 @[simp] lemma ProjBundle.nsmul_snd (n : ℕ) (x : ProjBundle β) : (n • x).snd = n • x.snd := rfl
+
 @[simp] lemma ProjBundle.zsmul_fst (z : ℤ) (x : ProjBundle β) : (z • x).fst = z • x.fst := rfl
+
 @[simp] lemma ProjBundle.zsmul_snd (z : ℤ) (x : ProjBundle β) : (z • x).snd = z • x.snd := rfl
 
 instance instCommRingProjBundle : CommRing (ProjBundle β) where
@@ -178,6 +202,7 @@ instance instSMulRealProjBundle : SMul ℝ (ProjBundle β) :=
   ⟨fun r x ↦ ⟨r • x.fst, r • x.snd⟩⟩
 
 @[simp] lemma ProjBundle.smul_fst (r : ℝ) (x : ProjBundle β) : (r • x).fst = r • x.fst := rfl
+
 @[simp] lemma ProjBundle.smul_snd (r : ℝ) (x : ProjBundle β) : (r • x).snd = r • x.snd := rfl
 
 instance instAlgebraRealProjBundle : Algebra ℝ (ProjBundle β) where

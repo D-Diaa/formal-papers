@@ -914,7 +914,9 @@ theorem sympNegOne_order_two {g : ℕ} (hg : 1 ≤ g) :
   exact ⟨sympNegOne_mem_two g, orderOf_eq_prime (sympNegOne_sq g) hne, hne⟩
 
 private lemma fin3_01 : (0 : Fin 3) ≠ 1 := by decide
+
 private lemma fin3_02 : (0 : Fin 3) ≠ 2 := by decide
+
 private lemma fin3_12 : (1 : Fin 3) ≠ 2 := by decide
 
 private def johnsonForm (g : ℕ) (v : Fin (g + g) → ℤ) :

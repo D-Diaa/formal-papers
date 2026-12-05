@@ -981,6 +981,7 @@ end NystromError
 section Witnesses
 
 private abbrev E2 := EuclideanSpace ℝ (Fin 2)
+
 private abbrev E1 := EuclideanSpace ℝ (Fin 1)
 
 private lemma e2_inner_eq (u v : E2) : ⟪u, v⟫_ℝ = u 0 * v 0 + u 1 * v 1 := by

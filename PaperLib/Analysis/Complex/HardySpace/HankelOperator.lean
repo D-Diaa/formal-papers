@@ -352,6 +352,7 @@ private lemma toeplitz_sub_eq_sub_adjoint_hankel_apply (a b c : Lp ℂ ∞ μT) 
   simp only [sub_apply, neg_apply] at h0
   rw [map_sub, sub_apply, ← neg_eq_iff_eq_neg.mpr h0, neg_sub]
   exact (sub_sub_sub_cancel_right _ _ _).symm
+
 private lemma tendsto_inner_hardyBasis_of_tendsto {u : ℕ → HardySpace}
     (hu : Tendsto u atTop (𝓝 0)) (i : ℕ) :
     Tendsto (fun n : ℕ ↦ ⟪hardyBasis (n + i), u n⟫_ℂ) atTop (𝓝 0) := by
@@ -359,6 +360,7 @@ private lemma tendsto_inner_hardyBasis_of_tendsto {u : ℕ → HardySpace}
   refine squeeze_zero (fun _ ↦ norm_nonneg _) (fun n ↦ ?_) (by simpa only [norm_zero] using hu.norm)
   calc ‖⟪hardyBasis (n + i), u n⟫_ℂ‖ ≤ ‖hardyBasis (n + i)‖ * ‖u n‖ := norm_inner_le_norm _ _
     _ = ‖u n‖ := by rw [hardyBasis.orthonormal.1 (n + i), one_mul]
+
 private lemma tendsto_inner_hankel_hardyBasis (a b : Lp ℂ ∞ μT) (i j : ℕ) :
     Tendsto (fun n : ℕ ↦
       ⟪hankel a (hardyBasis (n + i)), hankel b (hardyBasis (n + j))⟫_ℂ) atTop (𝓝 0) := by
@@ -451,21 +453,26 @@ private def mulOpRight (g : Lp ℂ 2 μT) : Lp ℂ ∞ μT →ₗ[ℂ] Lp ℂ 2 
   map_smul' c a := by
     simp only [← Lp.multiplicationOperator_apply, Lp.multiplicationOperator_smul,
       smul_apply, RingHom.id_apply]
+
 private def polyToLpInfty (q : Polynomial ℂ) : Lp ℂ ∞ μT :=
   ∑ k ∈ Finset.range (q.natDegree + 1), q.coeff k • fourierLp (T := 1) ∞ (k : ℤ)
+
 private lemma lpInftyToLpTwo_fourierLp (k : ℤ) :
     lpInftyToLpTwo (fourierLp (T := 1) ∞ k) = fourierBasis (T := 1) k := Lp.ext <| by
   filter_upwards [coeFn_lpInftyToLpTwo (fourierLp (T := 1) ∞ k),
     coeFn_fourierLp (T := 1) ∞ k, coeFn_fourierLp (T := 1) 2 k] with t h1 h2 h3
   rw [h1, h2, coe_fourierBasis, h3]
+
 private lemma lpInftyToLpTwo_polyToLpInfty (q : Polynomial ℂ) :
     lpInftyToLpTwo (polyToLpInfty q) =
       ∑ k ∈ Finset.range (q.natDegree + 1), q.coeff k • fourierBasis (T := 1) (k : ℤ) := by
   simp only [polyToLpInfty, map_sum, map_smul, lpInftyToLpTwo_fourierLp]
+
 private lemma lpInftyToLpTwo_polyToLpInfty_mem_hardySubmodule (q : Polynomial ℂ) :
     lpInftyToLpTwo (polyToLpInfty q) ∈ hardySubmodule := by
   rw [lpInftyToLpTwo_polyToLpInfty]
   exact Submodule.sum_mem _ fun k _ ↦ Submodule.smul_mem _ _ (fourierBasis_mem_hardySubmodule k)
+
 private lemma coeFn_sum_fourierLp_natCast (s : Finset ℕ) (c : ℕ → ℂ) :
     ∀ᵐ t : UnitAddCircle ∂μT, (∑ k ∈ s, c k • fourierLp (T := 1) ∞ (k : ℤ)) t =
       ∑ k ∈ s, c k * (AddCircle.toCircle t : ℂ) ^ k := by
@@ -481,10 +488,12 @@ private lemma coeFn_sum_fourierLp_natCast (s : Finset ℕ) (c : ℕ → ℂ) :
       coeFn_fourierLp (T := 1) ∞ (k : ℤ), ih] with t hadd hsmul hfour hs
     rw [Finset.sum_insert hks, Finset.sum_insert hks, hadd, Pi.add_apply, hsmul, Pi.smul_apply,
       hfour, fourier_natCast_eq_toCircle_pow, smul_eq_mul, hs]
+
 private lemma coeFn_polyToLpInfty (q : Polynomial ℂ) :
     ∀ᵐ t : UnitAddCircle ∂μT, polyToLpInfty q t = q.eval (AddCircle.toCircle t : ℂ) := by
   filter_upwards [coeFn_sum_fourierLp_natCast (Finset.range (q.natDegree + 1)) q.coeff] with t ht
   simpa only [polyToLpInfty, Polynomial.eval_eq_sum_range] using ht
+
 private lemma ae_eval_toCircle_ne_zero {q : Polynomial ℂ} (hq : q ≠ 0) :
     ∀ᵐ t : UnitAddCircle ∂μT, q.eval (AddCircle.toCircle t : ℂ) ≠ 0 := by
   rw [ae_iff]; classical
@@ -499,9 +508,11 @@ private lemma ae_eval_toCircle_ne_zero {q : Polynomial ℂ} (hq : q ≠ 0) :
       simp only [Set.mem_preimage, Finset.mem_coe, Multiset.mem_toFinset,
         Polynomial.mem_roots hq, Polynomial.IsRoot.def, ht]
   exact Set.Finite.measure_zero hfin μT
+
 private lemma antiAnalytic_mem_orthogonal (f : Lp ℂ 2 μT) :
     (1 - hardySubmodule.starProjection) f ∈ hardySubmoduleᗮ := by
   rw [sub_apply, one_apply_eq_self]; exact Submodule.sub_starProjection_mem_orthogonal f
+
 private lemma hankel_hardyBasis_eq_proj (φ : Lp ℂ ∞ μT) (k : ℕ) :
     hankel φ (hardyBasis k) = hardySubmoduleᗮ.orthogonalProjectionOnto
       (fourierLp (T := 1) ∞ (k : ℤ) •
@@ -524,6 +535,7 @@ private lemma hankel_hardyBasis_eq_proj (φ : Lp ℂ ∞ μT) (k : ℕ) :
     rw [ha2, ← Lp.multiplicationOperator_apply, map_add,
       Lp.multiplicationOperator_apply, Lp.multiplicationOperator_apply]
   rw [hadd, map_add, Submodule.orthogonalProjectionOnto_orthogonal_apply_eq_zero hp_mem, zero_add]
+
 private lemma sum_smul_hankel_hardyBasis (φ : Lp ℂ ∞ μT) (M n : ℕ) (c : ℕ → ℂ) :
     ∑ k ∈ Finset.range (M + 1), c k • hankel φ (hardyBasis (n + k)) =
       hardySubmoduleᗮ.orthogonalProjectionOnto (fourierLp (T := 1) ∞ (n : ℤ) •
@@ -542,9 +554,11 @@ private lemma sum_smul_hankel_hardyBasis (φ : Lp ℂ ∞ μT) (M n : ℕ) (c : 
     rw [map_smul, Lp.multiplicationOperator_apply, fourierLp_smul_fourierLp_smul, Nat.cast_add]
   rw [hsum, hshift, map_sum]
   exact Finset.sum_congr rfl fun k _ ↦ by rw [map_smul, hankel_hardyBasis_eq_proj]
+
 private lemma fourierCoeff_lpTwo_eq_inner (f : Lp ℂ 2 μT) (n : ℤ) :
     fourierCoeff f n = ⟪fourierBasis (T := 1) n, f⟫_ℂ := by
   rw [← fourierBasis_repr, HilbertBasis.repr_apply_apply]
+
 private lemma fourierCoeff_polyToLpInfty (p : Polynomial ℂ) (n : ℤ) :
     fourierCoeff (polyToLpInfty p) n = if 0 ≤ n then p.coeff n.toNat else 0 := by
   rw [← fourierCoeff_lpInftyToLpTwo, lpInftyToLpTwo_polyToLpInfty, fourierCoeff_lpTwo_eq_inner,

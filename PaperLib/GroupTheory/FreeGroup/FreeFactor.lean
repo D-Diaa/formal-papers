@@ -83,6 +83,7 @@ section FreeFactorHelpers
 private lemma freeGroupBasis_lift_apply_coe {G H : Type*} [Group G] [Group H] {ι : Type*}
     (b : FreeGroupBasis ι G) (f : ι → H) (i : ι) : b.lift f (b i) = f i := by
   simp [FreeGroupBasis.lift]
+
 private lemma expSum_repr_eq_zero_of_mem_closure {G : Type u} [Group G] {ι : Type v}
     (b : FreeGroupBasis ι G) {J : Set ι} {i₀ : ι} (hi₀ : i₀ ∉ J) {x : G}
     (hx : x ∈ Subgroup.closure (b '' J)) : FreeGroup.expSum i₀ (b.repr x) = 0 := by
@@ -90,6 +91,7 @@ private lemma expSum_repr_eq_zero_of_mem_closure {G : Type u} [Group G] {ι : Ty
     (fun _ _ _ _ hy hz ↦ by simp [hy, hz]) (fun _ _ hy ↦ by simp [hy]) hx
   rcases hy with ⟨j, hj, rfl⟩
   rw [b.repr_apply_coe, FreeGroup.expSum_of_ne (fun h : j = i₀ ↦ hi₀ (h ▸ hj))]
+
 private lemma subgroup_map_ne_top {G : Type*} {H : Type*} [Group G] [Group H] {K : Subgroup G}
     (hK : K ≠ ⊤) (e : G ≃* H) : K.map (e : G →* H) ≠ ⊤ :=
   fun htop ↦ hK <| Subgroup.map_injective e.injective <| by
@@ -113,7 +115,9 @@ theorem isRetract_iff_exists_end {R : Subgroup G} :
 
 /-- A subgroup `R ≤ G` is a **proper retract** of `G` if `R` is a retract of `G` and `R ≠ ⊤`. -/
 def IsProperRetract (R : Subgroup G) : Prop := R.IsRetract ∧ R ≠ ⊤
+
 theorem isProperRetract_def (R : Subgroup G) : R.IsProperRetract = (R.IsRetract ∧ R ≠ ⊤) := by rfl
+
 theorem isProperRetract_iff {R : Subgroup G} : R.IsProperRetract ↔ R.IsRetract ∧ R ≠ ⊤ := by rfl
 
 @[simp] theorem not_isProperRetract_top : ¬ (⊤ : Subgroup G).IsProperRetract := fun h ↦ h.2 rfl
@@ -160,17 +164,21 @@ theorem IsRetract.eq_top_of_mulEquiv {G : Type*} [Group G] [Group.IsHopfian G] {
 basis `b : FreeGroupBasis ι G` and subset `J : Set ι`. -/
 def IsFreeFactor {G : Type u} [Group G] (H : Subgroup G) : Prop :=
   ∃ (ι : Type u) (b : FreeGroupBasis ι G) (J : Set ι), H = Subgroup.closure (b '' J)
+
 theorem isFreeFactor_def {G : Type u} [Group G] (H : Subgroup G) :
     H.IsFreeFactor =
       (∃ (ι : Type u) (b : FreeGroupBasis ι G) (J : Set ι), H = Subgroup.closure (b '' J)) := by rfl
+
 theorem isFreeFactor_iff {G : Type u} [Group G] {H : Subgroup G} :
     H.IsFreeFactor ↔
       ∃ (ι : Type u) (b : FreeGroupBasis ι G) (J : Set ι), H = Subgroup.closure (b '' J) := by rfl
 
 /-- A subgroup `H ≤ G` is a **proper free factor** of `G` if `H` is a free factor and `H ≠ ⊤`. -/
 def IsProperFreeFactor {G : Type u} [Group G] (H : Subgroup G) : Prop := H.IsFreeFactor ∧ H ≠ ⊤
+
 theorem isProperFreeFactor_def {G : Type u} [Group G] (H : Subgroup G) :
     H.IsProperFreeFactor = (H.IsFreeFactor ∧ H ≠ ⊤) := by rfl
+
 theorem isProperFreeFactor_iff {G : Type u} [Group G] {H : Subgroup G} :
     H.IsProperFreeFactor ↔ H.IsFreeFactor ∧ H ≠ ⊤ := by rfl
 
@@ -206,11 +214,14 @@ namespace Subgroup
     (⊤ : Subgroup G).IsFreeFactor := by
   have h := (IsFreeGroup.basis G).isFreeFactor_closure_image Set.univ
   rwa [Set.image_univ, FreeGroupBasis.closure_range] at h
+
 @[simp] theorem isFreeFactor_bot {G : Type u} [Group G] [IsFreeGroup G] :
     (⊥ : Subgroup G).IsFreeFactor := by
   simpa using (IsFreeGroup.basis G).isFreeFactor_closure_image ∅
+
 @[simp] theorem not_isProperFreeFactor_top {G : Type u} [Group G] :
     ¬ (⊤ : Subgroup G).IsProperFreeFactor := fun h ↦ h.2 rfl
+
 theorem isProperFreeFactor_bot {G : Type u} [Group G] [IsFreeGroup G] [Nontrivial G] :
     (⊥ : Subgroup G).IsProperFreeFactor := ⟨isFreeFactor_bot, bot_ne_top⟩
 
@@ -256,6 +267,7 @@ namespace MulEquiv
     (e : G ≃* K) {H : Subgroup G} : (H.map (e : G →* K)).IsFreeFactor ↔ H.IsFreeFactor :=
   ⟨fun h ↦ by simpa [Subgroup.map_map, ← MulEquiv.toMonoidHom_trans] using h.map_mulEquiv e.symm,
    fun h ↦ h.map_mulEquiv e⟩
+
 @[simp] theorem isProperFreeFactor_map_iff {G : Type u} {K : Type v} [Group G]
     [Group K] (e : G ≃* K) {H : Subgroup G} :
     (H.map (e : G →* K)).IsProperFreeFactor ↔ H.IsProperFreeFactor :=
@@ -272,8 +284,10 @@ variable {G : Type u} [Group G]
 
 /-- An element `w : G` is **simple** if it belongs to some proper free factor of `G`. -/
 def IsSimpleElement (w : G) : Prop := ∃ H : Subgroup G, H.IsProperFreeFactor ∧ w ∈ H
+
 theorem isSimpleElement_def (w : G) :
     IsSimpleElement w = (∃ H : Subgroup G, H.IsProperFreeFactor ∧ w ∈ H) := by rfl
+
 theorem isSimpleElement_iff {w : G} :
     IsSimpleElement w ↔ ∃ H : Subgroup G, H.IsProperFreeFactor ∧ w ∈ H := by rfl
 
@@ -283,10 +297,13 @@ theorem isSimpleElement_iff {w : G} :
 /-- Integer powers of simple elements are simple. -/
 theorem IsSimpleElement.zpow {w : G} (hw : IsSimpleElement w) (k : ℤ) : IsSimpleElement (w ^ k) :=
   let ⟨H, hH, hwH⟩ := hw; ⟨H, hH, Subgroup.zpow_mem H hwH k⟩
+
 theorem IsSimpleElement.pow {w : G} (hw : IsSimpleElement w) (n : ℕ) : IsSimpleElement (w ^ n) :=
   let ⟨H, hH, hwH⟩ := hw; ⟨H, hH, Subgroup.pow_mem H hwH n⟩
+
 theorem IsSimpleElement.inv {w : G} (hw : IsSimpleElement w) : IsSimpleElement w⁻¹ :=
   let ⟨H, hH, hwH⟩ := hw; ⟨H, hH, Subgroup.inv_mem H hwH⟩
+
 @[simp] theorem isSimpleElement_inv {w : G} : IsSimpleElement w⁻¹ ↔ IsSimpleElement w :=
   ⟨fun h ↦ by simpa using h.inv, IsSimpleElement.inv⟩
 
@@ -381,8 +398,10 @@ variable {G : Type*} [Group G]
 
 /-- `w : G` is a **test element** in `G` if every endomorphism fixing `w` is bijective. -/
 def IsTestElement (w : G) : Prop := ∀ φ : G →* G, φ w = w → Function.Bijective φ
+
 theorem isTestElement_def (w : G) :
     IsTestElement w = (∀ φ : G →* G, φ w = w → Function.Bijective φ) := by rfl
+
 theorem isTestElement_iff {w : G} :
     IsTestElement w ↔ ∀ φ : G →* G, φ w = w → Function.Bijective φ := by rfl
 
@@ -390,9 +409,11 @@ theorem isTestElement_iff {w : G} :
 bijective. -/
 def IsMonoTestElement (w : G) : Prop :=
   ∀ φ : G →* G, Function.Injective φ → φ w = w → Function.Bijective φ
+
 theorem isMonoTestElement_def (w : G) :
     IsMonoTestElement w =
       (∀ φ : G →* G, Function.Injective φ → φ w = w → Function.Bijective φ) := by rfl
+
 theorem isMonoTestElement_iff {w : G} :
     IsMonoTestElement w ↔
       ∀ φ : G →* G, Function.Injective φ → φ w = w → Function.Bijective φ := by rfl
@@ -406,9 +427,11 @@ end TestElementDefs
 no proper retract of `G`. -/
 def IsTurnerGroup (G : Type*) [Group G] : Prop :=
   ∀ w : G, IsTestElement w ↔ ∀ R : Subgroup G, R.IsProperRetract → w ∉ R
+
 theorem isTurnerGroup_def (G : Type*) [Group G] :
     IsTurnerGroup G =
       (∀ w : G, IsTestElement w ↔ ∀ R : Subgroup G, R.IsProperRetract → w ∉ R) := by rfl
+
 theorem isTurnerGroup_iff {G : Type*} [Group G] :
     IsTurnerGroup G ↔
       ∀ w : G, IsTestElement w ↔ ∀ R : Subgroup G, R.IsProperRetract → w ∉ R := by rfl
@@ -436,6 +459,7 @@ namespace MulEquiv
 @[simp] theorem isTestElement_map_iff {G H : Type*} [Group G] [Group H]
     (e : G ≃* H) {w : G} : Group.IsTestElement (e w) ↔ Group.IsTestElement w :=
   ⟨fun h ↦ by simpa using h.map_mulEquiv e.symm, fun h ↦ h.map_mulEquiv e⟩
+
 /-- Group isomorphisms preserve and reflect `Group.IsMonoTestElement`. -/
 @[simp] theorem isMonoTestElement_map_iff {G H : Type*} [Group G] [Group H]
     (e : G ≃* H) {w : G} : Group.IsMonoTestElement (e w) ↔ Group.IsMonoTestElement w :=
@@ -448,6 +472,7 @@ namespace Group
 @[simp] theorem isTestElement_conj_iff {G : Type*} [Group G] (g w : G) :
     IsTestElement (g * w * g⁻¹) ↔ IsTestElement w :=
   MulEquiv.isTestElement_map_iff (MulAut.conj g)
+
 @[simp] theorem isMonoTestElement_conj_iff {G : Type*} [Group G] (g w : G) :
     IsMonoTestElement (g * w * g⁻¹) ↔ IsMonoTestElement w :=
   MulEquiv.isMonoTestElement_map_iff (MulAut.conj g)
@@ -462,11 +487,13 @@ theorem not_isTestElement_of_mem_isProperRetract {G : Type*} [Group G] {w : G} {
 section DoubleGeneratorObstruction
 private def doubleLetter {ι : Type*} [DecidableEq ι] (i₀ : ι) (s : ι × Bool) : List (ι × Bool) :=
   if s.1 = i₀ then [s, s] else [s]
+
 private lemma head?_doubleWord {ι : Type*} [DecidableEq ι] (i₀ : ι) (L : List (ι × Bool)) :
     (L.flatMap (doubleLetter i₀)).head? = L.head? := by
   cases L with
   | nil => rfl
   | cons s _ => rw [List.flatMap_cons]; dsimp only [doubleLetter]; split_ifs <;> rfl
+
 private lemma isReduced_doubleWord {ι : Type*} [DecidableEq ι] (i₀ : ι) {L : List (ι × Bool)}
     (hL : FreeGroup.IsReduced L) : FreeGroup.IsReduced (L.flatMap (doubleLetter i₀)) := by
   induction L with
@@ -665,11 +692,15 @@ theorem mk_reduceCyclically_ne_one_iff {ι : Type*} [DecidableEq ι] {x : FreeGr
 /-- Cyclic list of adjacent letter pairs `(w_r, w_{r+1})` (indices modulo `w.length`) of `w`. -/
 def cyclicAdjPairs {α : Type*} (w : List α) : List (α × α) :=
   match w with | [] => [] | a :: l => List.zip (a :: l) (l ++ [a])
+
 lemma cyclicAdjPairs_def {α : Type*} (w : List α) :
     cyclicAdjPairs w = match w with | [] => [] | a :: l => List.zip (a :: l) (l ++ [a]) := by rfl
+
 @[simp, grind =] lemma cyclicAdjPairs_nil {α : Type*} : cyclicAdjPairs ([] : List α) = [] := by rfl
+
 @[simp, grind =] lemma cyclicAdjPairs_cons {α : Type*} (a : α) (l : List α) :
     cyclicAdjPairs (a :: l) = List.zip (a :: l) (l ++ [a]) := by rfl
+
 @[simp, grind =] lemma length_cyclicAdjPairs {α : Type*} (w : List α) :
     (cyclicAdjPairs w).length = w.length := by cases w <;> simp
 
@@ -696,6 +727,7 @@ private lemma cyclicAdjPairs_rotate_one {α : Type*} (w : List α) :
   · simp only [List.rotate_cons_succ, List.rotate_zero, List.cons_append, cyclicAdjPairs_cons]
     rw [show b :: (rest ++ [a]) = (b :: rest) ++ [a] from rfl,
       List.zip_append (by simp : (b :: rest).length = (rest ++ [a]).length)]; simp
+
 private lemma cyclicAdjPairs_rotate {α : Type*} (w : List α) (n : ℕ) :
     cyclicAdjPairs (w.rotate n) = (cyclicAdjPairs w).rotate n := by
   induction n generalizing w with
@@ -718,6 +750,7 @@ private lemma zip_reverse {α β : Type*} {l₁ : List α} {l₂ : List β} (h :
     | cons b bs =>
       have hbs := Nat.succ.inj h
       simp [List.zip_append (by simp [hbs] : as.reverse.length = bs.reverse.length), ih hbs]
+
 private lemma zip_swap {α β : Type*} (l₁ : List α) (l₂ : List β) :
     List.zip l₂ l₁ = (List.zip l₁ l₂).map Prod.swap := by
   induction l₁ generalizing l₂ with
@@ -726,6 +759,7 @@ private lemma zip_swap {α β : Type*} (l₁ : List α) (l₂ : List β) :
     cases l₂ with
     | nil => rfl
     | cons b bs => rw [List.zip_cons_cons, List.zip_cons_cons, List.map_cons, ih]; rfl
+
 private lemma mem_cyclicAdjPairs_reverse_iff {α : Type*} {p : α × α} {w : List α} :
     p ∈ cyclicAdjPairs w.reverse ↔ p.swap ∈ cyclicAdjPairs w := by
   cases w with
@@ -778,29 +812,34 @@ variable {G : Type*} [Group G] {ι : Type*}
 /-- Reduced word length $|u|_b$ of $u \in G$ with respect to `b : FreeGroupBasis ι G`. -/
 noncomputable def wordLength (b : FreeGroupBasis ι G) (u : G) : ℕ := by
   classical exact (b.repr u).norm
+
 theorem wordLength_def (b : FreeGroupBasis ι G) (u : G) :
     b.wordLength u = (by classical exact (b.repr u).norm) := by rfl
 
 /-- Cyclically reduced word length $\|u\|_{b,\mathrm{cyc}}$ of $u \in G$ with respect to `b`. -/
 noncomputable def cyclicLength (b : FreeGroupBasis ι G) (u : G) : ℕ := (b.repr u).cyclicNorm
+
 theorem cyclicLength_def (b : FreeGroupBasis ι G) (u : G) :
     b.cyclicLength u = (b.repr u).cyclicNorm := by rfl
 
 /-- `u₁ : G` is a **reduced prefix** of `u : G` with respect to `b` (`toWord` prefix). -/
 def IsWordPrefix (b : FreeGroupBasis ι G) (u₁ u : G) : Prop := by
   classical exact (b.repr u₁).toWord <+: (b.repr u).toWord
+
 theorem isWordPrefix_def (b : FreeGroupBasis ι G) (u₁ u : G) :
     b.IsWordPrefix u₁ u = (by classical exact (b.repr u₁).toWord <+: (b.repr u).toWord) := by rfl
 
 /-- `v : G` is a **reduced subword** of `u : G` with respect to `b` (`toWord` infix). -/
 def HasSubword (b : FreeGroupBasis ι G) (v u : G) : Prop := by
   classical exact (b.repr v).toWord <:+: (b.repr u).toWord
+
 theorem hasSubword_def (b : FreeGroupBasis ι G) (v u : G) :
     b.HasSubword v u = (by classical exact (b.repr v).toWord <:+: (b.repr u).toWord) := by rfl
 
 /-- `u : G` is **cyclically reduced** relative to `b` (`(b.repr u).toWord` cyclically reduced). -/
 def IsCyclicallyReduced (b : FreeGroupBasis ι G) (u : G) : Prop := by
   classical exact FreeGroup.IsCyclicallyReduced (b.repr u).toWord
+
 theorem isCyclicallyReduced_def (b : FreeGroupBasis ι G) (u : G) :
     b.IsCyclicallyReduced u =
       (by classical exact FreeGroup.IsCyclicallyReduced (b.repr u).toWord) := by rfl
@@ -810,9 +849,11 @@ end BasisWordDefs
 `b.wordLength u ≤ b'.wordLength u` for every free basis `b'` of `G`. -/
 def MinimizesLength {G : Type u} [Group G] {ι : Type v} (b : FreeGroupBasis ι G) (u : G) : Prop :=
   ∀ (κ : Type u) (b' : FreeGroupBasis κ G), b.wordLength u ≤ b'.wordLength u
+
 theorem minimizesLength_def {G : Type u} [Group G] {ι : Type v} (b : FreeGroupBasis ι G) (u : G) :
     b.MinimizesLength u =
       (∀ (κ : Type u) (b' : FreeGroupBasis κ G), b.wordLength u ≤ b'.wordLength u) := by rfl
+
 theorem minimizesLength_iff {G : Type u} [Group G] {ι : Type v} {b : FreeGroupBasis ι G} {u : G} :
     b.MinimizesLength u ↔
       ∀ (κ : Type u) (b' : FreeGroupBasis κ G), b.wordLength u ≤ b'.wordLength u := by rfl
@@ -822,14 +863,18 @@ variable {G : Type*} [Group G] {ι : Type*} [DecidableEq ι]
 private lemma toWord_classical (x : FreeGroup ι) :
     @FreeGroup.toWord ι (Classical.decEq ι) x = x.toWord :=
   congrArg (fun inst ↦ @FreeGroup.toWord ι inst x) (Subsingleton.elim _ _)
+
 theorem wordLength_eq_norm (b : FreeGroupBasis ι G) (u : G) : b.wordLength u = (b.repr u).norm := by
   dsimp only [wordLength, FreeGroup.norm]; rw [toWord_classical]
+
 theorem isWordPrefix_iff_toWord_prefix (b : FreeGroupBasis ι G) {u₁ u : G} :
     b.IsWordPrefix u₁ u ↔ (b.repr u₁).toWord <+: (b.repr u).toWord := by
   dsimp only [IsWordPrefix]; rw [toWord_classical, toWord_classical]
+
 theorem hasSubword_iff_toWord_infix (b : FreeGroupBasis ι G) {v u : G} :
     b.HasSubword v u ↔ (b.repr v).toWord <:+: (b.repr u).toWord := by
   dsimp only [HasSubword]; rw [toWord_classical, toWord_classical]
+
 theorem isCyclicallyReduced_iff_toWord (b : FreeGroupBasis ι G) {u : G} :
     b.IsCyclicallyReduced u ↔ FreeGroup.IsCyclicallyReduced (b.repr u).toWord := by
   dsimp only [IsCyclicallyReduced]; rw [toWord_classical]
@@ -841,16 +886,20 @@ variable {G : Type*} [Group G] {ι : Type*}
 
 @[simp, grind =] theorem wordLength_one (b : FreeGroupBasis ι G) : b.wordLength 1 = 0 := by
   classical rw [b.wordLength_eq_norm, map_one, FreeGroup.norm_one]
+
 @[simp, grind =] theorem wordLength_inv (b : FreeGroupBasis ι G) (u : G) :
     b.wordLength u⁻¹ = b.wordLength u := by
   classical rw [b.wordLength_eq_norm, b.wordLength_eq_norm, map_inv, FreeGroup.norm_inv_eq]
+
 @[simp, grind =] theorem wordLength_apply (b : FreeGroupBasis ι G) (i : ι) :
     b.wordLength (b i) = 1 := by
   classical rw [b.wordLength_eq_norm, b.repr_apply_coe, FreeGroup.norm_of]
+
 @[simp, grind =] theorem wordLength_eq_zero_iff (b : FreeGroupBasis ι G) {u : G} :
     b.wordLength u = 0 ↔ u = 1 := by
   classical
   rw [b.wordLength_eq_norm, FreeGroup.norm_eq_zero, map_eq_one_iff b.repr b.repr.injective]
+
 theorem wordLength_pos_iff (b : FreeGroupBasis ι G) {u : G} : 0 < b.wordLength u ↔ u ≠ 1 := by
   rw [Nat.pos_iff_ne_zero, ne_eq, b.wordLength_eq_zero_iff]
 
@@ -868,15 +917,19 @@ theorem cyclicLength_le_wordLength (b : FreeGroupBasis ι G) (u : G) :
 
 @[simp, grind =] theorem cyclicLength_one (b : FreeGroupBasis ι G) : b.cyclicLength 1 = 0 := by
   rw [b.cyclicLength_def, map_one, FreeGroup.cyclicNorm_one]
+
 @[simp, grind =] theorem cyclicLength_conj (b : FreeGroupBasis ι G) (g u : G) :
     b.cyclicLength (g * u * g⁻¹) = b.cyclicLength u := by
   rw [b.cyclicLength_def, b.cyclicLength_def, map_mul, map_mul, map_inv, FreeGroup.cyclicNorm_conj]
+
 @[simp, grind =] theorem cyclicLength_inv (b : FreeGroupBasis ι G) (u : G) :
     b.cyclicLength u⁻¹ = b.cyclicLength u := by
   rw [b.cyclicLength_def, b.cyclicLength_def, map_inv, FreeGroup.cyclicNorm_inv]
+
 @[simp, grind =] theorem cyclicLength_eq_zero_iff (b : FreeGroupBasis ι G) {u : G} :
     b.cyclicLength u = 0 ↔ u = 1 := by
   rw [b.cyclicLength_def, FreeGroup.cyclicNorm_eq_zero_iff, map_eq_one_iff b.repr b.repr.injective]
+
 theorem cyclicLength_pos_iff (b : FreeGroupBasis ι G) {u : G} : 0 < b.cyclicLength u ↔ u ≠ 1 := by
   rw [Nat.pos_iff_ne_zero, ne_eq, b.cyclicLength_eq_zero_iff]
 

@@ -62,7 +62,9 @@ variable {E : Type*} [AddCommGroup E] [Module ℝ E]
 
 /-- The reflected operator $R_T(x) := 2 T(x) - x$ associated with $T : E \to E$. -/
 def reflectedOp (T : E → E) (x : E) : E := (2 : ℝ) • T x - x
+
 theorem reflectedOp_def (T : E → E) : reflectedOp T = fun x ↦ (2 : ℝ) • T x - x := rfl
+
 @[simp, grind =] theorem reflectedOp_apply (T : E → E) (x : E) :
     reflectedOp T x = (2 : ℝ) • T x - x := rfl
 
@@ -87,6 +89,7 @@ theorem isFixedPt_reflectedOp_iff {T : E → E} {x : E} :
 noncomputable def halpernIter (N : E → E) (z₀ : E) : ℕ → E
   | 0 => z₀
   | k + 1 => ((k + 1 : ℝ) / (k + 2 : ℝ)) • N (halpernIter N z₀ k) + (1 / (k + 2 : ℝ)) • z₀
+
 theorem halpernIter_def (N : E → E) (z₀ : E) :
     ∀ k : ℕ, halpernIter N z₀ k =
       match k with
@@ -94,7 +97,9 @@ theorem halpernIter_def (N : E → E) (z₀ : E) :
       | m + 1 => ((m + 1 : ℝ) / (m + 2 : ℝ)) • N (halpernIter N z₀ m) + (1 / (m + 2 : ℝ)) • z₀
   | 0 => rfl
   | _ + 1 => rfl
+
 @[simp, grind =] theorem halpernIter_zero (N : E → E) (z₀ : E) : halpernIter N z₀ 0 = z₀ := rfl
+
 @[simp, grind =] theorem halpernIter_succ (N : E → E) (z₀ : E) (k : ℕ) :
     halpernIter N z₀ (k + 1) =
       ((k + 1 : ℝ) / (k + 2 : ℝ)) • N (halpernIter N z₀ k) + (1 / (k + 2 : ℝ)) • z₀ := rfl
@@ -112,10 +117,13 @@ theorem halpernIter_eq_of_isFixedPt {N : E → E} {z₀ : E} (h : Function.IsFix
 /-- Reflected Halpern iteration applying `halpernIter` to `reflectedOp T`. -/
 noncomputable def reflectedHalpernIter (T : E → E) (z₀ : E) : ℕ → E :=
   halpernIter (reflectedOp T) z₀
+
 theorem reflectedHalpernIter_def (T : E → E) (z₀ : E) :
     reflectedHalpernIter T z₀ = halpernIter (reflectedOp T) z₀ := rfl
+
 @[simp, grind =] theorem reflectedHalpernIter_zero (T : E → E) (z₀ : E) :
     reflectedHalpernIter T z₀ 0 = z₀ := rfl
+
 @[simp, grind =] theorem reflectedHalpernIter_succ (T : E → E) (z₀ : E) (k : ℕ) :
     reflectedHalpernIter T z₀ (k + 1) =
       ((k + 1 : ℝ) / (k + 2 : ℝ)) •
@@ -267,8 +275,10 @@ end PositiveOp
 /-- A map $N : E \to E$ is *$P$-nonexpansive* if $\|N(x) - N(y)\|_P \le \|x - y\|_P$. -/
 def IsMetricNonexpansive (P : E →L[ℝ] E) (N : E → E) : Prop :=
   ∀ x y : E, metricNorm P (N x - N y) ≤ metricNorm P (x - y)
+
 theorem isMetricNonexpansive_def (P : E →L[ℝ] E) (N : E → E) :
     IsMetricNonexpansive P N = (∀ x y : E, metricNorm P (N x - N y) ≤ metricNorm P (x - y)) := rfl
+
 @[simp, grind =] theorem isMetricNonexpansive_iff {P : E →L[ℝ] E} {N : E → E} :
     IsMetricNonexpansive P N ↔ ∀ x y : E, metricNorm P (N x - N y) ≤ metricNorm P (x - y) :=
   Iff.rfl
@@ -282,9 +292,11 @@ theorem isMetricNonexpansive_id_iff {N : E → E} :
 $\|T(x) - T(y)\|_P^2 \le \langle T(x) - T(y), P(x - y) \rangle$. -/
 def IsMetricFirmlyNonexpansive (P : E →L[ℝ] E) (T : E → E) : Prop :=
   ∀ x y : E, metricNorm P (T x - T y) ^ 2 ≤ ⟪T x - T y, P (x - y)⟫_ℝ
+
 theorem isMetricFirmlyNonexpansive_def (P : E →L[ℝ] E) (T : E → E) :
     IsMetricFirmlyNonexpansive P T =
       (∀ x y : E, metricNorm P (T x - T y) ^ 2 ≤ ⟪T x - T y, P (x - y)⟫_ℝ) := rfl
+
 @[simp, grind =] theorem isMetricFirmlyNonexpansive_iff {P : E →L[ℝ] E} {T : E → E} :
     IsMetricFirmlyNonexpansive P T ↔
       ∀ x y : E, metricNorm P (T x - T y) ^ 2 ≤ ⟪T x - T y, P (x - y)⟫_ℝ := Iff.rfl
@@ -612,11 +624,13 @@ $1 \le k$ and $\|z_k - T(z_k)\|_P \le e^{-1} \|z_{\mathrm{anchor}} - T(z_{\mathr
 def IsAdaptiveHalpernRestart (P : E →L[ℝ] E) (T : E → E) (zAnchor : E) (k : ℕ) : Prop :=
   1 ≤ k ∧ metricNorm P (reflectedHalpernIter T zAnchor k - T (reflectedHalpernIter T zAnchor k)) ≤
     Real.exp (-1) * metricNorm P (zAnchor - T zAnchor)
+
 theorem isAdaptiveHalpernRestart_def (P : E →L[ℝ] E) (T : E → E) (zAnchor : E) (k : ℕ) :
     IsAdaptiveHalpernRestart P T zAnchor k =
       (1 ≤ k ∧
         metricNorm P (reflectedHalpernIter T zAnchor k - T (reflectedHalpernIter T zAnchor k)) ≤
           Real.exp (-1) * metricNorm P (zAnchor - T zAnchor)) := rfl
+
 @[simp, grind =] theorem isAdaptiveHalpernRestart_iff {P : E →L[ℝ] E} {T : E → E} {zAnchor : E}
     {k : ℕ} : IsAdaptiveHalpernRestart P T zAnchor k ↔
       1 ≤ k ∧
@@ -626,6 +640,7 @@ theorem isAdaptiveHalpernRestart_def (P : E →L[ℝ] E) (T : E → E) (zAnchor 
 /-- Minimal inner iteration index $k \ge 1$ triggering `IsAdaptiveHalpernRestart` from `anchor`. -/
 noncomputable def adaptiveRestartNextStep (P : E →L[ℝ] E) (T : E → E) (anchor : E) : ℕ := by
   classical exact if h : ∃ k, IsAdaptiveHalpernRestart P T anchor k then Nat.find h else 1
+
 theorem adaptiveRestartNextStep_def (P : E →L[ℝ] E) (T : E → E) (anchor : E) :
     adaptiveRestartNextStep P T anchor =
       (by classical
@@ -653,8 +668,10 @@ theorem adaptiveRestartAnchor_def (P : E →L[ℝ] E) (T : E → E) (z₀₀ : E
   | 0 => rfl
   | 1 => rfl
   | _ + 2 => rfl
+
 @[simp, grind =] theorem adaptiveRestartAnchor_zero (P : E →L[ℝ] E) (T : E → E) (z₀₀ : E)
     (k₀ : ℕ) : adaptiveRestartAnchor P T z₀₀ k₀ 0 = z₀₀ := rfl
+
 @[simp, grind =] theorem adaptiveRestartAnchor_succ (P : E →L[ℝ] E) (T : E → E) (z₀₀ : E)
     (k₀ n : ℕ) : adaptiveRestartAnchor P T z₀₀ k₀ (n + 1) =
       T (reflectedHalpernIter T (adaptiveRestartAnchor P T z₀₀ k₀ n)
@@ -667,8 +684,10 @@ theorem adaptiveRestartStep_def (P : E →L[ℝ] E) (T : E → E) (z₀₀ : E) 
       | m + 1 => adaptiveRestartNextStep P T (adaptiveRestartAnchor P T z₀₀ k₀ (m + 1))
   | 0 => rfl
   | _ + 1 => rfl
+
 @[simp, grind =] theorem adaptiveRestartStep_zero (P : E →L[ℝ] E) (T : E → E) (z₀₀ : E) (k₀ : ℕ) :
     adaptiveRestartStep P T z₀₀ k₀ 0 = k₀ := rfl
+
 @[grind =] theorem adaptiveRestartStep_succ (P : E →L[ℝ] E) (T : E → E) (z₀₀ : E) (k₀ n : ℕ) :
     adaptiveRestartStep P T z₀₀ k₀ (n + 1) =
       adaptiveRestartNextStep P T (adaptiveRestartAnchor P T z₀₀ k₀ (n + 1)) := rfl
@@ -676,11 +695,14 @@ theorem adaptiveRestartStep_def (P : E →L[ℝ] E) (T : E → E) (z₀₀ : E) 
 /-- Inner reflected Halpern iterate $z^{n, k}$ in restart window $n$ at inner step $k$. -/
 noncomputable def adaptiveRestartIter (P : E →L[ℝ] E) (T : E → E) (z₀₀ : E) (k₀ n k : ℕ) : E :=
   reflectedHalpernIter T (adaptiveRestartAnchor P T z₀₀ k₀ n) k
+
 theorem adaptiveRestartIter_def (P : E →L[ℝ] E) (T : E → E) (z₀₀ : E) (k₀ n k : ℕ) :
     adaptiveRestartIter P T z₀₀ k₀ n k =
       reflectedHalpernIter T (adaptiveRestartAnchor P T z₀₀ k₀ n) k := rfl
+
 @[simp, grind =] theorem adaptiveRestartIter_zero (P : E →L[ℝ] E) (T : E → E) (z₀₀ : E)
     (k₀ n : ℕ) : adaptiveRestartIter P T z₀₀ k₀ n 0 = adaptiveRestartAnchor P T z₀₀ k₀ n := rfl
+
 @[simp, grind =] theorem adaptiveRestartIter_succ (P : E →L[ℝ] E) (T : E → E) (z₀₀ : E)
     (k₀ n k : ℕ) : adaptiveRestartIter P T z₀₀ k₀ n (k + 1) =
       ((k + 1 : ℝ) / (k + 2 : ℝ)) •

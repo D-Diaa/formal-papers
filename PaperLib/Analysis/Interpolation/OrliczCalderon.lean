@@ -105,36 +105,44 @@ theorem nFunctionInv_rpow {p : ℝ} (hp : 1 < p) {u : ℝ} (hu : 0 ≤ u) :
 extended by `0` on `(-∞, 0]`. -/
 def interpNFunctionInv (Φ₀ Φ₁ : ℝ → ℝ) (θ u : ℝ) : ℝ :=
   if 0 < u then (nFunctionInv Φ₀ u) ^ (1 - θ) * (nFunctionInv Φ₁ u) ^ θ else 0
+
 theorem interpNFunctionInv_def (Φ₀ Φ₁ : ℝ → ℝ) (θ u : ℝ) :
     interpNFunctionInv Φ₀ Φ₁ θ u =
       if 0 < u then (nFunctionInv Φ₀ u) ^ (1 - θ) * (nFunctionInv Φ₁ u) ^ θ else 0 := by rfl
+
 theorem interpNFunctionInv_of_nonpos (Φ₀ Φ₁ : ℝ → ℝ) (θ : ℝ) {u : ℝ} (hu : u ≤ 0) :
     interpNFunctionInv Φ₀ Φ₁ θ u = 0 := ite_eq_right_iff.2 fun h ↦ absurd h (not_lt.2 hu)
+
 @[simp, grind =]
 theorem interpNFunctionInv_zero (Φ₀ Φ₁ : ℝ → ℝ) (θ : ℝ) :
     interpNFunctionInv Φ₀ Φ₁ θ 0 = 0 := interpNFunctionInv_of_nonpos Φ₀ Φ₁ θ le_rfl
+
 theorem interpNFunctionInv_of_pos (Φ₀ Φ₁ : ℝ → ℝ) (θ : ℝ) {u : ℝ} (hu : 0 < u) :
     interpNFunctionInv Φ₀ Φ₁ θ u =
       (nFunctionInv Φ₀ u) ^ (1 - θ) * (nFunctionInv Φ₁ u) ^ θ :=
   ite_eq_left_iff.2 fun h ↦ absurd hu h
+
 @[simp]
 theorem interpNFunctionInv_zero_theta (Φ₀ Φ₁ : ℝ → ℝ) (u : ℝ) :
     interpNFunctionInv Φ₀ Φ₁ 0 u = nFunctionInv Φ₀ u := by
   by_cases hu : 0 < u
   · simp [interpNFunctionInv_of_pos, hu]
   · rw [interpNFunctionInv_of_nonpos _ _ _ (not_lt.1 hu), nFunctionInv_of_nonpos _ (not_lt.1 hu)]
+
 @[simp]
 theorem interpNFunctionInv_one_theta (Φ₀ Φ₁ : ℝ → ℝ) (u : ℝ) :
     interpNFunctionInv Φ₀ Φ₁ 1 u = nFunctionInv Φ₁ u := by
   by_cases hu : 0 < u
   · simp [interpNFunctionInv_of_pos, hu]
   · rw [interpNFunctionInv_of_nonpos _ _ _ (not_lt.1 hu), nFunctionInv_of_nonpos _ (not_lt.1 hu)]
+
 theorem IsNFunction.interpNFunctionInv_diag {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) (θ u : ℝ) :
     interpNFunctionInv Φ Φ θ u = nFunctionInv Φ u := by
   by_cases hu : 0 < u
   · rw [interpNFunctionInv_of_pos _ _ _ hu, ← Real.rpow_add (hΦ.pos_nFunctionInv hu),
       sub_add_cancel, Real.rpow_one]
   · rw [interpNFunctionInv_of_nonpos _ _ _ (not_lt.1 hu), nFunctionInv_of_nonpos _ (not_lt.1 hu)]
+
 theorem interpNFunctionInv_rpow {p₀ p₁ θ u : ℝ} (hp₀ : 1 < p₀) (hp₁ : 1 < p₁)
     (hθ : θ ∈ Icc (0 : ℝ) 1) (hu : 0 ≤ u) :
     interpNFunctionInv (fun t ↦ |t| ^ p₀) (fun t ↦ |t| ^ p₁) θ u =
@@ -148,12 +156,14 @@ theorem interpNFunctionInv_rpow {p₀ p₁ θ u : ℝ} (hp₀ : 1 < p₀) (hp₁
   · rw [interpNFunctionInv_of_pos _ _ _ hu_pos, nFunctionInv_rpow hp₀ hu_pos.le,
       nFunctionInv_rpow hp₁ hu_pos.le, ← Real.rpow_mul hu_pos.le, ← Real.rpow_mul hu_pos.le,
       ← Real.rpow_add hu_pos, one_div_mul_eq_div, one_div_mul_eq_div]
+
 theorem IsNFunction.interpNFunctionInv_nonneg {Φ₀ Φ₁ : ℝ → ℝ} (hΦ₀ : IsNFunction Φ₀)
     (hΦ₁ : IsNFunction Φ₁) (θ u : ℝ) : 0 ≤ interpNFunctionInv Φ₀ Φ₁ θ u := by
   rw [interpNFunctionInv_def]; split_ifs
   · exact mul_nonneg (Real.rpow_nonneg (hΦ₀.nFunctionInv_nonneg u) _)
       (Real.rpow_nonneg (hΦ₁.nFunctionInv_nonneg u) _)
   · exact le_rfl
+
 theorem IsNFunction.interpNFunctionInv_pos {Φ₀ Φ₁ : ℝ → ℝ} (hΦ₀ : IsNFunction Φ₀)
     (hΦ₁ : IsNFunction Φ₁) (θ : ℝ) {u : ℝ} (hu : 0 < u) :
     0 < interpNFunctionInv Φ₀ Φ₁ θ u := by
@@ -310,18 +320,23 @@ theorem IsNFunction.surjOn_interpNFunctionInv_Ici {Φ₀ Φ₁ : ℝ → ℝ} (h
 defined as the right-inverse on `[0, ∞)` of `interpNFunctionInv Φ₀ Φ₁ θ`, extended evenly to `ℝ`. -/
 def interpNFunction (Φ₀ Φ₁ : ℝ → ℝ) (θ t : ℝ) : ℝ :=
   if 0 < |t| then sInf {u : ℝ | 0 ≤ u ∧ |t| ≤ interpNFunctionInv Φ₀ Φ₁ θ u} else 0
+
 theorem interpNFunction_def (Φ₀ Φ₁ : ℝ → ℝ) (θ t : ℝ) :
     interpNFunction Φ₀ Φ₁ θ t =
       if 0 < |t| then sInf {u : ℝ | 0 ≤ u ∧ |t| ≤ interpNFunctionInv Φ₀ Φ₁ θ u} else 0 := by rfl
+
 @[simp, grind =]
 theorem interpNFunction_zero (Φ₀ Φ₁ : ℝ → ℝ) (θ : ℝ) : interpNFunction Φ₀ Φ₁ θ 0 = 0 := by
   simp [interpNFunction_def]
+
 @[simp, grind =]
 theorem interpNFunction_neg (Φ₀ Φ₁ : ℝ → ℝ) (θ t : ℝ) :
     interpNFunction Φ₀ Φ₁ θ (-t) = interpNFunction Φ₀ Φ₁ θ t := by simp [interpNFunction_def]
+
 @[simp, grind =]
 theorem interpNFunction_abs (Φ₀ Φ₁ : ℝ → ℝ) (θ t : ℝ) :
     interpNFunction Φ₀ Φ₁ θ |t| = interpNFunction Φ₀ Φ₁ θ t := by simp [interpNFunction_def]
+
 theorem interpNFunction_nonneg (Φ₀ Φ₁ : ℝ → ℝ) (θ t : ℝ) : 0 ≤ interpNFunction Φ₀ Φ₁ θ t := by
   rw [interpNFunction_def]; split_ifs
   · exact Real.sInf_nonneg fun _ hu ↦ hu.1
@@ -354,10 +369,12 @@ theorem IsNFunction.interpNFunction_zero_theta {Φ₀ Φ₁ : ℝ → ℝ} (hΦ�
     (hΦ₁ : IsNFunction Φ₁) (t : ℝ) : interpNFunction Φ₀ Φ₁ 0 t = Φ₀ t := by
   have h := hΦ₀.interpNFunction_interpNFunctionInv hΦ₁ (left_mem_Icc.2 zero_le_one) (hΦ₀.nonneg t)
   rwa [interpNFunctionInv_zero_theta, hΦ₀.nFunctionInv_apply, interpNFunction_abs] at h
+
 theorem IsNFunction.interpNFunction_one_theta {Φ₀ Φ₁ : ℝ → ℝ} (hΦ₀ : IsNFunction Φ₀)
     (hΦ₁ : IsNFunction Φ₁) (t : ℝ) : interpNFunction Φ₀ Φ₁ 1 t = Φ₁ t := by
   have h := hΦ₀.interpNFunction_interpNFunctionInv hΦ₁ (right_mem_Icc.2 zero_le_one) (hΦ₁.nonneg t)
   rwa [interpNFunctionInv_one_theta, hΦ₁.nFunctionInv_apply, interpNFunction_abs] at h
+
 theorem IsNFunction.interpNFunction_diag {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) {θ : ℝ}
     (hθ : θ ∈ Icc (0 : ℝ) 1) (t : ℝ) : interpNFunction Φ Φ θ t = Φ t := by
   have h := hΦ.interpNFunction_interpNFunctionInv hΦ hθ (hΦ.nonneg t)

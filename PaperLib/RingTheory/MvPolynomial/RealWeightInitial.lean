@@ -43,14 +43,17 @@ noncomputable def realWeightedDeg (w : σ → ℝ) (f : MvPolynomial σ R) : ℝ
 
 theorem realWeightedDeg_def (w : σ → ℝ) (f : MvPolynomial σ R) :
     realWeightedDeg w f = (f.weightedTotalDegree' w).unbotD (-1) := rfl
+
 /-- The zero polynomial has `realWeightedDeg` equal to `-1`. -/
 @[simp] theorem realWeightedDeg_zero (w : σ → ℝ) :
     realWeightedDeg w (0 : MvPolynomial σ R) = -1 := by
   simp [realWeightedDeg_def, weightedTotalDegree'_zero]
+
 theorem weightedTotalDegree'_eq_coe_realWeightedDeg (w : σ → ℝ) {f : MvPolynomial σ R}
     (hf : f ≠ 0) : f.weightedTotalDegree' w = (realWeightedDeg w f : WithBot ℝ) := by
   obtain ⟨r, hr⟩ := WithBot.ne_bot_iff_exists.mp ((weightedTotalDegree'_eq_bot_iff w f).not.mpr hf)
   rw [realWeightedDeg_def, ← hr, WithBot.unbotD_coe]
+
 /-- Every monomial in `f.support` has `w`-weight at most `realWeightedDeg w f`. -/
 theorem le_realWeightedDeg (w : σ → ℝ) {f : MvPolynomial σ R} {d : σ →₀ ℕ} (hd : d ∈ f.support) :
     Finsupp.weight w d ≤ realWeightedDeg w f := by
@@ -58,6 +61,7 @@ theorem le_realWeightedDeg (w : σ → ℝ) {f : MvPolynomial σ R} {d : σ →�
   have hsup : (Finsupp.weight w d : WithBot ℝ) ≤ f.weightedTotalDegree' w :=
     Finset.le_sup (f := fun s ↦ (Finsupp.weight w s : WithBot ℝ)) hd
   rwa [weightedTotalDegree'_eq_coe_realWeightedDeg w hf, WithBot.coe_le_coe] at hsup
+
 /-- Every nonzero polynomial attains its `realWeightedDeg` at some exponent in its support. -/
 theorem exists_mem_support_weight_eq_realWeightedDeg (w : σ → ℝ) {f : MvPolynomial σ R}
     (hf : f ≠ 0) : ∃ d ∈ f.support, Finsupp.weight w d = realWeightedDeg w f := by
@@ -65,31 +69,38 @@ theorem exists_mem_support_weight_eq_realWeightedDeg (w : σ → ℝ) {f : MvPol
     fun s ↦ (Finsupp.weight w s : WithBot ℝ)
   exact ⟨d, hd, WithBot.coe_injective
     (hsup.symm.trans (weightedTotalDegree'_eq_coe_realWeightedDeg w hf))⟩
+
 theorem realWeightedDeg_le_iff (w : σ → ℝ) {f : MvPolynomial σ R} (hf : f ≠ 0) {r : ℝ} :
     realWeightedDeg w f ≤ r ↔ ∀ d ∈ f.support, Finsupp.weight w d ≤ r :=
   ⟨fun h _ hd ↦ (le_realWeightedDeg w hd).trans h, fun h ↦
     let ⟨d, hd, hdw⟩ := exists_mem_support_weight_eq_realWeightedDeg w hf; hdw ▸ h d hd⟩
+
 /-- A nonzero polynomial has `realWeightedDeg w f < r` iff every support exponent has weight `< r`.
 -/
 theorem realWeightedDeg_lt_iff (w : σ → ℝ) {f : MvPolynomial σ R} (hf : f ≠ 0) {r : ℝ} :
     realWeightedDeg w f < r ↔ ∀ d ∈ f.support, Finsupp.weight w d < r :=
   ⟨fun h _ hd ↦ (le_realWeightedDeg w hd).trans_lt h, fun h ↦
     let ⟨d, hd, hdw⟩ := exists_mem_support_weight_eq_realWeightedDeg w hf; hdw ▸ h d hd⟩
+
 theorem realWeightedDeg_monomial (w : σ → ℝ) (d : σ →₀ ℕ) {r : R} (hr : r ≠ 0) :
     realWeightedDeg w (monomial d r) = Finsupp.weight w d := by
   classical
   refine le_antisymm ((realWeightedDeg_le_iff w (mt monomial_eq_zero.mp hr)).mpr fun e he ↦ ?_)
     (le_realWeightedDeg w (by rw [support_monomial, ite_eq_right hr, Finset.mem_singleton]))
   rw [support_monomial, ite_eq_right hr, Finset.mem_singleton] at he; rw [he]
+
 theorem realWeightedDeg_C (w : σ → ℝ) {r : R} (hr : r ≠ 0) :
     realWeightedDeg w (C r : MvPolynomial σ R) = 0 := by
   rw [C_apply, realWeightedDeg_monomial w 0 hr, map_zero]
+
 theorem realWeightedDeg_one (w : σ → ℝ) [Nontrivial R] :
     realWeightedDeg w (1 : MvPolynomial σ R) = 0 := by rw [← C_1, realWeightedDeg_C w one_ne_zero]
+
 theorem realWeightedDeg_X (w : σ → ℝ) [Nontrivial R] (i : σ) :
     realWeightedDeg w (X i : MvPolynomial σ R) = w i := by
   rw [X, realWeightedDeg_monomial w (Finsupp.single i 1) one_ne_zero, Finsupp.weight_single,
     one_smul]
+
 /-- Real-weighted degree of a nonzero sum is bounded by the maximum of the summands' degrees. -/
 theorem realWeightedDeg_add_le (w : σ → ℝ) {f g : MvPolynomial σ R} (hfg : f + g ≠ 0) :
     realWeightedDeg w (f + g) ≤ max (realWeightedDeg w f) (realWeightedDeg w g) := by
@@ -97,6 +108,7 @@ theorem realWeightedDeg_add_le (w : σ → ℝ) {f g : MvPolynomial σ R} (hfg :
   exact (realWeightedDeg_le_iff w hfg).mpr fun _ hd ↦ (Finset.mem_union.mp (support_add hd)).elim
     (fun h ↦ le_max_of_le_left (le_realWeightedDeg w h))
     (fun h ↦ le_max_of_le_right (le_realWeightedDeg w h))
+
 theorem IsWeightedHomogeneous.realWeightedDeg_eq {w : σ → ℝ} {p : MvPolynomial σ R} {r : ℝ}
     (hp : p.IsWeightedHomogeneous w r) (hp0 : p ≠ 0) : realWeightedDeg w p = r :=
   WithBot.coe_injective
@@ -133,19 +145,24 @@ noncomputable def realWeightInitialForm (w : σ → ℝ) (f : MvPolynomial σ R)
 
 theorem realWeightInitialForm_def (w : σ → ℝ) (f : MvPolynomial σ R) :
     realWeightInitialForm w f = weightedHomogeneousComponent w (realWeightedDeg w f) f := rfl
+
 @[simp] theorem realWeightInitialForm_zero (w : σ → ℝ) :
     realWeightInitialForm w (0 : MvPolynomial σ R) = 0 := map_zero _
+
 theorem coeff_realWeightInitialForm (w : σ → ℝ) (f : MvPolynomial σ R) (d : σ →₀ ℕ) :
     (realWeightInitialForm w f).coeff d =
       if Finsupp.weight w d = realWeightedDeg w f then f.coeff d else 0 := by
   classical exact coeff_weightedHomogeneousComponent _ _ _
+
 theorem support_realWeightInitialForm (w : σ → ℝ) (f : MvPolynomial σ R) :
     (realWeightInitialForm w f).support =
       {d ∈ f.support | Finsupp.weight w d = realWeightedDeg w f} := by
   classical exact support_weightedHomogeneousComponent _ _
+
 theorem support_realWeightInitialForm_subset (w : σ → ℝ) (f : MvPolynomial σ R) :
     (realWeightInitialForm w f).support ⊆ f.support := by
   rw [support_realWeightInitialForm]; exact Finset.filter_subset _ _
+
 /-- A polynomial vanishes if and only if its real-weighted initial form vanishes. -/
 @[simp] theorem realWeightInitialForm_eq_zero_iff (w : σ → ℝ) (f : MvPolynomial σ R) :
     realWeightInitialForm w f = 0 ↔ f = 0 := by
@@ -153,32 +170,40 @@ theorem support_realWeightInitialForm_subset (w : σ → ℝ) (f : MvPolynomial 
   by_contra hf; obtain ⟨d, hd, he⟩ := exists_mem_support_weight_eq_realWeightedDeg w hf
   have hc := congrArg (fun q : MvPolynomial σ R ↦ q.coeff d) h
   rw [coeff_realWeightInitialForm, ite_eq_left he] at hc; exact mem_support_iff.mp hd hc
+
 /-- The real-weighted initial form of `f` is weighted homogeneous of weight `realWeightedDeg w f`.
 -/
 theorem isWeightedHomogeneous_realWeightInitialForm (w : σ → ℝ) (f : MvPolynomial σ R) :
     (realWeightInitialForm w f).IsWeightedHomogeneous w (realWeightedDeg w f) :=
   weightedHomogeneousComponent_isWeightedHomogeneous _ _
+
 theorem IsWeightedHomogeneous.realWeightInitialForm {w : σ → ℝ} {p : MvPolynomial σ R} {r : ℝ}
     (hp : p.IsWeightedHomogeneous w r) : realWeightInitialForm w p = p := by
   by_cases h : p = 0; · simp [h]
   rw [realWeightInitialForm_def, hp.realWeightedDeg_eq h, weightedHomogeneousComponent_eq_self hp]
+
 @[simp] theorem realWeightedDeg_realWeightInitialForm (w : σ → ℝ) (f : MvPolynomial σ R) :
     realWeightedDeg w (realWeightInitialForm w f) = realWeightedDeg w f := by
   by_cases hf : f = 0; · simp [hf]
   exact (isWeightedHomogeneous_realWeightInitialForm w f).realWeightedDeg_eq
     ((realWeightInitialForm_eq_zero_iff w f).not.mpr hf)
+
 @[simp] theorem realWeightInitialForm_realWeightInitialForm (w : σ → ℝ) (f : MvPolynomial σ R) :
     realWeightInitialForm w (realWeightInitialForm w f) = realWeightInitialForm w f :=
   (isWeightedHomogeneous_realWeightInitialForm w f).realWeightInitialForm
+
 @[simp] theorem realWeightInitialForm_monomial (w : σ → ℝ) (d : σ →₀ ℕ) (r : R) :
     realWeightInitialForm w (monomial d r) = monomial d r :=
   (isWeightedHomogeneous_monomial w d r rfl).realWeightInitialForm
+
 @[simp] theorem realWeightInitialForm_C (w : σ → ℝ) (r : R) :
     realWeightInitialForm w (C r : MvPolynomial σ R) = C r :=
   (isWeightedHomogeneous_C w r).realWeightInitialForm
+
 @[simp] theorem realWeightInitialForm_one (w : σ → ℝ) :
     realWeightInitialForm w (1 : MvPolynomial σ R) = 1 :=
   (isWeightedHomogeneous_one R w).realWeightInitialForm
+
 @[simp] theorem realWeightInitialForm_X (w : σ → ℝ) (i : σ) :
     realWeightInitialForm w (X i : MvPolynomial σ R) = X i :=
   (isWeightedHomogeneous_X R w i).realWeightInitialForm
@@ -209,11 +234,13 @@ theorem realWeightInitialForm_add_of_lt (w : σ → ℝ) {p q : MvPolynomial σ 
     hc.symm ▸ (realWeightInitialForm_eq_zero_iff w q).not.mpr hq
   rw [realWeightInitialForm_def, realWeightedDeg_eq_of_component_ne_zero hne
     ((realWeightedDeg_add_le w fun h0 ↦ hne (by simp [h0])).trans (max_le h.le le_rfl)), hc]
+
 /-- Symmetric form of `realWeightInitialForm_add_of_lt`. -/
 theorem realWeightInitialForm_add_of_gt (w : σ → ℝ) {p q : MvPolynomial σ R} (hp : p ≠ 0)
     (h : realWeightedDeg w q < realWeightedDeg w p) :
     realWeightInitialForm w (p + q) = realWeightInitialForm w p := by
   rw [add_comm]; exact realWeightInitialForm_add_of_lt w hp h
+
 /-- If `realWeightedDeg w p = realWeightedDeg w q` and the initial forms do not cancel, the initial
 form of `p + q` is the sum of the initial forms. -/
 theorem realWeightInitialForm_add_of_eq (w : σ → ℝ) {p q : MvPolynomial σ R}
@@ -226,6 +253,7 @@ theorem realWeightInitialForm_add_of_eq (w : σ → ℝ) {p q : MvPolynomial σ 
   rw [realWeightInitialForm_def, realWeightedDeg_eq_of_component_ne_zero (hc.symm ▸ hne)
     ((realWeightedDeg_add_le w fun h0 ↦ hne (hc.symm.trans (by simp [h0]))).trans
       (by simp [h])), hc]
+
 /-- For integral weights `w : σ → ℕ`, `realWeightInitialForm` coincides with
 `MvPolynomial.weightInitialForm`. -/
 theorem realWeightInitialForm_natCast (w : σ → ℕ) (p : MvPolynomial σ R) :
@@ -243,6 +271,7 @@ variable {σ R : Type*} [CommRing R]
 @[simp] theorem realWeightInitialForm_neg (w : σ → ℝ) (f : MvPolynomial σ R) :
     realWeightInitialForm w (-f) = -realWeightInitialForm w f := by
   rw [realWeightInitialForm_def, realWeightedDeg_neg, map_neg, realWeightInitialForm_def]
+
 /-- Every monomial in `f - realWeightInitialForm w f` has `w`-weight strictly less than
 `realWeightedDeg w f`. -/
 theorem weight_lt_of_mem_support_sub_realWeightInitialForm (w : σ → ℝ)
@@ -252,6 +281,7 @@ theorem weight_lt_of_mem_support_sub_realWeightInitialForm (w : σ → ℝ)
   have hf : f.coeff d ≠ 0 := fun hf0 ↦ by simp [hf0] at hd
   have hne : Finsupp.weight w d ≠ realWeightedDeg w f := fun heq ↦ by simp [heq] at hd
   exact lt_of_le_of_ne (le_realWeightedDeg w (mem_support_iff.mpr hf)) hne
+
 /-- If `h ≠ 0` and all terms of `f - h` have `w`-weight `< realWeightedDeg w h`, then `f` and `h`
 share the same real-weighted initial form. -/
 theorem realWeightInitialForm_eq_of_sub_support_lt (w : σ → ℝ) {f h : MvPolynomial σ R}
@@ -260,6 +290,7 @@ theorem realWeightInitialForm_eq_of_sub_support_lt (w : σ → ℝ) {f h : MvPol
   by_cases hfh : f - h = 0; · rw [sub_eq_zero.mp hfh]
   rw [← sub_add_cancel f h]
   exact realWeightInitialForm_add_of_lt w hh ((realWeightedDeg_lt_iff w hfh).mpr hlt)
+
 /-- If `h ≠ 0` and all terms of `f - h` have `w`-weight `< realWeightedDeg w h`, then
 `realWeightedDeg w f = realWeightedDeg w h`. -/
 theorem realWeightedDeg_eq_of_sub_support_lt (w : σ → ℝ) {f h : MvPolynomial σ R} (hh : h ≠ 0)
@@ -326,16 +357,19 @@ arbitrary real weights `w : σ → ℝ`. -/
   by_cases hg : g = 0; · simp [hg]
   rw [realWeightInitialForm_def, realWeightedDeg_mul w hf hg,
     weightedHomogeneousComponent_realWeightedDeg_add]
+
 /-- Multiplication by a constant polynomial commutes with taking real-weighted initial forms. -/
 theorem realWeightInitialForm_C_mul (w : σ → ℝ) (r : R) (f : MvPolynomial σ R) :
     realWeightInitialForm w (C r * f) = C r * realWeightInitialForm w f := by
   rw [realWeightInitialForm_mul, realWeightInitialForm_C]
+
 /-- Powers commute with taking real-weighted initial forms. -/
 theorem realWeightInitialForm_pow (w : σ → ℝ) (f : MvPolynomial σ R) (n : ℕ) :
     realWeightInitialForm w (f ^ n) = realWeightInitialForm w f ^ n := by
   induction n with
   | zero => simp
   | succ _ ih => rw [pow_succ, pow_succ, realWeightInitialForm_mul, ih]
+
 /-- Finite products commute with taking real-weighted initial forms. -/
 theorem realWeightInitialForm_prod {ι : Type*} (w : σ → ℝ) (s : Finset ι)
     (f : ι → MvPolynomial σ R) :
@@ -345,6 +379,7 @@ theorem realWeightInitialForm_prod {ι : Type*} (w : σ → ℝ) (s : Finset ι)
   | empty => simp
   | insert i s his ih =>
     rw [Finset.prod_insert his, Finset.prod_insert his, realWeightInitialForm_mul, ih]
+
 theorem realWeightedDeg_pow (w : σ → ℝ) {f : MvPolynomial σ R} (hf : f ≠ 0) (n : ℕ) :
     realWeightedDeg w (f ^ n) = n * realWeightedDeg w f := by
   induction n with
@@ -352,6 +387,7 @@ theorem realWeightedDeg_pow (w : σ → ℝ) {f : MvPolynomial σ R} (hf : f ≠
     obtain ⟨d, hd⟩ := support_nonempty.mpr hf
     have : Nontrivial R := ⟨⟨f.coeff d, 0, mem_support_iff.mp hd⟩⟩; simp [realWeightedDeg_one]
   | succ _ ih => rw [pow_succ, realWeightedDeg_mul w (pow_ne_zero _ hf) hf, ih]; push_cast; ring
+
 theorem realWeightedDeg_prod {ι : Type*} [Nontrivial R] (w : σ → ℝ) (s : Finset ι)
     (f : ι → MvPolynomial σ R) (hf : ∀ i ∈ s, f i ≠ 0) :
     realWeightedDeg w (∏ i ∈ s, f i) = ∑ i ∈ s, realWeightedDeg w (f i) := by
@@ -375,45 +411,58 @@ def IsRealWeightedInitialHomogeneous (w : σ → ℝ) (f : MvPolynomial σ R) : 
 
 theorem isRealWeightedInitialHomogeneous_iff (w : σ → ℝ) (f : MvPolynomial σ R) :
     IsRealWeightedInitialHomogeneous w f ↔ realWeightInitialForm w f = f := Iff.rfl
+
 theorem isRealWeightedInitialHomogeneous_iff_isWeightedHomogeneous (w : σ → ℝ)
     (f : MvPolynomial σ R) :
     IsRealWeightedInitialHomogeneous w f ↔ f.IsWeightedHomogeneous w (realWeightedDeg w f) :=
   ⟨fun h ↦ by have h' := isWeightedHomogeneous_realWeightInitialForm w f; rwa [h] at h',
     fun h ↦ h.realWeightInitialForm⟩
+
 /-- A polynomial is `w`-initial homogeneous iff it is weighted homogeneous of some real weight. -/
 theorem isRealWeightedInitialHomogeneous_iff_exists_isWeightedHomogeneous (w : σ → ℝ)
     (f : MvPolynomial σ R) :
     IsRealWeightedInitialHomogeneous w f ↔ ∃ r : ℝ, f.IsWeightedHomogeneous w r :=
   ⟨fun h ↦ ⟨_, (isRealWeightedInitialHomogeneous_iff_isWeightedHomogeneous w f).mp h⟩,
     fun ⟨_, hr⟩ ↦ hr.realWeightInitialForm⟩
+
 theorem IsWeightedHomogeneous.isRealWeightedInitialHomogeneous {w : σ → ℝ}
     {f : MvPolynomial σ R} {r : ℝ} (hf : f.IsWeightedHomogeneous w r) :
     IsRealWeightedInitialHomogeneous w f := hf.realWeightInitialForm
+
 @[simp] theorem isRealWeightedInitialHomogeneous_zero (w : σ → ℝ) :
     IsRealWeightedInitialHomogeneous w (0 : MvPolynomial σ R) := realWeightInitialForm_zero w
+
 @[simp] theorem isRealWeightedInitialHomogeneous_one (w : σ → ℝ) :
     IsRealWeightedInitialHomogeneous w (1 : MvPolynomial σ R) := realWeightInitialForm_one w
+
 @[simp] theorem isRealWeightedInitialHomogeneous_C (w : σ → ℝ) (r : R) :
     IsRealWeightedInitialHomogeneous w (C r : MvPolynomial σ R) := realWeightInitialForm_C w r
+
 @[simp] theorem isRealWeightedInitialHomogeneous_X (w : σ → ℝ) (i : σ) :
     IsRealWeightedInitialHomogeneous w (X i : MvPolynomial σ R) := realWeightInitialForm_X w i
+
 @[simp] theorem isRealWeightedInitialHomogeneous_monomial (w : σ → ℝ) (d : σ →₀ ℕ) (r : R) :
     IsRealWeightedInitialHomogeneous w (monomial d r) := realWeightInitialForm_monomial w d r
+
 @[simp] theorem isRealWeightedInitialHomogeneous_realWeightInitialForm (w : σ → ℝ)
     (f : MvPolynomial σ R) : IsRealWeightedInitialHomogeneous w (realWeightInitialForm w f) :=
   realWeightInitialForm_realWeightInitialForm w f
+
 theorem IsRealWeightedInitialHomogeneous.mul {w : σ → ℝ} {f g : MvPolynomial σ R}
     (hf : IsRealWeightedInitialHomogeneous w f) (hg : IsRealWeightedInitialHomogeneous w g) :
     IsRealWeightedInitialHomogeneous w (f * g) := by
   rw [isRealWeightedInitialHomogeneous_iff_exists_isWeightedHomogeneous] at hf hg ⊢
   obtain ⟨r₁, hr₁⟩ := hf; obtain ⟨r₂, hr₂⟩ := hg; exact ⟨r₁ + r₂, hr₁.mul hr₂⟩
+
 theorem IsRealWeightedInitialHomogeneous.C_mul {w : σ → ℝ} {f : MvPolynomial σ R}
     (hf : IsRealWeightedInitialHomogeneous w f) (r : R) :
     IsRealWeightedInitialHomogeneous w (C r * f) := (isRealWeightedInitialHomogeneous_C w r).mul hf
+
 theorem IsRealWeightedInitialHomogeneous.pow {w : σ → ℝ} {f : MvPolynomial σ R}
     (hf : IsRealWeightedInitialHomogeneous w f) (n : ℕ) :
     IsRealWeightedInitialHomogeneous w (f ^ n) := by
   induction n with | zero => simp | succ _ ih => simpa [pow_succ] using ih.mul hf
+
 theorem IsRealWeightedInitialHomogeneous.prod {ι : Type*} (w : σ → ℝ) (s : Finset ι)
     (f : ι → MvPolynomial σ R) (hf : ∀ i ∈ s, IsRealWeightedInitialHomogeneous w (f i)) :
     IsRealWeightedInitialHomogeneous w (∏ i ∈ s, f i) := by
@@ -441,11 +490,14 @@ noncomputable def realWeightInitialFormSet (w : σ → ℝ) (G : Set (MvPolynomi
 
 theorem realWeightInitialFormSet_def (w : σ → ℝ) (G : Set (MvPolynomial σ R)) :
     realWeightInitialFormSet w G = realWeightInitialForm w '' G := rfl
+
 @[simp] theorem mem_realWeightInitialFormSet_iff (w : σ → ℝ) (G : Set (MvPolynomial σ R))
     (h : MvPolynomial σ R) :
     h ∈ realWeightInitialFormSet w G ↔ ∃ f ∈ G, realWeightInitialForm w f = h := Iff.rfl
+
 theorem realWeightInitialFormSet_mono (w : σ → ℝ) {G₁ G₂ : Set (MvPolynomial σ R)} (h : G₁ ⊆ G₂) :
     realWeightInitialFormSet w G₁ ⊆ realWeightInitialFormSet w G₂ := Set.image_mono h
+
 @[simp] theorem realWeightInitialFormSet_idem (w : σ → ℝ) (G : Set (MvPolynomial σ R)) :
     realWeightInitialFormSet w (realWeightInitialFormSet w G) = realWeightInitialFormSet w G := by
   simp [realWeightInitialFormSet_def, Set.image_image]
@@ -456,16 +508,20 @@ noncomputable def realWeightInitialAlgebra (w : σ → ℝ) (G : Set (MvPolynomi
 
 theorem realWeightInitialAlgebra_def (w : σ → ℝ) (G : Set (MvPolynomial σ R)) :
     realWeightInitialAlgebra w G = Algebra.adjoin R (realWeightInitialFormSet w G) := rfl
+
 /-- Monotonicity of `realWeightInitialAlgebra` with respect to generating sets. -/
 theorem realWeightInitialAlgebra_mono (w : σ → ℝ) {G₁ G₂ : Set (MvPolynomial σ R)} (h : G₁ ⊆ G₂) :
     realWeightInitialAlgebra w G₁ ≤ realWeightInitialAlgebra w G₂ :=
   Algebra.adjoin_mono (realWeightInitialFormSet_mono w h)
+
 /-- Every `w`-initial form of an element of `G` belongs to `realWeightInitialAlgebra w G`. -/
 theorem subset_realWeightInitialAlgebra (w : σ → ℝ) (G : Set (MvPolynomial σ R)) :
     realWeightInitialFormSet w G ⊆ realWeightInitialAlgebra w G := Algebra.subset_adjoin
+
 theorem realWeightInitialForm_mem_realWeightInitialAlgebra (w : σ → ℝ)
     {G : Set (MvPolynomial σ R)} {f : MvPolynomial σ R} (hf : f ∈ G) :
     realWeightInitialForm w f ∈ realWeightInitialAlgebra w G := Algebra.subset_adjoin ⟨f, hf, rfl⟩
+
 theorem realWeightInitialAlgebra_range {ι : Type*} (w : σ → ℝ) (g : ι → MvPolynomial σ R) :
     realWeightInitialAlgebra w (Set.range g) =
       Algebra.adjoin R (Set.range (realWeightInitialForm w ∘ g)) := by
@@ -524,11 +580,14 @@ noncomputable def gMonomialEval {ι : Type*} (g : ι → MvPolynomial σ R) (α 
 
 theorem gMonomialEval_def {ι : Type*} (g : ι → MvPolynomial σ R) (α : ι →₀ ℕ) :
     gMonomialEval g α = α.prod fun i k ↦ g i ^ k := rfl
+
 @[simp] theorem gMonomialEval_zero {ι : Type*} (g : ι → MvPolynomial σ R) :
     gMonomialEval g 0 = 1 := by simp [gMonomialEval_def]
+
 @[simp] theorem gMonomialEval_single {ι : Type*} (g : ι → MvPolynomial σ R) (i : ι) (n : ℕ) :
     gMonomialEval g (Finsupp.single i n) = g i ^ n := by
   simp [gMonomialEval_def, Finsupp.prod_single_index]
+
 theorem gMonomialEval_add {ι : Type*} (g : ι → MvPolynomial σ R) (α β : ι →₀ ℕ) :
     gMonomialEval g (α + β) = gMonomialEval g α * gMonomialEval g β := by
   simp only [gMonomialEval_def]
@@ -540,6 +599,7 @@ noncomputable def gMonomialSet (G : Set (MvPolynomial σ R)) : Set (MvPolynomial
 
 theorem gMonomialSet_def (G : Set (MvPolynomial σ R)) :
     gMonomialSet G = Set.range (gMonomialEval (Subtype.val : G → MvPolynomial σ R)) := rfl
+
 theorem mem_gMonomialSet_iff (G : Set (MvPolynomial σ R)) (f : MvPolynomial σ R) :
     f ∈ gMonomialSet G ↔ ∃ α : G →₀ ℕ, gMonomialEval Subtype.val α = f := Iff.rfl
 
@@ -559,6 +619,7 @@ private lemma range_gMonomialEval_eq_coe_submonoidClosure {ι : Type*} (g : ι �
 theorem gMonomialSet_eq_coe_submonoidClosure (G : Set (MvPolynomial σ R)) :
     gMonomialSet G = (Submonoid.closure G : Set (MvPolynomial σ R)) := by
   rw [gMonomialSet_def, range_gMonomialEval_eq_coe_submonoidClosure, Subtype.range_coe]
+
 theorem mem_gMonomialSet_iff_exists_fin (G : Set (MvPolynomial σ R)) (f : MvPolynomial σ R) :
     f ∈ gMonomialSet G ↔
       ∃ (m : ℕ) (g : Fin m → G) (α : Fin m → ℕ), ∏ i, (g i : MvPolynomial σ R) ^ α i = f := by
@@ -571,14 +632,17 @@ theorem mem_gMonomialSet_iff_exists_fin (G : Set (MvPolynomial σ R)) (f : MvPol
   | mul _ _ _ _ ih₁ ih₂ =>
     obtain ⟨m₁, g₁, α₁, rfl⟩ := ih₁; obtain ⟨m₂, g₂, α₂, rfl⟩ := ih₂
     exact ⟨m₁ + m₂, Fin.append g₁ g₂, Fin.append α₁ α₂, by simp [Fin.prod_univ_add]⟩
+
 /-- The `R`-linear span of `gMonomialSet G` equals the `R`-subalgebra generated by `G`. -/
 theorem span_gMonomialSet_eq_adjoin (G : Set (MvPolynomial σ R)) :
     Submodule.span R (gMonomialSet G) = (Algebra.adjoin R G).toSubmodule := by
   rw [gMonomialSet_eq_coe_submonoidClosure, Algebra.adjoin_eq_span]
+
 theorem span_gMonomialSet_range_eq_adjoin {ι : Type*} (g : ι → MvPolynomial σ R) :
     Submodule.span R (Set.range (gMonomialEval g)) =
       (Algebra.adjoin R (Set.range g)).toSubmodule := by
   rw [range_gMonomialEval_eq_coe_submonoidClosure, Algebra.adjoin_eq_span]
+
 /-- Over a semiring without zero divisors, `realWeightInitialForm` commutes with `g`-monomial
 products. -/
 theorem realWeightInitialForm_gMonomialEval [NoZeroDivisors R] {ι : Type*} (w : σ → ℝ)
@@ -587,6 +651,7 @@ theorem realWeightInitialForm_gMonomialEval [NoZeroDivisors R] {ι : Type*} (w :
       gMonomialEval (fun i ↦ realWeightInitialForm w (g i)) α := by
   simp only [gMonomialEval_def, Finsupp.prod]; rw [realWeightInitialForm_prod]
   exact Finset.prod_congr rfl fun i _ ↦ realWeightInitialForm_pow w (g i) (α i)
+
 /-- Under nonzero generator hypotheses on `α.support`, the real-weighted degree of a `g`-monomial
 equals the weighted sum of `realWeightedDeg w (g i)`. -/
 theorem realWeightedDeg_gMonomialEval [NoZeroDivisors R] [Nontrivial R] {ι : Type*} (w : σ → ℝ)
@@ -623,16 +688,20 @@ theorem isWeightedIsobaricFor_iff (w : σ → ℝ) (g : ι → MvPolynomial σ R
       aeval (fun i ↦ realWeightInitialForm w (g i)) P = h ∧
         ∀ α ∈ P.support, (∀ i ∈ α.support, g i ≠ 0) ∧
           Finsupp.weight (fun i ↦ realWeightedDeg w (g i)) α = realWeightedDeg w h := Iff.rfl
+
 theorem IsWeightedIsobaricFor.aeval_eq {w : σ → ℝ} {g : ι → MvPolynomial σ R}
     {h : MvPolynomial σ R} {P : MvPolynomial ι R} (hP : IsWeightedIsobaricFor w g h P) :
     aeval (fun i ↦ realWeightInitialForm w (g i)) P = h := hP.1
+
 theorem IsWeightedIsobaricFor.ne_zero_of_mem_support {w : σ → ℝ} {g : ι → MvPolynomial σ R}
     {h : MvPolynomial σ R} {P : MvPolynomial ι R} (hP : IsWeightedIsobaricFor w g h P)
     {α : ι →₀ ℕ} (hα : α ∈ P.support) (i : ι) (hi : i ∈ α.support) : g i ≠ 0 := (hP.2 α hα).1 i hi
+
 theorem IsWeightedIsobaricFor.weight_eq {w : σ → ℝ} {g : ι → MvPolynomial σ R}
     {h : MvPolynomial σ R} {P : MvPolynomial ι R} (hP : IsWeightedIsobaricFor w g h P)
     {α : ι →₀ ℕ} (hα : α ∈ P.support) :
     Finsupp.weight (fun i ↦ realWeightedDeg w (g i)) α = realWeightedDeg w h := (hP.2 α hα).2
+
 /-- A weighted isobaric lift target `h` is weighted homogeneous of weight `realWeightedDeg w h`.
 -/
 theorem IsWeightedIsobaricFor.isWeightedHomogeneous {w : σ → ℝ} {g : ι → MvPolynomial σ R}
@@ -645,6 +714,7 @@ theorem IsWeightedIsobaricFor.isWeightedHomogeneous {w : σ → ℝ} {g : ι →
   rw [← hP.weight_eq hα]; simp only [Finsupp.prod, Finsupp.weight_apply, Finsupp.sum]
   exact IsWeightedHomogeneous.prod α.support _ _ fun i _ ↦
     (isWeightedHomogeneous_realWeightInitialForm w (g i)).pow (α i)
+
 theorem IsWeightedIsobaricFor.isRealWeightedInitialHomogeneous {w : σ → ℝ}
     {g : ι → MvPolynomial σ R} {h : MvPolynomial σ R} {P : MvPolynomial ι R}
     (hP : IsWeightedIsobaricFor w g h P) : IsRealWeightedInitialHomogeneous w h :=

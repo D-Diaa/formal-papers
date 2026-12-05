@@ -183,9 +183,11 @@ section RingBridge
 variable {R : Type*} [CommRing R] [Invertible (2 : R)]
 
 @[simp] theorem basisElem_s (a : B7) : basisElem R (.s a) = ofS (ImagOct.basisVec a.toFin) := rfl
+
 @[simp] theorem basisElem_d (a : B7) :
     basisElem R (.d a) = ofH (symTensor (ImagOct.basisVec a.toFin) (ImagOct.basisVec a.toFin)) :=
   rfl
+
 @[simp] theorem basisElem_o (u : P21) :
     basisElem R (.o u) =
       ofH ((2 : R) • symTensor (ImagOct.basisVec u.fst.toFin) (ImagOct.basisVec u.snd.toFin)) :=
@@ -201,10 +203,13 @@ theorem star_basisElem (b : B35) :
     evalTerm R sgn m b = scaleVal R sgn m • basisElem R b := rfl
 
 @[simp] theorem evalComb_c0 : evalComb R .c0 = 0 := rfl
+
 @[simp] theorem evalComb_c1 (s1 : Bool) (m1 : Nat) (b1 : B35) :
     evalComb R (.c1 s1 m1 b1) = evalTerm R s1 m1 b1 := rfl
+
 @[simp] theorem evalComb_c2 (s1 : Bool) (m1 : Nat) (b1 : B35) (s2 : Bool) (m2 : Nat) (b2 : B35) :
     evalComb R (.c2 s1 m1 b1 s2 m2 b2) = evalTerm R s1 m1 b1 + evalTerm R s2 m2 b2 := rfl
+
 @[simp] theorem evalComb_c3 (s1 : Bool) (m1 : Nat) (b1 : B35) (s2 : Bool) (m2 : Nat) (b2 : B35)
     (s3 : Bool) (m3 : Nat) (b3 : B35) :
     evalComb R (.c3 s1 m1 b1 s2 m2 b2 s3 m3 b3) =

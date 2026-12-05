@@ -98,10 +98,12 @@ theorem genGegenbauerNormC_def (μ : K) (r : ℕ) :
 
 @[simp, grind =] theorem genGegenbauerNormC_zero (μ : K) : genGegenbauerNormC K μ 0 = 1 := by
   simp [genGegenbauerNormC_def]
+
 @[simp, grind =] theorem genGegenbauerNormC_two_mul (μ : K) (m : ℕ) :
     genGegenbauerNormC K μ (2 * m) =
       2 ^ (2 * m) * (m ! : K) * (ascPochhammer K m).eval (μ + 2⁻¹) := by
   simp [genGegenbauerNormC_def]
+
 @[simp, grind =] theorem genGegenbauerNormC_two_mul_add_one (μ : K) (m : ℕ) :
     genGegenbauerNormC K μ (2 * m + 1) =
       2 ^ (2 * m + 1) * (m ! : K) * (ascPochhammer K (m + 1)).eval (μ + 2⁻¹) := by

@@ -108,7 +108,9 @@ private lemma integral_Icc_neg_one_one_cexp_mul_I (r : ℝ) :
   rw [hsin0, hcos]; simp
 
 private abbrev I_unit : Set ℝ := Set.Icc (-1 : ℝ) 1
+
 private abbrev μ_unit : Measure ℝ := volume.restrict I_unit
+
 private instance instIsFiniteMeasure_μ_unit : IsFiniteMeasure μ_unit :=
   ⟨by simp [μ_unit, I_unit, Real.volume_Icc]⟩
 
@@ -358,23 +360,30 @@ private lemma P₀_apply (φ : H_unit) : P₀ φ = ⟪e₀, φ⟫_ℝ • e₀ :
 
 private lemma P₀_e₀ : P₀ e₀ = e₀ := by
   rw [P₀_apply, real_inner_self_eq_norm_sq, norm_e₀_sq, one_smul]
+
 private lemma P_perp_e₀ : P_perp e₀ = 0 := by simp [P_perp, P₀_e₀]
+
 private lemma P₀_comp_P_perp : P₀ * P_perp = 0 := by
   ext1 φ; simp [P_perp, mul_apply_eq_comp, P₀_apply, inner_sub_right, real_inner_smul_right,
     norm_e₀_sq]
+
 private lemma P_perp_comp_P₀ : P_perp * P₀ = 0 := by
   ext1 φ; simp [mul_apply_eq_comp, P₀_apply, P_perp_e₀]
+
 private lemma inner_e₀_eq_zero_of_P₀_eq_zero {φ : H_unit} (h : P₀ φ = 0) : ⟪φ, e₀⟫_ℝ = 0 := by
   have h1 : ⟪P₀ φ, e₀⟫_ℝ = ⟪φ, e₀⟫_ℝ := by
     rw [P₀_apply, real_inner_smul_left, real_inner_self_eq_norm_sq, norm_e₀_sq, mul_one,
       real_inner_comm]
   rw [← h1, h, inner_zero_left]
+
 private lemma P₀_symm (φ ψ : H_unit) : ⟪P₀ φ, ψ⟫_ℝ = ⟪φ, P₀ ψ⟫_ℝ := by
   rw [P₀_apply, P₀_apply, real_inner_smul_left, real_inner_smul_right, real_inner_comm φ e₀,
     mul_comm]
+
 private def K_A (n : ℕ) (p : ℝ × ℝ) : ℝ :=
   (1 / 2 : ℝ) * ((-1 : ℝ) ^ n * (Real.pi * (p.1 - p.2) / 2) ^ (2 * n) /
     (Nat.factorial (2 * n + 1) : ℝ))
+
 private lemma abs_K_A_le (n : ℕ) (t : ℝ) (ht : t ∈ I_unit) (t' : ℝ) (ht' : t' ∈ I_unit) :
     |K_A n (t, t')| ≤ (1 / 2 : ℝ) * (Real.pi ^ (2 * n) / (Nat.factorial (2 * n + 1) : ℝ)) := by
   rw [K_A, abs_mul, abs_of_nonneg (by positivity), abs_div, abs_mul, abs_pow, abs_neg, abs_one,
@@ -386,7 +395,9 @@ private lemma abs_K_A_le (n : ℕ) (t : ℝ) (ht : t ∈ I_unit) (t' : ℝ) (ht'
       _ = Real.pi := by ring
   have hpow := pow_le_pow_left₀ (abs_nonneg _) harg (2 * n)
   gcongr
+
 private lemma continuous_K_A (n : ℕ) : Continuous (K_A n) := by unfold K_A; fun_prop
+
 private def A_op (n : ℕ) : H_unit →L[ℝ] H_unit :=
   kernelOp (K_A n) (continuous_K_A n)
     ((1 / 2 : ℝ) * (Real.pi ^ (2 * n) / (Nat.factorial (2 * n + 1) : ℝ))) (abs_K_A_le n)
@@ -947,8 +958,11 @@ section SchurComplement
 
 private def M_op (p : ℝ × ℝ) : H_unit →L[ℝ] H_unit :=
   p.2 • ContinuousLinearMap.id ℝ H_unit - P_perp * T_op p.1 * P_perp
+
 private def invM_op (p : ℝ × ℝ) : H_unit →L[ℝ] H_unit := Ring.inverse (M_op p)
+
 private def w_vec (p : ℝ × ℝ) : H_unit := invM_op p (P_perp (T_op p.1 e₀))
+
 private def F_schur (p : ℝ × ℝ) : ℝ := p.2 - ⟪T_op p.1 e₀, e₀⟫_ℝ - ⟪T_op p.1 (w_vec p), e₀⟫_ℝ
 
 private lemma M_op_zero_one : M_op (0, 1) = (1 : H_unit →L[ℝ] H_unit) := by

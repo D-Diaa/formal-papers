@@ -176,6 +176,7 @@ def IsEquivalentMartingaleMeasure {Ω ι : Type*} {mΩ : MeasurableSpace Ω}
     (∀ i, ∀ k ≤ N, Integrable (discountedAssetPrice S₀ S i k) Q) ∧
     ∀ i, ∀ k < N,
       Q[discountedAssetPrice S₀ S i (k + 1) | ℱ k] =ᵐ[Q] discountedAssetPrice S₀ S i k
+
 /-- Definitional characterization of `IsEquivalentMartingaleMeasure`. -/
 @[simp, grind =]
 theorem isEquivalentMartingaleMeasure_iff {Ω ι : Type*} {mΩ : MeasurableSpace Ω}

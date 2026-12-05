@@ -50,39 +50,52 @@ section NormsAndAgmon
 
 /-- Squared $L^2$ seminorm `∫ x in a..b, (f x) ^ 2` of `f : ℝ → ℝ` on `[a, b]`. -/
 noncomputable def l2NormSq1D (a b : ℝ) (f : ℝ → ℝ) : ℝ := ∫ x in a..b, (f x) ^ 2
+
 theorem l2NormSq1D_def (a b : ℝ) (f : ℝ → ℝ) : l2NormSq1D a b f = ∫ x in a..b, (f x) ^ 2 := rfl
+
 /-- $L^2$ seminorm `Real.sqrt (l2NormSq1D a b f)` of `f : ℝ → ℝ` on `[a, b]`. -/
 noncomputable def l2Norm1D (a b : ℝ) (f : ℝ → ℝ) : ℝ := Real.sqrt (l2NormSq1D a b f)
+
 theorem l2Norm1D_def (a b : ℝ) (f : ℝ → ℝ) : l2Norm1D a b f = Real.sqrt (l2NormSq1D a b f) := rfl
+
 /-- Supremum seminorm `sSup ((fun x ↦ |f x|) '' Set.Icc a b)` of `f : ℝ → ℝ` on `[a, b]`. -/
 noncomputable def linfNorm1D (a b : ℝ) (f : ℝ → ℝ) : ℝ := sSup ((fun x ↦ |f x|) '' Set.Icc a b)
+
 theorem linfNorm1D_def (a b : ℝ) (f : ℝ → ℝ) :
     linfNorm1D a b f = sSup ((fun x ↦ |f x|) '' Set.Icc a b) := rfl
+
 /-- Squared $H^1$ seminorm `l2NormSq1D a b (deriv f)` of `f : ℝ → ℝ` on `[a, b]`. -/
 noncomputable def h1SeminormSq1D (a b : ℝ) (f : ℝ → ℝ) : ℝ := l2NormSq1D a b (deriv f)
+
 theorem h1SeminormSq1D_def (a b : ℝ) (f : ℝ → ℝ) :
     h1SeminormSq1D a b f = l2NormSq1D a b (deriv f) := rfl
 
 @[simp] theorem l2NormSq1D_zero (a b : ℝ) : l2NormSq1D a b (fun _ ↦ 0) = 0 := by
   simp [l2NormSq1D_def]
+
 @[simp] theorem l2Norm1D_zero (a b : ℝ) : l2Norm1D a b (fun _ ↦ 0) = 0 := by simp [l2Norm1D_def]
+
 @[simp] theorem l2NormSq1D_neg (a b : ℝ) (f : ℝ → ℝ) :
     l2NormSq1D a b (fun x ↦ -f x) = l2NormSq1D a b f := by simp [l2NormSq1D_def]
 
 /-- For `a ≤ b`, the squared $L^2$ seminorm `l2NormSq1D a b f` is nonnegative. -/
 theorem l2NormSq1D_nonneg {a b : ℝ} (hab : a ≤ b) (f : ℝ → ℝ) : 0 ≤ l2NormSq1D a b f :=
   intervalIntegral.integral_nonneg hab fun _ _ ↦ sq_nonneg _
+
 /-- The $L^2$ seminorm `l2Norm1D a b f` is nonnegative. -/
 theorem l2Norm1D_nonneg (a b : ℝ) (f : ℝ → ℝ) : 0 ≤ l2Norm1D a b f := Real.sqrt_nonneg _
+
 /-- The supremum seminorm `linfNorm1D a b f` is nonnegative. -/
 theorem linfNorm1D_nonneg (a b : ℝ) (f : ℝ → ℝ) : 0 ≤ linfNorm1D a b f :=
   Real.sSup_nonneg (by rintro _ ⟨x, _, rfl⟩; exact abs_nonneg (f x))
+
 /-- For `a ≤ b`, the squared $H^1$ seminorm `h1SeminormSq1D a b f` is nonnegative. -/
 theorem h1SeminormSq1D_nonneg {a b : ℝ} (hab : a ≤ b) (f : ℝ → ℝ) : 0 ≤ h1SeminormSq1D a b f :=
   l2NormSq1D_nonneg hab (deriv f)
 
 @[simp, grind =] theorem sq_l2Norm1D {a b : ℝ} (hab : a ≤ b) (f : ℝ → ℝ) :
     (l2Norm1D a b f) ^ 2 = l2NormSq1D a b f := Real.sq_sqrt (l2NormSq1D_nonneg hab f)
+
 @[simp] theorem l2NormSq1D_const_mul (a b c : ℝ) (f : ℝ → ℝ) :
     l2NormSq1D a b (fun x ↦ c * f x) = c ^ 2 * l2NormSq1D a b f := by
   simp only [l2NormSq1D_def, mul_pow, intervalIntegral.integral_const_mul]
@@ -91,10 +104,12 @@ theorem h1SeminormSq1D_nonneg {a b : ℝ} (hab : a ≤ b) (f : ℝ → ℝ) : 0 
 theorem abs_le_linfNorm1D {a b : ℝ} {f : ℝ → ℝ} (hf : ContinuousOn f (Set.Icc a b))
     {x : ℝ} (hx : x ∈ Set.Icc a b) : |f x| ≤ linfNorm1D a b f :=
   le_csSup (isCompact_Icc.image_of_continuousOn hf.abs).bddAbove ⟨x, hx, rfl⟩
+
 /-- Least-upper-bound property `linfNorm1D a b f ≤ M` from a pointwise bound on `Set.Icc a b`. -/
 theorem linfNorm1D_le_of_forall_le {a b M : ℝ} (hab : a ≤ b) {f : ℝ → ℝ}
     (hM : ∀ x ∈ Set.Icc a b, |f x| ≤ M) : linfNorm1D a b f ≤ M :=
   csSup_le ((Set.nonempty_Icc.mpr hab).image _) (by rintro _ ⟨x, hx, rfl⟩; exact hM x hx)
+
 /-- Pointwise bound `|f x| ≤ M` on `Set.Icc a b` implies `l2NormSq1D a b f ≤ M ^ 2 * (b - a)`. -/
 theorem l2NormSq1D_le_of_forall_abs_le {a b M : ℝ} (hab : a ≤ b) {f : ℝ → ℝ}
     (hM : ∀ x ∈ Set.Icc a b, |f x| ≤ M) : l2NormSq1D a b f ≤ M ^ 2 * (b - a) := by
@@ -105,6 +120,7 @@ theorem l2NormSq1D_le_of_forall_abs_le {a b M : ℝ} (hab : a ≤ b) {f : ℝ �
       _ = M ^ 2 * (b - a) := by simp [mul_comm]
   · rw [l2NormSq1D_def, intervalIntegral.integral_undef hint]
     exact mul_nonneg (sq_nonneg M) (sub_nonneg.mpr hab)
+
 /-- Young's inequality for `l2NormSq1D` of a sum of two square-integrable functions on `[a, b]`. -/
 theorem l2NormSq1D_add_le {a b : ℝ} (hab : a ≤ b) {f g : ℝ → ℝ}
     (hf : IntervalIntegrable (fun x ↦ (f x) ^ 2) volume a b)
@@ -118,6 +134,7 @@ theorem l2NormSq1D_add_le {a b : ℝ} (hab : a ≤ b) {f g : ℝ → ℝ}
       l2NormSq1D_def, l2NormSq1D_def]
   · rw [l2NormSq1D_def, intervalIntegral.integral_undef hfg]
     linarith [l2NormSq1D_nonneg hab f, l2NormSq1D_nonneg hab g]
+
 /-- Young's inequality for `l2NormSq1D` of a difference of two square-integrable functions. -/
 theorem l2NormSq1D_sub_le {a b : ℝ} (hab : a ≤ b) {f g : ℝ → ℝ}
     (hf : IntervalIntegrable (fun x ↦ (f x) ^ 2) volume a b)
@@ -125,6 +142,7 @@ theorem l2NormSq1D_sub_le {a b : ℝ} (hab : a ≤ b) {f g : ℝ → ℝ}
     l2NormSq1D a b (fun x ↦ f x - g x) ≤ 2 * l2NormSq1D a b f + 2 * l2NormSq1D a b g := by
   simpa only [sub_eq_add_neg, l2NormSq1D_neg] using
     l2NormSq1D_add_le hab hf (by simpa using hg : IntervalIntegrable (fun x ↦ (-g x) ^ 2) _ a b)
+
 /-- Finite Cauchy–Schwarz inequality for `l2NormSq1D` of a finset sum on `[a, b]`. -/
 theorem l2NormSq1D_sum_le {ι : Type*} (s : Finset ι) {a b : ℝ} (hab : a ≤ b)
     {f : ι → ℝ → ℝ} (hf : ∀ i ∈ s, IntervalIntegrable (fun x ↦ (f i x) ^ 2) volume a b) :
@@ -144,6 +162,7 @@ private lemma deriv_comp_affine_aux (a b : ℝ) (f : ℝ → ℝ) (t : ℝ) :
     ext u; dsimp; ring_nf
   rw [hfun, deriv_comp_mul_left (b - a) (fun y ↦ f (y + a)) t, smul_eq_mul, deriv_comp_add_const]
   ring_nf
+
 private lemma iteratedDeriv_comp_affine_aux (a b : ℝ) (m : ℕ) (f : ℝ → ℝ) (t : ℝ) :
     iteratedDeriv m (fun u ↦ f (a + u * (b - a))) t =
       (b - a) ^ m * iteratedDeriv m f (a + t * (b - a)) := by
@@ -152,6 +171,7 @@ private lemma iteratedDeriv_comp_affine_aux (a b : ℝ) (m : ℕ) (f : ℝ → �
   | succ m ih =>
     rw [iteratedDeriv_succ, funext ih, deriv_const_mul_field, deriv_comp_affine_aux,
       ← iteratedDeriv_succ]; ring
+
 /-- Affine rescaling of `l2NormSq1D` from `[a, b]` (`a ≠ b`) to the unit interval `[0, 1]`. -/
 theorem l2NormSq1D_comp_affine {a b : ℝ} (hab : a ≠ b) (f : ℝ → ℝ) :
     l2NormSq1D 0 1 (fun t ↦ f (a + t * (b - a))) = (b - a)⁻¹ * l2NormSq1D a b f := by
@@ -160,6 +180,7 @@ theorem l2NormSq1D_comp_affine {a b : ℝ} (hab : a ≠ b) (f : ℝ → ℝ) :
       fun t ↦ (fun x ↦ (f x) ^ 2) (a + (b - a) * t) := by ext t; ring_nf
   rw [l2NormSq1D_def, hfun, intervalIntegral.integral_comp_add_mul (fun x ↦ (f x) ^ 2) hba a,
     smul_eq_mul]; simp [l2NormSq1D_def]
+
 /-- Affine rescaling of `l2NormSq1D` of `deriv` from `[a, b]` (`a ≠ b`) to `[0, 1]`. -/
 theorem l2NormSq1D_deriv_comp_affine {a b : ℝ} (hab : a ≠ b) (f : ℝ → ℝ) :
     l2NormSq1D 0 1 (deriv (fun t ↦ f (a + t * (b - a)))) = (b - a) * l2NormSq1D a b (deriv f) := by
@@ -172,6 +193,7 @@ private lemma l2NormSq1D_iteratedDeriv_comp_affine {a b : ℝ} (hab : a ≠ b) (
       (b - a) ^ (2 * m) * ((b - a)⁻¹ * l2NormSq1D a b (iteratedDeriv m f)) := by
   rw [funext (iteratedDeriv_comp_affine_aux a b m f), l2NormSq1D_const_mul,
     l2NormSq1D_comp_affine hab, ← pow_mul, mul_comm m 2]
+
 private lemma sq_integral_abs_zero_one_le {h : ℝ → ℝ} (hh : ContinuousOn h (Set.Icc 0 1)) :
     (∫ τ in (0 : ℝ)..1, |h τ|) ^ 2 ≤ l2NormSq1D 0 1 h := by
   set I : ℝ := ∫ τ in (0 : ℝ)..1, |h τ|
@@ -188,6 +210,7 @@ private lemma sq_integral_abs_zero_one_le {h : ℝ → ℝ} (hh : ContinuousOn h
     intervalIntegral.integral_sub hsq_int (habs_int.const_mul (2 * I)),
     intervalIntegral.integral_const_mul, intervalIntegral.integral_const] at hnonneg
   simp only [sub_zero, smul_eq_mul, one_mul] at hnonneg; rw [l2NormSq1D_def]; nlinarith
+
 private lemma sq_le_l2NormSq1D_zero_one_add_deriv {u : ℝ → ℝ} (hu : ContDiff ℝ (1 : ℕ) u)
     {t : ℝ} (ht : t ∈ Set.Icc 0 1) :
     (u t) ^ 2 ≤ 2 * l2NormSq1D 0 1 u + 2 * l2NormSq1D 0 1 (deriv u) := by
@@ -246,37 +269,51 @@ section LagrangeBasisAndInterpolant
 
 /-- Reference equispaced node `s / k` on `[0, 1]` for `s : Fin (k + 1)`. -/
 noncomputable def refNode (k : ℕ) (s : Fin (k + 1)) : ℝ := (s : ℝ) / (k : ℝ)
+
 theorem refNode_def (k : ℕ) (s : Fin (k + 1)) : refNode k s = (s : ℝ) / (k : ℝ) := rfl
+
 /-- Physical equispaced node `a + refNode k s * (b - a)` on `[a, b]` for `s : Fin (k + 1)`. -/
 noncomputable def localNode (k : ℕ) (a b : ℝ) (s : Fin (k + 1)) : ℝ := a + refNode k s * (b - a)
+
 theorem localNode_def (k : ℕ) (a b : ℝ) (s : Fin (k + 1)) :
     localNode k a b s = a + refNode k s * (b - a) := rfl
+
 /-- Reference degree-$k$ Lagrange cardinal basis polynomial at node `s : Fin (k + 1)`. -/
 noncomputable def refBasisPoly (k : ℕ) (s : Fin (k + 1)) : Polynomial ℝ :=
   Lagrange.basis Finset.univ (refNode k) s
+
 theorem refBasisPoly_def (k : ℕ) (s : Fin (k + 1)) :
     refBasisPoly k s = Lagrange.basis Finset.univ (refNode k) s := rfl
+
 /-- Reference degree-$k$ Lagrange basis function `t ↦ (refBasisPoly k s).eval t`. -/
 noncomputable def refBasis (k : ℕ) (s : Fin (k + 1)) (t : ℝ) : ℝ := (refBasisPoly k s).eval t
+
 theorem refBasis_def (k : ℕ) (s : Fin (k + 1)) (t : ℝ) :
     refBasis k s t = (refBasisPoly k s).eval t := rfl
+
 /-- Affine-scaled degree-$k$ Lagrange basis function `x ↦ refBasis k s ((x - a) / (b - a))`. -/
 noncomputable def scaledBasis (k : ℕ) (a b : ℝ) (s : Fin (k + 1)) (x : ℝ) : ℝ :=
   refBasis k s ((x - a) / (b - a))
+
 theorem scaledBasis_def (k : ℕ) (a b : ℝ) (s : Fin (k + 1)) (x : ℝ) :
     scaledBasis k a b s x = refBasis k s ((x - a) / (b - a)) := rfl
+
 /-- Equispaced degree-$k$ 1D Lagrange nodal interpolant on `[a, b]`. -/
 noncomputable def lagrangeInterp1D (k : ℕ) (a b : ℝ) (f : ℝ → ℝ) (x : ℝ) : ℝ :=
   ∑ s : Fin (k + 1), f (localNode k a b s) * scaledBasis k a b s x
+
 theorem lagrangeInterp1D_def (k : ℕ) (a b : ℝ) (f : ℝ → ℝ) (x : ℝ) :
     lagrangeInterp1D k a b f x =
       ∑ s : Fin (k + 1), f (localNode k a b s) * scaledBasis k a b s x := rfl
 
 @[simp, grind =] theorem refNode_zero (k : ℕ) : refNode k 0 = 0 := by simp [refNode_def]
+
 @[simp, grind =] theorem refNode_last {k : ℕ} (hk : 1 ≤ k) : refNode k (Fin.last k) = 1 := by
   simp [refNode_def, (Nat.cast_ne_zero.mpr (by omega) : (k : ℝ) ≠ 0)]
+
 @[simp, grind =] theorem localNode_zero (k : ℕ) (a b : ℝ) : localNode k a b 0 = a := by
   simp [localNode_def]
+
 @[simp, grind =] theorem localNode_last {k : ℕ} (hk : 1 ≤ k) (a b : ℝ) :
     localNode k a b (Fin.last k) = b := by rw [localNode_def, refNode_last hk]; ring
 
@@ -287,19 +324,23 @@ theorem refNode_mem_Icc (k : ℕ) (s : Fin (k + 1)) : refNode k s ∈ Set.Icc 0 
   · have hkpos : (0 : ℝ) < k := Nat.cast_pos.mpr hk
     exact ⟨div_nonneg (Nat.cast_nonneg s) hkpos.le,
       (div_le_one hkpos).mpr (by exact_mod_cast Nat.le_of_lt_succ s.isLt)⟩
+
 /-- Whenever `a ≤ b`, every equispaced local node `localNode k a b s` belongs to `[a, b]`. -/
 theorem localNode_mem_Icc (k : ℕ) {a b : ℝ} (hab : a ≤ b) (s : Fin (k + 1)) :
     localNode k a b s ∈ Set.Icc a b := by
   obtain ⟨ht0, ht1⟩ := refNode_mem_Icc k s; have hba : 0 ≤ b - a := sub_nonneg.mpr hab
   rw [localNode_def]; exact ⟨by nlinarith, by nlinarith⟩
+
 /-- For `1 ≤ k`, the reference node map `refNode k` is strictly increasing. -/
 theorem strictMono_refNode {k : ℕ} (hk : 1 ≤ k) : StrictMono (refNode k) := fun _ _ hsr ↦
   div_lt_div_of_pos_right (Nat.cast_lt.mpr hsr) (Nat.cast_pos.mpr hk)
+
 /-- For every `k : ℕ`, the reference node map `refNode k : Fin (k + 1) → ℝ` is injective. -/
 theorem injective_refNode (k : ℕ) : Function.Injective (refNode k) := by
   rcases Nat.eq_zero_or_pos k with rfl | hk
   · intro s r _; rw [Fin.eq_zero s, Fin.eq_zero r]
   · exact (strictMono_refNode hk).injective
+
 /-- For `1 ≤ k` and `a < b`, the physical node map `localNode k a b` is strictly increasing. -/
 theorem strictMono_localNode {k : ℕ} (hk : 1 ≤ k) {a b : ℝ} (hab : a < b) :
     StrictMono (localNode k a b) := fun _ _ hsr ↦ by
@@ -311,6 +352,7 @@ private lemma refNode_rev {k : ℕ} (hk : 1 ≤ k) (s : Fin (k + 1)) :
   have hk0 : (k : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
   rw [refNode_def, refNode_def, Fin.val_rev, show k + 1 - (s + 1) = k - s by omega,
     Nat.cast_sub (Nat.le_of_lt_succ s.isLt)]; field_simp [hk0]
+
 private lemma refBasisPoly_mem_degreeLE (k : ℕ) (s : Fin (k + 1)) :
     refBasisPoly k s ∈ Polynomial.degreeLE ℝ k := by
   rw [Polynomial.mem_degreeLE, refBasisPoly_def,
@@ -321,10 +363,12 @@ private lemma refBasisPoly_mem_degreeLE (k : ℕ) (s : Fin (k + 1)) :
   rw [refBasis_def, refBasisPoly_def]; split_ifs with hsr
   · subst hsr; exact Lagrange.eval_basis_self (injective_refNode k).injOn (Finset.mem_univ s)
   · exact Lagrange.eval_basis_of_ne hsr (Finset.mem_univ r)
+
 @[simp, grind =] theorem scaledBasis_eval_localNode (k : ℕ) {a b : ℝ} (hab : a ≠ b)
     (s r : Fin (k + 1)) : scaledBasis k a b s (localNode k a b r) = if s = r then 1 else 0 := by
   rw [scaledBasis_def, localNode_def, add_sub_cancel_left,
     mul_div_cancel_right₀ _ (sub_ne_zero.mpr hab.symm), refBasis_eval_refNode]
+
 @[simp, grind =] theorem lagrangeInterp1D_eval_localNode (k : ℕ) {a b : ℝ} (hab : a ≠ b)
     (f : ℝ → ℝ) (s : Fin (k + 1)) :
     lagrangeInterp1D k a b f (localNode k a b s) = f (localNode k a b s) := by
@@ -334,6 +378,7 @@ private lemma refBasisPoly_mem_degreeLE (k : ℕ) (s : Fin (k + 1)) :
 @[simp] theorem sum_refBasis_eq_one (k : ℕ) (t : ℝ) : ∑ s : Fin (k + 1), refBasis k s t = 1 := by
   simp_rw [refBasis_def, refBasisPoly_def, ← Polynomial.eval_finsetSum,
     Lagrange.sum_basis (injective_refNode k).injOn Finset.univ_nonempty, Polynomial.eval_one]
+
 /-- Partition of unity for the scaled Lagrange basis `scaledBasis k a b` for every `k : ℕ`. -/
 @[simp] theorem sum_scaledBasis_eq_one (k : ℕ) (a b x : ℝ) :
     ∑ s : Fin (k + 1), scaledBasis k a b s x = 1 := by
@@ -344,12 +389,14 @@ theorem contDiff_refBasis {n : WithTop ℕ∞} (k : ℕ) (s : Fin (k + 1)) :
     ContDiff ℝ n (refBasis k s) := by
   rw [show refBasis k s = fun t : ℝ ↦ (refBasisPoly k s).aeval t by ext t; simp [refBasis_def]]
   exact (refBasisPoly k s).contDiff_aeval n
+
 /-- Smoothness (`ContDiff ℝ n`) of each scaled Lagrange basis function `scaledBasis k a b s`. -/
 theorem contDiff_scaledBasis {n : WithTop ℕ∞} (k : ℕ) (a b : ℝ) (s : Fin (k + 1)) :
     ContDiff ℝ n (scaledBasis k a b s) := by
   rw [show scaledBasis k a b s = fun x ↦ refBasis k s ((x - a) * (b - a)⁻¹) by
     ext x; simp [scaledBasis_def, div_eq_mul_inv]]
   exact (contDiff_refBasis k s).comp ((contDiff_id.sub contDiff_const).mul contDiff_const)
+
 /-- Smoothness (`ContDiff ℝ n`) of the nodal Lagrange interpolant `lagrangeInterp1D k a b f`. -/
 theorem contDiff_lagrangeInterp1D {n : WithTop ℕ∞} (k : ℕ) (a b : ℝ) (f : ℝ → ℝ) :
     ContDiff ℝ n (lagrangeInterp1D k a b f) :=
@@ -360,18 +407,22 @@ theorem lagrangeInterp1D_add (k : ℕ) (a b : ℝ) (f g : ℝ → ℝ) (x : ℝ)
     lagrangeInterp1D k a b (fun t ↦ f t + g t) x =
       lagrangeInterp1D k a b f x + lagrangeInterp1D k a b g x := by
   simp only [lagrangeInterp1D_def, add_mul, Finset.sum_add_distrib]
+
 /-- Subtraction linearity of `lagrangeInterp1D` in the interpolated function. -/
 theorem lagrangeInterp1D_sub (k : ℕ) (a b : ℝ) (f g : ℝ → ℝ) (x : ℝ) :
     lagrangeInterp1D k a b (fun t ↦ f t - g t) x =
       lagrangeInterp1D k a b f x - lagrangeInterp1D k a b g x := by
   simp only [lagrangeInterp1D_def, sub_mul, Finset.sum_sub_distrib]
+
 /-- Scalar homogeneity of `lagrangeInterp1D` in the interpolated function. -/
 theorem lagrangeInterp1D_const_mul (k : ℕ) (a b c : ℝ) (f : ℝ → ℝ) (x : ℝ) :
     lagrangeInterp1D k a b (fun t ↦ c * f t) x = c * lagrangeInterp1D k a b f x := by
   simp only [lagrangeInterp1D_def, mul_assoc, ← Finset.mul_sum]
+
 @[simp] theorem lagrangeInterp1D_const (k : ℕ) (a b c x : ℝ) :
     lagrangeInterp1D k a b (fun _ ↦ c) x = c := by
   rw [lagrangeInterp1D_def, ← Finset.mul_sum, sum_scaledBasis_eq_one, mul_one]
+
 /-- `lagrangeInterp1D` maps the zero function to `0`. -/
 theorem lagrangeInterp1D_zero (k : ℕ) (a b x : ℝ) :
     lagrangeInterp1D k a b (fun _ ↦ 0) x = 0 := lagrangeInterp1D_const k a b 0 x
@@ -386,6 +437,7 @@ theorem lagrangeInterp1D_comp_affine (k : ℕ) {a b : ℝ} (hab : a ≠ b) (f : 
   have harg : (a + t * (b - a) - a) / (b - a) = (t - 0) / (1 - 0) := by
     rw [add_sub_cancel_left, mul_div_cancel_right₀ _ hba]; ring
   rw [harg]; ring_nf
+
 private lemma comp_affine_degree_lt_card (k : ℕ) (c d : ℝ) {P : Polynomial ℝ}
     (hP : P ∈ Polynomial.degreeLE ℝ k) :
     (P.comp (Polynomial.C c + Polynomial.X * Polynomial.C d)).degree <
@@ -399,6 +451,7 @@ private lemma comp_affine_degree_lt_card (k : ℕ) (c d : ℝ) {P : Polynomial �
         hlin).trans (by simp)
   rw [Finset.card_univ, Fintype.card_fin]
   exact (Polynomial.degree_le_of_natDegree_le hnd).trans_lt (Nat.cast_lt.mpr (Nat.lt_succ_self k))
+
 private lemma refBasis_rev {k : ℕ} (hk : 1 ≤ k) (s : Fin (k + 1)) (t : ℝ) :
     refBasis k (Fin.rev s) (1 - t) = refBasis k s t := by
   let Q : Polynomial ℝ :=
@@ -415,6 +468,7 @@ private lemma refBasis_rev {k : ℕ} (hk : 1 ≤ k) (s : Fin (k + 1)) (t : ℝ) 
       simp [Q, refBasis_def, refNode_rev hk r, sub_eq_add_neg]
     rw [hevalQ, refBasis_eval_refNode, ← refBasis_def, refBasis_eval_refNode]; simp [Fin.rev_inj]
   simpa [Q, refBasis_def, sub_eq_add_neg] using congrArg (fun p ↦ p.eval t) hpoly
+
 /-- Reflection symmetry of `lagrangeInterp1D` under `t ↦ a + b - t` for `1 ≤ k` and `a ≠ b`. -/
 theorem lagrangeInterp1D_comp_sub {k : ℕ} (hk : 1 ≤ k) {a b : ℝ} (hab : a ≠ b)
     (f : ℝ → ℝ) (x : ℝ) :
@@ -430,6 +484,7 @@ theorem lagrangeInterp1D_comp_sub {k : ℕ} (hk : 1 ≤ k) {a b : ℝ} (hab : a 
   change f (a + b - localNode k a b s) * scaledBasis k a b s x =
     f (localNode k a b (Fin.rev s)) * scaledBasis k a b (Fin.rev s) (a + b - x)
   rw [hnode, scaledBasis_def, scaledBasis_def, harg, refBasis_rev hk]
+
 /-- **Polynomial reproduction**: for any `k : ℕ`, `a ≠ b`, and `P ∈ Polynomial.degreeLE ℝ k`,
 `lagrangeInterp1D k a b P.eval` reproduces `P.eval` identically on `ℝ`. -/
 theorem lagrangeInterp1D_eval_poly (k : ℕ) {a b : ℝ} (hab : a ≠ b)
@@ -459,8 +514,10 @@ section ReferenceBoundsAndInverse
 /-- Explicit positive $k$-only $L^\infty$ bound for the reference degree-$k$ Lagrange basis. -/
 noncomputable def refBasisLinfConst (k : ℕ) : ℝ :=
   1 + ∑ s : Fin (k + 1), linfNorm1D 0 1 (refBasis k s)
+
 theorem refBasisLinfConst_def (k : ℕ) :
     refBasisLinfConst k = 1 + ∑ s : Fin (k + 1), linfNorm1D 0 1 (refBasis k s) := rfl
+
 /-- `refBasisLinfConst k` is strictly positive for every `k : ℕ`. -/
 theorem refBasisLinfConst_pos (k : ℕ) : 0 < refBasisLinfConst k := by
   rw [refBasisLinfConst_def]
@@ -469,8 +526,10 @@ theorem refBasisLinfConst_pos (k : ℕ) : 0 < refBasisLinfConst k := by
 /-- Explicit positive $k$-only $L^\infty$ bound for derivatives of `refBasis k` on `[0, 1]`. -/
 noncomputable def refBasisDerivLinfConst (k : ℕ) : ℝ :=
   1 + ∑ s : Fin (k + 1), linfNorm1D 0 1 (deriv (refBasis k s))
+
 theorem refBasisDerivLinfConst_def (k : ℕ) :
     refBasisDerivLinfConst k = 1 + ∑ s : Fin (k + 1), linfNorm1D 0 1 (deriv (refBasis k s)) := rfl
+
 /-- `refBasisDerivLinfConst k` is strictly positive for every `k : ℕ`. -/
 theorem refBasisDerivLinfConst_pos (k : ℕ) : 0 < refBasisDerivLinfConst k := by
   rw [refBasisDerivLinfConst_def]
@@ -483,6 +542,7 @@ private lemma abs_refBasis_le (k : ℕ) (s : Fin (k + 1)) {t : ℝ} (ht : t ∈ 
   have h2 := Finset.single_le_sum (fun r _ ↦ linfNorm1D_nonneg 0 1 (refBasis k r))
     (Finset.mem_univ s)
   rw [refBasisLinfConst_def]; linarith
+
 private lemma abs_deriv_refBasis_le (k : ℕ) (s : Fin (k + 1)) {t : ℝ} (ht : t ∈ Set.Icc 0 1) :
     |deriv (refBasis k s) t| ≤ refBasisDerivLinfConst k := by
   have h1 := abs_le_linfNorm1D
@@ -515,6 +575,7 @@ theorem abs_deriv_scaledBasis_le {k : ℕ} {a b : ℝ} (hab : a < b) (s : Fin (k
     rw [deriv_comp_mul_left (b - a)⁻¹ (refBasis k s) (x + -a), smul_eq_mul]; ring_nf
   rw [hd, abs_mul, abs_of_pos (inv_pos.mpr hba)]
   exact mul_le_mul_of_nonneg_right (abs_deriv_refBasis_le k s ht) (inv_nonneg.mpr hba.le)
+
 /-- Pointwise $L^\infty$ stability of `lagrangeInterp1D` from nodal bounds on `[a, b]`. -/
 theorem abs_lagrangeInterp1D_le {k : ℕ} {a b M : ℝ} (hab : a < b) {f : ℝ → ℝ}
     (hv : ∀ s : Fin (k + 1), |f (localNode k a b s)| ≤ M) {x : ℝ} (hx : x ∈ Set.Icc a b) :
@@ -527,12 +588,14 @@ theorem abs_lagrangeInterp1D_le {k : ℕ} {a b M : ℝ} (hab : a < b) {f : ℝ �
         rw [abs_mul, mul_comm]; exact mul_le_mul (abs_scaledBasis_le hab s hx) (hv s)
           (abs_nonneg _) (refBasisLinfConst_pos k).le
     _ = (k + 1 : ℝ) * refBasisLinfConst k * M := by simp [mul_assoc]
+
 private lemma deriv_lagrangeInterp1D_eq_sum (k : ℕ) (a b : ℝ) (g : ℝ → ℝ) (x : ℝ) :
     deriv (lagrangeInterp1D k a b g) x =
       ∑ s : Fin (k + 1), g (localNode k a b s) * deriv (scaledBasis k a b s) x :=
   (HasDerivAt.fun_sum (u := (Finset.univ : Finset (Fin (k + 1)))) fun s _ ↦
     (((contDiff_scaledBasis (n := (1 : ℕ)) k a b s).differentiable
       one_ne_zero x).hasDerivAt).const_mul (g (localNode k a b s))).deriv
+
 /-- **1D $C^1$ derivative stability**: for `a < b`, `f ∈ C^1(ℝ)` with `|deriv f| ≤ M` on `[a, b]`,
 and `x ∈ [a, b]`, the bound
 `|deriv (lagrangeInterp1D k a b f) x| ≤ (k + 1 : ℝ) * refBasisDerivLinfConst k * M` holds. -/
@@ -560,11 +623,13 @@ theorem abs_deriv_lagrangeInterp1D_le_of_deriv_le (k : ℕ) {a b M : ℝ} (hab :
         rw [abs_mul]; exact (mul_le_mul (hg_node s) (abs_deriv_scaledBasis_le hab s hx)
           (abs_nonneg _) (mul_nonneg hM0 hba.le)).trans_eq (by field_simp [hba.ne'])
     _ = (k + 1 : ℝ) * refBasisDerivLinfConst k * M := by simp [mul_assoc]
+
 /-- Squared $L^2$ bound `l2NormSq1D a b (scaledBasis k a b s) ≤ (refBasisLinfConst k) ^ 2 * (b - a)`
 for `a < b`. -/
 theorem l2NormSq1D_scaledBasis_le {k : ℕ} {a b : ℝ} (hab : a < b) (s : Fin (k + 1)) :
     l2NormSq1D a b (scaledBasis k a b s) ≤ (refBasisLinfConst k) ^ 2 * (b - a) :=
   l2NormSq1D_le_of_forall_abs_le hab.le fun _ hx ↦ abs_scaledBasis_le hab s hx
+
 /-- Squared $L^2$ derivative bound
 `l2NormSq1D a b (deriv (scaledBasis k a b s)) ≤ (refBasisDerivLinfConst k) ^ 2 * (b - a)⁻¹`
 for `a < b`. -/
@@ -574,6 +639,7 @@ theorem l2NormSq1D_deriv_scaledBasis_le {k : ℕ} {a b : ℝ} (hab : a < b) (s :
   have hba : 0 < b - a := sub_pos.mpr hab
   exact (l2NormSq1D_le_of_forall_abs_le hab.le fun _ hx ↦ abs_deriv_scaledBasis_le hab s hx
     ).trans_eq (by field_simp [hba.ne'])
+
 /-- Explicit positive $k$-only Ciarlet–Markov inverse constant governing both the nodal-$L^\infty$
 and $L^2$ inverse inequalities for `lagrangeInterp1D`. -/
 noncomputable def ciarletInv1DConst (k : ℕ) : ℝ :=
@@ -581,11 +647,13 @@ noncomputable def ciarletInv1DConst (k : ℕ) : ℝ :=
     ((k + 1 : ℝ) ^ 2 * (refBasisDerivLinfConst k) ^ 2 *
       (sInf ((fun c : Fin (k + 1) → ℝ ↦
         l2NormSq1D 0 1 (fun t ↦ ∑ s : Fin (k + 1), c s * refBasis k s t)) '' Metric.sphere 0 1))⁻¹)
+
 theorem ciarletInv1DConst_def (k : ℕ) :
     ciarletInv1DConst k = max ((k + 1 : ℝ) ^ 2 * (refBasisDerivLinfConst k) ^ 2)
       ((k + 1 : ℝ) ^ 2 * (refBasisDerivLinfConst k) ^ 2 * (sInf ((fun c : Fin (k + 1) → ℝ ↦
         l2NormSq1D 0 1 (fun t ↦ ∑ s : Fin (k + 1), c s * refBasis k s t)) ''
           Metric.sphere 0 1))⁻¹) := rfl
+
 /-- `ciarletInv1DConst k` is strictly positive for every `k : ℕ`. -/
 theorem ciarletInv1DConst_pos (k : ℕ) : 0 < ciarletInv1DConst k := by
   rw [ciarletInv1DConst_def]; have := refBasisDerivLinfConst_pos k
@@ -593,8 +661,10 @@ theorem ciarletInv1DConst_pos (k : ℕ) : 0 < ciarletInv1DConst k := by
 
 private noncomputable def refMassQuadForm (k : ℕ) (c : Fin (k + 1) → ℝ) : ℝ :=
   l2NormSq1D 0 1 (fun t ↦ ∑ s : Fin (k + 1), c s * refBasis k s t)
+
 private noncomputable def refMassSphereMin (k : ℕ) : ℝ :=
   sInf (refMassQuadForm k '' Metric.sphere (0 : Fin (k + 1) → ℝ) 1)
+
 private lemma continuous_refMassQuadForm (k : ℕ) : Continuous (refMassQuadForm k) := by
   have hform : refMassQuadForm k = fun c ↦ ∑ r : Fin (k + 1), ∑ s : Fin (k + 1),
       c r * c s * ∫ t in (0 : ℝ)..1, refBasis k r t * refBasis k s t := by
@@ -612,6 +682,7 @@ private lemma continuous_refMassQuadForm (k : ℕ) : Continuous (refMassQuadForm
       fun t ↦ (c r * c s) * (refBasis k r t * refBasis k s t) by ext t; ring,
       intervalIntegral.integral_const_mul]
   rw [hform]; fun_prop
+
 private lemma refMassSphereMin_pos (k : ℕ) : 0 < refMassSphereMin k := by
   have hne : (Metric.sphere (0 : Fin (k + 1) → ℝ) 1).Nonempty :=
     ⟨1, by rw [mem_sphere_zero_iff_norm, norm_one]⟩
@@ -629,6 +700,7 @@ private lemma refMassSphereMin_pos (k : ℕ) : 0 < refMassSphereMin k := by
     rw [show φ (refNode k s₀) = c₀ s₀ by simp [φ, refBasis_eval_refNode]]
     exact sq_pos_of_ne_zero hs₀
   exact hpos.trans_le (le_csInf (hne.image _) (by rintro _ ⟨c, hc, rfl⟩; exact hc₀_min hc))
+
 private lemma sum_sq_le_inv_refMassSphereMin (k : ℕ) (c : Fin (k + 1) → ℝ) :
     ∑ s : Fin (k + 1), (c s) ^ 2 ≤ (k + 1 : ℝ) * (refMassSphereMin k)⁻¹ * refMassQuadForm k c := by
   by_cases hc : c = 0
@@ -662,6 +734,7 @@ private lemma sum_sq_le_inv_refMassSphereMin (k : ℕ) (c : Fin (k + 1) → ℝ)
       _ = (k + 1 : ℝ) * ‖c‖ ^ 2 := by simp
       _ ≤ (k + 1 : ℝ) * (refMassSphereMin k)⁻¹ * refMassQuadForm k c := by
           linarith [mul_le_mul_of_nonneg_left hnorm_sq (Nat.cast_add_one_pos k).le]
+
 private lemma l2NormSq1D_deriv_lagrangeInterp1D_le_sum_sq {k : ℕ} {a b : ℝ} (hab : a < b)
     (f : ℝ → ℝ) : l2NormSq1D a b (deriv (lagrangeInterp1D k a b f)) ≤
       (k + 1 : ℝ) * (refBasisDerivLinfConst k) ^ 2 * (b - a)⁻¹ *
@@ -683,6 +756,7 @@ private lemma l2NormSq1D_deriv_lagrangeInterp1D_le_sum_sq {k : ℕ} {a b : ℝ} 
         exact mul_le_mul_of_nonneg_left (l2NormSq1D_deriv_scaledBasis_le hab s) (sq_nonneg _)
     _ = (k + 1 : ℝ) * (refBasisDerivLinfConst k) ^ 2 * (b - a)⁻¹ *
           ∑ s : Fin (k + 1), (f (localNode k a b s)) ^ 2 := by rw [← Finset.sum_mul]; ring
+
 /-- **1D Ciarlet nodal-$L^\infty$ inverse inequality**: if `|f (localNode k a b s)| ≤ M` for all
 `s` on `[a, b]` (`a < b`), then
 `l2NormSq1D a b (deriv (lagrangeInterp1D k a b f)) ≤ ciarletInv1DConst k * (b - a)⁻¹ * M ^ 2`. -/
@@ -703,6 +777,7 @@ theorem l2NormSq1D_deriv_lagrangeInterp1D_le_linf {k : ℕ} {a b M : ℝ} (hab :
     _ = ((k + 1 : ℝ) ^ 2 * (refBasisDerivLinfConst k) ^ 2) * (b - a)⁻¹ * M ^ 2 := by ring
     _ ≤ ciarletInv1DConst k * (b - a)⁻¹ * M ^ 2 := mul_le_mul_of_nonneg_right
         (mul_le_mul_of_nonneg_right (le_max_left _ _) (inv_nonneg.mpr hba.le)) (sq_nonneg M)
+
 /-- **1D Markov–Ciarlet $H^1$–$L^2$ inverse inequality**: for `a < b` and any `f : ℝ → ℝ`,
 `l2NormSq1D a b (deriv (lagrangeInterp1D k a b f)) ≤
   ciarletInv1DConst k * (b - a)⁻¹ ^ 2 * l2NormSq1D a b (lagrangeInterp1D k a b f)`. -/
@@ -739,15 +814,20 @@ section TaylorErrorBounds
 /-- Explicit positive $k$-only constant in the 1D $L^2$-squared Lagrange interpolation error bound.
 -/
 noncomputable def lagrangeL2Const1D (k : ℕ) : ℝ := 2 + 2 * ((k + 1 : ℝ) * refBasisLinfConst k) ^ 2
+
 theorem lagrangeL2Const1D_def (k : ℕ) :
     lagrangeL2Const1D k = 2 + 2 * ((k + 1 : ℝ) * refBasisLinfConst k) ^ 2 := rfl
+
 /-- `lagrangeL2Const1D k` is strictly positive for every `k : ℕ`. -/
 theorem lagrangeL2Const1D_pos (k : ℕ) : 0 < lagrangeL2Const1D k := by
   rw [lagrangeL2Const1D_def]; positivity
+
 /-- Explicit positive $k$-only constant in the 1D $H^1$-squared Lagrange interpolation error bound.
 -/
 noncomputable def lagrangeH1Const1D (k : ℕ) : ℝ := 2 + 2 * ciarletInv1DConst k
+
 theorem lagrangeH1Const1D_def (k : ℕ) : lagrangeH1Const1D k = 2 + 2 * ciarletInv1DConst k := rfl
+
 /-- `lagrangeH1Const1D k` is strictly positive for every `k : ℕ`. -/
 theorem lagrangeH1Const1D_pos (k : ℕ) : 0 < lagrangeH1Const1D k := by
   rw [lagrangeH1Const1D_def]; linarith [ciarletInv1DConst_pos k]
@@ -755,9 +835,11 @@ theorem lagrangeH1Const1D_pos (k : ℕ) : 0 < lagrangeH1Const1D k := by
 private noncomputable def maclaurinPoly (n : ℕ) (g : ℝ → ℝ) : Polynomial ℝ :=
   ∑ j ∈ Finset.range (n + 1),
     Polynomial.C ((Nat.factorial j : ℝ)⁻¹ * iteratedDeriv j g 0) * Polynomial.X ^ j
+
 private lemma eval_maclaurinPoly (n : ℕ) (g : ℝ → ℝ) (t : ℝ) : (maclaurinPoly n g).eval t =
     ∑ j ∈ Finset.range (n + 1), (Nat.factorial j : ℝ)⁻¹ * iteratedDeriv j g 0 * t ^ j := by
   simp [maclaurinPoly, Polynomial.eval_finsetSum]
+
 private lemma deriv_eval_maclaurinPoly_succ (n : ℕ) (g : ℝ → ℝ) (t : ℝ) :
     deriv (fun u ↦ (maclaurinPoly (n + 1) g).eval u) t = (maclaurinPoly n (deriv g)).eval t := by
   have hd : HasDerivAt (fun u ↦ ∑ j ∈ Finset.range (n + 2),
@@ -774,6 +856,7 @@ private lemma deriv_eval_maclaurinPoly_succ (n : ℕ) (g : ℝ → ℝ) (t : ℝ
   have hfac : (Nat.factorial j : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero j)
   rw [iteratedDeriv_succ', Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one]
   field_simp [hj0, hfac]
+
 private lemma abs_sub_maclaurinPoly_le (n : ℕ) {g : ℝ → ℝ}
     (hg : ContDiff ℝ ((n + 1 : ℕ) : WithTop ℕ∞) g) {t : ℝ} (ht : t ∈ Set.Icc 0 1) :
     |g t - (maclaurinPoly n g).eval t| ≤ l2Norm1D 0 1 (iteratedDeriv (n + 1) g) := by
@@ -814,6 +897,7 @@ private lemma abs_sub_maclaurinPoly_le (n : ℕ) {g : ℝ → ℝ}
         one_ne_zero) u) hdR_bound (convex_Icc 0 1) (Set.left_mem_Icc.mpr zero_le_one) ht
     rw [hR0, sub_zero, sub_zero, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg ht.1] at hmvt
     exact hmvt.trans (mul_le_of_le_one_right (l2Norm1D_nonneg 0 1 _) ht.2)
+
 private lemma zero_one_taylor_bounds {k m : ℕ} (hk : 1 ≤ k) (hm : 1 ≤ m) (hmk : m ≤ k + 1)
     {g : ℝ → ℝ} (hg : ContDiff ℝ ((m : ℕ) : WithTop ℕ∞) g) :
     l2NormSq1D 0 1 (fun t ↦ g t - lagrangeInterp1D k 0 1 g t) ≤
@@ -910,6 +994,7 @@ theorem l2NormSq1D_sub_lagrangeInterp1D_le {k m : ℕ} (hk : 1 ≤ k) (hm : 1 �
       fun t ↦ E (a + t * (b - a)) := by ext t; simp only [E, lagrangeInterp1D_comp_affine k hab.ne]
   rw [hp, l2NormSq1D_comp_affine hab.ne E, l2NormSq1D_iteratedDeriv_comp_affine hab.ne m f] at h01
   exact (mul_le_mul_iff_of_pos_left (inv_pos.mpr hba)).mp (by linarith)
+
 /-- **1D Taylor $H^1$ interpolation error bound**: for `1 ≤ k`, `1 ≤ m`, `m ≤ k + 1`, `a < b`,
 and `f ∈ C^m(ℝ)`,
 `l2NormSq1D a b (deriv (fun x ↦ f x - lagrangeInterp1D k a b f x)) ≤
@@ -933,6 +1018,7 @@ theorem l2NormSq1D_deriv_sub_lagrangeInterp1D_le {k m : ℕ} (hk : 1 ≤ k) (hm 
       (b - a) * ((b - a) ^ (2 * (m - 1)) * l2NormSq1D a b (iteratedDeriv m f)) := by
     field_simp [hba.ne']
   rw [hcancel] at h01; exact (mul_le_mul_iff_of_pos_left hba).mp (by linarith)
+
 /-- Exact $L^2$-squared interpolation error `h ^ 5 / 30` for `x ↦ x ^ 2` under degree-`1`
 Lagrange interpolation on `[0, h]` (`0 < h`). -/
 theorem l2NormSq1D_quad_sub_lagrangeInterp1D_one {h : ℝ} (hh : 0 < h) :
@@ -954,6 +1040,7 @@ theorem l2NormSq1D_quad_sub_lagrangeInterp1D_one {h : ℝ} (hh : 0 < h) :
   rw [l2NormSq1D_def, intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv
     ((by fun_prop : Continuous fun x ↦ (x ^ 2 - h * x) ^ 2).intervalIntegrable 0 h)]
   simp only [F]; ring
+
 /-- Strict positivity of the quadratic degree-`1` Lagrange interpolation error on `[0, h]` for
 `0 < h`. -/
 theorem l2NormSq1D_quad_sub_lagrangeInterp1D_one_pos {h : ℝ} (hh : 0 < h) :

@@ -60,17 +60,21 @@ section CroftDefinitions
 
 /-- Half-width `483 / 1000` of the three central strips defining Croft's turtle tile. -/
 @[expose] noncomputable def croftHalfWidth : ℝ := 483 / 1000
+
 theorem croftHalfWidth_def : croftHalfWidth = 483 / 1000 := rfl
 
 /-- The three unit strip-normal directions at angles `0`, `π / 3`, and `2π / 3` used in
 Croft's turtle tile. -/
 @[expose] noncomputable def croftDir : Fin 3 → EuclideanSpace ℝ (Fin 2) :=
   ![!₂[1, 0], !₂[1 / 2, Real.sqrt 3 / 2], !₂[-1 / 2, Real.sqrt 3 / 2]]
+
 theorem croftDir_def :
     croftDir = ![!₂[1, 0], !₂[1 / 2, Real.sqrt 3 / 2], !₂[-1 / 2, Real.sqrt 3 / 2]] := rfl
 
 @[simp, grind =] theorem croftDir_zero : croftDir 0 = !₂[1, 0] := rfl
+
 @[simp, grind =] theorem croftDir_one : croftDir 1 = !₂[1 / 2, Real.sqrt 3 / 2] := rfl
+
 @[simp, grind =] theorem croftDir_two : croftDir 2 = !₂[-1 / 2, Real.sqrt 3 / 2] := rfl
 
 private lemma norm_sq_toLp_two (a b : ℝ) :
@@ -94,6 +98,7 @@ private lemma norm_sq_toLp_two (a b : ℝ) :
 @[expose] noncomputable def croftTile : Set (EuclideanSpace ℝ (Fin 2)) :=
   Metric.ball 0 (1 / 2) ∩
     ⋂ k : Fin 3, { x : EuclideanSpace ℝ (Fin 2) | |⟪x, croftDir k⟫_ℝ| < croftHalfWidth }
+
 theorem croftTile_def : croftTile = Metric.ball 0 (1 / 2) ∩
     ⋂ k : Fin 3, { x : EuclideanSpace ℝ (Fin 2) | |⟪x, croftDir k⟫_ℝ| < croftHalfWidth } := rfl
 
@@ -107,6 +112,7 @@ theorem croftTile_subset_ball_half :
 
 /-- Hexagonal lattice step `L = 1 + 2 * (483 / 1000) = 1966 / 1000`. -/
 @[expose] noncomputable def croftLatticeStep : ℝ := 1 + 2 * croftHalfWidth
+
 theorem croftLatticeStep_def : croftLatticeStep = 1 + 2 * croftHalfWidth := rfl
 
 /-- Exact rational value `1966 / 1000` of `croftLatticeStep`. -/
@@ -115,16 +121,19 @@ theorem croftLatticeStep_def : croftLatticeStep = 1 + 2 * croftHalfWidth := rfl
 
 /-- First hexagonal lattice basis vector `L • (1, 0)`. -/
 @[expose] noncomputable def croftVec₀ : EuclideanSpace ℝ (Fin 2) := croftLatticeStep • croftDir 0
+
 theorem croftVec₀_def : croftVec₀ = croftLatticeStep • croftDir 0 := rfl
 
 /-- Second hexagonal lattice basis vector `L • (1 / 2, √3 / 2)`. -/
 @[expose] noncomputable def croftVec₁ : EuclideanSpace ℝ (Fin 2) := croftLatticeStep • croftDir 1
+
 theorem croftVec₁_def : croftVec₁ = croftLatticeStep • croftDir 1 := rfl
 
 /-- Croft's periodic unit-distance-free planar set, obtained by translating `croftTile` over the
 hexagonal lattice `ℤ • croftVec₀ + ℤ • croftVec₁`. -/
 @[expose] noncomputable def croftSet : Set (EuclideanSpace ℝ (Fin 2)) :=
   ⋃ (a : ℤ) (b : ℤ), (fun x ↦ x + a • croftVec₀ + b • croftVec₁) '' croftTile
+
 theorem croftSet_def :
     croftSet = ⋃ (a : ℤ) (b : ℤ), (fun x ↦ x + a • croftVec₀ + b • croftVec₁) '' croftTile :=
   rfl

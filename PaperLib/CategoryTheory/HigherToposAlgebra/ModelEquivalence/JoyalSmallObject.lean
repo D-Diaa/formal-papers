@@ -423,7 +423,7 @@ theorem mono_llp_rlp_k0_le_joyalWeakEquivalences {A B : SSet.{u}} (i : A ⟶ B) 
 
 end K₀Generators
 
-/-! ### 3. Explicit `ℕ`-Step Cell Attachment for `K₀` and Countable Subcomplex Closure -/
+/-! ### 3. Explicit `ℕ`-Step Cell Attachment for `K₀` -/
 
 section ExplicitK₀Factorization
 

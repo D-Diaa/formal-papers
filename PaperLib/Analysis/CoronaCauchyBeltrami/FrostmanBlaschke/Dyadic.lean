@@ -80,6 +80,7 @@ theorem isInterpolatingBlaschkeElement_hInftyCoord :
 /-- The coordinate element `hInftyCoord` belongs to the Carleson–Newman class $\mathcal{F}$. -/
 theorem isCarlesonNewmanBlaschke_hInftyCoord : IsCarlesonNewmanBlaschke hInftyCoord :=
   isInterpolatingBlaschkeElement_hInftyCoord.isCarlesonNewmanBlaschke
+
 private lemma exists_mem_ball_forall_ne_of_isBlaschkeSeq {ι : Type*} {z : ι → ℂ}
     (hz : IsBlaschkeSeq z) : ∃ w ∈ ball (0 : ℂ) 1, ∀ k : ι, w ≠ z k := by
   have hfin : {k : ι | 1 - ‖z k‖ ≥ 1 / 4}.Finite := by
@@ -132,6 +133,7 @@ theorem not_isBlaschkeElement_zero :
 theorem not_isInterpolatingBlaschkeElement_zero :
     ¬ IsInterpolatingBlaschkeElement (0 : HInftyBanachAlg (ball (0 : ℂ) 1)) :=
   fun h ↦ not_isBlaschkeElement_zero h.isBlaschkeElement
+
 private lemma eq_zero_or_eq_zero_of_mul_eq_zero_hInfty
     {f g : HInftyBanachAlg (ball (0 : ℂ) 1)} (hfg : f * g = 0) : f = 0 ∨ g = 0 := by
   by_contra! hne; rcases hne with ⟨hf0, hg0⟩
@@ -174,6 +176,7 @@ theorem IsCarlesonNewmanBlaschke.ne_zero {B : HInftyBanachAlg (ball (0 : ℂ) 1)
 /-- Negative non-tautology witness: $0 \notin \mathcal{F}$ (`¬ IsCarlesonNewmanBlaschke 0`). -/
 theorem not_isCarlesonNewmanBlaschke_zero :
     ¬ IsCarlesonNewmanBlaschke (0 : HInftyBanachAlg (ball (0 : ℂ) 1)) := fun h ↦ h.ne_zero rfl
+
 private lemma isInterpolatingBlaschkeElement_eq_algebraMap_of_forall_ne_zero
     {b : HInftyBanachAlg (ball (0 : ℂ) 1)} (hb : IsInterpolatingBlaschkeElement b)
     (hne : ∀ z : ball (0 : ℂ) 1, b.1 z ≠ 0) :
@@ -211,19 +214,24 @@ theorem IsCarlesonNewmanBlaschke.exists_algebraMap_of_forall_ne_zero
 /-- Explicit infinite dyadic-type interpolating sequence $a_n = 1 - 8^{-(n+1)} \in (0, 1) \subset
 B(0, 1)$ accumulating solely at $+1 \in \partial B(0, 1)$. -/
 noncomputable def dyadicBlaschkeSeq (n : ℕ) : ℂ := ((1 - (1 / 8 : ℝ) ^ (n + 1) : ℝ) : ℂ)
+
 /-- Explicit formula for `Complex.dyadicBlaschkeSeq`. -/
 @[simp, grind =] theorem dyadicBlaschkeSeq_apply (n : ℕ) :
     dyadicBlaschkeSeq n = ((1 - (1 / 8 : ℝ) ^ (n + 1) : ℝ) : ℂ) := rfl
+
 private lemma dyadicBlaschkeSeq_norm (n : ℕ) :
     ‖dyadicBlaschkeSeq n‖ = 1 - (1 / 8 : ℝ) ^ (n + 1) := by
   have hlt : (1 / 8 : ℝ) ^ (n + 1) < 1 := pow_lt_one₀ (by norm_num) (by norm_num) (by omega)
   dsimp [dyadicBlaschkeSeq]; exact Complex.norm_of_nonneg (by linarith)
+
 private lemma dyadicBlaschkeSeq_mem_ball (n : ℕ) : dyadicBlaschkeSeq n ∈ ball (0 : ℂ) 1 := by
   rw [mem_ball_zero_iff, dyadicBlaschkeSeq_norm]
   linarith [show (0 : ℝ) < (1 / 8 : ℝ) ^ (n + 1) by positivity]
+
 private lemma dyadicBlaschkeSeq_ne_zero (n : ℕ) : dyadicBlaschkeSeq n ≠ 0 := by
   have hlt : (1 / 8 : ℝ) ^ (n + 1) < 1 := pow_lt_one₀ (by norm_num) (by norm_num) (by omega)
   dsimp [dyadicBlaschkeSeq]; exact Complex.ofReal_ne_zero.mpr (by linarith)
+
 private lemma ph_dyadicBlaschkeSeq_ge {j k : ℕ} (hlt : j < k) :
     Real.exp (-4 * (1 / 8 : ℝ) ^ (k - j)) ≤
       TauCeti.pseudoHyperbolicExpr (dyadicBlaschkeSeq j) (dyadicBlaschkeSeq k) := by
@@ -262,12 +270,15 @@ private lemma ph_dyadicBlaschkeSeq_ge {j k : ℕ} (hlt : j < k) :
   refine hexp.trans ?_; rw [le_div_iff₀ hden_pos, hη_eq]
   nlinarith [mul_pos hε_pos hpow_pos, sq_nonneg ((1 / 8 : ℝ) ^ d),
     mul_le_mul_of_nonneg_right hε_le (sq_nonneg ((1 / 8 : ℝ) ^ d))]
+
 private lemma hasSum_geom_eight_succ : HasSum (fun n : ℕ ↦ (1 / 8 : ℝ) ^ (n + 1)) (1 / 7) := by
   rw [show (fun n : ℕ ↦ (1 / 8 : ℝ) ^ (n + 1)) = fun n ↦ (1 / 8 : ℝ) * (1 / 8 : ℝ) ^ n from
     funext fun _ ↦ pow_succ' _ _, show (1 / 7 : ℝ) = (1 / 8 : ℝ) * (1 - 1 / 8)⁻¹ by norm_num]
   exact (hasSum_geometric_of_lt_one (by norm_num) (by norm_num)).mul_left (1 / 8 : ℝ)
+
 private lemma summable_geom_eight_succ : Summable (fun n : ℕ ↦ (1 / 8 : ℝ) ^ (n + 1)) :=
   hasSum_geom_eight_succ.summable
+
 private lemma finset_sum_geom_eight_le (t : Finset ℕ) :
     ∑ m ∈ t, 4 * (1 / 8 : ℝ) ^ (m + 1) ≤ 4 / 7 := by
   rw [← Finset.mul_sum]
@@ -336,9 +347,11 @@ theorem isUniformlySeparatedSeq_dyadicBlaschkeSeq : IsUniformlySeparatedSeq dyad
 `dyadicBlaschkeSeq`. -/
 noncomputable def dyadicBlaschkeHInfty : HInftyBanachAlg (ball (0 : ℂ) 1) :=
   blaschkeSeqHInfty 1 isUniformlySeparatedSeq_dyadicBlaschkeSeq.isBlaschkeSeq
+
 /-- Explicit definition of `Complex.dyadicBlaschkeHInfty`. -/
 theorem dyadicBlaschkeHInfty_def : dyadicBlaschkeHInfty =
       blaschkeSeqHInfty 1 isUniformlySeparatedSeq_dyadicBlaschkeSeq.isBlaschkeSeq := rfl
+
 /-- Pointwise evaluation of `Complex.dyadicBlaschkeHInfty` on $B(0, 1)$. -/
 @[simp, grind =]
 theorem coe_dyadicBlaschkeHInfty_apply (w : ball (0 : ℂ) 1) :
@@ -368,6 +381,7 @@ theorem not_exists_const_dyadicBlaschkeHInfty :
     rw [dyadicBlaschkeHInfty_def, Ne, coe_blaschkeSeqHInfty_eq_zero_iff]
     rintro ⟨n, hn⟩; exact dyadicBlaschkeSeq_ne_zero n hn.symm
   exact h0_ne ((hc w₀).trans ((hc w₁).symm.trans h1))
+
 private lemma norm_sub_one_le_norm_sub_ofReal_of_one_le {ζ : ℂ} (hζ : ‖ζ‖ = 1)
     {x : ℝ} (hx : 1 ≤ x) : ‖ζ - 1‖ ≤ ‖ζ - (x : ℂ)‖ := by
   rw [← sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)]
@@ -381,6 +395,7 @@ private lemma norm_sub_one_le_norm_sub_ofReal_of_one_le {ζ : ℂ} (hζ : ‖ζ�
     simp only [Complex.sub_re, Complex.sub_im, Complex.ofReal_re, Complex.ofReal_im, sub_zero]
     linear_combination (1 - x) * hζ_sq
   rw [h1, hx_sq]; nlinarith [sq_nonneg (x - 1), sq_nonneg (ζ.re - 1), sq_nonneg ζ.im]
+
 private lemma norm_normalizedBlaschkeFactor_sub_one_dyadic {n : ℕ} {z ζ : ℂ}
     (hζ : ‖ζ‖ = 1) (hζ1 : ζ ≠ 1) (hz : z ∈ closedBall ζ (‖ζ - 1‖ / 4))
     (hn : (1 / 8 : ℝ) ^ (n + 1) ≤ ‖ζ - 1‖ / 8) :
@@ -424,6 +439,7 @@ private lemma norm_normalizedBlaschkeFactor_sub_one_dyadic {n : ℕ} {z ζ : ℂ
     _ = ((12 / d) * (1 / 8 : ℝ) ^ (n + 1)) * (d / 4) := by field_simp [hd_pos.ne']; ring
     _ ≤ ((12 / d) * (1 / 8 : ℝ) ^ (n + 1)) * ‖1 - starRingEnd ℂ a * z‖ :=
         mul_le_mul_of_nonneg_left hden_ge (by positivity)
+
 private lemma continuousAt_blaschkeSeqMap_dyadic {ζ : ℂ} (hζ : ‖ζ‖ = 1) (hζ1 : ζ ≠ 1) :
     ContinuousAt (blaschkeSeqMap 1 dyadicBlaschkeSeq) ζ := by
   set d : ℝ := ‖ζ - 1‖
@@ -512,9 +528,11 @@ theorem isInnerElement_dyadicBlaschkeHInfty : IsInnerElement dyadicBlaschkeHInft
 element $B \in H^\infty_b(B(0, 1))$ is an inner element. -/
 def RieszBlaschkeInnerProperty : Prop :=
   ∀ B : HInftyBanachAlg (ball (0 : ℂ) 1), IsBlaschkeElement B → IsInnerElement B
+
 /-- Explicit propositional formula for `Complex.RieszBlaschkeInnerProperty`. -/
 theorem rieszBlaschkeInnerProperty_def : RieszBlaschkeInnerProperty =
       (∀ B : HInftyBanachAlg (ball (0 : ℂ) 1), IsBlaschkeElement B → IsInnerElement B) := rfl
+
 /-- Definitional characterization of `Complex.RieszBlaschkeInnerProperty`. -/
 @[simp, grind =]
 theorem rieszBlaschkeInnerProperty_iff : RieszBlaschkeInnerProperty ↔

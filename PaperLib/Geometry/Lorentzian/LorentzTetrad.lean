@@ -172,6 +172,7 @@ variable {g : ContMDiffNondegenerateMetric (I := I) (M := M)}
 @[expose] def vec (α : Option (Fin n)) : TangentSpace I x := Option.elim α F.timelike F.spacelike
 
 @[simp] theorem vec_none : F.vec none = F.timelike := rfl
+
 @[simp] theorem vec_some (i : Fin n) : F.vec (some i) = F.spacelike i := rfl
 
 /-- The vectors of a Lorentzian orthonormal frame are linearly independent. -/
@@ -248,6 +249,7 @@ theorem eq_sum_frame (hg : IsLorentzianMetric n g) (v : TangentSpace I x) :
   g x (F.spacelike i)
 
 theorem dualTimelike_apply (v : TangentSpace I x) : F.dualTimelike v = -g x F.timelike v := rfl
+
 theorem dualSpacelike_apply (i : Fin n) (v : TangentSpace I x) :
     F.dualSpacelike i v = g x (F.spacelike i) v := rfl
 

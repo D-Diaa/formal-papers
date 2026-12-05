@@ -9,31 +9,29 @@ import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
 import Mathlib.MeasureTheory.Integral.Lebesgue.Basic
 
 /-!
-# Smooth Positive Chart Volume Densities and Higher-Rank Lattice Action Carriers
+# Smooth Positive Chart Volume Densities and $C^2$ Action Carriers
 
-This module develops the smooth ($C^1$) positive chart volume-density interface, Zimmer
-dimension cutoffs, and bundled $C^2$ higher-rank lattice actions used for higher-rank lattice
-actions and Zimmer rigidity theorems, strictly under standard Lean axioms (`propext`,
-`Classical.choice`, `Quot.sound`):
+This module develops the smooth ($C^1$) positive chart volume-density interface and bundled $C^2$
+group action carriers used in Zimmer rigidity formalizations:
 
-1. **Zimmer dimension cutoffs and $C^2$ action carrier**:
-   `zimmerGeneralCutoff n = n - 1`, `zimmerVolumePreservingCutoff n = n`, and bundled
-   `HigherRankLatticeAction` carriers.
+1. **Bundled $C^2$ action carrier**:
+   `HigherRankLatticeAction` packages a group homomorphism into $C^2$ diffeomorphisms of a $C^2$
+   manifold, alongside the integer dimension thresholds for general and volume-preserving actions.
 2. **Smooth ($C^1$) positive chart volume densities**:
-   `HasSmoothPositiveVolumeDensity`, proving non-atomicity in positive dimension
-   (`HasSmoothPositiveVolumeDensity.measure_singleton_eq_zero`) and open-positivity on
-   boundaryless manifolds (`HasSmoothPositiveVolumeDensity.isOpenPosMeasure`).
+   `HasSmoothPositiveVolumeDensity` and `SmoothVolumeForm`, proving non-atomicity in positive
+   dimension (`HasSmoothPositiveVolumeDensity.measure_singleton_eq_zero`,
+   `SmoothVolumeForm.measure_singleton_eq_zero`) and open-positivity on boundaryless manifolds
+   (`HasSmoothPositiveVolumeDensity.isOpenPosMeasure`, `SmoothVolumeForm.isOpenPosMeasure`).
 
 ## Main definitions
 
-- `PaperLib.Dynamics.Zimmer.zimmerGeneralCutoff`
-- `PaperLib.Dynamics.Zimmer.zimmerVolumePreservingCutoff`
 - `PaperLib.Dynamics.Zimmer.HigherRankLatticeAction`
 - `PaperLib.Dynamics.Zimmer.HasSmoothPositiveVolumeDensity`
 - `PaperLib.Dynamics.Zimmer.SmoothVolumeForm`
 
 ## Main results
 
+- `PaperLib.Dynamics.Zimmer.hasSmoothPositiveVolumeDensity_iff`
 - `PaperLib.Dynamics.Zimmer.HasSmoothPositiveVolumeDensity.measure_singleton_eq_zero`
 - `PaperLib.Dynamics.Zimmer.HasSmoothPositiveVolumeDensity.isOpenPosMeasure`
 - `PaperLib.Dynamics.Zimmer.SmoothVolumeForm.measure_singleton_eq_zero`
@@ -55,7 +53,7 @@ open scoped ContDiff ENNReal Manifold NNReal
 
 namespace PaperLib.Dynamics.Zimmer
 
-/-! ### 1. Zimmer Dimension Cutoffs and $C^2$ Lattice Action Carrier -/
+/-! ### 1. $C^2$ Group Action Carrier and Dimension Thresholds -/
 
 section ZimmerCarrier
 

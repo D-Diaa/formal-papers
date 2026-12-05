@@ -159,31 +159,43 @@ instance instInnerProductSpace : InnerProductSpace ℝ (TaylorSobolevSpace r a b
   smul_left u v c := InnerProductSpace.smul_left u.rep v.rep c
 
 @[simp, grind =] theorem rep_zero : (0 : TaylorSobolevSpace r a b).rep = 0 := by rfl
+
 @[simp, grind =] theorem rep_add (u v : TaylorSobolevSpace r a b) :
     (u + v).rep = u.rep + v.rep := by rfl
+
 @[simp, grind =] theorem rep_sub (u v : TaylorSobolevSpace r a b) :
     (u - v).rep = u.rep - v.rep := by rfl
+
 @[simp, grind =] theorem rep_neg (u : TaylorSobolevSpace r a b) : (-u).rep = -u.rep := by rfl
+
 @[simp, grind =] theorem rep_smul (c : ℝ) (u : TaylorSobolevSpace r a b) :
     (c • u).rep = c • u.rep := by rfl
 
 @[simp, grind =] theorem initJet_zero : (0 : TaylorSobolevSpace r a b).initJet = 0 := by rfl
+
 @[simp, grind =] theorem initJet_add (u v : TaylorSobolevSpace r a b) :
     (u + v).initJet = u.initJet + v.initJet := by rfl
+
 @[simp, grind =] theorem initJet_sub (u v : TaylorSobolevSpace r a b) :
     (u - v).initJet = u.initJet - v.initJet := by rfl
+
 @[simp, grind =] theorem initJet_neg (u : TaylorSobolevSpace r a b) :
     (-u).initJet = -u.initJet := by rfl
+
 @[simp, grind =] theorem initJet_smul (c : ℝ) (u : TaylorSobolevSpace r a b) :
     (c • u).initJet = c • u.initJet := by rfl
 
 @[simp, grind =] theorem topDeriv_zero : (0 : TaylorSobolevSpace r a b).topDeriv = 0 := by rfl
+
 @[simp, grind =] theorem topDeriv_add (u v : TaylorSobolevSpace r a b) :
     (u + v).topDeriv = u.topDeriv + v.topDeriv := by rfl
+
 @[simp, grind =] theorem topDeriv_sub (u v : TaylorSobolevSpace r a b) :
     (u - v).topDeriv = u.topDeriv - v.topDeriv := by rfl
+
 @[simp, grind =] theorem topDeriv_neg (u : TaylorSobolevSpace r a b) :
     (-u).topDeriv = -u.topDeriv := by rfl
+
 @[simp, grind =] theorem topDeriv_smul (c : ℝ) (u : TaylorSobolevSpace r a b) :
     (c • u).topDeriv = c • u.topDeriv := by rfl
 

@@ -867,16 +867,21 @@ section CollarTwist
 
 /-- Symmetric piecewise-linear collar cutoff: `1` at `r = 0`, `0` for `|r| ≥ w`. -/
 def collarCutoff (w r : ℝ) : ℝ := max 0 (min 1 (1 - |r| / w))
+
 /-- Unfolding lemma for `collarCutoff`. -/
 theorem collarCutoff_def (w r : ℝ) : collarCutoff w r = max 0 (min 1 (1 - |r| / w)) := by rfl
+
 /-- `collarCutoff w` is continuous. -/
 theorem continuous_collarCutoff (w : ℝ) : Continuous (collarCutoff w) :=
   continuous_const.max (continuous_const.min (continuous_const.sub (continuous_abs.div_const w)))
+
 /-- `collarCutoff w r` lies in `[0, 1]`. -/
 theorem collarCutoff_mem_Icc (w r : ℝ) : collarCutoff w r ∈ Set.Icc (0 : ℝ) 1 :=
   ⟨le_max_left _ _, max_le zero_le_one (min_le_left _ _)⟩
+
 /-- `collarCutoff w 0 = 1`. -/
 @[simp] theorem collarCutoff_zero (w : ℝ) : collarCutoff w 0 = 1 := by simp [collarCutoff_def]
+
 /-- `collarCutoff w r = 0` whenever `w > 0` and `w ≤ |r|`. -/
 theorem collarCutoff_eq_zero_of_le_abs {w r : ℝ} (hw : 0 < w) (hr : w ≤ |r|) :
     collarCutoff w r = 0 := by
@@ -885,21 +890,26 @@ theorem collarCutoff_eq_zero_of_le_abs {w r : ℝ} (hw : 0 < w) (hr : w ≤ |r|)
 
 /-- One-sided piecewise-linear collar cutoff: `1` for `r ≤ 0`, `0` for `r ≥ w`. -/
 def oneSidedCollarCutoff (w r : ℝ) : ℝ := max 0 (min 1 (1 - r / w))
+
 /-- Unfolding lemma for `oneSidedCollarCutoff`. -/
 theorem oneSidedCollarCutoff_def (w r : ℝ) :
     oneSidedCollarCutoff w r = max 0 (min 1 (1 - r / w)) := by rfl
+
 /-- `oneSidedCollarCutoff w` is continuous. -/
 theorem continuous_oneSidedCollarCutoff (w : ℝ) : Continuous (oneSidedCollarCutoff w) :=
   continuous_const.max (continuous_const.min (continuous_const.sub (continuous_id.div_const w)))
+
 /-- `oneSidedCollarCutoff w r` lies in `[0, 1]`. -/
 theorem oneSidedCollarCutoff_mem_Icc (w r : ℝ) :
     oneSidedCollarCutoff w r ∈ Set.Icc (0 : ℝ) 1 :=
   ⟨le_max_left _ _, max_le zero_le_one (min_le_left _ _)⟩
+
 /-- `oneSidedCollarCutoff w r = 1` for `w > 0` and `r ≤ 0`. -/
 theorem oneSidedCollarCutoff_of_nonpos {w r : ℝ} (hw : 0 < w) (hr : r ≤ 0) :
     oneSidedCollarCutoff w r = 1 := by
   have h1 : r / w ≤ 0 := div_nonpos_of_nonpos_of_nonneg hr hw.le
   rw [oneSidedCollarCutoff_def, min_eq_left (by linarith), max_eq_right zero_le_one]
+
 /-- `oneSidedCollarCutoff w r = 0` for `w > 0` and `w ≤ r`. -/
 theorem oneSidedCollarCutoff_of_le {w r : ℝ} (hw : 0 < w) (hr : w ≤ r) :
     oneSidedCollarCutoff w r = 0 := by
@@ -923,24 +933,30 @@ def stripShear (f : ℝ → ℝ) (hf : Continuous f) : ℝ × ℝ ≃ₜ ℝ × 
 identity on `|r| ≥ w`. -/
 def collarTwist (w α : ℝ) : ℝ × ℝ ≃ₜ ℝ × ℝ :=
   stripShear (fun r ↦ α * collarCutoff w r) (continuous_const.mul (continuous_collarCutoff w))
+
 /-- Ambient isotopy `s ↦ collarTwist w (s * α)` from the identity (`s = 0`) to `collarTwist w α`
 (`s = 1`), fixing `|r| ≥ w` and commuting with all horizontal translations. -/
 def collarTwistIsotopy (w α s : ℝ) : ℝ × ℝ ≃ₜ ℝ × ℝ := collarTwist w (s * α)
+
 /-- Unfolding lemma for `collarTwist`. -/
 theorem collarTwist_apply (w α t r : ℝ) :
     collarTwist w α (t, r) = (t + α * collarCutoff w r, r) := by rfl
+
 /-- `collarTwist w α` shifts the axis `r = 0` by `α`. -/
 @[simp] theorem collarTwist_axis (w α t : ℝ) : collarTwist w α (t, 0) = (t + α, 0) := by
   simp [collarTwist_apply]
+
 /-- `collarTwist w α` is the identity outside the `w`-collar (`|r| ≥ w`). -/
 theorem collarTwist_outside {w r : ℝ} (hw : 0 < w) (hr : w ≤ |r|) (α t : ℝ) :
     collarTwist w α (t, r) = (t, r) := by
   simp [collarTwist_apply, collarCutoff_eq_zero_of_le_abs hw hr]
+
 /-- `collarTwist w α` commutes with every horizontal translation `(t, r) ↦ (t + τ, r)`. -/
 theorem collarTwist_comm_translate (w α τ t r : ℝ) :
     collarTwist w α (t + τ, r) =
       ((collarTwist w α (t, r)).1 + τ, (collarTwist w α (t, r)).2) := by
   simp only [collarTwist_apply]; exact Prod.ext (by ring) rfl
+
 /-- `collarTwistIsotopy w α` is jointly continuous in `(s, p)`. -/
 theorem continuous_collarTwistIsotopy (w α : ℝ) :
     Continuous (fun q : ℝ × (ℝ × ℝ) ↦ collarTwistIsotopy w α q.1 q.2) :=
@@ -948,10 +964,12 @@ theorem continuous_collarTwistIsotopy (w α : ℝ) :
     ((continuous_fst.mul continuous_const).mul
       ((continuous_collarCutoff w).comp (continuous_snd.comp continuous_snd)))).prodMk
     (continuous_snd.comp continuous_snd)
+
 /-- At `s = 0`, `collarTwistIsotopy w α 0` is the identity. -/
 @[simp]
 theorem collarTwistIsotopy_zero (w α : ℝ) : collarTwistIsotopy w α 0 = Homeomorph.refl _ := by
   ext ⟨t, r⟩ <;> simp [collarTwistIsotopy, collarTwist_apply]
+
 /-- At `s = 1`, `collarTwistIsotopy w α 1` is `collarTwist w α`. -/
 @[simp] theorem collarTwistIsotopy_one (w α : ℝ) : collarTwistIsotopy w α 1 = collarTwist w α := by
   ext ⟨t, r⟩ <;> simp [collarTwistIsotopy, collarTwist_apply]
@@ -961,19 +979,24 @@ as the identity on `r ≥ w`. -/
 def oneSidedCollarTwist (w α : ℝ) : ℝ × ℝ ≃ₜ ℝ × ℝ :=
   stripShear (fun r ↦ α * oneSidedCollarCutoff w r)
     (continuous_const.mul (continuous_oneSidedCollarCutoff w))
+
 /-- Ambient isotopy `s ↦ oneSidedCollarTwist w (s * α)` from `id` to `oneSidedCollarTwist w α`. -/
 def oneSidedCollarTwistIsotopy (w α s : ℝ) : ℝ × ℝ ≃ₜ ℝ × ℝ := oneSidedCollarTwist w (s * α)
+
 /-- Unfolding lemma for `oneSidedCollarTwist`. -/
 theorem oneSidedCollarTwist_apply (w α t r : ℝ) :
     oneSidedCollarTwist w α (t, r) = (t + α * oneSidedCollarCutoff w r, r) := by rfl
+
 /-- On `r ≤ 0`, `oneSidedCollarTwist w α` is rigid translation by `α`. -/
 theorem oneSidedCollarTwist_nonpos {w r : ℝ} (hw : 0 < w) (hr : r ≤ 0) (α t : ℝ) :
     oneSidedCollarTwist w α (t, r) = (t + α, r) := by
   simp [oneSidedCollarTwist_apply, oneSidedCollarCutoff_of_nonpos hw hr]
+
 /-- On `r ≥ w`, `oneSidedCollarTwist w α` is the identity. -/
 theorem oneSidedCollarTwist_outside {w r : ℝ} (hw : 0 < w) (hr : w ≤ r) (α t : ℝ) :
     oneSidedCollarTwist w α (t, r) = (t, r) := by
   simp [oneSidedCollarTwist_apply, oneSidedCollarCutoff_of_le hw hr]
+
 /-- `oneSidedCollarTwistIsotopy w α` is jointly continuous in `(s, p)`. -/
 theorem continuous_oneSidedCollarTwistIsotopy (w α : ℝ) :
     Continuous (fun q : ℝ × (ℝ × ℝ) ↦ oneSidedCollarTwistIsotopy w α q.1 q.2) :=
@@ -998,16 +1021,19 @@ private theorem geodesic_stripShear_smul_conj_dilation (g : PSL(2, ℝ)) (f : �
 via `fermiCoord g`. -/
 def geodesicCollarTwist (g : PSL(2, ℝ)) (w α : ℝ) : ℍ ≃ₜ ℍ :=
   (fermiCoord g).symm.trans ((collarTwist w α).trans (fermiCoord g))
+
 /-- Ambient isotopy `s ↦ geodesicCollarTwist g w (s * α)` from the identity to
 `geodesicCollarTwist g w α`. -/
 def geodesicCollarTwistIsotopy (g : PSL(2, ℝ)) (w α s : ℝ) : ℍ ≃ₜ ℍ :=
   geodesicCollarTwist g w (s * α)
+
 /-- On the geodesic `g`, `geodesicCollarTwist g w α` translates by `α`. -/
 theorem geodesicCollarTwist_geodesicLine (g : PSL(2, ℝ)) (w α t : ℝ) :
     geodesicCollarTwist g w α (geodesicLine g t) = geodesicLine g (t + α) := by
   rw [← fermiCoord_zero_snd g t, ← fermiCoord_zero_snd g (t + α)]
   simp only [geodesicCollarTwist, Homeomorph.trans_apply, Homeomorph.symm_apply_apply,
     collarTwist_axis]
+
 /-- Outside the `w`-collar around `g`, `geodesicCollarTwist g w α` is the identity. -/
 theorem geodesicCollarTwist_eq_self_of_le_infDist (g : PSL(2, ℝ)) {w : ℝ} (hw : 0 < w)
     (α : ℝ) {z : ℍ} (hz : w ≤ Metric.infDist z (Set.range (geodesicLine g))) :
@@ -1016,17 +1042,20 @@ theorem geodesicCollarTwist_eq_self_of_le_infDist (g : PSL(2, ℝ)) {w : ℝ} (h
   have hzeq : fermiCoord g (t, r) = z := by rw [← hp, Homeomorph.apply_symm_apply]
   rw [← hzeq, infDist_fermiCoord_range_geodesicLine] at hz
   simp only [geodesicCollarTwist, Homeomorph.trans_apply, hp, collarTwist_outside hw hz, hzeq]
+
 /-- `geodesicCollarTwist g w α` commutes with every hyperbolic translation
 `g * dilation τ * g⁻¹`. -/
 theorem geodesicCollarTwist_smul_conj_dilation (g : PSL(2, ℝ)) (w α τ : ℝ) (z : ℍ) :
     geodesicCollarTwist g w α ((g * ↑(dilation τ) * g⁻¹) • z) =
       (g * ↑(dilation τ) * g⁻¹) • geodesicCollarTwist g w α z :=
   geodesic_stripShear_smul_conj_dilation g _ _ τ z
+
 /-- `geodesicCollarTwistIsotopy g w α` is jointly continuous in `(s, z)`. -/
 theorem continuous_geodesicCollarTwistIsotopy (g : PSL(2, ℝ)) (w α : ℝ) :
     Continuous (fun q : ℝ × ℍ ↦ geodesicCollarTwistIsotopy g w α q.1 q.2) :=
   (fermiCoord g).continuous.comp ((continuous_collarTwistIsotopy w α).comp
     (continuous_fst.prodMk ((fermiCoord g).symm.continuous.comp continuous_snd)))
+
 /-- At `s = 0`, `geodesicCollarTwistIsotopy g w α 0` is the identity. -/
 @[simp] theorem geodesicCollarTwistIsotopy_zero (g : PSL(2, ℝ)) (w α : ℝ) :
     geodesicCollarTwistIsotopy g w α 0 = Homeomorph.refl _ := by
@@ -1035,6 +1064,7 @@ theorem continuous_geodesicCollarTwistIsotopy (g : PSL(2, ℝ)) (w α : ℝ) :
     Homeomorph.refl_apply]
   rcases hp : (fermiCoord g).symm z with ⟨t, r⟩
   rw [collarTwist_apply, zero_mul, add_zero, ← hp, Homeomorph.apply_symm_apply]; rfl
+
 /-- At `s = 1`, `geodesicCollarTwistIsotopy g w α 1` is `geodesicCollarTwist g w α`. -/
 @[simp] theorem geodesicCollarTwistIsotopy_one (g : PSL(2, ℝ)) (w α : ℝ) :
     geodesicCollarTwistIsotopy g w α 1 = geodesicCollarTwist g w α := by
@@ -1044,9 +1074,11 @@ theorem continuous_geodesicCollarTwistIsotopy (g : PSL(2, ℝ)) (w α : ℝ) :
 on `r ≤ 0`, identity on `r ≥ w`, commuting with all translations along `g`. -/
 def geodesicOneSidedCollarTwist (g : PSL(2, ℝ)) (w α : ℝ) : ℍ ≃ₜ ℍ :=
   (fermiCoord g).symm.trans ((oneSidedCollarTwist w α).trans (fermiCoord g))
+
 /-- Ambient isotopy for `geodesicOneSidedCollarTwist`. -/
 def geodesicOneSidedCollarTwistIsotopy (g : PSL(2, ℝ)) (w α s : ℝ) : ℍ ≃ₜ ℍ :=
   geodesicOneSidedCollarTwist g w (s * α)
+
 /-- `geodesicOneSidedCollarTwist g w α` commutes with every translation `g * dilation τ * g⁻¹`. -/
 theorem geodesicOneSidedCollarTwist_smul_conj_dilation (g : PSL(2, ℝ)) (w α τ : ℝ) (z : ℍ) :
     geodesicOneSidedCollarTwist g w α ((g * ↑(dilation τ) * g⁻¹) • z) =
@@ -1160,6 +1192,7 @@ def geodesicCollarReparam (g : PSL(2, ℝ)) (w : ℝ) (h : ℝ ≃ₜ ℝ) (hh :
   (fermiCoord g).symm.trans
     ((stripConvexBlend h hh hB (collarCutoff w) (continuous_collarCutoff w)
       (collarCutoff_mem_Icc w)).trans (fermiCoord g))
+
 /-- On `g`, `geodesicCollarReparam` acts as `geodesicLine g t ↦ geodesicLine g (h t)`. -/
 theorem geodesicCollarReparam_geodesicLine (g : PSL(2, ℝ)) (w : ℝ) (h : ℝ ≃ₜ ℝ)
     (hh : StrictMono h) {τ : ℝ} (hτ : τ ≠ 0) (hper : ∀ t, h (t + τ) = h t + τ) (t : ℝ) :
@@ -1167,6 +1200,7 @@ theorem geodesicCollarReparam_geodesicLine (g : PSL(2, ℝ)) (w : ℝ) (h : ℝ 
   rw [← fermiCoord_zero_snd g t, ← fermiCoord_zero_snd g (h t)]
   simp only [geodesicCollarReparam, Homeomorph.trans_apply, Homeomorph.symm_apply_apply,
     stripConvexBlend_apply, collarCutoff_zero, sub_self, zero_mul, one_mul, zero_add]
+
 /-- Outside the `w`-collar around `g`, `geodesicCollarReparam` is the identity. -/
 theorem geodesicCollarReparam_eq_self_of_le_infDist (g : PSL(2, ℝ)) {w : ℝ} (hw : 0 < w)
     (h : ℝ ≃ₜ ℝ) (hh : StrictMono h) {τ : ℝ} (hτ : τ ≠ 0) (hper : ∀ t, h (t + τ) = h t + τ)
@@ -1177,6 +1211,7 @@ theorem geodesicCollarReparam_eq_self_of_le_infDist (g : PSL(2, ℝ)) {w : ℝ} 
   rw [← hzeq, infDist_fermiCoord_range_geodesicLine] at hz
   simp only [geodesicCollarReparam, Homeomorph.trans_apply, hp, stripConvexBlend_apply,
     collarCutoff_eq_zero_of_le_abs hw hz, sub_zero, one_mul, zero_mul, add_zero, hzeq]
+
 /-- `geodesicCollarReparam` commutes with the deck translation `g * dilation τ * g⁻¹`. -/
 theorem geodesicCollarReparam_smul_conj_dilation (g : PSL(2, ℝ)) (w : ℝ) (h : ℝ ≃ₜ ℝ)
     (hh : StrictMono h) {τ : ℝ} (hτ : τ ≠ 0) (hper : ∀ t, h (t + τ) = h t + τ) (z : ℍ) :

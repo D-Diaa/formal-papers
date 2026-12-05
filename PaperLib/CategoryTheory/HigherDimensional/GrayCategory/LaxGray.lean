@@ -366,7 +366,9 @@ def hom2Id (i j : NonStrictGray) : Hom2 i j where
   hk _ := rfl
 
 @[simp] lemma hom2Id_x (i j : NonStrictGray) : (hom2Id i j).x = 0 := rfl
+
 @[simp] lemma hom2Id_y (i j : NonStrictGray) : (hom2Id i j).y = 0 := rfl
+
 @[simp] lemma hom2Id_k (i j : NonStrictGray) : (hom2Id i j).k = 0 := rfl
 
 private lemma hom2_eq_zero_of_eq {i : NonStrictGray} (u : Hom2 i i) : u = hom2Id i i := by
@@ -392,8 +394,10 @@ def hom2Comp {i j : NonStrictGray} (u v : Hom2 i j) : Hom2 i j where
 
 @[simp] lemma hom2Comp_x {i j : NonStrictGray} (u v : Hom2 i j) :
     (hom2Comp u v).x = u.x + v.x := rfl
+
 @[simp] lemma hom2Comp_y {i j : NonStrictGray} (u v : Hom2 i j) :
     (hom2Comp u v).y = u.y + v.y := rfl
+
 @[simp] lemma hom2Comp_k {i j : NonStrictGray} (u v : Hom2 i j) :
     (hom2Comp u v).k = u.k + v.k + u.y * v.x := rfl
 
@@ -443,8 +447,10 @@ def Hom2.transport {i₁ j₁ i₂ j₂ : NonStrictGray} (hi : i₁ = i₂) (hj 
 
 @[simp] lemma Hom2.transport_x {i₁ j₁ i₂ j₂ : NonStrictGray} (hi : i₁ = i₂) (hj : j₁ = j₂)
     (u : Hom2 i₁ j₁) : (Hom2.transport hi hj u).x = u.x := rfl
+
 @[simp] lemma Hom2.transport_y {i₁ j₁ i₂ j₂ : NonStrictGray} (hi : i₁ = i₂) (hj : j₁ = j₂)
     (u : Hom2 i₁ j₁) : (Hom2.transport hi hj u).y = u.y := rfl
+
 @[simp] lemma Hom2.transport_k {i₁ j₁ i₂ j₂ : NonStrictGray} (hi : i₁ = i₂) (hj : j₁ = j₂)
     (u : Hom2 i₁ j₁) : (Hom2.transport hi hj u).k = u.k := rfl
 
@@ -499,11 +505,15 @@ def wRight (i j k : NonStrictGray) (α : Hom2 i j) : Hom2 i k :=
   cases j <;> rfl
 
 @[simp] lemma wLeft_abc_x (β : Hom2 .b .c) : (wLeft .a .b .c β).x = 0 := rfl
+
 @[simp] lemma wLeft_abc_y (β : Hom2 .b .c) : (wLeft .a .b .c β).y = β.y := rfl
+
 @[simp] lemma wLeft_abc_k (β : Hom2 .b .c) : (wLeft .a .b .c β).k = 0 := rfl
 
 @[simp] lemma wRight_abc_x (α : Hom2 .a .b) : (wRight .a .b .c α).x = α.x := rfl
+
 @[simp] lemma wRight_abc_y (α : Hom2 .a .b) : (wRight .a .b .c α).y = 0 := rfl
+
 @[simp] lemma wRight_abc_k (α : Hom2 .a .b) : (wRight .a .b .c α).k = 0 := rfl
 
 lemma wLeft_id (i j k : NonStrictGray) :
@@ -646,10 +656,15 @@ def oneBC : stepBC ⟶ stepBC :=
     fun _ => rfl⟩
 
 @[simp] lemma oneAB_x : oneAB.x = 1 := rfl
+
 @[simp] lemma oneAB_y : oneAB.y = 0 := rfl
+
 @[simp] lemma oneAB_k : oneAB.k = 0 := rfl
+
 @[simp] lemma oneBC_x : oneBC.x = 0 := rfl
+
 @[simp] lemma oneBC_y : oneBC.y = 1 := rfl
+
 @[simp] lemma oneBC_k : oneBC.k = 0 := rfl
 
 /-- The interchanger `interchange oneAB oneBC` in `NonStrictGray`

@@ -19,8 +19,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Truncated-Polynomial Tensor Kähler Package
 
-Establishes that the tensor product of two internally `ℕ`-graded finite-piece real algebras
-satisfying the Kähler package again satisfies the Kähler package:
+Constructs the graded tensor product of internally `ℕ`-graded real algebras and proves that
+`TruncPoly ℝ r ⊗[ℝ] TruncPoly ℝ s` satisfies the Kähler package:
 
 1. **Graded tensor product**: defines `tensorPiece`, proves `SetLike.GradedMonoid`,
    `FiniteDimensional`, `DirectSum.IsInternal`, and `GradedAlgebra` on `A ⊗[ℝ] B`, and constructs
@@ -28,11 +28,8 @@ satisfying the Kähler package again satisfies the Kähler package:
 2. **Polynomial finite-difference identity**: proves
    `∑ j : Fin (m + 1), (-1)^j * C(m, j) * P(j) = (-1)^m * m! * P.coeff m` for `P.natDegree ≤ m`.
 3. **Truncated polynomial tensor model**: proves `satisfiesKahlerPackage_truncPoly_tensor` on
-   `TruncPoly ℝ r ⊗[ℝ] TruncPoly ℝ s` via explicit primitive classes `v_m` and
+   `TruncPoly ℝ r ⊗[ℝ] TruncPoly ℝ s` via explicit primitive classes `truncPrim` and
    `satisfiesKahlerPackage_of_orthoDirectSum`.
-4. **Lefschetz string decomposition and general tensor product**: decomposes any finite-piece
-   Kähler algebra into an orthogonal direct sum of shifted `TruncPoly` models and deduces
-   `SatisfiesKahlerPackage.tensorProduct`.
 -/
 
 @[expose] public section

@@ -76,6 +76,7 @@ lemma multipoleM_def (M : AngularHarmonic) (ζ : ℂ) (x : Vec3R) :
       (-(degreeFactor M.degree : ℂ) *
         Complex.sphericalBesselJ M.degree (ζ * (euclidNormR x : ℂ))) •
         vectorHarmonicV M x := rfl
+
 @[simp] lemma multipoleM_zero (M : AngularHarmonic) (ζ : ℂ) : multipoleM M ζ 0 = 0 := by
   simp [multipoleM]
 
@@ -84,11 +85,13 @@ $N_{n,\zeta}^m(x) = -\sqrt{n(n+1)}\, h_n^{(1)}(\zeta \|x\|_2)\, V_n^m(\hat{x})$.
 noncomputable def multipoleN (M : AngularHarmonic) (ζ : ℂ) (x : Vec3R) : Vec3C :=
   (-(degreeFactor M.degree : ℂ) * Complex.sphericalHankel1 M.degree (ζ * (euclidNormR x : ℂ))) •
     vectorHarmonicV M x
+
 lemma multipoleN_def (M : AngularHarmonic) (ζ : ℂ) (x : Vec3R) :
     multipoleN M ζ x =
       (-(degreeFactor M.degree : ℂ) *
         Complex.sphericalHankel1 M.degree (ζ * (euclidNormR x : ℂ))) •
         vectorHarmonicV M x := rfl
+
 @[simp] lemma multipoleN_zero (M : AngularHarmonic) (ζ : ℂ) : multipoleN M ζ 0 = 0 := by
   simp [multipoleN]
 
@@ -100,6 +103,7 @@ noncomputable def curlMultipoleM (M : AngularHarmonic) (ζ : ℂ) (x : Vec3R) : 
       Complex.riccatiBesselJ M.degree (ζ * (euclidNormR x : ℂ))) • vectorHarmonicU M x +
     (((M.degree : ℂ) * ((M.degree : ℂ) + 1) / (euclidNormR x : ℂ)) *
       Complex.sphericalBesselJ M.degree (ζ * (euclidNormR x : ℂ))) • radialHarmonicVec M x
+
 lemma curlMultipoleM_def (M : AngularHarmonic) (ζ : ℂ) (x : Vec3R) :
     curlMultipoleM M ζ x =
       (((degreeFactor M.degree : ℂ) / (euclidNormR x : ℂ)) *
@@ -116,6 +120,7 @@ noncomputable def curlMultipoleN (M : AngularHarmonic) (ζ : ℂ) (x : Vec3R) : 
       Complex.riccatiHankel1 M.degree (ζ * (euclidNormR x : ℂ))) • vectorHarmonicU M x +
     (((M.degree : ℂ) * ((M.degree : ℂ) + 1) / (euclidNormR x : ℂ)) *
       Complex.sphericalHankel1 M.degree (ζ * (euclidNormR x : ℂ))) • radialHarmonicVec M x
+
 lemma curlMultipoleN_def (M : AngularHarmonic) (ζ : ℂ) (x : Vec3R) :
     curlMultipoleN M ζ x =
       (((degreeFactor M.degree : ℂ) / (euclidNormR x : ℂ)) *
@@ -131,10 +136,12 @@ noncomputable def multipoleElectricMode (M : AngularHarmonic) (ζ γ η c d : �
     Vec3C :=
   γ • multipoleM M ζ x + η • curlMultipoleM M ζ x +
     c • multipoleN M ζ x + d • curlMultipoleN M ζ x
+
 lemma multipoleElectricMode_def (M : AngularHarmonic) (ζ γ η c d : ℂ) (x : Vec3R) :
     multipoleElectricMode M ζ γ η c d x =
       γ • multipoleM M ζ x + η • curlMultipoleM M ζ x +
         c • multipoleN M ζ x + d • curlMultipoleN M ζ x := rfl
+
 @[simp] lemma multipoleElectricMode_zero_coeffs (M : AngularHarmonic) (ζ : ℂ) (x : Vec3R) :
     multipoleElectricMode M ζ 0 0 0 0 x = 0 := by simp [multipoleElectricMode]
 
@@ -146,11 +153,13 @@ noncomputable def multipoleMagneticMode (M : AngularHarmonic) (μ₀ ω ζ γ η
   (Complex.I * ω * μ₀)⁻¹ •
     ((ζ ^ 2 * η) • multipoleM M ζ x + γ • curlMultipoleM M ζ x +
       (ζ ^ 2 * d) • multipoleN M ζ x + c • curlMultipoleN M ζ x)
+
 lemma multipoleMagneticMode_def (M : AngularHarmonic) (μ₀ ω ζ γ η c d : ℂ) (x : Vec3R) :
     multipoleMagneticMode M μ₀ ω ζ γ η c d x =
       (Complex.I * ω * μ₀)⁻¹ •
         ((ζ ^ 2 * η) • multipoleM M ζ x + γ • curlMultipoleM M ζ x +
           (ζ ^ 2 * d) • multipoleN M ζ x + c • curlMultipoleN M ζ x) := rfl
+
 @[simp] lemma multipoleMagneticMode_zero_coeffs (M : AngularHarmonic) (μ₀ ω ζ : ℂ) (x : Vec3R) :
     multipoleMagneticMode M μ₀ ω ζ 0 0 0 0 x = 0 := by simp [multipoleMagneticMode]
 
@@ -159,11 +168,13 @@ $f_U(r) = \frac{\sqrt{n(n+1)}}{r} (\eta \mathcal{J}_n(\zeta r) + d \mathcal{H}_n
 noncomputable def multipoleModeCoeffU (n : ℕ) (ζ η d : ℂ) (r : ℝ) : ℂ :=
   ((degreeFactor n : ℂ) / (r : ℂ)) *
     (η * Complex.riccatiBesselJ n (ζ * (r : ℂ)) + d * Complex.riccatiHankel1 n (ζ * (r : ℂ)))
+
 lemma multipoleModeCoeffU_def (n : ℕ) (ζ η d : ℂ) (r : ℝ) :
     multipoleModeCoeffU n ζ η d r =
       ((degreeFactor n : ℂ) / (r : ℂ)) *
         (η * Complex.riccatiBesselJ n (ζ * (r : ℂ)) +
           d * Complex.riccatiHankel1 n (ζ * (r : ℂ))) := rfl
+
 @[simp] lemma multipoleModeCoeffU_zero_coeffs (n : ℕ) (ζ : ℂ) (r : ℝ) :
     multipoleModeCoeffU n ζ 0 0 r = 0 := by simp [multipoleModeCoeffU]
 
@@ -172,11 +183,13 @@ $f_V(r) = -\sqrt{n(n+1)} (\gamma j_n(\zeta r) + c h_n^{(1)}(\zeta r))$. -/
 noncomputable def multipoleModeCoeffV (n : ℕ) (ζ γ c : ℂ) (r : ℝ) : ℂ :=
   -(degreeFactor n : ℂ) *
     (γ * Complex.sphericalBesselJ n (ζ * (r : ℂ)) + c * Complex.sphericalHankel1 n (ζ * (r : ℂ)))
+
 lemma multipoleModeCoeffV_def (n : ℕ) (ζ γ c : ℂ) (r : ℝ) :
     multipoleModeCoeffV n ζ γ c r =
       -(degreeFactor n : ℂ) *
         (γ * Complex.sphericalBesselJ n (ζ * (r : ℂ)) +
           c * Complex.sphericalHankel1 n (ζ * (r : ℂ))) := rfl
+
 @[simp] lemma multipoleModeCoeffV_zero_coeffs (n : ℕ) (ζ : ℂ) (r : ℝ) :
     multipoleModeCoeffV n ζ 0 0 r = 0 := by simp [multipoleModeCoeffV]
 
@@ -185,11 +198,13 @@ $f_R(r) = \frac{n(n+1)}{r} (\eta j_n(\zeta r) + d h_n^{(1)}(\zeta r))$. -/
 noncomputable def multipoleModeCoeffR (n : ℕ) (ζ η d : ℂ) (r : ℝ) : ℂ :=
   ((n : ℂ) * ((n : ℂ) + 1) / (r : ℂ)) *
     (η * Complex.sphericalBesselJ n (ζ * (r : ℂ)) + d * Complex.sphericalHankel1 n (ζ * (r : ℂ)))
+
 lemma multipoleModeCoeffR_def (n : ℕ) (ζ η d : ℂ) (r : ℝ) :
     multipoleModeCoeffR n ζ η d r =
       ((n : ℂ) * ((n : ℂ) + 1) / (r : ℂ)) *
         (η * Complex.sphericalBesselJ n (ζ * (r : ℂ)) +
           d * Complex.sphericalHankel1 n (ζ * (r : ℂ))) := rfl
+
 @[simp] lemma multipoleModeCoeffR_zero_coeffs (n : ℕ) (ζ : ℂ) (r : ℝ) :
     multipoleModeCoeffR n ζ 0 0 r = 0 := by simp [multipoleModeCoeffR]
 
@@ -785,6 +800,7 @@ $f_{nm}^{(1)}(d, P) = \frac{4\pi}{n(n+1) i^n} \langle M_{n,\omega}^m(2d), P \ran
 noncomputable def planeWaveBdryCoeff1 (M : AngularHarmonic) (ω : ℝ) (d : Vec3R) (P : Vec3C) : ℂ :=
   ((4 * (Real.pi : ℂ)) / ((M.degree : ℂ) * ((M.degree : ℂ) + 1) * Complex.I ^ M.degree)) *
     hermitianDot (multipoleM M (ω : ℂ) ((2 : ℝ) • d)) P
+
 lemma planeWaveBdryCoeff1_def (M : AngularHarmonic) (ω : ℝ) (d : Vec3R) (P : Vec3C) :
     planeWaveBdryCoeff1 M ω d P =
       ((4 * (Real.pi : ℂ)) / ((M.degree : ℂ) * ((M.degree : ℂ) + 1) * Complex.I ^ M.degree)) *
@@ -797,6 +813,7 @@ noncomputable def planeWaveBdryCoeff2 (M : AngularHarmonic) (ω : ℝ) (d : Vec3
   ((4 * (Real.pi : ℂ)) /
       ((M.degree : ℂ) * ((M.degree : ℂ) + 1) * (ω : ℂ) * Complex.I ^ (M.degree - 1))) *
     hermitianDot (curlMultipoleM M (ω : ℂ) ((2 : ℝ) • d)) P
+
 lemma planeWaveBdryCoeff2_def (M : AngularHarmonic) (ω : ℝ) (d : Vec3R) (P : Vec3C) :
     planeWaveBdryCoeff2 M ω d P =
       ((4 * (Real.pi : ℂ)) /
@@ -862,6 +879,7 @@ theorem planeWaveBdryCoeff2_eq {M : AngularHarmonic} (hM : IsAngularHarmonic M) 
 /-- Free-space interior multipole coefficient $a_n^m = f_{nm}^{(1)} / j_n(2\omega)$. -/
 noncomputable def planeWaveFreeCoeffA (M : AngularHarmonic) (ω : ℝ) (d : Vec3R) (P : Vec3C) : ℂ :=
   planeWaveBdryCoeff1 M ω d P / Complex.sphericalBesselJ M.degree (2 * (ω : ℂ))
+
 lemma planeWaveFreeCoeffA_def (M : AngularHarmonic) (ω : ℝ) (d : Vec3R) (P : Vec3C) :
     planeWaveFreeCoeffA M ω d P =
       planeWaveBdryCoeff1 M ω d P / Complex.sphericalBesselJ M.degree (2 * (ω : ℂ)) := rfl
@@ -869,6 +887,7 @@ lemma planeWaveFreeCoeffA_def (M : AngularHarmonic) (ω : ℝ) (d : Vec3R) (P : 
 /-- Free-space interior multipole coefficient $b_n^m = 2 f_{nm}^{(2)} / \mathcal{J}_n(2\omega)$. -/
 noncomputable def planeWaveFreeCoeffB (M : AngularHarmonic) (ω : ℝ) (d : Vec3R) (P : Vec3C) : ℂ :=
   2 * planeWaveBdryCoeff2 M ω d P / Complex.riccatiBesselJ M.degree (2 * (ω : ℂ))
+
 lemma planeWaveFreeCoeffB_def (M : AngularHarmonic) (ω : ℝ) (d : Vec3R) (P : Vec3C) :
     planeWaveFreeCoeffB M ω d P =
       2 * planeWaveBdryCoeff2 M ω d P / Complex.riccatiBesselJ M.degree (2 * (ω : ℂ)) := rfl

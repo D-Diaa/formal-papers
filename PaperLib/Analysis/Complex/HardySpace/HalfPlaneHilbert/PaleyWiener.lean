@@ -42,8 +42,11 @@ open Filter FourierTransform MeasureTheory Metric Set Submodule Topology Operato
 open scoped ENNReal InnerProductSpace NNReal Real
 namespace Hardy
 private abbrev I0 : Set ℝ := Ioi (0 : ℝ)
+
 private lemma mI0 : MeasurableSet I0 := measurableSet_Ioi
+
 private abbrev μHalf : Measure ℝ := Measure.restrict volume I0
+
 private abbrev L2R := Lp ℂ 2 (volume : Measure ℝ)
 
 section SemigroupBuilder
@@ -55,9 +58,11 @@ private def mkComplexContractionSemigroup : Semigroups.ContractionSemigroup X :=
     map_zero' := ContinuousLinearMap.ext fun x ↦ by simp [h0]
     map_add' := fun s t ↦ ContinuousLinearMap.ext fun x ↦ by simp [hadd], contracting := fun t ↦
       ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun x ↦ by simpa using hnorm t x }
+
 private lemma isComplexLinear_mk :
     (mkComplexContractionSemigroup T h0 hadd hcont hnorm).IsComplexLinear :=
   (Semigroups.StronglyContinuousSemigroup.isComplexLinear_iff _).mpr fun t ↦ (T t).map_smul
+
 private lemma complexLinearOperator_mk
     (hlin : (mkComplexContractionSemigroup T h0 hadd hcont hnorm).IsComplexLinear) :
     (mkComplexContractionSemigroup T h0 hadd hcont hnorm).complexLinearOperator hlin = T :=
@@ -67,8 +72,10 @@ end SemigroupBuilder
 /-! ### Half-Line $L^2(0, \infty)$ Carrier and Right-Shift $C_0$-Semigroup -/
 /-- The Hilbert space $L^2(0, \infty)$ of square-integrable complex functions on $(0, \infty)$. -/
 abbrev HalfLineL2 : Type := Lp ℂ 2 (Measure.restrict volume (Ioi (0 : ℝ)))
+
 private lemma memLp_ind (f : HalfLineL2) : MemLp (I0.indicator (f : ℝ → ℂ)) 2 volume :=
   (memLp_indicator_iff_restrict mI0.nullMeasurableSet).mpr (Lp.memLp f)
+
 /-- Isometric zero-extension $L^2(0, \infty) \hookrightarrow L^2(\mathbb{R})$. -/
 def halfLineExtend : HalfLineL2 →ₗᵢ[ℂ] Lp ℂ 2 (volume : Measure ℝ) where
   toFun f := (memLp_ind f).toLp (I0.indicator (f : ℝ → ℂ))
@@ -86,24 +93,30 @@ def halfLineExtend : HalfLineL2 →ₗᵢ[ℂ] Lp ℂ 2 (volume : Measure ℝ) w
         simp [indicator_of_notMem h]]
   norm_map' f := show ‖(memLp_ind f).toLp _‖ = ‖f‖ by
     rw [Lp.norm_toLp, Lp.norm_def, eLpNorm_indicator_eq_eLpNorm_restrict mI0.nullMeasurableSet]
+
 /-- Almost-everywhere formula for `Hardy.halfLineExtend` as zero-extension off $(0, \infty)$. -/
 theorem ae_halfLineExtend (f : HalfLineL2) : (halfLineExtend f : ℝ → ℂ) =ᵐ[volume]
     (Ioi (0 : ℝ)).indicator (f : ℝ → ℂ) := (memLp_ind f).coeFn_toLp
+
 private lemma ae_ind_ext {f : HalfLineL2} {g : ℝ → ℂ} (h : (f : ℝ → ℂ) =ᵐ[μHalf] g) :
     (halfLineExtend f : ℝ → ℂ) =ᵐ[volume] I0.indicator g := by
   filter_upwards [ae_halfLineExtend f, ae_restrict_iff' mI0 |>.mp h] with t he hg
   by_cases ht : t ∈ I0 <;> simp [he, ht, hg]
+
 /-- Continuous linear restriction $L^2(\mathbb{R}) \to L^2(0, \infty)$. -/
 def halfLineRestrict : Lp ℂ 2 (volume : Measure ℝ) →L[ℂ] HalfLineL2 :=
   LpToLpRestrictCLM ℝ ℂ ℂ (volume : Measure ℝ) 2 I0
+
 /-- Almost-everywhere formula for `Hardy.halfLineRestrict` on $(0, \infty)$. -/
 theorem ae_halfLineRestrict (F : Lp ℂ 2 (volume : Measure ℝ)) : (halfLineRestrict F : ℝ → ℂ)
     =ᵐ[Measure.restrict volume (Ioi (0 : ℝ))] (F : ℝ → ℂ) := LpToLpRestrictCLM_coeFn (𝕜 := ℂ) I0 F
+
 /-- Restricting a zero-extended half-line function recovers the original function. -/
 @[simp, grind =] theorem halfLineRestrict_halfLineExtend_apply (f : HalfLineL2) :
     halfLineRestrict (halfLineExtend f) = f := Lp.ext <| by
   filter_upwards [ae_halfLineRestrict (halfLineExtend f), ae_restrict_of_ae (ae_halfLineExtend f),
     ae_restrict_mem mI0] with t hr he ht; rw [hr, he, indicator_of_mem ht]
+
 /-- The Hilbert-space adjoint of `Hardy.halfLineExtend` is `Hardy.halfLineRestrict`. -/
 @[simp] theorem adjoint_halfLineExtend :
     halfLineExtend.toContinuousLinearMap.adjoint = halfLineRestrict :=
@@ -112,6 +125,7 @@ theorem ae_halfLineRestrict (F : Lp ℂ 2 (volume : Measure ℝ)) : (halfLineRes
       L2.inner_def, L2.inner_def, ← integral_indicator mI0]; refine integral_congr_ae ?_
     filter_upwards [ae_halfLineExtend f, ae_restrict_iff' mI0 |>.mp (ae_halfLineRestrict F)]
       with t he hr; by_cases ht : t ∈ I0 <;> simp [he, ht, hr]
+
 /-- Membership in `range halfLineExtend` is equivalent to vanishing a.e. on $(-\infty, 0]$. -/
 theorem mem_range_halfLineExtend_iff (F : Lp ℂ 2 (volume : Measure ℝ)) :
     F ∈ LinearMap.range halfLineExtend.toLinearMap ↔
@@ -122,17 +136,22 @@ theorem mem_range_halfLineExtend_iff (F : Lp ℂ 2 (volume : Measure ℝ)) :
     filter_upwards [ae_ind_ext (ae_halfLineRestrict F), hzero] with t he hz
     rw [LinearIsometry.coe_toLinearMap, he]; by_cases ht : t ∈ I0 <;>
       [rw [indicator_of_mem ht]; rw [indicator_of_notMem ht, hz (notMem_Ioi.mp ht)]]⟩⟩
+
 private lemma qmp_add (h : ℝ) : QuasiMeasurePreserving (fun x : ℝ ↦ x + h) volume volume :=
   (measurePreserving_add_right volume h).quasiMeasurePreserving
+
 private def translateL2C (h : ℝ) : L2R ≃ₗᵢ[ℂ] L2R :=
   Lp.compMeasurePreservingₗᵢEquiv ℂ (measurePreserving_add_right volume h)
     (measurePreserving_add_right volume (-h)) (Eventually.of_forall fun x ↦ by dsimp; ring)
+
 private lemma ae_translateL2C (h : ℝ) (F : L2R) : (translateL2C h F : ℝ → ℂ) =ᵐ[volume]
     fun t : ℝ ↦ (F : ℝ → ℂ) (t + h) := Lp.coeFn_compMeasurePreservingₗᵢEquiv ℂ _ _ _ F
+
 /-- Isometric right-shift operator $S(t) : L^2(0, \infty) \to L^2(0, \infty)$ for $t \ge 0$. -/
 def halfLineShift (t : ℝ≥0) : HalfLineL2 →L[ℂ] HalfLineL2 :=
   halfLineRestrict ∘L (translateL2C (-(t : ℝ))).toContinuousLinearEquiv.toContinuousLinearMap ∘L
     halfLineExtend.toContinuousLinearMap
+
 private lemma halfLineExtend_halfLineShift (t : ℝ≥0) (f : HalfLineL2) :
     halfLineExtend (halfLineShift t f) = translateL2C (-(t : ℝ)) (halfLineExtend f) := by
   obtain ⟨g, hg⟩ : translateL2C (-(t : ℝ)) (halfLineExtend f) ∈
@@ -142,6 +161,7 @@ private lemma halfLineExtend_halfLineShift (t : ℝ≥0) (f : HalfLineL2) :
     exact hx.trans (hxz (by linarith [t.coe_nonneg]))
   change halfLineExtend (halfLineRestrict (translateL2C (-(t : ℝ)) (halfLineExtend f))) = _
   rw [← hg, LinearIsometry.coe_toLinearMap, halfLineRestrict_halfLineExtend_apply]
+
 /-- Almost-everywhere piecewise formula for `Hardy.halfLineShift`. -/
 theorem ae_halfLineShift (t : ℝ≥0) (f : HalfLineL2) :
     (halfLineShift t f : ℝ → ℂ) =ᵐ[Measure.restrict volume (Ioi (0 : ℝ))]
@@ -153,19 +173,23 @@ theorem ae_halfLineShift (t : ℝ≥0) (f : HalfLineL2) :
   rw [hr, h1, h2, ← sub_eq_add_neg]; split_ifs with hle
   · exact indicator_of_notMem (notMem_Ioi.mpr (sub_nonpos.mpr hle)) (f : ℝ → ℂ)
   · exact indicator_of_mem (mem_Ioi.mpr (sub_pos.mpr (lt_of_not_ge hle))) (f : ℝ → ℂ)
+
 /-- Each right-shift operator `Hardy.halfLineShift t` is a linear isometry on $L^2(0, \infty)$. -/
 theorem isometry_halfLineShift (t : ℝ≥0) : Isometry (halfLineShift t) :=
   AddMonoidHomClass.isometry_of_norm (halfLineShift t) fun f ↦ by
     rw [← halfLineExtend.norm_map (halfLineShift t f), halfLineExtend_halfLineShift,
       (translateL2C (-(t : ℝ))).norm_map, halfLineExtend.norm_map]
+
 /-- Norm preservation for `Hardy.halfLineShift`. -/
 @[simp, grind =] theorem norm_halfLineShift_apply (t : ℝ≥0) (f : HalfLineL2) :
     ‖halfLineShift t f‖ = ‖f‖ := (isometry_halfLineShift t).norm_map_of_map_zero (map_zero _) f
+
 /-- At $t = 0$, `Hardy.halfLineShift 0` is the identity operator. -/
 @[simp] theorem halfLineShift_zero : halfLineShift 0 = ContinuousLinearMap.id ℂ HalfLineL2 :=
   ContinuousLinearMap.ext fun f ↦ halfLineExtend.injective <| by
     rw [halfLineExtend_halfLineShift, ContinuousLinearMap.id_apply]; exact Lp.ext <|
       (ae_translateL2C (-(0 : ℝ≥0) : ℝ) (halfLineExtend f)).trans (Eventually.of_forall (by simp))
+
 /-- Additive semigroup law for `Hardy.halfLineShift`. -/
 theorem halfLineShift_add (s t : ℝ≥0) :
     halfLineShift (s + t) = halfLineShift s ∘L halfLineShift t :=
@@ -176,6 +200,7 @@ theorem halfLineShift_add (s t : ℝ≥0) :
       ae_translateL2C (-(s : ℝ)) (translateL2C (-(t : ℝ)) (halfLineExtend f)),
       (qmp_add (-(s : ℝ))).ae (ae_translateL2C (-(t : ℝ)) (halfLineExtend f))] with x h1 h2 h3
     rw [h1, h2, h3]; congr 1; push_cast; ring
+
 /-- The adjoint `(halfLineShift t).adjoint` acts a.e. by $\zeta \mapsto g(\zeta + t)$. -/
 theorem ae_adjoint_halfLineShift (t : ℝ≥0) (g : HalfLineL2) :
     ((halfLineShift t).adjoint g : ℝ → ℂ) =ᵐ[Measure.restrict volume (Ioi (0 : ℝ))]
@@ -195,24 +220,30 @@ theorem ae_adjoint_halfLineShift (t : ℝ≥0) (g : HalfLineL2) :
     ae_restrict_of_ae ((qmp_add (t : ℝ)).ae (ae_halfLineExtend g)),
     ae_restrict_mem mI0] with ζ hr htr he hζ
   rw [hr, htr, he, indicator_of_mem (mem_Ioi.mpr (add_pos_of_pos_of_nonneg hζ t.coe_nonneg))]
+
 private lemma continuous_halfLineShift_apply (f : HalfLineL2) :
     Continuous fun t : ℝ≥0 ↦ halfLineShift t f := (halfLineRestrict.continuous.comp
   ((Lp.continuous_compMeasurePreserving_add_right ENNReal.ofNat_ne_top (halfLineExtend f)).comp
     (continuous_neg.comp NNReal.continuous_coe))).congr fun _ ↦
   congrArg halfLineRestrict (Lp.compMeasurePreservingₗᵢEquiv_apply ℂ _ _ _ _).symm
+
 /-- The right-shift $C_0$-contraction semigroup $\{S(t)\}_{t \ge 0}$ on $L^2(0, \infty)$. -/
 def halfLineShiftSemigroup :
     @Semigroups.ContractionSemigroup HalfLineL2 _ NormedSpace.complexToReal :=
   mkComplexContractionSemigroup halfLineShift halfLineShift_zero halfLineShift_add
     continuous_halfLineShift_apply fun t f ↦ (norm_halfLineShift_apply t f).le
+
 /-- `Hardy.halfLineShiftSemigroup` is $\mathbb{C}$-linear. -/
 theorem isComplexLinear_halfLineShiftSemigroup : halfLineShiftSemigroup.IsComplexLinear :=
   isComplexLinear_mk _ _ _ _ _
+
 /-- Complex-linear operator family of `Hardy.halfLineShiftSemigroup`. -/
 @[simp, grind =] theorem complexLinearOperator_halfLineShiftSemigroup :
     halfLineShiftSemigroup.complexLinearOperator isComplexLinear_halfLineShiftSemigroup =
       halfLineShift := complexLinearOperator_mk _ _ _ _ _ _
+
 /-! ### Multiplication Operators on `HalfPlaneHardy` and `HardySpace` -/
+
 /-- The half-plane Toeplitz operator of symbol `1` is the identity. -/
 @[simp] theorem halfPlaneToeplitz_one : halfPlaneToeplitz (1 : Lp ℂ ∞ (volume : Measure ℝ)) =
     ContinuousLinearMap.id ℂ HalfPlaneHardy := ContinuousLinearMap.ext fun g ↦ by
@@ -221,6 +252,7 @@ theorem isComplexLinear_halfLineShiftSemigroup : halfLineShiftSemigroup.IsComple
     (hardyMultiplierHom_apply 1).symm.trans hardyMultiplierHom.map_one
   rw [halfPlaneToeplitz_apply, cayleyLinfEquiv_symm_one, h1, ContinuousLinearMap.id_apply,
     ContinuousLinearMap.id_apply, cayleyHardyEquiv.apply_symm_apply]
+
 /-- Brown–Halmos right-analytic composition $T_a \circ T_b = T_{a b}$ for $b \in H^\infty$. -/
 theorem halfPlaneToeplitz_comp_of_mem (a : Lp ℂ ∞ (volume : Measure ℝ))
     {b : Lp ℂ ∞ (volume : Measure ℝ)} (hb : b ∈ halfPlaneMultiplierAlgebra) :
@@ -232,75 +264,94 @@ theorem halfPlaneToeplitz_comp_of_mem (a : Lp ℂ ∞ (volume : Measure ℝ))
     rw [ContinuousLinearMap.comp_apply, halfPlaneToeplitz_apply a, halfPlaneToeplitz_apply b,
       cayleyHardyEquiv.symm_apply_apply, ← ContinuousLinearMap.comp_apply, hc,
       ← cayleyLinfEquiv_symm_mul, ← halfPlaneToeplitz_apply]
+
 /-- Pointwise star of `Hardy.halfPlaneExpInner` negates the parameter. -/
 @[simp] theorem star_halfPlaneExpInner (δ : ℝ) :
     star (halfPlaneExpInner δ) = halfPlaneExpInner (-δ) := Lp.ext <| by
   filter_upwards [Lp.coeFn_star (halfPlaneExpInner δ), ae_halfPlaneExpInner δ,
     ae_halfPlaneExpInner (-δ)] with y hst h1 h2; rw [hst, Pi.star_apply, h1, h2,
       RCLike.star_def, ← Complex.exp_conj]; congr 1; simp [mul_comm, mul_left_comm]
+
 /-- Pointwise star of `Hardy.diskExpInner` negates the parameter. -/
 @[simp] theorem star_diskExpInner (δ : ℝ) : star (diskExpInner δ) = diskExpInner (-δ) := by
   rw [← cayleyLinfEquiv_symm_halfPlaneExpInner, ← cayleyLinfEquiv_symm_star,
     star_halfPlaneExpInner, cayleyLinfEquiv_symm_halfPlaneExpInner]
+
 /-- Isometric multiplication operator $M(t) : H^2(\mathbb{C}_+) \to H^2(\mathbb{C}_+)$. -/
 def halfPlaneMul (t : ℝ≥0) : HalfPlaneHardy →L[ℂ] HalfPlaneHardy :=
   halfPlaneToeplitz (halfPlaneExpInner t)
+
 /-- Unfolding identity for `Hardy.halfPlaneMul`. -/
 theorem halfPlaneMul_def (t : ℝ≥0) :
     halfPlaneMul t = halfPlaneToeplitz (halfPlaneExpInner t) := by rfl
+
 /-- Each `Hardy.halfPlaneMul t` is a linear isometry on `HalfPlaneHardy`. -/
 theorem isometry_halfPlaneMul (t : ℝ≥0) : Isometry (halfPlaneMul t) :=
   isometry_halfPlaneToeplitz_of_isHalfPlaneInnerMultiplier
     (isHalfPlaneInnerMultiplier_halfPlaneExpInner t.coe_nonneg)
+
 /-- Norm preservation for `Hardy.halfPlaneMul`. -/
 @[grind =] theorem norm_halfPlaneMul_apply (t : ℝ≥0) (g : HalfPlaneHardy) :
     ‖halfPlaneMul t g‖ = ‖g‖ := (isometry_halfPlaneMul t).norm_map_of_map_zero (map_zero _) g
+
 /-- At $t = 0$, `Hardy.halfPlaneMul 0` is the identity operator. -/
 @[simp] theorem halfPlaneMul_zero : halfPlaneMul 0 = ContinuousLinearMap.id ℂ HalfPlaneHardy := by
   rw [halfPlaneMul_def, NNReal.coe_zero, halfPlaneExpInner_zero, halfPlaneToeplitz_one]
+
 /-- Semigroup law for `Hardy.halfPlaneMul`. -/
 theorem halfPlaneMul_add (s t : ℝ≥0) :
     halfPlaneMul (s + t) = halfPlaneMul s ∘L halfPlaneMul t := by
   rw [halfPlaneMul_def, halfPlaneMul_def, halfPlaneMul_def, NNReal.coe_add, halfPlaneExpInner_add,
     halfPlaneToeplitz_comp_of_mem _ (((isHalfPlaneInnerMultiplier_def _).mp
       (isHalfPlaneInnerMultiplier_halfPlaneExpInner t.coe_nonneg)).1)]
+
 /-- Pointwise evaluation formula on $\mathbb{C}_+$ for `Hardy.halfPlaneMul`. -/
 theorem halfPlaneFunction_halfPlaneMul (t : ℝ≥0) (g : HalfPlaneHardy) {s : ℂ} (hs : 0 < s.re) :
     (halfPlaneMul t g).halfPlaneFunction s = Complex.exp (-(t : ℂ) * s) * g.halfPlaneFunction s :=
   halfPlaneFunction_halfPlaneToeplitz_halfPlaneExpInner t.coe_nonneg g hs
+
 /-- Adjoint of `Hardy.halfPlaneMul` in terms of `star (halfPlaneExpInner t)`. -/
 theorem adjoint_halfPlaneMul (t : ℝ≥0) : (halfPlaneMul t).adjoint =
     halfPlaneToeplitz (star (halfPlaneExpInner t)) := adjoint_halfPlaneToeplitz _
+
 /-- Isometric multiplication operator $T(t) : H^2(\mathbb{T}) \to H^2(\mathbb{T})$. -/
 def diskExpMul (t : ℝ≥0) : HardySpace →L[ℂ] HardySpace := toeplitz (diskExpInner t)
+
 /-- Unfolding identity for `Hardy.diskExpMul`. -/
 theorem diskExpMul_def (t : ℝ≥0) : diskExpMul t = toeplitz (diskExpInner t) := by rfl
+
 /-- Each `Hardy.diskExpMul t` is a linear isometry on `TauCeti.HardySpace`. -/
 theorem isometry_diskExpMul (t : ℝ≥0) : Isometry (diskExpMul t) :=
   isometry_toeplitz_of_isInnerMultiplier (diskExpInner_spec t.coe_nonneg).1
+
 /-- Norm preservation for `Hardy.diskExpMul`. -/
 @[grind =] theorem norm_diskExpMul_apply (t : ℝ≥0) (h : HardySpace) :
     ‖diskExpMul t h‖ = ‖h‖ := norm_toeplitz_apply_eq_of_isInnerMultiplier
   (diskExpInner_spec t.coe_nonneg).1 h
+
 /-- Intertwining of `Hardy.halfPlaneMul` and `Hardy.diskExpMul` under `cayleyHardyEquiv.symm`. -/
 @[simp, grind =] theorem cayleyHardyEquiv_symm_halfPlaneMul (t : ℝ≥0) (g : HalfPlaneHardy) :
     cayleyHardyEquiv.symm (halfPlaneMul t g) = diskExpMul t (cayleyHardyEquiv.symm g) := by
   rw [halfPlaneMul_def, halfPlaneToeplitz_apply, cayleyLinfEquiv_symm_halfPlaneExpInner,
     cayleyHardyEquiv.symm_apply_apply, diskExpMul_def]
+
 /-- Intertwining of `Hardy.diskExpMul` and `Hardy.halfPlaneMul` under `cayleyHardyEquiv`. -/
 @[simp, grind =] theorem cayleyHardyEquiv_diskExpMul (t : ℝ≥0) (h : HardySpace) :
     cayleyHardyEquiv (diskExpMul t h) = halfPlaneMul t (cayleyHardyEquiv h) := by
   rw [halfPlaneMul_def, halfPlaneToeplitz_cayleyHardyEquiv,
     cayleyLinfEquiv_symm_halfPlaneExpInner, diskExpMul_def]
+
 /-- At $t = 0$, `Hardy.diskExpMul 0` is the identity operator. -/
 @[simp] theorem diskExpMul_zero : diskExpMul 0 = ContinuousLinearMap.id ℂ HardySpace :=
   ContinuousLinearMap.ext fun h ↦ cayleyHardyEquiv.injective <| by
     rw [cayleyHardyEquiv_diskExpMul, halfPlaneMul_zero]; rfl
+
 /-- Semigroup law for `Hardy.diskExpMul`. -/
 theorem diskExpMul_add (s t : ℝ≥0) : diskExpMul (s + t) = diskExpMul s ∘L diskExpMul t :=
   ContinuousLinearMap.ext fun h ↦ cayleyHardyEquiv.injective <| by
     rw [cayleyHardyEquiv_diskExpMul, halfPlaneMul_add, ContinuousLinearMap.comp_apply,
       ContinuousLinearMap.comp_apply, cayleyHardyEquiv_diskExpMul, cayleyHardyEquiv_diskExpMul]
+
 /-- Pointwise evaluation formula on the open unit disc for `Hardy.diskExpMul`. -/
 theorem diskFunction_diskExpMul (t : ℝ≥0) (h : HardySpace) {z : ℂ} (hz : z ∈ ball (0 : ℂ) 1) :
     (diskExpMul t h).diskFunction z =
@@ -308,15 +359,23 @@ theorem diskFunction_diskExpMul (t : ℝ≥0) (h : HardySpace) {z : ℂ} (hz : z
   have hspec := diskExpInner_spec t.coe_nonneg
   rw [diskExpMul_def, diskFunction_toeplitz_apply hspec.1.mem_hardyMultiplierAlgebra h
     (mem_ball_zero_iff.mp hz), hspec.2 z hz]
+
 /-- Adjoint of `Hardy.diskExpMul` as the Toeplitz operator with symbol `star (diskExpInner t)`. -/
 theorem adjoint_diskExpMul (t : ℝ≥0) :
     (diskExpMul t).adjoint = toeplitz (star (diskExpInner t)) := adjoint_toeplitz (diskExpInner t)
+
 /-! ### Paley–Wiener Laplace Isomorphism and Multiplication $C_0$-Semigroups -/
+
 private lemma two_pi_pos : (0 : ℝ) < 2 * Real.pi := by positivity
+
 private lemma two_pi_ne_zero : (2 * Real.pi : ℝ) ≠ 0 := two_pi_pos.ne'
+
 private lemma two_pi_c_ne_zero : (2 : ℂ) * (Real.pi : ℂ) ≠ 0 := by exact_mod_cast two_pi_ne_zero
+
 private abbrev cs2pi : ℂ := (Real.sqrt (2 * Real.pi) : ℂ)
+
 private lemma cs2pi_ne_zero : cs2pi ≠ 0 := Complex.ofReal_ne_zero.mpr (by positivity)
+
 private def fourierUnitaryR : L2R ≃ₗᵢ[ℂ] L2R :=
   let D := Measure.dilateLp (F := ℂ) (volume : Measure ℝ) 2 (2 * Real.pi) two_pi_pos
   (Lp.fourierTransformₗᵢ ℝ ℂ).trans
@@ -328,6 +387,7 @@ private def fourierUnitaryR : L2R ≃ₗᵢ[ℂ] L2R :=
             (inv_ne_zero two_pi_ne_zero)).ae_eq_comp (Lp.coeFn_smul c G)] with y h1 h2 h3 h4
         simp only [Function.comp_apply, Pi.smul_apply] at h1 h2 h3 h4
         rw [RingHom.id_apply, h1, h2, h3, h4, smul_comm] }
+
 private lemma ae_fourierUnitaryR_of_integrable (F : L2R) {f : ℝ → ℂ} (hf : Integrable f)
     (hFf : (F : ℝ → ℂ) =ᵐ[volume] f) : ((cs2pi • fourierUnitaryR F : L2R) : ℝ → ℂ) =ᵐ[volume]
       fun y : ℝ ↦ ∫ t : ℝ, Complex.exp (-Complex.I * (y : ℂ) * (t : ℂ)) * f t := by
@@ -353,15 +413,18 @@ private lemma ae_fourierUnitaryR_of_integrable (F : L2R) {f : ℝ → ℂ} (hf :
   congr 2; have hreal : -2 * Real.pi * t * ((2 * Real.pi)⁻¹ * y) = -(y * t) := by
     field_simp [two_pi_ne_zero]
   rw [hreal]; push_cast; ring
+
 private lemma integral_exp_neg_mul_Ioi {z : ℂ} (hz : 0 < z.re) :
     ∫ t : ℝ in I0, Complex.exp (-z * (t : ℂ)) = 1 / z := by
   simpa [neg_div_neg_eq, one_div] using
     integral_exp_mul_complex_Ioi (a := -z) (by simpa using hz) 0
+
 private lemma integrableOn_exp_neg_mul_Ioi {z : ℂ} (hz : 0 < z.re) :
     IntegrableOn (fun t : ℝ ↦ Complex.exp (-z * (t : ℂ))) I0 := by
   refine Integrable.mono' (integrableOn_pow_mul_exp_neg_mul_Ioi 0 hz) (by fun_prop) ?_
   filter_upwards [ae_restrict_mem mI0] with t _
   rw [Complex.norm_exp, pow_zero, one_mul, show (-z * (t : ℂ)).re = -(z.re * t) by simp]
+
 private lemma memLp_expDecay (s : ℂ) (hs : 0 < s.re) :
     MemLp (fun t : ℝ ↦ Complex.exp (-star s * (t : ℂ))) 2 μHalf := by
   rw [memLp_two_iff_integrable_sq_norm (by fun_prop)]
@@ -369,13 +432,16 @@ private lemma memLp_expDecay (s : ℂ) (hs : 0 < s.re) :
     (Eventually.of_forall fun t ↦ ?_)
   dsimp only; rw [pow_zero, one_mul, Complex.norm_exp, ← Real.exp_nat_mul]
   congr 1; simp [RCLike.star_def]; ring
+
 private def expDecayHalfLine (s : ℂ) (hs : 0 < s.re) : HalfLineL2 := (memLp_expDecay s hs).toLp _
+
 private lemma inner_expDecay_ae (f : HalfLineL2) {s : ℂ} (hs : 0 < s.re) :
     (fun t : ℝ ↦ inner ℂ ((expDecayHalfLine s hs : ℝ → ℂ) t) ((f : ℝ → ℂ) t)) =ᵐ[μHalf]
       fun t : ℝ ↦ Complex.exp (-s * (t : ℂ)) * (f : ℝ → ℂ) t := by
   filter_upwards [(memLp_expDecay s hs).coeFn_toLp] with t ht
   rw [expDecayHalfLine, ht, RCLike.inner_apply, mul_comm, ← Complex.exp_conj]
   congr 2; simp [RCLike.star_def]
+
 private lemma fourierUnitaryR_expDecayHalfLine (s : ℂ) (hs : 0 < s.re) :
     cs2pi • fourierUnitaryR (halfLineExtend (expDecayHalfLine s hs)) =
       (2 * (Real.pi : ℂ)) • (halfPlaneReproducingKernel s hs : L2R) := by
@@ -395,6 +461,7 @@ private lemma fourierUnitaryR_expDecayHalfLine (s : ℂ) (hs : 0 < s.re) :
         rw [indicator_of_notMem ht, indicator_of_notMem ht, mul_zero]],
     integral_indicator mI0, integral_exp_neg_mul_Ioi (by simpa [RCLike.star_def] using hs)]
   simp only [RCLike.star_def]; field_simp [two_pi_c_ne_zero]; ring
+
 private lemma range_fourierUnitaryR_comp_halfLineExtend :
     LinearMap.range (fourierUnitaryR.toLinearMap.comp halfLineExtend.toLinearMap) =
       halfPlaneHardySubmodule := by
@@ -457,6 +524,7 @@ private lemma range_fourierUnitaryR_comp_halfLineExtend :
     rw [hz, Pi.zero_apply]; exact (mul_eq_zero.mp ht0).resolve_left (Complex.exp_ne_zero _)
   rintro _ ⟨f, rfl⟩; exact show f ∈ M by
     rw [← orthogonal_orthogonal M, hM_orth, bot_orthogonal_eq_top]; trivial
+
 /-- Unitary Paley–Wiener Laplace isomorphism $L^2(0, \infty) \simeq_{\mathrm{li}} H^2$. -/
 def halfLineLaplaceUnitary : HalfLineL2 ≃ₗᵢ[ℂ] HalfPlaneHardy :=
   LinearIsometryEquiv.ofSurjective
@@ -466,6 +534,7 @@ def halfLineLaplaceUnitary : HalfLineL2 ≃ₗᵢ[ℂ] HalfPlaneHardy :=
       norm_map' := fun _ ↦ by simp } fun ⟨G, hG⟩ ↦ by
     rw [← range_fourierUnitaryR_comp_halfLineExtend] at hG; rcases hG with ⟨f, rfl⟩
     exact ⟨f, Subtype.ext rfl⟩
+
 /-- Unnormalized Paley–Wiener Laplace isomorphism $\mathcal{L} : L^2(0, \infty) \simeq_L H^2$. -/
 def halfLineLaplace : HalfLineL2 ≃L[ℂ] HalfPlaneHardy where
   toFun := (cs2pi • halfLineLaplaceUnitary ·); invFun := (cs2pi⁻¹ • halfLineLaplaceUnitary.symm ·)
@@ -477,24 +546,29 @@ def halfLineLaplace : HalfLineL2 ≃L[ℂ] HalfPlaneHardy where
     smul_inv_smul₀ cs2pi_ne_zero]
   continuous_toFun := by fun_prop
   continuous_invFun := by fun_prop
+
 /-- Relation between `Hardy.halfLineLaplace` and `Hardy.halfLineLaplaceUnitary`. -/
 theorem halfLineLaplace_def (f : HalfLineL2) :
     halfLineLaplace f = (Real.sqrt (2 * Real.pi) : ℂ) • halfLineLaplaceUnitary f := by rfl
+
 /-- Plancherel norm identity $\|\mathcal{L} f\| = \sqrt{2\pi}\,\|f\|$. -/
 @[grind =] theorem norm_halfLineLaplace (f : HalfLineL2) :
     ‖halfLineLaplace f‖ = Real.sqrt (2 * Real.pi) * ‖f‖ := by
   rw [halfLineLaplace_def, norm_smul, Complex.norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _),
     halfLineLaplaceUnitary.norm_map]
+
 /-- Plancherel inner-product identity for `Hardy.halfLineLaplace` with factor $2\pi$. -/
 theorem inner_halfLineLaplace (f₁ f₂ : HalfLineL2) :
     ⟪halfLineLaplace f₁, halfLineLaplace f₂⟫_ℂ = (2 * (Real.pi : ℂ)) * ⟪f₁, f₂⟫_ℂ := by
   rw [halfLineLaplace_def, halfLineLaplace_def, inner_smul_left, inner_smul_right,
     halfLineLaplaceUnitary.inner_map_map, Complex.conj_ofReal, ← mul_assoc, ← Complex.ofReal_mul,
     Real.mul_self_sqrt two_pi_pos.le, Complex.ofReal_mul, Complex.ofReal_ofNat]
+
 /-- Integrability of $t \mapsto e^{-s t} f(t)$ on $(0, \infty)$ for $\mathrm{Re}\,s > 0$. -/
 theorem integrableOn_exp_neg_mul_halfLineL2 (f : HalfLineL2) {s : ℂ} (hs : 0 < s.re) :
     IntegrableOn (fun t : ℝ ↦ Complex.exp (-s * (t : ℂ)) * (f : ℝ → ℂ) t) (Ioi (0 : ℝ)) :=
   (L2.integrable_inner (𝕜 := ℂ) (expDecayHalfLine s hs) f).congr (inner_expDecay_ae f hs)
+
 /-- Pointwise Laplace integral formula $(\mathcal{L} f)(s) = \int_0^\infty e^{-s t} f(t)\,dt$. -/
 theorem halfPlaneFunction_halfLineLaplace (f : HalfLineL2) {s : ℂ} (hs : 0 < s.re) :
     (halfLineLaplace f).halfPlaneFunction s =
@@ -510,6 +584,7 @@ theorem halfPlaneFunction_halfLineLaplace (f : HalfLineL2) {s : ℂ} (hs : 0 < s
         rw [hexp, inv_smul_smul₀ two_pi_c_ne_zero],
     inner_smul_left, inner_halfLineLaplace, ← mul_assoc, hinv, one_mul, L2.inner_def]
   exact integral_congr_ae (inner_expDecay_ae f hs)
+
 /-- The Laplace isomorphism intertwines `Hardy.halfLineShift` with `Hardy.halfPlaneMul`. -/
 @[simp, grind =] theorem halfLineLaplace_halfLineShift (t : ℝ≥0) (f : HalfLineL2) :
     halfLineLaplace (halfLineShift t f) = halfPlaneMul t (halfLineLaplace f) :=
@@ -534,6 +609,7 @@ theorem halfPlaneFunction_halfLineLaplace (f : HalfLineL2) {s : ℂ} (hs : 0 < s
         rw [← Complex.exp_add]; congr 2; ring
       · have hu_le : u ≤ 0 := notMem_Ioi.mp hu
         rw [indicator_of_notMem (notMem_Ioi.mpr (by linarith)), indicator_of_notMem hu, mul_zero]
+
 /-- Laplace intertwining of `(halfLineShift t).adjoint` and `(halfPlaneMul t).adjoint`. -/
 theorem halfLineLaplace_adjoint_halfLineShift (t : ℝ≥0) (g : HalfLineL2) :
     halfLineLaplace ((halfLineShift t).adjoint g) =
@@ -541,55 +617,68 @@ theorem halfLineLaplace_adjoint_halfLineShift (t : ℝ≥0) (g : HalfLineL2) :
   obtain ⟨f, rfl⟩ : ∃ f, halfLineLaplace f = h := ⟨_, halfLineLaplace.apply_symm_apply h⟩
   rw [inner_halfLineLaplace, ContinuousLinearMap.adjoint_inner_right, ← inner_halfLineLaplace,
     halfLineLaplace_halfLineShift, ContinuousLinearMap.adjoint_inner_right]
+
 private lemma continuous_halfPlaneMul_apply (g : HalfPlaneHardy) :
     Continuous fun t : ℝ≥0 ↦ halfPlaneMul t g := (halfLineLaplace.continuous.comp
   (continuous_halfLineShift_apply (halfLineLaplace.symm g))).congr fun t ↦ by
     dsimp only [Function.comp_apply]; rw [halfLineLaplace_halfLineShift,
       halfLineLaplace.apply_symm_apply]
+
 /-- Bundled $C_0$-contraction semigroup $\{M(t)\}_{t \ge 0}$ on `Hardy.HalfPlaneHardy`. -/
 def halfPlaneMulSemigroup :
     @Semigroups.ContractionSemigroup HalfPlaneHardy _ NormedSpace.complexToReal :=
   mkComplexContractionSemigroup halfPlaneMul halfPlaneMul_zero halfPlaneMul_add
     continuous_halfPlaneMul_apply fun t g ↦ (norm_halfPlaneMul_apply t g).le
+
 /-- `Hardy.halfPlaneMulSemigroup` is $\mathbb{C}$-linear. -/
 theorem isComplexLinear_halfPlaneMulSemigroup : halfPlaneMulSemigroup.IsComplexLinear :=
   isComplexLinear_mk _ _ _ _ _
+
 /-- Complex-linear operator family of `Hardy.halfPlaneMulSemigroup`. -/
 @[simp, grind =] theorem complexLinearOperator_halfPlaneMulSemigroup :
     halfPlaneMulSemigroup.complexLinearOperator isComplexLinear_halfPlaneMulSemigroup =
       halfPlaneMul := complexLinearOperator_mk _ _ _ _ _ _
+
 private lemma continuous_diskExpMul_apply (h : HardySpace) :
     Continuous fun t : ℝ≥0 ↦ diskExpMul t h := (cayleyHardyEquiv.symm.continuous.comp
   (continuous_halfPlaneMul_apply (cayleyHardyEquiv h))).congr fun t ↦ by
     dsimp only [Function.comp_apply]; rw [cayleyHardyEquiv_symm_halfPlaneMul,
       cayleyHardyEquiv.symm_apply_apply]
+
 /-- Bundled $C_0$-contraction semigroup $\{T(t)\}_{t \ge 0}$ on `TauCeti.HardySpace`. -/
 def diskExpMulSemigroup :
     @Semigroups.ContractionSemigroup HardySpace _ NormedSpace.complexToReal :=
   mkComplexContractionSemigroup diskExpMul diskExpMul_zero diskExpMul_add
     continuous_diskExpMul_apply fun t h ↦ (norm_diskExpMul_apply t h).le
+
 /-- `Hardy.diskExpMulSemigroup` is $\mathbb{C}$-linear. -/
 theorem isComplexLinear_diskExpMulSemigroup : diskExpMulSemigroup.IsComplexLinear :=
   isComplexLinear_mk _ _ _ _ _
+
 /-- Complex-linear operator family of `Hardy.diskExpMulSemigroup`. -/
 @[simp, grind =] theorem complexLinearOperator_diskExpMulSemigroup :
     diskExpMulSemigroup.complexLinearOperator isComplexLinear_diskExpMulSemigroup = diskExpMul :=
   complexLinearOperator_mk _ _ _ _ _ _
+
 private def laguerreFn (n : ℕ) (t : ℝ) : ℂ :=
   ((t ^ n / (Nat.factorial n : ℝ) * Real.exp (-t) : ℝ) : ℂ)
+
 private lemma memLp_laguerreFn (n : ℕ) : MemLp (laguerreFn n) 2 μHalf := by
   rw [memLp_two_iff_integrable_sq_norm (by unfold laguerreFn; fun_prop)]
   refine ((integrableOn_pow_mul_exp_neg_mul_Ioi (2 * n) (two_pos : (0 : ℝ) < 2)).const_mul
     (((Nat.factorial n : ℝ) ^ 2)⁻¹)).congr (Eventually.of_forall fun t ↦ ?_)
   simp only [laguerreFn, Complex.norm_real, Real.norm_eq_abs, sq_abs]
   rw [mul_pow, div_pow, ← Real.exp_nat_mul, ← pow_mul]; ring_nf
+
 /-- Laguerre half-line function $t \mapsto \frac{t^n}{n!} e^{-t}$ in $L^2(0, \infty)$. -/
 def laguerreHalfLine (n : ℕ) : HalfLineL2 := (memLp_laguerreFn n).toLp (laguerreFn n)
+
 /-- Almost-everywhere formula for `Hardy.laguerreHalfLine` on $(0, \infty)$. -/
 theorem ae_laguerreHalfLine (n : ℕ) :
     (laguerreHalfLine n : ℝ → ℂ) =ᵐ[Measure.restrict volume (Ioi (0 : ℝ))]
       fun t : ℝ ↦ ((t ^ n / (Nat.factorial n : ℝ) * Real.exp (-t) : ℝ) : ℂ) :=
   (memLp_laguerreFn n).coeFn_toLp
+
 /-- Under `Hardy.halfLineLaplace`, `laguerreHalfLine n` maps to `halfPlaneRationalPower n`. -/
 @[simp, grind =] theorem halfLineLaplace_laguerreHalfLine (n : ℕ) :
     halfLineLaplace (laguerreHalfLine n) = halfPlaneRationalPower n := by
@@ -626,17 +715,21 @@ theorem ae_laguerreHalfLine (n : ℕ) :
   exact d.analyticOnNhd_halfPlaneFunction.eqOn_zero_of_preconnected_of_frequently_eq_zero
     (Complex.openRightHalfPlane_def ▸ (convex_halfSpace_re_gt 0).isPreconnected)
     (Complex.mem_openRightHalfPlane_iff.mpr (by norm_num)) hfreq
+
 /-! ### Lax's Invariant-Subspace Theorem and Model-Space Duality -/
+
 private lemma isClosed_map_lie {E₁ E₂ : Type*} [NormedAddCommGroup E₁] [NormedSpace ℂ E₁]
     [NormedAddCommGroup E₂] [NormedSpace ℂ E₂] (e : E₁ ≃ₗᵢ[ℂ] E₂) {S : Submodule ℂ E₁}
     (hS : IsClosed (S : Set E₁)) : IsClosed (S.map e.toLinearMap : Set E₂) :=
   e.toHomeomorph.isClosedMap (S : Set E₁) hS
+
 /-- For any half-plane inner multiplier $\varphi$, `range (halfPlaneToeplitz φ)` is closed. -/
 theorem isClosed_range_halfPlaneToeplitz_of_isHalfPlaneInnerMultiplier
     {φ : Lp ℂ ∞ (volume : Measure ℝ)} (hφ : IsHalfPlaneInnerMultiplier φ) :
     IsClosed (LinearMap.range (halfPlaneToeplitz φ : HalfPlaneHardy →ₗ[ℂ] HalfPlaneHardy) :
       Set HalfPlaneHardy) :=
   (isometry_halfPlaneToeplitz_of_isHalfPlaneInnerMultiplier hφ).isClosedEmbedding.isClosed_range
+
 /-- For $\varphi \in H^\infty$, `range (halfPlaneToeplitz φ)` is `halfPlaneMul`-invariant. -/
 theorem halfPlaneMul_mem_range_halfPlaneToeplitz {φ : Lp ℂ ∞ (volume : Measure ℝ)}
     (hφ : φ ∈ halfPlaneMultiplierAlgebra) (t : ℝ≥0) {f : HalfPlaneHardy}
@@ -649,6 +742,7 @@ theorem halfPlaneMul_mem_range_halfPlaneToeplitz {φ : Lp ℂ ∞ (volume : Meas
   have h2 := DFunLike.congr_fun (halfPlaneToeplitz_comp_of_mem (halfPlaneExpInner t) hφ) g
   simp only [ContinuousLinearMap.comp_apply] at h1 h2
   exact h1.trans ((congrArg (fun a ↦ halfPlaneToeplitz a g) (mul_comm _ _)).trans h2.symm)
+
 /-- **Lax's Theorem** (Lax 1959; Partington 2004): closed $\{M(t)\}$-invariant subspaces. -/
 theorem exists_isHalfPlaneInnerMultiplier_range_eq_of_halfPlaneMul_invariant
     (N : Submodule ℂ HalfPlaneHardy) (hN_ne : N ≠ ⊥)
@@ -714,6 +808,7 @@ theorem exists_isHalfPlaneInnerMultiplier_range_eq_of_halfPlaneMul_invariant
     change toeplitz θ v = cayleyHardyEquiv.symm g at hv; refine ⟨cayleyHardyEquiv v, ?_⟩
     rw [halfPlaneToeplitz_cayleyHardyEquiv, cayleyLinfEquiv.symm_apply_apply, hv,
       cayleyHardyEquiv.apply_symm_apply]
+
 /-- Bidirectional Lax characterization of closed $\{M(t)\}_{t \ge 0}$-invariant subspaces. -/
 theorem lax_halfPlaneMul_invariant_iff {N : Submodule ℂ HalfPlaneHardy}
     (hN_closed : IsClosed (N : Set HalfPlaneHardy)) :
@@ -726,6 +821,7 @@ theorem lax_halfPlaneMul_invariant_iff {N : Submodule ℂ HalfPlaneHardy}
   · rintro (rfl | ⟨φ, hφ, rfl⟩); · intro t f hf; rw [Submodule.mem_bot] at hf ⊢; rw [hf, map_zero]
     · exact fun t _ hf ↦ halfPlaneMul_mem_range_halfPlaneToeplitz
         (((isHalfPlaneInnerMultiplier_def _).mp hφ).1) t hf
+
 /-- Dual Lax characterization on `HalfPlaneHardy` via `halfPlaneModelSpace`. -/
 theorem adjoint_halfPlaneMul_invariant_iff {M : Submodule ℂ HalfPlaneHardy}
     (hM_closed : IsClosed (M : Set HalfPlaneHardy)) :
@@ -748,6 +844,7 @@ theorem adjoint_halfPlaneMul_invariant_iff {M : Submodule ℂ HalfPlaneHardy}
           (LinearMap.range (halfPlaneToeplitz φ : HalfPlaneHardy →ₗ[ℂ] HalfPlaneHardy)) :=
         (isClosed_range_halfPlaneToeplitz_of_isHalfPlaneInnerMultiplier hφ).completeSpace_coe
       exact Or.inr ⟨φ, hφ, by rw [halfPlaneModelSpace_def, orthogonal_orthogonal]⟩
+
 /-- Dual Lax characterization on `TauCeti.HardySpace` via `modelSpace`. -/
 theorem adjoint_diskExpMul_invariant_iff {M : Submodule ℂ HardySpace}
     (hM_closed : IsClosed (M : Set HardySpace)) :
@@ -774,10 +871,13 @@ theorem adjoint_diskExpMul_invariant_iff {M : Submodule ℂ HardySpace}
     hmap_inj.mp (hEq.trans (halfPlaneModelSpace_eq_map _))⟩, fun ⟨θ, hθ, hEq⟩ ↦
     ⟨cayleyLinfEquiv θ, by rwa [isHalfPlaneInnerMultiplier_iff, cayleyLinfEquiv.symm_apply_apply],
       by rw [hEq, halfPlaneModelSpace_eq_map, cayleyLinfEquiv.symm_apply_apply]⟩⟩
+
 /-! ### Non-Degenerate Concrete Witnesses -/
+
 /-- Positive witness: `laguerreHalfLine 0` ($t \mapsto e^{-t}$) is nonzero in $L^2(0, \infty)$. -/
 theorem laguerreHalfLine_zero_ne_zero : laguerreHalfLine 0 ≠ 0 := fun h ↦
   halfPlaneRationalPower_zero_ne_zero <| by rw [← halfLineLaplace_laguerreHalfLine 0, h, map_zero]
+
 /-- Non-degeneracy witness: `halfLineShift 1 (laguerreHalfLine 0) ≠ laguerreHalfLine 0`. -/
 theorem halfLineShift_one_laguerre_zero_ne :
     halfLineShift 1 (laguerreHalfLine 0) ≠ laguerreHalfLine 0 := fun h ↦ by

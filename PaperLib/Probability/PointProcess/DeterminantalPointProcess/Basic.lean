@@ -120,6 +120,7 @@ theorem principalMinor_mul_transpose_eq_sq_det [Fintype κ] [DecidableEq ι] [De
       V.submatrix (Subtype.val ∘ e) id * (V.submatrix (Subtype.val ∘ e) id)ᵀ := by
     ext i j; simp [Matrix.mul_apply]
   rw [hsub, det_mul, det_transpose, sq]
+
 /-- If `V : Matrix ι κ ℝ` satisfies `Vᵀ * V = 1`, then `V * Vᵀ` is positive semidefinite. -/
 theorem posSemidef_mul_transpose_of_transpose_mul_self [Fintype ι] [Fintype κ] [DecidableEq κ]
     {V : Matrix ι κ ℝ} (hV : Vᵀ * V = 1) : (V * Vᵀ).PosSemidef := by
@@ -127,6 +128,7 @@ theorem posSemidef_mul_transpose_of_transpose_mul_self [Fintype ι] [Fintype κ]
     calc (V * Vᵀ)ᴴ * (V * Vᵀ) = V * (Vᵀ * V) * Vᵀ := by simp [Matrix.mul_assoc]
       _ = V * Vᵀ := by rw [hV, Matrix.mul_one]
   exact hidem ▸ posSemidef_conjTranspose_mul_self (V * Vᵀ)
+
 /-- If `V : Matrix ι κ ℝ` satisfies `Vᵀ * V = 1`, then `1 - V * Vᵀ` is positive semidefinite. -/
 theorem posSemidef_one_sub_mul_transpose [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
     {V : Matrix ι κ ℝ} (hV : Vᵀ * V = 1) : (1 - V * Vᵀ).PosSemidef := by
@@ -138,6 +140,7 @@ theorem posSemidef_one_sub_mul_transpose [Fintype ι] [DecidableEq ι] [Fintype 
     rw [hsymm, Matrix.sub_mul, Matrix.one_mul, Matrix.mul_sub, Matrix.mul_one, hmul, sub_self,
       sub_zero]
   exact hidem ▸ posSemidef_conjTranspose_mul_self (1 - V * Vᵀ)
+
 private lemma principalMinor_mul_transpose_nonneg [DecidableEq ι] [Fintype κ]
     (V : Matrix ι κ ℝ) (S : Finset ι) : 0 ≤ (V * Vᵀ).principalMinor S := by
   rw [principalMinor_def]
@@ -146,6 +149,7 @@ private lemma principalMinor_mul_transpose_nonneg [DecidableEq ι] [Fintype κ]
     ext r s; simp [Vs, Matrix.mul_apply]
   rw [hsub]
   exact (posSemidef_self_mul_conjTranspose Vs).det_nonneg
+
 /-- **Cauchy–Binet inclusion marginal identity for orthonormal-column matrices.** -/
 theorem sum_powersetCard_principalMinor_mul_transpose [Fintype ι] [DecidableEq ι] [Fintype κ]
     [DecidableEq κ] {V : Matrix ι κ ℝ} (hV : Vᵀ * V = 1) (T : Finset ι) :
@@ -208,11 +212,13 @@ theorem IsHermitian.eigenvectorUnitary_transpose_mul_self {K : Matrix ι ι ℝ}
     (hH : K.IsHermitian) :
     (hH.eigenvectorUnitary : Matrix ι ι ℝ)ᵀ * (hH.eigenvectorUnitary : Matrix ι ι ℝ) = 1 := by
   simpa [Matrix.star_eq_conjTranspose] using Unitary.coe_star_mul_self hH.eigenvectorUnitary
+
 /-- For real symmetric `K`, `hH.eigenvectorUnitary` satisfies `U * Uᵀ = 1`. -/
 theorem IsHermitian.eigenvectorUnitary_mul_transpose_self {K : Matrix ι ι ℝ}
     (hH : K.IsHermitian) :
     (hH.eigenvectorUnitary : Matrix ι ι ℝ) * (hH.eigenvectorUnitary : Matrix ι ι ℝ)ᵀ = 1 := by
   simpa [Matrix.star_eq_conjTranspose] using Unitary.coe_mul_star_self hH.eigenvectorUnitary
+
 /-- Orthogonal spectral decomposition `K = U * diagonal eig * Uᵀ` of a real symmetric matrix `K`. -/
 theorem IsHermitian.eq_eigenvectorUnitary_mul_diagonal_mul_transpose {K : Matrix ι ι ℝ}
     (hH : K.IsHermitian) :
@@ -220,6 +226,7 @@ theorem IsHermitian.eq_eigenvectorUnitary_mul_diagonal_mul_transpose {K : Matrix
       Matrix.diagonal hH.eigenvalues * (hH.eigenvectorUnitary : Matrix ι ι ℝ)ᵀ := by
   simpa [Unitary.conjStarAlgAut_apply, Matrix.star_eq_conjTranspose, Function.comp_def] using
     hH.spectral_theorem
+
 /-- Restricting the columns of `hH.eigenvectorUnitary` to `J : Finset ι` preserves column
 orthonormality. -/
 theorem IsHermitian.eigenvectorUnitary_submatrix_transpose_mul_self {K : Matrix ι ι ℝ}
@@ -236,6 +243,7 @@ theorem IsHermitian.eigenvectorUnitary_submatrix_transpose_mul_self {K : Matrix 
   ext a b; by_cases hab : a = b
   · subst hab; simp
   · simp [Matrix.one_apply_ne hab, Matrix.one_apply_ne (fun h : (a : ι) = b ↦ hab (Subtype.ext h))]
+
 /-- Every eigenvalue of a real symmetric contraction `K` (`K.PosSemidef` and `(1 - K).PosSemidef`)
 belongs to `unitInterval` `[0, 1]`. -/
 theorem PosSemidef.eigenvalues_mem_unitInterval {K : Matrix ι ι ℝ}
@@ -260,11 +268,13 @@ variable {ι : Type*} [DecidableEq ι]
 def schurKernel (K : Matrix ι ι ℝ) (S : Finset ι) : Matrix ι ι ℝ :=
   K - K.submatrix id (Subtype.val : S → ι) * (K.submatrix (Subtype.val : S → ι) Subtype.val)⁻¹ *
     K.submatrix (Subtype.val : S → ι) id
+
 /-- Definitional expansion of `PaperLib.Matrix.schurKernel`. -/
 theorem schurKernel_def (K : Matrix ι ι ℝ) (S : Finset ι) :
     K.schurKernel S = K - K.submatrix id (Subtype.val : S → ι) *
       (K.submatrix (Subtype.val : S → ι) Subtype.val)⁻¹ * K.submatrix (Subtype.val : S → ι) id := by
   rfl
+
 /-- Entrywise evaluation of `PaperLib.Matrix.schurKernel`. -/
 @[simp, grind =]
 theorem schurKernel_apply (K : Matrix ι ι ℝ) (S : Finset ι) (i j : ι) :
@@ -282,14 +292,17 @@ theorem schurKernel_apply (K : Matrix ι ι ℝ) (S : Finset ι) (i j : ι) :
     rw [Matrix.mul_apply, Finset.sum_mul]
     exact Finset.sum_congr rfl fun r _ ↦ by simp only [submatrix_apply, id_eq]
   exact congrArg (K i j - ·) hM
+
 /-- Conditioning on `∅` leaves `K` unchanged. -/
 @[simp, grind =]
 theorem schurKernel_empty (K : Matrix ι ι ℝ) : K.schurKernel ∅ = K := by
   ext i j; simp [schurKernel_apply]
+
 /-- The Schur complement of `0` is `0`. -/
 @[simp, grind =]
 theorem schurKernel_zero (S : Finset ι) : (0 : Matrix ι ι ℝ).schurKernel S = 0 := by
   ext i j; simp [schurKernel_apply]
+
 /-- Symmetry is preserved by `PaperLib.Matrix.schurKernel`. -/
 theorem IsSymm.schurKernel {K : Matrix ι ι ℝ} (hK : K.IsSymm) (S : Finset ι) :
     (K.schurKernel S).IsSymm := by
@@ -302,21 +315,25 @@ theorem IsSymm.schurKernel {K : Matrix ι ι ℝ} (hK : K.IsSymm) (S : Finset ι
   have h3 : (K.submatrix (Subtype.val : S → ι) Subtype.val)ᵀ =
       K.submatrix (Subtype.val : S → ι) Subtype.val := by ext r s; exact hK.apply r.1 s.1
   rw [h1, h2, h3]
+
 /-- Hermitian symmetry over `ℝ` is preserved by `PaperLib.Matrix.schurKernel`. -/
 theorem IsHermitian.schurKernel {K : Matrix ι ι ℝ} (hK : K.IsHermitian) (S : Finset ι) :
     (K.schurKernel S).IsHermitian :=
   isHermitian_iff_isSymm.mpr ((isHermitian_iff_isSymm.mp hK).schurKernel S)
+
 /-- If `K` is positive semidefinite and `0 < K.principalMinor S`, then `K_{S, S}` is `PosDef`. -/
 theorem posDef_submatrix_of_principalMinor_pos {K : Matrix ι ι ℝ} (hK₀ : K.PosSemidef)
     {S : Finset ι} (hS : 0 < K.principalMinor S) :
     (K.submatrix (Subtype.val : S → ι) Subtype.val).PosDef :=
   (hK₀.submatrix (Subtype.val : S → ι)).posDef_iff_det_ne_zero.mpr <| by
     rw [← principalMinor_def]; exact hS.ne'
+
 /-- If `K` is positive semidefinite and `0 < K.principalMinor S`, then `K_{S, S}` is a unit. -/
 theorem isUnit_submatrix_of_principalMinor_pos {K : Matrix ι ι ℝ} (hK₀ : K.PosSemidef)
     {S : Finset ι} (hS : 0 < K.principalMinor S) :
     IsUnit (K.submatrix (Subtype.val : S → ι) (Subtype.val : S → ι)) :=
   (posDef_submatrix_of_principalMinor_pos hK₀ hS).isUnit
+
 /-- When `K.principalMinor S ≠ 0`, `K.schurKernel S` vanishes on every row `i ∈ S`. -/
 theorem schurKernel_apply_eq_zero_left {K : Matrix ι ι ℝ} {S : Finset ι}
     (hS : K.principalMinor S ≠ 0) {i : ι} (hi : i ∈ S) (j : ι) : K.schurKernel S i j = 0 := by
@@ -329,6 +346,7 @@ theorem schurKernel_apply_eq_zero_left {K : Matrix ι ι ℝ} {S : Finset ι}
   change K i j - ((K.submatrix (id : ι → ι) (Subtype.val : S → ι) * A⁻¹) *
       K.submatrix (Subtype.val : S → ι) (id : ι → ι)) i j = 0
   rw [hrow, Matrix.mul_nonsing_inv A hdet, Matrix.one_mul, submatrix_apply, id_eq, sub_self]
+
 /-- When `K.principalMinor S ≠ 0`, `K.schurKernel S` vanishes on every column `j ∈ S`. -/
 theorem schurKernel_apply_eq_zero_right {K : Matrix ι ι ℝ} {S : Finset ι}
     (hS : K.principalMinor S ≠ 0) (i : ι) {j : ι} (hj : j ∈ S) : K.schurKernel S i j = 0 := by
@@ -342,6 +360,7 @@ theorem schurKernel_apply_eq_zero_right {K : Matrix ι ι ℝ} {S : Finset ι}
       K.submatrix (Subtype.val : S → ι) (id : ι → ι)) i j = 0
   rw [Matrix.mul_assoc, hcol, Matrix.nonsing_inv_mul A hdet, Matrix.mul_one, submatrix_apply,
     id_eq, sub_self]
+
 /-- **Positive-semidefinite closure of `PaperLib.Matrix.schurKernel`.** -/
 theorem posSemidef_schurKernel [Finite ι] {K : Matrix ι ι ℝ} (hK₀ : K.PosSemidef) {S : Finset ι}
     (hS : 0 < K.principalMinor S) : (K.schurKernel S).PosSemidef := by
@@ -377,6 +396,7 @@ theorem posSemidef_schurKernel [Finite ι] {K : Matrix ι ι ℝ} (hK₀ : K.Pos
         _ = Cᵀ * A⁻¹ * C := by rw [hCE, Matrix.nonsing_inv_mul A hdet, Matrix.mul_one]
     rw [Matrix.sub_mul, h1, h2, sub_self, sub_zero]
   exact hcong ▸ hK₀.conjTranspose_mul_mul_same P
+
 /-- **Contraction closure of `PaperLib.Matrix.schurKernel`.** -/
 theorem posSemidef_one_sub_schurKernel [Finite ι] {K : Matrix ι ι ℝ} (hK₀ : K.PosSemidef)
     (hK₁ : (1 - K).PosSemidef) {S : Finset ι} (hS : 0 < K.principalMinor S) :
@@ -390,6 +410,7 @@ theorem posSemidef_one_sub_schurKernel [Finite ι] {K : Matrix ι ι ℝ} (hK₀
     ext i s; exact (hKsymm.apply i s.1).symm
   have heq : 1 - K.schurKernel S = (1 - K) + Cᴴ * A⁻¹ * C := by rw [schurKernel_def, hCsub]; abel
   exact heq ▸ hK₁.add (hA.inv.posSemidef.conjTranspose_mul_mul_same C)
+
 private def sumUnionEquiv {S R : Finset ι} (hSR : Disjoint S R) : S ⊕ R ≃ ↥(S ∪ R) where
   toFun
     | Sum.inl x => ⟨x.1, Finset.mem_union_left R x.2⟩
@@ -400,6 +421,7 @@ private def sumUnionEquiv {S R : Finset ι} (hSR : Disjoint S R) : S ⊕ R ≃ �
     | Sum.inl x => by simp [x.2]
     | Sum.inr y => by simp [Finset.disjoint_right.mp hSR y.2]
   right_inv z := by by_cases hz : z.1 ∈ S <;> simp [hz]
+
 /-- **Schur determinant factorization for disjoint union principal minors.** -/
 theorem principalMinor_union_eq_mul_schurKernel {K : Matrix ι ι ℝ} {S R : Finset ι}
     (hS : K.principalMinor S ≠ 0) (hSR : Disjoint S R) :
@@ -432,6 +454,7 @@ private lemma toMeasure_real_apply_fintype {α : Type*} [Fintype α] [Measurable
   rw [measureReal_def, PMF.toMeasure_apply_fintype, ENNReal.toReal_sum]
   · exact Finset.sum_congr rfl fun x _ ↦ by by_cases hx : x ∈ A <;> simp [hx]
   · exact fun x _ ↦ ne_of_lt (lt_of_le_of_lt (Set.indicator_le_self _ _ x) (p.apply_lt_top x))
+
 /-- Two `PMF`s on a measurable singleton space are equal whenever their induced measures agree. -/
 theorem pmf_eq_of_toMeasure_eq {α : Type*} [MeasurableSpace α] [MeasurableSingletonClass α]
     {p₁ p₂ : PMF α} (h : p₁.toMeasure = p₂.toMeasure) : p₁ = p₂ :=
@@ -455,20 +478,24 @@ theorem sum_ofReal_projDppWeight_eq_one (V : Matrix ι κ ℝ) (hV : Vᵀ * V = 
     exact Finset.sum_congr (by ext S; simp [Finset.mem_powersetCard]) fun _ _ ↦ rfl
   rw [hsum, PaperLib.Matrix.sum_powersetCard_principalMinor_mul_transpose hV ∅,
     _root_.Matrix.principalMinor_empty, ENNReal.ofReal_one]
+
 /-- The **projection determinantal point process** `PMF` on `Finset ι` associated with `V`. -/
 def projDppPMF (V : Matrix ι κ ℝ) (hV : Vᵀ * V = 1) : PMF (Finset ι) :=
   PMF.ofFintype
     (fun S ↦ ENNReal.ofReal (if S.card = Fintype.card κ then (V * Vᵀ).principalMinor S else 0))
     (sum_ofReal_projDppWeight_eq_one V hV)
+
 /-- Definitional expansion of `PaperLib.ProbabilityTheory.projDppPMF`. -/
 theorem projDppPMF_def (V : Matrix ι κ ℝ) (hV : Vᵀ * V = 1) :
     projDppPMF V hV = PMF.ofFintype
       (fun S ↦ ENNReal.ofReal (if S.card = Fintype.card κ then (V * Vᵀ).principalMinor S else 0))
       (sum_ofReal_projDppWeight_eq_one V hV) := by rfl
+
 /-- Pointwise evaluation of `PaperLib.ProbabilityTheory.projDppPMF` in `ℝ≥0∞`. -/
 theorem projDppPMF_apply (V : Matrix ι κ ℝ) (hV : Vᵀ * V = 1) (S : Finset ι) :
     projDppPMF V hV S =
       ENNReal.ofReal (if S.card = Fintype.card κ then (V * Vᵀ).principalMinor S else 0) := by rfl
+
 /-- Real-valued probability mass of `PaperLib.ProbabilityTheory.projDppPMF` at `S`. -/
 @[simp, grind =]
 theorem toReal_projDppPMF_apply (V : Matrix ι κ ℝ) (hV : Vᵀ * V = 1) (S : Finset ι) :
@@ -476,34 +503,42 @@ theorem toReal_projDppPMF_apply (V : Matrix ι κ ℝ) (hV : Vᵀ * V = 1) (S : 
       if S.card = Fintype.card κ then (V * Vᵀ).principalMinor S else 0 := by
   rw [projDppPMF_apply, ENNReal.toReal_ofReal]
   split_ifs; exacts [PaperLib.Matrix.principalMinor_mul_transpose_nonneg V S, le_rfl]
+
 /-- On subsets of cardinality `Fintype.card κ`, `(projDppPMF V hV S).toReal` equals
 `(V * Vᵀ).principalMinor S`. -/
 theorem toReal_projDppPMF_of_card_eq (V : Matrix ι κ ℝ) (hV : Vᵀ * V = 1) {S : Finset ι}
     (hS : S.card = Fintype.card κ) :
     (projDppPMF V hV S).toReal = (V * Vᵀ).principalMinor S := by simp [hS]
+
 /-- Off cardinality `Fintype.card κ`, `(projDppPMF V hV S).toReal` vanishes. -/
 theorem toReal_projDppPMF_of_card_ne (V : Matrix ι κ ℝ) (hV : Vᵀ * V = 1) {S : Finset ι}
     (hS : S.card ≠ Fintype.card κ) : (projDppPMF V hV S).toReal = 0 := by simp [hS]
+
 /-- The **projection determinantal point process** probability measure on `Finset ι`. -/
 def projDppMeasure (V : Matrix ι κ ℝ) (hV : Vᵀ * V = 1) : Measure (Finset ι) :=
   (projDppPMF V hV).toMeasure
+
 /-- Definitional expansion of `PaperLib.ProbabilityTheory.projDppMeasure`. -/
 theorem projDppMeasure_def (V : Matrix ι κ ℝ) (hV : Vᵀ * V = 1) :
     projDppMeasure V hV = (projDppPMF V hV).toMeasure := by rfl
+
 /-- `PaperLib.ProbabilityTheory.projDppMeasure` is a probability measure on `Finset ι`. -/
 instance instIsProbabilityMeasureProjDppMeasure (V : Matrix ι κ ℝ) (hV : Vᵀ * V = 1) :
     IsProbabilityMeasure (projDppMeasure V hV) :=
   PMF.toMeasure.isProbabilityMeasure (projDppPMF V hV)
+
 /-- Integration of a real-valued function against `PaperLib.ProbabilityTheory.projDppMeasure`. -/
 theorem integral_projDppMeasure (V : Matrix ι κ ℝ) (hV : Vᵀ * V = 1) (f : Finset ι → ℝ) :
     ∫ S, f S ∂(projDppMeasure V hV) = ∑ S : Finset ι, (projDppPMF V hV S).toReal * f S := by
   rw [projDppMeasure_def, PMF.integral_eq_sum]; simp only [smul_eq_mul]
+
 /-- Support membership for `projDppPMF V hV` via subset cardinality and minor positivity. -/
 theorem mem_support_projDppPMF_iff (V : Matrix ι κ ℝ) (hV : Vᵀ * V = 1) (S : Finset ι) :
     S ∈ (projDppPMF V hV).support ↔
       S.card = Fintype.card κ ∧ 0 < (V * Vᵀ).principalMinor S := by
   rw [PMF.mem_support_iff, projDppPMF_apply, ne_eq, ENNReal.ofReal_eq_zero]
   by_cases hcard : S.card = Fintype.card κ <;> simp [hcard]
+
 /-- Support membership for `projDppPMF V hV` iff there exists `e : κ ≃ S` with `V_{e, :}`
 invertible. -/
 theorem mem_support_projDppPMF_iff_exists_equiv_isUnit (V : Matrix ι κ ℝ) (hV : Vᵀ * V = 1)
@@ -520,6 +555,7 @@ theorem mem_support_projDppPMF_iff_exists_equiv_isUnit (V : Matrix ι κ ℝ) (h
     refine ⟨by rw [← Fintype.card_coe, Fintype.card_congr e], ?_⟩
     rw [PaperLib.Matrix.principalMinor_mul_transpose_eq_sq_det V S e]
     exact sq_pos_of_ne_zero (((_root_.Matrix.isUnit_iff_isUnit_det _).mp hu).ne_zero)
+
 /-- **Inclusion marginal theorem for projection DPPs.** -/
 theorem projDppMeasure_real_superset (V : Matrix ι κ ℝ) (hV : Vᵀ * V = 1) (T : Finset ι) :
     (projDppMeasure V hV).real {S | T ⊆ S} = (V * Vᵀ).principalMinor T := by
@@ -533,17 +569,20 @@ theorem projDppMeasure_real_superset (V : Matrix ι κ ℝ) (hV : Vᵀ * V = 1) 
       by_cases hT : T ⊆ S <;> by_cases hc : S.card = Fintype.card κ <;> simp [hT, hc]
   rw [hsum]
   exact PaperLib.Matrix.sum_powersetCard_principalMinor_mul_transpose hV T
+
 /-- Diagonal-entry form of the singleton inclusion marginal of `projDppMeasure V hV`. -/
 theorem projDppMeasure_real_mem_eq_diag (V : Matrix ι κ ℝ) (hV : Vᵀ * V = 1) (i : ι) :
     (projDppMeasure V hV).real {S | i ∈ S} = (V * Vᵀ) i i := by
   have hset : ({S : Finset ι | i ∈ S} : Set (Finset ι)) = {S | ({i} : Finset ι) ⊆ S} := by
     ext S; simp
   rw [hset, projDppMeasure_real_superset, _root_.Matrix.principalMinor_singleton]
+
 /-- **Singleton leverage-score marginal for projection DPPs.** -/
 theorem projDppMeasure_real_mem (V : Matrix ι κ ℝ) (hV : Vᵀ * V = 1) (i : ι) :
     (projDppMeasure V hV).real {S | i ∈ S} = ∑ j : κ, (V i j) ^ 2 := by
   rw [projDppMeasure_real_mem_eq_diag, _root_.Matrix.mul_apply]
   exact Finset.sum_congr rfl fun j _ ↦ by rw [_root_.Matrix.transpose_apply, sq]
+
 /-- Under `projDppMeasure V hV`, `S.card = Fintype.card κ` holds with probability `1`. -/
 theorem projDppMeasure_real_card_eq (V : Matrix ι κ ℝ) (hV : Vᵀ * V = 1) :
     (projDppMeasure V hV).real {S | S.card = Fintype.card κ} = 1 := by
@@ -560,10 +599,12 @@ section DiscreteDPPAndMoebius
 all `T : Finset ι`. -/
 def IsDiscreteDPP {ι : Type*} [DecidableEq ι] (K : Matrix ι ι ℝ) (μ : Measure (Finset ι)) : Prop :=
   IsProbabilityMeasure μ ∧ ∀ T : Finset ι, μ.real {S | T ⊆ S} = K.principalMinor T
+
 /-- Definitional expansion of `PaperLib.ProbabilityTheory.IsDiscreteDPP`. -/
 theorem isDiscreteDPP_def {ι : Type*} [DecidableEq ι] (K : Matrix ι ι ℝ) (μ : Measure (Finset ι)) :
     IsDiscreteDPP K μ =
       (IsProbabilityMeasure μ ∧ ∀ T : Finset ι, μ.real {S | T ⊆ S} = K.principalMinor T) := by rfl
+
 /-- Logical characterization of `PaperLib.ProbabilityTheory.IsDiscreteDPP`. -/
 @[grind =]
 theorem isDiscreteDPP_iff {ι : Type*} [DecidableEq ι] {K : Matrix ι ι ℝ}
@@ -571,18 +612,22 @@ theorem isDiscreteDPP_iff {ι : Type*} [DecidableEq ι] {K : Matrix ι ι ℝ}
     IsDiscreteDPP K μ ↔
       IsProbabilityMeasure μ ∧ ∀ T : Finset ι, μ.real {S | T ⊆ S} = K.principalMinor T := by
   rfl
+
 /-- Extracts `IsProbabilityMeasure μ` from `IsDiscreteDPP K μ`. -/
 theorem IsDiscreteDPP.isProbabilityMeasure {ι : Type*} [DecidableEq ι] {K : Matrix ι ι ℝ}
     {μ : Measure (Finset ι)} (h : IsDiscreteDPP K μ) : IsProbabilityMeasure μ := h.1
+
 /-- Evaluates `μ.real {S | T ⊆ S}` for `IsDiscreteDPP K μ`. -/
 theorem IsDiscreteDPP.measureReal_superset {ι : Type*} [DecidableEq ι] {K : Matrix ι ι ℝ}
     {μ : Measure (Finset ι)} (h : IsDiscreteDPP K μ) (T : Finset ι) :
     μ.real {S | T ⊆ S} = K.principalMinor T := h.2 T
+
 /-- Every projection DPP `projDppMeasure V hV` is a discrete DPP with marginal kernel `V * Vᵀ`. -/
 theorem isDiscreteDPP_projDppMeasure {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ]
     [DecidableEq κ] (V : Matrix ι κ ℝ) (hV : Vᵀ * V = 1) :
     IsDiscreteDPP (V * Vᵀ) (projDppMeasure V hV) :=
   ⟨inferInstance, projDppMeasure_real_superset V hV⟩
+
 private lemma sum_powerset_neg_one_pow_card {ι : Type*} [DecidableEq ι] (D : Finset ι) :
     (∑ B ∈ D.powerset, (-1 : ℝ) ^ B.card) = if D = ∅ then 1 else 0 := by
   induction D using Finset.induction_on with
@@ -596,6 +641,7 @@ private lemma sum_powerset_neg_one_pow_card {ι : Type*} [DecidableEq ι] (D : F
       rw [Finset.card_insert_of_notMem fun hxB ↦ hx (Finset.mem_powerset.mp hB hxB), pow_succ]
       ring
     rw [hcancel, add_neg_cancel]
+
 private lemma sum_powerset_compl_alternating {ι : Type*} [Fintype ι] [DecidableEq ι]
     (A U : Finset ι) :
     (∑ B ∈ Aᶜ.powerset, (-1 : ℝ) ^ B.card * (if A ∪ B ⊆ U then 1 else 0)) =
@@ -619,6 +665,7 @@ private lemma sum_powerset_compl_alternating {ι : Type*} [Fintype ι] [Decidabl
     simp only [hne, ↓reduceIte]
     exact Finset.sum_eq_zero fun B _ ↦ by
       simp [show ¬ (A ∪ B ⊆ U) from fun h ↦ hAU (Finset.subset_union_left.trans h)]
+
 private lemma measureReal_coe_finset {ι : Type*} [Countable ι] (μ : Measure (Finset ι))
     [IsFiniteMeasure μ] (F : Finset (Finset ι)) :
     μ.real (↑F : Set (Finset ι)) = ∑ U ∈ F, μ.real {U} := by
@@ -630,6 +677,7 @@ private lemma measureReal_coe_finset {ι : Type*} [Countable ι] (μ : Measure (
     rw [Finset.coe_insert, Set.insert_eq,
       measureReal_union hdisj s.measurableSet (measure_ne_top μ _) (measure_ne_top μ _),
       Finset.sum_insert hx, ih]
+
 private lemma measureReal_superset_eq_sum_singleton {ι : Type*} [Fintype ι] [DecidableEq ι]
     (μ : Measure (Finset ι)) [IsFiniteMeasure μ] (T : Finset ι) :
     μ.real {S | T ⊆ S} = ∑ U : Finset ι, (if T ⊆ U then (1 : ℝ) else 0) * μ.real {U} := by
@@ -637,6 +685,7 @@ private lemma measureReal_superset_eq_sum_singleton {ι : Type*} [Fintype ι] [D
   have hcoe : ({S : Finset ι | T ⊆ S} : Set (Finset ι)) = ↑F := by ext U; simp [F]
   rw [hcoe, measureReal_coe_finset μ F, Finset.sum_filter]
   exact Finset.sum_congr rfl fun U _ ↦ by by_cases hTU : T ⊆ U <;> simp [hTU]
+
 /-- **Upward Boolean Möbius inversion for finite measures on `Finset ι`.** -/
 theorem measureReal_singleton_eq_sum_powerset_compl {ι : Type*} [Fintype ι] [DecidableEq ι]
     (μ : Measure (Finset ι)) [IsFiniteMeasure μ] (A : Finset ι) :
@@ -650,6 +699,7 @@ theorem measureReal_singleton_eq_sum_powerset_compl {ι : Type*} [Fintype ι] [D
     rw [← sum_powerset_compl_alternating A U, Finset.sum_mul]
     exact Finset.sum_congr rfl fun B _ ↦ by ring
   rw [hsum]; simp
+
 /-- **Upward Möbius uniqueness for finite measures on `Finset ι`.** -/
 theorem measure_eq_of_forall_measureReal_superset_eq {ι : Type*} [Finite ι]
     {μ₁ μ₂ : Measure (Finset ι)} [IsFiniteMeasure μ₁] [IsFiniteMeasure μ₂]
@@ -662,6 +712,7 @@ theorem measure_eq_of_forall_measureReal_superset_eq {ι : Type*} [Finite ι]
       measureReal_singleton_eq_sum_powerset_compl μ₂ A]
     exact Finset.sum_congr rfl fun B _ ↦ by rw [h (A ∪ B)]
   exact (ENNReal.toReal_eq_toReal_iff' (measure_ne_top μ₁ {A}) (measure_ne_top μ₂ {A})).mp hreal
+
 /-- **Uniqueness of discrete determinantal point processes.** -/
 theorem IsDiscreteDPP.eq {ι : Type*} [Finite ι] [DecidableEq ι] {K : Matrix ι ι ℝ}
     {μ₁ μ₂ : Measure (Finset ι)} (h₁ : IsDiscreteDPP K μ₁) (h₂ : IsDiscreteDPP K μ₂) :
@@ -669,6 +720,7 @@ theorem IsDiscreteDPP.eq {ι : Type*} [Finite ι] [DecidableEq ι] {K : Matrix �
   let _ : IsProbabilityMeasure μ₁ := h₁.isProbabilityMeasure
   let _ : IsProbabilityMeasure μ₂ := h₂.isProbabilityMeasure
   exact measure_eq_of_forall_measureReal_superset_eq fun T ↦ (h₁.2 T).trans (h₂.2 T).symm
+
 /-- Closed-form Möbius inclusion-exclusion formula for `μ.real {A}` under `IsDiscreteDPP K μ`. -/
 theorem IsDiscreteDPP.measureReal_singleton {ι : Type*} [Fintype ι] [DecidableEq ι]
     {K : Matrix ι ι ℝ} {μ : Measure (Finset ι)} (h : IsDiscreteDPP K μ) (A : Finset ι) :
@@ -693,6 +745,7 @@ def dppPMF (K : Matrix ι ι ℝ) (hK₀ : K.PosSemidef) (hK₁ : (1 - K).PosSem
     fun J ↦ projDppPMF
       ((hK₀.isHermitian.eigenvectorUnitary : Matrix ι ι ℝ).submatrix id (Subtype.val : J → ι))
       (hK₀.isHermitian.eigenvectorUnitary_submatrix_transpose_mul_self J)
+
 /-- Definitional expansion of `PaperLib.ProbabilityTheory.dppPMF`. -/
 theorem dppPMF_def (K : Matrix ι ι ℝ) (hK₀ : K.PosSemidef) (hK₁ : (1 - K).PosSemidef) :
     dppPMF K hK₀ hK₁ = (PMF.ofFintype
@@ -706,6 +759,7 @@ theorem dppPMF_def (K : Matrix ι ι ℝ) (hK₀ : K.PosSemidef) (hK₁ : (1 - K
       fun J ↦ projDppPMF
         ((hK₀.isHermitian.eigenvectorUnitary : Matrix ι ι ℝ).submatrix id (Subtype.val : J → ι))
         (hK₀.isHermitian.eigenvectorUnitary_submatrix_transpose_mul_self J) := by rfl
+
 /-- Real-valued probability mass of `PaperLib.ProbabilityTheory.dppPMF` at `S`. -/
 @[simp, grind =]
 theorem toReal_dppPMF_apply (K : Matrix ι ι ℝ) (hK₀ : K.PosSemidef) (hK₁ : (1 - K).PosSemidef)
@@ -720,16 +774,20 @@ theorem toReal_dppPMF_apply (K : Matrix ι ι ℝ) (hK₀ : K.PosSemidef) (hK₁
   · refine Finset.sum_congr rfl fun J _ ↦ ?_
     rw [PMF.ofFintype_apply, ENNReal.toReal_mul, ENNReal.coe_toReal]
   · exact fun J _ ↦ ENNReal.mul_ne_top ENNReal.coe_ne_top (PMF.apply_ne_top _ S)
+
 /-- The **determinantal point process** probability measure on `Finset ι` associated with `K`. -/
 def dppMeasure (K : Matrix ι ι ℝ) (hK₀ : K.PosSemidef) (hK₁ : (1 - K).PosSemidef) :
     Measure (Finset ι) := (dppPMF K hK₀ hK₁).toMeasure
+
 /-- Definitional expansion of `PaperLib.ProbabilityTheory.dppMeasure`. -/
 theorem dppMeasure_def (K : Matrix ι ι ℝ) (hK₀ : K.PosSemidef) (hK₁ : (1 - K).PosSemidef) :
     dppMeasure K hK₀ hK₁ = (dppPMF K hK₀ hK₁).toMeasure := by rfl
+
 /-- `PaperLib.ProbabilityTheory.dppMeasure` is a probability measure on `Finset ι`. -/
 instance instIsProbabilityMeasureDppMeasure (K : Matrix ι ι ℝ) (hK₀ : K.PosSemidef)
     (hK₁ : (1 - K).PosSemidef) : IsProbabilityMeasure (dppMeasure K hK₀ hK₁) :=
   PMF.toMeasure.isProbabilityMeasure (dppPMF K hK₀ hK₁)
+
 /-- Integration of a real-valued function against `PaperLib.ProbabilityTheory.dppMeasure`. -/
 theorem integral_dppMeasure (K : Matrix ι ι ℝ) (hK₀ : K.PosSemidef) (hK₁ : (1 - K).PosSemidef)
     (f : Finset ι → ℝ) :
@@ -859,30 +917,35 @@ theorem dppMeasure_real_superset (K : Matrix ι ι ℝ) (hK₀ : K.PosSemidef)
 theorem isDiscreteDPP_dppMeasure (K : Matrix ι ι ℝ) (hK₀ : K.PosSemidef)
     (hK₁ : (1 - K).PosSemidef) : IsDiscreteDPP K (dppMeasure K hK₀ hK₁) :=
   ⟨inferInstance, dppMeasure_real_superset K hK₀ hK₁⟩
+
 /-- Congruence of `PaperLib.ProbabilityTheory.dppMeasure` across equal kernel matrices. -/
 theorem dppMeasure_congr {K₁ K₂ : Matrix ι ι ℝ} (hEq : K₁ = K₂)
     (hK₁₀ : K₁.PosSemidef) (hK₁₁ : (1 - K₁).PosSemidef)
     (hK₂₀ : K₂.PosSemidef) (hK₂₁ : (1 - K₂).PosSemidef) :
     dppMeasure K₁ hK₁₀ hK₁₁ = dppMeasure K₂ hK₂₀ hK₂₁ :=
   (isDiscreteDPP_dppMeasure K₁ hK₁₀ hK₁₁).eq (hEq ▸ isDiscreteDPP_dppMeasure K₂ hK₂₀ hK₂₁)
+
 /-- Congruence of `PaperLib.ProbabilityTheory.dppPMF` across equal kernel matrices. -/
 theorem dppPMF_congr {K₁ K₂ : Matrix ι ι ℝ} (hEq : K₁ = K₂)
     (hK₁₀ : K₁.PosSemidef) (hK₁₁ : (1 - K₁).PosSemidef)
     (hK₂₀ : K₂.PosSemidef) (hK₂₁ : (1 - K₂).PosSemidef) :
     dppPMF K₁ hK₁₀ hK₁₁ = dppPMF K₂ hK₂₀ hK₂₁ :=
   pmf_eq_of_toMeasure_eq (dppMeasure_congr hEq hK₁₀ hK₁₁ hK₂₀ hK₂₁)
+
 /-- **Projection agreement (`Measure` form).** -/
 theorem dppMeasure_mul_transpose_eq_projDppMeasure {κ : Type*} [Fintype κ] [DecidableEq κ]
     (V : Matrix ι κ ℝ) (hV : Vᵀ * V = 1) :
     dppMeasure (V * Vᵀ) (posSemidef_mul_transpose_of_transpose_mul_self hV)
       (posSemidef_one_sub_mul_transpose hV) = projDppMeasure V hV :=
   (isDiscreteDPP_dppMeasure _ _ _).eq (isDiscreteDPP_projDppMeasure V hV)
+
 /-- **Projection agreement (`PMF` form).** -/
 theorem dppPMF_mul_transpose_eq_projDppPMF {κ : Type*} [Fintype κ] [DecidableEq κ]
     (V : Matrix ι κ ℝ) (hV : Vᵀ * V = 1) :
     dppPMF (V * Vᵀ) (posSemidef_mul_transpose_of_transpose_mul_self hV)
       (posSemidef_one_sub_mul_transpose hV) = projDppPMF V hV :=
   pmf_eq_of_toMeasure_eq (dppMeasure_mul_transpose_eq_projDppMeasure V hV)
+
 /-- The number of nonzero eigenvalues of `K` equals `K.rank`. -/
 theorem card_nonzero_eigenvalues_eq_rank (K : Matrix ι ι ℝ) (hK₀ : K.PosSemidef) :
     Fintype.card {i : ι // hK₀.isHermitian.eigenvalues i ≠ 0} = K.rank :=
@@ -993,6 +1056,7 @@ theorem disjoint_of_mem_support_dppPMF_schurKernel {K : Matrix ι ι ℝ}
     (measureReal_eq_zero_iff (μ := pS.toMeasure)).mp hzero_real
   have hdisj := (PMF.toMeasure_apply_eq_zero_iff pS MeasurableSet.of_discrete).mp hzero
   exact Set.disjoint_left.mp hdisj hT (Finset.singleton_subset_iff.mpr hiT)
+
 /-- **Schur-complement conditional DPP theorem.** Pushing `dppMeasure (K.schurKernel S)` forward
 along `(S ∪ ·)` yields the conditional law of `dppMeasure K` given `{U | S ⊆ U}`. -/
 theorem map_union_dppMeasure_schurKernel_eq_cond {K : Matrix ι ι ℝ}
@@ -1054,6 +1118,7 @@ theorem posDef_submatrix_mul_transpose_of_rank_eq_card [Fintype κ]
   have hunit : IsUnit (Vs * Vsᴴ) := by
     rw [isUnit_self_mul_conjTranspose_iff_rank_eq_card, Fintype.card_coe]; exact hrank
   exact (posSemidef_self_mul_conjTranspose Vs).posDef_iff_isUnit.mpr hunit
+
 /-- Full row rank `S.card` on `S` implies `0 < (V * Vᵀ).principalMinor S`. -/
 theorem principalMinor_mul_transpose_pos_of_rank_eq_card [DecidableEq ι] [Fintype κ]
     (V : Matrix ι κ ℝ) {S : Finset ι}
@@ -1061,12 +1126,14 @@ theorem principalMinor_mul_transpose_pos_of_rank_eq_card [DecidableEq ι] [Finty
     0 < (V * Vᵀ).principalMinor S := by
   rw [principalMinor_def]
   exact (posDef_submatrix_mul_transpose_of_rank_eq_card V hrank).det_pos
+
 /-- Composing `V` (`Vᵀ * V = 1`) with `B` (`Bᵀ * B = 1`) preserves column orthonormality. -/
 theorem transpose_mul_self_of_orthonormal_nullspace [Fintype ι] [Fintype κ] [DecidableEq κ]
     [DecidableEq π] {V : Matrix ι κ ℝ} (hV : Vᵀ * V = 1) {B : Matrix κ π ℝ} (hB : Bᵀ * B = 1) :
     (V * B)ᵀ * (V * B) = 1 := by
   calc (V * B)ᵀ * (V * B) = Bᵀ * (Vᵀ * V) * B := by simp [Matrix.mul_assoc]
     _ = 1 := by rw [hV, Matrix.mul_one, hB]
+
 /-- **Orthogonal nullspace projector identity.** -/
 theorem mul_transpose_eq_one_sub_proj_of_orthonormal_nullspace [DecidableEq ι] [Fintype κ]
     [DecidableEq κ] [Fintype π] [DecidableEq π] (V : Matrix ι κ ℝ) {S : Finset ι}
@@ -1118,6 +1185,7 @@ theorem mul_transpose_eq_one_sub_proj_of_orthonormal_nullspace [DecidableEq ι] 
       exact_mod_cast hdim
     linarith
   exact (sub_eq_zero.mp (hHpsd.trace_eq_zero_iff.mp htrH)).symm
+
 /-- **Projection Schur-complement factorization.** -/
 theorem schurKernel_mul_transpose_eq_of_orthonormal_nullspace [DecidableEq ι] [Fintype κ]
     [Fintype π] [DecidableEq π] (V : Matrix ι κ ℝ) {S : Finset ι}
@@ -1141,6 +1209,7 @@ theorem schurKernel_mul_transpose_eq_of_orthonormal_nullspace [DecidableEq ι] [
         rw [Matrix.mul_sub, Matrix.mul_one, Matrix.sub_mul]; simp only [Matrix.mul_assoc]
     _ = V * (B * Bᵀ) * Vᵀ := by rw [← hBB]
     _ = (V * B) * (V * B)ᵀ := by simp [Matrix.mul_assoc]
+
 /-- **Existence of an orthonormal nullspace basis matrix.** -/
 theorem exists_orthonormal_nullspace_matrix [Fintype κ] (V : Matrix ι κ ℝ) {S : Finset ι}
     (hrank : (V.submatrix (Subtype.val : S → ι) id).rank = S.card) :
@@ -1203,6 +1272,7 @@ theorem dppMeasure_schurKernel_mul_transpose_eq_projDppMeasure
   (isDiscreteDPP_dppMeasure _ _ _).eq
     ((schurKernel_mul_transpose_eq_of_orthonormal_nullspace V hrank hB hker hdim) ▸
       isDiscreteDPP_projDppMeasure (V * B) (transpose_mul_self_of_orthonormal_nullspace hV hB))
+
 /-- **Projection Schur-complement DPP reduction (`PMF` form).** -/
 theorem dppPMF_schurKernel_mul_transpose_eq_projDppPMF
     (V : Matrix ι κ ℝ) (hV : Vᵀ * V = 1) {S : Finset ι}
@@ -1218,6 +1288,7 @@ theorem dppPMF_schurKernel_mul_transpose_eq_projDppPMF
       projDppPMF (V * B) (transpose_mul_self_of_orthonormal_nullspace hV hB) :=
   pmf_eq_of_toMeasure_eq
     (dppMeasure_schurKernel_mul_transpose_eq_projDppMeasure V hV hrank hB hker hdim)
+
 /-- **Nonsingular augmentation on the support of a conditioned projection DPP.** -/
 theorem mem_support_dppPMF_schurKernel_mul_transpose
     (V : Matrix ι κ ℝ) (hV : Vᵀ * V = 1) {S : Finset ι}

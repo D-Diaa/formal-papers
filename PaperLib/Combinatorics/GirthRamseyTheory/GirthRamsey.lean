@@ -156,6 +156,7 @@ variable {W₀ : Type u₀} {W₁ : Type u₁} {H₀ : SimpleGraph W₀} {H₁ :
 private lemma comap_ulift_ne_bot {U : Type u₀} {K : SimpleGraph U} (hK : K ≠ ⊥) :
     K.comap (Equiv.ulift : ULift.{u₁} U ≃ U) ≠ ⊥ := fun hc ↦
   hK (by ext x y; simpa using congr_arg (fun G ↦ G.Adj (.up x) (.up y)) hc)
+
 private lemma twoColorULiftGraph_ne_bot (h₀ : H₀ ≠ ⊥) (h₁ : H₁ ≠ ⊥) :
     ∀ i, twoColorULiftGraph H₀ H₁ i ≠ ⊥ :=
   Fin.cases (comap_ulift_ne_bot h₀) (fun _ ↦ comap_ulift_ne_bot h₁)
@@ -201,6 +202,7 @@ end TwoColorEdgeRamsey
 
 private lemma pathGraph_add_two_ne_bot (m : ℕ) : pathGraph (m + 2) ≠ ⊥ := fun h ↦
   (bot_adj 0 1).mp (h ▸ pathGraph_adj.mpr (Or.inl rfl) : (⊥ : SimpleGraph (Fin (m + 2))).Adj 0 1)
+
 private lemma cycleGraph_three_ne_bot : cycleGraph 3 ≠ ⊥ := fun h ↦
   (bot_adj 0 1).mp (h ▸ (by decide : (cycleGraph 3).Adj 0 1))
 

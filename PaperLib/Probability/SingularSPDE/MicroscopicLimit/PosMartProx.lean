@@ -6,9 +6,19 @@ public import PaperLib.Probability.SingularSPDE.MicroscopicLimit.PosErrorBridge
 # Positive-Time Narrow-Wedge Martingale Proximity
 
 Proves that shifted discrete martingales `M_t - M_ε` and compensated quadratic
-martingales `(M_t - M_ε)^2 - (A_t - A_ε)` are `IsAeMartingaleOn` on `[ε, T]`, and converge in
-`L^2` / `L^1` to `shePosLinearMartingale` and `shePosQuadMartingale` evaluated on
-`patchedNarrowTimeInterpUpgraded`.
+martingales `(M_t - M_ε)^2 - (A_t - A_ε)` are `IsAeMartingaleOn` on `[ε, T]`, and establishes
+`L^2` proximity between `shePosLinearMartingale` and the shifted discrete martingale difference
+`M_t - M_ε`.
+
+## Main results
+
+* `rescaledHeatMartBox_diff_isAeMartingaleOn`: the shifted discrete martingale `M_t - M_ε` is
+  `IsAeMartingaleOn` on `[ε, T]`.
+* `rescaledQuadBox_diff_isAeMartingaleOn`: the shifted compensated quadratic martingale
+  `(M_t - M_ε)^2 - (A_t - A_ε)` is `IsAeMartingaleOn` on `[ε, T]`.
+* `tendsto_shePosLinearMartingale_sub_rescaledHeatMartBox_diff_L2`: `L^2` convergence of the
+  difference between `shePosLinearMartingale` and the shifted discrete martingale `M_t - M_ε`
+  to `0`.
 -/
 
 @[expose] public section

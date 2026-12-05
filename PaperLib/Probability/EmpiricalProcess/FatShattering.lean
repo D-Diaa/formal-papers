@@ -67,9 +67,11 @@ $\mathcal{F} \subseteq (\alpha \to \mathbb{R})$: existence of $r : S \to \mathbb
 every sign labeling $y : S \to \{\pm 1\}$ is realized with margin at least $\gamma$. -/
 @[expose] def FatShatters (ℱ : Set (α → ℝ)) (γ : ℝ) (S : Finset α) : Prop :=
   ∃ r : S → ℝ, ∀ y : S → ℤˣ, ∃ f ∈ ℱ, ∀ x : S, γ ≤ ((y x : ℤ) : ℝ) * (f x.1 - r x)
+
 lemma fatShatters_def (ℱ : Set (α → ℝ)) (γ : ℝ) (S : Finset α) :
     FatShatters ℱ γ S =
       (∃ r : S → ℝ, ∀ y : S → ℤˣ, ∃ f ∈ ℱ, ∀ x : S, γ ≤ ((y x : ℤ) : ℝ) * (f x.1 - r x)) := rfl
+
 theorem fatShatters_iff {ℱ : Set (α → ℝ)} {γ : ℝ} {S : Finset α} :
     FatShatters ℱ γ S ↔
       ∃ r : S → ℝ, ∀ y : S → ℤˣ, ∃ f ∈ ℱ, ∀ x : S, γ ≤ ((y x : ℤ) : ℝ) * (f x.1 - r x) := Iff.rfl
@@ -78,6 +80,7 @@ theorem fatShatters_iff {ℱ : Set (α → ℝ)} {γ : ℝ} {S : Finset α} :
 \mathbb{N}_\infty$. -/
 @[expose] def fatShatteringDim (γ : ℝ) (ℱ : Set (α → ℝ)) : ℕ∞ :=
   sSup ((Nat.cast : ℕ → ℕ∞) '' {m : ℕ | ∃ S : Finset α, S.card = m ∧ FatShatters ℱ γ S})
+
 lemma fatShatteringDim_def (γ : ℝ) (ℱ : Set (α → ℝ)) :
     fatShatteringDim γ ℱ =
       sSup ((Nat.cast : ℕ → ℕ∞) '' {m : ℕ | ∃ S : Finset α, S.card = m ∧ FatShatters ℱ γ S}) := rfl
@@ -86,6 +89,7 @@ lemma fatShatteringDim_def (γ : ℝ) (ℱ : Set (α → ℝ)) :
 finite subset $S \subseteq \alpha$. -/
 @[expose] def fatShatterMargin (ℱ : Set (α → ℝ)) (S : Finset α) : EReal :=
   ⨆ r : S → ℝ, ⨅ y : S → ℤˣ, ⨆ f ∈ ℱ, ⨅ x : S, (((y x : ℤ) : ℝ) * (f x.1 - r x) : EReal)
+
 lemma fatShatterMargin_def (ℱ : Set (α → ℝ)) (S : Finset α) :
     fatShatterMargin ℱ S =
       ⨆ r : S → ℝ, ⨅ y : S → ℤˣ, ⨆ f ∈ ℱ, ⨅ x : S, (((y x : ℤ) : ℝ) * (f x.1 - r x) : EReal) :=
@@ -95,8 +99,10 @@ lemma fatShatterMargin_def (ℱ : Set (α → ℝ)) (S : Finset α) :
 $S \subseteq \alpha$ by $\mathcal{F}$. -/
 @[expose] def SupFatShatters (ℱ : Set (α → ℝ)) (γ : ℝ) (S : Finset α) : Prop :=
   (γ : EReal) ≤ fatShatterMargin ℱ S
+
 lemma supFatShatters_def (ℱ : Set (α → ℝ)) (γ : ℝ) (S : Finset α) :
     SupFatShatters ℱ γ S = ((γ : EReal) ≤ fatShatterMargin ℱ S) := rfl
+
 theorem supFatShatters_iff {ℱ : Set (α → ℝ)} {γ : ℝ} {S : Finset α} :
     SupFatShatters ℱ γ S ↔ (γ : EReal) ≤ fatShatterMargin ℱ S := Iff.rfl
 
@@ -104,6 +110,7 @@ theorem supFatShatters_iff {ℱ : Set (α → ℝ)} {γ : ℝ} {S : Finset α} :
 \mathbb{N}_\infty$. -/
 @[expose] def supFatShatteringDim (γ : ℝ) (ℱ : Set (α → ℝ)) : ℕ∞ :=
   sSup ((Nat.cast : ℕ → ℕ∞) '' {m : ℕ | ∃ S : Finset α, S.card = m ∧ SupFatShatters ℱ γ S})
+
 lemma supFatShatteringDim_def (γ : ℝ) (ℱ : Set (α → ℝ)) :
     supFatShatteringDim γ ℱ =
       sSup ((Nat.cast : ℕ → ℕ∞) '' {m : ℕ | ∃ S : Finset α, S.card = m ∧ SupFatShatters ℱ γ S}) :=
@@ -113,9 +120,11 @@ lemma supFatShatteringDim_def (γ : ℝ) (ℱ : Set (α → ℝ)) :
 $\mathcal{F} \subseteq (\alpha \to \mathbb{R})$. -/
 @[expose] def FatShattersInfinite (ℱ : Set (α → ℝ)) (γ : ℝ) (A : Set α) : Prop :=
   A.Infinite ∧ ∃ r : A → ℝ, ∀ y : A → ℤˣ, ∃ f ∈ ℱ, ∀ x : A, γ ≤ ((y x : ℤ) : ℝ) * (f x.1 - r x)
+
 lemma fatShattersInfinite_def (ℱ : Set (α → ℝ)) (γ : ℝ) (A : Set α) :
     FatShattersInfinite ℱ γ A = (A.Infinite ∧
       ∃ r : A → ℝ, ∀ y : A → ℤˣ, ∃ f ∈ ℱ, ∀ x : A, γ ≤ ((y x : ℤ) : ℝ) * (f x.1 - r x)) := rfl
+
 theorem fatShattersInfinite_iff {ℱ : Set (α → ℝ)} {γ : ℝ} {A : Set α} :
     FatShattersInfinite ℱ γ A ↔ A.Infinite ∧
       ∃ r : A → ℝ, ∀ y : A → ℤˣ, ∃ f ∈ ℱ, ∀ x : A, γ ≤ ((y x : ℤ) : ℝ) * (f x.1 - r x) := Iff.rfl
@@ -772,6 +781,7 @@ $1 + \lfloor L / (2\gamma) \rfloor$ into `unitInterval`. -/
        have hval : (i.val : ℝ) / (⌊L / (2 * γ)⌋₊ : ℝ) = (j.val : ℝ) / (⌊L / (2 * γ)⌋₊ : ℝ) :=
          congrArg Subtype.val hij
        exact Fin.ext (Nat.cast_injective ((div_left_inj₀ hk_ne).mp hval))⟩
+
 lemma unitIntervalPackingEmb_def (L γ : ℝ) :
     unitIntervalPackingEmb L γ =
       if hk : ⌊L / (2 * γ)⌋₊ = 0 then
@@ -790,8 +800,10 @@ lemma unitIntervalPackingEmb_def (L γ : ℝ) :
 $1 + \lfloor L / (2\gamma) \rfloor$. -/
 @[expose] def unitIntervalPackingFinset (L γ : ℝ) : Finset unitInterval :=
   Finset.univ.map (unitIntervalPackingEmb L γ)
+
 lemma unitIntervalPackingFinset_def (L γ : ℝ) :
     unitIntervalPackingFinset L γ = Finset.univ.map (unitIntervalPackingEmb L γ) := rfl
+
 @[simp, grind =] theorem card_unitIntervalPackingFinset (L γ : ℝ) :
     (unitIntervalPackingFinset L γ).card = 1 + ⌊L / (2 * γ)⌋₊ := by
   simp [unitIntervalPackingFinset_def]

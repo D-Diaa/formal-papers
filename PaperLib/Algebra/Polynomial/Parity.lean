@@ -94,6 +94,7 @@ theorem IsOdd.eval_zero {p : R[X]} (hp : p.IsOdd) : p.eval 0 = 0 := by
 
 /-- The zero polynomial `0 : R[X]` over any semiring `R` is even. -/
 theorem IsEven.zero : (0 : R[X]).IsEven := fun k _ ↦ coeff_zero k
+
 /-- The zero polynomial `0 : R[X]` over any semiring `R` is odd. -/
 theorem IsOdd.zero : (0 : R[X]).IsOdd := fun k _ ↦ coeff_zero k
 

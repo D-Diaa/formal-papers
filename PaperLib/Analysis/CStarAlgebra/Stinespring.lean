@@ -49,6 +49,7 @@ def compressionLinearMap (π : A →⋆ₙₐ[ℂ] (K →L[ℂ] K)) (V : H →L[
   toFun a := V.adjoint.comp ((π a).comp V)
   map_add' _ _ := by simp [ContinuousLinearMap.comp_add, ContinuousLinearMap.add_comp]
   map_smul' _ _ := by simp [ContinuousLinearMap.smul_comp]
+
 /-- Evaluation formula for `CStarAlgebra.compressionLinearMap`. -/
 @[simp, grind =] theorem compressionLinearMap_apply (π : A →⋆ₙₐ[ℂ] (K →L[ℂ] K)) (V : H →L[ℂ] K)
     (a : A) : compressionLinearMap π V a = V.adjoint.comp ((π a).comp V) := rfl
@@ -81,12 +82,15 @@ def compressionCP (π : A →⋆ₙₐ[ℂ] (K →L[ℂ] K)) (V : H →L[ℂ] K)
       ext ξ; simp only [map_sum, sum_apply, ContinuousLinearMap.comp_apply]; exact Finset.sum_comm
     rw [hsum]; exact Finset.sum_nonneg fun _ _ ↦ ContinuousLinearMap.nonneg_iff_isPositive.mpr
       (ContinuousLinearMap.isPositive_adjoint_comp_self _)
+
 /-- Underlying linear map of `CStarAlgebra.compressionCP`. -/
 theorem compressionCP_def (π : A →⋆ₙₐ[ℂ] (K →L[ℂ] K)) (V : H →L[ℂ] K) :
     (compressionCP π V).toLinearMap = compressionLinearMap π V := rfl
+
 /-- Evaluation formula for `CStarAlgebra.compressionCP`. -/
 @[simp, grind =] theorem compressionCP_apply (π : A →⋆ₙₐ[ℂ] (K →L[ℂ] K)) (V : H →L[ℂ] K) (a : A) :
     compressionCP π V a = V.adjoint.comp ((π a).comp V) := rfl
+
 /-- Pointwise vector evaluation formula for `CStarAlgebra.compressionCP`. -/
 theorem compressionCP_apply_apply (π : A →⋆ₙₐ[ℂ] (K →L[ℂ] K)) (V : H →L[ℂ] K) (a : A)
     (ξ : H) : compressionCP π V a ξ = V.adjoint (π a (V ξ)) := rfl
@@ -99,11 +103,13 @@ variable {A : Type u} {H : Type v} [CStarAlgebra A]
 def IsStinespringDilation {K : Type w} [NormedAddCommGroup K] [InnerProductSpace ℂ K]
     [CompleteSpace K] (Φ : A →ₗ[ℂ] (H →L[ℂ] H)) (π : A →⋆ₐ[ℂ] (K →L[ℂ] K))
     (V : H →L[ℂ] K) : Prop := ∀ a : A, V.adjoint.comp ((π a).comp V) = Φ a
+
 /-- Pointwise equivalence for `CStarAlgebra.IsStinespringDilation`. -/
 @[simp, grind =] theorem isStinespringDilation_iff {K : Type w} [NormedAddCommGroup K]
     [InnerProductSpace ℂ K] [CompleteSpace K] {Φ : A →ₗ[ℂ] (H →L[ℂ] H)}
     {π : A →⋆ₐ[ℂ] (K →L[ℂ] K)} {V : H →L[ℂ] K} :
     IsStinespringDilation Φ π V ↔ ∀ a : A, V.adjoint.comp ((π a).comp V) = Φ a := Iff.rfl
+
 universe w' u' v' in
 /-- A bundled **Stinespring dilation** `(K, π, V)` of `Φ : A →ₗ[ℂ] (H →L[ℂ] H)`. -/
 structure StinespringDilation {A' : Type u'} {H' : Type v'}
@@ -131,24 +137,30 @@ variable {Φ : A →ₗ[ℂ] (H →L[ℂ] H)}
 /-- Every bundled `StinespringDilation` satisfies `IsStinespringDilation`. -/
 theorem isStinespringDilation (D : StinespringDilation.{w} Φ) :
     IsStinespringDilation Φ D.rep D.op := D.compress_eq
+
 /-- Operator compression identity `D.op† ∘ D.rep a ∘ D.op = Φ a`. -/
 @[simp, grind =] theorem op_adjoint_comp_rep_comp_op (D : StinespringDilation.{w} Φ) (a : A) :
     D.op.adjoint.comp ((D.rep a).comp D.op) = Φ a := D.compress_eq a
+
 /-- Pointwise vector compression identity `D.op† (D.rep a (D.op ξ)) = Φ a ξ`. -/
 @[simp] theorem op_adjoint_apply_rep_op (D : StinespringDilation.{w} Φ) (a : A) (ξ : H) :
     D.op.adjoint (D.rep a (D.op ξ)) = Φ a ξ := DFunLike.congr_fun (D.compress_eq a) ξ
+
 /-- Evaluating the compression identity at `1 : A` gives `V† ∘ V = Φ(1)`. -/
 @[simp] theorem op_adjoint_comp_self (D : StinespringDilation.{w} Φ) :
     D.op.adjoint.comp D.op = Φ 1 := by
   simpa [ContinuousLinearMap.one_def] using D.compress_eq 1
+
 /-- Squared norm `‖D.op‖ ^ 2 = ‖Φ 1‖`. -/
 theorem norm_op_sq (D : StinespringDilation.{w} Φ) :
     ‖D.op‖ ^ 2 = ‖Φ 1‖ := by
   rw [sq, ← ContinuousLinearMap.norm_adjoint_comp_self, D.op_adjoint_comp_self]
+
 /-- `D.op` is isometric iff `Φ 1 = 1`. -/
 theorem isometry_op_iff (D : StinespringDilation.{w} Φ) :
     Isometry D.op ↔ Φ 1 = 1 := by
   rw [ContinuousLinearMap.isometry_iff_adjoint_comp_self, D.op_adjoint_comp_self]
+
 /-- Adjoint preservation `Φ (star a) = star (Φ a)`. -/
 theorem map_star_eq (D : StinespringDilation.{w} Φ) (a : A) : Φ (star a) = star (Φ a) := by
   rw [← D.compress_eq (star a), ← D.compress_eq a, map_star]
@@ -163,9 +175,11 @@ def toCompletelyPositiveMap (D : StinespringDilation.{w} Φ) : A →CP (H →L[�
     have heq : M.map Φ = M.map (compressionCP D.rep.toNonUnitalStarAlgHom D.op) := by
       ext i j ξ; exact DFunLike.congr_fun (D.compress_eq (M i j)).symm ξ
     exact heq ▸ (compressionCP D.rep.toNonUnitalStarAlgHom D.op).map_cstarMatrix_nonneg' k M hM
+
 /-- Underlying linear map of `StinespringDilation.toCompletelyPositiveMap`. -/
 theorem toCompletelyPositiveMap_def (D : StinespringDilation.{w} Φ) :
     D.toCompletelyPositiveMap.toLinearMap = Φ := rfl
+
 /-- Evaluation formula for `StinespringDilation.toCompletelyPositiveMap`. -/
 @[simp, grind =] theorem toCompletelyPositiveMap_apply (D : StinespringDilation.{w} Φ) (a : A) :
     D.toCompletelyPositiveMap a = Φ a := rfl
@@ -173,28 +187,36 @@ end Order
 /-- Generating submodule $\mathrm{span}_{\mathbb{C}}\{\pi(a) V \xi : a \in A, \xi \in H\}$. -/
 def cyclicSubmodule (D : StinespringDilation.{w} Φ) : Submodule ℂ D.Space :=
   Submodule.span ℂ {η : D.Space | ∃ (a : A) (ξ : H), D.rep a (D.op ξ) = η}
+
 /-- Definitional unfolding of `StinespringDilation.cyclicSubmodule`. -/
 theorem cyclicSubmodule_def (D : StinespringDilation.{w} Φ) : D.cyclicSubmodule =
     Submodule.span ℂ {η : D.Space | ∃ (a : A) (ξ : H), D.rep a (D.op ξ) = η} := rfl
+
 /-- Every vector `D.rep a (D.op ξ)` belongs to `D.cyclicSubmodule`. -/
 theorem rep_op_mem_cyclicSubmodule (D : StinespringDilation.{w} Φ) (a : A) (ξ : H) :
     D.rep a (D.op ξ) ∈ D.cyclicSubmodule := Submodule.subset_span ⟨a, ξ, rfl⟩
+
 /-- A Stinespring dilation `D` is **minimal** if `D.cyclicSubmodule` is dense in `D.Space`. -/
 def IsMinimal (D : StinespringDilation.{w} Φ) : Prop := Dense (D.cyclicSubmodule : Set D.Space)
+
 /-- Density of `D.cyclicSubmodule` equivalence for `StinespringDilation.IsMinimal`. -/
 theorem isMinimal_iff_dense_cyclicSubmodule (D : StinespringDilation.{w} Φ) :
     D.IsMinimal ↔ Dense (D.cyclicSubmodule : Set D.Space) := Iff.rfl
+
 /-- Span-density equivalence for `StinespringDilation.IsMinimal`. -/
 @[simp, grind =] theorem isMinimal_iff (D : StinespringDilation.{w} Φ) :
     D.IsMinimal ↔ Dense (Submodule.span ℂ
       {η : D.Space | ∃ (a : A) (ξ : H), D.rep a (D.op ξ) = η} : Set D.Space) := Iff.rfl
+
 /-- Algebraic tensor evaluation `A ⊗[ℂ] H →ₗ[ℂ] D.Space` sending `a ⊗ₜ ξ ↦ D.rep a (D.op ξ)`. -/
 def evalTensor (D : StinespringDilation.{w} Φ) : (A ⊗[ℂ] H) →ₗ[ℂ] D.Space :=
   TensorProduct.lift { toFun a := ((D.rep a).comp D.op).toLinearMap, map_add' _ _ := by ext; simp,
                        map_smul' _ _ := by ext; simp }
+
 /-- Evaluation of `StinespringDilation.evalTensor` on elementary tensors `a ⊗ₜ ξ`. -/
 @[simp, grind =] theorem evalTensor_tmul (D : StinespringDilation.{w} Φ) (a : A) (ξ : H) :
     D.evalTensor (a ⊗ₜ[ℂ] ξ) = D.rep a (D.op ξ) := rfl
+
 /-- The linear range of `D.evalTensor` coincides with `D.cyclicSubmodule`. -/
 theorem range_evalTensor_eq_cyclicSubmodule (D : StinespringDilation.{w} Φ) :
     LinearMap.range D.evalTensor = D.cyclicSubmodule := by
@@ -203,11 +225,13 @@ theorem range_evalTensor_eq_cyclicSubmodule (D : StinespringDilation.{w} Φ) :
     | tmul a ξ => exact D.rep_op_mem_cyclicSubmodule a ξ
     | add _ _ hx hy => rw [map_add]; exact add_mem hx hy
   · rw [cyclicSubmodule, Submodule.span_le]; rintro _ ⟨a, ξ, rfl⟩; exact ⟨a ⊗ₜ[ℂ] ξ, rfl⟩
+
 /-- Minimality is equivalent to dense range of `D.evalTensor`. -/
 theorem isMinimal_iff_denseRange_evalTensor (D : StinespringDilation.{w} Φ) :
     D.IsMinimal ↔ DenseRange D.evalTensor := by
   rw [isMinimal_iff_dense_cyclicSubmodule, DenseRange, ← D.range_evalTensor_eq_cyclicSubmodule]
   rfl
+
 /-- Inner product of elementary tensors under `D.evalTensor` depends only on `Φ`. -/
 theorem inner_evalTensor_tmul (D : StinespringDilation.{w} Φ) (a b : A) (ξ η : H) :
     ⟪D.evalTensor (a ⊗ₜ[ℂ] ξ), D.evalTensor (b ⊗ₜ[ℂ] η)⟫_ℂ = ⟪ξ, Φ (star a * b) η⟫_ℂ := by
@@ -215,40 +239,47 @@ theorem inner_evalTensor_tmul (D : StinespringDilation.{w} Φ) (a b : A) (ξ η 
   rw [← ContinuousLinearMap.adjoint_inner_right, ← ContinuousLinearMap.adjoint_inner_right,
     ← D.op_adjoint_apply_rep_op (star a * b) η, map_mul, map_star,
     ContinuousLinearMap.star_eq_adjoint, mul_apply_eq_comp]
+
 private lemma norm_evalTensor_sum_sq (D : StinespringDilation.{w} Φ) {n : ℕ}
     (a : Fin n → A) (ξ : Fin n → H) :
     ‖D.evalTensor (∑ i : Fin n, a i ⊗ₜ[ℂ] ξ i)‖ ^ 2 =
       (∑ i : Fin n, ∑ j : Fin n, ⟪ξ i, Φ (star (a i) * a j) (ξ j)⟫_ℂ).re := by
   rw [norm_sq_eq_re_inner (𝕜 := ℂ), map_sum, sum_inner]
   simp_rw [inner_sum, D.inner_evalTensor_tmul]; rfl
+
 /-- Any two Stinespring dilations of `Φ` induce identical norms on `A ⊗[ℂ] H`. -/
 theorem norm_evalTensor_eq (D₁ : StinespringDilation.{w₁} Φ) (D₂ : StinespringDilation.{w₂} Φ)
     (z : A ⊗[ℂ] H) : ‖D₁.evalTensor z‖ = ‖D₂.evalTensor z‖ := by
   obtain ⟨n, a, ξ, rfl⟩ := exists_fin_tmul z
   exact (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
     ((D₁.norm_evalTensor_sum_sq a ξ).trans (D₂.norm_evalTensor_sum_sq a ξ).symm)
+
 /-- Canonical surjective linear isometry intertwining any two minimal dilations of `Φ`. -/
 def minimalEquiv {D₁ : StinespringDilation.{w₁} Φ} {D₂ : StinespringDilation.{w₂} Φ}
     (hD₁ : D₁.IsMinimal) (hD₂ : D₂.IsMinimal) : D₁.Space ≃ₗᵢ[ℂ] D₂.Space :=
   (LinearEquiv.refl ℂ (A ⊗[ℂ] H)).extendOfIsometry D₁.evalTensor D₂.evalTensor
     (D₁.isMinimal_iff_denseRange_evalTensor.mp hD₁)
     (D₂.isMinimal_iff_denseRange_evalTensor.mp hD₂) (fun z ↦ D₂.norm_evalTensor_eq D₁ z)
+
 /-- Definitional unfolding of `StinespringDilation.minimalEquiv`. -/
 theorem minimalEquiv_def {D₁ : StinespringDilation.{w₁} Φ} {D₂ : StinespringDilation.{w₂} Φ}
     (hD₁ : D₁.IsMinimal) (hD₂ : D₂.IsMinimal) : minimalEquiv hD₁ hD₂ =
       (LinearEquiv.refl ℂ (A ⊗[ℂ] H)).extendOfIsometry D₁.evalTensor D₂.evalTensor
         (D₁.isMinimal_iff_denseRange_evalTensor.mp hD₁)
         (D₂.isMinimal_iff_denseRange_evalTensor.mp hD₂) (D₂.norm_evalTensor_eq D₁) := rfl
+
 /-- Action of `minimalEquiv` on generating vectors `D₁.rep a (D₁.op ξ)`. -/
 @[grind =] theorem minimalEquiv_apply_rep_op {D₁ : StinespringDilation.{w₁} Φ}
     {D₂ : StinespringDilation.{w₂} Φ} (hD₁ : D₁.IsMinimal) (hD₂ : D₂.IsMinimal)
     (a : A) (ξ : H) : minimalEquiv hD₁ hD₂ (D₁.rep a (D₁.op ξ)) = D₂.rep a (D₂.op ξ) :=
   LinearEquiv.extendOfIsometry_eq _ _ _ _ _ _ (a ⊗ₜ[ℂ] ξ)
+
 /-- `minimalEquiv` intertwines the compression operators `D₁.op` and `D₂.op`. -/
 @[simp, grind =] theorem minimalEquiv_apply_op {D₁ : StinespringDilation.{w₁} Φ}
     {D₂ : StinespringDilation.{w₂} Φ} (hD₁ : D₁.IsMinimal) (hD₂ : D₂.IsMinimal) (ξ : H) :
     minimalEquiv hD₁ hD₂ (D₁.op ξ) = D₂.op ξ := by
   simpa [map_one] using minimalEquiv_apply_rep_op hD₁ hD₂ 1 ξ
+
 /-- `minimalEquiv` intertwines the $\star$-representations `D₁.rep` and `D₂.rep`. -/
 @[simp, grind =] theorem minimalEquiv_apply_rep {D₁ : StinespringDilation.{w₁} Φ}
     {D₂ : StinespringDilation.{w₂} Φ} (hD₁ : D₁.IsMinimal) (hD₂ : D₂.IsMinimal)
@@ -260,6 +291,7 @@ theorem minimalEquiv_def {D₁ : StinespringDilation.{w₁} Φ} {D₂ : Stinespr
   | tmul _ _ =>
     simp only [evalTensor_tmul, ← mul_apply_eq_comp, ← map_mul, minimalEquiv_apply_rep_op]
   | add _ _ hx hy => simp only [map_add, hx, hy]
+
 /-- The inverse of `minimalEquiv hD₁ hD₂` is `minimalEquiv hD₂ hD₁`. -/
 @[simp] theorem minimalEquiv_symm {D₁ : StinespringDilation.{w₁} Φ}
     {D₂ : StinespringDilation.{w₂} Φ} (hD₁ : D₁.IsMinimal) (hD₂ : D₂.IsMinimal) :
@@ -270,6 +302,7 @@ theorem minimalEquiv_def {D₁ : StinespringDilation.{w₁} Φ} {D₂ : Stinespr
   induction z using TensorProduct.inductionOn with
   | tmul _ _ => apply (minimalEquiv hD₁ hD₂).injective; simp
   | add _ _ hx hy => simp only [map_add, hx, hy]
+
 /-- `minimalEquiv hD hD` is the identity linear isometry equivalence on `D.Space`. -/
 @[simp] theorem minimalEquiv_refl {D : StinespringDilation.{w} Φ} (hD : D.IsMinimal) :
     minimalEquiv hD hD = LinearIsometryEquiv.refl ℂ D.Space := by
@@ -278,6 +311,7 @@ theorem minimalEquiv_def {D₁ : StinespringDilation.{w₁} Φ} {D₂ : Stinespr
   induction z using TensorProduct.inductionOn with
   | tmul _ _ => simp
   | add _ _ hx hy => simp only [map_add, hx, hy]
+
 /-- **Minimal Stinespring Unitary Uniqueness** (pointwise form). -/
 theorem existsUnique_minimal_intertwiner {D₁ : StinespringDilation.{w₁} Φ}
     {D₂ : StinespringDilation.{w₂} Φ} (hD₁ : D₁.IsMinimal) (hD₂ : D₂.IsMinimal) :
@@ -291,6 +325,7 @@ theorem existsUnique_minimal_intertwiner {D₁ : StinespringDilation.{w₁} Φ}
   induction z using TensorProduct.inductionOn with
   | tmul _ _ => simp only [evalTensor_tmul, hU_rep, hU_op, minimalEquiv_apply_rep_op]
   | add _ _ hx hy => simp only [map_add, hx, hy]
+
 /-- **Minimal Stinespring Unitary Uniqueness** (operator-composition form). -/
 theorem existsUnique_minimal_intertwiner_comp {D₁ : StinespringDilation.{w₁} Φ}
     {D₂ : StinespringDilation.{w₂} Φ} (hD₁ : D₁.IsMinimal) (hD₂ : D₂.IsMinimal) :
@@ -306,6 +341,7 @@ theorem existsUnique_minimal_intertwiner_comp {D₁ : StinespringDilation.{w₁}
         ∀ (a : A) (η : D₁.Space), U (D₁.rep a η) = D₂.rep a (U η)) := by
     simp [ContinuousLinearMap.ext_iff]
   simpa only [heq] using existsUnique_minimal_intertwiner hD₁ hD₂
+
 private lemma inner_map_star_mul_self_sub (D : StinespringDilation.{w} Φ) (h1 : Φ 1 = 1)
     (a : A) (ξ : H) :
     ⟪ξ, (Φ (star a * a) - star (Φ a) * Φ a) ξ⟫_ℂ =
@@ -332,6 +368,7 @@ private lemma inner_map_star_mul_self_sub (D : StinespringDilation.{w} Φ) (h1 :
   have hexp : ⟪u - v, u - v⟫_ℂ = ⟪u, u⟫_ℂ - ⟪u, v⟫_ℂ - ⟪v, u⟫_ℂ + ⟪v, v⟫_ℂ := by
     rw [inner_sub_left, inner_sub_right, inner_sub_right]; ring
   rw [hnorm, hexp, hc2, hc1, h_op, sub_apply, inner_sub_right, h1_t, h2_t]; ring
+
 /-- For unital `Φ`, `Φ (star a * a) = star (Φ a) * Φ a` iff `D.rep a (D.op ξ) = D.op (Φ a ξ)`. -/
 theorem map_star_mul_self_eq_iff_forall_rep_op_eq (D : StinespringDilation.{w} Φ)
     (h1 : Φ 1 = 1) (a : A) :
@@ -344,6 +381,7 @@ theorem map_star_mul_self_eq_iff_forall_rep_op_eq (D : StinespringDilation.{w} �
     rw [ContinuousLinearMap.toLinearMap_zero, ← inner_map_self_eq_zero]; intro ξ
     have h0 := D.inner_map_star_mul_self_sub h1 a ξ; rw [h ξ, sub_self, norm_zero] at h0
     have hconj := congrArg (starRingEnd ℂ) h0; rw [inner_conj_symm] at hconj; simpa using hconj
+
 /-- **Multiplicative Domain Range Criterion**: for unital `Φ` (`Φ 1 = 1`),
 `Φ (star a * a) = star (Φ a) * Φ a ↔ ∀ ξ : H, D.rep a (D.op ξ) ∈ Set.range D.op`. -/
 theorem map_star_mul_self_eq_iff_forall_mem_range (D : StinespringDilation.{w} Φ)
@@ -356,6 +394,7 @@ theorem map_star_mul_self_eq_iff_forall_mem_range (D : StinespringDilation.{w} �
   have hΦa : Φ a ξ = η := by
     rw [← D.op_adjoint_apply_rep_op a ξ, ← hη]; exact DFunLike.congr_fun hop_adj η
   rw [hΦa, hη]
+
 /-- **Choi's Bimodule Property**: if `Φ 1 = 1` and `Φ (star a * a) = star (Φ a) * Φ a`, then
 `Φ (b * a) = Φ b * Φ a` for every `b : A`. -/
 theorem map_mul_of_map_star_mul_self_eq (D : StinespringDilation.{w} Φ)
@@ -366,6 +405,7 @@ theorem map_mul_of_map_star_mul_self_eq (D : StinespringDilation.{w} Φ)
         rw [← D.op_adjoint_apply_rep_op (b * a) ξ, map_mul, mul_apply_eq_comp]
     _ = D.op.adjoint (D.rep b (D.op (Φ a ξ))) := by rw [hrep ξ]
     _ = (Φ b * Φ a) ξ := D.op_adjoint_apply_rep_op b (Φ a ξ)
+
 /-- Right bimodule version: if `Φ 1 = 1` and `Φ (a * star a) = Φ a * star (Φ a)`, then
 `Φ (a * b) = Φ a * Φ b` for every `b : A`. -/
 theorem map_mul_right_of_map_mul_star_self_eq (D : StinespringDilation.{w} Φ)
@@ -375,6 +415,7 @@ theorem map_mul_right_of_map_mul_star_self_eq (D : StinespringDilation.{w} Φ)
     simpa [D.map_star_eq a] using ha
   simpa [← D.map_star_eq, star_mul] using
     congrArg star (D.map_mul_of_map_star_mul_self_eq h1 hstar_a (star b))
+
 /-- For minimal `D` and unital `Φ`, `Set.range D.op = Set.univ` iff `Set.range D.op` is
 `D.rep`-invariant. -/
 theorem range_op_eq_univ_iff (D : StinespringDilation.{w} Φ) (hD : D.IsMinimal) (h1 : Φ 1 = 1) :
@@ -385,6 +426,7 @@ theorem range_op_eq_univ_iff (D : StinespringDilation.{w} Φ) (hD : D.IsMinimal)
     rw [cyclicSubmodule, Submodule.span_le]; rintro _ ⟨a, ξ, rfl⟩; exact hinv a ξ
   exact Set.eq_univ_of_univ_subset (hD.closure_eq ▸ closure_minimal hspan_le
     (D.isometry_op_iff.mpr h1).isClosedEmbedding.isClosed_range)
+
 /-- **Stinespring $\star$-Homomorphism Rigidity** (`List.TFAE` on any minimal dilation `D` of a
 unital map `Φ`). -/
 theorem rigidity_tfae (D : StinespringDilation.{w} Φ) (hD : D.IsMinimal) (h1 : Φ 1 = 1) : List.TFAE
@@ -405,11 +447,13 @@ theorem rigidity_tfae (D : StinespringDilation.{w} Φ) (hD : D.IsMinimal) (h1 : 
        commutes' := fun c ↦ by rw [Algebra.algebraMap_eq_smul_one, map_smul, h1]; rfl },
      fun _ ↦ rfl⟩
   tfae_finish
+
 /-- Equivalence between lifting `Φ` to `A →⋆ₐ[ℂ] (H →L[ℂ] H)` and `Set.range D.op = Set.univ`. -/
 theorem exists_starAlgHom_iff_range_op_eq_univ (D : StinespringDilation.{w} Φ)
     (hD : D.IsMinimal) (h1 : Φ 1 = 1) :
     (∃ ψ : A →⋆ₐ[ℂ] (H →L[ℂ] H), ∀ a : A, Φ a = ψ a) ↔ Set.range D.op = Set.univ :=
   (D.rigidity_tfae hD h1).out 1 5
+
 /-- Equivalence between lifting `Φ` to `A →⋆ₐ[ℂ] (H →L[ℂ] H)` and `D.rep`-invariance of
 `Set.range D.op`. -/
 theorem exists_starAlgHom_iff_forall_mem_range (D : StinespringDilation.{w} Φ)
@@ -443,14 +487,17 @@ def stinespringForm (Φ : A →CP (H →L[ℂ] H)) : (A ⊗[ℂ] H) →ₗ⋆[�
       map_smul' c a := LinearMap.ext fun ξ ↦ TensorProduct.ext' fun b η ↦ by
         change ⟪ξ, Φ (star (c • a) * b) η⟫_ℂ = starRingEnd ℂ c * ⟪ξ, Φ (star a * b) η⟫_ℂ
         rw [star_smul, smul_mul_assoc, map_smul, smul_apply, inner_smul_right, RCLike.star_def] }
+
 /-- Value of `stinespringForm Φ` on pure tensors `a ⊗ₜ ξ` and `b ⊗ₜ η`. -/
 @[simp, grind =] theorem stinespringForm_tmul (Φ : A →CP (H →L[ℂ] H)) (a b : A) (ξ η : H) :
     stinespringForm Φ (a ⊗ₜ[ℂ] ξ) (b ⊗ₜ[ℂ] η) = ⟪ξ, Φ (star a * b) η⟫_ℂ := rfl
+
 private lemma stinespringForm_sum_sum (Φ : A →CP (H →L[ℂ] H)) {m n : ℕ}
     (a : Fin m → A) (ξ : Fin m → H) (b : Fin n → A) (η : Fin n → H) :
     stinespringForm Φ (∑ i : Fin m, a i ⊗ₜ[ℂ] ξ i) (∑ j : Fin n, b j ⊗ₜ[ℂ] η j) =
       ∑ i : Fin m, ∑ j : Fin n, ⟪ξ i, Φ (star (a i) * b j) (η j)⟫_ℂ := by
   simp only [map_sum, LinearMap.sum_apply, stinespringForm_tmul]; exact Finset.sum_comm
+
 private lemma re_sum_inner_nonneg_of_cstarMatrix_nonneg {n : ℕ}
     {M : CStarMatrix (Fin n) (Fin n) (H →L[ℂ] H)} (hM : 0 ≤ M) (ξ : Fin n → H) :
     0 ≤ (∑ i : Fin n, ∑ j : Fin n, ⟪ξ i, M i j (ξ j)⟫_ℂ).re := by
@@ -467,6 +514,7 @@ private lemma re_sum_inner_nonneg_of_cstarMatrix_nonneg {n : ℕ}
       (Finset.sum_congr rfl fun _ _ ↦ ?_)
     simp_rw [sum_inner, inner_sum]
   rw [hsum, Complex.re_sum]; exact Finset.sum_nonneg fun _ _ ↦ inner_self_nonneg (𝕜 := ℂ)
+
 private lemma gram_cstarMatrix_nonneg {n : ℕ} (a : Fin n → A) (c : A) (hc : 0 ≤ c) :
     0 ≤ CStarMatrix.ofMatrix (Matrix.of fun i j : Fin n ↦ star (a i) * c * a j) := by
   obtain ⟨d, rfl⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp hc
@@ -477,27 +525,34 @@ private lemma gram_cstarMatrix_nonneg {n : ℕ} (a : Fin n → A) (c : A) (hc : 
     simp only [CStarMatrix.ofMatrix_apply, Matrix.of_apply, star_sum, star_mul,
       Finset.sum_mul, Finset.mul_sum, mul_assoc]; exact Finset.sum_comm
   exact hsq ▸ star_mul_self_nonneg _
+
 /-- Pre-Hilbert space synonym of `A ⊗[ℂ] H` equipped with `Φ.stinespringForm`. -/
 @[nolint unusedArguments] def PreStinespringSpace (_Φ : A →CP (H →L[ℂ] H)) : Type (max u v) :=
   A ⊗[ℂ] H
+
 /-- `AddCommGroup` on `Φ.PreStinespringSpace`. -/
 instance instAddCommGroupPreStinespringSpace
     (Φ : A →CP (H →L[ℂ] H)) : AddCommGroup Φ.PreStinespringSpace :=
   inferInstanceAs (AddCommGroup (A ⊗[ℂ] H))
+
 /-- `Module ℂ` on `Φ.PreStinespringSpace`. -/
 instance instModulePreStinespringSpace
     (Φ : A →CP (H →L[ℂ] H)) : Module ℂ Φ.PreStinespringSpace :=
   inferInstanceAs (Module ℂ (A ⊗[ℂ] H))
+
 /-- Identification `(A ⊗[ℂ] H) ≃ₗ[ℂ] Φ.PreStinespringSpace`. -/
 def toPreStinespring
     (Φ : A →CP (H →L[ℂ] H)) : (A ⊗[ℂ] H) ≃ₗ[ℂ] Φ.PreStinespringSpace :=
   LinearEquiv.refl ℂ (A ⊗[ℂ] H)
+
 /-- Definitional equation identifying `Φ.toPreStinespring` with the identity linear equivalence. -/
 theorem toPreStinespring_def (Φ : A →CP (H →L[ℂ] H)) :
     Φ.toPreStinespring = LinearEquiv.refl ℂ (A ⊗[ℂ] H) := rfl
+
 /-- Adjoint preservation `Φ (star a) = star (Φ a)`. -/
 theorem map_star_eq (Φ : A →CP (H →L[ℂ] H)) (a : A) : Φ (star a) = star (Φ a) :=
   Φ.toLinearMap.map_star_of_cstarMatrix_fin_two (Φ.map_cstarMatrix_nonneg' 2) a
+
 /-- Pre-inner-product-space core on `Φ.PreStinespringSpace` induced by `Φ.stinespringForm`. -/
 abbrev preStinespringCore (Φ : A →CP (H →L[ℂ] H)) :
     PreInnerProductSpace.Core ℂ Φ.PreStinespringSpace where
@@ -520,42 +575,52 @@ abbrev preStinespringCore (Φ : A →CP (H →L[ℂ] H)) :
         (Φ.map_cstarMatrix_nonneg _ (gram_cstarMatrix_nonneg a 1 zero_le_one)) ξ
   add_left _ _ _ := by simp
   smul_left _ _ _ := by simp
+
 /-- Definitional formula for the pre-inner product on `Φ.PreStinespringSpace`. -/
 theorem preStinespringCore_inner_def (Φ : A →CP (H →L[ℂ] H)) (v w : Φ.PreStinespringSpace) :
     (Φ.preStinespringCore).inner v w =
       stinespringForm Φ (Φ.toPreStinespring.symm v) (Φ.toPreStinespring.symm w) := rfl
+
 /-- Seminormed additive commutative group instance on `Φ.PreStinespringSpace` induced by `Φ`. -/
 instance instSeminormedAddCommGroupPreStinespringSpace (Φ : A →CP (H →L[ℂ] H)) :
     SeminormedAddCommGroup Φ.PreStinespringSpace :=
   InnerProductSpace.Core.toSeminormedAddCommGroup (c := preStinespringCore Φ)
+
 /-- Pre-Hilbert `InnerProductSpace ℂ` instance on `Φ.PreStinespringSpace` induced by `Φ`. -/
 instance instInnerProductSpacePreStinespringSpace (Φ : A →CP (H →L[ℂ] H)) :
     InnerProductSpace ℂ Φ.PreStinespringSpace := InnerProductSpace.ofCore (preStinespringCore Φ)
+
 /-- Inner product of pure tensors inside `Φ.PreStinespringSpace`. -/
 @[simp] theorem inner_toPreStinespring_tmul (Φ : A →CP (H →L[ℂ] H)) (a b : A) (ξ η : H) :
     ⟪Φ.toPreStinespring (a ⊗ₜ[ℂ] ξ), Φ.toPreStinespring (b ⊗ₜ[ℂ] η)⟫_ℂ =
       ⟪ξ, Φ (star a * b) η⟫_ℂ := rfl
+
 /-- Canonical Stinespring Hilbert space $\mathcal{K}_\Phi$ (`Type (max u v)`). -/
 abbrev StinespringSpace (Φ : A →CP (H →L[ℂ] H)) : Type (max u v) :=
   UniformSpace.Completion Φ.PreStinespringSpace
+
 /-- Canonical $\mathbb{C}$-linear class map `(A ⊗[ℂ] H) →ₗ[ℂ] Φ.StinespringSpace`. -/
 def toStinespringSpace (Φ : A →CP (H →L[ℂ] H)) : (A ⊗[ℂ] H) →ₗ[ℂ] Φ.StinespringSpace :=
   (UniformSpace.Completion.toComplL :
     Φ.PreStinespringSpace →L[ℂ] Φ.StinespringSpace).toLinearMap.comp Φ.toPreStinespring.toLinearMap
+
 /-- Definitional formula for `Φ.toStinespringSpace` as the completion coercion of
 `Φ.toPreStinespring`. -/
 theorem toStinespringSpace_def (Φ : A →CP (H →L[ℂ] H)) (z : A ⊗[ℂ] H) :
     Φ.toStinespringSpace z = (Φ.toPreStinespring z : Φ.StinespringSpace) := rfl
+
 /-- Inner product of pure tensors inside the completed Stinespring space `Φ.StinespringSpace`. -/
 @[simp, grind =] theorem inner_toStinespringSpace_tmul (Φ : A →CP (H →L[ℂ] H)) (a b : A) (ξ η : H) :
     ⟪Φ.toStinespringSpace (a ⊗ₜ[ℂ] ξ), Φ.toStinespringSpace (b ⊗ₜ[ℂ] η)⟫_ℂ =
       ⟪ξ, Φ (star a * b) η⟫_ℂ := by
   rw [toStinespringSpace_def, toStinespringSpace_def, UniformSpace.Completion.inner_coe]
   exact stinespringForm_tmul Φ a b ξ η
+
 /-- The image of `A ⊗[ℂ] H` under `Φ.toStinespringSpace` is dense in `Φ.StinespringSpace`. -/
 theorem denseRange_toStinespringSpace (Φ : A →CP (H →L[ℂ] H)) : DenseRange Φ.toStinespringSpace :=
   UniformSpace.Completion.denseRange_coe.comp Φ.toPreStinespring.surjective.denseRange
     (UniformSpace.Completion.continuous_coe Φ.PreStinespringSpace)
+
 /-- Continuous left-multiplication operator `b ⊗ₜ ξ ↦ (x * b) ⊗ₜ ξ` on `Φ.PreStinespringSpace`. -/
 def leftMulPreStinespring (Φ : A →CP (H →L[ℂ] H)) (x : A) :
     Φ.PreStinespringSpace →L[ℂ] Φ.PreStinespringSpace :=
@@ -593,15 +658,18 @@ def leftMulPreStinespring (Φ : A →CP (H →L[ℂ] H)) (x : A) :
     simp only [Complex.sub_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
       zero_mul, sub_zero] at hΦG
     simpa only [RCLike.re_to_complex] using sub_nonneg.mp hΦG
+
 /-- Definitional formula for left multiplication `Φ.leftMulPreStinespring x` on
 `Φ.PreStinespringSpace`. -/
 theorem leftMulPreStinespring_def (Φ : A →CP (H →L[ℂ] H)) (x : A) (v : Φ.PreStinespringSpace) :
     Φ.leftMulPreStinespring x v = Φ.toPreStinespring
       (TensorProduct.map (LinearMap.mul ℂ A x) LinearMap.id (Φ.toPreStinespring.symm v)) := rfl
+
 /-- Action of `Φ.leftMulPreStinespring x` on a pure tensor `b ⊗ₜ ξ`. -/
 @[simp, grind =] theorem leftMulPreStinespring_apply_tmul (Φ : A →CP (H →L[ℂ] H)) (x b : A)
     (ξ : H) : Φ.leftMulPreStinespring x (Φ.toPreStinespring (b ⊗ₜ[ℂ] ξ)) =
       Φ.toPreStinespring ((x * b) ⊗ₜ[ℂ] ξ) := rfl
+
 /-- Canonical unital $\star$-representation on `Φ.StinespringSpace`. -/
 def stinespringRep (Φ : A →CP (H →L[ℂ] H)) :
     A →⋆ₐ[ℂ] (Φ.StinespringSpace →L[ℂ] Φ.StinespringSpace) where
@@ -663,16 +731,19 @@ def stinespringRep (Φ : A →CP (H →L[ℂ] H)) :
         | tmul _ _ => simp [star_mul, mul_assoc]
         | add _ _ hu₁ hu₂ => simp only [map_add, hu₁, hu₂]
       | add _ _ ht₁ ht₂ => simp only [map_add, LinearMap.add_apply, ht₁, ht₂]
+
 /-- Definitional formula for `Φ.stinespringRep a` as the completion extension of
 `Φ.leftMulPreStinespring a`. -/
 theorem stinespringRep_def (Φ : A →CP (H →L[ℂ] H)) (a : A) :
     Φ.stinespringRep a = (Φ.leftMulPreStinespring a).completion := rfl
+
 /-- Action of `Φ.stinespringRep a` on the class of a pure tensor `b ⊗ₜ ξ`. -/
 @[simp, grind =] theorem stinespringRep_apply_toStinespringSpace_tmul (Φ : A →CP (H →L[ℂ] H))
     (a b : A) (ξ : H) : Φ.stinespringRep a (Φ.toStinespringSpace (b ⊗ₜ[ℂ] ξ)) =
       Φ.toStinespringSpace ((a * b) ⊗ₜ[ℂ] ξ) := by
   change (Φ.leftMulPreStinespring a).completion (Φ.toPreStinespring (b ⊗ₜ[ℂ] ξ)) = _
   rw [ContinuousLinearMap.completion_apply_coe]; rfl
+
 /-- Canonical Stinespring compression operator $\xi \mapsto [1 \otimes \xi]$. -/
 def stinespringOp (Φ : A →CP (H →L[ℂ] H)) : H →L[ℂ] Φ.StinespringSpace :=
   LinearMap.mkContinuous
@@ -687,13 +758,16 @@ def stinespringOp (Φ : A →CP (H →L[ℂ] H)) : H →L[ℂ] Φ.StinespringSpa
         _ ≤ ‖ξ‖ * ‖Φ 1 ξ‖ := norm_inner_le_norm ξ (Φ 1 ξ)
         _ ≤ ‖ξ‖ * (‖Φ 1‖ * ‖ξ‖) := mul_le_mul_of_nonneg_left ((Φ 1).le_opNorm ξ) (norm_nonneg ξ)
         _ = ‖Φ 1‖ * ‖ξ‖ ^ 2 := by ring
+
 /-- Evaluation formula `Φ.stinespringOp ξ = Φ.toStinespringSpace (1 ⊗ₜ ξ)`. -/
 @[simp, grind =] theorem stinespringOp_apply (Φ : A →CP (H →L[ℂ] H)) (ξ : H) :
     Φ.stinespringOp ξ = Φ.toStinespringSpace (1 ⊗ₜ[ℂ] ξ) := rfl
+
 /-- Acting by `Φ.stinespringRep a` on `Φ.stinespringOp ξ` yields `[a ⊗ ξ]`. -/
 @[grind =] theorem stinespringRep_apply_stinespringOp (Φ : A →CP (H →L[ℂ] H)) (a : A)
     (ξ : H) : Φ.stinespringRep a (Φ.stinespringOp ξ) = Φ.toStinespringSpace (a ⊗ₜ[ℂ] ξ) := by
   rw [stinespringOp_apply, stinespringRep_apply_toStinespringSpace_tmul, mul_one]
+
 /-- Compression identity `V_Φ† ∘ π_Φ(a) ∘ V_Φ = Φ(a)` for every `a : A`. -/
 @[simp, grind =] theorem stinespringOp_adjoint_comp_stinespringRep_comp_stinespringOp
     (Φ : A →CP (H →L[ℂ] H)) (a : A) :
@@ -702,6 +776,7 @@ def stinespringOp (Φ : A →CP (H →L[ℂ] H)) : H →L[ℂ] Φ.StinespringSpa
     rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply,
       ContinuousLinearMap.adjoint_inner_right, stinespringRep_apply_stinespringOp,
       stinespringOp_apply, inner_toStinespringSpace_tmul, star_one, one_mul]
+
 /-- Canonical bundled **Stinespring dilation** `(Φ.StinespringSpace, Φ.stinespringRep,
 Φ.stinespringOp)` in `Type (max u v)` for `Φ : A →CP (H →L[ℂ] H)`. -/
 def stinespringDilation (Φ : A →CP (H →L[ℂ] H)) :
@@ -710,46 +785,57 @@ def stinespringDilation (Φ : A →CP (H →L[ℂ] H)) :
   rep := Φ.stinespringRep
   op := Φ.stinespringOp
   compress_eq := Φ.stinespringOp_adjoint_comp_stinespringRep_comp_stinespringOp
+
 /-- Definitional field identities for the canonical dilation `Φ.stinespringDilation`. -/
 theorem stinespringDilation_def (Φ : A →CP (H →L[ℂ] H)) :
     Φ.stinespringDilation.Space = Φ.StinespringSpace ∧
       Φ.stinespringDilation.rep = Φ.stinespringRep ∧
       Φ.stinespringDilation.op = Φ.stinespringOp := ⟨rfl, rfl, rfl⟩
+
 /-- The representation field of `Φ.stinespringDilation` is `Φ.stinespringRep`. -/
 @[simp] theorem stinespringDilation_rep (Φ : A →CP (H →L[ℂ] H)) :
     Φ.stinespringDilation.rep = Φ.stinespringRep := rfl
+
 /-- The compression operator field of `Φ.stinespringDilation` is `Φ.stinespringOp`. -/
 @[simp] theorem stinespringDilation_op (Φ : A →CP (H →L[ℂ] H)) :
     Φ.stinespringDilation.op = Φ.stinespringOp := rfl
+
 /-- The tensor evaluation map of `Φ.stinespringDilation` coincides with `Φ.toStinespringSpace`. -/
 @[simp] theorem evalTensor_stinespringDilation (Φ : A →CP (H →L[ℂ] H)) :
     Φ.stinespringDilation.evalTensor = Φ.toStinespringSpace :=
   TensorProduct.ext' (Φ.stinespringRep_apply_stinespringOp)
+
 /-- `Φ.stinespringDilation` is minimal. -/
 theorem isMinimal_stinespringDilation
     (Φ : A →CP (H →L[ℂ] H)) : Φ.stinespringDilation.IsMinimal :=
   Φ.stinespringDilation.isMinimal_iff_denseRange_evalTensor.mpr
     (Φ.evalTensor_stinespringDilation.symm ▸ Φ.denseRange_toStinespringSpace)
+
 /-- Identity `V_Φ† ∘ V_Φ = Φ(1)`. -/
 @[simp] theorem stinespringOp_adjoint_comp_self
     (Φ : A →CP (H →L[ℂ] H)) : Φ.stinespringOp.adjoint.comp Φ.stinespringOp = Φ 1 :=
   Φ.stinespringDilation.op_adjoint_comp_self
+
 /-- Squared norm `‖V_Φ‖ ^ 2 = ‖Φ 1‖`. -/
 theorem norm_stinespringOp_sq (Φ : A →CP (H →L[ℂ] H)) :
     ‖Φ.stinespringOp‖ ^ 2 = ‖Φ 1‖ := Φ.stinespringDilation.norm_op_sq
+
 /-- Squared norm `‖V_Φ‖ ^ 2 = ‖Φ.toContinuousLinearMap‖`. -/
 theorem norm_stinespringOp_sq_eq_opNorm
     (Φ : A →CP (H →L[ℂ] H)) : ‖Φ.stinespringOp‖ ^ 2 = ‖Φ.toContinuousLinearMap‖ :=
   Φ.norm_stinespringOp_sq.trans Φ.norm_toContinuousLinearMap.symm
+
 /-- Norm `‖V_Φ‖ = √‖Φ 1‖`. -/
 @[simp] theorem norm_stinespringOp (Φ : A →CP (H →L[ℂ] H)) :
     ‖Φ.stinespringOp‖ = √‖Φ 1‖ :=
   (sq_eq_sq₀ (norm_nonneg Φ.stinespringOp) (Real.sqrt_nonneg ‖Φ 1‖)).mp
     (Φ.norm_stinespringOp_sq.trans (Real.sq_sqrt (norm_nonneg (Φ 1))).symm)
+
 /-- `Φ.stinespringOp` is isometric iff `Φ 1 = 1`. -/
 @[simp] theorem isometry_stinespringOp_iff
     (Φ : A →CP (H →L[ℂ] H)) : Isometry Φ.stinespringOp ↔ Φ 1 = 1 :=
   Φ.stinespringDilation.isometry_op_iff
+
 /-- Every minimal Stinespring dilation `D` of `Φ` is uniquely unitarily equivalent to
 `Φ.stinespringDilation`. -/
 theorem existsUnique_stinespring_intertwiner (Φ : A →CP (H →L[ℂ] H))
@@ -759,30 +845,36 @@ theorem existsUnique_stinespring_intertwiner (Φ : A →CP (H →L[ℂ] H))
         ∀ (a : A) (η : Φ.StinespringSpace), U (Φ.stinespringRep a η) = D.rep a (U η) :=
   CStarAlgebra.StinespringDilation.existsUnique_minimal_intertwiner
     Φ.isMinimal_stinespringDilation hD
+
 /-- **Stinespring Characterization of Complete Positivity**: `Ψ : A →ₗ[ℂ] (H →L[ℂ] H)` lifts to
 `A →CP (H →L[ℂ] H)` iff it admits a Stinespring dilation in `Type (max u v)`. -/
 theorem exists_completelyPositiveMap_iff_nonempty_stinespringDilation (Ψ : A →ₗ[ℂ] (H →L[ℂ] H)) :
     (∃ Φ : A →CP (H →L[ℂ] H), Φ.toLinearMap = Ψ) ↔
       Nonempty (CStarAlgebra.StinespringDilation.{max u v} Ψ) :=
   ⟨fun ⟨Φ, hΦ⟩ ↦ ⟨hΦ ▸ Φ.stinespringDilation⟩, fun ⟨D⟩ ↦ ⟨D.toCompletelyPositiveMap, rfl⟩⟩
+
 /-- Range-invariance criterion for `Φ (star a * a) = star (Φ a) * Φ a`. -/
 theorem map_star_mul_self_eq_iff_mem_range_stinespringOp (Φ : A →CP (H →L[ℂ] H)) (h1 : Φ 1 = 1)
     (a : A) : Φ (star a * a) = star (Φ a) * Φ a ↔
       ∀ ξ : H, Φ.stinespringRep a (Φ.stinespringOp ξ) ∈ Set.range Φ.stinespringOp :=
   Φ.stinespringDilation.map_star_mul_self_eq_iff_forall_mem_range h1 a
+
 /-- Choi's left bimodule identity for unital `Φ`. -/
 theorem map_mul_of_map_star_mul_self_eq
     (Φ : A →CP (H →L[ℂ] H)) (h1 : Φ 1 = 1) {a : A} (ha : Φ (star a * a) = star (Φ a) * Φ a)
     (b : A) : Φ (b * a) = Φ b * Φ a := Φ.stinespringDilation.map_mul_of_map_star_mul_self_eq h1 ha b
+
 /-- Choi's right bimodule identity for unital `Φ`. -/
 theorem map_mul_right_of_map_mul_star_self_eq
     (Φ : A →CP (H →L[ℂ] H)) (h1 : Φ 1 = 1) {a : A} (ha : Φ (a * star a) = Φ a * star (Φ a))
     (b : A) : Φ (a * b) = Φ a * Φ b :=
   Φ.stinespringDilation.map_mul_right_of_map_mul_star_self_eq h1 ha b
+
 /-- Equivalence of `Φ (star a * a) = star (Φ a) * Φ a` and `∀ b, Φ (b * a) = Φ b * Φ a`. -/
 theorem map_star_mul_self_eq_iff_forall_map_mul (Φ : A →CP (H →L[ℂ] H)) (h1 : Φ 1 = 1) (a : A) :
     Φ (star a * a) = star (Φ a) * Φ a ↔ ∀ b : A, Φ (b * a) = Φ b * Φ a :=
   ⟨fun ha ↦ Φ.map_mul_of_map_star_mul_self_eq h1 ha, fun h ↦ by rw [h (star a), Φ.map_star_eq a]⟩
+
 /-- The **left multiplicative domain** `{a ∈ A | Φ (star a * a) = star (Φ a) * Φ a}` of unital `Φ`,
 bundled as a `Subalgebra ℂ A`. -/
 def multiplicativeDomain (Φ : A →CP (H →L[ℂ] H)) (h1 : Φ 1 = 1) : Subalgebra ℂ A where
@@ -798,16 +890,20 @@ def multiplicativeDomain (Φ : A →CP (H →L[ℂ] H)) (h1 : Φ 1 = 1) : Subalg
   zero_mem' := by change Φ (star 0 * 0) = star (Φ 0) * Φ 0; simp
   algebraMap_mem' c := by
     change Φ (star (algebraMap ℂ A c) * _) = _; simp [Algebra.algebraMap_eq_smul_one, h1]
+
 /-- Underlying set of the left multiplicative domain `Φ.multiplicativeDomain h1`. -/
 @[simp] theorem coe_multiplicativeDomain (Φ : A →CP (H →L[ℂ] H)) (h1 : Φ 1 = 1) :
     (Φ.multiplicativeDomain h1 : Set A) = {a : A | Φ (star a * a) = star (Φ a) * Φ a} := rfl
+
 /-- Membership criterion for the left multiplicative domain `Φ.multiplicativeDomain h1`. -/
 @[simp, grind =] theorem mem_multiplicativeDomain_iff (Φ : A →CP (H →L[ℂ] H)) (h1 : Φ 1 = 1)
     (a : A) : a ∈ Φ.multiplicativeDomain h1 ↔ Φ (star a * a) = star (Φ a) * Φ a := Iff.rfl
+
 /-- Membership of `star a` in `Φ.multiplicativeDomain h1`. -/
 theorem star_mem_multiplicativeDomain_iff (Φ : A →CP (H →L[ℂ] H)) (h1 : Φ 1 = 1) (a : A) :
     star a ∈ Φ.multiplicativeDomain h1 ↔ Φ (a * star a) = Φ a * star (Φ a) := by
   rw [mem_multiplicativeDomain_iff, star_star, Φ.map_star_eq a, star_star]
+
 /-- The **two-sided $\star$-multiplicative domain** of unital `Φ`, bundled as a
 `StarSubalgebra ℂ A`. -/
 def starMultiplicativeDomain (Φ : A →CP (H →L[ℂ] H)) (h1 : Φ 1 = 1) : StarSubalgebra ℂ A where
@@ -830,16 +926,19 @@ def starMultiplicativeDomain (Φ : A →CP (H →L[ℂ] H)) (h1 : Φ 1 = 1) : St
           by simpa [Algebra.algebraMap_eq_smul_one] using
             (Φ.multiplicativeDomain h1).algebraMap_mem (star c)⟩ }
   star_mem' {a} ha := ⟨by simpa [Φ.map_star_eq a] using ha.2, by simpa [Φ.map_star_eq a] using ha.1⟩
+
 /-- Underlying set of the two-sided $\star$-multiplicative domain
 `Φ.starMultiplicativeDomain h1`. -/
 @[simp] theorem coe_starMultiplicativeDomain (Φ : A →CP (H →L[ℂ] H)) (h1 : Φ 1 = 1) :
     (Φ.starMultiplicativeDomain h1 : Set A) =
       {a : A | Φ (star a * a) = star (Φ a) * Φ a ∧ Φ (a * star a) = Φ a * star (Φ a)} := rfl
+
 /-- Membership criterion for the two-sided $\star$-multiplicative domain
 `Φ.starMultiplicativeDomain h1`. -/
 @[simp, grind =] theorem mem_starMultiplicativeDomain_iff (Φ : A →CP (H →L[ℂ] H)) (h1 : Φ 1 = 1)
     (a : A) : a ∈ Φ.starMultiplicativeDomain h1 ↔
       Φ (star a * a) = star (Φ a) * Φ a ∧ Φ (a * star a) = Φ a * star (Φ a) := Iff.rfl
+
 /-- **Stinespring $\star$-Homomorphism Rigidity** for `Φ.stinespringDilation`. -/
 theorem stinespring_rigidity_tfae (Φ : A →CP (H →L[ℂ] H)) (h1 : Φ 1 = 1) : List.TFAE
     [∃ ψ : A →⋆ₐ[ℂ] (H →L[ℂ] H), ∀ a : A, Φ a = ψ a, ∀ a b : A, Φ (a * b) = Φ a * Φ b,
@@ -847,11 +946,13 @@ theorem stinespring_rigidity_tfae (Φ : A →CP (H →L[ℂ] H)) (h1 : Φ 1 = 1)
      ∀ (a : A) (ξ : H), Φ.stinespringRep a (Φ.stinespringOp ξ) ∈ Set.range Φ.stinespringOp,
      Set.range Φ.stinespringOp = Set.univ] :=
   Φ.stinespringDilation.rigidity_tfae Φ.isMinimal_stinespringDilation h1
+
 /-- Unital `Φ : A →CP (H →L[ℂ] H)` is a $\star$-homomorphism iff
 `Set.range Φ.stinespringOp = Set.univ`. -/
 theorem exists_starAlgHom_iff_range_stinespringOp_eq_univ (Φ : A →CP (H →L[ℂ] H)) (h1 : Φ 1 = 1) :
     (∃ ψ : A →⋆ₐ[ℂ] (H →L[ℂ] H), ∀ a : A, Φ a = ψ a) ↔ Set.range Φ.stinespringOp = Set.univ :=
   (Φ.stinespring_rigidity_tfae h1).out 1 5
+
 /-- Unital `Φ : A →CP (H →L[ℂ] H)` is multiplicative iff `Set.range Φ.stinespringOp` is
 `Φ.stinespringRep`-invariant. -/
 theorem forall_map_mul_iff_mem_range_stinespringOp (Φ : A →CP (H →L[ℂ] H)) (h1 : Φ 1 = 1) :
@@ -880,9 +981,11 @@ private def euclideanDiagRep {n : ℕ} :
     simp only [LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk,
       EuclideanSpace.inner_eq_star_dotProduct, dotProduct]
     exact Finset.sum_congr rfl fun i _ ↦ by simp [mul_assoc, mul_comm, mul_left_comm]
+
 private lemma euclideanDiagRep_ofLp_apply {n : ℕ} (d : Fin n → ℂ)
     (v : EuclideanSpace ℂ (Fin n)) (i : Fin n) : (euclideanDiagRep d v).ofLp i = d i * v.ofLp i :=
   rfl
+
 private def prodIndicatorHom {n : ℕ} (sel : Fin n → Bool) : (ℂ × ℂ) →⋆ₐ[ℂ] (Fin n → ℂ) where
   toFun p i := if sel i then p.1 else p.2
   map_one' := by ext i; by_cases h : sel i <;> simp [h]
@@ -891,8 +994,10 @@ private def prodIndicatorHom {n : ℕ} (sel : Fin n → Bool) : (ℂ × ℂ) →
   map_add' _ _ := by ext i; by_cases h : sel i <;> simp [h]
   commutes' _ := by ext i; by_cases h : sel i <;> simp [h, Algebra.algebraMap_eq_smul_one]
   map_star' _ := by ext i; by_cases h : sel i <;> simp [h]
+
 private lemma prodIndicatorHom_apply {n : ℕ} (sel : Fin n → Bool) (p : ℂ × ℂ)
     (i : Fin n) : prodIndicatorHom sel p i = if sel i then p.1 else p.2 := rfl
+
 /-- Positive `[Nontrivial]` `Fin 2` witness: multiplicative unital CP map with minimal dilation. -/
 theorem exists_minimal_unital_multiplicative_fin_two :
     ∃ (Φ : (ℂ × ℂ) →CP (EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2)))
@@ -911,6 +1016,7 @@ theorem exists_minimal_unital_multiplicative_fin_two :
       subset_closure (Submodule.subset_span ⟨1, v, by simp [D, id2]⟩)
   exact ⟨Φ, D, inferInstance, by rw [hΦ 1, map_one], hmin,
     fun a b ↦ by rw [hΦ, hΦ, hΦ, map_mul], Set.range_id⟩
+
 /-- Negative `[Nontrivial]` `Fin 2` witness: non-minimal Stinespring dilation on `Fin 3`. -/
 theorem exists_not_isMinimal_stinespringDilation_fin_two :
     ∃ (Φ : (ℂ × ℂ) →CP (EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2)))
@@ -941,6 +1047,7 @@ theorem exists_not_isMinimal_stinespringDilation_fin_two :
   have he2 : proj2 e2 = 0 :=
     (hmin.closure_eq ▸ closure_minimal hspan_le proj2.isClosed_ker) (Set.mem_univ e2)
   exact one_ne_zero ((rfl : proj2 e2 = 1).symm.trans he2)
+
 /-- Negative `[Nontrivial]` `Fin 2` witness: unital non-multiplicative CP map with
 `Set.range Φ.stinespringOp ≠ Set.univ`. -/
 theorem exists_unital_not_multiplicative_range_stinespringOp_ne_univ_fin_two :
@@ -996,6 +1103,7 @@ theorem exists_unital_not_multiplicative_range_stinespringOp_ne_univ_fin_two :
   obtain ⟨a, b, hab⟩ := hnot_mul
   obtain ⟨ψ, hψ⟩ := (Φ.exists_starAlgHom_iff_range_stinespringOp_eq_univ h1).mpr hrange
   exact hab (by rw [hψ (a * b), hψ a, hψ b, map_mul])
+
 /-- Positive and negative `[Nontrivial]` `Fin 2` witnesses for `CStarAlgebra.IsStinespringDilation`
 on `ℂ × ℂ` and `EuclideanSpace ℂ (Fin 2)`. -/
 theorem exists_isStinespringDilation_and_not_isStinespringDilation_fin_two :

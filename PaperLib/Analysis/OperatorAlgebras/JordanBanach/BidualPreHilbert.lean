@@ -412,10 +412,15 @@ instance instCompleteSpace : CompleteSpace (Bidual A) := by
       e.symm.isometry.uniformContinuous)).mpr inferInstance
 
 @[simp] theorem toDual_zero : (0 : Bidual A).toDual = 0 := rfl
+
 @[simp] theorem toDual_add (φ ψ : Bidual A) : (φ + ψ).toDual = φ.toDual + ψ.toDual := rfl
+
 @[simp] theorem toDual_sub (φ ψ : Bidual A) : (φ - ψ).toDual = φ.toDual - ψ.toDual := rfl
+
 @[simp] theorem toDual_neg (φ : Bidual A) : (-φ).toDual = -φ.toDual := rfl
+
 @[simp] theorem toDual_smul (r : ℝ) (φ : Bidual A) : (r • φ).toDual = r • φ.toDual := rfl
+
 theorem norm_def (φ : Bidual A) : ‖φ‖ = ‖φ.toDual‖ := rfl
 
 /-- Canonical isometric embedding `A → Bidual A` given by evaluation. -/

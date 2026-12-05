@@ -76,14 +76,18 @@ section PwlLorenzMap
 $f(x) = a_L x + \mu_L$ for $x < 0$, $f(x) = a_R x + \mu_R$ for $x > 0$, and $f(0) = \mu_R$. -/
 noncomputable def pwlLorenzMap (aL aR μL μR x : ℝ) : ℝ :=
   if x < 0 then aL * x + μL else if 0 < x then aR * x + μR else μR
+
 theorem pwlLorenzMap_def (aL aR μL μR x : ℝ) :
     pwlLorenzMap aL aR μL μR x =
       if x < 0 then aL * x + μL else if 0 < x then aR * x + μR else μR := by rfl
+
 @[simp, grind =] theorem pwlLorenzMap_of_neg {aL aR μL μR x : ℝ} (hx : x < 0) :
     pwlLorenzMap aL aR μL μR x = aL * x + μL := by simp [pwlLorenzMap_def, hx]
+
 @[simp, grind =] theorem pwlLorenzMap_of_pos {aL aR μL μR x : ℝ} (hx : 0 < x) :
     pwlLorenzMap aL aR μL μR x = aR * x + μR := by
   simp [pwlLorenzMap_def, not_lt.mpr hx.le, hx]
+
 @[simp, grind =] theorem pwlLorenzMap_zero (aL aR μL μR : ℝ) :
     pwlLorenzMap aL aR μL μR 0 = μR := by simp [pwlLorenzMap_def]
 
@@ -100,9 +104,11 @@ positive slopes $a_L, a_R > 0$, straddling offsets $\mu_R < 0 < \mu_L$, and forw
 bounds $\mu_R \le a_L \mu_R + \mu_L$ and $a_R \mu_L + \mu_R \le \mu_L$. -/
 def IsAdmissibleLorenz (aL aR μL μR : ℝ) : Prop :=
   0 < aL ∧ 0 < aR ∧ μR < 0 ∧ 0 < μL ∧ μR ≤ aL * μR + μL ∧ aR * μL + μR ≤ μL
+
 theorem isAdmissibleLorenz_def (aL aR μL μR : ℝ) :
     IsAdmissibleLorenz aL aR μL μR =
       (0 < aL ∧ 0 < aR ∧ μR < 0 ∧ 0 < μL ∧ μR ≤ aL * μR + μL ∧ aR * μL + μR ≤ μL) := by rfl
+
 @[grind =] theorem isAdmissibleLorenz_iff (aL aR μL μR : ℝ) :
     IsAdmissibleLorenz aL aR μL μR ↔
       0 < aL ∧ 0 < aR ∧ μR < 0 ∧ 0 < μL ∧ μR ≤ aL * μR + μL ∧ aR * μL + μR ≤ μL := by rfl
@@ -126,9 +132,11 @@ theorem IsAdmissibleLorenz.mapsTo_Ico {aL aR μL μR : ℝ} (h : IsAdmissibleLor
 /-- Gap regime for an admissible Lorenz map: $a_R \mu_L + \mu_R < a_L \mu_R + \mu_L$. -/
 def IsGapLorenz (aL aR μL μR : ℝ) : Prop :=
   IsAdmissibleLorenz aL aR μL μR ∧ aR * μL + μR < aL * μR + μL
+
 theorem isGapLorenz_def (aL aR μL μR : ℝ) :
     IsGapLorenz aL aR μL μR =
       (IsAdmissibleLorenz aL aR μL μR ∧ aR * μL + μR < aL * μR + μL) := by rfl
+
 @[grind =] theorem isGapLorenz_iff (aL aR μL μR : ℝ) :
     IsGapLorenz aL aR μL μR ↔
       IsAdmissibleLorenz aL aR μL μR ∧ aR * μL + μR < aL * μR + μL := by rfl
@@ -137,9 +145,11 @@ theorem isGapLorenz_def (aL aR μL μR : ℝ) :
 $a_R \mu_L + \mu_R = a_L \mu_R + \mu_L$. -/
 def IsCircleLorenz (aL aR μL μR : ℝ) : Prop :=
   0 < aL ∧ 0 < aR ∧ μR < 0 ∧ 0 < μL ∧ aR * μL + μR = aL * μR + μL
+
 theorem isCircleLorenz_def (aL aR μL μR : ℝ) :
     IsCircleLorenz aL aR μL μR =
       (0 < aL ∧ 0 < aR ∧ μR < 0 ∧ 0 < μL ∧ aR * μL + μR = aL * μR + μL) := by rfl
+
 @[grind =] theorem isCircleLorenz_iff (aL aR μL μR : ℝ) :
     IsCircleLorenz aL aR μL μR ↔
       0 < aL ∧ 0 < aR ∧ μR < 0 ∧ 0 < μL ∧ aR * μL + μR = aL * μR + μL := by rfl
@@ -160,9 +170,11 @@ theorem isCircleLorenz_iff_isAdmissibleLorenz (aL aR μL μR : ℝ) :
 /-- Overlapping regime for an admissible Lorenz map: $a_L \mu_R + \mu_L < a_R \mu_L + \mu_R$. -/
 def IsOverlappingLorenz (aL aR μL μR : ℝ) : Prop :=
   IsAdmissibleLorenz aL aR μL μR ∧ aL * μR + μL < aR * μL + μR
+
 theorem isOverlappingLorenz_def (aL aR μL μR : ℝ) :
     IsOverlappingLorenz aL aR μL μR =
       (IsAdmissibleLorenz aL aR μL μR ∧ aL * μR + μL < aR * μL + μR) := by rfl
+
 @[grind =] theorem isOverlappingLorenz_iff (aL aR μL μR : ℝ) :
     IsOverlappingLorenz aL aR μL μR ↔
       IsAdmissibleLorenz aL aR μL μR ∧ aL * μR + μL < aR * μL + μR := by rfl
@@ -346,10 +358,13 @@ section HomogTwoBranch
 $F(x) = s_L x$ for $x < h$ and $F(x) = s_R x$ for $x \ge h$. -/
 noncomputable def homogTwoBranch (h sL sR x : ℝ) : ℝ :=
   if x < h then sL * x else sR * x
+
 theorem homogTwoBranch_def (h sL sR x : ℝ) :
     homogTwoBranch h sL sR x = if x < h then sL * x else sR * x := by rfl
+
 @[simp, grind =] theorem homogTwoBranch_of_lt {h sL sR x : ℝ} (hx : x < h) :
     homogTwoBranch h sL sR x = sL * x := by simp [homogTwoBranch_def, hx]
+
 @[simp, grind =] theorem homogTwoBranch_of_ge {h sL sR x : ℝ} (hx : h ≤ x) :
     homogTwoBranch h sL sR x = sR * x := by simp [homogTwoBranch_def, not_lt.mpr hx]
 
@@ -535,8 +550,10 @@ theorem exists_absorbing_homogTwoBranch_Ico {h sL sR : ℝ} (hsR0 : 0 < sR) (hsR
 /-- Logarithmic rotation number $\rho(s_L, s_R) = \frac{\log s_L}{\log s_L - \log s_R}$. -/
 noncomputable def homogRotationNum (sL sR : ℝ) : ℝ :=
   Real.log sL / (Real.log sL - Real.log sR)
+
 theorem homogRotationNum_def (sL sR : ℝ) :
     homogRotationNum sL sR = Real.log sL / (Real.log sL - Real.log sR) := by rfl
+
 theorem homogRotationNum_apply (sL sR : ℝ) :
     homogRotationNum sL sR = Real.log sL / (Real.log sL - Real.log sR) := by rfl
 
@@ -544,9 +561,11 @@ theorem homogRotationNum_apply (sL sR : ℝ) :
 in `UnitAddCircle`. -/
 noncomputable def homogLogPhase (h sL sR x : ℝ) : UnitAddCircle :=
   ((Real.log (x / (sR * h)) / (Real.log sL - Real.log sR) : ℝ) : UnitAddCircle)
+
 theorem homogLogPhase_def (h sL sR x : ℝ) :
     homogLogPhase h sL sR x =
       ((Real.log (x / (sR * h)) / (Real.log sL - Real.log sR) : ℝ) : UnitAddCircle) := by rfl
+
 @[simp, grind =] theorem homogLogPhase_apply (h sL sR x : ℝ) :
     homogLogPhase h sL sR x =
       ((Real.log (x / (sR * h)) / (Real.log sL - Real.log sR) : ℝ) : UnitAddCircle) := by rfl

@@ -83,6 +83,7 @@ def BoundedFormula.substIdxLast {k : ℕ} (φ : L.BoundedFormula Empty (k + 1))
 /-- Definitional equation unfolding `BoundedFormula.substIdxLast`. -/
 theorem BoundedFormula.substIdxLast_def {k : ℕ} (φ : L.BoundedFormula Empty (k + 1))
     (u : L.Term (Empty ⊕ Fin k)) : φ.substIdxLast u = φ.substIdx le_rfl u := rfl
+
 abbrev BoundedFormula.substLast {k : ℕ} (φ : L.BoundedFormula Empty (k + 1))
     (u : L.Term (Empty ⊕ Fin k)) : L.BoundedFormula Empty k := φ.substIdxLast u
 
@@ -220,6 +221,7 @@ theorem BoundedFormula.realize_substIdxLast {M : Type*} [L.Structure M] {k : ℕ
   refine Fin.lastCases ?_ (fun j ↦ ?_) i
   · simp [insertAt]
   · simp [insertAt, j.isLt]
+
 alias BoundedFormula.realize_substLast := BoundedFormula.realize_substIdxLast
 
 /-- Iterated lifting of a sentence `σ : L.Sentence` to bound-variable level `n`. -/

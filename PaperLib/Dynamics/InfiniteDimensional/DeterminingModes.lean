@@ -61,10 +61,12 @@ def IsDeterminingObserver (S : ℝ → H → H) (B : Set H) (L : H → Y) : Prop
   ∀ ⦃x y : H⦄, x ∈ B → y ∈ B →
     Tendsto (fun t ↦ dist (L (S t x)) (L (S t y))) atTop (𝓝 0) →
       Tendsto (fun t ↦ dist (S t x) (S t y)) atTop (𝓝 0)
+
 lemma isDeterminingObserver_def :
     IsDeterminingObserver (H := H) (Y := Y) = fun S B L ↦ ∀ ⦃x y : H⦄, x ∈ B → y ∈ B →
       Tendsto (fun t ↦ dist (L (S t x)) (L (S t y))) atTop (𝓝 0) →
         Tendsto (fun t ↦ dist (S t x) (S t y)) atTop (𝓝 0) := rfl
+
 @[simp, grind =]
 lemma isDeterminingObserver_iff {S : ℝ → H → H} {B : Set H} {L : H → Y} :
     IsDeterminingObserver S B L ↔ ∀ ⦃x y : H⦄, x ∈ B → y ∈ B →
@@ -75,16 +77,20 @@ lemma IsDeterminingObserver.tendsto_dist_zero {S : ℝ → H → H} {B : Set H} 
     (hL : IsDeterminingObserver S B L) {x y : H} (hx : x ∈ B) (hy : y ∈ B)
     (hobs : Tendsto (fun t ↦ dist (L (S t x)) (L (S t y))) atTop (𝓝 0)) :
     Tendsto (fun t ↦ dist (S t x) (S t y)) atTop (𝓝 0) := hL hx hy hobs
+
 /-- Every observation map is vacuously a determining observer on $\emptyset$. -/
 lemma isDeterminingObserver_empty (S : ℝ → H → H) (L : H → Y) :
     IsDeterminingObserver S (∅ : Set H) L := fun _ _ hx ↦ False.elim hx
+
 /-- The identity map on $H$ is a determining observer on any $B \subseteq H$. -/
 lemma isDeterminingObserver_id (S : ℝ → H → H) (B : Set H) :
     IsDeterminingObserver S B (id : H → H) := fun _ _ _ _ hobs ↦ hobs
+
 /-- Subset monotonicity of `Dynamics.Semigroup.IsDeterminingObserver`. -/
 lemma IsDeterminingObserver.mono {S : ℝ → H → H} {B₁ B₂ : Set H} {L : H → Y}
     (hL : IsDeterminingObserver S B₂ L) (hsub : B₁ ⊆ B₂) : IsDeterminingObserver S B₁ L :=
   fun _ _ hx hy ↦ hL (hsub hx) (hsub hy)
+
 /-- Comparison principle: if $L_1$ is determining on $B$ and
 $d_Y(L_1 u, L_1 v) \le C\,d_Z(L_2 u, L_2 v)$ for all $u, v \in H$, then $L_2$ is determining. -/
 lemma IsDeterminingObserver.of_dist_le_mul {S : ℝ → H → H} {B : Set H} {L₁ : H → Y} {L₂ : H → Z}
@@ -93,10 +99,12 @@ lemma IsDeterminingObserver.of_dist_le_mul {S : ℝ → H → H} {B : Set H} {L�
     IsDeterminingObserver S B L₂ := fun x y hx hy hobs ↦
   hL₁ hx hy (tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
     (by simpa [mul_zero] using hobs.const_mul C) (fun _ ↦ dist_nonneg) fun _ ↦ hle _ _)
+
 /-- Every antilipschitz map $L : H \to Y$ is a determining observer on any $B \subseteq H$. -/
 lemma _root_.AntilipschitzWith.isDeterminingObserver {K : NNReal} {L : H → Y}
     (hL : AntilipschitzWith K L) (S : ℝ → H → H) (B : Set H) : IsDeterminingObserver S B L :=
   (isDeterminingObserver_id S B).of_dist_le_mul fun u v ↦ hL.le_mul_dist u v
+
 /-- Congruence of `Dynamics.Semigroup.IsDeterminingObserver` on a forward-invariant set $B$. -/
 lemma IsDeterminingObserver.congr {S : ℝ → H → H} {B : Set H} (hB : IsForwardInvariant S B)
     {L₁ L₂ : H → Y} (hL₁ : IsDeterminingObserver S B L₁) (heq : EqOn L₁ L₂ B) :
@@ -125,6 +133,7 @@ theorem IsDeterminingObserver.injOn_stationarySet_inter {S : ℝ → H → H} {B
     (hL.tendsto_dist_zero hxB hyB hobs).congr' (by
       filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht; rw [hxS ht, hyS ht])
   exact dist_eq_zero.mp (tendsto_nhds_unique tendsto_const_nhds hstate)
+
 /-- Non-tautology witness: on any nontrivial metric space $H$ and nonempty pseudometric space $Y$,
 a constant map is not a determining observer for the identity dynamics on `Set.univ`. -/
 theorem exists_not_isDeterminingObserver [Nontrivial H] [Nonempty Y] :
@@ -150,10 +159,12 @@ def IsDeterminingFunctionalFamily (S : ℝ → H → H) (B : Set H) (ℓ : ι �
   ∀ ⦃x y : H⦄, x ∈ B → y ∈ B →
     (∀ i : ι, Tendsto (fun t ↦ |ℓ i (S t x) - ℓ i (S t y)|) atTop (𝓝 0)) →
       Tendsto (fun t ↦ ‖S t x - S t y‖) atTop (𝓝 0)
+
 lemma isDeterminingFunctionalFamily_def :
     IsDeterminingFunctionalFamily (H := H) (ι := ι) = fun S B ℓ ↦ ∀ ⦃x y : H⦄, x ∈ B → y ∈ B →
       (∀ i : ι, Tendsto (fun t ↦ |ℓ i (S t x) - ℓ i (S t y)|) atTop (𝓝 0)) →
         Tendsto (fun t ↦ ‖S t x - S t y‖) atTop (𝓝 0) := rfl
+
 @[simp, grind =]
 lemma isDeterminingFunctionalFamily_iff {S : ℝ → H → H} {B : Set H} {ℓ : ι → H →L[ℝ] ℝ} :
     IsDeterminingFunctionalFamily S B ℓ ↔ ∀ ⦃x y : H⦄, x ∈ B → y ∈ B →
@@ -165,41 +176,53 @@ lemma IsDeterminingFunctionalFamily.tendsto_norm_sub_zero {S : ℝ → H → H} 
     (hx : x ∈ B) (hy : y ∈ B)
     (hobs : ∀ i : ι, Tendsto (fun t ↦ |ℓ i (S t x) - ℓ i (S t y)|) atTop (𝓝 0)) :
     Tendsto (fun t ↦ ‖S t x - S t y‖) atTop (𝓝 0) := hℓ hx hy hobs
+
 /-- Every functional family is vacuously determining on $\emptyset$. -/
 lemma isDeterminingFunctionalFamily_empty (S : ℝ → H → H) (ℓ : ι → H →L[ℝ] ℝ) :
     IsDeterminingFunctionalFamily S (∅ : Set H) ℓ := fun _ _ hx ↦ False.elim hx
+
 /-- Subset monotonicity of `Dynamics.Semigroup.IsDeterminingFunctionalFamily`. -/
 lemma IsDeterminingFunctionalFamily.mono {S : ℝ → H → H} {B₁ B₂ : Set H} {ℓ : ι → H →L[ℝ] ℝ}
     (hℓ : IsDeterminingFunctionalFamily S B₂ ℓ) (hsub : B₁ ⊆ B₂) :
     IsDeterminingFunctionalFamily S B₁ ℓ := fun _ _ hx hy ↦ hℓ (hsub hx) (hsub hy)
+
 /-- If a subfamily $\ell \circ f$ is determining on $B$, then $\ell$ is determining on $B$. -/
 lemma IsDeterminingFunctionalFamily.of_comp {S : ℝ → H → H} {B : Set H} {ℓ : κ → H →L[ℝ] ℝ}
     (f : ι → κ) (h : IsDeterminingFunctionalFamily S B (ℓ ∘ f)) :
     IsDeterminingFunctionalFamily S B ℓ := fun _ _ hx hy hobs ↦ h hx hy fun i ↦ hobs (f i)
+
 /-- Reindexing invariance of `IsDeterminingFunctionalFamily` along an index equivalence. -/
 theorem isDeterminingFunctionalFamily_comp_equiv_iff {S : ℝ → H → H} {B : Set H}
     {ℓ : κ → H →L[ℝ] ℝ} (e : ι ≃ κ) :
     IsDeterminingFunctionalFamily S B (ℓ ∘ e) ↔ IsDeterminingFunctionalFamily S B ℓ :=
   ⟨fun h _ _ hx hy hobs ↦ h hx hy fun i ↦ hobs (e i),
     fun h _ _ hx hy hobs ↦ h hx hy fun k ↦ by simpa using hobs (e.symm k)⟩
+
 /-- Coordinate evaluation map $L_{\mathcal{F}} : H \to \mathbb{R}^\iota$,
 $L_{\mathcal{F}}(x)_i = \ell_i(x)$. -/
 def functionalFamilyEval (ℓ : ι → H →L[ℝ] ℝ) (x : H) (i : ι) : ℝ := ℓ i x
+
 lemma functionalFamilyEval_def (ℓ : ι → H →L[ℝ] ℝ) : functionalFamilyEval ℓ = fun x i ↦ ℓ i x := rfl
+
 @[simp, grind =]
 lemma functionalFamilyEval_apply (ℓ : ι → H →L[ℝ] ℝ) (x : H) (i : ι) :
     functionalFamilyEval ℓ x i = ℓ i x := rfl
+
 @[simp] lemma functionalFamilyEval_zero (ℓ : ι → H →L[ℝ] ℝ) :
     functionalFamilyEval ℓ 0 = 0 := funext fun i ↦ map_zero (ℓ i)
+
 @[simp] lemma functionalFamilyEval_add (ℓ : ι → H →L[ℝ] ℝ) (x y : H) :
     functionalFamilyEval ℓ (x + y) = functionalFamilyEval ℓ x + functionalFamilyEval ℓ y :=
   funext fun i ↦ map_add (ℓ i) x y
+
 @[simp] lemma functionalFamilyEval_sub (ℓ : ι → H →L[ℝ] ℝ) (x y : H) :
     functionalFamilyEval ℓ (x - y) = functionalFamilyEval ℓ x - functionalFamilyEval ℓ y :=
   funext fun i ↦ map_sub (ℓ i) x y
+
 @[simp] lemma functionalFamilyEval_smul (ℓ : ι → H →L[ℝ] ℝ) (c : ℝ) (x : H) :
     functionalFamilyEval ℓ (c • x) = c • functionalFamilyEval ℓ x :=
   funext fun i ↦ map_smul (ℓ i) c x
+
 /-- **Finite functional-family equivalence**: when $\iota$ is finite and $\mathbb{R}^\iota$ carries
 the supremum norm, $(\ell_i)_{i \in \iota}$ is a determining family of functionals for $S$ on $B$
 iff $L_{\mathcal{F}} : H \to \mathbb{R}^\iota$ is a determining observer for $S$ on $B$. -/
@@ -235,6 +258,7 @@ theorem isDeterminingFunctionalFamily_expContractionFlow {γ : ℝ} (hγ : 0 < �
         fun t ↦ ‖x - y‖ * Real.exp (-γ * t) := by
       ext t; rw [← dist_eq_norm, dist_expContractionFlow, dist_eq_norm, mul_comm]
     rw [heq]; exact tendsto_const_mul_exp_neg_mul_atTop_nhds_zero hγ ‖x - y‖
+
 /-- Non-tautology witness: on any nontrivial real normed space $H$, the zero functional family is
 not determining for the stationary identity dynamics on `Set.univ`. -/
 theorem exists_not_isDeterminingFunctionalFamily [Nontrivial H] :
@@ -255,17 +279,21 @@ variable {H : Type*} [SeminormedAddCommGroup H]
 relative to $(D, c_h)$ if $c_h \ge 0$ and $\|w - I_h(w)\| \le c_h\,D(w)$ for all $w \in H$. -/
 def IsTypeOneInterpolant (D : H → ℝ) (c_h : ℝ) (I_h : H → H) : Prop :=
   0 ≤ c_h ∧ ∀ w : H, ‖w - I_h w‖ ≤ c_h * D w
+
 lemma isTypeOneInterpolant_def :
     IsTypeOneInterpolant (H := H) = fun D c_h I_h ↦ 0 ≤ c_h ∧ ∀ w : H, ‖w - I_h w‖ ≤ c_h * D w :=
   rfl
+
 @[simp, grind =]
 lemma isTypeOneInterpolant_iff {D : H → ℝ} {c_h : ℝ} {I_h : H → H} :
     IsTypeOneInterpolant D c_h I_h ↔ 0 ≤ c_h ∧ ∀ w : H, ‖w - I_h w‖ ≤ c_h * D w := Iff.rfl
 
 lemma IsTypeOneInterpolant.nonneg {D : H → ℝ} {c_h : ℝ} {I_h : H → H}
     (hI : IsTypeOneInterpolant D c_h I_h) : 0 ≤ c_h := hI.1
+
 lemma IsTypeOneInterpolant.norm_sub_le {D : H → ℝ} {c_h : ℝ} {I_h : H → H}
     (hI : IsTypeOneInterpolant D c_h I_h) (w : H) : ‖w - I_h w‖ ≤ c_h * D w := hI.2 w
+
 /-- Squared approximation bound $\|w - I_h(w)\|^2 \le c_h^2\,D(w)^2$ for a Type-I interpolant. -/
 lemma IsTypeOneInterpolant.norm_sub_sq_le {D : H → ℝ} {c_h : ℝ} {I_h : H → H}
     (hI : IsTypeOneInterpolant D c_h I_h) (w : H) : ‖w - I_h w‖ ^ 2 ≤ c_h ^ 2 * D w ^ 2 :=
@@ -274,6 +302,7 @@ lemma IsTypeOneInterpolant.norm_sub_sq_le {D : H → ℝ} {c_h : ℝ} {I_h : H �
 lemma IsTypeOneInterpolant.apply_nonneg_of_pos {D : H → ℝ} {c_h : ℝ} {I_h : H → H}
     (hI : IsTypeOneInterpolant D c_h I_h) (hc : 0 < c_h) (w : H) : 0 ≤ D w :=
   nonneg_of_mul_nonneg_right ((norm_nonneg _).trans (hI.norm_sub_le w)) hc
+
 /-- Quadratic norm splitting bound $\|w\|^2 \le 2 c_h^2 D(w)^2 + 2\|I_h(w)\|^2$ for any Type-I
 approximating interpolant $I_h$. -/
 lemma IsTypeOneInterpolant.norm_sq_le {D : H → ℝ} {c_h : ℝ} {I_h : H → H}
@@ -283,12 +312,15 @@ lemma IsTypeOneInterpolant.norm_sq_le {D : H → ℝ} {c_h : ℝ} {I_h : H → H
     simpa only [sub_add_cancel] using norm_add_le (w - I_h w) (I_h w)
   have hsq : ‖w‖ ^ 2 ≤ (‖w - I_h w‖ + ‖I_h w‖) ^ 2 := pow_le_pow_left₀ (norm_nonneg w) htri 2
   nlinarith [sq_nonneg (‖w - I_h w‖ - ‖I_h w‖), hI.norm_sub_sq_le w]
+
 /-- The identity map is a Type-I approximating interpolant with constant $c_h = 0$ for any $D$. -/
 lemma isTypeOneInterpolant_id_zero (D : H → ℝ) : IsTypeOneInterpolant D 0 (id : H → H) :=
   ⟨le_rfl, fun w ↦ by simp⟩
+
 /-- The zero operator is a Type-I approximating interpolant relative to `(norm, 1)`. -/
 lemma isTypeOneInterpolant_zero_map :
     IsTypeOneInterpolant (norm : H → ℝ) 1 (fun _ : H ↦ (0 : H)) := ⟨zero_le_one, fun w ↦ by simp⟩
+
 lemma IsTypeOneInterpolant.mono_const {D : H → ℝ} {c₁ c₂ : ℝ} {I_h : H → H}
     (hI : IsTypeOneInterpolant D c₁ I_h) (hc : c₁ ≤ c₂) (hD : ∀ w : H, 0 ≤ D w) :
     IsTypeOneInterpolant D c₂ I_h :=
@@ -488,10 +520,12 @@ private lemma tendsto_exp_neg_mul_sub_mul_const {γ : ℝ} (hγ : 0 < γ) (t₀ 
       fun t ↦ (C * Real.exp (γ * t₀)) * Real.exp (-γ * t) :=
     funext fun t ↦ by rw [show -γ * (t - t₀) = γ * t₀ + -γ * t by ring, Real.exp_add]; ring
   rw [heq]; exact tendsto_const_mul_exp_neg_mul_atTop_nhds_zero hγ _
+
 private lemma tendsto_norm_zero_of_sq {H : Type*} [SeminormedAddCommGroup H] {w : ℝ → H}
     (hsq : Tendsto (fun t ↦ ‖w t‖ ^ 2) atTop (𝓝 0)) : Tendsto (fun t ↦ ‖w t‖) atTop (𝓝 0) := by
   simpa only [Real.sqrt_zero, Function.comp_def, Real.sqrt_sq (norm_nonneg _)] using
     (Real.continuous_sqrt.tendsto 0).comp hsq
+
 private lemma tendsto_zero_of_norm_sq_le_exp {H : Type*} [SeminormedAddCommGroup H] {w : ℝ → H}
     {γ t₀ : ℝ} (hγ : 0 < γ)
     (hle : ∀ ⦃t : ℝ⦄, t₀ ≤ t → ‖w t‖ ^ 2 ≤ Real.exp (-γ * (t - t₀)) * ‖w t₀‖ ^ 2) :
@@ -501,6 +535,7 @@ private lemma tendsto_zero_of_norm_sq_le_exp {H : Type*} [SeminormedAddCommGroup
     (tendsto_exp_neg_mul_sub_mul_const hγ t₀ (‖w t₀‖ ^ 2))
     (Eventually.of_forall fun _ ↦ sq_nonneg _) ?_
   filter_upwards [eventually_ge_atTop t₀] with t ht; exact hle ht
+
 /-- **Differential Gronwall decay lemma**: if $E : \mathbb{R} \to \mathbb{R}$ has derivative
 $E'(s)$ at every $s \ge t_0$ satisfying $E'(s) + \gamma\,E(s) \le \gamma\,M$, then for all
 $t \ge t_0$, $E(t) \le e^{-\gamma(t - t_0)} E(t_0) + \bigl(1 - e^{-\gamma(t - t_0)}\bigr) M$. -/
@@ -546,6 +581,7 @@ theorem foiasProdi_deriv_add_le {D : H → ℝ} {c_h ν β E'_t : ℝ} {I_h : H 
   have h3 : ν * (2 * c_h ^ 2 * D w_t ^ 2 + 2 * ‖I_h w_t‖ ^ 2) / c_h ^ 2 =
       2 * ν * D w_t ^ 2 + 2 * ν / c_h ^ 2 * ‖I_h w_t‖ ^ 2 := by field_simp [hc2.ne']
   linarith
+
 /-- **Continuous-time Foias–Prodi synchronization**: for a Type-I interpolant $I_h$ relative to
 $(D, c_h)$ with $c_h > 0$, $\nu \ge 0$, and $\beta c_h^2 < \nu$, if $t \mapsto \|w(t)\|^2$ has
 derivative $E'(t)$ on $[t_0, \infty)$ satisfying $\frac{1}{2} E'(t) + \nu D(w(t))^2 \le
@@ -609,6 +645,7 @@ theorem aot_deriv_add_le {D : H → ℝ} {c_h ν β μ E'_t : ℝ} {I_h : H → 
   have habsorb : μ * c_h ^ 2 / 2 * D w_t ^ 2 ≤ ν * D w_t ^ 2 :=
     mul_le_mul_of_nonneg_right (by linarith) (sq_nonneg (D w_t))
   rw [hinner_split] at hineq; linarith
+
 /-- **Azouani–Olson–Titi noise-free synchronization bound**: for $\mu \ge 0$ and
 $\mu c_h^2 \le 2\nu$, the noise-free nudging energy inequality implies
 $\|w(t)\|^2 \le e^{-(\mu - \beta)(t - t_0)}\|w(t_0)\|^2$ for all $t \ge t_0$. -/
@@ -622,6 +659,7 @@ theorem norm_sq_le_of_aot_nudging {D : H → ℝ} {c_h ν β μ t₀ : ℝ} {I_h
   have hstep : ∀ s ≥ t₀, E' s + (μ - β) * ‖w s‖ ^ 2 ≤ (μ - β) * 0 := fun s hs ↦ by
     simpa using aot_deriv_add_le hI hμ hμc (η_t := 0) (by simpa using hineq s hs)
   simpa using le_exp_neg_mul_add_one_sub_of_hasDerivAt hderiv hstep ht
+
 /-- **Azouani–Olson–Titi noise-free synchronization ($\eta = 0$ on $[t_0, \infty)$)**: when
 $\eta(s) = 0$ for all $s \ge t_0$, $\|w(t)\|^2 \le e^{-(\mu - \beta)(t - t_0)}\|w(t_0)\|^2$. -/
 theorem norm_sq_le_of_aot_nudging_of_eq_zero {D : H → ℝ} {c_h ν β μ t₀ : ℝ} {I_h : H → H}
@@ -634,6 +672,7 @@ theorem norm_sq_le_of_aot_nudging_of_eq_zero {D : H → ℝ} {c_h ν β μ t₀ 
     ‖w t‖ ^ 2 ≤ Real.exp (-(μ - β) * (t - t₀)) * ‖w t₀‖ ^ 2 :=
   norm_sq_le_of_aot_nudging hI hμ hμc hderiv
     (fun s hs ↦ by simpa only [hη s hs, add_zero] using hineq s hs) ht
+
 /-- Exponential synchronization $\lim_{t \to +\infty} w(t) = 0$ in the noise-free AOT window
 $\beta < \mu$, $\mu \ge 0$, $\mu c_h^2 \le 2\nu$. -/
 theorem tendsto_zero_of_aot_nudging {D : H → ℝ} {c_h ν β μ t₀ : ℝ} {I_h : H → H}
@@ -644,6 +683,7 @@ theorem tendsto_zero_of_aot_nudging {D : H → ℝ} {c_h ν β μ t₀ : ℝ} {I
       β / 2 * ‖w s‖ ^ 2 - μ * inner ℝ (I_h (w s)) (w s)) : Tendsto w atTop (𝓝 0) :=
   tendsto_zero_of_norm_sq_le_exp (sub_pos.mpr hβμ) fun _ ht ↦
     norm_sq_le_of_aot_nudging hI hμ hμc hderiv hineq ht
+
 /-- **Azouani–Olson–Titi bounded-noise synchronization**: under $\beta < \mu$, $\mu \ge 0$,
 $\mu c_h^2 \le 2\nu$, and $\|\eta(s)\| \le \varepsilon$ on $[t_0, \infty)$, every $t \ge t_0$
 satisfies $\|w(t)\|^2 \le e^{-\frac{\mu - \beta}{2}(t - t_0)}\|w(t_0)\|^2 +
@@ -693,24 +733,32 @@ open Set Filter Topology
 $\mathbb{R} \times \mathbb{R}$. -/
 noncomputable def planarSaddleFlow (t : ℝ) (z : ℝ × ℝ) : ℝ × ℝ :=
   (Real.exp t * z.1, Real.exp (-t) * z.2)
+
 lemma planarSaddleFlow_def :
     planarSaddleFlow = fun t z ↦ (Real.exp t * z.1, Real.exp (-t) * z.2) := rfl
+
 @[simp, grind =] lemma planarSaddleFlow_apply (t : ℝ) (z : ℝ × ℝ) :
     planarSaddleFlow t z = (Real.exp t * z.1, Real.exp (-t) * z.2) := rfl
+
 lemma planarSaddleFlow_fst (t : ℝ) (z : ℝ × ℝ) :
     (planarSaddleFlow t z).1 = Real.exp t * z.1 := rfl
+
 lemma planarSaddleFlow_snd (t : ℝ) (z : ℝ × ℝ) :
     (planarSaddleFlow t z).2 = Real.exp (-t) * z.2 := rfl
+
 lemma planarSaddleFlow_zero (z : ℝ × ℝ) : planarSaddleFlow 0 z = z := by ext <;> simp
+
 lemma planarSaddleFlow_add (t s : ℝ) (z : ℝ × ℝ) :
     planarSaddleFlow (t + s) z = planarSaddleFlow t (planarSaddleFlow s z) :=
   Prod.ext (by simp [Real.exp_add, mul_assoc])
     (by simp only [planarSaddleFlow_snd, neg_add_rev, Real.exp_add]; ring)
+
 /-- `Dynamics.Semigroup.planarSaddleFlow` is a continuous dynamical semigroup on
 $\mathbb{R} \times \mathbb{R}$. -/
 theorem isContinuousSemigroup_planarSaddleFlow : IsContinuousSemigroup planarSaddleFlow :=
   isContinuousSemigroup_iff.mpr ⟨planarSaddleFlow_zero,
     fun t s _ _ z ↦ planarSaddleFlow_add t s z, fun _ _ ↦ by rw [planarSaddleFlow_def]; fun_prop⟩
+
 /-- The stationary set of `Dynamics.Semigroup.planarSaddleFlow` is $\{(0, 0)\}$. -/
 theorem stationarySet_planarSaddleFlow : stationarySet planarSaddleFlow = {(0, 0)} := by
   ext z; simp only [mem_stationarySet_iff, isStationaryPoint_iff, mem_singleton_iff]
@@ -724,6 +772,7 @@ theorem stationarySet_planarSaddleFlow : stationarySet planarSaddleFlow = {(0, 0
   have hexp_neg1 : Real.exp (-1) < 1 := Real.exp_lt_one_iff.mpr (by norm_num)
   exact Prod.ext ((mul_eq_zero.mp hsub1).resolve_left (by linarith))
     ((mul_eq_zero.mp hsub2).resolve_left (by linarith))
+
 /-- **Planar unstable-mode determination**: $\pi_1 : \mathbb{R} \times \mathbb{R} \to \mathbb{R}$
 is a determining observer for `planarSaddleFlow` on $\mathbb{R} \times \mathbb{R}$. -/
 theorem isDeterminingObserver_fst_planarSaddleFlow :
@@ -742,6 +791,7 @@ theorem isDeterminingObserver_fst_planarSaddleFlow :
       planarSaddleFlow_snd, planarSaddleFlow_snd, Real.dist_eq, ← mul_sub, abs_mul,
       abs_of_pos (Real.exp_pos (-t)), max_eq_right (by positivity), neg_one_mul, mul_comm]
   rw [hdist_eq]; exact tendsto_const_mul_exp_neg_mul_atTop_nhds_zero zero_lt_one |z₁.2 - z₂.2|
+
 /-- **Planar stable-mode non-determination**: $\pi_2 : \mathbb{R} \times \mathbb{R} \to \mathbb{R}$
 is not a determining observer for `planarSaddleFlow` on $\mathbb{R} \times \mathbb{R}$. -/
 theorem not_isDeterminingObserver_snd_planarSaddleFlow :
@@ -756,6 +806,7 @@ theorem not_isDeterminingObserver_snd_planarSaddleFlow :
       simp [abs_of_pos (Real.exp_pos t)]
     rw [← hd1]; exact le_max_left _ _
   linarith [ge_of_tendsto hstate hge_one]
+
 /-- Singleton functional-family form: `ContinuousLinearMap.fst` is determining for
 `planarSaddleFlow` on $\mathbb{R} \times \mathbb{R}$. -/
 theorem isDeterminingFunctionalFamily_fst_planarSaddleFlow :
@@ -766,6 +817,7 @@ theorem isDeterminingFunctionalFamily_fst_planarSaddleFlow :
   rw [one_mul]
   exact dist_le_pi_dist (functionalFamilyEval (fun _ : Fin 1 ↦ ContinuousLinearMap.fst ℝ ℝ ℝ) u)
     (functionalFamilyEval (fun _ : Fin 1 ↦ ContinuousLinearMap.fst ℝ ℝ ℝ) v) 0
+
 /-- Singleton functional-family separation: `ContinuousLinearMap.snd` is not determining for
 `planarSaddleFlow` on $\mathbb{R} \times \mathbb{R}$. -/
 theorem not_isDeterminingFunctionalFamily_snd_planarSaddleFlow :
@@ -781,14 +833,19 @@ section EuclideanLowModeNudgingWitness
 /-- Orthogonal low-mode projection $P_1(p, q) = (p, 0)$ on `EuclideanSpace ℝ (Fin 2)`. -/
 noncomputable def euclideanLowModeProj (w : EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 2) := !₂[w 0, 0]
+
 lemma euclideanLowModeProj_def (w : EuclideanSpace ℝ (Fin 2)) :
     euclideanLowModeProj w = !₂[w 0, 0] := rfl
+
 @[simp, grind =] lemma euclideanLowModeProj_apply_zero (w : EuclideanSpace ℝ (Fin 2)) :
     euclideanLowModeProj w 0 = w 0 := by simp [euclideanLowModeProj_def]
+
 @[simp, grind =] lemma euclideanLowModeProj_apply_one (w : EuclideanSpace ℝ (Fin 2)) :
     euclideanLowModeProj w 1 = 0 := by simp [euclideanLowModeProj_def]
+
 @[simp] lemma euclideanLowModeProj_zero : euclideanLowModeProj 0 = 0 := by
   ext i; fin_cases i <;> simp
+
 @[simp] lemma euclideanLowModeProj_idem (w : EuclideanSpace ℝ (Fin 2)) :
     euclideanLowModeProj (euclideanLowModeProj w) = euclideanLowModeProj w := by
   ext i; fin_cases i <;> simp
@@ -802,6 +859,7 @@ lemma norm_sub_euclideanLowModeProj (w : EuclideanSpace ℝ (Fin 2)) :
   have hsq : ‖w - euclideanLowModeProj w‖ ^ 2 = |w 1| ^ 2 := by
     rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two]; simp [sq_abs]
   exact (sq_eq_sq₀ (norm_nonneg _) (abs_nonneg _)).mp hsq
+
 /-- `Dynamics.Semigroup.euclideanLowModeProj` is a Type-I approximating interpolant relative to
 $(w \mapsto |w_1|, 1)$ on `EuclideanSpace ℝ (Fin 2)`. -/
 theorem isTypeOneInterpolant_euclideanLowModeProj :
@@ -812,10 +870,13 @@ theorem isTypeOneInterpolant_euclideanLowModeProj :
 `EuclideanSpace ℝ (Fin 2)`. -/
 noncomputable def planarNudgedField (μ : ℝ) (w : EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 2) := !₂[w 0 - μ * w 0, -w 1]
+
 lemma planarNudgedField_def (μ : ℝ) (w : EuclideanSpace ℝ (Fin 2)) :
     planarNudgedField μ w = !₂[w 0 - μ * w 0, -w 1] := rfl
+
 @[simp, grind =] lemma planarNudgedField_apply_zero (μ : ℝ) (w : EuclideanSpace ℝ (Fin 2)) :
     planarNudgedField μ w 0 = w 0 - μ * w 0 := by simp [planarNudgedField_def]
+
 @[simp, grind =] lemma planarNudgedField_apply_one (μ : ℝ) (w : EuclideanSpace ℝ (Fin 2)) :
     planarNudgedField μ w 1 = -w 1 := by simp [planarNudgedField_def]
 
@@ -823,12 +884,16 @@ lemma planarNudgedField_def (μ : ℝ) (w : EuclideanSpace ℝ (Fin 2)) :
 `EuclideanSpace ℝ (Fin 2)`. -/
 noncomputable def planarNudgedSol (μ : ℝ) (w₀ : EuclideanSpace ℝ (Fin 2)) (t : ℝ) :
     EuclideanSpace ℝ (Fin 2) := !₂[Real.exp ((1 - μ) * t) * w₀ 0, Real.exp (-t) * w₀ 1]
+
 lemma planarNudgedSol_def (μ : ℝ) (w₀ : EuclideanSpace ℝ (Fin 2)) :
     planarNudgedSol μ w₀ = fun t ↦ !₂[Real.exp ((1 - μ) * t) * w₀ 0, Real.exp (-t) * w₀ 1] := rfl
+
 @[simp, grind =] lemma planarNudgedSol_apply_zero (μ : ℝ) (w₀ : EuclideanSpace ℝ (Fin 2)) (t : ℝ) :
     planarNudgedSol μ w₀ t 0 = Real.exp ((1 - μ) * t) * w₀ 0 := by simp [planarNudgedSol_def]
+
 @[simp, grind =] lemma planarNudgedSol_apply_one (μ : ℝ) (w₀ : EuclideanSpace ℝ (Fin 2)) (t : ℝ) :
     planarNudgedSol μ w₀ t 1 = Real.exp (-t) * w₀ 1 := by simp [planarNudgedSol_def]
+
 @[simp] lemma planarNudgedSol_zero (μ : ℝ) (w₀ : EuclideanSpace ℝ (Fin 2)) :
     planarNudgedSol μ w₀ 0 = w₀ := by ext i; fin_cases i <;> simp
 
@@ -894,10 +959,12 @@ theorem norm_sq_planarNudgedSol_two (w₀ : EuclideanSpace ℝ (Fin 2)) :
 theorem norm_planarNudgedSol_zero_e0 (t : ℝ) : ‖planarNudgedSol 0 !₂[1, 0] t‖ = Real.exp t :=
   (sq_eq_sq₀ (norm_nonneg _) (Real.exp_pos t).le).mp (by
     rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two]; simp)
+
 /-- For all $t \ge 0$, $w(t) = (e^t, 0)$ satisfies $\|w(t)\|_2 \ge 1$. -/
 theorem one_le_norm_planarNudgedSol_zero_e0 {t : ℝ} (ht : 0 ≤ t) :
     1 ≤ ‖planarNudgedSol 0 !₂[1, 0] t‖ :=
   norm_planarNudgedSol_zero_e0 t ▸ Real.one_le_exp ht
+
 /-- At zero feedback gain $\mu = 0$, $w(t) = (e^t, 0)$ does not converge to $0$. -/
 theorem not_tendsto_planarNudgedSol_zero_e0 :
     ¬ Tendsto (planarNudgedSol 0 !₂[1, 0]) atTop (𝓝 0) := fun hlim ↦ by

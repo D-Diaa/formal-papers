@@ -57,11 +57,15 @@ def modeCyclicPrev (k : Fin 3) : Fin 3 := k + 2
 theorem modeCyclicPrev_def (k : Fin 3) : modeCyclicPrev k = k + 2 := by rfl
 
 @[simp] theorem modeCyclicNext_zero : modeCyclicNext 0 = 1 := by rfl
+
 @[simp] theorem modeCyclicNext_one : modeCyclicNext 1 = 2 := by rfl
+
 @[simp] theorem modeCyclicNext_two : modeCyclicNext 2 = 0 := by rfl
 
 @[simp] theorem modeCyclicPrev_zero : modeCyclicPrev 0 = 2 := by rfl
+
 @[simp] theorem modeCyclicPrev_one : modeCyclicPrev 1 = 0 := by rfl
+
 @[simp] theorem modeCyclicPrev_two : modeCyclicPrev 2 = 1 := by rfl
 
 /-- `modeCyclicNext k ≠ k` on `Fin 3`. -/

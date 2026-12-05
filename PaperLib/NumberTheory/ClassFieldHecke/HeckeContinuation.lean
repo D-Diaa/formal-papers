@@ -702,6 +702,7 @@ variable (K L : Type) [Field K] [NumberField K] [Field L] [NumberField L]
 def abelianAnalyticConductor : ℕ :=
   (NumberField.discr K).natAbs * ClassFieldTheory.maxConductorNorm K L *
     (Module.finrank ℚ K) ^ (Module.finrank ℚ K)
+
 /-- Definitional expansion of `abelianAnalyticConductor K L`. -/
 theorem abelianAnalyticConductor_def :
     abelianAnalyticConductor K L = (NumberField.discr K).natAbs *

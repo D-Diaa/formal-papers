@@ -368,10 +368,13 @@ theorem X_zero_notMem_gluedTwoPointsSubalgebra (k : Type u) [Field k] :
 
 private noncomputable def gluedU (k : Type u) [Field k] : gluedTwoPointsSubalgebra k :=
   ⟨X 0 * (X 0 - 1), by simp⟩
+
 private noncomputable def gluedV (k : Type u) [Field k] : gluedTwoPointsSubalgebra k :=
   ⟨X 0 ^ 2 * (X 0 - 1), by simp⟩
+
 private noncomputable def gluedY (k : Type u) [Field k] : gluedTwoPointsSubalgebra k :=
   ⟨X 1, by simp⟩
+
 private noncomputable def gluedXY (k : Type u) [Field k] : gluedTwoPointsSubalgebra k :=
   ⟨X 0 * X 1, by simp⟩
 

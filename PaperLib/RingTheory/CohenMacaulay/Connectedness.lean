@@ -112,6 +112,7 @@ theorem le_nilradical_or_le_nilradical_of_two_le_depth (hdepth : 2 ≤ depth (Mo
   · have hJ₀_bot := hkill (mul_comm J₀ I₀ ▸ hI₀J₀)
       ((show u₁ = x ^ t by simpa using hr.symm) ▸ hu₁)
     exact Or.inr fun b hb ↦ ⟨m, (Submodule.mem_bot (R := R)).1 (hJ₀_bot ▸ Ideal.pow_mem_pow hb m)⟩
+
 /-- In a reduced Noetherian local ring `(R, 𝔪)` with `2 ≤ depth R`, `I ⊓ J = ⊥` and
 `𝔪 ≤ (I ⊔ J).radical` imply `I = ⊥ ∨ J = ⊥`. -/
 theorem eq_bot_or_eq_bot_of_two_le_depth [IsReduced R] (hdepth : 2 ≤ depth (ModuleCat.of R R))
@@ -131,6 +132,7 @@ private lemma inf_le_nilradical_of_zeroLocus_union_eq_univ {I J : Ideal R}
   have hvan := congrArg vanishingIdeal hcov
   rw [vanishingIdeal_zeroLocus_eq_radical, vanishingIdeal_univ, nilradical] at hvan
   exact Ideal.le_radical.trans hvan.le
+
 private lemma not_le_nilradical_of_zeroLocus_ne_univ {K : Ideal R}
     (hK : zeroLocus (K : Set R) ≠ Set.univ) : ¬ K ≤ nilradical R := fun hle ↦
   hK (Set.eq_univ_iff_forall.2 fun p ↦ show K ≤ p.asIdeal from
@@ -164,6 +166,7 @@ theorem nonempty_compl_closedPoint_of_two_le_depth (hdepth : 2 ≤ depth (Module
     ({closedPoint R}ᶜ : Set (PrimeSpectrum R)).Nonempty :=
   (TauCeti.IsLocalRing.dense_compl_singleton_closedPoint_of_one_le_depth
     (one_le_two.trans hdepth)).nonempty
+
 /-- In a Noetherian local ring `(R, 𝔪)` satisfying `2 ≤ depth R`, the punctured spectrum
 `{closedPoint R}ᶜ` is preconnected. -/
 theorem isPreconnected_compl_closedPoint_of_two_le_depth (hdepth : 2 ≤ depth (ModuleCat.of R R)) :
@@ -199,12 +202,14 @@ theorem isPreconnected_compl_closedPoint_of_two_le_depth (hdepth : 2 ≤ depth (
     hI | hJ
   · exact Or.inl fun p hp ↦ (hI_on_U.subset ⟨hp, hI.symm ▸ Set.mem_univ p⟩).2
   · exact Or.inr fun p hp ↦ (hJ_on_U.subset ⟨hp, hJ.symm ▸ Set.mem_univ p⟩).2
+
 /-- **Hartshorne's punctured-spectrum connectedness theorem.** In a Noetherian local ring `(R, 𝔪)`
 with `2 ≤ depth R`, the punctured spectrum `{closedPoint R}ᶜ` is connected. -/
 theorem isConnected_compl_closedPoint_of_two_le_depth (hdepth : 2 ≤ depth (ModuleCat.of R R)) :
     IsConnected ({closedPoint R}ᶜ : Set (PrimeSpectrum R)) :=
   ⟨nonempty_compl_closedPoint_of_two_le_depth hdepth,
     isPreconnected_compl_closedPoint_of_two_le_depth hdepth⟩
+
 /-- Subspace `ConnectedSpace` form of punctured-spectrum connectedness in depth at least `2`. -/
 theorem connectedSpace_compl_closedPoint_of_two_le_depth (hdepth : 2 ≤ depth (ModuleCat.of R R)) :
     ConnectedSpace ↥({closedPoint R}ᶜ : Set (PrimeSpectrum R)) :=
@@ -221,12 +226,14 @@ theorem sup_le_maximalIdeal_of_inf_le_nilradical {I J : Ideal S} (hIJ : I ⊓ J 
     (hI : ¬ I ≤ nilradical S) (hJ : ¬ J ≤ nilradical S) : I ⊔ J ≤ maximalIdeal S :=
   sup_le (le_maximalIdeal fun htop ↦ hJ (by rwa [htop, top_inf_eq] at hIJ))
     (le_maximalIdeal fun htop ↦ hI (by rwa [htop, inf_top_eq] at hIJ))
+
 /-- In any local ring `(S, 𝔪)`, if `I` and `J` are ideals satisfying `I ⊓ J ≤ nilradical S`,
 `¬ I ≤ nilradical S`, and `¬ J ≤ nilradical S`, then `I ⊔ J ≠ ⊤`. -/
 theorem sup_ne_top_of_inf_le_nilradical {I J : Ideal S} (hIJ : I ⊓ J ≤ nilradical S)
     (hI : ¬ I ≤ nilradical S) (hJ : ¬ J ≤ nilradical S) : I ⊔ J ≠ ⊤ := fun htop ↦
   (maximalIdeal.isMaximal S).ne_top
     (top_le_iff.1 (htop ▸ sup_le_maximalIdeal_of_inf_le_nilradical hIJ hI hJ))
+
 /-- In any local ring `(S, 𝔪)`, if `I` and `J` are ideals satisfying `I ⊓ J ≤ nilradical S`,
 `¬ I ≤ nilradical S`, and `¬ J ≤ nilradical S`, then `1 ≤ ringKrullDim S`. -/
 theorem one_le_ringKrullDim_of_inf_le_nilradical {I J : Ideal S} (hIJ : I ⊓ J ≤ nilradical S)
@@ -258,6 +265,7 @@ private lemma ideal_height_add_ringKrullDim_quotient (hCM : Module.IsCohenMacaul
     _ = (K.height : WithBot ℕ∞) + ringKrullDim (R ⧸ p) := by rw [hpn, hn]
     _ ≤ (K.height : WithBot ℕ∞) + ringKrullDim (R ⧸ K) := by
         gcongr; exact ringKrullDim_le_of_surjective _ (Ideal.Quotient.factor_surjective hp.le)
+
 /-- In a Cohen–Macaulay Noetherian local ring `(R, 𝔪)` satisfying `2 ≤ ringKrullDim R`, the
 punctured spectrum `{closedPoint R}ᶜ` is connected. -/
 theorem isConnected_compl_closedPoint (hCM : Module.IsCohenMacaulay R R)
@@ -266,6 +274,7 @@ theorem isConnected_compl_closedPoint (hCM : Module.IsCohenMacaulay R R)
     simpa only [Module.supportDim_self_eq_ringKrullDim] using hCM.depth_eq
   exact isConnected_compl_closedPoint_of_two_le_depth
     (WithBot.coe_le_coe.1 (hdim.trans_eq hdepth_eq.symm))
+
 /-- **Hartshorne's codimension-one connectedness (height bound).** Over a Cohen–Macaulay local ring,
 `I ⊓ J ≤ nilradical R`, `¬ I ≤ nilradical R`, and `¬ J ≤ nilradical R` give `(I ⊔ J).height ≤ 1`. -/
 theorem height_sup_le_one (hCM : Module.IsCohenMacaulay R R) {I J : Ideal R}
@@ -355,6 +364,7 @@ theorem height_sup_le_one (hCM : Module.IsCohenMacaulay R R) {I J : Ideal R}
       by_contra! hgt; exact hdepth_lt (Order.add_one_le_of_lt hgt)
     exact (Ideal.height_mono (hIJ_le_₁)).trans
       (((I₁ ⊔ J₁).height_eq_inf_minimalPrimes ▸ iInf₂_le p hp).trans hp_ht)
+
 /-- **Hartshorne's codimension-one connectedness (dimension bound).** Over a Cohen–Macaulay local
 ring, `I ⊓ J ≤ nilradical R`, `¬ I ≤ nilradical R`, and `¬ J ≤ nilradical R` imply
 `ringKrullDim R ≤ ringKrullDim (R ⧸ (I ⊔ J)) + 1`. -/
@@ -377,10 +387,12 @@ theorem isConnected_compl_closedPoint (hdim : 2 ≤ ringKrullDim R) :
     IsConnected ({closedPoint R}ᶜ : Set (PrimeSpectrum R)) :=
   (TauCeti.Ring.isCohenMacaulay_iff_of_isLocalRing.1 inferInstance).isConnected_compl_closedPoint
     hdim
+
 /-- Typeclass specialization of `Module.IsCohenMacaulay.height_sup_le_one`. -/
 theorem height_sup_le_one {I J : Ideal R} (hIJ : I ⊓ J ≤ nilradical R)
     (hI : ¬ I ≤ nilradical R) (hJ : ¬ J ≤ nilradical R) : (I ⊔ J).height ≤ 1 :=
   (TauCeti.Ring.isCohenMacaulay_iff_of_isLocalRing.1 inferInstance).height_sup_le_one hIJ hI hJ
+
 /-- Codimension-one quotient dimension bound for `[TauCeti.Ring.IsCohenMacaulay R]`. -/
 theorem ringKrullDim_le_ringKrullDim_quotient_sup_add_one {I J : Ideal R}
     (hIJ : I ⊓ J ≤ nilradical R) (hI : ¬ I ≤ nilradical R) (hJ : ¬ J ≤ nilradical R) :
@@ -400,6 +412,7 @@ theorem height_sup_le_one_of_zeroLocus_union_eq_univ (hCM : Module.IsCohenMacaul
     (I ⊔ J).height ≤ 1 :=
   hCM.height_sup_le_one (inf_le_nilradical_of_zeroLocus_union_eq_univ hcov)
     (not_le_nilradical_of_zeroLocus_ne_univ hI) (not_le_nilradical_of_zeroLocus_ne_univ hJ)
+
 /-- Closed-cover form of `Module.IsCohenMacaulay.ringKrullDim_le_ringKrullDim_quotient_sup_add_one`
 when `V(I) ∪ V(J) = Spec(R)` with `V(I) ≠ Spec(R)` and `V(J) ≠ Spec(R)`. -/
 theorem ringKrullDim_le_ringKrullDim_quotient_sup_add_one_of_zeroLocus_union_eq_univ
@@ -423,29 +436,36 @@ abbrev TwoPlanesAlgebra : Type u :=
   MvPolynomial (Fin 4) k ⧸
     (Ideal.span ({X (0 : Fin 4), X 1} : Set (MvPolynomial (Fin 4) k)) ⊓
       Ideal.span ({X (2 : Fin 4), X 3} : Set (MvPolynomial (Fin 4) k)))
+
 /-- Definitional unfolding of `TwoPlanesAlgebra`. -/
 theorem twoPlanesAlgebra_def : TwoPlanesAlgebra k = (MvPolynomial (Fin 4) k ⧸
     (Ideal.span ({X (0 : Fin 4), X 1} : Set (MvPolynomial (Fin 4) k)) ⊓
       Ideal.span ({X (2 : Fin 4), X 3} : Set (MvPolynomial (Fin 4) k)))) := rfl
+
 /-- The maximal ideal `(X̄₀, X̄₁, X̄₂, X̄₃)` at the intersection point of `TwoPlanesAlgebra k`. -/
 def twoPlanesOriginIdeal : Ideal (TwoPlanesAlgebra k) :=
   (MvPolynomial.idealOfVars (Fin 4) k).map (Ideal.Quotient.mk _)
+
 /-- Definitional unfolding of `twoPlanesOriginIdeal`. -/
 theorem twoPlanesOriginIdeal_def :
     twoPlanesOriginIdeal k = (MvPolynomial.idealOfVars (Fin 4) k).map (Ideal.Quotient.mk _) := rfl
+
 private lemma span_pair_vars_isPrime (i j : Fin 4) :
     (Ideal.span ({X i, X j} : Set (MvPolynomial (Fin 4) k))).IsPrime := by
   have h : Ideal.span ({X i, X j} : Set (MvPolynomial (Fin 4) k)) =
       Ideal.span (X '' ({i, j} : Set (Fin 4))) := by congr 1; ext; simp
   rw [h]; exact MvPolynomial.span_X_image_isPrime _
+
 private lemma span_pair_le_idealOfVars (i j : Fin 4) :
     Ideal.span ({X i, X j} : Set (MvPolynomial (Fin 4) k)) ≤ MvPolynomial.idealOfVars (Fin 4) k :=
   Ideal.span_le.2 (Set.pair_subset_iff.2 ⟨Ideal.subset_span ⟨i, rfl⟩, Ideal.subset_span ⟨j, rfl⟩⟩)
+
 private lemma inf_le_idealOfVars :
     Ideal.span ({X (0 : Fin 4), X 1} : Set (MvPolynomial (Fin 4) k)) ⊓
       Ideal.span ({X (2 : Fin 4), X 3} : Set (MvPolynomial (Fin 4) k)) ≤
         MvPolynomial.idealOfVars (Fin 4) k :=
   inf_le_left.trans (span_pair_le_idealOfVars k 0 1)
+
 /-- The preimage of `twoPlanesOriginIdeal k` along `Ideal.Quotient.mk` is the origin ideal
 `MvPolynomial.idealOfVars (Fin 4) k`. -/
 @[simp, grind =] theorem comap_mk_twoPlanesOriginIdeal :
@@ -455,48 +475,60 @@ private lemma inf_le_idealOfVars :
   rw [twoPlanesOriginIdeal_def, Ideal.comap_map_of_surjective (Ideal.Quotient.mk K)
     Ideal.Quotient.mk_surjective, ← RingHom.ker_eq_comap_bot, Ideal.mk_ker,
     sup_eq_left.2 (inf_le_idealOfVars k)]
+
 /-- The origin ideal `(X̄₀, X̄₁, X̄₂, X̄₃)` of `TwoPlanesAlgebra k` is maximal. -/
 scoped instance instIsMaximalTwoPlanesOriginIdeal : (twoPlanesOriginIdeal k).IsMaximal :=
   Ideal.IsMaximal.map_of_surjective_of_ker_le Ideal.Quotient.mk_surjective
     (Ideal.mk_ker.trans_le (inf_le_idealOfVars k))
+
 /-- The coordinate ring `TwoPlanesAlgebra k` of two planes meeting at a point is reduced. -/
 scoped instance instIsReducedTwoPlanesAlgebra : IsReduced (TwoPlanesAlgebra k) := by
   rw [← Ideal.isRadical_iff_quotient_reduced]
   exact (span_pair_vars_isPrime k 0 1).isRadical.inf (span_pair_vars_isPrime k 2 3).isRadical
+
 /-- The coordinate ring `TwoPlanesAlgebra k` is nontrivial. -/
 scoped instance instNontrivialTwoPlanesAlgebra : Nontrivial (TwoPlanesAlgebra k) :=
   Ideal.Quotient.nontrivial_iff.2 fun htop ↦
     (MvPolynomial.isMaximal_idealOfVars (Fin 4) k).ne_top
       (top_le_iff.1 (htop ▸ inf_le_idealOfVars k))
+
 /-- Hartshorne's local ring `(k[W, X, Y, Z] ⧸ ((W, X) ⊓ (Y, Z)))_(W, X, Y, Z)` at the intersection
 point of two planes in `𝔸^4_k`. -/
 abbrev TwoPlanesLocalRing : Type u := Localization.AtPrime (twoPlanesOriginIdeal k)
+
 /-- Definitional unfolding of `TwoPlanesLocalRing`. -/
 theorem twoPlanesLocalRing_def :
     TwoPlanesLocalRing k = Localization.AtPrime (twoPlanesOriginIdeal k) := rfl
+
 /-- Shortcut `CommRing` instance on `TwoPlanesLocalRing k` enabling quotient ring synthesis. -/
 scoped instance instCommRingTwoPlanesLocalRing : CommRing (TwoPlanesLocalRing k) :=
   OreLocalization.instCommRing
+
 /-- `TwoPlanesLocalRing k` is a Noetherian commutative ring. -/
 scoped instance instIsNoetherianRingTwoPlanesLocalRing :
     IsNoetherianRing (TwoPlanesLocalRing k) :=
   IsLocalization.isNoetherianRing (twoPlanesOriginIdeal k).primeCompl _ inferInstance
+
 /-- The prime ideal `I = (W̄, X̄) R` cutting out the first plane in `TwoPlanesLocalRing k`. -/
 def twoPlanesLeftIdeal : Ideal (TwoPlanesLocalRing k) :=
   ((Ideal.span ({X (0 : Fin 4), X 1} : Set (MvPolynomial (Fin 4) k))).map
     (Ideal.Quotient.mk _)).map (algebraMap (TwoPlanesAlgebra k) (TwoPlanesLocalRing k))
+
 /-- Definitional unfolding of `twoPlanesLeftIdeal`. -/
 theorem twoPlanesLeftIdeal_def : twoPlanesLeftIdeal k =
     ((Ideal.span ({X (0 : Fin 4), X 1} : Set (MvPolynomial (Fin 4) k))).map
       (Ideal.Quotient.mk _)).map (algebraMap (TwoPlanesAlgebra k) (TwoPlanesLocalRing k)) := rfl
+
 /-- The prime ideal `J = (Ȳ, Z̄) R` cutting out the second plane in `TwoPlanesLocalRing k`. -/
 def twoPlanesRightIdeal : Ideal (TwoPlanesLocalRing k) :=
   ((Ideal.span ({X (2 : Fin 4), X 3} : Set (MvPolynomial (Fin 4) k))).map
     (Ideal.Quotient.mk _)).map (algebraMap (TwoPlanesAlgebra k) (TwoPlanesLocalRing k))
+
 /-- Definitional unfolding of `twoPlanesRightIdeal`. -/
 theorem twoPlanesRightIdeal_def : twoPlanesRightIdeal k =
     ((Ideal.span ({X (2 : Fin 4), X 3} : Set (MvPolynomial (Fin 4) k))).map
       (Ideal.Quotient.mk _)).map (algebraMap (TwoPlanesAlgebra k) (TwoPlanesLocalRing k)) := rfl
+
 private lemma isPrime_map_twoPlanesPlane (i j : Fin 4)
     (hle : Ideal.span ({X (0 : Fin 4), X 1} : Set (MvPolynomial (Fin 4) k)) ⊓
       Ideal.span ({X (2 : Fin 4), X 3} : Set (MvPolynomial (Fin 4) k)) ≤
@@ -516,12 +548,15 @@ private lemma isPrime_map_twoPlanesPlane (i j : Fin 4)
     Set.disjoint_left.2 fun _ ha haP ↦ ha (Ideal.map_mono (span_pair_le_idealOfVars k i j) haP)
   exact IsLocalization.isPrime_of_isPrime_disjoint (twoPlanesOriginIdeal k).primeCompl
     (TwoPlanesLocalRing k) P_bar hP_bar_pr hdisj
+
 /-- The plane ideal `twoPlanesLeftIdeal k` is a prime ideal of `TwoPlanesLocalRing k`. -/
 scoped instance instIsPrimeTwoPlanesLeftIdeal : (twoPlanesLeftIdeal k).IsPrime :=
   isPrime_map_twoPlanesPlane k 0 1 inf_le_left
+
 /-- The plane ideal `twoPlanesRightIdeal k` is a prime ideal of `TwoPlanesLocalRing k`. -/
 scoped instance instIsPrimeTwoPlanesRightIdeal : (twoPlanesRightIdeal k).IsPrime :=
   isPrime_map_twoPlanesPlane k 2 3 inf_le_right
+
 private lemma ringKrullDim_localization_idealOfVars_fin_two :
     ringKrullDim (Localization.AtPrime (MvPolynomial.idealOfVars (Fin 2) k)) = 2 := by
   rw [IsLocalization.AtPrime.ringKrullDim_eq_height (MvPolynomial.idealOfVars (Fin 2) k)]
@@ -533,6 +568,7 @@ private lemma ringKrullDim_localization_idealOfVars_fin_two :
       (maximalIdeal_height_eq_ringKrullDim.trans (ringKrullDim_eq_zero_of_field k))), zero_add,
       Nat.card_fin]; rfl
   rw [hht]; rfl
+
 private lemma ringKrullDim_quotient_twoPlanesCoord (v : Fin 4 → MvPolynomial (Fin 2) k)
     (u : Fin 2 → Fin 4) (s : Set (MvPolynomial (Fin 4) k)) (hs_ker : ∀ g ∈ s, aeval v g = 0)
     (huv : ∀ j : Fin 2, v (u j) = X j)
@@ -601,6 +637,7 @@ private lemma ringKrullDim_quotient_twoPlanesCoord (v : Fin 4 → MvPolynomial (
     (IsLocalization.ringEquivOfRingEquiv Q
       (Localization.AtPrime (MvPolynomial.idealOfVars (Fin 2) k)) eA hsub)),
     ringKrullDim_localization_idealOfVars_fin_two k]
+
 /-- The quotient `TwoPlanesLocalRing k ⧸ twoPlanesLeftIdeal k` has Krull dimension `2`. -/
 theorem ringKrullDim_quotient_twoPlanesLeftIdeal :
     ringKrullDim (TwoPlanesLocalRing k ⧸ twoPlanesLeftIdeal k) = 2 :=
@@ -611,6 +648,7 @@ theorem ringKrullDim_quotient_twoPlanesLeftIdeal :
        exact Or.inl ⟨rfl, Ideal.subset_span (Set.mem_insert_of_mem _ rfl)⟩;
        exact Or.inr (by simp); exact Or.inr (by simp)])
     (fun i ↦ by fin_cases i <;> simp) inf_le_left (twoPlanesLeftIdeal k) rfl
+
 /-- The quotient `TwoPlanesLocalRing k ⧸ twoPlanesRightIdeal k` has Krull dimension `2`. -/
 theorem ringKrullDim_quotient_twoPlanesRightIdeal :
     ringKrullDim (TwoPlanesLocalRing k ⧸ twoPlanesRightIdeal k) = 2 :=
@@ -621,6 +659,7 @@ theorem ringKrullDim_quotient_twoPlanesRightIdeal :
        exact Or.inl ⟨rfl, Ideal.subset_span (Set.mem_insert _ _)⟩;
        exact Or.inl ⟨rfl, Ideal.subset_span (Set.mem_insert_of_mem _ rfl)⟩])
     (fun i ↦ by fin_cases i <;> simp) inf_le_right (twoPlanesRightIdeal k) rfl
+
 /-- The two coordinate-plane ideals `twoPlanesLeftIdeal k` and `twoPlanesRightIdeal k` intersect
 in `⊥`. -/
 @[simp, grind =] theorem twoPlanesLeftIdeal_inf_twoPlanesRightIdeal :
@@ -640,6 +679,7 @@ in `⊥`. -/
       ← RingHom.ker_eq_comap_bot, Ideal.mk_ker,
       sup_eq_left.2 inf_le_left, sup_eq_left.2 inf_le_right]
   rw [hmap_inf, Ideal.map_bot]
+
 /-- The sum of `twoPlanesLeftIdeal k` and `twoPlanesRightIdeal k` is the maximal ideal of
 `TwoPlanesLocalRing k`. -/
 @[simp, grind =] theorem twoPlanesLeftIdeal_sup_twoPlanesRightIdeal :
@@ -654,6 +694,7 @@ in `⊥`. -/
       exact ⟨2, rfl⟩; exact ⟨3, rfl⟩], fun ⟨i, hi⟩ ↦ by subst hi; fin_cases i <;> simp⟩
   rw [twoPlanesLeftIdeal_def, twoPlanesRightIdeal_def, ← Ideal.map_sup, ← Ideal.map_sup, hspan]
   exact IsLocalization.AtPrime.map_eq_maximalIdeal (twoPlanesOriginIdeal k) (TwoPlanesLocalRing k)
+
 private lemma plane_ne_maximalIdeal {P : Ideal (TwoPlanesLocalRing k)}
     (hdim : ringKrullDim (TwoPlanesLocalRing k ⧸ P) = 2) :
     P ≠ maximalIdeal (TwoPlanesLocalRing k) := fun hm ↦ by
@@ -661,20 +702,25 @@ private lemma plane_ne_maximalIdeal {P : Ideal (TwoPlanesLocalRing k)}
     ((Ideal.Quotient.maximal_ideal_iff_isField_quotient (R := TwoPlanesLocalRing k) _).1
       (maximalIdeal.isMaximal _))] at hdim
   norm_cast at hdim
+
 private lemma not_twoPlanesLeftIdeal_le_twoPlanesRightIdeal :
     ¬ twoPlanesLeftIdeal k ≤ twoPlanesRightIdeal k := fun hle ↦
   plane_ne_maximalIdeal k (ringKrullDim_quotient_twoPlanesRightIdeal k)
     ((sup_eq_right.2 hle).symm.trans (twoPlanesLeftIdeal_sup_twoPlanesRightIdeal k))
+
 private lemma not_twoPlanesRightIdeal_le_twoPlanesLeftIdeal :
     ¬ twoPlanesRightIdeal k ≤ twoPlanesLeftIdeal k := fun hle ↦
   plane_ne_maximalIdeal k (ringKrullDim_quotient_twoPlanesLeftIdeal k)
     ((sup_eq_left.2 hle).symm.trans (twoPlanesLeftIdeal_sup_twoPlanesRightIdeal k))
+
 /-- In `TwoPlanesLocalRing k`, `twoPlanesLeftIdeal k ≠ ⊥`. -/
 theorem twoPlanesLeftIdeal_ne_bot : twoPlanesLeftIdeal k ≠ ⊥ := fun hbot ↦
   not_twoPlanesLeftIdeal_le_twoPlanesRightIdeal k (hbot ▸ bot_le)
+
 /-- In `TwoPlanesLocalRing k`, `twoPlanesRightIdeal k ≠ ⊥`. -/
 theorem twoPlanesRightIdeal_ne_bot : twoPlanesRightIdeal k ≠ ⊥ := fun hbot ↦
   not_twoPlanesRightIdeal_le_twoPlanesLeftIdeal k (hbot ▸ bot_le)
+
 /-- The minimal primes of `TwoPlanesLocalRing k` are `twoPlanesLeftIdeal k` and
 `twoPlanesRightIdeal k`. -/
 theorem minimalPrimes_twoPlanesLocalRing :
@@ -689,13 +735,16 @@ theorem minimalPrimes_twoPlanesLocalRing :
       fun hRq ↦ not_twoPlanesRightIdeal_le_twoPlanesLeftIdeal k (hRq.trans hqL)⟩
   · exact ⟨⟨inferInstance, bot_le⟩, fun q ⟨hq, _⟩ hqR ↦ (hq.inf_le.1 (hinf ▸ bot_le)).resolve_left
       fun hLq ↦ not_twoPlanesLeftIdeal_le_twoPlanesRightIdeal k (hLq.trans hqR)⟩
+
 /-- `TwoPlanesLocalRing k` satisfies Serre's regularity-in-codimension-zero condition `(R_0)`. -/
 theorem satisfiesSerreR_zero_twoPlanesLocalRing : Ring.SatisfiesSerreR 0 (TwoPlanesLocalRing k) :=
   (TauCeti.isReduced_iff_satisfiesSerreR_zero_and_satisfiesSerreS_one.1 inferInstance).1
+
 /-- `TwoPlanesLocalRing k` satisfies Serre's unmixedness condition `(S_1)`. -/
 theorem satisfiesSerreS_one_twoPlanesLocalRing :
     Module.SatisfiesSerreS 1 (TwoPlanesLocalRing k) (TwoPlanesLocalRing k) :=
   (TauCeti.isReduced_iff_satisfiesSerreR_zero_and_satisfiesSerreS_one.1 inferInstance).2
+
 private lemma ltSeries_length_le_quotient {R₀ : Type u} [CommRing R₀]
     (z : LTSeries (PrimeSpectrum R₀)) {q : Ideal R₀} (hq_le : q ≤ z.head.asIdeal) :
     (z.length : WithBot ℕ∞) ≤ ringKrullDim (R₀ ⧸ q) := by
@@ -716,6 +765,7 @@ private lemma ltSeries_length_le_quotient {R₀ : Type u} [CommRing R₀]
           sup_eq_left.2 (hq_le.trans (z.monotone (Fin.zero_le _))),
           sup_eq_left.2 (hq_le.trans (z.monotone (Fin.zero_le _)))] at hle' }
   exact Order.LTSeries.length_le_krullDim zQ
+
 /-- `TwoPlanesLocalRing k` has Krull dimension `2`. -/
 theorem ringKrullDim_twoPlanesLocalRing : ringKrullDim (TwoPlanesLocalRing k) = 2 := by
   refine le_antisymm ?_ ((ringKrullDim_quotient_twoPlanesLeftIdeal k).symm.trans_le
@@ -730,12 +780,14 @@ theorem ringKrullDim_twoPlanesLocalRing : ringKrullDim (TwoPlanesLocalRing k) = 
       (ringKrullDim_quotient_twoPlanesLeftIdeal k))
   · exact WithBot.coe_le_coe.1 ((ltSeries_length_le_quotient z hq_le).trans_eq
       (ringKrullDim_quotient_twoPlanesRightIdeal k))
+
 /-- In `TwoPlanesLocalRing k`, `twoPlanesLeftIdeal k ⊔ twoPlanesRightIdeal k` has height `2`. -/
 theorem height_twoPlanesLeftIdeal_sup_twoPlanesRightIdeal :
     (twoPlanesLeftIdeal k ⊔ twoPlanesRightIdeal k).height = 2 := by
   rw [twoPlanesLeftIdeal_sup_twoPlanesRightIdeal k]
   have h := maximalIdeal_height_eq_ringKrullDim (R := TwoPlanesLocalRing k)
   rw [ringKrullDim_twoPlanesLocalRing k] at h; exact WithBot.coe_inj.1 h
+
 /-- In `TwoPlanesLocalRing k`, the quotient modulo `twoPlanesLeftIdeal k ⊔ twoPlanesRightIdeal k`
 has Krull dimension `0`. -/
 theorem ringKrullDim_quotient_twoPlanesLeftIdeal_sup_twoPlanesRightIdeal :
@@ -744,6 +796,7 @@ theorem ringKrullDim_quotient_twoPlanesLeftIdeal_sup_twoPlanesRightIdeal :
   exact ringKrullDim_eq_zero_of_isField
     ((Ideal.Quotient.maximal_ideal_iff_isField_quotient (R := TwoPlanesLocalRing k) _).1
       (maximalIdeal.isMaximal _))
+
 /-- The punctured spectrum `{closedPoint (TwoPlanesLocalRing k)}ᶜ` is not preconnected. -/
 theorem not_isPreconnected_compl_closedPoint_twoPlanesLocalRing :
     ¬ IsPreconnected
@@ -770,11 +823,13 @@ theorem not_isPreconnected_compl_closedPoint_twoPlanesLocalRing :
       (@hsub_v ⟨twoPlanesLeftIdeal k, inferInstance⟩ fun heq ↦
         plane_ne_maximalIdeal k (ringKrullDim_quotient_twoPlanesLeftIdeal k)
           (congrArg PrimeSpectrum.asIdeal heq))
+
 /-- The punctured spectrum `{closedPoint (TwoPlanesLocalRing k)}ᶜ` is disconnected. -/
 theorem not_isConnected_compl_closedPoint_twoPlanesLocalRing :
     ¬ IsConnected
       ({closedPoint (TwoPlanesLocalRing k)}ᶜ : Set (PrimeSpectrum (TwoPlanesLocalRing k))) :=
   fun hconn ↦ not_isPreconnected_compl_closedPoint_twoPlanesLocalRing k hconn.isPreconnected
+
 /-- The local ring `TwoPlanesLocalRing k` has depth `1`. -/
 theorem depth_twoPlanesLocalRing :
     depth (ModuleCat.of (TwoPlanesLocalRing k) (TwoPlanesLocalRing k)) = 1 := by
@@ -799,39 +854,49 @@ theorem depth_twoPlanesLocalRing :
   have hn_lt : n < 2 := by exact_mod_cast not_le.1 hlt_two
   have hn_pos : 0 < n := Nat.pos_of_ne_zero fun h0 ↦ hne_zero (by simp [h0])
   simp [show n = 1 by omega]
+
 /-- `TwoPlanesLocalRing k` is not Cohen–Macaulay as a module over itself. -/
 theorem not_isCohenMacaulay_self_twoPlanesLocalRing :
     ¬ Module.IsCohenMacaulay (TwoPlanesLocalRing k) (TwoPlanesLocalRing k) := fun hCM ↦ by
   have heq := hCM.depth_eq
   rw [Module.supportDim_self_eq_ringKrullDim, depth_twoPlanesLocalRing k,
     ringKrullDim_twoPlanesLocalRing k] at heq; norm_cast at heq
+
 /-- `TwoPlanesLocalRing k` is not a Cohen–Macaulay ring. -/
 theorem not_isCohenMacaulay_twoPlanesLocalRing :
     ¬ TauCeti.Ring.IsCohenMacaulay (TwoPlanesLocalRing k) :=
   fun hCM ↦ not_isCohenMacaulay_self_twoPlanesLocalRing k
     (TauCeti.Ring.isCohenMacaulay_iff_of_isLocalRing.1 hCM)
+
 /-! ### Positive `[Nontrivial]` witness: local ring at the origin of `𝔸^2_k` -/
+
 /-- The `2`-dimensional regular local ring `k[X₀, X₁]_(X₀, X₁)` at the origin of `𝔸^2_k`. -/
 abbrev AffinePlaneLocalRing : Type u := Localization.AtPrime (MvPolynomial.idealOfVars (Fin 2) k)
+
 /-- Definitional unfolding of `AffinePlaneLocalRing`. -/
 theorem affinePlaneLocalRing_def :
     AffinePlaneLocalRing k = Localization.AtPrime (MvPolynomial.idealOfVars (Fin 2) k) := rfl
+
 /-- `AffinePlaneLocalRing k` is a regular local ring. -/
 scoped instance instIsRegularLocalRingAffinePlaneLocalRing :
     IsRegularLocalRing (AffinePlaneLocalRing k) :=
   inferInstanceAs (IsRegularLocalRing (Localization.AtPrime (MvPolynomial.idealOfVars (Fin 2) k)))
+
 /-- `AffinePlaneLocalRing k` is a Cohen–Macaulay ring. -/
 scoped instance instIsCohenMacaulayAffinePlaneLocalRing :
     TauCeti.Ring.IsCohenMacaulay (AffinePlaneLocalRing k) :=
   TauCeti.Ring.isCohenMacaulay_iff_of_isLocalRing.2 TauCeti.IsRegularLocalRing.isCohenMacaulay
+
 /-- `AffinePlaneLocalRing k` has Krull dimension `2`. -/
 theorem ringKrullDim_affinePlaneLocalRing : ringKrullDim (AffinePlaneLocalRing k) = 2 :=
   ringKrullDim_localization_idealOfVars_fin_two k
+
 /-- `AffinePlaneLocalRing k` has depth `2`. -/
 theorem depth_affinePlaneLocalRing :
     depth (ModuleCat.of (AffinePlaneLocalRing k) (AffinePlaneLocalRing k)) = 2 := by
   have heq := TauCeti.IsRegularLocalRing.depth_eq_ringKrullDim (R := AffinePlaneLocalRing k)
   rw [ringKrullDim_affinePlaneLocalRing k] at heq; exact WithBot.coe_inj.1 heq
+
 /-- Positive `[Nontrivial]` witness: `{closedPoint (AffinePlaneLocalRing k)}ᶜ` is connected. -/
 theorem isConnected_compl_closedPoint_affinePlaneLocalRing : IsConnected
     ({closedPoint (AffinePlaneLocalRing k)}ᶜ : Set (PrimeSpectrum (AffinePlaneLocalRing k))) :=

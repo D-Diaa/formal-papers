@@ -278,25 +278,35 @@ theorem toLp_injective {n : ℕ} : Function.Injective (toLp (n := n)) :=
 
 /-- Zero element of `DruryArvesonSpace n`. -/
 instance {n : ℕ} : Zero (DruryArvesonSpace n) := ⟨⟨0⟩⟩
+
 /-- Addition on `DruryArvesonSpace n`. -/
 instance {n : ℕ} : Add (DruryArvesonSpace n) := ⟨fun h₁ h₂ ↦ ⟨h₁.toLp + h₂.toLp⟩⟩
+
 /-- Negation on `DruryArvesonSpace n`. -/
 instance {n : ℕ} : Neg (DruryArvesonSpace n) := ⟨fun h ↦ ⟨-h.toLp⟩⟩
+
 /-- Subtraction on `DruryArvesonSpace n`. -/
 instance {n : ℕ} : Sub (DruryArvesonSpace n) := ⟨fun h₁ h₂ ↦ ⟨h₁.toLp - h₂.toLp⟩⟩
+
 /-- Natural scalar multiplication on `DruryArvesonSpace n`. -/
 instance {n : ℕ} : SMul ℕ (DruryArvesonSpace n) := ⟨fun k h ↦ ⟨k • h.toLp⟩⟩
+
 /-- Integer scalar multiplication on `DruryArvesonSpace n`. -/
 instance {n : ℕ} : SMul ℤ (DruryArvesonSpace n) := ⟨fun k h ↦ ⟨k • h.toLp⟩⟩
+
 /-- Complex scalar multiplication on `DruryArvesonSpace n`. -/
 instance {n : ℕ} : SMul ℂ (DruryArvesonSpace n) := ⟨fun c h ↦ ⟨c • h.toLp⟩⟩
 
 @[simp] theorem toLp_zero {n : ℕ} : (0 : DruryArvesonSpace n).toLp = 0 := by rfl
+
 @[simp] theorem toLp_add {n : ℕ} (h₁ h₂ : DruryArvesonSpace n) :
     (h₁ + h₂).toLp = h₁.toLp + h₂.toLp := by rfl
+
 @[simp] theorem toLp_neg {n : ℕ} (h : DruryArvesonSpace n) : (-h).toLp = -h.toLp := by rfl
+
 @[simp] theorem toLp_sub {n : ℕ} (h₁ h₂ : DruryArvesonSpace n) :
     (h₁ - h₂).toLp = h₁.toLp - h₂.toLp := by rfl
+
 @[simp] theorem toLp_smul {n : ℕ} (c : ℂ) (h : DruryArvesonSpace n) :
     (c • h).toLp = c • h.toLp := by rfl
 
@@ -351,6 +361,7 @@ theorem norm_toLp {n : ℕ} (h : DruryArvesonSpace n) : ‖h.toLp‖ = ‖h‖ :
 
 @[simp] theorem toLpEquiv_apply {n : ℕ} (h : DruryArvesonSpace n) :
     toLpEquiv n h = h.toLp := by rfl
+
 @[simp] theorem toLpEquiv_symm_apply {n : ℕ} (x : lp (fun _ : Fin n → ℕ ↦ ℂ) 2) :
     (toLpEquiv n).symm x = ⟨x⟩ := by rfl
 

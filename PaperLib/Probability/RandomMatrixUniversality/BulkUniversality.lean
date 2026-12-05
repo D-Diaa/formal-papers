@@ -397,26 +397,33 @@ section SharpnessCounterexamples
 /-- Product probability measure of `N` independent `Uniform[-√3, √3]` coordinates. -/
 def uniformDiagonalMeasure (N : ℕ) : Measure (Fin N → ℝ) :=
   Measure.pi fun _ : Fin N ↦ uniformMeasure (-Real.sqrt 3) (Real.sqrt 3)
+
 /-- Definitional expansion of `ProbabilityTheory.uniformDiagonalMeasure`. -/
 theorem uniformDiagonalMeasure_def (N : ℕ) : uniformDiagonalMeasure N =
     Measure.pi fun _ : Fin N ↦ uniformMeasure (-Real.sqrt 3) (Real.sqrt 3) := (rfl)
+
 private lemma neg_sqrt_three_lt_sqrt_three : -Real.sqrt 3 < Real.sqrt 3 := by
   linarith [Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 3)]
+
 /-- `uniformDiagonalMeasure N` is a probability measure. -/
 instance isProbabilityMeasure_uniformDiagonalMeasure (N : ℕ) :
     IsProbabilityMeasure (uniformDiagonalMeasure N) := by
   have := isProbabilityMeasure_uniformMeasure neg_sqrt_three_lt_sqrt_three
   rw [uniformDiagonalMeasure_def]; infer_instance
+
 /-- Diagonal Hermitian matrix `diag(x_0, …, x_{N-1})` with real entries `x : Fin N → ℝ`. -/
 def uniformDiagonalMatrix (N : ℕ) (x : Fin N → ℝ) : Matrix (Fin N) (Fin N) ℂ :=
   Matrix.diagonal fun i ↦ (x i : ℂ)
+
 /-- Definitional expansion of `ProbabilityTheory.uniformDiagonalMatrix`. -/
 theorem uniformDiagonalMatrix_def (N : ℕ) (x : Fin N → ℝ) :
     uniformDiagonalMatrix N x = Matrix.diagonal fun i ↦ (x i : ℂ) := (rfl)
+
 /-- Entrywise evaluation of `ProbabilityTheory.uniformDiagonalMatrix`. -/
 @[simp, grind =] theorem uniformDiagonalMatrix_apply (N : ℕ) (x : Fin N → ℝ) (i j : Fin N) :
     uniformDiagonalMatrix N x i j = if i = j then (x i : ℂ) else 0 := by
   simp [uniformDiagonalMatrix_def, Matrix.diagonal_apply]
+
 /-- Every `uniformDiagonalMatrix N x` is Hermitian. -/
 theorem isHermitian_uniformDiagonalMatrix (N : ℕ) (x : Fin N → ℝ) :
     (uniformDiagonalMatrix N x).IsHermitian := by

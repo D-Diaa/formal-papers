@@ -648,22 +648,29 @@ noncomputable instance : SMul ℂ (JacobiForm k m Γ) where
 
 /-- Negation on Jacobi forms. -/
 noncomputable instance : Neg (JacobiForm k m Γ) where neg φ := (-1 : ℂ) • φ
+
 /-- Subtraction on Jacobi forms. -/
 noncomputable instance : Sub (JacobiForm k m Γ) where sub φ₁ φ₂ := φ₁ + -φ₂
+
 /-- Natural-number scalar multiplication on Jacobi forms. -/
 noncomputable instance : SMul ℕ (JacobiForm k m Γ) where smul n φ := (n : ℂ) • φ
+
 /-- Integer scalar multiplication on Jacobi forms. -/
 noncomputable instance : SMul ℤ (JacobiForm k m Γ) where smul n φ := (n : ℂ) • φ
 
 @[simp] theorem JacobiForm.coe_zero :
     ((0 : JacobiForm k m Γ) : UpperHalfPlane × ℂ → ℂ) = 0 := rfl
+
 @[simp] theorem JacobiForm.coe_add (φ₁ φ₂ : JacobiForm k m Γ) :
     ((φ₁ + φ₂ : JacobiForm k m Γ) : UpperHalfPlane × ℂ → ℂ) = φ₁ + φ₂ := rfl
+
 @[simp] theorem JacobiForm.coe_smul (a : ℂ) (φ : JacobiForm k m Γ) :
     ((a • φ : JacobiForm k m Γ) : UpperHalfPlane × ℂ → ℂ) = a • ⇑φ := rfl
+
 @[simp] theorem JacobiForm.coe_neg (φ : JacobiForm k m Γ) :
     ((-φ : JacobiForm k m Γ) : UpperHalfPlane × ℂ → ℂ) = -⇑φ := by
   ext p; change (-1 : ℂ) • φ p = -φ p; simp
+
 @[simp] theorem JacobiForm.coe_sub (φ₁ φ₂ : JacobiForm k m Γ) :
     ((φ₁ - φ₂ : JacobiForm k m Γ) : UpperHalfPlane × ℂ → ℂ) = ⇑φ₁ - ⇑φ₂ := by
   ext p; change φ₁ p + (-1 : ℂ) • φ₂ p = φ₁ p - φ₂ p; simp [sub_eq_add_neg]
@@ -701,22 +708,29 @@ noncomputable instance : SMul ℂ (JacobiCuspForm k m Γ) where
 
 /-- Negation on Jacobi cusp forms. -/
 noncomputable instance : Neg (JacobiCuspForm k m Γ) where neg φ := (-1 : ℂ) • φ
+
 /-- Subtraction on Jacobi cusp forms. -/
 noncomputable instance : Sub (JacobiCuspForm k m Γ) where sub φ₁ φ₂ := φ₁ + -φ₂
+
 /-- Natural-number scalar multiplication on Jacobi cusp forms. -/
 noncomputable instance : SMul ℕ (JacobiCuspForm k m Γ) where smul n φ := (n : ℂ) • φ
+
 /-- Integer scalar multiplication on Jacobi cusp forms. -/
 noncomputable instance : SMul ℤ (JacobiCuspForm k m Γ) where smul n φ := (n : ℂ) • φ
 
 @[simp] theorem JacobiCuspForm.coe_zero :
     ((0 : JacobiCuspForm k m Γ) : UpperHalfPlane × ℂ → ℂ) = 0 := rfl
+
 @[simp] theorem JacobiCuspForm.coe_add (φ₁ φ₂ : JacobiCuspForm k m Γ) :
     ((φ₁ + φ₂ : JacobiCuspForm k m Γ) : UpperHalfPlane × ℂ → ℂ) = φ₁ + φ₂ := rfl
+
 @[simp] theorem JacobiCuspForm.coe_smul (a : ℂ) (φ : JacobiCuspForm k m Γ) :
     ((a • φ : JacobiCuspForm k m Γ) : UpperHalfPlane × ℂ → ℂ) = a • ⇑φ := rfl
+
 @[simp] theorem JacobiCuspForm.coe_neg (φ : JacobiCuspForm k m Γ) :
     ((-φ : JacobiCuspForm k m Γ) : UpperHalfPlane × ℂ → ℂ) = -⇑φ := by
   ext p; change (-1 : ℂ) • φ p = -φ p; simp
+
 @[simp] theorem JacobiCuspForm.coe_sub (φ₁ φ₂ : JacobiCuspForm k m Γ) :
     ((φ₁ - φ₂ : JacobiCuspForm k m Γ) : UpperHalfPlane × ℂ → ℂ) = ⇑φ₁ - ⇑φ₂ := by
   ext p; change φ₁ p + (-1 : ℂ) • φ₂ p = φ₁ p - φ₂ p; simp [sub_eq_add_neg]

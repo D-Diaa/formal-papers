@@ -1003,6 +1003,7 @@ end ModFourDescent
 section ConcreteWitnesses
 
 local instance instFactPrimeTwoQuadMass : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+
 local instance instFactPrimeThreeQuadMass : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
 
 instance instNontrivialMultiplicativeSquareClassGroupPadicThree :

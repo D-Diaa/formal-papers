@@ -45,6 +45,7 @@ namespace Dynamics
 open PaperLib.Dynamics PaperLib.Analysis.BoundedVariation
 
 private abbrev Ico01 := Set.Ico (0 : ℝ) 1
+
 private abbrev BV01 := BoundedVariationFun (Set.Ico (0 : ℝ) 1) ℝ
 
 /-! ### Section 1: Right-Continuity, Left Limits, and Jump API for Parry's Density -/

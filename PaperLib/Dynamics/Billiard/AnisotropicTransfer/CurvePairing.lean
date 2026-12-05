@@ -39,6 +39,7 @@ $\langle f, \psi \rangle_W = \int_{a_W}^{b_W} f(r, \varphi_W(r))\,\psi(r)\,\rho_
 along a `Dynamics.StableCurve`. -/
 noncomputable def curvePairing (W : StableCurve) (f : ℝ × ℝ → ℝ) (ψ : ℝ → ℝ) : ℝ :=
   ∫ r in W.a..W.b, f (r, W.profile r) * ψ r * W.arclengthDensity r
+
 /-- Definitional integral formula for `Dynamics.curvePairing`. -/
 lemma curvePairing_def (W : StableCurve) (f : ℝ × ℝ → ℝ) (ψ : ℝ → ℝ) :
     curvePairing W f ψ = ∫ r in W.a..W.b, f (r, W.profile r) * ψ r * W.arclengthDensity r := rfl
@@ -131,6 +132,7 @@ noncomputable def branchTransferOp {ι : Type*} (I : Finset ι)
     (Tinv : ι → ℝ × ℝ → ℝ × ℝ) (Js : ι → ℝ × ℝ → ℝ) (t : ℝ)
     (f : ℝ × ℝ → ℝ) (x : ℝ × ℝ) : ℝ :=
   ∑ i ∈ I, (Js i x) ^ (1 - t) * f (Tinv i x)
+
 /-- Definitional sum formula for `Dynamics.branchTransferOp`. -/
 lemma branchTransferOp_def {ι : Type*} (I : Finset ι)
     (Tinv : ι → ℝ × ℝ → ℝ × ℝ) (Js : ι → ℝ × ℝ → ℝ) (t : ℝ)

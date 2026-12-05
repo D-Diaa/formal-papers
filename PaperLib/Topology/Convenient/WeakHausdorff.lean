@@ -81,6 +81,7 @@ universe u v w
 class UWeakHausdorffSpace (Y : Type v) [TopologicalSpace Y] : Prop where
   /-- Every continuous map from a `u`-small compact Hausdorff space into `Y` has closed range. -/
   isClosed_range : ∀ (K : CompHaus.{u}) (f : C(K, Y)), IsClosed (Set.range f)
+
 /-- Same-universe specialization: `Y : Type u` is *weak Hausdorff* relative to `CompHaus.{u}`. -/
 abbrev WeakHausdorffSpace (Y : Type u) [TopologicalSpace Y] : Prop := UWeakHausdorffSpace.{u} Y
 
@@ -101,6 +102,7 @@ variable {Y : Type v} [TopologicalSpace Y]
 theorem uWeakHausdorffSpace_iff :
     UWeakHausdorffSpace.{u} Y ↔ ∀ (K : CompHaus.{u}) (f : C(K, Y)), IsClosed (Set.range f) :=
   ⟨fun h ↦ h.isClosed_range, fun h ↦ ⟨h⟩⟩
+
 /-- A subset `S ⊆ Y` is *$k$-closed* relative to `CompHaus.{u}` if its preimage in
 `WithGeneratedByTopology (fun K : CompHaus.{u} ↦ K) Y` is closed. -/
 def IsKClosed (S : Set Y) : Prop :=
@@ -110,20 +112,24 @@ def IsKClosed (S : Set Y) : Prop :=
 theorem isKClosed_def (S : Set Y) :
     IsKClosed.{u} S =
       IsClosed (WithGeneratedByTopology.equiv (X := fun K : CompHaus.{u} ↦ K) ⁻¹' S) := rfl
+
 /-- Characterization of `IsKClosed.{u} S` via closed preimages along all maps from `CompHaus.{u}`.
 -/
 @[grind =]
 theorem isKClosed_iff {S : Set Y} :
     IsKClosed.{u} S ↔ ∀ (K : CompHaus.{u}) (f : C(K, Y)), IsClosed (f ⁻¹' S) := by
   rw [isKClosed_def, WithGeneratedByTopology.isClosed_iff]; rfl
+
 /-- Every closed subset of `Y` is $k$-closed for every probe universe `u`. -/
 theorem IsClosed.isKClosed {S : Set Y} (hS : IsClosed S) : IsKClosed.{u} S := by
   rw [isKClosed_def]; exact hS.preimage WithGeneratedByTopology.continuous_equiv
+
 /-- On a `u`-compactly generated space `Y`, $k$-closed subsets coincide with closed subsets. -/
 theorem isKClosed_iff_isClosed [UCompactlyGeneratedSpace.{u} Y] {S : Set Y} :
     IsKClosed.{u} S ↔ IsClosed S := by
   rw [isKClosed_iff]
   exact ⟨UCompactlyGeneratedSpace.isClosed, fun hS _ f ↦ hS.preimage f.continuous⟩
+
 /-- The empty subset of `Y` is $k$-closed. -/
 theorem IsKClosed.empty : IsKClosed.{u} (∅ : Set Y) := isClosed_empty.isKClosed
 
@@ -134,15 +140,18 @@ theorem IsKClosed.univ : IsKClosed.{u} (Set.univ : Set Y) := isClosed_univ.isKCl
 theorem IsKClosed.inter {S T : Set Y} (hS : IsKClosed.{u} S) (hT : IsKClosed.{u} T) :
     IsKClosed.{u} (S ∩ T) := by
   rw [isKClosed_def] at hS hT ⊢; rw [Set.preimage_inter]; exact IsClosed.inter hS hT
+
 /-- Arbitrary indexed intersection of $k$-closed subsets is $k$-closed. -/
 theorem IsKClosed.iInter {ι : Sort*} {S : ι → Set Y} (hS : ∀ i, IsKClosed.{u} (S i)) :
     IsKClosed.{u} (⋂ i, S i) := by
   rw [isKClosed_def, Set.preimage_iInter]; exact isClosed_iInter hS
+
 /-- Arbitrary set-indexed intersection of $k$-closed subsets is $k$-closed. -/
 theorem IsKClosed.sInter {𝒜 : Set (Set Y)} (h𝒜 : ∀ S ∈ 𝒜, IsKClosed.{u} S) :
     IsKClosed.{u} (⋂₀ 𝒜) := by
   rw [Set.sInter_eq_biInter]
   exact IsKClosed.iInter fun S ↦ IsKClosed.iInter fun hS ↦ h𝒜 S hS
+
 /-- Preimages of $k$-closed subsets along continuous maps are $k$-closed. -/
 theorem IsKClosed.preimage {Z : Type w} [TopologicalSpace Z] {S : Set Y} (hS : IsKClosed.{u} S)
     {g : Z → Y} (hg : Continuous g) : IsKClosed.{u} (g ⁻¹' S) := by
@@ -156,6 +165,7 @@ end WeakHausdorffDefs
 @[univ_out_params]
 class UCGWHSpace (Y : Type v) [TopologicalSpace Y] : Prop extends
     UCompactlyGeneratedSpace.{u} Y, UWeakHausdorffSpace.{u} Y
+
 /-- Same-universe specialization of `UCGWHSpace`. -/
 abbrev CGWHSpace (Y : Type u) [TopologicalSpace Y] : Prop := UCGWHSpace.{u} Y
 
@@ -175,6 +185,7 @@ theorem uCGWHSpace_iff {Y : Type v} [TopologicalSpace Y] :
     UCGWHSpace.{u} Y ↔ UCompactlyGeneratedSpace.{u} Y ∧ UWeakHausdorffSpace.{u} Y :=
   ⟨fun h ↦ ⟨h.toUCompactlyGeneratedSpace, h.toUWeakHausdorffSpace⟩,
    fun h ↦ @UCGWHSpace.mk Y _ h.1 h.2⟩
+
 /-- Unbundled characterization of `CGWHSpace Y` on `Y : Type u`. -/
 theorem cgwhSpace_iff {Y : Type u} [TopologicalSpace Y] :
     CGWHSpace Y ↔ CompactlyGeneratedSpace Y ∧ WeakHausdorffSpace Y := uCGWHSpace_iff
@@ -200,6 +211,7 @@ namespace CGWHCat
 /-- Default inhabited witness `ULift (Fin 2)` in `CGWHCat.{u, w}`. -/
 instance : Inhabited CGWHCat.{u, w} :=
   ⟨{ toCompactlyGenerated := CompactlyGenerated.of (ULift.{w} (Fin 2)) }⟩
+
 /-- Coercion of an object of `CGWHCat.{u, w}` to its underlying carrier `Type w`. -/
 instance : CoeSort CGWHCat.{u, w} (Type w) := ⟨fun X ↦ X.toCompactlyGenerated⟩
 
@@ -210,16 +222,20 @@ instance (X : CGWHCat.{u, w}) : UCGWHSpace.{u} X := inferInstance
 /-- Full subcategory structure on `CGWHCat.{u, w}` induced from `CompactlyGenerated.{u, w}`. -/
 instance : Category.{w, w + 1} CGWHCat.{u, w} :=
   inferInstanceAs <| Category (InducedCategory _ toCompactlyGenerated)
+
 /-- Concrete category structure on `CGWHCat.{u, w}` via continuous maps `C(·, ·)`. -/
 instance : ConcreteCategory.{w} CGWHCat.{u, w} (C(·, ·)) :=
   inferInstanceAs <| ConcreteCategory (InducedCategory _ toCompactlyGenerated) _
+
 /-- Bundle a `w`-small `u`-CGWH space `X` as an object of `CGWHCat.{u, w}`. -/
 abbrev of (X : Type w) [TopologicalSpace X] [UCGWHSpace.{u} X] : CGWHCat.{u, w} where
   toCompactlyGenerated := CompactlyGenerated.of X
   is_weak_hausdorff := inferInstanceAs (UWeakHausdorffSpace.{u} X)
+
 /-- View `f : C(X, Y)` between `u`-CGWH spaces as a morphism in `CGWHCat.{u, w}`. -/
 abbrev ofHom {X Y : Type w} [TopologicalSpace X] [UCGWHSpace.{u} X] [TopologicalSpace Y]
     [UCGWHSpace.{u} Y] (f : C(X, Y)) : of.{u, w} X ⟶ of.{u, w} Y := ConcreteCategory.ofHom f
+
 /-- The fully faithful inclusion functor `CGWHCat.{u, w} ⥤ CompactlyGenerated.{u, w}`. -/
 @[simps!]
 def cgwhToCompactlyGenerated : CGWHCat.{u, w} ⥤ CompactlyGenerated.{u, w} := inducedFunctor _
@@ -227,20 +243,26 @@ def cgwhToCompactlyGenerated : CGWHCat.{u, w} ⥤ CompactlyGenerated.{u, w} := i
 /-- Witness that `cgwhToCompactlyGenerated` is fully faithful. -/
 def fullyFaithfulCgwhToCompactlyGenerated : cgwhToCompactlyGenerated.{u, w}.FullyFaithful :=
   fullyFaithfulInducedFunctor _
+
 /-- `cgwhToCompactlyGenerated` is a full functor. -/
 instance : cgwhToCompactlyGenerated.{u, w}.Full := fullyFaithfulCgwhToCompactlyGenerated.full
+
 /-- `cgwhToCompactlyGenerated` is a faithful functor. -/
 instance : cgwhToCompactlyGenerated.{u, w}.Faithful :=
   fullyFaithfulCgwhToCompactlyGenerated.faithful
+
 /-- The fully faithful forgetful functor `CGWHCat.{u, w} ⥤ TopCat.{w}`. -/
 @[simps!]
 def cgwhToTop : CGWHCat.{u, w} ⥤ TopCat.{w} :=
   cgwhToCompactlyGenerated.{u, w} ⋙ CompactlyGenerated.compactlyGeneratedToTop.{u, w}
+
 /-- Witness that `cgwhToTop` is fully faithful. -/
 def fullyFaithfulCgwhToTop : cgwhToTop.{u, w}.FullyFaithful :=
   fullyFaithfulCgwhToCompactlyGenerated.comp CompactlyGenerated.fullyFaithfulCompactlyGeneratedToTop
+
 /-- `cgwhToTop` is a full functor. -/
 instance : cgwhToTop.{u, w}.Full := fullyFaithfulCgwhToTop.full
+
 /-- `cgwhToTop` is a faithful functor. -/
 instance : cgwhToTop.{u, w}.Faithful := fullyFaithfulCgwhToTop.faithful
 
@@ -251,10 +273,12 @@ def isoOfHomeo {X Y : CGWHCat.{u, w}} (f : X ≃ₜ Y) : X ≅ Y where
   inv := ConcreteCategory.ofHom ⟨f.symm, f.symm.continuous⟩
   hom_inv_id := by ext x; exact f.symm_apply_apply x
   inv_hom_id := by ext x; exact f.apply_symm_apply x
+
 /-- Extract a homeomorphism `X ≃ₜ Y` from an isomorphism `X ≅ Y` in `CGWHCat.{u, w}`. -/
 @[simps!]
 def homeoOfIso {X Y : CGWHCat.{u, w}} (f : X ≅ Y) : X ≃ₜ Y :=
   CompactlyGenerated.homeoOfIso (cgwhToCompactlyGenerated.mapIso f)
+
 /-- Equivalence between categorical isomorphisms in `CGWHCat.{u, w}` and homeomorphisms. -/
 @[simps]
 def isoEquivHomeo {X Y : CGWHCat.{u, w}} : (X ≅ Y) ≃ (X ≃ₜ Y) where
@@ -291,6 +315,7 @@ variable {K : Type u} {Y : Type v} [TopologicalSpace K] [CompactSpace K] [T2Spac
 /-- Every continuous `f : K → Y` from compact Hausdorff `K : Type u` into `Y` has closed range. -/
 theorem UWeakHausdorffSpace.isClosed_range_of_continuous {f : K → Y} (hf : Continuous f) :
     IsClosed (Set.range f) := UWeakHausdorffSpace.isClosed_range (CompHaus.of K) ⟨f, hf⟩
+
 /-- `Set.rangeFactorization f : K → Set.range f` is a closed map when `K` is compact Hausdorff. -/
 theorem UWeakHausdorffSpace.isClosedMap_rangeFactorization {f : K → Y} (hf : Continuous f) :
     IsClosedMap (Set.rangeFactorization f) := by
@@ -303,11 +328,13 @@ theorem UWeakHausdorffSpace.isClosedMap_rangeFactorization {f : K → Y} (hf : C
       Set.rangeFactorization_coe, Subtype.exists, exists_prop]
   exact heq ▸ (UWeakHausdorffSpace.isClosed_range_of_continuous
     (hf.comp continuous_subtype_val)).preimage continuous_subtype_val
+
 /-- `Set.rangeFactorization f` is a quotient map when `K : Type u` is compact Hausdorff. -/
 theorem UWeakHausdorffSpace.isQuotientMap_rangeFactorization {f : K → Y} (hf : Continuous f) :
     IsQuotientMap (Set.rangeFactorization f) :=
   (UWeakHausdorffSpace.isClosedMap_rangeFactorization hf).isQuotientMap
     hf.rangeFactorization Set.rangeFactorization_surjective
+
 /-- The image subspace `Set.range f` of compact Hausdorff `K` in `Y` is a normal space. -/
 theorem UWeakHausdorffSpace.normalSpace_range {f : K → Y} (hf : Continuous f) :
     NormalSpace (Set.range f) where
@@ -326,10 +353,12 @@ theorem UWeakHausdorffSpace.normalSpace_range {f : K → Y} (hf : Continuous f) 
     obtain ⟨x, rfl⟩ := Set.rangeFactorization_surjective z
     exact Set.disjoint_left.mp hUdisj (by by_contra hx; exact hz₁ ⟨x, hx, rfl⟩)
       (by by_contra hx; exact hz₂ ⟨x, hx, rfl⟩)
+
 /-- The image subspace `Set.range f` of compact Hausdorff `K` in `Y` is $T_4$ (`T4Space`). -/
 theorem UWeakHausdorffSpace.t4Space_range {f : K → Y} (hf : Continuous f) :
     T4Space (Set.range f) :=
   let _ : NormalSpace (Set.range f) := UWeakHausdorffSpace.normalSpace_range hf; inferInstance
+
 /-- The image subspace `Set.range f` of compact Hausdorff `K` in `Y` is Hausdorff (`T2Space`). -/
 theorem UWeakHausdorffSpace.t2Space_range {f : K → Y} (hf : Continuous f) :
     T2Space (Set.range f) :=
@@ -348,6 +377,7 @@ theorem UWeakHausdorffSpace.of_continuous_injective {Y : Type v} {Z : Type w}
     have hrange : Set.range f = j ⁻¹' Set.range (j ∘ f) := by ext; simp [hj_inj.eq_iff]
     exact hrange ▸ (UWeakHausdorffSpace.isClosed_range K
       ⟨j ∘ f, hj_cont.comp f.continuous⟩).preimage hj_cont
+
 /-- Weak Hausdorffness is preserved under passing to a finer topology `t₁ ≤ t₂` on `Y`. -/
 theorem UWeakHausdorffSpace.mono {Y : Type v} {t₁ t₂ : TopologicalSpace Y} (hle : t₁ ≤ t₂)
     (h₂ : @UWeakHausdorffSpace.{u} Y t₂) : @UWeakHausdorffSpace.{u} Y t₁ :=
@@ -416,6 +446,7 @@ instance instUWeakHausdorffSpacePi {α : Type w} {Y : α → Type v} [∀ a, Top
     have himg : Set.range f = Subtype.val '' Set.range fBox := by ext; simp [fBox]
     exact himg ▸ hBox_closed.isClosedEmbedding_subtypeVal.isClosedMap _
       (isCompact_range (f.continuous.subtype_mk _)).isClosed
+
 /-- Binary Tychonoff products `Y × Z` of `u`-weak Hausdorff spaces are `u`-weak Hausdorff, and
 hence so is their $k$-product `WithGeneratedByTopology (fun K : CompHaus.{u} ↦ K) (Y × Z)`. -/
 instance instUWeakHausdorffSpaceProd {Y : Type v} {Z : Type w}
@@ -466,6 +497,7 @@ instance instUWeakHausdorffSpaceSum {Y : Type v} {Z : Type w}
   isClosed_range _ f := isClosed_sum_iff.mpr
     ⟨isClosed_preimage_range_of_isClosedEmbedding .inl f,
      isClosed_preimage_range_of_isClosedEmbedding .inr f⟩
+
 /-- Indexed disjoint unions `Σ a, Y a` of `u`-weak Hausdorff spaces are `u`-weak Hausdorff. -/
 instance instUWeakHausdorffSpaceSigma {α : Type w} {Y : α → Type v}
     [∀ a, TopologicalSpace (Y a)] [∀ a, UWeakHausdorffSpace.{u} (Y a)] :
@@ -481,6 +513,7 @@ namespace CompHaus
 instance instIsGeneratedByCompHausOpens (K : CompHaus.{u}) (U : Opens K) :
     IsGeneratedBy (fun L : CompHaus.{u} ↦ L) U := by
   have _ : LocallyCompactSpace U := U.isOpen.locallyCompactSpace; infer_instance
+
 /-- Every closed subset `F : Closeds K` of `K : CompHaus.{u}` is generated by `CompHaus.{u}`. -/
 instance instIsGeneratedByCompHausCloseds (K : CompHaus.{u}) (F : Closeds K) :
     IsGeneratedBy (fun L : CompHaus.{u} ↦ L) F := by
@@ -492,19 +525,23 @@ theorem IsOpen.uCompactlyGeneratedSpace {Y : Type v} [TopologicalSpace Y]
     [UCompactlyGeneratedSpace.{u} Y] {U : Set Y} (hU : IsOpen U) :
     UCompactlyGeneratedSpace.{u} U :=
   (Topology.isGeneratedBy_compHaus_iff U).mp (hU.isGeneratedBy (X := fun K : CompHaus.{u} ↦ K))
+
 /-- Every closed subset of a `u`-compactly generated space is `u`-compactly generated. -/
 theorem IsClosed.uCompactlyGeneratedSpace {Y : Type v} [TopologicalSpace Y]
     [UCompactlyGeneratedSpace.{u} Y] {F : Set Y} (hF : IsClosed F) :
     UCompactlyGeneratedSpace.{u} F :=
   (Topology.isGeneratedBy_compHaus_iff F).mp (hF.isGeneratedBy (X := fun K : CompHaus.{u} ↦ K))
+
 /-- Every open subset of a `u`-CGWH space is `u`-CGWH. -/
 theorem IsOpen.uCGWHSpace {Y : Type v} [TopologicalSpace Y] [UCGWHSpace.{u} Y] {U : Set Y}
     (hU : IsOpen U) : UCGWHSpace.{u} U :=
   let _ : UCompactlyGeneratedSpace.{u} U := hU.uCompactlyGeneratedSpace; inferInstance
+
 /-- Every closed subset of a `u`-CGWH space is `u`-CGWH. -/
 theorem IsClosed.uCGWHSpace {Y : Type v} [TopologicalSpace Y] [UCGWHSpace.{u} Y] {F : Set Y}
     (hF : IsClosed F) : UCGWHSpace.{u} F :=
   let _ : UCompactlyGeneratedSpace.{u} F := hF.uCompactlyGeneratedSpace; inferInstance
+
 /-- The domain of any open embedding into a `u`-CGWH space is `u`-CGWH. -/
 theorem Topology.IsOpenEmbedding.uCGWHSpace {Y : Type v} {Z : Type w}
     [TopologicalSpace Y] [TopologicalSpace Z] [UCGWHSpace.{u} Y] {f : Z → Y}
@@ -513,6 +550,7 @@ theorem Topology.IsOpenEmbedding.uCGWHSpace {Y : Type v} {Z : Type w}
     (Topology.isGeneratedBy_compHaus_iff Z).mp (hf.isGeneratedBy (X := fun K : CompHaus.{u} ↦ K))
   let _ : UWeakHausdorffSpace.{u} Z := hf.isEmbedding.uWeakHausdorffSpace
   inferInstance
+
 /-- The domain of any closed embedding into a `u`-CGWH space is `u`-CGWH. -/
 theorem Topology.IsClosedEmbedding.uCGWHSpace {Y : Type v} {Z : Type w}
     [TopologicalSpace Y] [TopologicalSpace Z] [UCGWHSpace.{u} Y] {f : Z → Y}
@@ -574,23 +612,27 @@ theorem uWeakHausdorffSpace_withGeneratedByTopology_tfae (Y : Type v) [Topologic
         exact WithGeneratedByTopology.equiv.apply_symm_apply (g z)
     exact himg ▸ (hE_comp.image continuous_snd).isClosed
   tfae_finish
+
 /-- Equivalence `(a) ↔ (b)` of the McCord--Strickland diagonal theorem for any space `Y`. -/
 theorem uWeakHausdorffSpace_withGeneratedByTopology_iff_isClosed_eq {Y : Type v}
     [TopologicalSpace Y] :
     UWeakHausdorffSpace.{u} (WithGeneratedByTopology (fun K : CompHaus.{u} ↦ K) Y) ↔
       ∀ (K : CompHaus.{u}) (f g : C(K, Y)), IsClosed {x : K | f x = g x} :=
   (uWeakHausdorffSpace_withGeneratedByTopology_tfae Y).out 1 2
+
 /-- Equivalence `(a) ↔ (c)` of the McCord--Strickland diagonal theorem for any space `Y`. -/
 theorem uWeakHausdorffSpace_withGeneratedByTopology_iff_isKClosed_diagonal {Y : Type v}
     [TopologicalSpace Y] :
     UWeakHausdorffSpace.{u} (WithGeneratedByTopology (fun K : CompHaus.{u} ↦ K) Y) ↔
       IsKClosed.{u} (Set.diagonal Y) :=
   (uWeakHausdorffSpace_withGeneratedByTopology_tfae Y).out 1 3
+
 /-- Equivalence `(b) ↔ (c)` between closed probe equalizers and $k$-closed `Set.diagonal Y`. -/
 theorem isClosed_eq_forall_compHaus_iff_isKClosed_diagonal {Y : Type v} [TopologicalSpace Y] :
     (∀ (K : CompHaus.{u}) (f g : C(K, Y)), IsClosed {x : K | f x = g x}) ↔
       IsKClosed.{u} (Set.diagonal Y) :=
   (uWeakHausdorffSpace_withGeneratedByTopology_tfae Y).out 2 3
+
 /-- On a `u`-compactly generated space `Y`, `Y` is `u`-weak Hausdorff iff `Set.diagonal Y` is
 $k$-closed in `Y × Y`. -/
 theorem uWeakHausdorffSpace_iff_isKClosed_diagonal {Y : Type v} [TopologicalSpace Y]
@@ -599,6 +641,7 @@ theorem uWeakHausdorffSpace_iff_isKClosed_diagonal {Y : Type v} [TopologicalSpac
   let e := IsGeneratedBy.homeomorph (X := fun K : CompHaus.{u} ↦ K) (Y := Y)
   rw [← e.uWeakHausdorffSpace_iff,
     uWeakHausdorffSpace_withGeneratedByTopology_iff_isKClosed_diagonal]
+
 /-- Forward direction of the $k$-closed quotient criterion: whenever `s : Setoid Y` has `u`-weak
 Hausdorff quotient `Quotient s`, `{p : Y × Y | s.r p.1 p.2}` is $k$-closed in `Y × Y`. -/
 theorem isKClosed_rel_of_uWeakHausdorffSpace_quotient {Y : Type v} [TopologicalSpace Y]
@@ -612,6 +655,7 @@ theorem isKClosed_rel_of_uWeakHausdorffSpace_quotient {Y : Type v} [TopologicalS
   have hpre : {p : Y × Y | s.r p.1 p.2} = q₂ ⁻¹' Set.diagonal (Quotient s) := by
     ext ⟨y₁, y₂⟩; simp [q₂, q, Set.diagonal, Quotient.eq]
   exact hpre ▸ hdiag.preimage q₂.continuous
+
 /-- Backward direction of the $k$-closed quotient criterion: on a `u`-compactly generated space
 `Y`, if `{p : Y × Y | s.r p.1 p.2}` is $k$-closed in `Y × Y`, then `Quotient s` is `u`-weak
 Hausdorff. -/
@@ -634,6 +678,7 @@ theorem uWeakHausdorffSpace_quotient_of_isKClosed_rel {Y : Type v} [TopologicalS
       (WithGeneratedByTopology.equiv (X := fun K : CompHaus.{u} ↦ K)) ⁻¹'
         {p : Y × Y | s.r p.1 p.2} := by ext; simp [Set.diagonal, Quotient.eq]
   rwa [hpre]
+
 /-- **$k$-closed equivalence-relation quotient criterion**: for a `u`-compactly generated space `Y`
 and `s : Setoid Y`, `Quotient s` is `u`-weak Hausdorff iff `{p : Y × Y | s.r p.1 p.2}` is
 $k$-closed in `Y × Y`. -/
@@ -642,6 +687,7 @@ theorem uWeakHausdorffSpace_quotient_iff_isKClosed_rel {Y : Type v} [Topological
     UWeakHausdorffSpace.{u} (Quotient s) ↔ IsKClosed.{u} {p : Y × Y | s.r p.1 p.2} :=
   ⟨fun _ ↦ isKClosed_rel_of_uWeakHausdorffSpace_quotient s,
    uWeakHausdorffSpace_quotient_of_isKClosed_rel s⟩
+
 /-- The universal weak-Hausdorff equivalence relation $R_{\mathrm{wh}}(Z)$ on `Z`, defined as the
 infimum of all `Setoid Z` whose quotient `Quotient s` is `u`-weak Hausdorff. -/
 @[instance_reducible]
@@ -651,6 +697,7 @@ def weakHausdorffSetoid (Z : Type v) [TopologicalSpace Z] : Setoid Z :=
 /-- Definitional unfolding of `weakHausdorffSetoid.{u}`. -/
 theorem weakHausdorffSetoid_def (Z : Type v) [TopologicalSpace Z] :
     weakHausdorffSetoid.{u} Z = sInf {s : Setoid Z | UWeakHausdorffSpace.{u} (Quotient s)} := rfl
+
 /-- Two points are equivalent under `weakHausdorffSetoid.{u} Z` iff they are identified by every
 setoid on `Z` whose quotient is `u`-weak Hausdorff. -/
 @[grind =]
@@ -659,6 +706,7 @@ theorem weakHausdorffSetoid_rel_iff {Z : Type v} [TopologicalSpace Z] {x y : Z} 
       ∀ s : Setoid Z, UWeakHausdorffSpace.{u} (Quotient s) → s.r x y := by
   change (sInf {s : Setoid Z | UWeakHausdorffSpace.{u} (Quotient s)}) x y ↔ _
   rw [Setoid.sInf_iff]; simp only [Set.mem_ofPred_eq]
+
 /-- The universal weak-Hausdorff quotient $Z / R_{\mathrm{wh}}(Z)$ relative to `CompHaus.{u}`. -/
 def WeakHausdorffQuotient (Z : Type v) [TopologicalSpace Z] : Type v :=
   Quotient (weakHausdorffSetoid.{u} Z)
@@ -689,12 +737,14 @@ instance instUCompactlyGeneratedSpace (Z : Type v) [TopologicalSpace Z]
     [UCompactlyGeneratedSpace.{u} Z] :
     UCompactlyGeneratedSpace.{u} (WeakHausdorffQuotient.{u} Z) :=
   inferInstanceAs <| UCompactlyGeneratedSpace.{u} (Quotient (weakHausdorffSetoid.{u} Z))
+
 /-- `WeakHausdorffQuotient.{u} Z` is `u`-weak Hausdorff when `Z` is `u`-compactly generated. -/
 instance instUWeakHausdorffSpace (Z : Type v) [TopologicalSpace Z]
     [UCompactlyGeneratedSpace.{u} Z] :
     UWeakHausdorffSpace.{u} (WeakHausdorffQuotient.{u} Z) :=
   uWeakHausdorffSpace_quotient_of_isKClosed_rel (weakHausdorffSetoid.{u} Z)
     isKClosed_weakHausdorffSetoid_rel
+
 /-- `WeakHausdorffQuotient.{u} Z` is `u`-CGWH when `Z` is `u`-compactly generated. -/
 instance instUCGWHSpace (Z : Type v) [TopologicalSpace Z]
     [UCompactlyGeneratedSpace.{u} Z] :
@@ -712,9 +762,11 @@ theorem mk_def {Z : Type v} [TopologicalSpace Z] :
 /-- Pointwise evaluation of `WeakHausdorffQuotient.mk`. -/
 theorem mk_apply {Z : Type v} [TopologicalSpace Z] (z : Z) :
     (mk : C(Z, WeakHausdorffQuotient.{u} Z)) z = Quotient.mk (weakHausdorffSetoid.{u} Z) z := rfl
+
 /-- `WeakHausdorffQuotient.mk` is surjective. -/
 theorem mk_surjective {Z : Type v} [TopologicalSpace Z] :
     Function.Surjective (mk : C(Z, WeakHausdorffQuotient.{u} Z)) := Quotient.mk_surjective
+
 /-- `WeakHausdorffQuotient.mk` is a quotient map. -/
 theorem isQuotientMap_mk {Z : Type v} [TopologicalSpace Z] :
     IsQuotientMap (mk : C(Z, WeakHausdorffQuotient.{u} Z)) := isQuotientMap_quotient_mk'
@@ -728,6 +780,7 @@ theorem mk_eq_mk_iff {Z : Type v} [TopologicalSpace Z] {x y : Z} :
   change Quotient.mk (weakHausdorffSetoid.{u} Z) x =
       Quotient.mk (weakHausdorffSetoid.{u} Z) y ↔ _
   rw [Quotient.eq, weakHausdorffSetoid_rel_iff]
+
 /-- Every `φ : C(Z, W)` into `u`-weak Hausdorff `W` respects `weakHausdorffSetoid.{u} Z`. -/
 theorem map_eq_of_rel {Z : Type v} {W : Type w} [TopologicalSpace Z]
     [TopologicalSpace W] [UWeakHausdorffSpace.{u} W] (φ : C(Z, W)) {x y : Z}
@@ -740,6 +793,7 @@ theorem map_eq_of_rel {Z : Type v} {W : Type w} [TopologicalSpace Z]
         induction b using Quotient.inductionOn with | _ b =>
         exact Quotient.sound hab
   exact weakHausdorffSetoid_rel_iff.mp hxy kerSetoid hker_wh
+
 /-- Universal factorization of any `φ : C(Z, W)` into `u`-weak Hausdorff `W` through
 `WeakHausdorffQuotient.{u} Z`. -/
 def desc {Z : Type v} {W : Type w} [TopologicalSpace Z] [TopologicalSpace W]
@@ -753,14 +807,17 @@ theorem desc_def {Z : Type v} {W : Type w} [TopologicalSpace Z] [TopologicalSpac
     desc.{u} φ =
       ⟨Quotient.lift φ fun _ _ hxy ↦ map_eq_of_rel.{u} φ hxy,
        φ.continuous.quotient_lift _⟩ := rfl
+
 /-- Evaluation of `WeakHausdorffQuotient.desc φ` on a quotient class `mk z`. -/
 @[simp, grind =]
 theorem desc_mk {Z : Type v} {W : Type w} [TopologicalSpace Z] [TopologicalSpace W]
     [UWeakHausdorffSpace.{u} W] (φ : C(Z, W)) (z : Z) : desc.{u} φ (mk z) = φ z := rfl
+
 /-- Composition of `WeakHausdorffQuotient.desc φ` with `WeakHausdorffQuotient.mk` recovers `φ`. -/
 @[simp]
 theorem desc_comp_mk {Z : Type v} {W : Type w} [TopologicalSpace Z] [TopologicalSpace W]
     [UWeakHausdorffSpace.{u} W] (φ : C(Z, W)) : (desc.{u} φ).comp mk = φ := by ext; rfl
+
 /-- Uniqueness of continuous factorizations through `WeakHausdorffQuotient.mk`. -/
 theorem hom_ext {Z : Type v} {W : Type w} [TopologicalSpace Z] [TopologicalSpace W]
     {g₁ g₂ : C(WeakHausdorffQuotient.{u} Z, W)} (h : g₁.comp mk = g₂.comp mk) :
@@ -816,6 +873,7 @@ theorem toCGWH_def :
 @[simp, grind =]
 theorem toCGWH_map_mk {Z₁ Z₂ : CompactlyGenerated.{u, w}} (f : Z₁ ⟶ Z₂) (z : Z₁) :
     (toCGWH.{u, w}.map f) (WeakHausdorffQuotient.mk z) = WeakHausdorffQuotient.mk (f z) := rfl
+
 /-- Reflective adjunction `toCGWH.{u, w} ⊣ cgwhToCompactlyGenerated.{u, w}`. -/
 def adj : toCGWH.{u, w} ⊣ cgwhToCompactlyGenerated.{u, w} :=
   Adjunction.mkOfHomEquiv
@@ -827,17 +885,21 @@ def adj : toCGWH.{u, w} ⊣ cgwhToCompactlyGenerated.{u, w} :=
       homEquiv_naturality_left_symm _ _ :=
         ConcreteCategory.ext (WeakHausdorffQuotient.hom_ext (by ext; rfl))
       homEquiv_naturality_right _ _ := ConcreteCategory.ext (by ext; rfl) }
+
 /-- `CGWHCat.{u, w}` is a reflective full subcategory of `CompactlyGenerated.{u, w}`. -/
 instance instReflectiveCgwhToCompactlyGenerated : Reflective cgwhToCompactlyGenerated.{u, w} where
   L := toCGWH.{u, w}
   adj := adj.{u, w}
+
 /-- `CGWHCat.{u, w}` has all small limits, computed directly in `CompactlyGenerated.{u, w}`. -/
 instance instHasLimits : HasLimits CGWHCat.{u, w} :=
   hasLimits_of_reflective cgwhToCompactlyGenerated.{u, w}
+
 /-- `CGWHCat.{u, w}` has all small colimits, formed by applying the reflector to colimits in
 `CompactlyGenerated.{u, w}`. -/
 instance instHasColimits : HasColimits CGWHCat.{u, w} :=
   hasColimits_of_reflective cgwhToCompactlyGenerated.{u, w}
+
 /-- `CGWHCat.{u, w}` is an exponential ideal in `CompactlyGenerated.{u, w}`: for any
 `A : CompactlyGenerated.{u, w}` and `B : CGWHCat.{u, w}`, `A ⟹ cgwhToCompactlyGenerated.obj B` is
 `u`-weak Hausdorff. -/
@@ -851,24 +913,30 @@ instance instExponentialIdealCgwhToCompactlyGenerated :
         (ContinuousMapGeneratedBy (fun K : CompHaus.{u} ↦ K) A B))
     infer_instance
   exact ⟨{ toCompactlyGenerated := E, is_weak_hausdorff := hwh }, ⟨Iso.refl E⟩⟩
+
 /-- Chosen finite products (`CartesianMonoidalCategory`) on `CGWHCat.{u, w}`. -/
 noncomputable instance instCartesianMonoidalCategory :
     CartesianMonoidalCategory CGWHCat.{u, w} :=
   CartesianMonoidalCategory.ofReflective cgwhToCompactlyGenerated.{u, w}
+
 /-- Braided monoidal structure on `CGWHCat.{u, w}`. -/
 noncomputable instance instBraidedCategory : BraidedCategory CGWHCat.{u, w} :=
   .ofCartesianMonoidalCategory
+
 /-- Symmetric Cartesian monoidal structure on `CGWHCat.{u, w}`. -/
 noncomputable instance instSymmetricCategory : SymmetricCategory CGWHCat.{u, w} :=
   CartesianMonoidalCategory.toSymmetricCategory
+
 /-- **McCord--Steenrod--Strickland theorem**: `CGWHCat.{u, w}` is Cartesian closed
 (`MonoidalClosed`). -/
 noncomputable instance instMonoidalClosed : MonoidalClosed CGWHCat.{u, w} :=
   cartesianClosedOfReflective cgwhToCompactlyGenerated.{u, w}
+
 /-- The reflector `reflector cgwhToCompactlyGenerated` preserves finite $k$-products. -/
 instance instPreservesFiniteProductsReflector :
     PreservesFiniteProducts (reflector cgwhToCompactlyGenerated.{u, w}) :=
   PreservesFiniteProducts.of_exponentialIdeal cgwhToCompactlyGenerated.{u, w}
+
 /-- The universal weak-Hausdorff reflector `CGWHCat.toCGWH` preserves finite $k$-products. -/
 instance instPreservesFiniteProductsToCGWH : PreservesFiniteProducts toCGWH.{u, w} :=
   inferInstanceAs <| PreservesFiniteProducts (reflector cgwhToCompactlyGenerated.{u, w})
@@ -882,6 +950,7 @@ namespace OnePoint
 /-- The Alexandroff one-point compactification `OnePoint ℚ` of `ℚ` is nontrivial. -/
 instance instNontrivialRat : Nontrivial (OnePoint ℚ) :=
   ⟨⟨(0 : ℚ), ∞, OnePoint.coe_ne_infty 0⟩⟩
+
 /-- `OnePoint ℚ` is not Hausdorff (`¬ T2Space`): separating `(0 : ℚ)` from `∞` produces a
 compact neighborhood of `0` in `ℚ`, contradicting `PaperLib.Rat.not_locallyCompactSpace`. -/
 theorem not_t2Space_rat : ¬ T2Space (OnePoint ℚ) := by
@@ -898,6 +967,7 @@ theorem not_t2Space_rat : ¬ T2Space (OnePoint ℚ) := by
     have hmap : Filter.map (Homeomorph.addLeft q) (𝓝 (0 : ℚ)) = 𝓝 q := by simp
     exact hmap ▸ Filter.image_mem_map h0_nhds⟩
   exact PaperLib.Rat.not_locallyCompactSpace inferInstance
+
 /-- For any pseudometrizable space `X` (in particular `ℚ`), `OnePoint X` is sequential, and hence
 `u`-compactly generated for every universe `u`. -/
 instance instSequentialSpaceOfPseudoMetrizableSpace {X : Type*} [TopologicalSpace X]
@@ -927,6 +997,7 @@ instance instSequentialSpaceOfPseudoMetrizableSpace {X : Type*} [TopologicalSpac
         (hS₀_closed.mem_of_tendsto hlim (Eventually.of_forall fun n ↦ hqS₀ (ψ (χ n))))
         (ψ ∘ χ) (hψ_mono.comp hχ_mono) hlim
     exact hinf (hS hqS₀ htend)
+
 /-- In `OnePoint X` for any first-countable Hausdorff space `X` (e.g. `ℚ`), every compact subset
 `C ⊆ OnePoint X` is closed. -/
 theorem isClosed_of_isCompact {X : Type*} [TopologicalSpace X] [FirstCountableTopology X]
@@ -951,10 +1022,12 @@ theorem isClosed_of_isCompact {X : Type*} [TopologicalSpace X] [FirstCountableTo
       by_contra hznot
       exact hinf ((OnePoint.notMem_range_coe_iff.mp hznot) ▸ hz)
     exact ⟨hpre_comp.isClosed, hpre_comp⟩
+
 /-- For any first-countable Hausdorff space `X`, `OnePoint X` is `u`-weak Hausdorff. -/
 instance instUWeakHausdorffSpaceOfFirstCountableT2 {X : Type*} [TopologicalSpace X]
     [FirstCountableTopology X] [T2Space X] : UWeakHausdorffSpace.{u} (OnePoint X) where
   isClosed_range _ f := OnePoint.isClosed_of_isCompact (isCompact_range f.continuous)
+
 /-- `OnePoint ℚ` is `u`-CGWH (`UCGWHSpace.{u} (OnePoint ℚ)`) for every probe universe `u`. -/
 instance instUCGWHSpaceRat : UCGWHSpace.{u} (OnePoint ℚ) := inferInstance
 
@@ -965,6 +1038,7 @@ namespace TopologicalSpace.LineWithTwoOrigins
 /-- `LineWithTwoOrigins` is `u`-compactly generated for every probe universe `u`. -/
 instance instUCompactlyGeneratedSpace : UCompactlyGeneratedSpace.{u} LineWithTwoOrigins :=
   inferInstanceAs <| UCompactlyGeneratedSpace.{u} (Quotient lineWithTwoOriginsSetoid)
+
 /-- The image of `unitInterval` in `LineWithTwoOrigins` under `chart false` is not closed. -/
 theorem not_isClosed_range_chart_false_unitInterval :
     ¬ IsClosed (Set.range fun x : unitInterval ↦ chart false (x : ℝ)) := by
@@ -990,6 +1064,7 @@ theorem not_isClosed_range_chart_false_unitInterval :
     have heq : chart false t = chart true t := chart_eq_of_ne_zero ht_pos.ne' false true
     exact ⟨chart false t, heq ▸ hball ht_mem_ball, ⟨⟨t, ht_pos.le, ht_le_one⟩, rfl⟩⟩
   exact hnot_mem (hcl.closure_eq ▸ hmem_cl)
+
 /-- `LineWithTwoOrigins` is not `u`-weak Hausdorff for any universe `u`. -/
 theorem not_uWeakHausdorffSpace : ¬ UWeakHausdorffSpace.{u} LineWithTwoOrigins := by
   intro _
@@ -1002,6 +1077,7 @@ theorem not_uWeakHausdorffSpace : ¬ UWeakHausdorffSpace.{u} LineWithTwoOrigins 
     exact ⟨fun ⟨y, hy⟩ ↦ ⟨y.down, hy⟩, fun ⟨x, hx⟩ ↦ ⟨ULift.up x, hx⟩⟩
   exact not_isClosed_range_chart_false_unitInterval
     (hrange ▸ UWeakHausdorffSpace.isClosed_range K f)
+
 /-- `LineWithTwoOrigins` is not weak Hausdorff (`¬ WeakHausdorffSpace`). -/
 theorem not_weakHausdorffSpace : ¬ WeakHausdorffSpace LineWithTwoOrigins :=
   not_uWeakHausdorffSpace.{0}
@@ -1017,6 +1093,7 @@ theorem exists_nontrivial_cgwh_compact_not_t2 :
         (∀ C : Set X, @IsCompact X t C → @IsClosed X t C) ∧ ¬ @T2Space X t :=
   ⟨OnePoint ℚ, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
    fun _ hC ↦ OnePoint.isClosed_of_isCompact hC, OnePoint.not_t2Space_rat⟩
+
 /-- **Strictness between locally Hausdorff compactly generated `T₁` and `CGWH`**:
 `LineWithTwoOrigins` is a nontrivial compactly generated, locally Hausdorff, $T_1$ topological
 space that is not weak Hausdorff (`¬ WeakHausdorffSpace`). -/

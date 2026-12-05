@@ -61,9 +61,11 @@ private theorem toLastPoly_injective {n : ℕ} {R : Type*} [CommRing R] :
 
 private theorem toLastPoly_C {n : ℕ} {R : Type*} [CommRing R] (r : R) :
     toLastPoly (n := n) (MvPolynomial.C r) = Polynomial.C (MvPolynomial.C r) := by simp [toLastPoly]
+
 private theorem toLastPoly_X_castSucc {n : ℕ} {R : Type*} [CommRing R] (k : Fin n) :
     toLastPoly (MvPolynomial.X k.castSucc : MvPolynomial (Fin (n + 1)) R) =
       Polynomial.C (MvPolynomial.X k) := by simp [toLastPoly]
+
 private theorem toLastPoly_X_last {n : ℕ} {R : Type*} [CommRing R] :
     toLastPoly (MvPolynomial.X (Fin.last n) : MvPolynomial (Fin (n + 1)) R) =
       Polynomial.X := by simp [toLastPoly]

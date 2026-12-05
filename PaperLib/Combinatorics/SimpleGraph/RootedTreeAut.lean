@@ -41,19 +41,26 @@ variable {V : Type*} {G : SimpleGraph V}
 
 /-- Vertex `v` is a rooted leaf of `(G, o)` if it has no children relative to `o`. -/
 def IsTree.IsLeaf (hG : G.IsTree) (o v : V) : Prop := hG.children o v = ∅
+
 /-- Vertex `v` is internal in `(G, o)` if it has at least one child relative to `o`. -/
 def IsTree.IsInternal (hG : G.IsTree) (o v : V) : Prop := (hG.children o v).Nonempty
+
 theorem IsTree.isLeaf_def (hG : G.IsTree) (o v : V) : hG.IsLeaf o v ↔ hG.children o v = ∅ := Iff.rfl
+
 theorem IsTree.isInternal_def (hG : G.IsTree) (o v : V) :
     hG.IsInternal o v ↔ (hG.children o v).Nonempty := Iff.rfl
+
 @[grind =] theorem IsTree.isLeaf_iff (hG : G.IsTree) {o v : V} :
     hG.IsLeaf o v ↔ ∀ w : V, ¬hG.IsChild o v w := by
   rw [hG.isLeaf_def, Set.eq_empty_iff_forall_notMem]; rfl
+
 @[grind =] theorem IsTree.isInternal_iff (hG : G.IsTree) {o v : V} :
     hG.IsInternal o v ↔ ∃ w : V, hG.IsChild o v w := Iff.rfl
+
 /-- Every vertex in a rooted tree is either a rooted leaf or an internal vertex. -/
 theorem IsTree.isLeaf_or_isInternal (hG : G.IsTree) (o v : V) :
     hG.IsLeaf o v ∨ hG.IsInternal o v := Set.eq_empty_or_nonempty (hG.children o v)
+
 /-- Being non-leaf in `(G, o)` is equivalent to being internal in `(G, o)`. -/
 @[simp] theorem IsTree.not_isLeaf_iff_isInternal (hG : G.IsTree) {o v : V} :
     ¬hG.IsLeaf o v ↔ hG.IsInternal o v := by
@@ -62,6 +69,7 @@ theorem IsTree.isLeaf_or_isInternal (hG : G.IsTree) (o v : V) :
 /-- The height of a finite rooted tree `(G, o)`, defined as the maximum geodesic depth from `o`. -/
 noncomputable def IsTree.height [Finite V] (hG : G.IsTree) (o : V) : ℕ :=
   (@Finset.univ V (Fintype.ofFinite V)).sup fun v ↦ (hG.uniquePath o v).length
+
 /-- On a `Fintype`, the height of `(G, o)` equals `Finset.univ.sup (G.vertexLength o)`. -/
 theorem IsTree.height_def [Fintype V] (hG : G.IsTree) (o : V) :
     hG.height o = Finset.univ.sup (G.vertexLength o) := by
@@ -70,18 +78,22 @@ theorem IsTree.height_def [Fintype V] (hG : G.IsTree) (o : V) :
   · have hle := Finset.le_sup (f := fun w ↦ (hG.uniquePath o w).length)
       (@Finset.mem_univ V (Fintype.ofFinite V) v)
     rwa [hG.uniquePath_length_eq_dist, ← vertexLength_def] at hle
+
 /-- Every vertex in a finite rooted tree has depth at most `hG.height o`. -/
 theorem IsTree.vertexLength_le_height [Finite V] (hG : G.IsTree) (o v : V) :
     G.vertexLength o v ≤ hG.height o := by
   have := Fintype.ofFinite V; rw [hG.height_def]; exact Finset.le_sup (Finset.mem_univ v)
+
 theorem IsTree.height_le_iff [Finite V] (hG : G.IsTree) {o : V} {n : ℕ} :
     hG.height o ≤ n ↔ ∀ v : V, G.vertexLength o v ≤ n := by
   have := Fintype.ofFinite V; rw [hG.height_def, Finset.sup_le_iff]
   exact ⟨fun h v ↦ h v (Finset.mem_univ v), fun h v _ ↦ h v⟩
+
 /-- A finite rooted tree has height `0` iff every vertex equals the root `o`. -/
 @[simp] theorem IsTree.height_eq_zero_iff [Finite V] (hG : G.IsTree) {o : V} :
     hG.height o = 0 ↔ ∀ v : V, v = o := by
   rw [← Nat.le_zero, hG.height_le_iff]; simp_rw [Nat.le_zero, hG.vertexLength_eq_zero_iff]
+
 /-- Some vertex of a finite rooted tree attains depth equal to `hG.height o`. -/
 theorem IsTree.exists_vertexLength_eq_height [Finite V] (hG : G.IsTree) (o : V) :
     ∃ v : V, G.vertexLength o v = hG.height o := by
@@ -91,20 +103,26 @@ theorem IsTree.exists_vertexLength_eq_height [Finite V] (hG : G.IsTree) (o : V) 
 
 /-- The sector subtree at `u` in `(G, o)`, defined as `G.induce (hG.sector o u)`. -/
 def IsTree.sectorGraph (hG : G.IsTree) (o u : V) : SimpleGraph (hG.sector o u) := G.induce _
+
 /-- The canonical root `⟨u, ...⟩` of `hG.sectorGraph o u`. -/
 def IsTree.sectorRoot (hG : G.IsTree) (o u : V) : hG.sector o u := ⟨u, hG.self_mem_sector o u⟩
+
 theorem IsTree.sectorGraph_def (hG : G.IsTree) (o u : V) :
     hG.sectorGraph o u = G.induce (hG.sector o u) := rfl
+
 theorem IsTree.sectorRoot_def (hG : G.IsTree) (o u : V) :
     hG.sectorRoot o u = ⟨u, hG.self_mem_sector o u⟩ := rfl
+
 @[simp, grind =] theorem IsTree.coe_sectorRoot (hG : G.IsTree) (o u : V) :
     (hG.sectorRoot o u : V) = u := rfl
+
 @[simp, grind =] theorem IsTree.sectorGraph_adj (hG : G.IsTree) {o u : V} {x y : hG.sector o u} :
     (hG.sectorGraph o u).Adj x y ↔ G.Adj x.1 y.1 := Iff.rfl
 
 private theorem length_walk_induce {s : Set V} {a b : V} (w : G.Walk a b)
     (hw : ∀ x ∈ w.support, x ∈ s) : (w.induce s hw).length = w.length := by
   induction w with | nil => rfl | cons _ _ ih => simp [ih]
+
 private theorem IsTree.mem_sector_of_mem_uniquePath_root (hG : G.IsTree) {o u x w : V}
     (hx : x ∈ hG.sector o u) (hw : w ∈ (hG.uniquePath u x).support) : w ∈ hG.sector o u := by
   have how : w ∈ (hG.uniquePath o x).support :=
@@ -125,12 +143,14 @@ theorem IsTree.mem_sector_of_mem_uniquePath (hG : G.IsTree) {o u x y w : V}
   · rw [← hG.uniquePath_reverse u x, Walk.support_reverse, List.mem_reverse] at hwx
     exact hG.mem_sector_of_mem_uniquePath_root hx hwx
   · exact hG.mem_sector_of_mem_uniquePath_root hy hwy
+
 /-- The induced sector subgraph `hG.sectorGraph o u` is a tree. -/
 theorem IsTree.isTree_sectorGraph (hG : G.IsTree) (o u : V) : (hG.sectorGraph o u).IsTree := by
   have : Nonempty (hG.sector o u) := ⟨hG.sectorRoot o u⟩
   exact ⟨⟨fun x y ↦ ⟨(hG.uniquePath x.1 y.1).induce (hG.sector o u) fun _ hw ↦
     hG.mem_sector_of_mem_uniquePath x.2 y.2 hw⟩⟩,
     hG.isAcyclic.comap (Embedding.induce _).toHom Subtype.val_injective⟩
+
 /-- Graph distance in `hG.sectorGraph o u` equals the ambient graph distance in `G`. -/
 @[simp] theorem IsTree.dist_sectorGraph (hG : G.IsTree) (o u : V) (x y : hG.sector o u) :
     (hG.sectorGraph o u).dist x y = G.dist x.1 y.1 := by
@@ -141,10 +161,12 @@ theorem IsTree.isTree_sectorGraph (hG : G.IsTree) (o u : V) : (hG.sectorGraph o 
     have hlen : (q.map (⟨Subtype.val, fun h ↦ h⟩ : hG.sectorGraph o u →g G)).length = q.length :=
       q.length_map _
     rw [← hq, ← hlen]; exact dist_le _
+
 /-- Vertex length in `hG.sectorGraph o u` from `sectorRoot o u` equals `G.vertexLength u x.1`. -/
 @[simp] theorem IsTree.vertexLength_sectorGraph (hG : G.IsTree) (o u : V) (x : hG.sector o u) :
     (hG.sectorGraph o u).vertexLength (hG.sectorRoot o u) x = G.vertexLength u x.1 := by
   rw [vertexLength_def, vertexLength_def, hG.dist_sectorGraph, hG.coe_sectorRoot]
+
 /-- Ancestor relation in `(sectorGraph o u, sectorRoot o u)` coincides with that in `(G, o)`. -/
 @[simp] theorem IsTree.isAncestor_sectorGraph_iff (hG : G.IsTree) {o u : V} {x y : hG.sector o u} :
     (hG.isTree_sectorGraph o u).IsAncestor (hG.sectorRoot o u) x y ↔ hG.IsAncestor o x.1 y.1 := by
@@ -152,26 +174,31 @@ theorem IsTree.isTree_sectorGraph (hG : G.IsTree) (o u : V) : (hG.sectorGraph o 
     hG.isAncestor_iff_dist_add_dist_eq]; simp only [hG.dist_sectorGraph, hG.coe_sectorRoot]
   have hx := hG.isAncestor_iff_dist_add_dist_eq.mp x.2
   have hy := hG.isAncestor_iff_dist_add_dist_eq.mp y.2; omega
+
 /-- Sector membership in `(sectorGraph o u, sectorRoot o u)` coincides with that in `(G, o)`. -/
 theorem IsTree.sector_sectorGraph_iff (hG : G.IsTree) {o u : V} {x y : hG.sector o u} :
     y ∈ (hG.isTree_sectorGraph o u).sector (hG.sectorRoot o u) x ↔ y.1 ∈ hG.sector o x.1 :=
   hG.isAncestor_sectorGraph_iff
+
 /-- Child relation in `(sectorGraph o u, sectorRoot o u)` coincides with that in `(G, o)`. -/
 @[simp] theorem IsTree.isChild_sectorGraph_iff (hG : G.IsTree) {o u : V} {x y : hG.sector o u} :
     (hG.isTree_sectorGraph o u).IsChild (hG.sectorRoot o u) x y ↔ hG.IsChild o x.1 y.1 := by
   rw [(hG.isTree_sectorGraph o u).isChild_def, hG.isChild_def, hG.sectorGraph_adj,
     hG.isAncestor_sectorGraph_iff]
+
 /-- Rooted-leaf status in `(sectorGraph o u, sectorRoot o u)` coincides with that in `(G, o)`. -/
 @[simp] theorem IsTree.isLeaf_sectorGraph_iff (hG : G.IsTree) {o u : V} {x : hG.sector o u} :
     (hG.isTree_sectorGraph o u).IsLeaf (hG.sectorRoot o u) x ↔ hG.IsLeaf o x.1 := by
   rw [(hG.isTree_sectorGraph o u).isLeaf_iff, hG.isLeaf_iff]
   exact ⟨fun h w hw ↦ h ⟨w, hG.isAncestor_trans x.2 hw.isAncestor⟩
     (hG.isChild_sectorGraph_iff.mpr hw), fun h y hy ↦ h y.1 (hG.isChild_sectorGraph_iff.mp hy)⟩
+
 /-- Internal status in `(sectorGraph o u, sectorRoot o u)` coincides with that in `(G, o)`. -/
 @[simp] theorem IsTree.isInternal_sectorGraph_iff (hG : G.IsTree) {o u : V} {x : hG.sector o u} :
     (hG.isTree_sectorGraph o u).IsInternal (hG.sectorRoot o u) x ↔ hG.IsInternal o x.1 := by
   rw [← (hG.isTree_sectorGraph o u).not_isLeaf_iff_isInternal, ← hG.not_isLeaf_iff_isInternal,
     hG.isLeaf_sectorGraph_iff]
+
 /-- Non-root sector subtrees of a finite rooted tree have strictly smaller height than `(G, o)`. -/
 theorem IsTree.height_sectorGraph_lt [Finite V] (hG : G.IsTree) {o u : V} (hu : u ≠ o) :
     (hG.isTree_sectorGraph o u).height (hG.sectorRoot o u) < hG.height o := by
@@ -180,6 +207,7 @@ theorem IsTree.height_sectorGraph_lt [Finite V] (hG : G.IsTree) {o u : V} (hu : 
   rw [hG.vertexLength_sectorGraph, vertexLength_def] at hx
   have hpos := hG.vertexLength_pos_of_ne hu; have hle := hG.vertexLength_le_height o x.1
   rw [vertexLength_def] at hpos hle; omega
+
 /-- Non-root sector subtrees of a finite rooted tree have strictly fewer vertices than `G`. -/
 theorem IsTree.sectorGraph_card_lt [Fintype V] (hG : G.IsTree) {o u : V}
     [Fintype (hG.sector o u)] (hu : u ≠ o) :
@@ -190,27 +218,37 @@ theorem IsTree.sectorGraph_card_lt [Fintype V] (hG : G.IsTree) {o u : V}
 
 /-- The first-level vertex set `hG.children o o` of `(G, o)`. -/
 def IsTree.firstLevel (hG : G.IsTree) (o : V) : Set V := hG.children o o
+
 /-- First-level children of `(G, o)` that are rooted leaves. -/
 def IsTree.firstLevelLeaves (hG : G.IsTree) (o : V) : Set V :=
   {u | hG.IsChild o o u ∧ hG.IsLeaf o u}
+
 /-- First-level children of `(G, o)` that are internal vertices. -/
 def IsTree.firstLevelInternal (hG : G.IsTree) (o : V) : Set V :=
   {u | hG.IsChild o o u ∧ hG.IsInternal o u}
+
 theorem IsTree.firstLevel_def (hG : G.IsTree) (o : V) : hG.firstLevel o = hG.children o o := rfl
+
 theorem IsTree.firstLevelLeaves_def (hG : G.IsTree) (o : V) :
     hG.firstLevelLeaves o = {u | hG.IsChild o o u ∧ hG.IsLeaf o u} := rfl
+
 theorem IsTree.firstLevelInternal_def (hG : G.IsTree) (o : V) :
     hG.firstLevelInternal o = {u | hG.IsChild o o u ∧ hG.IsInternal o u} := rfl
+
 @[simp, grind =] theorem IsTree.mem_firstLevel_iff (hG : G.IsTree) {o u : V} :
     u ∈ hG.firstLevel o ↔ hG.IsChild o o u := Iff.rfl
+
 @[simp, grind =] theorem IsTree.mem_firstLevelLeaves_iff (hG : G.IsTree) {o u : V} :
     u ∈ hG.firstLevelLeaves o ↔ hG.IsChild o o u ∧ hG.IsLeaf o u := Iff.rfl
+
 @[simp, grind =] theorem IsTree.mem_firstLevelInternal_iff (hG : G.IsTree) {o u : V} :
     u ∈ hG.firstLevelInternal o ↔ hG.IsChild o o u ∧ hG.IsInternal o u := Iff.rfl
+
 theorem IsTree.firstLevelLeaves_union_firstLevelInternal (hG : G.IsTree) (o : V) :
     hG.firstLevelLeaves o ∪ hG.firstLevelInternal o = hG.firstLevel o := by
   ext u; simp only [Set.mem_union, hG.mem_firstLevelLeaves_iff, hG.mem_firstLevelInternal_iff,
     hG.mem_firstLevel_iff, ← and_or_left]; exact and_iff_left (hG.isLeaf_or_isInternal o u)
+
 theorem IsTree.disjoint_firstLevelLeaves_firstLevelInternal (hG : G.IsTree) (o : V) :
     Disjoint (hG.firstLevelLeaves o) (hG.firstLevelInternal o) :=
   Set.disjoint_left.mpr fun _ ⟨_, hl⟩ ⟨_, hi⟩ ↦ (hG.not_isLeaf_iff_isInternal.mpr hi) hl
@@ -236,33 +274,46 @@ variable {V W U : Type*} {G : SimpleGraph V} {H : SimpleGraph W} {K : SimpleGrap
 /-- `FunLike` instance coercing a `RootedTreeHom` to `V → W`. -/
 instance : FunLike (RootedTreeHom hG o hH o') V W :=
   ⟨fun f ↦ f.toFun, fun f g h ↦ by cases f; cases g; congr⟩
+
 @[simp] theorem coe_mk (f : V → W) (h₁ : f o = o')
     (h₂ : ∀ {u v : V}, hG.IsChild o u v → hH.IsChild o' (f u) (f v)) :
     ⇑(RootedTreeHom.mk f h₁ h₂ : RootedTreeHom hG o hH o') = f := rfl
+
 @[ext] theorem ext {f g : RootedTreeHom hG o hH o'} (h : ∀ v : V, f v = g v) : f = g :=
   DFunLike.ext f g h
+
 @[simp] theorem map_root (f : RootedTreeHom hG o hH o') : f o = o' := f.map_root'
+
 theorem map_isChild (f : RootedTreeHom hG o hH o') {u v : V} (h : hG.IsChild o u v) :
     hH.IsChild o' (f u) (f v) := f.map_isChild' h
+
 /-- The identity homomorphism of a rooted tree `(G, o)`. -/
 def id (hG : G.IsTree) (o : V) : RootedTreeHom hG o hG o := ⟨fun v ↦ v, rfl, fun h ↦ h⟩
+
 @[simp, grind =] theorem id_apply (hG : G.IsTree) (o v : V) : RootedTreeHom.id hG o v = v := rfl
+
 /-- Composition of rooted tree homomorphisms. -/
 def comp (g : RootedTreeHom hH o' hK o'') (f : RootedTreeHom hG o hH o') :
     RootedTreeHom hG o hK o'' :=
   ⟨fun v ↦ g (f v), by rw [f.map_root, g.map_root], fun h ↦ g.map_isChild (f.map_isChild h)⟩
+
 @[simp, grind =] theorem comp_apply (g : RootedTreeHom hH o' hK o'')
     (f : RootedTreeHom hG o hH o') (v : V) : g.comp f v = g (f v) := rfl
+
 @[simp] theorem comp_id (f : RootedTreeHom hG o hH o') : f.comp (id hG o) = f := ext fun _ ↦ rfl
+
 @[simp] theorem id_comp (f : RootedTreeHom hG o hH o') : (id hH o').comp f = f := ext fun _ ↦ rfl
 
 /-- Every rooted tree homomorphism preserves graph adjacency. -/
 theorem map_adj (f : RootedTreeHom hG o hH o') {u v : V} (h : G.Adj u v) : H.Adj (f u) (f v) :=
   ((hG.adj_iff_isChild_or_isChild (o := o)).mp h).elim
     (fun huv ↦ (f.map_isChild huv).adj) (fun hvu ↦ (f.map_isChild hvu).adj.symm)
+
 /-- Underlying `SimpleGraph.Hom` of a rooted tree homomorphism. -/
 def toGraphHom (f : RootedTreeHom hG o hH o') : G →g H := ⟨f, fun h ↦ f.map_adj h⟩
+
 @[simp] theorem coe_toGraphHom (f : RootedTreeHom hG o hH o') : ⇑f.toGraphHom = ⇑f := rfl
+
 /-- Every rooted tree homomorphism preserves vertex length (root distance) exactly. -/
 @[simp] theorem map_vertexLength (f : RootedTreeHom hG o hH o') (v : V) :
     H.vertexLength o' (f v) = G.vertexLength o v := by
@@ -275,16 +326,19 @@ def toGraphHom (f : RootedTreeHom hG o hH o') : G →g H := ⟨f, fun h ↦ f.ma
     have hlen : G.vertexLength o (hG.treeParent o w) = n := by
       have := hG.vertexLength_treeParent_add_one hw_ne; omega
     rw [(f.map_isChild (hG.isChild_treeParent hw_ne)).vertexLength_eq, ih _ hlen]
+
 /-- Non-root vertices are never mapped to the target root by a rooted tree homomorphism. -/
 theorem map_ne_root_of_ne_root (f : RootedTreeHom hG o hH o') {v : V} (hv : v ≠ o) : f v ≠ o' := by
   intro hfv; have hpos := hG.vertexLength_pos_of_ne hv
   rw [← f.map_vertexLength v, hfv, vertexLength_self] at hpos; omega
+
 /-- Rooted tree homomorphisms commute with `treeParent`. -/
 theorem map_treeParent (f : RootedTreeHom hG o hH o') (v : V) :
     f (hG.treeParent o v) = hH.treeParent o' (f v) := by
   by_cases hv : v = o
   · subst hv; rw [hG.treeParent_root, f.map_root, hH.treeParent_root]
   · exact (hH.isAncestor_treeParent_of_isChild (f.map_isChild (hG.isChild_treeParent hv))).symm
+
 /-- Every rooted tree homomorphism preserves the ancestor order. -/
 theorem map_isAncestor (f : RootedTreeHom hG o hH o') {u v : V} (h : hG.IsAncestor o u v) :
     hH.IsAncestor o' (f u) (f v) := by
@@ -296,12 +350,15 @@ theorem map_isAncestor (f : RootedTreeHom hG o hH o') {u v : V} (h : hG.IsAncest
   have hou : H.dist o' (f u) = G.dist o u := f.map_vertexLength u
   have hov : H.dist o' (f v) = G.dist o v := f.map_vertexLength v
   rw [hH.isAncestor_iff_dist_add_dist_eq]; omega
+
 /-- Every rooted tree homomorphism maps `sector o u` into `sector o' (f u)`. -/
 theorem map_mem_sector (f : RootedTreeHom hG o hH o') {u v : V} (h : v ∈ hG.sector o u) :
     f v ∈ hH.sector o' (f u) := f.map_isAncestor h
+
 /-- Every rooted tree homomorphism preserves internal vertices. -/
 theorem map_isInternal (f : RootedTreeHom hG o hH o') {v : V} (h : hG.IsInternal o v) :
     hH.IsInternal o' (f v) := let ⟨w, hw⟩ := h; ⟨f w, f.map_isChild hw⟩
+
 /-- Every injective rooted tree homomorphism reflects graph adjacency. -/
 theorem map_adj_iff_of_injective (f : RootedTreeHom hG o hH o') (hf : Function.Injective f)
     {u v : V} : H.Adj (f u) (f v) ↔ G.Adj u v := by
@@ -311,6 +368,7 @@ theorem map_adj_iff_of_injective (f : RootedTreeHom hG o hH o') (hf : Function.I
     exact (hf (huv.unique_parent (f.map_isChild hpar)) ▸ hpar).adj
   · have hpar := hG.isChild_treeParent (v := u) fun hu ↦ hvu.ne_root (hu ▸ f.map_root)
     exact (hf (hvu.unique_parent (f.map_isChild hpar)) ▸ hpar).adj.symm
+
 /-- Any surjective rooted tree homomorphism restricts to a surjection on first-level children. -/
 theorem surjective_firstLevel_of_surjective (f : RootedTreeHom hG o hH o')
     (hf : Function.Surjective f) :
@@ -332,12 +390,15 @@ def restrictSector (f : RootedTreeHom hG o hH o') (u : V) :
       (hH.isTree_sectorGraph o' (f u)) (hH.sectorRoot o' (f u)) :=
   ⟨fun x ↦ ⟨f x.1, f.map_mem_sector x.2⟩, Subtype.ext rfl,
     fun h ↦ hH.isChild_sectorGraph_iff.mpr (f.map_isChild (hG.isChild_sectorGraph_iff.mp h))⟩
+
 @[simp, grind =] theorem restrictSector_apply (f : RootedTreeHom hG o hH o') (u : V)
     (x : hG.sector o u) : f.restrictSector u x = ⟨f x.1, f.map_mem_sector x.2⟩ := rfl
+
 @[simp] theorem restrictSector_id (hG : G.IsTree) (o u : V) :
     (RootedTreeHom.id hG o).restrictSector u =
       RootedTreeHom.id (hG.isTree_sectorGraph o u) (hG.sectorRoot o u) :=
   ext fun _ ↦ Subtype.ext rfl
+
 @[simp] theorem restrictSector_comp (g : RootedTreeHom hH o' hK o'')
     (f : RootedTreeHom hG o hH o') (u : V) :
     (g.comp f).restrictSector u = (g.restrictSector (f u)).comp (f.restrictSector u) :=
@@ -354,6 +415,7 @@ noncomputable def mkFirstLevelFun (v : V) : W := by
   classical exact if hv : v = o then o' else
     let p := (hG.sigmaChildrenSectorEquiv o o).symm ⟨v, hG.isAncestor_root o v, hv⟩
     (fSec p.1 p.2).1
+
 theorem mkFirstLevelFun_apply_sector (u : hG.children o o) (x : hG.sector o u.1) :
     mkFirstLevelFun f₁ fSec x.1 = (fSec u x).1 := by
   have hx_ne : x.1 ≠ o := fun hxo ↦ by
@@ -386,8 +448,10 @@ noncomputable def mkFirstLevel : RootedTreeHom hG o hH o' where
         mkFirstLevelFun_apply_sector f₁ fSec pw.1 ⟨v, hv_s⟩]
       exact hH.isChild_sectorGraph_iff.mp
         ((fSec pw.1).map_isChild (hG.isChild_sectorGraph_iff.mpr hwv))
+
 @[simp, grind =] theorem mkFirstLevel_apply_sector (u : hG.children o o) (x : hG.sector o u.1) :
     mkFirstLevel f₁ fSec x.1 = (fSec u x).1 := mkFirstLevelFun_apply_sector f₁ fSec u x
+
 @[simp] theorem mkFirstLevel_apply_child (u : hG.children o o) :
     mkFirstLevel f₁ fSec u.1 = (f₁ u).1 := by
   simpa using mkFirstLevel_apply_sector f₁ fSec u (hG.sectorRoot o u.1)
@@ -420,31 +484,42 @@ variable {V W U : Type*} {G : SimpleGraph V} {H : SimpleGraph W} {K : SimpleGrap
 
 theorem toIso_injective : Function.Injective (toIso : TreeRootedIso hG o hH o' → (G ≃g H))
   | ⟨_, _⟩, ⟨_, _⟩, h => by congr
+
 /-- `FunLike` instance coercing a `TreeRootedIso` to `V → W`. -/
 instance : FunLike (TreeRootedIso hG o hH o') V W :=
   ⟨fun e ↦ e.toIso, DFunLike.coe_injective.comp toIso_injective⟩
+
 /-- `EquivLike` instance on `TreeRootedIso`. -/
 instance : EquivLike (TreeRootedIso hG o hH o') V W :=
   ⟨fun e ↦ e.toIso, fun e ↦ e.toIso.symm, fun e ↦ e.left_inv, fun e ↦ e.right_inv,
     fun _ _ hf _ ↦ DFunLike.ext' hf⟩
+
 @[simp] theorem coe_toIso (e : TreeRootedIso hG o hH o') : ⇑e.toIso = ⇑e := rfl
+
 @[simp] theorem coe_mk (e : G ≃g H) (h : e o = o') :
     ⇑(TreeRootedIso.mk e h : TreeRootedIso hG o hH o') = ⇑e := rfl
+
 @[ext] theorem ext {e₁ e₂ : TreeRootedIso hG o hH o'} (h : ∀ v : V, e₁ v = e₂ v) : e₁ = e₂ :=
   DFunLike.ext e₁ e₂ h
+
 @[simp] theorem map_root (e : TreeRootedIso hG o hH o') : e o = o' := e.map_root'
+
 @[simp] theorem map_adj_iff (e : TreeRootedIso hG o hH o') {u v : V} :
     H.Adj (e u) (e v) ↔ G.Adj u v := e.toIso.map_rel_iff
+
 theorem map_dist (e : TreeRootedIso hG o hH o') (u v : V) : H.dist (e u) (e v) = G.dist u v :=
   SimpleGraph.Iso.dist_eq e.toIso u v
+
 @[simp] theorem map_vertexLength (e : TreeRootedIso hG o hH o') (v : V) :
     H.vertexLength o' (e v) = G.vertexLength o v := by
   have hd := e.map_dist o v; rw [e.map_root] at hd; exact hd
+
 @[simp] theorem map_isAncestor_iff (e : TreeRootedIso hG o hH o') {u v : V} :
     hH.IsAncestor o' (e u) (e v) ↔ hG.IsAncestor o u v := by
   have hd : ∀ x : V, H.dist o' (e x) = G.dist o x := e.map_vertexLength
   rw [hH.isAncestor_iff_dist_add_dist_eq, hG.isAncestor_iff_dist_add_dist_eq, hd u, hd v,
     e.map_dist]
+
 @[simp] theorem map_isChild_iff (e : TreeRootedIso hG o hH o') {u v : V} :
     hH.IsChild o' (e u) (e v) ↔ hG.IsChild o u v := by
   rw [hH.isChild_def, hG.isChild_def, e.map_adj_iff, e.map_isAncestor_iff]
@@ -452,57 +527,78 @@ theorem map_dist (e : TreeRootedIso hG o hH o') (u v : V) : H.dist (e u) (e v) =
 /-- Underlying `RootedTreeHom` of a `TreeRootedIso`. -/
 def toHom (e : TreeRootedIso hG o hH o') : RootedTreeHom hG o hH o' :=
   ⟨e, e.map_root, fun h ↦ e.map_isChild_iff.mpr h⟩
+
 @[simp] theorem coe_toHom (e : TreeRootedIso hG o hH o') : ⇑e.toHom = ⇑e := rfl
+
 theorem ext_firstLevel {e₁ e₂ : TreeRootedIso hG o hH o'}
     (h : ∀ (u : hG.children o o) (x : hG.sector o u.1), e₁ x.1 = e₂ x.1) : e₁ = e₂ :=
   ext fun v ↦ DFunLike.congr_fun (RootedTreeHom.ext_firstLevel (f := e₁.toHom) (g := e₂.toHom) h) v
+
 /-- Construct a `TreeRootedIso` from any bijective `RootedTreeHom`. -/
 noncomputable def ofBijectiveHom (f : RootedTreeHom hG o hH o') (hf : Function.Bijective f) :
     TreeRootedIso hG o hH o' :=
   ⟨⟨Equiv.ofBijective f hf, f.map_adj_iff_of_injective hf.1⟩, f.map_root⟩
+
 @[simp, grind =] theorem ofBijectiveHom_apply (f : RootedTreeHom hG o hH o')
     (hf : Function.Bijective f) (v : V) : ofBijectiveHom f hf v = f v := rfl
+
 /-- Equivalence between rooted tree isomorphisms and bijective rooted tree homomorphisms. -/
 noncomputable def equivBijectiveHom :
     TreeRootedIso hG o hH o' ≃ {f : RootedTreeHom hG o hH o' // Function.Bijective f} :=
   ⟨fun e ↦ ⟨e.toHom, EquivLike.bijective e⟩, fun f ↦ ofBijectiveHom f.1 f.2,
     fun _ ↦ ext fun _ ↦ rfl, fun _ ↦ Subtype.ext (RootedTreeHom.ext fun _ ↦ rfl)⟩
+
 @[simp] theorem equivBijectiveHom_apply_coe (e : TreeRootedIso hG o hH o') :
     (equivBijectiveHom e).1 = e.toHom := rfl
+
 @[simp] theorem equivBijectiveHom_symm_apply
     (f : {f : RootedTreeHom hG o hH o' // Function.Bijective f}) (v : V) :
     equivBijectiveHom.symm f v = f.1 v := rfl
 
 /-- Identity rooted tree isomorphism of `(G, o)`. -/
 def refl (hG : G.IsTree) (o : V) : TreeRootedIso hG o hG o := ⟨Iso.refl, rfl⟩
+
 @[simp, grind =] theorem refl_apply (hG : G.IsTree) (o v : V) : refl hG o v = v := rfl
+
 /-- Inverse of a rooted tree isomorphism. -/
 def symm (e : TreeRootedIso hG o hH o') : TreeRootedIso hH o' hG o :=
   ⟨e.toIso.symm, e.toIso.symm_apply_eq.mpr e.map_root.symm⟩
+
 @[simp, grind =] theorem symm_apply_apply (e : TreeRootedIso hG o hH o') (v : V) :
     e.symm (e v) = v := e.toIso.symm_apply_apply v
+
 @[simp, grind =] theorem apply_symm_apply (e : TreeRootedIso hG o hH o') (w : W) :
     e (e.symm w) = w := e.toIso.apply_symm_apply w
+
 @[simp] theorem symm_symm (e : TreeRootedIso hG o hH o') : e.symm.symm = e := ext fun _ ↦ rfl
+
 @[simp] theorem symm_refl (hG : G.IsTree) (o : V) : (refl hG o).symm = refl hG o := ext fun _ ↦ rfl
+
 /-- Transitive composition `(e₁.trans e₂) v = e₂ (e₁ v)` of rooted tree isomorphisms. -/
 def trans (e₁ : TreeRootedIso hG o hH o') (e₂ : TreeRootedIso hH o' hK o'') :
     TreeRootedIso hG o hK o'' := ⟨e₁.toIso.trans e₂.toIso, by simp⟩
+
 @[simp, grind =] theorem trans_apply (e₁ : TreeRootedIso hG o hH o')
     (e₂ : TreeRootedIso hH o' hK o'') (v : V) : e₁.trans e₂ v = e₂ (e₁ v) := rfl
+
 @[simp] theorem refl_trans (e : TreeRootedIso hG o hH o') : (refl hG o).trans e = e :=
   ext fun _ ↦ rfl
+
 @[simp] theorem trans_refl (e : TreeRootedIso hG o hH o') : e.trans (refl hH o') = e :=
   ext fun _ ↦ rfl
+
 @[simp] theorem symm_trans_self (e : TreeRootedIso hG o hH o') : e.symm.trans e = refl hH o' :=
   ext e.apply_symm_apply
+
 @[simp] theorem self_trans_symm (e : TreeRootedIso hG o hH o') : e.trans e.symm = refl hG o :=
   ext e.symm_apply_apply
+
 @[simp] theorem map_isLeaf_iff (e : TreeRootedIso hG o hH o') {v : V} :
     hH.IsLeaf o' (e v) ↔ hG.IsLeaf o v := by
   rw [hH.isLeaf_iff, hG.isLeaf_iff]
   exact ⟨fun h w hw ↦ h (e w) (e.map_isChild_iff.mpr hw),
     fun h w hw ↦ h (e.symm w) (e.map_isChild_iff.mp (by rwa [e.apply_symm_apply]))⟩
+
 @[simp] theorem map_isInternal_iff (e : TreeRootedIso hG o hH o') {v : V} :
     hH.IsInternal o' (e v) ↔ hG.IsInternal o v := by
   rw [← hH.not_isLeaf_iff_isInternal, ← hG.not_isLeaf_iff_isInternal, e.map_isLeaf_iff]
@@ -515,22 +611,28 @@ def restrictSector (e : TreeRootedIso hG o hH o') (u : V) :
     fun y ↦ ⟨e.symm y.1, e.map_isAncestor_iff.mp (by rw [e.apply_symm_apply]; exact y.2)⟩,
     fun x ↦ Subtype.ext (e.symm_apply_apply x.1), fun y ↦ Subtype.ext (e.apply_symm_apply y.1)⟩,
     e.map_adj_iff⟩, Subtype.ext rfl⟩
+
 @[simp, grind =] theorem restrictSector_apply (e : TreeRootedIso hG o hH o') (u : V)
     (x : hG.sector o u) : e.restrictSector u x = ⟨e x.1, e.map_isAncestor_iff.mpr x.2⟩ := rfl
+
 @[simp] theorem toHom_restrictSector (e : TreeRootedIso hG o hH o') (u : V) :
     (e.restrictSector u).toHom = e.toHom.restrictSector u :=
   RootedTreeHom.ext fun _ ↦ Subtype.ext rfl
+
 @[simp] theorem restrictSector_refl (hG : G.IsTree) (o u : V) :
     (refl hG o).restrictSector u = refl (hG.isTree_sectorGraph o u) (hG.sectorRoot o u) :=
   ext fun _ ↦ Subtype.ext rfl
+
 @[simp] theorem restrictSector_trans (e₁ : TreeRootedIso hG o hH o')
     (e₂ : TreeRootedIso hH o' hK o'') (u : V) :
     (e₁.trans e₂).restrictSector u =
       (e₁.restrictSector u).trans (e₂.restrictSector (e₁ u)) := ext fun _ ↦ Subtype.ext rfl
+
 /-- Canonical rooted sector isomorphism induced by an equality of sector roots `u₁ = u₂`. -/
 def castSector {u₁ u₂ : V} (h : u₁ = u₂) :
     TreeRootedIso (hG.isTree_sectorGraph o u₁) (hG.sectorRoot o u₁)
       (hG.isTree_sectorGraph o u₂) (hG.sectorRoot o u₂) := h ▸ refl _ _
+
 @[simp] theorem coe_castSector_apply {u₁ u₂ : V} (h : u₁ = u₂) (x : hG.sector o u₁) :
     (castSector h x).1 = x.1 := by subst h; rfl
 
@@ -566,9 +668,11 @@ noncomputable def mkFirstLevel : TreeRootedIso hG o hH o' :=
       simp [z]
     exact ⟨Function.HasLeftInverse.injective ⟨G', DFunLike.congr_fun hGF⟩,
       Function.HasRightInverse.surjective ⟨G', DFunLike.congr_fun hFG⟩⟩
+
 @[simp, grind =] theorem mkFirstLevel_apply_sector (u : hG.children o o) (x : hG.sector o u.1) :
     mkFirstLevel e₁ eSec x.1 = (eSec u x).1 :=
   RootedTreeHom.mkFirstLevel_apply_sector e₁ (fun u ↦ (eSec u).toHom) u x
+
 @[simp] theorem mkFirstLevel_apply_child (u : hG.children o o) :
     mkFirstLevel e₁ eSec u.1 = (e₁ u).1 :=
   RootedTreeHom.mkFirstLevel_apply_child e₁ (fun u ↦ (eSec u).toHom) u
@@ -581,6 +685,7 @@ theorem height_eq [Finite V] [Finite W] (e : TreeRootedIso hG o hH o') :
     (hG.height_le_iff.mpr fun v ↦ e.map_vertexLength v ▸ hH.vertexLength_le_height o' (e v))
     (hH.height_le_iff.mpr fun w ↦
       e.symm.map_vertexLength w ▸ hG.vertexLength_le_height o (e.symm w))
+
 /-- Finiteness of `TreeRootedIso` on a finite domain vertex type. -/
 instance [Finite V] : Finite (TreeRootedIso hG o hH o') :=
   Finite.of_injective (fun e ↦ e.toEquiv) fun _ _ h ↦ ext fun v ↦ Equiv.congr_fun h v
@@ -590,6 +695,7 @@ end TreeRootedIso
 /-- The automorphism group of a rooted tree `(G, o)`. -/
 abbrev RootedTreeAut {V : Type*} {G : SimpleGraph V} (hG : G.IsTree) (o : V) :=
   TreeRootedIso hG o hG o
+
 /-- Setoid on `hG.children o o` identifying children whose rooted sector subtrees are isomorphic. -/
 def IsTree.childIsoSetoid {V : Type*} {G : SimpleGraph V} (hG : G.IsTree) (o : V) :
     Setoid (hG.children o o) :=
@@ -597,11 +703,13 @@ def IsTree.childIsoSetoid {V : Type*} {G : SimpleGraph V} (hG : G.IsTree) (o : V
       (hG.isTree_sectorGraph o v.1) (hG.sectorRoot o v.1)),
     ⟨fun u ↦ ⟨TreeRootedIso.refl (hG.isTree_sectorGraph o u.1) (hG.sectorRoot o u.1)⟩,
       fun ⟨e⟩ ↦ ⟨e.symm⟩, fun ⟨e₁⟩ ⟨e₂⟩ ↦ ⟨e₁.trans e₂⟩⟩⟩
+
 theorem IsTree.childIsoSetoid_rel_iff {V : Type*} {G : SimpleGraph V} (hG : G.IsTree) {o : V}
     {u v : hG.children o o} :
     (hG.childIsoSetoid o) u v ↔
       Nonempty (TreeRootedIso (hG.isTree_sectorGraph o u.1) (hG.sectorRoot o u.1)
         (hG.isTree_sectorGraph o v.1) (hG.sectorRoot o v.1)) := Iff.rfl
+
 /-- Quotient type of rooted-isomorphism classes of first-level children of `(G, o)`. -/
 abbrev ChildIsoClass {V : Type*} {G : SimpleGraph V} (hG : G.IsTree) (o : V) :=
   Quotient (hG.childIsoSetoid o)
@@ -616,16 +724,23 @@ instance : Group (RootedTreeAut hG o) where
   mul_assoc _ _ _ := TreeRootedIso.ext fun _ ↦ rfl
   one_mul _ := TreeRootedIso.ext fun _ ↦ rfl; mul_one _ := TreeRootedIso.ext fun _ ↦ rfl
   inv_mul_cancel g := TreeRootedIso.ext g.symm_apply_apply
+
 @[simp, grind =] theorem one_apply (v : V) : (1 : RootedTreeAut hG o) v = v := rfl
+
 @[simp, grind =] theorem mul_apply (g h : RootedTreeAut hG o) (v : V) : (g * h) v = g (h v) := rfl
+
 @[simp, grind =] theorem inv_apply (g : RootedTreeAut hG o) (v : V) :
     (g⁻¹ : RootedTreeAut hG o) v = g.symm v := rfl
+
 /-- Natural action of `RootedTreeAut hG o` on `V`. -/
 instance : MulAction (RootedTreeAut hG o) V where
   smul g v := g v; one_smul _ := rfl; mul_smul _ _ _ := rfl
+
 @[simp, grind =] theorem smul_def (g : RootedTreeAut hG o) (v : V) : g • v = g v := rfl
+
 /-- The action of `RootedTreeAut hG o` on `V` is faithful. -/
 instance : FaithfulSMul (RootedTreeAut hG o) V := ⟨fun h ↦ TreeRootedIso.ext h⟩
+
 /-- `Fintype` instance on `RootedTreeAut hG o` when `[Fintype V]`. -/
 noncomputable instance [Fintype V] : Fintype (RootedTreeAut hG o) := Fintype.ofFinite _
 
@@ -638,16 +753,20 @@ def firstLevelPerm : RootedTreeAut hG o →* Equiv.Perm (hG.children o o) where
       fun u ↦ Subtype.ext (g.symm_apply_apply u.1), fun u ↦ Subtype.ext (g.apply_symm_apply u.1)⟩
   map_one' := Equiv.ext fun _ ↦ Subtype.ext rfl
   map_mul' _ _ := Equiv.ext fun _ ↦ Subtype.ext rfl
+
 @[simp, grind =] theorem coe_firstLevelPerm_apply (g : RootedTreeAut hG o)
     (u : hG.children o o) : ((firstLevelPerm g u : hG.children o o) : V) = g u.1 := rfl
+
 @[simp, grind =] theorem coe_firstLevelPerm_symm_apply (g : RootedTreeAut hG o)
     (u : hG.children o o) : (((firstLevelPerm g).symm u : hG.children o o) : V) = g⁻¹ u.1 := rfl
 
 /-- Normal subgroup of `RootedTreeAut hG o` fixing every first-level child of `o` pointwise. -/
 def firstLevelFixSubgroup (hG : G.IsTree) (o : V) : Subgroup (RootedTreeAut hG o) :=
   firstLevelPerm.ker
+
 theorem firstLevelFixSubgroup_def (hG : G.IsTree) (o : V) :
     firstLevelFixSubgroup hG o = firstLevelPerm.ker := rfl
+
 @[simp, grind =] theorem mem_firstLevelFixSubgroup_iff {g : RootedTreeAut hG o} :
     g ∈ firstLevelFixSubgroup hG o ↔ ∀ u : hG.children o o, g u.1 = u.1 := by
   rw [firstLevelFixSubgroup_def, MonoidHom.mem_ker, Equiv.Perm.ext_iff]; simp [Subtype.ext_iff]
@@ -657,6 +776,7 @@ def restrictChild (g : RootedTreeAut hG o) {u v : hG.children o o} (h : g u.1 = 
     TreeRootedIso (hG.isTree_sectorGraph o u.1) (hG.sectorRoot o u.1)
       (hG.isTree_sectorGraph o v.1) (hG.sectorRoot o v.1) :=
   (g.restrictSector u.1).trans (TreeRootedIso.castSector h)
+
 @[simp] theorem coe_restrictChild_apply (g : RootedTreeAut hG o) {u v : hG.children o o}
     (h : g u.1 = v.1) (x : hG.sector o u.1) : (restrictChild g h x).1 = g x.1 := by
   simp [restrictChild]
@@ -679,6 +799,7 @@ noncomputable def firstLevelFixSubgroupMulEquiv (hG : G.IsTree) (o : V) :
       (TreeRootedIso.mkFirstLevel_apply_sector (Equiv.refl (hG.children o o))
         (fun u ↦ f u) u x)
   map_mul' _ _ := funext fun _ ↦ TreeRootedIso.ext fun _ ↦ Subtype.ext (by simp)
+
 @[simp] theorem firstLevelFixSubgroupMulEquiv_apply_coe (g : firstLevelFixSubgroup hG o)
     (u : hG.children o o) (x : hG.sector o u.1) :
     ((firstLevelFixSubgroupMulEquiv hG o g u x : hG.sector o u.1) : V) = g.1 x.1 :=
@@ -688,6 +809,7 @@ noncomputable def firstLevelFixSubgroupMulEquiv (hG : G.IsTree) (o : V) :
 theorem quotient_mk_firstLevelPerm (g : RootedTreeAut hG o) (u : hG.children o o) :
     Quotient.mk (hG.childIsoSetoid o) (firstLevelPerm g u) =
       Quotient.mk (hG.childIsoSetoid o) u := Quotient.sound ⟨(restrictChild g rfl).symm⟩
+
 /-- Image of `firstLevelPerm`: permutations preserving rooted sector isomorphism classes. -/
 theorem range_firstLevelPerm (hG : G.IsTree) (o : V) :
     (firstLevelPerm (hG := hG) (o := o)).range =
@@ -774,24 +896,31 @@ noncomputable def swapSector : RootedTreeAut hG o where
 theorem swapSector_apply_mem_left {x : V} (hx : x ∈ hG.sector o u) :
     swapSector hu hv huv ζ x = (ζ ⟨x, hx⟩).1 := by
   change swapSectorFun ζ x = _; simp only [swapSectorFun, hx, ↓reduceDIte]
+
 theorem swapSector_apply_mem_right {x : V} (hx : x ∈ hG.sector o v) :
     swapSector hu hv huv ζ x = (ζ.symm ⟨x, hx⟩).1 := by
   have hx_u : x ∉ hG.sector o u := fun h ↦
     Set.disjoint_left.mp (hG.disjoint_sector_of_isChild_ne hu hv huv) h hx
   change swapSectorFun ζ x = _; simp only [swapSectorFun, hx_u, hx, ↓reduceDIte]
+
 theorem swapSector_apply_of_notMem {x : V} (hxu : x ∉ hG.sector o u) (hxv : x ∉ hG.sector o v) :
     swapSector hu hv huv ζ x = x := by
   change swapSectorFun ζ x = x; simp only [swapSectorFun, hxu, hxv, ↓reduceDIte]
+
 @[simp] theorem swapSector_left : swapSector hu hv huv ζ u = v :=
   (swapSector_apply_mem_left hu hv huv ζ (hG.self_mem_sector o u)).trans
     (congrArg Subtype.val ζ.map_root)
+
 @[simp] theorem swapSector_right : swapSector hu hv huv ζ v = u :=
   (swapSector_apply_mem_right hu hv huv ζ (hG.self_mem_sector o v)).trans
     (congrArg Subtype.val ζ.symm.map_root)
+
 @[simp] theorem swapSector_mul_self : swapSector hu hv huv ζ * swapSector hu hv huv ζ = 1 :=
   TreeRootedIso.ext (swapSectorFun_involutive hu hv huv ζ)
+
 @[simp] theorem swapSector_inv : (swapSector hu hv huv ζ)⁻¹ = swapSector hu hv huv ζ :=
   TreeRootedIso.ext fun _ ↦ rfl
+
 theorem swapSector_ne_one : swapSector hu hv huv ζ ≠ 1 := fun h ↦
   huv.symm <| by simpa using congrArg (fun g : RootedTreeAut hG o ↦ g u) h
 end WithHypotheses
@@ -810,6 +939,7 @@ def trivFiber : ∀ (c : ChildIsoClass hG o)
     TreeRootedIso (hG.isTree_sectorGraph o x.1.1) (hG.sectorRoot o x.1.1)
       (hG.isTree_sectorGraph o (rep c).1) (hG.sectorRoot o (rep c).1)
   | _, ⟨u, rfl⟩ => τ u
+
 /-- Permutation of the isomorphism-class fiber `{u // ⟦u⟧ = c}` induced by `g`. -/
 def fiberPerm (c : ChildIsoClass hG o) (g : RootedTreeAut hG o) :
     Equiv.Perm {u : hG.children o o // Quotient.mk (hG.childIsoSetoid o) u = c} :=
@@ -819,6 +949,7 @@ def fiberPerm (c : ChildIsoClass hG o) (g : RootedTreeAut hG o) :
       rw [hinv]; exact (quotient_mk_firstLevelPerm g⁻¹ x.1).trans x.2⟩,
     fun x ↦ Subtype.ext ((firstLevelPerm g).symm_apply_apply x.1),
     fun x ↦ Subtype.ext ((firstLevelPerm g).apply_symm_apply x.1)⟩
+
 theorem fiberPerm_symm_eq (c : ChildIsoClass hG o) (g : RootedTreeAut hG o)
     (x : {u : hG.children o o // Quotient.mk (hG.childIsoSetoid o) u = c}) :
     g ((fiberPerm c g).symm x).1.1 = x.1.1 :=
@@ -831,6 +962,7 @@ def wreathCoord (g : RootedTreeAut hG o) (c : ChildIsoClass hG o) :
       {u : hG.children o o // Quotient.mk (hG.childIsoSetoid o) u = c} :=
   ⟨fun x ↦ ((trivFiber rep τ c ((fiberPerm c g).symm x)).symm.trans
       (restrictChild g (fiberPerm_symm_eq c g x))).trans (trivFiber rep τ c x), fiberPerm c g⟩
+
 theorem wreathCoord_left_apply (g : RootedTreeAut hG o) (c : ChildIsoClass hG o)
     (x : {u : hG.children o o // Quotient.mk (hG.childIsoSetoid o) u = c})
     (z : hG.sector o (rep c).1) :
@@ -861,6 +993,7 @@ def assembleFirstLevelPerm : Equiv.Perm (hG.children o o) :=
       set y := (w (Quotient.mk (hG.childIsoSetoid o) v)).right.symm ⟨v, rfl⟩
       rw [hq (fun k z ↦ ((w k).right z).1) y.2, Subtype.eta]
       exact congrArg Subtype.val ((w _).right.apply_symm_apply ⟨v, rfl⟩)⟩
+
 /-- Inverse of `wreathProdMulEquiv` gluing fiber wreath coordinates into `RootedTreeAut hG o`. -/
 noncomputable def wreathAssemble : RootedTreeAut hG o :=
   TreeRootedIso.mkFirstLevel (assembleFirstLevelPerm rep w) fun u ↦
@@ -868,6 +1001,7 @@ noncomputable def wreathAssemble : RootedTreeAut hG o :=
     let uf : {x : hG.children o o // Quotient.mk (hG.childIsoSetoid o) x = c} := ⟨u, rfl⟩
     let yf := (w c).right uf
     ((trivFiber rep τ c uf).trans ((w c).left yf)).trans (trivFiber rep τ c yf).symm
+
 theorem wreathAssemble_apply_sector (c : ChildIsoClass hG o)
     (u x : {y : hG.children o o // Quotient.mk (hG.childIsoSetoid o) y = c})
     (hux : (w c).right u = x) (z1 : hG.sector o u.1.1) :
@@ -923,6 +1057,7 @@ noncomputable def wreathProdMulEquiv :
     refine congrArg (trivFiber rep τ c x) (Subtype.ext ?_)
     rw [coe_restrictChild_apply, coe_restrictChild_apply, mul_apply, hy,
       (trivFiber rep τ c y).symm_apply_apply, coe_restrictChild_apply, hu_gk]
+
 @[simp] theorem wreathProdMulEquiv_apply_right (g : RootedTreeAut hG o) (c : ChildIsoClass hG o)
     (x : {u : hG.children o o // Quotient.mk (hG.childIsoSetoid o) u = c}) :
     ((wreathProdMulEquiv rep τ g c).right x).1 = firstLevelPerm g x.1 := rfl
@@ -939,6 +1074,7 @@ def starLeafMap {n : ℕ}
     (g : RootedTreeAut (isTree_starGraph (none : Option (Fin n))) none) (i : Fin n) : Fin n :=
   (g (some i)).get
     (Option.isSome_iff_ne_none.mpr (g.toHom.map_ne_root_of_ne_root (Option.some_ne_none i)))
+
 /-- Leaf permutation of `Fin n` induced by a rooted automorphism of the `n`-leaf star. -/
 def starLeafPerm {n : ℕ}
     (g : RootedTreeAut (isTree_starGraph (none : Option (Fin n))) none) : Equiv.Perm (Fin n) :=
@@ -947,6 +1083,7 @@ def starLeafPerm {n : ℕ}
       simp [starLeafMap, RootedTreeAut.inv_apply],
     fun i ↦ Option.some_injective _ <| by
       simp [starLeafMap, RootedTreeAut.inv_apply]⟩
+
 theorem some_starLeafPerm {n : ℕ}
     (g : RootedTreeAut (isTree_starGraph (none : Option (Fin n))) none) (i : Fin n) :
     some (starLeafPerm g i) = g (some i) := Option.some_get _
@@ -964,10 +1101,12 @@ def starGraphRootedTreeAutMulEquiv (n : ℕ) :
   map_mul' g h := Equiv.ext fun i ↦ Option.some_injective _ <| by
     rw [Equiv.Perm.coe_mul, Function.comp_apply, some_starLeafPerm, some_starLeafPerm,
       some_starLeafPerm, RootedTreeAut.mul_apply]
+
 /-- Positive nontriviality witness: `RootedTreeAut` of the `3`-leaf star tree is nontrivial. -/
 instance instNontrivialRootedTreeAutStarFin3 :
     Nontrivial (RootedTreeAut (isTree_starGraph (none : Option (Fin 3))) none) :=
   (starGraphRootedTreeAutMulEquiv 3).toEquiv.nontrivial
+
 /-- Non-commutativity witness: `RootedTreeAut` of the `3`-leaf star tree is nonabelian. -/
 theorem exists_mul_ne_mul_starGraphRootedTreeAut :
     ∃ g h : RootedTreeAut (isTree_starGraph (none : Option (Fin 3))) none, g * h ≠ h * g := by
@@ -980,9 +1119,11 @@ theorem exists_mul_ne_mul_starGraphRootedTreeAut :
 /-- Asymmetric `4`-vertex tree on `Fin 4` with root `0`, child `1` (child `3`), and leaf `2`. -/
 def asymmetricTreeFin4 : SimpleGraph (Fin 4) :=
   (pathGraph 4).comap (Equiv.swap (0 : Fin 4) 2 * Equiv.swap (0 : Fin 4) 1)
+
 /-- Explicit graph isomorphism between `asymmetricTreeFin4` and `pathGraph 4`. -/
 def asymmetricTreeFin4IsoPath : asymmetricTreeFin4 ≃g pathGraph 4 :=
   ⟨Equiv.swap (0 : Fin 4) 2 * Equiv.swap (0 : Fin 4) 1, Iff.rfl⟩
+
 @[simp] theorem asymmetricTreeFin4_adj {u v : Fin 4} :
     asymmetricTreeFin4.Adj u v ↔
       (u = 0 ∧ (v = 1 ∨ v = 2)) ∨ (v = 0 ∧ (u = 1 ∨ u = 2)) ∨
@@ -990,9 +1131,11 @@ def asymmetricTreeFin4IsoPath : asymmetricTreeFin4 ≃g pathGraph 4 :=
   change (pathGraph 4).Adj ((Equiv.swap (0 : Fin 4) 2 * Equiv.swap (0 : Fin 4) 1) u)
     ((Equiv.swap (0 : Fin 4) 2 * Equiv.swap (0 : Fin 4) 1) v) ↔ _
   fin_cases u <;> fin_cases v <;> decide
+
 /-- The asymmetric graph `asymmetricTreeFin4` is a tree. -/
 theorem isTree_asymmetricTreeFin4 : asymmetricTreeFin4.IsTree :=
   asymmetricTreeFin4IsoPath.isTree_iff.mpr (isTree_pathGraph_add_one 3)
+
 /-- The rooted tree `(asymmetricTreeFin4, 0)` has height `2`. -/
 theorem height_asymmetricTreeFin4 : isTree_asymmetricTreeFin4.height 0 = 2 := by
   have hadj01 : asymmetricTreeFin4.Adj 0 1 := by simp
@@ -1008,6 +1151,7 @@ theorem height_asymmetricTreeFin4 : isTree_asymmetricTreeFin4.height 0 = 2 := by
     (hd3 ▸ isTree_asymmetricTreeFin4.vertexLength_le_height 0 3)
   fin_cases v <;> simp_all [vertexLength_def, dist_eq_one_iff_adj.mpr hadj01,
     dist_eq_one_iff_adj.mpr hadj02]
+
 /-- Negative nontriviality witness: `(asymmetricTreeFin4, 0)` has height `2` and trivial `Aut`. -/
 instance instSubsingletonRootedTreeAutAsymmetricFin4 :
     Subsingleton (RootedTreeAut isTree_asymmetricTreeFin4 0) := by

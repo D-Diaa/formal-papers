@@ -68,10 +68,12 @@ noncomputable def bisectionGenuineAction (κ : TopologicalGroupoidAction X S) :
 
 @[simp, grind =] theorem bisectionGenuineAction_toMulHom (κ : TopologicalGroupoidAction X S) :
     κ.bisectionGenuineAction.toMulHom = κ.bisectionMulHom.toMulHom := rfl
+
 @[simp, grind =] theorem bisectionGenuineAction_dom (κ : TopologicalGroupoidAction X S)
     (A : Bisection X) :
     (κ.bisectionGenuineAction.toWeakPartialAction).dom A = κ.anchor ⁻¹' A.sourceDom :=
   PaperLib.OpenPartialHomeomorph.graph_dom (κ.bisectionPartialHomeomorph A)
+
 @[simp, grind =] theorem bisectionGenuineAction_im (κ : TopologicalGroupoidAction X S)
     (A : Bisection X) :
     (κ.bisectionGenuineAction.toWeakPartialAction).im A = κ.anchor ⁻¹' A.targetDom :=
@@ -130,19 +132,26 @@ variable {S X : Type*} [InverseSemigroup S] [TopologicalSpace X]
 /-- Action domain $\mathcal{S} \mathbin{\square} X = \{(s, \sigma) \in S \times X \mid
 \sigma \in \mathrm{dom}(\theta_s)\}$ of a weak partial action. -/
 def ActionDom (θ : WeakPartialAction S X) : Type _ := {p : S × X // p.2 ∈ θ.dom p.1}
+
 /-- Semigroup coordinate $s \in S$ of $p \in \mathcal{S} \mathbin{\square} X$. -/
 def ActionDom.fst {θ : WeakPartialAction S X} (p : θ.ActionDom) : S := p.1.1
+
 /-- Space coordinate $\sigma \in X$ of $p \in \mathcal{S} \mathbin{\square} X$. -/
 def ActionDom.snd {θ : WeakPartialAction S X} (p : θ.ActionDom) : X := p.1.2
+
 /-- Proof that `p.snd ∈ θ.dom p.fst` for `p : θ.ActionDom`. -/
 theorem ActionDom.snd_mem_dom {θ : WeakPartialAction S X} (p : θ.ActionDom) :
     p.snd ∈ θ.dom p.fst := p.2
+
 /-- Underlying pair in $S \times X$ of $p \in \mathcal{S} \mathbin{\square} X$. -/
 def ActionDom.toProd {θ : WeakPartialAction S X} (p : θ.ActionDom) : S × X := p.1
+
 @[simp, grind =] theorem ActionDom.fst_mk {θ : WeakPartialAction S X} (s : S) (σ : X)
     (h : σ ∈ θ.dom s) : ActionDom.fst (θ := θ) ⟨(s, σ), h⟩ = s := rfl
+
 @[simp, grind =] theorem ActionDom.snd_mk {θ : WeakPartialAction S X} (s : S) (σ : X)
     (h : σ ∈ θ.dom s) : ActionDom.snd (θ := θ) ⟨(s, σ), h⟩ = σ := rfl
+
 @[simp, grind =] theorem ActionDom.toProd_mk {θ : WeakPartialAction S X} (s : S) (σ : X)
     (h : σ ∈ θ.dom s) : ActionDom.toProd (θ := θ) ⟨(s, σ), h⟩ = (s, σ) := rfl
 
@@ -150,8 +159,10 @@ def ActionDom.toProd {θ : WeakPartialAction S X} (p : θ.ActionDom) : S × X :=
 $\mathcal{S} \mathbin{\square} X$. -/
 noncomputable def actionAnchor (θ : WeakPartialAction S X) (p : θ.ActionDom) : X × X :=
   (θ.act p.1.1 p.1.2 p.2, p.1.2)
+
 theorem actionAnchor_def (θ : WeakPartialAction S X) (p : θ.ActionDom) :
     θ.actionAnchor p = (θ.act p.1.1 p.1.2 p.2, p.1.2) := rfl
+
 @[simp, grind =] theorem actionAnchor_mk (θ : WeakPartialAction S X) (s : S) (σ : X)
     (h : σ ∈ θ.dom s) : θ.actionAnchor ⟨(s, σ), h⟩ = (θ.act s σ h, σ) := rfl
 
@@ -159,9 +170,11 @@ theorem actionAnchor_def (θ : WeakPartialAction S X) (p : θ.ActionDom) :
 $\sigma = \tau$ and there exists $r \in S\{\theta, \sigma\}$ with $r \le s, t$. -/
 def GermRel (θ : WeakPartialAction S X) (p q : θ.ActionDom) : Prop :=
   p.1.2 = q.1.2 ∧ ∃ r : S, p.1.2 ∈ θ.dom r ∧ NaturalLE r p.1.1 ∧ NaturalLE r q.1.1
+
 theorem germRel_def (θ : WeakPartialAction S X) (p q : θ.ActionDom) :
     θ.GermRel p q =
       (p.1.2 = q.1.2 ∧ ∃ r : S, p.1.2 ∈ θ.dom r ∧ NaturalLE r p.1.1 ∧ NaturalLE r q.1.1) := rfl
+
 @[simp, grind =] theorem germRel_iff {θ : WeakPartialAction S X} {p q : θ.ActionDom} :
     θ.GermRel p q ↔
       p.1.2 = q.1.2 ∧ ∃ r : S, p.1.2 ∈ θ.dom r ∧ NaturalLE r p.1.1 ∧ NaturalLE r q.1.1 := Iff.rfl
@@ -176,10 +189,12 @@ theorem germRel_iff_applicableRel (θ : WeakPartialAction S X) {p q : θ.ActionD
 /-- Reflexivity of `GermRel`. -/
 @[refl] theorem GermRel.refl {θ : WeakPartialAction S X} (p : θ.ActionDom) : θ.GermRel p p :=
   ⟨rfl, p.1.1, p.2, NaturalLE.refl p.1.1, NaturalLE.refl p.1.1⟩
+
 /-- Symmetry of `GermRel`. -/
 @[symm] theorem GermRel.symm {θ : WeakPartialAction S X} {p q : θ.ActionDom}
     (h : θ.GermRel p q) : θ.GermRel q p :=
   let ⟨hpq, r, hr, hrp, hrq⟩ := h; ⟨hpq.symm, r, hpq ▸ hr, hrq, hrp⟩
+
 /-- Transitivity of `GermRel` via `ApplicableRel.trans`. -/
 theorem GermRel.trans {θ : WeakPartialAction S X} {p q u : θ.ActionDom}
     (h₁ : θ.GermRel p q) (h₂ : θ.GermRel q u) : θ.GermRel p u := by
@@ -188,12 +203,15 @@ theorem GermRel.trans {θ : WeakPartialAction S X} {p q u : θ.ActionDom}
   rcases p with ⟨⟨s, σ⟩, hs⟩; rcases q with ⟨⟨t, τ⟩, ht⟩; rcases u with ⟨⟨w, υ⟩, hw⟩
   dsimp only at h₁eq h₂eq hap₁ hap₂; subst h₁eq h₂eq
   exact (θ.germRel_iff_applicableRel).mpr ⟨rfl, hap₁.trans hap₂⟩
+
 /-- `θ.GermRel` is an equivalence relation on `θ.ActionDom`. -/
 theorem germRel_equivalence (θ : WeakPartialAction S X) : _root_.Equivalence θ.GermRel :=
   ⟨GermRel.refl, GermRel.symm, GermRel.trans⟩
+
 /-- Germ setoid on `θ.ActionDom`. -/
 def germSetoid (θ : WeakPartialAction S X) : Setoid θ.ActionDom :=
   ⟨θ.GermRel, θ.germRel_equivalence⟩
+
 /-- Total germ space $S \triangleright_\theta X = (\mathcal{S} \mathbin{\square} X) /
 {\rightleftharpoons_\theta}$. -/
 abbrev GermSpace (θ : WeakPartialAction S X) : Type _ := Quotient θ.germSetoid
@@ -202,16 +220,20 @@ abbrev GermSpace (θ : WeakPartialAction S X) : Type _ := Quotient θ.germSetoid
 \mathcal{S} \mathbin{\square} X$. -/
 def germMk (θ : WeakPartialAction S X) (s : S) (σ : X) (hσ : σ ∈ θ.dom s) : θ.GermSpace :=
   Quotient.mk θ.germSetoid ⟨(s, σ), hσ⟩
+
 theorem germMk_def (θ : WeakPartialAction S X) (s : S) (σ : X) (hσ : σ ∈ θ.dom s) :
     θ.germMk s σ hσ = Quotient.mk θ.germSetoid ⟨(s, σ), hσ⟩ := rfl
+
 /-- Every germ in `θ.GermSpace` is represented by some `(s, σ, hσ)`. -/
 theorem germMk_surjective (θ : WeakPartialAction S X) (g : θ.GermSpace) :
     ∃ (s : S) (σ : X) (hσ : σ ∈ θ.dom s), θ.germMk s σ hσ = g :=
   let ⟨⟨⟨s, σ⟩, hσ⟩, hg⟩ := Quotient.exists_rep g; ⟨s, σ, hσ, hg⟩
+
 @[simp, grind =] theorem germMk_eq_germMk_iff {θ : WeakPartialAction S X} {s t : S} {σ τ : X}
     {hs : σ ∈ θ.dom s} {ht : τ ∈ θ.dom t} :
     θ.germMk s σ hs = θ.germMk t τ ht ↔
       σ = τ ∧ ∃ r : S, σ ∈ θ.dom r ∧ NaturalLE r s ∧ NaturalLE r t := Quotient.eq
+
 /-- Comparable elements with a common domain point define the same germ. -/
 theorem germMk_eq_of_naturalLE (θ : WeakPartialAction S X) {r s : S} (hrs : NaturalLE r s)
     {σ : X} (hr : σ ∈ θ.dom r) (hs : σ ∈ θ.dom s) : θ.germMk r σ hr = θ.germMk s σ hs :=
@@ -241,6 +263,7 @@ theorem germRel_ofGroup_iff {G Y : Type*} [Group G] [TopologicalSpace Y]
 /-- Germ source map $\mathfrak{d}(\langle s, \sigma \rangle) = \sigma$. -/
 def germSource (θ : WeakPartialAction S X) : θ.GermSpace → X :=
   Quotient.lift (fun p : θ.ActionDom ↦ p.1.2) fun _ _ h ↦ h.1
+
 @[simp, grind =] theorem germSource_mk (θ : WeakPartialAction S X) (s : S) (σ : X)
     (hσ : σ ∈ θ.dom s) : θ.germSource (θ.germMk s σ hσ) = σ := rfl
 
@@ -249,16 +272,20 @@ noncomputable def germTarget (θ : WeakPartialAction S X) : θ.GermSpace → X :
   Quotient.lift (fun p : θ.ActionDom ↦ θ.act p.1.1 p.1.2 p.2) fun p q ⟨h, r, hr, hrp, hrq⟩ ↦ by
     rcases p with ⟨⟨s, σ⟩, hs⟩; rcases q with ⟨⟨t, τ⟩, ht⟩; dsimp only at h hr hrp hrq ⊢; subst h
     exact (θ.act_eq_of_naturalLE hrp hr hs).symm.trans (θ.act_eq_of_naturalLE hrq hr ht)
+
 @[simp, grind =] theorem germTarget_mk (θ : WeakPartialAction S X) (s : S) (σ : X)
     (hσ : σ ∈ θ.dom s) : θ.germTarget (θ.germMk s σ hσ) = θ.act s σ hσ := rfl
 
 /-- Germ anchor map $\widehat{\Theta}(\langle s, \sigma \rangle) = (\theta_s(\sigma), \sigma)$. -/
 noncomputable def germAnchor (θ : WeakPartialAction S X) (g : θ.GermSpace) : X × X :=
   (θ.germTarget g, θ.germSource g)
+
 theorem germAnchor_def (θ : WeakPartialAction S X) (g : θ.GermSpace) :
     θ.germAnchor g = (θ.germTarget g, θ.germSource g) := rfl
+
 @[simp, grind =] theorem germAnchor_mk (θ : WeakPartialAction S X) (s : S) (σ : X)
     (hσ : σ ∈ θ.dom s) : θ.germAnchor (θ.germMk s σ hσ) = (θ.act s σ hσ, σ) := rfl
+
 @[simp, grind =] theorem germAnchor_quotientMk (θ : WeakPartialAction S X) (p : θ.ActionDom) :
     θ.germAnchor (Quotient.mk θ.germSetoid p) = θ.actionAnchor p := rfl
 
@@ -266,6 +293,7 @@ theorem germAnchor_def (θ : WeakPartialAction S X) (g : θ.GermSpace) :
 independent of the choice of $e \in E(S)$ with $\sigma \in \mathrm{dom}(\theta_e)$. -/
 noncomputable def germUnit (θ : WeakPartialAction S X) (σ : X) : θ.GermSpace :=
   θ.germMk (θ.exists_idempotent_mem_dom σ).choose σ (θ.exists_idempotent_mem_dom σ).choose_spec.2
+
 /-- Any idempotent $e \in E(S)$ defined at $\sigma$ represents `θ.germUnit σ`. -/
 theorem germUnit_eq_germMk_of_mem_idempotents (θ : WeakPartialAction S X) {e : S}
     (he : e ∈ idempotents S) {σ : X} (hσ : σ ∈ θ.dom e) :
@@ -278,8 +306,10 @@ theorem germUnit_eq_germMk_of_mem_idempotents (θ : WeakPartialAction S X) {e : 
   exact germMk_eq_germMk_iff.mpr ⟨rfl, e₀ * e, hprod,
     (exists_mul_idempotent_iff _ e₀).mp ⟨e, he, rfl⟩,
     (exists_idempotent_mul_iff _ e).mp ⟨e₀, he₀, rfl⟩⟩
+
 @[simp, grind =] theorem germSource_unit (θ : WeakPartialAction S X) (σ : X) :
     θ.germSource (θ.germUnit σ) = σ := rfl
+
 @[simp, grind =] theorem germTarget_unit (θ : WeakPartialAction S X) (σ : X) :
     θ.germTarget (θ.germUnit σ) = σ :=
   θ.act_of_mem_idempotents (θ.exists_idempotent_mem_dom σ).choose_spec.1
@@ -300,12 +330,15 @@ noncomputable def germInv (θ : WeakPartialAction S X) : θ.GermSpace → θ.Ger
 @[simp, grind =] theorem germInv_mk (θ : WeakPartialAction S X) (s : S) (σ : X)
     (hσ : σ ∈ θ.dom s) :
     θ.germInv (θ.germMk s σ hσ) = θ.germMk (star s) (θ.act s σ hσ) (θ.act_mem_dom_star s hσ) := rfl
+
 @[simp, grind =] theorem germSource_inv (θ : WeakPartialAction S X) (g : θ.GermSpace) :
     θ.germSource (θ.germInv g) = θ.germTarget g := by
   rcases θ.germMk_surjective g with ⟨s, σ, hs, rfl⟩; rfl
+
 @[simp, grind =] theorem germTarget_inv (θ : WeakPartialAction S X) (g : θ.GermSpace) :
     θ.germTarget (θ.germInv g) = θ.germSource g := by
   rcases θ.germMk_surjective g with ⟨s, σ, hs, rfl⟩; exact θ.act_star_act s hs
+
 @[simp, grind =] theorem germInv_inv (θ : WeakPartialAction S X) (g : θ.GermSpace) :
     θ.germInv (θ.germInv g) = g := by
   rcases θ.germMk_surjective g with ⟨s, σ, hs, rfl⟩
@@ -449,8 +482,10 @@ theorem germComp_assoc (θ : WeakPartialAction S X) {f g h : θ.GermSpace}
 /-- Basic germ subset $\langle s, U \rangle = \{\langle s, \sigma \rangle \mid \sigma \in U\}$. -/
 def basicGermSet (θ : WeakPartialAction S X) (s : S) (U : Set X) : Set θ.GermSpace :=
   {g | ∃ σ ∈ U, ∃ hσ : σ ∈ θ.dom s, θ.germMk s σ hσ = g}
+
 theorem basicGermSet_def (θ : WeakPartialAction S X) (s : S) (U : Set X) :
     θ.basicGermSet s U = {g | ∃ σ ∈ U, ∃ hσ : σ ∈ θ.dom s, θ.germMk s σ hσ = g} := rfl
+
 @[simp, grind =] theorem mem_basicGermSet_iff {θ : WeakPartialAction S X} {s : S} {U : Set X}
     {g : θ.GermSpace} :
     g ∈ θ.basicGermSet s U ↔ ∃ σ ∈ U, ∃ hσ : σ ∈ θ.dom s, θ.germMk s σ hσ = g := Iff.rfl
@@ -634,19 +669,24 @@ def objEquiv (θ : PartialAction S X) : GermGroupoid θ ≃ X where
   invFun := ofObj
   left_inv _ := rfl
   right_inv _ := rfl
+
 @[simp, grind =] theorem objEquiv_apply (θ : PartialAction S X) (x : GermGroupoid θ) :
     objEquiv θ x = x.toObj := rfl
+
 @[simp, grind =] theorem objEquiv_symm_apply (θ : PartialAction S X) (σ : X) :
     (objEquiv θ).symm σ = ⟨σ⟩ := rfl
 
 /-- Topology on `GermGroupoid θ` induced from `X`. -/
 instance instTopologicalSpace (θ : PartialAction S X) : TopologicalSpace (GermGroupoid θ) :=
   TopologicalSpace.induced toObj inferInstance
+
 /-- Homeomorphism between `GermGroupoid θ` and `X`. -/
 def objHomeomorph (θ : PartialAction S X) : GermGroupoid θ ≃ₜ X :=
   (objEquiv θ).toHomeomorphOfIsInducing ⟨rfl⟩
+
 @[simp, grind =] theorem objHomeomorph_apply (θ : PartialAction S X) (x : GermGroupoid θ) :
     objHomeomorph θ x = x.toObj := rfl
+
 @[simp, grind =] theorem objHomeomorph_symm_apply (θ : PartialAction S X) (σ : X) :
     (objHomeomorph θ).symm σ = ⟨σ⟩ := rfl
 
@@ -684,15 +724,20 @@ noncomputable def totalEquiv (θ : PartialAction S X) :
 @[simp, grind =] theorem germSource_totalEquiv (θ : PartialAction S X)
     (a : Quiver.Total (GermGroupoid θ)) : θ.germSource (totalEquiv θ a) = a.left.toObj :=
   a.hom.2.1
+
 @[simp, grind =] theorem germTarget_totalEquiv (θ : PartialAction S X)
     (a : Quiver.Total (GermGroupoid θ)) : θ.germTarget (totalEquiv θ a) = a.right.toObj :=
   a.hom.2.2
+
 @[simp, grind =] theorem totalEquiv_symm_left (θ : PartialAction S X) (g : θ.GermSpace) :
     ((totalEquiv θ).symm g).left = ⟨θ.germSource g⟩ := rfl
+
 @[simp, grind =] theorem totalEquiv_symm_right (θ : PartialAction S X) (g : θ.GermSpace) :
     ((totalEquiv θ).symm g).right = ⟨θ.germTarget g⟩ := rfl
+
 @[simp, grind =] theorem totalEquiv_unit (θ : PartialAction S X) (x : GermGroupoid θ) :
     totalEquiv θ (Quiver.Total.unit x) = θ.germUnit x.toObj := rfl
+
 @[simp, grind =] theorem totalEquiv_geomInv (θ : PartialAction S X)
     (a : Quiver.Total (GermGroupoid θ)) :
     totalEquiv θ a.geomInv = θ.germInv (totalEquiv θ a) := by
@@ -719,12 +764,15 @@ noncomputable def totalEquiv (θ : PartialAction S X) :
 noncomputable instance instTopologicalSpaceTotal (θ : PartialAction S X) :
     TopologicalSpace (Quiver.Total (GermGroupoid θ)) :=
   TopologicalSpace.induced (totalEquiv θ) inferInstance
+
 /-- Homeomorphism between `Quiver.Total (GermGroupoid θ)` and `θ.GermSpace`. -/
 noncomputable def totalHomeomorph (θ : PartialAction S X) :
     Quiver.Total (GermGroupoid θ) ≃ₜ θ.GermSpace :=
   (totalEquiv θ).toHomeomorphOfIsInducing ⟨rfl⟩
+
 @[simp, grind =] theorem coe_totalHomeomorph (θ : PartialAction S X) :
     ⇑(totalHomeomorph θ) = totalEquiv θ := rfl
+
 @[simp, grind =] theorem coe_totalHomeomorph_symm (θ : PartialAction S X) :
     ⇑(totalHomeomorph θ).symm = ⇑(totalEquiv θ).symm := rfl
 end GermGroupoid

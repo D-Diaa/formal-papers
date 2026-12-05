@@ -45,6 +45,7 @@ private lemma mapsTo_ball_mul {R : ℝ} (hR : 0 < R) :
                  exact mul_lt_of_lt_one_right hR (mem_ball_zero_iff.mp hz),
    fun _ hw ↦ by rw [mem_ball_zero_iff, norm_mul, norm_inv, norm_real, Real.norm_of_nonneg hR.le,
                    inv_mul_lt_iff₀ hR, mul_one]; exact mem_ball_zero_iff.mp hw⟩
+
 private lemma affineNorm_diff_zero {ρ : ℝ} (hρ : ρ < 1) {p : ℂ → ℂ} :
     (DifferentiableOn ℂ p (Metric.ball 0 1) ↔
         DifferentiableOn ℂ (fun z ↦ (p z - (ρ : ℂ)) / ((1 - ρ : ℝ) : ℂ)) (Metric.ball 0 1)) ∧
@@ -58,52 +59,66 @@ private lemma affineNorm_diff_zero {ρ : ℝ} (hρ : ρ < 1) {p : ℂ → ℂ} :
   have hmul := congrArg (fun w : ℂ ↦ w * ((1 - ρ : ℝ) : ℂ) + (ρ : ℂ)) h0
   rw [div_mul_cancel₀ _ hne, sub_add_cancel] at hmul
   linear_combination hmul + (by push_cast; ring : ((1 - ρ : ℝ) : ℂ) + (ρ : ℂ) = 1)
+
 /-- The Carathéodory class $\mathcal{P}(\rho)$ of order $\rho$ on `Metric.ball (0 : ℂ) 1`. -/
 def IsCaratheodoryOfOrder (ρ : ℝ) (p : ℂ → ℂ) : Prop :=
   DifferentiableOn ℂ p (Metric.ball 0 1) ∧ p 0 = 1 ∧ ∀ z ∈ Metric.ball (0 : ℂ) 1, ρ < (p z).re
+
 /-- Definitional unfolding of `IsCaratheodoryOfOrder`. -/
 theorem isCaratheodoryOfOrder_def {ρ : ℝ} {p : ℂ → ℂ} : IsCaratheodoryOfOrder ρ p ↔
     DifferentiableOn ℂ p (Metric.ball 0 1) ∧ p 0 = 1 ∧ ∀ z ∈ Metric.ball (0 : ℂ) 1, ρ < (p z).re :=
   by rw [IsCaratheodoryOfOrder]
+
 /-- Characterization of `IsCaratheodoryOfOrder`. -/
 @[simp, grind =] theorem isCaratheodoryOfOrder_iff {ρ : ℝ} {p : ℂ → ℂ} :
     IsCaratheodoryOfOrder ρ p ↔ DifferentiableOn ℂ p (Metric.ball 0 1) ∧ p 0 = 1 ∧
       ∀ z ∈ Metric.ball (0 : ℂ) 1, ρ < (p z).re := isCaratheodoryOfOrder_def
+
 /-- The Carathéodory class of order $\rho$ on `Metric.ball (0 : ℂ) R`. -/
 def IsCaratheodoryOfOrderOnBall (ρ R : ℝ) (p : ℂ → ℂ) : Prop :=
   DifferentiableOn ℂ p (Metric.ball 0 R) ∧ p 0 = 1 ∧ ∀ z ∈ Metric.ball (0 : ℂ) R, ρ < (p z).re
+
 /-- Definitional unfolding of `IsCaratheodoryOfOrderOnBall`. -/
 theorem isCaratheodoryOfOrderOnBall_def {ρ R : ℝ} {p : ℂ → ℂ} : IsCaratheodoryOfOrderOnBall ρ R p ↔
     DifferentiableOn ℂ p (Metric.ball 0 R) ∧ p 0 = 1 ∧ ∀ z ∈ Metric.ball (0 : ℂ) R, ρ < (p z).re :=
   by rw [IsCaratheodoryOfOrderOnBall]
+
 /-- Characterization of `IsCaratheodoryOfOrderOnBall`. -/
 @[simp, grind =] theorem isCaratheodoryOfOrderOnBall_iff {ρ R : ℝ} {p : ℂ → ℂ} :
     IsCaratheodoryOfOrderOnBall ρ R p ↔ DifferentiableOn ℂ p (Metric.ball 0 R) ∧ p 0 = 1 ∧
       ∀ z ∈ Metric.ball (0 : ℂ) R, ρ < (p z).re := isCaratheodoryOfOrderOnBall_def
+
 /-- On radius `R = 1`, `IsCaratheodoryOfOrderOnBall` coincides with `IsCaratheodoryOfOrder`. -/
 theorem isCaratheodoryOfOrderOnBall_one_iff {ρ : ℝ} {p : ℂ → ℂ} :
     IsCaratheodoryOfOrderOnBall ρ 1 p ↔ IsCaratheodoryOfOrder ρ p := by simp
+
 /-- Holomorphy projection for `IsCaratheodoryOfOrder`. -/
 theorem IsCaratheodoryOfOrder.differentiableOn {ρ : ℝ} {p : ℂ → ℂ}
     (hp : IsCaratheodoryOfOrder ρ p) : DifferentiableOn ℂ p (Metric.ball 0 1) := hp.1
+
 /-- Normalization `p 0 = 1` for `IsCaratheodoryOfOrder`. -/
 theorem IsCaratheodoryOfOrder.map_zero {ρ : ℝ} {p : ℂ → ℂ} (hp : IsCaratheodoryOfOrder ρ p) :
     p 0 = 1 := hp.2.1
+
 /-- Lower bound `ρ < (p z).re` on `Metric.ball (0 : ℂ) 1` for `IsCaratheodoryOfOrder`. -/
 theorem IsCaratheodoryOfOrder.re_gt {ρ : ℝ} {p : ℂ → ℂ} (hp : IsCaratheodoryOfOrder ρ p) {z : ℂ}
     (hz : z ∈ Metric.ball (0 : ℂ) 1) : ρ < (p z).re := hp.2.2 z hz
+
 /-- Existence of a function in `IsCaratheodoryOfOrder ρ` forces `ρ < 1`. -/
 theorem IsCaratheodoryOfOrder.lt_one {ρ : ℝ} {p : ℂ → ℂ} (hp : IsCaratheodoryOfOrder ρ p) :
     ρ < 1 := by have h0 := hp.re_gt (mem_ball_self one_pos); rwa [hp.map_zero, one_re] at h0
+
 /-- `IsCaratheodoryOfOrder ρ` depends only on values on `Metric.ball (0 : ℂ) 1`. -/
 theorem IsCaratheodoryOfOrder.congr {ρ : ℝ} {p₁ p₂ : ℂ → ℂ} (hp : IsCaratheodoryOfOrder ρ p₁)
     (heq : Set.EqOn p₁ p₂ (Metric.ball 0 1)) : IsCaratheodoryOfOrder ρ p₂ :=
   ⟨hp.1.congr heq.symm, (heq (mem_ball_self one_pos)).symm.trans hp.2.1,
     fun z hz ↦ by rw [← heq hz]; exact hp.2.2 z hz⟩
+
 /-- Order monotonicity for `IsCaratheodoryOfOrder`: `ρ₁ ≤ ρ₂` enlarges $\mathcal{P}(\rho)$. -/
 theorem IsCaratheodoryOfOrder.mono {ρ₁ ρ₂ : ℝ} {p : ℂ → ℂ} (hρ : ρ₁ ≤ ρ₂)
     (hp : IsCaratheodoryOfOrder ρ₂ p) : IsCaratheodoryOfOrder ρ₁ p :=
   ⟨hp.1, hp.2.1, fun z hz ↦ hρ.trans_lt (hp.2.2 z hz)⟩
+
 /-- Rescaling characterization of `IsCaratheodoryOfOrderOnBall` for `0 < R`. -/
 theorem isCaratheodoryOfOrderOnBall_iff_comp_mul {ρ R : ℝ} (hR : 0 < R) {p : ℂ → ℂ} :
     IsCaratheodoryOfOrderOnBall ρ R p ↔ IsCaratheodoryOfOrder ρ (fun z ↦ p ((R : ℂ) * z)) := by
@@ -116,6 +131,7 @@ theorem isCaratheodoryOfOrderOnBall_iff_comp_mul {ρ R : ℝ} (hR : 0 < R) {p : 
     simp only [Function.comp_apply, Pi.mul_apply, id_eq, ← mul_assoc, mul_inv_cancel₀ hR_ne,
       one_mul]
   · simpa only [← mul_assoc, mul_inv_cancel₀ hR_ne, one_mul] using hre ((R : ℂ)⁻¹ * w) (hinv hw)
+
 /-- At order `ρ = 0`, `IsCaratheodoryOfOrder 0` coincides with `IsNormalizedCaratheodory`. -/
 theorem isCaratheodoryOfOrder_zero_iff {p : ℂ → ℂ} :
     IsCaratheodoryOfOrder 0 p ↔ IsNormalizedCaratheodory p := by
@@ -124,6 +140,7 @@ theorem isCaratheodoryOfOrder_zero_iff {p : ℂ → ℂ} :
     exact ⟨⟨hd, fun z hz ↦ (hre z hz).le⟩, h0⟩
   · have hp' := hp; rw [isNormalizedCaratheodory_iff, isCaratheodoryOnDisc_iff] at hp'
     exact ⟨hp'.1.1, hp'.2, fun z hz ↦ hp.re_pos hz⟩
+
 /-- For `ρ < 1`, `p ∈ IsCaratheodoryOfOrder ρ` iff `z ↦ (p z - ρ) / (1 - ρ)` belongs to
 `IsNormalizedCaratheodory`. -/
 theorem isCaratheodoryOfOrder_iff_isNormalizedCaratheodory {ρ : ℝ} (hρ : ρ < 1) {p : ℂ → ℂ} :
@@ -137,6 +154,7 @@ theorem isCaratheodoryOfOrder_iff_isNormalizedCaratheodory {ρ : ℝ} (hρ : ρ 
   · rw [div_ofReal_re, sub_re, ofReal_re]; exact div_pos (sub_pos.mpr (hre z hz)) hpos
   · have hz' := hre z hz
     rwa [div_ofReal_re, sub_re, ofReal_re, div_pos_iff_of_pos_right hpos, sub_pos] at hz'
+
 /-- The Carathéodory class `IsCaratheodoryOfOrder ρ` is convex over `ℝ`. -/
 theorem convex_setOf_isCaratheodoryOfOrder (ρ : ℝ) :
     Convex ℝ {p : ℂ → ℂ | IsCaratheodoryOfOrder ρ p} := by
@@ -152,17 +170,22 @@ theorem convex_setOf_isCaratheodoryOfOrder (ρ : ℝ) :
     · linarith [mul_lt_mul_of_pos_left (hp₁.2.2 z hz) ha_pos,
         mul_le_mul_of_nonneg_left (hp₂.2.2 z hz).le hb,
         (by linear_combination ρ * hab : a * ρ + b * ρ = ρ)]
+
 /-- Extremal Carathéodory kernel of order `ρ`: `(1 + (1 - 2 * ρ) * z) / (1 - z)`. -/
 noncomputable def caratheodoryKernelOfOrder (ρ : ℝ) (z : ℂ) : ℂ :=
   (1 + ((1 - 2 * ρ : ℝ) : ℂ) * z) / (1 - z)
+
 /-- Function-level unfolding of `caratheodoryKernelOfOrder`. -/
 theorem caratheodoryKernelOfOrder_def (ρ : ℝ) :
     caratheodoryKernelOfOrder ρ = fun z ↦ (1 + ((1 - 2 * ρ : ℝ) : ℂ) * z) / (1 - z) := by rfl
+
 /-- Pointwise evaluation of `caratheodoryKernelOfOrder`. -/
 @[simp, grind =] theorem caratheodoryKernelOfOrder_apply (ρ : ℝ) (z : ℂ) :
     caratheodoryKernelOfOrder ρ z = (1 + ((1 - 2 * ρ : ℝ) : ℂ) * z) / (1 - z) := by rfl
+
 /-- Normalization `caratheodoryKernelOfOrder ρ 0 = 1`. -/
 theorem caratheodoryKernelOfOrder_zero (ρ : ℝ) : caratheodoryKernelOfOrder ρ 0 = 1 := by simp
+
 /-- Away from `z = 1`, `caratheodoryKernelOfOrder ρ` is an affine image of
 `cayleyCaratheodoryKernel`. -/
 theorem caratheodoryKernelOfOrder_eq_affine (ρ : ℝ) {z : ℂ} (hz : z ≠ 1) :
@@ -170,6 +193,7 @@ theorem caratheodoryKernelOfOrder_eq_affine (ρ : ℝ) {z : ℂ} (hz : z ≠ 1) 
   have hne : 1 - z ≠ 0 := sub_ne_zero.mpr hz.symm
   rw [caratheodoryKernelOfOrder_apply, cayleyCaratheodoryKernel_apply]
   field_simp [hne]; push_cast; ring
+
 /-- For `ρ < 1`, `caratheodoryKernelOfOrder ρ` belongs to `IsCaratheodoryOfOrder ρ`. -/
 theorem isCaratheodoryOfOrder_caratheodoryKernelOfOrder {ρ : ℝ} (hρ : ρ < 1) :
     IsCaratheodoryOfOrder ρ (caratheodoryKernelOfOrder ρ) := by
@@ -178,49 +202,59 @@ theorem isCaratheodoryOfOrder_caratheodoryKernelOfOrder {ρ : ℝ} (hρ : ρ < 1
   refine (isCaratheodoryOfOrder_zero_iff.mpr isNormalizedCaratheodory_cayleyCaratheodoryKernel
     ).congr fun z hz ↦ ?_
   rw [caratheodoryKernelOfOrder_eq_affine ρ (fun h1 ↦ by simp [h1] at hz)]; field_simp [hne]; ring
+
 /-- The Pinchuk–Padmanabhan class $\mathcal{P}_k(\rho)$ on `Metric.ball (0 : ℂ) 1`. -/
 def IsPinchukPadmanabhan (k ρ : ℝ) (p : ℂ → ℂ) : Prop :=
   DifferentiableOn ℂ p (Metric.ball 0 1) ∧ p 0 = 1 ∧ ∀ r ∈ Set.Ioo (0 : ℝ) 1,
     (∫ θ in (0 : ℝ)..(2 * Real.pi),
       |((p ((r : ℂ) * Complex.exp ((θ : ℂ) * I))).re - ρ) / (1 - ρ)|) ≤ k * Real.pi
+
 /-- Definitional unfolding of `IsPinchukPadmanabhan`. -/
 theorem isPinchukPadmanabhan_def {k ρ : ℝ} {p : ℂ → ℂ} :
     IsPinchukPadmanabhan k ρ p ↔ DifferentiableOn ℂ p (Metric.ball 0 1) ∧ p 0 = 1 ∧
       ∀ r ∈ Set.Ioo (0 : ℝ) 1, (∫ θ in (0 : ℝ)..(2 * Real.pi),
         |((p ((r : ℂ) * Complex.exp ((θ : ℂ) * I))).re - ρ) / (1 - ρ)|) ≤ k * Real.pi := by
   rw [IsPinchukPadmanabhan]
+
 /-- Characterization of `IsPinchukPadmanabhan`. -/
 @[simp, grind =] theorem isPinchukPadmanabhan_iff {k ρ : ℝ} {p : ℂ → ℂ} :
     IsPinchukPadmanabhan k ρ p ↔ DifferentiableOn ℂ p (Metric.ball 0 1) ∧ p 0 = 1 ∧
       ∀ r ∈ Set.Ioo (0 : ℝ) 1, (∫ θ in (0 : ℝ)..(2 * Real.pi),
         |((p ((r : ℂ) * Complex.exp ((θ : ℂ) * I))).re - ρ) / (1 - ρ)|) ≤ k * Real.pi :=
   isPinchukPadmanabhan_def
+
 /-- The Pinchuk–Padmanabhan class $\mathcal{P}_k(\rho)$ on `Metric.ball (0 : ℂ) R`. -/
 def IsPinchukPadmanabhanOnBall (k ρ R : ℝ) (p : ℂ → ℂ) : Prop :=
   DifferentiableOn ℂ p (Metric.ball 0 R) ∧ p 0 = 1 ∧ ∀ r ∈ Set.Ioo (0 : ℝ) R,
     (∫ θ in (0 : ℝ)..(2 * Real.pi),
       |((p ((r : ℂ) * Complex.exp ((θ : ℂ) * I))).re - ρ) / (1 - ρ)|) ≤ k * Real.pi
+
 /-- Definitional unfolding of `IsPinchukPadmanabhanOnBall`. -/
 theorem isPinchukPadmanabhanOnBall_def {k ρ R : ℝ} {p : ℂ → ℂ} :
     IsPinchukPadmanabhanOnBall k ρ R p ↔ DifferentiableOn ℂ p (Metric.ball 0 R) ∧ p 0 = 1 ∧
       ∀ r ∈ Set.Ioo (0 : ℝ) R, (∫ θ in (0 : ℝ)..(2 * Real.pi),
         |((p ((r : ℂ) * Complex.exp ((θ : ℂ) * I))).re - ρ) / (1 - ρ)|) ≤ k * Real.pi := by
   rw [IsPinchukPadmanabhanOnBall]
+
 /-- Characterization of `IsPinchukPadmanabhanOnBall`. -/
 @[simp, grind =] theorem isPinchukPadmanabhanOnBall_iff {k ρ R : ℝ} {p : ℂ → ℂ} :
     IsPinchukPadmanabhanOnBall k ρ R p ↔ DifferentiableOn ℂ p (Metric.ball 0 R) ∧ p 0 = 1 ∧
       ∀ r ∈ Set.Ioo (0 : ℝ) R, (∫ θ in (0 : ℝ)..(2 * Real.pi),
         |((p ((r : ℂ) * Complex.exp ((θ : ℂ) * I))).re - ρ) / (1 - ρ)|) ≤ k * Real.pi :=
   isPinchukPadmanabhanOnBall_def
+
 /-- On radius `R = 1`, `IsPinchukPadmanabhanOnBall` coincides with `IsPinchukPadmanabhan`. -/
 theorem isPinchukPadmanabhanOnBall_one_iff {k ρ : ℝ} {p : ℂ → ℂ} :
     IsPinchukPadmanabhanOnBall k ρ 1 p ↔ IsPinchukPadmanabhan k ρ p := by simp
+
 /-- Holomorphy projection for `IsPinchukPadmanabhan`. -/
 theorem IsPinchukPadmanabhan.differentiableOn {k ρ : ℝ} {p : ℂ → ℂ}
     (hp : IsPinchukPadmanabhan k ρ p) : DifferentiableOn ℂ p (Metric.ball 0 1) := hp.1
+
 /-- Normalization `p 0 = 1` for `IsPinchukPadmanabhan`. -/
 theorem IsPinchukPadmanabhan.map_zero {k ρ : ℝ} {p : ℂ → ℂ} (hp : IsPinchukPadmanabhan k ρ p) :
     p 0 = 1 := hp.2.1
+
 /-- `IsPinchukPadmanabhan k ρ` depends only on values on `Metric.ball (0 : ℂ) 1`. -/
 theorem IsPinchukPadmanabhan.congr {k ρ : ℝ} {p₁ p₂ : ℂ → ℂ}
     (hp : IsPinchukPadmanabhan k ρ p₁) (heq : Set.EqOn p₁ p₂ (Metric.ball 0 1)) :
@@ -231,10 +265,12 @@ theorem IsPinchukPadmanabhan.congr {k ρ : ℝ} {p₁ p₂ : ℂ → ℂ}
     rw [mem_ball_zero_iff, norm_mul, norm_real, Real.norm_of_nonneg hr.1.le,
       norm_exp_ofReal_mul_I, mul_one]; exact hr.2)).symm
   simpa only [hcongr] using hp.2.2 r hr
+
 /-- Restriction to a smaller concentric disc preserves `IsPinchukPadmanabhanOnBall`. -/
 theorem IsPinchukPadmanabhanOnBall.mono_radius {k ρ R₁ R₂ : ℝ} {p : ℂ → ℂ} (hR : R₁ ≤ R₂)
     (hp : IsPinchukPadmanabhanOnBall k ρ R₂ p) : IsPinchukPadmanabhanOnBall k ρ R₁ p :=
   ⟨hp.1.mono (Metric.ball_subset_ball hR), hp.2.1, fun r hr ↦ hp.2.2 r ⟨hr.1, hr.2.trans_le hR⟩⟩
+
 /-- Rescaling characterization of `IsPinchukPadmanabhanOnBall` for `0 < R`. -/
 theorem isPinchukPadmanabhanOnBall_iff_comp_mul {k ρ R : ℝ} (hR : 0 < R) {p : ℂ → ℂ} :
     IsPinchukPadmanabhanOnBall k ρ R p ↔
@@ -250,6 +286,7 @@ theorem isPinchukPadmanabhanOnBall_iff_comp_mul {k ρ R : ℝ} (hR : 0 < R) {p :
         hint (r / R) ⟨div_pos hr.1 hR, (div_lt_one hR).mpr hr.2⟩⟩⟩
   refine (hd.comp ((differentiableOn_const _).mul differentiableOn_id) hinv).congr fun w _ ↦ ?_
   simp only [Function.comp_apply, Pi.mul_apply, id_eq, ← mul_assoc, mul_inv_cancel₀ hR_ne, one_mul]
+
 /-- For `ρ < 1`, `p ∈ IsPinchukPadmanabhan k ρ` iff `z ↦ (p z - ρ) / (1 - ρ)` belongs to
 `IsPinchukPadmanabhan k 0`. -/
 theorem isPinchukPadmanabhan_iff_zero {k ρ : ℝ} (hρ : ρ < 1) {p : ℂ → ℂ} :
@@ -263,6 +300,7 @@ theorem isPinchukPadmanabhan_iff_zero {k ρ : ℝ} (hρ : ρ < 1) {p : ℂ → �
       ⟨hdiff.mp hd, hzero.mp h0, fun r hr ↦ by simpa only [hpt] using hint r hr⟩,
     fun ⟨hd, h0, hint⟩ ↦
       ⟨hdiff.mpr hd, hzero.mpr h0, fun r hr ↦ by simpa only [hpt] using hint r hr⟩⟩
+
 private lemma diffContOnCl_comp_mul {q : ℂ → ℂ} (hq : DifferentiableOn ℂ q (Metric.ball 0 1))
     {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) :
     DiffContOnCl ℂ (fun z ↦ q ((r : ℂ) * z)) (Metric.ball 0 1) :=
@@ -271,12 +309,14 @@ private lemma diffContOnCl_comp_mul {q : ℂ → ℂ} (hq : DifferentiableOn ℂ
     exact hq.comp ((differentiableOn_const _).mul differentiableOn_id) fun z hz ↦ by
       rw [mem_ball_zero_iff, norm_mul, norm_real, Real.norm_of_nonneg hr0]
       nlinarith [mem_closedBall_zero_iff.mp hz, norm_nonneg z])
+
 private lemma continuous_re_comp_mul_exp {q : ℂ → ℂ}
     (hq : DifferentiableOn ℂ q (Metric.ball 0 1)) {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) :
     Continuous (fun θ : ℝ ↦ (q ((r : ℂ) * Complex.exp ((θ : ℂ) * I))).re) :=
   continuous_re.comp (hq.continuousOn.comp_continuous (by fun_prop) fun θ ↦ by
     rw [mem_ball_zero_iff, norm_mul, norm_real, Real.norm_of_nonneg hr0,
       norm_exp_ofReal_mul_I, mul_one]; exact hr1)
+
 private lemma integral_re_comp_mul_exp_eq_two_pi {q : ℂ → ℂ}
     (hq : DifferentiableOn ℂ q (Metric.ball 0 1)) (hq0 : q 0 = 1)
     {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) :
@@ -292,6 +332,7 @@ private lemma integral_re_comp_mul_exp_eq_two_pi {q : ℂ → ℂ}
   simp only [hker, real_smul, intervalIntegral.integral_ofReal, ← ofReal_mul] at h
   have hre := congrArg re h; simp only [ofReal_re, one_re] at hre
   simpa using (inv_mul_eq_iff_eq_mul₀ Real.two_pi_pos.ne').mp hre
+
 /-- Every function in `IsPinchukPadmanabhan k ρ` (`ρ < 1`) forces `2 ≤ k`. -/
 theorem IsPinchukPadmanabhan.two_le {k ρ : ℝ} (hρ : ρ < 1) {p : ℂ → ℂ}
     (hp : IsPinchukPadmanabhan k ρ p) : 2 ≤ k := by
@@ -519,6 +560,7 @@ theorem isPinchukPadmanabhan_iff_exists_isCaratheodoryOfOrder {k ρ : ℝ}
   rw [mul_div_cancel₀ _ hne, add_sub_cancel] at hz'
   linear_combination hz' + (by push_cast; ring :
     (ρ : ℂ) * (1 - (((k / 4 + 1 / 2 : ℝ) : ℂ) - ((k / 4 - 1 / 2 : ℝ) : ℂ))) = 0)
+
 /-- Concentric-disc form of Pinchuk's two-Carathéodory decomposition (`2 ≤ k`, `ρ < 1`, `0 < R`). -/
 theorem isPinchukPadmanabhanOnBall_iff_exists_isCaratheodoryOfOrderOnBall {k ρ R : ℝ}
     (hk : 2 ≤ k) (hρ : ρ < 1) (hR : 0 < R) {p : ℂ → ℂ} :
@@ -541,16 +583,19 @@ theorem isPinchukPadmanabhanOnBall_iff_exists_isCaratheodoryOfOrderOnBall {k ρ 
     fun ⟨p₁, p₂, hp₁, hp₂, hrep⟩ ↦ ⟨fun z ↦ p₁ ((R : ℂ) * z), fun z ↦ p₂ ((R : ℂ) * z),
       (isCaratheodoryOfOrderOnBall_iff_comp_mul hR).mp hp₁,
       (isCaratheodoryOfOrderOnBall_iff_comp_mul hR).mp hp₂, fun z hz ↦ hrep _ (hmul hz)⟩⟩
+
 /-- At `k = 2` and `ρ < 1`, `IsPinchukPadmanabhan 2 ρ` coincides with `IsCaratheodoryOfOrder ρ`. -/
 theorem isPinchukPadmanabhan_two_iff {ρ : ℝ} (hρ : ρ < 1) {p : ℂ → ℂ} :
     IsPinchukPadmanabhan 2 ρ p ↔ IsCaratheodoryOfOrder ρ p := by
   rw [isPinchukPadmanabhan_iff_exists_isCaratheodoryOfOrder (le_refl 2) hρ]
   exact ⟨fun ⟨p₁, _, hp₁, _, hrep⟩ ↦ hp₁.congr fun z hz ↦ by rw [hrep z hz]; norm_num,
     fun hp ↦ ⟨p, p, hp, hp, fun _ _ ↦ by norm_num⟩⟩
+
 /-- At `k = 2` and `ρ = 0`, `IsPinchukPadmanabhan 2 0` coincides with `IsNormalizedCaratheodory`. -/
 theorem isPinchukPadmanabhan_two_zero_iff {p : ℂ → ℂ} :
     IsPinchukPadmanabhan 2 0 p ↔ IsNormalizedCaratheodory p :=
   (isPinchukPadmanabhan_two_iff zero_lt_one).trans isCaratheodoryOfOrder_zero_iff
+
 /-- Joint parameter monotonicity for `IsPinchukPadmanabhan`: increasing `k ≥ 2` and decreasing
 `ρ < 1` enlarges $\mathcal{P}_k(\rho)$. -/
 theorem IsPinchukPadmanabhan.mono {k₁ k₂ ρ₁ ρ₂ : ℝ} {p : ℂ → ℂ}
@@ -563,6 +608,7 @@ theorem IsPinchukPadmanabhan.mono {k₁ k₂ ρ₁ ρ₂ : ℝ} {p : ℂ → ℂ
       ⟨p₁, p₂, hp₁.mono hρ, hp₂.mono hρ, hrep⟩
   exact ⟨hp'.1, hp'.2.1, fun r hr ↦
     (hp'.2.2 r hr).trans (mul_le_mul_of_nonneg_right hk Real.pi_pos.le)⟩
+
 /-- For `ρ < 1`, `IsPinchukPadmanabhan k ρ` is convex over `ℝ`. -/
 theorem convex_setOf_isPinchukPadmanabhan {k ρ : ℝ} (hρ : ρ < 1) :
     Convex ℝ {p : ℂ → ℂ | IsPinchukPadmanabhan k ρ p} := by
@@ -574,6 +620,7 @@ theorem convex_setOf_isPinchukPadmanabhan {k ρ : ℝ} (hρ : ρ < 1) :
     convex_setOf_isCaratheodoryOfOrder ρ hf₁ hg₁ ha hb hab,
     convex_setOf_isCaratheodoryOfOrder ρ hf₂ hg₂ ha hb hab, fun z hz ↦ ?_⟩
   simp only [Pi.add_apply, Pi.smul_apply, real_smul, hf_rep z hz, hg_rep z hz]; ring
+
 /-- For `ρ < 1`, `IsPinchukPadmanabhanOnBall k ρ R` is convex over `ℝ`. -/
 theorem convex_setOf_isPinchukPadmanabhanOnBall {k ρ R : ℝ} (hρ : ρ < 1) :
     Convex ℝ {p : ℂ → ℂ | IsPinchukPadmanabhanOnBall k ρ R p} := by
@@ -585,22 +632,28 @@ theorem convex_setOf_isPinchukPadmanabhanOnBall {k ρ R : ℝ} (hρ : ρ < 1) :
   · intro f hf g hg a b ha hb hab
     rw [Set.mem_ofPred_eq, isPinchukPadmanabhanOnBall_iff_comp_mul hR] at hf hg ⊢
     exact convex_setOf_isPinchukPadmanabhan hρ hf hg ha hb hab
+
 /-- Pinchuk's extremal function separating $\mathcal{P}_4(0)$ from $\mathcal{P}_2(0)$:
 `pinchukExtremalFour z = (3 / 2) * ((1 + z) / (1 - z)) - (1 / 2) * ((1 - z) / (1 + z))`. -/
 noncomputable def pinchukExtremalFour (z : ℂ) : ℂ :=
   (3 / 2 : ℂ) * ((1 + z) / (1 - z)) - (1 / 2 : ℂ) * ((1 - z) / (1 + z))
+
 /-- Function-level unfolding of `pinchukExtremalFour`. -/
 theorem pinchukExtremalFour_def : pinchukExtremalFour =
     fun z ↦ (3 / 2 : ℂ) * ((1 + z) / (1 - z)) - (1 / 2 : ℂ) * ((1 - z) / (1 + z)) := by rfl
+
 /-- Pointwise evaluation of `pinchukExtremalFour`. -/
 @[simp, grind =] theorem pinchukExtremalFour_apply (z : ℂ) : pinchukExtremalFour z =
     (3 / 2 : ℂ) * ((1 + z) / (1 - z)) - (1 / 2 : ℂ) * ((1 - z) / (1 + z)) := by rfl
+
 /-- Normalization `pinchukExtremalFour 0 = 1`. -/
 theorem pinchukExtremalFour_zero : pinchukExtremalFour 0 = 1 := by
   norm_num [pinchukExtremalFour_apply]
+
 /-- At `z = -1/2`, `pinchukExtremalFour` takes the negative real value `-1`. -/
 theorem pinchukExtremalFour_neg_half : pinchukExtremalFour (-(1 / 2 : ℂ)) = -1 := by
   norm_num [pinchukExtremalFour_apply]
+
 /-- `pinchukExtremalFour` belongs to `IsPinchukPadmanabhan 4 0`. -/
 theorem isPinchukPadmanabhan_four_zero_pinchukExtremalFour :
     IsPinchukPadmanabhan 4 0 pinchukExtremalFour := by
@@ -613,6 +666,7 @@ theorem isPinchukPadmanabhan_four_zero_pinchukExtremalFour :
   dsimp only
   rw [pinchukExtremalFour_apply, cayleyCaratheodoryKernel_apply, cayleyCaratheodoryKernel_apply,
     sub_neg_eq_add, ← sub_eq_add_neg]; norm_num
+
 /-- `pinchukExtremalFour` does not belong to `IsPinchukPadmanabhan 2 0`. -/
 theorem not_isPinchukPadmanabhan_two_zero_pinchukExtremalFour :
     ¬ IsPinchukPadmanabhan 2 0 pinchukExtremalFour := by
@@ -620,6 +674,7 @@ theorem not_isPinchukPadmanabhan_two_zero_pinchukExtremalFour :
   have hpos := (isPinchukPadmanabhan_two_zero_iff.mp hp).re_pos
     (by rw [mem_ball_zero_iff, norm_neg]; norm_num : -(1 / 2 : ℂ) ∈ Metric.ball 0 1)
   rw [pinchukExtremalFour_neg_half] at hpos; norm_num at hpos
+
 private lemma exists_stieltjes_of_isCaratheodoryOfOrder {ρ : ℝ} (hρ : ρ < 1) {p : ℂ → ℂ}
     (hp : IsCaratheodoryOfOrder ρ p) :
     ∃ F : StieltjesFunction ℝ, F 0 = 0 ∧ F (2 * Real.pi) = 1 ∧
@@ -694,6 +749,7 @@ private lemma exists_stieltjes_of_isCaratheodoryOfOrder {ρ : ℝ} (hρ : ρ < 1
     hcont_ker.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
   rw [integral_add (integrable_const _) (hint_ker.const_mul _), integral_const,
     probReal_univ, one_smul, integral_const_mul, ← herglotzTransform_eq_integral_conj, hpz]
+
 /-- **Padmanabhan–Parvatham Lebesgue–Stieltjes representation.** Every `p` in
 `IsPinchukPadmanabhan k ρ` (`2 ≤ k`, `ρ < 1`) admits a representation on `Metric.ball (0 : ℂ) 1`
 against the Stieltjes measures of two monotone right-continuous functions

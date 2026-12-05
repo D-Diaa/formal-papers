@@ -371,8 +371,10 @@ theorem stepsOfRowList_def (l : List ℕ) :
   cases l with | nil => rfl | cons _ t => cases t <;> rfl
 
 @[simp, grind =] theorem stepsOfRowList_nil : stepsOfRowList [] = [] := rfl
+
 @[simp, grind =] theorem stepsOfRowList_singleton (a : ℕ) :
     stepsOfRowList [a] = List.replicate a false := rfl
+
 @[simp, grind =] theorem stepsOfRowList_cons_cons (a b : ℕ) (t : List ℕ) :
     stepsOfRowList (a :: b :: t) =
       List.replicate a false ++ true :: stepsOfRowList (b :: t) := rfl

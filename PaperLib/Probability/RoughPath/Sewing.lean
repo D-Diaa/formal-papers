@@ -64,6 +64,7 @@ noncomputable def sewingMap (Ξ : ℝ × ℝ → E) (st : ℝ × ℝ) : E := by
       Filter.limUnder Filter.atTop (fun n ↦ dyadicGermSum n Ξ st) else 0
   else -(if ∃ L, Filter.Tendsto (fun n ↦ dyadicGermSum n Ξ (st.2, st.1)) Filter.atTop (𝓝 L) then
       Filter.limUnder Filter.atTop (fun n ↦ dyadicGermSum n Ξ (st.2, st.1)) else 0)
+
 /-- Explicit equational unfolding of `RoughPath.sewingMap`. -/
 theorem sewingMap_def (Ξ : ℝ × ℝ → E) (st : ℝ × ℝ) :
     sewingMap Ξ st = let _ := Classical.propDecidable
@@ -73,6 +74,7 @@ theorem sewingMap_def (Ξ : ℝ × ℝ → E) (st : ℝ × ℝ) :
       else -(if ∃ L, Filter.Tendsto (fun n ↦ dyadicGermSum n Ξ (st.2, st.1)) Filter.atTop (𝓝 L)
         then Filter.limUnder Filter.atTop (fun n ↦ dyadicGermSum n Ξ (st.2, st.1)) else 0) :=
   by rfl
+
 /-- Evaluation of `RoughPath.sewingMap` when $(\mathcal{D}_n \Xi(s, t))_{n \ge 0}$ converges. -/
 theorem sewingMap_of_tendsto_of_le [T2Space E] {Ξ : ℝ × ℝ → E} {s t : ℝ} {L : E} (hst : s ≤ t)
     (hL : Filter.Tendsto (fun n ↦ dyadicGermSum n Ξ (s, t)) Filter.atTop (𝓝 L)) :
@@ -80,14 +82,17 @@ theorem sewingMap_of_tendsto_of_le [T2Space E] {Ξ : ℝ × ℝ → E} {s t : �
   classical
   have hex : ∃ M, Filter.Tendsto (fun n ↦ dyadicGermSum n Ξ (s, t)) Filter.atTop (𝓝 M) := ⟨L, hL⟩
   simp only [sewingMap, hst, hex, ↓reduceIte, hL.limUnder_eq]
+
 /-- Guarded fallback `sewingMap Ξ (s, t) = 0` when the dyadic sums diverge. -/
 theorem sewingMap_of_not_tendsto_of_le {Ξ : ℝ × ℝ → E} {s t : ℝ} (hst : s ≤ t)
     (hnot : ¬ ∃ L, Filter.Tendsto (fun n ↦ dyadicGermSum n Ξ (s, t)) Filter.atTop (𝓝 L)) :
     sewingMap Ξ (s, t) = 0 := by classical simp only [sewingMap, hst, hnot, ↓reduceIte]
+
 /-- Antisymmetric extension of `RoughPath.sewingMap` for $t < s$. -/
 theorem sewingMap_swap_of_lt (Ξ : ℝ × ℝ → E) {s t : ℝ} (hts : t < s) :
     sewingMap Ξ (s, t) = -sewingMap Ξ (t, s) := by
   classical simp [sewingMap, hts.le, not_le.mpr hts]
+
 /-- Exactness $\mathcal{I}(\delta_1 f)(s, t) = f(t) - f(s)$ on every chordal increment. -/
 @[simp, grind =] theorem sewingMap_chordalIncrement [T2Space E] (f : ℝ → E) (st : ℝ × ℝ) :
     sewingMap (chordalIncrement f) st = f st.2 - f st.1 := by
@@ -123,6 +128,7 @@ theorem eq_of_isOrderedAdditiveOn_of_continuousOn_control {a b C₁ C₂ θ : �
         (add_le_add (hb₁ hu hv huv) (hb₂ hu hv huv))).trans_eq (by ring)
     _ ≤ (C : ℝ) * (ω (u, v) : ℝ) ^ θ :=
         mul_le_mul_of_nonneg_right hC (Real.rpow_nonneg (NNReal.coe_nonneg _) _)
+
 private lemma norm_partitionGermSum_sub_partitionGermSum_le {S : Set ℝ} {ω : ℝ × ℝ → ℝ≥0}
     {Ξ : ℝ × ℝ → E} {K θ ε s t : ℝ} (hω : IsControlOn ω S) (hθ : 1 < θ) (hK : 0 ≤ K) (hε : 0 ≤ ε)
     (hcob : ∀ ⦃u v w : ℝ⦄, u ∈ S → v ∈ S → w ∈ S → u ≤ v → v ≤ w →
@@ -180,6 +186,7 @@ private lemma norm_partitionGermSum_sub_partitionGermSum_le {S : Set ℝ} {ω : 
           ((∑ i, partitionGermSum Ξ (c i)) - partitionGermSum Ξ π₂)‖ := by congr 1; abel
     _ ≤ _ := (norm_add_le _ _).trans ((by rw [norm_neg] : _ ≤ _).trans (add_le_add hb1 hb2))
     _ = 2 * K * sewingConst θ * ε ^ (θ - 1) * (ω (s, t) : ℝ) := by ring
+
 private lemma exists_mesh_delta_for_partition_diff {a b K θ s t η : ℝ} {ω : ℝ × ℝ → ℝ≥0}
     {Ξ : ℝ × ℝ → E} (hω : IsControlOn ω (Set.Icc a b))
     (hcont : ContinuousOn ω (Set.Icc a b ×ˢ Set.Icc a b)) (hθ : 1 < θ) (hK : 0 ≤ K)
@@ -252,6 +259,7 @@ theorem tendsto_dyadicGermSum_sewingMap {s t : ℝ} (hs : s ∈ Set.Icc a b) (ht
       (half_lt_self hη)
   obtain ⟨L, hL⟩ := cauchySeq_tendsto_of_complete hcauchy
   rwa [← sewingMap_of_tendsto_of_le hst hL] at hL
+
 include hω hcont hθ hK hcob in
 /-- Convergence of Riemann partition germ sums $\mathcal{S}(\Xi, \pi_k)$ to $\mathcal{I}\Xi(s, t)$
 along any family of ordered partitions of $[s, t]$ whose mesh tends to $0$. -/
@@ -275,6 +283,7 @@ theorem tendsto_partitionGermSum_sewingMap {s t : ℝ} (hs : s ∈ Set.Icc a b) 
       (fun i ↦ (dyadicInterpNode_succ_sub_castSucc n s t i).le.trans hn_step)
   exact ((dist_triangle (partitionGermSum Ξ (π k)) (dyadicGermSum n Ξ (s, t))
     (sewingMap Ξ (s, t))).trans_lt (add_lt_add_of_le_of_lt hhalf hn_lim)).trans_eq (add_halves η)
+
 include hω hcont hθ hK hcob in
 /-- Uniform remainder bound $\|\mathcal{I}\Xi(s, t) - \Xi(s, t)\| \le K C_{\mathrm{sew}}(\theta)
 \omega(s, t)^\theta$ for $s \le t$ in $[a, b]$. -/
@@ -286,6 +295,7 @@ theorem norm_sewingMap_sub_le_of_control {s t : ℝ} (hs : s ∈ Set.Icc a b) (h
   rw [dyadicGermSum_apply]; simpa only [dyadicInterpNode_zero, dyadicInterpNode_last] using
     norm_partitionGermSum_sub_le_of_control hω hθ hK hcob
       (monotone_dyadicInterpNode n hst) (fun i ↦ hsub (dyadicInterpNode_mem_Icc n hst i))
+
 include hω hcont hθ hK hcob in
 /-- Diagonal vanishing $\mathcal{I}\Xi(t, t) = 0$ for all $t \in [a, b]$. -/
 theorem sewingMap_diag {t : ℝ} (ht : t ∈ Set.Icc a b) : sewingMap Ξ (t, t) = 0 := by
@@ -293,6 +303,7 @@ theorem sewingMap_diag {t : ℝ} (ht : t ∈ Set.Icc a b) : sewingMap Ξ (t, t) 
   rw [germ_diag_eq_zero_of_coboundary_control hω hθ hcob ht, sub_zero, hω.diag_eq_zero ht,
     NNReal.coe_zero, Real.zero_rpow (by linarith), mul_zero] at hb
   exact norm_le_zero_iff.mp hb
+
 include hω hcont hθ hK hcob in
 /-- Endpoint antisymmetry $\mathcal{I}\Xi(t, s) = -\mathcal{I}\Xi(s, t)$ on $[a, b]$. -/
 theorem sewingMap_swap {s t : ℝ} (hs : s ∈ Set.Icc a b) (ht : t ∈ Set.Icc a b) :
@@ -301,6 +312,7 @@ theorem sewingMap_swap {s t : ℝ} (hs : s ∈ Set.Icc a b) (ht : t ∈ Set.Icc 
   · exact sewingMap_swap_of_lt Ξ hst
   · simp [sewingMap_diag hω hcont hθ hK hcob hs]
   · rw [sewingMap_swap_of_lt Ξ hts, neg_neg]
+
 include hω hcont hθ hK hcob in
 /-- Ordered additivity of `RoughPath.sewingMap` across ordered triples in $[a, b]$. -/
 theorem isOrderedAdditiveOn_sewingMap : IsOrderedAdditiveOn (sewingMap Ξ) (Set.Icc a b) := by
@@ -352,12 +364,14 @@ theorem isOrderedAdditiveOn_sewingMap : IsOrderedAdditiveOn (sewingMap Ξ) (Set.
   exact tendsto_nhds_unique htend1
     ((tendsto_dyadicGermSum_sewingMap hω hcont hθ hK hcob hs hu hsu).add
       (tendsto_dyadicGermSum_sewingMap hω hcont hθ hK hcob hu ht hut))
+
 include hω hcont hθ hK hcob in
 /-- Full Chasles additivity of `RoughPath.sewingMap` across all triples in $[a, b]$. -/
 theorem isChaslesAdditiveOn_sewingMap : IsChaslesAdditiveOn (sewingMap Ξ) (Set.Icc a b) :=
   isChaslesAdditiveOn_iff_isOrderedAdditiveOn_and_swap.mpr
     ⟨isOrderedAdditiveOn_sewingMap hω hcont hθ hK hcob,
       fun _ hs _ ht ↦ sewingMap_swap hω hcont hθ hK hcob hs ht⟩
+
 include hω hcont hθ hK hcob in
 /-- Uniqueness characterization of `RoughPath.sewingMap` on ordered pairs in $[a, b]$. -/
 theorem eq_sewingMap_of_isOrderedAdditiveOn_of_continuousOn_control {C : ℝ} {I : ℝ × ℝ → E}
@@ -368,6 +382,7 @@ theorem eq_sewingMap_of_isOrderedAdditiveOn_of_continuousOn_control {C : ℝ} {I
   eq_of_isOrderedAdditiveOn_of_continuousOn_control hω hcont hθ hI
     (isOrderedAdditiveOn_sewingMap hω hcont hθ hK hcob) hb
     (fun _ _ hs ht hst ↦ norm_sewingMap_sub_le_of_control hω hcont hθ hK hcob hs ht hst)
+
 include hω hcont hθ hK hcob in
 /-- Scalar linearity of `RoughPath.sewingMap` on germs satisfying the sewing bound on $[a, b]$. -/
 theorem sewingMap_smul [NormedSpace ℝ E] (c : ℝ) {s t : ℝ} (hs : s ∈ Set.Icc a b)
@@ -398,6 +413,7 @@ theorem norm_dyadicGermSum_sub_sewingMap_le {a b K θ s t : ℝ} {Ξ : ℝ × �
   rw [sewingMap_of_tendsto_of_le hst hL]
   exact le_of_tendsto ((tendsto_const_nhds.sub hL).norm) (Filter.eventually_atTop.mpr ⟨n,
     fun _ hnm ↦ norm_dyadicGermSum_sub_le (convex_Icc a b) hcob hs ht hst hθ hK hnm⟩)
+
 /-- Sharper dyadic Cauchy approximation rate in explicit $2^{-n(\theta - 1)}$ form under
 $\|(\delta \Xi)(s, u, t)\| \le K (t - s)^\theta$ on $[a, b]$. -/
 theorem norm_dyadicGermSum_sub_sewingMap_le_rpow {a b K θ s t : ℝ} {Ξ : ℝ × ℝ → E}
@@ -409,6 +425,7 @@ theorem norm_dyadicGermSum_sub_sewingMap_le_rpow {a b K θ s t : ℝ} {Ξ : ℝ 
       (K / (1 - (2 : ℝ) ^ (1 - θ))) * (t - s) ^ θ * (2 : ℝ) ^ (-(n : ℝ) * (θ - 1)) :=
   rpow_one_sub_pow_eq_rpow_neg_mul θ n ▸
     norm_dyadicGermSum_sub_sewingMap_le hθ hK hcob hs ht hst n
+
 /-- Sharper remainder bound $\|\mathcal{I}\Xi(s, t) - \Xi(s, t)\| \le \frac{K}{1 - 2^{1 - \theta}}
 (t - s)^\theta$ on $[a, b]$. -/
 theorem norm_sewingMap_sub_le {a b K θ s t : ℝ} {Ξ : ℝ × ℝ → E} (hθ : 1 < θ) (hK : 0 ≤ K)
@@ -440,6 +457,7 @@ theorem sewingMap_add {s t : ℝ} (hs : s ∈ Set.Icc a b) (ht : t ∈ Set.Icc a
   · exact hle hs ht hst
   · rw [sewingMap_swap_of_lt _ hts, sewingMap_swap_of_lt _ hts, sewingMap_swap_of_lt _ hts,
       hle ht hs hts.le]; abel
+
 include hω hcont hθ hK₁ hK₂ hcob₁ hcob₂ in
 /-- Subtraction linearity of `RoughPath.sewingMap` on germs satisfying the sewing bound. -/
 theorem sewingMap_sub {s t : ℝ} (hs : s ∈ Set.Icc a b) (ht : t ∈ Set.Icc a b) :
@@ -454,6 +472,7 @@ theorem sewingMap_sub {s t : ℝ} (hs : s ∈ Set.Icc a b) (ht : t ∈ Set.Icc a
   · exact hle hs ht hst
   · rw [sewingMap_swap_of_lt _ hts, sewingMap_swap_of_lt _ hts, sewingMap_swap_of_lt _ hts,
       hle ht hs hts.le]; abel
+
 include hω hcont hθ hK₁ hK₂ hcob₁ hcob₂ in
 /-- Linear combination law and coboundary bound for $c_1 \Xi_1 + c_2 \Xi_2$ on $[a, b]$. -/
 theorem sewingMap_linear_comb [NormedSpace ℝ E] (c₁ c₂ : ℝ) :
@@ -486,25 +505,32 @@ variable {V F : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
   [NormedAddCommGroup F] [NormedSpace ℝ F]
 /-- The left-point Young germ $\Xi^{\mathrm{Y}}_{Y, X}(s, t) = Y(s)(X(t) - X(s))$. -/
 @[expose] def youngGerm (Y : ℝ → V →L[ℝ] F) (X : ℝ → V) (st : ℝ × ℝ) : F := Y st.1 (X st.2 - X st.1)
+
 /-- Explicit equational unfolding of `RoughPath.youngGerm`. -/
 theorem youngGerm_def (Y : ℝ → V →L[ℝ] F) (X : ℝ → V) :
     youngGerm Y X = fun st : ℝ × ℝ ↦ Y st.1 (X st.2 - X st.1) := by rfl
+
 /-- Pointwise evaluation of `RoughPath.youngGerm`. -/
 @[simp, grind =] theorem youngGerm_apply (Y : ℝ → V →L[ℝ] F) (X : ℝ → V) (st : ℝ × ℝ) :
     youngGerm Y X st = Y st.1 (X st.2 - X st.1) := by rfl
+
 /-- Diagonal vanishing of `RoughPath.youngGerm`. -/
 @[grind =] theorem youngGerm_diag (Y : ℝ → V →L[ℝ] F) (X : ℝ → V) (s : ℝ) :
     youngGerm Y X (s, s) = 0 := by
   simp [youngGerm_apply]
+
 /-- The Young integral increment $\int_s^t Y\,\mathrm{d}X := \mathcal{I}(\Xi^{\mathrm{Y}})$. -/
 @[expose] noncomputable def youngIntegral (Y : ℝ → V →L[ℝ] F) (X : ℝ → V) (st : ℝ × ℝ) : F :=
   sewingMap (youngGerm Y X) st
+
 /-- Explicit equational unfolding of `RoughPath.youngIntegral`. -/
 theorem youngIntegral_def (Y : ℝ → V →L[ℝ] F) (X : ℝ → V) :
     youngIntegral Y X = sewingMap (youngGerm Y X) := by rfl
+
 /-- Pointwise evaluation of `RoughPath.youngIntegral`. -/
 @[simp, grind =] theorem youngIntegral_apply (Y : ℝ → V →L[ℝ] F) (X : ℝ → V) (st : ℝ × ℝ) :
     youngIntegral Y X st = sewingMap (youngGerm Y X) st := by rfl
+
 /-- Unconditional diagonal vanishing $\int_s^s Y\,\mathrm{d}X = 0$. -/
 @[grind =] theorem youngIntegral_diag (Y : ℝ → V →L[ℝ] F) (X : ℝ → V) (s : ℝ) :
     youngIntegral Y X (s, s) = 0 := by
@@ -516,6 +542,7 @@ theorem youngIntegral_def (Y : ℝ → V →L[ℝ] F) (X : ℝ → V) :
       sub_self, zero_div, mul_zero, add_zero, youngGerm_diag, Finset.sum_const_zero]
   rw [hconst]
   exact tendsto_const_nhds
+
 /-- Unconditional endpoint antisymmetry $\int_t^s Y\,\mathrm{d}X = -\int_s^t Y\,\mathrm{d}X$. -/
 theorem youngIntegral_swap (Y : ℝ → V →L[ℝ] F) (X : ℝ → V) (s t : ℝ) :
     youngIntegral Y X (t, s) = -youngIntegral Y X (s, t) := by
@@ -523,11 +550,13 @@ theorem youngIntegral_swap (Y : ℝ → V →L[ℝ] F) (X : ℝ → V) (s t : �
   · rw [youngIntegral_apply, youngIntegral_apply, sewingMap_swap_of_lt _ hst]
   · rw [youngIntegral_diag, neg_zero]
   · rw [youngIntegral_apply, youngIntegral_apply, sewingMap_swap_of_lt _ hts, neg_neg]
+
 /-- Exact coboundary $(\delta \Xi^{\mathrm{Y}}_{Y, X})(s, u, t) = -(Y(u) - Y(s))(X(t) - X(u))$. -/
 theorem germCoboundary_youngGerm (Y : ℝ → V →L[ℝ] F) (X : ℝ → V) (s u t : ℝ) :
     germCoboundary (youngGerm Y X) (s, u, t) = -(Y u - Y s) (X t - X u) := by
   have hsplit : X t - X s = (X u - X s) + (X t - X u) := by abel
   simp only [germCoboundary_apply, youngGerm_apply, hsplit, map_add, sub_apply]; abel
+
 /-- Norm bound $\|(\delta \Xi^{\mathrm{Y}})(s, u, t)\| \le C_Y C_X (t - s)^{\alpha + \beta}$. -/
 theorem norm_germCoboundary_youngGerm_le {a b α β C_X C_Y s u t : ℝ}
     {Y : ℝ → V →L[ℝ] F} {X : ℝ → V} (hα : 0 ≤ α) (hβ : 0 ≤ β) (hCX : 0 ≤ C_X) (hCY : 0 ≤ C_Y)
@@ -570,6 +599,7 @@ theorem isChaslesAdditiveOn_youngIntegral (hα : 0 < α) (hβ : 0 < β) (hαβ :
     continuous_timeControl.continuousOn hαβ (mul_nonneg hCY hCX) fun s u t hs hu ht hsu hut ↦ ?_
   rw [timeControl_of_le (hsu.trans hut)]
   exact norm_germCoboundary_youngGerm_le hα.le hβ.le hCX hCY hX hY hs hu ht hsu hut
+
 /-- Local Young approximation bound on $[a, b]$. -/
 theorem norm_youngIntegral_sub_youngGerm_le (hα : 0 < α) (hβ : 0 < β) (hαβ : 1 < α + β)
     (hCX : 0 ≤ C_X) (hCY : 0 ≤ C_Y)
@@ -582,6 +612,7 @@ theorem norm_youngIntegral_sub_youngGerm_le (hα : 0 < α) (hβ : 0 < β) (hαβ
   exact norm_sewingMap_sub_le hαβ (mul_nonneg hCY hCX)
     (fun _ _ _ hp hu hq hpu huq ↦
       norm_germCoboundary_youngGerm_le hα.le hβ.le hCX hCY hX hY hp hu hq hpu huq) hs ht hst
+
 /-- Total Young integral norm bound on $[a, b]$. -/
 theorem norm_youngIntegral_le (hα : 0 < α) (hβ : 0 < β) (hαβ : 1 < α + β)
     (hCX : 0 ≤ C_X) (hCY : 0 ≤ C_Y)
@@ -611,6 +642,7 @@ theorem isChaslesAdditiveOn_youngIntegral_of_holderOnWith (hα : 0 < α) (hβ : 
     IsChaslesAdditiveOn (youngIntegral Y X) (Set.Icc a b) :=
   isChaslesAdditiveOn_youngIntegral (NNReal.coe_pos.mpr hα) (NNReal.coe_pos.mpr hβ) hαβ
     C_X.coe_nonneg C_Y.coe_nonneg (holderOnWith_norm_sub_le hX) (holderOnWith_norm_sub_le hY)
+
 /-- `HolderOnWith` bridge for the local Young integral remainder bound. -/
 theorem norm_youngIntegral_sub_youngGerm_le_of_holderOnWith (hα : 0 < α) (hβ : 0 < β)
     (hαβ : 1 < (α : ℝ) + (β : ℝ)) (hX : HolderOnWith C_X α X (Set.Icc a b))
@@ -622,6 +654,7 @@ theorem norm_youngIntegral_sub_youngGerm_le_of_holderOnWith (hα : 0 < α) (hβ 
   norm_youngIntegral_sub_youngGerm_le (NNReal.coe_pos.mpr hα) (NNReal.coe_pos.mpr hβ) hαβ
     C_X.coe_nonneg C_Y.coe_nonneg (holderOnWith_norm_sub_le hX) (holderOnWith_norm_sub_le hY)
     hs ht hst
+
 /-- `HolderOnWith` bridge for the total Young integral norm bound. -/
 theorem norm_youngIntegral_le_of_holderOnWith (hα : 0 < α) (hβ : 0 < β)
     (hαβ : 1 < (α : ℝ) + (β : ℝ)) (hX : HolderOnWith C_X α X (Set.Icc a b))
@@ -650,6 +683,7 @@ private lemma intervalIntegral_eq_sub_of_hasDerivWithinAt_Icc [CompleteSpace V]
     (fun r hr ↦ ?_) ((hX'.mono hsub).intervalIntegrable_of_Icc hpq)
   have hr_ab : r ∈ Set.Ioo a b := ⟨lt_of_le_of_lt hp.1 hr.1, lt_of_lt_of_le hr.2 hq.2⟩
   exact (hX r (Set.Ioo_subset_Icc_self hr_ab)).hasDerivAt (Icc_mem_nhds hr_ab.1 hr_ab.2)
+
 /-- **Bochner–Stieltjes consistency of the Young integral.** When $V$ and $F$ are Banach spaces,
 $Y : \mathbb{R} \to \mathcal{L}(V, F)$ is continuous on $[a, b]$, and $X : \mathbb{R} \to V$ has
 continuous derivative $X'$ on $[a, b]$, $\int_s^t Y\,\mathrm{d}X = \int_s^t
@@ -777,16 +811,20 @@ section CriticalDivergence
 diagonal), witnessing failure of Gubinelli's sewing lemma at the critical exponent $\theta = 1$. -/
 noncomputable def criticalLogGerm (st : ℝ × ℝ) : ℝ :=
   if st.1 = st.2 then 0 else (st.2 - st.1) * (Real.log |st.2 - st.1| / Real.log 2)
+
 /-- Explicit equational unfolding of `RoughPath.criticalLogGerm`. -/
 theorem criticalLogGerm_def (st : ℝ × ℝ) : criticalLogGerm st =
     if st.1 = st.2 then 0 else (st.2 - st.1) * (Real.log |st.2 - st.1| / Real.log 2) := by rfl
+
 /-- Diagonal vanishing of `RoughPath.criticalLogGerm`. -/
 @[simp, grind =] theorem criticalLogGerm_diag (t : ℝ) : criticalLogGerm (t, t) = 0 := by
   simp [criticalLogGerm]
+
 /-- Off-diagonal evaluation of `RoughPath.criticalLogGerm` for $s \ne t$. -/
 theorem criticalLogGerm_of_ne {s t : ℝ} (hst : s ≠ t) :
     criticalLogGerm (s, t) = (t - s) * (Real.log |t - s| / Real.log 2) := by
   simp [criticalLogGerm, hst]
+
 /-- Continuity of `RoughPath.criticalLogGerm` on $\mathbb{R} \times \mathbb{R}$. -/
 theorem continuous_criticalLogGerm : Continuous criticalLogGerm := by
   have heq : criticalLogGerm = fun st : ℝ × ℝ ↦
@@ -795,6 +833,7 @@ theorem continuous_criticalLogGerm : Continuous criticalLogGerm := by
     · subst hst; simp
     · rw [Real.log_abs, mul_div_assoc]
   exact heq ▸ (Real.continuous_mul_log.comp (continuous_snd.sub continuous_fst)).div_const _
+
 /-- Critical $\theta = 1$ coboundary bound $0 \le (\delta \Xi_{\mathrm{crit}})(s, u, t) \le t - s$
 for $s \le u \le t$. -/
 theorem germCoboundary_criticalLogGerm_bounds {s u t : ℝ} (hsu : s ≤ u) (hut : u ≤ t) :
@@ -826,6 +865,7 @@ theorem germCoboundary_criticalLogGerm_bounds {s u t : ℝ} (hsu : s ≤ u) (hut
       exact ⟨mul_nonneg hxy_pos.le (div_nonneg hent0 hlog2.le),
         (mul_le_mul_of_nonneg_left ((div_le_one hlog2).mpr Real.binEntropy_le_log_two)
           hxy_pos.le).trans_eq (mul_one _)⟩
+
 /-- Exact level-$n$ dyadic germ sum $\mathcal{D}_n \Xi_{\mathrm{crit}}(0, 1) = -n$. -/
 @[simp, grind =] theorem dyadicGermSum_criticalLogGerm_zero_one (n : ℕ) :
     dyadicGermSum n criticalLogGerm (0, 1) = -(n : ℝ) := by
@@ -845,16 +885,19 @@ theorem germCoboundary_criticalLogGerm_bounds {s u t : ℝ} (hsu : s ≤ u) (hut
     Nat.cast_pow, Nat.cast_ofNat]
   have h2 : ((2 : ℝ) ^ n) ≠ 0 := by positivity
   field_simp [h2]
+
 /-- Divergence to $-\infty$ of the dyadic refinement sums of `criticalLogGerm` on $[0, 1]$. -/
 theorem tendsto_dyadicGermSum_criticalLogGerm_atBot :
     Filter.Tendsto (fun n ↦ dyadicGermSum n criticalLogGerm (0, 1)) Filter.atTop Filter.atBot := by
   simp_rw [dyadicGermSum_criticalLogGerm_zero_one]
   exact Filter.tendsto_neg_atTop_atBot.comp tendsto_natCast_atTop_atTop
+
 /-- Non-convergence in $\mathbb{R}$ of $(\mathcal{D}_n \Xi_{\mathrm{crit}}(0, 1))_{n \ge 0}$. -/
 theorem not_exists_tendsto_dyadicGermSum_criticalLogGerm :
     ¬ ∃ L : ℝ, Filter.Tendsto (fun n ↦ dyadicGermSum n criticalLogGerm (0, 1))
         Filter.atTop (𝓝 L) :=
   fun ⟨L, hL⟩ ↦ not_tendsto_nhds_of_tendsto_atBot tendsto_dyadicGermSum_criticalLogGerm_atBot L hL
+
 example : sewingMap (chordalIncrement (id : ℝ → ℝ)) (0, 1) = 1 ∧
     sewingMap criticalLogGerm (0, 1) = 0 :=
   ⟨by simp, sewingMap_of_not_tendsto_of_le zero_le_one

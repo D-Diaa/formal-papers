@@ -63,6 +63,7 @@ namespace NicholsAlgebra
 
 /-- Local primality witness for `5`, used to form `GaloisField 5 1`. -/
 local instance instFactPrimeFiveLieTwo : Fact (Nat.Prime 5) := ⟨by decide⟩
+
 /-- Local primality witness for `7`, used to form `GaloisField 7 1`. -/
 local instance instFactPrimeSevenLieTwo : Fact (Nat.Prime 7) := ⟨by decide⟩
 

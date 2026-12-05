@@ -70,87 +70,111 @@ class IsDistortionFun (d : ℝ → ℝ) : Prop where
   map_zero : d 0 = 0
   /-- Upper boundary normalization `d 1 = 1`. -/
   map_one : d 1 = 1
+
 /-- Characterization of `ProbabilityTheory.IsDistortionFun` on `Set.Icc 0 1`. -/
 @[simp, grind =] theorem isDistortionFun_iff {d : ℝ → ℝ} :
     IsDistortionFun d ↔
       ContinuousOn d (Set.Icc 0 1) ∧ MonotoneOn d (Set.Icc 0 1) ∧ d 0 = 0 ∧ d 1 = 1 :=
   ⟨fun h ↦ ⟨h.continuousOn, h.monotoneOn, h.map_zero, h.map_one⟩,
     fun ⟨hc, hm, h0, h1⟩ ↦ ⟨hc, hm, h0, h1⟩⟩
+
 /-- Transfer of `ProbabilityTheory.IsDistortionFun` across functions agreeing on `Set.Icc 0 1`. -/
 theorem IsDistortionFun.congr {d₁ d₂ : ℝ → ℝ} (hd : IsDistortionFun d₁)
     (h : Set.EqOn d₁ d₂ (Set.Icc 0 1)) : IsDistortionFun d₂ :=
   ⟨hd.continuousOn.congr h.symm, hd.monotoneOn.congr h,
     (h ⟨le_rfl, zero_le_one⟩).symm.trans hd.map_zero,
     (h ⟨zero_le_one, le_rfl⟩).symm.trans hd.map_one⟩
+
 /-- Equivalence of `ProbabilityTheory.IsDistortionFun` under `Set.EqOn` on `Set.Icc 0 1`. -/
 theorem isDistortionFun_congr {d₁ d₂ : ℝ → ℝ} (h : Set.EqOn d₁ d₂ (Set.Icc 0 1)) :
     IsDistortionFun d₁ ↔ IsDistortionFun d₂ :=
   ⟨fun hd ↦ hd.congr h, fun hd ↦ hd.congr h.symm⟩
+
 /-- Dual survival distortion `u ↦ 1 - d (1 - u)` associated with `d : ℝ → ℝ`. -/
 def dualDistortion (d : ℝ → ℝ) (u : ℝ) : ℝ := 1 - d (1 - u)
+
 /-- Function-level unfolding of `ProbabilityTheory.dualDistortion`. -/
 theorem dualDistortion_def (d : ℝ → ℝ) : dualDistortion d = fun u ↦ 1 - d (1 - u) := (rfl)
+
 /-- Pointwise evaluation of `ProbabilityTheory.dualDistortion`. -/
 @[simp, grind =] theorem dualDistortion_apply (d : ℝ → ℝ) (u : ℝ) :
     dualDistortion d u = 1 - d (1 - u) := (rfl)
+
 /-- Unit-interval generalized inverse `inf {x ∈ [0, 1] | t ≤ d x}` of `d : ℝ → ℝ` at level `t`. -/
 noncomputable def distortionQuantile (d : ℝ → ℝ) (t : ℝ) : ℝ :=
   sInf {x : ℝ | x ∈ Set.Icc 0 1 ∧ t ≤ d x}
+
 /-- Function-level unfolding of `ProbabilityTheory.distortionQuantile`. -/
 theorem distortionQuantile_def (d : ℝ → ℝ) :
     distortionQuantile d = fun t ↦ sInf {x : ℝ | x ∈ Set.Icc 0 1 ∧ t ≤ d x} := (rfl)
+
 /-- Pointwise evaluation of `ProbabilityTheory.distortionQuantile`. -/
 theorem unitQuantile_apply (d : ℝ → ℝ) (t : ℝ) :
     distortionQuantile d t = sInf {x : ℝ | x ∈ Set.Icc 0 1 ∧ t ≤ d x} := (rfl)
+
 /-- Every univariate distortion function is nonnegative on `Set.Icc 0 1`. -/
 theorem IsDistortionFun.nonneg {d : ℝ → ℝ} (hd : IsDistortionFun d) {u : ℝ}
     (hu : u ∈ Set.Icc 0 1) : 0 ≤ d u :=
   hd.map_zero ▸ hd.monotoneOn ⟨le_rfl, zero_le_one⟩ hu hu.1
+
 /-- Every univariate distortion function is bounded above by `1` on `Set.Icc 0 1`. -/
 theorem IsDistortionFun.le_one {d : ℝ → ℝ} (hd : IsDistortionFun d) {u : ℝ}
     (hu : u ∈ Set.Icc 0 1) : d u ≤ 1 :=
   hd.map_one ▸ hd.monotoneOn hu ⟨zero_le_one, le_rfl⟩ hu.2
+
 /-- Every univariate distortion function maps `Set.Icc 0 1` into `Set.Icc 0 1`. -/
 theorem IsDistortionFun.mem_Icc {d : ℝ → ℝ} (hd : IsDistortionFun d) {u : ℝ}
     (hu : u ∈ Set.Icc 0 1) : d u ∈ Set.Icc 0 1 := ⟨hd.nonneg hu, hd.le_one hu⟩
+
 /-- `Set.MapsTo` form of unit-interval invariance for `ProbabilityTheory.IsDistortionFun`. -/
 theorem IsDistortionFun.mapsTo_Icc {d : ℝ → ℝ} (hd : IsDistortionFun d) :
     Set.MapsTo d (Set.Icc 0 1) (Set.Icc 0 1) := fun _ hu ↦ hd.mem_Icc hu
+
 /-- Every univariate distortion function maps `Set.Icc 0 1` surjectively onto `Set.Icc 0 1`. -/
 theorem IsDistortionFun.image_Icc {d : ℝ → ℝ} (hd : IsDistortionFun d) :
     d '' Set.Icc 0 1 = Set.Icc 0 1 := by
   refine Set.Subset.antisymm (Set.image_subset_iff.mpr hd.mapsTo_Icc) ?_
   simpa only [hd.map_zero, hd.map_one] using intermediate_value_Icc (zero_le_one' ℝ) hd.continuousOn
+
 /-- The identity map on `ℝ` is a univariate distortion function. -/
 instance instIsDistortionFunId : IsDistortionFun id := ⟨continuousOn_id, monotoneOn_id, rfl, rfl⟩
+
 /-- Explicit `ProbabilityTheory.IsDistortionFun` witness for `id`. -/
 theorem isDistortionFun_id : IsDistortionFun id := inferInstance
+
 /-- Every real power map `u ↦ u ^ α` (`0 < α`) is a univariate distortion function on `[0, 1]`. -/
 theorem isDistortionFun_rpow {α : ℝ} (hα : 0 < α) : IsDistortionFun (fun u : ℝ ↦ u ^ α) :=
   ⟨(Real.continuous_rpow_const hα.le).continuousOn,
     fun _ hu _ _ huv ↦ Real.rpow_le_rpow hu.1 huv hα.le, Real.zero_rpow hα.ne', Real.one_rpow α⟩
+
 /-- Every nonzero natural monomial `u ↦ u ^ n` (`n ≠ 0`) is a univariate distortion function. -/
 theorem isDistortionFun_pow {n : ℕ} (hn : n ≠ 0) : IsDistortionFun (fun u : ℝ ↦ u ^ n) :=
   ⟨(continuous_pow n).continuousOn, fun _ hu _ _ huv ↦ pow_le_pow_left₀ hu.1 huv n,
     zero_pow hn, one_pow n⟩
+
 /-- Positive non-vacuity witness for `IsDistortionFun`, realized by `u ↦ u ^ 2`. -/
 theorem exists_isDistortionFun : ∃ d : ℝ → ℝ, IsDistortionFun d :=
   ⟨fun u : ℝ ↦ u ^ 2, isDistortionFun_pow two_ne_zero⟩
+
 /-- The constant zero map is not a univariate distortion function on `[0, 1]`. -/
 theorem not_isDistortionFun_zero : ¬ IsDistortionFun (fun _ : ℝ ↦ (0 : ℝ)) :=
   fun h ↦ zero_ne_one h.map_one
+
 /-- The decreasing reflection `u ↦ 1 - u` is not a univariate distortion function on `[0, 1]`. -/
 theorem not_isDistortionFun_one_sub : ¬ IsDistortionFun (fun u : ℝ ↦ 1 - u) := by
   intro h; have h0 := h.map_zero; norm_num at h0
+
 /-- Negative non-tautology witness for `ProbabilityTheory.IsDistortionFun`. -/
 theorem exists_not_isDistortionFun : ∃ d : ℝ → ℝ, ¬ IsDistortionFun d :=
   ⟨fun _ : ℝ ↦ 0, not_isDistortionFun_zero⟩
+
 /-- Univariate distortion functions are closed under composition. -/
 theorem IsDistortionFun.comp {d₁ d₂ : ℝ → ℝ} (hd₁ : IsDistortionFun d₁)
     (hd₂ : IsDistortionFun d₂) : IsDistortionFun (d₁ ∘ d₂) :=
   ⟨hd₁.continuousOn.comp hd₂.continuousOn hd₂.mapsTo_Icc,
     hd₁.monotoneOn.comp hd₂.monotoneOn hd₂.mapsTo_Icc,
     by simp [hd₂.map_zero, hd₁.map_zero], by simp [hd₂.map_one, hd₁.map_one]⟩
+
 /-- Univariate distortion functions are closed under binary convex combinations. -/
 theorem IsDistortionFun.convex_combo {d₁ d₂ : ℝ → ℝ} (hd₁ : IsDistortionFun d₁)
     (hd₂ : IsDistortionFun d₂) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a + b = 1) :
@@ -159,6 +183,7 @@ theorem IsDistortionFun.convex_combo {d₁ d₂ : ℝ → ℝ} (hd₁ : IsDistor
     fun _ hu _ hv huv ↦ add_le_add (mul_le_mul_of_nonneg_left (hd₁.monotoneOn hu hv huv) ha)
       (mul_le_mul_of_nonneg_left (hd₂.monotoneOn hu hv huv) hb),
     by simp [hd₁.map_zero, hd₂.map_zero], by simp [hd₁.map_one, hd₂.map_one, hab]⟩
+
 /-- Univariate distortion functions are closed under finite convex combinations. -/
 theorem IsDistortionFun.sum_smul {ι : Type*} (s : Finset ι) {w : ι → ℝ} {d : ι → ℝ → ℝ}
     (hw_nonneg : ∀ i ∈ s, 0 ≤ w i) (hw_sum : ∑ i ∈ s, w i = 1)
@@ -171,35 +196,42 @@ theorem IsDistortionFun.sum_smul {ι : Type*} (s : Finset ι) {w : ι → ℝ} {
     by
       have h1 : ∀ i ∈ s, w i * d i 1 = w i := fun i hi ↦ by rw [(hd i hi).map_one, mul_one]
       simpa only [Finset.sum_congr rfl h1] using hw_sum⟩
+
 /-- Univariate distortion functions are closed under pointwise minimum. -/
 theorem IsDistortionFun.min {d₁ d₂ : ℝ → ℝ} (hd₁ : IsDistortionFun d₁)
     (hd₂ : IsDistortionFun d₂) : IsDistortionFun (fun u ↦ min (d₁ u) (d₂ u)) :=
   ⟨hd₁.continuousOn.inf hd₂.continuousOn,
     fun _ hu _ hv huv ↦ min_le_min (hd₁.monotoneOn hu hv huv) (hd₂.monotoneOn hu hv huv),
     by simp [hd₁.map_zero, hd₂.map_zero], by simp [hd₁.map_one, hd₂.map_one]⟩
+
 /-- Univariate distortion functions are closed under pointwise maximum. -/
 theorem IsDistortionFun.max {d₁ d₂ : ℝ → ℝ} (hd₁ : IsDistortionFun d₁)
     (hd₂ : IsDistortionFun d₂) : IsDistortionFun (fun u ↦ max (d₁ u) (d₂ u)) :=
   ⟨hd₁.continuousOn.sup hd₂.continuousOn,
     fun _ hu _ hv huv ↦ max_le_max (hd₁.monotoneOn hu hv huv) (hd₂.monotoneOn hu hv huv),
     by simp [hd₁.map_zero, hd₂.map_zero], by simp [hd₁.map_one, hd₂.map_one]⟩
+
 private lemma IsDistortionFun.mem_setOf_unitQuantile {d : ℝ → ℝ} (hd : IsDistortionFun d) {t : ℝ}
     (ht : t ≤ 1) : distortionQuantile d t ∈ {x : ℝ | x ∈ Set.Icc 0 1 ∧ t ≤ d x} := by
   rw [unitQuantile_apply]
   exact (hd.continuousOn.preimage_isClosed_of_isClosed isClosed_Icc isClosed_Ici).csInf_mem
     ⟨1, ⟨zero_le_one, le_rfl⟩, ht.trans_eq hd.map_one.symm⟩ ⟨0, fun _ hx ↦ hx.1.1⟩
+
 /-- For `IsDistortionFun d` and `t ≤ 1`, `distortionQuantile d t` belongs to `Set.Icc 0 1`. -/
 theorem IsDistortionFun.unitQuantile_mem_Icc {d : ℝ → ℝ} (hd : IsDistortionFun d) {t : ℝ}
     (ht : t ≤ 1) : distortionQuantile d t ∈ Set.Icc 0 1 := (hd.mem_setOf_unitQuantile ht).1
+
 /-- Superlevel attainment `t ≤ d (distortionQuantile d t)` for `IsDistortionFun d` and `t ≤ 1`. -/
 theorem IsDistortionFun.le_apply_unitQuantile {d : ℝ → ℝ} (hd : IsDistortionFun d) {t : ℝ}
     (ht : t ≤ 1) : t ≤ d (distortionQuantile d t) := (hd.mem_setOf_unitQuantile ht).2
+
 /-- Unit-interval Galois connection `distortionQuantile d t ≤ x ↔ t ≤ d x` for `t ≤ 1`,
 `x ∈ [0, 1]`. -/
 theorem IsDistortionFun.unitQuantile_le_iff {d : ℝ → ℝ} (hd : IsDistortionFun d) {t x : ℝ}
     (ht : t ≤ 1) (hx : x ∈ Set.Icc 0 1) : distortionQuantile d t ≤ x ↔ t ≤ d x :=
   ⟨fun h ↦ (hd.le_apply_unitQuantile ht).trans (hd.monotoneOn (hd.unitQuantile_mem_Icc ht) hx h),
     fun h ↦ unitQuantile_apply d t ▸ csInf_le ⟨0, fun _ hy ↦ hy.1.1⟩ ⟨hx, h⟩⟩
+
 /-- Exact right-inverse identity `d (distortionQuantile d t) = t` for every `t ∈ Set.Icc 0 1`. -/
 theorem IsDistortionFun.apply_unitQuantile {d : ℝ → ℝ} (hd : IsDistortionFun d) {t : ℝ}
     (ht : t ∈ Set.Icc 0 1) : d (distortionQuantile d t) = t := by
@@ -207,11 +239,13 @@ theorem IsDistortionFun.apply_unitQuantile {d : ℝ → ℝ} (hd : IsDistortionF
   rcases (hd.image_Icc.symm ▸ ht : t ∈ d '' Set.Icc 0 1) with ⟨x, hx, hdx⟩
   exact (hd.monotoneOn (hd.unitQuantile_mem_Icc ht.2) hx
     ((hd.unitQuantile_le_iff ht.2 hx).mpr hdx.symm.le)).trans_eq hdx
+
 /-- Left-inverse identity `distortionQuantile d (d u) = u` on `[0, 1]` under strict monotonicity. -/
 theorem IsDistortionFun.unitQuantile_apply_of_strictMonoOn {d : ℝ → ℝ} (hd : IsDistortionFun d)
     (hstrict : StrictMonoOn d (Set.Icc 0 1)) {u : ℝ} (hu : u ∈ Set.Icc 0 1) :
     distortionQuantile d (d u) = u :=
   hstrict.injOn (hd.unitQuantile_mem_Icc (hd.le_one hu)) hu (hd.apply_unitQuantile (hd.mem_Icc hu))
+
 /-- For every univariate distortion `d`, `distortionQuantile d` is strictly monotone on `[0, 1]`. -/
 theorem IsDistortionFun.strictMonoOn_unitQuantile {d : ℝ → ℝ} (hd : IsDistortionFun d) :
     StrictMonoOn (distortionQuantile d) (Set.Icc 0 1) := by
@@ -220,6 +254,7 @@ theorem IsDistortionFun.strictMonoOn_unitQuantile {d : ℝ → ℝ} (hd : IsDist
   have hle := hd.monotoneOn (hd.unitQuantile_mem_Icc ht₂.2) (hd.unitQuantile_mem_Icc ht₁.2) hge
   rw [hd.apply_unitQuantile ht₂, hd.apply_unitQuantile ht₁] at hle
   exact hlt.not_ge hle
+
 /-- Order isomorphism `Set.Icc (0 : ℝ) 1 ≃o Set.Icc (0 : ℝ) 1` induced by a strictly increasing
 univariate distortion function `d`, with inverse `ProbabilityTheory.distortionQuantile d`. -/
 noncomputable def IsDistortionFun.orderIsoIcc {d : ℝ → ℝ} (hd : IsDistortionFun d)
@@ -230,15 +265,18 @@ noncomputable def IsDistortionFun.orderIsoIcc {d : ℝ → ℝ} (hd : IsDistorti
   right_inv v := Subtype.ext (hd.apply_unitQuantile v.2)
   map_rel_iff' {u₁ u₂} := ⟨fun h ↦ (hstrict.le_iff_le u₁.2 u₂.2).mp h,
     fun h ↦ hd.monotoneOn u₁.2 u₂.2 h⟩
+
 /-- Coercion of the forward map of `IsDistortionFun.orderIsoIcc`. -/
 @[simp, grind =] theorem IsDistortionFun.coe_orderIsoIcc_apply {d : ℝ → ℝ} (hd : IsDistortionFun d)
     (hstrict : StrictMonoOn d (Set.Icc 0 1)) (u : Set.Icc (0 : ℝ) 1) :
     ((hd.orderIsoIcc hstrict u : Set.Icc (0 : ℝ) 1) : ℝ) = d u := (rfl)
+
 /-- Coercion of the inverse map of `IsDistortionFun.orderIsoIcc`. -/
 @[simp, grind =] theorem IsDistortionFun.coe_orderIsoIcc_symm_apply {d : ℝ → ℝ}
     (hd : IsDistortionFun d)
     (hstrict : StrictMonoOn d (Set.Icc 0 1)) (v : Set.Icc (0 : ℝ) 1) :
     (((hd.orderIsoIcc hstrict).symm v : Set.Icc (0 : ℝ) 1) : ℝ) = distortionQuantile d v := (rfl)
+
 /-- When `d` is strictly increasing on `[0, 1]`, `distortionQuantile d` is a distortion function. -/
 theorem IsDistortionFun.isDistortionFun_unitQuantile {d : ℝ → ℝ} (hd : IsDistortionFun d)
     (hstrict : StrictMonoOn d (Set.Icc 0 1)) : IsDistortionFun (distortionQuantile d) :=
@@ -249,6 +287,7 @@ theorem IsDistortionFun.isDistortionFun_unitQuantile {d : ℝ → ℝ} (hd : IsD
         hd.unitQuantile_apply_of_strictMonoOn hstrict ⟨le_rfl, zero_le_one⟩,
     by simpa [hd.map_one] using
         hd.unitQuantile_apply_of_strictMonoOn hstrict ⟨zero_le_one, le_rfl⟩⟩
+
 /-- Any left inverse `g` on `[0, 1]` of a strictly increasing univariate distortion `d` is itself a
 univariate distortion function. -/
 theorem IsDistortionFun.of_leftInvOn {d g : ℝ → ℝ} (hd : IsDistortionFun d)
@@ -256,10 +295,12 @@ theorem IsDistortionFun.of_leftInvOn {d g : ℝ → ℝ} (hd : IsDistortionFun d
     IsDistortionFun g := by
   refine (isDistortionFun_congr fun v hv ↦ ?_).mp (hd.isDistortionFun_unitQuantile hstrict)
   rw [← hinv (hd.unitQuantile_mem_Icc hv.2), hd.apply_unitQuantile hv]
+
 /-- Applying `ProbabilityTheory.dualDistortion` twice recovers the original function. -/
 @[simp] theorem dualDistortion_dualDistortion (d : ℝ → ℝ) :
     dualDistortion (dualDistortion d) = d := by
   ext u; simp only [dualDistortion_apply, sub_sub_cancel]
+
 /-- The dual survival distortion of a univariate distortion function is a distortion function. -/
 theorem IsDistortionFun.dualDistortion {d : ℝ → ℝ} (hd : IsDistortionFun d) :
     IsDistortionFun (ProbabilityTheory.dualDistortion d) :=
@@ -268,10 +309,12 @@ theorem IsDistortionFun.dualDistortion {d : ℝ → ℝ} (hd : IsDistortionFun d
     fun _ hu₁ _ hu₂ huv ↦ sub_le_sub_left
       (hd.monotoneOn (Set.Icc.one_sub_mem hu₂) (Set.Icc.one_sub_mem hu₁) (sub_le_sub_left huv 1)) 1,
     by simp [hd.map_one], by simp [hd.map_zero]⟩
+
 /-- Invariance of `ProbabilityTheory.IsDistortionFun` under `ProbabilityTheory.dualDistortion`. -/
 theorem isDistortionFun_dualDistortion {d : ℝ → ℝ} :
     IsDistortionFun (dualDistortion d) ↔ IsDistortionFun d :=
   ⟨fun h ↦ dualDistortion_dualDistortion d ▸ h.dualDistortion, fun h ↦ h.dualDistortion⟩
+
 /-- Strict monotonicity on `[0, 1]` is preserved and reflected by `dualDistortion`. -/
 theorem strictMonoOn_dualDistortion_iff {d : ℝ → ℝ} :
     StrictMonoOn (dualDistortion d) (Set.Icc 0 1) ↔ StrictMonoOn d (Set.Icc 0 1) := by
@@ -280,6 +323,7 @@ theorem strictMonoOn_dualDistortion_iff {d : ℝ → ℝ} :
     sub_lt_sub_left
       (hf (Set.Icc.one_sub_mem hu₂) (Set.Icc.one_sub_mem hu₁) (sub_lt_sub_left huv 1)) 1
   exact ⟨fun h ↦ dualDistortion_dualDistortion d ▸ himp (dualDistortion d) h, himp d⟩
+
 /-- Concavity–convexity survival duality on `Set.Icc 0 1`. -/
 theorem concaveOn_Icc_iff_convexOn_dualDistortion {d : ℝ → ℝ} :
     ConcaveOn ℝ (Set.Icc 0 1) d ↔ ConvexOn ℝ (Set.Icc 0 1) (dualDistortion d) := by
@@ -293,6 +337,7 @@ theorem concaveOn_Icc_iff_convexOn_dualDistortion {d : ℝ → ℝ} :
     simp only [smul_eq_mul, dualDistortion_apply, sub_sub_cancel] at hconv
     rw [show 1 - (a * (1 - u) + b * (1 - v)) = a * u + b * v by linear_combination -hab] at hconv
     simp only [smul_eq_mul]; linear_combination hconv + hab
+
 /-- Convexity–concavity survival duality on `Set.Icc 0 1`. -/
 theorem convexOn_Icc_iff_concaveOn_dualDistortion {d : ℝ → ℝ} :
     ConvexOn ℝ (Set.Icc 0 1) d ↔ ConcaveOn ℝ (Set.Icc 0 1) (dualDistortion d) := by
@@ -316,20 +361,24 @@ theorem IsCdf.comp_isDistortionFun {F d : ℝ → ℝ} (hF : IsCdf F) (hd : IsDi
   · simpa [hd.map_one] using (hd.continuousOn 1 ⟨zero_le_one, le_rfl⟩).tendsto.comp
       (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within F hF.tendsto_atTop
         (Eventually.of_forall hF.mem_Icc))
+
 /-- Quantile equivariance `genInvCdf (d ∘ F) α = genInvCdf F (distortionQuantile d α)` for
 `α ≤ 1`. -/
 theorem IsDistortionFun.genInvCdf_comp {F d : ℝ → ℝ} (hd : IsDistortionFun d) (hF : IsCdf F)
     {α : ℝ} (hα : α ≤ 1) : genInvCdf (d ∘ F) α = genInvCdf F (distortionQuantile d α) := by
   rw [genInvCdf_apply, genInvCdf_apply]; congr 1; ext x
   simp only [Set.mem_ofPred_eq, Function.comp_apply, hd.unitQuantile_le_iff hα (hF.mem_Icc x)]
+
 /-- Survival duality identity `1 - d (F x) = dualDistortion d (1 - F x)`. -/
 theorem one_sub_comp_eq_dualDistortion (d F : ℝ → ℝ) (x : ℝ) :
     1 - d (F x) = dualDistortion d (1 - F x) := by simp only [dualDistortion_apply, sub_sub_cancel]
+
 /-- Derivative of `dualDistortion d` at `u` from `HasDerivAt d d' (1 - u)`. -/
 theorem hasDerivAt_dualDistortion {d : ℝ → ℝ} {d' u : ℝ} (hd : HasDerivAt d d' (1 - u)) :
     HasDerivAt (dualDistortion d) d' u := by
   rw [dualDistortion_def, show d' = -(d' * (-1)) by ring]
   exact (HasDerivAt.comp u hd ((hasDerivAt_id u).const_sub 1)).const_sub 1
+
 /-- Within-`[0, 1]` derivative of `dualDistortion d` at `u` from that of `d` at `1 - u`. -/
 theorem hasDerivWithinAt_dualDistortion {d : ℝ → ℝ} {d' u : ℝ}
     (hd : HasDerivWithinAt d d' (Set.Icc 0 1) (1 - u)) :
@@ -337,10 +386,12 @@ theorem hasDerivWithinAt_dualDistortion {d : ℝ → ℝ} {d' u : ℝ}
   rw [dualDistortion_def, show d' = -(d' * (-1)) by ring]
   exact (HasDerivWithinAt.comp u hd (((hasDerivAt_id u).const_sub 1).hasDerivWithinAt)
     fun _ ↦ Set.Icc.one_sub_mem).const_sub 1
+
 /-- Chain-rule density formula for a distorted cumulative distribution function `t ↦ d (F t)`. -/
 theorem hasDerivAt_distorted_cdf {F d : ℝ → ℝ} {f d' x : ℝ} (hF : HasDerivAt F f x)
     (hd : HasDerivAt d d' (F x)) : HasDerivAt (fun t ↦ d (F t)) (d' * f) x :=
   HasDerivAt.comp x hd hF
+
 /-- Chain-rule density formula for `t ↦ d (F t)` when `IsCdf F` and `d` has derivative `d'` within
 `Set.Icc 0 1` at `F x`. -/
 theorem IsCdf.hasDerivAt_comp_of_hasDerivWithinAt {F d : ℝ → ℝ} (hF : IsCdf F) {f d' x : ℝ}
@@ -348,10 +399,12 @@ theorem IsCdf.hasDerivAt_comp_of_hasDerivWithinAt {F d : ℝ → ℝ} (hF : IsCd
     HasDerivAt (fun t ↦ d (F t)) (d' * f) x := by
   rw [← hasDerivWithinAt_univ] at hF' ⊢
   exact HasDerivWithinAt.comp x hd hF' fun t _ ↦ hF.mem_Icc t
+
 /-- Chain-rule derivative `-(d' * h)` for `t ↦ d (S t)` when `S` has derivative `-h` at `x`. -/
 theorem hasDerivAt_distorted_survival {S d : ℝ → ℝ} {h d' x : ℝ} (hS : HasDerivAt S (-h) x)
     (hd : HasDerivAt d d' (S x)) : HasDerivAt (fun t ↦ d (S t)) (-(d' * h)) x := by
   rw [show -(d' * h) = d' * (-h) by ring]; exact HasDerivAt.comp x hd hS
+
 /-- Chain-rule density `d' * h` for `t ↦ 1 - d (S t)` when `S` has derivative `-h` at `x`. -/
 theorem hasDerivAt_one_sub_distorted_survival {S d : ℝ → ℝ} {h d' x : ℝ}
     (hS : HasDerivAt S (-h) x) (hd : HasDerivAt d d' (S x)) :
@@ -367,12 +420,15 @@ section BivariateDistortion
 /-- Planar rectangular 2-increment `D u₂ v₂ - D u₂ v₁ - D u₁ v₂ + D u₁ v₁` of `D : ℝ → ℝ → ℝ`. -/
 def bivariateRectVol (D : ℝ → ℝ → ℝ) (u₁ u₂ v₁ v₂ : ℝ) : ℝ :=
   D u₂ v₂ - D u₂ v₁ - D u₁ v₂ + D u₁ v₁
+
 /-- Function-level unfolding of `ProbabilityTheory.bivariateRectVol`. -/
 theorem bivariateRectVol_def (D : ℝ → ℝ → ℝ) :
     bivariateRectVol D = fun u₁ u₂ v₁ v₂ ↦ D u₂ v₂ - D u₂ v₁ - D u₁ v₂ + D u₁ v₁ := (rfl)
+
 /-- Pointwise evaluation of `ProbabilityTheory.bivariateRectVol`. -/
 @[simp, grind =] theorem bivariateRectVol_apply (D : ℝ → ℝ → ℝ) (u₁ u₂ v₁ v₂ : ℝ) :
     bivariateRectVol D u₁ u₂ v₁ v₂ = D u₂ v₂ - D u₂ v₁ - D u₁ v₂ + D u₁ v₁ := (rfl)
+
 /-- Mixin predicate asserting that `D : ℝ → ℝ → ℝ` is a bivariate probability distortion function on
 `[0, 1]²`: jointly continuous, grounded on both lower axes, `D 1 1 = 1`, and 2-increasing. -/
 class IsBivariateDistortion (D : ℝ → ℝ → ℝ) : Prop where
@@ -388,6 +444,7 @@ class IsBivariateDistortion (D : ℝ → ℝ → ℝ) : Prop where
   rectVol_nonneg : ∀ ⦃u₁ u₂ v₁ v₂⦄,
     u₁ ∈ Set.Icc 0 1 → u₂ ∈ Set.Icc 0 1 → v₁ ∈ Set.Icc 0 1 → v₂ ∈ Set.Icc 0 1 →
       u₁ ≤ u₂ → v₁ ≤ v₂ → 0 ≤ bivariateRectVol D u₁ u₂ v₁ v₂
+
 /-- Characterization of `ProbabilityTheory.IsBivariateDistortion` on `[0, 1]²`. -/
 @[simp, grind =] theorem isBivariateDistortion_iff {D : ℝ → ℝ → ℝ} :
     IsBivariateDistortion D ↔
@@ -398,6 +455,7 @@ class IsBivariateDistortion (D : ℝ → ℝ → ℝ) : Prop where
           0 ≤ bivariateRectVol D u₁ u₂ v₁ v₂ :=
   ⟨fun h ↦ ⟨h.continuousOn_uncurry, h.zero_right, h.zero_left, h.one_one, h.rectVol_nonneg⟩,
     fun ⟨hc, h0r, h0l, h11, hr⟩ ↦ ⟨hc, h0r, h0l, h11, hr⟩⟩
+
 /-- Transfer of `ProbabilityTheory.IsBivariateDistortion` across functions agreeing on `[0, 1]²`. -/
 theorem IsBivariateDistortion.congr {D₁ D₂ : ℝ → ℝ → ℝ} (hD : IsBivariateDistortion D₁)
     (h : ∀ u ∈ Set.Icc 0 1, ∀ v ∈ Set.Icc 0 1, D₁ u v = D₂ u v) : IsBivariateDistortion D₂ := by
@@ -409,41 +467,49 @@ theorem IsBivariateDistortion.congr {D₁ D₂ : ℝ → ℝ → ℝ} (hD : IsBi
   have hrect := hD.rectVol_nonneg hu₁ hu₂ hv₁ hv₂ hu hv
   rwa [bivariateRectVol_apply, h u₂ hu₂ v₂ hv₂, h u₂ hu₂ v₁ hv₁, h u₁ hu₁ v₂ hv₂,
     h u₁ hu₁ v₁ hv₁, ← bivariateRectVol_apply] at hrect
+
 /-- Equivalence of `ProbabilityTheory.IsBivariateDistortion` for functions agreeing on `[0, 1]²`. -/
 theorem isBivariateDistortion_congr {D₁ D₂ : ℝ → ℝ → ℝ}
     (h : ∀ u ∈ Set.Icc 0 1, ∀ v ∈ Set.Icc 0 1, D₁ u v = D₂ u v) :
     IsBivariateDistortion D₁ ↔ IsBivariateDistortion D₂ :=
   ⟨fun hD ↦ hD.congr h, fun hD ↦ hD.congr fun u hu v hv ↦ (h u hu v hv).symm⟩
+
 /-- First-coordinate monotonicity of a bivariate distortion function on `[0, 1]²`. -/
 theorem IsBivariateDistortion.mono_left {D : ℝ → ℝ → ℝ} (hD : IsBivariateDistortion D)
     {u₁ u₂ v : ℝ} (hu₁ : u₁ ∈ Set.Icc 0 1) (hu₂ : u₂ ∈ Set.Icc 0 1) (hv : v ∈ Set.Icc 0 1)
     (hu : u₁ ≤ u₂) : D u₁ v ≤ D u₂ v := by
   have hrect := hD.rectVol_nonneg hu₁ hu₂ ⟨le_rfl, zero_le_one⟩ hv hu hv.1
   rw [bivariateRectVol_apply, hD.zero_right u₂ hu₂, hD.zero_right u₁ hu₁] at hrect; linarith
+
 /-- Second-coordinate monotonicity of a bivariate distortion function on `[0, 1]²`. -/
 theorem IsBivariateDistortion.mono_right {D : ℝ → ℝ → ℝ} (hD : IsBivariateDistortion D)
     {u v₁ v₂ : ℝ} (hu : u ∈ Set.Icc 0 1) (hv₁ : v₁ ∈ Set.Icc 0 1) (hv₂ : v₂ ∈ Set.Icc 0 1)
     (hv : v₁ ≤ v₂) : D u v₁ ≤ D u v₂ := by
   have hrect := hD.rectVol_nonneg ⟨le_rfl, zero_le_one⟩ hu hv₁ hv₂ hu.1 hv
   rw [bivariateRectVol_apply, hD.zero_left v₂ hv₂, hD.zero_left v₁ hv₁] at hrect; linarith
+
 /-- Joint coordinatewise monotonicity of a bivariate distortion function on `[0, 1]²`. -/
 theorem IsBivariateDistortion.mono {D : ℝ → ℝ → ℝ} (hD : IsBivariateDistortion D)
     {u₁ u₂ v₁ v₂ : ℝ} (hu₁ : u₁ ∈ Set.Icc 0 1) (hu₂ : u₂ ∈ Set.Icc 0 1)
     (hv₁ : v₁ ∈ Set.Icc 0 1) (hv₂ : v₂ ∈ Set.Icc 0 1) (hu : u₁ ≤ u₂) (hv : v₁ ≤ v₂) :
     D u₁ v₁ ≤ D u₂ v₂ :=
   (hD.mono_left hu₁ hu₂ hv₁ hu).trans (hD.mono_right hu₂ hv₁ hv₂ hv)
+
 /-- Every bivariate distortion function is nonnegative on `[0, 1]²`. -/
 theorem IsBivariateDistortion.nonneg {D : ℝ → ℝ → ℝ} (hD : IsBivariateDistortion D) {u v : ℝ}
     (hu : u ∈ Set.Icc 0 1) (hv : v ∈ Set.Icc 0 1) : 0 ≤ D u v :=
   hD.zero_right u hu ▸ hD.mono_right hu ⟨le_rfl, zero_le_one⟩ hv hv.1
+
 /-- Every bivariate distortion function is bounded above by `1` on `[0, 1]²`. -/
 theorem IsBivariateDistortion.le_one {D : ℝ → ℝ → ℝ} (hD : IsBivariateDistortion D) {u v : ℝ}
     (hu : u ∈ Set.Icc 0 1) (hv : v ∈ Set.Icc 0 1) : D u v ≤ 1 :=
   hD.one_one ▸ hD.mono hu ⟨zero_le_one, le_rfl⟩ hv ⟨zero_le_one, le_rfl⟩ hu.2 hv.2
+
 /-- Every bivariate distortion function takes values in `Set.Icc 0 1` on `[0, 1]²`. -/
 theorem IsBivariateDistortion.mem_Icc {D : ℝ → ℝ → ℝ} (hD : IsBivariateDistortion D) {u v : ℝ}
     (hu : u ∈ Set.Icc 0 1) (hv : v ∈ Set.Icc 0 1) : D u v ∈ Set.Icc 0 1 :=
   ⟨hD.nonneg hu hv, hD.le_one hu hv⟩
+
 /-- Generalized Fréchet–Hoeffding lower bound `max (D u 1 + D 1 v - 1) 0 ≤ D u v` on `[0, 1]²`. -/
 theorem IsBivariateDistortion.max_add_sub_one_le {D : ℝ → ℝ → ℝ} (hD : IsBivariateDistortion D)
     {u v : ℝ} (hu : u ∈ Set.Icc 0 1) (hv : v ∈ Set.Icc 0 1) :
@@ -451,12 +517,14 @@ theorem IsBivariateDistortion.max_add_sub_one_le {D : ℝ → ℝ → ℝ} (hD :
   refine max_le ?_ (hD.nonneg hu hv)
   have hrect := hD.rectVol_nonneg hu ⟨zero_le_one, le_rfl⟩ hv ⟨zero_le_one, le_rfl⟩ hu.2 hv.2
   rw [bivariateRectVol_apply, hD.one_one] at hrect; linarith
+
 /-- Generalized Fréchet–Hoeffding upper bound `D u v ≤ min (D u 1) (D 1 v)` on `[0, 1]²`. -/
 theorem IsBivariateDistortion.le_min_marginals {D : ℝ → ℝ → ℝ} (hD : IsBivariateDistortion D)
     {u v : ℝ} (hu : u ∈ Set.Icc 0 1) (hv : v ∈ Set.Icc 0 1) :
     D u v ≤ min (D u 1) (D 1 v) :=
   le_min (hD.mono_right hu hv ⟨zero_le_one, le_rfl⟩ hv.2)
     (hD.mono_left hu ⟨zero_le_one, le_rfl⟩ hv hu.2)
+
 /-- For any bivariate distortion `D`, `u ↦ D u 1` is a univariate distortion on `[0, 1]`. -/
 theorem IsBivariateDistortion.marginal_left {D : ℝ → ℝ → ℝ} (hD : IsBivariateDistortion D) :
     IsDistortionFun (fun u ↦ D u 1) :=
@@ -464,6 +532,7 @@ theorem IsBivariateDistortion.marginal_left {D : ℝ → ℝ → ℝ} (hD : IsBi
       fun _ hu ↦ ⟨hu, zero_le_one, le_rfl⟩,
     fun _ hu₁ _ hu₂ huv ↦ hD.mono_left hu₁ hu₂ ⟨zero_le_one, le_rfl⟩ huv,
     hD.zero_left 1 ⟨zero_le_one, le_rfl⟩, hD.one_one⟩
+
 /-- For any bivariate distortion `D`, `v ↦ D 1 v` is a univariate distortion on `[0, 1]`. -/
 theorem IsBivariateDistortion.marginal_right {D : ℝ → ℝ → ℝ} (hD : IsBivariateDistortion D) :
     IsDistortionFun (fun v ↦ D 1 v) :=
@@ -471,6 +540,7 @@ theorem IsBivariateDistortion.marginal_right {D : ℝ → ℝ → ℝ} (hD : IsB
       fun _ hv ↦ ⟨⟨zero_le_one, le_rfl⟩, hv⟩,
     fun _ hv₁ _ hv₂ hvv ↦ hD.mono_right ⟨zero_le_one, le_rfl⟩ hv₁ hv₂ hvv,
     hD.zero_right 1 ⟨zero_le_one, le_rfl⟩, hD.one_one⟩
+
 /-- Every bundled bivariate copula `C : Copula` induces a bivariate distortion function `C.cdf`. -/
 theorem Copula.isBivariateDistortion_cdf (C : Copula) : IsBivariateDistortion C.cdf := by
   refine ⟨C.continuous_uncurry_cdf.continuousOn, fun u _ ↦ C.cdf_of_nonpos_right u le_rfl,
@@ -479,6 +549,7 @@ theorem Copula.isBivariateDistortion_cdf (C : Copula) : IsBivariateDistortion C.
   rw [bivariateRectVol_apply, C.cdf_of_mem_Icc hu₂ hv₂, C.cdf_of_mem_Icc hu₂ hv₁,
     C.cdf_of_mem_Icc hu₁ hv₂, C.cdf_of_mem_Icc hu₁ hv₁, ← C.rectVol_def]
   exact C.rectVol_nonneg (Subtype.mk_le_mk.mpr hu) (Subtype.mk_le_mk.mpr hv)
+
 /-- Restricting `D : ℝ → ℝ → ℝ` to `unitInterval` satisfies `IsCopula` if and only if `D` is a
 bivariate distortion function with uniform marginals `D u 1 = u` and `D 1 v = v` on `[0, 1]`. -/
 theorem isCopula_restrict_iff_isBivariateDistortion {D : ℝ → ℝ → ℝ} :
@@ -497,6 +568,7 @@ theorem isCopula_restrict_iff_isBivariateDistortion {D : ℝ → ℝ → ℝ} :
     refine ⟨fun u ↦ hD.zero_right u u.2, fun v ↦ hD.zero_left v v.2,
       fun u ↦ hu1 u u.2, fun v ↦ hv1 v v.2, fun u₁ u₂ v₁ v₂ hu hv ↦ ?_⟩
     simpa only [bivariateRectVol_apply] using hD.rectVol_nonneg u₁.2 u₂.2 v₁.2 v₂.2 hu hv
+
 /-- Precomposing coordinates of `IsBivariateDistortion D` with univariate distortions `d₁, d₂`
 yields a bivariate distortion function `(u, v) ↦ D (d₁ u) (d₂ v)`. -/
 theorem IsBivariateDistortion.comp {D : ℝ → ℝ → ℝ} (hD : IsBivariateDistortion D)
@@ -515,52 +587,66 @@ theorem IsBivariateDistortion.comp {D : ℝ → ℝ → ℝ} (hD : IsBivariateDi
     fun u₁ u₂ v₁ v₂ hu₁ hu₂ hv₁ hv₂ hu hv ↦
       hD.rectVol_nonneg (hd₁.mem_Icc hu₁) (hd₁.mem_Icc hu₂) (hd₂.mem_Icc hv₁) (hd₂.mem_Icc hv₂)
         (hd₁.monotoneOn hu₁ hu₂ hu) (hd₂.monotoneOn hv₁ hv₂ hv)⟩
+
 /-- Asymmetric polynomial `(u, v) ↦ u ^ 2 * v` as a bivariate distortion on `[0, 1]²`. -/
 theorem isBivariateDistortion_sq_mul : IsBivariateDistortion (fun u v : ℝ ↦ u ^ 2 * v) := by
   refine (Copula.indep.isBivariateDistortion_cdf.comp
     (isDistortionFun_pow two_ne_zero) isDistortionFun_id).congr fun u hu v hv ↦ ?_
   dsimp only [id]
   rw [Copula.cdf_of_mem_Icc _ ((isDistortionFun_pow two_ne_zero).mem_Icc hu) hv, Copula.indep_apply]
+
 /-- The bivariate distortion `(u, v) ↦ u ^ 2 * v` is not a bivariate copula on `unitInterval`. -/
 theorem not_isCopula_sq_mul : ¬ IsCopula (fun u v : unitInterval ↦ (u : ℝ) ^ 2 * v) := by
   rw [isCopula_restrict_iff_isBivariateDistortion (D := fun u v : ℝ ↦ u ^ 2 * v)]
   rintro ⟨_, hu1, _⟩; have hhalf := hu1 (1 / 2) ⟨by norm_num, by norm_num⟩; norm_num at hhalf
+
 /-- Positive non-vacuity witness for `ProbabilityTheory.IsBivariateDistortion`. -/
 theorem exists_isBivariateDistortion : ∃ D : ℝ → ℝ → ℝ, IsBivariateDistortion D :=
   ⟨fun u v ↦ u ^ 2 * v, isBivariateDistortion_sq_mul⟩
+
 /-- Strict separation witness: a bivariate distortion function that is not a bivariate copula. -/
 theorem exists_isBivariateDistortion_not_isCopula :
     ∃ D : ℝ → ℝ → ℝ, IsBivariateDistortion D ∧ ¬ IsCopula (fun u v : unitInterval ↦ D u v) :=
   ⟨fun u v ↦ u ^ 2 * v, isBivariateDistortion_sq_mul, not_isCopula_sq_mul⟩
+
 /-- The identically zero bivariate function is not a bivariate distortion function on `[0, 1]²`. -/
 theorem not_isBivariateDistortion_zero : ¬ IsBivariateDistortion (fun _ _ : ℝ ↦ (0 : ℝ)) :=
   fun h ↦ zero_ne_one h.one_one
+
 /-- The function `(u, v) ↦ -(u * v)` fails 2-increasingness and is not a bivariate distortion. -/
 theorem not_isBivariateDistortion_neg_mul : ¬ IsBivariateDistortion (fun u v : ℝ ↦ -(u * v)) := by
   intro h
   have hrect := h.rectVol_nonneg ⟨le_rfl, zero_le_one⟩ ⟨zero_le_one, le_rfl⟩
     ⟨le_rfl, zero_le_one⟩ ⟨zero_le_one, le_rfl⟩ zero_le_one zero_le_one
   rw [bivariateRectVol_apply] at hrect; norm_num at hrect
+
 /-- Negative non-tautology witness for `ProbabilityTheory.IsBivariateDistortion`. -/
 theorem exists_not_isBivariateDistortion : ∃ D : ℝ → ℝ → ℝ, ¬ IsBivariateDistortion D :=
   ⟨fun _ _ ↦ 0, not_isBivariateDistortion_zero⟩
+
 /-- Multiplicative-logarithmic bivariate function `S (-log (u * v))` on `(0, ∞)²`, grounded to `0`
 when `u ≤ 0` or `v ≤ 0`. -/
 noncomputable def mulLogDistortion (S : ℝ → ℝ) (u v : ℝ) : ℝ :=
   if u ≤ 0 ∨ v ≤ 0 then 0 else S (-Real.log (u * v))
+
 /-- Function-level unfolding of `ProbabilityTheory.mulLogDistortion`. -/
 theorem mulLogDistortion_def (S : ℝ → ℝ) :
     mulLogDistortion S = fun u v ↦ if u ≤ 0 ∨ v ≤ 0 then 0 else S (-Real.log (u * v)) := (rfl)
+
 /-- Pointwise evaluation of `ProbabilityTheory.mulLogDistortion`. -/
 @[simp, grind =] theorem mulLogDistortion_apply (S : ℝ → ℝ) (u v : ℝ) :
     mulLogDistortion S u v = if u ≤ 0 ∨ v ≤ 0 then 0 else S (-Real.log (u * v)) := (rfl)
+
 private lemma mulLogDistortion_of_nonpos_left (S : ℝ → ℝ) {u : ℝ} (hu : u ≤ 0) (v : ℝ) :
     mulLogDistortion S u v = 0 := by simp [mulLogDistortion_apply, hu]
+
 private lemma mulLogDistortion_of_nonpos_right (S : ℝ → ℝ) (u : ℝ) {v : ℝ} (hv : v ≤ 0) :
     mulLogDistortion S u v = 0 := by simp [mulLogDistortion_apply, hv]
+
 private lemma mulLogDistortion_of_pos (S : ℝ → ℝ) {u v : ℝ} (hu : 0 < u) (hv : 0 < v) :
     mulLogDistortion S u v = S (-Real.log (u * v)) := by
   simp [mulLogDistortion_apply, hu.not_ge, hv.not_ge]
+
 private lemma convexOn_Ici_add_sub_nonneg {S : ℝ → ℝ} (hconv : ConvexOn ℝ (Set.Ici 0) S)
     {a₁ a₂ b₁ b₂ : ℝ} (ha₁ : 0 ≤ a₁) (ha : a₁ ≤ a₂) (hb₁ : 0 ≤ b₁) (hb : b₁ ≤ b₂) :
     0 ≤ S (a₁ + b₁) - S (a₁ + b₂) - S (a₂ + b₁) + S (a₂ + b₂) := by
@@ -579,6 +665,7 @@ private lemma convexOn_Ici_add_sub_nonneg {S : ℝ → ℝ} (hconv : ConvexOn �
     have h1 := hconv.2 hx hw ht1 ht0 (sub_add_cancel 1 t)
     have h2 := hconv.2 hx hw ht0 ht1 (add_sub_cancel t 1)
     simp only [smul_eq_mul, hy_eq, hz_eq] at h1 h2; linarith
+
 /-- Every continuous, antitone, convex survival generator `S` on `[0, ∞)` with `S 0 = 1` and
 `lim_{t → +∞} S t = 0` induces a bivariate distortion function `mulLogDistortion S` on `[0, 1]²`. -/
 theorem isBivariateDistortion_mulLogDistortion {S : ℝ → ℝ} (hcont : ContinuousOn S (Set.Ici 0))
@@ -680,36 +767,43 @@ section SurvivalBivariateDistortion
 /-- Dual survival bivariate distortion `1 - D (1 - u) 1 - D 1 (1 - v) + D (1 - u) (1 - v)`. -/
 def survivalBivariateDistortion (D : ℝ → ℝ → ℝ) (u v : ℝ) : ℝ :=
   1 - D (1 - u) 1 - D 1 (1 - v) + D (1 - u) (1 - v)
+
 /-- Function-level unfolding of `ProbabilityTheory.survivalBivariateDistortion`. -/
 theorem survivalBivariateDistortion_def (D : ℝ → ℝ → ℝ) :
     survivalBivariateDistortion D = fun u v ↦ 1 - D (1 - u) 1 - D 1 (1 - v) + D (1 - u) (1 - v) :=
   (rfl)
+
 /-- Pointwise evaluation of `ProbabilityTheory.survivalBivariateDistortion`. -/
 @[simp, grind =] theorem survivalBivariateDistortion_apply (D : ℝ → ℝ → ℝ) (u v : ℝ) :
     survivalBivariateDistortion D u v = 1 - D (1 - u) 1 - D 1 (1 - v) + D (1 - u) (1 - v) := (rfl)
+
 /-- Reflected planar 2-increment identity for `ProbabilityTheory.survivalBivariateDistortion`. -/
 theorem bivariateRectVol_survivalBivariateDistortion (D : ℝ → ℝ → ℝ) (u₁ u₂ v₁ v₂ : ℝ) :
     bivariateRectVol (survivalBivariateDistortion D) u₁ u₂ v₁ v₂ =
       bivariateRectVol D (1 - u₂) (1 - u₁) (1 - v₂) (1 - v₁) := by
   simp only [bivariateRectVol_apply, survivalBivariateDistortion_apply]; ring
+
 /-- For `IsBivariateDistortion D`, `survivalBivariateDistortion D u v` equals
 `bivariateRectVol D (1 - u) 1 (1 - v) 1`. -/
 theorem IsBivariateDistortion.bivariateRectVol_one_sub {D : ℝ → ℝ → ℝ}
     (hD : IsBivariateDistortion D) (u v : ℝ) :
     bivariateRectVol D (1 - u) 1 (1 - v) 1 = survivalBivariateDistortion D u v := by
   simp only [bivariateRectVol_apply, survivalBivariateDistortion_apply, hD.one_one]; ring
+
 private lemma survivalBivariateDistortion_involutive_of_grounded {D : ℝ → ℝ → ℝ}
     (h0R : ∀ u ∈ Set.Icc 0 1, D u 0 = 0) (h0L : ∀ v ∈ Set.Icc 0 1, D 0 v = 0)
     {u v : ℝ} (hu : u ∈ Set.Icc 0 1) (hv : v ∈ Set.Icc 0 1) :
     survivalBivariateDistortion (survivalBivariateDistortion D) u v = D u v := by
   simp only [survivalBivariateDistortion_apply, sub_sub_cancel, sub_self]
   rw [h0R 1 ⟨zero_le_one, le_rfl⟩, h0R u hu, h0L 1 ⟨zero_le_one, le_rfl⟩, h0L v hv]; ring
+
 /-- Involution of `survivalBivariateDistortion` on `[0, 1]²` for any bivariate distortion `D`. -/
 theorem IsBivariateDistortion.survivalBivariateDistortion_survivalBivariateDistortion
     {D : ℝ → ℝ → ℝ} (hD : IsBivariateDistortion D) {u v : ℝ} (hu : u ∈ Set.Icc 0 1)
     (hv : v ∈ Set.Icc 0 1) :
     survivalBivariateDistortion (survivalBivariateDistortion D) u v = D u v :=
   survivalBivariateDistortion_involutive_of_grounded hD.zero_right hD.zero_left hu hv
+
 /-- Dual survival bivariate distortions preserve `ProbabilityTheory.IsBivariateDistortion`. -/
 theorem IsBivariateDistortion.survivalBivariateDistortion {D : ℝ → ℝ → ℝ}
     (hD : IsBivariateDistortion D) :
@@ -736,6 +830,7 @@ theorem IsBivariateDistortion.survivalBivariateDistortion {D : ℝ → ℝ → �
   exact hD.rectVol_nonneg (Set.Icc.one_sub_mem hu₂) (Set.Icc.one_sub_mem hu₁)
     (Set.Icc.one_sub_mem hv₂) (Set.Icc.one_sub_mem hv₁)
     (sub_le_sub_left hu 1) (sub_le_sub_left hv 1)
+
 /-- For functions grounded on the lower axes of `[0, 1]²`, `survivalBivariateDistortion` preserves
 and reflects `ProbabilityTheory.IsBivariateDistortion`. -/
 theorem isBivariateDistortion_survivalBivariateDistortion_iff {D : ℝ → ℝ → ℝ}
@@ -745,18 +840,21 @@ theorem isBivariateDistortion_survivalBivariateDistortion_iff {D : ℝ → ℝ �
       survivalBivariateDistortion_involutive_of_grounded h0R h0L hu hv).mp
         h.survivalBivariateDistortion,
     fun h ↦ h.survivalBivariateDistortion⟩
+
 /-- First marginal of `survivalBivariateDistortion D` on `[0, 1]` as `dualDistortion (D · 1)`. -/
 theorem IsBivariateDistortion.survivalBivariateDistortion_apply_one_right {D : ℝ → ℝ → ℝ}
     (hD : IsBivariateDistortion D) {u : ℝ} (hu : u ∈ Set.Icc 0 1) :
     ProbabilityTheory.survivalBivariateDistortion D u 1 = dualDistortion (fun t ↦ D t 1) u := by
   simp only [survivalBivariateDistortion_apply, dualDistortion_apply, sub_self,
     hD.zero_right 1 ⟨zero_le_one, le_rfl⟩, hD.zero_right (1 - u) (Set.Icc.one_sub_mem hu)]; ring
+
 /-- Second marginal of `survivalBivariateDistortion D` on `[0, 1]` as `dualDistortion (D 1 ·)`. -/
 theorem IsBivariateDistortion.survivalBivariateDistortion_apply_one_left {D : ℝ → ℝ → ℝ}
     (hD : IsBivariateDistortion D) {v : ℝ} (hv : v ∈ Set.Icc 0 1) :
     ProbabilityTheory.survivalBivariateDistortion D 1 v = dualDistortion (fun t ↦ D 1 t) v := by
   simp only [survivalBivariateDistortion_apply, dualDistortion_apply, sub_self,
     hD.zero_left 1 ⟨zero_le_one, le_rfl⟩, hD.zero_left (1 - v) (Set.Icc.one_sub_mem hv)]; ring
+
 /-- Exact bridge between `survivalBivariateDistortion C.cdf` and `Copula.survival`. -/
 theorem Copula.survivalBivariateDistortion_cdf (C : Copula) (u v : unitInterval) :
     survivalBivariateDistortion C.cdf u v = C.survival u v := by
@@ -765,6 +863,7 @@ theorem Copula.survivalBivariateDistortion_cdf (C : Copula) (u v : unitInterval)
     show (1 : ℝ) = ((1 : unitInterval) : ℝ) from rfl,
     C.cdf_coe, C.cdf_coe, C.cdf_coe, C.one_right, C.one_left,
     unitInterval.coe_symm_eq, unitInterval.coe_symm_eq, Icc.coe_one]; ring
+
 /-- When `D` restricts to a bivariate copula, `survivalBivariateDistortion D` reduces on `[0, 1]²`
 to `u + v - 1 + D (1 - u) (1 - v)`. -/
 theorem survivalBivariateDistortion_of_isCopula {D : ℝ → ℝ → ℝ}
@@ -774,6 +873,7 @@ theorem survivalBivariateDistortion_of_isCopula {D : ℝ → ℝ → ℝ}
   rcases isCopula_restrict_iff_isBivariateDistortion.mp hC with ⟨_, hu1, hv1⟩
   simp only [survivalBivariateDistortion_apply, hu1 (1 - u) (Set.Icc.one_sub_mem hu),
     hv1 (1 - v) (Set.Icc.one_sub_mem hv)]; ring
+
 /-- Dual survival distortion preserves `ProbabilityTheory.IsCopula` on `unitInterval`. -/
 theorem IsCopula.survivalBivariateDistortion {D : ℝ → ℝ → ℝ}
     (hC : IsCopula (fun u v : unitInterval ↦ D u v)) :
@@ -785,6 +885,7 @@ theorem IsCopula.survivalBivariateDistortion {D : ℝ → ℝ → ℝ}
       hu1 (1 - u) (Set.Icc.one_sub_mem hu)]; ring
   · rw [hD.survivalBivariateDistortion_apply_one_left hv, dualDistortion_apply,
       hv1 (1 - v) (Set.Icc.one_sub_mem hv)]; ring
+
 /-- Inclusion–exclusion identity linking distorted joint cumulative distribution values to
 `survivalBivariateDistortion D (1 - H₁ x₁) (1 - H₂ x₂)`. -/
 theorem one_sub_distorted_joint_cdf_eq_survivalBivariateDistortion (D : ℝ → ℝ → ℝ)
@@ -792,6 +893,7 @@ theorem one_sub_distorted_joint_cdf_eq_survivalBivariateDistortion (D : ℝ → 
     1 - D (H₁ x₁) 1 - D 1 (H₂ x₂) + D (H₁ x₁) (H₂ x₂) =
       survivalBivariateDistortion D (1 - H₁ x₁) (1 - H₂ x₂) := by
   simp only [survivalBivariateDistortion_apply, sub_sub_cancel]
+
 /-- Equivalence between distorted joint cumulative distribution and dual survival specifications. -/
 theorem distorted_joint_cdf_eq_iff_joint_survival_eq {F D : ℝ → ℝ → ℝ}
     {F₁ F₂ H₁ H₂ : ℝ → ℝ} {x₁ x₂ : ℝ} (hF₁ : F₁ x₁ = D (H₁ x₁) 1) (hF₂ : F₂ x₂ = D 1 (H₂ x₂)) :
@@ -799,6 +901,7 @@ theorem distorted_joint_cdf_eq_iff_joint_survival_eq {F D : ℝ → ℝ → ℝ}
       1 - F₁ x₁ - F₂ x₂ + F x₁ x₂ = survivalBivariateDistortion D (1 - H₁ x₁) (1 - H₂ x₂) := by
   rw [hF₁, hF₂, ← one_sub_distorted_joint_cdf_eq_survivalBivariateDistortion]
   exact ⟨fun h ↦ by rw [h], fun h ↦ by linarith⟩
+
 /-- Reconstruction of `D (H₁ x₁) (H₂ x₂)` from dual survival marginals and joint survival when `D`
 is grounded on the lower axes of `[0, 1]²`. -/
 theorem distorted_joint_cdf_of_joint_survival {S D : ℝ → ℝ → ℝ} {S₁ S₂ H₁ H₂ : ℝ → ℝ}
@@ -810,6 +913,7 @@ theorem distorted_joint_cdf_of_joint_survival {S D : ℝ → ℝ → ℝ} {S₁ 
     1 - S₁ x₁ - S₂ x₂ + S x₁ x₂ = D (H₁ x₁) (H₂ x₂) := by
   rw [hS, hS₁, hS₂, one_sub_distorted_joint_cdf_eq_survivalBivariateDistortion, sub_sub_cancel,
     sub_sub_cancel, survivalBivariateDistortion_involutive_of_grounded h0R h0L hH₁ hH₂]
+
 /-- Mixed-partial `HasDerivAt` invariance for `survivalBivariateDistortion`. -/
 theorem hasDerivAt_deriv_survivalBivariateDistortion {D : ℝ → ℝ → ℝ} {D₂ : ℝ → ℝ}
     {c₁ d₁₂ u₀ v₀ : ℝ}
@@ -829,6 +933,7 @@ theorem hasDerivAt_deriv_survivalBivariateDistortion {D : ℝ → ℝ → ℝ} {
     rw [hsum.deriv]; ring
   rw [show d₁₂ = -(d₁₂ * (-1)) by ring]
   exact ((HasDerivAt.comp u₀ hD₁₂ hsub_u).const_sub c₁).congr_of_eventuallyEq hev
+
 /-- Mixed-partial `deriv` identity for `survivalBivariateDistortion`:
 `∂₁ ∂₂ (survivalBivariateDistortion D) (u₀, v₀) = ∂₁ ∂₂ D (1 - u₀, 1 - v₀)`. -/
 theorem deriv_deriv_survivalBivariateDistortion {D : ℝ → ℝ → ℝ} {D₂ : ℝ → ℝ}
@@ -840,6 +945,7 @@ theorem deriv_deriv_survivalBivariateDistortion {D : ℝ → ℝ → ℝ} {D₂ 
       deriv (fun s ↦ deriv (fun t ↦ D s t) (1 - v₀)) (1 - u₀) := by
   rw [(hasDerivAt_deriv_survivalBivariateDistortion hD₂ hD₁_edge hD₁₂).deriv,
     (hD₁₂.congr_of_eventuallyEq (hD₂.mono fun _ hs ↦ hs.deriv)).deriv]
+
 /-- Mixed-partial `HasDerivAt` chain rule `d₁₂ * h₁ * h₂` for `K (S₁ t₁) (S₂ t₂)` when `S₁, S₂`
 have derivatives `-h₁, -h₂`. -/
 theorem hasDerivAt_deriv_distorted_joint_survival {K : ℝ → ℝ → ℝ} {K₂ S₁ S₂ : ℝ → ℝ}
@@ -854,6 +960,7 @@ theorem hasDerivAt_deriv_distorted_joint_survival {K : ℝ → ℝ → ℝ} {K�
     exact (HasDerivAt.comp x₂ ht₁ hS₂).deriv
   rw [show d₁₂ * h₁ * h₂ = (d₁₂ * (-h₁)) * (-h₂) by ring]
   exact ((HasDerivAt.comp x₁ hK₁₂ hS₁).mul_const (-h₂)).congr_of_eventuallyEq hev
+
 /-- Mixed-partial `deriv` density formula for `K (S₁ x₁) (S₂ x₂)` when `S₁, S₂` have derivatives
 `-h₁, -h₂`. -/
 theorem deriv_deriv_distorted_joint_survival {K : ℝ → ℝ → ℝ} {K₂ S₁ S₂ : ℝ → ℝ}
@@ -865,6 +972,7 @@ theorem deriv_deriv_distorted_joint_survival {K : ℝ → ℝ → ℝ} {K₂ S�
       deriv (fun u ↦ deriv (fun v ↦ K u v) (S₂ x₂)) (S₁ x₁) * h₁ * h₂ := by
   rw [(hasDerivAt_deriv_distorted_joint_survival hK₂ hK₁₂ hS₁ hS₂).deriv,
     (hK₁₂.congr_of_eventuallyEq (hK₂.mono fun _ hu ↦ hu.deriv)).deriv]
+
 /-- Mixed-partial `HasDerivAt` chain rule `d₁₂ * f₁ * f₂` for `D (H₁ t₁) (H₂ t₂)` when `H₁, H₂`
 have derivatives `f₁, f₂`. -/
 theorem hasDerivAt_deriv_distorted_joint_cdf {D : ℝ → ℝ → ℝ} {D₂ H₁ H₂ : ℝ → ℝ}
@@ -877,6 +985,7 @@ theorem hasDerivAt_deriv_distorted_joint_cdf {D : ℝ → ℝ → ℝ} {D₂ H�
     (by simpa only [neg_neg] using hH₁ : HasDerivAt H₁ (- -f₁) x₁)
     (by simpa only [neg_neg] using hH₂ : HasDerivAt H₂ (- -f₂) x₂)
   rwa [show d₁₂ * -f₁ * -f₂ = d₁₂ * f₁ * f₂ by ring] at h
+
 /-- Mixed-partial `deriv` density formula for `D (H₁ x₁) (H₂ x₂)` when `H₁, H₂` have derivatives
 `f₁, f₂`. -/
 theorem deriv_deriv_distorted_joint_cdf {D : ℝ → ℝ → ℝ} {D₂ H₁ H₂ : ℝ → ℝ}

@@ -74,19 +74,24 @@ variable {σ : Type u} {K : Type v}
 /-- `f ∈ (K[y])[z]` is a *Weierstrass polynomial of order `b`* (`0 < b`, `Monic`, `deg = b`). -/
 def IsWeierstrassOfOrder [CommRing K] (b : ℕ) (f : Polynomial (MvPolynomial σ K)) : Prop :=
   0 < b ∧ f.Monic ∧ f.natDegree = b
+
 /-- Characterization of `IsWeierstrassOfOrder`. -/
 @[simp] theorem isWeierstrassOfOrder_iff [CommRing K] {b : ℕ} {f : Polynomial (MvPolynomial σ K)} :
     IsWeierstrassOfOrder b f ↔ 0 < b ∧ f.Monic ∧ f.natDegree = b := Iff.rfl
+
 /-- `f ∈ (K[y])[z]` is *depressed Weierstrass of order `b`* if `f.coeff (b - 1) = 0`. -/
 def IsDepressedWeierstrass [CommRing K] (b : ℕ) (f : Polynomial (MvPolynomial σ K)) : Prop :=
   IsWeierstrassOfOrder b f ∧ f.coeff (b - 1) = 0
+
 /-- Characterization of `IsDepressedWeierstrass`. -/
 @[simp] theorem isDepressedWeierstrass_iff [CommRing K] {b : ℕ}
     {f : Polynomial (MvPolynomial σ K)} :
     IsDepressedWeierstrass b f ↔ IsWeierstrassOfOrder b f ∧ f.coeff (b - 1) = 0 := Iff.rfl
+
 /-- The `k`-th iterated formal `z`-derivative `∂_z^[k] f` on `(MvPolynomial σ K)[X]`. -/
 def iterDerivZ [CommRing K] (k : ℕ) (f : Polynomial (MvPolynomial σ K)) :
     Polynomial (MvPolynomial σ K) := Polynomial.derivative^[k] f
+
 /-- Unfolding `iterDerivZ k f` to `Polynomial.derivative^[k] f`. -/
 @[simp] theorem iterDerivZ_apply [CommRing K] (k : ℕ) (f : Polynomial (MvPolynomial σ K)) :
     iterDerivZ k f = Polynomial.derivative^[k] f := rfl
@@ -137,10 +142,12 @@ theorem iterDerivZ_sub_one_eq [CommRing K] {f : Polynomial (MvPolynomial σ K)} 
 /-- The Tschirnhaus shift `(deg f)⁻¹ • a_{deg f - 1}(y) ∈ K[y]` of `f ∈ (K[y])[z]`. -/
 def tschirnhausShift [Field K] (f : Polynomial (MvPolynomial σ K)) : MvPolynomial σ K :=
   (f.natDegree : K)⁻¹ • f.coeff (f.natDegree - 1)
+
 /-- The normalized Tschirnhaus maximal-contact coordinate `z + b⁻¹ • a_{b - 1}(y) ∈ (K[y])[z]`. -/
 def tschirnhausCoord [Field K] (f : Polynomial (MvPolynomial σ K)) :
     Polynomial (MvPolynomial σ K) :=
   Polynomial.X + Polynomial.C ((f.natDegree : K)⁻¹ • f.coeff (f.natDegree - 1))
+
 /-- Rewriting `tschirnhausCoord f` when `f.natDegree = b`. -/
 theorem tschirnhausCoord_of_natDegree_eq [Field K] {f : Polynomial (MvPolynomial σ K)} {b : ℕ}
     (hd : f.natDegree = b) :
@@ -184,16 +191,20 @@ theorem tschirnhausCoord_eq_inv_factorial_smul_iterDerivZ [Field K] [CharZero K]
 /-- `tschirnhausCoord f` is monic in `z`. -/
 theorem monic_tschirnhausCoord [Field K] (f : Polynomial (MvPolynomial σ K)) :
     (tschirnhausCoord f).Monic := Polynomial.monic_X_add_C _
+
 /-- `tschirnhausCoord f` has `z`-degree `1` over any field `K`. -/
 @[simp] theorem natDegree_tschirnhausCoord [Field K] (f : Polynomial (MvPolynomial σ K)) :
     (tschirnhausCoord f).natDegree = 1 := Polynomial.natDegree_X_add_C _
+
 /-- Formal `z`-derivative of `tschirnhausCoord f` equals `1`. -/
 @[simp] theorem derivative_tschirnhausCoord [Field K] (f : Polynomial (MvPolynomial σ K)) :
     Polynomial.derivative (tschirnhausCoord f) = 1 := Polynomial.derivative_X_add_C _
+
 /-- The `K[y]`-algebra automorphism of `(K[y])[z]` sending `X ↦ X - C (tschirnhausShift f)`. -/
 def tschirnhausAlgEquiv [Field K] (f : Polynomial (MvPolynomial σ K)) :
     Polynomial (MvPolynomial σ K) ≃ₐ[MvPolynomial σ K] Polynomial (MvPolynomial σ K) :=
   Polynomial.taylorEquiv (-tschirnhausShift f)
+
 /-- Action of `tschirnhausAlgEquiv f` on `X` when `f.natDegree = b`. -/
 theorem tschirnhausAlgEquiv_X [Field K] {f : Polynomial (MvPolynomial σ K)} {b : ℕ}
     (hd : f.natDegree = b) :
@@ -201,6 +212,7 @@ theorem tschirnhausAlgEquiv_X [Field K] {f : Polynomial (MvPolynomial σ K)} {b 
       Polynomial.X - Polynomial.C ((b : K)⁻¹ • f.coeff (b - 1)) := by
   change Polynomial.taylor (-tschirnhausShift f) Polynomial.X = _
   simp [tschirnhausShift, hd, sub_eq_add_neg]
+
 /-- The inverse `(tschirnhausAlgEquiv f).symm` sends `X` to `tschirnhausCoord f`. -/
 @[simp] theorem tschirnhausAlgEquiv_symm_X [Field K] (f : Polynomial (MvPolynomial σ K)) :
     (tschirnhausAlgEquiv f).symm Polynomial.X = tschirnhausCoord f := by
@@ -210,10 +222,12 @@ theorem tschirnhausAlgEquiv_X [Field K] {f : Polynomial (MvPolynomial σ K)} {b 
 /-- The Tschirnhaus-centered polynomial `f_centered(z') = f(z' - s_f(y))`. -/
 def tschirnhausCentered [Field K] (f : Polynomial (MvPolynomial σ K)) :
     Polynomial (MvPolynomial σ K) := tschirnhausAlgEquiv f f
+
 /-- `tschirnhausCentered f` preserves `natDegree`. -/
 @[simp] theorem natDegree_tschirnhausCentered [Field K] (f : Polynomial (MvPolynomial σ K)) :
     (tschirnhausCentered f).natDegree = f.natDegree :=
   Polynomial.natDegree_taylor f (-tschirnhausShift f)
+
 /-- `tschirnhausCentered f` preserves monicity. -/
 theorem monic_tschirnhausCentered [Field K] {f : Polynomial (MvPolynomial σ K)} (hf : f.Monic) :
     (tschirnhausCentered f).Monic := by
@@ -268,12 +282,15 @@ variable {τ : Type*} {σ : Type u} {K : Type v}
 /-- The rational zero locus `V_rat(h) = {x : τ → K | eval x h = 0}`. -/
 def ratZeroLocus [CommRing K] (h : MvPolynomial τ K) : Set (τ → K) :=
   { x | MvPolynomial.eval x h = 0 }
+
 /-- Membership in `ratZeroLocus h`. -/
 @[simp] theorem mem_ratZeroLocus_iff [CommRing K] {h : MvPolynomial τ K} {x : τ → K} :
     x ∈ ratZeroLocus h ↔ MvPolynomial.eval x h = 0 := Iff.rfl
+
 /-- The rational order-`≥ b` singular locus `Sing_rat(I, b)` via `MvPolynomial.orderAt`. -/
 def ratSingLocus [CommRing K] (I : Ideal (MvPolynomial τ K)) (b : ℕ) : Set (τ → K) :=
   { x | ∀ P ∈ I, (b : ℕ∞) ≤ P.orderAt x }
+
 /-- Membership in `ratSingLocus I b`. -/
 @[simp] theorem mem_ratSingLocus_iff [CommRing K] {I : Ideal (MvPolynomial τ K)} {b : ℕ}
     {x : τ → K} : x ∈ ratSingLocus I b ↔ ∀ P ∈ I, (b : ℕ∞) ≤ P.orderAt x := Iff.rfl
@@ -284,9 +301,11 @@ structure MarkedPolyIdeal (τ : Type*) (K : Type*) [CommRing K] where
   ideal : Ideal (MvPolynomial τ K)
   /-- Marked multiplicity threshold. -/
   mult : ℕ
+
 /-- The rational singular locus `Sing_rat(M) = ratSingLocus M.ideal M.mult`. -/
 def MarkedPolyIdeal.singLocus [CommRing K] (M : MarkedPolyIdeal τ K) : Set (τ → K) :=
   ratSingLocus M.ideal M.mult
+
 /-- Membership in `MarkedPolyIdeal.singLocus`. -/
 @[simp] theorem MarkedPolyIdeal.mem_singLocus_iff [CommRing K] {M : MarkedPolyIdeal τ K}
     {x : τ → K} : x ∈ M.singLocus ↔ ∀ P ∈ M.ideal, (M.mult : ℕ∞) ≤ P.orderAt x := Iff.rfl
@@ -295,9 +314,11 @@ def MarkedPolyIdeal.singLocus [CommRing K] (M : MarkedPolyIdeal τ K) : Set (τ 
 def zDerivIdeal [CommRing K] (k : ℕ) (I : Ideal (MvPolynomial (Option σ) K)) :
     Ideal (MvPolynomial (Option σ) K) :=
   Ideal.span { Q | ∃ j ≤ k, ∃ P ∈ I, Q = (MvPolynomial.pderiv (none : Option σ))^[j] P }
+
 /-- `I` is contained in `zDerivIdeal k I` (`j = 0`). -/
 theorem le_zDerivIdeal [CommRing K] (k : ℕ) (I : Ideal (MvPolynomial (Option σ) K)) :
     I ≤ zDerivIdeal k I := fun P hP ↦ Ideal.subset_span ⟨0, Nat.zero_le k, P, hP, rfl⟩
+
 /-- Any `j`-th partial `z`-derivative (`j ≤ k`) of `P ∈ I` lies in `zDerivIdeal k I`. -/
 theorem iter_pderiv_none_mem_zDerivIdeal [CommRing K] {k j : ℕ}
     {I : Ideal (MvPolynomial (Option σ) K)} {P : MvPolynomial (Option σ) K}
@@ -474,12 +495,15 @@ variable {τ : Type*} {σ : Type u} {K : Type v}
 
 /-- The homogenizing exponent `coeffWeight b k = b! / (b - k)`. -/
 def coeffWeight (b k : ℕ) : ℕ := b.factorial / (b - k)
+
 /-- For `k < b`, `b - k` divides `b!`. -/
 theorem dvd_factorial_sub {b k : ℕ} (hk : k < b) : (b - k) ∣ b.factorial :=
   Nat.dvd_factorial (Nat.sub_pos_of_lt hk) (Nat.sub_le b k)
+
 /-- Exact product identity `coeffWeight b k * (b - k) = b!` for all `k < b`. -/
 theorem coeffWeight_mul_sub_eq_factorial {b k : ℕ} (hk : k < b) :
     coeffWeight b k * (b - k) = b.factorial := Nat.div_mul_cancel (dvd_factorial_sub hk)
+
 /-- Positivity `0 < coeffWeight b k` for all `k < b`. -/
 theorem coeffWeight_pos {b k : ℕ} (hk : k < b) : 0 < coeffWeight b k := by
   by_contra hle
@@ -490,10 +514,12 @@ theorem coeffWeight_pos {b k : ℕ} (hk : k < b) : 0 < coeffWeight b k := by
 /-- The weighted coefficient ideal `Coeff_b(g)` generated by `(g.coeff k)^{b! / (b - k)}`. -/
 def coeffIdeal [CommRing K] (g : Polynomial (MvPolynomial σ K)) (b : ℕ) :
     Ideal (MvPolynomial σ K) := Ideal.span { p | ∃ k < b, p = (g.coeff k) ^ coeffWeight b k }
+
 /-- Each weighted power `(g.coeff k) ^ coeffWeight b k` (`k < b`) belongs to `coeffIdeal g b`. -/
 theorem pow_coeff_mem_coeffIdeal [CommRing K] (g : Polynomial (MvPolynomial σ K)) {b k : ℕ}
     (hk : k < b) : (g.coeff k) ^ coeffWeight b k ∈ coeffIdeal g b :=
   Ideal.subset_span ⟨k, hk, rfl⟩
+
 /-- The weighted coefficient marked ideal `(coeffIdeal g b, b!)` on `MvPolynomial σ K`. -/
 def coeffMarkedIdeal [CommRing K] (g : Polynomial (MvPolynomial σ K)) (b : ℕ) :
     MarkedPolyIdeal σ K := ⟨coeffIdeal g b, b.factorial⟩
@@ -834,9 +860,11 @@ private theorem isWeierstrassOfOrder_X_pow_add {σ : Type*} {K : Type*} [CommRin
 /-- Witness 1 (`b = 2`): shifted semicubical cusp `(z + y_0)^2 - y_1^3 ∈ ℚ[y_0, y_1][z]`. -/
 def cuspPoly : Polynomial (MvPolynomial (Fin 2) ℚ) :=
   (Polynomial.X + Polynomial.C (MvPolynomial.X 0)) ^ 2 - Polynomial.C (MvPolynomial.X 1 ^ 3)
+
 /-- Ambient surface ideal `⟨(z + y_0)^2 - y_1^3⟩ ⊆ ℚ[y_0, y_1, z]`. -/
 def cuspIdeal : Ideal (MvPolynomial (Option (Fin 2)) ℚ) :=
   Ideal.span {(MvPolynomial.optionEquivLeft ℚ (Fin 2)).symm cuspPoly}
+
 /-- Concrete `MarkedPolyIdeal` witness 1 (`b = 2`) for `(z + y_0)^2 - y_1^3` over `ℚ`. -/
 def cuspMarkedIdeal : MarkedPolyIdeal (Option (Fin 2)) ℚ := ⟨cuspIdeal, 2⟩
 
@@ -908,10 +936,12 @@ private theorem coeff_one_centered_cuspPoly : (tschirnhausCentered cuspPoly).coe
 theorem isDepressedWeierstrass_centered_cuspPoly :
     IsDepressedWeierstrass 2 (tschirnhausCentered cuspPoly) :=
   isDepressedWeierstrass_tschirnhausCentered isWeierstrassOfOrder_cuspPoly
+
 /-- Concrete `MaximalContactHypersurface` producer on `(cuspIdeal, 2)` over `ℚ`. -/
 def cuspMaximalContact : MaximalContactHypersurface (Fin 2) ℚ cuspIdeal 2 :=
   tschirnhausMaximalContact isWeierstrassOfOrder_cuspPoly
     (Ideal.subset_span (Set.mem_singleton _))
+
 /-- Defining equation `z + y_0` of `cuspMaximalContact`. -/
 theorem carrier_cuspMaximalContact :
     cuspMaximalContact.carrier = MvPolynomial.X none + MvPolynomial.X (some 0) := by
@@ -979,9 +1009,11 @@ theorem notMem_ratSingLocus_cuspIdeal_unit :
 def cubicPoly : Polynomial (MvPolynomial (Fin 2) ℚ) :=
   Polynomial.X ^ 3 + Polynomial.C (3 * MvPolynomial.X 0) * Polynomial.X ^ 2 +
     Polynomial.C (MvPolynomial.X 1 ^ 4)
+
 /-- Ambient surface ideal `⟨z^3 + 3 y_0 z^2 + y_1^4⟩ ⊆ ℚ[y_0, y_1, z]`. -/
 def cubicIdeal : Ideal (MvPolynomial (Option (Fin 2)) ℚ) :=
   Ideal.span {(MvPolynomial.optionEquivLeft ℚ (Fin 2)).symm cubicPoly}
+
 /-- Concrete `MarkedPolyIdeal` witness 2 (`b = 3`) for `z^3 + 3 y_0 z^2 + y_1^4` over `ℚ`. -/
 def cubicMarkedIdeal : MarkedPolyIdeal (Option (Fin 2)) ℚ := ⟨cubicIdeal, 3⟩
 
@@ -1060,10 +1092,12 @@ private theorem coeff_one_centered_cubicPoly :
 theorem isDepressedWeierstrass_centered_cubicPoly :
     IsDepressedWeierstrass 3 (tschirnhausCentered cubicPoly) :=
   isDepressedWeierstrass_tschirnhausCentered isWeierstrassOfOrder_cubicPoly
+
 /-- Second concrete `MaximalContactHypersurface` producer on `(cubicIdeal, 3)` over `ℚ`. -/
 def cubicMaximalContact : MaximalContactHypersurface (Fin 2) ℚ cubicIdeal 3 :=
   tschirnhausMaximalContact isWeierstrassOfOrder_cubicPoly
     (Ideal.subset_span (Set.mem_singleton _))
+
 /-- Defining equation `z + y_0` of `cubicMaximalContact`. -/
 theorem carrier_cubicMaximalContact :
     cubicMaximalContact.carrier = MvPolynomial.X none + MvPolynomial.X (some 0) := by
@@ -1209,17 +1243,21 @@ theorem eval_narasimhanCharTwoMv_nonvanishing :
         narasimhanCharTwoMv = 1 := by
   dsimp [narasimhanCharTwoMv]
   simp
+
 /-- Inseparable diagonal Weierstrass polynomial `g_diag(z) = z^2 + x^2 ∈ (ZMod 2)[x][z]`. -/
 def diagCharTwoPoly : Polynomial (MvPolynomial Unit (ZMod 2)) :=
   Polynomial.X ^ 2 + Polynomial.C (MvPolynomial.X () ^ 2)
+
 /-- Ambient multivariate polynomial `G_diag = z^2 + x^2 ∈ (ZMod 2)[x, z]`. -/
 def diagCharTwoMv : MvPolynomial (Option Unit) (ZMod 2) :=
   (MvPolynomial.optionEquivLeft (ZMod 2) Unit).symm diagCharTwoPoly
+
 /-- `diagCharTwoPoly` is a Weierstrass polynomial of order `2` over `ZMod 2`. -/
 theorem isWeierstrassOfOrder_diagCharTwoPoly : IsWeierstrassOfOrder 2 diagCharTwoPoly := by
   refine isWeierstrassOfOrder_X_pow_add (by norm_num) ?_
   rw [Polynomial.natDegree_C]
   norm_num
+
 /-- `(Polynomial.derivative^[1] diagCharTwoPoly) = 0` in `(ZMod 2)[x][z]`. -/
 theorem derivative_diagCharTwoPoly_eq_zero :
     Polynomial.derivative^[1] diagCharTwoPoly = 0 := by
@@ -1227,10 +1265,12 @@ theorem derivative_diagCharTwoPoly_eq_zero :
   dsimp [diagCharTwoPoly]
   rw [Polynomial.derivative_add, Polynomial.derivative_X_sq, Polynomial.derivative_C,
     two_eq_zero_mv_charTwo, Polynomial.C_0, zero_mul, add_zero]
+
 private theorem diagCharTwoMv_eq :
     diagCharTwoMv = MvPolynomial.X none ^ 2 + MvPolynomial.X (some ()) ^ 2 := by
   dsimp [diagCharTwoMv, diagCharTwoPoly]
   simp
+
 private theorem diagCharTwoMv_eq_add_sq :
     diagCharTwoMv = (MvPolynomial.X none + MvPolynomial.X (some ())) ^ 2 := by
   rw [diagCharTwoMv_eq]
@@ -1239,6 +1279,7 @@ private theorem diagCharTwoMv_eq_add_sq :
       MvPolynomial.X none ^ 2 + 2 * (MvPolynomial.X none * MvPolynomial.X (some ())) +
         MvPolynomial.X (some ()) ^ 2 := by ring
   rw [hexp, two_eq_zero_mv_charTwo, zero_mul, add_zero]
+
 /-- ALL first-order partial derivatives (`∂_z` and `∂_x`) of `diagCharTwoMv` are identically `0`. -/
 theorem pderiv_diagCharTwoMv_eq_zero (v : Option Unit) :
     MvPolynomial.pderiv v diagCharTwoMv = 0 := by

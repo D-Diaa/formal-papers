@@ -79,14 +79,18 @@ variable {T X Y : Type*}
 
 /-- The inequality feasible set `{x | ∀ t, g t x ≤ 0}`. -/
 def ineqFeasibleSet (g : T → X → ℝ) : Set X := {x | ∀ t, g t x ≤ 0}
+
 theorem ineqFeasibleSet_def (g : T → X → ℝ) : ineqFeasibleSet g = {x | ∀ t, g t x ≤ 0} := by rfl
+
 @[grind =] theorem mem_ineqFeasibleSet_iff {g : T → X → ℝ} {x : X} :
     x ∈ ineqFeasibleSet g ↔ ∀ t, g t x ≤ 0 := Iff.rfl
 
 /-- The feasible set `{x | h x = 0 ∧ ∀ t, g t x ≤ 0}`. -/
 def feasibleSet [Zero Y] (g : T → X → ℝ) (h : X → Y) : Set X := {x | h x = 0 ∧ ∀ t, g t x ≤ 0}
+
 theorem feasibleSet_def [Zero Y] (g : T → X → ℝ) (h : X → Y) :
     feasibleSet g h = {x | h x = 0 ∧ ∀ t, g t x ≤ 0} := by rfl
+
 @[grind =] theorem mem_feasibleSet_iff [Zero Y] {g : T → X → ℝ} {h : X → Y} {x : X} :
     x ∈ feasibleSet g h ↔ h x = 0 ∧ ∀ t, g t x ≤ 0 := Iff.rfl
 
@@ -100,15 +104,19 @@ theorem feasibleSet_subset_ineqFeasibleSet [Zero Y] (g : T → X → ℝ) (h : X
 
 /-- The active inequality index set `{t | g t xBar = 0}` at `xBar`. -/
 def activeIndexSet (g : T → X → ℝ) (xBar : X) : Set T := {t | g t xBar = 0}
+
 theorem activeIndexSet_def (g : T → X → ℝ) (xBar : X) :
     activeIndexSet g xBar = {t | g t xBar = 0} := by rfl
+
 @[simp, grind =] theorem mem_activeIndexSet_iff {g : T → X → ℝ} {xBar : X} {t : T} :
     t ∈ activeIndexSet g xBar ↔ g t xBar = 0 := Iff.rfl
 
 /-- The `ε`-perturbed active index set `{t | -ε ≤ g t xBar}` at `xBar`. -/
 def perturbedActiveIndexSet (g : T → X → ℝ) (xBar : X) (ε : ℝ) : Set T := {t | -ε ≤ g t xBar}
+
 theorem perturbedActiveIndexSet_def (g : T → X → ℝ) (xBar : X) (ε : ℝ) :
     perturbedActiveIndexSet g xBar ε = {t | -ε ≤ g t xBar} := by rfl
+
 @[simp, grind =] theorem mem_perturbedActiveIndexSet_iff {g : T → X → ℝ} {xBar : X} {ε : ℝ}
     {t : T} : t ∈ perturbedActiveIndexSet g xBar ε ↔ -ε ≤ g t xBar := Iff.rfl
 
@@ -134,17 +142,21 @@ variable {T X Y : Type*} [SeminormedAddCommGroup X] [NormedSpace ℝ X]
 
 /-- Uniform norm boundedness of the gradient family `g' : T → StrongDual ℝ X`. -/
 def HasBoundedGradientsAt (g' : T → StrongDual ℝ X) : Prop := ∃ M > (0 : ℝ), ∀ t, ‖g' t‖ ≤ M
+
 theorem hasBoundedGradientsAt_def (g' : T → StrongDual ℝ X) :
     HasBoundedGradientsAt g' = (∃ M > (0 : ℝ), ∀ t, ‖g' t‖ ≤ M) := by rfl
+
 @[grind =] theorem hasBoundedGradientsAt_iff {g' : T → StrongDual ℝ X} :
     HasBoundedGradientsAt g' ↔ ∃ M > (0 : ℝ), ∀ t, ‖g' t‖ ≤ M := Iff.rfl
 
 /-- Uniform norm boundedness of `g'` over `perturbedActiveIndexSet g xBar ε` for some `ε > 0`. -/
 def HasPerturbedGradientBoundAt (g : T → X → ℝ) (g' : T → StrongDual ℝ X) (xBar : X) : Prop :=
   ∃ ε > (0 : ℝ), ∃ M > (0 : ℝ), ∀ t ∈ perturbedActiveIndexSet g xBar ε, ‖g' t‖ ≤ M
+
 theorem hasPerturbedGradientBoundAt_def (g : T → X → ℝ) (g' : T → StrongDual ℝ X) (xBar : X) :
     HasPerturbedGradientBoundAt g g' xBar =
       (∃ ε > (0 : ℝ), ∃ M > (0 : ℝ), ∀ t ∈ perturbedActiveIndexSet g xBar ε, ‖g' t‖ ≤ M) := by rfl
+
 @[grind =] theorem hasPerturbedGradientBoundAt_iff {g : T → X → ℝ} {g' : T → StrongDual ℝ X}
     {xBar : X} : HasPerturbedGradientBoundAt g g' xBar ↔
       ∃ ε > (0 : ℝ), ∃ M > (0 : ℝ), ∀ t ∈ perturbedActiveIndexSet g xBar ε, ‖g' t‖ ≤ M := Iff.rfl
@@ -159,9 +171,11 @@ theorem HasBoundedGradientsAt.hasPerturbedGradientBoundAt {g : T → X → ℝ}
 def IsUniformlyFDerivAt (g : T → X → ℝ) (g' : T → StrongDual ℝ X) (xBar : X) : Prop :=
   ∀ η > (0 : ℝ), ∃ δ > (0 : ℝ), ∀ x ∈ Metric.ball xBar δ, ∀ t : T,
     |g t x - g t xBar - g' t (x - xBar)| ≤ η * ‖x - xBar‖
+
 theorem isUniformlyFDerivAt_def (g : T → X → ℝ) (g' : T → StrongDual ℝ X) (xBar : X) :
     IsUniformlyFDerivAt g g' xBar = (∀ η > (0 : ℝ), ∃ δ > (0 : ℝ), ∀ x ∈ Metric.ball xBar δ,
       ∀ t : T, |g t x - g t xBar - g' t (x - xBar)| ≤ η * ‖x - xBar‖) := by rfl
+
 @[grind =] theorem isUniformlyFDerivAt_iff {g : T → X → ℝ} {g' : T → StrongDual ℝ X}
     {xBar : X} : IsUniformlyFDerivAt g g' xBar ↔ ∀ η > (0 : ℝ), ∃ δ > (0 : ℝ),
       ∀ x ∈ Metric.ball xBar δ, ∀ t : T, |g t x - g t xBar - g' t (x - xBar)| ≤ η * ‖x - xBar‖ :=
@@ -179,9 +193,11 @@ theorem IsUniformlyFDerivAt.hasFDerivAt {g : T → X → ℝ} {g' : T → Strong
 def IsUniformlyStrictFDerivAt (g : T → X → ℝ) (g' : T → StrongDual ℝ X) (xBar : X) : Prop :=
   ∀ η > (0 : ℝ), ∃ δ > (0 : ℝ), ∀ x ∈ Metric.ball xBar δ, ∀ x' ∈ Metric.ball xBar δ, ∀ t : T,
     |g t x - g t x' - g' t (x - x')| ≤ η * ‖x - x'‖
+
 theorem isUniformlyStrictFDerivAt_def (g : T → X → ℝ) (g' : T → StrongDual ℝ X) (xBar : X) :
     IsUniformlyStrictFDerivAt g g' xBar = (∀ η > (0 : ℝ), ∃ δ > (0 : ℝ), ∀ x ∈ Metric.ball xBar δ,
       ∀ x' ∈ Metric.ball xBar δ, ∀ t : T, |g t x - g t x' - g' t (x - x')| ≤ η * ‖x - x'‖) := by rfl
+
 @[grind =] theorem isUniformlyStrictFDerivAt_iff {g : T → X → ℝ} {g' : T → StrongDual ℝ X}
     {xBar : X} : IsUniformlyStrictFDerivAt g g' xBar ↔ ∀ η > (0 : ℝ), ∃ δ > (0 : ℝ),
       ∀ x ∈ Metric.ball xBar δ, ∀ x' ∈ Metric.ball xBar δ, ∀ t : T,
@@ -214,10 +230,12 @@ def StandingAssumptionsAt (g : T → X → ℝ) (g' : T → StrongDual ℝ X) (h
     (A : X →L[ℝ] Y) (xBar : X) : Prop :=
   xBar ∈ feasibleSet g h ∧ HasStrictFDerivAt h A xBar ∧ (∀ t, HasFDerivAt (g t) (g' t) xBar) ∧
     HasBoundedGradientsAt g'
+
 theorem standingAssumptionsAt_def (g : T → X → ℝ) (g' : T → StrongDual ℝ X) (h : X → Y)
     (A : X →L[ℝ] Y) (xBar : X) : StandingAssumptionsAt g g' h A xBar =
       (xBar ∈ feasibleSet g h ∧ HasStrictFDerivAt h A xBar ∧ (∀ t, HasFDerivAt (g t) (g' t) xBar) ∧
         HasBoundedGradientsAt g') := by rfl
+
 @[grind =] theorem standingAssumptionsAt_iff {g : T → X → ℝ} {g' : T → StrongDual ℝ X}
     {h : X → Y} {A : X →L[ℝ] Y} {xBar : X} : StandingAssumptionsAt g g' h A xBar ↔
       xBar ∈ feasibleSet g h ∧ HasStrictFDerivAt h A xBar ∧ (∀ t, HasFDerivAt (g t) (g' t) xBar) ∧
@@ -245,9 +263,11 @@ variable {T X Y : Type*} [SeminormedAddCommGroup X] [NormedSpace ℝ X]
 def ineqPerturbedGradientCone (g : T → X → ℝ) (g' : T → StrongDual ℝ X) (xBar : X)
     (ε : ℝ) : Set (StrongDual ℝ X) :=
   weakStarClosure (indexedConicHull g' (perturbedActiveIndexSet g xBar ε))
+
 theorem ineqPerturbedGradientCone_def (g : T → X → ℝ) (g' : T → StrongDual ℝ X) (xBar : X)
     (ε : ℝ) : ineqPerturbedGradientCone g g' xBar ε =
       weakStarClosure (indexedConicHull g' (perturbedActiveIndexSet g xBar ε)) := by rfl
+
 @[grind =] theorem mem_ineqPerturbedGradientCone_iff {g : T → X → ℝ}
     {g' : T → StrongDual ℝ X} {xBar : X} {ε : ℝ} {ξ : StrongDual ℝ X} :
     ξ ∈ ineqPerturbedGradientCone g g' xBar ε ↔
@@ -292,8 +312,10 @@ theorem isClosed_preimage_ineqPerturbedGradientCone (g : T → X → ℝ) (g' : 
 /-- The unperturbed inequality gradient cone `indexedConicHull g' (activeIndexSet g xBar)`. -/
 def ineqUnperturbedGradientCone (g : T → X → ℝ) (g' : T → StrongDual ℝ X) (xBar : X) :
     Set (StrongDual ℝ X) := indexedConicHull g' (activeIndexSet g xBar)
+
 theorem ineqUnperturbedGradientCone_def (g : T → X → ℝ) (g' : T → StrongDual ℝ X) (xBar : X) :
     ineqUnperturbedGradientCone g g' xBar = indexedConicHull g' (activeIndexSet g xBar) := by rfl
+
 @[grind =] theorem mem_ineqUnperturbedGradientCone_iff {g : T → X → ℝ}
     {g' : T → StrongDual ℝ X} {xBar : X} {ξ : StrongDual ℝ X} :
     ξ ∈ ineqUnperturbedGradientCone g g' xBar ↔
@@ -321,9 +343,11 @@ variable [SeminormedAddCommGroup Y] [NormedSpace ℝ Y]
 def perturbedGradientCone (g : T → X → ℝ) (g' : T → StrongDual ℝ X) (A : X →L[ℝ] Y)
     (xBar : X) (ε : ℝ) : Set (StrongDual ℝ X) :=
   ineqPerturbedGradientCone g g' xBar ε + Set.range (adjointCLM A)
+
 theorem perturbedGradientCone_def (g : T → X → ℝ) (g' : T → StrongDual ℝ X) (A : X →L[ℝ] Y)
     (xBar : X) (ε : ℝ) : perturbedGradientCone g g' A xBar ε =
       ineqPerturbedGradientCone g g' xBar ε + Set.range (adjointCLM A) := by rfl
+
 @[grind =] theorem mem_perturbedGradientCone_iff {g : T → X → ℝ} {g' : T → StrongDual ℝ X}
     {A : X →L[ℝ] Y} {xBar : X} {ε : ℝ} {ξ : StrongDual ℝ X} :
     ξ ∈ perturbedGradientCone g g' A xBar ε ↔ ∃ η ∈ ineqPerturbedGradientCone g g' xBar ε,
@@ -371,9 +395,11 @@ theorem convex_perturbedGradientCone (g : T → X → ℝ) (g' : T → StrongDua
 def unperturbedGradientCone (g : T → X → ℝ) (g' : T → StrongDual ℝ X) (A : X →L[ℝ] Y)
     (xBar : X) : Set (StrongDual ℝ X) :=
   ineqUnperturbedGradientCone g g' xBar + Set.range (adjointCLM A)
+
 theorem unperturbedGradientCone_def (g : T → X → ℝ) (g' : T → StrongDual ℝ X) (A : X →L[ℝ] Y)
     (xBar : X) : unperturbedGradientCone g g' A xBar =
       ineqUnperturbedGradientCone g g' xBar + Set.range (adjointCLM A) := by rfl
+
 @[grind =] theorem mem_unperturbedGradientCone_iff {g : T → X → ℝ} {g' : T → StrongDual ℝ X}
     {A : X →L[ℝ] Y} {xBar : X} {ξ : StrongDual ℝ X} :
     ξ ∈ unperturbedGradientCone g g' A xBar ↔
@@ -398,9 +424,11 @@ end MixedCones
 /-- Inequality-only Perturbed Mangasarian–Fromovitz Constraint Qualification at `xBar`. -/
 def IsIneqPMFCQAt (g : T → X → ℝ) (g' : T → StrongDual ℝ X) (xBar : X) : Prop :=
   ∃ d : X, ∃ ε > (0 : ℝ), ∃ c > (0 : ℝ), ∀ t ∈ perturbedActiveIndexSet g xBar ε, g' t d ≤ -c
+
 theorem isIneqPMFCQAt_def (g : T → X → ℝ) (g' : T → StrongDual ℝ X) (xBar : X) :
     IsIneqPMFCQAt g g' xBar = (∃ d : X, ∃ ε > (0 : ℝ), ∃ c > (0 : ℝ),
       ∀ t ∈ perturbedActiveIndexSet g xBar ε, g' t d ≤ -c) := by rfl
+
 @[grind =] theorem isIneqPMFCQAt_iff {g : T → X → ℝ} {g' : T → StrongDual ℝ X} {xBar : X} :
     IsIneqPMFCQAt g g' xBar ↔ ∃ d : X, ∃ ε > (0 : ℝ), ∃ c > (0 : ℝ),
       ∀ t ∈ perturbedActiveIndexSet g xBar ε, g' t d ≤ -c := Iff.rfl
@@ -455,9 +483,11 @@ variable [SeminormedAddCommGroup Y] [NormedSpace ℝ Y]
 def IsPMFCQAt (g : T → X → ℝ) (g' : T → StrongDual ℝ X) (A : X →L[ℝ] Y) (xBar : X) : Prop :=
   Surjective A ∧ ∃ d : X, A d = 0 ∧ ∃ ε > (0 : ℝ), ∃ c > (0 : ℝ),
     ∀ t ∈ perturbedActiveIndexSet g xBar ε, g' t d ≤ -c
+
 theorem isPMFCQAt_def (g : T → X → ℝ) (g' : T → StrongDual ℝ X) (A : X →L[ℝ] Y) (xBar : X) :
     IsPMFCQAt g g' A xBar = (Surjective A ∧ ∃ d : X, A d = 0 ∧ ∃ ε > (0 : ℝ), ∃ c > (0 : ℝ),
       ∀ t ∈ perturbedActiveIndexSet g xBar ε, g' t d ≤ -c) := by rfl
+
 @[grind =] theorem isPMFCQAt_iff {g : T → X → ℝ} {g' : T → StrongDual ℝ X} {A : X →L[ℝ] Y}
     {xBar : X} : IsPMFCQAt g g' A xBar ↔ Surjective A ∧ ∃ d : X, A d = 0 ∧ ∃ ε > (0 : ℝ),
       ∃ c > (0 : ℝ), ∀ t ∈ perturbedActiveIndexSet g xBar ε, g' t d ≤ -c := Iff.rfl
@@ -486,24 +516,30 @@ end MixedPMFCQ
 /-- The shifted NFMCQ generator `(g' t, g' t xBar - g t xBar)` in `StrongDual ℝ X × ℝ`. -/
 def nfmcqGenerator (g : T → X → ℝ) (g' : T → StrongDual ℝ X) (xBar : X) (t : T) :
     StrongDual ℝ X × ℝ := (g' t, g' t xBar - g t xBar)
+
 theorem nfmcqGenerator_def (g : T → X → ℝ) (g' : T → StrongDual ℝ X) (xBar : X) (t : T) :
     nfmcqGenerator g g' xBar t = (g' t, g' t xBar - g t xBar) := by rfl
+
 @[simp, grind =] theorem nfmcqGenerator_apply (g : T → X → ℝ) (g' : T → StrongDual ℝ X)
     (xBar : X) (t : T) : nfmcqGenerator g g' xBar t = (g' t, g' t xBar - g t xBar) := by rfl
 
 /-- The unshifted NFMCQ generator `(g' t, -g t xBar)` in `StrongDual ℝ X × ℝ`. -/
 def unshiftedNfmcqGenerator (g : T → X → ℝ) (g' : T → StrongDual ℝ X) (xBar : X) (t : T) :
     StrongDual ℝ X × ℝ := (g' t, -g t xBar)
+
 theorem unshiftedNfmcqGenerator_def (g : T → X → ℝ) (g' : T → StrongDual ℝ X) (xBar : X)
     (t : T) : unshiftedNfmcqGenerator g g' xBar t = (g' t, -g t xBar) := by rfl
+
 @[simp, grind =] theorem unshiftedNfmcqGenerator_apply (g : T → X → ℝ) (g' : T → StrongDual ℝ X)
     (xBar : X) (t : T) : unshiftedNfmcqGenerator g g' xBar t = (g' t, -g t xBar) := by rfl
 
 /-- The NFMCQ conic hull generated by `nfmcqGenerator g g' xBar` over `Set.univ`. -/
 def nfmcqCone (g : T → X → ℝ) (g' : T → StrongDual ℝ X) (xBar : X) :
     Set (StrongDual ℝ X × ℝ) := indexedConicHull (nfmcqGenerator g g' xBar) Set.univ
+
 theorem nfmcqCone_def (g : T → X → ℝ) (g' : T → StrongDual ℝ X) (xBar : X) :
     nfmcqCone g g' xBar = indexedConicHull (nfmcqGenerator g g' xBar) Set.univ := by rfl
+
 @[grind =] theorem mem_nfmcqCone_iff {g : T → X → ℝ} {g' : T → StrongDual ℝ X} {xBar : X}
     {p : StrongDual ℝ X × ℝ} : p ∈ nfmcqCone g g' xBar ↔
       ∃ μ ∈ posMultiplierCone T, finsuppCombo (nfmcqGenerator g g' xBar) μ = p := by
@@ -512,9 +548,11 @@ theorem nfmcqCone_def (g : T → X → ℝ) (g' : T → StrongDual ℝ X) (xBar 
 /-- Nonlinear Farkas–Minkowski Constraint Qualification (NFMCQ) at `xBar`. -/
 def IsNFMCQAt (g : T → X → ℝ) (g' : T → StrongDual ℝ X) (xBar : X) : Prop :=
   IsClosed ((Prod.map (WeakDual.toStrongDual (𝕜 := ℝ) (E := X)) id) ⁻¹' nfmcqCone g g' xBar)
+
 theorem isNFMCQAt_def (g : T → X → ℝ) (g' : T → StrongDual ℝ X) (xBar : X) :
     IsNFMCQAt g g' xBar = IsClosed ((Prod.map (WeakDual.toStrongDual (𝕜 := ℝ) (E := X)) id) ⁻¹'
       nfmcqCone g g' xBar) := by rfl
+
 @[grind =] theorem isNFMCQAt_iff {g : T → X → ℝ} {g' : T → StrongDual ℝ X} {xBar : X} :
     IsNFMCQAt g g' xBar ↔ IsClosed ((Prod.map (WeakDual.toStrongDual (𝕜 := ℝ) (E := X)) id) ⁻¹'
       nfmcqCone g g' xBar) := Iff.rfl
@@ -613,11 +651,13 @@ def SatisfiesKKTAt [SeminormedAddCommGroup Y] [NormedSpace ℝ Y] (f' : StrongDu
     (g : T → X → ℝ) (g' : T → StrongDual ℝ X) (A : X →L[ℝ] Y) (xBar : X) : Prop :=
   ∃ μ ∈ posMultiplierCone T, (μ.support : Set T) ⊆ activeIndexSet g xBar ∧
     ∃ yStar : StrongDual ℝ Y, f' + finsuppCombo g' μ + adjointCLM A yStar = 0
+
 theorem satisfiesKKTAt_def [SeminormedAddCommGroup Y] [NormedSpace ℝ Y] (f' : StrongDual ℝ X)
     (g : T → X → ℝ) (g' : T → StrongDual ℝ X) (A : X →L[ℝ] Y) (xBar : X) :
     SatisfiesKKTAt f' g g' A xBar = (∃ μ ∈ posMultiplierCone T,
       (μ.support : Set T) ⊆ activeIndexSet g xBar ∧
       ∃ yStar : StrongDual ℝ Y, f' + finsuppCombo g' μ + adjointCLM A yStar = 0) := by rfl
+
 @[simp, grind =] theorem satisfiesKKTAt_iff_zero_mem [SeminormedAddCommGroup Y] [NormedSpace ℝ Y]
     {f' : StrongDual ℝ X} {g : T → X → ℝ} {g' : T → StrongDual ℝ X} {A : X →L[ℝ] Y}
     {xBar : X} : SatisfiesKKTAt f' g g' A xBar ↔

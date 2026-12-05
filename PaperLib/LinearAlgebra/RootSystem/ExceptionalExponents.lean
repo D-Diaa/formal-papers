@@ -47,18 +47,28 @@ open TauCeti.Coxeter (e6Exponents e7Exponents e8Exponents f4Exponents g2Exponent
   | .G2 => g2Exponents.getD i.1 0
 
 @[simp] theorem exponent_A (n : ℕ) (i : Fin n) : (A n).exponent i = i.1 + 1 := rfl
+
 @[simp] theorem exponent_B (n : ℕ) (i : Fin n) : (B n).exponent i = 2 * i.1 + 1 := rfl
+
 @[simp] theorem exponent_C (n : ℕ) (i : Fin n) : (C n).exponent i = 2 * i.1 + 1 := rfl
+
 theorem exponent_D (n : ℕ) (i : Fin n) :
     (D n).exponent i = if i.1 + 1 < n then 2 * i.1 + 1 else n - 1 := rfl
+
 @[simp] theorem exponent_D_of_lt {n : ℕ} {i : Fin n} (hi : i.1 + 1 < n) :
     (D n).exponent i = 2 * i.1 + 1 := ite_eq_left_iff.mpr fun h ↦ absurd hi h
+
 @[simp] theorem exponent_D_last {n : ℕ} {i : Fin n} (hi : ¬ i.1 + 1 < n) :
     (D n).exponent i = n - 1 := ite_eq_right_iff.mpr fun h ↦ absurd h hi
+
 @[simp] theorem exponent_E6 (i : Fin 6) : E6.exponent i = e6Exponents.getD i.1 0 := rfl
+
 @[simp] theorem exponent_E7 (i : Fin 7) : E7.exponent i = e7Exponents.getD i.1 0 := rfl
+
 @[simp] theorem exponent_E8 (i : Fin 8) : E8.exponent i = e8Exponents.getD i.1 0 := rfl
+
 @[simp] theorem exponent_F4 (i : Fin 4) : F4.exponent i = f4Exponents.getD i.1 0 := rfl
+
 @[simp] theorem exponent_G2 (i : Fin 2) : G2.exponent i = g2Exponents.getD i.1 0 := rfl
 
 /-- The list of Coxeter exponents of a Dynkin type `t`. -/
@@ -66,13 +76,18 @@ def exponentList (t : DynkinType) : List ℕ := List.ofFn t.exponent
 
 @[simp] theorem exponentList_length (t : DynkinType) : t.exponentList.length = t.rank := by
   simp [exponentList]
+
 theorem getD_exponentList (t : DynkinType) (i : Fin t.rank) :
     t.exponentList.getD i.1 0 = t.exponent i := by simp [exponentList]
 
 theorem exponentList_E6 : E6.exponentList = e6Exponents := by decide
+
 theorem exponentList_E7 : E7.exponentList = e7Exponents := by decide
+
 theorem exponentList_E8 : E8.exponentList = e8Exponents := by decide
+
 theorem exponentList_F4 : F4.exponentList = f4Exponents := by decide
+
 theorem exponentList_G2 : G2.exponentList = g2Exponents := by decide
 
 /-- Every Coxeter exponent of a valid Dynkin type is at least `1`. -/
@@ -301,6 +316,7 @@ private def e6PosWord : Fin 36 → List (Fin 6) × Fin 6 := ![
   ([3,4,5,2,3,4,1,3,2],0), ([1,3,4,5,2,3,4,1,3,2],0)]
 
 private lemma e6PosVec_nn : ∀ (k : Fin 36) (i : Fin 6), 0 ≤ e6PosVec k i := by decide
+
 private lemma e6PosVec_pos : ∀ k : Fin 36, 0 < ∑ i : Fin 6, e6PosVec k i := by decide
 
 /-- Root-height layer count matches the Coxeter-exponent tail count on the pinned simply
@@ -331,6 +347,7 @@ theorem simplyConnected_card_posRootsFinset_height_eq_E6 (ht : E6.Valid) {j : �
     (by decide) hj
 
 private lemma e7_pos_vec : ∀ k : Fin 63, 0 < ∑ i : Fin 7, e7PositiveCoroot k i := by decide
+
 private lemma e7_nn : ∀ (k : Fin 63) (i : Fin 7), 0 ≤ e7PositiveCoroot k i := by decide
 
 /-- Root-height layer count matches the Coxeter-exponent tail count on the pinned simply
@@ -394,8 +411,11 @@ private def e8PosTable : Fin 12 → Fin 10 → (Fin 8 → ℤ) := ![
 
 private def e8PosVec (k : Fin 120) : Fin 8 → ℤ :=
   e8PosTable ⟨k.1 / 10, by omega⟩ ⟨k.1 % 10, by omega⟩
+
 private lemma e8PosVec_nn : ∀ (k : Fin 120) (i : Fin 8), 0 ≤ e8PosVec k i := by decide +kernel
+
 private lemma e8PosVec_pos : ∀ k : Fin 120, 0 < ∑ i : Fin 8, e8PosVec k i := by decide +kernel
+
 private lemma e8PosVec_norm_chunk (c : Fin 12) (i : Fin 10) :
     (e8PosVec ⟨10 * c + i, by omega⟩ ᵥ* CartanMatrix.E 8) ⬝ᵥ
       e8PosVec ⟨10 * c + i, by omega⟩ = 2 := by fin_cases c <;> decide +kernel +revert
@@ -431,8 +451,10 @@ theorem simplyConnected_card_posRootsFinset_height_eq_E8 (ht : E8.Valid) {j : �
 
 private def f4Inv : Matrix (Fin 4) (Fin 4) ℤ :=
   !![2, 3, 4, 2; 3, 6, 8, 4; 2, 4, 6, 3; 1, 2, 3, 2]
+
 private lemma f4_nn : ∀ (k : Fin 24) (i : Fin 4), 0 ≤ (f4Root (Fin.castAdd 24 k) ᵥ* f4Inv) i := by
   decide
+
 private lemma f4_pos_vec : ∀ k : Fin 24,
     0 < ∑ i : Fin 4, (f4Root (Fin.castAdd 24 k) ᵥ* f4Inv) i := by decide
 

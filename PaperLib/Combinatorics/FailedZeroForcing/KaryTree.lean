@@ -512,18 +512,25 @@ theorem completeKaryTreeTwoFourIsoPathGraphFour_symm_apply (i : Fin 4) :
 
 @[simp] theorem completeKaryTreeTwoFourIsoPathGraphFour_apply_zero :
     completeKaryTreeTwoFourIsoPathGraphFour 0 = 2 := rfl
+
 @[simp] theorem completeKaryTreeTwoFourIsoPathGraphFour_apply_one :
     completeKaryTreeTwoFourIsoPathGraphFour 1 = 1 := rfl
+
 @[simp] theorem completeKaryTreeTwoFourIsoPathGraphFour_apply_two :
     completeKaryTreeTwoFourIsoPathGraphFour 2 = 3 := rfl
+
 @[simp] theorem completeKaryTreeTwoFourIsoPathGraphFour_apply_three :
     completeKaryTreeTwoFourIsoPathGraphFour 3 = 0 := rfl
+
 @[simp] theorem completeKaryTreeTwoFourIsoPathGraphFour_symm_apply_zero :
     completeKaryTreeTwoFourIsoPathGraphFour.symm 0 = 3 := rfl
+
 @[simp] theorem completeKaryTreeTwoFourIsoPathGraphFour_symm_apply_one :
     completeKaryTreeTwoFourIsoPathGraphFour.symm 1 = 1 := rfl
+
 @[simp] theorem completeKaryTreeTwoFourIsoPathGraphFour_symm_apply_two :
     completeKaryTreeTwoFourIsoPathGraphFour.symm 2 = 0 := rfl
+
 @[simp] theorem completeKaryTreeTwoFourIsoPathGraphFour_symm_apply_three :
     completeKaryTreeTwoFourIsoPathGraphFour.symm 3 = 2 := rfl
 

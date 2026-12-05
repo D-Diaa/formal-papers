@@ -198,8 +198,10 @@ theorem isPrimitiveRoot_circulantRoot_one (n : ℕ) [NeZero n] :
 /-- The `j`-th complex Fourier eigenvector `(1, ω_j, ω_j ^ 2, ..., ω_j ^ (n - 1))`. -/
 noncomputable def circulantEigenvec (n : ℕ) (j : Fin n) : Fin n → ℂ :=
   fun k ↦ (circulantRoot n j) ^ (k : ℕ)
+
 theorem circulantEigenvec_def (n : ℕ) (j : Fin n) :
     circulantEigenvec n j = fun (k : Fin n) ↦ (circulantRoot n j) ^ (k : ℕ) := rfl
+
 @[simp, grind =] theorem circulantEigenvec_apply (n : ℕ) (j k : Fin n) :
     circulantEigenvec n j k = (circulantRoot n j) ^ (k : ℕ) := rfl
 
@@ -210,6 +212,7 @@ theorem circulantEigenvec_ne_zero (n : ℕ) (j : Fin n) : circulantEigenvec n j 
 /-- The `j`-th eigenvalue `∑ k, c k * (circulantRoot n j) ^ k` of `rowCirculant c`. -/
 noncomputable def circulantEigenval {n : ℕ} (c : Fin n → ℂ) (j : Fin n) : ℂ :=
   ∑ k : Fin n, c k * (circulantRoot n j) ^ (k : ℕ)
+
 theorem circulantEigenval_def {n : ℕ} (c : Fin n → ℂ) (j : Fin n) :
     circulantEigenval c j = ∑ k : Fin n, c k * (circulantRoot n j) ^ (k : ℕ) := rfl
 
@@ -220,6 +223,7 @@ theorem circulantEigenval_eq_eval_circulantPoly {n : ℕ} (c : Fin n → ℂ) (j
 @[simp, grind =] theorem circulantEigenval_add {n : ℕ} (a b : Fin n → ℂ) (j : Fin n) :
     circulantEigenval (a + b) j = circulantEigenval a j + circulantEigenval b j := by
   simp [circulantEigenval_def, add_mul, Finset.sum_add_distrib]
+
 @[simp, grind =] theorem circulantEigenval_smul {n : ℕ} (s : ℂ) (a : Fin n → ℂ) (j : Fin n) :
     circulantEigenval (s • a) j = s * circulantEigenval a j := by
   simp [circulantEigenval_def, mul_assoc, Finset.mul_sum]
@@ -291,8 +295,10 @@ section BlockRowCirculant
 def blockRowCirculant {n : ℕ} {α R : Type*} (b : Fin n → Matrix α α R) :
     Matrix (Fin n × α) (Fin n × α) R :=
   Matrix.of fun p q ↦ b (q.1 - p.1) p.2 q.2
+
 theorem blockRowCirculant_def {n : ℕ} {α R : Type*} (b : Fin n → Matrix α α R) :
     blockRowCirculant b = Matrix.of fun p q ↦ b (q.1 - p.1) p.2 q.2 := rfl
+
 @[simp, grind =] theorem blockRowCirculant_apply {n : ℕ} {α R : Type*}
     (b : Fin n → Matrix α α R) (p q : Fin n × α) :
     blockRowCirculant b p q = b (q.1 - p.1) p.2 q.2 := rfl
@@ -346,8 +352,10 @@ theorem blockRowCirculant_isHermitian_iff {n : ℕ} {α R : Type*} [Star R]
 noncomputable def blockCirculantBlock {n : ℕ} {α : Type*} (b : Fin n → Matrix α α ℂ)
     (j : Fin n) : Matrix α α ℂ :=
   ∑ k : Fin n, (circulantRoot n j) ^ (k : ℕ) • b k
+
 theorem blockCirculantBlock_def {n : ℕ} {α : Type*} (b : Fin n → Matrix α α ℂ) (j : Fin n) :
     blockCirculantBlock b j = ∑ k : Fin n, (circulantRoot n j) ^ (k : ℕ) • b k := rfl
+
 @[simp, grind =] theorem blockCirculantBlock_apply {n : ℕ} {α : Type*}
     (b : Fin n → Matrix α α ℂ) (j : Fin n) (a c : α) :
     blockCirculantBlock b j a c = ∑ k : Fin n, (circulantRoot n j) ^ (k : ℕ) * b k a c := by
@@ -356,8 +364,10 @@ theorem blockCirculantBlock_def {n : ℕ} {α : Type*} (b : Fin n → Matrix α 
 /-- The unnormalized `n × n` complex DFT matrix `(F_n)_{r, j} = (circulantRoot n j) ^ r`. -/
 noncomputable def circulantDFT (n : ℕ) : Matrix (Fin n) (Fin n) ℂ :=
   Matrix.of fun (r j : Fin n) ↦ (circulantRoot n j) ^ (r : ℕ)
+
 theorem circulantDFT_def (n : ℕ) :
     circulantDFT n = Matrix.of fun (r j : Fin n) ↦ (circulantRoot n j) ^ (r : ℕ) := rfl
+
 @[simp, grind =] theorem circulantDFT_apply (n : ℕ) (r j : Fin n) :
     circulantDFT n r j = (circulantRoot n j) ^ (r : ℕ) := rfl
 
@@ -402,8 +412,10 @@ theorem inv_circulantDFT (n : ℕ) [NeZero n] :
 noncomputable def blockCirculantDFT (n : ℕ) (α : Type*) [DecidableEq α] :
     Matrix (Fin n × α) (Fin n × α) ℂ :=
   circulantDFT n ⊗ₖ (1 : Matrix α α ℂ)
+
 theorem blockCirculantDFT_def (n : ℕ) (α : Type*) [DecidableEq α] :
     blockCirculantDFT n α = circulantDFT n ⊗ₖ (1 : Matrix α α ℂ) := rfl
+
 @[simp, grind =] theorem blockCirculantDFT_apply (n : ℕ) (α : Type*) [DecidableEq α]
     (p q : Fin n × α) :
     blockCirculantDFT n α p q = circulantDFT n p.1 q.1 * (1 : Matrix α α ℂ) p.2 q.2 := rfl
@@ -635,9 +647,11 @@ section CompleteBlockMatrix
 def completeBlockMatrix (n : ℕ) {α R : Type*} (P Q : Matrix α α R) :
     Matrix (Fin n × α) (Fin n × α) R :=
   Matrix.of fun p q ↦ if p.1 = q.1 then P p.2 q.2 else Q p.2 q.2
+
 theorem completeBlockMatrix_def (n : ℕ) {α R : Type*} (P Q : Matrix α α R) :
     completeBlockMatrix n P Q =
       Matrix.of fun p q ↦ if p.1 = q.1 then P p.2 q.2 else Q p.2 q.2 := rfl
+
 @[simp, grind =] theorem completeBlockMatrix_apply (n : ℕ) {α R : Type*} (P Q : Matrix α α R)
     (p q : Fin n × α) :
     completeBlockMatrix n P Q p q = if p.1 = q.1 then P p.2 q.2 else Q p.2 q.2 := rfl
@@ -782,8 +796,10 @@ basis polynomial `Lagrange.basis Finset.univ x j`. -/
 noncomputable def lagrangeCoeffMatrix {m : ℕ} {K : Type*} [Field K] (x : Fin m → K) :
     Matrix (Fin m) (Fin m) K :=
   Matrix.of fun i j ↦ (Lagrange.basis Finset.univ x j).coeff i.1
+
 theorem lagrangeCoeffMatrix_def {m : ℕ} {K : Type*} [Field K] (x : Fin m → K) :
     lagrangeCoeffMatrix x = Matrix.of fun i j ↦ (Lagrange.basis Finset.univ x j).coeff i.1 := rfl
+
 @[simp, grind =] theorem lagrangeCoeffMatrix_apply {m : ℕ} {K : Type*} [Field K]
     (x : Fin m → K) (i j : Fin m) :
     lagrangeCoeffMatrix x i j = (Lagrange.basis Finset.univ x j).coeff i.1 := rfl

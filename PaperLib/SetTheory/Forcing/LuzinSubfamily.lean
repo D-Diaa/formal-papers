@@ -370,6 +370,7 @@ instance instOrderTop : OrderTop (LuzinSubfamilyPoset a) where
     fun _ h ↦ False.elim (Finset.notMem_empty _ h)⟩
 
 @[simp, grind =] theorem top_dom : (⊤ : LuzinSubfamilyPoset a).dom = ∅ := by rfl
+
 @[simp, grind =] theorem top_bound : (⊤ : LuzinSubfamilyPoset a).bound = 0 := by rfl
 
 /-- `PaperLib.Forcing.LuzinSubfamilyPoset a` is nonempty, witnessed by `⊤`. -/

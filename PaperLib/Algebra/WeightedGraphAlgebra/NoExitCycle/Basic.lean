@@ -90,8 +90,10 @@ theorem Path.cyclePowNat_def {v : V} (c : Path v v) (n : ℕ) :
 
 @[simp, grind =] theorem Path.cyclePowNat_zero {v : V} (c : Path v v) :
     c.cyclePowNat 0 = Path.nil := rfl
+
 @[simp, grind =] theorem Path.cyclePowNat_succ {v : V} (c : Path v v) (n : ℕ) :
     c.cyclePowNat (n + 1) = (c.cyclePowNat n).comp c := rfl
+
 @[grind =] theorem Path.cyclePowNat_one {v : V} (c : Path v v) :
     c.cyclePowNat 1 = c := Path.nil_comp c
 
@@ -515,6 +517,7 @@ noncomputable def nil (γ : NoExitCycleClass V) : NoExitTargetPath γ :=
 
 @[simp, grind =] theorem nil_source (γ : NoExitCycleClass V) : (nil γ).source = γ.baseVertex :=
   rfl
+
 @[simp, grind =] theorem nil_path (γ : NoExitCycleClass V) : (nil γ).path = Path.nil := rfl
 
 /-- Prepending an arrow `e : a ⟶ p.source` from a vertex `a ≠ γ.baseVertex` onto a target path
@@ -531,6 +534,7 @@ noncomputable def prepend {γ : NoExitCycleClass V} {a : V} (ha : a ≠ γ.baseV
 
 @[simp, grind =] theorem prepend_source {γ : NoExitCycleClass V} {a : V} (ha : a ≠ γ.baseVertex)
     {p : NoExitTargetPath γ} (e : a ⟶ p.source) : (prepend ha e).source = a := rfl
+
 @[simp, grind =] theorem prepend_path {γ : NoExitCycleClass V} {a : V} (ha : a ≠ γ.baseVertex)
     {p : NoExitTargetPath γ} (e : a ⟶ p.source) :
     (prepend ha e).path = e.toPath.comp p.path := rfl
@@ -626,15 +630,19 @@ noncomputable def ghostPath {u : V} : ∀ {v : V}, Path u v → RowFiniteLeavitt
 
 @[simp, grind =] theorem realPath_nil (u : V) :
     realPath (k := k) (Path.nil : Path u u) = vertex u := rfl
+
 @[simp, grind =] theorem realPath_cons {u x v : V} (p : Path u x) (e : x ⟶ v) :
     realPath (k := k) (p.cons e) = realPath p * arrow e := rfl
+
 @[simp, grind =] theorem realPath_toPath {u v : V} (e : u ⟶ v) :
     realPath (k := k) e.toPath = arrow e := vertex_mul_arrow e
 
 @[simp, grind =] theorem ghostPath_nil (u : V) :
     ghostPath (k := k) (Path.nil : Path u u) = vertex u := rfl
+
 @[simp, grind =] theorem ghostPath_cons {u x v : V} (p : Path u x) (e : x ⟶ v) :
     ghostPath (k := k) (p.cons e) = ghost e * ghostPath p := rfl
+
 @[simp, grind =] theorem ghostPath_toPath {u v : V} (e : u ⟶ v) :
     ghostPath (k := k) e.toPath = ghost e := ghost_mul_vertex e
 

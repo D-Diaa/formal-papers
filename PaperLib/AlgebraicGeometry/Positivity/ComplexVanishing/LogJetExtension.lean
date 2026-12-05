@@ -47,26 +47,33 @@ namespace PaperLib.AlgebraicGeometry.Positivity.ComplexVanishing
   cL2 : ℝ
   /-- Explicit Bergman / mean-value sup-norm constant on interior balls. -/
   cSup : ℝ
+
 /-- Canonical alias exposing the public interface name `LogCanonicalJetDatum`. -/
 abbrev LogCanonicalJetDatum := LogCanonicalJetEstimate
+
 /-- Explicit Ohsawa–Takegoshi / Demailly weighted $L^2$ extension constant. -/
 @[expose] def demaillyL2Const (d ord : ℕ) (curvPos ρ R : ℝ) : ℝ :=
   2 + 16 / (curvPos * ρ ^ 2) * (2 * R / ρ) ^ (2 * (d + ord + 1))
+
 /-- Explicit Bergman sup-norm constant `exp Mφ / (π * δSup ^ 2) ^ d * cL2`. -/
 @[expose] def bergmanSupConst (d : ℕ) (cL2 δSup Mφ : ℝ) : ℝ :=
   Real.exp Mφ / (Real.pi * δSup ^ 2) ^ d * cL2
+
 /-- Canonical constructor assembling a `LogCanonicalJetDatum` from geometric/curvature data. -/
 @[expose] def mkLogCanonicalJetDatum (d ord : ℕ) (curvPos ρ R δSup Mφ : ℝ) :
     LogCanonicalJetDatum where
   d := d; ord := ord; curvPos := curvPos; cL2 := demaillyL2Const d ord curvPos ρ R
   cSup := bergmanSupConst d (demaillyL2Const d ord curvPos ρ R) δSup Mφ
+
 /-- Positivity of `demaillyL2Const`. -/
 theorem demaillyL2Const_pos {d ord : ℕ} {curvPos ρ R : ℝ} (hcurv : 0 < curvPos) (hρ : 0 < ρ)
     (hR : 0 < R) : 0 < demaillyL2Const d ord curvPos ρ R := by unfold demaillyL2Const; positivity
+
 /-- Positivity of `bergmanSupConst`. -/
 theorem bergmanSupConst_pos {d : ℕ} {cL2 δSup Mφ : ℝ} (hcL2 : 0 < cL2) (hδ : 0 < δSup) :
     0 < bergmanSupConst d cL2 δSup Mφ := by
   unfold bergmanSupConst; have := Real.pi_pos; positivity
+
 /-- **Curvature monotonicity of `demaillyL2Const`:** `0 < ε₁ ≤ ε₂` tightens the constant. -/
 theorem demaillyL2Const_antitone_curvPos {d ord : ℕ} {ε₁ ε₂ ρ R : ℝ} (hε₁ : 0 < ε₁) (hε : ε₁ ≤ ε₂)
     (hρ : 0 < ρ) (hR : 0 ≤ R) : demaillyL2Const d ord ε₂ ρ R ≤ demaillyL2Const d ord ε₁ ρ R := by
@@ -74,6 +81,7 @@ theorem demaillyL2Const_antitone_curvPos {d ord : ℕ} {ε₁ ε₂ ρ R : ℝ} 
   linarith [mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_left (by norm_num : (0 : ℝ) ≤ 16)
     (by positivity : 0 < ε₁ * ρ ^ 2) (mul_le_mul_of_nonneg_right hε (sq_nonneg ρ)))
     (by positivity : 0 ≤ (2 * R / ρ) ^ (2 * (d + ord + 1)))]
+
 /-- **Curvature monotonicity of `cSup`:** `0 < ε₁ ≤ ε₂` tightens `cSup`. -/
 theorem cSup_antitone_curvPos {d ord : ℕ} {ε₁ ε₂ ρ R δSup Mφ : ℝ} (hε₁ : 0 < ε₁) (hε : ε₁ ≤ ε₂)
     (hρ : 0 < ρ) (hR : 0 ≤ R) (hδ : 0 < δSup) :
@@ -81,6 +89,7 @@ theorem cSup_antitone_curvPos {d ord : ℕ} {ε₁ ε₂ ρ R δSup Mφ : ℝ} (
       (mkLogCanonicalJetDatum d ord ε₁ ρ R δSup Mφ).cSup := by
   dsimp only [mkLogCanonicalJetDatum, bergmanSupConst]; have := Real.pi_pos
   exact mul_le_mul_of_nonneg_left (demaillyL2Const_antitone_curvPos hε₁ hε hρ hR) (by positivity)
+
 /-- Monotonicity of `demaillyL2Const` in jet order `ord₁ ≤ ord₂` when `ρ ≤ R`. -/
 theorem demaillyL2Const_mono_ord {d ord₁ ord₂ : ℕ} (hord : ord₁ ≤ ord₂) {curvPos ρ R : ℝ}
     (hcurv : 0 < curvPos) (hρ : 0 < ρ) (hρR : ρ ≤ R) :
@@ -88,6 +97,7 @@ theorem demaillyL2Const_mono_ord {d ord₁ ord₂ : ℕ} (hord : ord₁ ≤ ord�
   unfold demaillyL2Const; have h1 : 1 ≤ 2 * R / ρ := by rw [one_le_div hρ]; linarith
   have hp := pow_le_pow_right₀ h1 (by omega : 2 * (d + ord₁ + 1) ≤ 2 * (d + ord₂ + 1))
   linarith [mul_le_mul_of_nonneg_left hp (by positivity : 0 ≤ 16 / (curvPos * ρ ^ 2))]
+
 /-- Monotonicity of `demaillyL2Const` in complex dimension `d₁ ≤ d₂` when `ρ ≤ R`. -/
 theorem demaillyL2Const_mono_dim {d₁ d₂ ord : ℕ} (hd : d₁ ≤ d₂) {curvPos ρ R : ℝ}
     (hcurv : 0 < curvPos) (hρ : 0 < ρ) (hρR : ρ ≤ R) :
@@ -95,6 +105,7 @@ theorem demaillyL2Const_mono_dim {d₁ d₂ ord : ℕ} (hd : d₁ ≤ d₂) {cur
   unfold demaillyL2Const; have h1 : 1 ≤ 2 * R / ρ := by rw [one_le_div hρ]; linarith
   have hp := pow_le_pow_right₀ h1 (by omega : 2 * (d₁ + ord + 1) ≤ 2 * (d₂ + ord + 1))
   linarith [mul_le_mul_of_nonneg_left hp (by positivity : 0 ≤ 16 / (curvPos * ρ ^ 2))]
+
 /-- **Jet-order composition bound:** raising order to `ord₁ + ord₂` scales by `(2R/ρ)^(2 ord₂)`. -/
 theorem demaillyL2Const_add_ord_le {d ord₁ ord₂ : ℕ} {curvPos ρ R : ℝ} (hcurv : 0 < curvPos)
     (hρ : 0 < ρ) (hρR : ρ ≤ R) : demaillyL2Const d (ord₁ + ord₂) curvPos ρ R ≤
@@ -104,6 +115,7 @@ theorem demaillyL2Const_add_ord_le {d ord₁ ord₂ : ℕ} {curvPos ρ R : ℝ} 
   have hcoef : 0 < 16 / (curvPos * ρ ^ 2) := by positivity
   rw [show (2 * R / ρ) ^ (2 * (d + (ord₁ + ord₂) + 1)) = (2 * R / ρ) ^ (2 * ord₂) *
     (2 * R / ρ) ^ (2 * (d + ord₁ + 1)) by rw [← pow_add]; congr 1; omega]; nlinarith
+
 /-- **Jet-order composition bound on `LogCanonicalJetDatum`:** scales both `cL2` and `cSup`. -/
 theorem logCanonicalJetDatum_comp_ord_bound {d ord₁ ord₂ : ℕ} {curvPos ρ R δSup Mφ : ℝ}
     (hcurv : 0 < curvPos) (hρ : 0 < ρ) (hρR : ρ ≤ R) (hδ : 0 < δSup) :
@@ -115,7 +127,9 @@ theorem logCanonicalJetDatum_comp_ord_bound {d ord₁ ord₂ : ℕ} {curvPos ρ 
   refine ⟨hcL2, ?_⟩; dsimp only [mkLogCanonicalJetDatum, bergmanSupConst]; have := Real.pi_pos
   have hf : 0 ≤ Real.exp Mφ / (Real.pi * δSup ^ 2) ^ d := by positivity
   linarith [mul_le_mul_of_nonneg_left hcL2 hf]
+
 /-! ### 2. Analytic Nadel–Kawamata–Viehweg Vanishing, Twisted Hörmander, and Kodaira Bridge -/
+
 /-- **Analytic Nadel–Kawamata–Viehweg $L^2$ $\bar\partial$-vanishing** on `Ω ⊆ Fin d → ℂ` with
 weight `φ`, center `{z | ∀ a : Fin r, z a = 0}`, multiplicity `m`, and curvature `curvPos > 0`. -/
 @[expose] def HasNadelKawamataVanishing {d : ℕ} (Ω : Set (Fin d → ℂ))
@@ -129,6 +143,7 @@ weight `φ`, center `{z | ∀ a : Fin r, z a = 0}`, multiplicity `m`, and curvat
         IntegrableOn (fun z ↦ ‖u z‖ ^ 2 * Real.exp (-Φ z)) Ω volume ∧
         ∫ z in Ω, ‖u z‖ ^ 2 * Real.exp (-Φ z) ∂volume ≤
           curvPos⁻¹ * ∑ j : Fin d, ∫ z in Ω, ‖f j z‖ ^ 2 * Real.exp (-Φ z) ∂volume
+
 /-- **Curvature monotonicity of `HasNadelKawamataVanishing`:** stronger curvature `ε₂` implies
 vanishing for every smaller positive curvature margin `0 < ε₁ ≤ ε₂`. -/
 theorem HasNadelKawamataVanishing.mono_curvPos {d r m : ℕ} {hr : r ≤ d}
@@ -139,6 +154,7 @@ theorem HasNadelKawamataVanishing.mono_curvPos {d r m : ℕ} {hr : r ≤ d}
   obtain ⟨u, hu_w, hu_int, hu_le⟩ := hvan.2 hδ hf_cl hf_int
   exact ⟨u, hu_w, hu_int, hu_le.trans (mul_le_mul_of_nonneg_right (inv_anti₀ hε₁ hε)
     (Finset.sum_nonneg fun _ _ ↦ integral_nonneg fun _ ↦ by positivity))⟩
+
 private lemma hasFDerivAt_partialNormSq {d r : ℕ} (hr : r ≤ d) (z : Fin d → ℂ) :
     HasFDerivAt (fun y : Fin d → ℂ ↦ ∑ a : Fin r, ‖y (Fin.castLE hr a)‖ ^ 2)
       (∑ a : Fin r, (2 • innerSL ℝ (z (Fin.castLE hr a))).comp
@@ -146,6 +162,7 @@ private lemma hasFDerivAt_partialNormSq {d r : ℕ} (hr : r ≤ d) (z : Fin d �
   HasFDerivAt.fun_sum fun a _ ↦ HasFDerivAt.comp (g := fun t : ℂ ↦ ‖t‖ ^ 2) z
     (hasStrictFDerivAt_norm_sq (z (Fin.castLE hr a))).hasFDerivAt
     (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin d ↦ ℂ) (Fin.castLE hr a)).hasFDerivAt
+
 private lemma fderiv_partialNormSq_eval {d r : ℕ} (hr : r ≤ d) (z v : Fin d → ℂ) :
     (∑ a : Fin r, (2 • innerSL ℝ (z (Fin.castLE hr a))).comp
       (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin d ↦ ℂ) (Fin.castLE hr a))) v =
@@ -153,6 +170,7 @@ private lemma fderiv_partialNormSq_eval {d r : ℕ} (hr : r ≤ d) (z v : Fin d 
   simp only [sum_apply, ContinuousLinearMap.comp_apply, smul_apply, innerSL_apply_apply,
     ContinuousLinearMap.proj_apply, Complex.inner, Finset.mul_sum]
   exact Finset.sum_congr rfl fun a _ ↦ by simp only [mul_re, conj_re, conj_im]; ring
+
 /-- **Plurisubharmonicity of the regularized codimension-`r` log-canonical weight.** -/
 theorem re_leviForm_log_partialNormSq_add_nonneg {d r : ℕ} (hr : r ≤ d) {δ : ℝ} (hδ : 0 < δ)
     (z v : Fin d → ℂ) : δ ^ 2 / ((∑ a : Fin r, ‖z (Fin.castLE hr a)‖ ^ 2) + δ ^ 2) ^ 2 *
@@ -214,6 +232,7 @@ theorem re_leviForm_log_partialNormSq_add_nonneg {d r : ℕ} (hr : r ≤ d) {δ 
       ((∑ a : Fin r, ‖z (Fin.castLE hr a)‖ ^ 2) * (∑ a : Fin r, ‖v (Fin.castLE hr a)‖ ^ 2)) =
       δ ^ 2 / (s z) ^ 2 * (∑ a : Fin r, ‖v (Fin.castLE hr a)‖ ^ 2) by
         field_simp [hs_pos.ne']; dsimp only [s]; ring]
+
 /-- **Unconditional Analytic Nadel–Kawamata–Viehweg Vanishing** on pseudoconvex domains `Ω`. -/
 theorem hasNadelKawamataVanishing_of_isPseudoconvex {d r m : ℕ} (hr : r ≤ d)
     {Ω : Set (Fin d → ℂ)} (hΩ : Complex.IsPseudoconvex Ω) {φ : (Fin d → ℂ) → ℝ}
@@ -239,6 +258,7 @@ theorem hasNadelKawamataVanishing_of_isPseudoconvex {d r m : ℕ} (hr : r ≤ d)
           (re_leviForm_log_partialNormSq_add_nonneg hr hδ z v)
         nlinarith [hlevi z hz v, Nat.cast_nonneg (α := ℝ) m]) hf_cl hf_int
   exact ⟨u, hu_w, hu_int, hu_le⟩
+
 /-- **Curvature-enhanced Błocki–Ohsawa–Takegoshi twisted Hörmander $\bar\partial$-solvability.** -/
 theorem exists_twisted_l2_dbar_logCanonical_center {n : ℕ} {D : Set (Fin (n + 1) → ℂ)}
     (hD : IsOpen D) {η : (Fin (n + 1) → ℂ) → ℝ} (hη_sm : ContDiffOn ℝ ∞ η D)
@@ -312,28 +332,34 @@ theorem exists_twisted_l2_dbar_logCanonical_center {n : ℕ} {D : Set (Fin (n + 
   have h0le := mul_le_mul_of_nonneg_left (Finset.single_le_sum (f := fun j ↦ ‖v j‖ ^ 2)
     (fun _ _ ↦ sq_nonneg _) (Finset.mem_univ (0 : Fin (n + 1)))) hcurv.le
   nlinarith [hbl, blockiTau_pos (hs_mem z hz)]
+
 /-- **Algebraic Kodaira–Kawamata vanishing bridge over `ℂ`.** -/
 theorem kodaira_vanishing_of_smooth_proper_complex (X : Scheme.{0})
     [X.Over (Spec (.of ℂ))] [Smooth (X ↘ Spec (.of ℂ))] [IsProper (X ↘ Spec (.of ℂ))] :
     Scheme.SatisfiesKodairaVanishing X (canonicalClass ℂ X) ∧ Scheme.HasUniformTwistVanishing X :=
   ⟨PaperLib.AlgebraicGeometry.kodaira_vanishing ℂ X,
     PaperLib.AlgebraicGeometry.hasUniformTwistVanishing_of_smooth_proper_charZero ℂ X⟩
+
 /-! ### 3. Bergman Mean-Value Sup-Norm Bound and Higher-Order Log-Canonical Pole Forcing -/
+
 private lemma mul_exp_neg_le_of_exp_le {a M x : ℝ} (hM : Real.exp a ≤ M) (hx : 0 ≤ x) :
     x ≤ M * (x * Real.exp (-a)) := by
   have he : Real.exp a * Real.exp (-a) = 1 := by rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
   conv_lhs => rw [show x = Real.exp a * (x * Real.exp (-a)) by linear_combination -x * he]
   exact mul_le_mul_of_nonneg_right hM (by positivity)
+
 private lemma exp_neg_add_mul_log {a s : ℝ} {m : ℕ} (hs : 0 < s) :
     Real.exp (-(a + (m : ℝ) * Real.log s)) = Real.exp (-a) / s ^ m := by
   rw [neg_add, Real.exp_add, Real.exp_neg ((m : ℝ) * _), Real.exp_nat_mul, Real.exp_log hs,
     div_eq_mul_inv]
+
 private lemma setIntegral_le_mul_of_le {α : Type*} [MeasurableSpace α] {μ : Measure α}
     {S : Set α} (hS : MeasurableSet S) {f g : α → ℝ} {c B : ℝ} (hc : 0 ≤ c)
     (hf : IntegrableOn f S μ) (hg : IntegrableOn g S μ) (hpt : ∀ z ∈ S, f z ≤ c * g z)
     (hB : ∫ z in S, g z ∂μ ≤ B) : ∫ z in S, f z ∂μ ≤ c * B := by
   have h := setIntegral_mono_on hf (hg.const_mul c) hS hpt
   rw [integral_const_mul] at h; exact h.trans (mul_le_mul_of_nonneg_left hB hc)
+
 private lemma integrableOn_norm_sq_exp_neg_of_le {α : Type*} [MeasurableSpace α]
     [TopologicalSpace α] [BorelSpace α] {μ : Measure α} {Ω : Set α} (hΩ : MeasurableSet Ω)
     {u : α → ℂ} {φ b : α → ℝ} (hb : IntegrableOn b Ω μ)
@@ -343,6 +369,7 @@ private lemma integrableOn_norm_sq_exp_neg_of_le {α : Type*} [MeasurableSpace �
   hb.mono' ((hu.norm.pow 2).mul ((Real.continuous_exp.comp_continuousOn hφ.neg).aestronglyMeasurable
     hΩ)) ((ae_restrict_mem hΩ).mono fun z hz ↦ by
       rw [Real.norm_of_nonneg (mul_nonneg (sq_nonneg _) (Real.exp_nonneg _))]; exact hpt z hz)
+
 private lemma integral_norm_sq_exp_neg_le_of_weak_lsc {d : ℕ} {S : Set (Fin d → ℂ)}
     (hS : IsCompact S) {ρ : (Fin d → ℂ) → ℝ} (hρ : ContinuousOn ρ S)
     {ρ_seq : ℕ → (Fin d → ℂ) → ℝ} (hρ_seq : ∀ k, ContinuousOn (ρ_seq k) S)
@@ -360,6 +387,7 @@ private lemma integral_norm_sq_exp_neg_le_of_weak_lsc {d : ℕ} {S : Set (Fin d 
       (u := fun _ ↦ u) (fun _ ↦ hu) (.of_forall fun k _ ↦ hu_seq k) (fun _ q hq ↦ hw q hq) hB
       (hbd.mono fun k hk ↦ by
         simpa only [Finset.sum_const, Finset.card_univ, Fintype.card_unique, one_nsmul] using hk)
+
 private lemma sq_norm_setIntegral_le_volume_mul {α : Type*} [MeasurableSpace α] {μ : Measure α}
     {S : Set α} (hS : μ S ≠ ⊤) (hV : 0 < μ.real S) {u : α → ℂ}
     (hu : IntegrableOn (fun x ↦ ‖u x‖ ^ 2) S μ) (hu1 : IntegrableOn (fun x ↦ ‖u x‖) S μ) :
@@ -375,6 +403,7 @@ private lemma sq_norm_setIntegral_le_volume_mul {α : Type*} [MeasurableSpace α
   have hsq : ‖∫ x in S, u x ∂μ‖ ^ 2 ≤ I ^ 2 :=
     pow_le_pow_left₀ (norm_nonneg _) (norm_integral_le_integral_norm u) 2
   rcases hnn with ⟨h, _⟩ | ⟨_, h⟩ <;> linarith
+
 /-- **Bergman / Polydisc Mean-Value $L^2 \to L^\infty$ Bound.** -/
 theorem norm_sq_le_bergmanSupConst_mul_l2 {d : ℕ} {Ω : Set (Fin d → ℂ)} {F : (Fin d → ℂ) → ℂ}
     (hF : DifferentiableOn ℂ F Ω) {φ : (Fin d → ℂ) → ℝ} {z₀ : Fin d → ℂ} {δSup Mφ cL2 E₀ : ℝ}
@@ -409,9 +438,11 @@ theorem norm_sq_le_bergmanSupConst_mul_l2 {d : ℕ} {Ω : Set (Fin d → ℂ)} {
           (Eventually.of_forall (ball_subset_closedBall.trans hcb))).trans hF_le))
   rw [hvol] at hbound hvol_pos
   rw [bergmanSupConst, div_mul_eq_mul_div, div_mul_eq_mul_div, le_div_iff₀ hvol_pos]; linarith
+
 private def normalAnnulus {d : ℕ} (r : ℕ) (z₀ : Fin d → ℂ) (η t : ℝ) : Set (Fin d → ℂ) :=
   Set.univ.pi fun i : Fin d ↦ if i.1 < r then
     closedBall (0 : ℂ) (η * t) \ ball (0 : ℂ) (η * t / 2) else closedBall (z₀ i) (η / 2)
+
 private lemma normalAnnulus_props {d r : ℕ} (hr_pos : 0 < r) (hr : r ≤ d) {z₀ : Fin d → ℂ}
     (hz₀ : ∀ a : Fin r, z₀ (Fin.castLE hr a) = 0) {η t : ℝ} (hη : 0 < η) (ht0 : 0 < t)
     (ht1 : t < 1 / 2) : IsCompact (normalAnnulus r z₀ η t) ∧ normalAnnulus r z₀ η t ⊆ ball z₀ η ∧
@@ -431,6 +462,7 @@ private lemma normalAnnulus_props {d r : ℕ} (hr_pos : 0 < r) (hr : r ≤ d) {z
       exact lt_of_lt_of_le (sq_pos_of_pos (lt_of_lt_of_le (by positivity) h0.2))
         (Finset.single_le_sum (f := fun a : Fin r ↦ ‖w (Fin.castLE hr a)‖ ^ 2)
           (fun _ _ ↦ sq_nonneg _) (Finset.mem_univ a₀))⟩
+
 private lemma iteratedDeriv_comp_const_add_mul (g : ℂ → ℂ) (a c : ℂ) : ∀ (k : ℕ) (w : ℂ),
     iteratedDeriv k (fun ζ : ℂ ↦ g (c + a * ζ)) w = a ^ k * iteratedDeriv k g (c + a * w)
   | 0, _ => by simp
@@ -440,6 +472,7 @@ private lemma iteratedDeriv_comp_const_add_mul (g : ℂ → ℂ) (a c : ℂ) : �
           deriv_comp_mul_left (f := fun x : ℂ ↦ g (c + x)) (c := a) (x := ζ)
       rw [iteratedDeriv_succ', iteratedDeriv_succ', hd, iteratedDeriv_const_mul_field,
         iteratedDeriv_comp_const_add_mul, pow_succ', mul_assoc]
+
 private lemma foldr_coordIteratedDeriv_comp_affine :
     ∀ {m n : ℕ} (idx : Fin m → Fin n) (ord : Fin m → ℕ) (u : (Fin n → ℂ) → ℂ) (a : ℂ)
       (z₀ w : Fin n → ℂ), Fin.foldr m (fun j g ↦ Complex.coordIteratedDeriv (idx j) (ord j) g)
@@ -461,6 +494,7 @@ private lemma foldr_coordIteratedDeriv_comp_affine :
           Fin.foldr m (fun j g ↦ Complex.coordIteratedDeriv (idx j.succ) (ord j.succ) g) u
             (Function.update (fun i ↦ z₀ i + a * w i) (idx 0) ζ)),
         Fin.sum_univ_succ, pow_add]; ring
+
 /-- **Higher-order log-canonical pole forcing (Nadel multiplier ideal vanishing).** -/
 theorem mixedPartialDeriv_eq_zero_of_singular_l2_bound {d r ord : ℕ} (hr_pos : 0 < r) (hr : r ≤ d)
     {z₀ : Fin d → ℂ} (hz₀ : ∀ a : Fin r, z₀ (Fin.castLE hr a) = 0) {η : ℝ} (hη : 0 < η)
@@ -586,11 +620,15 @@ theorem mixedPartialDeriv_eq_zero_of_singular_l2_bound {d r ord : ℕ} (hr_pos :
       simpa only [Complex.mixedPartialDeriv_def, v, id_eq, Pi.zero_apply, mul_zero, add_zero] using
         foldr_coordIteratedDeriv_comp_affine id α u (η : ℂ) z₀ 0] at hv0
   exact (mul_eq_zero.mp hv0).resolve_left (pow_ne_zero _ (Complex.ofReal_ne_zero.mpr hη.ne'))
+
 /-! ### 4. Main Theorem: $L^2$- and Sup-Norm-Controlled Holomorphic Jet Extension -/
+
 private def hermiteUnit (u : ℝ) : ℝ :=
   if u ≤ 0 then 1 else if 1 ≤ u then 0 else 1 - 3 * u ^ 2 + 2 * u ^ 3
+
 private def hermiteUnitDeriv (u : ℝ) : ℝ :=
   if u ≤ 0 then 0 else if 1 ≤ u then 0 else 6 * u * (u - 1)
+
 private lemma hermiteUnit_symm (u : ℝ) : hermiteUnit (1 - u) = 1 - hermiteUnit u := by
   dsimp only [hermiteUnit]
   rcases le_or_gt u 0 with h0 | h0
@@ -599,6 +637,7 @@ private lemma hermiteUnit_symm (u : ℝ) : hermiteUnit (1 - u) = 1 - hermiteUnit
     · simp [not_le.mpr h0, h1, show 1 - u ≤ 0 by linarith]
     · simp only [not_le.mpr h0, not_le.mpr h1, show ¬ (1 - u ≤ 0) by linarith,
         show ¬ ((1 : ℝ) ≤ 1 - u) by linarith, ↓reduceIte]; ring
+
 private lemma hermiteUnitDeriv_symm (u : ℝ) : hermiteUnitDeriv (1 - u) = hermiteUnitDeriv u := by
   dsimp only [hermiteUnitDeriv]
   rcases le_or_gt u 0 with h0 | h0
@@ -607,6 +646,7 @@ private lemma hermiteUnitDeriv_symm (u : ℝ) : hermiteUnitDeriv (1 - u) = hermi
     · simp [not_le.mpr h0, h1, show 1 - u ≤ 0 by linarith]
     · simp only [not_le.mpr h0, not_le.mpr h1, show ¬ (1 - u ≤ 0) by linarith,
         show ¬ ((1 : ℝ) ≤ 1 - u) by linarith, ↓reduceIte]; ring
+
 private lemma hermiteUnit_bounds (u : ℝ) : 0 ≤ hermiteUnit u ∧ hermiteUnit u ≤ 1 := by
   dsimp only [hermiteUnit]; split_ifs with h1 h2
   · exact ⟨zero_le_one, le_rfl⟩
@@ -614,11 +654,13 @@ private lemma hermiteUnit_bounds (u : ℝ) : 0 ≤ hermiteUnit u ∧ hermiteUnit
   · push Not at h1 h2
     exact ⟨by rw [show 1 - 3 * u ^ 2 + 2 * u ^ 3 = (1 - u) ^ 2 * (1 + 2 * u) by ring]; positivity,
       by nlinarith [sq_nonneg u]⟩
+
 private lemma abs_hermiteUnitDeriv_le (u : ℝ) : |hermiteUnitDeriv u| ≤ 3 / 2 := by
   dsimp only [hermiteUnitDeriv]; split_ifs with h1 h2
   · norm_num
   · norm_num
   · push Not at h1 h2; rw [abs_le]; exact ⟨by nlinarith [sq_nonneg (2 * u - 1)], by nlinarith⟩
+
 private lemma hasDerivAt_hermiteUnit_lt_one {u : ℝ} (hu : u < 1) :
     HasDerivAt hermiteUnit (hermiteUnitDeriv u) u := by
   let p : ℝ → ℝ := fun s ↦ 1 - 3 * s ^ 2 + 2 * s ^ 3
@@ -643,6 +685,7 @@ private lemma hasDerivAt_hermiteUnit_lt_one {u : ℝ} (hu : u < 1) :
     exact (hp u).congr_of_eventuallyEq (Filter.mem_of_superset
       ((isOpen_Ioo (a := (0 : ℝ)) (b := 1)).mem_nhds ⟨hgt, hu⟩) fun s hs ↦ show hermiteUnit s = p s
         by simp [hermiteUnit, not_le.mpr hs.1, not_le.mpr hs.2, p])
+
 private lemma hasDerivAt_hermiteUnit (u : ℝ) : HasDerivAt hermiteUnit (hermiteUnitDeriv u) u := by
   by_cases hu : u < 1
   · exact hasDerivAt_hermiteUnit_lt_one hu
@@ -651,6 +694,7 @@ private lemma hasDerivAt_hermiteUnit (u : ℝ) : HasDerivAt hermiteUnit (hermite
         |>.comp u ((hasDerivAt_const u (1 : ℝ)).sub (hasDerivAt_id u)))).congr_of_eventuallyEq
         (.of_forall fun s ↦ by dsimp only [Pi.sub_apply, Function.comp_apply]
                                rw [hermiteUnit_symm]; ring)
+
 private lemma contDiff_hermiteUnit : ContDiff ℝ 1 hermiteUnit := by
   rw [contDiff_one_iff_deriv, show deriv hermiteUnit = hermiteUnitDeriv from
     funext fun u ↦ (hasDerivAt_hermiteUnit u).deriv]
@@ -658,6 +702,7 @@ private lemma contDiff_hermiteUnit : ContDiff ℝ 1 hermiteUnit := by
     Continuous.if_le continuous_const (Continuous.if_le continuous_const (by fun_prop)
       continuous_const continuous_id fun u hu ↦ by rw [← hu]; norm_num) continuous_id
       continuous_const fun u hu ↦ by simp [hu]⟩
+
 private lemma dbar_cutoff_norm_sq_le {d r : ℕ} (hr : r ≤ d) {T : Set (Fin d → ℂ)} (hT : IsOpen T)
     {ρ : ℝ} (hρ : 0 < ρ) {h g : (Fin d → ℂ) → ℂ} (hh : DifferentiableOn ℂ h T)
     (hg : ∀ y ∈ T, g y = (hermiteUnit
@@ -738,6 +783,7 @@ private lemma dbar_cutoff_norm_sq_le {d r : ℕ} (hr : r ≤ d) {T : Set (Fin d 
     rw [← Finset.sum_mul, ← Finset.mul_sum, hsum_r])).trans
     ((mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hle (by positivity))
       (sq_nonneg _)).trans (mul_le_mul_of_nonneg_right halg (sq_nonneg _)))
+
 /-- **Jet extension from `HasNadelKawamataVanishing`:** holomorphic extension from smooth
 codimension-`r` centers matching all normal mixed partials of order `≤ ord` with `cL2`/`cSup`. -/
 theorem logCanonical_l2_jet_extension_of_hasNadelKawamataVanishing {d r ord : ℕ}
@@ -1089,6 +1135,7 @@ theorem logCanonical_l2_jet_extension_of_hasNadelKawamataVanishing {d r ord : �
         Complex.mixedPartialDeriv α (fun w ↦ (-1 : ℂ) * F w) z₀ = _
       rw [Complex.mixedPartialDeriv_const_mul]; ring] at hu_van
   exact (sub_eq_zero.mp hu_van).symm
+
 /-- **$L^2$-Norm-Controlled Holomorphic Jet Extension from Smooth Log-Canonical Centers.** -/
 theorem logCanonical_l2_jet_extension_norm_bound {d r ord : ℕ}
     (hr_pos : 0 < r) (hr : r ≤ d) {Ω : Set (Fin d → ℂ)} (hΩ : Complex.IsPseudoconvex Ω)
@@ -1115,7 +1162,9 @@ theorem logCanonical_l2_jet_extension_norm_bound {d r ord : ℕ}
   logCanonical_l2_jet_extension_of_hasNadelKawamataVanishing hr_pos hr hΩ.isOpen hφ.continuousOn
     hρ hρR hδ hΩ_norm (hasNadelKawamataVanishing_of_isPseudoconvex hr hΩ hφ hcurv hlevi)
     hh_holo hh_int
+
 /-! ### 5. Sharp Ohsawa–Takegoshi Curvature-Twisted Monomial Jet Extension -/
+
 /-- **Curvature-twisted monomial jet extension along a hyperplane** via
 `ohsawa_takegoshi_l2_extension_proof` with constant `π * R² * (ord! / curvPos ^ ord)`. -/
 theorem ohsawaTakegoshi_monomial_jet_extension {E : Type*} [NormedAddCommGroup E]
@@ -1182,13 +1231,16 @@ theorem ohsawaTakegoshi_monomial_jet_extension {E : Type*} [NormedAddCommGroup E
       (fun h ↦ absurd (Finset.mem_range.mpr (Nat.lt_succ_self ord)) h), Nat.choose_self,
       Nat.sub_self, iteratedDeriv_zero, iteratedDeriv_pow, Nat.sub_self, pow_zero, mul_one,
       Nat.descFactorial_self, hH_slice z' hz']; simp
+
 /-! ### 6. Concrete Closed `0`-Binder Ground Realizations and Sharpness Counterexamples -/
+
 private lemma integrableOn_exp_bargmann {d : ℕ} {S : Set (Fin d → ℂ)} {R : ℝ}
     (hS : S ⊆ closedBall (0 : Fin d → ℂ) R) {h : (Fin d → ℂ) → ℂ} (hh : Continuous h) :
     IntegrableOn (fun z ↦ ‖h z‖ ^ 2 * Real.exp (-bargmannFockWeight 1 z)) S volume :=
   (((hh.norm.pow 2).mul (Real.continuous_exp.comp
     ((contDiff_bargmannFockWeight (n := 2) 1).continuous.neg))).continuousOn
     |>.integrableOn_compact (isCompact_closedBall 0 R)).mono_set hS
+
 /-- **Concrete closed `0`-binder realization 1 (point `1`-jet extension in `ℂ¹`).** -/
 theorem logCanonical_l2_jet_extension_point_complex_one :
     let Ω : Set (Fin 1 → ℂ) := ball (0 : Fin 1 → ℂ) 2
@@ -1228,6 +1280,7 @@ theorem logCanonical_l2_jet_extension_point_complex_one :
       have hw0 := (pi_norm_le_iff_of_nonneg zero_le_one).mp (mem_closedBall_zero_iff.mp hw) 0
       simp only [bargmannFockWeight_def, Finset.univ_unique, Fin.default_eq_zero,
         Finset.sum_singleton, one_mul]; nlinarith [norm_nonneg (w 0)]⟩
+
 /-- **Concrete closed `0`-binder realization 2 (hyperplane `1`-jet extension in `ℂ²`).** -/
 theorem logCanonical_l2_jet_extension_hyperplane_complex_two :
     let Ω : Set (Fin 2 → ℂ) := Complex.euclideanBall (0 : Fin 2 → ℂ) 2
@@ -1285,12 +1338,14 @@ theorem logCanonical_l2_jet_extension_hyperplane_complex_two :
     show (Pi.single (0 : Fin 2) 1 : Fin 2 → ℕ) 0 = 1 by simp, Complex.coordIteratedDeriv_apply,
     iteratedDeriv_one, show (fun ζ : ℂ ↦ Complex.coordIteratedDeriv 1 0 h (Function.update z₀ 0 ζ))
       = fun ζ ↦ 1 + ζ + z₁ by ext ζ; simp [h, z₀]]; simp
+
 /-- **Concrete closed `0`-binder realization 3 (algebraic Kodaira vanishing on `ℙ¹_ℂ`).** -/
 theorem kodaira_vanishing_projectiveLine_complex :
     Scheme.SatisfiesKodairaVanishing (projectiveLine ℂ) (canonicalClass ℂ (projectiveLine ℂ)) ∧
       Scheme.HasUniformTwistVanishing (projectiveLine ℂ) :=
   ⟨PaperLib.AlgebraicGeometry.satisfiesKodairaVanishing_canonicalClass_projectiveLine ℂ,
     PaperLib.AlgebraicGeometry.hasUniformTwistVanishing_projectiveLine ℂ⟩
+
 /-- **Sharpness counterexample 1 (necessity of pseudoconvexity on `hartogsShell 1 2`).** -/
 theorem not_hasNadelKawamataVanishing_hartogsShell_complex_two :
     ¬ HasNadelKawamataVanishing (Complex.hartogsShell 1 2)
@@ -1307,6 +1362,7 @@ theorem not_hasNadelKawamataVanishing_hartogsShell_complex_two :
         ‖Complex.bochnerMartinelliForm i z‖ ^ 2) (fun _ _ ↦ sq_nonneg _) (Finset.mem_univ j))
         (Real.exp_nonneg _))
   simp only [Nat.cast_zero, zero_mul, add_zero] at hu_int; exact hno ⟨u, hu_w, hu_int⟩
+
 /-- **Sharpness counterexample 2 (necessity of strict curvature positivity `curvPos > 0`).** -/
 theorem not_hasNadelKawamataVanishing_flat_weight_complex_one :
     ∀ ε : ℝ, 0 < ε → ¬ HasNadelKawamataVanishing (Set.univ : Set (Fin 1 → ℂ))
@@ -1316,6 +1372,7 @@ theorem not_hasNadelKawamataVanishing_flat_weight_complex_one :
   obtain ⟨u, hu_w, hu_int, _⟩ := hvan.2 zero_lt_one hf_cl fun j ↦ by
     simpa only [Nat.cast_zero, zero_mul, add_zero] using hf_int j
   simp only [Nat.cast_zero, zero_mul, add_zero] at hu_int; exact hno ⟨u, hu_w, hu_int⟩
+
 /-- **Sharpness counterexample 3 (optimality of the Ohsawa–Takegoshi constant `π`).** -/
 theorem ohsawaTakegoshi_constant_sharp_unit_disc {F : (Fin 1 → ℂ) → ℂ}
     (hF : DifferentiableOn ℂ F (ball (0 : Fin 1 → ℂ) 1)) (hF0 : F 0 = 1)
@@ -1337,6 +1394,7 @@ theorem ohsawaTakegoshi_constant_sharp_unit_disc {F : (Fin 1 → ℂ) → ℂ}
   simp only [hF0, norm_one, one_pow, bergmanSupConst, Real.exp_zero, pow_one, mul_one] at hb
   have hpos : 0 < Real.pi * r k ^ 2 := by have := Real.pi_pos; positivity
   rwa [div_mul_eq_mul_div, one_mul, le_div_iff₀ hpos, one_mul] at hb
+
 /-- **Sharpness counterexample 4 (ampleness necessity on `ℙ¹_ℂ`).** -/
 theorem not_vanishing_canonical_trivial_projectiveLine_complex :
     (InvertibleSheaf.trivial (projectiveLine ℂ)).IsGloballyGenerated ∧

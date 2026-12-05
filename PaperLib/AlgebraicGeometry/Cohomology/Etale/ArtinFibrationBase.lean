@@ -466,14 +466,22 @@ abbrev hom : U ⟶ S := f.openImm ≫ f.compactHom
 abbrev boundaryHom : f.boundary ⟶ S := f.boundaryImm ≫ f.compactHom
 
 @[expose] instance : IsOpenImmersion f.openImm := f.isOpenImmersion_openImm
+
 @[expose] instance : IsProjective f.compactHom := f.isProjective_compactHom
+
 @[expose] instance : SmoothOfRelativeDimension 1 f.compactHom :=
   f.smoothOfRelativeDimension_compactHom
+
 @[expose] instance : GeometricallyIrreducible f.compactHom := f.geometricallyIrreducible_compactHom
+
 @[expose] instance : IsClosedImmersion f.boundaryImm := f.isClosedImmersion_boundaryImm
+
 @[expose] instance : IsFinite f.boundaryHom := f.isFinite_boundaryHom
+
 @[expose] instance : Etale f.boundaryHom := f.etale_boundaryHom
+
 @[expose] instance : Surjective f.boundaryHom := f.surjective_boundaryHom
+
 @[expose] instance : IsAffineHom f.hom := f.isAffineHom_hom
 
 theorem smoothOfRelativeDimension_hom : SmoothOfRelativeDimension 1 f.hom := by

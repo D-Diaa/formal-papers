@@ -30,8 +30,10 @@ namespace TauCeti
 
 /-- The $9$ exceptional GGKMO indices $\{1, 2, 3, 4, 5, 7, 8, 11, 13\}$. -/
 def ggkmoExtremalIndices : Finset ℕ := {1, 2, 3, 4, 5, 7, 8, 11, 13}
+
 /-- Explicit definition of `TauCeti.ggkmoExtremalIndices`. -/
 theorem ggkmoExtremalIndices_def : ggkmoExtremalIndices = {1, 2, 3, 4, 5, 7, 8, 11, 13} := by rfl
+
 @[simp, grind =] theorem card_ggkmoExtremalIndices : ggkmoExtremalIndices.card = 9 := by decide
 
 /-- Coefficient $[q^n y^d]$ of $(1 - q) \prod_{r=1}^k (1 - q^r y)(1 - q^{r+1} y^{-1})$. -/
@@ -41,9 +43,11 @@ def superVirasoroFermionCoeff : ℕ → ℕ → ℤ → ℤ
       (if k + 1 ≤ n then superVirasoroFermionCoeff k (n - (k + 1)) (d - 1) else 0) -
       (if k + 2 ≤ n then superVirasoroFermionCoeff k (n - (k + 2)) (d + 1) else 0) +
       (if 2 * k + 3 ≤ n then superVirasoroFermionCoeff k (n - (2 * k + 3)) d else 0)
+
 @[simp, grind =] theorem superVirasoroFermionCoeff_zero (n : ℕ) (d : ℤ) :
     superVirasoroFermionCoeff 0 n d =
       if d = 0 then (if n = 0 then 1 else if n = 1 then -1 else 0) else 0 := by rfl
+
 @[simp, grind =] theorem superVirasoroFermionCoeff_succ (k n : ℕ) (d : ℤ) :
     superVirasoroFermionCoeff (k + 1) n d = superVirasoroFermionCoeff k n d -
       (if k + 1 ≤ n then superVirasoroFermionCoeff k (n - (k + 1)) (d - 1) else 0) -
@@ -56,12 +60,14 @@ noncomputable def superVirasoroVacuumCoeff (m n : ℕ) (l : ℤ) : ℤ :=
   ∑ j ∈ Finset.range (n + 1), (∑ i ∈ Finset.range (j + 1),
       (Nat.card (Nat.Partition i) : ℤ) * (Nat.card (Nat.Partition (j - i)) : ℤ)) *
     superVirasoroFermionCoeff (n - j) (n - j) (l + (m : ℤ))
+
 /-- Explicit definition of `TauCeti.superVirasoroVacuumCoeff`. -/
 theorem superVirasoroVacuumCoeff_def (m n : ℕ) (l : ℤ) :
     superVirasoroVacuumCoeff m n l =
       ∑ j ∈ Finset.range (n + 1), (∑ i ∈ Finset.range (j + 1),
           (Nat.card (Nat.Partition i) : ℤ) * (Nat.card (Nat.Partition (j - i)) : ℤ)) *
         superVirasoroFermionCoeff (n - j) (n - j) (l + (m : ℤ)) := by rfl
+
 @[simp, grind =] theorem superVirasoroVacuumCoeff_zero_right (m : ℕ) (l : ℤ) :
     superVirasoroVacuumCoeff m 0 l = if l = -(m : ℤ) then 1 else 0 := by
   simp [superVirasoroVacuumCoeff_def, add_eq_zero_iff_eq_neg]

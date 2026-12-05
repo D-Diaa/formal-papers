@@ -39,6 +39,7 @@ namespace NicholsAlgebra
 section SparseMatrix72
 
 private abbrev SRow := List (ℕ × ℤ)
+
 private abbrev SMat := Fin 72 → SRow
 
 private def allFin72 (p : Fin 72 → Bool) : Bool :=
@@ -495,8 +496,11 @@ private def GMat : Fin 4 → SMat
   | 3 => matOfRows matG3
 
 private def Lℤ (i : Fin 4) : Matrix (Fin 72) (Fin 72) ℤ := sMatToMatrix (LMat i)
+
 private def Rℤ (j : Fin 4) : Matrix (Fin 72) (Fin 72) ℤ := sMatToMatrix (RMat j)
+
 private def Dℤ (m : Fin 4) : Matrix (Fin 72) (Fin 72) ℤ := sMatToMatrix (DMat m)
+
 private def Gℤ (m : Fin 4) : Matrix (Fin 72) (Fin 72) ℤ := sMatToMatrix (GMat m)
 
 private lemma LMat_inBounds (i : Fin 4) : sMatInBounds (LMat i) = true :=
@@ -624,8 +628,11 @@ private def castMat72 (M : Matrix (Fin 72) (Fin 72) ℤ) : Matrix (Fin 72) (Fin 
   (Int.castRingHom K).mapMatrix M
 
 private def LK (i : Fin 4) : Matrix (Fin 72) (Fin 72) K := castMat72 K (Lℤ i)
+
 private def RK (j : Fin 4) : Matrix (Fin 72) (Fin 72) K := castMat72 K (Rℤ j)
+
 private def DK (m : Fin 4) : Matrix (Fin 72) (Fin 72) K := castMat72 K (Dℤ m)
+
 private def GK (m : Fin 4) : Matrix (Fin 72) (Fin 72) K := castMat72 K (Gℤ m)
 
 private lemma LK_mul_RK (i j : Fin 4) : LK K i * RK K j = RK K j * LK K i := by

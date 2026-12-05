@@ -154,9 +154,11 @@ variable {𝒜 : ZMod 2 → Submodule R A} {ℬ : ZMod 2 → Submodule R B}
 @[expose]
 def tmul (𝒜 : ZMod 2 → Submodule R A) (ℬ : ZMod 2 → Submodule R B) (a : A) (b : B) :
     SuperTensorProduct R 𝒜 ℬ := ⟨a ⊗ₜ[R] b⟩
+
 /-- Definitional unfolding of `tmul 𝒜 ℬ a b`. -/
 theorem tmul_def (𝒜 : ZMod 2 → Submodule R A) (ℬ : ZMod 2 → Submodule R B) (a : A) (b : B) :
     tmul 𝒜 ℬ a b = ⟨a ⊗ₜ[R] b⟩ := rfl
+
 /-- Underlying tensor of `tmul 𝒜 ℬ a b` is `a ⊗ₜ[R] b`. -/
 @[simp, grind =] theorem toTensor_tmul (a : A) (b : B) : (tmul 𝒜 ℬ a b).toTensor = a ⊗ₜ[R] b := rfl
 
@@ -165,9 +167,11 @@ theorem tmul_def (𝒜 : ZMod 2 → Submodule R A) (ℬ : ZMod 2 → Submodule R
 def toTensorEquiv (𝒜 : ZMod 2 → Submodule R A) (ℬ : ZMod 2 → Submodule R B) :
     SuperTensorProduct R 𝒜 ℬ ≃ A ⊗[R] B :=
   ⟨toTensor, fun x ↦ ⟨x⟩, fun x ↦ by cases x; rfl, fun _ ↦ rfl⟩
+
 /-- Forward evaluation of `toTensorEquiv 𝒜 ℬ` is `toTensor`. -/
 @[simp, grind =] theorem toTensorEquiv_apply (x : SuperTensorProduct R 𝒜 ℬ) :
     toTensorEquiv 𝒜 ℬ x = x.toTensor := rfl
+
 /-- Inverse evaluation of `toTensorEquiv 𝒜 ℬ` wraps a tensor in `SuperTensorProduct.mk`. -/
 @[simp, grind =] theorem toTensorEquiv_symm_apply (t : A ⊗[R] B) :
     (toTensorEquiv 𝒜 ℬ).symm t = ⟨t⟩ := rfl
@@ -175,38 +179,48 @@ def toTensorEquiv (𝒜 : ZMod 2 → Submodule R A) (ℬ : ZMod 2 → Submodule 
 /-- Canonical additive commutative group structure on `SuperTensorProduct R 𝒜 ℬ`. -/
 instance instAddCommGroup : AddCommGroup (SuperTensorProduct R 𝒜 ℬ) :=
   (toTensorEquiv 𝒜 ℬ).addCommGroup
+
 /-- Canonical `R`-module structure on `SuperTensorProduct R 𝒜 ℬ`. -/
 instance instModule : Module R (SuperTensorProduct R 𝒜 ℬ) :=
   AddEquiv.module R (toTensorEquiv 𝒜 ℬ).addEquiv
+
 /-- Canonical `R`-linear equivalence `SuperTensorProduct R 𝒜 ℬ ≃ₗ[R] A ⊗[R] B`. -/
 @[expose]
 def toTensorLinearEquiv (𝒜 : ZMod 2 → Submodule R A) (ℬ : ZMod 2 → Submodule R B) :
     SuperTensorProduct R 𝒜 ℬ ≃ₗ[R] A ⊗[R] B :=
   AddEquiv.linearEquiv R (toTensorEquiv 𝒜 ℬ).addEquiv
+
 /-- Forward evaluation of `toTensorLinearEquiv 𝒜 ℬ` is `toTensor`. -/
 @[simp, grind =] theorem toTensorLinearEquiv_apply (x : SuperTensorProduct R 𝒜 ℬ) :
     toTensorLinearEquiv 𝒜 ℬ x = x.toTensor := rfl
+
 /-- Inverse evaluation of `toTensorLinearEquiv 𝒜 ℬ` wraps a tensor in `SuperTensorProduct.mk`. -/
 @[simp, grind =] theorem toTensorLinearEquiv_symm_apply (t : A ⊗[R] B) :
     (toTensorLinearEquiv 𝒜 ℬ).symm t = ⟨t⟩ := rfl
 
 /-- `toTensor` sends `0` to `0`. -/
 @[simp, grind =] theorem toTensor_zero : (0 : SuperTensorProduct R 𝒜 ℬ).toTensor = 0 := rfl
+
 /-- `toTensor` preserves addition. -/
 @[simp, grind =] theorem toTensor_add (x y : SuperTensorProduct R 𝒜 ℬ) :
     (x + y).toTensor = x.toTensor + y.toTensor := rfl
+
 /-- `toTensor` preserves negation. -/
 @[simp, grind =] theorem toTensor_neg (x : SuperTensorProduct R 𝒜 ℬ) :
     (-x).toTensor = -x.toTensor := rfl
+
 /-- `toTensor` preserves scalar multiplication by `ℤˣ`. -/
 @[simp, grind =] theorem toTensor_units_smul (u : ℤˣ) (x : SuperTensorProduct R 𝒜 ℬ) :
     (u • x).toTensor = u • x.toTensor := rfl
+
 /-- `toTensor` preserves scalar multiplication by `R`. -/
 @[simp, grind =] theorem toTensor_smul (r : R) (x : SuperTensorProduct R 𝒜 ℬ) :
     (r • x).toTensor = r • x.toTensor := rfl
+
 /-- Right zero absorption for pure tensors `tmul 𝒜 ℬ a 0 = 0`. -/
 @[simp, grind =] theorem tmul_zero (a : A) : tmul 𝒜 ℬ a 0 = 0 :=
   SuperTensorProduct.ext (TensorProduct.tmul_zero B a)
+
 /-- Left zero absorption for pure tensors `tmul 𝒜 ℬ 0 b = 0`. -/
 @[simp, grind =] theorem zero_tmul (b : B) : tmul 𝒜 ℬ 0 b = 0 :=
   SuperTensorProduct.ext (TensorProduct.zero_tmul A b)
@@ -214,9 +228,11 @@ def toTensorLinearEquiv (𝒜 : ZMod 2 → Submodule R A) (ℬ : ZMod 2 → Subm
 /-- Right additivity of pure tensors in `SuperTensorProduct R 𝒜 ℬ`. -/
 theorem tmul_add (a : A) (b₁ b₂ : B) : tmul 𝒜 ℬ a (b₁ + b₂) = tmul 𝒜 ℬ a b₁ + tmul 𝒜 ℬ a b₂ :=
   SuperTensorProduct.ext (TensorProduct.tmul_add a b₁ b₂)
+
 /-- Left additivity of pure tensors in `SuperTensorProduct R 𝒜 ℬ`. -/
 theorem add_tmul (a₁ a₂ : A) (b : B) : tmul 𝒜 ℬ (a₁ + a₂) b = tmul 𝒜 ℬ a₁ b + tmul 𝒜 ℬ a₂ b :=
   SuperTensorProduct.ext (TensorProduct.add_tmul a₁ a₂ b)
+
 /-- Left `R`-linearity of pure tensors in `SuperTensorProduct R 𝒜 ℬ`. -/
 theorem smul_tmul' (r : R) (a : A) (b : B) : r • tmul 𝒜 ℬ a b = tmul 𝒜 ℬ (r • a) b :=
   SuperTensorProduct.ext (TensorProduct.smul_tmul' r a b)
@@ -242,6 +258,7 @@ noncomputable def mulBilin : (A ⊗[R] B) →ₗ[R] (A ⊗[R] B) →ₗ[R] (A �
   TensorProduct.map₂ (LinearMap.mul R A) ((LinearMap.mul R B).comp (proj ℬ 0)) +
     TensorProduct.map₂ ((LinearMap.mul R A).compl₂ (parityInvolution 𝒜))
       ((LinearMap.mul R B).comp (proj ℬ 1))
+
 /-- Definitional unfolding of `mulBilin 𝒜 ℬ`. -/
 theorem mulBilin_def : mulBilin 𝒜 ℬ =
     TensorProduct.map₂ (LinearMap.mul R A) ((LinearMap.mul R B).comp (proj ℬ 0)) +
@@ -255,6 +272,7 @@ noncomputable def projTensor (k : ZMod 2) :
   (toTensorLinearEquiv 𝒜 ℬ).symm.toLinearMap.comp <|
     (TensorProduct.map (proj 𝒜 0) (proj ℬ k) + TensorProduct.map (proj 𝒜 1) (proj ℬ (k + 1))).comp
     (toTensorLinearEquiv 𝒜 ℬ).toLinearMap
+
 /-- Definitional unfolding of `projTensor 𝒜 ℬ k`. -/
 theorem projTensor_def (k : ZMod 2) : projTensor 𝒜 ℬ k =
     (toTensorLinearEquiv 𝒜 ℬ).symm.toLinearMap.comp ((TensorProduct.map (proj 𝒜 0) (proj ℬ k) +
@@ -265,6 +283,7 @@ theorem projTensor_def (k : ZMod 2) : projTensor 𝒜 ℬ k =
 @[expose]
 noncomputable def grading (k : ZMod 2) : Submodule R (SuperTensorProduct R 𝒜 ℬ) :=
   LinearMap.range (projTensor 𝒜 ℬ k)
+
 /-- Definitional unfolding of `grading 𝒜 ℬ k`. -/
 theorem grading_def (k : ZMod 2) : grading 𝒜 ℬ k = LinearMap.range (projTensor 𝒜 ℬ k) := rfl
 
@@ -272,6 +291,7 @@ theorem grading_def (k : ZMod 2) : grading 𝒜 ℬ k = LinearMap.range (projTen
 @[expose]
 noncomputable def projGrading (k : ZMod 2) : SuperTensorProduct R 𝒜 ℬ →ₗ[R] ↥(grading 𝒜 ℬ k) :=
   (projTensor 𝒜 ℬ k).codRestrict (grading 𝒜 ℬ k) fun x ↦ ⟨x, rfl⟩
+
 /-- Coercion of `projGrading 𝒜 ℬ k x` to `SuperTensorProduct R 𝒜 ℬ` equals `projTensor 𝒜 ℬ k x`. -/
 @[simp, grind =] theorem coe_projGrading_apply (k : ZMod 2) (x : SuperTensorProduct R 𝒜 ℬ) :
     (projGrading 𝒜 ℬ k x : SuperTensorProduct R 𝒜 ℬ) = projTensor 𝒜 ℬ k x := rfl
@@ -330,6 +350,7 @@ theorem mulBilin_assoc (x y z : A ⊗[R] B) :
     rw [mulBilin_tmul, proj_of_mem_same ℬ (SetLike.one_mem_graded ℬ),
       proj_of_mem_ne ℬ (SetLike.one_mem_graded ℬ) (by decide), one_mul, one_mul, zero_mul,
       TensorProduct.tmul_zero, add_zero]) fun _ _ hp hq ↦ by rw [map_add, hp, hq]
+
 /-- Right identity law for `mulBilin 𝒜 ℬ` with `1 ⊗ₜ[R] 1`. -/
 @[simp, grind =] theorem mulBilin_one_right (x : A ⊗[R] B) : mulBilin 𝒜 ℬ x (1 ⊗ₜ[R] 1) = x :=
   TensorProduct.inductionOn x (fun _ _ ↦ by
@@ -355,6 +376,7 @@ noncomputable instance instRing : Ring (SuperTensorProduct R 𝒜 ℬ) where
 
 /-- Underlying tensor of `1` in `SuperTensorProduct R 𝒜 ℬ` is `1 ⊗ₜ[R] 1`. -/
 @[simp, grind =] theorem toTensor_one : (1 : SuperTensorProduct R 𝒜 ℬ).toTensor = 1 ⊗ₜ[R] 1 := rfl
+
 /-- Underlying tensor of `x * y` is `mulBilin 𝒜 ℬ x.toTensor y.toTensor`. -/
 @[simp, grind =] theorem toTensor_mul (x y : SuperTensorProduct R 𝒜 ℬ) :
     (x * y).toTensor = mulBilin 𝒜 ℬ x.toTensor y.toTensor := rfl
@@ -374,6 +396,7 @@ theorem tmul_mul_tmul_of_mem {j₁ i₂ : ZMod 2} {b₁ : B} {a₂ : A}
 noncomputable instance instAlgebra : Algebra R (SuperTensorProduct R 𝒜 ℬ) :=
   Algebra.ofModule (fun _ _ _ ↦ SuperTensorProduct.ext (by simp))
     (fun _ _ _ ↦ SuperTensorProduct.ext (by simp))
+
 /-- Action of `algebraMap R (SuperTensorProduct R 𝒜 ℬ)` sends `r` to `algebraMap R A r \hat{⊗} 1`.
 -/
 @[simp, grind =] theorem algebraMap_apply (r : R) :
@@ -386,6 +409,7 @@ noncomputable instance instAlgebra : Algebra R (SuperTensorProduct R 𝒜 ℬ) :
 @[simp, grind =] theorem projTensor_tmul (k : ZMod 2) (a : A) (b : B) :
     projTensor 𝒜 ℬ k (tmul 𝒜 ℬ a b) =
       tmul 𝒜 ℬ (proj 𝒜 0 a) (proj ℬ k b) + tmul 𝒜 ℬ (proj 𝒜 1 a) (proj ℬ (k + 1) b) := rfl
+
 /-- The even and odd total-parity projections sum to the identity on `SuperTensorProduct R 𝒜 ℬ`. -/
 @[simp, grind =] theorem projTensor_add_projTensor (x : SuperTensorProduct R 𝒜 ℬ) :
     projTensor 𝒜 ℬ 0 x + projTensor 𝒜 ℬ 1 x = x :=
@@ -396,6 +420,7 @@ noncomputable instance instAlgebra : Algebra R (SuperTensorProduct R 𝒜 ℬ) :
       ← TensorProduct.tmul_add, ← TensorProduct.tmul_add, add_comm (proj ℬ 1 b),
       proj_zero_add_proj_one ℬ, ← TensorProduct.add_tmul, proj_zero_add_proj_one 𝒜])
     fun _ _ hp hq ↦ by rw [map_add, map_add, add_add_add_comm, hp, hq]
+
 /-- Idempotence of the total-parity projection `projTensor 𝒜 ℬ k`. -/
 @[simp, grind =] theorem projTensor_projTensor_same (k : ZMod 2) (x : SuperTensorProduct R 𝒜 ℬ) :
     projTensor 𝒜 ℬ k (projTensor 𝒜 ℬ k x) = projTensor 𝒜 ℬ k x :=
@@ -446,6 +471,7 @@ noncomputable instance instDecomposition : DirectSum.Decomposition (grading 𝒜
             Subtype.ext (mem_grading_iff.mp y.2), map_zero, zero_add])
 
 private lemma one_add_succ (m : ZMod 2) : 1 + (m + 1) = m := by revert m; decide
+
 private lemma one_add_add_one (j : ZMod 2) : 1 + j + 1 = j := by revert j; decide
 
 /-- If `a ∈ 𝒜 i` and `b ∈ ℬ j`, then `tmul 𝒜 ℬ a b` has total parity `i + j`. -/
@@ -570,6 +596,7 @@ noncomputable def inr : ℬ →ₐᵍ[R] grading 𝒜 ℬ where
 
 /-- Left inclusion `inl 𝒜 ℬ` sends `a` to `tmul 𝒜 ℬ a 1`. -/
 @[simp, grind =] theorem inl_apply (a : A) : inl 𝒜 ℬ a = tmul 𝒜 ℬ a 1 := rfl
+
 /-- Right inclusion `inr 𝒜 ℬ` sends `b` to `tmul 𝒜 ℬ 1 b`. -/
 @[simp, grind =] theorem inr_apply (b : B) : inr 𝒜 ℬ b = tmul 𝒜 ℬ 1 b := rfl
 
@@ -581,6 +608,7 @@ noncomputable def liftLinear {T : Type*} [Ring T] [Algebra R T]
   (TensorProduct.lift
     ((LinearMap.mul R T).compl₁₂ f.toAlgHom.toLinearMap g.toAlgHom.toLinearMap)).comp
     (toTensorLinearEquiv 𝒜 ℬ).toLinearMap
+
 /-- Pure-tensor evaluation formula `liftLinear f g (tmul 𝒜 ℬ a b) = f a * g b`. -/
 @[simp, grind =] theorem liftLinear_tmul {T : Type*} [Ring T] [Algebra R T]
     {𝒯 : ZMod 2 → Submodule R T} [GradedAlgebra 𝒯]
@@ -643,14 +671,17 @@ noncomputable def lift {T : Type*} [Ring T] [Algebra R T]
   map_mem {k x} hx := by
     change liftLinear f g x ∈ 𝒯 k; rw [← mem_grading_iff.mp hx]
     exact liftLinear_projTensor_mem f g k x
+
 /-- Pure-tensor evaluation formula `lift f g (tmul 𝒜 ℬ a b) = f a * g b`. -/
 @[simp, grind =] theorem lift_tmul {T : Type*} [Ring T] [Algebra R T]
     {𝒯 : ZMod 2 → Submodule R T} [GradedAlgebra 𝒯] [IsSuperCommutative 𝒯]
     (f : 𝒜 →ₐᵍ[R] 𝒯) (g : ℬ →ₐᵍ[R] 𝒯) (a : A) (b : B) : lift f g (tmul 𝒜 ℬ a b) = f a * g b := rfl
+
 /-- Composing `lift f g` with the left inclusion `inl 𝒜 ℬ` recovers `f`. -/
 @[simp, grind =] theorem lift_comp_inl {T : Type*} [Ring T] [Algebra R T]
     {𝒯 : ZMod 2 → Submodule R T} [GradedAlgebra 𝒯] [IsSuperCommutative 𝒯]
     (f : 𝒜 →ₐᵍ[R] 𝒯) (g : ℬ →ₐᵍ[R] 𝒯) : (lift f g).comp (inl 𝒜 ℬ) = f := by ext a; simp
+
 /-- Composing `lift f g` with the right inclusion `inr 𝒜 ℬ` recovers `g`. -/
 @[simp, grind =] theorem lift_comp_inr {T : Type*} [Ring T] [Algebra R T]
     {𝒯 : ZMod 2 → Submodule R T} [GradedAlgebra 𝒯] [IsSuperCommutative 𝒯]
@@ -732,6 +763,7 @@ def purelyEvenGradedAlgHom {D : Type*} [Ring D] [Algebra R D] (f : C →ₐ[R] D
     · exact mem_purelyEvenGrading_zero R D _
     · rw [(mem_purelyEvenGrading_one_iff R C).mp hx, map_zero]
       exact (purelyEvenGrading R D 1).zero_mem⟩
+
 /-- Pointwise evaluation `purelyEvenGradedAlgHom f c = f c`. -/
 @[simp, grind =] theorem purelyEvenGradedAlgHom_apply {D : Type*} [Ring D] [Algebra R D]
     (f : C →ₐ[R] D) (c : C) : purelyEvenGradedAlgHom f c = f c := rfl
@@ -741,6 +773,7 @@ def purelyEvenGradedAlgHom {D : Type*} [Ring D] [Algebra R D] (f : C →ₐ[R] D
 def algHomToEvenOfPurelyEven (g : purelyEvenGrading R C →ₐᵍ[R] 𝒜) : C →ₐ[R] ↥(𝒜 0) :=
   g.toAlgHom.codRestrict (SetLike.GradeZero.subalgebra 𝒜) fun c ↦
     GradedFunLike.map_mem g (mem_purelyEvenGrading_zero R C c)
+
 /-- Ambient value of `algHomToEvenOfPurelyEven g c` in `A` equals `g c`. -/
 @[simp, grind =] theorem coe_algHomToEvenOfPurelyEven_apply
     (g : purelyEvenGrading R C →ₐᵍ[R] 𝒜) (c : C) : (algHomToEvenOfPurelyEven g c : A) = g c := rfl
@@ -752,6 +785,7 @@ def gradedAlgHomOfEven (f : C →ₐ[R] ↥(𝒜 0)) : purelyEvenGrading R C →
     rcases eq_zero_or_eq_one i with rfl | rfl
     · exact (f c).2
     · rw [(mem_purelyEvenGrading_one_iff R C).mp hc, map_zero]; exact (𝒜 1).zero_mem⟩
+
 /-- Pointwise evaluation `gradedAlgHomOfEven f c = (f c : A)`. -/
 @[simp, grind =] theorem gradedAlgHomOfEven_apply (f : C →ₐ[R] ↥(𝒜 0)) (c : C) :
     gradedAlgHomOfEven f c = (f c : A) := rfl
@@ -771,6 +805,7 @@ def gradedAlgHomOfBodyQuotient (f : A ⧸ bodyIdeal 𝒜 →ₐ[R] C) :
         exact Ideal.Quotient.eq_zero_iff_mem.mpr (mem_bodyIdeal_of_mem_one hx)
       change f (bodyQuotientMk 𝒜 x) ∈ purelyEvenGrading R C 1
       rw [h0, map_zero]; exact (purelyEvenGrading R C 1).zero_mem⟩
+
 /-- Pointwise evaluation `gradedAlgHomOfBodyQuotient f a = f (bodyQuotientMk 𝒜 a)`. -/
 @[simp, grind =] theorem gradedAlgHomOfBodyQuotient_apply (f : A ⧸ bodyIdeal 𝒜 →ₐ[R] C) (a : A) :
     gradedAlgHomOfBodyQuotient f a = f (bodyQuotientMk 𝒜 a) := rfl
@@ -783,6 +818,7 @@ def bodyQuotientAlgHomOfPurelyEven (g : 𝒜 →ₐᵍ[R] purelyEvenGrading R C)
   Ideal.Quotient.liftₐ (bodyIdeal 𝒜) g.toAlgHom fun x hx ↦ by
     have hmem : g x ∈ bodyIdeal (purelyEvenGrading R C) := map_mem_bodyIdeal g hx
     rwa [bodyIdeal_purelyEvenGrading, Ideal.mem_bot] at hmem
+
 /-- Evaluation of `bodyQuotientAlgHomOfPurelyEven g` on a quotient class recovers `g a`. -/
 @[simp, grind =] theorem bodyQuotientAlgHomOfPurelyEven_mk
     (g : 𝒜 →ₐᵍ[R] purelyEvenGrading R C) (a : A) :
@@ -799,8 +835,11 @@ variable {R n T : Type*} [CommRing R]
 @[expose]
 noncomputable def stdBasis (n : Type*) (R : Type*) [Zero R] [One R] (j : n) : n → R :=
   fun i ↦ if (Classical.propDecidable (i = j)).decide then 1 else 0
+
 private lemma stdBasis_self (j : n) : stdBasis n R j j = 1 := by simp [stdBasis]
+
 private lemma stdBasis_ne {j i : n} (hij : i ≠ j) : stdBasis n R j i = 0 := by simp [stdBasis, hij]
+
 private lemma pi_eq_sum_stdBasis [Fintype n] (v : n → R) :
     v = ∑ i : n, v i • stdBasis n R i := by
   ext j; rw [Finset.sum_apply, Finset.sum_eq_single j]
@@ -816,6 +855,7 @@ noncomputable def exteriorPiEval (n : Type*) [Ring T] [Algebra R T]
     (φ : CliffordAlgebra.evenOdd (0 : QuadraticForm R (n → R)) →ₐᵍ[R] 𝒯) (j : n) : ↥(𝒯 1) :=
   ⟨φ (ExteriorAlgebra.ι R (stdBasis n R j)),
     GradedFunLike.map_mem φ (CliffordAlgebra.ι_mem_evenOdd_one _ _)⟩
+
 /-- Ambient value of `exteriorPiEval n 𝒯 φ j` in `T` is `φ (ExteriorAlgebra.ι R (stdBasis n R j))`.
 -/
 @[simp, grind =] theorem coe_exteriorPiEval_apply (n : Type*) [Ring T] [Algebra R T]
@@ -848,6 +888,7 @@ noncomputable def exteriorPiLift [Invertible (2 : R)] [Fintype n] [Ring T] [Alge
           (ExteriorAlgebra.ι R m₁ * ExteriorAlgebra.ι R m₂ * a) ∈ 𝒯 k
       rw [map_mul, map_mul, ExteriorAlgebra.lift_ι_apply, ExteriorAlgebra.lift_ι_apply]
       simpa [zero_add] using SetLike.mul_mem_graded (odd_mul_odd_mem_zero (hL1 m₁) (hL1 m₂)) iha
+
 /-- Evaluation of `exteriorPiLift y` on a degree-1 generator `ExteriorAlgebra.ι R v`. -/
 @[simp, grind =] theorem exteriorPiLift_ι_apply [Invertible (2 : R)] [Fintype n] [Ring T]
     [Algebra R T] {𝒯 : ZMod 2 → Submodule R T} [GradedAlgebra 𝒯] [IsSuperCommutative 𝒯]
@@ -877,11 +918,13 @@ noncomputable def exteriorPiGradedAlgHomEquiv [Invertible (2 : R)] [Fintype n] [
     · rw [stdBasis_self, one_smul]
     · intro i _ hij; rw [stdBasis_ne hij, zero_smul]
     · intro hj; exact absurd (Finset.mem_univ j) hj
+
 /-- Forward evaluation of `exteriorPiGradedAlgHomEquiv 𝒯` is `exteriorPiEval n 𝒯`. -/
 @[simp, grind =] theorem exteriorPiGradedAlgHomEquiv_apply [Invertible (2 : R)] [Fintype n]
     [Ring T] [Algebra R T] (𝒯 : ZMod 2 → Submodule R T) [GradedAlgebra 𝒯] [IsSuperCommutative 𝒯]
     (φ : CliffordAlgebra.evenOdd (0 : QuadraticForm R (n → R)) →ₐᵍ[R] 𝒯) :
     exteriorPiGradedAlgHomEquiv 𝒯 φ = exteriorPiEval n 𝒯 φ := rfl
+
 /-- Inverse evaluation of `exteriorPiGradedAlgHomEquiv 𝒯` is `exteriorPiLift`. -/
 @[simp, grind =] theorem exteriorPiGradedAlgHomEquiv_symm_apply [Invertible (2 : R)] [Fintype n]
     [Ring T] [Algebra R T] (𝒯 : ZMod 2 → Submodule R T) [GradedAlgebra 𝒯] [IsSuperCommutative 𝒯]

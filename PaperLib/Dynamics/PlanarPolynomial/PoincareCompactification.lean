@@ -96,8 +96,10 @@ noncomputable def hamiltonianField (H : MvPolynomial (Fin 2) R) :
 
 theorem hamiltonianField_def (H : MvPolynomial (Fin 2) R) :
     hamiltonianField H = (-pderiv 1 H, pderiv 0 H) := (rfl)
+
 @[simp] theorem hamiltonianField_fst (H : MvPolynomial (Fin 2) R) :
     (hamiltonianField H).1 = -pderiv 1 H := (rfl)
+
 @[simp] theorem hamiltonianField_snd (H : MvPolynomial (Fin 2) R) :
     (hamiltonianField H).2 = pderiv 0 H := (rfl)
 
@@ -115,8 +117,10 @@ noncomputable def scaledPullback (f g X₁ X₂ : MvPolynomial (Fin 2) R) :
 theorem scaledPullback_def (f g X₁ X₂ : MvPolynomial (Fin 2) R) :
     scaledPullback f g X₁ X₂ =
       (pderiv 1 g * X₁ - pderiv 1 f * X₂, -pderiv 0 g * X₁ + pderiv 0 f * X₂) := (rfl)
+
 @[simp] theorem scaledPullback_fst (f g X₁ X₂ : MvPolynomial (Fin 2) R) :
     (scaledPullback f g X₁ X₂).1 = pderiv 1 g * X₁ - pderiv 1 f * X₂ := (rfl)
+
 @[simp] theorem scaledPullback_snd (f g X₁ X₂ : MvPolynomial (Fin 2) R) :
     (scaledPullback f g X₁ X₂).2 = -pderiv 0 g * X₁ + pderiv 0 f * X₂ := (rfl)
 
@@ -173,19 +177,27 @@ variable {R : Type*}
 
 /-- The canonical annular parallel vector field $(-y, x)$ on `R × R`. -/
 @[expose] def annularField [Neg R] (p : R × R) : R × R := (-p.2, p.1)
+
 theorem annularField_def [Neg R] (p : R × R) : annularField p = (-p.2, p.1) := (rfl)
+
 @[simp] theorem annularField_fst [Neg R] (p : R × R) : (annularField p).1 = -p.2 := (rfl)
+
 @[simp] theorem annularField_snd [Neg R] (p : R × R) : (annularField p).2 = p.1 := (rfl)
 
 /-- The canonical radial parallel vector field $(x, y)$ on `R × R`. -/
 @[expose] def radialField (p : R × R) : R × R := (p.1, p.2)
+
 theorem radialField_def (p : R × R) : radialField p = (p.1, p.2) := (rfl)
+
 @[simp] theorem radialField_apply (p : R × R) : radialField p = p := (rfl)
 
 /-- The canonical strip parallel vector field $(0, 1)$ on `R × R`. -/
 @[expose] def stripField [Zero R] [One R] (_p : R × R) : R × R := (0, 1)
+
 theorem stripField_def [Zero R] [One R] (p : R × R) : stripField p = (0, 1) := (rfl)
+
 @[simp] theorem stripField_fst [Zero R] [One R] (p : R × R) : (stripField p).1 = 0 := (rfl)
+
 @[simp] theorem stripField_snd [Zero R] [One R] (p : R × R) : (stripField p).2 = 1 := (rfl)
 
 end CanonicalParallelFields
@@ -319,6 +331,7 @@ noncomputable def negCoordSubst : MvPolynomial (Fin 2) R →ₐ[R] MvPolynomial 
 theorem negCoordSubst_def :
     (negCoordSubst : MvPolynomial (Fin 2) R →ₐ[R] MvPolynomial (Fin 2) R) =
       aeval (fun i : Fin 2 ↦ -X i) := (rfl)
+
 @[simp] theorem negCoordSubst_X (i : Fin 2) : negCoordSubst (R := R) (X i) = -X i := by
   simp [negCoordSubst_def]
 
@@ -344,11 +357,13 @@ theorem negCoordSubst_pderiv (i : Fin 2) (p : MvPolynomial (Fin 2) R) :
 
 /-- A bivariate polynomial `p` is odd under central inversion if $p(-x, -y) = -p(x, y)$. -/
 def IsOddBivariate (p : MvPolynomial (Fin 2) R) : Prop := negCoordSubst p = -p
+
 theorem isOddBivariate_iff (p : MvPolynomial (Fin 2) R) :
     IsOddBivariate p ↔ negCoordSubst p = -p := Iff.rfl
 
 /-- A bivariate polynomial `p` is even under central inversion if $p(-x, -y) = p(x, y)$. -/
 def IsEvenBivariate (p : MvPolynomial (Fin 2) R) : Prop := negCoordSubst p = p
+
 theorem isEvenBivariate_iff (p : MvPolynomial (Fin 2) R) :
     IsEvenBivariate p ↔ negCoordSubst p = p := Iff.rfl
 
@@ -356,15 +371,18 @@ theorem isEvenBivariate_iff (p : MvPolynomial (Fin 2) R) :
 theorem isEvenBivariate_pderiv_of_isOddBivariate {f : MvPolynomial (Fin 2) R}
     (hf : IsOddBivariate f) (i : Fin 2) : IsEvenBivariate (pderiv i f) := by
   rw [isEvenBivariate_iff, negCoordSubst_pderiv, (isOddBivariate_iff f).mp hf, map_neg, neg_neg]
+
 /-- If `H` is even under central inversion, then its partial derivatives are odd. -/
 theorem isOddBivariate_pderiv_of_isEvenBivariate {H : MvPolynomial (Fin 2) R}
     (hH : IsEvenBivariate H) (i : Fin 2) : IsOddBivariate (pderiv i H) := by
   rw [isOddBivariate_iff, negCoordSubst_pderiv, (isEvenBivariate_iff H).mp hH]
+
 /-- If `f` and `g` are odd, then `f ^ 2 + g ^ 2` is even. -/
 theorem isEvenBivariate_sq_add_sq_of_isOddBivariate {f g : MvPolynomial (Fin 2) R}
     (hf : IsOddBivariate f) (hg : IsOddBivariate g) : IsEvenBivariate (f ^ 2 + g ^ 2) := by
   rw [isEvenBivariate_iff, map_add, map_pow, map_pow, (isOddBivariate_iff f).mp hf,
     (isOddBivariate_iff g).mp hg]; ring
+
 /-- If `H` is even under central inversion, then
 $\nabla H^{\perp}(-x, -y) = -\nabla H^{\perp}(x, y)$. -/
 theorem hamiltonianField_negCoordSubst_of_even {H : MvPolynomial (Fin 2) R}
@@ -374,6 +392,7 @@ theorem hamiltonianField_negCoordSubst_of_even {H : MvPolynomial (Fin 2) R}
   apply Prod.ext
   · simp [hamiltonianField_fst, negCoordSubst_pderiv, (isEvenBivariate_iff H).mp hH]
   · simp [hamiltonianField_snd, negCoordSubst_pderiv, (isEvenBivariate_iff H).mp hH]
+
 /-- If `f` is odd under central inversion, then
 $\nabla f^{\perp}(-x, -y) = \nabla f^{\perp}(x, y)$. -/
 theorem hamiltonianField_negCoordSubst_of_odd {f : MvPolynomial (Fin 2) R}
@@ -383,6 +402,7 @@ theorem hamiltonianField_negCoordSubst_of_odd {f : MvPolynomial (Fin 2) R}
   apply Prod.ext
   · simp [hamiltonianField_fst, negCoordSubst_pderiv, (isOddBivariate_iff f).mp hf]
   · simp [hamiltonianField_snd, negCoordSubst_pderiv, (isOddBivariate_iff f).mp hf]
+
 /-- If `f` and `g` are odd under central inversion, then `scaledPullback f g f g` is odd. -/
 theorem scaledPullback_radial_negCoordSubst_of_odd {f g : MvPolynomial (Fin 2) R}
     (hf : IsOddBivariate f) (hg : IsOddBivariate g) :
@@ -414,9 +434,12 @@ noncomputable def homogU2Exp (d : ℕ) (m : Fin 2 →₀ ℕ) : Fin 2 →₀ ℕ
   Finsupp.equivFunOnFinite.symm ![m 0, d - (m 0 + m 1)]
 
 @[simp] lemma homogU1Exp_zero (d : ℕ) (m : Fin 2 →₀ ℕ) : homogU1Exp d m 0 = m 1 := (rfl)
+
 @[simp] lemma homogU1Exp_one (d : ℕ) (m : Fin 2 →₀ ℕ) :
     homogU1Exp d m 1 = d - (m 0 + m 1) := (rfl)
+
 @[simp] lemma homogU2Exp_zero (d : ℕ) (m : Fin 2 →₀ ℕ) : homogU2Exp d m 0 = m 0 := (rfl)
+
 @[simp] lemma homogU2Exp_one (d : ℕ) (m : Fin 2 →₀ ℕ) :
     homogU2Exp d m 1 = d - (m 0 + m 1) := (rfl)
 
@@ -602,14 +625,19 @@ noncomputable def poincareChartU2 (d : ℕ) (P Q : MvPolynomial (Fin 2) R) :
 
 theorem poincareChartU1_def (d : ℕ) (P Q : MvPolynomial (Fin 2) R) :
     poincareChartU1 d P Q = (homogU1 d Q - X 0 * homogU1 d P, -(X 1 * homogU1 d P)) := (rfl)
+
 theorem poincareChartU2_def (d : ℕ) (P Q : MvPolynomial (Fin 2) R) :
     poincareChartU2 d P Q = (homogU2 d P - X 0 * homogU2 d Q, -(X 1 * homogU2 d Q)) := (rfl)
+
 @[simp] theorem poincareChartU1_fst (d : ℕ) (P Q : MvPolynomial (Fin 2) R) :
     (poincareChartU1 d P Q).1 = homogU1 d Q - X 0 * homogU1 d P := (rfl)
+
 @[simp] theorem poincareChartU1_snd (d : ℕ) (P Q : MvPolynomial (Fin 2) R) :
     (poincareChartU1 d P Q).2 = -(X 1 * homogU1 d P) := (rfl)
+
 @[simp] theorem poincareChartU2_fst (d : ℕ) (P Q : MvPolynomial (Fin 2) R) :
     (poincareChartU2 d P Q).1 = homogU2 d P - X 0 * homogU2 d Q := (rfl)
+
 @[simp] theorem poincareChartU2_snd (d : ℕ) (P Q : MvPolynomial (Fin 2) R) :
     (poincareChartU2 d P Q).2 = -(X 1 * homogU2 d Q) := (rfl)
 
@@ -776,8 +804,10 @@ variable [CommRing R]
 at homogeneous degree `m`. -/
 noncomputable def charPoly (m : ℕ) (P Q : MvPolynomial (Fin 2) R) : MvPolynomial (Fin 2) R :=
   X 0 * homogeneousComponent m Q - X 1 * homogeneousComponent m P
+
 theorem charPoly_def (m : ℕ) (P Q : MvPolynomial (Fin 2) R) :
     charPoly m P Q = X 0 * homogeneousComponent m Q - X 1 * homogeneousComponent m P := (rfl)
+
 @[simp] theorem eval_charPoly (m : ℕ) (P Q : MvPolynomial (Fin 2) R) (v : Fin 2 → R) :
     eval v (charPoly m P Q) =
       v 0 * eval v (homogeneousComponent m Q) - v 1 * eval v (homogeneousComponent m P) := by
@@ -808,13 +838,16 @@ variable [CommSemiring R]
 /-- The $w$-directional blow-up substitution $(w, z) \mapsto (w, w z)$. -/
 noncomputable def wBlowupSubst : MvPolynomial (Fin 2) R →ₐ[R] MvPolynomial (Fin 2) R :=
   aeval ![X 0, X 0 * X 1]
+
 /-- The $z$-directional blow-up substitution $(w, z) \mapsto (w z, z)$. -/
 noncomputable def zBlowupSubst : MvPolynomial (Fin 2) R →ₐ[R] MvPolynomial (Fin 2) R :=
   aeval ![X 0 * X 1, X 1]
+
 /-- The affine translation substitution $(x, y) \mapsto (x + a, y + b)$. -/
 noncomputable def translateSubst (a b : R) :
     MvPolynomial (Fin 2) R →ₐ[R] MvPolynomial (Fin 2) R :=
   aeval ![X 0 + C a, X 1 + C b]
+
 /-- Affine translation of a planar polynomial vector field `(P, Q)` moving `(a, b)` to `(0, 0)`. -/
 noncomputable def translateField (a b : R) (P Q : MvPolynomial (Fin 2) R) :
     MvPolynomial (Fin 2) R × MvPolynomial (Fin 2) R :=
@@ -823,28 +856,38 @@ noncomputable def translateField (a b : R) (P Q : MvPolynomial (Fin 2) R) :
 theorem wBlowupSubst_def :
     (wBlowupSubst : MvPolynomial (Fin 2) R →ₐ[R] MvPolynomial (Fin 2) R) =
       aeval ![X 0, X 0 * X 1] := (rfl)
+
 theorem zBlowupSubst_def :
     (zBlowupSubst : MvPolynomial (Fin 2) R →ₐ[R] MvPolynomial (Fin 2) R) =
       aeval ![X 0 * X 1, X 1] := (rfl)
+
 theorem translateSubst_def (a b : R) :
     translateSubst a b = aeval ![X 0 + C a, X 1 + C b] := (rfl)
+
 theorem translateField_def (a b : R) (P Q : MvPolynomial (Fin 2) R) :
     translateField a b P Q = (translateSubst a b P, translateSubst a b Q) := (rfl)
 
 @[simp] theorem wBlowupSubst_X_zero : wBlowupSubst (R := R) (X 0) = X 0 := by
   simp [wBlowupSubst_def]
+
 @[simp] theorem wBlowupSubst_X_one : wBlowupSubst (R := R) (X 1) = X 0 * X 1 := by
   simp [wBlowupSubst_def]
+
 @[simp] theorem zBlowupSubst_X_zero : zBlowupSubst (R := R) (X 0) = X 0 * X 1 := by
   simp [zBlowupSubst_def]
+
 @[simp] theorem zBlowupSubst_X_one : zBlowupSubst (R := R) (X 1) = X 1 := by
   simp [zBlowupSubst_def]
+
 @[simp] theorem translateSubst_X_zero (a b : R) : translateSubst a b (X 0) = X 0 + C a := by
   simp [translateSubst_def]
+
 @[simp] theorem translateSubst_X_one (a b : R) : translateSubst a b (X 1) = X 1 + C b := by
   simp [translateSubst_def]
+
 @[simp] theorem translateField_fst (a b : R) (P Q : MvPolynomial (Fin 2) R) :
     (translateField a b P Q).1 = translateSubst a b P := (rfl)
+
 @[simp] theorem translateField_snd (a b : R) (P Q : MvPolynomial (Fin 2) R) :
     (translateField a b P Q).2 = translateSubst a b Q := (rfl)
 
@@ -853,16 +896,19 @@ theorem translateField_def (a b : R) (P Q : MvPolynomial (Fin 2) R) :
   have h : (aeval ![w, z]).comp (wBlowupSubst (R := R)) = aeval ![w, w * z] := by
     ext i; fin_cases i <;> simp [wBlowupSubst_def]
   simpa [aeval_eq_eval] using AlgHom.congr_fun h P
+
 @[simp] theorem eval_zBlowupSubst (w z : R) (P : MvPolynomial (Fin 2) R) :
     eval ![w, z] (zBlowupSubst P) = eval ![w * z, z] P := by
   have h : (aeval ![w, z]).comp (zBlowupSubst (R := R)) = aeval ![w * z, z] := by
     ext i; fin_cases i <;> simp [zBlowupSubst_def]
   simpa [aeval_eq_eval] using AlgHom.congr_fun h P
+
 @[simp] theorem eval_translateSubst (a b x y : R) (P : MvPolynomial (Fin 2) R) :
     eval ![x, y] (translateSubst a b P) = eval ![x + a, y + b] P := by
   have h : (aeval ![x, y]).comp (translateSubst a b) = aeval ![x + a, y + b] := by
     ext i; fin_cases i <;> simp [translateSubst_def]
   simpa [aeval_eq_eval] using AlgHom.congr_fun h P
+
 @[simp] theorem translateSubst_zero_zero (P : MvPolynomial (Fin 2) R) :
     translateSubst (0 : R) 0 P = P := by
   have h : translateSubst (0 : R) 0 = AlgHom.id R (MvPolynomial (Fin 2) R) := by

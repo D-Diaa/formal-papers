@@ -497,6 +497,7 @@ end MultiplierHelpers
 private abbrev smulIdKernel {X V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V]
     (k : X → X → ℂ) : Matrix X X (V →L[ℂ] V) :=
   Matrix.of fun x y ↦ k x y • ContinuousLinearMap.id ℂ V
+
 private lemma kernel_ofKernel_smulId {X V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V]
     [CompleteSpace V] (k : X → X → ℂ) [Fact (smulIdKernel (V := V) k).PosSemidef] (x y : X) :
     RKHS.kernel (RKHS.OfKernel (smulIdKernel (V := V) k)) x y =
@@ -693,6 +694,7 @@ private lemma norm_sq_monomial_term (c : (Fin g → ℕ) → ℝ) (x : Fin g →
     ‖(∏ j : Fin g, (x j ^ 2) ^ a j) • (c a : ℂ)‖ = |c a| * ∏ j : Fin g, ‖x j‖ ^ (2 * a j) := by
   simp only [smul_eq_mul, norm_mul, norm_prod, norm_pow, Complex.norm_real, Real.norm_eq_abs,
     ← pow_mul]; ring
+
 private lemma radial_outward_point (x : Fin g → ℂ) {ε : ℝ} (hε : 0 < ε) :
     ∃ w ∈ ball x ε, ∀ j, ‖w j‖ = ‖x j‖ + ε / 2 := by
   classical
@@ -841,12 +843,14 @@ theorem isHolomorphicKernelOn_diagSeriesKernel {c : (Fin g → ℕ) → ℝ} (hc
 
 private def degreeFiber (g n : ℕ) : Finset (Fin g → ℕ) :=
   (Fintype.piFinset fun _ : Fin g ↦ Finset.range (n + 1)).filter fun a ↦ ∑ j : Fin g, a j = n
+
 private lemma mem_degreeFiber_iff {n : ℕ} {a : Fin g → ℕ} :
     a ∈ degreeFiber g n ↔ ∑ j : Fin g, a j = n := by
   simp only [degreeFiber, Finset.mem_filter, Fintype.mem_piFinset, Finset.mem_range,
     and_iff_right_iff_imp]; intro hsum j
   have := Finset.single_le_sum (f := fun i : Fin g ↦ a i) (fun _ _ ↦ Nat.zero_le _)
     (Finset.mem_univ j); omega
+
 private lemma sum_range_degreeFiber_eq (c : (Fin g → ℕ) → ℝ) (r : ℝ) (N : ℕ) :
     ∑ n ∈ Finset.range N, (∑ a ∈ degreeFiber g n, c a) * r ^ n =
       ∑ a ∈ (Finset.range N).biUnion (degreeFiber g), c a * ∏ j : Fin g, r ^ a j := by
@@ -856,6 +860,7 @@ private lemma sum_range_degreeFiber_eq (c : (Fin g → ℕ) → ℝ) (r : ℝ) (
       rw [Finset.prod_pow_eq_pow_sum, mem_degreeFiber_iff.mp ha]
   simp_rw [hfib]; rw [Finset.sum_biUnion fun i _ j _ hij ↦ Finset.disjoint_left.mpr fun _ ham han ↦
     hij ((mem_degreeFiber_iff.mp ham).symm.trans (mem_degreeFiber_iff.mp han))]
+
 private lemma sum_finset_le_tsum_degreeFiber {c : (Fin g → ℕ) → ℝ} (hc : ∀ a, 0 ≤ c a)
     {r : ℝ} (hr : 0 ≤ r) (hsum : Summable fun n : ℕ ↦ (∑ a ∈ degreeFiber g n, c a) * r ^ n)
     (S : Finset (Fin g → ℕ)) :

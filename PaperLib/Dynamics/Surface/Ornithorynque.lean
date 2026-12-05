@@ -51,8 +51,10 @@ section DefinitionAndVertices
 def ornithorynqueσa : Equiv.Perm (Fin 12) :=
   ⟨![1, 2, 3, 4, 5, 0, 7, 8, 9, 10, 11, 6], ![5, 0, 1, 2, 3, 4, 11, 6, 7, 8, 9, 10],
     by decide, by decide⟩
+
 lemma ornithorynqueσa_def (s : Fin 12) :
     ornithorynqueσa s = ![1, 2, 3, 4, 5, 0, 7, 8, 9, 10, 11, 6] s := rfl
+
 @[simp, grind =] lemma ornithorynqueσa_inv_apply (s : Fin 12) :
     ornithorynqueσa⁻¹ s = ![5, 0, 1, 2, 3, 4, 11, 6, 7, 8, 9, 10] s := rfl
 
@@ -60,15 +62,20 @@ lemma ornithorynqueσa_def (s : Fin 12) :
 def ornithorynqueσb : Equiv.Perm (Fin 12) :=
   ⟨![10, 11, 8, 9, 6, 7, 2, 1, 0, 5, 4, 3], ![8, 7, 6, 11, 10, 9, 4, 5, 2, 3, 0, 1],
     by decide, by decide⟩
+
 lemma ornithorynqueσb_def (s : Fin 12) :
     ornithorynqueσb s = ![10, 11, 8, 9, 6, 7, 2, 1, 0, 5, 4, 3] s := rfl
+
 @[simp, grind =] lemma ornithorynqueσb_inv_apply (s : Fin 12) :
     ornithorynqueσb⁻¹ s = ![8, 7, 6, 11, 10, 9, 4, 5, 2, 3, 0, 1] s := rfl
 
 /-- The $12$-square genus-$4$ Ornithorynque origami $M_4$ on `Fin 12`. -/
 def ornithorynque : Origami (Fin 12) := ⟨ornithorynqueσa, ornithorynqueσb⟩
+
 lemma ornithorynque_def : ornithorynque = ⟨ornithorynqueσa, ornithorynqueσb⟩ := rfl
+
 @[simp, grind =] lemma ornithorynque_σa : ornithorynque.σa = ornithorynqueσa := rfl
+
 @[simp, grind =] lemma ornithorynque_σb : ornithorynque.σb = ornithorynqueσb := rfl
 
 /-- The Ornithorynque origami $M_4$ is connected. -/
@@ -90,22 +97,32 @@ theorem isConnected_ornithorynque : ornithorynque.IsConnected := by
 
 /-- First unramified vertex $A_1 = [4]$ ($1$-based $[5]$) of `ornithorynque`. -/
 def ornithorynqueA1 : ornithorynque.Vertices := ornithorynque.vertexMk 4
+
 /-- Second unramified vertex $A_2 = [2]$ ($1$-based $[3]$) of `ornithorynque`. -/
 def ornithorynqueA2 : ornithorynque.Vertices := ornithorynque.vertexMk 2
+
 /-- Third unramified vertex $A_3 = [0]$ ($1$-based $[1]$) of `ornithorynque`. -/
 def ornithorynqueA3 : ornithorynque.Vertices := ornithorynque.vertexMk 0
+
 /-- First order-$2$ singularity $\mathbf{X}_1 = [1]$ ($1$-based $[2,4,6]$) of `ornithorynque`. -/
 def ornithorynqueX1 : ornithorynque.Vertices := ornithorynque.vertexMk 1
+
 /-- Second order-$2$ singularity $\mathbf{Y}_1 = [7]$ ($1$-based $[8,12,10]$) of `ornithorynque`. -/
 def ornithorynqueY1 : ornithorynque.Vertices := ornithorynque.vertexMk 7
+
 /-- Third order-$2$ singularity $\mathbf{Z}_1 = [6]$ ($1$-based $[7,11,9]$) of `ornithorynque`. -/
 def ornithorynqueZ1 : ornithorynque.Vertices := ornithorynque.vertexMk 6
 
 lemma ornithorynqueA1_def : ornithorynqueA1 = ornithorynque.vertexMk 4 := rfl
+
 lemma ornithorynqueA2_def : ornithorynqueA2 = ornithorynque.vertexMk 2 := rfl
+
 lemma ornithorynqueA3_def : ornithorynqueA3 = ornithorynque.vertexMk 0 := rfl
+
 lemma ornithorynqueX1_def : ornithorynqueX1 = ornithorynque.vertexMk 1 := rfl
+
 lemma ornithorynqueY1_def : ornithorynqueY1 = ornithorynque.vertexMk 7 := rfl
+
 lemma ornithorynqueZ1_def : ornithorynqueZ1 = ornithorynque.vertexMk 6 := rfl
 
 private lemma vertexIdx_cornerPerm_zpow (k : ℤ) (s : Fin 12) :
@@ -146,14 +163,19 @@ instance instDecidableEqOrnithorynqueVertices : DecidableEq ornithorynque.Vertic
 
 @[simp, grind =] lemma ornithorynqueVerticesEquiv_A1 :
     ornithorynqueVerticesEquiv ornithorynqueA1 = 0 := rfl
+
 @[simp, grind =] lemma ornithorynqueVerticesEquiv_A2 :
     ornithorynqueVerticesEquiv ornithorynqueA2 = 1 := rfl
+
 @[simp, grind =] lemma ornithorynqueVerticesEquiv_A3 :
     ornithorynqueVerticesEquiv ornithorynqueA3 = 2 := rfl
+
 @[simp, grind =] lemma ornithorynqueVerticesEquiv_X1 :
     ornithorynqueVerticesEquiv ornithorynqueX1 = 3 := rfl
+
 @[simp, grind =] lemma ornithorynqueVerticesEquiv_Y1 :
     ornithorynqueVerticesEquiv ornithorynqueY1 = 4 := rfl
+
 @[simp, grind =] lemma ornithorynqueVerticesEquiv_Z1 :
     ornithorynqueVerticesEquiv ornithorynqueZ1 = 5 := rfl
 
@@ -221,6 +243,7 @@ section CoveringAndAutomorphisms
 def ornithorynqueProj : Fin 12 → ZMod 2 × ZMod 2 :=
   ![(1, 1), (1, 0), (1, 1), (1, 0), (1, 1), (1, 0),
     (0, 1), (0, 0), (0, 1), (0, 0), (0, 1), (0, 0)]
+
 lemma ornithorynqueProj_def (s : Fin 12) :
     ornithorynqueProj s =
       ![(1, 1), (1, 0), (1, 1), (1, 0), (1, 1), (1, 0),
@@ -233,16 +256,22 @@ theorem isCovering_ornithorynqueProj :
 
 @[simp, grind =] lemma vertexMap_ornithorynqueProj_A1 :
     isCovering_ornithorynqueProj.vertexMap ornithorynqueA1 = (torus 2).vertexMk (1, 1) := rfl
+
 @[simp, grind =] lemma vertexMap_ornithorynqueProj_A2 :
     isCovering_ornithorynqueProj.vertexMap ornithorynqueA2 = (torus 2).vertexMk (1, 1) := rfl
+
 @[simp, grind =] lemma vertexMap_ornithorynqueProj_A3 :
     isCovering_ornithorynqueProj.vertexMap ornithorynqueA3 = (torus 2).vertexMk (1, 1) := rfl
+
 @[simp, grind =] lemma vertexMap_ornithorynqueProj_X1 :
     isCovering_ornithorynqueProj.vertexMap ornithorynqueX1 = (torus 2).vertexMk (1, 0) := rfl
+
 @[simp, grind =] lemma vertexMap_ornithorynqueProj_Y1 :
     isCovering_ornithorynqueProj.vertexMap ornithorynqueY1 = (torus 2).vertexMk (0, 0) := rfl
+
 @[simp, grind =] lemma vertexMap_ornithorynqueProj_Z1 :
     isCovering_ornithorynqueProj.vertexMap ornithorynqueZ1 = (torus 2).vertexMk (0, 1) := rfl
+
 @[grind =] lemma torusVertexCornerEquiv_ornithorynqueProj_A3 :
     torusVertexCornerEquiv 2 (isCovering_ornithorynqueProj.vertexMap ornithorynqueA3) =
       ![0, 0] := by
@@ -253,6 +282,7 @@ theorem isCovering_ornithorynqueProj :
 def ornithorynqueAutGenPerm : Equiv.Perm (Fin 12) :=
   ⟨![2, 3, 4, 5, 0, 1, 10, 11, 6, 7, 8, 9], ![4, 5, 0, 1, 2, 3, 8, 9, 10, 11, 6, 7],
     by decide, by decide⟩
+
 lemma ornithorynqueAutGenPerm_def (s : Fin 12) :
     ornithorynqueAutGenPerm s = ![2, 3, 4, 5, 0, 1, 10, 11, 6, 7, 8, 9] s := rfl
 
@@ -265,8 +295,10 @@ theorem isTranslationAut_ornithorynqueAutGenPerm :
 def ornithorynqueAutGen : ornithorynque.autSubgroup :=
   ⟨ornithorynqueAutGenPerm,
     (ornithorynque.mem_autSubgroup_iff _).mpr isTranslationAut_ornithorynqueAutGenPerm⟩
+
 lemma ornithorynqueAutGen_def :
     (ornithorynqueAutGen : Equiv.Perm (Fin 12)) = ornithorynqueAutGenPerm := rfl
+
 @[simp, grind =] lemma ornithorynqueAutGen_pow_three : ornithorynqueAutGen ^ 3 = 1 :=
   Subtype.ext (Equiv.ext (by decide))
 
@@ -345,18 +377,23 @@ private lemma autGen_v {s t : Fin 12}
 @[simp, grind =] lemma affVertexHom_autGen_A1 :
     ornithorynque.affVertexHom (ornithorynque.autToAff ornithorynqueAutGen) ornithorynqueA1 =
       ornithorynqueA3 := autGen_v rfl
+
 @[simp, grind =] lemma affVertexHom_autGen_A2 :
     ornithorynque.affVertexHom (ornithorynque.autToAff ornithorynqueAutGen) ornithorynqueA2 =
       ornithorynqueA1 := autGen_v rfl
+
 @[simp, grind =] lemma affVertexHom_autGen_A3 :
     ornithorynque.affVertexHom (ornithorynque.autToAff ornithorynqueAutGen) ornithorynqueA3 =
       ornithorynqueA2 := autGen_v rfl
+
 @[simp, grind =] lemma affVertexHom_autGen_X1 :
     ornithorynque.affVertexHom (ornithorynque.autToAff ornithorynqueAutGen) ornithorynqueX1 =
       ornithorynqueX1 := autGen_v rfl
+
 @[simp, grind =] lemma affVertexHom_autGen_Y1 :
     ornithorynque.affVertexHom (ornithorynque.autToAff ornithorynqueAutGen) ornithorynqueY1 =
       ornithorynqueY1 := autGen_v rfl
+
 @[simp, grind =] lemma affVertexHom_autGen_Z1 :
     ornithorynque.affVertexHom (ornithorynque.autToAff ornithorynqueAutGen) ornithorynqueZ1 =
       ornithorynqueZ1 := autGen_v rfl
@@ -404,6 +441,7 @@ section VeechGroupAndRigidity
 def ornithorynqueLiftAPerm : Equiv.Perm (Fin 12) :=
   ⟨![8, 1, 6, 3, 10, 5, 4, 7, 2, 9, 0, 11], ![10, 1, 8, 3, 6, 5, 2, 7, 0, 9, 4, 11],
     by decide, by decide⟩
+
 lemma ornithorynqueLiftAPerm_def (s : Fin 12) :
     ornithorynqueLiftAPerm s = ![8, 1, 6, 3, 10, 5, 4, 7, 2, 9, 0, 11] s := rfl
 
@@ -411,6 +449,7 @@ lemma ornithorynqueLiftAPerm_def (s : Fin 12) :
 def ornithorynqueLiftBPerm : Equiv.Perm (Fin 12) :=
   ⟨![1, 2, 3, 4, 5, 0, 6, 7, 8, 9, 10, 11], ![5, 0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 11],
     by decide, by decide⟩
+
 lemma ornithorynqueLiftBPerm_def (s : Fin 12) :
     ornithorynqueLiftBPerm s = ![1, 2, 3, 4, 5, 0, 6, 7, 8, 9, 10, 11] s := rfl
 
@@ -436,6 +475,7 @@ $A_1, A_2, A_3$. -/
 def ornithorynqueLiftA : ornithorynque.Aff :=
   ornithorynque.affMk
     ⟨(FreeGroup.cpGenA, ornithorynqueLiftAPerm), isAffineIntertwining_ornithorynqueLiftA⟩
+
 lemma ornithorynqueLiftA_def :
     ornithorynqueLiftA = ornithorynque.affMk
       ⟨(FreeGroup.cpGenA, ornithorynqueLiftAPerm), isAffineIntertwining_ornithorynqueLiftA⟩ := rfl
@@ -445,6 +485,7 @@ $A_1, A_2, A_3$. -/
 def ornithorynqueLiftB : ornithorynque.Aff :=
   ornithorynque.affMk
     ⟨(FreeGroup.cpGenB, ornithorynqueLiftBPerm), isAffineIntertwining_ornithorynqueLiftB⟩
+
 lemma ornithorynqueLiftB_def :
     ornithorynqueLiftB = ornithorynque.affMk
       ⟨(FreeGroup.cpGenB, ornithorynqueLiftBPerm), isAffineIntertwining_ornithorynqueLiftB⟩ := rfl
@@ -452,6 +493,7 @@ lemma ornithorynqueLiftB_def :
 @[simp, grind =] lemma affDerivative_ornithorynqueLiftA :
     ornithorynque.affDerivative ornithorynqueLiftA =
       FreeGroup.specialAutTwoToSL FreeGroup.cpGenA := rfl
+
 @[simp, grind =] lemma affDerivative_ornithorynqueLiftB :
     ornithorynque.affDerivative ornithorynqueLiftB =
       FreeGroup.specialAutTwoToSL FreeGroup.cpGenB := rfl
@@ -482,26 +524,37 @@ private lemma liftB_v {s t : Fin 12}
 
 @[simp, grind =] lemma affVertexHom_liftA_A1 :
     ornithorynque.affVertexHom ornithorynqueLiftA ornithorynqueA1 = ornithorynqueA1 := liftA_v rfl
+
 @[simp, grind =] lemma affVertexHom_liftA_A2 :
     ornithorynque.affVertexHom ornithorynqueLiftA ornithorynqueA2 = ornithorynqueA2 := liftA_v rfl
+
 @[simp, grind =] lemma affVertexHom_liftA_A3 :
     ornithorynque.affVertexHom ornithorynqueLiftA ornithorynqueA3 = ornithorynqueA3 := liftA_v rfl
+
 @[simp, grind =] lemma affVertexHom_liftA_X1 :
     ornithorynque.affVertexHom ornithorynqueLiftA ornithorynqueX1 = ornithorynqueY1 := liftA_v rfl
+
 @[simp, grind =] lemma affVertexHom_liftA_Y1 :
     ornithorynque.affVertexHom ornithorynqueLiftA ornithorynqueY1 = ornithorynqueX1 := liftA_v rfl
+
 @[simp, grind =] lemma affVertexHom_liftA_Z1 :
     ornithorynque.affVertexHom ornithorynqueLiftA ornithorynqueZ1 = ornithorynqueZ1 := liftA_v rfl
+
 @[simp, grind =] lemma affVertexHom_liftB_A1 :
     ornithorynque.affVertexHom ornithorynqueLiftB ornithorynqueA1 = ornithorynqueA1 := liftB_v rfl
+
 @[simp, grind =] lemma affVertexHom_liftB_A2 :
     ornithorynque.affVertexHom ornithorynqueLiftB ornithorynqueA2 = ornithorynqueA2 := liftB_v rfl
+
 @[simp, grind =] lemma affVertexHom_liftB_A3 :
     ornithorynque.affVertexHom ornithorynqueLiftB ornithorynqueA3 = ornithorynqueA3 := liftB_v rfl
+
 @[simp, grind =] lemma affVertexHom_liftB_X1 :
     ornithorynque.affVertexHom ornithorynqueLiftB ornithorynqueX1 = ornithorynqueX1 := liftB_v rfl
+
 @[simp, grind =] lemma affVertexHom_liftB_Y1 :
     ornithorynque.affVertexHom ornithorynqueLiftB ornithorynqueY1 = ornithorynqueZ1 := liftB_v rfl
+
 @[simp, grind =] lemma affVertexHom_liftB_Z1 :
     ornithorynque.affVertexHom ornithorynqueLiftB ornithorynqueZ1 = ornithorynqueY1 := liftB_v rfl
 
@@ -512,6 +565,7 @@ private lemma liftB_v {s t : Fin 12}
       (by rw [affVertexHom_liftA_A3]; decide) (by rw [affVertexHom_liftA_X1]; decide)
       (by rw [affVertexHom_liftA_Y1]; decide) (by rw [affVertexHom_liftA_Z1]; decide),
     Equiv.Perm.sign_swap (by decide)]
+
 @[simp, grind =] lemma sign_affVertexHom_liftB :
     Equiv.Perm.sign (ornithorynque.affVertexHom ornithorynqueLiftB) = -1 := by
   rw [sign_affVertexHom_eq_of_perm (τ := Equiv.swap (4 : Fin 6) 5)
@@ -590,31 +644,40 @@ section ZeroHolonomyAction
 
 private noncomputable def chain1OfInt (K : Type*) [Field K] (c : Fin 12 × Fin 2 → ℤ) :
     ornithorynque.Chain1 K := Finsupp.equivFunOnFinite.symm fun e ↦ (c e : K)
+
 private lemma chain1OfInt_apply (K : Type*) [Field K] (c : Fin 12 × Fin 2 → ℤ)
     (e : Fin 12 × Fin 2) : chain1OfInt K c e = (c e : K) := rfl
+
 private lemma chain1OfInt_sub (K : Type*) [Field K] (c₁ c₂ : Fin 12 × Fin 2 → ℤ) :
     chain1OfInt K c₁ - chain1OfInt K c₂ = chain1OfInt K (fun e ↦ c₁ e - c₂ e) := by
   ext e; simp [chain1OfInt_apply]
+
 private lemma chain1OfInt_sum {ι : Type*} (s : Finset ι) (K : Type*) [Field K]
     (a : ι → ℤ) (f : ι → Fin 12 × Fin 2 → ℤ) :
     ∑ i ∈ s, (a i : K) • chain1OfInt K (f i) =
       chain1OfInt K (fun e ↦ ∑ i ∈ s, a i * f i e) := by
   ext e; simp [chain1OfInt_apply, Finsupp.finsetSum_apply]
+
 private def b1Int (c : Fin 12 × Fin 2 → ℤ) (t : Fin 12) : ℤ :=
   c (ornithorynqueσa⁻¹ t, 0) - c (t, 0) + c (ornithorynqueσb⁻¹ t, 1) - c (t, 1)
+
 private def b2Int (w : Fin 6 → ℤ) (e : Fin 12 × Fin 2) : ℤ :=
   if e.2 = 0 then w (ornithorynqueVerticesEquiv (ornithorynque.vertexMk (ornithorynqueσb⁻¹ e.1))) -
     w (ornithorynqueVerticesEquiv (ornithorynque.vertexMk e.1))
   else w (ornithorynqueVerticesEquiv (ornithorynque.vertexMk e.1)) -
     w (ornithorynqueVerticesEquiv (ornithorynque.vertexMk (ornithorynqueσa⁻¹ e.1)))
+
 private def holInt (c : Fin 12 × Fin 2 → ℤ) (d : Fin 2) : ℤ := ∑ s : Fin 12, c (s, d)
+
 private def interInt (x y : Fin 12 × Fin 2 → ℤ) : ℤ :=
   ∑ s : Fin 12, (x (s, 0) * y (ornithorynqueσb⁻¹ s, 1) - x (s, 1) * y (ornithorynqueσa⁻¹ s, 0))
+
 private lemma chain1OfInt_mem_cycle1 (K : Type*) [Field K] {c : Fin 12 × Fin 2 → ℤ}
     (hc : ∀ t : Fin 12, b1Int c t = 0) : chain1OfInt K c ∈ ornithorynque.Cycle1 K := by
   rw [ornithorynque.mem_cycle1_iff]; ext t
   rw [ornithorynque.boundary1_apply, Finsupp.zero_apply]
   simpa [b1Int, chain1OfInt_apply] using congrArg (Int.cast (R := K)) (hc t)
+
 private lemma chain1OfInt_b2Int_mem_boundary1 (K : Type*) [Field K] (w : Fin 6 → ℤ) :
     chain1OfInt K (b2Int w) ∈ ornithorynque.Boundary1 K := by
   rw [ornithorynque.mem_boundary1_iff]
@@ -623,15 +686,18 @@ private lemma chain1OfInt_b2Int_mem_boundary1 (K : Type*) [Field K] (w : Fin 6 �
   rcases Fin.exists_fin_two.mp ⟨d, rfl⟩ with rfl | rfl
   · rw [ornithorynque.boundary2_apply_zero, chain1OfInt_apply]; simp [b2Int]
   · rw [ornithorynque.boundary2_apply_one, chain1OfInt_apply]; simp [b2Int]
+
 private def pAbInt (s : Fin 12) (e : Fin 12 × Fin 2) : ℤ :=
   (if (s, 1) = e then 1 else 0) + (if (ornithorynqueσb s, 1) = e then 1 else 0) +
     (if (ornithorynqueσb (ornithorynqueσb s), 0) = e then 1 else 0) +
     (if (ornithorynqueσa (ornithorynqueσb (ornithorynqueσb s)), 0) = e then 1 else 0)
+
 private def pAmInt (s : Fin 12) (e : Fin 12 × Fin 2) : ℤ :=
   -(if (ornithorynqueσb⁻¹ s, 1) = e then 1 else 0) -
     (if (ornithorynqueσb⁻¹ (ornithorynqueσb⁻¹ s), 1) = e then 1 else 0) +
     (if (ornithorynqueσb⁻¹ (ornithorynqueσb⁻¹ s), 0) = e then 1 else 0) +
     (if (ornithorynqueσa (ornithorynqueσb⁻¹ (ornithorynqueσb⁻¹ s)), 0) = e then 1 else 0)
+
 private lemma schreierChain_pAb (K : Type*) [Field K] (s : Fin 12) :
     ornithorynque.schreierChain K (FreeGroup.of 0 ^ 2 * FreeGroup.of 1 ^ 2) s =
       chain1OfInt K (pAbInt s) := by
@@ -641,6 +707,7 @@ private lemma schreierChain_pAb (K : Type*) [Field K] (s : Fin 12) :
     ornithorynque.schreierChain_of, Equiv.Perm.mul_apply, ornithorynque_σa, ornithorynque_σb]
   ext e; simp only [Finsupp.coe_add, Pi.add_apply, Finsupp.single_apply, chain1OfInt_apply, pAbInt,
     Int.cast_add, apply_ite (Int.cast (R := K)), Int.cast_one, Int.cast_zero]; ring
+
 private lemma schreierChain_pAm (K : Type*) [Field K] (s : Fin 12) :
     ornithorynque.schreierChain K (FreeGroup.of 0 ^ 2 * (FreeGroup.of 1)⁻¹ ^ 2) s =
       chain1OfInt K (pAmInt s) := by
@@ -652,11 +719,14 @@ private lemma schreierChain_pAm (K : Type*) [Field K] (s : Fin 12) :
   ext e; simp only [Finsupp.coe_add, Finsupp.coe_neg, Pi.add_apply, Pi.neg_apply,
     Finsupp.single_apply, chain1OfInt_apply, pAmInt, Int.cast_add, Int.cast_sub, Int.cast_neg,
     apply_ite (Int.cast (R := K)), Int.cast_one, Int.cast_zero]; ring
+
 private def basisInt : Fin 6 → Fin 12 × Fin 2 → ℤ
   | 0 => fun e ↦ pAbInt 0 e - pAbInt 2 e | 1 => fun e ↦ pAbInt 2 e - pAbInt 4 e
   | 2 => fun e ↦ pAbInt 7 e - pAbInt 9 e | 3 => fun e ↦ pAbInt 9 e - pAbInt 11 e
   | 4 => fun e ↦ pAmInt 1 e - pAmInt 3 e | 5 => fun e ↦ pAmInt 3 e - pAmInt 5 e
+
 private lemma basisInt_cycle : ∀ j : Fin 6, ∀ t : Fin 12, b1Int (basisInt j) t = 0 := by decide
+
 private lemma basisInt_hol : ∀ j : Fin 6, ∀ d : Fin 2, holInt (basisInt j) d = 0 := by decide
 
 /-- Explicit $6$-element integer cycle family in `ornithorynque.Chain1 K` built from differences of
@@ -754,10 +824,12 @@ theorem span_ornithorynqueH0Basis_eq_zeroHolonomy (K : Type*) [Field K] [CharZer
 private def affAInt (c : Fin 12 × Fin 2 → ℤ) (e : Fin 12 × Fin 2) : ℤ :=
   if e.2 = 0 then c (ornithorynqueLiftAPerm⁻¹ (ornithorynqueσb⁻¹ e.1), 0)
   else c (ornithorynqueLiftAPerm⁻¹ e.1, 0) + c (ornithorynqueLiftAPerm⁻¹ e.1, 1)
+
 private def affBInt (c : Fin 12 × Fin 2 → ℤ) (e : Fin 12 × Fin 2) : ℤ :=
   if e.2 = 0 then c (ornithorynqueLiftBPerm⁻¹ e.1, 0) -
     c (ornithorynqueLiftBPerm⁻¹ (ornithorynqueσa e.1), 1)
   else c (ornithorynqueLiftBPerm⁻¹ (ornithorynqueσa e.1), 1)
+
 private def affZInt (c : Fin 12 × Fin 2 → ℤ) (e : Fin 12 × Fin 2) : ℤ :=
   c (ornithorynqueAutGenPerm⁻¹ e.1, e.2)
 
@@ -823,6 +895,7 @@ private lemma affLiftChainMap_autGen_chain1OfInt (K : Type*) [Field K] (c : Fin 
 def ornithorynqueMatA : Matrix (Fin 6) (Fin 6) ℤ :=
   Matrix.of ![![1, -1, 0, 0, 0, -1], ![1, 0, 0, 0, 1, -1], ![-1, 1, 0, 0, -1, 1],
     ![0, 1, 0, 0, 0, 1], ![-1, 1, 0, -1, 0, 1], ![-1, 0, -1, 0, -1, 1]]
+
 lemma ornithorynqueMatA_def : ornithorynqueMatA =
     Matrix.of ![![1, -1, 0, 0, 0, -1], ![1, 0, 0, 0, 1, -1], ![-1, 1, 0, 0, -1, 1],
       ![0, 1, 0, 0, 0, 1], ![-1, 1, 0, -1, 0, 1], ![-1, 0, -1, 0, -1, 1]] := rfl
@@ -831,6 +904,7 @@ lemma ornithorynqueMatA_def : ornithorynqueMatA =
 def ornithorynqueMatB : Matrix (Fin 6) (Fin 6) ℤ :=
   Matrix.of ![![0, 0, 0, -1, 1, -1], ![0, 0, -1, 0, 1, 0], ![0, 1, 1, 0, 0, 0],
     ![1, 0, 0, 1, 0, 0], ![1, 0, 1, 0, 0, 0], ![0, 1, 1, -1, 0, 0]]
+
 lemma ornithorynqueMatB_def : ornithorynqueMatB =
     Matrix.of ![![0, 0, 0, -1, 1, -1], ![0, 0, -1, 0, 1, 0], ![0, 1, 1, 0, 0, 0],
       ![1, 0, 0, 1, 0, 0], ![1, 0, 1, 0, 0, 0], ![0, 1, 1, -1, 0, 0]] := rfl
@@ -839,6 +913,7 @@ lemma ornithorynqueMatB_def : ornithorynqueMatB =
 def ornithorynqueMatZ : Matrix (Fin 6) (Fin 6) ℤ :=
   Matrix.of ![![0, -1, 0, 0, 0, 0], ![1, -1, 0, 0, 0, 0], ![0, 0, -1, 1, 0, 0],
     ![0, 0, -1, 0, 0, 0], ![0, 0, 0, 0, 0, -1], ![0, 0, 0, 0, 1, -1]]
+
 lemma ornithorynqueMatZ_def : ornithorynqueMatZ =
     Matrix.of ![![0, -1, 0, 0, 0, 0], ![1, -1, 0, 0, 0, 0], ![0, 0, -1, 1, 0, 0],
       ![0, 0, -1, 0, 0, 0], ![0, 0, 0, 0, 0, -1], ![0, 0, 0, 0, 1, -1]] := rfl
@@ -846,6 +921,7 @@ lemma ornithorynqueMatZ_def : ornithorynqueMatZ =
 private def witA : Fin 6 → Fin 6 → ℤ :=
   ![![1, -1, 0, 0, 0, 0], ![-1, 0, 1, 0, 0, 0], ![1, -1, 0, 0, 0, 0],
     ![0, 1, -1, 0, 0, 0], ![1, -1, 0, 0, 0, 0], ![-1, 0, 1, 0, 0, 0]]
+
 private def witB : Fin 6 → Fin 6 → ℤ :=
   ![![0, -1, 1, 0, 0, 0], ![-1, 1, 0, 0, 0, 0], ![-1, 1, 0, 0, 0, 0],
     ![0, -1, 1, 0, 0, 0], ![1, 0, -1, 0, 0, 0], ![0, -1, 1, 0, 0, 0]]
@@ -895,8 +971,10 @@ private def ActsByMat (K : Type*) [Field K] (f : ornithorynque.Aff)
     (M : Matrix (Fin 6) (Fin 6) ℤ) : Prop :=
   ∀ j : Fin 6, ornithorynque.affHomologyRep K f (ornithorynqueH0Basis K j) =
     ∑ i : Fin 6, (M i j : K) • ornithorynqueH0Basis K i
+
 private lemma actsByMat_one (K : Type*) [Field K] :
     ActsByMat K 1 (1 : Matrix (Fin 6) (Fin 6) ℤ) := fun j ↦ by simp [Matrix.one_apply]
+
 private lemma sum_mat_smul {K : Type*} [Field K] (M₁ M₂ : Matrix (Fin 6) (Fin 6) ℤ)
     (v : Fin 6 → ornithorynque.Homology1 K) (j : Fin 6) :
     ∑ k : Fin 6, (M₂ k j : K) • ∑ i : Fin 6, (M₁ i k : K) • v i =
@@ -908,6 +986,7 @@ private lemma sum_mat_smul {K : Type*} [Field K] (M₁ M₂ : Matrix (Fin 6) (Fi
     _ = ∑ i : Fin 6, ((M₁ * M₂) i j : K) • v i := Finset.sum_congr rfl fun i _ ↦ by
           rw [← Finset.sum_smul, Matrix.mul_apply, Int.cast_sum]
           congr 1; exact Finset.sum_congr rfl fun k _ ↦ by rw [Int.cast_mul, mul_comm]
+
 private lemma actsByMat_mul {K : Type*} [Field K] {f₁ f₂ : ornithorynque.Aff}
     {M₁ M₂ : Matrix (Fin 6) (Fin 6) ℤ} (h₁ : ActsByMat K f₁ M₁) (h₂ : ActsByMat K f₂ M₂) :
     ActsByMat K (f₁ * f₂) (M₁ * M₂) := fun j ↦ by
@@ -915,6 +994,7 @@ private lemma actsByMat_mul {K : Type*} [Field K] {f₁ f₂ : ornithorynque.Aff
       (ornithorynque.affHomologyRep K f₂ (ornithorynqueH0Basis K j)) = _
   rw [h₂ j, map_sum, ← sum_mat_smul M₁ M₂ (ornithorynqueH0Basis K) j]
   exact Finset.sum_congr rfl fun k _ ↦ by rw [map_smul, h₁ k]
+
 private lemma actsByMat_inv_of_mul_eq_one {K : Type*} [Field K] {f : ornithorynque.Aff}
     {M N : Matrix (Fin 6) (Fin 6) ℤ} (hf : ActsByMat K f M) (hNM : N * M = 1) :
     ActsByMat K f⁻¹ N := fun j ↦ (ornithorynque.affHomologyRep K f).injective <| by
@@ -929,6 +1009,7 @@ private lemma actsByMat_inv_of_mul_eq_one {K : Type*} [Field K] {f : ornithorynq
     _ = ∑ k : Fin 6, (N k j : K) • ∑ i : Fin 6, (M i k : K) • ornithorynqueH0Basis K i :=
         (sum_mat_smul M N (ornithorynqueH0Basis K) j).symm
     _ = _ := Finset.sum_congr rfl fun k _ ↦ by rw [map_smul, hf k]
+
 private lemma actsByMat_trivial_iff {K : Type*} [Field K] [CharZero K] {f : ornithorynque.Aff}
     {M : Matrix (Fin 6) (Fin 6) ℤ} (hf : ActsByMat K f M) :
     (∀ β ∈ ornithorynque.zeroHolonomySubmodule K, ornithorynque.affHomologyRep K f β = β) ↔
@@ -954,44 +1035,58 @@ private lemma actsByMat_trivial_iff {K : Type*} [Field K] [CharZero K] {f : orni
 private def sl3Rep : Fin 12 → ZMod 3 × ZMod 3 × ZMod 3 × ZMod 3 :=
   ![(1, 0, 0, 1), (0, 1, 2, 0), (0, 1, 2, 1), (0, 1, 2, 2), (1, 0, 1, 1), (1, 0, 2, 1),
     (1, 1, 0, 1), (1, 1, 1, 2), (1, 1, 2, 0), (1, 2, 0, 1), (1, 2, 1, 0), (1, 2, 2, 2)]
+
 private def sl3Neg (t : ZMod 3 × ZMod 3 × ZMod 3 × ZMod 3) : ZMod 3 × ZMod 3 × ZMod 3 × ZMod 3 :=
   (-t.1, -t.2.1, -t.2.2.1, -t.2.2.2)
+
 private def sl3Tuple (p : Fin 12 × Bool) : ZMod 3 × ZMod 3 × ZMod 3 × ZMod 3 :=
   if p.2 then sl3Neg (sl3Rep p.1) else sl3Rep p.1
+
 private def sl3OfTuple (t : ZMod 3 × ZMod 3 × ZMod 3 × ZMod 3) : Fin 12 × Bool :=
   (List.finRange 12).foldl
     (fun acc k ↦ if sl3Rep k = t then (k, false) else if sl3Neg (sl3Rep k) = t then (k, true)
       else acc) (0, false)
+
 private def sl3ActA (p : Fin 12 × Bool) : Fin 12 × Bool :=
   ((![4, 2, 3, 1, 5, 0, 7, 8, 6, 10, 11, 9] : Fin 12 → Fin 12) p.1, p.2)
+
 private def sl3ActB (p : Fin 12 × Bool) : Fin 12 × Bool :=
   let q := (![(9, false), (8, false), (5, false), (11, false), (3, true), (7, true),
     (0, false), (2, true), (10, true), (6, false), (1, true), (4, true)] :
     Fin 12 → Fin 12 × Bool) p.1
   (q.1, xor q.2 p.2)
+
 private def sl3MulTuple (x y : ZMod 3 × ZMod 3 × ZMod 3 × ZMod 3) :
     ZMod 3 × ZMod 3 × ZMod 3 × ZMod 3 :=
   (x.1 * y.1 + x.2.1 * y.2.2.1, x.1 * y.2.1 + x.2.1 * y.2.2.2,
     x.2.2.1 * y.1 + x.2.2.2 * y.2.2.1, x.2.2.1 * y.2.1 + x.2.2.2 * y.2.2.2)
+
 private lemma sl3Tuple_ofTuple_of_det :
     ∀ t : ZMod 3 × ZMod 3 × ZMod 3 × ZMod 3,
       t.1 * t.2.2.2 - t.2.1 * t.2.2.1 = 1 → sl3Tuple (sl3OfTuple t) = t := by decide
+
 private lemma sl3OfTuple_tuple : ∀ p : Fin 12 × Bool, sl3OfTuple (sl3Tuple p) = p := by decide
+
 private lemma sl3MulTuple_A :
     ∀ p : Fin 12 × Bool, sl3MulTuple (1, 0, 1, 1) (sl3Tuple p) = sl3Tuple (sl3ActA p) := by decide
+
 private lemma sl3MulTuple_B :
     ∀ p : Fin 12 × Bool, sl3MulTuple (1, 2, 0, 1) (sl3Tuple p) = sl3Tuple (sl3ActB p) := by decide
+
 private lemma sl3ActA_cube : ∀ p : Fin 12 × Bool, sl3ActA (sl3ActA (sl3ActA p)) = p := by decide
+
 private lemma sl3ActB_cube : ∀ p : Fin 12 × Bool, sl3ActB (sl3ActB (sl3ActB p)) = p := by decide
 
 private def sl3Code (A : Matrix.SpecialLinearGroup (Fin 2) ℤ) : Fin 12 × Bool :=
   sl3OfTuple ((A.1 0 0 : ZMod 3), (A.1 0 1 : ZMod 3), (A.1 1 0 : ZMod 3), (A.1 1 1 : ZMod 3))
+
 private lemma sl3Tuple_sl3Code (A : Matrix.SpecialLinearGroup (Fin 2) ℤ) :
     sl3Tuple (sl3Code A) =
       ((A.1 0 0 : ZMod 3), (A.1 0 1 : ZMod 3), (A.1 1 0 : ZMod 3), (A.1 1 1 : ZMod 3)) := by
   apply sl3Tuple_ofTuple_of_det
   have hdet : (A.1.det : ZMod 3) = 1 := by rw [A.2, Int.cast_one]
   rw [Matrix.det_fin_two] at hdet; simpa using hdet
+
 private lemma sl3Code_eq_zero_iff (A : Matrix.SpecialLinearGroup (Fin 2) ℤ) :
     sl3Code A = (0, false) ↔ A ∈ CongruenceSubgroup.Gamma 3 := by
   rw [CongruenceSubgroup.Gamma_mem]
@@ -1002,6 +1097,7 @@ private lemma sl3Code_eq_zero_iff (A : Matrix.SpecialLinearGroup (Fin 2) ℤ) :
   change ((1 : ZMod 3), (0 : ZMod 3), (0 : ZMod 3), (1 : ZMod 3)) = _ at ht
   rcases Prod.mk.inj ht with ⟨h00, hr1⟩; rcases Prod.mk.inj hr1 with ⟨h01, hr2⟩
   rcases Prod.mk.inj hr2 with ⟨h10, h11⟩; exact ⟨h00.symm, h01.symm, h10.symm, h11.symm⟩
+
 private lemma sl3Code_mul_liftA (A : Matrix.SpecialLinearGroup (Fin 2) ℤ) :
     sl3Code (ornithorynque.affDerivative ornithorynqueLiftA * A) = sl3ActA (sl3Code A) := by
   rw [← sl3OfTuple_tuple (sl3ActA (sl3Code A)), ← sl3MulTuple_A, sl3Tuple_sl3Code]
@@ -1012,6 +1108,7 @@ private lemma sl3Code_mul_liftA (A : Matrix.SpecialLinearGroup (Fin 2) ℤ) :
   simp only [sl3MulTuple, Matrix.SpecialLinearGroup.coe_mul, hA, Matrix.mul_apply, Fin.sum_univ_two,
     Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one,
     Int.cast_add, one_mul, zero_mul, add_zero]
+
 private lemma sl3Code_mul_liftB (A : Matrix.SpecialLinearGroup (Fin 2) ℤ) :
     sl3Code (ornithorynque.affDerivative ornithorynqueLiftB * A) = sl3ActB (sl3Code A) := by
   rw [← sl3OfTuple_tuple (sl3ActB (sl3Code A)), ← sl3MulTuple_B, sl3Tuple_sl3Code]
@@ -1024,6 +1121,7 @@ private lemma sl3Code_mul_liftB (A : Matrix.SpecialLinearGroup (Fin 2) ℤ) :
   simp only [sl3MulTuple, Matrix.SpecialLinearGroup.coe_mul, hB, Matrix.mul_apply, Fin.sum_univ_two,
     Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one,
     Int.cast_add, Int.cast_mul, Int.cast_one, Int.cast_neg, hm1, one_mul, zero_mul, zero_add]
+
 private lemma sl3Code_mul_inv_of_cube {G : Matrix.SpecialLinearGroup (Fin 2) ℤ}
     {act : Fin 12 × Bool → Fin 12 × Bool} (hmul : ∀ X, sl3Code (G * X) = act (sl3Code X))
     (hcube : ∀ p, act (act (act p)) = p) (A : Matrix.SpecialLinearGroup (Fin 2) ℤ) :
@@ -1068,14 +1166,19 @@ private def matOfSL3Sign (p : Fin 12 × Bool) (b : Bool) : Matrix (Fin 6) (Fin 6
 private lemma matA_mul_matOfSL3Sign :
     ∀ p : Fin 12 × Bool, ∀ b : Bool,
       ornithorynqueMatA * matOfSL3Sign p b = matOfSL3Sign (sl3ActA p) (!b) := by decide
+
 private lemma matB_mul_matOfSL3Sign :
     ∀ p : Fin 12 × Bool, ∀ b : Bool,
       ornithorynqueMatB * matOfSL3Sign p b = matOfSL3Sign (sl3ActB p) (!b) := by decide
+
 private lemma matA_pow_six : ornithorynqueMatA ^ 6 = 1 := by decide
+
 private lemma matB_pow_six : ornithorynqueMatB ^ 6 = 1 := by decide
+
 private lemma matOfSL3Sign_eq_one_iff :
     ∀ p : Fin 12 × Bool, ∀ b : Bool, matOfSL3Sign p b = 1 ↔ p = (0, false) ∧ b = false := by
   decide
+
 private lemma matZ_mul_matOfSL3Sign_ne_one :
     ∀ p : Fin 12 × Bool, ∀ b : Bool,
       ornithorynqueMatZ * matOfSL3Sign p b ≠ 1 ∧
@@ -1083,16 +1186,19 @@ private lemma matZ_mul_matOfSL3Sign_ne_one :
 
 private noncomputable def permSignBool (f : ornithorynque.Aff) : Bool :=
   decide (Equiv.Perm.sign (ornithorynque.affVertexHom f) = -1)
+
 private lemma permSignBool_eq_false_iff (f : ornithorynque.Aff) :
     permSignBool f = false ↔ Equiv.Perm.sign (ornithorynque.affVertexHom f) = 1 := by
   rcases Int.units_eq_one_or (Equiv.Perm.sign (ornithorynque.affVertexHom f)) with h | h <;>
     simp [permSignBool, h]
+
 private lemma permSignBool_mul (f g : ornithorynque.Aff) :
     permSignBool (f * g) = xor (permSignBool f) (permSignBool g) := by
   simp only [permSignBool, map_mul]
   rcases Int.units_eq_one_or (Equiv.Perm.sign (ornithorynque.affVertexHom f)) with hf | hf <;>
     rcases Int.units_eq_one_or (Equiv.Perm.sign (ornithorynque.affVertexHom g)) with hg | hg <;>
     simp [hf, hg]
+
 private lemma permSignBool_inv (f : ornithorynque.Aff) : permSignBool f⁻¹ = permSignBool f := by
   simp only [permSignBool, map_inv]
   rcases Int.units_eq_one_or (Equiv.Perm.sign (ornithorynque.affVertexHom f)) with h | h <;>

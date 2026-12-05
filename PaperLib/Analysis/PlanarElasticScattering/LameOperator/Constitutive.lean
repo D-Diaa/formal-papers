@@ -49,6 +49,7 @@ section ConstitutiveAlgebra
 /-- Symmetric part `2⁻¹ • (G + Gᵀ)` of a `2 × 2` complex matrix `G`. -/
 noncomputable def symPart (G : Matrix (Fin 2) (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=
   (2 : ℂ)⁻¹ • (G + G.transpose)
+
 /-- Definitional unfolding of `symPart`. -/
 lemma symPart_def (G : Matrix (Fin 2) (Fin 2) ℂ) : symPart G = (2 : ℂ)⁻¹ • (G + G.transpose) := rfl
 
@@ -338,6 +339,7 @@ noncomputable def hookeTensor (lam mu : ℝ) :
     simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.trace_smul, symPart_smul,
       RingHom.id_apply, smul_eq_mul]
     ring
+
 /-- Definitional unfolding of `hookeTensor`. -/
 lemma hookeTensor_def (lam mu : ℝ) (E : Matrix (Fin 2) (Fin 2) ℂ) :
     hookeTensor lam mu E =
@@ -531,15 +533,20 @@ theorem not_isPlanarStronglyElliptic_neg_three_one : ¬ IsPlanarStronglyElliptic
   norm_num [IsPlanarStronglyElliptic]
 
 private def pureShearMatrix : Matrix (Fin 2) (Fin 2) ℂ := Matrix.of fun i j ↦ if i = j then 0 else 1
+
 private lemma isSymm_pureShearMatrix : pureShearMatrix.IsSymm := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [pureShearMatrix]
+
 private lemma symPart_pureShearMatrix : symPart pureShearMatrix = pureShearMatrix :=
   symPart_eq_self_of_isSymm isSymm_pureShearMatrix
+
 private lemma pureShearMatrix_ne_zero : pureShearMatrix ≠ 0 := by
   intro h; have h01 : pureShearMatrix 0 1 = 0 := by rw [h]; rfl
   norm_num [pureShearMatrix] at h01
+
 private lemma trace_pureShearMatrix : pureShearMatrix.trace = 0 := by
   simp [pureShearMatrix, Matrix.trace_fin_two]
+
 private lemma frobeniusNormSq_pureShearMatrix : frobeniusNormSq pureShearMatrix = 2 := by
   rw [frobeniusNormSq, Fin.sum_univ_two]; norm_num [Fin.sum_univ_two, pureShearMatrix]
 
@@ -599,6 +606,7 @@ theorem strainEnergyDensity_pos_forall_iff (lam mu : ℝ) :
 noncomputable def complianceTensor (lam mu : ℝ) (Sigma : Matrix (Fin 2) (Fin 2) ℂ) :
     Matrix (Fin 2) (Fin 2) ℂ := ((2 * mu : ℂ)⁻¹) • Sigma -
     ((lam / (4 * mu * (lam + mu)) : ℝ) : ℂ) • Sigma.trace • (1 : Matrix (Fin 2) (Fin 2) ℂ)
+
 /-- Definitional unfolding of `complianceTensor`. -/
 lemma complianceTensor_def (lam mu : ℝ) (Sigma : Matrix (Fin 2) (Fin 2) ℂ) :
     complianceTensor lam mu Sigma =

@@ -54,16 +54,21 @@ def fiberCast {x y : M} {g₁ g₂ : x ⟶ y} (h : g₁ = g₂) : V g₁ ≃ₗ[
 
 @[simp] theorem fiberCast_rfl {x y : M} (g : x ⟶ y) :
     fiberCast R (V := V) (rfl : g = g) = LinearEquiv.refl R (V g) := rfl
+
 @[simp] theorem fiberCast_trans {x y : M} {g₁ g₂ g₃ : x ⟶ y} (h₁ : g₁ = g₂) (h₂ : g₂ = g₃) :
     (fiberCast R (V := V) h₁).trans (fiberCast R (V := V) h₂) =
       fiberCast R (V := V) (h₁.trans h₂) := by subst h₁; subst h₂; rfl
+
 @[simp] theorem fiberCast_fiberCast {x y : M} {g₁ g₂ g₃ : x ⟶ y} (h₁ : g₁ = g₂) (h₂ : g₂ = g₃)
     (v : V g₁) : fiberCast R h₂ (fiberCast R h₁ v) = fiberCast R (h₁.trans h₂) v := by
   subst h₁; subst h₂; rfl
+
 @[simp] theorem fiberCast_symm {x y : M} {g₁ g₂ : x ⟶ y} (h : g₁ = g₂) :
     (fiberCast R (V := V) h).symm = fiberCast R (V := V) h.symm := by subst h; rfl
+
 theorem fiberCast_eq_iff {x y : M} {g₁ g₂ : x ⟶ y} (h : g₁ = g₂) (v : V g₁) (w : V g₂) :
     fiberCast R h v = w ↔ v = fiberCast R h.symm w := by subst h; simp
+
 theorem eq_fiberCast_iff {x y : M} {g₁ g₂ : x ⟶ y} (h : g₁ = g₂) (v : V g₂) (w : V g₁) :
     v = fiberCast R h w ↔ fiberCast R h.symm v = w := by subst h; simp
 
@@ -168,17 +173,22 @@ variable {R : Type*} [CommRing R] {M : Type u} [Groupoid.{v} M]
 
 @[simp] theorem src_fiberCast {x y : M} {g₁ g₂ : x ⟶ y} (h : g₁ = g₂) (v : V g₁) :
     VBG.src g₂ (fiberCast R h v) = VBG.src g₁ v := by subst h; rfl
+
 @[simp] theorem tgt_fiberCast {x y : M} {g₁ g₂ : x ⟶ y} (h : g₁ = g₂) (v : V g₁) :
     VBG.tgt g₂ (fiberCast R h v) = VBG.tgt g₁ v := by subst h; rfl
+
 theorem inv_fiberCast {x y : M} {g₁ g₂ : x ⟶ y} (h : g₁ = g₂) (v : V g₁) :
     VBG.inv g₂ (fiberCast R h v) = fiberCast R (by rw [h]) (VBG.inv g₁ v) := by subst h; rfl
+
 theorem comp_congr {x y z : M} {g : x ⟶ y} {h : y ⟶ z} {v₁ v₂ : V g} {w₁ w₂ : V h}
     (hv : v₁ = v₂) (hw : w₁ = w₂) (h₁ : VBG.tgt g v₁ = VBG.src h w₁) :
     VBG.comp v₁ w₁ h₁ = VBG.comp v₂ w₂ (by rw [← hv, ← hw]; exact h₁) := by subst hv; subst hw; rfl
+
 theorem comp_fiberCast_left {x y z : M} {g₁ g₂ : x ⟶ y} {h : y ⟶ z} (hg : g₁ = g₂)
     (v : V g₁) (w : V h) (hvw : VBG.tgt g₂ (fiberCast R hg v) = VBG.src h w) :
     VBG.comp (fiberCast R hg v) w hvw =
       fiberCast R (by rw [hg]) (VBG.comp v w (by simpa using hvw)) := by subst hg; rfl
+
 theorem comp_fiberCast_right {x y z : M} {g : x ⟶ y} {h₁ h₂ : y ⟶ z} (hh : h₁ = h₂)
     (v : V g) (w : V h₁) (hvw : VBG.tgt g v = VBG.src h₂ (fiberCast R hh w)) :
     VBG.comp v (fiberCast R hh w) hvw =
@@ -316,6 +326,7 @@ theorem inv_comp {x y z : M} {g : x ⟶ y} {h : y ⟶ z} {v : V g} {w : V h}
 def core (x : M) : Submodule R (V (𝟙 x)) := LinearMap.ker (VBG.src (𝟙 x))
 
 @[simp] theorem mem_core_iff {x : M} {v : V (𝟙 x)} : v ∈ VBG.core x ↔ VBG.src (𝟙 x) v = 0 := Iff.rfl
+
 @[simp] theorem coe_core_src {x : M} (c : VBG.core x) : VBG.src (𝟙 x) c.1 = 0 := c.2
 
 /-- The core-anchor map `∂_x : core x →ₗ[R] E x`, given by restricting `tgt (𝟙 x)` to the core. -/
@@ -365,10 +376,13 @@ def rCoreTrans {x y : M} (g : x ⟶ y) : VBG.core y →ₗ[R] V g where
 theorem rCoreTrans_def {x y : M} (g : x ⟶ y) (c : VBG.core y) :
     VBG.rCoreTrans g c =
       fiberCast R (Category.comp_id g) (VBG.comp (0 : V g) c.1 (by simp)) := rfl
+
 @[simp] theorem src_rCoreTrans {x y : M} (g : x ⟶ y) (c : VBG.core y) :
     VBG.src g (VBG.rCoreTrans g c) = 0 := by simp [rCoreTrans_def]
+
 @[simp] theorem tgt_rCoreTrans {x y : M} (g : x ⟶ y) (c : VBG.core y) :
     VBG.tgt g (VBG.rCoreTrans g c) = VBG.coreAnchor y c := by simp [rCoreTrans_def]
+
 @[simp] theorem rCoreTrans_id {x : M} (c : VBG.core x) : VBG.rCoreTrans (𝟙 x) c = c.1 := by
   simpa [rCoreTrans_def] using VBG.comp_unit_left c.1
 
@@ -389,10 +403,13 @@ def lCoreTrans {x y : M} (g : x ⟶ y) : VBG.core x →ₗ[R] V g where
 theorem lCoreTrans_def {x y : M} (g : x ⟶ y) (c : VBG.core x) :
     VBG.lCoreTrans g c =
       -fiberCast R (by simp) (VBG.comp (VBG.inv (𝟙 x) c.1) (0 : V g) (by simp)) := rfl
+
 @[simp] theorem src_lCoreTrans {x y : M} (g : x ⟶ y) (c : VBG.core x) :
     VBG.src g (VBG.lCoreTrans g c) = -VBG.coreAnchor x c := by simp [lCoreTrans_def]
+
 @[simp] theorem tgt_lCoreTrans {x y : M} (g : x ⟶ y) (c : VBG.core x) :
     VBG.tgt g (VBG.lCoreTrans g c) = 0 := by simp [lCoreTrans_def]
+
 theorem fiberCast_lCoreTrans {x y : M} {g₁ g₂ : x ⟶ y} (hg : g₁ = g₂) (c : VBG.core x) :
     fiberCast R hg (VBG.lCoreTrans g₁ c) = VBG.lCoreTrans g₂ c := by subst hg; rfl
 
@@ -456,6 +473,7 @@ def coreEquivKerSrc {x y : M} (g : x ⟶ y) : VBG.core y ≃ₗ[R] LinearMap.ker
 
 @[simp] theorem coreEquivKerSrc_apply {x y : M} (g : x ⟶ y) (c : VBG.core y) :
     (VBG.coreEquivKerSrc g c : V g) = VBG.rCoreTrans g c := rfl
+
 @[simp] theorem coreEquivKerSrc_symm_apply {x y : M} (g : x ⟶ y) (v : LinearMap.ker (VBG.src g)) :
     ((VBG.coreEquivKerSrc g).symm v : V (𝟙 y)) =
       fiberCast R (Groupoid.inv_comp g) (VBG.comp (0 : V (Groupoid.inv g)) v.1 (by simp)) := rfl
@@ -540,23 +558,27 @@ variable {VBG}
 /-- Pointwise zero multiplicative section. -/
 instance : Zero VBG.MultSection :=
   ⟨⟨fun _ ↦ 0, fun _ ↦ 0, fun _ ↦ map_zero _, fun _ ↦ map_zero _, fun g h ↦ VBG.comp_zero g h⟩⟩
+
 /-- Pointwise addition of multiplicative sections. -/
 instance : Add VBG.MultSection :=
   ⟨fun s₁ s₂ ↦ ⟨fun g ↦ s₁.toFun g + s₂.toFun g, fun x ↦ s₁.base x + s₂.base x,
     fun g ↦ by simp [s₁.src_eq, s₂.src_eq], fun g ↦ by simp [s₁.tgt_eq, s₂.tgt_eq], fun g h ↦ by
       rw [VBG.comp_add (by rw [s₁.tgt_eq, s₁.src_eq]) (by rw [s₂.tgt_eq, s₂.src_eq]),
         s₁.comp_eq, s₂.comp_eq]⟩⟩
+
 /-- Pointwise negation of multiplicative sections. -/
 instance : Neg VBG.MultSection :=
   ⟨fun s ↦ ⟨fun g ↦ -s.toFun g, fun x ↦ -s.base x, fun g ↦ by simp [s.src_eq],
     fun g ↦ by simp [s.tgt_eq],
     fun g h ↦ by rw [VBG.comp_neg (by rw [s.tgt_eq, s.src_eq]), s.comp_eq]⟩⟩
+
 /-- Pointwise subtraction of multiplicative sections. -/
 instance : Sub VBG.MultSection :=
   ⟨fun s₁ s₂ ↦ ⟨fun g ↦ s₁.toFun g - s₂.toFun g, fun x ↦ s₁.base x - s₂.base x,
     fun g ↦ by simp [s₁.src_eq, s₂.src_eq], fun g ↦ by simp [s₁.tgt_eq, s₂.tgt_eq], fun g h ↦ by
       rw [VBG.comp_sub (by rw [s₁.tgt_eq, s₁.src_eq]) (by rw [s₂.tgt_eq, s₂.src_eq]),
         s₁.comp_eq, s₂.comp_eq]⟩⟩
+
 /-- Pointwise scalar multiplication of multiplicative sections. -/
 instance : SMul R VBG.MultSection :=
   ⟨fun r s ↦ ⟨fun g ↦ r • s.toFun g, fun x ↦ r • s.base x, fun g ↦ by simp [s.src_eq],
@@ -564,20 +586,29 @@ instance : SMul R VBG.MultSection :=
     fun g h ↦ by rw [VBG.comp_smul r (by rw [s.tgt_eq, s.src_eq]), s.comp_eq]⟩⟩
 
 @[simp] theorem zero_toFun {x y : M} (g : x ⟶ y) : (0 : VBG.MultSection).toFun g = 0 := rfl
+
 @[simp] theorem zero_base (x : M) : (0 : VBG.MultSection).base x = 0 := rfl
+
 @[simp] theorem add_toFun (s₁ s₂ : VBG.MultSection) {x y : M} (g : x ⟶ y) :
     (s₁ + s₂).toFun g = s₁.toFun g + s₂.toFun g := rfl
+
 @[simp] theorem add_base (s₁ s₂ : VBG.MultSection) (x : M) :
     (s₁ + s₂).base x = s₁.base x + s₂.base x := rfl
+
 @[simp] theorem neg_toFun (s : VBG.MultSection) {x y : M} (g : x ⟶ y) :
     (-s).toFun g = -s.toFun g := rfl
+
 @[simp] theorem neg_base (s : VBG.MultSection) (x : M) : (-s).base x = -s.base x := rfl
+
 @[simp] theorem sub_toFun (s₁ s₂ : VBG.MultSection) {x y : M} (g : x ⟶ y) :
     (s₁ - s₂).toFun g = s₁.toFun g - s₂.toFun g := rfl
+
 @[simp] theorem sub_base (s₁ s₂ : VBG.MultSection) (x : M) :
     (s₁ - s₂).base x = s₁.base x - s₂.base x := rfl
+
 @[simp] theorem smul_toFun (r : R) (s : VBG.MultSection) {x y : M} (g : x ⟶ y) :
     (r • s).toFun g = r • s.toFun g := rfl
+
 @[simp] theorem smul_base (r : R) (s : VBG.MultSection) (x : M) :
     (r • s).base x = r • s.base x := rfl
 
@@ -661,8 +692,10 @@ def coreDiff : (∀ x : M, VBG.core x) →ₗ[R] VBG.MultSection where
 
 @[simp] theorem coreDiff_toFun (c : ∀ x : M, VBG.core x) {x y : M} (g : x ⟶ y) :
     (VBG.coreDiff c).toFun g = VBG.rCoreTrans g (c y) - VBG.lCoreTrans g (c x) := rfl
+
 @[simp] theorem coreDiff_base (c : ∀ x : M, VBG.core x) (x : M) :
     (VBG.coreDiff c).base x = VBG.coreAnchor x (c x) := rfl
+
 /-- If the core-anchor map is fiberwise injective, then the core differential `δ` is injective. -/
 theorem coreDiff_injective_of_coreAnchor_injective
     (h : ∀ x : M, Function.Injective (VBG.coreAnchor x)) :
@@ -714,6 +747,7 @@ def action : VBGroupoid R M E (fun {x _} _ ↦ E x) where
 /-- Every action VB-groupoid has trivial core. -/
 @[simp] theorem action_core_eq_bot (x : M) : (VBGroupoid.action ρ ρ_id ρ_comp).core x = ⊥ := by
   ext _; rfl
+
 /-- Every action VB-groupoid has injective core-anchor map. -/
 theorem action_coreAnchor_injective (x : M) :
     Function.Injective ((VBGroupoid.action ρ ρ_id ρ_comp).coreAnchor x) := fun c₁ c₂ _ ↦ by
@@ -776,8 +810,10 @@ def pairCoreEquiv (x : PairGroupoid M) : (VBGroupoid.pair R E).core x ≃ₗ[R] 
 
 @[simp] theorem pairCoreEquiv_apply (x : PairGroupoid M) (c : (VBGroupoid.pair R E).core x) :
     VBGroupoid.pairCoreEquiv R E x c = c.1.2 := rfl
+
 @[simp] theorem pairCoreEquiv_symm_apply (x : PairGroupoid M) (e : E x.val) :
     ((VBGroupoid.pairCoreEquiv R E x).symm e : E x.val × E x.val) = (0, e) := rfl
+
 /-- The core-anchor of the pair VB-groupoid is fiberwise bijective. -/
 theorem pair_coreAnchor_bijective (x : PairGroupoid M) :
     Function.Bijective ((VBGroupoid.pair R E).coreAnchor x) :=

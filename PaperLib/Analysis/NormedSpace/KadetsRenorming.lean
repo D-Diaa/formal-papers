@@ -109,7 +109,9 @@ def toSeminorm (N : Seminorm ℝ E) (hN : N.IsDefinite) (x : E) : N.NormedSpace 
 
 lemma toSeminorm_def (N : Seminorm ℝ E) (hN : N.IsDefinite) (x : E) :
     toSeminorm N hN x = ⟨x⟩ := rfl
+
 @[simp, grind =] lemma ofSeminorm_toSeminorm (x : E) : (toSeminorm N hN x).ofSeminorm = x := rfl
+
 @[simp, grind =] lemma toSeminorm_ofSeminorm (x : N.NormedSpace hN) :
     toSeminorm N hN x.ofSeminorm = x := rfl
 
@@ -141,21 +143,30 @@ instance instModule : Module ℝ (N.NormedSpace hN) where
   zero_smul x := NormedSpace.ext (zero_smul ℝ x.ofSeminorm)
 
 @[simp, grind =] lemma ofSeminorm_zero : (0 : N.NormedSpace hN).ofSeminorm = 0 := rfl
+
 @[simp, grind =] lemma ofSeminorm_add (x y : N.NormedSpace hN) :
     (x + y).ofSeminorm = x.ofSeminorm + y.ofSeminorm := rfl
+
 @[simp, grind =] lemma ofSeminorm_neg (x : N.NormedSpace hN) :
     (-x).ofSeminorm = -x.ofSeminorm := rfl
+
 @[simp, grind =] lemma ofSeminorm_sub (x y : N.NormedSpace hN) :
     (x - y).ofSeminorm = x.ofSeminorm - y.ofSeminorm := rfl
+
 @[simp, grind =] lemma ofSeminorm_smul (r : ℝ) (x : N.NormedSpace hN) :
     (r • x).ofSeminorm = r • x.ofSeminorm := rfl
+
 @[simp, grind =] lemma toSeminorm_zero : toSeminorm N hN 0 = 0 := rfl
+
 @[simp, grind =] lemma toSeminorm_add (x y : E) :
     toSeminorm N hN (x + y) = toSeminorm N hN x + toSeminorm N hN y := rfl
+
 @[simp, grind =] lemma toSeminorm_neg (x : E) :
     toSeminorm N hN (-x) = -toSeminorm N hN x := rfl
+
 @[simp, grind =] lemma toSeminorm_sub (x y : E) :
     toSeminorm N hN (x - y) = toSeminorm N hN x - toSeminorm N hN y := rfl
+
 @[simp, grind =] lemma toSeminorm_smul (r : ℝ) (x : E) :
     toSeminorm N hN (r • x) = r • toSeminorm N hN x := rfl
 
@@ -166,8 +177,10 @@ def linearEquiv (N : Seminorm ℝ E) (hN : N.IsDefinite) : N.NormedSpace hN ≃�
 
 lemma linearEquiv_def (N : Seminorm ℝ E) (hN : N.IsDefinite) (x : N.NormedSpace hN) :
     linearEquiv N hN x = x.ofSeminorm := rfl
+
 @[simp, grind =] lemma linearEquiv_apply (x : N.NormedSpace hN) :
     linearEquiv N hN x = x.ofSeminorm := rfl
+
 @[simp, grind =] lemma linearEquiv_symm_apply (x : E) :
     (linearEquiv N hN).symm x = toSeminorm N hN x := rfl
 
@@ -233,13 +246,16 @@ noncomputable def continuousLinearEquivOfBounds (N : Seminorm ℝ E) (hN : N.IsD
 lemma continuousLinearEquivOfBounds_def (N : Seminorm ℝ E) (hN : N.IsDefinite)
     {c C : ℝ} (hc : 0 < c) (hbounds : ∀ x : E, c * ‖x‖ ≤ N x ∧ N x ≤ C * ‖x‖) (x : E) :
     continuousLinearEquivOfBounds N hN hc hbounds x = toSeminorm N hN x := rfl
+
 @[simp, grind =] lemma continuousLinearEquivOfBounds_apply (N : Seminorm ℝ E) (hN : N.IsDefinite)
     {c C : ℝ} (hc : 0 < c) (hbounds : ∀ x : E, c * ‖x‖ ≤ N x ∧ N x ≤ C * ‖x‖) (x : E) :
     continuousLinearEquivOfBounds N hN hc hbounds x = toSeminorm N hN x := rfl
+
 @[simp, grind =] lemma continuousLinearEquivOfBounds_symm_apply (N : Seminorm ℝ E)
     (hN : N.IsDefinite) {c C : ℝ} (hc : 0 < c)
     (hbounds : ∀ x : E, c * ‖x‖ ≤ N x ∧ N x ≤ C * ‖x‖) (y : N.NormedSpace hN) :
     (continuousLinearEquivOfBounds N hN hc hbounds).symm y = y.ofSeminorm := rfl
+
 @[simp] lemma toLinearEquiv_continuousLinearEquivOfBounds (N : Seminorm ℝ E) (hN : N.IsDefinite)
     {c C : ℝ} (hc : 0 < c) (hbounds : ∀ x : E, c * ‖x‖ ≤ N x ∧ N x ≤ C * ‖x‖) :
     (continuousLinearEquivOfBounds N hN hc hbounds).toLinearEquiv = (linearEquiv N hN).symm := rfl
@@ -317,6 +333,7 @@ noncomputable def linearIsometryEquivNormSeminorm (E : Type*) [NormedAddCommGrou
     [_root_.NormedSpace ℝ E] (x : E) :
     linearIsometryEquivNormSeminorm E x =
       toSeminorm (normSeminorm ℝ E) (isDefinite_normSeminorm ℝ E) x := rfl
+
 @[simp, grind =] lemma linearIsometryEquivNormSeminorm_symm_apply {E : Type*}
     [NormedAddCommGroup E] [_root_.NormedSpace ℝ E]
     (y : (normSeminorm ℝ E).NormedSpace (isDefinite_normSeminorm ℝ E)) :
@@ -338,8 +355,10 @@ theorem lovaglia_def (N : Seminorm ℝ E) (x y : E) :
 
 @[simp, grind =] theorem lovaglia_zero_left (N : Seminorm ℝ E) (y : E) :
     N.lovaglia 0 y = N y ^ 2 := by rw [lovaglia_def, map_zero, zero_add]; ring
+
 @[simp, grind =] theorem lovaglia_zero_right (N : Seminorm ℝ E) (x : E) :
     N.lovaglia x 0 = N x ^ 2 := by rw [lovaglia_def, map_zero, add_zero]; ring
+
 @[simp, grind =] theorem lovaglia_self (N : Seminorm ℝ E) (x : E) : N.lovaglia x x = 0 := by
   rw [lovaglia_def, ← two_smul ℝ x, map_smul_eq_mul, Real.norm_ofNat]; ring
 
@@ -377,6 +396,7 @@ theorem lovaglia_def (x y : E) : lovaglia x y = 2 * ‖x‖ ^ 2 + 2 * ‖y‖ ^ 
 
 @[simp, grind =] theorem lovaglia_zero_left (y : E) : lovaglia 0 y = ‖y‖ ^ 2 := by
   rw [lovaglia_def, norm_zero, zero_add]; ring
+
 @[simp, grind =] theorem lovaglia_zero_right (x : E) : lovaglia x 0 = ‖x‖ ^ 2 := by
   rw [lovaglia_def, norm_zero, add_zero]; ring
 
@@ -395,8 +415,10 @@ variable {E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
 /-- Lovaglia's functional on `normSeminorm ℝ E` agrees with `NormedSpace.lovaglia`. -/
 @[simp, grind =] theorem _root_.Seminorm.lovaglia_normSeminorm (x y : E) :
     (normSeminorm ℝ E).lovaglia x y = lovaglia x y := rfl
+
 @[simp, grind =] theorem lovaglia_self (x : E) : lovaglia x x = 0 :=
   (normSeminorm ℝ E).lovaglia_self x
+
 @[simp, grind =] theorem lovaglia_smul (r : ℝ) (x y : E) :
     lovaglia (r • x) (r • y) = r ^ 2 * lovaglia x y := (normSeminorm ℝ E).lovaglia_smul r x y
 
@@ -830,6 +852,7 @@ noncomputable def l2Perturb (N₁ N₂ : Seminorm ℝ E) (η : ℝ) (hη : 0 ≤
 /-- Definitional unfolding of `Seminorm.l2Perturb`. -/
 theorem l2Perturb_def (N₁ N₂ : Seminorm ℝ E) (η : ℝ) (hη : 0 ≤ η) (x : E) :
     N₁.l2Perturb N₂ η hη x = Real.sqrt (N₁ x ^ 2 + η * N₂ x ^ 2) := rfl
+
 @[simp, grind =] theorem l2Perturb_apply (N₁ N₂ : Seminorm ℝ E) (η : ℝ) (hη : 0 ≤ η) (x : E) :
     N₁.l2Perturb N₂ η hη x = Real.sqrt (N₁ x ^ 2 + η * N₂ x ^ 2) := rfl
 

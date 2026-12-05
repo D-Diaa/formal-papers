@@ -43,22 +43,30 @@ namespace RealInterval
 
 /-- Underlying closed real interval `Set.Icc I.lo I.hi` of `I : RealInterval`. -/
 def toSet (I : RealInterval) : Set ℝ := Set.Icc I.lo I.hi
+
 theorem toSet_def (I : RealInterval) : I.toSet = Set.Icc I.lo I.hi := by rfl
+
 @[simp, grind =] theorem mem_toSet_iff (I : RealInterval) (x : ℝ) : x ∈ I.toSet ↔ I.mem x :=
   (I.mem_Icc_iff x).symm
 
 /-- Every `RealInterval` has a nonempty underlying set. -/
 theorem nonempty_toSet (I : RealInterval) : I.toSet.Nonempty := Set.nonempty_Icc.mpr I.le
+
 /-- The underlying set of any `RealInterval` is compact. -/
 theorem isCompact_toSet (I : RealInterval) : IsCompact I.toSet := isCompact_Icc
+
 /-- The underlying set of any `RealInterval` is connected. -/
 theorem isConnected_toSet (I : RealInterval) : IsConnected I.toSet := isConnected_Icc I.le
+
 /-- The underlying set of any `RealInterval` is bounded below. -/
 theorem bddBelow_toSet (I : RealInterval) : BddBelow I.toSet := bddBelow_Icc
+
 /-- The underlying set of any `RealInterval` is bounded above. -/
 theorem bddAbove_toSet (I : RealInterval) : BddAbove I.toSet := bddAbove_Icc
+
 /-- Infimum of `I.toSet` equals the lower endpoint `I.lo`. -/
 theorem sInf_toSet (I : RealInterval) : sInf I.toSet = I.lo := csInf_Icc I.le
+
 /-- Supremum of `I.toSet` equals the upper endpoint `I.hi`. -/
 theorem sSup_toSet (I : RealInterval) : sSup I.toSet = I.hi := csSup_Icc I.le
 
@@ -88,6 +96,7 @@ theorem toSet_add (I J : RealInterval) : I.toSet + J.toSet = (I.add J).toSet := 
 
 /-- Endpoint inclusion preorder on `RealInterval`: `J.lo ≤ I.lo ∧ I.hi ≤ J.hi`. -/
 def subset (I J : RealInterval) : Prop := J.lo ≤ I.lo ∧ I.hi ≤ J.hi
+
 theorem subset_def (I J : RealInterval) : I.subset J ↔ J.lo ≤ I.lo ∧ I.hi ≤ J.hi := by rfl
 
 @[simp, grind =] theorem subset_iff_toSet (I J : RealInterval) :
@@ -117,9 +126,12 @@ theorem rad_mono_of_subset {I J : RealInterval} (h : I.subset J) : I.rad ≤ J.r
 
 /-- Magnitude `max |I.lo| |I.hi|` of a closed real interval `I`. -/
 def mag (I : RealInterval) : ℝ := Max.max |I.lo| |I.hi|
+
 theorem mag_def (I : RealInterval) : I.mag = Max.max |I.lo| |I.hi| := by rfl
+
 /-- Magnitude `I.mag` equals the upper endpoint `I.abs.hi` of `I.abs`. -/
 theorem mag_eq_abs_hi (I : RealInterval) : I.mag = I.abs.hi := (abs_hi_eq_max_abs I).symm
+
 /-- Interval magnitude is always nonnegative. -/
 theorem mag_nonneg (I : RealInterval) : 0 ≤ I.mag := by
   rw [mag_def]; exact le_trans (abs_nonneg I.lo) (le_max_left _ _)
@@ -175,6 +187,7 @@ theorem mem_smul_unitInterval_iff {c x : ℝ} (hc : 0 ≤ c) :
 
 /-- Endpoint Hausdorff distance `max |I.lo - J.lo| |I.hi - J.hi|` between closed intervals. -/
 def hausdorffDist (I J : RealInterval) : ℝ := Max.max |I.lo - J.lo| |I.hi - J.hi|
+
 theorem hausdorffDist_def (I J : RealInterval) :
     I.hausdorffDist J = Max.max |I.lo - J.lo| |I.hi - J.hi| := by rfl
 
@@ -264,6 +277,7 @@ def ofBddNonempty (s : Set ℝ) (hne : s.Nonempty) (hlo : BddBelow s) (hhi : Bdd
 
 @[simp] theorem ofBddNonempty_lo (s : Set ℝ) (hne : s.Nonempty) (hlo : BddBelow s)
     (hhi : BddAbove s) : (ofBddNonempty s hne hlo hhi).lo = sInf s := by rfl
+
 @[simp] theorem ofBddNonempty_hi (s : Set ℝ) (hne : s.Nonempty) (hlo : BddBelow s)
     (hhi : BddAbove s) : (ofBddNonempty s hne hlo hhi).hi = sSup s := by rfl
 
@@ -300,6 +314,7 @@ def exactRange1D (f : ℝ → ℝ) (I : RealInterval) (hf : ContinuousOn f I.toS
 
 @[simp] theorem exactRange1D_lo (f : ℝ → ℝ) (I : RealInterval) (hf : ContinuousOn f I.toSet) :
     (exactRange1D f I hf).lo = sInf (f '' I.toSet) := by rfl
+
 @[simp] theorem exactRange1D_hi (f : ℝ → ℝ) (I : RealInterval) (hf : ContinuousOn f I.toSet) :
     (exactRange1D f I hf).hi = sSup (f '' I.toSet) := by rfl
 
@@ -331,10 +346,14 @@ namespace Box2D
 
 /-- Underlying closed rectangle `B.x.toSet ×ˢ B.y.toSet ⊆ ℝ × ℝ`. -/
 def toSet (B : Box2D) : Set (ℝ × ℝ) := B.x.toSet ×ˢ B.y.toSet
+
 /-- Componentwise membership predicate on `Box2D`. -/
 def mem (B : Box2D) (p : ℝ × ℝ) : Prop := B.x.mem p.1 ∧ B.y.mem p.2
+
 theorem toSet_def (B : Box2D) : B.toSet = B.x.toSet ×ˢ B.y.toSet := by rfl
+
 theorem mem_def (B : Box2D) (p : ℝ × ℝ) : B.mem p ↔ B.x.mem p.1 ∧ B.y.mem p.2 := by rfl
+
 @[simp, grind =] theorem mem_mk (Ix Iy : RealInterval) (p : ℝ × ℝ) :
     (Box2D.mk Ix Iy).mem p ↔ Ix.mem p.1 ∧ Iy.mem p.2 := by rfl
 
@@ -344,12 +363,15 @@ theorem mem_def (B : Box2D) (p : ℝ × ℝ) : B.mem p ↔ B.x.mem p.1 ∧ B.y.m
 /-- Every `Box2D` has a nonempty underlying set. -/
 theorem nonempty_toSet (B : Box2D) : B.toSet.Nonempty :=
   B.x.nonempty_toSet.prod B.y.nonempty_toSet
+
 /-- The underlying set of any `Box2D` is compact. -/
 theorem isCompact_toSet (B : Box2D) : IsCompact B.toSet :=
   B.x.isCompact_toSet.prod B.y.isCompact_toSet
+
 /-- The underlying set of any `Box2D` is connected. -/
 theorem isConnected_toSet (B : Box2D) : IsConnected B.toSet :=
   B.x.isConnected_toSet.prod B.y.isConnected_toSet
+
 /-- Convexity of `B.toSet` in `ℝ × ℝ`. -/
 theorem convex_toSet (B : Box2D) : Convex ℝ B.toSet := by
   rw [toSet_def, RealInterval.toSet_def, RealInterval.toSet_def]
@@ -357,16 +379,25 @@ theorem convex_toSet (B : Box2D) : Convex ℝ B.toSet := by
 
 /-- Midpoint `(B.x.mid, B.y.mid)` of a 2D box `B`. -/
 def mid (B : Box2D) : ℝ × ℝ := (B.x.mid, B.y.mid)
+
 /-- Radius pair `(B.x.rad, B.y.rad)` of a 2D box `B`. -/
 def rad (B : Box2D) : ℝ × ℝ := (B.x.rad, B.y.rad)
+
 /-- Maximum side width `2 * max B.x.rad B.y.rad` of a 2D box `B`. -/
 def wid (B : Box2D) : ℝ := 2 * Max.max B.x.rad B.y.rad
+
 theorem mid_def (B : Box2D) : B.mid = (B.x.mid, B.y.mid) := by rfl
+
 @[simp] theorem mid_fst (B : Box2D) : B.mid.1 = B.x.mid := by rfl
+
 @[simp] theorem mid_snd (B : Box2D) : B.mid.2 = B.y.mid := by rfl
+
 theorem rad_def (B : Box2D) : B.rad = (B.x.rad, B.y.rad) := by rfl
+
 @[simp] theorem rad_fst (B : Box2D) : B.rad.1 = B.x.rad := by rfl
+
 @[simp] theorem rad_snd (B : Box2D) : B.rad.2 = B.y.rad := by rfl
+
 theorem wid_def (B : Box2D) : B.wid = 2 * Max.max B.x.rad B.y.rad := by rfl
 
 /-- Box width equals the maximum of its two coordinate widths `max B.x.wid B.y.wid`. -/
@@ -394,6 +425,7 @@ theorem abs_sub_mid_snd_le {B : Box2D} {p : ℝ × ℝ} (hp : p ∈ B.toSet) :
 
 /-- Componentwise inclusion preorder on `Box2D`. -/
 def subset (B B₀ : Box2D) : Prop := B.x.subset B₀.x ∧ B.y.subset B₀.y
+
 theorem subset_def (B B₀ : Box2D) : B.subset B₀ ↔ B.x.subset B₀.x ∧ B.y.subset B₀.y := by rfl
 
 @[simp, grind =] theorem subset_iff_toSet (B B₀ : Box2D) : B.subset B₀ ↔ B.toSet ⊆ B₀.toSet := by
@@ -421,7 +453,9 @@ theorem wid_mono_of_subset {B B₀ : Box2D} (h : B.subset B₀) : B.wid ≤ B₀
 
 /-- A 2D box `B` is a square if its coordinate radii are equal (`B.x.rad = B.y.rad`). -/
 def IsSquare (B : Box2D) : Prop := B.x.rad = B.y.rad
+
 theorem isSquare_def (B : Box2D) : B.IsSquare ↔ B.x.rad = B.y.rad := by rfl
+
 @[simp, grind =] theorem isSquare_iff (B : Box2D) : B.IsSquare ↔ B.x.rad = B.y.rad := by rfl
 
 /-- Width of a square box `B` equals `2 * B.x.rad`. -/
@@ -439,19 +473,24 @@ theorem y_rad_eq_wid_div_two_of_isSquare {B : Box2D} (h : B.IsSquare) : B.y.rad 
 /-- Square 2D box centered at `m` with common side radius `r ≥ 0`. -/
 def ofSquare (m : ℝ × ℝ) (r : ℝ) (hr : 0 ≤ r) : Box2D :=
   ⟨RealInterval.ofMidRad m.1 r hr, RealInterval.ofMidRad m.2 r hr⟩
+
 theorem ofSquare_def (m : ℝ × ℝ) (r : ℝ) (hr : 0 ≤ r) :
     ofSquare m r hr = ⟨RealInterval.ofMidRad m.1 r hr, RealInterval.ofMidRad m.2 r hr⟩ := by rfl
 
 @[simp] theorem ofSquare_x (m : ℝ × ℝ) (r : ℝ) (hr : 0 ≤ r) :
     (ofSquare m r hr).x = RealInterval.ofMidRad m.1 r hr := by rfl
+
 @[simp] theorem ofSquare_y (m : ℝ × ℝ) (r : ℝ) (hr : 0 ≤ r) :
     (ofSquare m r hr).y = RealInterval.ofMidRad m.2 r hr := by rfl
+
 @[simp] theorem ofSquare_mid (m : ℝ × ℝ) (r : ℝ) (hr : 0 ≤ r) : (ofSquare m r hr).mid = m := by
   rw [ofSquare_def, mid_def]
   exact Prod.ext (RealInterval.mid_ofMidRad m.1 r hr) (RealInterval.mid_ofMidRad m.2 r hr)
+
 /-- Horizontal radius of `ofSquare m r hr` equals `r`. -/
 theorem ofSquare_x_rad (m : ℝ × ℝ) (r : ℝ) (hr : 0 ≤ r) : (ofSquare m r hr).x.rad = r :=
   RealInterval.rad_ofMidRad m.1 r hr
+
 /-- Vertical radius of `ofSquare m r hr` equals `r`. -/
 theorem ofSquare_y_rad (m : ℝ × ℝ) (r : ℝ) (hr : 0 ≤ r) : (ofSquare m r hr).y.rad = r :=
   RealInterval.rad_ofMidRad m.2 r hr
@@ -466,11 +505,16 @@ theorem isSquare_ofSquare (m : ℝ × ℝ) (r : ℝ) (hr : 0 ≤ r) : (ofSquare 
 
 /-- The standard closed unit square `[-1, 1] × [-1, 1]`. -/
 def unitBox : Box2D := ⟨RealInterval.unitInterval, RealInterval.unitInterval⟩
+
 theorem unitBox_def : unitBox = ⟨RealInterval.unitInterval, RealInterval.unitInterval⟩ := by rfl
+
 @[simp] theorem unitBox_x : unitBox.x = RealInterval.unitInterval := by rfl
+
 @[simp] theorem unitBox_y : unitBox.y = RealInterval.unitInterval := by rfl
+
 /-- The standard unit box `[-1, 1] × [-1, 1]` is a square. -/
 theorem isSquare_unitBox : unitBox.IsSquare := by rw [isSquare_def, unitBox_x, unitBox_y]
+
 @[simp] theorem unitBox_wid : unitBox.wid = 2 := by
   rw [wid_of_isSquare isSquare_unitBox, unitBox_x, RealInterval.rad_unitInterval, mul_one]
 
@@ -492,6 +536,7 @@ def RealInterval.exactRange2D (f : ℝ × ℝ → ℝ) (B : Box2D)
 @[simp] theorem RealInterval.exactRange2D_lo (f : ℝ × ℝ → ℝ) (B : Box2D)
     (hf : ContinuousOn f B.toSet) :
     (RealInterval.exactRange2D f B hf).lo = sInf (f '' B.toSet) := by rfl
+
 @[simp] theorem RealInterval.exactRange2D_hi (f : ℝ × ℝ → ℝ) (B : Box2D)
     (hf : ContinuousOn f B.toSet) :
     (RealInterval.exactRange2D f B hf).hi = sSup (f '' B.toSet) := by rfl
@@ -510,6 +555,7 @@ theorem RealInterval.mem_exactRange2D_of_mem {f : ℝ × ℝ → ℝ} {B : Box2D
 
 /-- Uniform supremum norm `sup_{p ∈ B.toSet} |f p|` of `f : ℝ × ℝ → ℝ` over a 2D box `B`. -/
 def supNormOn2D (f : ℝ × ℝ → ℝ) (B : Box2D) : ℝ := sSup ((fun p ↦ |f p|) '' B.toSet)
+
 theorem supNormOn2D_def (f : ℝ × ℝ → ℝ) (B : Box2D) :
     supNormOn2D f B = sSup ((fun p ↦ |f p|) '' B.toSet) := by rfl
 

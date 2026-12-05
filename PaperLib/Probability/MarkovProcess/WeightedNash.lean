@@ -98,25 +98,33 @@ variable {E : Type*} {P : ℝ → (E → ℝ) → E → ℝ} {V : E → ℝ}
 /-- Positive function $V$ with $P_t V \le C_0 V$ ($C_0 > 0$) for all $t > 0$. -/
 def IsLyapunovFunction (P : ℝ → (E → ℝ) → E → ℝ) (V : E → ℝ) (C₀ : ℝ) : Prop :=
   0 < C₀ ∧ (∀ x, 0 < V x) ∧ ∀ t, 0 < t → ∀ x, P t V x ≤ C₀ * V x
+
 lemma isLyapunovFunction_def (P : ℝ → (E → ℝ) → E → ℝ) (V : E → ℝ) (C₀ : ℝ) :
     IsLyapunovFunction P V C₀ =
       (0 < C₀ ∧ (∀ x, 0 < V x) ∧ ∀ t, 0 < t → ∀ x, P t V x ≤ C₀ * V x) := rfl
+
 @[simp, grind =] lemma isLyapunovFunction_iff {C₀ : ℝ} : IsLyapunovFunction P V C₀ ↔
     0 < C₀ ∧ (∀ x, 0 < V x) ∧ ∀ t, 0 < t → ∀ x, P t V x ≤ C₀ * V x := Iff.rfl
+
 lemma IsLyapunovFunction.pos_const {C₀ : ℝ} (h : IsLyapunovFunction P V C₀) : 0 < C₀ := h.1
+
 lemma IsLyapunovFunction.pos {C₀ : ℝ} (h : IsLyapunovFunction P V C₀) (x : E) : 0 < V x := h.2.1 x
+
 lemma IsLyapunovFunction.apply {C₀ t : ℝ} (h : IsLyapunovFunction P V C₀) (ht : 0 < t) (x : E) :
     P t V x ≤ C₀ * V x := h.2.2 t ht x
+
 /-- Monotonicity of `ProbabilityTheory.IsLyapunovFunction` in $C_0$. -/
 theorem IsLyapunovFunction.mono_const {C₁ C₂ : ℝ} (h : IsLyapunovFunction P V C₁) (hC : C₁ ≤ C₂) :
     IsLyapunovFunction P V C₂ :=
   ⟨h.pos_const.trans_le hC, h.pos, fun _ ht x ↦
     (h.apply ht x).trans (mul_le_mul_of_nonneg_right hC (h.pos x).le)⟩
+
 /-- A strictly positive superharmonic function ($P_t V \le V$) is a Lyapunov function
 ($C_0 = 1$). -/
 theorem isLyapunovFunction_one_of_le (hV : ∀ x, 0 < V x) (hle : ∀ t, 0 < t → ∀ x, P t V x ≤ V x) :
     IsLyapunovFunction P V 1 :=
   ⟨zero_lt_one, hV, fun t ht x ↦ by simpa only [one_mul] using hle t ht x⟩
+
 /-- Finite-horizon bound: $P_s V \le e^{c s} V$ ($c \ge 0$) on $(0, T]$ gives
 $P_s V \le e^{c T} V$. -/
 theorem le_exp_mul_of_exp_lyapunov_on {c T : ℝ} (hc : 0 ≤ c) (hV : ∀ x, 0 < V x)
@@ -133,17 +141,24 @@ variable [MeasurableSpace E] {μ : Measure E}
 $P_t V \le e^{c t} V$. -/
 def IsExpLyapunovFunction (μ : Measure E) (P : ℝ → (E → ℝ) → E → ℝ) (V : E → ℝ) (c : ℝ) : Prop :=
   0 ≤ c ∧ MemLp V 2 μ ∧ (∀ x, 0 < V x) ∧ ∀ t > 0, ∀ x, P t V x ≤ Real.exp (c * t) * V x
+
 lemma isExpLyapunovFunction_def (μ : Measure E) (P : ℝ → (E → ℝ) → E → ℝ) (V : E → ℝ) (c : ℝ) :
     IsExpLyapunovFunction μ P V c =
       (0 ≤ c ∧ MemLp V 2 μ ∧ (∀ x, 0 < V x) ∧ ∀ t > 0, ∀ x, P t V x ≤ Real.exp (c * t) * V x) := rfl
+
 @[simp, grind =] lemma isExpLyapunovFunction_iff {c : ℝ} : IsExpLyapunovFunction μ P V c ↔
     0 ≤ c ∧ MemLp V 2 μ ∧ (∀ x, 0 < V x) ∧ ∀ t > 0, ∀ x, P t V x ≤ Real.exp (c * t) * V x := Iff.rfl
+
 lemma IsExpLyapunovFunction.nonneg_const {c : ℝ} (h : IsExpLyapunovFunction μ P V c) : 0 ≤ c := h.1
+
 lemma IsExpLyapunovFunction.memLp {c : ℝ} (h : IsExpLyapunovFunction μ P V c) : MemLp V 2 μ := h.2.1
+
 lemma IsExpLyapunovFunction.pos {c : ℝ} (h : IsExpLyapunovFunction μ P V c) (x : E) :
     0 < V x := h.2.2.1 x
+
 lemma IsExpLyapunovFunction.apply {c t : ℝ} (h : IsExpLyapunovFunction μ P V c) (ht : 0 < t)
     (x : E) : P t V x ≤ Real.exp (c * t) * V x := h.2.2.2 t ht x
+
 /-- Monotonicity of `ProbabilityTheory.IsExpLyapunovFunction` in the Lyapunov constant $c$. -/
 theorem IsExpLyapunovFunction.mono_const {c₁ c₂ : ℝ} (h : IsExpLyapunovFunction μ P V c₁)
     (hc : c₁ ≤ c₂) :
@@ -151,6 +166,7 @@ theorem IsExpLyapunovFunction.mono_const {c₁ c₂ : ℝ} (h : IsExpLyapunovFun
   ⟨h.nonneg_const.trans hc, h.memLp, h.pos, fun _ ht x ↦ (h.apply ht x).trans <|
     mul_le_mul_of_nonneg_right
       (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right hc ht.le)) (h.pos x).le⟩
+
 /-- An exponential Lyapunov function with constant $c = 0$ is a Lyapunov function ($C_0 = 1$). -/
 theorem IsLyapunovFunction.of_isExpLyapunovFunction_zero (h : IsExpLyapunovFunction μ P V 0) :
     IsLyapunovFunction P V 1 :=
@@ -181,26 +197,32 @@ and weight $V$. -/
 def SatisfiesWeightedNashInequality (μ : Measure E) (ℰ : (E → ℝ) → (E → ℝ) → ℝ)
     (𝒟 : Set (E → ℝ)) (V : E → ℝ) (ν C_N : ℝ) : Prop :=
   ∀ f ∈ 𝒟, (∫ x, f x ^ 2 ∂μ) ^ (1 + 2 / ν) ≤ C_N * ℰ f f * (∫ x, |f x| * V x ∂μ) ^ (4 / ν)
+
 lemma satisfiesWeightedNashInequality_def (μ : Measure E) (ℰ : (E → ℝ) → (E → ℝ) → ℝ)
     (𝒟 : Set (E → ℝ)) (V : E → ℝ) (ν C_N : ℝ) : SatisfiesWeightedNashInequality μ ℰ 𝒟 V ν C_N =
       (∀ f ∈ 𝒟, (∫ x, f x ^ 2 ∂μ) ^ (1 + 2 / ν) ≤
         C_N * ℰ f f * (∫ x, |f x| * V x ∂μ) ^ (4 / ν)) := rfl
+
 @[simp, grind =] lemma satisfiesWeightedNashInequality_iff {ν C_N : ℝ} :
     SatisfiesWeightedNashInequality μ ℰ 𝒟 V ν C_N ↔ ∀ f ∈ 𝒟, (∫ x, f x ^ 2 ∂μ) ^ (1 + 2 / ν) ≤
       C_N * ℰ f f * (∫ x, |f x| * V x ∂μ) ^ (4 / ν) := Iff.rfl
+
 lemma SatisfiesWeightedNashInequality.apply {ν C_N : ℝ}
     (hN : SatisfiesWeightedNashInequality μ ℰ 𝒟 V ν C_N) {f : E → ℝ} (hf : f ∈ 𝒟) :
     (∫ x, f x ^ 2 ∂μ) ^ (1 + 2 / ν) ≤ C_N * ℰ f f * (∫ x, |f x| * V x ∂μ) ^ (4 / ν) := hN f hf
+
 /-- Monotonicity of `ProbabilityTheory.SatisfiesWeightedNashInequality` in $C_{\mathrm{N}}$. -/
 theorem SatisfiesWeightedNashInequality.mono_const {ν C₁ C₂ : ℝ}
     (hN : SatisfiesWeightedNashInequality μ ℰ 𝒟 V ν C₁) (hC : C₁ ≤ C₂)
     (hV : ∀ x, 0 ≤ V x) (hℰ : ∀ f ∈ 𝒟, 0 ≤ ℰ f f) : SatisfiesWeightedNashInequality μ ℰ 𝒟 V ν C₂ :=
   fun f hf ↦ (hN f hf).trans <| mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hC (hℰ f hf))
     (Real.rpow_nonneg (integral_nonneg fun x ↦ mul_nonneg (abs_nonneg _) (hV x)) _)
+
 /-- Anti-monotonicity of `ProbabilityTheory.SatisfiesWeightedNashInequality` in $\mathcal{D}$. -/
 theorem SatisfiesWeightedNashInequality.anti_set {𝒟₁ 𝒟₂ : Set (E → ℝ)} {ν C_N : ℝ}
     (hN : SatisfiesWeightedNashInequality μ ℰ 𝒟₂ V ν C_N) (hsub : 𝒟₁ ⊆ 𝒟₂) :
     SatisfiesWeightedNashInequality μ ℰ 𝒟₁ V ν C_N := fun f hf ↦ hN f (hsub hf)
+
 /-- Monotonicity of `ProbabilityTheory.SatisfiesWeightedNashInequality` under
 $0 \le V_1 \le V_2$. -/
 theorem SatisfiesWeightedNashInequality.mono_weight {V₁ V₂ : E → ℝ} {ν C_N : ℝ}
@@ -214,6 +236,7 @@ theorem SatisfiesWeightedNashInequality.mono_weight {V₁ V₂ : E → ℝ} {ν 
       (integral_mono (hint₁ f hf) (hint₂ f hf) fun x ↦
         mul_le_mul_of_nonneg_left (hV x) (abs_nonneg _))
       (by positivity)) (mul_nonneg hCN (hℰ f hf))
+
 /-- With unit weight $V \equiv 1$, `SatisfiesWeightedNashInequality` reduces to
 `SatisfiesNashInequality`. -/
 theorem satisfiesWeightedNashInequality_one_iff {ν C_N : ℝ} :
@@ -226,25 +249,30 @@ def SatisfiesGeneralWeightedNash (μ : Measure E) (ℰ : (E → ℝ) → (E → 
     (𝒟 : Set (E → ℝ)) (V : E → ℝ) (Ψ : ℝ → ℝ) : Prop :=
   ∀ f ∈ 𝒟, 0 < ∫ x, f x ^ 2 ∂μ → Integrable (fun x ↦ |f x| * V x) μ → 0 < ∫ x, |f x| * V x ∂μ →
     Ψ ((∫ x, f x ^ 2 ∂μ) / (∫ x, |f x| * V x ∂μ) ^ 2) ≤ ℰ f f / (∫ x, |f x| * V x ∂μ) ^ 2
+
 lemma satisfiesGeneralWeightedNash_def (μ : Measure E) (ℰ : (E → ℝ) → (E → ℝ) → ℝ)
     (𝒟 : Set (E → ℝ)) (V : E → ℝ) (Ψ : ℝ → ℝ) : SatisfiesGeneralWeightedNash μ ℰ 𝒟 V Ψ =
       (∀ f ∈ 𝒟, 0 < ∫ x, f x ^ 2 ∂μ → Integrable (fun x ↦ |f x| * V x) μ → 0 < ∫ x, |f x| * V x ∂μ →
         Ψ ((∫ x, f x ^ 2 ∂μ) / (∫ x, |f x| * V x ∂μ) ^ 2) ≤
           ℰ f f / (∫ x, |f x| * V x ∂μ) ^ 2) := rfl
+
 @[simp, grind =] lemma satisfiesGeneralWeightedNash_iff {Ψ : ℝ → ℝ} :
     SatisfiesGeneralWeightedNash μ ℰ 𝒟 V Ψ ↔ ∀ f ∈ 𝒟, 0 < ∫ x, f x ^ 2 ∂μ →
       Integrable (fun x ↦ |f x| * V x) μ → 0 < ∫ x, |f x| * V x ∂μ →
       Ψ ((∫ x, f x ^ 2 ∂μ) / (∫ x, |f x| * V x ∂μ) ^ 2) ≤
         ℰ f f / (∫ x, |f x| * V x ∂μ) ^ 2 := Iff.rfl
+
 lemma SatisfiesGeneralWeightedNash.apply {Ψ : ℝ → ℝ} (hG : SatisfiesGeneralWeightedNash μ ℰ 𝒟 V Ψ)
     {f : E → ℝ} (hf : f ∈ 𝒟) (h2 : 0 < ∫ x, f x ^ 2 ∂μ) (hint : Integrable (fun x ↦ |f x| * V x) μ)
     (h1 : 0 < ∫ x, |f x| * V x ∂μ) :
     Ψ ((∫ x, f x ^ 2 ∂μ) / (∫ x, |f x| * V x ∂μ) ^ 2) ≤ ℰ f f / (∫ x, |f x| * V x ∂μ) ^ 2 :=
   hG f hf h2 hint h1
+
 /-- Anti-monotonicity of `ProbabilityTheory.SatisfiesGeneralWeightedNash` in $\mathcal{D}$. -/
 theorem SatisfiesGeneralWeightedNash.anti_set {𝒟₁ 𝒟₂ : Set (E → ℝ)} {Ψ : ℝ → ℝ}
     (hG : SatisfiesGeneralWeightedNash μ ℰ 𝒟₂ V Ψ) (hsub : 𝒟₁ ⊆ 𝒟₂) :
     SatisfiesGeneralWeightedNash μ ℰ 𝒟₁ V Ψ := fun f hf ↦ hG f (hsub hf)
+
 /-- Power-law weighted Nash ($C_{\mathrm{N}} > 0$) implies general weighted Nash with
 $\Psi(r) = C_{\mathrm{N}}^{-1} r^{1 + 2 / \nu}$. -/
 theorem satisfiesGeneralWeightedNash_of_weightedNash {ν C_N : ℝ} (hCN : 0 < C_N)
@@ -320,6 +348,7 @@ theorem integral_sq_semigroup_le_of_weightedNash {ν C_N C₀ t : ℝ} (hν : 0 
       nashL1ToL2Factor_apply, ← Real.rpow_natCast (x := (ν * C_N / (4 * t)) ^ (ν / 4)),
       ← Real.rpow_mul (by positivity), show (ν / 4) * ((2 : ℕ) : ℝ) = ν / 2 by push_cast; ring]
     dsimp only [W]; ring
+
 /-- Forward BBGM $L^1(V\,\mathrm{d}\mu) \to L^2(\mu)$ decay from `IsLyapunovFunction`. -/
 theorem integral_sq_semigroup_le_of_weightedNash_and_lyapunov {ν C_N C₀ t : ℝ} (hν : 0 < ν)
     (hCN : 0 < C_N) (ht : 0 < t) (hlyap : IsLyapunovFunction P V C₀)
@@ -339,6 +368,7 @@ theorem integral_sq_semigroup_le_of_weightedNash_and_lyapunov {ν C_N C₀ t : �
     (fun s hs g hg ↦ integral_abs_mul_le_of_lyapunov (fun x ↦ (hlyap.pos x).le) (hpos s hs g hg)
       (hsymm s hs g hg) (hlyap.apply hs.1) (hwl1_int _ (hpres s hs g hg))
       (hint2 s hs g hg) (hint3 s hs g hg) (hwl1_int g hg)) hcont hdiss hf
+
 /-- Forward BBGM $L^1(V) \to L^2$ decay under $P_s V \le e^{c s} V$ ($c \ge 0$). -/
 theorem integral_sq_semigroup_le_of_weightedNash_exp {ν C_N c t : ℝ} (hν : 0 < ν) (hCN : 0 < C_N)
     (hc : 0 ≤ c) (ht : 0 < t) (hV_pos : ∀ x, 0 < V x)
@@ -363,6 +393,7 @@ theorem integral_sq_semigroup_le_of_weightedNash_exp {ν C_N c t : ℝ} (hν : 0
       (hwl1_int g hg)) hcont hdiss hf
   rwa [show Real.exp (c * t) ^ 2 = Real.exp (2 * c * t) by
     rw [sq, ← Real.exp_add]; congr 1; ring] at h
+
 /-- Bilinear weighted $L^1(V\,\mathrm{d}\mu)$ bound from half-time $L^1(V) \to L^2$ decay. -/
 theorem abs_integral_mul_le_of_weightedL1_to_L2 {A s : ℝ} {f g : E → ℝ} (hA : 0 ≤ A)
     (hV : ∀ x, 0 ≤ V x) (hsemi : P (2 * s) f = P s (P s f))
@@ -378,6 +409,7 @@ theorem abs_integral_mul_le_of_weightedL1_to_L2 {A s : ℝ} {f g : E → ℝ} (h
   rw [hsemi, hsymm]; exact (abs_integral_mul_le_sqrt_mul_sqrt hf2 hg2).trans <|
     (mul_le_mul (hsqrt hf_bd) (hsqrt hg_bd) (Real.sqrt_nonneg _)
       (mul_nonneg hA (integral_nonneg fun x ↦ mul_nonneg (abs_nonneg _) (hV x)))).trans_eq (by ring)
+
 private lemma sqrt_kernel_l2_le_of_duality {p : ℝ → E → E → ℝ} {A s : ℝ} {x : E} (hA : 0 ≤ A)
     (hV : ∀ z, 0 ≤ V z)
     (hl1_to_l2 : ∀ f ∈ 𝒟, ∫ z, P s f z ^ 2 ∂μ ≤ A ^ 2 * (∫ z, |f z| * V z ∂μ) ^ 2)
@@ -402,6 +434,7 @@ private lemma sqrt_kernel_l2_le_of_duality {p : ℝ → E → E → ℝ} {A s : 
   · rw [← h0]; exact mul_nonneg hA (hV x)
   · exact le_of_mul_le_mul_right
       (by rwa [Real.mul_self_sqrt (integral_nonneg fun _ ↦ sq_nonneg _)]) hpos
+
 /-- Pointwise weighted heat kernel bound $p(2 s, x, y) \le A^2 V(x) V(y)$ via half-time duality. -/
 theorem heatKernel_le_of_semigroup_weightedL1_to_L2 {p : ℝ → E → E → ℝ} {A s : ℝ} {x y : E}
     (hA : 0 ≤ A) (hV : ∀ z, 0 ≤ V z)
@@ -422,12 +455,14 @@ theorem heatKernel_le_of_semigroup_weightedL1_to_L2 {p : ℝ → E → E → ℝ
   rw [hck]; exact ((le_abs_self _).trans (abs_integral_mul_le_sqrt_mul_sqrt (hl2 x (Or.inl rfl))
     (hl2 y (Or.inr rfl)))).trans <|
     (mul_le_mul hx hy (Real.sqrt_nonneg _) (mul_nonneg hA (hV x))).trans_eq (by ring)
+
 private lemma sq_nashL1ToL2Factor_half_eq {ν C_N t : ℝ} (hν : 0 < ν) (hCN : 0 < C_N) (ht : 0 < t) :
     nashL1ToL2Factor ν C_N (t / 2) ^ 2 = (ν * C_N / 2) ^ (ν / 2) * t ^ (-ν / 2) := by
   rw [sq_nashL1ToL2Factor_half hν hCN ht, nashUltracontractiveFactor_apply,
     show ν * C_N / (2 * t) = (ν * C_N / 2) * t⁻¹ by field_simp [ht.ne'],
     Real.mul_rpow (by positivity) (inv_nonneg.mpr ht.le), Real.inv_rpow ht.le,
     ← Real.rpow_neg ht.le, show -(ν / 2) = -ν / 2 by ring]
+
 /-- Chained power-law forward BBGM heat kernel bound:
 $p(t, x, y) \le (\nu C_{\mathrm{N}} / 2)^{\nu / 2} C_0^2 t^{-\nu / 2} V(x) V(y)$. -/
 theorem heatKernel_le_of_weightedNash_and_lyapunov {p : ℝ → E → E → ℝ} {ν C_N C₀ t : ℝ} {x y : E}
@@ -464,6 +499,7 @@ theorem heatKernel_le_of_weightedNash_and_lyapunov {p : ℝ → E → E → ℝ}
     (by rwa [mul_div_cancel₀ _ two_ne_zero]) hl2 hrep happrox
   rw [mul_div_cancel₀ _ two_ne_zero] at hker
   exact hker.trans_eq (by rw [mul_pow, sq_nashL1ToL2Factor_half_eq hν hCN ht]; ring)
+
 /-- Power-law forward BBGM heat kernel bound under $P_s V \le e^{c s} V$ ($c \ge 0$)
 on $(0, t/2]$. -/
 theorem heatKernel_le_of_weightedNash_exp {p : ℝ → E → E → ℝ} {ν C_N c t : ℝ} {x y : E}
@@ -503,6 +539,7 @@ theorem heatKernel_le_of_weightedNash_exp {p : ℝ → E → E → ℝ} {ν C_N 
     (by rwa [mul_div_cancel₀ _ two_ne_zero]) hl2 hrep happrox
   rw [mul_div_cancel₀ _ two_ne_zero] at hker
   exact hker.trans_eq (by rw [mul_pow, sq_nashL1ToL2Factor_half_eq hν hCN ht, hexp_sq]; ring)
+
 private lemma weightedNash_opt_aux {ν M I₂ I₁ E_u : ℝ} (hν : 0 < ν) (hM : 0 < M)
     (hI₂_nn : 0 ≤ I₂) (hI₁_nn : 0 ≤ I₁) (hEu_nn : 0 ≤ E_u)
     (hsum : ∀ t, 0 < t → I₂ ≤ t * E_u + M * I₁ ^ 2 * t ^ (-ν / 2)) :
@@ -536,6 +573,7 @@ private lemma weightedNash_opt_aux {ν M I₂ I₁ E_u : ℝ} (hν : 0 < ν) (hM
         (fun u hu t ht ↦ by rw [Set.mem_singleton_iff.mp hu, hPu, hu1]; linarith [hsum t ht])
         (fun u hu t _ ↦ by rw [Set.mem_singleton_iff.mp hu, hu2, hPu]; linarith)
       have hres := hN u₀ (Set.mem_singleton u₀); rwa [hu2, hu1] at hres
+
 /-- Power-law converse BBGM weighted Nash from $L^1(V\,\mathrm{d}\mu) \to L^2(\mu)$ decay. -/
 theorem weightedNash_of_semigroup_weightedL1_to_L2 {ν M : ℝ} (hν : 0 < ν) (hM : 0 < M)
     (hV : ∀ x, 0 ≤ V x) (hℰ : ∀ f ∈ 𝒟, 0 ≤ ℰ f f)
@@ -557,6 +595,7 @@ theorem weightedNash_of_semigroup_weightedL1_to_L2 {ν M : ℝ} (hν : 0 < ν) (
   rw [converseNashConst_apply, converseNashConst_apply,
     Real.mul_rpow hM.le (Real.rpow_nonneg zero_le_two _), ← Real.rpow_mul zero_le_two,
     show ν / 2 * (2 / ν) = 1 by field_simp [hν.ne'], Real.rpow_one]; ring
+
 /-- Power-law converse BBGM weighted Nash from $|p(t, x, y)| \le M t^{-\nu / 2} V(x) V(y)$. -/
 theorem weightedNash_of_heatKernel_upperBound {p : ℝ → E → E → ℝ} {ν M : ℝ} (hν : 0 < ν)
     (hM : 0 < M) (hV : ∀ x, 0 ≤ V x) (hℰ : ∀ f ∈ 𝒟, 0 ≤ ℰ f f)
@@ -581,9 +620,12 @@ noncomputable section
 
 /-- Tail integral $\Psi(t) = \int_t^\infty \psi(r)^{-1}\,\mathrm{d}r$ in general BBGM bounds. -/
 def bbgmTailIntegral (ψ : ℝ → ℝ) (t : ℝ) : ℝ := ∫ r in Ioi t, (ψ r)⁻¹
+
 lemma bbgmTailIntegral_def (ψ : ℝ → ℝ) : bbgmTailIntegral ψ = fun t ↦ ∫ r in Ioi t, (ψ r)⁻¹ := rfl
+
 @[simp, grind =] lemma bbgmTailIntegral_apply (ψ : ℝ → ℝ) (t : ℝ) :
     bbgmTailIntegral ψ t = ∫ r in Ioi t, (ψ r)⁻¹ := rfl
+
 /-- Nonnegativity of `ProbabilityTheory.bbgmTailIntegral` for $t \ge 0$ and $\psi > 0$. -/
 theorem bbgmTailIntegral_nonneg {ψ : ℝ → ℝ} {t : ℝ} (ht : 0 ≤ t) (hψ : ∀ r > 0, 0 < ψ r) :
     0 ≤ bbgmTailIntegral ψ t :=
@@ -823,8 +865,10 @@ theorem heatKernel_le_of_generalWeightedNash_and_lyapunov {p : ℝ → E → E �
 /-- Converse BBGM rate $\psi(r) = \sup_{t > 0} \frac{r}{t}\log\frac{r}{\Psi(t)}$. -/
 def bbgmConverseRate (Ψ : ℝ → ℝ) (r : ℝ) : ℝ :=
   sSup ((fun t : ℝ ↦ (r / t) * Real.log (r / Ψ t)) '' Ioi 0)
+
 lemma bbgmConverseRate_def (Ψ : ℝ → ℝ) :
     bbgmConverseRate Ψ = fun r ↦ sSup ((fun t : ℝ ↦ (r / t) * Real.log (r / Ψ t)) '' Ioi 0) := rfl
+
 @[simp, grind =] lemma bbgmConverseRate_apply (Ψ : ℝ → ℝ) (r : ℝ) :
     bbgmConverseRate Ψ r = sSup ((fun t : ℝ ↦ (r / t) * Real.log (r / Ψ t)) '' Ioi 0) := rfl
 
@@ -949,29 +993,34 @@ section Witnesses
 private lemma integral_count_bool (f : Bool → ℝ) :
     ∫ x, f x ∂(Measure.count : Measure Bool) = f false + f true := by
   rw [integral_fintype Integrable.of_finite, Fintype.sum_bool]; simp [add_comm]
+
 /-- Positive witness for `ProbabilityTheory.IsLyapunovFunction` on $\mathbb{R}$ ($V(x)=1+x^2$). -/
 theorem isLyapunovFunction_expDecay_witness :
     IsLyapunovFunction (fun t f (x : ℝ) ↦ Real.exp (-t) * f x) (fun x : ℝ ↦ 1 + x ^ 2) 1 :=
   ⟨zero_lt_one, fun x ↦ by positivity, fun _ ht x ↦ by
     rw [one_mul]; exact mul_le_of_le_one_left (by positivity)
       (Real.exp_le_one_iff.mpr (by linarith))⟩
+
 /-- Negative witness for `ProbabilityTheory.IsLyapunovFunction` on $\mathbb{R}$. -/
 theorem not_isLyapunovFunction_expGrowth_witness :
     ¬ IsLyapunovFunction (fun t f (x : ℝ) ↦ Real.exp t * f x) (fun _ : ℝ ↦ 1) 1 := by
   rintro ⟨_, _, hle⟩; have h1 := hle 1 zero_lt_one 0; simp only [mul_one] at h1
   linarith [Real.add_one_lt_exp one_ne_zero]
+
 /-- Positive witness for `IsExpLyapunovFunction` on `Bool` with nonconstant $V$. -/
 theorem isExpLyapunovFunction_bool_witness :
     IsExpLyapunovFunction (Measure.count : Measure Bool)
       (fun t f x ↦ Real.exp t * f x) (fun b : Bool ↦ if b then 2 else 1) 1 :=
   ⟨zero_le_one, (memLp_two_iff_integrable_sq (Integrable.of_finite.aestronglyMeasurable)).mpr
     Integrable.of_finite, fun b ↦ by cases b <;> norm_num, fun _ _ _ ↦ by simp⟩
+
 /-- Negative witness for `ProbabilityTheory.IsExpLyapunovFunction` on `Bool`. -/
 theorem not_isExpLyapunovFunction_bool_witness :
     ¬ IsExpLyapunovFunction (Measure.count : Measure Bool)
       (fun t f x ↦ Real.exp (2 * t) * f x) (fun _ : Bool ↦ 1) 1 := by
   rintro ⟨_, _, _, hle⟩; have h1 := hle 1 zero_lt_one false; simp only [mul_one] at h1
   linarith [Real.exp_lt_exp.mpr (show (1 : ℝ) < 2 by norm_num)]
+
 /-- Positive witness for `ProbabilityTheory.SatisfiesWeightedNashInequality` on `Bool`. -/
 theorem satisfiesWeightedNashInequality_bool_witness :
     SatisfiesWeightedNashInequality (Measure.count : Measure Bool)
@@ -983,6 +1032,7 @@ theorem satisfiesWeightedNashInequality_bool_witness :
   have : f false ^ 2 + f true ^ 2 ≤ (|f false| + |f true|) ^ 2 := by
     nlinarith [sq_abs (f false), sq_abs (f true), show 0 ≤ 2 * |f false| * |f true| by positivity]
   nlinarith [sq_nonneg (f false), sq_nonneg (f true)]
+
 /-- Negative witness for `ProbabilityTheory.SatisfiesWeightedNashInequality` on `Bool`. -/
 theorem not_satisfiesWeightedNashInequality_bool_zero_witness (C_N : ℝ) :
     ¬ SatisfiesWeightedNashInequality (Measure.count : Measure Bool)
@@ -990,6 +1040,7 @@ theorem not_satisfiesWeightedNashInequality_bool_zero_witness (C_N : ℝ) :
   intro hN; have h1 := hN (fun _ ↦ 1) trivial
   rw [integral_count_bool, show (1 : ℝ) + 2 / 2 = 2 by norm_num, Real.rpow_two] at h1
   norm_num at h1
+
 /-- Positive witness for `ProbabilityTheory.SatisfiesGeneralWeightedNash` on `Bool`. -/
 theorem satisfiesGeneralWeightedNash_bool_witness :
     SatisfiesGeneralWeightedNash (Measure.count : Measure Bool)
@@ -999,6 +1050,7 @@ theorem satisfiesGeneralWeightedNash_bool_witness :
     satisfiesWeightedNashInequality_bool_witness
   intro f hf h2 hint h1; have h' := h f hf h2 hint h1; dsimp only at h' ⊢
   rwa [inv_one, one_mul, show (1 : ℝ) + 2 / 2 = 2 by norm_num, Real.rpow_two] at h'
+
 /-- Negative witness for `ProbabilityTheory.SatisfiesGeneralWeightedNash` on `Bool`. -/
 theorem not_satisfiesGeneralWeightedNash_bool_zero_witness :
     ¬ SatisfiesGeneralWeightedNash (Measure.count : Measure Bool)
@@ -1006,6 +1058,7 @@ theorem not_satisfiesGeneralWeightedNash_bool_zero_witness :
   intro hG; have h := hG (fun _ ↦ 1) trivial (by rw [integral_count_bool]; norm_num)
     Integrable.of_finite (by rw [integral_count_bool]; norm_num)
   rw [integral_count_bool, integral_count_bool] at h; norm_num at h
+
 /-- Power-law closed form of `bbgmTailIntegral` for
 $\psi(r) = C_{\mathrm{N}}^{-1} r^{1 + 2 / \nu}$. -/
 theorem bbgmTailIntegral_rpow {ν C_N t : ℝ} (hν : 0 < ν) (hCN : 0 < C_N) (ht : 0 < t) :
@@ -1015,6 +1068,7 @@ theorem bbgmTailIntegral_rpow {ν C_N t : ℝ} (hν : 0 < ν) (hCN : 0 < C_N) (h
   rw [bbgmTailIntegral_apply, setIntegral_congr_fun measurableSet_Ioi hcongr,
     integral_const_mul, integral_Ioi_rpow_of_lt (by linarith [div_pos two_pos hν]) ht,
     show -(1 + 2 / ν) + 1 = -2 / ν by ring]; field_simp [hν.ne']
+
 /-- Generalized inverse of the power-law BBGM tail integral:
 $(\nu C_{\mathrm{N}} / (2 s))^{\nu / 2}$. -/
 theorem genAntiInv_bbgmTailIntegral_rpow {ν C_N s : ℝ} (hν : 0 < ν) (hCN : 0 < C_N) (hs : 0 < s) :
@@ -1024,6 +1078,7 @@ theorem genAntiInv_bbgmTailIntegral_rpow {ν C_N s : ℝ} (hν : 0 < ν) (hCN : 
       rw [bbgmTailIntegral_rpow hν hCN hu, show -2 / ν = -(2 / ν) by ring],
     genAntiInv_rpow (by positivity) (div_pos two_pos hν) hs,
     show ν * C_N / 2 / s = ν * C_N / (2 * s) by ring, one_div_div]
+
 /-- Power-law witness for `bbgmConverseRate`:
 $\psi(r) = \frac{\nu}{2 e} M^{-2/\nu} r^{1+2/\nu} > 0$. -/
 theorem bddAbove_and_pos_bbgmConverseRate_rpow {ν M r : ℝ} (hν : 0 < ν) (hM : 0 < M) (hr : 0 < r) :

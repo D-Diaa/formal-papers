@@ -80,11 +80,14 @@ local notation "J4" => 𝓘(ℝ, P4)
 /-! ### Left translations and homogeneity -/
 
 private def xL : P4 →L[ℝ] ℝ := ContinuousLinearMap.fst ℝ ℝ (ℝ × ℝ × ℝ)
+
 private def yL : P4 →L[ℝ] ℝ :=
   (ContinuousLinearMap.fst ℝ ℝ (ℝ × ℝ)).comp (ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ × ℝ))
+
 private def zL : P4 →L[ℝ] ℝ :=
   (ContinuousLinearMap.fst ℝ ℝ ℝ).comp
     ((ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ)).comp (ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ × ℝ)))
+
 private def tL : P4 →L[ℝ] ℝ :=
   (ContinuousLinearMap.snd ℝ ℝ ℝ).comp
     ((ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ)).comp (ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ × ℝ)))
@@ -172,8 +175,11 @@ def leftMulHom : Sol4Zero →* TauCeti.Isom J4 Sol4Zero where
 theorem leftMulHom_apply (g : Sol4Zero) : leftMulHom g = leftMulIsometry g := (rfl)
 
 private theorem e1_eq (p : Sol4Zero) : e1 p = constantField (exp p.t, 0, 0, 0) p := (rfl)
+
 private theorem e2_eq (p : Sol4Zero) : e2 p = constantField (0, exp p.t, 0, 0) p := (rfl)
+
 private theorem e3_eq (p : Sol4Zero) : e3 p = constantField (0, 0, exp (-2 * p.t), 0) p := (rfl)
+
 private theorem e4_eq (p : Sol4Zero) : e4 p = constantField (0, 0, 0, 1) p := (rfl)
 
 /-- Left translation pushes `e₁(p)` forward to `e₁(g * p)`. -/
@@ -229,10 +235,13 @@ instance isPretransitive_isom : MulAction.IsPretransitive (TauCeti.Isom J4 Sol4Z
 
 @[simp] theorem x_stabilizerAction (R : Matrix.orthogonalGroup (Fin 2) ℝ) (σ : ℤˣ) (p : Sol4Zero) :
     (stabilizerAction R σ p).x = R.1 0 0 * p.x + R.1 0 1 * p.y := (rfl)
+
 @[simp] theorem y_stabilizerAction (R : Matrix.orthogonalGroup (Fin 2) ℝ) (σ : ℤˣ) (p : Sol4Zero) :
     (stabilizerAction R σ p).y = R.1 1 0 * p.x + R.1 1 1 * p.y := (rfl)
+
 @[simp] theorem z_stabilizerAction (R : Matrix.orthogonalGroup (Fin 2) ℝ) (σ : ℤˣ) (p : Sol4Zero) :
     (stabilizerAction R σ p).z = (σ : ℝ) * p.z := (rfl)
+
 @[simp] theorem t_stabilizerAction (R : Matrix.orthogonalGroup (Fin 2) ℝ) (σ : ℤˣ) (p : Sol4Zero) :
     (stabilizerAction R σ p).t = p.t := (rfl)
 
@@ -1255,6 +1264,7 @@ def semidirectProductToIsom :
       TauCeti.Isom J4 Sol4Zero :=
   SemidirectProduct.lift leftMulHom stabilizerHom fun k ↦ MonoidHom.ext fun g ↦
     (stabilizerIsometry_conj_leftMul k g).symm
+
 @[simp] theorem semidirectProductToIsom_apply
     (a : Sol4Zero ⋊[stabilizerMulAut] (Matrix.orthogonalGroup (Fin 2) ℝ × ℤˣ)) (p : Sol4Zero) :
     semidirectProductToIsom a p = a.left * stabilizerAction a.right.1 a.right.2 p := by
@@ -1278,6 +1288,7 @@ def isometryGroupMulEquiv :
       refine ⟨⟨g, (R, σ)⟩, TauCeti.RiemannianIsometry.ext fun p ↦ ?_⟩
       have hp := DFunLike.congr_fun hΦ p
       simpa using hp.symm⟩
+
 @[simp] theorem isometryGroupMulEquiv_apply
     (a : Sol4Zero ⋊[stabilizerMulAut] (Matrix.orthogonalGroup (Fin 2) ℝ × ℤˣ)) :
     isometryGroupMulEquiv a = semidirectProductToIsom a := (rfl)
@@ -1292,6 +1303,7 @@ def isometryGroupEquiv :
   left_inv a := by dsimp only; rw [MulOpposite.unop_op, MulEquiv.symm_apply_apply, inv_inv]
   right_inv Φ := by dsimp only; rw [inv_inv, MulEquiv.apply_symm_apply, MulOpposite.op_unop]
   map_mul' a b := by rw [mul_inv_rev, map_mul, MulOpposite.op_mul]
+
 @[simp] theorem isometryGroupEquiv_apply
     (a : Sol4Zero ⋊[stabilizerMulAut] (Matrix.orthogonalGroup (Fin 2) ℝ × ℤˣ)) :
     isometryGroupEquiv a = MulOpposite.op (isometryGroupMulEquiv a⁻¹) := (rfl)
@@ -1301,12 +1313,14 @@ def so2ToO2 : Matrix.specialOrthogonalGroup (Fin 2) ℝ →* Matrix.orthogonalGr
   toFun R := ⟨R.1, R.2.1⟩
   map_one' := Subtype.ext rfl
   map_mul' _ _ := Subtype.ext rfl
+
 @[simp] theorem coe_so2ToO2 (R : Matrix.specialOrthogonalGroup (Fin 2) ℝ) :
     (so2ToO2 R).1 = R.1 := (rfl)
 
 /-- Action of `SO(2)` on `Sol4Zero` by group automorphisms rotating the `(x, y)`-plane. -/
 def so2MulAut : Matrix.specialOrthogonalGroup (Fin 2) ℝ →* MulAut Sol4Zero :=
   stabilizerMulAut.comp (so2ToO2.prod 1)
+
 @[simp] theorem so2MulAut_apply (R : Matrix.specialOrthogonalGroup (Fin 2) ℝ) (p : Sol4Zero) :
     so2MulAut R p = stabilizerAction (so2ToO2 R) 1 p := (rfl)
 
@@ -1327,8 +1341,10 @@ def so2MulAut : Matrix.specialOrthogonalGroup (Fin 2) ℝ →* MulAut Sol4Zero :
     | 2, 3 => a.left.z
     | 3, 3 => 1
     | _, _ => 0
+
 @[simp] theorem toMatrixSO2_one : toMatrixSO2 1 = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [toMatrixSO2]
+
 @[simp] theorem toMatrixSO2_mul
     (a b : Sol4Zero ⋊[so2MulAut] Matrix.specialOrthogonalGroup (Fin 2) ℝ) :
     toMatrixSO2 (a * b) = toMatrixSO2 a * toMatrixSO2 b := by
@@ -1385,6 +1401,7 @@ private theorem det_toMatrixSO2
     (by rw [det_toMatrixSO2]; exact one_ne_zero)
   map_one' := Units.ext toMatrixSO2_one
   map_mul' a b := Units.ext (toMatrixSO2_mul a b)
+
 @[simp] theorem coe_toMatrixSO2Hom
     (a : Sol4Zero ⋊[so2MulAut] Matrix.specialOrthogonalGroup (Fin 2) ℝ) :
     (toMatrixSO2Hom a : Matrix (Fin 4) (Fin 4) ℝ) = toMatrixSO2 a := (rfl)

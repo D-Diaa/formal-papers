@@ -115,13 +115,17 @@ variable {V W : Type*}
 @[expose] def Iso.coneGraph {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H) :
     G.coneGraph ≃g H.coneGraph :=
   ⟨Equiv.optionCongr e.toEquiv, by rintro (_ | _) (_ | _) <;> simp [e.map_adj_iff]⟩
+
 /-- Definitional expansion of `PaperLib.SimpleGraph.Iso.coneGraph`. -/
 theorem Iso.coneGraph_def {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H) :
     (Iso.coneGraph e).toEquiv = Equiv.optionCongr e.toEquiv := rfl
+
 @[simp, grind =] theorem Iso.coneGraph_apply_none {G : SimpleGraph V} {H : SimpleGraph W}
     (e : G ≃g H) : Iso.coneGraph e none = none := rfl
+
 @[simp, grind =] theorem Iso.coneGraph_apply_some {G : SimpleGraph V} {H : SimpleGraph W}
     (e : G ≃g H) (v : V) : Iso.coneGraph e (some v) = some (e v) := rfl
+
 @[simp] theorem Iso.coneGraph_symm {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H) :
     (Iso.coneGraph e).symm = Iso.coneGraph e.symm := by ext (_ | _) <;> rfl
 
@@ -141,12 +145,16 @@ theorem ncard_edgeSet_coneGraph_of_finite [Finite V] (G : SimpleGraph V) :
   right_inv := by rintro (_ | ⟨⟩) <;> rfl
   map_rel_iff' := by
     rintro (_ | _) (_ | _) <;> simp [coneGraph_adj]
+
 @[simp] theorem coneGraphIsoJoinBot_apply_none (G : SimpleGraph V) :
     coneGraphIsoJoinBot G none = Sum.inr () := rfl
+
 @[simp] theorem coneGraphIsoJoinBot_apply_some (G : SimpleGraph V) (v : V) :
     coneGraphIsoJoinBot G (some v) = Sum.inl v := rfl
+
 @[simp] theorem coneGraphIsoJoinBot_symm_apply_inl (G : SimpleGraph V) (v : V) :
     (coneGraphIsoJoinBot G).symm (Sum.inl v) = some v := rfl
+
 @[simp] theorem coneGraphIsoJoinBot_symm_apply_inr (G : SimpleGraph V) (u : Unit) :
     (coneGraphIsoJoinBot G).symm (Sum.inr u) = none := rfl
 
@@ -157,17 +165,20 @@ def IsOuterplanarDrawing (G : SimpleGraph V) (ν : V → ℂ)
   G.IsPlanarDrawing ν γ ∧ ∃ z₀ ∉ planarDrawingSet G ν γ,
     ¬ Bornology.IsBounded (connectedComponentIn (planarDrawingSet G ν γ)ᶜ z₀) ∧
       ∀ v : V, ν v ∈ closure (connectedComponentIn (planarDrawingSet G ν γ)ᶜ z₀)
+
 /-- Definitional expansion of `PaperLib.SimpleGraph.IsOuterplanarDrawing`. -/
 theorem isOuterplanarDrawing_def (G : SimpleGraph V) (ν : V → ℂ)
     (γ : ∀ ⦃u v : V⦄, G.Adj u v → _root_.Path (ν u) (ν v)) :
     IsOuterplanarDrawing G ν γ ↔ G.IsPlanarDrawing ν γ ∧ ∃ z₀ ∉ planarDrawingSet G ν γ,
       ¬ Bornology.IsBounded (connectedComponentIn (planarDrawingSet G ν γ)ᶜ z₀) ∧
         ∀ v : V, ν v ∈ closure (connectedComponentIn (planarDrawingSet G ν γ)ᶜ z₀) := Iff.rfl
+
 @[grind =] theorem isOuterplanarDrawing_iff {G : SimpleGraph V} {ν : V → ℂ}
     {γ : ∀ ⦃u v : V⦄, G.Adj u v → _root_.Path (ν u) (ν v)} :
     IsOuterplanarDrawing G ν γ ↔ G.IsPlanarDrawing ν γ ∧ ∃ z₀ ∉ planarDrawingSet G ν γ,
       ¬ Bornology.IsBounded (connectedComponentIn (planarDrawingSet G ν γ)ᶜ z₀) ∧
         ∀ v : V, ν v ∈ closure (connectedComponentIn (planarDrawingSet G ν γ)ᶜ z₀) := Iff.rfl
+
 /-- Underlying planar drawing of an outerplanar drawing. -/
 theorem IsOuterplanarDrawing.isPlanarDrawing {G : SimpleGraph V} {ν : V → ℂ}
     {γ : ∀ ⦃u v : V⦄, G.Adj u v → _root_.Path (ν u) (ν v)} (hD : IsOuterplanarDrawing G ν γ) :
@@ -177,18 +188,22 @@ theorem IsOuterplanarDrawing.isPlanarDrawing {G : SimpleGraph V} {ν : V → ℂ
 def IsTopologicallyOuterplanar (G : SimpleGraph V) : Prop :=
   ∃ (ν : V → ℂ) (γ : ∀ ⦃u v : V⦄, G.Adj u v → _root_.Path (ν u) (ν v)),
     IsOuterplanarDrawing G ν γ
+
 /-- Definitional expansion of `PaperLib.SimpleGraph.IsTopologicallyOuterplanar`. -/
 theorem isTopologicallyOuterplanar_def (G : SimpleGraph V) : IsTopologicallyOuterplanar G ↔
     ∃ (ν : V → ℂ) (γ : ∀ ⦃u v : V⦄, G.Adj u v → _root_.Path (ν u) (ν v)),
       IsOuterplanarDrawing G ν γ := Iff.rfl
+
 @[grind =] theorem isTopologicallyOuterplanar_iff {G : SimpleGraph V} :
     IsTopologicallyOuterplanar G ↔
       ∃ (ν : V → ℂ) (γ : ∀ ⦃u v : V⦄, G.Adj u v → _root_.Path (ν u) (ν v)),
         IsOuterplanarDrawing G ν γ := Iff.rfl
+
 /-- Every outerplanar drawing witnesses topological outerplanarity. -/
 theorem IsOuterplanarDrawing.isTopologicallyOuterplanar {G : SimpleGraph V} {ν : V → ℂ}
     {γ : ∀ ⦃u v : V⦄, G.Adj u v → _root_.Path (ν u) (ν v)} (hD : IsOuterplanarDrawing G ν γ) :
     IsTopologicallyOuterplanar G := ⟨ν, γ, hD⟩
+
 /-- Every topologically outerplanar simple graph is topologically planar. -/
 theorem IsTopologicallyOuterplanar.isTopologicallyPlanar {G : SimpleGraph V}
     (hG : IsTopologicallyOuterplanar G) : G.IsTopologicallyPlanar :=
@@ -293,15 +308,18 @@ theorem IsTopologicallyOuterplanar.of_isTopologicalMinor {H : SimpleGraph W} {G 
     (hG : IsTopologicallyOuterplanar G) (hHG : IsTopologicalMinor H G) :
     IsTopologicallyOuterplanar H :=
   let ⟨_, hf⟩ := hHG; IsTopologicalMinorModel.isTopologicallyOuterplanar hf hG
+
 /-- Topological outerplanarity is preserved under spanning subgraphs `H ≤ G`. -/
 theorem IsTopologicallyOuterplanar.mono {H G : SimpleGraph V} (hle : H ≤ G)
     (hG : IsTopologicallyOuterplanar G) : IsTopologicallyOuterplanar H :=
   hG.of_isTopologicalMinor (Copy.ofLE H G hle).isTopologicalMinor
+
 /-- Every induced subgraph `G.induce s` of a topologically outerplanar graph is topologically
 outerplanar. -/
 theorem IsTopologicallyOuterplanar.induce {G : SimpleGraph V}
     (hG : IsTopologicallyOuterplanar G) (s : Set V) : IsTopologicallyOuterplanar (G.induce s) :=
   hG.of_isTopologicalMinor (Copy.induce G s).isTopologicalMinor
+
 /-- Graph isomorphisms preserve and reflect `PaperLib.SimpleGraph.IsTopologicallyOuterplanar`. -/
 theorem Iso.isTopologicallyOuterplanar_iff {H : SimpleGraph W} {G : SimpleGraph V}
     (e : H ≃g G) : IsTopologicallyOuterplanar H ↔ IsTopologicallyOuterplanar G :=
@@ -396,6 +414,7 @@ theorem not_isTopologicallyOuterplanar_completeGraph_fin4 :
     at hx1 hx2
   rcases hx1 with rfl | rfl <;> rcases hx2 with heq | heq <;>
     exact hne (by omega) (by omega) (by decide) heq
+
 /-- **Non-outerplanarity of $K_{2,3}$**: `completeBipartiteGraph (Fin 2) (Fin 3)` is not
 topologically outerplanar. -/
 theorem not_isTopologicallyOuterplanar_completeBipartiteGraph_fin2_fin3 :
@@ -420,6 +439,7 @@ theorem not_isTopologicallyOuterplanar_completeBipartiteGraph_fin2_fin3 :
     generalize v₀.isLeft = b₀; generalize v₁.isLeft = b₁
     generalize v₂.isLeft = b₂; generalize v₃.isLeft = b₃; generalize v₄.isLeft = b₄
     cases b₀ <;> cases b₁ <;> cases b₂ <;> cases b₃ <;> cases b₄ <;> decide
+
 /-- Every topologically outerplanar simple graph is outerplanar (`SimpleGraph.IsOuterplanar`). -/
 theorem IsTopologicallyOuterplanar.isOuterplanar {G : SimpleGraph V}
     (hG : IsTopologicallyOuterplanar G) : G.IsOuterplanar :=
@@ -539,6 +559,7 @@ private lemma isTopologicallyOuterplanar_of_coneGraph_isTopologicallyPlanar [Fin
   refine ⟨Φ (α s), hIco_U (show r₀ ≤ s_val from le_max_left _ _) hs1_lt, ?_⟩
   rw [_root_.dist_comm]; have htarget : (Φ ∘ α) 1 = ν v := by change Φ (α 1) = ν v; rw [α.target]
   simpa [htarget] using hη hs_dist
+
 /-- **Chartrand–Harary theorem**: for finite `G`, topological outerplanarity, topological
 planarity of `G.coneGraph`, Wagner planarity of `G.coneGraph`, and outerplanarity
 (`SimpleGraph.IsOuterplanar`) are equivalent. -/
@@ -550,21 +571,25 @@ theorem tfae_isTopologicallyOuterplanar [Finite V] (G : SimpleGraph V) :
   tfae_have 2 ↔ 3 := isTopologicallyPlanar_iff_isWagnerPlanar G.coneGraph
   tfae_have 2 → 1 := isTopologicallyOuterplanar_of_coneGraph_isTopologicallyPlanar
   tfae_finish
+
 /-- For finite simple graphs, topological outerplanarity is equivalent to
 `SimpleGraph.IsOuterplanar`. -/
 theorem isTopologicallyOuterplanar_iff_isOuterplanar [Finite V] {G : SimpleGraph V} :
     IsTopologicallyOuterplanar G ↔ G.IsOuterplanar :=
   (tfae_isTopologicallyOuterplanar G).out 1 4
+
 /-- For finite simple graphs, topological outerplanarity is equivalent to topological planarity
 of `G.coneGraph`. -/
 theorem isTopologicallyOuterplanar_iff_coneGraph_isTopologicallyPlanar [Finite V]
     {G : SimpleGraph V} : IsTopologicallyOuterplanar G ↔ G.coneGraph.IsTopologicallyPlanar :=
   (tfae_isTopologicallyOuterplanar G).out 1 2
+
 /-- For finite simple graphs, topological planarity of `G.coneGraph` is equivalent to
 `SimpleGraph.IsOuterplanar`. -/
 theorem coneGraph_isTopologicallyPlanar_iff_isOuterplanar [Finite V] {G : SimpleGraph V} :
     G.coneGraph.IsTopologicallyPlanar ↔ G.IsOuterplanar :=
   (tfae_isTopologicallyOuterplanar G).out 2 4
+
 /-- **Outerplanar edge bound**: every finite topologically outerplanar simple graph `G` on at least
 `2` vertices satisfies `G.edgeSet.ncard + 3 ≤ 2 * Nat.card V`. -/
 theorem IsTopologicallyOuterplanar.ncard_edgeSet_add_three_le [Finite V] {G : SimpleGraph V}
@@ -576,6 +601,7 @@ theorem IsTopologicallyOuterplanar.ncard_edgeSet_add_three_le [Finite V] {G : Si
   have hcard : Nat.card (Option V) = Nat.card V + 1 := by simp [Nat.card_eq_fintype_card]
   have hle := hA.ncard_edgeSet_add_six_le (by omega)
   rw [ncard_edgeSet_coneGraph_of_finite, hcard] at hle; omega
+
 /-- **Outerplanar edge bound (forbidden-minor form)**: every finite outerplanar simple graph
 `G` on at least `2` vertices satisfies `G.edgeSet.ncard + 3 ≤ 2 * Nat.card V`. -/
 theorem IsOuterplanar.ncard_edgeSet_add_three_le_of_finite [Finite V] {G : SimpleGraph V}
@@ -749,6 +775,7 @@ theorem IsOuterplanar.exists_degree_le_two_avoiding_edge {V : Type*} [Fintype V]
     ∃ a : V, a ≠ x ∧ a ≠ y ∧ G.degree a ≤ 2 :=
   let ⟨a, hx, hy, hd⟩ := exists_ncard_neighborSet_le_two_avoiding_edge hG h2 hxy
   ⟨a, hx, hy, ncard_neighborSet G a ▸ hd⟩
+
 /-- **Root-avoiding degree-two vertex**: for every finite outerplanar simple graph `G` with
 `2 ≤ Nat.card V` and every `c : V`, there exists `a ≠ c` with `G.degree a ≤ 2`. -/
 theorem IsOuterplanar.exists_degree_le_two_avoiding {V : Type*} [Fintype V]
@@ -756,6 +783,7 @@ theorem IsOuterplanar.exists_degree_le_two_avoiding {V : Type*} [Fintype V]
     (hV : 2 ≤ Nat.card V) (c : V) : ∃ a : V, a ≠ c ∧ G.degree a ≤ 2 :=
   let ⟨a, hc, hd⟩ := exists_ncard_neighborSet_le_two_avoiding hG hV c
   ⟨a, hc, ncard_neighborSet G a ▸ hd⟩
+
 /-- **Root-avoiding degree-two vertex (topological form)**: for every finite topologically
 outerplanar `G` with `2 ≤ Nat.card V` and `c : V`, there exists `a ≠ c` with `G.degree a ≤ 2`. -/
 theorem IsTopologicallyOuterplanar.exists_degree_le_two_avoiding {V : Type*} [Fintype V]
@@ -780,30 +808,37 @@ theorem IsOuterplanar.isSubgraphDegenerate_two {V : Type*} {G : SimpleGraph V}
     have hempty : {w ∈ S | G.Adj c w} = ∅ := eq_empty_iff_forall_notMem.mpr
       fun w ⟨hwS, hadj⟩ ↦ hadj.ne (congrArg Subtype.val (hsub.elim ⟨c, hc⟩ ⟨w, hwS⟩))
     exact ⟨c, hc, by simp [hempty]⟩
+
 /-- Every finite outerplanar simple graph is `2`-degenerate. -/
 theorem IsOuterplanar.isDegenerate_two {V : Type*} [Finite V] {G : SimpleGraph V}
     (hG : G.IsOuterplanar) : G.IsDegenerate 2 :=
   (IsOuterplanar.isSubgraphDegenerate_two hG).isDegenerate
+
 /-- Every outerplanar simple graph has degeneracy at most `2`. -/
 theorem IsOuterplanar.degeneracy_le_two {V : Type*} {G : SimpleGraph V}
     (hG : G.IsOuterplanar) : G.degeneracy ≤ 2 :=
   (IsOuterplanar.isSubgraphDegenerate_two hG).degeneracy_le
+
 /-- Every finite outerplanar simple graph is `3`-colorable. -/
 theorem IsOuterplanar.colorable_three {V : Type*} [Finite V] {G : SimpleGraph V}
     (hG : G.IsOuterplanar) : G.Colorable 3 :=
   (IsOuterplanar.isDegenerate_two hG).colorable_of_finite
+
 /-- Every topologically outerplanar simple graph is `2`-subgraph-degenerate. -/
 theorem IsTopologicallyOuterplanar.isSubgraphDegenerate_two {V : Type*} {G : SimpleGraph V}
     (hG : IsTopologicallyOuterplanar G) : G.IsSubgraphDegenerate 2 :=
   IsOuterplanar.isSubgraphDegenerate_two hG.isOuterplanar
+
 /-- Every finite topologically outerplanar simple graph is `2`-degenerate. -/
 theorem IsTopologicallyOuterplanar.isDegenerate_two {V : Type*} [Finite V] {G : SimpleGraph V}
     (hG : IsTopologicallyOuterplanar G) : G.IsDegenerate 2 :=
   hG.isSubgraphDegenerate_two.isDegenerate
+
 /-- Every topologically outerplanar simple graph has degeneracy at most `2`. -/
 theorem IsTopologicallyOuterplanar.degeneracy_le_two {V : Type*} {G : SimpleGraph V}
     (hG : IsTopologicallyOuterplanar G) : G.degeneracy ≤ 2 :=
   hG.isSubgraphDegenerate_two.degeneracy_le
+
 /-- Every finite topologically outerplanar simple graph is `3`-colorable. -/
 theorem IsTopologicallyOuterplanar.colorable_three {V : Type*} [Finite V] {G : SimpleGraph V}
     (hG : IsTopologicallyOuterplanar G) : G.Colorable 3 := hG.isDegenerate_two.colorable_of_finite
@@ -818,19 +853,23 @@ variable {V : Type*}
 theorem isTopologicallyOuterplanar_cycleGraph (n : ℕ) :
     IsTopologicallyOuterplanar (cycleGraph n) :=
   isTopologicallyOuterplanar_iff_isOuterplanar.mpr (isOuterplanar_cycleGraph n)
+
 /-- Every path graph `pathGraph n` ($P_n$) is topologically outerplanar. -/
 theorem isTopologicallyOuterplanar_pathGraph (n : ℕ) :
     IsTopologicallyOuterplanar (pathGraph n) :=
   isTopologicallyOuterplanar_iff_isOuterplanar.mpr (isAcyclic_pathGraph n).isOuterplanar
+
 /-- The complete graph $K_3$ (`completeGraph (Fin 3)`) is topologically outerplanar. -/
 theorem isTopologicallyOuterplanar_completeGraph_fin3 :
     IsTopologicallyOuterplanar (completeGraph (Fin 3)) :=
   isTopologicallyOuterplanar_iff_isOuterplanar.mpr
     (isOuterplanar_of_card_le_three _ (by simp))
+
 /-- $K_3$ attains the outerplanar edge bound $|E| + 3 = 2|V|$ (`3 + 3 = 2 * 3`). -/
 theorem ncard_edgeSet_add_three_completeGraph_fin3 :
     (completeGraph (Fin 3)).edgeSet.ncard + 3 = 2 * Nat.card (Fin 3) := by
   rw [← (completeGraph (Fin 3)).coe_edgeFinset, Set.ncard_coe_finset, Nat.card_fin]; decide
+
 /-- Positive `[Nontrivial]` witness on $K_3$: `completeGraph (Fin 3)` is topologically outerplanar,
 `2`-degenerate, `3`-colorable, and attains $|E(K_3)| + 3 = 2|V(K_3)|$. -/
 theorem outerplanar_witness_completeGraph_fin3 :
@@ -841,6 +880,7 @@ theorem outerplanar_witness_completeGraph_fin3 :
     isTopologicallyOuterplanar_completeGraph_fin3.isDegenerate_two,
     isTopologicallyOuterplanar_completeGraph_fin3.colorable_three,
     ncard_edgeSet_add_three_completeGraph_fin3⟩
+
 /-- Separating witness on $K_4$: `completeGraph (Fin 4)` is topologically planar, yet fails
 topological outerplanarity, `2`-degeneracy, and the outerplanar edge bound. -/
 theorem outerplanar_separation_completeGraph_fin4 :
@@ -852,6 +892,7 @@ theorem outerplanar_separation_completeGraph_fin4 :
     not_isTopologicallyOuterplanar_completeGraph_fin4,
     degeneracy_witness_completeGraph_fin_four.2.2.1, ?_⟩
   rw [← (completeGraph (Fin 4)).coe_edgeFinset, Set.ncard_coe_finset, Nat.card_fin]; decide
+
 /-- Separating witness on $K_{2,3}$: `completeBipartiteGraph (Fin 2) (Fin 3)` is topologically
 planar, `2`-degenerate, and satisfies $|E| + 3 \le 2|V|$, yet is not topologically outerplanar. -/
 theorem outerplanar_separation_completeBipartiteGraph_fin2_fin3 :
