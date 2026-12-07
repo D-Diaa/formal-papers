@@ -84,43 +84,42 @@ jobs:
             python3 scripts/pre_commit.py --diff-base HEAD^1 --fast
           fi
 
-      - name: Fetch Mathlib, TauCeti, and PaperLib caches
+      - name: Fetch Mathlib, TauCeti, cslib-frontier, and PaperLib caches
         run: |
           set -euo pipefail
+          # Free unused preinstalled SDKs to maximize free disk space and inodes on /.
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL || true
           df -h
-
-          # On GitHub larger runners the OS disk (/) is small while /mnt holds the large SSD.
-          # Place .lake, the Lake artifact cache, and Mathlib's download cache on the largest disk.
-          STORAGE_ROOT="${RUNNER_TEMP:-$PWD/.lake}"
-          pwd_avail=$(df -Pk "$PWD" | awk 'NR==2 {print $4}')
-          if [ -d /mnt ]; then
-            mnt_avail=$(df -Pk /mnt | awk 'NR==2 {print $4}')
-            if [ "$mnt_avail" -gt "$pwd_avail" ]; then
-              STORAGE_ROOT="/mnt/formal-papers-ci"
-              sudo mkdir -p "$STORAGE_ROOT"
-              sudo chown -R "$(id -u):$(id -g)" "$STORAGE_ROOT"
-            fi
-          fi
-          if [ "$STORAGE_ROOT" != "/mnt/formal-papers-ci" ]; then
-            sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL || true
-          fi
-          echo "Using STORAGE_ROOT=$STORAGE_ROOT"
-          mkdir -p "$STORAGE_ROOT/dot-lake" "$STORAGE_ROOT/lake-cache-store" "$STORAGE_ROOT/mathlib-cache" "$HOME/.cache"
-          rm -rf "$PWD/.lake" "$HOME/.cache/mathlib"
-          ln -s "$STORAGE_ROOT/dot-lake" "$PWD/.lake"
-          ln -s "$STORAGE_ROOT/mathlib-cache" "$HOME/.cache/mathlib"
+          df -i
 
           curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf \
             | sh -s -- -y --default-toolchain none --no-modify-path
           export PATH="$HOME/.elan/bin:$PATH"
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
+          CACHE_DIR="${RUNNER_TEMP:-$PWD/.lake}/lake-cache-store"
           bash scripts/fetch_lake_cache.sh \
             --root . \
-            --cache-dir "$STORAGE_ROOT/lake-cache-store"
+            --cache-dir "$CACHE_DIR"
 
-          rm -rf "$STORAGE_ROOT/mathlib-cache"
+          # Restore cslib-frontier's remote cache so lake build doesn't compile ~900 modules from scratch.
+          if [ -f .lake/packages/cslib-frontier/scripts/cache/restore.py ]; then
+            LAKE_CACHE_DIR="$CACHE_DIR" \
+              python3 -B .lake/packages/cslib-frontier/scripts/cache/restore.py \
+                --checkout .lake/packages/cslib-frontier || true
+          fi
+
+          # Ensure TauCeti (which has no bulk-unpack manifest) restores from LAKE_CACHE_DIR
+          # even when PaperLib bulk-unpacked into .lake/build.
+          {
+            echo "LAKE_CACHE_DIR=$CACHE_DIR"
+            echo "LAKE_ARTIFACT_CACHE=true"
+            echo "LAKE_RESTORE_ARTIFACTS=true"
+          } >> "$GITHUB_ENV"
+
+          rm -rf "$HOME/.cache/mathlib"
           df -h
+          df -i
 
       - name: Run Lean Action CI
         uses: leanprover/lean-action@v1
