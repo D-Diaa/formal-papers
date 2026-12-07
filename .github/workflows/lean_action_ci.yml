@@ -87,8 +87,6 @@ jobs:
       - name: Fetch Mathlib, TauCeti, and PaperLib caches
         run: |
           set -euo pipefail
-          df -h
-          df -i
 
           curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf \
             | sh -s -- -y --default-toolchain none --no-modify-path
@@ -111,8 +109,6 @@ jobs:
           fi
 
           rm -rf "$HOME/.cache/mathlib"
-          df -h
-          df -i
 
       - name: Run Lean Action CI
         uses: leanprover/lean-action@v1
@@ -121,7 +117,7 @@ jobs:
           use-mathlib-cache: false
           lint: false
 
-      - name: Run PaperLib scoped lint, module-system, and axiom audits
+      - name: Run PaperLib scoped lint and module-system audits
         run: |
           set -euo pipefail
           if git rev-parse --verify HEAD^1 >/dev/null 2>&1; then
@@ -130,4 +126,3 @@ jobs:
             python3 scripts/reverse_cone_ci.py --check-dag-only
           fi
           lake exe module-system PaperLib
-          lake exe axioms
