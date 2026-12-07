@@ -84,7 +84,7 @@ jobs:
             python3 scripts/pre_commit.py --diff-base HEAD^1 --fast
           fi
 
-      - name: Fetch Mathlib, TauCeti, cslib-frontier, and PaperLib caches
+      - name: Fetch Mathlib, TauCeti, and PaperLib caches
         run: |
           set -euo pipefail
           df -h
@@ -100,20 +100,15 @@ jobs:
             --root . \
             --cache-dir "$CACHE_DIR"
 
-          # Restore cslib-frontier's remote cache so lake build doesn't compile ~900 modules from scratch.
-          if [ -f .lake/packages/cslib-frontier/scripts/cache/restore.py ]; then
+          # Restore TauCeti (which has no bulk-unpack manifest) from LAKE_CACHE_DIR now,
+          # so the main `lake build` can run without LAKE_ARTIFACT_CACHE=true and skip
+          # re-unpacking the ~84k PaperLib modules that `leantar` already bulk-unpacked.
+          if [ -d .lake/packages/TauCeti ]; then
             LAKE_CACHE_DIR="$CACHE_DIR" \
-              python3 -B .lake/packages/cslib-frontier/scripts/cache/restore.py \
-                --checkout .lake/packages/cslib-frontier || true
+              LAKE_ARTIFACT_CACHE=true \
+              LAKE_RESTORE_ARTIFACTS=true \
+              lake build @TauCeti
           fi
-
-          # Ensure TauCeti (which has no bulk-unpack manifest) restores from LAKE_CACHE_DIR
-          # even when PaperLib bulk-unpacked into .lake/build.
-          {
-            echo "LAKE_CACHE_DIR=$CACHE_DIR"
-            echo "LAKE_ARTIFACT_CACHE=true"
-            echo "LAKE_RESTORE_ARTIFACTS=true"
-          } >> "$GITHUB_ENV"
 
           rm -rf "$HOME/.cache/mathlib"
           df -h
