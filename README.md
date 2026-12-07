@@ -6,16 +6,16 @@ Formalizing a research paper often requires developing background theory not yet
 
 When a paper invokes a well-known theorem whose proof would require substantial missing theory, PaperLib states it as a **megatheorem**: a tagged declaration backed by a private Lean axiom (`@[megatheorem]`, with transitive PaperLib dependents tagged `@[megatheorem_corollary]`). Because the backing axiom is visible to Lean's kernel, `lake exe axioms` and `#print axioms` track exact dependencies per paper (recorded automatically in `formalization.yaml`). When a megatheorem is later proved, its axiom is discharged and downstream theorems automatically drop the dependency.
 
-## Expect Mistakes
+## Formalization Accuracy: Expect Mistakes
 
-The Lean formalizations, documentation, and per-paper notes in this project were generated autonomously by AI systems, and **we expect there to be mistakes**:
+The Lean formalizations, documentation, and per-paper notes in this project were generated autonomously by AI systems, and **we expect mistakes in our formalizations** (not claims of errors in the source papers):
 
 - Although proofs are checked by the Lean 4 kernel (without `sorry`), definitions and theorem statements can still misstate, oversimplify, specialize, or otherwise diverge from the intended informal mathematics.
 - Megatheorem declarations are unproved formal statements of results from the literature, so any misformulation in a megatheorem statement is not caught by proof checking and could affect downstream results that depend on it.
-- Formalization notes in each paper's README.md record discrepancies encountered when translating a paper's informal statements into Lean 4. These frequently stem from omitted standing conventions, implicit domain assumptions, or informal-to-formal translation mistakes by the AI, and should **not** be read as claims of errors in the source papers.
+- **Formalization notes are not claims of errors in the source papers.** Per-paper `README.md` notes record difficulties encountered when translating informal statements into Lean 4; these typically stem from omitted standing conventions, implicit domain assumptions, or informal-to-formal translation mistakes by our AI pipeline.
 - If a work exists in multiple versions, we may not have formalized the most up-to-date version.
 
-Please treat all contents of these repositories as experimental research artifacts, and verify definitions, statements, and axiom dependencies carefully before relying on them. If you see mistakes or have any suggestions, please [file an issue](https://github.com/google-deepmind/formal-papers/issues).
+Please treat all contents of these repositories as experimental research artifacts, and verify definitions, statements, and axiom dependencies carefully before relying on them. If you spot a mistake in our formalizations or have any suggestions, please [file an issue](https://github.com/google-deepmind/formal-papers/issues).
 
 ## Quickstart
 
