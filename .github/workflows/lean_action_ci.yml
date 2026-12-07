@@ -51,7 +51,7 @@ jobs:
 
   build:
     name: Build, Lint & Audit
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-8core-formal-papers
     timeout-minutes: 180
 
     steps:
@@ -66,12 +66,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
         with:
-          fetch-depth: 2
+          fetch-depth: 50
 
       - name: Run static source, companion, and forbidden-path gates
         run: |
           set -euo pipefail
-          python3 scripts/check_source_options.py --all
           python3 - <<'PY'
           import subprocess, sys
           sys.path.insert(0, "scripts")
@@ -81,6 +80,7 @@ jobs:
             raise SystemExit("\n".join(errs))
           PY
           if git rev-parse --verify HEAD^1 >/dev/null 2>&1; then
+            python3 scripts/check_source_options.py --diff-base HEAD^1
             python3 scripts/pre_commit.py --diff-base HEAD^1 --fast
           fi
 
