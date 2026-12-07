@@ -780,12 +780,15 @@ def bulk_unpack_modules(
         file=sys.stderr,
     )
     cmd = [leantar_bin, "--jobs", str(worker_count), "-f", "-x", "-j", "-"]
+    leantar_env = dict(os.environ)
+    leantar_env.setdefault("RUST_MIN_STACK", str(256 * 1024 * 1024))
     proc = subprocess.run(
         cmd,
         cwd=str(target_dir),
         input=json.dumps(payload, separators=(",", ":")),
         text=True,
         capture_output=True,
+        env=leantar_env,
         preexec_fn=lambda: (raise_stack_limit(), raise_open_file_limit()),
         check=False,
     )
@@ -800,6 +803,161 @@ def bulk_unpack_modules(
         list(pool.map(_clear_item_hashes, to_unpack))
 
     return skipped, len(to_unpack)
+
+
+def _extract_archive_only_pairs(
+    rev_raw_lines: Sequence[tuple[str, str]],
+    artifacts_dir: Path,
+) -> list[tuple[str, str]]:
+    """Return unique ``(input_hash, art_name)`` pairs for archive-only ``.ltar`` entries."""
+    seen_archives: set[str] = set()
+    selected: list[tuple[str, str]] = []
+    for input_hash, raw_line in rev_raw_lines:
+        try:
+            entry = json.loads(raw_line)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(entry, list) or len(entry) != 2:
+            continue
+        data = entry[1]
+        if not isinstance(data, str) or not LTAR_NAME_RE.fullmatch(data):
+            continue
+        if data in seen_archives:
+            continue
+        if not (artifacts_dir / data).is_file():
+            continue
+        seen_archives.add(data)
+        selected.append((input_hash, data))
+    return selected
+
+
+def _module_name_to_parts(module: object) -> list[str] | None:
+    if not isinstance(module, str) or not module:
+        return None
+    parts = module.split(".")
+    for part in parts:
+        if not part or part in {".", ".."} or "/" in part or "\\" in part or "\x00" in part:
+            return None
+    return parts
+
+
+def bulk_unpack_archive_only(
+    *,
+    target_dir: Path,
+    cache_dir: Path,
+    rev_raw_lines: Sequence[tuple[str, str]],
+    jobs: int,
+    leantar_bin: str,
+) -> tuple[int, int]:
+    """Bulk-unpack archive-only caches (e.g. TauCeti R2) without a ``modules.jsonl.gz`` manifest.
+
+    Extracts all ``.ltar`` archives into a temporary staging directory in a single
+    ``leantar --jobs <N> -f -x -j -`` call, discovers each module's path from its
+    extracted ``.ilean`` ``"module"`` field, and moves outputs into ``.lake/build``.
+    """
+    artifacts_dir = cache_dir / "artifacts"
+    selected = _extract_archive_only_pairs(rev_raw_lines, artifacts_dir)
+    if not selected:
+        return 0, 0
+
+    build_dir = target_dir / ".lake" / "build"
+    lib_lean_dir = build_dir / "lib" / "lean"
+    ir_dir = build_dir / "ir"
+    _ensure_safe_dir(target_dir / ".lake", ("build", "lib", "lean"))
+    _ensure_safe_dir(target_dir / ".lake", ("build", "ir"))
+
+    worker_count = max(1, jobs)
+    with tempfile.TemporaryDirectory(prefix="bulk-unpack-", dir=str(target_dir / ".lake")) as tmp:
+        staging = Path(tmp)
+        payload = [
+            {
+                "file": str(artifacts_dir / art_name),
+                "hash": input_hash,
+                "base": [str(staging / str(idx) / "lib"), str(staging / str(idx) / "ir")],
+            }
+            for idx, (input_hash, art_name) in enumerate(selected)
+        ]
+
+        print(
+            f"[leantar] Bulk unpacking {len(selected)} archive(s) (ilean discovery) "
+            f"with {worker_count} workers...",
+            file=sys.stderr,
+        )
+        cmd = [leantar_bin, "--jobs", str(worker_count), "-f", "-x", "-j", "-"]
+        leantar_env = dict(os.environ)
+        leantar_env.setdefault("RUST_MIN_STACK", str(256 * 1024 * 1024))
+        proc = subprocess.run(
+            cmd,
+            cwd=str(target_dir),
+            input=json.dumps(payload, separators=(",", ":")),
+            text=True,
+            capture_output=True,
+            env=leantar_env,
+            preexec_fn=lambda: (raise_stack_limit(), raise_open_file_limit()),
+            check=False,
+        )
+        if proc.returncode != 0:
+            detail = (proc.stderr or proc.stdout).strip()
+            raise FastCacheError(
+                f"leantar archive-only bulk unpack failed (exit {proc.returncode}): {detail}"
+            )
+
+        discovered: list[tuple[int, str, str, list[str]]] = []
+        for idx, (input_hash, art_name) in enumerate(selected):
+            lib_stage = staging / str(idx) / "lib"
+            if not lib_stage.is_dir() or lib_stage.is_symlink():
+                continue
+            ileans = [p for p in lib_stage.glob("*.ilean") if p.is_file() and not p.is_symlink()]
+            if len(ileans) != 1:
+                continue
+            try:
+                info = json.loads(ileans[0].read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                continue
+            parts = _module_name_to_parts(info.get("module") if isinstance(info, dict) else None)
+            if not parts:
+                continue
+            discovered.append((idx, input_hash, art_name, parts))
+
+        dir_cache: dict[tuple[str, ...], tuple[Path, Path]] = {(): (lib_lean_dir, ir_dir)}
+        move_tasks: list[tuple[Path, Path, Path, Path, UnpackItem]] = []
+        for idx, input_hash, art_name, parts in discovered:
+            parent_parts = tuple(parts[:-1])
+            parents = dir_cache.get(parent_parts)
+            if parents is None:
+                parents = (
+                    _ensure_safe_dir(lib_lean_dir, parent_parts),
+                    _ensure_safe_dir(ir_dir, parent_parts),
+                )
+                dir_cache[parent_parts] = parents
+            item = UnpackItem(
+                mod_rel="/".join(parts),
+                input_hash=input_hash,
+                art_name=art_name,
+                lib_parent=parents[0],
+                ir_parent=parents[1],
+                mod_leaf=parts[-1],
+            )
+            move_tasks.append((staging / str(idx) / "lib", staging / str(idx) / "ir", parents[0], parents[1], item))
+
+        def _install_one(task: tuple[Path, Path, Path, Path, UnpackItem]) -> None:
+            lib_stage, ir_stage, lib_parent, ir_parent, item = task
+            if lib_stage.is_dir():
+                for src in lib_stage.iterdir():
+                    if src.is_file() and not src.is_symlink():
+                        os.replace(src, lib_parent / src.name)
+            if ir_stage.is_dir():
+                for src in ir_stage.iterdir():
+                    if src.is_file() and not src.is_symlink():
+                        os.replace(src, ir_parent / src.name)
+            _clear_item_hashes(item)
+
+        if move_tasks:
+            move_workers = min(32, max(1, os.cpu_count() or 8), len(move_tasks))
+            with ThreadPoolExecutor(max_workers=move_workers) as pool:
+                list(pool.map(_install_one, move_tasks))
+
+    return 0, len(move_tasks)
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
@@ -1068,17 +1226,28 @@ def main(argv: Sequence[str] | None = None) -> int:
         unpacked_skipped = 0
         unpacked_count = 0
         used_bulk_unpack = False
-        if mod_records and not args.no_unpack:
-            leantar_bin = find_leantar_bin(target_dir, args.leantar_bin)
-            unpacked_skipped, unpacked_count = bulk_unpack_modules(
-                target_dir=target_dir,
-                cache_dir=cache_dir,
-                records=mod_records,
-                jobs=args.unpack_jobs,
-                leantar_bin=leantar_bin,
-                force=args.force,
-            )
-            used_bulk_unpack = True
+        if not args.no_unpack:
+            if mod_records:
+                leantar_bin = find_leantar_bin(target_dir, args.leantar_bin)
+                unpacked_skipped, unpacked_count = bulk_unpack_modules(
+                    target_dir=target_dir,
+                    cache_dir=cache_dir,
+                    records=mod_records,
+                    jobs=args.unpack_jobs,
+                    leantar_bin=leantar_bin,
+                    force=args.force,
+                )
+                used_bulk_unpack = True
+            elif rev_raw_lines:
+                leantar_bin = find_leantar_bin(target_dir, args.leantar_bin)
+                unpacked_skipped, unpacked_count = bulk_unpack_archive_only(
+                    target_dir=target_dir,
+                    cache_dir=cache_dir,
+                    rev_raw_lines=rev_raw_lines,
+                    jobs=args.unpack_jobs,
+                    leantar_bin=leantar_bin,
+                )
+                used_bulk_unpack = unpacked_count > 0
     finally:
         if temp_pkg_link is not None and temp_pkg_link.is_symlink():
             temp_pkg_link.unlink(missing_ok=True)

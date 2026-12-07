@@ -41,8 +41,10 @@ private partial def findRootAndFetchScript? (dir : System.FilePath) :
   | none => return none
 
 private def usage : String :=
-  "Usage: lake exe cache <get|get!> [fetch_lake_cache.sh options...]\n\n" ++
+  "Usage: lake exe cache <get|get!> [--lazy | --strict] [fetch_lake_cache.sh options...]\n\n" ++
   "Fetches prebuilt Lake caches for Mathlib, TauCeti, and FormalPapers / PaperLib.\n" ++
+  "  --lazy    Skip bulk unpack; Lake unpacks only the .olean files required at build time.\n" ++
+  "  --strict  Bulk-unpack all cache layers (Mathlib, TauCeti, PaperLib) upfront and fail on miss.\n" ++
   "Use `lake exe mathlib/cache <cmd>` for Mathlib-specific cache subcommands."
 
 private def runFetch (extraArgs : List String) : IO UInt32 := do

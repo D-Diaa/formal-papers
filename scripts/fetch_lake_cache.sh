@@ -70,15 +70,16 @@ Options:
   --skip-mathlib          Skip `lake exe mathlib/cache get`
   --force-mathlib         Force re-download via `lake exe mathlib/cache get!`
   --force                 Force re-verification and bulk re-unpack across all layers
-  --no-unpack             Populate cache artifacts/outputs without bulk leantar unpack
-  --unpack-deps           Also bulk-unpack PaperLib when fetched as a dependency (default: lazy Lake cache)
+  --lazy                  Lazy mode: skip bulk unpack; Lake unpacks required oleans at build time
+  --strict                Strict mode: bulk-unpack all layers (Mathlib, TauCeti, PaperLib) and fail on cache miss
+  --no-unpack             Alias for --lazy
+  --unpack-deps           Also bulk-unpack PaperLib when fetched as a dependency (implied by --strict)
   --require-modules       Fail if a GCS layer is missing modules/<rev>.jsonl.gz
   --parallel-downloads N  Parallel curl transfers (default: 500)
   --add-shards N          Parallel `lake cache add` shards (default: 16)
   --unpack-jobs N         Worker count passed to `leantar --jobs`
   --skip-tauceti          Skip TauCeti R2 cache download
   --skip-formal-papers    Skip PaperLib / Formal Papers GCS cache download
-  --strict                Exit non-zero if any enabled cache lookup/download fails
   -h, --help              Show this help
 EOF
 }
@@ -93,7 +94,7 @@ while [[ $# -gt 0 ]]; do
     --skip-mathlib) SKIP_MATHLIB=1; shift ;;
     --force-mathlib) FORCE_MATHLIB=1; shift ;;
     --force) FORCE_MATHLIB=1; FORCE_FAST=1; shift ;;
-    --no-unpack) NO_UNPACK=1; shift ;;
+    --lazy|--no-unpack) NO_UNPACK=1; shift ;;
     --unpack-deps) UNPACK_DEPS=1; shift ;;
     --require-modules) REQUIRE_MODULES=1; shift ;;
     --parallel-downloads) PARALLEL_DOWNLOADS="$2"; shift 2 ;;
@@ -101,7 +102,7 @@ while [[ $# -gt 0 ]]; do
     --unpack-jobs) UNPACK_JOBS="$2"; shift 2 ;;
     --skip-tauceti) SKIP_TAUCETI=1; shift ;;
     --skip-formal-papers) SKIP_FORMAL_PAPERS=1; shift ;;
-    --strict) STRICT=1; shift ;;
+    --strict) STRICT=1; NO_UNPACK=0; UNPACK_DEPS=1; shift ;;
     -h|--help) usage; exit 0 ;;
     *) echo "error: unknown option: $1" >&2; usage >&2; exit 2 ;;
   esac

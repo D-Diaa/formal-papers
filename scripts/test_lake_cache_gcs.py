@@ -270,7 +270,97 @@ class FetchLakeCacheScriptTests(unittest.TestCase):
                 ["exe mathlib/cache get", "exe mathlib/cache get!"],
             )
 
+    def test_fetch_lazy_and_strict_modes(self) -> None:
+        fetch_sh = REPO_ROOT / "scripts" / "fetch_lake_cache.sh"
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp) / "workspace"
+            (work / ".lake" / "packages" / "TauCeti").mkdir(parents=True)
+            (work / ".lake" / "packages" / "PaperLib").mkdir(parents=True)
+            (work / "lakefile.toml").write_text('name = "FormalPapers"\n', encoding="utf-8")
 
+            bin_dir = Path(tmp) / "bin"
+            bin_dir.mkdir()
+            calls_log = Path(tmp) / "fast_calls.jsonl"
+            _make_executable(bin_dir / "lake", "#!/usr/bin/env bash\nexit 0\n")
+            gh_env = Path(tmp) / "gh_env"
+            env = {
+                "PATH": f"{bin_dir}:/usr/bin:/bin",
+                "HOME": str(tmp),
+                "GITHUB_ENV": str(gh_env),
+            }
+
+            # --lazy: passes --no-unpack to every layer and enables LAKE_ARTIFACT_CACHE=true.
+            self._make_python_interceptor(bin_dir, calls_log, bulk_unpack_used=False)
+            gh_env.write_text("", encoding="utf-8")
+            proc_lazy = subprocess.run(
+                ["bash", str(fetch_sh), "--root", str(work), "--skip-mathlib", "--lazy"],
+                env=env,
+                text=True,
+                capture_output=True,
+                check=False,
+            )
+            self.assertEqual(proc_lazy.returncode, 0, proc_lazy.stderr + proc_lazy.stdout)
+            lazy_calls = [json.loads(ln) for ln in calls_log.read_text(encoding="utf-8").splitlines()]
+            self.assertEqual(len(lazy_calls), 3)
+            self.assertTrue(all(c["no_unpack"] for c in lazy_calls))
+            self.assertIn("LAKE_ARTIFACT_CACHE=true", gh_env.read_text(encoding="utf-8"))
+
+            # --strict: bulk-unpacks all layers (no --no-unpack on any layer, including deps).
+            calls_log.unlink()
+            gh_env.write_text("", encoding="utf-8")
+            self._make_python_interceptor(bin_dir, calls_log, bulk_unpack_used=True)
+            proc_strict = subprocess.run(
+                ["bash", str(fetch_sh), "--root", str(work), "--skip-mathlib", "--strict"],
+                env=env,
+                text=True,
+                capture_output=True,
+                check=False,
+            )
+            self.assertEqual(proc_strict.returncode, 0, proc_strict.stderr + proc_strict.stdout)
+            strict_calls = [json.loads(ln) for ln in calls_log.read_text(encoding="utf-8").splitlines()]
+            self.assertEqual(len(strict_calls), 3)
+            self.assertTrue(all(not c["no_unpack"] for c in strict_calls))
+            self.assertNotIn("LAKE_ARTIFACT_CACHE=true", gh_env.read_text(encoding="utf-8"))
+
+    def test_bulk_unpack_archive_only_discovers_module_from_ilean(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "TauCeti"
+            cache_dir = Path(tmp) / "cache"
+            (target / ".lake").mkdir(parents=True)
+            (cache_dir / "artifacts").mkdir(parents=True)
+            art_name = "0123456789abcdef.ltar"
+            (cache_dir / "artifacts" / art_name).write_bytes(b"fake-ltar")
+
+            fake_leantar = Path(tmp) / "fake_leantar.py"
+            _make_executable(
+                fake_leantar,
+                f"#!{sys.executable}\n"
+                "import json, pathlib, sys\n"
+                "items = json.loads(sys.stdin.read())\n"
+                "for item in items:\n"
+                "    lib_dir = pathlib.Path(item['base'][0])\n"
+                "    ir_dir = pathlib.Path(item['base'][1])\n"
+                "    lib_dir.mkdir(parents=True, exist_ok=True)\n"
+                "    ir_dir.mkdir(parents=True, exist_ok=True)\n"
+                "    (lib_dir / 'Foo.ilean').write_text(json.dumps({'version': 5, 'module': 'TauCeti.Algebra.Foo'}))\n"
+                "    (lib_dir / 'Foo.olean').write_bytes(b'olean')\n"
+                "    (lib_dir / 'Foo.trace').write_text(json.dumps({'depHash': item['hash']}))\n"
+                "    (ir_dir / 'Foo.c').write_text('/* c */')\n",
+            )
+
+            input_hash = "fedcba9876543210"
+            rev_raw_lines = [(input_hash, json.dumps([input_hash, art_name]))]
+            skipped, unpacked = fast_get.bulk_unpack_archive_only(
+                target_dir=target,
+                cache_dir=cache_dir,
+                rev_raw_lines=rev_raw_lines,
+                jobs=2,
+                leantar_bin=str(fake_leantar),
+            )
+            self.assertEqual((skipped, unpacked), (0, 1))
+            self.assertTrue((target / ".lake/build/lib/lean/TauCeti/Algebra/Foo.olean").is_file())
+            self.assertTrue((target / ".lake/build/lib/lean/TauCeti/Algebra/Foo.ilean").is_file())
+            self.assertTrue((target / ".lake/build/ir/TauCeti/Algebra/Foo.c").is_file())
 
 
 if __name__ == "__main__":
