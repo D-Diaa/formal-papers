@@ -66,6 +66,8 @@ distinguisher without bundling PPT simulator certificates, mirroring upstream
   pp. 218–229.
 * M. Naor and B. Pinkas, *Efficient Oblivious Transfer Protocols*, SODA '01, SIAM, 2001,
   pp. 448–457.
+* D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, Version 0.6, 2023,
+  Section 23.5.7 (Figure 23.17, Theorem 23.7), for the semi-honest DDH oblivious transfer.
 * O. Goldreich, *Foundations of Cryptography, Volume 2: Basic Applications*, Cambridge University
   Press, 2004, Chapters 7.3 and 7.5.
 -/
