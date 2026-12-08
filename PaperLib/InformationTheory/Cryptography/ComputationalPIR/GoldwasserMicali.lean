@@ -18,6 +18,8 @@ import CslibFrontier.Probability.PMF
 import CslibFrontier.Probability.PMF.Bind
 import CslibFrontier.Probability.PMF.BindFailure
 import CslibFrontier.Tactic.SuppCases
+import Mathlib.Data.Fintype.Pi
+import Mathlib.Data.Fintype.Prod
 import Mathlib.Data.Nat.Size
 import Mathlib.Tactic.NormNum.Prime
 
@@ -48,23 +50,43 @@ public-key encryption scheme, proved under standard Lean axioms (`propext`, `Cla
 * `isCorrect_gmMatrixCPIR_keyGen`, `isCorrect_gmMatrixCPIR_blum`,
   `isStatCorrect_gmMatrixCPIR_textbook`: perfect correctness (for `keyGen` and `blumKeyGen`) and
   `1 / 2 ^ n`-statistical correctness (for `textbookKeyGen`) of `gmMatrixCPIR`.
-* `isCompPrivate_gmMatrixCPIR_blum`, `isCompPrivate_gmMatrixCPIR_textbook`: query-level
-  computational privacy of `gmMatrixCPIR` from `QuadraticResiduosityHard`.
+* `isCompPrivate_gmMatrixCPIR_blum`, `isCompPrivate_gmMatrixCPIR_textbook`,
+  `isChosenIndexPrivate_gmMatrixCPIR_blum`, `isChosenIndexPrivate_gmMatrixCPIR_textbook`:
+  query-level and adaptive chosen-index computational privacy of `gmMatrixCPIR` from
+  `QuadraticResiduosityHard`.
 * `hasCommBound_gmMatrixCPIR_blum`, `hasCommBound_gmMatrixCPIR_textbook`,
-  `gmMatrixWireBound_lt_sq`: explicit `O(B (r + c))` wire-length bounds for `gmMatrixCPIR`,
-  strictly sublinear (`< r * r`) for `r ≥ 8 * B + 4`.
+  `gmMatrixWireBound_lt_sq`, `gmMatrixWireBound_lt_itpir_communication`: explicit
+  `O(B (r + c))` full framed wire-length bounds for `gmMatrixCPIR`, strictly sublinear (`< r * r`)
+  for `r ≥ 8 * B + 4` and strictly below every single-server IT-PIR scheme on `Fin r × Fin r`.
 * `length_flattenAnswer`, `unflattenAnswer_flattenAnswer`, `gmRecReconstruct_gmRecAnswer`:
   exact `L ^ d` answer length, serialization round-trip, and inductive algebraic correctness of
   the `d`-dimensional recursive protocol.
 * `isCorrect_gmRecursiveCPIR_keyGen`, `isCorrect_gmRecursiveCPIR_blum`,
   `isStatCorrect_gmRecursiveCPIR_textbook`: perfect and `1 / 2 ^ n`-statistical correctness of
   `gmRecursiveCPIR`.
-* `isCompPrivate_gmRecursiveCPIR_blum`, `isCompPrivate_gmRecursiveCPIR_textbook`: query-level
-  computational privacy of `gmRecursiveCPIR` from `QuadraticResiduosityHard`.
+* `isCompPrivate_gmRecursiveCPIR_blum`, `isCompPrivate_gmRecursiveCPIR_textbook`,
+  `isChosenIndexPrivate_gmRecursiveCPIR_blum`, `isChosenIndexPrivate_gmRecursiveCPIR_textbook`:
+  query-level and adaptive chosen-index computational privacy of `gmRecursiveCPIR` from
+  `QuadraticResiduosityHard`.
 * `hasCommBound_gmRecursiveCPIR_blum`, `hasCommBound_gmRecursiveCPIR_textbook`,
-  `gmRecursiveWireBound_lt_pow`, `exists_gmRecursiveWireBound_lt`: explicit
-  `O(d s B + (2 B) ^ d)` wire-length bounds for `gmRecursiveCPIR`, strictly sublinear (`< s ^ d`)
-  for every `d ≥ 2` and sufficiently large `s`.
+  `gmRecursiveWireBound_lt_pow`, `exists_gmRecursiveWireBound_lt`,
+  `gmRecursiveWireBound_lt_itpir_communication`: explicit `O(d s B + (2 B) ^ d)` full framed
+  wire-length bounds for `gmRecursiveCPIR`, strictly sublinear (`< s ^ d`) for every `d ≥ 2` and
+  sufficiently large `s`, and strictly below every single-server IT-PIR scheme on `Fin d → Fin s`.
+
+## Scope and modeling boundaries
+
+* **Efficiency vs. security**: Mirroring upstream `Cslib.Crypto.Protocols.PIR.Scheme`,
+  `SingleServerCPIR` (and hence `gmMatrixCPIR` and `gmRecursiveCPIR`) does not bundle
+  client/server polynomial-time efficiency certificates for `query`, `answer`, or `reconstruct`.
+  Computational privacy (`IsCompPrivate` and `IsChosenIndexPrivate`) holds against uniform
+  strict-PPT adversaries, and all wire functions are explicit bitstring algorithms.
+* **Fixed database shape vs. security parameter**: The database dimensions `(r, c)` and `(d, s)`
+  are fixed outside the security parameter `n : ℕ`. Under `hsize : n ≤ d.p.size ∧ n ≤ d.q.size`,
+  `sizeBound n` grows with `n`, so strict sublinearity and IT-PIR separation hold pointwise at any
+  target security parameter `n₀` once database dimensions exceed the explicit threshold
+  (`r ≥ 8 * B + 4` for 2D matrix, `(12 * B + 3) + d * (4 * B + 1) + (2 * B) ^ d < s ^ (d - 1)` for
+  `d`-dimensional recursive).
 
 ## References
 
@@ -534,6 +556,38 @@ theorem isCompPrivate_gmMatrixCPIR_textbook {gen : ℕ → ProbComp ModulusDesc}
     (m₀ := oneHotBits c i₀.2) (m₁ := oneHotBits c i₁.2) (by simp)
   simpa only [eval_serverQuery_gmMatrixCPIR] using hpriv
 
+/-- **Adaptive chosen-index computational privacy of `gmMatrixCPIR` under `blumKeyGen`**: holds
+for any index encoding `encIdx : (Fin r × Fin c) ↪ List Bool` under `QuadraticResiduosityHard`. -/
+theorem isChosenIndexPrivate_gmMatrixCPIR_blum {gen : ℕ → ProbComp ModulusDesc}
+    {sizeBound : ℕ → ℕ} (hbound : PolynomiallyBounded sizeBound)
+    (hblum : ∀ n, ∀ d ∈ (ProbComp.eval (gen n)).support, IsBlumModulus d.p d.q)
+    (hsize : ∀ n, ∀ d ∈ (ProbComp.eval (gen n)).support, n ≤ d.p.size ∧ n ≤ d.q.size)
+    (hupper : ∀ n, ∀ d ∈ (ProbComp.eval (gen n)).support,
+      d.p.size ≤ sizeBound n ∧ d.q.size ≤ sizeBound n)
+    (hQR : QuadraticResiduosityHard fun n => ProbComp.eval (gen n)) (r c : ℕ)
+    (encIdx : (Fin r × Fin c) ↪ List Bool) :
+    (gmMatrixCPIR (GoldwasserMicali.blumKeyGen gen) r c).IsChosenIndexPrivate encIdx :=
+  wordINDCPA_chosenIndexPrivate_of_finite encIdx
+    (GoldwasserMicali.wordINDCPA_blumGoldwasserMicali hbound hblum hsize hupper hQR)
+    (fun _ _ => by simp)
+    (eval_serverQuery_gmMatrixCPIR (GoldwasserMicali.blumKeyGen gen) r c)
+
+/-- **Adaptive chosen-index computational privacy of `gmMatrixCPIR` under `textbookKeyGen`**:
+holds for any index encoding `encIdx : (Fin r × Fin c) ↪ List Bool` under
+`QuadraticResiduosityHard` without any Blum restriction. -/
+theorem isChosenIndexPrivate_gmMatrixCPIR_textbook {gen : ℕ → ProbComp ModulusDesc}
+    {sizeBound : ℕ → ℕ} (hbound : PolynomiallyBounded sizeBound)
+    (hsize : ∀ n, ∀ d ∈ (ProbComp.eval (gen n)).support, n ≤ d.p.size ∧ n ≤ d.q.size)
+    (hupper : ∀ n, ∀ d ∈ (ProbComp.eval (gen n)).support,
+      d.p.size ≤ sizeBound n ∧ d.q.size ≤ sizeBound n)
+    (hQR : QuadraticResiduosityHard fun n => ProbComp.eval (gen n)) (r c : ℕ)
+    (encIdx : (Fin r × Fin c) ↪ List Bool) :
+    (gmMatrixCPIR (GoldwasserMicali.textbookKeyGen gen) r c).IsChosenIndexPrivate encIdx :=
+  wordINDCPA_chosenIndexPrivate_of_finite encIdx
+    (GoldwasserMicali.wordINDCPA_textbookGoldwasserMicali hbound hsize hupper hQR)
+    (fun _ _ => by simp)
+    (eval_serverQuery_gmMatrixCPIR (GoldwasserMicali.textbookKeyGen gen) r c)
+
 private theorem gmMatrixCPIR_wire_le_of_pk
     (keyGen : ℕ → ProbComp (List Bool × List Bool)) (r c n B N z : ℕ)
     (hN_pos : 0 < N) (hN_lt : N < 2 ^ (2 * B))
@@ -633,6 +687,21 @@ theorem gmMatrixWireBound_lt_sq {r B : ℕ} (hr : 8 * B + 4 ≤ r) :
     gmMatrixWireBound r r B < r * r := by
   simp only [gmMatrixWireBound]
   nlinarith
+
+/-- **Concrete framed wire-bound IT-PIR vs. cPIR separation (2D GM matrix)**: for any prime
+bit-length cap `B` and square matrix side `r ≥ 8 * B + 4`, the full framed wire bound
+`gmMatrixWireBound r r B` (including ephemeral public key, `r` upload ciphertexts, and `r`
+download ciphertexts) of `gmMatrixCPIR` is strictly less than `Protocols.PIR.communication S Q A`
+for every perfectly correct and perfectly private single-server IT-PIR scheme on `Fin r × Fin r`.
+-/
+theorem gmMatrixWireBound_lt_itpir_communication {r B : ℕ} {S R Q A : Type}
+    [Fintype S] [Unique S] [Fintype Q] [Fintype A]
+    {P : Protocols.PIR.Scheme (Fin r × Fin r) S R Q A}
+    (hcorr : P.IsCorrect) (hpriv : P.IsPrivate) (hr : 8 * B + 4 ≤ r) :
+    gmMatrixWireBound r r B < Protocols.PIR.communication S Q A := by
+  have hcard : Fintype.card (Fin r × Fin r) = r * r := by
+    simp [Fintype.card_prod, Fintype.card_fin]
+  exact (gmMatrixWireBound_lt_sq hr).trans_le (hcard ▸ P.card_le_communication hcorr hpriv)
 
 /-! ### Part C: Kushilevitz–Ostrovsky Section 3.2 — `d`-Dimensional Recursive cPIR -/
 
@@ -915,6 +984,38 @@ theorem isCompPrivate_gmRecursiveCPIR_textbook {gen : ℕ → ProbComp ModulusDe
     (m₀ := multiOneHotBits i₀) (m₁ := multiOneHotBits i₁) (by simp)
   simpa only [eval_serverQuery_gmRecursiveCPIR] using hpriv
 
+/-- **Adaptive chosen-index computational privacy of `gmRecursiveCPIR` under `blumKeyGen`**: holds
+for any index encoding `encIdx : (Fin d → Fin s) ↪ List Bool` under `QuadraticResiduosityHard`. -/
+theorem isChosenIndexPrivate_gmRecursiveCPIR_blum {gen : ℕ → ProbComp ModulusDesc}
+    {sizeBound : ℕ → ℕ} (hbound : PolynomiallyBounded sizeBound)
+    (hblum : ∀ n, ∀ d ∈ (ProbComp.eval (gen n)).support, IsBlumModulus d.p d.q)
+    (hsize : ∀ n, ∀ d ∈ (ProbComp.eval (gen n)).support, n ≤ d.p.size ∧ n ≤ d.q.size)
+    (hupper : ∀ n, ∀ d ∈ (ProbComp.eval (gen n)).support,
+      d.p.size ≤ sizeBound n ∧ d.q.size ≤ sizeBound n)
+    (hQR : QuadraticResiduosityHard fun n => ProbComp.eval (gen n)) (d s : ℕ)
+    (encIdx : (Fin d → Fin s) ↪ List Bool) :
+    (gmRecursiveCPIR (GoldwasserMicali.blumKeyGen gen) d s).IsChosenIndexPrivate encIdx :=
+  wordINDCPA_chosenIndexPrivate_of_finite encIdx
+    (GoldwasserMicali.wordINDCPA_blumGoldwasserMicali hbound hblum hsize hupper hQR)
+    (fun _ _ => by simp)
+    (eval_serverQuery_gmRecursiveCPIR (GoldwasserMicali.blumKeyGen gen) d s)
+
+/-- **Adaptive chosen-index computational privacy of `gmRecursiveCPIR` under `textbookKeyGen`**:
+holds for any index encoding `encIdx : (Fin d → Fin s) ↪ List Bool` under
+`QuadraticResiduosityHard` without any Blum restriction. -/
+theorem isChosenIndexPrivate_gmRecursiveCPIR_textbook {gen : ℕ → ProbComp ModulusDesc}
+    {sizeBound : ℕ → ℕ} (hbound : PolynomiallyBounded sizeBound)
+    (hsize : ∀ n, ∀ d ∈ (ProbComp.eval (gen n)).support, n ≤ d.p.size ∧ n ≤ d.q.size)
+    (hupper : ∀ n, ∀ d ∈ (ProbComp.eval (gen n)).support,
+      d.p.size ≤ sizeBound n ∧ d.q.size ≤ sizeBound n)
+    (hQR : QuadraticResiduosityHard fun n => ProbComp.eval (gen n)) (d s : ℕ)
+    (encIdx : (Fin d → Fin s) ↪ List Bool) :
+    (gmRecursiveCPIR (GoldwasserMicali.textbookKeyGen gen) d s).IsChosenIndexPrivate encIdx :=
+  wordINDCPA_chosenIndexPrivate_of_finite encIdx
+    (GoldwasserMicali.wordINDCPA_textbookGoldwasserMicali hbound hsize hupper hQR)
+    (fun _ _ => by simp)
+    (eval_serverQuery_gmRecursiveCPIR (GoldwasserMicali.textbookKeyGen gen) d s)
+
 private theorem gmRecursiveCPIR_wire_le_of_pk
     (keyGen : ℕ → ProbComp (List Bool × List Bool)) (d s n B N z : ℕ)
     (hN_pos : 0 < N) (hN_lt : N < 2 ^ (2 * B))
@@ -1030,6 +1131,24 @@ theorem exists_gmRecursiveWireBound_lt {d : ℕ} (hd : 2 ≤ d) (B : ℕ) :
     calc s = s ^ 1 := (pow_one s).symm
       _ ≤ s ^ (d - 1) := Nat.pow_le_pow_right hs_pos hdm1
   exact gmRecursiveWireBound_lt_pow hd hs_pos (lt_of_lt_of_le (by omega) hs_le_pow)
+
+/-- **Concrete framed wire-bound IT-PIR vs. cPIR separation (`d`-dimensional recursive GM)**:
+for `d ≥ 2`, `1 ≤ s`, and `(12 * B + 3) + d * (4 * B + 1) + (2 * B) ^ d < s ^ (d - 1)`, the full
+framed wire bound `gmRecursiveWireBound d s B` (including ephemeral public key, `d * s` upload
+ciphertexts, and `(2 * B) ^ d` download bits) of `gmRecursiveCPIR` is strictly less than
+`Protocols.PIR.communication S Q A` for every perfectly correct and perfectly private
+single-server IT-PIR scheme over `Fin d → Fin s`. -/
+theorem gmRecursiveWireBound_lt_itpir_communication {d s B : ℕ} {S R Q A : Type}
+    [Fintype S] [Unique S] [Fintype Q] [Fintype A]
+    {P : Protocols.PIR.Scheme (Fin d → Fin s) S R Q A}
+    (hcorr : P.IsCorrect) (hpriv : P.IsPrivate)
+    (hd : 2 ≤ d) (hs_pos : 1 ≤ s)
+    (hs : (12 * B + 3) + d * (4 * B + 1) + (2 * B) ^ d < s ^ (d - 1)) :
+    gmRecursiveWireBound d s B < Protocols.PIR.communication S Q A := by
+  have hcard : Fintype.card (Fin d → Fin s) = s ^ d := by
+    simp [Fintype.card_fin]
+  exact (gmRecursiveWireBound_lt_pow hd hs_pos hs).trans_le
+    (hcard ▸ P.card_le_communication hcorr hpriv)
 
 /-! ### Part D: Unconditional Non-Vacuity Witnesses (`p = 7, q = 11, N = 77`) -/
 

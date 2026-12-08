@@ -21,6 +21,7 @@ import CslibFrontier.Probability.PMF.Bind
 import CslibFrontier.Tactic.PPT
 import CslibFrontier.Tactic.PolyTime
 import CslibFrontier.Tactic.SuppCases
+import Mathlib.Data.Fintype.Prod
 import Mathlib.Data.Nat.Size
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -58,11 +59,27 @@ bit-length at most `K`, which scales as `O(sqrt(n_bits * K))` and beats `r * c *
 * `natCast_paillierInnerProdNat`, `decryptNat_paillierInnerProdNat_oneHot`: algebraic homomorphic
   inner-product invariant in `ZMod (N ^ 2)` and exact recovery on one-hot encrypted queries.
 * `isCorrect_paillierBlockMatrixCPIR`, `isCorrect_paillierBitMatrixCPIR`: perfect correctness.
-* `isCompPrivate_paillierBlockMatrixCPIR`, `isCompPrivate_paillierBitMatrixCPIR`: query-level
-  computational privacy under `DCR`.
+* `isCompPrivate_paillierBlockMatrixCPIR`, `isCompPrivate_paillierBitMatrixCPIR`,
+  `isChosenIndexPrivate_paillierBlockMatrixCPIR`, `isChosenIndexPrivate_paillierBitMatrixCPIR`:
+  query-level and adaptive chosen-index computational privacy under `DCR`.
 * `hasCommBound_paillierBlockMatrixCPIR`, `hasCommBound_paillierBitMatrixCPIR`,
-  `paillierBlockComm_lt_dbBits`: explicit worst-case wire-length bounds and strict sublinearity
-  against total database bit size `s * s * B`.
+  `paillierBlockComm_lt_dbBits`, `paillierBlockComm_lt_itpir_communication`: explicit worst-case
+  full framed wire-length bounds, strict sublinearity against total database bit size `s * s * B`,
+  and strict separation against every single-server IT-PIR scheme on `Fin s × Fin s × Fin B`.
+
+## Scope and modeling boundaries
+
+* **Efficiency vs. security**: Mirroring upstream `Cslib.Crypto.Protocols.PIR.Scheme`,
+  `SingleServerCPIR` (and hence `paillierBlockMatrixCPIR` and `paillierBitMatrixCPIR`) does not
+  bundle client/server polynomial-time efficiency certificates for `query`, `answer`, or
+  `reconstruct`. Computational privacy (`IsCompPrivate` and `IsChosenIndexPrivate`) holds against
+  uniform strict-PPT adversaries (with `isPPTOn_paillierEncryptBit` certifying the encryption
+  oracle in the multi-bit hybrid), and all wire functions are explicit bitstring algorithms.
+* **Fixed database shape vs. security parameter**: The matrix dimensions `(r, c)` and block width
+  `B` are fixed outside the security parameter `n : ℕ`. Under `hsize : n ≤ d.p.size ∧ n ≤ d.q.size`,
+  `sizeBound n` grows with `n`, so sublinearity and IT-PIR separation hold pointwise at any target
+  security parameter `n₀` once `20 * K + 3 < s * B` (while `∀ n, 2 ^ B ≤ d.modulus` and `hsize`
+  remain jointly satisfiable for all `n`, e.g. via `max n (B + 2)`-bit balanced primes).
 
 ## References
 
@@ -605,6 +622,36 @@ theorem isCompPrivate_paillierBitMatrixCPIR {gen : ℕ → ProbComp BalancedModu
   rw [hq i₀, hq i₁]
   exact wordINDCPA_pkCiphertextQuery_const_indistinguishable hIND (by simp)
 
+/-- **Adaptive chosen-index computational privacy of `paillierBlockMatrixCPIR`** under `DCR`:
+holds for any index encoding `encIdx : (Fin r × Fin c) ↪ List Bool`. -/
+theorem isChosenIndexPrivate_paillierBlockMatrixCPIR {gen : ℕ → ProbComp BalancedModulus.Desc}
+    {sizeBound : ℕ → ℕ} (r c B : ℕ) (hbound : Cslib.PolynomiallyBounded sizeBound)
+    (hsize : ∀ n, ∀ d ∈ (ProbComp.eval (gen n)).support, n ≤ d.p.size ∧ n ≤ d.q.size)
+    (hupper : ∀ n, ∀ d ∈ (ProbComp.eval (gen n)).support,
+      d.p.size ≤ sizeBound n ∧ d.q.size ≤ sizeBound n)
+    (hDCR : DCR fun n => ProbComp.eval (gen n))
+    (encIdx : (Fin r × Fin c) ↪ List Bool) :
+    (paillierBlockMatrixCPIR gen r c B).IsChosenIndexPrivate encIdx :=
+  wordINDCPA_chosenIndexPrivate_of_finite encIdx
+    (wordINDCPA_paillierBit hbound hsize hupper hDCR)
+    (fun _ _ => by simp)
+    (eval_serverQuery_paillierBlockMatrixCPIR gen r c B)
+
+/-- **Adaptive chosen-index computational privacy of `paillierBitMatrixCPIR`** under `DCR`:
+holds for any index encoding `encIdx : (Fin r × Fin c) ↪ List Bool`. -/
+theorem isChosenIndexPrivate_paillierBitMatrixCPIR {gen : ℕ → ProbComp BalancedModulus.Desc}
+    {sizeBound : ℕ → ℕ} (r c : ℕ) (hbound : Cslib.PolynomiallyBounded sizeBound)
+    (hsize : ∀ n, ∀ d ∈ (ProbComp.eval (gen n)).support, n ≤ d.p.size ∧ n ≤ d.q.size)
+    (hupper : ∀ n, ∀ d ∈ (ProbComp.eval (gen n)).support,
+      d.p.size ≤ sizeBound n ∧ d.q.size ≤ sizeBound n)
+    (hDCR : DCR fun n => ProbComp.eval (gen n))
+    (encIdx : (Fin r × Fin c) ↪ List Bool) :
+    (paillierBitMatrixCPIR gen r c).IsChosenIndexPrivate encIdx :=
+  wordINDCPA_chosenIndexPrivate_of_finite encIdx
+    (wordINDCPA_paillierBit hbound hsize hupper hDCR)
+    (fun _ _ => by simp)
+    (eval_serverQuery_paillierBitMatrixCPIR gen r c)
+
 /-! #### Explicit Wire-Length Communication Bounds and Block-cPIR Sublinearity -/
 
 private theorem length_encNat_lt_sq_le {d : BalancedModulus.Desc} {K y : ℕ}
@@ -763,6 +810,22 @@ theorem paillierBlockComm_lt_dbBits {s B K : ℕ} (h : 20 * K + 3 < s * B) :
       ≤ s * (20 * K + 3) := h2
     _ < s * (s * B) := h3
     _ = s * s * B := by ring
+
+/-- **Concrete framed wire-bound IT-PIR vs. cPIR separation (Paillier 2D block matrix)**: on a
+square `s × s` matrix of `B`-bit blocks (storing `s * s * B` total database bits, indexed by
+`Fin s × Fin s × Fin B`), whenever `20 * K + 3 < s * B`, the full framed wire bound
+`(4 * K + 1) + (s + s) * (8 * K + 1)` of `paillierBlockMatrixCPIR` (including ephemeral public
+key, `s` upload ciphertexts, and `s` download ciphertexts) is strictly less than
+`Protocols.PIR.communication S Q A` for every perfectly correct and perfectly private
+single-server IT-PIR scheme over `Fin s × Fin s × Fin B`. -/
+theorem paillierBlockComm_lt_itpir_communication {s B K : ℕ} {S R Q A : Type}
+    [Fintype S] [Unique S] [Fintype Q] [Fintype A]
+    {P : Protocols.PIR.Scheme (Fin s × Fin s × Fin B) S R Q A}
+    (hcorr : P.IsCorrect) (hpriv : P.IsPrivate) (h : 20 * K + 3 < s * B) :
+    (4 * K + 1) + (s + s) * (8 * K + 1) < Protocols.PIR.communication S Q A := by
+  have hcard : Fintype.card (Fin s × Fin s × Fin B) = s * s * B := by
+    simp [Fintype.card_prod, Fintype.card_fin, mul_assoc]
+  exact (paillierBlockComm_lt_dbBits h).trans_le (hcard ▸ P.card_le_communication hcorr hpriv)
 
 /-! ### Part D: Non-Vacuity Witnesses -/
 

@@ -12,6 +12,7 @@ public import CslibFrontier.Probability.StatisticalDistance.CloseTo
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Fintype.Fin
 
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Finite
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.List
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Plain
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Encodings.Finite
@@ -57,9 +58,9 @@ Goldreich, and Sudan (JACM 1998), proved under standard Lean axioms.
 * `wordINDCPA_pkCiphertextQuery_indistinguishable`,
   `wordINDCPA_pkCiphertextQuery_const_indistinguishable`: `WordINDCPA` implies computational
   indistinguishability of public-key ciphertext queries for equal-length messages.
-* `wordINDCPA_chosenIndexPrivate`: `WordINDCPA` implies adaptive chosen-index computational
-  privacy for any scheme whose server query is a public-key ciphertext of a polytime equal-length
-  index encoding.
+* `wordINDCPA_chosenIndexPrivate`, `wordINDCPA_chosenIndexPrivate_of_finite`: `WordINDCPA` implies
+  adaptive chosen-index computational privacy for any scheme whose server query is a public-key
+  ciphertext of a polytime (or fixed finite-domain) equal-length index encoding.
 * `bitsToNat_natToBits`: exact round-trip recovery of integers `< 2 ^ L` from `L` bits.
 * `matrixComm_sqrt_lt_of_gt`, `recursiveComm_lt_cube`, `exists_recursiveComm_lt_of_eps`:
   strictly sublinear `O(L √n)` and `O(d L n ^ (1 / d))` communication bounds.
@@ -67,6 +68,24 @@ Goldreich, and Sudan (JACM 1998), proved under standard Lean axioms.
   showing that both 2D matrix and `d`-dimensional recursive cPIR bounds strictly beat every
   perfectly correct, perfectly private single-server information-theoretic PIR scheme
   (`Cslib.Crypto.Protocols.PIR.Scheme.card_le_communication`).
+
+## Scope and modeling boundaries
+
+* **Efficiency vs. security**: Mirroring upstream `Cslib.Crypto.Protocols.PIR.Scheme`,
+  `SingleServerCPIR` does not bundle client/server polynomial-time (`IsPPT` /
+  `ComputableInPolyTime`) efficiency certificates for `query`, `answer`, or `reconstruct`.
+  Computational privacy (`IsCompPrivate`, `IsChosenIndexPrivate`) is stated and proved against
+  uniform strict-PPT adversaries, and concrete instantiations implement all wire operations as
+  explicit bitstring algorithms.
+* **Fixed database shape vs. security parameter**: The database index and entry types `(ι, β)` in
+  `SingleServerCPIR ι β` are fixed outside the security parameter `n : ℕ` (rather than indexing a
+  growing family `ι(n)` by `n`). Because cryptographic prime/modulus lengths grow with `n` under
+  privacy hypotheses, sublinearity holds pointwise at any target security parameter `n₀` once the
+  database dimensions exceed the corresponding explicit threshold.
+* **Abstract vs. concrete framed separations**: `cpir_beats_itpir_matrix` and
+  `cpir_beats_itpir_recursive` compare the unframed abstract formulas `matrixComm` and
+  `recursiveComm` against `Protocols.PIR.communication`; concrete separations for full framed wire
+  bounds (including ephemeral public-key overhead) are proved in `GoldwasserMicali` and `Paillier`.
 
 ## References
 
@@ -344,6 +363,26 @@ theorem wordINDCPA_chosenIndexPrivate {ι β : Type} {encIdx : ι ↪ List Bool}
     Encryption.ChoiceOut.state_mk, hlen n c.1.1 c.1.2, beq_self_eq_true, ↓reduceIte,
     unframe_encPair_encBits, dropFrame_encPair_encBits, pmf_norm]
   cases bit <;> rfl
+
+/-- Specialization of `wordINDCPA_chosenIndexPrivate` to any fixed finite index type `ι` and any
+index encoding `encIdx : ι ↪ List Bool`: since `ι` is finite, any fixed-length index encoding
+`encodeIdx : ι → List Bool` is computable in polynomial time via finite dispatch, so `WordINDCPA`
+immediately implies adaptive chosen-index privacy. -/
+theorem wordINDCPA_chosenIndexPrivate_of_finite {ι β : Type} [Finite ι]
+    (encIdx : ι ↪ List Bool) {P : SingleServerCPIR ι β}
+    {keyGen : ℕ → ProbComp (List Bool × List Bool)}
+    {encryptWord : ℕ → List Bool → List Bool → ProbComp (List Bool)}
+    {encodeIdx : ι → List Bool}
+    (hIND : Encryption.WordINDCPA keyGen encryptWord)
+    (hlen : ∀ i₀ i₁, (encodeIdx i₀).length = (encodeIdx i₁).length)
+    (hquery : ∀ n i,
+      ProbComp.eval (P.serverQuery n i) =
+        ProbComp.eval (pkCiphertextQuery keyGen encryptWord (fun _ => encodeIdx i) n)) :
+    P.IsChosenIndexPrivate encIdx :=
+  wordINDCPA_chosenIndexPrivate hIND
+    (ComputableInPolyTime.finite_cases (tag := Prod.snd) (tagEncoding := encIdx)
+      (branch := fun i _ => encodeIdx i) (by polytime) fun _ => by polytime)
+    (fun _ => hlen) hquery
 
 /-- Adaptive chosen-index computational privacy implies static pairwise query privacy
 `IsCompPrivate`. -/
