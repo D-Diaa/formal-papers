@@ -70,6 +70,18 @@ coefficients $r \in F^t$:
   `succProbability_secretRecoveryExperiment_eq_dlAdvantage`: exact reduction from secret recovery
   in Feldman VSS over a `PrimeOrderGroupFamily` to discrete logarithm (`dlAdvantage`).
 
+## Scope and modeling boundaries
+
+- **Non-interactive cryptographic core**: this module formalizes the non-interactive sharing,
+  commitment, verification, algebraic binding, polynomial extraction, and view-simulation layer
+  (`commit`, `verifyShare`, `viewDist`, `simDist`). The 1-round broadcast complaint and dealer
+  disqualification wrapper used under honest majority ($2t < n$) against an active malicious dealer
+  is outside scope.
+- **Concrete fixed-group ideal-uniform DL reduction**: `secretRecoveryExperiment` and
+  `recoveryToDL` establish an exact fixed-group equality against `dlAdvantage` using ideal uniform
+  sampling (`$ᵗ`) at a fixed `d : F.Desc`, rather than a fair-coin word-level `IsPPTOn` wrapper
+  connecting to asymptotic `PrimeOrderGroupFamily.DiscreteLog setup`.
+
 ## References
 
 - P. Feldman, *A Practical Scheme for Non-interactive Verifiable Secret Sharing*,
