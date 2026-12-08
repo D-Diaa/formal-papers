@@ -75,6 +75,19 @@ Given Shamir parameters `params : Shamir.Params F Party` of threshold `t` and tw
   `negligible_bindingGame_of_discreteLog`: tight fixed-group and uniform strict-PPT asymptotic
   computational binding reductions to the discrete-logarithm assumption.
 
+## Scope and modeling boundaries
+
+* **Non-interactive core only**: this module formalizes the dealer's sharing, commitment, and
+  non-interactive share-verification layer (`commit`, `share`, `verifyShare`), its perfect
+  hiding, and its computational binding. The interactive complaint phase of Pedersen's protocol
+  — where a party whose share fails verification broadcasts an accusation, the dealer
+  must publicly reveal that share, and the dealer is disqualified on too many complaints or an
+  invalid reveal — is **not** modeled; no statement here concerns dealer disqualification or
+  agreement among honest parties on whether the dealing succeeded.
+* **Binding is stated on reconstruction**: `isBindingCollision` / `WordIsBindingCollision`
+  capture two authorized sets of verified shares reconstructing different secrets against one
+  commitment vector, which is exactly what the complaint phase would have to rule out.
+
 ## References
 
 * T. P. Pedersen, *Non-Interactive and Information-Theoretic Secure Verifiable Secret Sharing*,
@@ -179,39 +192,15 @@ theorem verifyShare_honest (params : Shamir.Params F Party) (g h : G) (s : F)
 /-- Any authorized coalition reconstructs the secret from honest Pedersen VSS shares. -/
 theorem reconstruct_honest (params : Shamir.Params F Party) (rand : Randomness params) (s : F)
     {S : Finset Party} (hS : Shamir.authorized params S) :
-    Shamir.reconstruct params S (fun i : S => (share params rand s i).1) = s := by
-  have hdeg₀ := Shamir.Polynomial.degree_sharingPolynomial_tailPolynomial_lt_succ s
-    params.threshold rand.1
-  have hdeg :
-      (Shamir.Polynomial.sharingPolynomial s
-        (Shamir.Polynomial.tailPolynomial params.threshold rand.1)).degree <
-      Fintype.card S := by
-    simpa [Fintype.card_coe] using lt_of_lt_of_le hdeg₀ (by exact_mod_cast hS)
-  have hx : Function.Injective (fun i : S => params.point i) := fun a b hab =>
-    Subtype.ext (params.point_injective hab)
-  simpa [share, Shamir.share, Shamir.reconstruct] using
-    Shamir.Polynomial.reconstruct_sharingPolynomial_eq_secret
-      (x := fun i : S => params.point i) (secretValue := s)
-      (tail := Shamir.Polynomial.tailPolynomial params.threshold rand.1) hx hdeg
+    Shamir.reconstruct params S (fun i : S => (share params rand s i).1) = s :=
+  Shamir.reconstruct_share_eq_secret params rand.1 s hS
 
 /-- Any authorized coalition reconstructs the constant blinding term `r₀` from honest blinding
 shares. -/
 theorem reconstruct_blinding_honest (params : Shamir.Params F Party) (rand : Randomness params)
     (s : F) {S : Finset Party} (hS : Shamir.authorized params S) :
-    Shamir.reconstruct params S (fun i : S => (share params rand s i).2) = rand.2.1 := by
-  have hdeg₀ := Shamir.Polynomial.degree_sharingPolynomial_tailPolynomial_lt_succ rand.2.1
-    params.threshold rand.2.2
-  have hdeg :
-      (Shamir.Polynomial.sharingPolynomial rand.2.1
-        (Shamir.Polynomial.tailPolynomial params.threshold rand.2.2)).degree <
-      Fintype.card S := by
-    simpa [Fintype.card_coe] using lt_of_lt_of_le hdeg₀ (by exact_mod_cast hS)
-  have hx : Function.Injective (fun i : S => params.point i) := fun a b hab =>
-    Subtype.ext (params.point_injective hab)
-  simpa [share, Shamir.share, Shamir.reconstruct] using
-    Shamir.Polynomial.reconstruct_sharingPolynomial_eq_secret
-      (x := fun i : S => params.point i) (secretValue := rand.2.1)
-      (tail := Shamir.Polynomial.tailPolynomial params.threshold rand.2.2) hx hdeg
+    Shamir.reconstruct params S (fun i : S => (share params rand s i).2) = rand.2.1 :=
+  Shamir.reconstruct_share_eq_secret params rand.2.2 rand.2.1 hS
 
 end Algebraic
 
@@ -423,6 +412,31 @@ theorem advantage_hiding_le_inv_order (F : PrimeOrderGroupFamily) (d : F.Desc)
     rw [PMF.bind_apply, tsum_fintype]
     simp [PMF.uniformOfFintype_apply, PMF.pure_apply, eq_comm (a := true), ZMod.card]
   simp [Game.succProbability, hsingle]
+
+/-- **Family-level negligible statistical hiding**: over any setup law whose group orders satisfy
+`(F.order d)⁻¹ ≤ qmin n` on the support of `setup n` for a negligible `qmin`, every (even
+computationally unbounded) family of distinguishers on `(h, view)` has negligible advantage
+between any two secret families, for every family of unauthorized coalitions. -/
+theorem negligible_advantage_hidingFamily (F : PrimeOrderGroupFamily) (setup : ℕ → PMF F.Desc)
+    {Party : ℕ → Type*} [∀ n, Fintype (Party n)]
+    (params : ∀ n (d : F.Desc), Shamir.Params (ZMod (F.order d)) (Party n))
+    (I : ∀ n (_ : F.Desc), Finset (Party n))
+    (hI : ∀ n d, d ∈ (setup n).support → (I n d).card ≤ (params n d).threshold)
+    (D : ∀ n (d : F.Desc), F.Carrier d →
+      ((Fin ((params n d).threshold + 1) → F.Carrier d) ×
+        (I n d → ZMod (F.order d) × ZMod (F.order d))) → Game)
+    (s₀ s₁ : ∀ (_ : ℕ) (d : F.Desc), ZMod (F.order d))
+    {qmin : ℕ → ℝ≥0}
+    (hq : ∀ n, ∀ d ∈ (setup n).support, (F.order d : ℝ≥0)⁻¹ ≤ qmin n)
+    (hneg : Negligible qmin) :
+    Negligible fun n =>
+      Game.advantage
+        ((setup n).bind fun d => hidingGame F d (params n d) (I n d) (D n d) (s₀ n d))
+        ((setup n).bind fun d => hidingGame F d (params n d) (I n d) (D n d) (s₁ n d)) :=
+  negligible_of_le hneg fun n =>
+    Game.advantage_bind_le_of_support _ _ _ fun d hd =>
+      (advantage_hiding_le_inv_order F d (params n d) (hI n d hd) (D n d) (s₀ n d)
+        (s₁ n d)).trans (hq n d hd)
 
 end PrimeOrderHiding
 

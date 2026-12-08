@@ -63,7 +63,7 @@ coefficients $r \in F^t$:
   coefficients commit to $C$ and whose evaluations characterize `verifyShare` for every party.
 - `simCommitFull_zero`, `verifyShare_simCommitFull`, `simCommitFull_eq_commit`: algebraic
   properties of Lagrange-interpolated simulated commitments.
-- `viewDist_eq_simDist`, `viewDist_eq_of_smul_eq`, `advantage_viewDist_eq_simDist`,
+- `viewDist_eq_simDist`, `advantage_viewDist_eq_simDist`,
   `distAdvantage_viewProgram_simProgram`, `distAdvantage_viewProgram_eq_simProgram`: zero-error
   simulation of unauthorized views from $s \cdot g$ alone.
 - `eval_secretRecoveryExperiment_eq_eval_dlExperiment`,
@@ -79,8 +79,9 @@ coefficients $r \in F^t$:
   is outside scope.
 - **Concrete fixed-group ideal-uniform DL reduction**: `secretRecoveryExperiment` and
   `recoveryToDL` establish an exact fixed-group equality against `dlAdvantage` using ideal uniform
-  sampling (`$ᵗ`) at a fixed `d : F.Desc`, rather than a fair-coin word-level `IsPPTOn` wrapper
-  connecting to asymptotic `PrimeOrderGroupFamily.DiscreteLog setup`.
+  sampling (`$ᵗ`) at a fixed `d : F.Desc`. The computable uniform strict-PPT (`IsPPTOn`) view
+  simulator and the asymptotic reduction to `PrimeOrderGroupFamily.DiscreteLog setup` live in the
+  sibling module `PaperLib.InformationTheory.Cryptography.SecretSharing.FeldmanAsymptotic`.
 
 ## References
 
@@ -620,15 +621,6 @@ theorem viewDist_eq_simDist [Fintype F] [DecidableEq Party] (params : Shamir.Par
   refine PMF.uniformOfFintype_bind_bijective hbij fun r => ?_
   congr 1
   exact Prod.ext (simCommitFull_eq_commit params g hJcard.ge s r).symm rfl
-
-/-- Any two secrets with equal commitment `s₀ • g = s₁ • g` induce identically distributed
-Feldman views on every unauthorized coalition `I`. -/
-theorem viewDist_eq_of_smul_eq [Fintype F] (params : Shamir.Params F Party)
-    (g : G) (I : Finset Party) (hI : I.card ≤ params.threshold) {s₀ s₁ : F}
-    (hs : s₀ • g = s₁ • g) :
-    viewDist params g I s₀ = viewDist params g I s₁ := by
-  classical
-  rw [viewDist_eq_simDist params g I hI s₀, viewDist_eq_simDist params g I hI s₁, hs]
 
 /-- For any distinguisher `D` (at the `PMF` / `Game` level), the distinguishing advantage between
 real Feldman views for `s₀` and `s₁` equals the advantage between simulated views driven solely by
