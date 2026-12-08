@@ -26,9 +26,10 @@ import Mathlib.FieldTheory.Finite.Basic
 
 Generic compiler upgrading any additive linear secret sharing scheme (including Shamir threshold
 secret sharing and arbitrary `MonotoneSpanProgram` linear secret sharing schemes) with a strong
-AMD code into a cheater-detecting secret sharing scheme against randomized rushing adaptive
-adversaries, together with honest-majority (`2t < n`) robust Shamir reconstruction
-(Cramer–Dodis–Fehr–Padró–Wichs, EUROCRYPT 2008, Theorems 3–4), proved under standard Lean axioms.
+AMD code into a cheater-detecting secret sharing scheme against randomized adaptive share-aware
+(non-rushing / simultaneous) adversaries, together with honest-majority (`2t < n`) robust Shamir
+reconstruction (Cramer–Dodis–Fehr–Padró–Wichs, EUROCRYPT 2008, Theorems 3–4), proved under
+standard Lean axioms.
 
 ## Main declarations
 
@@ -37,7 +38,8 @@ adversaries, together with honest-majority (`2t < n`) robust Shamir reconstructi
   `PaperLib.InformationTheory.Cryptography.linearAMD_cheaterDetecting_core`,
   `PaperLib.InformationTheory.Cryptography.linearAMD_cheaterDetecting_nonBot_core`:
   abstract LSSS + AMD compiler proving perfect privacy, cheater detection against randomized
-  rushing coalitions `I` (whether or not `I ⊆ A`), and the strict non-`⊥` refinement.
+  non-rushing adaptive share-aware coalitions `I` (whether or not `I ⊆ A`), and the strict
+  non-`⊥` refinement.
 - `PaperLib.InformationTheory.Cryptography.shamirAMDShareDist`,
   `PaperLib.InformationTheory.Cryptography.shamirAMDReconstruct`,
   `PaperLib.InformationTheory.Cryptography.shamirAMD_correct`,
@@ -131,11 +133,12 @@ theorem linearAMD_view_indist_core
     rw [hfun, PMF.bind_const]
   rw [hside s₀, hside s₁]
 
-/-- **Generic LSSS + Strong AMD Cheater Detection (Randomized Rushing Adversary, CDFPW Thm. 3):**
+/-- **Generic LSSS + Strong AMD Cheater Detection (Non-Rushing Adaptive Adversary, CDFPW Thm. 3):**
 for any additive reconstruction `reconstruct A`, unauthorized coalition `I` with
 codeword-independent view distribution (not necessarily uniform, and not requiring `I ⊆ A`),
-strong `δ`-AMD code `C`, secret `s`, and randomized adaptive adversary `adv` observing `I`'s
-shares, the tampered reconstruction outputs a forged secret with probability at most `δ`. -/
+strong `δ`-AMD code `C`, secret `s`, and randomized adaptive share-aware (non-rushing /
+simultaneous) adversary `adv` observing only `I`'s shares, the tampered reconstruction outputs a
+forged secret with probability at most `δ`. -/
 theorem linearAMD_cheaterDetecting_core
     {S G Rand Party : Type*} [AddCommGroup G] [DecidableEq Party]
     {Share : Party → Type*} [∀ i, AddCommGroup (Share i)]
@@ -404,10 +407,10 @@ theorem shamirAMD_view_indist {S F Party κ : Type*}
   rw [Shamir.uniformOfFintype_map_restrict_share_pi params I hI c,
     Shamir.uniformOfFintype_map_restrict_share_pi params I hI 0]
 
-/-- **Shamir + AMD Cheater Detection (Randomized Rushing Adversary, CDFPW Thm. 3):**
+/-- **Shamir + AMD Cheater Detection (Non-Rushing Adaptive Adversary, CDFPW Thm. 3):**
 for any `δ`-strong AMD code `C`, authorized `A`, unauthorized `I` (`|I| ≤ t`), and
-randomized adaptive adversary `adv`, tampered reconstruction outputs a forged secret with
-probability at most `δ`. -/
+randomized adaptive share-aware (non-rushing / simultaneous) adversary `adv`, tampered
+reconstruction outputs a forged secret with probability at most `δ`. -/
 theorem shamirAMD_cheaterDetecting {S F Party κ : Type*}
     [Field F] [Fintype F] [Fintype Party] [DecidableEq Party] [Fintype κ] [DecidableEq κ]
     (params : Shamir.Params F Party) (C : AMDCode S (κ → F)) {δ : ℝ≥0∞}
@@ -668,7 +671,8 @@ noncomputable def robustShamirReconstructUnique {S F Party κ : Type*}
     (σ : Party → κ → F) : Option S :=
   uniqueElement (candidateSecrets params C σ)
 
-/-- Full tampered share distribution under a randomized rushing adversary `adv` on `I`. -/
+/-- Full tampered share distribution under a randomized adaptive share-aware
+(non-rushing / simultaneous) adversary `adv` on `I`. -/
 noncomputable def tamperedShamirAMDDist {S F Party κ : Type*}
     [Field F] [Fintype F] [Fintype Party] [DecidableEq Party] [Fintype κ] [DecidableEq κ]
     (params : Shamir.Params F Party) (C : AMDCode S (κ → F))
@@ -912,7 +916,7 @@ private def zmod5ThreePartyParams : Shamir.Params (ZMod 5) (Fin 3) :=
 
 /-- Non-vacuity over `ZMod 5` (`n = 3, t = 1, d = 1`): the sharp bound yields a strictly
 non-trivial failure probability `≤ (3 - 1) * (2 / 5) = 4 / 5 < 1` against any 1-party
-rushing adversary. -/
+adaptive share-aware (non-rushing / simultaneous) adversary. -/
 example (I : Finset (Fin 3)) (hI : I.card ≤ 1) (s : ZMod 5)
     (adv : (I → (Unit ⊕ Unit ⊕ Unit) → ZMod 5) → PMF (I → (Unit ⊕ Unit ⊕ Unit) → ZMod 5)) :
     letI : Fact (Nat.Prime 5) := ⟨by decide⟩
