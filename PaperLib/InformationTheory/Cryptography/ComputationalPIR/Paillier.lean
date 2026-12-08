@@ -9,6 +9,7 @@ public import PaperLib.InformationTheory.Cryptography.ComputationalPIR.Basic
 public import CslibFrontier.Crypto.Computational.Encryption.Bitwise
 public import CslibFrontier.Crypto.Computational.Paillier
 public import CslibFrontier.Crypto.Computational.Paillier.Security
+public import CslibFrontier.Crypto.Protocols.PIR.Block
 
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Plain
@@ -32,7 +33,12 @@ import Mathlib.Tactic.Ring
 Concrete single-server computational Private Information Retrieval (cPIR) constructions based on
 the additively homomorphic Paillier cryptosystem (Paillier, EUROCRYPT 1999) inside the 2D matrix
 single-server cPIR framework of Kushilevitz and Ostrovsky (FOCS 1997), proved under standard Lean
-axioms.
+axioms. Kushilevitz and Ostrovsky instantiate their framework with the XOR-homomorphic
+Goldwasser–Micali scheme; replacing it by an additively homomorphic scheme over `ℤ_N` so that each
+answer ciphertext carries a whole multi-bit block is the approach of Chang (ACISP 2004) and Lipmaa
+(ISC 2005), whose recursive constructions (via Paillier and Damgård–Jurik) achieve polylogarithmic
+communication. The protocol formalized here is the single-recursion-level (2D matrix) Paillier
+instance of that approach.
 
 Unlike bit-level XOR-homomorphic cPIR (which retrieves one database bit per answer ciphertext),
 Paillier's additive homomorphism over `ℤ_N` supports homomorphic inner products against `B`-bit
@@ -50,7 +56,9 @@ bit-length at most `K`, which scales as `O(sqrt(n_bits * K))` and beats `r * c *
   scalar multiplication, ciphertext addition, and inner product modulo `N ^ 2`.
 * `paillierBlockMatrixCPIR`: 2D `r × c` matrix single-server cPIR over `B`-bit blocks
   `Fin (2 ^ B)`.
-* `paillierBitMatrixCPIR`: 2D `r × c` matrix single-server cPIR over single bits `Bool`.
+* `boolToBlock`, `blockToBool`, `paillierBitMatrixCPIR`: 2D `r × c` matrix single-server cPIR over
+  single bits `Bool`, obtained from `paillierBlockMatrixCPIR` with `B = 1` via
+  `SingleServerCPIR.comap`.
 
 ## Main results
 
@@ -63,9 +71,13 @@ bit-length at most `K`, which scales as `O(sqrt(n_bits * K))` and beats `r * c *
   `isChosenIndexPrivate_paillierBlockMatrixCPIR`, `isChosenIndexPrivate_paillierBitMatrixCPIR`:
   query-level and adaptive chosen-index computational privacy under `DCR`.
 * `hasCommBound_paillierBlockMatrixCPIR`, `hasCommBound_paillierBitMatrixCPIR`,
-  `paillierBlockComm_lt_dbBits`, `paillierBlockComm_lt_itpir_communication`: explicit worst-case
-  full framed wire-length bounds, strict sublinearity against total database bit size `s * s * B`,
-  and strict separation against every single-server IT-PIR scheme on `Fin s × Fin s × Fin B`.
+  `paillierBlockComm_lt_dbBits`, `paillierBlockComm_lt_itpir_communication`,
+  `paillierBlockComm_lt_block_itpir_communication`,
+  `paillierBlockComm_lt_interactive_block_itpir_depth`: explicit worst-case full framed wire-length
+  bounds, strict sublinearity against total database bit size `s * s * B`, and strict separation
+  against every one-round single-server IT-PIR scheme (bit-level on `Fin s × Fin s × Fin B`, or
+  block-level on `Fin s × Fin s` with `B`-bit blocks) and every interactive single-server block
+  IT-PIR scheme.
 
 ## Scope and modeling boundaries
 
@@ -75,6 +87,8 @@ bit-length at most `K`, which scales as `O(sqrt(n_bits * K))` and beats `r * c *
   `reconstruct`. Computational privacy (`IsCompPrivate` and `IsChosenIndexPrivate`) holds against
   uniform strict-PPT adversaries (with `isPPTOn_paillierEncryptBit` certifying the encryption
   oracle in the multi-bit hybrid), and all wire functions are explicit bitstring algorithms.
+  The growing block family with honest-party efficiency certificates is in
+  `ComputationalPIR.PaillierFamily`.
 * **Fixed database shape vs. security parameter**: The matrix dimensions `(r, c)` and block width
   `B` are fixed outside the security parameter `n : ℕ`. Under `hsize : n ≤ d.p.size ∧ n ≤ d.q.size`,
   `sizeBound n` grows with `n`, so sublinearity and IT-PIR separation hold pointwise at any target
@@ -84,9 +98,14 @@ bit-length at most `K`, which scales as `O(sqrt(n_bits * K))` and beats `r * c *
 ## References
 
 * P. Paillier, *Public-Key Cryptosystems Based on Composite Degree Residuosity Classes*,
-  EUROCRYPT 1999, LNCS 1592, pp. 223–238.
+  EUROCRYPT 1999, LNCS 1592, pp. 223–238, doi:10.1007/3-540-48910-X_16.
 * E. Kushilevitz, R. Ostrovsky, *Replication is Not Needed: Single Database,
-  Computationally-Private Information Retrieval*, FOCS 1997, pp. 364–373.
+  Computationally-Private Information Retrieval*, FOCS 1997, pp. 364–373,
+  doi:10.1109/SFCS.1997.646125.
+* Y.-C. Chang, *Single Database Private Information Retrieval with Logarithmic Communication*,
+  ACISP 2004, LNCS 3108, pp. 50–61, doi:10.1007/978-3-540-27800-9_5.
+* H. Lipmaa, *An Oblivious Transfer Protocol with Log-Squared Communication*, ISC 2005,
+  LNCS 3650, pp. 314–328, doi:10.1007/11556992_23.
 -/
 
 public section
@@ -394,36 +413,23 @@ row inner products modulo `N ^ 2`; the client decrypts row `i*`. -/
     let v := ofBits (Paillier.decrypt sk ((frames ans).getD idx.1.val []))
     if hv : v < 2 ^ B then ⟨v, hv⟩ else ⟨0, Nat.two_pow_pos B⟩
 
-/-- **Paillier 2D bit-matrix single-server cPIR**: specialization to single-bit database entries
-`Bool` on an `r × c` matrix. -/
+/-- Encode a database bit as a `1`-bit block (`true ↦ 1`, `false ↦ 0`). -/
+@[expose] def boolToBlock (b : Bool) : Fin (2 ^ 1) := if b then 1 else 0
+
+/-- Decode a `1`-bit block as a database bit (`1 ↦ true`, `0 ↦ false`). -/
+@[expose] def blockToBool (v : Fin (2 ^ 1)) : Bool := decide (v.val = 1)
+
+/-- Decoding the `1`-bit block encoding of a bit recovers the bit. -/
+@[simp] theorem blockToBool_boolToBlock (b : Bool) : blockToBool (boolToBlock b) = b := by
+  cases b <;> rfl
+
+/-- **Paillier 2D bit-matrix single-server cPIR**: specialization of `paillierBlockMatrixCPIR` to
+single-bit database entries `Bool` on an `r × c` matrix, obtained by viewing each bit as a
+`1`-bit block (`SingleServerCPIR.comap` along `boolToBlock` / `blockToBool`). -/
 @[expose] noncomputable def paillierBitMatrixCPIR
     (gen : ℕ → ProbComp BalancedModulus.Desc) (r c : ℕ) :
-    SingleServerCPIR (Fin r × Fin c) Bool where
-  query n idx := do
-    let keys ← Paillier.keyGen gen n
-    let ct ← paillierEncryptWord n keys.1 (oneHotBits c idx.2)
-    return (keys.2, encPair encBits encBits (keys.1, ct))
-  answer _ x q :=
-    let N := ofBits (unframe q)
-    let cts := (frames (dropFrame q)).map ofBits
-    encList encBits (List.ofFn fun a : Fin r =>
-      encNat (paillierInnerProdNat N
-        (List.ofFn fun j : Fin c => if x (a, j) then 1 else 0) cts))
-  reconstruct _ idx sk ans :=
-    decide (ofBits (Paillier.decrypt sk ((frames ans).getD idx.1.val [])) = 1)
-
-private theorem pmf_eq_pure_of_support {α : Type*} {p : PMF α} {a : α}
-    (h : ∀ y ∈ p.support, y = a) : p = PMF.pure a := by
-  ext y
-  by_cases hy : y = a
-  · subst hy
-    rw [PMF.pure_apply_self, ← p.tsum_coe, tsum_eq_single y]
-    intro z hz
-    by_contra hne
-    exact hz (h z hne)
-  · rw [PMF.pure_apply_of_ne _ _ hy]
-    by_contra hne
-    exact hy (h y hne)
+    SingleServerCPIR (Fin r × Fin c) Bool :=
+  (paillierBlockMatrixCPIR gen r c 1).comap id (fun x a => boolToBlock (x a)) blockToBool
 
 private theorem exists_of_mem_support_paillierEncryptWord {n : ℕ} {d : BalancedModulus.Desc}
     {bits ct : List Bool}
@@ -454,8 +460,7 @@ private theorem decrypt_paillier_secretKey (d : BalancedModulus.Desc) (y : ℕ) 
 theorem isCorrect_paillierBlockMatrixCPIR {gen : ℕ → ProbComp BalancedModulus.Desc}
     {r c B : ℕ} (hB : ∀ n, ∀ d ∈ (ProbComp.eval (gen n)).support, 2 ^ B ≤ d.modulus) :
     (paillierBlockMatrixCPIR gen r c B).IsCorrect := by
-  intro n x idx
-  refine pmf_eq_pure_of_support fun out hout => ?_
+  refine SingleServerCPIR.isCorrect_iff_forall_mem_support.mpr fun n x idx out hout => ?_
   supp_cases hout [SingleServerCPIR.run] with ⟨rq, hrq, rfl⟩
   supp_cases hrq [paillierBlockMatrixCPIR] with ⟨keys, hkeys, ct, hct, hpair⟩
   supp_cases hkeys [Paillier.keyGen] with ⟨d, hd, rfl⟩
@@ -513,77 +518,20 @@ theorem isCorrect_paillierBlockMatrixCPIR {gen : ℕ → ProbComp BalancedModulu
   simp only [hv, (x (idx.1, idx.2)).isLt, ↓reduceDIte, Fin.eta]
 
 /-- **Perfect correctness of `paillierBitMatrixCPIR`**: unconditional for every balanced-modulus
-generator `gen`, because `0, 1 < d.modulus` holds automatically from `1 < d.modulus`. -/
+generator `gen`, because `2 ^ 1 ≤ d.modulus` holds automatically from `1 < d.modulus`. -/
 theorem isCorrect_paillierBitMatrixCPIR (gen : ℕ → ProbComp BalancedModulus.Desc) (r c : ℕ) :
-    (paillierBitMatrixCPIR gen r c).IsCorrect := by
-  intro n x idx
-  refine pmf_eq_pure_of_support fun out hout => ?_
-  supp_cases hout [SingleServerCPIR.run] with ⟨rq, hrq, rfl⟩
-  supp_cases hrq [paillierBitMatrixCPIR] with ⟨keys, hkeys, ct, hct, hpair⟩
-  supp_cases hkeys [Paillier.keyGen] with ⟨d, _, rfl⟩
-  cases hpair
-  obtain ⟨ctWords, hlen, rfl, hword⟩ := exists_of_mem_support_paillierEncryptWord hct
-  have hlen_c : ctWords.length = c := by simpa using hlen
-  have hN : d.modulus ≠ 0 := by have := d.one_lt_modulus; omega
-  have hcts_len : (ctWords.map ofBits).length = c := by simp [hlen_c]
-  let rowVals : List ℕ := List.ofFn fun j : Fin c => if x (idx.1, j) then 1 else 0
-  have hrow_len : rowVals.length = c := by simp [rowVals]
-  have hrow_lt : rowVals[idx.2.val]'(hrow_len.symm ▸ idx.2.isLt) < d.modulus := by
-    have hget :
-        rowVals[idx.2.val]'(hrow_len.symm ▸ idx.2.isLt) =
-          if x (idx.1, idx.2) then 1 else 0 := by
-      simp [rowVals]
-    rw [hget]
-    have hlt := d.one_lt_modulus
-    split_ifs <;> omega
-  have henc : ∀ (j : ℕ) (hj : j < c),
-      ∃ rho : ℕ, rho.Coprime d.modulus ∧
-        ((ctWords.map ofBits)[j]'(hcts_len.symm ▸ hj) : ZMod (d.modulus ^ 2)) =
-          (1 + (d.modulus : ZMod (d.modulus ^ 2))) ^ (if j = idx.2.val then 1 else 0) *
-            (rho : ZMod (d.modulus ^ 2)) ^ d.modulus := by
-    intro j hj
-    obtain ⟨rho, hrho, hctj⟩ := hword j (by simp [hj])
-    refine ⟨rho, hrho, ?_⟩
-    have hbit : (oneHotBits c idx.2)[j]'(by simp [hj]) = decide (j = idx.2.val) :=
-      getElem_oneHotBits idx.2 j (by simp [hj])
-    have hcast_ct :
-        (ctWords.map ofBits)[j]'(hcts_len.symm ▸ hj) =
-          Paillier.ciphertext d.modulus (if j = idx.2.val then 1 else 0) rho := by
-      simp only [List.getElem_map, hctj, hbit, ofBits_encNat, decide_eq_true_eq]
-    rw [hcast_ct]
-    exact Paillier.natCast_ciphertext hN _ rho
-  have hdec := decryptNat_paillierInnerProdNat_oneHot d idx.2 rowVals (ctWords.map ofBits)
-    hrow_len hcts_len hrow_lt henc
-  have hgetRow :
-      rowVals[idx.2.val]'(hrow_len.symm ▸ idx.2.isLt) =
-        if x (idx.1, idx.2) then 1 else 0 := by
-    simp [rowVals]
-  rw [hgetRow] at hdec
-  have hgetD :
-      (List.ofFn fun a : Fin r =>
-        encNat (paillierInnerProdNat d.modulus
-          (List.ofFn fun j : Fin c => if x (a, j) then 1 else 0)
-          (ctWords.map ofBits))).getD idx.1.val [] =
-      encNat (paillierInnerProdNat d.modulus rowVals (ctWords.map ofBits)) := by
-    simp [List.getD, idx.1.isLt, rowVals]
-  simp only [paillierBitMatrixCPIR, unframe_encPair_encBits, dropFrame_encPair_encBits,
-    ofBits_encNat, frames_encList, map_encBits, hgetD, decrypt_paillier_secretKey, hdec]
-  cases x (idx.1, idx.2) <;> rfl
+    (paillierBitMatrixCPIR gen r c).IsCorrect :=
+  (isCorrect_paillierBlockMatrixCPIR fun _ d _ => d.one_lt_modulus).comap fun _ _ =>
+    blockToBool_boolToBlock _
 
-private theorem eval_serverQuery_paillierBlockMatrixCPIR
+/-- The server query of `paillierBlockMatrixCPIR` is the public-key ciphertext query on the
+encrypted indicator vector. -/
+theorem eval_serverQuery_paillierBlockMatrixCPIR
     (gen : ℕ → ProbComp BalancedModulus.Desc) (r c B n : ℕ) (idx : Fin r × Fin c) :
     ProbComp.eval ((paillierBlockMatrixCPIR gen r c B).serverQuery n idx) =
       ProbComp.eval (pkCiphertextQuery (Paillier.keyGen gen) paillierEncryptWord
         (fun _ => oneHotBits c idx.2) n) := by
   simp [SingleServerCPIR.serverQuery, paillierBlockMatrixCPIR, pkCiphertextQuery,
-    ProbComp.eval_map, ProbComp.eval_bind]
-
-private theorem eval_serverQuery_paillierBitMatrixCPIR
-    (gen : ℕ → ProbComp BalancedModulus.Desc) (r c n : ℕ) (idx : Fin r × Fin c) :
-    ProbComp.eval ((paillierBitMatrixCPIR gen r c).serverQuery n idx) =
-      ProbComp.eval (pkCiphertextQuery (Paillier.keyGen gen) paillierEncryptWord
-        (fun _ => oneHotBits c idx.2) n) := by
-  simp [SingleServerCPIR.serverQuery, paillierBitMatrixCPIR, pkCiphertextQuery,
     ProbComp.eval_map, ProbComp.eval_bind]
 
 /-- **Query-level computational privacy of `paillierBlockMatrixCPIR`** under `DCR`. -/
@@ -611,16 +559,8 @@ theorem isCompPrivate_paillierBitMatrixCPIR {gen : ℕ → ProbComp BalancedModu
     (hupper : ∀ n, ∀ d ∈ (ProbComp.eval (gen n)).support,
       d.p.size ≤ sizeBound n ∧ d.q.size ≤ sizeBound n)
     (hDCR : DCR fun n => ProbComp.eval (gen n)) :
-    (paillierBitMatrixCPIR gen r c).IsCompPrivate := by
-  have hIND := wordINDCPA_paillierBit hbound hsize hupper hDCR
-  intro i₀ i₁
-  have hq : ∀ i,
-      (fun n => ProbComp.eval ((paillierBitMatrixCPIR gen r c).serverQuery n i)) =
-        (fun n => ProbComp.eval (pkCiphertextQuery (Paillier.keyGen gen) paillierEncryptWord
-          (fun _ => oneHotBits c i.2) n)) :=
-    fun i => funext fun n => eval_serverQuery_paillierBitMatrixCPIR gen r c n i
-  rw [hq i₀, hq i₁]
-  exact wordINDCPA_pkCiphertextQuery_const_indistinguishable hIND (by simp)
+    (paillierBitMatrixCPIR gen r c).IsCompPrivate :=
+  (isCompPrivate_paillierBlockMatrixCPIR r c 1 hbound hsize hupper hDCR).comap
 
 /-- **Adaptive chosen-index computational privacy of `paillierBlockMatrixCPIR`** under `DCR`:
 holds for any index encoding `encIdx : (Fin r × Fin c) ↪ List Bool`. -/
@@ -647,10 +587,8 @@ theorem isChosenIndexPrivate_paillierBitMatrixCPIR {gen : ℕ → ProbComp Balan
     (hDCR : DCR fun n => ProbComp.eval (gen n))
     (encIdx : (Fin r × Fin c) ↪ List Bool) :
     (paillierBitMatrixCPIR gen r c).IsChosenIndexPrivate encIdx :=
-  wordINDCPA_chosenIndexPrivate_of_finite encIdx
-    (wordINDCPA_paillierBit hbound hsize hupper hDCR)
-    (fun _ _ => by simp)
-    (eval_serverQuery_paillierBitMatrixCPIR gen r c)
+  (isChosenIndexPrivate_paillierBlockMatrixCPIR r c 1 hbound hsize hupper hDCR encIdx).comap
+    (ComputableInPolyTime.id' (encIn := encIdx)) _ _
 
 /-! #### Explicit Wire-Length Communication Bounds and Block-cPIR Sublinearity -/
 
@@ -671,19 +609,6 @@ private theorem length_encNat_lt_sq_le {d : BalancedModulus.Desc} {K y : ℕ}
   rw [encNat_apply, Nat.size_eq_bits_len]
   exact hsize
 
-private theorem length_encList_encBits_le {L : ℕ} (ws : List (List Bool))
-    (hws : ∀ w ∈ ws, w.length ≤ L) :
-    (encList encBits ws).length ≤ ws.length * (2 * L + 1) := by
-  induction ws with
-  | nil => simp
-  | cons w ws ih =>
-    simp only [encList_cons, encBits_apply, List.length_append, length_frame, List.length_cons]
-    have hw : w.length ≤ L := hws w (by simp)
-    have hrest : (encList encBits ws).length ≤ ws.length * (2 * L + 1) :=
-      ih fun u hu => hws u (by simp [hu])
-    have : (ws.length + 1) * (2 * L + 1) = (2 * L + 1) + ws.length * (2 * L + 1) := by ring
-    omega
-
 private theorem length_paillierCiphertext_query_le {n c K : ℕ} {d : BalancedModulus.Desc}
     {jStar : Fin c} {ct : List Bool}
     (hp : d.p.size ≤ K) (hq : d.q.size ≤ K)
@@ -703,7 +628,7 @@ private theorem length_paillierCiphertext_query_le {n c K : ℕ} {d : BalancedMo
     rw [hctj]
     exact length_encNat_lt_sq_le hp hq (Nat.mod_lt _ hpos)
   have hct_len : (encList encBits ctWords).length ≤ c * (8 * K + 1) := by
-    have h1 := length_encList_encBits_le ctWords hws
+    have h1 := length_encList_encBits_le hws
     rw [hlen_c] at h1
     have h2 : 2 * (4 * K) + 1 = 8 * K + 1 := by ring
     rwa [h2] at h1
@@ -742,7 +667,7 @@ theorem hasCommBound_paillierBlockMatrixCPIR {gen : ℕ → ProbComp BalancedMod
         (encPair encBits encBits (encNat d.modulus, ct))).length ≤ r * (8 * K n + 1) := by
     simp only [paillierBlockMatrixCPIR, unframe_encPair_encBits, dropFrame_encPair_encBits,
       ofBits_encNat]
-    have h1 := length_encList_encBits_le _ hans_ws
+    have h1 := length_encList_encBits_le hans_ws
     simp only [List.length_ofFn] at h1
     have h2 : 2 * (4 * K n) + 1 = 8 * K n + 1 := by ring
     rwa [h2] at h1
@@ -756,37 +681,8 @@ theorem hasCommBound_paillierBitMatrixCPIR {gen : ℕ → ProbComp BalancedModul
     {K : ℕ → ℕ} (r c : ℕ)
     (hupper : ∀ n, ∀ d ∈ (ProbComp.eval (gen n)).support, d.p.size ≤ K n ∧ d.q.size ≤ K n) :
     (paillierBitMatrixCPIR gen r c).HasCommBound
-      (fun n => (4 * K n + 1) + (r + c) * (8 * K n + 1)) := by
-  intro n x idx sk q hsupp
-  supp_cases hsupp [paillierBitMatrixCPIR] with ⟨keys, hkeys, ct, hct, hpair⟩
-  supp_cases hkeys [Paillier.keyGen] with ⟨d, hd, rfl⟩
-  rcases hpair with ⟨rfl, rfl⟩
-  dsimp only
-  have hp := (hupper n d hd).1
-  have hq := (hupper n d hd).2
-  have hN : d.modulus ≠ 0 := by have := d.one_lt_modulus; omega
-  have hq_len := length_paillierCiphertext_query_le hp hq hct
-  have hans_ws :
-      ∀ w ∈ (List.ofFn fun a : Fin r =>
-          encNat (paillierInnerProdNat d.modulus
-            (List.ofFn fun j : Fin c => if x (a, j) then 1 else 0)
-            ((frames ct).map ofBits))),
-        w.length ≤ 4 * K n := by
-    intro w hw
-    rw [List.mem_ofFn] at hw
-    obtain ⟨a, rfl⟩ := hw
-    exact length_encNat_lt_sq_le hp hq (paillierInnerProdNat_lt hN _ _)
-  have hans_len :
-      ((paillierBitMatrixCPIR gen r c).answer n x
-        (encPair encBits encBits (encNat d.modulus, ct))).length ≤ r * (8 * K n + 1) := by
-    simp only [paillierBitMatrixCPIR, unframe_encPair_encBits, dropFrame_encPair_encBits,
-      ofBits_encNat]
-    have h1 := length_encList_encBits_le _ hans_ws
-    simp only [List.length_ofFn] at h1
-    have h2 : 2 * (4 * K n) + 1 = 8 * K n + 1 := by ring
-    rwa [h2] at h1
-  have hcomb : (r + c) * (8 * K n + 1) = r * (8 * K n + 1) + c * (8 * K n + 1) := by ring
-  omega
+      (fun n => (4 * K n + 1) + (r + c) * (8 * K n + 1)) :=
+  (hasCommBound_paillierBlockMatrixCPIR r c 1 hupper).comap
 
 /-- **Strict sublinearity of Paillier block-cPIR communication against total database bit size**:
 on a square `s × s` matrix of `B`-bit blocks (storing `s * s * B` total database bits), the
@@ -826,6 +722,33 @@ theorem paillierBlockComm_lt_itpir_communication {s B K : ℕ} {S R Q A : Type}
   have hcard : Fintype.card (Fin s × Fin s × Fin B) = s * s * B := by
     simp [Fintype.card_prod, Fintype.card_fin, mul_assoc]
   exact (paillierBlockComm_lt_dbBits h).trans_le (hcard ▸ P.card_le_communication hcorr hpriv)
+
+/-- **Concrete framed wire-bound separation against one-round block IT-PIR (Paillier 2D block
+matrix)**: whenever `20 * K + 3 < s * B`, the full framed wire bound of `paillierBlockMatrixCPIR`
+on a square `s × s` matrix of `B`-bit blocks is strictly less than `Protocols.PIR.communication`
+of every perfectly correct and perfectly private one-round single-server block IT-PIR scheme over
+`Fin s × Fin s` with `B`-bit blocks `Fin B → Bool`. -/
+theorem paillierBlockComm_lt_block_itpir_communication {s B K : ℕ} {S R Q A : Type}
+    [Fintype S] [Unique S] [Fintype Q] [Fintype A]
+    {P : Protocols.PIR.Scheme (Fin s × Fin s) S R Q A (Fin B → Bool)}
+    (hcorr : P.IsCorrect) (hpriv : P.IsPrivate) (h : 20 * K + 3 < s * B) :
+    (4 * K + 1) + (s + s) * (8 * K + 1) < Protocols.PIR.communication S Q A := by
+  have hcard : Fintype.card (Fin s × Fin s) * Fintype.card (Fin B) = s * s * B := by
+    simp [Fintype.card_prod, Fintype.card_fin]
+  exact (paillierBlockComm_lt_dbBits h).trans_le (hcard ▸ P.card_mul_le_communication hcorr hpriv)
+
+/-- **Concrete framed wire-bound separation against interactive block IT-PIR (Paillier 2D block
+matrix)**: whenever `20 * K + 3 < s * B`, the full framed wire bound of `paillierBlockMatrixCPIR`
+is strictly less than the protocol depth of every perfectly correct and perfectly private
+single-server block IT-PIR scheme over `Fin s × Fin s` with `B`-bit blocks, even with arbitrarily
+many rounds of interaction (`Protocols.PIR.InteractiveScheme`). -/
+theorem paillierBlockComm_lt_interactive_block_itpir_depth {s B K : ℕ} {C D : Type}
+    {P : Protocols.PIR.InteractiveScheme (Fin s × Fin s) C D (Fin B → Bool)}
+    (hcorr : P.IsCorrect) (hpriv : P.IsPrivate) (h : 20 * K + 3 < s * B) :
+    (4 * K + 1) + (s + s) * (8 * K + 1) < P.protocol.depth := by
+  have hcard : Fintype.card (Fin s × Fin s) * Fintype.card (Fin B) = s * s * B := by
+    simp [Fintype.card_prod, Fintype.card_fin]
+  exact (paillierBlockComm_lt_dbBits h).trans_le (hcard ▸ P.card_mul_le_depth hcorr hpriv)
 
 /-! ### Part D: Non-Vacuity Witnesses -/
 

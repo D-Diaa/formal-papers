@@ -7,6 +7,7 @@ module
 
 public import CslibFrontier.Crypto.Computational.Basic
 public import CslibFrontier.Crypto.Computational.Encryption.Basic
+public import CslibFrontier.Crypto.Protocols.PIR.Interactive
 public import CslibFrontier.Crypto.Protocols.PIR.SingleServer
 public import CslibFrontier.Probability.StatisticalDistance.CloseTo
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
@@ -16,14 +17,17 @@ import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.List
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Plain
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Encodings.Finite
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Encodings.Nat.WordsRoundTrip
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Encodings.Pair.Projections
 import CslibFrontier.Crypto.Game
 import CslibFrontier.Languages.Probabilistic.Norm
 import CslibFrontier.Probability.PMF.Bind
+import CslibFrontier.Probability.PMF.Support
 import CslibFrontier.Tactic.PPT
 import CslibFrontier.Tactic.PolyTime
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Nat.Bitwise
+import Mathlib.Data.Nat.Size
 import Mathlib.Tactic.Ring
 
 /-!
@@ -46,6 +50,8 @@ Goldreich, and Sudan (JACM 1998), proved under standard Lean axioms.
 * `ChosenIndexAdversary`, `SingleServerCPIR.IsChosenIndexPrivate`: adaptive chosen-index
   computational privacy against uniform strict PPT adversaries.
 * `SingleServerCPIR.HasCommBound`: worst-case wire-length bound on query plus answer.
+* `SingleServerCPIR.comap`, `SingleServerCPIR.padDatabase`: reindexing / padding combinator
+  embedding databases `ι → β` into a protocol for `ι' → β'`.
 * `pkCiphertextQuery`, `queryDistinguisherToWordAdversary`: generic public-key encrypted query
   distribution and its reduction to word-level IND-CPA.
 * `oneHotBits`, `multiOneHotBits`, `natToBits`, `bitsToNat`: indicator-vector and fixed-width
@@ -61,13 +67,21 @@ Goldreich, and Sudan (JACM 1998), proved under standard Lean axioms.
 * `wordINDCPA_chosenIndexPrivate`, `wordINDCPA_chosenIndexPrivate_of_finite`: `WordINDCPA` implies
   adaptive chosen-index computational privacy for any scheme whose server query is a public-key
   ciphertext of a polytime (or fixed finite-domain) equal-length index encoding.
+* `SingleServerCPIR.isCorrect_iff_forall_mem_support`: support characterization of correctness.
+* `SingleServerCPIR.IsCorrect.comap`, `SingleServerCPIR.IsStatCorrect.comap`,
+  `SingleServerCPIR.IsCompPrivate.comap`, `SingleServerCPIR.IsChosenIndexPrivate.comap`,
+  `SingleServerCPIR.HasCommBound.comap`: `comap` preserves correctness, privacy, and
+  communication bounds.
 * `bitsToNat_natToBits`: exact round-trip recovery of integers `< 2 ^ L` from `L` bits.
 * `matrixComm_sqrt_lt_of_gt`, `recursiveComm_lt_cube`, `exists_recursiveComm_lt_of_eps`:
   strictly sublinear `O(L √n)` and `O(d L n ^ (1 / d))` communication bounds.
 * `cpir_beats_itpir_matrix`, `cpir_beats_itpir_recursive`: formal communication separation
   showing that both 2D matrix and `d`-dimensional recursive cPIR bounds strictly beat every
-  perfectly correct, perfectly private single-server information-theoretic PIR scheme
+  perfectly correct, perfectly private one-round single-server information-theoretic PIR scheme
   (`Cslib.Crypto.Protocols.PIR.Scheme.card_le_communication`).
+* `cpir_beats_interactive_itpir_matrix`, `cpir_beats_interactive_itpir_recursive`: the same
+  separations against multi-round single-server IT-PIR
+  (`Cslib.Crypto.Protocols.PIR.InteractiveScheme.card_le_depth`).
 
 ## Scope and modeling boundaries
 
@@ -75,13 +89,13 @@ Goldreich, and Sudan (JACM 1998), proved under standard Lean axioms.
   `SingleServerCPIR` does not bundle client/server polynomial-time (`IsPPT` /
   `ComputableInPolyTime`) efficiency certificates for `query`, `answer`, or `reconstruct`.
   Computational privacy (`IsCompPrivate`, `IsChosenIndexPrivate`) is stated and proved against
-  uniform strict-PPT adversaries, and concrete instantiations implement all wire operations as
-  explicit bitstring algorithms.
+  uniform strict-PPT adversaries. Honest-party efficiency is certified for growing families in
+  `ComputationalPIR.Family` (`SingleServerCPIRFamily.IsEfficient`).
 * **Fixed database shape vs. security parameter**: The database index and entry types `(ι, β)` in
-  `SingleServerCPIR ι β` are fixed outside the security parameter `n : ℕ` (rather than indexing a
-  growing family `ι(n)` by `n`). Because cryptographic prime/modulus lengths grow with `n` under
-  privacy hypotheses, sublinearity holds pointwise at any target security parameter `n₀` once the
-  database dimensions exceed the corresponding explicit threshold.
+  `SingleServerCPIR ι β` are fixed outside the security parameter `n : ℕ`, so for finite `ι`
+  chosen-index privacy reduces to finite case dispatch (`wordINDCPA_chosenIndexPrivate_of_finite`).
+  Growing databases `ι n`, genuinely asymptotic privacy, and sublinearity as `n → ∞` are treated
+  by `SingleServerCPIRFamily` in `ComputationalPIR.Family`.
 * **Abstract vs. concrete framed separations**: `cpir_beats_itpir_matrix` and
   `cpir_beats_itpir_recursive` compare the unframed abstract formulas `matrixComm` and
   `recursiveComm` against `Protocols.PIR.communication`; concrete separations for full framed wire
@@ -176,6 +190,86 @@ theorem IsStatCorrect.mono {P : SingleServerCPIR ι β} {δ δ' : ℕ → ℝ≥
 theorem HasCommBound.mono {P : SingleServerCPIR ι β} {B B' : ℕ → ℕ}
     (h : P.HasCommBound B) (hle : ∀ n, B n ≤ B' n) : P.HasCommBound B' :=
   fun n x i r q hsupp => (h n x i r q hsupp).trans (hle n)
+
+/-- Perfect correctness holds exactly when every possible output of every execution is the
+requested entry. -/
+theorem isCorrect_iff_forall_mem_support {P : SingleServerCPIR ι β} :
+    P.IsCorrect ↔ ∀ n x i, ∀ b ∈ (ProbComp.eval (P.run n x i)).support, b = x i := by
+  refine forall₃_congr fun n x i => ?_
+  conv_lhs => rw [← PMF.map_id (ProbComp.eval (P.run n x i))]
+  exact Cslib.Probability.PMF.map_eq_pure_iff
+
+/-! #### Reindexing and Padding -/
+
+/-- Reindexing / padding combinator: run a protocol `P` for databases `ι' → β'` on databases
+`ι → β` by sending the query for the embedded index `e i`, answering on the extended database
+`embed x`, and projecting the reconstructed entry back along `proj`. Padding a small database into
+a larger shape (e.g. `N` bits into a `⌈√N⌉ × ⌈√N⌉` matrix) is the special case
+`embed := padDatabase dec pad`. -/
+@[expose] def comap {ι' β' : Type} (P : SingleServerCPIR ι' β') (e : ι → ι')
+    (embed : (ι → β) → ι' → β') (proj : β' → β) : SingleServerCPIR ι β where
+  query n i := P.query n (e i)
+  answer n x q := P.answer n (embed x) q
+  reconstruct n i st ans := proj (P.reconstruct n (e i) st ans)
+
+section Comap
+
+variable {ι' β' : Type} {P : SingleServerCPIR ι' β'} {e : ι → ι'}
+  {embed : (ι → β) → ι' → β'} {proj : β' → β}
+
+/-- The server query of `P.comap e embed proj` for `i` is the server query of `P` for `e i`. -/
+theorem serverQuery_comap (n : ℕ) (i : ι) :
+    (P.comap e embed proj).serverQuery n i = P.serverQuery n (e i) :=
+  rfl
+
+/-- Executing `P.comap e embed proj` is executing `P` on `embed x` and `e i`, then projecting. -/
+theorem eval_run_comap (n : ℕ) (x : ι → β) (i : ι) :
+    ProbComp.eval ((P.comap e embed proj).run n x i) =
+      (ProbComp.eval (P.run n (embed x) (e i))).map proj := by
+  simp only [run, comap, ProbComp.eval_bind, ProbComp.eval_pure, PMF.map_bind, PMF.pure_map]
+
+/-- `comap` preserves perfect correctness whenever projecting the embedded database at the
+embedded index recovers the original entry. -/
+theorem IsCorrect.comap (h : P.IsCorrect) (hproj : ∀ x i, proj (embed x (e i)) = x i) :
+    (P.comap e embed proj).IsCorrect := by
+  intro n x i
+  rw [eval_run_comap, h n (embed x) (e i), PMF.pure_map, hproj]
+
+/-- `comap` preserves statistical correctness whenever projecting the embedded database at the
+embedded index recovers the original entry. -/
+theorem IsStatCorrect.comap {δ : ℕ → ℝ≥0} (h : P.IsStatCorrect δ)
+    (hproj : ∀ x i, proj (embed x (e i)) = x i) :
+    (P.comap e embed proj).IsStatCorrect δ := by
+  intro n x i
+  have hmap := (h n (embed x) (e i)).map proj
+  rwa [PMF.pure_map, hproj, ← eval_run_comap] at hmap
+
+/-- `comap` preserves query-level computational privacy for every index map `e`. -/
+theorem IsCompPrivate.comap (h : P.IsCompPrivate) : (P.comap e embed proj).IsCompPrivate :=
+  fun i₀ i₁ => h (e i₀) (e i₁)
+
+/-- `comap` preserves every worst-case communication bound. -/
+theorem HasCommBound.comap {B : ℕ → ℕ} (h : P.HasCommBound B) :
+    (P.comap e embed proj).HasCommBound B :=
+  fun n x i r q hsupp => h n (embed x) (e i) r q hsupp
+
+end Comap
+
+/-- Pad a database `x : ι → β` to `ι' → β` along a partial decoding `dec : ι' → Option ι`:
+positions decoding to `some i` read `x i`, and all other positions hold `pad`. -/
+@[expose] def padDatabase {ι' : Type} (dec : ι' → Option ι) (pad : β) (x : ι → β) : ι' → β :=
+  fun j => (dec j).elim pad x
+
+/-- `padDatabase` reads the original entry at every position decoding to `some i`. -/
+theorem padDatabase_apply_of_dec {ι' : Type} {dec : ι' → Option ι} {pad : β} {x : ι → β}
+    {j : ι'} {i : ι} (h : dec j = some i) : padDatabase dec pad x j = x i := by
+  simp [padDatabase, h]
+
+/-- Padding preserves perfect correctness along any embedding `e` decoded by `dec`. -/
+theorem IsCorrect.comap_padDatabase {ι' : Type} {P : SingleServerCPIR ι' β} (h : P.IsCorrect)
+    {e : ι → ι'} {dec : ι' → Option ι} (hdec : ∀ i, dec (e i) = some i) (pad : β) :
+    (P.comap e (padDatabase dec pad) id).IsCorrect :=
+  h.comap fun _ i => padDatabase_apply_of_dec (hdec i)
 
 end SingleServerCPIR
 
@@ -384,6 +478,27 @@ theorem wordINDCPA_chosenIndexPrivate_of_finite {ι β : Type} [Finite ι]
       (branch := fun i _ => encodeIdx i) (by polytime) fun _ => by polytime)
     (fun _ => hlen) hquery
 
+/-- `comap` preserves adaptive chosen-index privacy along every polynomial-time index map `e`. -/
+theorem SingleServerCPIR.IsChosenIndexPrivate.comap {ι β ι' β' : Type}
+    {encIdx : ι ↪ List Bool} {encIdx' : ι' ↪ List Bool} {P : SingleServerCPIR ι' β'}
+    (h : P.IsChosenIndexPrivate encIdx') {e : ι → ι'} (he : ComputableInPolyTime e encIdx encIdx')
+    (embed : (ι → β) → ι' → β') (proj : β' → β) :
+    (P.comap e embed proj).IsChosenIndexPrivate encIdx := by
+  intro A hA
+  let A' : ChosenIndexAdversary ι' :=
+    { choose := fun n => (fun c => ((e c.1.1, e c.1.2), c.2)) <$> A.choose n
+      guess := A.guess }
+  have hA' : A'.IsPPT encIdx' := by
+    rcases hA with ⟨hchoose, hguess⟩
+    refine ⟨?_, hguess⟩
+    change IsPPTOn encUnary (Encryption.encChoiceOut encIdx')
+      (fun n => (fun c : (ι × ι) × List Bool => ((e c.1.1, e c.1.2), c.2)) <$> A.choose n)
+    ppt
+  refine Eq.mp ?_ (h A' hA')
+  congr 1
+  funext n
+  simp [A', SingleServerCPIR.chosenIndexGame, SingleServerCPIR.serverQuery_comap, pmf_norm]
+
 /-- Adaptive chosen-index computational privacy implies static pairwise query privacy
 `IsCompPrivate`. -/
 theorem SingleServerCPIR.IsChosenIndexPrivate.isCompPrivate {ι β : Type}
@@ -587,6 +702,28 @@ theorem natToBits_bitsToNat (L : ℕ) (v : Fin L → Bool) :
   funext i
   exact testBit_bitsToNat L v i
 
+/-! #### Wire-Length Helpers -/
+
+/-- A natural number below `2 ^ K` has binary encoding of length at most `K`. -/
+theorem length_encNat_le_of_lt_two_pow {c K : ℕ} (hc : c < 2 ^ K) : (encNat c).length ≤ K := by
+  rw [encNat_apply, Nat.size_eq_bits_len c]
+  exact Nat.size_le.mpr hc
+
+/-- A framed list of words, each of length at most `M`, has length at most
+`l.length * (2 * M + 1)`. -/
+theorem length_encList_encBits_le {l : List (List Bool)} {M : ℕ}
+    (hl : ∀ w ∈ l, w.length ≤ M) :
+    (encList encBits l).length ≤ l.length * (2 * M + 1) := by
+  induction l with
+  | nil => simp
+  | cons w ws ih =>
+    have hw : w.length ≤ M := hl w (List.mem_cons_self ..)
+    have hws : (encList encBits ws).length ≤ ws.length * (2 * M + 1) :=
+      ih fun u hu => hl u (List.mem_cons_of_mem w hu)
+    simp only [encList_cons, encBits_apply, List.length_append, length_frame, List.length_cons,
+      Nat.add_mul, one_mul]
+    omega
+
 /-! ### 4. Communication Complexity and IT-PIR vs. cPIR Separation -/
 
 /-- Communication cost (in bits) of a 2D `r × c` matrix single-server cPIR protocol with
@@ -671,10 +808,12 @@ theorem exists_recursiveComm_lt_of_eps {d : ℕ} (hd : 2 ≤ d) (L : ℕ) :
     recursiveComm_lt_cube hd (by omega)
   exact ⟨hlt, hlin⟩
 
-/-- **Computational PIR beats information-theoretic PIR (2D matrix separation).**
-Every perfectly correct and perfectly private single-server information-theoretic PIR scheme
-over a database of size `n = Fintype.card ι > (2 * L + 2) ^ 2` requires strictly more
-communication than `matrixComm (Nat.sqrt n + 1) (Nat.sqrt n + 1) L`. -/
+/-- **Computational PIR beats one-round information-theoretic PIR (2D matrix separation).**
+Every perfectly correct and perfectly private one-round single-server information-theoretic PIR
+scheme (`Protocols.PIR.Scheme`: one query message, one answer message) over a database of size
+`n = Fintype.card ι > (2 * L + 2) ^ 2` requires strictly more communication than
+`matrixComm (Nat.sqrt n + 1) (Nat.sqrt n + 1) L`. See `cpir_beats_interactive_itpir_matrix` for
+the multi-round version. -/
 theorem cpir_beats_itpir_matrix {ι S R Q A : Type} [Fintype S] [Unique S] [Fintype ι]
     [Fintype Q] [Fintype A] {P : Protocols.PIR.Scheme ι S R Q A}
     (hcorr : P.IsCorrect) (hpriv : P.IsPrivate) {L : ℕ}
@@ -683,10 +822,12 @@ theorem cpir_beats_itpir_matrix {ι S R Q A : Type} [Fintype S] [Unique S] [Fint
       Protocols.PIR.communication S Q A :=
   (matrixComm_sqrt_lt_of_gt hcard).trans_le (P.card_le_communication hcorr hpriv)
 
-/-- **Computational PIR beats information-theoretic PIR (`d`-dimensional recursive separation).**
-Every perfectly correct and perfectly private single-server information-theoretic PIR scheme
-over a database of size `Fintype.card ι ≥ s ^ d` (with `d ≥ 2` and
-`d * L + L ^ d < s ^ (d - 1)`) requires strictly more communication than `recursiveComm d s L`. -/
+/-- **Computational PIR beats one-round information-theoretic PIR (`d`-dimensional recursive
+separation).** Every perfectly correct and perfectly private one-round single-server
+information-theoretic PIR scheme (`Protocols.PIR.Scheme`) over a database of size
+`Fintype.card ι ≥ s ^ d` (with `d ≥ 2` and `d * L + L ^ d < s ^ (d - 1)`) requires strictly more
+communication than `recursiveComm d s L`. See `cpir_beats_interactive_itpir_recursive` for the
+multi-round version. -/
 theorem cpir_beats_itpir_recursive {ι S R Q A : Type} [Fintype S] [Unique S] [Fintype ι]
     [Fintype Q] [Fintype A] {P : Protocols.PIR.Scheme ι S R Q A}
     (hcorr : P.IsCorrect) (hpriv : P.IsPrivate) {d s L : ℕ}
@@ -694,6 +835,30 @@ theorem cpir_beats_itpir_recursive {ι S R Q A : Type} [Fintype S] [Unique S] [F
     (hcard : s ^ d ≤ Fintype.card ι) :
     recursiveComm d s L < Protocols.PIR.communication S Q A :=
   (recursiveComm_lt_cube hd hs).trans_le (hcard.trans (P.card_le_communication hcorr hpriv))
+
+/-- **Computational PIR beats interactive information-theoretic PIR (2D matrix separation).**
+Every perfectly correct and perfectly private single-server information-theoretic PIR scheme with
+arbitrarily many rounds of interaction (`Protocols.PIR.InteractiveScheme`, communication measured
+by worst-case protocol-tree depth) over a database of size `n = Fintype.card ι > (2 * L + 2) ^ 2`
+has protocol depth strictly larger than `matrixComm (Nat.sqrt n + 1) (Nat.sqrt n + 1) L`. -/
+theorem cpir_beats_interactive_itpir_matrix {ι C D : Type} [Fintype ι]
+    {P : Protocols.PIR.InteractiveScheme ι C D} (hcorr : P.IsCorrect) (hpriv : P.IsPrivate)
+    {L : ℕ} (hcard : (2 * L + 2) ^ 2 < Fintype.card ι) :
+    matrixComm (Nat.sqrt (Fintype.card ι) + 1) (Nat.sqrt (Fintype.card ι) + 1) L <
+      P.protocol.depth :=
+  (matrixComm_sqrt_lt_of_gt hcard).trans_le (P.card_le_depth hcorr hpriv)
+
+/-- **Computational PIR beats interactive information-theoretic PIR (`d`-dimensional recursive
+separation).** Every perfectly correct and perfectly private multi-round single-server
+information-theoretic PIR scheme (`Protocols.PIR.InteractiveScheme`) over a database of size
+`Fintype.card ι ≥ s ^ d` (with `d ≥ 2` and `d * L + L ^ d < s ^ (d - 1)`) has protocol depth
+strictly larger than `recursiveComm d s L`. -/
+theorem cpir_beats_interactive_itpir_recursive {ι C D : Type} [Fintype ι]
+    {P : Protocols.PIR.InteractiveScheme ι C D} (hcorr : P.IsCorrect) (hpriv : P.IsPrivate)
+    {d s L : ℕ} (hd : 2 ≤ d) (hs : d * L + L ^ d < s ^ (d - 1))
+    (hcard : s ^ d ≤ Fintype.card ι) :
+    recursiveComm d s L < P.protocol.depth :=
+  (recursiveComm_lt_cube hd hs).trans_le (hcard.trans (P.card_le_depth hcorr hpriv))
 
 /-! ### 5. Unconditional Non-Vacuity Witnesses -/
 
@@ -744,5 +909,17 @@ example :
     (Protocols.PIR.isCorrect_download (Fin 64))
     (Protocols.PIR.isPrivate_download (Fin 64))
     (by decide) (by decide) (by rw [Fintype.card_fin]; decide)
+
+/-- Concrete numerical interactive IT-vs-cPIR separation (2D matrix): for `L = 4` and a 400-bit
+database, matrix cPIR communicates `168` bits, strictly below the depth of the (interactive)
+download scheme, and hence of every perfectly correct, perfectly private interactive scheme. -/
+example :
+    matrixComm (Nat.sqrt (Fintype.card (Fin 400)) + 1)
+        (Nat.sqrt (Fintype.card (Fin 400)) + 1) 4 <
+      (Protocols.PIR.InteractiveScheme.download 400).protocol.depth :=
+  cpir_beats_interactive_itpir_matrix
+    (Protocols.PIR.InteractiveScheme.isCorrect_download 400)
+    (Protocols.PIR.InteractiveScheme.isPrivate_download 400)
+    (by rw [Fintype.card_fin]; decide)
 
 end PaperLib.InformationTheory.Cryptography.ComputationalPIR

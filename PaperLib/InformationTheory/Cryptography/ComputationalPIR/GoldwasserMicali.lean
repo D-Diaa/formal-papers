@@ -80,7 +80,10 @@ public-key encryption scheme, proved under standard Lean axioms (`propext`, `Cla
   `SingleServerCPIR` (and hence `gmMatrixCPIR` and `gmRecursiveCPIR`) does not bundle
   client/server polynomial-time efficiency certificates for `query`, `answer`, or `reconstruct`.
   Computational privacy (`IsCompPrivate` and `IsChosenIndexPrivate`) holds against uniform
-  strict-PPT adversaries, and all wire functions are explicit bitstring algorithms.
+  strict-PPT adversaries, and all wire functions are explicit bitstring algorithms. Growing
+  families with honest-party efficiency certificates and `O(N ^ ε)` asymptotics are in
+  `ComputationalPIR.GoldwasserMicaliFamily`, `ComputationalPIR.GoldwasserMicaliRecursiveFamily`,
+  and `ComputationalPIR.Asymptotics`.
 * **Fixed database shape vs. security parameter**: The database dimensions `(r, c)` and `(d, s)`
   are fixed outside the security parameter `n : ℕ`. Under `hsize : n ≤ d.p.size ∧ n ≤ d.q.size`,
   `sizeBound n` grows with `n`, so strict sublinearity and IT-PIR separation hold pointwise at any
@@ -272,21 +275,6 @@ private theorem forall₂_getElem {α β : Type*} {R : α → β → Prop} {l₁
     | zero => exact hr
     | succ i' => exact ih i' (by simpa using h₁) (by simpa using h₂)
 
-private theorem pmf_eq_pure_of_support {α : Type*} {p : PMF α} {a : α}
-    (h : ∀ b ∈ p.support, b = a) : p = PMF.pure a := by
-  have hzero : ∀ b, b ≠ a → p b = 0 := by
-    intro b hb
-    rw [PMF.apply_eq_zero_iff]
-    exact fun hm => hb (h b hm)
-  have hone : p a = 1 := by
-    have hsum := p.tsum_coe
-    rw [tsum_eq_single a hzero] at hsum
-    exact hsum
-  ext b
-  by_cases hb : b = a
-  · subst hb; simp [hone]
-  · simp [hzero b hb, hb]
-
 private theorem support_encryptWord_spec {n N z : ℕ} {es : List Bool} {ct : List Bool}
     (hct : ct ∈ (ProbComp.eval
       (GoldwasserMicali.encryptWord n (encPair encNat encNat (N, z)) es)).support) :
@@ -301,24 +289,6 @@ private theorem support_encryptWord_spec {n N z : ℕ} {es : List Bool} {ct : Li
   refine ⟨ctList, rfl, ?_⟩
   rw [ProbComp.mem_support_mapM_iff] at hctList
   exact hctList.imp fun _ _ h => GoldwasserMicali.exists_of_mem_support_encrypt rfl h
-
-private theorem length_encList_bits_le {l : List (List Bool)} {M : ℕ}
-    (hl : ∀ w ∈ l, w.length ≤ M) :
-    (encList encBits l).length ≤ l.length * (2 * M + 1) := by
-  induction l with
-  | nil => simp
-  | cons w ws ih =>
-    have hw : w.length ≤ M := hl w (List.mem_cons_self ..)
-    have hws : (encList encBits ws).length ≤ ws.length * (2 * M + 1) :=
-      ih fun u hu => hl u (List.mem_cons_of_mem w hu)
-    simp only [encList_cons, encBits_apply, List.length_append, length_frame, List.length_cons,
-      Nat.add_mul, one_mul]
-    omega
-
-private theorem length_encNat_lt_two_pow {c K : ℕ} (hc : c < 2 ^ K) :
-    (encNat c).length ≤ K := by
-  rw [encNat_apply, Nat.size_eq_bits_len c]
-  exact Nat.size_le.mpr hc
 
 private theorem mul_lt_two_pow_double {p q B : ℕ} (hp : p.size ≤ B) (hq : q.size ≤ B) :
     p * q < 2 ^ (2 * B) := by
@@ -339,9 +309,7 @@ private theorem eval_run_eq_pure_of_keyGen {ι : Type} {P : SingleServerCPIR ι 
         (P.answer n x (encPair encBits encBits (encPair encNat encNat (k.modulus, k.z), ct))) =
         x i) :
     P.IsCorrect := by
-  intro n x i
-  apply pmf_eq_pure_of_support
-  intro b hb
+  refine SingleServerCPIR.isCorrect_iff_forall_mem_support.mpr fun n x i b hb => ?_
   simp only [SingleServerCPIR.run, hquery] at hb
   supp_cases hb with ⟨rq, hrq, rfl⟩
   obtain ⟨keys, hkeys, ct, hct, rfl⟩ := hrq
@@ -364,9 +332,7 @@ private theorem eval_run_eq_pure_of_blumKeyGen {ι : Type} {P : SingleServerCPIR
         (P.answer n x (encPair encBits encBits (encPair encNat encNat (k.modulus, k.z), ct))) =
         x i) :
     P.IsCorrect := by
-  intro n x i
-  apply pmf_eq_pure_of_support
-  intro b hb
+  refine SingleServerCPIR.isCorrect_iff_forall_mem_support.mpr fun n x i b hb => ?_
   simp only [SingleServerCPIR.run, hquery] at hb
   supp_cases hb with ⟨rq, hrq, rfl⟩
   obtain ⟨keys, hkeys, ct, hct, rfl⟩ := hrq
@@ -516,7 +482,9 @@ theorem isStatCorrect_gmMatrixCPIR_textbook (gen : ℕ → ProbComp ModulusDesc)
   isStatCorrect_of_textbookKeyGen (fun _ _ => rfl) fun n x idx k _ hct =>
     gmMatrixCPIR_reconstruct_answer_of_keyDesc _ r c n x idx k hct
 
-private theorem eval_serverQuery_gmMatrixCPIR
+/-- The server query of `gmMatrixCPIR` is the public-key ciphertext query on the encrypted
+indicator vector. -/
+theorem eval_serverQuery_gmMatrixCPIR
     (keyGen : ℕ → ProbComp (List Bool × List Bool)) (r c n : ℕ) (idx : Fin r × Fin c) :
     ProbComp.eval ((gmMatrixCPIR keyGen r c).serverQuery n idx) =
       ProbComp.eval (pkCiphertextQuery keyGen GoldwasserMicali.encryptWord
@@ -608,8 +576,8 @@ private theorem gmMatrixCPIR_wire_le_of_pk
       obtain ⟨r, _, hweq⟩ :=
         forall₂_getElem hfor j (by rw [length_oneHotBits, ← hlen_c]; exact hj) hj
       rw [hweq]
-      exact length_encNat_lt_two_pow (lt_trans (Nat.mod_lt _ hN_pos) hN_lt)
-    simpa [hlen_c, hmul4] using length_encList_bits_le hmem
+      exact length_encNat_le_of_lt_two_pow (lt_trans (Nat.mod_lt _ hN_pos) hN_lt)
+    simpa [hlen_c, hmul4] using length_encList_encBits_le hmem
   have hans_len :
       ((gmMatrixCPIR keyGen r c).answer n x
         (encPair encBits encBits (encPair encNat encNat (N, z), encList encBits ctList))).length ≤
@@ -622,8 +590,8 @@ private theorem gmMatrixCPIR_wire_le_of_pk
       intro w hw
       rw [List.mem_ofFn] at hw
       obtain ⟨a, rfl⟩ := hw
-      exact length_encNat_lt_two_pow (lt_trans (gmHomDotNat_lt hN_pos _ _) hN_lt)
-    simpa [List.length_ofFn, hmul4] using length_encList_bits_le hmem
+      exact length_encNat_le_of_lt_two_pow (lt_trans (gmHomDotNat_lt hN_pos _ _) hN_lt)
+    simpa [List.length_ofFn, hmul4] using length_encList_encBits_le hmem
   have hq_len :
       (encPair encBits encBits (encPair encNat encNat (N, z), encList encBits ctList)).length =
         2 * (encPair encNat encNat (N, z)).length + 1 + (encList encBits ctList).length := by
@@ -944,7 +912,9 @@ theorem isStatCorrect_gmRecursiveCPIR_textbook (gen : ℕ → ProbComp ModulusDe
   isStatCorrect_of_textbookKeyGen (fun _ _ => rfl) fun n x idx k _ hct =>
     gmRecursiveCPIR_reconstruct_answer_of_keyDesc _ d s n x idx k hct
 
-private theorem eval_serverQuery_gmRecursiveCPIR
+/-- The server query of `gmRecursiveCPIR` is the public-key ciphertext query on the encrypted
+indicator vector. -/
+theorem eval_serverQuery_gmRecursiveCPIR
     (keyGen : ℕ → ProbComp (List Bool × List Bool)) (d s n : ℕ) (idx : Fin d → Fin s) :
     ProbComp.eval ((gmRecursiveCPIR keyGen d s).serverQuery n idx) =
       ProbComp.eval (pkCiphertextQuery keyGen GoldwasserMicali.encryptWord
@@ -1036,8 +1006,8 @@ private theorem gmRecursiveCPIR_wire_le_of_pk
       obtain ⟨r, _, hweq⟩ :=
         forall₂_getElem hfor j (by rw [length_multiOneHotBits, ← hlen_ds]; exact hj) hj
       rw [hweq]
-      exact length_encNat_lt_two_pow (lt_trans (Nat.mod_lt _ hN_pos) hN_lt)
-    simpa [hlen_ds, hmul4] using length_encList_bits_le hmem
+      exact length_encNat_le_of_lt_two_pow (lt_trans (Nat.mod_lt _ hN_pos) hN_lt)
+    simpa [hlen_ds, hmul4] using length_encList_encBits_le hmem
   have hans_len :
       ((gmRecursiveCPIR keyGen d s).answer n x
         (encPair encBits encBits (encPair encNat encNat (N, z), encList encBits ctList))).length ≤
@@ -1119,18 +1089,25 @@ theorem gmRecursiveWireBound_lt_pow {d s B : ℕ} (hd : 2 ≤ d) (hs_pos : 1 ≤
   rw [hpow]
   exact lt_of_le_of_lt hle (Nat.mul_lt_mul_of_pos_right hs hs_pos)
 
-/-- **Asymptotic sublinearity for every dimension `d ≥ 2`**: for every `d ≥ 2` and prime
-bit-length cap `B`, there exists a threshold `S₀` such that for all `s ≥ S₀`,
-`gmRecursiveWireBound d s B < s ^ d`. -/
+/-- **Asymptotic sublinear `O(d * B * s)` communication for every dimension `d ≥ 2`**: for every
+`d ≥ 2` and prime bit-length cap `B`, there exists a threshold `S₀` such that for all `s ≥ S₀`, the
+recursive wire bound `gmRecursiveWireBound d s B` is strictly less than the database size `s ^ d`
+and at most `(d * (4 * B + 1) + 1) * s`, i.e. `O(d * B * N ^ (1 / d))` for `N = s ^ d`. -/
 theorem exists_gmRecursiveWireBound_lt {d : ℕ} (hd : 2 ≤ d) (B : ℕ) :
-    ∃ S₀ : ℕ, ∀ s ≥ S₀, gmRecursiveWireBound d s B < s ^ d := by
-  refine ⟨(12 * B + 3) + d * (4 * B + 1) + (2 * B) ^ d + 1, fun s hs => ?_⟩
-  have hs_pos : 1 ≤ s := by omega
-  have hdm1 : 1 ≤ d - 1 := by omega
-  have hs_le_pow : s ≤ s ^ (d - 1) := by
-    calc s = s ^ 1 := (pow_one s).symm
-      _ ≤ s ^ (d - 1) := Nat.pow_le_pow_right hs_pos hdm1
-  exact gmRecursiveWireBound_lt_pow hd hs_pos (lt_of_lt_of_le (by omega) hs_le_pow)
+    ∃ S₀ : ℕ, ∀ s ≥ S₀, gmRecursiveWireBound d s B < s ^ d ∧
+      gmRecursiveWireBound d s B ≤ (d * (4 * B + 1) + 1) * s := by
+  refine ⟨(12 * B + 3) + d * (4 * B + 1) + (2 * B) ^ d + 1, fun s hs => ⟨?_, ?_⟩⟩
+  · have hs_pos : 1 ≤ s := by omega
+    have hdm1 : 1 ≤ d - 1 := by omega
+    have hs_le_pow : s ≤ s ^ (d - 1) := by
+      calc s = s ^ 1 := (pow_one s).symm
+        _ ≤ s ^ (d - 1) := Nat.pow_le_pow_right hs_pos hdm1
+    exact gmRecursiveWireBound_lt_pow hd hs_pos (lt_of_lt_of_le (by omega) hs_le_pow)
+  · have h3 : d * s * (4 * B + 1) = d * (4 * B + 1) * s := by ac_rfl
+    rw [gmRecursiveWireBound, h3, Nat.add_mul, one_mul]
+    generalize d * (4 * B + 1) * s = Y at *
+    generalize (2 * B) ^ d = X at *
+    omega
 
 /-- **Concrete framed wire-bound IT-PIR vs. cPIR separation (`d`-dimensional recursive GM)**:
 for `d ≥ 2`, `1 ≤ s`, and `(12 * B + 3) + d * (4 * B + 1) + (2 * B) ^ d < s ^ (d - 1)`, the full
