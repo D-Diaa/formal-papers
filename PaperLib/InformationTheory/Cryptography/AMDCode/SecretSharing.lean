@@ -8,6 +8,7 @@ public import CslibFrontier.Crypto.Protocols.SecretSharing.AccessStructure.Linea
 public import CslibFrontier.Crypto.Protocols.SecretSharing.Shamir.Linear
 public import PaperLib.InformationTheory.Cryptography.AMDCode.Basic
 
+import CslibFrontier.Crypto.Protocols.SecretSharing.AccessStructure.Additive
 import CslibFrontier.Crypto.Protocols.SecretSharing.AccessStructure.Sources
 import CslibFrontier.Crypto.Protocols.SecretSharing.Shamir.Product
 import CslibFrontier.Probability.PMF.Bind
@@ -25,51 +26,66 @@ import Mathlib.FieldTheory.Finite.Basic
 # Cheater-Detecting and Honest-Majority Robust Secret Sharing via AMD Codes
 
 Generic compiler upgrading any additive linear secret sharing scheme (including Shamir threshold
-secret sharing and arbitrary `MonotoneSpanProgram` linear secret sharing schemes) with a strong
-AMD code into a cheater-detecting secret sharing scheme against randomized adaptive share-aware
-(non-rushing / simultaneous) adversaries, together with honest-majority (`2t < n`) robust Shamir
+secret sharing, arbitrary `MonotoneSpanProgram` linear secret sharing schemes, and upstream
+`Cslib.Crypto.Protocols.SecretSharing.AccessScheme`s with additive reconstruction) with a strong
+AMD code into a cheater-detecting secret sharing scheme against randomized static-corruption,
+share-dependent (non-rushing) adversaries, together with honest-majority (`2t < n`) robust Shamir
 reconstruction (Cramer–Dodis–Fehr–Padró–Wichs, EUROCRYPT 2008, Theorems 3–4), proved under
 standard Lean axioms.
 
+The adversary corrupts a fixed coalition `I` chosen before sharing (static corruption), sees only
+`I`'s shares, and outputs replacement shares for `I` as a randomized function of them
+(share-dependent), without seeing any honest party's share first (non-rushing); honest parties'
+shares are left unchanged.
+
+All public declarations live in `PaperLib.InformationTheory.Cryptography.AMDCode`.
+
 ## Main declarations
 
-- `PaperLib.InformationTheory.Cryptography.tamperShares`,
-  `PaperLib.InformationTheory.Cryptography.linearAMD_view_indist_core`,
-  `PaperLib.InformationTheory.Cryptography.linearAMD_cheaterDetecting_core`,
-  `PaperLib.InformationTheory.Cryptography.linearAMD_cheaterDetecting_nonBot_core`:
-  abstract LSSS + AMD compiler proving perfect privacy, cheater detection against randomized
-  non-rushing adaptive share-aware coalitions `I` (whether or not `I ⊆ A`), and the strict
-  non-`⊥` refinement.
-- `PaperLib.InformationTheory.Cryptography.shamirAMDShareDist`,
-  `PaperLib.InformationTheory.Cryptography.shamirAMDReconstruct`,
-  `PaperLib.InformationTheory.Cryptography.shamirAMD_correct`,
-  `PaperLib.InformationTheory.Cryptography.shamirAMD_view_indist`,
-  `PaperLib.InformationTheory.Cryptography.shamirAMD_cheaterDetecting`,
-  `PaperLib.InformationTheory.Cryptography.shamirCdfpwAMD_cheaterDetecting`:
+- `PaperLib.InformationTheory.Cryptography.AMDCode.tamperShares`,
+  `PaperLib.InformationTheory.Cryptography.AMDCode.linearAMD_view_indist_core`,
+  `PaperLib.InformationTheory.Cryptography.AMDCode.linearAMD_tamperedJointDist_eq`,
+  `PaperLib.InformationTheory.Cryptography.AMDCode.linearAMD_cheaterDetecting_core`,
+  `PaperLib.InformationTheory.Cryptography.AMDCode.linearAMD_cheaterDetecting_nonBot_core`:
+  abstract LSSS + AMD compiler proving perfect privacy, the joint shift/decoding factorization,
+  cheater detection against randomized static-corruption, share-dependent (non-rushing)
+  coalitions `I` (whether or not `I ⊆ A`), and the strict non-`⊥` refinement.
+- `PaperLib.InformationTheory.Cryptography.AMDCode.shamirAMDShareDist`,
+  `PaperLib.InformationTheory.Cryptography.AMDCode.shamirAMDReconstruct`,
+  `PaperLib.InformationTheory.Cryptography.AMDCode.shamirAMD_correct`,
+  `PaperLib.InformationTheory.Cryptography.AMDCode.shamirAMD_view_indist`,
+  `PaperLib.InformationTheory.Cryptography.AMDCode.shamirAMD_cheaterDetecting`,
+  `PaperLib.InformationTheory.Cryptography.AMDCode.shamirCdfpwAMD_cheaterDetecting`:
   Shamir + AMD cheater-detecting secret sharing and CDFPW specialization.
-- `PaperLib.InformationTheory.Cryptography.linearReconstruct_add`,
-  `PaperLib.InformationTheory.Cryptography.linearView_pi_eq_of_not_accepts`,
-  `PaperLib.InformationTheory.Cryptography.mspAMDShareDist`,
-  `PaperLib.InformationTheory.Cryptography.mspAMDReconstruct`,
-  `PaperLib.InformationTheory.Cryptography.mspAMD_correct`,
-  `PaperLib.InformationTheory.Cryptography.mspAMD_view_indist`,
-  `PaperLib.InformationTheory.Cryptography.mspAMD_cheaterDetecting`:
+- `PaperLib.InformationTheory.Cryptography.AMDCode.linearReconstruct_add`,
+  `PaperLib.InformationTheory.Cryptography.AMDCode.linearView_pi_eq_of_not_accepts`,
+  `PaperLib.InformationTheory.Cryptography.AMDCode.mspAMDShareDist`,
+  `PaperLib.InformationTheory.Cryptography.AMDCode.mspAMDReconstruct`,
+  `PaperLib.InformationTheory.Cryptography.AMDCode.mspAMD_correct`,
+  `PaperLib.InformationTheory.Cryptography.AMDCode.mspAMD_view_indist`,
+  `PaperLib.InformationTheory.Cryptography.AMDCode.mspAMD_cheaterDetecting`:
   general `MonotoneSpanProgram` + AMD cheater-detecting secret sharing.
-- `PaperLib.InformationTheory.Cryptography.robustShamirReconstructUnique`,
-  `PaperLib.InformationTheory.Cryptography.robustShamir_wrong_secret_immune`,
-  `PaperLib.InformationTheory.Cryptography.robustShamir_security_exact`,
-  `PaperLib.InformationTheory.Cryptography.robustShamir_security_sharp`,
-  `PaperLib.InformationTheory.Cryptography.robustShamir_security`,
-  `PaperLib.InformationTheory.Cryptography.robustShamirCdfpw_security_sharp`:
-  order-independent honest-majority (`2t < n`) robust Shamir reconstruction with deterministic
-  wrong-secret immunity and the 3-tier sharp union bound
+- `PaperLib.InformationTheory.Cryptography.AMDCode.accessSchemeAMD_view_indist`,
+  `PaperLib.InformationTheory.Cryptography.AMDCode.accessSchemeAMD_cheaterDetecting`,
+  `PaperLib.InformationTheory.Cryptography.AMDCode.accessSchemeAMD_cheaterDetecting_nonBot`:
+  bridge to upstream source-class `AccessScheme`s.
+- `PaperLib.InformationTheory.Cryptography.AMDCode.robustShamirReconstructUnique`,
+  `PaperLib.InformationTheory.Cryptography.AMDCode.robustShamirReconstructUnique_honest`,
+  `PaperLib.InformationTheory.Cryptography.AMDCode.robustShamirReconstructUnique_honest_on_support`,
+  `PaperLib.InformationTheory.Cryptography.AMDCode.robustShamir_wrong_secret_immune`,
+  `PaperLib.InformationTheory.Cryptography.AMDCode.robustShamir_security_exact`,
+  `PaperLib.InformationTheory.Cryptography.AMDCode.robustShamir_security_sharp`,
+  `PaperLib.InformationTheory.Cryptography.AMDCode.robustShamir_security`,
+  `PaperLib.InformationTheory.Cryptography.AMDCode.robustShamirCdfpw_security_sharp`:
+  order-independent honest-majority (`2t < n`) robust Shamir reconstruction with honest
+  correctness, deterministic wrong-secret immunity, and the 3-tier sharp union bound
   `(n.choose (t + 1) - (n - |I|).choose (t + 1)) * δ ≤
   (n.choose (t + 1) - (n - t).choose (t + 1)) * δ ≤ n.choose (t + 1) * δ`.
 -/
 
 public section
 
-namespace PaperLib.InformationTheory.Cryptography
+namespace PaperLib.InformationTheory.Cryptography.AMDCode
 
 open scoped BigOperators ENNReal
 open Cslib.Probability
@@ -133,12 +149,93 @@ theorem linearAMD_view_indist_core
     rw [hfun, PMF.bind_const]
   rw [hside s₀, hside s₁]
 
-/-- **Generic LSSS + Strong AMD Cheater Detection (Non-Rushing Adaptive Adversary, CDFPW Thm. 3):**
-for any additive reconstruction `reconstruct A`, unauthorized coalition `I` with
-codeword-independent view distribution (not necessarily uniform, and not requiring `I ⊆ A`),
-strong `δ`-AMD code `C`, secret `s`, and randomized adaptive share-aware (non-rushing /
-simultaneous) adversary `adv` observing only `I`'s shares, the tampered reconstruction outputs a
-forged secret with probability at most `δ`. -/
+/-- **Joint-distribution factorization of LSSS + AMD tampering:** for an additive
+reconstruction `reconstruct A`, a coalition `I` whose view is codeword-independent, and a
+static-corruption, share-dependent (non-rushing) adversary `adv` on `I`, the joint law of the
+induced codeword shift `Δ` and the tampered decoding factors as: sample `I`'s view `v` of a
+sharing of `0`, sample `v' ← adv v`, then independently sample `c ← C.encode s` and output
+`(Δ v v', C.decode (c + Δ v v'))`. -/
+theorem linearAMD_tamperedJointDist_eq
+    {S G Rand Party : Type*} [AddCommGroup G] [DecidableEq Party]
+    {Share : Party → Type*} [∀ i, AddCommGroup (Share i)]
+    (C : AMDCode S G) (randDist : PMF Rand)
+    (share : Rand → G → (i : Party) → Share i)
+    (reconstruct : (A : Finset Party) → ((i : A) → Share i.1) → G)
+    (A I : Finset Party)
+    (hadd : ∀ v₁ v₂, reconstruct A (v₁ + v₂) = reconstruct A v₁ + reconstruct A v₂)
+    (hrec : ∀ r c, reconstruct A (fun i : A => share r c i.1) = c)
+    (hpriv : ∀ c : G,
+      randDist.map (fun r (i : I) => share r c i.1) =
+        randDist.map (fun r (i : I) => share r 0 i.1))
+    (s : S)
+    (adv : ((i : I) → Share i.1) → PMF ((i : I) → Share i.1)) :
+    ((C.encode s).bind fun c => randDist.bind fun r =>
+      (adv (fun j : I => share r c j.1)).map fun v' =>
+        (reconstruct A (fun i : A => shareOffset I (fun j : I => share r c j.1) v' i.1),
+          C.decode (reconstruct A (fun i : A =>
+            tamperShares I (share r c) v' i.1)))) =
+      (randDist.map (fun r (j : I) => share r 0 j.1)).bind fun v =>
+        (adv v).bind fun v' =>
+          (C.encode s).map fun c =>
+            (reconstruct A (fun i : A => shareOffset I v v' i.1),
+              C.decode (c + reconstruct A (fun i : A => shareOffset I v v' i.1))) := by
+  let Δ : ((i : I) → Share i.1) → ((i : I) → Share i.1) → G :=
+    fun v v' => reconstruct A (fun i : A => shareOffset I v v' i.1)
+  have hshift : ∀ (c : G) (r : Rand) (v' : (i : I) → Share i.1),
+      reconstruct A (fun i : A => tamperShares I (share r c) v' i.1) =
+        c + Δ (fun j : I => share r c j.1) v' := by
+    intro c r v'
+    have hfun : (fun i : A => tamperShares I (share r c) v' i.1) =
+        (fun i : A => share r c i.1) +
+          (fun i : A => shareOffset I (fun j : I => share r c j.1) v' i.1) := by
+      ext i
+      exact congrFun (tamperShares_eq_add_shareOffset I (share r c) v') i.1
+    rw [hfun, hadd, hrec]
+  change ((C.encode s).bind fun c => randDist.bind fun r =>
+      (adv (fun j : I => share r c j.1)).map fun v' =>
+        (Δ (fun j : I => share r c j.1) v',
+          C.decode (reconstruct A (fun i : A =>
+            tamperShares I (share r c) v' i.1)))) =
+      (randDist.map (fun r (j : I) => share r 0 j.1)).bind fun v =>
+        (adv v).bind fun v' =>
+          (C.encode s).map fun c => (Δ v v', C.decode (c + Δ v v'))
+  have hinner : ∀ c : G,
+      (randDist.bind fun r =>
+          (adv (fun j : I => share r c j.1)).map fun v' =>
+            (Δ (fun j : I => share r c j.1) v',
+              C.decode (reconstruct A (fun i : A =>
+                tamperShares I (share r c) v' i.1)))) =
+        (randDist.map (fun r (j : I) => share r 0 j.1)).bind fun v =>
+          (adv v).map fun v' => (Δ v v', C.decode (c + Δ v v')) := by
+    intro c
+    have heq :
+        (randDist.bind fun r =>
+            (adv (fun j : I => share r c j.1)).map fun v' =>
+              (Δ (fun j : I => share r c j.1) v',
+                C.decode (reconstruct A (fun i : A =>
+                  tamperShares I (share r c) v' i.1)))) =
+          (randDist.map (fun r (j : I) => share r c j.1)).bind fun v =>
+            (adv v).map fun v' => (Δ v v', C.decode (c + Δ v v')) := by
+      rw [PMF.bind_map]
+      congr 1
+      funext r
+      congr 1
+      funext v'
+      rw [hshift]
+    rw [heq, hpriv c]
+  simp_rw [hinner]
+  rw [PMF.bind_comm]
+  congr 1
+  funext v
+  simp only [PMF.map, Function.comp_def]
+  rw [PMF.bind_comm]
+
+/-- **Generic LSSS + Strong AMD Cheater Detection (CDFPW Thm. 3):** for any additive
+reconstruction `reconstruct A`, unauthorized coalition `I` with codeword-independent view
+distribution (not necessarily uniform, and not requiring `I ⊆ A`), strong `δ`-AMD code `C`,
+secret `s`, and randomized static-corruption, share-dependent (non-rushing) adversary `adv`
+observing only `I`'s shares, the tampered reconstruction outputs a forged secret with
+probability at most `δ`. -/
 theorem linearAMD_cheaterDetecting_core
     {S G Rand Party : Type*} [AddCommGroup G] [DecidableEq Party]
     {Share : Party → Type*} [∀ i, AddCommGroup (Share i)]
@@ -159,59 +256,14 @@ theorem linearAMD_cheaterDetecting_core
         C.decode (reconstruct A (fun i : A =>
           tamperShares I (share r c) v' i.1))).toOuterMeasure
       {o | o ≠ none ∧ o ≠ some s} ≤ δ := by
-  let Δ : ((i : I) → Share i.1) → ((i : I) → Share i.1) → G :=
-    fun v v' => reconstruct A (fun i : A => shareOffset I v v' i.1)
-  have hshift : ∀ (c : G) (r : Rand) (v' : (i : I) → Share i.1),
-      reconstruct A (fun i : A => tamperShares I (share r c) v' i.1) =
-        c + Δ (fun j : I => share r c j.1) v' := by
-    intro c r v'
-    have hfun : (fun i : A => tamperShares I (share r c) v' i.1) =
-        (fun i : A => share r c i.1) +
-          (fun i : A => shareOffset I (fun j : I => share r c j.1) v' i.1) := by
-      ext i
-      exact congrFun (tamperShares_eq_add_shareOffset I (share r c) v') i.1
-    rw [hfun, hadd, hrec]
-  have hdist :
-      ((C.encode s).bind fun c => randDist.bind fun r =>
-          (adv (fun j : I => share r c j.1)).map fun v' =>
-            C.decode (reconstruct A (fun i : A =>
-              tamperShares I (share r c) v' i.1))) =
-        (randDist.map (fun r (j : I) => share r 0 j.1)).bind fun v =>
-          (adv v).bind fun v' =>
-            (C.encode s).map fun c => C.decode (c + Δ v v') := by
-    have hinner : ∀ c : G,
-        (randDist.bind fun r =>
-            (adv (fun j : I => share r c j.1)).map fun v' =>
-              C.decode (reconstruct A (fun i : A =>
-                tamperShares I (share r c) v' i.1))) =
-          (randDist.map (fun r (j : I) => share r 0 j.1)).bind fun v =>
-            (adv v).map fun v' => C.decode (c + Δ v v') := by
-      intro c
-      have heq :
-          (randDist.bind fun r =>
-              (adv (fun j : I => share r c j.1)).map fun v' =>
-                C.decode (reconstruct A (fun i : A =>
-                  tamperShares I (share r c) v' i.1))) =
-            (randDist.map (fun r (j : I) => share r c j.1)).bind fun v =>
-              (adv v).map fun v' => C.decode (c + Δ v v') := by
-        rw [PMF.bind_map]
-        congr 1
-        funext r
-        congr 1
-        funext v'
-        rw [hshift]
-      rw [heq, hpriv c]
-    simp_rw [hinner]
-    rw [PMF.bind_comm]
-    congr 1
-    funext v
-    simp only [PMF.map, Function.comp_def]
-    rw [PMF.bind_comm]
-  rw [hdist]
+  have h := congrArg (PMF.map Prod.snd)
+    (linearAMD_tamperedJointDist_eq C randDist share reconstruct A I hadd hrec hpriv s adv)
+  simp only [PMF.map_bind, PMF.map_comp, Function.comp_def] at h
+  rw [h]
   refine Cslib.Probability.PMF.toOuterMeasure_bind_le _ _ _ fun v => ?_
   refine Cslib.Probability.PMF.toOuterMeasure_bind_le _ _ _ fun v' => ?_
   rw [PMF.toOuterMeasure_map_apply]
-  exact hC s (Δ v v')
+  exact hC s _
 
 /-- Deterministic-adversary corollary of `linearAMD_cheaterDetecting_core`. -/
 theorem linearAMD_cheaterDetecting_det_core
@@ -261,78 +313,22 @@ theorem linearAMD_cheaterDetecting_nonBot_core
           C.decode (reconstruct A (fun i : A =>
             tamperShares I (share r c) v' i.1)))).toOuterMeasure
       {p | p.1 ≠ 0 ∧ p.2 ≠ none} ≤ δ := by
-  let Δ : ((i : I) → Share i.1) → ((i : I) → Share i.1) → G :=
-    fun v v' => reconstruct A (fun i : A => shareOffset I v v' i.1)
-  have hshift : ∀ (c : G) (r : Rand) (v' : (i : I) → Share i.1),
-      reconstruct A (fun i : A => tamperShares I (share r c) v' i.1) =
-        c + Δ (fun j : I => share r c j.1) v' := by
-    intro c r v'
-    have hfun : (fun i : A => tamperShares I (share r c) v' i.1) =
-        (fun i : A => share r c i.1) +
-          (fun i : A => shareOffset I (fun j : I => share r c j.1) v' i.1) := by
-      ext i
-      exact congrFun (tamperShares_eq_add_shareOffset I (share r c) v') i.1
-    rw [hfun, hadd, hrec]
-  have hdist :
-      ((C.encode s).bind fun c => randDist.bind fun r =>
-          (adv (fun j : I => share r c j.1)).map fun v' =>
-            (Δ (fun j : I => share r c j.1) v',
-              C.decode (reconstruct A (fun i : A =>
-                tamperShares I (share r c) v' i.1)))) =
-        (randDist.map (fun r (j : I) => share r 0 j.1)).bind fun v =>
-          (adv v).bind fun v' =>
-            (C.encode s).map fun c => (Δ v v', C.decode (c + Δ v v')) := by
-    have hinner : ∀ c : G,
-        (randDist.bind fun r =>
-            (adv (fun j : I => share r c j.1)).map fun v' =>
-              (Δ (fun j : I => share r c j.1) v',
-                C.decode (reconstruct A (fun i : A =>
-                  tamperShares I (share r c) v' i.1)))) =
-          (randDist.map (fun r (j : I) => share r 0 j.1)).bind fun v =>
-            (adv v).map fun v' => (Δ v v', C.decode (c + Δ v v')) := by
-      intro c
-      have heq :
-          (randDist.bind fun r =>
-              (adv (fun j : I => share r c j.1)).map fun v' =>
-                (Δ (fun j : I => share r c j.1) v',
-                  C.decode (reconstruct A (fun i : A =>
-                    tamperShares I (share r c) v' i.1)))) =
-            (randDist.map (fun r (j : I) => share r c j.1)).bind fun v =>
-              (adv v).map fun v' => (Δ v v', C.decode (c + Δ v v')) := by
-        rw [PMF.bind_map]
-        congr 1
-        funext r
-        congr 1
-        funext v'
-        rw [hshift]
-      rw [heq, hpriv c]
-    simp_rw [hinner]
-    rw [PMF.bind_comm]
-    congr 1
-    funext v
-    simp only [PMF.map, Function.comp_def]
-    rw [PMF.bind_comm]
-  change ((C.encode s).bind fun c => randDist.bind fun r =>
-      (adv (fun j : I => share r c j.1)).map fun v' =>
-        (Δ (fun j : I => share r c j.1) v',
-          C.decode (reconstruct A (fun i : A =>
-            tamperShares I (share r c) v' i.1)))).toOuterMeasure
-      {p | p.1 ≠ 0 ∧ p.2 ≠ none} ≤ δ
-  rw [hdist]
+  rw [linearAMD_tamperedJointDist_eq C randDist share reconstruct A I hadd hrec hpriv s adv]
   refine Cslib.Probability.PMF.toOuterMeasure_bind_le _ _ _ fun v => ?_
   refine Cslib.Probability.PMF.toOuterMeasure_bind_le _ _ _ fun v' => ?_
   rw [PMF.toOuterMeasure_map_apply]
-  by_cases hΔ : Δ v v' = 0
+  set Δ : G := reconstruct A (fun i : A => shareOffset I v v' i.1)
+  by_cases hΔ : Δ = 0
   · have hempty :
-        (fun c : G => (Δ v v', C.decode (c + Δ v v'))) ⁻¹' {p | p.1 ≠ 0 ∧ p.2 ≠ none} = ∅ := by
+        (fun c : G => (Δ, C.decode (c + Δ))) ⁻¹' {p | p.1 ≠ 0 ∧ p.2 ≠ none} = ∅ := by
       ext c
       simp [hΔ]
     simp [hempty]
   · have hsub :
-        (fun c : G => (Δ v v', C.decode (c + Δ v v'))) ⁻¹' {p | p.1 ≠ 0 ∧ p.2 ≠ none} ⊆
-          {c | C.decode (c + Δ v v') ≠ none} := fun _ hc => hc.2
+        (fun c : G => (Δ, C.decode (c + Δ))) ⁻¹' {p | p.1 ≠ 0 ∧ p.2 ≠ none} ⊆
+          {c | C.decode (c + Δ) ≠ none} := fun _ hc => hc.2
     exact (MeasureTheory.measure_mono (μ := (C.encode s).toOuterMeasure) hsub).trans
-      (hC s (Δ v v') hΔ)
+      (hC s Δ hΔ)
 
 /-! ### 2. Shamir + AMD Cheater-Detecting Secret Sharing -/
 
@@ -407,10 +403,10 @@ theorem shamirAMD_view_indist {S F Party κ : Type*}
   rw [Shamir.uniformOfFintype_map_restrict_share_pi params I hI c,
     Shamir.uniformOfFintype_map_restrict_share_pi params I hI 0]
 
-/-- **Shamir + AMD Cheater Detection (Non-Rushing Adaptive Adversary, CDFPW Thm. 3):**
-for any `δ`-strong AMD code `C`, authorized `A`, unauthorized `I` (`|I| ≤ t`), and
-randomized adaptive share-aware (non-rushing / simultaneous) adversary `adv`, tampered
-reconstruction outputs a forged secret with probability at most `δ`. -/
+/-- **Shamir + AMD Cheater Detection (CDFPW Thm. 3):** for any `δ`-strong AMD code `C`,
+authorized `A`, unauthorized `I` (`|I| ≤ t`), and randomized static-corruption, share-dependent
+(non-rushing) adversary `adv`, tampered reconstruction outputs a forged secret with probability
+at most `δ`. -/
 theorem shamirAMD_cheaterDetecting {S F Party κ : Type*}
     [Field F] [Fintype F] [Fintype Party] [DecidableEq Party] [Fintype κ] [DecidableEq κ]
     (params : Shamir.Params F Party) (C : AMDCode S (κ → F)) {δ : ℝ≥0∞}
@@ -592,8 +588,8 @@ theorem mspAMD_view_indist {S F Party κ : Type*}
 
 /-- **General LSSS (`MonotoneSpanProgram`) + AMD Cheater Detection (CDFPW Thm. 3):**
 for any monotone span program `P`, `δ`-strong AMD code `C`, accepted `A`, unauthorized `I`,
-and randomized adaptive adversary `adv`, tampered reconstruction outputs a forged secret
-with probability at most `δ`. -/
+and randomized static-corruption, share-dependent (non-rushing) adversary `adv`, tampered
+reconstruction outputs a forged secret with probability at most `δ`. -/
 theorem mspAMD_cheaterDetecting {S F Party κ : Type*}
     [Field F] [Fintype F] [DecidableEq Party] [Fintype κ] [DecidableEq κ]
     (P : MonotoneSpanProgram F Party) (C : AMDCode S (κ → F)) {δ : ℝ≥0∞}
@@ -627,7 +623,70 @@ theorem mspAMD_cheaterDetecting_det {S F Party κ : Type*}
   have h := mspAMD_cheaterDetecting P C hC hA hI s (fun v => PMF.pure (adv v))
   simpa only [PMF.map, Function.comp_def, PMF.pure_bind] using h
 
-/-! ### 4. Honest-Majority (`2t < n`) Robust Shamir Secret Sharing (CDFPW Theorem 4) -/
+/-! ### 4. Bridge to Upstream `AccessScheme` (Source-Class Secret Sharing) -/
+
+/-- **`AccessScheme` + AMD Perfect Privacy:** composing any upstream
+`Cslib.Crypto.Protocols.SecretSharing.AccessScheme` over the codeword group `G` with an AMD
+code `C` yields secret-independent views for every unauthorized coalition `I`, under every
+allowed key source `P ∈ scheme.sources`. -/
+theorem accessSchemeAMD_view_indist
+    {S G Key Party : Type*} [AddCommGroup G] {Share : Party → Type*}
+    (scheme : AccessScheme G Key Party Share) (C : AMDCode S G)
+    {P : PMF Key} (hP : P ∈ scheme.sources)
+    {I : Finset Party} (hI : ¬ scheme.access.authorized I) (s₀ s₁ : S) :
+    ((C.encode s₀).bind fun c => scheme.shareDist P c).map (fun σ (i : I) => σ i.1) =
+      ((C.encode s₁).bind fun c => scheme.shareDist P c).map (fun σ (i : I) => σ i.1) :=
+  linearAMD_view_indist_core C P scheme.share I
+    (fun c => scheme.view_indist P hP I hI c 0) s₀ s₁
+
+/-- **`AccessScheme` + Strong AMD Cheater Detection (CDFPW Thm. 3):** for any upstream
+`AccessScheme` over `G` whose reconstruction on the authorized coalition `A` is additive, any
+allowed key source `P`, unauthorized coalition `I`, strong `δ`-AMD code `C`, and randomized
+static-corruption, share-dependent (non-rushing) adversary `adv` on `I`, the tampered
+reconstruction outputs a forged secret with probability at most `δ`. -/
+theorem accessSchemeAMD_cheaterDetecting
+    {S G Key Party : Type*} [AddCommGroup G] [DecidableEq Party]
+    {Share : Party → Type*} [∀ i, AddCommGroup (Share i)]
+    (scheme : AccessScheme G Key Party Share) (C : AMDCode S G) {δ : ℝ≥0∞}
+    (hC : C.IsStrongAMD δ)
+    {P : PMF Key} (hP : P ∈ scheme.sources)
+    {A I : Finset Party} (hA : scheme.access.authorized A)
+    (hI : ¬ scheme.access.authorized I)
+    (hadd : ∀ v₁ v₂, scheme.reconstruct A (v₁ + v₂) =
+      scheme.reconstruct A v₁ + scheme.reconstruct A v₂)
+    (s : S) (adv : ((i : I) → Share i.1) → PMF ((i : I) → Share i.1)) :
+    ((C.encode s).bind fun c => P.bind fun k =>
+      (adv (scheme.view I k c)).map fun v' =>
+        C.decode (scheme.reconstruct A (fun i : A =>
+          tamperShares I (scheme.share k c) v' i.1))).toOuterMeasure
+      {o | o ≠ none ∧ o ≠ some s} ≤ δ :=
+  linearAMD_cheaterDetecting_core C hC P scheme.share scheme.reconstruct A I hadd
+    (fun k c => scheme.correct k c A hA) (fun c => scheme.view_indist P hP I hI c 0) s adv
+
+/-- **`AccessScheme` + Strong Non-`⊥` AMD:** the joint probability that the induced codeword
+shift is nonzero and the tampered reconstruction fails to reject is at most `δ`. -/
+theorem accessSchemeAMD_cheaterDetecting_nonBot
+    {S G Key Party : Type*} [AddCommGroup G] [DecidableEq Party]
+    {Share : Party → Type*} [∀ i, AddCommGroup (Share i)]
+    (scheme : AccessScheme G Key Party Share) (C : AMDCode S G) {δ : ℝ≥0∞}
+    (hC : C.IsStrongAMDNonBot δ)
+    {P : PMF Key} (hP : P ∈ scheme.sources)
+    {A I : Finset Party} (hA : scheme.access.authorized A)
+    (hI : ¬ scheme.access.authorized I)
+    (hadd : ∀ v₁ v₂, scheme.reconstruct A (v₁ + v₂) =
+      scheme.reconstruct A v₁ + scheme.reconstruct A v₂)
+    (s : S) (adv : ((i : I) → Share i.1) → PMF ((i : I) → Share i.1)) :
+    ((C.encode s).bind fun c => P.bind fun k =>
+      (adv (scheme.view I k c)).map fun v' =>
+        (scheme.reconstruct A (fun i : A =>
+            shareOffset I (scheme.view I k c) v' i.1),
+          C.decode (scheme.reconstruct A (fun i : A =>
+            tamperShares I (scheme.share k c) v' i.1)))).toOuterMeasure
+      {p | p.1 ≠ 0 ∧ p.2 ≠ none} ≤ δ :=
+  linearAMD_cheaterDetecting_nonBot_core C hC P scheme.share scheme.reconstruct A I hadd
+    (fun k c => scheme.correct k c A hA) (fun c => scheme.view_indist P hP I hI c 0) s adv
+
+/-! ### 5. Honest-Majority (`2t < n`) Robust Shamir Secret Sharing (CDFPW Theorem 4) -/
 
 /-- Return `some a` if `A = {a}` is a singleton set, and `none` otherwise (order-independent
 and requiring no `DecidableEq`). -/
@@ -671,8 +730,47 @@ noncomputable def robustShamirReconstructUnique {S F Party κ : Type*}
     (σ : Party → κ → F) : Option S :=
   uniqueElement (candidateSecrets params C σ)
 
-/-- Full tampered share distribution under a randomized adaptive share-aware
-(non-rushing / simultaneous) adversary `adv` on `I`. -/
+/-- **Honest correctness of robust Shamir reconstruction:** on an untampered sharing of an
+AMD codeword `c` of `s`, every `(t + 1)`-subset decodes to `some s` (and at least one such subset
+exists since `t < n`), so `robustShamirReconstructUnique` outputs `some s`. -/
+theorem robustShamirReconstructUnique_honest {S F Party κ : Type*}
+    [Field F] [Fintype Party]
+    (params : Shamir.Params F Party) (C : AMDCode S (κ → F))
+    (s : S) {c : κ → F} (hc : c ∈ (C.encode s).support)
+    (r : κ → Shamir.Randomness params) :
+    robustShamirReconstructUnique params C (shamirVecShare params r c) = some s := by
+  classical
+  rw [robustShamirReconstructUnique, uniqueElement_eq_some_iff]
+  ext s'
+  constructor
+  · rintro ⟨B, hB, hdec⟩
+    have hAuth : Shamir.authorized params B := by
+      rw [Shamir.authorized, (Finset.mem_powersetCard.mp hB).2]
+    rw [shamirAMD_correct params C hAuth s hc r] at hdec
+    exact Set.mem_singleton_iff.mpr (Option.some.inj hdec).symm
+  · intro hs'
+    rw [Set.mem_singleton_iff.mp hs']
+    have hcard : params.threshold + 1 ≤ (Finset.univ : Finset Party).card := by
+      rw [Finset.card_univ]
+      exact params.threshold_lt_card
+    rcases Finset.exists_subset_card_eq hcard with ⟨B, hBsub, hBcard⟩
+    have hAuth : Shamir.authorized params B := by
+      rw [Shamir.authorized, hBcard]
+    exact ⟨B, Finset.mem_powersetCard.mpr ⟨hBsub, hBcard⟩, shamirAMD_correct params C hAuth s hc r⟩
+
+/-- Distributional form of `robustShamirReconstructUnique_honest`: every honestly generated
+Shamir + AMD share profile reconstructs to `some s`. -/
+theorem robustShamirReconstructUnique_honest_on_support {S F Party κ : Type*}
+    [Field F] [Fintype F] [Fintype Party] [Fintype κ] [DecidableEq κ]
+    (params : Shamir.Params F Party) (C : AMDCode S (κ → F))
+    (s : S) {σ : Party → κ → F} (hσ : σ ∈ (shamirAMDShareDist params C s).support) :
+    robustShamirReconstructUnique params C σ = some s := by
+  rcases (PMF.mem_support_bind_iff _ _ _).mp hσ with ⟨c, hc, hσ1⟩
+  rcases (PMF.mem_support_map_iff _ _ _).mp hσ1 with ⟨r, _, rfl⟩
+  exact robustShamirReconstructUnique_honest params C s hc r
+
+/-- Full tampered share distribution under a randomized static-corruption, share-dependent
+(non-rushing) adversary `adv` on `I`. -/
 noncomputable def tamperedShamirAMDDist {S F Party κ : Type*}
     [Field F] [Fintype F] [Fintype Party] [DecidableEq Party] [Fintype κ] [DecidableEq κ]
     (params : Shamir.Params F Party) (C : AMDCode S (κ → F))
@@ -904,7 +1002,7 @@ theorem robustShamirCdfpw_security_sharp {F Party : Type*}
   robustShamir_security_sharp params (cdfpwVecAMD F d) (cdfpwVecAMD_isStrongAMD d hchar)
     h2t hI s adv
 
-/-! ### 5. Non-Vacuity Examples -/
+/-! ### 6. Non-Vacuity Examples -/
 
 private def zmod5ThreePartyParams : Shamir.Params (ZMod 5) (Fin 3) :=
   letI : Fact (Nat.Prime 5) := ⟨by decide⟩
@@ -916,7 +1014,7 @@ private def zmod5ThreePartyParams : Shamir.Params (ZMod 5) (Fin 3) :=
 
 /-- Non-vacuity over `ZMod 5` (`n = 3, t = 1, d = 1`): the sharp bound yields a strictly
 non-trivial failure probability `≤ (3 - 1) * (2 / 5) = 4 / 5 < 1` against any 1-party
-adaptive share-aware (non-rushing / simultaneous) adversary. -/
+static-corruption, share-dependent (non-rushing) adversary. -/
 example (I : Finset (Fin 3)) (hI : I.card ≤ 1) (s : ZMod 5)
     (adv : (I → (Unit ⊕ Unit ⊕ Unit) → ZMod 5) → PMF (I → (Unit ⊕ Unit ⊕ Unit) → ZMod 5)) :
     letI : Fact (Nat.Prime 5) := ⟨by decide⟩
@@ -973,4 +1071,91 @@ example (I : Finset (Fin 3)) (hI : I.card ≤ 1) (s : ZMod 7)
     norm_num
   exact h.trans_eq hcalc
 
-end PaperLib.InformationTheory.Cryptography
+
+/-- A `2`-out-of-`2` monotone span program over `ZMod 5` with rows `(1, 1)` and `(0, -1)`:
+the target `(1, 0)` is the sum of both rows, while `(1, -1)` is a null vector of row `0`. -/
+private def zmod5TwoOfTwoMSP : MonotoneSpanProgram (ZMod 5) (Fin 2) where
+  tailDim := 1
+  rowDim := fun _ => 1
+  matrix
+    | 0 => !![1, 1]
+    | 1 => !![0, -1]
+
+section MSPNonVacuity
+
+private local instance fact_prime_five : Fact (Nat.Prime 5) := ⟨by decide⟩
+
+private theorem zmod5TwoOfTwoMSP_accepts_univ : zmod5TwoOfTwoMSP.Accepts Finset.univ := by
+  rw [MonotoneSpanProgram.accepts_iff_exists_vecMul]
+  refine ⟨fun _ => ![1], ?_⟩
+  ext j
+  fin_cases j <;> decide
+
+private theorem zmod5TwoOfTwoMSP_not_accepts_zero : ¬ zmod5TwoOfTwoMSP.Accepts {0} := by
+  refine MonotoneSpanProgram.not_accepts_of_exists_nullVector zmod5TwoOfTwoMSP ![1, -1] rfl ?_
+  intro i hi
+  fin_cases i <;> first | exact absurd hi (by decide) | decide
+
+/-- Non-vacuity of `mspAMD_cheaterDetecting` (`2`-out-of-`2` MSP over `ZMod 5`, `A = {0, 1}`,
+`I = {0}`, cubic CDFPW AMD): every static-corruption, share-dependent (non-rushing) adversary
+corrupting party `0` forges with probability at most `2 / 5`. -/
+example (s : ZMod 5)
+    (adv : ((i : ({0} : Finset (Fin 2))) → (Unit ⊕ Unit ⊕ Unit) →
+        LinearShare zmod5TwoOfTwoMSP i.1) →
+      PMF ((i : ({0} : Finset (Fin 2))) → (Unit ⊕ Unit ⊕ Unit) →
+        LinearShare zmod5TwoOfTwoMSP i.1)) :
+    (((cdfpwCubicVecAMD (ZMod 5)).encode s).bind fun c =>
+      (uniformOfFintype ((Unit ⊕ Unit ⊕ Unit) → LinearKey zmod5TwoOfTwoMSP)).bind fun r =>
+        (adv (fun j => mspVecShare zmod5TwoOfTwoMSP r c j.1)).map fun v' =>
+          mspAMDReconstruct zmod5TwoOfTwoMSP (cdfpwCubicVecAMD (ZMod 5)) Finset.univ
+            (fun i => tamperShares {0} (mspVecShare zmod5TwoOfTwoMSP r c) v' i.1)).toOuterMeasure
+      {o | o ≠ none ∧ o ≠ some s} ≤ (2 : ℝ≥0∞) / 5 := by
+  have h3 : (3 : ZMod 5) ≠ 0 := by decide
+  have h := mspAMD_cheaterDetecting zmod5TwoOfTwoMSP (cdfpwCubicVecAMD (ZMod 5))
+    (cdfpwCubicVecAMD_isStrongAMD h3) zmod5TwoOfTwoMSP_accepts_univ
+    zmod5TwoOfTwoMSP_not_accepts_zero s adv
+  rwa [ZMod.card 5] at h
+
+end MSPNonVacuity
+
+/-- Non-vacuity of `accessSchemeAMD_cheaterDetecting` on the upstream `2`-out-of-`2` additive
+`AccessScheme` over `ZMod 5 × ZMod 5 × ZMod 5` with uniform pads, composed with the cubic CDFPW
+AMD code (`A = {0, 1}`, `I = {0}`): forgery probability at most `2 / 5`. -/
+example (s : ZMod 5)
+    (adv : ((i : ({0} : Finset (Fin 2))) → ZMod 5 × ZMod 5 × ZMod 5) →
+      PMF ((i : ({0} : Finset (Fin 2))) → ZMod 5 × ZMod 5 × ZMod 5)) :
+    letI : Fact (Nat.Prime 5) := ⟨by decide⟩
+    (((cdfpwCubicAMD (ZMod 5)).toAMDCode.encode s).bind fun c =>
+      (uniformOfFintype (Fin 1 → ZMod 5 × ZMod 5 × ZMod 5)).bind fun k =>
+        (adv ((additiveUniformAccessScheme 1 (ZMod 5 × ZMod 5 × ZMod 5)).view {0} k c)).map
+          fun v' => (cdfpwCubicAMD (ZMod 5)).toAMDCode.decode
+            ((additiveUniformAccessScheme 1 (ZMod 5 × ZMod 5 × ZMod 5)).reconstruct Finset.univ
+              (fun i => tamperShares {0}
+                ((additiveUniformAccessScheme 1 (ZMod 5 × ZMod 5 × ZMod 5)).share k c) v'
+                  i.1))).toOuterMeasure
+      {o | o ≠ none ∧ o ≠ some s} ≤ (2 : ℝ≥0∞) / 5 := by
+  have h3 : (3 : ZMod 5) ≠ 0 := by decide
+  have : Fact (Nat.Prime 5) := ⟨by decide⟩
+  have hA : (additiveUniformAccessScheme 1 (ZMod 5 × ZMod 5 × ZMod 5)).access.authorized
+      Finset.univ := by
+    simp
+  have hI : ¬ (additiveUniformAccessScheme 1 (ZMod 5 × ZMod 5 × ZMod 5)).access.authorized
+      {0} := by
+    simp only [additiveUniformAccessScheme_access, additiveAccessStructure_authorized_iff]
+    decide
+  have hadd : ∀ v₁ v₂ : (i : (Finset.univ : Finset (Fin 2))) → ZMod 5 × ZMod 5 × ZMod 5,
+      (additiveUniformAccessScheme 1 (ZMod 5 × ZMod 5 × ZMod 5)).reconstruct Finset.univ
+          (v₁ + v₂) =
+        (additiveUniformAccessScheme 1 (ZMod 5 × ZMod 5 × ZMod 5)).reconstruct Finset.univ v₁ +
+          (additiveUniformAccessScheme 1 (ZMod 5 × ZMod 5 × ZMod 5)).reconstruct
+            Finset.univ v₂ := by
+    intro v₁ v₂
+    simp only [additiveUniformAccessScheme, AccessScheme.monoSources, additiveAccessScheme,
+      additiveReconstruct, Finset.mem_univ, implies_true, ↓reduceDIte, Pi.add_apply,
+      Finset.sum_add_distrib]
+  have h := accessSchemeAMD_cheaterDetecting (additiveUniformAccessScheme 1 _)
+    (cdfpwCubicAMD (ZMod 5)).toAMDCode (cdfpwCubicAMD_isStrongAMD h3)
+    (P := uniformOfFintype (Fin 1 → ZMod 5 × ZMod 5 × ZMod 5)) rfl hA hI hadd s adv
+  rwa [ZMod.card 5] at h
+
+end PaperLib.InformationTheory.Cryptography.AMDCode

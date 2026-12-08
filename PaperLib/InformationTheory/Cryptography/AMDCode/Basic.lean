@@ -19,6 +19,7 @@ import Mathlib.Algebra.Polynomial.Coeff
 import Mathlib.Algebra.Polynomial.Degree.Lemmas
 import Mathlib.Data.ZMod.Basic
 import Mathlib.FieldTheory.Finite.Basic
+import Mathlib.FieldTheory.Finite.GaloisField
 
 /-!
 # Algebraic Manipulation Detection (AMD) Codes
@@ -29,32 +30,36 @@ construction over arbitrary finite fields, proved under standard Lean axioms.
 
 ## Main declarations
 
+The structure `AMDCode` lives in `PaperLib.InformationTheory.Cryptography`; every other public
+declaration of this module lives in `PaperLib.InformationTheory.Cryptography.AMDCode`.
+
 - `PaperLib.InformationTheory.Cryptography.AMDCode`,
-  `PaperLib.InformationTheory.Cryptography.SystematicAMDCode`: general and systematic AMD codes.
+  `PaperLib.InformationTheory.Cryptography.AMDCode.SystematicAMDCode`: general and systematic
+  AMD codes.
 - `PaperLib.InformationTheory.Cryptography.AMDCode.IsStrongAMDNonBot`,
   `PaperLib.InformationTheory.Cryptography.AMDCode.IsStrongAMD`,
   `PaperLib.InformationTheory.Cryptography.AMDCode.IsWeakAMD`: strict non-`⊥` tamper-detection,
   strong worst-case forgery resistance, and weak uniform-message forgery resistance, with
   `IsStrongAMDNonBot.isStrongAMD`, `IsStrongAMD.isWeakAMD`, and `mapGroup` transport.
-- `PaperLib.InformationTheory.Cryptography.weakQuadraticAMD`,
-  `PaperLib.InformationTheory.Cryptography.weakQuadraticAMD_isWeakAMD`,
-  `PaperLib.InformationTheory.Cryptography.not_isStrongAMD_weakQuadraticAMD`: deterministic
-  quadratic tag separating weak AMD from strong AMD.
-- `PaperLib.InformationTheory.Cryptography.cdfpwTag`,
-  `PaperLib.InformationTheory.Cryptography.cdfpwAMD`,
-  `PaperLib.InformationTheory.Cryptography.cdfpwTamperPoly`,
-  `PaperLib.InformationTheory.Cryptography.cdfpwAMD_isStrongAMDNonBot`,
-  `PaperLib.InformationTheory.Cryptography.cdfpwAMD_isStrongAMD`,
-  `PaperLib.InformationTheory.Cryptography.cdfpwCubicAMD`,
-  `PaperLib.InformationTheory.Cryptography.cdfpwCubicAMD_isStrongAMDNonBot`: CDFPW generalized
-  polynomial AMD code `f(s, x) = x^(d + 2) + ∑ i, s i * x^(i + 1)` achieving error at most
-  `(d + 1) / |F|` whenever `((d + 2 : ℕ) : F) ≠ 0`, including the cubic `d = 1` specialization
-  valid over all binary fields `GF(2^k)` (`char ≠ 3`).
-- `PaperLib.InformationTheory.Cryptography.cdfpwCoordEquiv`,
-  `PaperLib.InformationTheory.Cryptography.cdfpwVecAMD`,
-  `PaperLib.InformationTheory.Cryptography.cubicCoordEquiv`,
-  `PaperLib.InformationTheory.Cryptography.cdfpwCubicVecAMD`: coordinatewise additive group
-  packings for composition with linear secret sharing.
+- `PaperLib.InformationTheory.Cryptography.AMDCode.weakQuadraticAMD`,
+  `PaperLib.InformationTheory.Cryptography.AMDCode.weakQuadraticAMD_isWeakAMD`,
+  `PaperLib.InformationTheory.Cryptography.AMDCode.not_isStrongAMD_weakQuadraticAMD`:
+  deterministic quadratic tag separating weak AMD from strong AMD.
+- `PaperLib.InformationTheory.Cryptography.AMDCode.cdfpwTag`,
+  `PaperLib.InformationTheory.Cryptography.AMDCode.cdfpwAMD`,
+  `PaperLib.InformationTheory.Cryptography.AMDCode.cdfpwTamperPoly`,
+  `PaperLib.InformationTheory.Cryptography.AMDCode.cdfpwAMD_isStrongAMDNonBot`,
+  `PaperLib.InformationTheory.Cryptography.AMDCode.cdfpwAMD_isStrongAMD`,
+  `PaperLib.InformationTheory.Cryptography.AMDCode.cdfpwCubicAMD`,
+  `PaperLib.InformationTheory.Cryptography.AMDCode.cdfpwCubicAMD_isStrongAMDNonBot`: CDFPW
+  generalized polynomial AMD code `f(s, x) = x^(d + 2) + ∑ i, s i * x^(i + 1)` achieving error
+  at most `(d + 1) / |F|` whenever `((d + 2 : ℕ) : F) ≠ 0`, including the cubic `d = 1`
+  specialization valid over all binary fields `GF(2^k)` (`char ≠ 3`; see the `GF(8)` example).
+- `PaperLib.InformationTheory.Cryptography.AMDCode.cdfpwCoordEquiv`,
+  `PaperLib.InformationTheory.Cryptography.AMDCode.cdfpwVecAMD`,
+  `PaperLib.InformationTheory.Cryptography.AMDCode.cubicCoordEquiv`,
+  `PaperLib.InformationTheory.Cryptography.AMDCode.cdfpwCubicVecAMD`: coordinatewise additive
+  group packings for composition with linear secret sharing.
 -/
 
 public section
@@ -76,6 +81,8 @@ structure AMDCode (S G : Type*) [AddCommGroup G] where
   /-- Completeness: every codeword in the support of `encode s` decodes to `some s`. -/
   correct : ∀ s : S, ∀ c ∈ (encode s).support, decode c = some s
 
+namespace AMDCode
+
 /-- A systematic AMD code specified by its authentication tag `tag : S → X → T`.
 Encoding samples `x ← U(X)` and outputs `(s, x, tag s x)`; decoding accepts iff
 `t = tag s x`. -/
@@ -83,8 +90,6 @@ Encoding samples `x ← U(X)` and outputs `(s, x, tag s x)`; decoding accepts if
 structure SystematicAMDCode (S X T : Type*) where
   /-- Authentication tag `f(s, x) ∈ T`. -/
   tag : S → X → T
-
-namespace AMDCode
 
 /-- Support-restricted monotonicity of `PMF.toOuterMeasure`. -/
 theorem toOuterMeasure_le_of_subset_on_support {α : Type*} (p : PMF α) {A B : Set α}
@@ -225,8 +230,6 @@ theorem IsStrongAMD.mapGroup {S G G' : Type*} [AddCommGroup G] [AddCommGroup G']
     simp [map_add]
   rw [hset]
   exact h s (e.symm Δ')
-
-end AMDCode
 
 namespace SystematicAMDCode
 
@@ -722,5 +725,26 @@ example :
     not_isStrongAMD_weakQuadraticAMD (ZMod 5) ?_⟩
   rw [ENNReal.div_lt_iff (Or.inl (by norm_num)) (Or.inl (by norm_num))]
   norm_num
+
+/-- Non-vacuity over the binary extension field `GF(8) = GaloisField 2 3` (characteristic `2`):
+`cdfpwCubicAMD` achieves strict non-`⊥` tamper-detection error at most `2 / 8 = 1 / 4`
+(for every `Fintype` instance, e.g. `Fintype.ofFinite`). -/
+example [Fintype (GaloisField 2 3)] [DecidableEq (GaloisField 2 3)] :
+    (cdfpwCubicAMD (GaloisField 2 3)).toAMDCode.IsStrongAMDNonBot ((1 : ℝ≥0∞) / 4) := by
+  have h3 : (3 : GaloisField 2 3) ≠ 0 := by
+    intro h
+    have h' : ((3 : ℕ) : GaloisField 2 3) = 0 := by exact_mod_cast h
+    have hdvd := (CharP.cast_eq_zero_iff (GaloisField 2 3) 2 3).mp h'
+    omega
+  have hcard : Fintype.card (GaloisField 2 3) = 8 := by
+    rw [Fintype.card_eq_nat_card, GaloisField.card 2 3 (by norm_num)]
+    norm_num
+  have h := cdfpwCubicAMD_isStrongAMDNonBot h3
+  rw [hcard] at h
+  refine h.mono (le_of_eq ?_)
+  rw [ENNReal.div_eq_div_iff (by norm_num) (by norm_num) (by norm_num) (by norm_num)]
+  norm_num
+
+end AMDCode
 
 end PaperLib.InformationTheory.Cryptography
