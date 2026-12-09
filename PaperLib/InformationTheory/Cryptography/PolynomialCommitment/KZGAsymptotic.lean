@@ -90,14 +90,14 @@ abbrev KZGEvalBindAdversary (P : PairingGroupFamily) : Type :=
 
 /-- The encoded honest SRS power lists `(powersG₀Words, powersG₁Words)` of degree bound `t` for
 trapdoor `α : ZMod (P.G₀.order d)`. -/
-def honestSRSWords (P : PairingGroupFamily) (d : P.G₀.Desc) (t : ℕ)
+@[expose] def honestSRSWords (P : PairingGroupFamily) (d : P.G₀.Desc) (t : ℕ)
     (α : ZMod (P.G₀.order d)) : List (List Bool) × List (List Bool) :=
   ((List.range (t + 1)).map fun j => P.G₀.encode d (α ^ j • P.G₀.generator d),
     (List.range (t + 2)).map fun j => P.G₁.encode d (α ^ j • P.G₁.generator d))
 
 /-- Winning condition for a word-level `t`-SDH output `(c, WWord)` at parameters `d` and trapdoor
 `α`: `WWord` encodes `W = (α + c)⁻¹ • g₀` with `α + c ≠ 0` in `ZMod (P.G₀.order d)`. -/
-def IsEncodedSDHSolution (P : PairingGroupFamily) (d : P.G₀.Desc)
+@[expose] def IsEncodedSDHSolution (P : PairingGroupFamily) (d : P.G₀.Desc)
     (α : ZMod (P.G₀.order d)) (out : ℕ × List Bool) : Prop :=
   ∃ W : P.G₀.Carrier d,
     out.2 = P.G₀.encode d W ∧
@@ -127,7 +127,7 @@ def IsEncodedKZGEvalBreak (P : PairingGroupFamily) (d : P.G₀.Desc) (t : ℕ)
 `t : P.G₀.Desc → ℕ`. Draws `d ← setup n` and uniform `α ← ZMod (P.G₀.order d)`, passes
 `(n, d, powersG₀, powersG₁)` to `adversary`, and accepts iff its output `(c, WWord)` encodes
 `(α + c)⁻¹ • g₀` with `α + c ≠ 0`. -/
-noncomputable def tSDHGame (P : PairingGroupFamily) (setup : ℕ → PMF P.G₀.Desc)
+@[expose] noncomputable def tSDHGame (P : PairingGroupFamily) (setup : ℕ → PMF P.G₀.Desc)
     (t : P.G₀.Desc → ℕ) (adversary : TSDHAdversary P) (n : ℕ) : Game := do
   let d ← setup n
   let α ← PMF.uniformOfFintype (ZMod (P.G₀.order d))
@@ -138,6 +138,7 @@ noncomputable def tSDHGame (P : PairingGroupFamily) (setup : ℕ → PMF P.G₀.
 /-- The asymptotic `t`-Strong Diffie–Hellman (`t`-SDH) hardness assumption for `(P, setup, t)`:
 every uniform strict-PPT adversary wins `tSDHGame` with negligible probability. This is an explicit
 hardness hypothesis, not an axiom. -/
+@[expose]
 def TSDH (P : PairingGroupFamily) (setup : ℕ → PMF P.G₀.Desc) (t : P.G₀.Desc → ℕ) : Prop :=
   ∀ adversary : TSDHAdversary P,
     IsPPTOn (encSRSInput P) encTSDHOutput (fun x => adversary x.1 x.2) →
