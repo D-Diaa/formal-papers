@@ -689,7 +689,7 @@ theorem extractLWEQueries_uniform_eq {d Q q : ℕ} [NeZero q] (hd : d ≠ 0) (ms
   simp only [pmf_norm, extractLWEQueries, maskMatrixEquiv, Equiv.coe_fn_mk]
 
 /-- Distribution of a single RLWE key-switching key encrypting `2^(j * b) • s_in` under `s`. -/
-noncomputable def inspiringKskLaw {d q : ℕ} [NeZero q] (b_dec ℓ : ℕ)
+@[expose] noncomputable def inspiringKskLaw {d q : ℕ} [NeZero q] (b_dec ℓ : ℕ)
     (kskErrorLaw : PMF (Negacyclic (ZMod q) d))
     (s s_in : Negacyclic (ZMod q) d) : PMF (RLWEKeySwitchKey d q ℓ) :=
   PMF.pi fun j : Fin ℓ => do
@@ -698,7 +698,7 @@ noncomputable def inspiringKskLaw {d q : ℕ} [NeZero q] (b_dec ℓ : ℕ)
     return (a, a * s + (2 ^ (j.val * b_dec) : ZMod q) • s_in + e)
 
 /-- Distribution of an InspiRING 2-KSK key bundle `(ksk5, kskNeg)` for secret `s`. -/
-noncomputable def inspiringKeyBundleLaw {m q : ℕ} [NeZero q] (b_dec ℓ : ℕ)
+@[expose] noncomputable def inspiringKeyBundleLaw {m q : ℕ} [NeZero q] (b_dec ℓ : ℕ)
     (kskErrorLaw : PMF (Negacyclic (ZMod q) (2 ^ m)))
     (s : Negacyclic (ZMod q) (2 ^ m)) : PMF (InspiRINGKeyBundle (2 ^ m) q ℓ) := do
   let ksk5 ← inspiringKskLaw b_dec ℓ kskErrorLaw s
@@ -708,7 +708,7 @@ noncomputable def inspiringKeyBundleLaw {m q : ℕ} [NeZero q] (b_dec ℓ : ℕ)
   return ⟨ksk5, kskNeg⟩
 
 /-- Real joint distribution of `(kb(s), (A, A · s + e))` sharing secret `s`. -/
-noncomputable def inspiringRealBaseLaw {m Q q : ℕ} [NeZero q] (b_dec ℓ : ℕ)
+@[expose] noncomputable def inspiringRealBaseLaw {m Q q : ℕ} [NeZero q] (b_dec ℓ : ℕ)
     (secretLaw : PMF (Fin 1 → Fin (2 ^ m) → ZMod q))
     (kskErrorLaw : PMF (Negacyclic (ZMod q) (2 ^ m)))
     (queryErrorLaw : PMF (Fin Q → Fin (2 ^ m) → ZMod q)) :
@@ -722,7 +722,7 @@ noncomputable def inspiringRealBaseLaw {m Q q : ℕ} [NeZero q] (b_dec ℓ : ℕ
 
 /-- Hybrid base distribution replacing `kb(s)` with an independent uniform key bundle while keeping
 the rank-1 Module-LWE samples `(A, A · s + e)` real. -/
-noncomputable def inspiringHybridBaseLaw {m Q q : ℕ} [NeZero q] (ℓ : ℕ)
+@[expose] noncomputable def inspiringHybridBaseLaw {m Q q : ℕ} [NeZero q] (ℓ : ℕ)
     (secretLaw : PMF (Fin 1 → Fin (2 ^ m) → ZMod q))
     (queryErrorLaw : PMF (Fin Q → Fin (2 ^ m) → ZMod q)) :
     PMF (InspiRINGKeyBundle (2 ^ m) q ℓ ×
@@ -733,7 +733,7 @@ noncomputable def inspiringHybridBaseLaw {m Q q : ℕ} [NeZero q] (ℓ : ℕ)
 
 /-- Real client view: the 2-KSK key bundle `kb(s)` paired with `Q` encrypted LWE queries
 `(a_r, a_r ⬝ᵥ s + e_r + msg_r)` under the SAME secret `s`. -/
-noncomputable def inspiringClientViewLaw {m Q q : ℕ} [NeZero q] (b_dec ℓ : ℕ)
+@[expose] noncomputable def inspiringClientViewLaw {m Q q : ℕ} [NeZero q] (b_dec ℓ : ℕ)
     (secretLaw : PMF (Fin 1 → Fin (2 ^ m) → ZMod q))
     (kskErrorLaw : PMF (Negacyclic (ZMod q) (2 ^ m)))
     (queryErrorLaw : PMF (Fin Q → Fin (2 ^ m) → ZMod q))
@@ -749,7 +749,7 @@ noncomputable def inspiringClientViewLaw {m Q q : ℕ} [NeZero q] (b_dec ℓ : �
     a r ⬝ᵥ sPoly.coeffs + e r ⟨0, Nat.pos_of_ne_zero (two_pow_ne_zero m)⟩ + msg r))
 
 /-- Ideal uniform view: independent uniform 2-KSK key bundle and uniform LWE query pairs. -/
-noncomputable def inspiringUniformViewLaw (m Q q ℓ : ℕ) [NeZero q] :
+@[expose] noncomputable def inspiringUniformViewLaw (m Q q ℓ : ℕ) [NeZero q] :
     PMF (InspiRINGKeyBundle (2 ^ m) q ℓ ×
       ((Fin Q → Fin (2 ^ m) → ZMod q) × (Fin Q → ZMod q))) :=
   PMF.uniformOfFintype _
@@ -944,7 +944,8 @@ theorem encodeLWEQueries_injective {Q d q : ℕ} [NeZero q] :
   encPair encBits encBits (encodeInspiRINGKeyBundle x.1, ModuleLWE.encodeSample x.2)
 
 /-- Real circular-security ensemble: encoded `(kb(s), (A, A · s + e))` sharing secret `s`. -/
-noncomputable def inspiringCircularRealEnsemble (m Q q b_dec ℓ : ℕ → ℕ) [∀ κ, NeZero (q κ)]
+@[expose] noncomputable def inspiringCircularRealEnsemble (m Q q b_dec ℓ : ℕ → ℕ)
+    [∀ κ, NeZero (q κ)]
     (secret : (κ : ℕ) → PMF (Fin 1 → Fin (2 ^ m κ) → ZMod (q κ)))
     (kskError : (κ : ℕ) → PMF (Negacyclic (ZMod (q κ)) (2 ^ m κ)))
     (queryError : (κ : ℕ) → PMF (Fin (Q κ) → Fin (2 ^ m κ) → ZMod (q κ))) (κ : ℕ) :
@@ -953,7 +954,7 @@ noncomputable def inspiringCircularRealEnsemble (m Q q b_dec ℓ : ℕ → ℕ) 
     encodeInspiRINGBase
 
 /-- Hybrid circular-security ensemble: encoded `(kb_unif, (A, A · s + e))` with uniform `kb`. -/
-noncomputable def inspiringCircularHybridEnsemble (m Q q ℓ : ℕ → ℕ) [∀ κ, NeZero (q κ)]
+@[expose] noncomputable def inspiringCircularHybridEnsemble (m Q q ℓ : ℕ → ℕ) [∀ κ, NeZero (q κ)]
     (secret : (κ : ℕ) → PMF (Fin 1 → Fin (2 ^ m κ) → ZMod (q κ)))
     (queryError : (κ : ℕ) → PMF (Fin (Q κ) → Fin (2 ^ m κ) → ZMod (q κ))) (κ : ℕ) :
     PMF (List Bool) :=
@@ -965,7 +966,7 @@ InspiRING 2-KSK key bundle `(ksk5, kskNeg)` encrypting `(τ_5(s), τ_{2d - 1}(s)
 computationally indistinguishable from an independent uniform key bundle in the presence of real
 rank-1 Module-LWE samples `(A, A · s + e)` under the same secret `s`. Because the Module-LWE
 samples remain real in both worlds, this hypothesis does not subsume `DecisionModuleLWE`. -/
-def RLWEAutomorphCircularSecure (m Q q b_dec ℓ : ℕ → ℕ) [∀ κ, NeZero (q κ)]
+@[expose] def RLWEAutomorphCircularSecure (m Q q b_dec ℓ : ℕ → ℕ) [∀ κ, NeZero (q κ)]
     (secret : (κ : ℕ) → PMF (Fin 1 → Fin (2 ^ m κ) → ZMod (q κ)))
     (kskError : (κ : ℕ) → PMF (Negacyclic (ZMod (q κ)) (2 ^ m κ)))
     (queryError : (κ : ℕ) → PMF (Fin (Q κ) → Fin (2 ^ m κ) → ZMod (q κ))) : Prop :=
@@ -974,7 +975,7 @@ def RLWEAutomorphCircularSecure (m Q q b_dec ℓ : ℕ → ℕ) [∀ κ, NeZero 
     (inspiringCircularHybridEnsemble m Q q ℓ secret queryError)
 
 /-- Encoded real client view ensemble `(kb(s), encrypted LWE queries for msg κ)`. -/
-noncomputable def inspiringClientViewEnsemble (m Q q b_dec ℓ : ℕ → ℕ) [∀ κ, NeZero (q κ)]
+@[expose] noncomputable def inspiringClientViewEnsemble (m Q q b_dec ℓ : ℕ → ℕ) [∀ κ, NeZero (q κ)]
     (secret : (κ : ℕ) → PMF (Fin 1 → Fin (2 ^ m κ) → ZMod (q κ)))
     (kskError : (κ : ℕ) → PMF (Negacyclic (ZMod (q κ)) (2 ^ m κ)))
     (queryError : (κ : ℕ) → PMF (Fin (Q κ) → Fin (2 ^ m κ) → ZMod (q κ)))
@@ -983,8 +984,8 @@ noncomputable def inspiringClientViewEnsemble (m Q q b_dec ℓ : ℕ → ℕ) [�
     encodeInspiRINGClientView
 
 /-- Encoded uniform view ensemble `(kb_unif, uniform LWE queries)`. -/
-noncomputable def inspiringUniformViewEnsemble (m Q q ℓ : ℕ → ℕ) [∀ κ, NeZero (q κ)] (κ : ℕ) :
-    PMF (List Bool) :=
+@[expose] noncomputable def inspiringUniformViewEnsemble (m Q q ℓ : ℕ → ℕ)
+    [∀ κ, NeZero (q κ)] (κ : ℕ) : PMF (List Bool) :=
   (inspiringUniformViewLaw (m κ) (Q κ) (q κ) (ℓ κ)).map encodeInspiRINGClientView
 
 /-- Canonical residue list of a query plaintext vector `msg : Fin Q → ZMod q`. -/
