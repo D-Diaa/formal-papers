@@ -166,6 +166,10 @@ def intervalFn {d : ℕ} {G : Type*} [Zero G] (a b : Fin d → Bool) (β : G)
     (x : Fin d → Bool) : G :=
   if bitLe a x && bitLe x b then β else 0
 
+theorem intervalFn_apply {d : ℕ} {G : Type*} [Zero G] (a b : Fin d → Bool) (β : G)
+    (x : Fin d → Bool) : intervalFn a b β x = if bitLe a x && bitLe x b then β else 0 := by
+  rw [intervalFn]
+
 /-- Generalized comparison function: `β_lt` if `x < α`, `β_eq` if `x = α`, and `0` if `x > α`. -/
 def genCompFn {d : ℕ} {G : Type*} [Zero G] (α : Fin d → Bool) (β_lt β_eq : G)
     (x : Fin d → Bool) : G :=
@@ -1162,6 +1166,11 @@ noncomputable def difGenZMod (G : List Bool → List Bool) (lam m d : ℕ) (a b 
     (β : ZMod (2 ^ m)) :
     ProbComp (DIFKey d (ZMod (2 ^ m)) × DIFKey d (ZMod (2 ^ m))) :=
   difGen G (bitsToZModPow2 m) (bitsToZModPow2 m) lam m d a b β
+
+theorem difGenZMod_eq (G : List Bool → List Bool) (lam m d : ℕ) (a b : Fin d → Bool)
+    (β : ZMod (2 ^ m)) :
+    difGenZMod G lam m d a b β = difGen G (bitsToZModPow2 m) (bitsToZModPow2 m) lam m d a b β := by
+  rw [difGenZMod]
 
 /-- The encoded party-`party` DIF key is the concatenation of two independent encoded DCF keys. -/
 theorem map_eval_difGenZMod (G : List Bool → List Bool) (lam m d : ℕ)
