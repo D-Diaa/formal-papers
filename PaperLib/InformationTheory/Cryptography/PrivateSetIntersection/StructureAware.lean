@@ -6,78 +6,57 @@ public import CslibFrontier.Crypto.Protocols.VOLE.Basic
 public import CslibFrontier.Probability.StatisticalDistance
 public import CslibFrontier.Probability.PMF.Uniform
 public import Mathlib.Algebra.Field.ZMod
+public import Mathlib.LinearAlgebra.Span.Defs
 
 import CslibFrontier.Languages.Probabilistic.Norm
 import CslibFrontier.Probability.PMF.Event
 import CslibFrontier.Probability.PMF.Map
 import CslibFrontier.Probability.PMF.ToReal
 import CslibFrontier.Probability.Uniform.Translate
+import Mathlib.Algebra.Polynomial.BigOperators
+import Mathlib.Algebra.Polynomial.Eval.Defs
 import Mathlib.Data.Fintype.Pi
 import Mathlib.Data.Int.Interval
+import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.Tactic.NormNum.Prime
 
 /-!
-# Structure-Aware Private Set Intersection and Spatial Hashing
+# Structure-Aware PSI Foundations: Spatial Hashing, Slack OKVS, and Single-VOLE OPRF
 
-Structure-aware private set intersection (`sa-PSI`) [GarimellaRS2022] intersects a receiver's
-unstructured set `Y` with a sender's structured set `S = ⋃ᵢ Sᵢ` (such as metric balls around
-`2δ`-separated centers) with cost scaling in the description size rather than `|S|`.
+This module develops the lattice-geometry, spatial-hashing, and slack linear-OKVS foundations for
+structure-aware private set intersection (`sa-PSI`) and fuzzy matching [GarimellaRS2022] under
+standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
-This module formalizes four layers over an arbitrary finite field `F` under standard Lean axioms:
+1. **Metric balls and `2δ`-separation.** Lattice metrics `distLinf` and `distL1`, closed balls
+   `ballLinf δ c` (cardinality `(2 * δ + 1) ^ d`) and `ballL1 δ c ⊆ ballLinf δ c`, disjointness
+   under strict `2δ`-separation (`disjoint_balls_of_separated`), and sharpness at distance `2 * δ`
+   (`exists_overlap_of_dist_eq_two_mul`).
+2. **GRS '22 spatial hashing and `3δ` single-stage separation.** Grid cells
+   `gridCell (2 * δ + 1) x i = x i / (2 * δ + 1)` give zero bucket overflows on `2δ`-separated
+   centers (`gridCell_injective_of_separated`), and every query point has a cover
+   `cellCoverLinf δ y` of size `≤ 2 ^ d` containing all `L_∞`/`L_1` neighbors within `δ`. We also
+   prove the negative separation `spatialCellOnly_leaks_threeDelta`: any single-stage protocol
+   revealing `cellInter` leaks non-matches at distance `3 * δ` with distinguishing advantage `1`.
+3. **Randomized linear OKVS with genuine slack (`m > n_Q`) and single-VOLE OPRF.** Replacing any
+   unsatisfiable worst-case decoding-separation hypothesis with the natural linear-independence
+   condition `RowOutsideSpan O keys x` (`O.row x ∉ span(rows M)`), we prove that randomized
+   affine-fiber encodings evaluate uniformly at `x`
+   (`encodeDist_decode_eq_uniform_of_rowOutsideSpan`, `encodeDist_decode_eq_prob_eq`), instantiate
+   this unconditionally for `vandermondeOKVS` at slack `n_Q + 1 ≤ m`
+   (`vandermondeOKVS_rowOutsideSpan`), and prove single-VOLE unmatched-key pseudorandomness
+   (`singleVOLE_unmatched_oprf_closeTo_uniform`) and multi-key outer random oracle closeness
+   (`singleVOLE_multiKey_ro_closeTo_uniform`) using ONE length-`m` VOLE correlation.
 
-1. **Metric balls & `2δ`-separation.** `distLinf`, `distL1`, `ballLinf δ c` (of cardinality
-   `(2 * δ + 1) ^ d`), `ballL1 δ c ⊆ ballLinf δ c`, `disjoint_balls_of_separated`, and the
-   sharpness guard `exists_overlap_of_dist_eq_two_mul` at distance `2 * δ`.
-2. **GRS '22 spatial hashing.** Axis-aligned grid cells `gridCell w x i = x i / w` (`Int.ediv`,
-   `w = 2 * δ + 1`) have diameter `≤ 2 * δ`, giving zero bucket overflows on `2δ`-separated sets
-   (`gridCell_injective_of_separated`), while every query point `y` has a cover `cellCoverLinf δ y`
-   of size `≤ 2 ^ d` (`card_cellCoverLinf_le`) covering `L_∞` and `L_1` neighbors
-   (`mem_cellCoverLinf_of_distLinf_le`, `mem_cellCoverLinf_of_distL1_le`).
-3. **Structure-aware OKVS.** `StructureAwareEncoder` encodes per-set constant values `v i` over
-   disjoint sets `S` via `LinearOKVS` (`encodeConst_correct`), instantiated on disjoint `L_∞` balls
-   and on the `n_X` distinct spatial cells (`spatialCellEncode_correct`,
-   `spatialCellEncode_uniform`).
-4. **`sa-PSI` over `VOLEPSI`.** Over a shared `encodeDist` + `voleIdealDist` distribution:
-   zero false negatives (`saPSI_correct_subset`, `spatialSaPSI_correct_subset`), false-positive
-   bounds `≤ n_X * n_Y / |F|` and `≤ n_X * n_Y * 2 ^ d / |F|` (`saPSI_falsePositive_le`,
-   `spatialSaPSI_falsePositive_le_pow`), exact zero-error receiver privacy
-   (`saPSI_receiver_private`, `saPSISingle_receiver_private`, `saPSI_receiver_private_world`,
-   `spatialSaPSI_receiver_private`), and semi-honest sender simulation (`saPSI_sender_sim_le`,
-   `spatialSaPSI_sender_sim_le`).
+Companion modules:
+* `StructureAwareBallFSS`: succinct `d`-dimensional `L_∞` ball FSS (`succinctBallDIF`) built on
+  `FunctionSecretSharing.{DCF,DCFPrivacy}` with key size `O(d * w * (λ + m))` independent of `δ`.
+* `StructureAwareProtocol`: full two-stage GRS '22 spatial-hashing fuzzy PSI (`twoStageSpatialFPSI`)
+  eliminating `3δ` leakage with complete view structures and ideal `(Y, fuzzyInter)` simulation.
 
-## Main definitions
+## Scope and limitations
 
-* `distLinf`, `distL1`, `ballLinf`, `ballL1`, `IsSeparated`: lattice metrics, balls, separation.
-* `gridCell`, `coordCells`, `cellCoverLinf`, `queryCells`: spatial hashing and cell covers.
-* `StructureAwareEncoder`, `StructureAwareEncoder.encodeConst`: structure-aware linear OKVS.
-* `structInter`, `fuzzyInter`, `cellInter`: structured, fuzzy `L_∞`, and spatial-cell intersections.
-* `voleBatchDist`, `saPSISingleDist`, `saPSIExecDist`, `saPSIOutput`, `spatialSaPSIOutput`,
-  `voleBatchRealViewDist`, `voleBatchSimViewDist`: shared distributions, outputs, and simulators.
-
-## Main results
-
-* `disjoint_balls_of_separated`, `exists_overlap_of_dist_eq_two_mul`: disjointness & sharpness.
-* `gridCell_injective_of_separated`, `mem_cellCoverLinf_of_distLinf_le`,
-  `mem_cellCoverLinf_of_distL1_le`, `card_cellCoverLinf_le`: zero-overflow hashing & `2 ^ d` cover.
-* `StructureAwareEncoder.encodeConst_correct`, `spatialCellEncode_correct`,
-  `spatialCellEncode_uniform`: correctness & obliviousness of structure-aware OKVS.
-* `saPSI_correct_subset`, `saPSI_falsePositive_le`, `saPSI_receiver_private`,
-  `saPSI_sender_sim_le`: abstract `sa-PSI` correctness, FP bound, privacy, and simulation.
-* `spatialSaPSI_correct_subset`, `spatialSaPSI_falsePositive_le`,
-  `spatialSaPSI_falsePositive_le_pow`, `spatialSaPSI_receiver_private`,
-  `spatialSaPSI_sender_sim_le`: spatial-cell `sa-PSI` with `n_X` keys and `≤ 2 ^ d * n_Y` queries.
-* `witness_grs22_d2_delta1_F17`: concrete non-vacuity witness at `d = 2, δ = 1, w = 3, F = ZMod 17`.
-
-## Implementation notes
-
-* `gridCell` uses `Int.ediv` (`/`), partitioning `ℤ` into width-`2δ` cells uniformly for all
-  `δ : ℕ` (including `δ = 0`) and negative coordinates.
-* Spatial-cell matching (`cellInter δ X Y`) is a sound candidate filter (`fuzzyInter ⊆ cellInter`);
-  both the exact candidate error `cellInter` and `fuzzyInter ⊆ cellInter` are stated explicitly,
-  while ball-level `StructureAwareEncoder` mode recovers exact `fuzzyInter`.
-* `voleBatchDist` provides independent `voleIdealDist F m` correlations per sender key (each
-  marginal equals `voleIdealDist F m`) for full joint multi-key view simulation, alongside direct
-  single-VOLE bridges to `VOLEPSI`.
+* The multi-key single-VOLE OPRF theorem models the outer hash `H₂ : F → Tag` as a uniform random
+  function (random oracle model) and uses a single ideal VOLE correlation `voleIdealDist F m`.
 
 ## References
 
@@ -131,7 +110,8 @@ theorem distLinf_triangle (x y z : Fin d → ℤ) :
     distLinf x z ≤ distLinf x y + distLinf y z := distLinf_le_iff.mpr fun i ↦
   calc (x i - z i).natAbs
       ≤ (x i - y i).natAbs + (y i - z i).natAbs := by
-        rw [show x i - z i = (x i - y i) + (y i - z i) by ring]; exact Int.natAbs_add_le _ _
+        rw [show x i - z i = (x i - y i) + (y i - z i) by ring]
+        exact Int.natAbs_add_le _ _
     _ ≤ distLinf x y + distLinf y z :=
         add_le_add (natAbs_sub_le_distLinf x y i) (natAbs_sub_le_distLinf y z i)
 
@@ -149,7 +129,8 @@ theorem mem_ballLinf_iff {δ : ℕ} {c x : Fin d → ℤ} :
     x ∈ ballLinf δ c ↔ distLinf x c ≤ δ := by
   rw [ballLinf, Fintype.mem_piFinset, distLinf_le_iff]
   refine forall_congr' fun i ↦ ?_
-  rw [Finset.mem_Icc]; omega
+  rw [Finset.mem_Icc]
+  omega
 
 /-- Every center belongs to its own `L_∞` ball. -/
 theorem self_mem_ballLinf (δ : ℕ) (c : Fin d → ℤ) : c ∈ ballLinf δ c :=
@@ -191,7 +172,8 @@ theorem disjoint_balls_of_separated {δ : ℕ} {X : Fin n → Fin d → ℤ} (hX
   have hi : distLinf (X i) z ≤ δ := by rw [distLinf_comm]; exact mem_ballLinf_iff.mp hzi
   have hj : distLinf z (X j) ≤ δ := mem_ballLinf_iff.mp hzj
   have htri : distLinf (X i) (X j) ≤ 2 * δ := by
-    have := distLinf_triangle (X i) z (X j); omega
+    have := distLinf_triangle (X i) z (X j)
+    omega
   exact absurd (hX i j hij) (not_lt.mpr htri)
 
 /-- Corollary: `L_1` balls around `2δ`-separated centers are also pairwise disjoint. -/
@@ -211,16 +193,24 @@ theorem exists_overlap_of_dist_eq_two_mul (hd : 0 < d) (δ : ℕ) :
   · refine le_antisymm (distLinf_le_iff.mpr fun _ ↦ by omega) ?_
     have h0 := natAbs_sub_le_distLinf (fun _ : Fin d ↦ (0 : ℤ)) (fun _ ↦ (2 * δ : ℤ)) ⟨0, hd⟩
     omega
-  · rw [mem_ballLinf_iff, distLinf_le_iff]; intro _; omega
-  · rw [mem_ballLinf_iff, distLinf_le_iff]; intro _; omega
+  · rw [mem_ballLinf_iff, distLinf_le_iff]
+    intro _
+    omega
+  · rw [mem_ballLinf_iff, distLinf_le_iff]
+    intro _
+    omega
   · intro hdisj
     refine Finset.disjoint_left.mp hdisj (?_ : (fun _ ↦ (δ : ℤ)) ∈ ballLinf δ (fun _ ↦ 0)) ?_
-    · rw [mem_ballLinf_iff, distLinf_le_iff]; intro _; omega
-    · rw [mem_ballLinf_iff, distLinf_le_iff]; intro _; omega
+    · rw [mem_ballLinf_iff, distLinf_le_iff]
+      intro _
+      omega
+    · rw [mem_ballLinf_iff, distLinf_le_iff]
+      intro _
+      omega
 
 end MetricBalls
 
-/-! ### 2. GRS '22 spatial hashing -/
+/-! ### 2. GRS '22 spatial hashing and `3δ` single-stage separation -/
 
 section SpatialHashing
 
@@ -231,24 +221,27 @@ division (`Int.ediv`), so for `w = 2 * δ + 1` every cell has `L_∞` diameter `
 @[expose] def gridCell (w : ℕ) (x : Fin d → ℤ) : Fin d → ℤ :=
   fun i ↦ x i / (w : ℤ)
 
+/-- Two integers in the same width-`2δ + 1` Euclidean quotient bucket differ by at most `2 * δ`. -/
+private theorem natAbs_sub_le_two_mul_of_ediv_eq {δ : ℕ} {a b : ℤ}
+    (h : a / ((2 * δ + 1 : ℕ) : ℤ) = b / ((2 * δ + 1 : ℕ) : ℤ)) :
+    (a - b).natAbs ≤ 2 * δ := by
+  set w : ℤ := ((2 * δ + 1 : ℕ) : ℤ)
+  have hw : 0 < w := by positivity
+  have hw_eq : w = 2 * (δ : ℤ) + 1 := by omega
+  have ham := Int.mul_ediv_add_emod a w
+  have hbm := Int.mul_ediv_add_emod b w
+  have hdiff : a - b = a % w - b % w := by linear_combination -ham + hbm + w * h
+  have ha0 := Int.emod_nonneg a hw.ne'
+  have hb0 := Int.emod_nonneg b hw.ne'
+  have haw := Int.emod_lt_of_pos a hw
+  have hbw := Int.emod_lt_of_pos b hw
+  omega
+
 /-- Two points mapped to the same cell of width `2 * δ + 1` have `L_∞` distance at most `2 * δ`. -/
 theorem distLinf_le_of_gridCell_eq {δ : ℕ} {x y : Fin d → ℤ}
     (h : gridCell (2 * δ + 1) x = gridCell (2 * δ + 1) y) :
-    distLinf x y ≤ 2 * δ := by
-  rw [distLinf_le_iff]
-  intro i
-  set w : ℤ := ((2 * δ + 1 : ℕ) : ℤ)
-  have hi : x i / w = y i / w := congrFun h i
-  have hw : 0 < w := by positivity
-  have hw_eq : w = 2 * (δ : ℤ) + 1 := by omega
-  have hxm := Int.mul_ediv_add_emod (x i) w
-  have hym := Int.mul_ediv_add_emod (y i) w
-  have hdiff : x i - y i = x i % w - y i % w := by linear_combination -hxm + hym + w * hi
-  have hx0 := Int.emod_nonneg (x i) hw.ne'
-  have hy0 := Int.emod_nonneg (y i) hw.ne'
-  have hxw := Int.emod_lt_of_pos (x i) hw
-  have hyw := Int.emod_lt_of_pos (y i) hw
-  omega
+    distLinf x y ≤ 2 * δ :=
+  distLinf_le_iff.mpr fun i ↦ natAbs_sub_le_two_mul_of_ediv_eq (congrFun h i)
 
 /-- **Zero-overflow spatial hashing**: on any `2δ`-separated set of centers `X`, the grid cell map
 `gridCell (2 * δ + 1)` is injective — every cell contains at most one sender center. -/
@@ -307,6 +300,22 @@ theorem gridCell_mem_cellCoverLinf (δ : ℕ) (y : Fin d → ℤ) :
     gridCell (2 * δ + 1) y ∈ cellCoverLinf δ y :=
   mem_cellCoverLinf_of_distLinf_le (by simp)
 
+/-- **Cell-cover distance upper bound**: any point `x` whose grid cell falls in `cellCoverLinf δ y`
+has `L_∞` distance at most `3 * δ` from `y` (sharp by `spatialCellOnly_leaks_threeDelta`). -/
+theorem distLinf_le_three_mul_of_mem_cellCoverLinf {δ : ℕ} {x y : Fin d → ℤ}
+    (h : gridCell (2 * δ + 1) x ∈ cellCoverLinf δ y) :
+    distLinf x y ≤ 3 * δ := by
+  rw [cellCoverLinf, Fintype.mem_piFinset] at h
+  rw [distLinf_le_iff]
+  intro i
+  have hi := h i
+  simp only [gridCell, coordCells, Finset.mem_insert, Finset.mem_singleton] at hi
+  rcases hi with hlo | hhi
+  · have h2 := natAbs_sub_le_two_mul_of_ediv_eq hlo
+    omega
+  · have h2 := natAbs_sub_le_two_mul_of_ediv_eq hhi
+    omega
+
 /-- **Spatial cover size bound**: `cellCoverLinf δ y` contains at most `2 ^ d` grid cells. -/
 theorem card_cellCoverLinf_le (δ : ℕ) (y : Fin d → ℤ) :
     (cellCoverLinf δ y).card ≤ 2 ^ d := by
@@ -334,13 +343,79 @@ theorem card_queryCells_le (δ : ℕ) (Y : Fin nY → Fin d → ℤ) :
     _ ≤ ∑ _b : Fin nY, 2 ^ d := Finset.sum_le_sum fun b _ ↦ card_cellCoverLinf_le δ (Y b)
     _ = nY * 2 ^ d := by simp
 
+/-- The exact `L_∞` fuzzy intersection of receiver points `Y` with `δ`-balls around `X`. -/
+@[expose] def fuzzyInter (δ : ℕ)
+    (X : Fin nX → Fin d → ℤ) (Y : Fin nY → Fin d → ℤ) : Finset (Fin d → ℤ) :=
+  (Finset.univ.image Y).filter fun y ↦ ∃ a : Fin nX, distLinf (X a) y ≤ δ
+
+/-- The spatial-cell candidate intersection: receiver points whose `cellCoverLinf δ y` contains
+some sender center's grid cell `gridCell (2 * δ + 1) (X a)`. -/
+@[expose] def cellInter (δ : ℕ)
+    (X : Fin nX → Fin d → ℤ) (Y : Fin nY → Fin d → ℤ) : Finset (Fin d → ℤ) :=
+  (Finset.univ.image Y).filter fun y ↦ ∃ a : Fin nX, gridCell (2 * δ + 1) (X a) ∈ cellCoverLinf δ y
+
+/-- **Soundness of spatial-cell candidate filtering**: `fuzzyInter δ X Y ⊆ cellInter δ X Y`. -/
+theorem fuzzyInter_subset_cellInter (δ : ℕ)
+    (X : Fin nX → Fin d → ℤ) (Y : Fin nY → Fin d → ℤ) :
+    fuzzyInter δ X Y ⊆ cellInter δ X Y := by
+  intro y hy
+  obtain ⟨hyY, a, ha⟩ := Finset.mem_filter.mp hy
+  exact Finset.mem_filter.mpr ⟨hyY, a, mem_cellCoverLinf_of_distLinf_le ha⟩
+
+/-- **Negative separation (`3δ` leakage of 1-stage spatial-cell PSI)**: for EVERY `d ≥ 1` and
+`δ ≥ 1`, taking `X 0 = 0` and `Y 0 = (3δ, …, 3δ)` gives a `2δ`-separated instance where
+`distLinf (X 0) (Y 0) = 3 * δ > δ` (so `Y 0 ∉ fuzzyInter δ X Y`) YET `Y 0 ∈ cellInter δ X Y`.
+Hence any 1-stage protocol leaking `cellInter` has distinguishing advantage `= 1` against the ideal
+fuzzy-intersection functionality `fuzzyInter`. -/
+theorem spatialCellOnly_leaks_threeDelta {δ : ℕ} (hd : 0 < d) (hδ : 0 < δ) :
+    let X : Fin 1 → Fin d → ℤ := fun _ _ ↦ 0
+    let Y : Fin 1 → Fin d → ℤ := fun _ _ ↦ (3 * δ : ℤ)
+    IsSeparated δ X ∧
+      distLinf (X 0) (Y 0) = 3 * δ ∧
+      Y 0 ∉ fuzzyInter δ X Y ∧
+      Y 0 ∈ cellInter δ X Y ∧
+      dist (PMF.pure (decide (Y 0 ∈ cellInter δ X Y)))
+        (PMF.pure (decide (Y 0 ∈ fuzzyInter δ X Y))) = 1 := by
+  intro X Y
+  have hsep : IsSeparated δ X := fun i j hij ↦ absurd (Subsingleton.elim i j) hij
+  have hdist : distLinf (X 0) (Y 0) = 3 * δ := by
+    refine le_antisymm (distLinf_le_iff.mpr fun _ ↦ by simp [X, Y]; omega) ?_
+    have h0 := natAbs_sub_le_distLinf (X 0) (Y 0) ⟨0, hd⟩
+    change ((0 : ℤ) - (3 * (δ : ℤ))).natAbs ≤ distLinf (X 0) (Y 0) at h0
+    rw [zero_sub, Int.natAbs_neg, Int.natAbs_mul, Int.natAbs_natCast] at h0
+    have h3 : (3 : ℤ).natAbs = 3 := rfl
+    rw [h3] at h0
+    exact h0
+  have hnotFuzzy : Y 0 ∉ fuzzyInter δ X Y := by
+    intro hmem
+    obtain ⟨-, a, ha⟩ := Finset.mem_filter.mp hmem
+    have ha0 : a = 0 := Subsingleton.elim a 0
+    rw [ha0, hdist] at ha
+    omega
+  have hcell : Y 0 ∈ cellInter δ X Y := by
+    refine Finset.mem_filter.mpr ⟨Finset.mem_image.mpr ⟨0, Finset.mem_univ 0, rfl⟩, 0, ?_⟩
+    rw [cellCoverLinf, Fintype.mem_piFinset]
+    intro i
+    simp only [gridCell, coordCells, X, Y, Finset.mem_insert, Finset.mem_singleton]
+    left
+    have hdiv1 : (0 : ℤ) / ((2 * δ + 1 : ℕ) : ℤ) = 0 := Int.zero_ediv _
+    have hdiv2 : ((3 * δ : ℤ) - (δ : ℤ)) / ((2 * δ + 1 : ℕ) : ℤ) = 0 := by
+      rw [show (3 * (δ : ℤ) - (δ : ℤ)) = ((2 * δ : ℕ) : ℤ) by push_cast; ring]
+      exact Int.ediv_eq_zero_of_lt (by positivity) (by omega)
+    rw [hdiv1, hdiv2]
+  have htv : dist (PMF.pure (decide (Y 0 ∈ cellInter δ X Y)))
+      (PMF.pure (decide (Y 0 ∈ fuzzyInter δ X Y))) = 1 := by
+    rw [decide_eq_true hcell, decide_eq_false hnotFuzzy]
+    exact PMF.dist_eq_one_of_disjoint_support (by simp)
+  exact ⟨hsep, hdist, hnotFuzzy, hcell, htv⟩
+
 end SpatialHashing
 
-/-! ### 3. Structure-aware OKVS encoder -/
+/-! ### 3. Randomized linear OKVS with genuine slack (`m > n_Q`) and single-VOLE OPRF -/
 
-section StructureAwareOKVS
+section SlackOKVS
 
-variable {K F : Type*} [Field F]
+variable {K K' F : Type*} [Field F]
 
 /-- Canonical enumeration of the elements of a finite set `s : Finset K`. -/
 noncomputable def finsetKeys (s : Finset K) : Fin s.card → K :=
@@ -351,7 +426,8 @@ theorem finsetKeys_injective (s : Finset K) : Function.Injective (finsetKeys s) 
   fun _ _ h ↦ s.equivFin.symm.injective (Subtype.ext h)
 
 /-- The image of `finsetKeys s` is `s`. -/
-theorem image_finsetKeys [DecidableEq K] (s : Finset K) : Finset.univ.image (finsetKeys s) = s := by
+theorem image_finsetKeys [DecidableEq K] (s : Finset K) :
+    Finset.univ.image (finsetKeys s) = s := by
   ext k
   simp only [Finset.mem_image, Finset.mem_univ, true_and, finsetKeys]
   exact ⟨fun ⟨idx, h⟩ ↦ h ▸ (s.equivFin.symm idx).2, fun hk ↦ ⟨s.equivFin ⟨k, hk⟩, by simp⟩⟩
@@ -362,179 +438,71 @@ theorem mem_finsetKeys_iff (s : Finset K) (k : K) :
   ⟨fun ⟨idx, h⟩ ↦ h ▸ (s.equivFin.symm idx).2,
     fun hk ↦ ⟨s.equivFin ⟨k, hk⟩, by simp [finsetKeys]⟩⟩
 
-/-- Any finite set `s : Finset F` of cardinality `n` admits a right inverse for
-`vandermondeOKVS F n` on `finsetKeys s`. -/
-theorem vandermonde_exists_rightInv_of_card_eq {n : ℕ} {s : Finset F} (hcard : s.card = n) :
-    ∃ R : Matrix (Fin n) (Fin s.card) F,
-      (vandermondeOKVS F n).rowMatrix (finsetKeys s) * R = 1 := by
-  let e : Fin n ≃ Fin s.card := finCongr hcard.symm
-  have hinj : Function.Injective (finsetKeys s ∘ e) := (finsetKeys_injective s).comp e.injective
-  obtain ⟨R', hR'⟩ := (exists_rightInv_of_rowRank _).mp (vandermondeOKVS_surjective hinj)
-  refine ⟨R'.submatrix id e.symm, ?_⟩
-  ext i j
-  have h := congrFun (congrFun hR' (e.symm i)) (e.symm j)
-  simpa [Matrix.mul_apply, Matrix.one_apply, LinearOKVS.rowMatrix_apply,
-    Function.comp_apply] using h
+/-- Pull back a `LinearOKVS` along a key embedding `f : K → K'`. -/
+@[expose] def pullbackOKVS {m : ℕ} (O : LinearOKVS K' F m) (f : K → K') : LinearOKVS K F m where
+  row k := O.row (f k)
 
-variable [DecidableEq K]
+/-- Row-outside-span condition for a linear OKVS `O`: the row vector of an unmatched key `x` does
+not lie in the row space spanned by the encoded keys `keys`. Unlike worst-case decoding separation
+`∀ P, O.decode P x ≠ H x` (which is unsatisfiable whenever `m > n_Q`), `RowOutsideSpan` holds
+unconditionally for slack linear OKVS constructions such as Vandermonde with `m ≥ n_Q + 1`. -/
+@[expose] def RowOutsideSpan {m nQ : ℕ} (O : LinearOKVS K F m) (keys : Fin nQ → K) (x : K) :
+    Prop :=
+  O.row x ∉ Submodule.span F (Set.range (O.rowMatrix keys))
 
-/-- The union of a finite family of key sets `S : Fin nS → Finset K`. -/
-@[expose] def unionFinset {nS : ℕ} (S : Fin nS → Finset K) : Finset K :=
-  Finset.univ.biUnion S
+/-- Finite-dimensional duality on `Fin m → F`: a vector `r` outside the row space of `M` admits a
+kernel vector `z` (`M *ᵥ z = 0`) with `r ⬝ᵥ z = 1`. -/
+theorem exists_ker_dotProduct_one_of_not_mem_span {m nQ : ℕ}
+    {M : Matrix (Fin nQ) (Fin m) F} {r : Fin m → F}
+    (hr : r ∉ Submodule.span F (Set.range M)) :
+    ∃ z : Fin m → F, M *ᵥ z = 0 ∧ r ⬝ᵥ z = 1 := by
+  set W : Submodule F (Fin m → F) := Submodule.span F (Set.range M)
+  obtain ⟨f, hfr, hker⟩ := W.exists_dual_map_eq_bot_of_notMem hr inferInstance
+  let z : Fin m → F := fun j ↦ (f r)⁻¹ * f (Pi.single j 1)
+  have hdot : ∀ u : Fin m → F, u ⬝ᵥ z = (f r)⁻¹ * f u := fun u ↦ by
+    have hu : u = ∑ j : Fin m, u j • Pi.single (M := fun _ ↦ F) j (1 : F) := by
+      ext k
+      simp [Finset.sum_apply, Pi.single_apply]
+    conv_rhs => rw [hu]
+    rw [map_sum, Finset.mul_sum]
+    simp only [dotProduct, z, map_smul, smul_eq_mul]
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    ring
+  refine ⟨z, ?_, ?_⟩
+  · funext i
+    change M i ⬝ᵥ z = 0
+    rw [hdot (M i)]
+    have hmem : M i ∈ W := Submodule.subset_span ⟨i, rfl⟩
+    have hf0 : f (M i) = 0 := by
+      have hbot : f (M i) ∈ (⊥ : Submodule F F) := hker ▸ Submodule.mem_map_of_mem hmem
+      exact (Submodule.mem_bot F).mp hbot
+    simp [hf0]
+  · rw [hdot r, inv_mul_cancel₀ hfr]
 
-/-- Canonical enumeration of the union `⋃ i, S i`. -/
-noncomputable def unionKeys {nS : ℕ} (S : Fin nS → Finset K) : Fin (unionFinset S).card → K :=
-  finsetKeys (unionFinset S)
+/-- **Kernel separation vector from `RowOutsideSpan`**: if `O.row x` lies outside the row space of
+`O.rowMatrix keys`, there exists `z ∈ ker (O.rowMatrix keys)` with `O.decode z x = 1`. -/
+theorem exists_ker_decode_one_of_rowOutsideSpan {m nQ : ℕ}
+    {O : LinearOKVS K F m} {keys : Fin nQ → K} {x : K} (h : RowOutsideSpan O keys x) :
+    ∃ z : Fin m → F, O.rowMatrix keys *ᵥ z = 0 ∧ O.decode z x = 1 :=
+  exists_ker_dotProduct_one_of_not_mem_span h
 
-/-- `unionKeys S` is injective. -/
-theorem unionKeys_injective {nS : ℕ} (S : Fin nS → Finset K) :
-    Function.Injective (unionKeys S) :=
-  finsetKeys_injective (unionFinset S)
-
-/-- Expand per-set constant values `v : Fin nS → α` to the enumerated union `unionKeys S`. -/
-noncomputable def expandConst {α : Type*} {nS : ℕ} (S : Fin nS → Finset K) (v : Fin nS → α) :
-    Fin (unionFinset S).card → α :=
-  fun idx ↦ v (Finset.mem_biUnion.mp ((unionFinset S).equivFin.symm idx).2).choose
-
-/-- When `S` is pairwise disjoint, `expandConst S v` evaluates to `v i` at every key in `S i`. -/
-theorem expandConst_apply_of_mem {α : Type*} {nS : ℕ} {S : Fin nS → Finset K}
-    (hdisj : Pairwise fun i j ↦ Disjoint (S i) (S j)) (v : Fin nS → α)
-    {i : Fin nS} {idx : Fin (unionFinset S).card} (hk : unionKeys S idx ∈ S i) :
-    expandConst S v idx = v i := by
-  unfold expandConst
-  set j := (Finset.mem_biUnion.mp ((unionFinset S).equivFin.symm idx).2).choose
-  have hj : unionKeys S idx ∈ S j :=
-    (Finset.mem_biUnion.mp ((unionFinset S).equivFin.symm idx).2).choose_spec.2
-  exact congrArg v (by_contra fun hne ↦ Finset.disjoint_left.mp (hdisj hne) hj hk)
-
-/-- A **structure-aware OKVS encoder** over pairwise disjoint sets `S : Fin nS → Finset K`: a
-`LinearOKVS K F m` together with a right inverse `rightInv` of its row matrix on `⋃ i, S i`. -/
-structure StructureAwareEncoder (K F : Type*) [Field F] [DecidableEq K]
-    (m nS : ℕ) (S : Fin nS → Finset K) where
-  /-- The underlying linear OKVS. -/
-  okvs : LinearOKVS K F m
-  /-- Right inverse of `okvs.rowMatrix (unionKeys S)`. -/
-  rightInv : Matrix (Fin m) (Fin (unionFinset S).card) F
-  /-- Right-inverse specification guaranteeing exact decoding on every key in `⋃ i, S i`. -/
-  rightInv_spec : okvs.rowMatrix (unionKeys S) * rightInv = 1
-
-namespace StructureAwareEncoder
-
-variable {m nS : ℕ} {S : Fin nS → Finset K}
-
-/-- Randomized affine-fiber encoding of per-set constant values `v : Fin nS → F` on `S`. -/
-noncomputable def encodeConst [Fintype F] (E : StructureAwareEncoder K F m nS S)
-    (v : Fin nS → F) : PMF (Fin m → F) :=
-  encodeDist (E.okvs.rowMatrix (unionKeys S)) E.rightInv (expandConst S v)
-
-/-- **Correctness of constant-per-set structure-aware encoding**: when `S` is pairwise disjoint,
-every store in the support of `E.encodeConst v` decodes to `v i` at every key `k ∈ S i`. -/
-theorem encodeConst_correct [Fintype F] (E : StructureAwareEncoder K F m nS S)
-    (hdisj : Pairwise fun i j ↦ Disjoint (S i) (S j)) (v : Fin nS → F)
-    {P : Fin m → F} (hP : P ∈ (E.encodeConst v).support) {i : Fin nS} {k : K} (hk : k ∈ S i) :
-    E.okvs.decode P k = v i := by
-  obtain ⟨idx, hidx⟩ := (mem_finsetKeys_iff (unionFinset S) k).mpr
-    (Finset.mem_biUnion.mpr ⟨i, Finset.mem_univ i, hk⟩)
-  have hidx' : unionKeys S idx = k := hidx
-  rw [← hidx', encodeDist_correct E.okvs (unionKeys S) E.rightInv_spec (expandConst S v) P hP idx]
-  exact expandConst_apply_of_mem hdisj v (hidx'.symm ▸ hk)
-
-/-- **Perfect obliviousness on the union**: encoding uniform values on `unionKeys S` is uniform. -/
-theorem encodeDist_uniform_on_union [Fintype F] (E : StructureAwareEncoder K F m nS S) :
-    (PMF.uniformOfFintype (Fin (unionFinset S).card → F)).bind
-        (encodeDist (E.okvs.rowMatrix (unionKeys S)) E.rightInv) =
-      PMF.uniformOfFintype (Fin m → F) :=
-  encodeDist_uniform_of_uniform_values (E.okvs.rowMatrix (unionKeys S)) E.rightInv
-
-end StructureAwareEncoder
-
-/-- Public indicator linear OKVS over a finite key universe `D : Finset K`. -/
-noncomputable def indicatorOKVS (D : Finset K) : LinearOKVS K F D.card where
-  row k j := if finsetKeys D j = k then 1 else 0
-
-/-- Any family `S : Fin nS → Finset K` contained in a finite key universe `D` admits a concrete
-`StructureAwareEncoder` backed by `indicatorOKVS D`. -/
-noncomputable def indicatorEncoder {nS : ℕ} (D : Finset K) (S : Fin nS → Finset K)
-    (hSD : unionFinset S ⊆ D) : StructureAwareEncoder K F D.card nS S where
-  okvs := indicatorOKVS D
-  rightInv := ((indicatorOKVS D).rowMatrix (unionKeys S))ᵀ
-  rightInv_spec := by
-    ext i j
-    simp only [Matrix.mul_apply, Matrix.transpose_apply, LinearOKVS.rowMatrix_apply, indicatorOKVS,
-      Matrix.one_apply]
-    obtain ⟨idx, hidx⟩ := (mem_finsetKeys_iff D (unionKeys S i)).mpr
-      (hSD ((unionFinset S).equivFin.symm i).2)
-    rw [Finset.sum_eq_single idx]
-    · by_cases hij : i = j
-      · subst hij; simp [hidx]
-      · have hne : unionKeys S i ≠ unionKeys S j := fun h ↦ hij (unionKeys_injective S h)
-        simp [hidx, hne, hij]
-    · intro k _ hki
-      have hne : finsetKeys D k ≠ unionKeys S i := fun h ↦
-        hki (finsetKeys_injective D (h.trans hidx.symm))
-      simp [hne]
-    · intro h; exact absurd (Finset.mem_univ idx) h
-
-/-- Decoding the deterministic store `rightInv *ᵥ expandConst S v` of `indicatorEncoder` at any
-key outside `⋃ i, S i` yields `0`. -/
-theorem indicatorEncoder_decode_zero_of_not_mem {nS : ℕ} (D : Finset K) (S : Fin nS → Finset K)
-    (hSD : unionFinset S ⊆ D) (v : Fin nS → F) {k : K} (hk : k ∉ unionFinset S) :
-    (indicatorEncoder (F := F) D S hSD).okvs.decode
-        ((indicatorEncoder (F := F) D S hSD).rightInv *ᵥ expandConst S v) k = 0 := by
-  rw [LinearOKVS.decode_def]
-  refine Finset.sum_eq_zero fun j _ ↦ ?_
-  simp only [indicatorEncoder, indicatorOKVS, Matrix.mulVec, dotProduct, Matrix.transpose_apply,
-    LinearOKVS.rowMatrix_apply]
-  split_ifs with hjk
-  · rw [one_mul]
-    refine Finset.sum_eq_zero fun idx _ ↦ ?_
-    have hne : finsetKeys D j ≠ unionKeys S idx := by
-      rw [hjk]; intro heq; exact hk (heq ▸ ((unionFinset S).equivFin.symm idx).2)
-    simp [hne]
-  · simp
-
-/-- **Ball-level structure-aware OKVS correctness**: for `2δ`-separated centers `X`, any
-`StructureAwareEncoder` on `fun i ↦ ballLinf δ (X i)` decodes to `v i` on `ballLinf δ (X i)`. -/
-theorem ballEncoder_encodeConst_correct [Fintype F] {d m nX : ℕ} {δ : ℕ}
-    {X : Fin nX → Fin d → ℤ} (hX : IsSeparated δ X)
-    (E : StructureAwareEncoder (Fin d → ℤ) F m nX (fun i ↦ ballLinf δ (X i)))
-    (v : Fin nX → F) {P : Fin m → F} (hP : P ∈ (E.encodeConst v).support)
-    {i : Fin nX} {y : Fin d → ℤ} (hy : distLinf (X i) y ≤ δ) :
-    E.okvs.decode P y = v i :=
-  E.encodeConst_correct (disjoint_balls_of_separated hX) v hP
-    (by rw [mem_ballLinf_iff, distLinf_comm]; exact hy)
-
-/-- **Spatial-cell OKVS correctness**: encoding `v : Fin nX → F` on the `n_X` distinct grid cells
-`gridCell (2 * δ + 1) (X i)` requires only `n_X` OKVS constraints. -/
-theorem spatialCellEncode_correct [Fintype F] {d m nX : ℕ} {δ : ℕ}
-    (O : LinearOKVS (Fin d → ℤ) F m) (X : Fin nX → Fin d → ℤ)
-    {R : Matrix (Fin m) (Fin nX) F}
-    (hR : O.rowMatrix (fun i ↦ gridCell (2 * δ + 1) (X i)) * R = 1)
-    (v : Fin nX → F) {P : Fin m → F}
-    (hP : P ∈ (encodeDist (O.rowMatrix (fun i ↦ gridCell (2 * δ + 1) (X i))) R v).support)
-    (i : Fin nX) :
-    O.decode P (gridCell (2 * δ + 1) (X i)) = v i :=
-  encodeDist_correct O (fun j ↦ gridCell (2 * δ + 1) (X j)) hR v P hP i
-
-/-- **Spatial-cell OKVS obliviousness**: encoding uniformly random per-cell values `v : Fin nX → F`
-on `gridCell (2 * δ + 1) ∘ X` produces an exactly uniform store on `Fin m → F`. -/
-theorem spatialCellEncode_uniform [Fintype F] {d m nX : ℕ} {δ : ℕ}
-    (O : LinearOKVS (Fin d → ℤ) F m) (X : Fin nX → Fin d → ℤ)
-    (R : Matrix (Fin m) (Fin nX) F) :
-    (PMF.uniformOfFintype (Fin nX → F)).bind
-        (encodeDist (O.rowMatrix (fun i ↦ gridCell (2 * δ + 1) (X i))) R) =
-      PMF.uniformOfFintype (Fin m → F) :=
-  encodeDist_uniform_of_uniform_values _ R
-
-end StructureAwareOKVS
-
-/-! ### 4. Structure-aware PSI (`sa-PSI`) over `VOLEPSI` -/
-
-section SAPSI
-
-variable {K K' F : Type*} [Field F]
-
-/-! #### 4.1. Shared VOLE-batch primitives and simulation core -/
+/-- `RowOutsideSpan O keys x` is equivalent to the existence of a kernel vector decoding to `1` at
+`x`. -/
+theorem rowOutsideSpan_iff_exists_ker_decode_one {m nQ : ℕ}
+    (O : LinearOKVS K F m) (keys : Fin nQ → K) (x : K) :
+    RowOutsideSpan O keys x ↔ ∃ z : Fin m → F, O.rowMatrix keys *ᵥ z = 0 ∧ O.decode z x = 1 := by
+  refine ⟨exists_ker_decode_one_of_rowOutsideSpan, ?_⟩
+  rintro ⟨z, hz, hdec⟩ hmem
+  let φ : (Fin m → F) →ₗ[F] F :=
+    { toFun := fun r ↦ r ⬝ᵥ z
+      map_add' := fun r₁ r₂ ↦ add_dotProduct r₁ r₂ z
+      map_smul' := fun c r ↦ smul_dotProduct c r z }
+  have hle : Submodule.span F (Set.range (O.rowMatrix keys)) ≤ LinearMap.ker φ := by
+    rw [Submodule.span_le]
+    rintro _ ⟨i, rfl⟩
+    exact congrFun hz i
+  have h0 : O.decode z x = 0 := hle hmem
+  exact zero_ne_one (h0.symm.trans hdec)
 
 private theorem eq_uniformOfFintype_of_map_add {G : Type*} [AddGroup G] [Fintype G]
     [Nonempty G] (D : PMF G) (hD : ∀ t : G, D.map (· + t) = D) :
@@ -549,6 +517,173 @@ private theorem eq_uniformOfFintype_of_map_add {G : Type*} [AddGroup G] [Fintype
   rw [hconst, PMF.uniformOfFintype_apply]
   exact ENNReal.eq_inv_of_mul_eq_one_left (by rwa [mul_comm])
 
+/-- General linear-functional uniformity on `encodeDist`: for ANY vector `r` outside the row space
+of `M`, `r ⬝ᵥ P` is exactly uniform over `F` when `P ← encodeDist M R v`. -/
+theorem encodeDist_dotProduct_uniform_of_not_mem_span [Fintype F] {m nQ : ℕ}
+    (M : Matrix (Fin nQ) (Fin m) F) (R : Matrix (Fin m) (Fin nQ) F) (v : Fin nQ → F)
+    {r : Fin m → F} (hr : r ∉ Submodule.span F (Set.range M)) :
+    (encodeDist M R v).map (fun P ↦ r ⬝ᵥ P) = PMF.uniformOfFintype F := by
+  obtain ⟨z, hz, hrz⟩ := exists_ker_dotProduct_one_of_not_mem_span hr
+  apply eq_uniformOfFintype_of_map_add
+  intro c
+  have hker : ∀ u : Fin m → F, M *ᵥ (u + c • z) = M *ᵥ u := fun u ↦ by
+    rw [Matrix.mulVec_add, Matrix.mulVec_smul, hz, smul_zero, add_zero]
+  have hshift : ∀ u : Fin m → F,
+      R *ᵥ v + ((u + c • z) - R *ᵥ (M *ᵥ (u + c • z))) =
+        (R *ᵥ v + (u - R *ᵥ (M *ᵥ u))) + c • z := fun u ↦ by
+    rw [hker u]
+    abel
+  simp only [encodeDist, PMF.map_comp]
+  conv_rhs => rw [← PMF.uniformOfFintype_map_equiv (Equiv.addRight (c • z)), PMF.map_comp]
+  congr 1
+  funext u
+  simp only [Function.comp_apply, Equiv.coe_addRight, hshift, dotProduct_add, dotProduct_smul,
+    smul_eq_mul, hrz, mul_one]
+
+/-- **Exact uniformity of randomized OKVS decoding outside the row space**: if
+`RowOutsideSpan O keys x`, then for EVERY right inverse `R` and EVERY encoded value vector `v`,
+decoding `P ← encodeDist (O.rowMatrix keys) R v` at `x` is exactly uniform on `F`. -/
+theorem encodeDist_decode_eq_uniform_of_rowOutsideSpan [Fintype F] {m nQ : ℕ}
+    (O : LinearOKVS K F m) (keys : Fin nQ → K) (R : Matrix (Fin m) (Fin nQ) F) (v : Fin nQ → F)
+    {x : K} (hx : RowOutsideSpan O keys x) :
+    (encodeDist (O.rowMatrix keys) R v).map (fun P ↦ O.decode P x) = PMF.uniformOfFintype F :=
+  encodeDist_dotProduct_uniform_of_not_mem_span (O.rowMatrix keys) R v hx
+
+/-- Exact bad-OKVS probability (`ENNReal` form): under `RowOutsideSpan O keys x`, the event
+`O.decode P x = h` occurs with probability exactly `|F|⁻¹`. -/
+theorem encodeDist_decode_eq_toOuterMeasure [Fintype F] {m nQ : ℕ}
+    (O : LinearOKVS K F m) (keys : Fin nQ → K) (R : Matrix (Fin m) (Fin nQ) F) (v : Fin nQ → F)
+    {x : K} (hx : RowOutsideSpan O keys x) (h : F) :
+    (encodeDist (O.rowMatrix keys) R v).toOuterMeasure {P | O.decode P x = h} =
+      (Fintype.card F : ℝ≥0∞)⁻¹ := by
+  have hset : {P | O.decode P x = h} = (fun P ↦ O.decode P x) ⁻¹' {h} := by
+    ext P
+    simp
+  rw [hset, ← PMF.toOuterMeasure_map_apply,
+    encodeDist_decode_eq_uniform_of_rowOutsideSpan O keys R v hx,
+    PMF.toOuterMeasure_apply_singleton, PMF.uniformOfFintype_apply]
+
+/-- **Exact bad-OKVS probability (`ℝ` form)**: under `RowOutsideSpan O keys x`, for every target
+`h : F`, `Pr_{P ← encodeDist}[O.decode P x = h] = 1 / |F|`. -/
+theorem encodeDist_decode_eq_prob_eq [Fintype F] {m nQ : ℕ}
+    (O : LinearOKVS K F m) (keys : Fin nQ → K) (R : Matrix (Fin m) (Fin nQ) F) (v : Fin nQ → F)
+    {x : K} (hx : RowOutsideSpan O keys x) (h : F) :
+    ((encodeDist (O.rowMatrix keys) R v).toOuterMeasure {P | O.decode P x = h}).toReal =
+      (1 : ℝ) / Fintype.card F := by
+  rw [encodeDist_decode_eq_toOuterMeasure O keys R v hx h, ENNReal.toReal_inv,
+    ENNReal.toReal_natCast, one_div]
+
+/-- Slack Vandermonde OKVS (`n_Q ≤ m`) has full row rank at any `n_Q` distinct keys. -/
+theorem vandermondeOKVS_surjective_of_le {m nQ : ℕ} {keys : Fin nQ → F}
+    (hkeys : Function.Injective keys) (hnm : nQ ≤ m) :
+    Function.Surjective ((vandermondeOKVS F m).rowMatrix keys).mulVec := by
+  refine surjective_mulVec_of_det_submatrix_ne_zero _ (Fin.castLE hnm) ?_
+  have hsub : ((vandermondeOKVS F m).rowMatrix keys).submatrix id (Fin.castLE hnm) =
+      Matrix.vandermonde keys := by
+    ext i j
+    simp [vandermondeOKVS, LinearOKVS.rowMatrix, Matrix.vandermonde]
+  rw [hsub]
+  exact Matrix.det_vandermonde_ne_zero_iff.mpr hkeys
+
+/-- Slack Vandermonde OKVS (`n_Q ≤ m`) admits a right inverse at any `n_Q` distinct keys. -/
+theorem vandermondeOKVS_exists_rightInv_of_le {m nQ : ℕ} {keys : Fin nQ → F}
+    (hkeys : Function.Injective keys) (hnm : nQ ≤ m) :
+    ∃ R : Matrix (Fin m) (Fin nQ) F, (vandermondeOKVS F m).rowMatrix keys * R = 1 :=
+  (exists_rightInv_of_rowRank _).mp (vandermondeOKVS_surjective_of_le hkeys hnm)
+
+private theorem vandermondeOKVS_decode_coeff {m : ℕ} (p : Polynomial F) (hp : p.natDegree < m)
+    (k : F) :
+    (vandermondeOKVS F m).decode (fun j : Fin m ↦ p.coeff j.val) k = p.eval k := by
+  simp only [LinearOKVS.decode_def, vandermondeOKVS]
+  rw [Polynomial.eval_eq_sum_range' hp, Fin.sum_univ_eq_sum_range (fun j ↦ k ^ j * p.coeff j) m]
+  refine Finset.sum_congr rfl fun j _ ↦ mul_comm _ _
+
+/-- **Slack Vandermonde satisfies `RowOutsideSpan` unconditionally**: for `n_Q + 1 ≤ m` and any
+`x ∉ Set.range keys`, `RowOutsideSpan (vandermondeOKVS F m) keys x` holds. -/
+theorem vandermondeOKVS_rowOutsideSpan {m nQ : ℕ} {keys : Fin nQ → F}
+    (hm : nQ + 1 ≤ m) {x : F} (hx : x ∉ Set.range keys) :
+    RowOutsideSpan (vandermondeOKVS F m) keys x := by
+  rw [rowOutsideSpan_iff_exists_ker_decode_one]
+  let p : Polynomial F := ∏ i : Fin nQ, (Polynomial.X - Polynomial.C (keys i))
+  have hdeg : p.natDegree < m := by
+    calc p.natDegree
+        ≤ ∑ i : Fin nQ, (Polynomial.X - Polynomial.C (keys i)).natDegree :=
+          Polynomial.natDegree_prod_le _ _
+      _ = nQ := by simp
+      _ < m := by omega
+  have hpx : p.eval x ≠ 0 := by
+    rw [Polynomial.eval_prod]
+    exact Finset.prod_ne_zero_iff.mpr fun i _ ↦ by
+      rw [Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_C, sub_ne_zero]
+      exact fun heq ↦ hx ⟨i, heq.symm⟩
+  let z : Fin m → F := (p.eval x)⁻¹ • fun j : Fin m ↦ p.coeff j.val
+  refine ⟨z, ?_, ?_⟩
+  · funext i
+    change (vandermondeOKVS F m).decode z (keys i) = 0
+    rw [LinearOKVS.decode_smul, vandermondeOKVS_decode_coeff p hdeg (keys i)]
+    have h0 : p.eval (keys i) = 0 := by
+      rw [Polynomial.eval_prod]
+      exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp)
+    simp [h0]
+  · rw [LinearOKVS.decode_smul, vandermondeOKVS_decode_coeff p hdeg x, inv_mul_cancel₀ hpx]
+
+/-- **Slack Vandermonde pairwise-difference independence**: for `n_Q + 2 ≤ m` and distinct keys
+`x₁ ≠ x₂` with `x₁ ∉ Set.range keys`, the row difference `row x₁ - row x₂` lies outside the row
+space of `keys`. -/
+theorem vandermondeOKVS_diff_not_mem_span {m nQ : ℕ} {keys : Fin nQ → F}
+    (hm : nQ + 2 ≤ m) {x₁ x₂ : F} (hne : x₁ ≠ x₂) (hx₁ : x₁ ∉ Set.range keys) :
+    (vandermondeOKVS F m).row x₁ - (vandermondeOKVS F m).row x₂ ∉
+      Submodule.span F (Set.range ((vandermondeOKVS F m).rowMatrix keys)) := by
+  let q : Polynomial F :=
+    (Polynomial.X - Polynomial.C x₂) * ∏ i : Fin nQ, (Polynomial.X - Polynomial.C (keys i))
+  have hdeg : q.natDegree < m := by
+    have hpdeg : (∏ i : Fin nQ, (Polynomial.X - Polynomial.C (keys i))).natDegree ≤ nQ := by
+      calc (∏ i : Fin nQ, (Polynomial.X - Polynomial.C (keys i))).natDegree
+          ≤ ∑ i : Fin nQ, (Polynomial.X - Polynomial.C (keys i)).natDegree :=
+            Polynomial.natDegree_prod_le _ _
+        _ = nQ := by simp
+    calc q.natDegree
+        ≤ (Polynomial.X - Polynomial.C x₂).natDegree +
+            (∏ i : Fin nQ, (Polynomial.X - Polynomial.C (keys i))).natDegree :=
+          Polynomial.natDegree_mul_le
+      _ ≤ 1 + nQ := by rw [Polynomial.natDegree_X_sub_C]; omega
+      _ < m := by omega
+  have hqx₁ : q.eval x₁ ≠ 0 := by
+    rw [Polynomial.eval_mul, Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_C,
+      Polynomial.eval_prod]
+    refine mul_ne_zero (sub_ne_zero.mpr hne) (Finset.prod_ne_zero_iff.mpr fun i _ ↦ ?_)
+    rw [Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_C, sub_ne_zero]
+    exact fun heq ↦ hx₁ ⟨i, heq.symm⟩
+  have hqx₂ : q.eval x₂ = 0 := by simp [q]
+  let c : Fin m → F := fun j ↦ q.coeff j.val
+  intro hmem
+  let φ : (Fin m → F) →ₗ[F] F :=
+    { toFun := fun r ↦ r ⬝ᵥ c
+      map_add' := fun r₁ r₂ ↦ add_dotProduct r₁ r₂ c
+      map_smul' := fun s r ↦ smul_dotProduct s r c }
+  have hle : Submodule.span F (Set.range ((vandermondeOKVS F m).rowMatrix keys)) ≤
+      LinearMap.ker φ := by
+    rw [Submodule.span_le]
+    rintro _ ⟨i, rfl⟩
+    change (vandermondeOKVS F m).decode c (keys i) = 0
+    rw [vandermondeOKVS_decode_coeff q hdeg (keys i), Polynomial.eval_mul, Polynomial.eval_prod]
+    simp [Finset.prod_eq_zero (Finset.mem_univ i)]
+  have h0 : φ ((vandermondeOKVS F m).row x₁ - (vandermondeOKVS F m).row x₂) = 0 := hle hmem
+  have hval : φ ((vandermondeOKVS F m).row x₁ - (vandermondeOKVS F m).row x₂) = q.eval x₁ := by
+    change ((vandermondeOKVS F m).row x₁ - (vandermondeOKVS F m).row x₂) ⬝ᵥ c = q.eval x₁
+    rw [sub_dotProduct, ← LinearOKVS.decode_eq_dotProduct, ← LinearOKVS.decode_eq_dotProduct,
+      vandermondeOKVS_decode_coeff q hdeg x₁, vandermondeOKVS_decode_coeff q hdeg x₂, hqx₂,
+      sub_zero]
+  exact hqx₁ (hval.symm.trans h0)
+
+/-- Shared single-VOLE execution distribution `(P, c)` sampling ONE randomized OKVS store `P` and
+ONE length-`m` VOLE correlation `c ← voleIdealDist F m`. -/
+@[expose] noncomputable def singleVOLEExecDist [Fintype F] {m nQ : ℕ}
+    (O : LinearOKVS K F m) (H : K → F) (keys : Fin nQ → K) (R : Matrix (Fin m) (Fin nQ) F) :
+    PMF ((Fin m → F) × VOLECorrelation F m) :=
+  (encodeDist (O.rowMatrix keys) R (H ∘ keys)).bind fun P ↦
+    (voleIdealDist F m).map fun c ↦ (P, c)
+
 private theorem dotProduct_uniform_of_ne_zero [Fintype F] {m : ℕ} {a : Fin m → F} (ha : a ≠ 0) :
     (PMF.uniformOfFintype (Fin m → F)).map (fun v ↦ a ⬝ᵥ v) = PMF.uniformOfFintype F := by
   obtain ⟨j₀, hj₀⟩ := Function.ne_iff.mp ha
@@ -562,72 +697,11 @@ private theorem dotProduct_uniform_of_ne_zero [Fintype F] {m : ℕ} {a : Fin m �
       mul_div_cancel₀ _ hj₀]
   rw [PMF.map_comp, hfun, ← PMF.map_comp, PMF.uniformOfFintype_map_equiv]
 
-private theorem toOuterMeasure_bind_le {α β : Type*} (μ : PMF α) (κ : α → PMF β) (s : Set β)
-    {C : ℝ≥0∞} (hC : ∀ a ∈ μ.support, (κ a).toOuterMeasure s ≤ C) :
-    (μ.bind κ).toOuterMeasure s ≤ C := by
-  rw [PMF.toOuterMeasure_bind_apply]
-  calc ∑' a, μ a * (κ a).toOuterMeasure s
-      ≤ ∑' a, μ a * C := tsum_le_tsum fun a ↦ by
-        by_cases ha : a ∈ μ.support
-        · exact mul_le_mul_right (hC a ha) _
-        · rw [(μ.apply_eq_zero_iff a).mpr ha, zero_mul, zero_mul]
-    _ = (∑' a, μ a) * C := ENNReal.tsum_mul_right
-    _ = C := by rw [μ.tsum_coe, one_mul]
-
-private theorem toOuterMeasure_mono_on_support {α : Type*} (μ : PMF α) {s t : Set α}
-    (h : ∀ x ∈ μ.support, x ∈ s → x ∈ t) :
-    μ.toOuterMeasure s ≤ μ.toOuterMeasure t := by
-  rw [PMF.toOuterMeasure_apply, PMF.toOuterMeasure_apply]
-  refine tsum_le_tsum fun x ↦ ?_
-  by_cases hx : x ∈ μ.support
-  · by_cases hs : x ∈ s
-    · simp [hs, h x hx hs]
-    · simp [hs]
-  · classical
-    have h0 : μ x = 0 := (μ.apply_eq_zero_iff x).mpr hx
-    rw [Set.indicator_apply, Set.indicator_apply, h0]; simp
-
-private theorem toReal_le_div_of_toOuterMeasure_le {G α : Type*} [Fintype G] [Nonempty G]
-    (μ : PMF α) {s : Set α} {N : ℕ} (h : μ.toOuterMeasure s ≤ (N : ℝ≥0∞) / Fintype.card G) :
-    (μ.toOuterMeasure s).toReal ≤ (N : ℝ) / Fintype.card G := by
-  have htop : ((N : ℝ≥0∞) / Fintype.card G) ≠ ⊤ :=
-    (ENNReal.div_lt_top (ENNReal.natCast_ne_top N) (by simp)).ne
-  simpa [ENNReal.toReal_div] using ENNReal.toReal_mono htop h
-
-private theorem bind_congr_on_support {α β : Type*} (μ : PMF α) {f g : α → PMF β}
-    (h : ∀ a ∈ μ.support, f a = g a) : μ.bind f = μ.bind g := by
-  ext b
-  simp only [PMF.bind_apply]
-  refine tsum_congr fun a ↦ ?_
-  by_cases ha : a ∈ μ.support
-  · rw [h a ha]
-  · simp [(μ.apply_eq_zero_iff a).mpr ha]
-
-/-- Statistical distance between two deterministic pairings over a shared distribution `D` is at
-most the probability that the two functions disagree. -/
-theorem dist_map_pair_le_toOuterMeasure_ne {α β : Type*} [Fintype α] [Fintype β]
-    (D : PMF α) (f g : α → β) :
-    dist (D.map fun x ↦ (x, f x)) (D.map fun x ↦ (x, g x)) ≤
-      (D.toOuterMeasure {x | f x ≠ g x}).toReal := by
-  classical
-  have hf : (D.map fun x ↦ (x, f x)) = D.bind fun x ↦ (PMF.pure (f x)).map (x, ·) := by
-    simp [PMF.map, Function.comp_def]
-  have hg : (D.map fun x ↦ (x, g x)) = D.bind fun x ↦ (PMF.pure (g x)).map (x, ·) := by
-    simp [PMF.map, Function.comp_def]
-  rw [hf, hg, PMF.dist_bind_pair, PMF.toOuterMeasure_apply_toReal]
-  refine Finset.sum_le_sum fun x _ ↦ ?_
-  by_cases hfg : f x = g x
-  · simp [hfg]
-  · have hmem : x ∈ {x | f x ≠ g x} := hfg
-    rw [ite_eq_left hmem]
-    exact mul_le_of_le_one_right ENNReal.toReal_nonneg
-      (PMF.dist_le_one (PMF.pure (f x)) (PMF.pure (g x)))
-
-/-- **Exact pairwise VOLE-OPRF collision probability under `voleIdealDist`**: for ANY store `P` and
-any keys `x, y` with distinct OKVS rows (`O.row x ≠ O.row y`), the sender and receiver OPRF values
-collide with probability exactly `1 / |F|` over `c ← voleIdealDist F m`. -/
-theorem voleIdealDist_collision_prob [Fintype F] {m : ℕ} (O : LinearOKVS K' F m) (H : K' → F)
-    (P : Fin m → F) {x y : K'} (hrow : O.row x ≠ O.row y) :
+/-- **Exact pairwise VOLE-OPRF cross-collision probability**: for ANY store `P` and keys `x, y`
+with `O.row x ≠ O.row y`, `senderOPRF O H c P x = receiverOPRF O c y` with probability `1 / |F|`
+over `c ← voleIdealDist F m`. -/
+theorem voleIdealDist_collision_prob [Fintype F] {m : ℕ} (O : LinearOKVS K F m) (H : K → F)
+    (P : Fin m → F) {x y : K} (hrow : O.row x ≠ O.row y) :
     (voleIdealDist F m).toOuterMeasure
         {c | senderOPRF O H c P x = receiverOPRF O c y} =
       (Fintype.card F : ℝ≥0∞)⁻¹ := by
@@ -654,826 +728,451 @@ theorem voleIdealDist_collision_prob [Fintype F] {m : ℕ} (O : LinearOKVS K' F 
         PMF.uniformOfFintype_map_equiv]
     simp only [h1, h2, PMF.bind_const]
   have hset : {c | senderOPRF O H c P x = receiverOPRF O c y} = g ⁻¹' {0} := by
-    ext c; simp [g, sub_eq_zero]
+    ext c
+    simp [g, sub_eq_zero]
   rw [hset, ← PMF.toOuterMeasure_map_apply, hmap, PMF.toOuterMeasure_apply_singleton,
     PMF.uniformOfFintype_apply]
 
-/-- Independent batch of `nX` ideal VOLE correlations of length `m` over `F`, each marginally
-distributed as `voleIdealDist F m`. -/
-@[expose] noncomputable def voleBatchDist (F : Type*) [Field F] [Fintype F] (m nX : ℕ) :
-    PMF (Fin nX → VOLECorrelation F m) := do
-  let u ← PMF.uniformOfFintype (Fin nX → Fin m → F)
-  let v ← PMF.uniformOfFintype (Fin nX → Fin m → F)
-  let delta ← PMF.uniformOfFintype (Fin nX → F)
-  return fun a ↦ voleSample (u a) (v a) (delta a)
+/-- **Exact pairwise sender-OPRF self-collision probability**: for ANY store `P` and keys `x₁, x₂`
+with `O.row x₁ ≠ O.row x₂`, `senderOPRF O H c P x₁ = senderOPRF O H c P x₂` with probability
+`1 / |F|` over `c ← voleIdealDist F m`. -/
+theorem voleIdealDist_sender_self_collision_prob [Fintype F] {m : ℕ} (O : LinearOKVS K F m)
+    (H : K → F) (P : Fin m → F) {x₁ x₂ : K} (hrow : O.row x₁ ≠ O.row x₂) :
+    (voleIdealDist F m).toOuterMeasure
+        {c | senderOPRF O H c P x₁ = senderOPRF O H c P x₂} =
+      (Fintype.card F : ℝ≥0∞)⁻¹ := by
+  let g : VOLECorrelation F m → F := fun c ↦ senderOPRF O H c P x₁ - senderOPRF O H c P x₂
+  have hmap : (voleIdealDist F m).map g = PMF.uniformOfFintype F := by
+    have h1 : (voleIdealDist F m).map g =
+        (PMF.uniformOfFintype (Fin m → F)).bind fun u ↦
+          (PMF.uniformOfFintype F).bind fun Δ ↦
+            (PMF.uniformOfFintype (Fin m → F)).map fun v ↦ g (voleSample u v Δ) := by
+      simp only [voleIdealDist, pmf_norm, PMF.map]
+      refine congrArg _ (funext fun u ↦ ?_)
+      rw [PMF.bind_comm]
+    have h2 : ∀ (u : Fin m → F) (Δ : F),
+        (PMF.uniformOfFintype (Fin m → F)).map (fun v ↦ g (voleSample u v Δ)) =
+          PMF.uniformOfFintype F := fun u Δ ↦ by
+      let c0 : F := Δ * ((O.decode P x₁ - H x₁) - (O.decode P x₂ - H x₂))
+      have hfun : (fun v : Fin m → F ↦ g (voleSample u v Δ)) =
+          (Equiv.addRight c0) ∘ (fun v ↦ (O.row x₁ - O.row x₂) ⬝ᵥ v) := by
+        funext v
+        simp only [g, c0, Function.comp_apply, Equiv.coe_addRight,
+          senderOPRF_eq O H (valid_voleSample u v Δ), receiverOPRF, voleSample_v, voleSample_delta,
+          LinearOKVS.decode_eq_dotProduct, sub_dotProduct]
+        ring
+      rw [hfun, ← PMF.map_comp, dotProduct_uniform_of_ne_zero (sub_ne_zero.mpr hrow),
+        PMF.uniformOfFintype_map_equiv]
+    simp only [h1, h2, PMF.bind_const]
+  have hset : {c | senderOPRF O H c P x₁ = senderOPRF O H c P x₂} = g ⁻¹' {0} := by
+    ext c
+    simp [g, sub_eq_zero]
+  rw [hset, ← PMF.toOuterMeasure_map_apply, hmap, PMF.toOuterMeasure_apply_singleton,
+    PMF.uniformOfFintype_apply]
 
-/-- Every tuple in the support of `voleBatchDist` consists of valid VOLE correlations. -/
-theorem valid_of_mem_support_voleBatchDist [Fintype F] {m nX : ℕ}
-    {cs : Fin nX → VOLECorrelation F m} (hcs : cs ∈ (voleBatchDist F m nX).support) (a : Fin nX) :
-    (cs a).Valid := by
-  simp only [voleBatchDist, PMF.monad_bind_eq_bind, PMF.monad_pure_eq_pure,
-    PMF.mem_support_bind_iff, PMF.mem_support_pure_iff] at hcs
-  obtain ⟨u, -, v, -, delta, -, rfl⟩ := hcs
-  exact valid_voleSample (u a) (v a) (delta a)
+/-- Convexity of statistical distance across a common first-stage distribution `p`. -/
+theorem dist_bind_le_sum {α β : Type*} [Fintype α] [Fintype β]
+    (p : PMF α) (f g : α → PMF β) :
+    dist (p.bind f) (p.bind g) ≤ ∑ a, (p a).toReal * dist (f a) (g a) := by
+  have hf : p.bind f = (p.bind fun a ↦ (f a).map (a, ·)).map Prod.snd := by
+    simp [pmf_norm, PMF.map_id]
+  have hg : p.bind g = (p.bind fun a ↦ (g a).map (a, ·)).map Prod.snd := by
+    simp [pmf_norm, PMF.map_id]
+  rw [hf, hg, ← PMF.dist_bind_pair]
+  exact PMF.dist_map_le _ _ Prod.snd
 
-private theorem uniformOfFintype_pi_map_eval {α : Type*} [Fintype α] [Nonempty α] {nX : ℕ}
-    (a : Fin nX) :
-    (PMF.uniformOfFintype (Fin nX → α)).map (fun f ↦ f a) = PMF.uniformOfFintype α := by
-  have heq : (fun f : Fin nX → α ↦ f a) =
-      Prod.fst ∘ (Equiv.piSplitAt a (fun _ : Fin nX ↦ α)) := rfl
-  rw [heq, ← PMF.map_comp, PMF.uniformOfFintype_map_equiv, PMF.uniformOfFintype_prod_map_fst]
+/-- **Single-VOLE unmatched OPRF closeness to uniform (NO `hsep` hypothesis!)**: over ONE
+randomized slack OKVS store `P ← encodeDist (O.rowMatrix keys) R (H ∘ keys)` and ONE length-`m`
+VOLE correlation `c ← voleIdealDist F m`, for any key `x` with `RowOutsideSpan O keys x`, the
+joint law of `(P, c.senderView, senderOPRF O H c P x)` is within `1 / |F|` of replacing the OPRF
+output with an independent uniform element of `F`. -/
+theorem singleVOLE_unmatched_oprf_closeTo_uniform [Fintype F] {m nQ : ℕ}
+    (O : LinearOKVS K F m) (H : K → F) (keys : Fin nQ → K) (R : Matrix (Fin m) (Fin nQ) F)
+    {x : K} (hx : RowOutsideSpan O keys x) :
+    dist ((singleVOLEExecDist O H keys R).map fun p ↦
+            (p.1, p.2.senderView, senderOPRF O H p.2 p.1 x))
+        ((singleVOLEExecDist O H keys R).bind fun p ↦
+          (PMF.uniformOfFintype F).map fun r ↦ (p.1, p.2.senderView, r)) ≤
+      (1 : ℝ) / Fintype.card F := by
+  classical
+  let base : PMF ((Fin m → F) × (Fin m → F) × (Fin m → F)) :=
+    (encodeDist (O.rowMatrix keys) R (H ∘ keys)).bind fun P ↦
+      (PMF.uniformOfFintype (Fin m → F)).bind fun u ↦
+        (PMF.uniformOfFintype (Fin m → F)).map fun v ↦ (P, u, v)
+  let reassoc : (((Fin m → F) × (Fin m → F) × (Fin m → F)) × F) →
+      (Fin m → F) × ((Fin m → F) × (Fin m → F)) × F := fun q ↦ (q.1.1, q.1.2, q.2)
+  have hreal : (singleVOLEExecDist O H keys R).map
+        (fun p ↦ (p.1, p.2.senderView, senderOPRF O H p.2 p.1 x)) =
+      (base.bind fun t ↦
+        ((PMF.uniformOfFintype F).map fun Δ ↦ senderOPRF O H (voleSample t.2.1 t.2.2 Δ) t.1 x).map
+          (t, ·)).map reassoc := by
+    simp only [singleVOLEExecDist, base, voleIdealDist, reassoc, pmf_norm]
+    rfl
+  have hideal : (singleVOLEExecDist O H keys R).bind (fun p ↦
+        (PMF.uniformOfFintype F).map fun r ↦ (p.1, p.2.senderView, r)) =
+      (base.bind fun t ↦ (PMF.uniformOfFintype F).map (t, ·)).map reassoc := by
+    simp only [singleVOLEExecDist, base, voleIdealDist, reassoc, pmf_norm,
+      VOLECorrelation.senderView, voleSample_u, voleSample_v, PMF.bind_const]
+  rw [hreal, hideal]
+  refine (PMF.dist_map_le _ _ reassoc).trans ?_
+  rw [PMF.dist_bind_pair]
+  have hterm : ∀ t : (Fin m → F) × (Fin m → F) × (Fin m → F),
+      (base t).toReal * dist
+        ((PMF.uniformOfFintype F).map fun Δ ↦ senderOPRF O H (voleSample t.2.1 t.2.2 Δ) t.1 x)
+        (PMF.uniformOfFintype F) ≤
+      (base t).toReal * if O.decode t.1 x = H x then 1 else 0 := fun t ↦ by
+    by_cases hbad : O.decode t.1 x = H x
+    · simp only [hbad, ↓reduceIte, mul_one]
+      exact mul_le_of_le_one_right ENNReal.toReal_nonneg (PMF.dist_le_one _ _)
+    · rw [senderOPRF_uniform O H t.2.1 t.2.2 t.1 hbad]
+      simp [hbad]
+  calc ∑ t, (base t).toReal * dist _ (PMF.uniformOfFintype F)
+      ≤ ∑ t, (base t).toReal * if O.decode t.1 x = H x then 1 else 0 :=
+        Finset.sum_le_sum fun t _ ↦ hterm t
+    _ = (base.toOuterMeasure {t | O.decode t.1 x = H x}).toReal := by
+        rw [PMF.toOuterMeasure_apply_toReal]
+        refine Finset.sum_congr rfl fun t _ ↦ ?_
+        by_cases h : O.decode t.1 x = H x <;> simp [h]
+    _ = ((encodeDist (O.rowMatrix keys) R (H ∘ keys)).toOuterMeasure
+          {P | O.decode P x = H x}).toReal := by
+        have hfst : base.map Prod.fst = encodeDist (O.rowMatrix keys) R (H ∘ keys) := by
+          simp only [base, pmf_norm, PMF.map, Function.comp_def, PMF.bind_const, PMF.bind_pure]
+        rw [← hfst, PMF.toOuterMeasure_map_apply]
+        rfl
+    _ = (1 : ℝ) / Fintype.card F :=
+        encodeDist_decode_eq_prob_eq O keys R (H ∘ keys) hx (H x)
 
-private theorem uniformOfFintype_pi_bind_eval {α β : Type*} [Fintype α] [Nonempty α] {nX : ℕ}
-    (a : Fin nX) (κ : α → PMF β) :
-    (PMF.uniformOfFintype (Fin nX → α)).bind (fun f ↦ κ (f a)) =
-      (PMF.uniformOfFintype α).bind κ := by
-  conv_rhs => rw [← uniformOfFintype_pi_map_eval (nX := nX) a]
-  rw [PMF.bind_map]
-  rfl
+omit [Field F] in
+/-- Splitting a uniform function `F → Tag` on an injective `nX`-tuple `oprfX` disjoint from
+`Set.range oprfY` makes `H₂ ∘ oprfX` exactly uniform and independent of `H₂ ∘ oprfY`. -/
+private theorem uniform_ro_split_of_inj_disjoint {Tag : Type*} [Fintype F] [DecidableEq F]
+    [Fintype Tag] [Nonempty Tag] {nQ nX : ℕ} {oprfY : Fin nQ → F} {oprfX : Fin nX → F}
+    (hinj : Function.Injective oprfX) (hdisj : ∀ a j, oprfX a ≠ oprfY j) :
+    (PMF.uniformOfFintype (F → Tag)).map (fun H₂ ↦ (fun j ↦ H₂ (oprfY j), fun a ↦ H₂ (oprfX a))) =
+      (PMF.uniformOfFintype (F → Tag)).bind fun H₂ ↦
+        (PMF.uniformOfFintype (Fin nX → Tag)).map fun r ↦ (fun j ↦ H₂ (oprfY j), r) := by
+  classical
+  let S : Finset F := Finset.univ.image oprfX
+  let e : (F → Tag) ≃ (Fin nX → Tag) × ({z : F // z ∉ S} → Tag) :=
+    { toFun := fun H₂ ↦ (fun a ↦ H₂ (oprfX a), fun z ↦ H₂ z.1)
+      invFun := fun p z ↦
+        if h : ∃ a, oprfX a = z then p.1 h.choose else p.2 ⟨z, by
+          intro hS; obtain ⟨a, -, ha⟩ := Finset.mem_image.mp hS; exact h ⟨a, ha⟩⟩
+      left_inv := fun H₂ ↦ funext fun z ↦ by
+        by_cases h : ∃ a, oprfX a = z
+        · simp [h, h.choose_spec]
+        · simp [h]
+      right_inv := fun ⟨r, g⟩ ↦ Prod.ext
+        (funext fun a ↦ by
+          have hex : ∃ a', oprfX a' = oprfX a := ⟨a, rfl⟩
+          simp only [hex, ↓reduceDIte]
+          exact congrArg r (hinj hex.choose_spec))
+        (funext fun ⟨z, hz⟩ ↦ by
+          have hnot : ¬ ∃ a, oprfX a = z := fun ⟨a, ha⟩ ↦
+            hz (Finset.mem_image.mpr ⟨a, Finset.mem_univ a, ha⟩)
+          simp [hnot]) }
+  have hYnot : ∀ j : Fin nQ, oprfY j ∉ S := fun j hS ↦ by
+    obtain ⟨a, -, ha⟩ := Finset.mem_image.mp hS
+    exact hdisj a j ha
+  have hLHS : (PMF.uniformOfFintype (F → Tag)).map
+        (fun H₂ ↦ (fun j ↦ H₂ (oprfY j), fun a ↦ H₂ (oprfX a))) =
+      (PMF.uniformOfFintype ((Fin nX → Tag) × ({z : F // z ∉ S} → Tag))).map
+        (fun p ↦ (fun j ↦ p.2 ⟨oprfY j, hYnot j⟩, p.1)) := by
+    rw [← PMF.uniformOfFintype_map_equiv e, PMF.map_comp]
+    rfl
+  have hRHS : (PMF.uniformOfFintype (F → Tag)).bind (fun H₂ ↦
+        (PMF.uniformOfFintype (Fin nX → Tag)).map fun r ↦ (fun j ↦ H₂ (oprfY j), r)) =
+      (PMF.uniformOfFintype ((Fin nX → Tag) × ({z : F // z ∉ S} → Tag))).map
+        (fun p ↦ (fun j ↦ p.2 ⟨oprfY j, hYnot j⟩, p.1)) := by
+    conv_rhs => rw [← PMF.uniformOfFintype_prod (α := Fin nX → Tag) (β := {z : F // z ∉ S} → Tag)]
+    conv_lhs => rw [← PMF.uniformOfFintype_map_equiv e.symm]
+    simp only [pmf_norm, PMF.map]
+    rw [PMF.bind_comm]
+    refine congrArg _ (funext fun r ↦ ?_)
+    have hproj : ((PMF.uniformOfFintype ((Fin nX → Tag) × ({z : F // z ∉ S} → Tag))).map
+        Prod.snd) = PMF.uniformOfFintype ({z : F // z ∉ S} → Tag) :=
+      PMF.uniformOfFintype_prod_map_snd
+    have heq : (fun p : (Fin nX → Tag) × ({z : F // z ∉ S} → Tag) ↦
+          PMF.pure (fun j ↦ (e.symm p) (oprfY j), r)) =
+        (fun g : {z : F // z ∉ S} → Tag ↦ PMF.pure (fun j ↦ g ⟨oprfY j, hYnot j⟩, r)) ∘
+          Prod.snd := by
+      funext ⟨r', g⟩
+      congr 1
+      refine Prod.ext (funext fun j ↦ ?_) rfl
+      have hnot : ¬ ∃ a, oprfX a = oprfY j := fun ⟨a, ha⟩ ↦ hdisj a j ha
+      simp [e, hnot]
+    change (PMF.uniformOfFintype ((Fin nX → Tag) × ({z : F // z ∉ S} → Tag))).bind
+        (fun p ↦ PMF.pure (fun j ↦ (e.symm p) (oprfY j), r)) = _
+    rw [heq, ← PMF.bind_map, hproj]
+  rw [hLHS, hRHS]
 
-/-- Every coordinate marginal of `voleBatchDist F m nX` is exactly `voleIdealDist F m`. -/
-theorem voleBatchDist_map_eval [Fintype F] {m nX : ℕ} (a : Fin nX) :
-    (voleBatchDist F m nX).map (fun cs ↦ cs a) = voleIdealDist F m := by
-  simp only [voleBatchDist, voleIdealDist, pmf_norm]
-  refine (uniformOfFintype_pi_bind_eval a fun ua ↦
-      (PMF.uniformOfFintype (Fin nX → Fin m → F)).bind fun v ↦
-        (PMF.uniformOfFintype (Fin nX → F)).bind fun d ↦
-          PMF.pure (voleSample ua (v a) (d a))).trans ?_
-  refine congrArg _ (funext fun ua ↦ ?_)
-  refine (uniformOfFintype_pi_bind_eval a fun va ↦
-      (PMF.uniformOfFintype (Fin nX → F)).bind fun d ↦
-        PMF.pure (voleSample ua va (d a))).trans ?_
-  refine congrArg _ (funext fun va ↦ ?_)
-  exact uniformOfFintype_pi_bind_eval a fun da ↦ PMF.pure (voleSample ua va da)
+private theorem card_fin_lt_pairs (nX : ℕ) :
+    (Finset.univ.filter fun q : Fin nX × Fin nX ↦ q.1 < q.2).card = nX.choose 2 := by
+  have hbij : (Finset.univ.filter fun q : Fin nX × Fin nX ↦ q.1 < q.2).card =
+      (Finset.powersetCard 2 (Finset.univ : Finset (Fin nX))).card := by
+    refine Finset.card_bij (fun q _ ↦ {q.1, q.2}) ?_ ?_ ?_
+    · intro q hq
+      have hlt : q.1 < q.2 := (Finset.mem_filter.mp hq).2
+      rw [Finset.mem_powersetCard]
+      exact ⟨Finset.subset_univ _, Finset.card_pair hlt.ne⟩
+    · intro q₁ hq₁ q₂ hq₂ heq
+      have h1 : q₁.1 < q₁.2 := (Finset.mem_filter.mp hq₁).2
+      have h2 : q₂.1 < q₂.2 := (Finset.mem_filter.mp hq₂).2
+      have hmem1 : q₁.1 ∈ ({q₂.1, q₂.2} : Finset (Fin nX)) := heq ▸ Finset.mem_insert_self _ _
+      have hmem2 : q₁.2 ∈ ({q₂.1, q₂.2} : Finset (Fin nX)) :=
+        heq ▸ Finset.mem_insert_of_mem (Finset.mem_singleton_self _)
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hmem1 hmem2
+      rcases hmem1 with h11 | h12 <;> rcases hmem2 with h21 | h22
+      · exact absurd (h11.trans h21.symm) h1.ne
+      · exact Prod.ext h11 h22
+      · omega
+      · exact absurd (h12.trans h22.symm) h1.ne
+    · intro s hs
+      rw [Finset.mem_powersetCard] at hs
+      obtain ⟨a, b, hab, rfl⟩ := Finset.card_eq_two.mp hs.2
+      rcases lt_or_gt_of_ne hab with hlt | hgt
+      · exact ⟨(a, b), Finset.mem_filter.mpr ⟨Finset.mem_univ _, hlt⟩, rfl⟩
+      · exact ⟨(b, a), Finset.mem_filter.mpr ⟨Finset.mem_univ _, hgt⟩, Finset.pair_comm b a⟩
+  rw [hbij, Finset.card_powersetCard, Finset.card_univ, Fintype.card_fin]
 
-private theorem uniformOfFintype_bind_bind_pure (α β : Type*) [Fintype α] [Nonempty α]
-    [Fintype β] [Nonempty β] :
-    ((PMF.uniformOfFintype α).bind fun a ↦ (PMF.uniformOfFintype β).bind fun b ↦
-      PMF.pure (a, b)) = PMF.uniformOfFintype (α × β) := by
-  rw [← PMF.uniformOfFintype_prod]; rfl
+private theorem voleIdealDist_multiKey_bad_le [Fintype F] {m nQ nX : ℕ}
+    (O : LinearOKVS K F m) (H : K → F) (keys : Fin nQ → K) (P : Fin m → F)
+    (xs : Fin nX → K) (hspan : ∀ a, RowOutsideSpan O keys (xs a))
+    (hpair : ∀ a b : Fin nX, a ≠ b → O.row (xs a) ≠ O.row (xs b)) :
+    (voleIdealDist F m).toOuterMeasure
+        {c | (∃ a j, senderOPRF O H c P (xs a) = receiverOPRF O c (keys j)) ∨
+          (∃ a b : Fin nX, a < b ∧
+            senderOPRF O H c P (xs a) = senderOPRF O H c P (xs b))} ≤
+      ((nX * nQ + nX.choose 2 : ℕ) : ℝ≥0∞) / Fintype.card F := by
+  let E₁ : Set (VOLECorrelation F m) :=
+    ⋃ a : Fin nX, ⋃ j : Fin nQ, {c | senderOPRF O H c P (xs a) = receiverOPRF O c (keys j)}
+  let pairs : Finset (Fin nX × Fin nX) := Finset.univ.filter fun q ↦ q.1 < q.2
+  let E₂ : Set (VOLECorrelation F m) :=
+    ⋃ q ∈ pairs, {c | senderOPRF O H c P (xs q.1) = senderOPRF O H c P (xs q.2)}
+  have hsub : {c | (∃ a j, senderOPRF O H c P (xs a) = receiverOPRF O c (keys j)) ∨
+        (∃ a b : Fin nX, a < b ∧ senderOPRF O H c P (xs a) = senderOPRF O H c P (xs b))} ⊆
+      E₁ ∪ E₂ := by
+    rintro c (⟨a, j, h⟩ | ⟨a, b, hlt, h⟩)
+    · exact Or.inl (Set.mem_iUnion.mpr ⟨a, Set.mem_iUnion.mpr ⟨j, h⟩⟩)
+    · exact Or.inr (Set.mem_iUnion.mpr ⟨(a, b), Set.mem_iUnion.mpr
+        ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, hlt⟩, h⟩⟩)
+  have hE₁ : (voleIdealDist F m).toOuterMeasure E₁ ≤
+      ((nX * nQ : ℕ) : ℝ≥0∞) / Fintype.card F := by
+    calc (voleIdealDist F m).toOuterMeasure E₁
+        ≤ ∑ a : Fin nX, ∑ j : Fin nQ, (voleIdealDist F m).toOuterMeasure
+            {c | senderOPRF O H c P (xs a) = receiverOPRF O c (keys j)} :=
+          (MeasureTheory.measure_iUnion_fintype_le _ _).trans
+            (Finset.sum_le_sum fun a _ ↦ MeasureTheory.measure_iUnion_fintype_le _ _)
+      _ = ∑ _a : Fin nX, ∑ _j : Fin nQ, (Fintype.card F : ℝ≥0∞)⁻¹ :=
+          Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun j _ ↦
+            voleIdealDist_collision_prob O H P fun heq ↦
+              hspan a (heq ▸ Submodule.subset_span ⟨j, rfl⟩)
+      _ = ((nX * nQ : ℕ) : ℝ≥0∞) / Fintype.card F := by
+          simp [Finset.sum_const, Finset.card_univ, div_eq_mul_inv, mul_assoc]
+  have hE₂ : (voleIdealDist F m).toOuterMeasure E₂ ≤
+      ((nX.choose 2 : ℕ) : ℝ≥0∞) / Fintype.card F := by
+    calc (voleIdealDist F m).toOuterMeasure E₂
+        ≤ ∑ q ∈ pairs, (voleIdealDist F m).toOuterMeasure
+            {c | senderOPRF O H c P (xs q.1) = senderOPRF O H c P (xs q.2)} :=
+          MeasureTheory.measure_biUnion_finset_le pairs _
+      _ = ∑ _q ∈ pairs, (Fintype.card F : ℝ≥0∞)⁻¹ :=
+          Finset.sum_congr rfl fun q hq ↦
+            voleIdealDist_sender_self_collision_prob O H P
+              (hpair q.1 q.2 (Finset.mem_filter.mp hq).2.ne)
+      _ = ((nX.choose 2 : ℕ) : ℝ≥0∞) / Fintype.card F := by
+          simp [Finset.sum_const, pairs, card_fin_lt_pairs, div_eq_mul_inv]
+  calc (voleIdealDist F m).toOuterMeasure _
+      ≤ (voleIdealDist F m).toOuterMeasure (E₁ ∪ E₂) :=
+        (voleIdealDist F m).toOuterMeasure.mono hsub
+    _ ≤ (voleIdealDist F m).toOuterMeasure E₁ + (voleIdealDist F m).toOuterMeasure E₂ :=
+        MeasureTheory.measure_union_le E₁ E₂
+    _ ≤ ((nX * nQ : ℕ) : ℝ≥0∞) / Fintype.card F +
+          ((nX.choose 2 : ℕ) : ℝ≥0∞) / Fintype.card F := add_le_add hE₁ hE₂
+    _ = ((nX * nQ + nX.choose 2 : ℕ) : ℝ≥0∞) / Fintype.card F := by
+        rw [← ENNReal.add_div, Nat.cast_add]
 
-/-- **Exact batch receiver privacy (fixed store)**: under `voleBatchDist`, the sender's combined
-view `fun a ↦ ((cs a).receiverView, voleReceiverMessage (cs a) P)` is exactly uniform. -/
-theorem voleBatchDist_map_senderView [Fintype F] {m nX : ℕ} (P : Fin m → F) :
-    (voleBatchDist F m nX).map
-        (fun cs a ↦ ((cs a).receiverView, voleReceiverMessage (cs a) P)) =
-      PMF.uniformOfFintype (Fin nX → (F × (Fin m → F)) × (Fin m → F)) := by
-  set U := PMF.uniformOfFintype (Fin nX → Fin m → F)
-  set D := PMF.uniformOfFintype (Fin nX → F)
-  have h1 : (voleBatchDist F m nX).map
-        (fun cs a ↦ ((cs a).receiverView, voleReceiverMessage (cs a) P)) =
-      U.bind fun u ↦ D.bind fun Δ ↦ U.bind fun v ↦
-        PMF.pure (fun a ↦ ((Δ a, fun i ↦ u a i * Δ a + v a i), P - u a)) := by
-    simp only [voleBatchDist, pmf_norm]
-    refine congrArg _ (funext fun u ↦ ?_); rw [PMF.bind_comm]; rfl
-  have h2 : ∀ (u : Fin nX → Fin m → F) (Δ : Fin nX → F),
-      (U.bind fun v ↦ PMF.pure (fun a ↦ ((Δ a, fun i ↦ u a i * Δ a + v a i), P - u a))) =
-      U.bind fun v ↦ PMF.pure (fun a ↦ ((Δ a, v a), P - u a)) := fun u Δ ↦
-    PMF.uniformOfFintype_bind_equiv (Equiv.addLeft fun a i ↦ u a i * Δ a)
-      (fun v ↦ PMF.pure (fun a ↦ ((Δ a, v a), P - u a)))
-  have h3 : (U.bind fun u ↦ D.bind fun Δ ↦ U.bind fun v ↦
-        PMF.pure (fun a ↦ ((Δ a, v a), P - u a))) =
-      U.bind fun u ↦ D.bind fun Δ ↦ U.bind fun v ↦ PMF.pure (fun a ↦ ((Δ a, v a), u a)) :=
-    PMF.uniformOfFintype_bind_sub_left (fun _ ↦ P)
-      (fun u ↦ D.bind fun Δ ↦ U.bind fun v ↦ PMF.pure (fun a ↦ ((Δ a, v a), u a)))
-  rw [h1]; simp only [h2]; rw [h3]
-  let e : ((Fin nX → F) × (Fin nX → Fin m → F)) × (Fin nX → Fin m → F) ≃
-      (Fin nX → (F × (Fin m → F)) × (Fin m → F)) :=
-    { toFun := fun p a ↦ ((p.1.1 a, p.1.2 a), p.2 a)
-      invFun := fun f ↦ ((fun a ↦ (f a).1.1, fun a ↦ (f a).1.2), fun a ↦ (f a).2)
-      left_inv := fun ⟨⟨_, _⟩, _⟩ ↦ rfl, right_inv := fun _ ↦ rfl }
-  rw [← PMF.uniformOfFintype_map_equiv e,
-    ← uniformOfFintype_bind_bind_pure ((Fin nX → F) × (Fin nX → Fin m → F)) (Fin nX → Fin m → F),
-    ← uniformOfFintype_bind_bind_pure (Fin nX → F) (Fin nX → Fin m → F)]
-  simp only [PMF.map, PMF.bind_bind, PMF.pure_bind, Function.comp_def, e]
-  rw [PMF.bind_comm]; refine congrArg _ (funext fun Δ ↦ ?_); rw [PMF.bind_comm]; rfl
+private theorem singleVOLE_multiKey_bad_le [Fintype F] {m nQ nX : ℕ}
+    (O : LinearOKVS K F m) (H : K → F) (keys : Fin nQ → K) (R : Matrix (Fin m) (Fin nQ) F)
+    (xs : Fin nX → K) (hspan : ∀ a, RowOutsideSpan O keys (xs a))
+    (hpair : ∀ a b : Fin nX, a ≠ b → O.row (xs a) ≠ O.row (xs b)) :
+    (singleVOLEExecDist O H keys R).toOuterMeasure
+        {p | (∃ a j, senderOPRF O H p.2 p.1 (xs a) = receiverOPRF O p.2 (keys j)) ∨
+          (∃ a b : Fin nX, a < b ∧
+            senderOPRF O H p.2 p.1 (xs a) = senderOPRF O H p.2 p.1 (xs b))} ≤
+      ((nX * nQ + nX.choose 2 : ℕ) : ℝ≥0∞) / Fintype.card F := by
+  rw [singleVOLEExecDist, PMF.toOuterMeasure_bind_apply]
+  have hP : ∀ P : Fin m → F,
+      ((voleIdealDist F m).map fun c ↦ (P, c)).toOuterMeasure
+          {p | (∃ a j, senderOPRF O H p.2 p.1 (xs a) = receiverOPRF O p.2 (keys j)) ∨
+            (∃ a b : Fin nX, a < b ∧
+              senderOPRF O H p.2 p.1 (xs a) = senderOPRF O H p.2 p.1 (xs b))} ≤
+        ((nX * nQ + nX.choose 2 : ℕ) : ℝ≥0∞) / Fintype.card F := fun P ↦ by
+    rw [PMF.toOuterMeasure_map_apply]
+    exact voleIdealDist_multiKey_bad_le O H keys P xs hspan hpair
+  calc ∑' P, encodeDist (O.rowMatrix keys) R (H ∘ keys) P * _
+      ≤ ∑' P, encodeDist (O.rowMatrix keys) R (H ∘ keys) P *
+          (((nX * nQ + nX.choose 2 : ℕ) : ℝ≥0∞) / Fintype.card F) :=
+        tsum_le_tsum fun P ↦ mul_le_mul_right (hP P) _
+    _ = ((nX * nQ + nX.choose 2 : ℕ) : ℝ≥0∞) / Fintype.card F := by
+        rw [ENNReal.tsum_mul_right, PMF.tsum_coe, one_mul]
 
-/-- Shared single-VOLE execution distribution `(P, c)` sampling `encodeDist` and `voleIdealDist`. -/
-@[expose] noncomputable def saPSISingleDist [Fintype F] {m nQ : ℕ}
-    (O : LinearOKVS K' F m) (H : K' → F) (keysY : Fin nQ → K') (R : Matrix (Fin m) (Fin nQ) F) :
-    PMF ((Fin m → F) × VOLECorrelation F m) :=
-  (encodeDist (O.rowMatrix keysY) R (H ∘ keysY)).bind fun P ↦
-    (voleIdealDist F m).map fun c ↦ (P, c)
+/-- **Multi-key single-VOLE OPRF with outer random oracle `H₂ : F → Tag`**: using ONE single
+length-`m` VOLE correlation `c ← voleIdealDist F m` and ONE slack OKVS store `P`, for ANY `nX`
+unmatched keys `xs : Fin nX → K` with `RowOutsideSpan O keys (xs a)` and pairwise distinct rows,
+the `nX` tags `H₂ (senderOPRF c P (xs a))` are within `(n_X * n_Q + n_X.choose 2) / |F|` of `n_X`
+independent uniform tags in `Tag`, jointly with `(P, c.senderView, H₂ ∘ receiverOPRF ∘ keys)`. -/
+theorem singleVOLE_multiKey_ro_closeTo_uniform {Tag : Type*} [Fintype F] [DecidableEq F]
+    [Fintype Tag] [Nonempty Tag] {m nQ nX : ℕ}
+    (O : LinearOKVS K F m) (H : K → F) (keys : Fin nQ → K) (R : Matrix (Fin m) (Fin nQ) F)
+    (xs : Fin nX → K) (hspan : ∀ a, RowOutsideSpan O keys (xs a))
+    (hpair : ∀ a b : Fin nX, a ≠ b → O.row (xs a) ≠ O.row (xs b)) :
+    dist ((singleVOLEExecDist O H keys R).bind fun p ↦
+          (PMF.uniformOfFintype (F → Tag)).map fun H₂ ↦
+            (p.1, p.2.senderView, fun j ↦ H₂ (receiverOPRF O p.2 (keys j)),
+              fun a ↦ H₂ (senderOPRF O H p.2 p.1 (xs a))))
+        ((singleVOLEExecDist O H keys R).bind fun p ↦
+          (PMF.uniformOfFintype (F → Tag)).bind fun H₂ ↦
+            (PMF.uniformOfFintype (Fin nX → Tag)).map fun r ↦
+              (p.1, p.2.senderView, fun j ↦ H₂ (receiverOPRF O p.2 (keys j)), r)) ≤
+      ((nX * nQ + nX.choose 2 : ℕ) : ℝ) / Fintype.card F := by
+  let Bad : (Fin m → F) × VOLECorrelation F m → Prop := fun p ↦
+    (∃ a j, senderOPRF O H p.2 p.1 (xs a) = receiverOPRF O p.2 (keys j)) ∨
+      (∃ a b : Fin nX, a < b ∧ senderOPRF O H p.2 p.1 (xs a) = senderOPRF O H p.2 p.1 (xs b))
+  have hstep := dist_bind_le_sum (singleVOLEExecDist O H keys R)
+    (fun p ↦ (PMF.uniformOfFintype (F → Tag)).map fun H₂ ↦
+      (p.1, p.2.senderView, fun j ↦ H₂ (receiverOPRF O p.2 (keys j)),
+        fun a ↦ H₂ (senderOPRF O H p.2 p.1 (xs a))))
+    (fun p ↦ (PMF.uniformOfFintype (F → Tag)).bind fun H₂ ↦
+      (PMF.uniformOfFintype (Fin nX → Tag)).map fun r ↦
+        (p.1, p.2.senderView, fun j ↦ H₂ (receiverOPRF O p.2 (keys j)), r))
+  have hgood : ∀ p, ¬ Bad p →
+      dist ((PMF.uniformOfFintype (F → Tag)).map fun H₂ ↦
+            (p.1, p.2.senderView, fun j ↦ H₂ (receiverOPRF O p.2 (keys j)),
+              fun a ↦ H₂ (senderOPRF O H p.2 p.1 (xs a))))
+          ((PMF.uniformOfFintype (F → Tag)).bind fun H₂ ↦
+            (PMF.uniformOfFintype (Fin nX → Tag)).map fun r ↦
+              (p.1, p.2.senderView, fun j ↦ H₂ (receiverOPRF O p.2 (keys j)), r)) = 0 := by
+    intro p hp
+    simp only [Bad, not_or, not_exists, not_and] at hp
+    have hinj : Function.Injective (fun a ↦ senderOPRF O H p.2 p.1 (xs a)) := fun a b hab ↦ by
+      rcases lt_trichotomy a b with hlt | rfl | hgt
+      · exact absurd hab (hp.2 a b hlt)
+      · rfl
+      · exact absurd hab.symm (hp.2 b a hgt)
+    have hsplit := congrArg
+      (PMF.map fun q : (Fin nQ → Tag) × (Fin nX → Tag) ↦ (p.1, p.2.senderView, q.1, q.2))
+      (uniform_ro_split_of_inj_disjoint (Tag := Tag) hinj hp.1)
+    simp only [PMF.map_comp, PMF.map_bind] at hsplit
+    exact hsplit ▸ dist_self _
+  have htop : (((nX * nQ + nX.choose 2 : ℕ) : ℝ≥0∞) / Fintype.card F) ≠ ⊤ :=
+    (ENNReal.div_lt_top (ENNReal.natCast_ne_top _) (by simp)).ne
+  have hbad_real : ((singleVOLEExecDist O H keys R).toOuterMeasure {p | Bad p}).toReal ≤
+      ((nX * nQ + nX.choose 2 : ℕ) : ℝ) / Fintype.card F := by
+    have h := ENNReal.toReal_mono htop (singleVOLE_multiKey_bad_le O H keys R xs hspan hpair)
+    rwa [ENNReal.toReal_div, ENNReal.toReal_natCast, ENNReal.toReal_natCast] at h
+  refine hstep.trans (le_trans ?_ hbad_real)
+  rw [PMF.toOuterMeasure_apply_toReal]
+  refine Finset.sum_le_sum fun p _ ↦ ?_
+  by_cases hbad : Bad p
+  · simp only [Set.mem_ofPred_eq, hbad, ↓reduceIte]
+    exact mul_le_of_le_one_right ENNReal.toReal_nonneg (PMF.dist_le_one _ _)
+  · simp [hbad, hgood p hbad]
 
-/-- Shared batch-VOLE execution distribution `(P, cs)` sampling `encodeDist` and `voleBatchDist`. -/
-@[expose] noncomputable def saPSIExecDist [Fintype F] {m nQ : ℕ}
-    (O : LinearOKVS K' F m) (H : K' → F) (keysY : Fin nQ → K') (R : Matrix (Fin m) (Fin nQ) F)
-    (nX : ℕ) : PMF ((Fin m → F) × (Fin nX → VOLECorrelation F m)) :=
-  (encodeDist (O.rowMatrix keysY) R (H ∘ keysY)).bind fun P ↦
-    (voleBatchDist F m nX).map fun cs ↦ (P, cs)
+end SlackOKVS
 
-/-- Every `(P, cs)` in the support of `saPSIExecDist` decodes to `H` on `keysY` and has valid VOLE
-correlations. -/
-theorem saPSIExecDist_support_spec [Fintype F] {m nQ nX : ℕ}
-    {O : LinearOKVS K' F m} {H : K' → F} {keysY : Fin nQ → K'} {R : Matrix (Fin m) (Fin nQ) F}
-    (hR : O.rowMatrix keysY * R = 1) {p : (Fin m → F) × (Fin nX → VOLECorrelation F m)}
-    (hp : p ∈ (saPSIExecDist O H keysY R nX).support) :
-    (∀ j, O.decode p.1 (keysY j) = H (keysY j)) ∧ ∀ a, (p.2 a).Valid := by
-  simp only [saPSIExecDist, PMF.mem_support_bind_iff, PMF.mem_support_map_iff] at hp
-  obtain ⟨P, hP, cs, hcs, heq⟩ := hp
-  cases heq
-  exact ⟨encodeDist_correct O keysY hR (H ∘ keysY) P hP, valid_of_mem_support_voleBatchDist hcs⟩
+/-! ### 4. Concrete non-vacuity witnesses (Layers 1–3) -/
 
-/-- Generic union bound over `saPSIExecDist` for pairwise OPRF collisions at distinct OKVS rows. -/
-private theorem saPSIExecDist_collision_union_le [Fintype F] {m nQ nX nB : ℕ}
-    (O : LinearOKVS K' F m) (H : K' → F) (keysY : Fin nQ → K') (R : Matrix (Fin m) (Fin nQ) F)
-    (x : Fin nX → K') (y : Fin nB → K') (Bad : Fin nX → Fin nB → Prop)
-    (hrow : ∀ a b, Bad a b → O.row (x a) ≠ O.row (y b)) :
-    (saPSIExecDist O H keysY R nX).toOuterMeasure
-        {p | ∃ a b, Bad a b ∧ senderOPRF O H (p.2 a) p.1 (x a) = receiverOPRF O (p.2 a) (y b)} ≤
-      ((nX * nB : ℕ) : ℝ≥0∞) / Fintype.card F := by
-  refine toOuterMeasure_bind_le _ _ _ fun P _ ↦ ?_
-  rw [PMF.toOuterMeasure_map_apply]
-  have hset : (fun cs : Fin nX → VOLECorrelation F m ↦ (P, cs)) ⁻¹'
-      {p : (Fin m → F) × (Fin nX → VOLECorrelation F m) | ∃ a b, Bad a b ∧
-        senderOPRF O H (p.2 a) p.1 (x a) = receiverOPRF O (p.2 a) (y b)} =
-      ⋃ a : Fin nX, ⋃ b : Fin nB, {cs | Bad a b ∧
-        senderOPRF O H (cs a) P (x a) = receiverOPRF O (cs a) (y b)} := by
-    ext cs; simp
-  rw [hset]
-  calc _ ≤ ∑ a : Fin nX, (voleBatchDist F m nX).toOuterMeasure
-        (⋃ b : Fin nB, {cs | Bad a b ∧
-          senderOPRF O H (cs a) P (x a) = receiverOPRF O (cs a) (y b)}) :=
-      MeasureTheory.measure_iUnion_fintype_le _ _
-    _ ≤ ∑ _a : Fin nX, ∑ _b : Fin nB, (Fintype.card F : ℝ≥0∞)⁻¹ :=
-      Finset.sum_le_sum fun a _ ↦
-        (MeasureTheory.measure_iUnion_fintype_le _ _).trans (Finset.sum_le_sum fun b _ ↦ by
-          by_cases hbad : Bad a b
-          · have hcoll := voleIdealDist_collision_prob O H P (hrow a b hbad)
-            rw [← voleBatchDist_map_eval (F := F) (m := m) (nX := nX) a,
-              PMF.toOuterMeasure_map_apply] at hcoll
-            rw [← hcoll]
-            exact (voleBatchDist F m nX).toOuterMeasure.mono fun cs hcs ↦ hcs.2
-          · have hemp : {cs : Fin nX → VOLECorrelation F m | Bad a b ∧
-                senderOPRF O H (cs a) P (x a) = receiverOPRF O (cs a) (y b)} = ∅ := by
-              ext cs; simp [hbad]
-            simp [hemp])
-    _ = ((nX * nB : ℕ) : ℝ≥0∞) / Fintype.card F := by
-      simp [Finset.sum_const, Finset.card_univ, div_eq_mul_inv, mul_assoc]
-
-/-- Match-indicator oracle for the ideal simulator: keeps a key iff it lies in `image keysY`. -/
-@[expose] def matchOption [DecidableEq K'] {nQ : ℕ} (keysY : Fin nQ → K') (k : K') : Option K' :=
-  if k ∈ Finset.univ.image keysY then some k else none
-
-/-- Simulated sender message vector built solely from `matchMap`, receiver VOLE vectors `v`, and
-fresh independent uniform masks `r` on non-matches. -/
-@[expose] def simSenderMsg {m nX : ℕ} (O : LinearOKVS K' F m) (matchMap : Fin nX → Option K')
-    (v : Fin nX → Fin m → F) (r : Fin nX → F) : Fin nX → F :=
-  fun a ↦ match matchMap a with
-    | some k => O.decode (v a) k
-    | none => r a
-
-/-- Receiver's view type in batch VOLE-PSI: store `P`, VOLE shares `(u, v)`, and messages `msg`. -/
-abbrev SaPSIReceiverView (F : Type*) (m nX : ℕ) :=
-  (Fin m → F) × (Fin nX → (Fin m → F) × (Fin m → F)) × (Fin nX → F)
-
-/-- Real receiver view distribution extracted from `saPSIExecDist`. -/
-noncomputable def voleBatchRealViewDist [Fintype F] {m nX nQ : ℕ}
-    (O : LinearOKVS K' F m) (H : K' → F) (keysX : Fin nX → K') (keysY : Fin nQ → K')
-    (R : Matrix (Fin m) (Fin nQ) F) : PMF (SaPSIReceiverView F m nX) :=
-  (saPSIExecDist O H keysY R nX).map fun p ↦
-    (p.1, fun a ↦ (p.2 a).senderView, fun a ↦ senderOPRF O H (p.2 a) p.1 (keysX a))
-
-/-- Ideal simulator for the receiver's view: uses only `(P, u, v)` and `matchMap` (erasing all
-unmatched sender keys to `none`, where independent uniform masks are sampled). -/
-noncomputable def voleBatchSimViewDist [Fintype F] {m nX nQ : ℕ}
-    (O : LinearOKVS K' F m) (H : K' → F) (keysY : Fin nQ → K') (R : Matrix (Fin m) (Fin nQ) F)
-    (matchMap : Fin nX → Option K') : PMF (SaPSIReceiverView F m nX) :=
-  (encodeDist (O.rowMatrix keysY) R (H ∘ keysY)).bind fun P ↦
-    (PMF.uniformOfFintype (Fin nX → Fin m → F)).bind fun u ↦
-      (PMF.uniformOfFintype (Fin nX → Fin m → F)).bind fun v_vec ↦
-        (PMF.uniformOfFintype (Fin nX → F)).map fun r ↦
-          (P, fun a ↦ (u a, v_vec a), simSenderMsg O matchMap v_vec r)
-
-/-- **Exact simulation of the receiver's view** (`dist = 0`) under `saPSIExecDist`. -/
-theorem voleBatch_receiverView_eq_sim [Fintype F] [DecidableEq K'] {m nX nQ : ℕ}
-    (O : LinearOKVS K' F m) (H : K' → F) (keysX : Fin nX → K') (keysY : Fin nQ → K')
-    {R : Matrix (Fin m) (Fin nQ) F} (hR : O.rowMatrix keysY * R = 1)
-    (hsep : ∀ P ∈ (encodeDist (O.rowMatrix keysY) R (H ∘ keysY)).support,
-      ∀ a, keysX a ∉ Finset.univ.image keysY → O.decode P (keysX a) ≠ H (keysX a)) :
-    voleBatchRealViewDist O H keysX keysY R =
-      voleBatchSimViewDist O H keysY R (matchOption keysY ∘ keysX) := by
-  unfold voleBatchRealViewDist voleBatchSimViewDist saPSIExecDist
-  rw [PMF.map_bind]
-  refine bind_congr_on_support _ fun P hP ↦ ?_
-  have hP_mem := encodeDist_correct O keysY hR (H ∘ keysY) P hP
-  simp only [voleBatchDist, pmf_norm]
-  refine congrArg _ (funext fun u ↦ congrArg _ (funext fun v ↦ ?_))
-  let e : (Fin nX → F) ≃ (Fin nX → F) := Equiv.piCongrRight fun a ↦
-    if h : keysX a ∈ Finset.univ.image keysY then Equiv.refl F
-    else (Equiv.mulRight₀ (O.decode P (keysX a) - H (keysX a))
-      (sub_ne_zero.mpr (hsep P hP a h))).trans (Equiv.addLeft (O.decode (v a) (keysX a)))
-  conv_rhs => rw [← PMF.uniformOfFintype_map_equiv e, PMF.map_comp]
-  simp only [PMF.map]
-  refine congrArg _ (funext fun delta ↦ congrArg PMF.pure ?_)
-  refine Prod.ext rfl (Prod.ext rfl (funext fun a ↦ ?_))
-  simp only [Function.comp_apply, simSenderMsg, matchOption]
-  by_cases ha : keysX a ∈ Finset.univ.image keysY
-  · simp only [ha, ↓reduceIte]
-    obtain ⟨j, -, hj⟩ := Finset.mem_image.mp ha
-    rw [← hj]
-    exact voleOPRF_eq_on_mem O H (valid_voleSample (u a) (v a) (delta a)) hP_mem j
-  · rw [senderOPRF_eq O H (valid_voleSample (u a) (v a) (delta a))]
-    have ha' : ¬ ∃ j, keysY j = keysX a := by simpa using ha
-    simp [ha, ha', e, receiverOPRF]
-
-/-- Generic sender-simulation distance bound from view equality and output disagreement bound. -/
-private theorem voleBatch_sender_sim_of_ne_le [Fintype F] [DecidableEq K'] [DecidableEq K]
-    {m nX nQ nY : ℕ} {O : LinearOKVS K' F m} {H : K' → F} {keysX : Fin nX → K'}
-    {keysY : Fin nQ → K'} {R : Matrix (Fin m) (Fin nQ) F}
-    (hR : O.rowMatrix keysY * R = 1)
-    (hsep : ∀ P ∈ (encodeDist (O.rowMatrix keysY) R (H ∘ keysY)).support,
-      ∀ a, keysX a ∉ Finset.univ.image keysY → O.decode P (keysX a) ≠ H (keysX a))
-    (Y : Fin nY → K) (outOfView : SaPSIReceiverView F m nX → Finset K) (ideal : Finset K)
-    {B : ℝ}
-    (hfp : ((saPSIExecDist O H keysY R nX).toOuterMeasure
-        {p | outOfView (p.1, fun a ↦ (p.2 a).senderView,
-          fun a ↦ senderOPRF O H (p.2 a) p.1 (keysX a)) ≠ ideal}).toReal ≤ B) :
-    dist ((voleBatchRealViewDist O H keysX keysY R).map fun view ↦
-          (view, fun b : Fin nY ↦ decide (Y b ∈ outOfView view)))
-        ((voleBatchSimViewDist O H keysY R (matchOption keysY ∘ keysX)).map fun view ↦
-          (view, fun b : Fin nY ↦ decide (Y b ∈ ideal))) ≤ B := by
-  rw [← voleBatch_receiverView_eq_sim O H keysX keysY hR hsep]
-  refine (dist_map_pair_le_toOuterMeasure_ne _ _ _).trans ?_
-  have hmono : ((voleBatchRealViewDist O H keysX keysY R).toOuterMeasure
-      {view | (fun b : Fin nY ↦ decide (Y b ∈ outOfView view)) ≠
-        (fun b : Fin nY ↦ decide (Y b ∈ ideal))}).toReal ≤
-      ((saPSIExecDist O H keysY R nX).toOuterMeasure
-        {p | outOfView (p.1, fun a ↦ (p.2 a).senderView,
-          fun a ↦ senderOPRF O H (p.2 a) p.1 (keysX a)) ≠ ideal}).toReal := by
-    rw [voleBatchRealViewDist, PMF.toOuterMeasure_map_apply]
-    refine PMF.toOuterMeasure_toReal_mono _ fun p hp heq ↦ hp (funext fun b ↦ ?_)
-    dsimp only; rw [heq]
-  exact hmono.trans hfp
-
-/-! #### 4.2. Structured, fuzzy, and spatial-cell intersections -/
-
-/-- The exact structured intersection of a receiver set `Y` with a sender family `S`. -/
-@[expose] def structInter [DecidableEq K] {nX nY : ℕ}
-    (S : Fin nX → Finset K) (Y : Fin nY → K) : Finset K :=
-  (Finset.univ.image Y).filter fun y ↦ ∃ a : Fin nX, y ∈ S a
-
-/-- The exact `L_∞` fuzzy intersection of a receiver point set `Y` with `δ`-balls around `X`. -/
-@[expose] def fuzzyInter {d nX nY : ℕ} (δ : ℕ)
-    (X : Fin nX → Fin d → ℤ) (Y : Fin nY → Fin d → ℤ) : Finset (Fin d → ℤ) :=
-  (Finset.univ.image Y).filter fun y ↦ ∃ a : Fin nX, distLinf (X a) y ≤ δ
-
-/-- `fuzzyInter δ X Y` is the structured intersection for `S a = ballLinf δ (X a)`. -/
-theorem fuzzyInter_eq_structInter {d nX nY : ℕ} (δ : ℕ)
-    (X : Fin nX → Fin d → ℤ) (Y : Fin nY → Fin d → ℤ) :
-    fuzzyInter δ X Y = structInter (fun a ↦ ballLinf δ (X a)) Y := by
-  ext y
-  simp only [fuzzyInter, structInter, Finset.mem_filter, mem_ballLinf_iff, distLinf_comm]
-
-/-- The spatial-cell candidate intersection: receiver points whose `cellCoverLinf δ y` contains
-some sender center's grid cell `gridCell (2 * δ + 1) (X a)`. -/
-@[expose] def cellInter {d nX nY : ℕ} (δ : ℕ)
-    (X : Fin nX → Fin d → ℤ) (Y : Fin nY → Fin d → ℤ) : Finset (Fin d → ℤ) :=
-  (Finset.univ.image Y).filter fun y ↦ ∃ a : Fin nX, gridCell (2 * δ + 1) (X a) ∈ cellCoverLinf δ y
-
-/-- **Soundness of spatial-cell candidate filtering**: `fuzzyInter δ X Y ⊆ cellInter δ X Y`. -/
-theorem fuzzyInter_subset_cellInter {d nX nY : ℕ} (δ : ℕ)
-    (X : Fin nX → Fin d → ℤ) (Y : Fin nY → Fin d → ℤ) :
-    fuzzyInter δ X Y ⊆ cellInter δ X Y := by
-  intro y hy
-  obtain ⟨hyY, a, ha⟩ := Finset.mem_filter.mp hy
-  exact Finset.mem_filter.mpr ⟨hyY, a, mem_cellCoverLinf_of_distLinf_le ha⟩
-
-/-! #### 4.3. Abstract `sa-PSI` via `StructureAwareEncoder` + `VOLEPSI` -/
-
-section AbstractSAPSI
-
-variable [DecidableEq K]
-
-/-- Set of distinct receiver tags decoded from `P_S` on `Y`. -/
-@[expose] def saPSITagSet [DecidableEq F] {mS nX nY : ℕ} {S : Fin nX → Finset K}
-    (E : StructureAwareEncoder K F mS nX S) (P_S : Fin mS → F) (Y : Fin nY → K) : Finset F :=
-  Finset.univ.image fun b ↦ E.okvs.decode P_S (Y b)
-
-/-- Deduplicated receiver tag list, always injective and of size `≤ nY`. -/
-noncomputable def saPSITags [DecidableEq F] {mS nX nY : ℕ} {S : Fin nX → Finset K}
-    (E : StructureAwareEncoder K F mS nX S) (P_S : Fin mS → F) (Y : Fin nY → K) :
-    Fin (saPSITagSet E P_S Y).card → F :=
-  finsetKeys (saPSITagSet E P_S Y)
-
-/-- Receiver-side `sa-PSI` output from sender messages `msg` and receiver VOLE vectors `v_vec`. -/
-@[expose] def saPSIOutputOfMsg [DecidableEq F] {m mS nX nY : ℕ} {S : Fin nX → Finset K}
-    (O : LinearOKVS F F m) (E : StructureAwareEncoder K F mS nX S) (P_S : Fin mS → F)
-    (v_vec : Fin nX → Fin m → F) (msg : Fin nX → F) (Y : Fin nY → K) : Finset K :=
-  (Finset.univ.image Y).filter fun y ↦
-    ∃ a : Fin nX, msg a = O.decode (v_vec a) (E.okvs.decode P_S y)
-
-/-- Full `sa-PSI` output under batch VOLE correlations `cs` and receiver OKVS store `P`. -/
-@[expose] def saPSIOutput [DecidableEq F] {m mS nX nY : ℕ} {S : Fin nX → Finset K}
-    (O : LinearOKVS F F m) (H : F → F) (E : StructureAwareEncoder K F mS nX S)
-    (P_S : Fin mS → F) (v : Fin nX → F)
-    (cs : Fin nX → VOLECorrelation F m) (P : Fin m → F) (Y : Fin nY → K) : Finset K :=
-  saPSIOutputOfMsg O E P_S (fun a ↦ (cs a).v) (fun a ↦ senderOPRF O H (cs a) P (v a)) Y
-
-/-- **Abstract `sa-PSI` correctness (zero false negatives)** under `saPSIExecDist`. -/
-theorem structInter_subset_saPSIOutput [Fintype F] [DecidableEq F] {m mS nX nY : ℕ}
-    {S : Fin nX → Finset K} (hdisj : Pairwise fun i j ↦ Disjoint (S i) (S j))
-    (O : LinearOKVS F F m) (H : F → F) (E : StructureAwareEncoder K F mS nX S)
-    {P_S : Fin mS → F} {v : Fin nX → F} (hP_S : P_S ∈ (E.encodeConst v).support)
-    (Y : Fin nY → K) {R : Matrix (Fin m) (Fin (saPSITagSet E P_S Y).card) F}
-    (hR : O.rowMatrix (saPSITags E P_S Y) * R = 1)
-    {p : (Fin m → F) × (Fin nX → VOLECorrelation F m)}
-    (hp : p ∈ (saPSIExecDist O H (saPSITags E P_S Y) R nX).support) :
-    structInter S Y ⊆ saPSIOutput O H E P_S v p.2 p.1 Y := by
-  obtain ⟨hP, hvalid⟩ := saPSIExecDist_support_spec hR hp
-  intro y hy
-  obtain ⟨hyY, a, hya⟩ := Finset.mem_filter.mp hy
-  obtain ⟨b, -, rfl⟩ := Finset.mem_image.mp hyY
-  have hdec : E.okvs.decode P_S (Y b) = v a := E.encodeConst_correct hdisj v hP_S hya
-  have hmem : v a ∈ saPSITagSet E P_S Y :=
-    Finset.mem_image.mpr ⟨b, Finset.mem_univ b, hdec⟩
-  obtain ⟨j, hj⟩ := (mem_finsetKeys_iff (saPSITagSet E P_S Y) (v a)).mpr hmem
-  have hj' : saPSITags E P_S Y j = v a := hj
-  refine Finset.mem_filter.mpr ⟨Finset.mem_image.mpr ⟨b, Finset.mem_univ b, rfl⟩, a, ?_⟩
-  change senderOPRF O H (p.2 a) p.1 (v a) = receiverOPRF O (p.2 a) (E.okvs.decode P_S (Y b))
-  rw [hdec, ← hj']
-  exact voleOPRF_eq_on_mem O H (hvalid a) hP j
-
-/-- **Fuzzy `sa-PSI` correctness (zero false negatives)**: for `2δ`-separated centers `X`, every
-sample `(P, cs)` from `saPSIExecDist` recovers a superset of `fuzzyInter δ X Y`. -/
-theorem saPSI_correct_subset [Fintype F] [DecidableEq F] {d m mS nX nY : ℕ} {δ : ℕ}
-    {X : Fin nX → Fin d → ℤ} (hX : IsSeparated δ X)
-    (O : LinearOKVS F F m) (H : F → F)
-    (E : StructureAwareEncoder (Fin d → ℤ) F mS nX (fun i ↦ ballLinf δ (X i)))
-    {P_S : Fin mS → F} {v : Fin nX → F} (hP_S : P_S ∈ (E.encodeConst v).support)
-    (Y : Fin nY → Fin d → ℤ) {R : Matrix (Fin m) (Fin (saPSITagSet E P_S Y).card) F}
-    (hR : O.rowMatrix (saPSITags E P_S Y) * R = 1)
-    {p : (Fin m → F) × (Fin nX → VOLECorrelation F m)}
-    (hp : p ∈ (saPSIExecDist O H (saPSITags E P_S Y) R nX).support) :
-    fuzzyInter δ X Y ⊆ saPSIOutput O H E P_S v p.2 p.1 Y := by
-  rw [fuzzyInter_eq_structInter]
-  exact structInter_subset_saPSIOutput (disjoint_balls_of_separated hX) O H E hP_S Y hR hp
-
-/-- **Abstract `sa-PSI` false-positive bound** under `saPSIExecDist`:
-`Pr[saPSIOutput ≠ structInter S Y] ≤ (n_X * n_Y : ℝ) / |F|`. -/
-theorem structInter_saPSI_falsePositive_le [Fintype F] [DecidableEq F] {m mS nX nY : ℕ}
-    {S : Fin nX → Finset K} (hdisj : Pairwise fun i j ↦ Disjoint (S i) (S j))
-    (O : LinearOKVS F F m) (H : F → F) (E : StructureAwareEncoder K F mS nX S)
-    {P_S : Fin mS → F} {v : Fin nX → F} (hP_S : P_S ∈ (E.encodeConst v).support)
-    (Y : Fin nY → K) {R : Matrix (Fin m) (Fin (saPSITagSet E P_S Y).card) F}
-    (hR : O.rowMatrix (saPSITags E P_S Y) * R = 1)
-    (htag : ∀ b, (∀ a, Y b ∉ S a) → ∀ a, O.row (v a) ≠ O.row (E.okvs.decode P_S (Y b))) :
-    ((saPSIExecDist O H (saPSITags E P_S Y) R nX).toOuterMeasure
-        {p | saPSIOutput O H E P_S v p.2 p.1 Y ≠ structInter S Y}).toReal ≤
-      (nX * nY : ℝ) / Fintype.card F := by
-  have hmono := toOuterMeasure_mono_on_support (saPSIExecDist O H (saPSITags E P_S Y) R nX)
-    (s := {p | saPSIOutput O H E P_S v p.2 p.1 Y ≠ structInter S Y})
-    (t := {p | ∃ a b, (∀ a', Y b ∉ S a') ∧
-      senderOPRF O H (p.2 a) p.1 (v a) = receiverOPRF O (p.2 a) (E.okvs.decode P_S (Y b))})
-    (fun p hp hne ↦ by
-      have hinc := structInter_subset_saPSIOutput hdisj O H E hP_S Y hR hp
-      obtain ⟨y, hy_out, hy_not⟩ := Finset.exists_of_ssubset (lt_of_le_of_ne hinc (Ne.symm hne))
-      obtain ⟨hyY, a, hmatch⟩ := Finset.mem_filter.mp hy_out
-      obtain ⟨b, -, rfl⟩ := Finset.mem_image.mp hyY
-      refine ⟨a, b, fun a' h' ↦ hy_not (Finset.mem_filter.mpr
-        ⟨Finset.mem_image.mpr ⟨b, Finset.mem_univ b, rfl⟩, a', h'⟩), hmatch⟩)
-  have hle := hmono.trans (saPSIExecDist_collision_union_le O H (saPSITags E P_S Y) R v
-    (fun b ↦ E.okvs.decode P_S (Y b)) (fun _ b ↦ ∀ a', Y b ∉ S a') (fun a b hb ↦ htag b hb a))
-  simpa [Nat.cast_mul] using toReal_le_div_of_toOuterMeasure_le _ hle
-
-/-- **Fuzzy `sa-PSI` false-positive bound**: for `2δ`-separated centers `X`, under the shared
-`saPSIExecDist` distribution, `Pr[saPSIOutput ≠ fuzzyInter δ X Y] ≤ (n_X * n_Y : ℝ) / |F|`. -/
-theorem saPSI_falsePositive_le [Fintype F] [DecidableEq F] {d m mS nX nY : ℕ} {δ : ℕ}
-    {X : Fin nX → Fin d → ℤ} (hX : IsSeparated δ X)
-    (O : LinearOKVS F F m) (H : F → F)
-    (E : StructureAwareEncoder (Fin d → ℤ) F mS nX (fun i ↦ ballLinf δ (X i)))
-    {P_S : Fin mS → F} {v : Fin nX → F} (hP_S : P_S ∈ (E.encodeConst v).support)
-    (Y : Fin nY → Fin d → ℤ) {R : Matrix (Fin m) (Fin (saPSITagSet E P_S Y).card) F}
-    (hR : O.rowMatrix (saPSITags E P_S Y) * R = 1)
-    (htag : ∀ b, (∀ a, δ < distLinf (X a) (Y b)) →
-      ∀ a, O.row (v a) ≠ O.row (E.okvs.decode P_S (Y b))) :
-    ((saPSIExecDist O H (saPSITags E P_S Y) R nX).toOuterMeasure
-        {p | saPSIOutput O H E P_S v p.2 p.1 Y ≠ fuzzyInter δ X Y}).toReal ≤
-      (nX * nY : ℝ) / Fintype.card F := by
-  rw [fuzzyInter_eq_structInter]
-  refine structInter_saPSI_falsePositive_le (disjoint_balls_of_separated hX) O H E hP_S Y hR ?_
-  intro b hb a
-  refine htag b (fun a' ↦ ?_) a
-  have hnot := hb a'
-  rw [mem_ballLinf_iff, distLinf_comm] at hnot
-  omega
-
-/-- **Direct bridge to `VOLEPSI.voleOPRF_falsePositive_le`**: for fixed `(u, w, P)`, over
-`Δ ← PMF.uniformOfFintype F`, non-encoded sender tags collide with receiver tags with probability
-at most `(n_X * n_Y : ℝ) / |F|`. -/
-theorem saPSI_falsePositive_le_of_voleOPRF [Fintype F] {m mS nX nY : ℕ} {S : Fin nX → Finset K}
-    (O : LinearOKVS F F m) (H : F → F) (E : StructureAwareEncoder K F mS nX S)
-    (P_S : Fin mS → F) (v : Fin nX → F) (Y : Fin nY → K) (u w P : Fin m → F) :
-    ((PMF.uniformOfFintype F).toOuterMeasure
-        {Δ | ∃ a b, O.decode P (v a) ≠ H (v a) ∧
-          senderOPRF O H (voleSample u w Δ) P (v a) =
-            receiverOPRF O (voleSample u w Δ) (E.okvs.decode P_S (Y b))}).toReal ≤
-      (nX * nY : ℝ) / Fintype.card F := by
-  have h := voleOPRF_falsePositive_le O H u w P v (fun b ↦ E.okvs.decode P_S (Y b))
-  have h' : (PMF.uniformOfFintype F).toOuterMeasure
-      {Δ | ∃ a b, O.decode P (v a) ≠ H (v a) ∧
-        senderOPRF O H (voleSample u w Δ) P (v a) =
-          receiverOPRF O (voleSample u w Δ) (E.okvs.decode P_S (Y b))} ≤
-      ((nX * nY : ℕ) : ℝ≥0∞) / Fintype.card F := by
-    simpa [Nat.cast_mul] using h
-  simpa [Nat.cast_mul] using toReal_le_div_of_toOuterMeasure_le (G := F) _ h'
-
-/-- **Exact zero-error receiver privacy of `sa-PSI` (batch VOLE)** under `saPSIExecDist`. -/
-theorem saPSI_receiver_private [Fintype F] [DecidableEq F] {m mS nX nY : ℕ} {S : Fin nX → Finset K}
-    (O : LinearOKVS F F m) (H : F → F) (E : StructureAwareEncoder K F mS nX S)
-    (P_S : Fin mS → F) (Y : Fin nY → K) (R : Matrix (Fin m) (Fin (saPSITagSet E P_S Y).card) F) :
-    (saPSIExecDist O H (saPSITags E P_S Y) R nX).map
-        (fun p a ↦ ((p.2 a).receiverView, voleReceiverMessage (p.2 a) p.1)) =
-      PMF.uniformOfFintype (Fin nX → (F × (Fin m → F)) × (Fin m → F)) := by
-  simp only [saPSIExecDist, PMF.map_bind, PMF.map_comp, Function.comp_def,
-    voleBatchDist_map_senderView, PMF.bind_const]
-
-/-- **Exact zero-error receiver privacy of `sa-PSI` (single VOLE)** via
-`VOLEPSI.voleOPRF_receiver_private`. -/
-theorem saPSISingle_receiver_private [Fintype F] [DecidableEq F] {m mS nX nY : ℕ}
-    {S : Fin nX → Finset K} (O : LinearOKVS F F m) (H : F → F)
-    (E : StructureAwareEncoder K F mS nX S) (P_S : Fin mS → F) (Y : Fin nY → K)
-    (R : Matrix (Fin m) (Fin (saPSITagSet E P_S Y).card) F) :
-    (saPSISingleDist O H (saPSITags E P_S Y) R).map
-        (fun p ↦ (p.2.receiverView, voleReceiverMessage p.2 p.1)) =
-      PMF.uniformOfFintype ((F × (Fin m → F)) × (Fin m → F)) := by
-  have h := voleOPRF_receiver_private O H (saPSITags E P_S Y) R
-  simpa [saPSISingleDist, PMF.map_bind, PMF.map_comp, Function.comp_def] using h
-
-/-- **Exact zero-error receiver privacy in the cached ideal VOLE world** via
-`VOLEPSI.volePSISenderViewWorld_eq_uniform`. -/
-theorem saPSI_receiver_private_world {F : Type} [Field F] [Fintype F] {m : ℕ} (P : Fin m → F) :
-    volePSISenderViewWorld P = PMF.uniformOfFintype ((F × (Fin m → F)) × (Fin m → F)) :=
-  volePSISenderViewWorld_eq_uniform P
-
-/-- **Semi-honest sender simulation for `sa-PSI`**: joint `(view, output)` statistical distance
-from the ideal simulator outputting `fuzzyInter δ X Y` and uniform masks on non-matches is at
-most `(n_X * n_Y : ℝ) / |F|`. -/
-theorem saPSI_sender_sim_le [Fintype F] [DecidableEq F] {d m mS nX nY : ℕ} {δ : ℕ}
-    {X : Fin nX → Fin d → ℤ} (hX : IsSeparated δ X)
-    (O : LinearOKVS F F m) (H : F → F)
-    (E : StructureAwareEncoder (Fin d → ℤ) F mS nX (fun i ↦ ballLinf δ (X i)))
-    {P_S : Fin mS → F} {v : Fin nX → F} (hP_S : P_S ∈ (E.encodeConst v).support)
-    (Y : Fin nY → Fin d → ℤ) {R : Matrix (Fin m) (Fin (saPSITagSet E P_S Y).card) F}
-    (hR : O.rowMatrix (saPSITags E P_S Y) * R = 1)
-    (hsep : ∀ P ∈ (encodeDist (O.rowMatrix (saPSITags E P_S Y)) R
-        (H ∘ saPSITags E P_S Y)).support,
-      ∀ a, v a ∉ Finset.univ.image (saPSITags E P_S Y) → O.decode P (v a) ≠ H (v a))
-    (htag : ∀ b, (∀ a, δ < distLinf (X a) (Y b)) →
-      ∀ a, O.row (v a) ≠ O.row (E.okvs.decode P_S (Y b))) :
-    dist ((voleBatchRealViewDist O H v (saPSITags E P_S Y) R).map fun view ↦
-          (view, fun b : Fin nY ↦
-            decide (Y b ∈ saPSIOutputOfMsg O E P_S (fun a ↦ (view.2.1 a).2) view.2.2 Y)))
-        ((voleBatchSimViewDist O H (saPSITags E P_S Y) R
-            (matchOption (saPSITags E P_S Y) ∘ v)).map
-          fun view ↦ (view, fun b : Fin nY ↦ decide (Y b ∈ fuzzyInter δ X Y))) ≤
-      (nX * nY : ℝ) / Fintype.card F :=
-  voleBatch_sender_sim_of_ne_le hR hsep Y
-    (fun view ↦ saPSIOutputOfMsg O E P_S (fun a ↦ (view.2.1 a).2) view.2.2 Y)
-    (fuzzyInter δ X Y) (saPSI_falsePositive_le hX O H E hP_S Y hR htag)
-
-end AbstractSAPSI
-
-/-! #### 4.4. Spatial-cell `sa-PSI` over `VOLEPSI` (`n_X` sender cells, `≤ 2^d · n_Y` queries) -/
-
-section SpatialSAPSI
-
-/-- Canonical enumeration of the receiver's spatial cell query set `queryCells δ Y`, of size at
-most `n_Y * 2 ^ d`. -/
-noncomputable def spatialQueryKeys {d nY : ℕ} (δ : ℕ) (Y : Fin nY → Fin d → ℤ) :
-    Fin (queryCells δ Y).card → Fin d → ℤ :=
-  finsetKeys (queryCells δ Y)
-
-/-- Receiver-side spatial-cell `sa-PSI` output from `n_X` cell-OPRF messages `msg`. -/
-@[expose] def spatialSaPSIOutputOfMsg [DecidableEq F] {d m nX nY : ℕ}
-    (O : LinearOKVS (Fin d → ℤ) F m) (δ : ℕ)
-    (v_vec : Fin nX → Fin m → F) (msg : Fin nX → F) (Y : Fin nY → Fin d → ℤ) :
-    Finset (Fin d → ℤ) :=
-  (Finset.univ.image Y).filter fun y ↦
-    ∃ a : Fin nX, ∃ q ∈ cellCoverLinf δ y, msg a = O.decode (v_vec a) q
-
-/-- Full spatial-cell `sa-PSI` output: the sender evaluates ONLY `n_X` cell keys
-`gridCell (2 * δ + 1) (X a)`, and the receiver checks its `≤ 2 ^ d` cell cover keys. -/
-@[expose] def spatialSaPSIOutput [DecidableEq F] {d m nX nY : ℕ}
-    (O : LinearOKVS (Fin d → ℤ) F m) (H : (Fin d → ℤ) → F) (δ : ℕ) (X : Fin nX → Fin d → ℤ)
-    (cs : Fin nX → VOLECorrelation F m) (P : Fin m → F) (Y : Fin nY → Fin d → ℤ) :
-    Finset (Fin d → ℤ) :=
-  spatialSaPSIOutputOfMsg O δ (fun a ↦ (cs a).v)
-    (fun a ↦ senderOPRF O H (cs a) P (gridCell (2 * δ + 1) (X a))) Y
-
-/-- Every `(P, cs)` in the support of `saPSIExecDist` over `spatialQueryKeys δ Y` recovers a
-superset of `cellInter δ X Y`. -/
-theorem cellInter_subset_spatialSaPSIOutput [Fintype F] [DecidableEq F] {d m nX nY : ℕ} {δ : ℕ}
-    (O : LinearOKVS (Fin d → ℤ) F m) (H : (Fin d → ℤ) → F)
-    (X : Fin nX → Fin d → ℤ) (Y : Fin nY → Fin d → ℤ)
-    {R : Matrix (Fin m) (Fin (queryCells δ Y).card) F}
-    (hR : O.rowMatrix (spatialQueryKeys δ Y) * R = 1)
-    {p : (Fin m → F) × (Fin nX → VOLECorrelation F m)}
-    (hp : p ∈ (saPSIExecDist O H (spatialQueryKeys δ Y) R nX).support) :
-    cellInter δ X Y ⊆ spatialSaPSIOutput O H δ X p.2 p.1 Y := by
-  obtain ⟨hP, hvalid⟩ := saPSIExecDist_support_spec hR hp
-  intro y hy
-  obtain ⟨hyY, a, ha⟩ := Finset.mem_filter.mp hy
-  obtain ⟨b, -, rfl⟩ := Finset.mem_image.mp hyY
-  obtain ⟨j, hj⟩ := (mem_finsetKeys_iff (queryCells δ Y) _).mpr
-    (Finset.mem_biUnion.mpr ⟨b, Finset.mem_univ b, ha⟩)
-  have hj' : spatialQueryKeys δ Y j = gridCell (2 * δ + 1) (X a) := hj
-  refine Finset.mem_filter.mpr
-    ⟨Finset.mem_image.mpr ⟨b, Finset.mem_univ b, rfl⟩, a, gridCell (2 * δ + 1) (X a), ha, ?_⟩
-  change senderOPRF O H (p.2 a) p.1 (gridCell (2 * δ + 1) (X a)) =
-    receiverOPRF O (p.2 a) (gridCell (2 * δ + 1) (X a))
-  rw [← hj']
-  exact voleOPRF_eq_on_mem O H (hvalid a) hP j
-
-/-- **Spatial-cell `sa-PSI` correctness (zero false negatives)**: `fuzzyInter δ X Y ⊆
-spatialSaPSIOutput` on every execution in the support of `saPSIExecDist`. -/
-theorem spatialSaPSI_correct_subset [Fintype F] [DecidableEq F] {d m nX nY : ℕ} {δ : ℕ}
-    (O : LinearOKVS (Fin d → ℤ) F m) (H : (Fin d → ℤ) → F)
-    (X : Fin nX → Fin d → ℤ) (Y : Fin nY → Fin d → ℤ)
-    {R : Matrix (Fin m) (Fin (queryCells δ Y).card) F}
-    (hR : O.rowMatrix (spatialQueryKeys δ Y) * R = 1)
-    {p : (Fin m → F) × (Fin nX → VOLECorrelation F m)}
-    (hp : p ∈ (saPSIExecDist O H (spatialQueryKeys δ Y) R nX).support) :
-    fuzzyInter δ X Y ⊆ spatialSaPSIOutput O H δ X p.2 p.1 Y :=
-  (fuzzyInter_subset_cellInter δ X Y).trans
-    (cellInter_subset_spatialSaPSIOutput O H X Y hR hp)
-
-/-- **Spatial-cell `sa-PSI` false-positive bound (exact query-count form)**:
-`Pr[spatialSaPSIOutput ≠ cellInter δ X Y] ≤ (n_X * (queryCells δ Y).card : ℝ) / |F|`. -/
-theorem spatialSaPSI_falsePositive_le [Fintype F] [DecidableEq F] {d m nX nY : ℕ} {δ : ℕ}
-    (O : LinearOKVS (Fin d → ℤ) F m) (H : (Fin d → ℤ) → F)
-    (X : Fin nX → Fin d → ℤ) (Y : Fin nY → Fin d → ℤ)
-    {R : Matrix (Fin m) (Fin (queryCells δ Y).card) F}
-    (hR : O.rowMatrix (spatialQueryKeys δ Y) * R = 1)
-    (hrow : ∀ a q, q ∈ queryCells δ Y → gridCell (2 * δ + 1) (X a) ≠ q →
-      O.row (gridCell (2 * δ + 1) (X a)) ≠ O.row q) :
-    ((saPSIExecDist O H (spatialQueryKeys δ Y) R nX).toOuterMeasure
-        {p | spatialSaPSIOutput O H δ X p.2 p.1 Y ≠ cellInter δ X Y}).toReal ≤
-      (nX * (queryCells δ Y).card : ℝ) / Fintype.card F := by
-  have hmono := toOuterMeasure_mono_on_support (saPSIExecDist O H (spatialQueryKeys δ Y) R nX)
-    (s := {p | spatialSaPSIOutput O H δ X p.2 p.1 Y ≠ cellInter δ X Y})
-    (t := {p | ∃ a j, gridCell (2 * δ + 1) (X a) ≠ spatialQueryKeys δ Y j ∧
-      senderOPRF O H (p.2 a) p.1 (gridCell (2 * δ + 1) (X a)) =
-        receiverOPRF O (p.2 a) (spatialQueryKeys δ Y j)})
-    (fun p hp hne ↦ by
-      have hinc := cellInter_subset_spatialSaPSIOutput O H X Y hR hp
-      obtain ⟨y, hy_out, hy_not⟩ := Finset.exists_of_ssubset (lt_of_le_of_ne hinc (Ne.symm hne))
-      obtain ⟨hyY, a, q, hqy, hmatch⟩ := Finset.mem_filter.mp hy_out
-      obtain ⟨b, -, rfl⟩ := Finset.mem_image.mp hyY
-      obtain ⟨j, hj⟩ := (mem_finsetKeys_iff (queryCells δ Y) q).mpr
-        (Finset.mem_biUnion.mpr ⟨b, Finset.mem_univ b, hqy⟩)
-      have hj' : spatialQueryKeys δ Y j = q := hj
-      refine ⟨a, j, fun heq ↦ hy_not (Finset.mem_filter.mpr
-        ⟨Finset.mem_image.mpr ⟨b, Finset.mem_univ b, rfl⟩, a, (heq.trans hj').symm ▸ hqy⟩), ?_⟩
-      change senderOPRF O H (p.2 a) p.1 (gridCell (2 * δ + 1) (X a)) =
-        O.decode (p.2 a).v (spatialQueryKeys δ Y j)
-      rw [hj']
-      exact hmatch)
-  have hle := hmono.trans (saPSIExecDist_collision_union_le O H (spatialQueryKeys δ Y) R
-    (fun a ↦ gridCell (2 * δ + 1) (X a)) (spatialQueryKeys δ Y)
-    (fun a j ↦ gridCell (2 * δ + 1) (X a) ≠ spatialQueryKeys δ Y j)
-    (fun a j hne ↦ hrow a _ ((queryCells δ Y).equivFin.symm j).2 hne))
-  simpa [Nat.cast_mul] using toReal_le_div_of_toOuterMeasure_le _ hle
-
-/-- **Spatial-cell `sa-PSI` false-positive bound (`2^d` form)**:
-`Pr[spatialSaPSIOutput ≠ cellInter δ X Y] ≤ (n_X * n_Y * 2 ^ d : ℝ) / |F|`. -/
-theorem spatialSaPSI_falsePositive_le_pow [Fintype F] [DecidableEq F] {d m nX nY : ℕ} {δ : ℕ}
-    (O : LinearOKVS (Fin d → ℤ) F m) (H : (Fin d → ℤ) → F)
-    (X : Fin nX → Fin d → ℤ) (Y : Fin nY → Fin d → ℤ)
-    {R : Matrix (Fin m) (Fin (queryCells δ Y).card) F}
-    (hR : O.rowMatrix (spatialQueryKeys δ Y) * R = 1)
-    (hrow : ∀ a q, q ∈ queryCells δ Y → gridCell (2 * δ + 1) (X a) ≠ q →
-      O.row (gridCell (2 * δ + 1) (X a)) ≠ O.row q) :
-    ((saPSIExecDist O H (spatialQueryKeys δ Y) R nX).toOuterMeasure
-        {p | spatialSaPSIOutput O H δ X p.2 p.1 Y ≠ cellInter δ X Y}).toReal ≤
-      (nX * nY * 2 ^ d : ℝ) / Fintype.card F := by
-  refine (spatialSaPSI_falsePositive_le O H X Y hR hrow).trans ?_
-  have hcard : ((queryCells δ Y).card : ℝ) ≤ (nY : ℝ) * (2 : ℝ) ^ d := by
-    exact_mod_cast card_queryCells_le δ Y
-  have hmul : (nX : ℝ) * ((queryCells δ Y).card : ℝ) ≤ (nX : ℝ) * (nY : ℝ) * (2 : ℝ) ^ d := by
-    calc (nX : ℝ) * ((queryCells δ Y).card : ℝ)
-        ≤ (nX : ℝ) * ((nY : ℝ) * (2 : ℝ) ^ d) := by gcongr
-      _ = (nX : ℝ) * (nY : ℝ) * (2 : ℝ) ^ d := by ring
-  exact div_le_div_of_nonneg_right hmul (Nat.cast_nonneg _)
-
-/-- **Exact zero-error receiver privacy of spatial-cell `sa-PSI`** under `saPSIExecDist`. -/
-theorem spatialSaPSI_receiver_private [Fintype F] {d m nX nY : ℕ} (δ : ℕ)
-    (O : LinearOKVS (Fin d → ℤ) F m) (H : (Fin d → ℤ) → F) (Y : Fin nY → Fin d → ℤ)
-    (R : Matrix (Fin m) (Fin (queryCells δ Y).card) F) :
-    (saPSIExecDist O H (spatialQueryKeys δ Y) R nX).map
-        (fun p a ↦ ((p.2 a).receiverView, voleReceiverMessage (p.2 a) p.1)) =
-      PMF.uniformOfFintype (Fin nX → (F × (Fin m → F)) × (Fin m → F)) := by
-  simp only [saPSIExecDist, PMF.map_bind, PMF.map_comp, Function.comp_def,
-    voleBatchDist_map_senderView, PMF.bind_const]
-
-/-- **Semi-honest sender simulation for spatial-cell `sa-PSI`**: joint `(view, output)` distance
-against `cellInter δ X Y` is at most `(n_X * n_Y * 2 ^ d : ℝ) / |F|`. -/
-theorem spatialSaPSI_sender_sim_le [Fintype F] [DecidableEq F] {d m nX nY : ℕ} (δ : ℕ)
-    (O : LinearOKVS (Fin d → ℤ) F m) (H : (Fin d → ℤ) → F)
-    (X : Fin nX → Fin d → ℤ) (Y : Fin nY → Fin d → ℤ)
-    {R : Matrix (Fin m) (Fin (queryCells δ Y).card) F}
-    (hR : O.rowMatrix (spatialQueryKeys δ Y) * R = 1)
-    (hsep : ∀ P ∈ (encodeDist (O.rowMatrix (spatialQueryKeys δ Y)) R
-        (H ∘ spatialQueryKeys δ Y)).support,
-      ∀ a, gridCell (2 * δ + 1) (X a) ∉ Finset.univ.image (spatialQueryKeys δ Y) →
-        O.decode P (gridCell (2 * δ + 1) (X a)) ≠ H (gridCell (2 * δ + 1) (X a)))
-    (hrow : ∀ a q, q ∈ queryCells δ Y → gridCell (2 * δ + 1) (X a) ≠ q →
-      O.row (gridCell (2 * δ + 1) (X a)) ≠ O.row q) :
-    dist ((voleBatchRealViewDist O H (fun a ↦ gridCell (2 * δ + 1) (X a))
-            (spatialQueryKeys δ Y) R).map fun view ↦
-          (view, fun b : Fin nY ↦
-            decide (Y b ∈ spatialSaPSIOutputOfMsg O δ (fun a ↦ (view.2.1 a).2) view.2.2 Y)))
-        ((voleBatchSimViewDist O H (spatialQueryKeys δ Y) R
-            (matchOption (spatialQueryKeys δ Y) ∘ fun a ↦ gridCell (2 * δ + 1) (X a))).map
-          fun view ↦ (view, fun b : Fin nY ↦ decide (Y b ∈ cellInter δ X Y))) ≤
-      (nX * nY * 2 ^ d : ℝ) / Fintype.card F :=
-  voleBatch_sender_sim_of_ne_le hR hsep Y
-    (fun view ↦ spatialSaPSIOutputOfMsg O δ (fun a ↦ (view.2.1 a).2) view.2.2 Y)
-    (cellInter δ X Y) (spatialSaPSI_falsePositive_le_pow O H X Y hR hrow)
-
-end SpatialSAPSI
-
-end SAPSI
-
-/-! ### 5. Concrete non-vacuity witness (`d = 2, δ = 1, w = 3, F = ZMod 17`) -/
-
-section Witness
+section Witnesses
 
 private local instance fact_prime_seventeen : Fact (Nat.Prime 17) := ⟨by norm_num⟩
 
-private def witnessX : Fin 2 → Fin 2 → ℤ := ![ ![(0 : ℤ), 0], ![4, 4] ]
-
-private def witnessY : Fin 2 → Fin 2 → ℤ := ![ ![(1 : ℤ), 1], ![2, 2] ]
-
-private def witnessTags : Fin 2 → ZMod 17 := ![3, 11]
-
-private def witnessBox : Finset (Fin 2 → ℤ) :=
-  Fintype.piFinset fun _ : Fin 2 ↦ Finset.Icc (-1 : ℤ) 5
-
-private theorem witnessX_separated : IsSeparated 1 witnessX := fun i j hij ↦ by
-  fin_cases i <;> fin_cases j <;> first | exact absurd rfl hij | decide
-
-private theorem witnessBalls_subset_box :
-    unionFinset (fun a ↦ ballLinf 1 (witnessX a)) ⊆ witnessBox := by
-  intro x hx; obtain ⟨a, -, ha⟩ := Finset.mem_biUnion.mp hx
-  rw [mem_ballLinf_iff, distLinf_le_iff] at ha; rw [witnessBox, Fintype.mem_piFinset]
-  intro i; rw [Finset.mem_Icc]; have hi := ha i
-  fin_cases a <;> fin_cases i <;> simp [witnessX] at hi ⊢ <;> omega
-
-private theorem witnessFuzzyInter_eq : fuzzyInter 1 witnessX witnessY = { ![(1 : ℤ), 1] } := by
-  ext y
-  simp only [fuzzyInter, Finset.mem_filter, Finset.mem_image, Finset.mem_univ, true_and,
-    Finset.mem_singleton]
-  refine ⟨?_, fun h ↦ h ▸ ⟨⟨0, rfl⟩, 0, by decide⟩⟩
-  rintro ⟨⟨b, rfl⟩, a, ha⟩
-  fin_cases b
-  · rfl
-  · fin_cases a <;> simp [witnessX, witnessY, distLinf] at ha
-
-private noncomputable def witnessEncoder :
-    StructureAwareEncoder (Fin 2 → ℤ) (ZMod 17) witnessBox.card 2
-      (fun a ↦ ballLinf 1 (witnessX a)) :=
-  indicatorEncoder witnessBox (fun a ↦ ballLinf 1 (witnessX a)) witnessBalls_subset_box
-
-private noncomputable def witnessStoreS : Fin witnessBox.card → ZMod 17 :=
-  witnessEncoder.rightInv *ᵥ expandConst (fun a ↦ ballLinf 1 (witnessX a)) witnessTags
-
-private theorem witnessStoreS_mem_support :
-    witnessStoreS ∈ (witnessEncoder.encodeConst witnessTags).support := by
-  apply mem_support_encodeDist_of_mulVec_eq
-  rw [witnessStoreS, Matrix.mulVec_mulVec, witnessEncoder.rightInv_spec, Matrix.one_mulVec]
-
-private theorem witnessDecode_Y0 : witnessEncoder.okvs.decode witnessStoreS (witnessY 0) = 3 :=
-  ballEncoder_encodeConst_correct witnessX_separated witnessEncoder witnessTags
-    witnessStoreS_mem_support (i := 0) (by decide)
-
-private theorem witnessDecode_Y1 : witnessEncoder.okvs.decode witnessStoreS (witnessY 1) = 0 := by
-  refine indicatorEncoder_decode_zero_of_not_mem witnessBox _ witnessBalls_subset_box witnessTags ?_
-  intro hmem
-  obtain ⟨a, -, ha⟩ := Finset.mem_biUnion.mp hmem
-  rw [mem_ballLinf_iff] at ha
-  fin_cases a <;> simp [witnessX, witnessY, distLinf] at ha
-
-private theorem witnessTagSet_eq :
-    saPSITagSet witnessEncoder witnessStoreS witnessY = {(3 : ZMod 17), 0} := by
-  ext z
-  simp only [saPSITagSet, Finset.mem_image, Finset.mem_univ, true_and, Finset.mem_insert,
-    Finset.mem_singleton]
-  refine ⟨?_, ?_⟩
-  · rintro ⟨b, rfl⟩
-    fin_cases b
-    · exact Or.inl witnessDecode_Y0
-    · exact Or.inr witnessDecode_Y1
-  · rintro (rfl | rfl)
-    · exact ⟨0, witnessDecode_Y0⟩
-    · exact ⟨1, witnessDecode_Y1⟩
-
-private theorem witnessStoreY_eq (P : Fin 2 → ZMod 17)
-    (hP : ∀ j, (vandermondeOKVS (ZMod 17) 2).decode P
-      (saPSITags witnessEncoder witnessStoreS witnessY j) =
-      (saPSITags witnessEncoder witnessStoreS witnessY j) ^ 2) :
-    P = ![0, 3] := by
-  obtain ⟨j0, hj0⟩ := (mem_finsetKeys_iff (saPSITagSet witnessEncoder witnessStoreS witnessY)
-    (0 : ZMod 17)).mpr (by rw [witnessTagSet_eq]; simp)
-  obtain ⟨j3, hj3⟩ := (mem_finsetKeys_iff (saPSITagSet witnessEncoder witnessStoreS witnessY)
-    (3 : ZMod 17)).mpr (by rw [witnessTagSet_eq]; simp)
-  have eq0 : P 0 = 0 := by
-    have := hP j0; rw [saPSITags, hj0] at this
-    simpa [vandermondeOKVS, LinearOKVS.decode, Fin.sum_univ_two] using this
-  have eq3 : P 0 + 3 * P 1 = 9 := by
-    have := hP j3; rw [saPSITags, hj3] at this
-    have hsq : (3 : ZMod 17) ^ 2 = 9 := by decide
-    simpa [vandermondeOKVS, LinearOKVS.decode, Fin.sum_univ_two, hsq] using this
-  have hP1 : P 1 = 3 := by
-    rw [eq0, zero_add] at eq3
-    have hinv : (3 : ZMod 17) * 6 = 1 := by decide
-    calc P 1 = (3 * 6) * P 1 := by rw [hinv, one_mul]
-      _ = 6 * (3 * P 1) := by ring
-      _ = 6 * 9 := by rw [eq3]
-      _ = 3 := by decide
-  ext i; fin_cases i <;> assumption
-
-private theorem witness_htag :
-    ∀ b, (∀ a, 1 < distLinf (witnessX a) (witnessY b)) →
-      ∀ a, (vandermondeOKVS (ZMod 17) 2).row (witnessTags a) ≠
-        (vandermondeOKVS (ZMod 17) 2).row
-          (witnessEncoder.okvs.decode witnessStoreS (witnessY b)) := by
-  intro b hb a hrow
-  have hval := congrFun hrow 1
-  simp only [vandermondeOKVS, Fin.val_one, pow_one] at hval
-  fin_cases b
-  · have := hb 0; simp [witnessX, witnessY, distLinf] at this
-  · have h1 : witnessEncoder.okvs.decode witnessStoreS (witnessY ⟨1, by omega⟩) = 0 :=
-      witnessDecode_Y1
-    dsimp only at hval
-    rw [h1] at hval
-    fin_cases a
-    · exact absurd hval (by decide)
-    · exact absurd hval (by decide)
-
-/-- **Concrete non-vacuity witness (`d = 2, δ = 1, w = 3, F = ZMod 17`)**: jointly witnesses
-1. strict `2δ`-separation of `X = [(0,0), (4,4)]` (`distLinf = 4 > 2`) and ball disjointness,
-2. exact fuzzy intersection `fuzzyInter 1 X Y = {(1,1)}` (`(1,1)` matches `(0,0)`, `(2,2)` matches
-   neither),
-3. zero-overflow spatial hashing (`gridCell 3` injective on `X`) and `cellCoverLinf` cardinality
-   `≤ 4 = 2 ^ 2`,
-4. sharpness of `2δ`-separation (`exists_overlap_of_dist_eq_two_mul`),
-5. non-vacuous `sa-PSI` execution over `ZMod 17` with false-positive bound `≤ 4 / 17 < 1` and
-   semi-honest sender simulation distance `≤ 4 / 17 < 1`. -/
-theorem witness_grs22_d2_delta1_F17 :
+/-- **Concrete witness #1 (`witness_randomizedOKVS_slack_F17`)**: `vandermondeOKVS (ZMod 17) 4`
+with `keys = ![1, 2]` (`n_Q = 2 < m = 4`, genuine slack `2`, non-singleton kernel of cardinality
+`17 ^ 2 = 289`) and unmatched key `x = 3`: verifies `RowOutsideSpan`, `Pr[decode P 3 = H 3] =
+1 / 17`, and `singleVOLE_unmatched_oprf_closeTo_uniform` bound `≤ 1 / 17 < 1` (zero `hsep`!). -/
+theorem witness_randomizedOKVS_slack_F17 :
     letI : Fact (Nat.Prime 17) := ⟨by decide⟩
-    let X : Fin 2 → Fin 2 → ℤ := ![ ![(0 : ℤ), 0], ![4, 4] ]
-    let Y : Fin 2 → Fin 2 → ℤ := ![ ![(1 : ℤ), 1], ![2, 2] ]
-    IsSeparated 1 X ∧
-      Pairwise (fun i j ↦ Disjoint (ballLinf 1 (X i)) (ballLinf 1 (X j))) ∧
-      fuzzyInter 1 X Y = { ![(1 : ℤ), 1] } ∧
-      Function.Injective (fun i ↦ gridCell 3 (X i)) ∧
-      (cellCoverLinf 1 (Y 0)).card ≤ 4 ∧
-      (cellCoverLinf 1 (Y 1)).card ≤ 4 ∧
-      (∃ x y z : Fin 2 → ℤ, distLinf x y = 2 ∧ z ∈ ballLinf 1 x ∧ z ∈ ballLinf 1 y) ∧
-      ∃ (mS : ℕ) (E : StructureAwareEncoder (Fin 2 → ℤ) (ZMod 17) mS 2 (fun i ↦ ballLinf 1 (X i)))
-        (P_S : Fin mS → ZMod 17) (v : Fin 2 → ZMod 17)
-        (R : Matrix (Fin 2) (Fin (saPSITagSet E P_S Y).card) (ZMod 17)),
-        P_S ∈ (E.encodeConst v).support ∧
-        ((saPSIExecDist (vandermondeOKVS (ZMod 17) 2) (fun k ↦ k ^ 2)
-            (saPSITags E P_S Y) R 2).toOuterMeasure
-          {p | saPSIOutput (vandermondeOKVS (ZMod 17) 2) (fun k ↦ k ^ 2)
-            E P_S v p.2 p.1 Y ≠ fuzzyInter 1 X Y}).toReal ≤ 4 / 17 ∧
-        dist ((voleBatchRealViewDist (vandermondeOKVS (ZMod 17) 2) (fun k ↦ k ^ 2)
-              v (saPSITags E P_S Y) R).map fun view ↦
-            (view, fun b : Fin 2 ↦
-              decide (Y b ∈ saPSIOutputOfMsg (vandermondeOKVS (ZMod 17) 2)
-                E P_S (fun a ↦ (view.2.1 a).2) view.2.2 Y)))
-          ((voleBatchSimViewDist (vandermondeOKVS (ZMod 17) 2) (fun k ↦ k ^ 2)
-              (saPSITags E P_S Y) R (matchOption (saPSITags E P_S Y) ∘ v)).map
-            fun view ↦ (view, fun b : Fin 2 ↦ decide (Y b ∈ fuzzyInter 1 X Y))) ≤ 4 / 17 ∧
-        (4 : ℝ) / 17 < 1 := by
-  have hcard : (saPSITagSet witnessEncoder witnessStoreS witnessY).card = 2 := by
-    rw [witnessTagSet_eq]; exact Finset.card_pair (by decide)
-  obtain ⟨R, hR⟩ := vandermonde_exists_rightInv_of_card_eq hcard
-  obtain ⟨x, y, z, hxy, hzx, hzy, -⟩ := exists_overlap_of_dist_eq_two_mul (d := 2) (by omega) 1
-  have hsep : ∀ P ∈ (encodeDist ((vandermondeOKVS (ZMod 17) 2).rowMatrix
-        (saPSITags witnessEncoder witnessStoreS witnessY)) R
-        ((fun k : ZMod 17 ↦ k ^ 2) ∘ saPSITags witnessEncoder witnessStoreS witnessY)).support,
-      ∀ a, witnessTags a ∉ Finset.univ.image (saPSITags witnessEncoder witnessStoreS witnessY) →
-        (vandermondeOKVS (ZMod 17) 2).decode P (witnessTags a) ≠ (witnessTags a) ^ 2 := by
-    intro P hP a hnot
-    rw [witnessStoreY_eq P (encodeDist_correct (vandermondeOKVS (ZMod 17) 2) _ hR _ P hP)]
-    fin_cases a
-    · exfalso; apply hnot; rw [saPSITags, image_finsetKeys, witnessTagSet_eq]; simp [witnessTags]
-    · decide
-  have hfp := saPSI_falsePositive_le witnessX_separated (vandermondeOKVS (ZMod 17) 2)
-    (fun k ↦ k ^ 2) witnessEncoder witnessStoreS_mem_support witnessY hR witness_htag
-  have hsim := saPSI_sender_sim_le witnessX_separated (vandermondeOKVS (ZMod 17) 2)
-    (fun k ↦ k ^ 2) witnessEncoder witnessStoreS_mem_support witnessY hR hsep witness_htag
-  have h417 : ((2 : ℕ) * (2 : ℕ) : ℝ) / Fintype.card (ZMod 17) = 4 / 17 := by
-    rw [ZMod.card]; norm_num
-  exact ⟨witnessX_separated, disjoint_balls_of_separated witnessX_separated, witnessFuzzyInter_eq,
-    gridCell_injective_of_separated witnessX_separated, card_cellCoverLinf_le 1 (witnessY 0),
-    card_cellCoverLinf_le 1 (witnessY 1), ⟨x, y, z, hxy, hzx, hzy⟩,
-    ⟨witnessBox.card, witnessEncoder, witnessStoreS, witnessTags, R, witnessStoreS_mem_support,
-      h417 ▸ hfp, h417 ▸ hsim, by norm_num⟩⟩
+    let O : LinearOKVS (ZMod 17) (ZMod 17) 4 := vandermondeOKVS (ZMod 17) 4
+    let keys : Fin 2 → ZMod 17 := ![1, 2]
+    let H : ZMod 17 → ZMod 17 := fun k ↦ k ^ 2
+    ∃ R : Matrix (Fin 4) (Fin 2) (ZMod 17),
+      O.rowMatrix keys * R = 1 ∧
+      RowOutsideSpan O keys 3 ∧
+      Fintype.card {z : Fin 4 → ZMod 17 // O.rowMatrix keys *ᵥ z = 0} = 289 ∧
+      ((encodeDist (O.rowMatrix keys) R (H ∘ keys)).toOuterMeasure
+        {P | O.decode P 3 = H 3}).toReal = 1 / 17 ∧
+      dist ((singleVOLEExecDist O H keys R).map fun p ↦
+            (p.1, p.2.senderView, senderOPRF O H p.2 p.1 3))
+          ((singleVOLEExecDist O H keys R).bind fun p ↦
+            (PMF.uniformOfFintype (ZMod 17)).map fun r ↦ (p.1, p.2.senderView, r)) ≤ 1 / 17 ∧
+      (1 : ℝ) / 17 < 1 := by
+  intro O keys H
+  have hinj : Function.Injective keys := by decide
+  obtain ⟨R, hR⟩ := vandermondeOKVS_exists_rightInv_of_le (F := ZMod 17) (m := 4) hinj (by omega)
+  have hnot : (3 : ZMod 17) ∉ Set.range keys := by
+    rintro ⟨i, hi⟩
+    fin_cases i <;> exact absurd hi (by decide)
+  have hspan : RowOutsideSpan O keys 3 := vandermondeOKVS_rowOutsideSpan (by omega) hnot
+  have hprob : ((encodeDist (O.rowMatrix keys) R (H ∘ keys)).toOuterMeasure
+      {P | O.decode P 3 = H 3}).toReal = 1 / 17 := by
+    simpa [ZMod.card] using encodeDist_decode_eq_prob_eq O keys R (H ∘ keys) hspan (H 3)
+  have hdist : dist ((singleVOLEExecDist O H keys R).map fun p ↦
+        (p.1, p.2.senderView, senderOPRF O H p.2 p.1 3))
+      ((singleVOLEExecDist O H keys R).bind fun p ↦
+        (PMF.uniformOfFintype (ZMod 17)).map fun r ↦ (p.1, p.2.senderView, r)) ≤ 1 / 17 := by
+    simpa [ZMod.card] using singleVOLE_unmatched_oprf_closeTo_uniform O H keys R hspan
+  have hker : Fintype.card {z : Fin 4 → ZMod 17 // O.rowMatrix keys *ᵥ z = 0} = 289 := by
+    let e : (ZMod 17 × ZMod 17) ≃ {z : Fin 4 → ZMod 17 // O.rowMatrix keys *ᵥ z = 0} :=
+      { toFun := fun ⟨c, d⟩ ↦
+          ⟨![2 * c + 6 * d, -(3 * c + 7 * d), c, d], by
+            funext i
+            fin_cases i <;> simp [O, keys, vandermondeOKVS, LinearOKVS.rowMatrix, Matrix.mulVec,
+              dotProduct, Fin.sum_univ_four] <;> ring⟩
+        invFun := fun z ↦ (z.1 2, z.1 3)
+        left_inv := fun ⟨_, _⟩ ↦ rfl
+        right_inv := fun ⟨z, hz⟩ ↦ by
+          apply Subtype.ext
+          have h0 := congrFun hz 0
+          have h1 := congrFun hz 1
+          simp only [O, keys, vandermondeOKVS, LinearOKVS.rowMatrix, Matrix.mulVec, dotProduct,
+            Fin.sum_univ_four, Pi.zero_apply, Matrix.of_apply, Fin.isValue, Matrix.cons_val_zero,
+            Matrix.cons_val_one, Fin.val_zero, Fin.val_one, Fin.val_two, pow_zero, pow_one,
+            one_mul] at h0 h1
+          have h3 : (3 : Fin 4).val = 3 := rfl
+          rw [h3] at h0 h1
+          have hz1 : z 1 = -(3 * z 2 + 7 * z 3) := by linear_combination h1 - h0
+          have hz0 : z 0 = 2 * z 2 + 6 * z 3 := by linear_combination h0 - hz1
+          funext j
+          fin_cases j <;> simp [hz0, hz1] }
+    rw [← Fintype.card_congr e, Fintype.card_prod, ZMod.card]
+  exact ⟨R, hR, hspan, hker, hprob, hdist, by norm_num⟩
 
-end Witness
+/-- **Concrete witness #3 (`witness_spatialCellOnly_leaks_3delta`)**: at `d = 1, δ = 1`,
+`X = ![ ![0] ]` and `Y = ![ ![3] ]` satisfy `Y 0 ∉ fuzzyInter` yet `Y 0 ∈ cellInter`, with
+distinguishing advantage `1`. -/
+theorem witness_spatialCellOnly_leaks_3delta :
+    let X : Fin 1 → Fin 1 → ℤ := ![ ![(0 : ℤ)] ]
+    let Y : Fin 1 → Fin 1 → ℤ := ![ ![(3 : ℤ)] ]
+    IsSeparated 1 X ∧
+      distLinf (X 0) (Y 0) = 3 ∧
+      Y 0 ∉ fuzzyInter 1 X Y ∧
+      Y 0 ∈ cellInter 1 X Y ∧
+      dist (PMF.pure (decide (Y 0 ∈ cellInter 1 X Y)))
+        (PMF.pure (decide (Y 0 ∈ fuzzyInter 1 X Y))) = 1 := by
+  intro X Y
+  have hX : X = fun _ _ ↦ (0 : ℤ) := by
+    funext i j
+    fin_cases i
+    fin_cases j
+    rfl
+  have hY : Y = fun _ _ ↦ (3 * (1 : ℕ) : ℤ) := by
+    funext i j
+    fin_cases i
+    fin_cases j
+    rfl
+  rw [hX, hY]
+  simpa using spatialCellOnly_leaks_threeDelta (d := 1) (δ := 1) (by omega) (by omega)
+
+end Witnesses
 
 end PaperLib.InformationTheory.Cryptography.PrivateSetIntersection.StructureAware
